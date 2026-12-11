@@ -156,3 +156,12 @@ The checked-in font files are Inter 500/600/700, Manrope 500/600/700, and Noto S
 - Added Jest coverage for scanning a service source file and for the expanded report scope.
 - The next successful Project Quality run will regenerate `docs/PERFORMANCE_QUERY_INVENTORY.md` with updated totals; no new totals are claimed before that exact-head run.
 - This static inventory remains limited to awaited `Model.find()` call sites and supported loop patterns. It is not a runtime query trace and does not include all Mongoose query APIs.
+
+
+## Batch 5 — Batch preview stock-read batching — 2026-12-11
+
+- Refactored `GET /api/batch-productions/preview` to load all referenced raw-material metadata with one tenant-scoped `RawMaterial.find({_id: {$in: ...}})` and all eligible stock with one tenant-scoped `RawMaterialEntry.find(...)`, instead of two reads per ingredient.
+- Manufacturing-warehouse resolution now occurs once per preview request when a manufacturing unit is supplied. Without a unit, the original all-warehouse stock scope is preserved.
+- Preserved approved-QC and unexpired-lot filters, reserved-quantity subtraction, packaging classification, ingredient calculations, missing-material skipping, response fields and shortage/sufficiency semantics. Read data is lean because this path performs no writes.
+- Added focused service tests for deduplication, one-query-per-model behaviour, warehouse scoping, reserved stock subtraction and empty ingredients. Transactional batch creation and FEFO reservation writes are deliberately unchanged.
+- The change is pending exact-head CI; it is not counted complete until the focused tests and full CI pass.
