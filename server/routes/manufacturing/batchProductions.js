@@ -2477,10 +2477,13 @@ router.get('/genealogy/search', authorize('manufacturing:view'), async (req, res
       .lean();
 
     if (fb) {
-      const enrichedIngredients = [];
-      for (const ing of fb.ingredientsConsumed) {
-        const entry = await RawMaterialEntry.findById(ing.rawMaterialEntryId).lean();
-        enrichedIngredients.push({
+      const genealogyEntriesById = await loadRawMaterialEntriesById(
+        fb.ingredientsConsumed || [],
+        RawMaterialEntry
+      );
+      const enrichedIngredients = (fb.ingredientsConsumed || []).map(ing => {
+        const entry = genealogyEntriesById.get(String(ing.rawMaterialEntryId || '')) || null;
+        return {
           rawMaterialId: ing.rawMaterialId,
           rawMaterialEntryId: ing.rawMaterialEntryId,
           qtyConsumed: ing.qtyConsumed,
@@ -2491,8 +2494,8 @@ router.get('/genealogy/search', authorize('manufacturing:view'), async (req, res
             originalQty: (entry.qty || 0) + ing.qtyConsumed,
             expiryDate: entry.expiryDate
           } : null
-        });
-      }
+        };
+      });
       return res.json({
         type: 'batch',
         data: {
