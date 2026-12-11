@@ -674,3 +674,16 @@ Automated CI is green. Manual responsive/device review, keyboard/focus and scree
 - Prevent the directory's successful-empty-state message from rendering when the initial Doctors API request fails. The error and retry control remain visible; successful empty responses continue to show the empty-state prompt.
 - Existing doctor records, search/filter behavior, onboarding approval actions, hierarchy gates and API contracts are unchanged.
 - Exact-head CI is required after this correction; role-based operational/UAT review remains separate.
+
+
+## Premium performance and efficiency programme — 2026-12-11
+
+The performance programme is being started on perf/premium-efficiency, branched from main at 45f288ad456601543de8a036359863f027f5c667. The programme is deliberately separate from release work and must not be merged without explicit written authorisation. Its master specification is the user-provided Premium Feel and Efficiency prompt.
+
+The current main baseline is verified: Project Quality run 4092, CodeQL run 3313 and Dependency/Secret Security run 3315 all passed on the exact main SHA above. The frontend and backend npm ci steps passed, frontend typecheck passed, frontend tests reported 179 passing, backend lint passed, and three Jest shards reported 263 passing suites / 1,409 passing tests. Expo web export produced one 4.73 MB raw JavaScript entry bundle (1,356 Metro modules). Gzip and exported asset totals are being measured through the new CI reporting scripts.
+
+The earlier prompt warning about lockfile drift is no longer applicable to this main head: package manifest root dependency maps match both lockfiles and both CI clean installs passed. Lockfiles are therefore not being rewritten without evidence of current drift.
+
+Batch 0 adds dependency-free reporting for frontend source shape, web bundle size, UI conformance and awaited Mongoose find queries. The initial 600 KiB entry-JavaScript gzip target is recorded in performance-budget.json; total exported asset budget remains unset until the exact bundle metrics are captured. No feature or business behaviour has been changed in this baseline instrumentation batch.
+
+Warm-heritage theme/UI consolidation and the Phase 4 search, reminder lifecycle, approval queue and BMR audit changes are already included in main; the new branch will build on them and avoid duplicating or destabilising those areas. Redis architecture and the default auth-cache policy remain owner decisions. See docs/PERFORMANCE_ROADMAP.md for batch status, measurements, gaps and decisions.

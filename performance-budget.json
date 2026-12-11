@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "enforceInCi": false,
+  "budgets": {
+    "initialJavaScriptGzipBytes": 614400,
+    "totalExportBytes": null
+  },
+  "notes": [
+    "The initial JavaScript target is 600 KiB, matching Batch 2 acceptance in the master performance prompt.",
+    "The total export budget remains unset until the current exported asset baseline is measured; set it before enabling enforcement in Batch 9.",
+    "This file defines targets only. CI enforcement is intentionally deferred to Batch 9."
+  ]
+}
