@@ -93,3 +93,10 @@ The checked-in font files are Inter 500/600/700, Manrope 500/600/700, and Noto S
 - The static inventory scanned 101 server route files and found 235 awaited `Model.find()` call sites: 29 with `.limit()`, 206 without; 216 with `.lean()`, 49 with `.select()`, and 8 inside detected loop bodies.
 - These are static source counts, not runtime query counts. The 206 unbounded reads require A/B/C classification before changes; they must not be blindly capped. Unsupported query syntax and non-`find` reads remain a manual-review gap.
 - Batch 0 baseline tooling and documentation are complete. Query classification/pagination remains Batch 4 and has not been reported complete.
+
+
+## Premium performance and efficiency — measured dashboard tab result and bundle profiler — 2026-12-11
+
+- Dashboard MR/manufacturing/marketing analytics components now use React lazy/Suspense with a shared loading fallback. Existing tab state, permission gates, analytics data requests and calculations are unchanged.
+- Measured exact-head web export did not demonstrate a bundle split: JS chunk count remained 8; entry gzip changed from 1,143,428 bytes to 1,143,597 bytes (+169 bytes). This change is not counted as a first-load size saving.
+- Improved `performance-bundle-metrics.cjs` to list source modules per emitted chunk, especially the entry bundle, because the earlier global source list pooled modules from all chunks. This will guide the next safe first-load optimisation.

@@ -44,6 +44,38 @@ function main() {
   const largestSourceModules = [...sourceModules.values()]
     .sort((a, b) => b.gzipBytes - a.gzipBytes)
     .slice(0, 30);
+  // Map source modules to the exact JavaScript chunk that ships them. The global
+  // source list above intentionally aggregates every chunk; it must not be used
+  // to infer that a large module is part of the initial entry.
+  const chunkProfiles = js.map((file) => {
+    const mapFile = file + '.map';
+    if (!fs.existsSync(mapFile)) {
+      return {
+        path: relative(file),
+        sourceMapAvailable: false,
+        sourceModuleCount: 0,
+        largestSourceModules: []
+      };
+    }
+    const map = JSON.parse(fs.readFileSync(mapFile, 'utf8'));
+    const modules = [];
+    (map.sources || []).forEach((source, index) => {
+      const content = map.sourcesContent?.[index];
+      if (typeof content !== 'string') return;
+      modules.push({
+        path: source.replace(/\\\\/g, '/'),
+        bytes: Buffer.byteLength(content),
+        gzipBytes: zlib.gzipSync(Buffer.from(content)).length
+      });
+    });
+    modules.sort((a, b) => b.gzipBytes - a.gzipBytes);
+    return {
+      path: relative(file),
+      sourceMapAvailable: true,
+      sourceModuleCount: modules.length,
+      largestSourceModules: modules.slice(0, 15)
+    };
+  });
   const report = {
     distFileCount: exportFiles.length,
     sourceMapCount: sourceMaps.length,
@@ -58,7 +90,7 @@ function main() {
     allWebJavaScriptGzipBytes: js.reduce((sum, file) => sum + zlib.gzipSync(fs.readFileSync(file)).length, 0),
     nonJavaScriptAssetBytes: nonJs.reduce((sum, file) => sum + size(file), 0),
     totalExportBytes: exportFiles.reduce((sum, file) => sum + size(file), 0),
-    javascriptChunks: js.map((file) => ({
+    chunkProfiles,\n    javascriptChunks: js.map((file) => ({
       path: relative(file),
       bytes: size(file),
       gzipBytes: zlib.gzipSync(fs.readFileSync(file)).length
@@ -76,6 +108,18 @@ function main() {
     'B sourcemaps=' + report.sourceMapCount + ' source_modules=' + report.sourceModuleCount + '\n');
   for (const chunk of report.javascriptChunks) {
     process.stdout.write('JS_CHUNK ' + chunk.path + ' raw=' + chunk.bytes + 'B gzip=' + chunk.gzipBytes + 'B\n');
+  }
+  for (const profile of report.chunkProfiles) {
+    process.stdout.write('CHUNK_SOURCE_PROFILE ' + profile.path +
+      ' source_modules=' + profile.sourceModuleCount +
+      ' sourcemap=' + (profile.sourceMapAvailable ? 'yes' : 'no') + '\\n');
+    const label = /\\/entry-[^/]+\\.js$/.test('/' + profile.path)
+      ? 'ENTRY_SOURCE_MODULE'
+      : 'CHUNK_SOURCE_MODULE';
+    for (const module of profile.largestSourceModules.slice(0, 12)) {
+      process.stdout.write(label + ' chunk=' + profile.path + ' ' + module.path +
+        ' raw=' + module.bytes + 'B gzip=' + module.gzipBytes + 'B\\n');
+    }
   }
   for (const module of report.largestSourceModules.slice(0, 20)) {
     process.stdout.write('SOURCE_MODULE ' + module.path + ' raw=' + module.bytes +

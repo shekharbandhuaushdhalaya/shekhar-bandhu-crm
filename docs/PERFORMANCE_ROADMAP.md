@@ -78,7 +78,7 @@ The successful Project Quality run generated the tracked source inventory from 1
 |---|---|---|
 | 0 — Baseline, tooling and measurement | Complete | Clean installs, exact-head source/bundle metrics, UI conformance, and the generated 101-file/235-query inventory are recorded. Query classification itself is Batch 4. |
 | 1 — Fonts and first paint | In progress | WOFF2 subsets, system-font fallback and native TTF preservation are implemented. Logo resizing/favicons and visual glyph/layout-shift review remain. |
-| 2 — Route-level code splitting | In progress | Seven major workspaces are lazy-loaded; the three non-overview dashboard analytics tabs are now split into on-demand chunks. Initial gzip target is still unmet; additional large screens and exact after-metrics remain. |
+| 2 — Route-level code splitting | In progress | Seven major workspaces are lazy-loaded. The three non-overview dashboard analytics tabs use React lazy/Suspense, but the measured web export remains at 8 JS chunks and the entry gzip size is essentially unchanged; no extra bundle saving is claimed. More measured route/code split work remains. |
 | 3 — Rate limiting and scale-readiness | Owner decision pending | Redis adapter vs documented per-process store must be decided before implementation. |
 | 4 — Query triage and pagination | Not started | Classify every unbounded read; preserve array response shapes, permission filtering and tenant predicates. |
 | 5 — Remove N+1 queries | Not started | Separate read-only lookups from intentional sequential mutation loops. |
@@ -97,14 +97,21 @@ The successful Project Quality run generated the tracked source inventory from 1
 
 ### Batch 2 — Dashboard analytics split — 2026-12-11
 
-- Replaced eager imports for `FullMrAnalyticsTab`, `FullManufacturingAnalyticsTab` and `DashboardMarketingAnalyticsTab` with React lazy imports. These modules now load only when their dashboard tab is selected.
+- Replaced eager component imports for `FullMrAnalyticsTab`, `FullManufacturingAnalyticsTab` and `DashboardMarketingAnalyticsTab` with React lazy/Suspense rendering. The web export still reports 8 JS chunks (the same as before), so a separate downloaded chunk for each analytics tab has not been demonstrated.
 - Added a `WorkspaceLoading` Suspense fallback, so the tab body shows a consistent loading surface rather than a blank area while the selected module downloads.
 - Preserved the dashboard's existing tab selection, deferred data-fetch lifecycle, permissions, date-range callbacks, analytics calculations and response contracts.
 - Added source-level regression assertions to the existing dashboard drilldown suite; no test-runner configuration was changed.
-- Before this change, exact-head c61b3929ab70dbfea686d2f15a1f8cc5629c325a measured the initial JavaScript at 4,125,958 raw bytes / 1,143,428 gzip bytes across 8 web JS chunks. The 600 KiB (614,400-byte) target remained 529,028 bytes above budget. This is the pre-change comparison; no post-change savings are claimed until the next CI build reports its chunk count and gzip size.
+- Before this change, exact-head c61b3929ab70dbfea686d2f15a1f8cc5629c325a measured the initial JavaScript at 4,125,958 raw bytes / 1,143,428 gzip bytes across 8 web JS chunks. On exact head 8156f5bbb0623b5c6b0e5e78717d74b73da2c961, after the lazy/Suspense change, the export reported 4,126,345 raw bytes / 1,143,597 gzip bytes across the same 8 chunks. This is a 169-byte gzip increase, not a saving; the change is retained for render/evaluation deferral only, subject to browser verification. The 600 KiB (614,400-byte) target remains 529,197 bytes above budget.
 
 
 ## Remaining owner decisions
 
 - **Redis:** choose a shared Redis-backed rate-limit store now, or keep/document the existing per-process single-instance deployment model. No Redis dependency or Socket.IO adapter is being introduced without this decision.
 - **Auth cache default:** approve an in-process TTL cache default greater than zero, or retain the secure default-off configuration. No lookup cache is enabled; existing authentication and membership checks remain live on each request.
+
+
+### Bundle profiler improvement — 2026-12-11
+
+- Extended `performance-bundle-metrics.cjs` to report source module lists against each individual emitted web JavaScript chunk, including the entry. The prior top-module table pooled all source maps and could not establish whether a large module was loaded on first paint.
+- This provides concrete entry-only evidence before the next optimisation decision. It does not change app output or the export budget.
+- Added a frontend source regression assertion for per-chunk profiling output.

@@ -30,3 +30,13 @@ test('quotation print module is lazy and uses a synchronously opened window', ()
   assert.match(template, /printWindow \|\| window\.open/);
   assert.match(template, /LOGO_BASE64/);
 });
+
+
+test('bundle profiler reports source modules against their owning web chunk', () => {
+  const metrics = read('scripts/performance-bundle-metrics.cjs');
+  assert.match(metrics, /const chunkProfiles = js\.map/);
+  assert.match(metrics, /const mapFile = file \+ '\\.map'/);
+  assert.match(metrics, /ENTRY_SOURCE_MODULE/);
+  assert.match(metrics, /sourceMapAvailable/);
+  assert.match(metrics, /CHUNK_SOURCE_PROFILE/);
+});
