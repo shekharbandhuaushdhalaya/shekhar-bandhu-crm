@@ -119,7 +119,7 @@ router.post('/', authorize('manufacturing:create'), idempotency, async (req, res
 
     // Resolve all read-only recipe, product, material and stock data in bounded bulk queries.
     // This preserves the existing per-product recipe preference and stock eligibility filters.
-    const productIds = [...new Set(plannedBatches.map(batch => String(batch.productId)))];
+    const productIds = [...new Set(plannedBatches.map(batch => String(batch.productId).toLowerCase()))];
     const readData = await loadProductionPlanReadData({
       productIds,
       warehouseId: manufacturingWarehouse._id,
@@ -131,7 +131,7 @@ router.post('/', authorize('manufacturing:create'), idempotency, async (req, res
     const pinnedBatches = [];
 
     for (const pb of plannedBatches) {
-      const productId = String(pb.productId);
+      const productId = String(pb.productId).toLowerCase();
       const bom = readData.bomByProductId.get(productId);
       if (!bom) {
         return res.status(400).json({ error: `No active recipe found for planned product ${pb.productName || pb.productId}` });
