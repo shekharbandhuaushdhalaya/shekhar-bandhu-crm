@@ -1,14 +1,22 @@
 import React, { forwardRef } from 'react';
-import { Text as NativeText, TextProps, StyleSheet, TextStyle } from 'react-native';
+import { Text as NativeText, TextProps, StyleSheet, TextStyle, Platform } from 'react-native';
+import * as Font from 'expo-font';
 import { Typography } from '../constants/theme';
 
 export function fontForStyle(style: TextStyle) {
   const family = style.fontFamily || Typography.body.fontFamily;
-  if (!family.startsWith('Inter') && !family.startsWith('Manrope')) return family;
-  const heading = family.startsWith('Manrope');
-  const weight = style.fontWeight === 'bold' ? 700 : Number(style.fontWeight || 500);
-  const matched = weight >= 750 ? 800 : weight >= 650 ? 700 : weight >= 550 ? 600 : 500;
-  return `${heading ? 'Manrope' : 'Inter'}_${matched}`;
+  let resolvedFamily = family;
+  if (family.startsWith('Inter') || family.startsWith('Manrope')) {
+    const heading = family.startsWith('Manrope');
+    const weight = style.fontWeight === 'bold' ? 700 : Number(style.fontWeight || 500);
+    // Only 500/600/700 faces are shipped. Clamp heavier requests to the nearest
+    // available face rather than asking the platform for an unloaded 800 face.
+    const matched = weight >= 650 ? 700 : weight >= 550 ? 600 : 500;
+    resolvedFamily = `${heading ? 'Manrope' : 'Inter'}_${matched}`;
+  }
+  const isBundledFace = /^(?:Inter|Manrope|NotoSansDevanagari)_/.test(resolvedFamily);
+  if (!isBundledFace || Font.isLoaded(resolvedFamily)) return resolvedFamily;
+  return Platform.OS === 'web' ? 'system-ui' : undefined;
 }
 
 export const AppText = forwardRef<NativeText, TextProps>(function AppText({ style, ...props }, ref) {

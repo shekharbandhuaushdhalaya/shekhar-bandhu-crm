@@ -49,3 +49,13 @@ test('the offline banner is a full-width bar above the sidebar, not a column bes
   assert.match(layout, /shellDesktop:[\s\S]*?flexDirection: 'row'/);
   assert.equal(/wrapperDesktop:[\s\S]{0,80}flexDirection: 'row'/.test(layout), false, 'the wrapper itself must stay a column');
 });
+
+test('the initial workspace shell renders without waiting for custom fonts', () => {
+  const appText = read('components/AppText.tsx');
+  assert.match(layout, /useFonts\(\{/);
+  assert.match(layout, /display: 'swap'/);
+  assert.match(layout, /SplashScreen\.hideAsync\(\)\.catch/);
+  assert.doesNotMatch(layout, /if\s*\(!fontsLoaded\s*&&\s*!fontError\)\s*return null/);
+  assert.match(appText, /Font\.isLoaded\(resolvedFamily\)/);
+  assert.match(appText, /system-ui/);
+});
