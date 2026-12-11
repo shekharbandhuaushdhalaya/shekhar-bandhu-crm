@@ -80,7 +80,7 @@ The successful Project Quality run generated the tracked source inventory from 1
 | 1 — Fonts and first paint | In progress | WOFF2 subsets, system-font fallback and native TTF preservation are implemented. Logo resizing/favicons and visual glyph/layout-shift review remain. |
 | 2 — Route-level code splitting | In progress | Seven major workspaces are lazy-loaded. The three non-overview dashboard analytics tabs use React lazy/Suspense, but the measured web export remains at 8 JS chunks and the entry gzip size is essentially unchanged; no extra bundle saving is claimed. More measured route/code split work remains. |
 | 3 — Rate limiting and scale-readiness | Owner decision pending | Redis adapter vs documented per-process store must be decided before implementation. |
-| 4 — Query triage and pagination | Not started | Classify every unbounded read; preserve array response shapes, permission filtering and tenant predicates. |
+| 4 — Query triage and pagination | In progress | Added a tested strict pagination parser (default 50, maximum 1,000; stable 400 `INVALID_PAGINATION` errors). No route queries or response shapes have been changed yet; endpoint classification and integration remain. |
 | 5 — Remove N+1 queries | Not started | Separate read-only lookups from intentional sequential mutation loops. |
 | 6 — Auth lookup cache | Owner decision pending | Cache remains off by default; no security-sensitive cache will be enabled without approval. |
 | 7 — Screen decomposition and list performance | Not started | Begin with largest current screens and preserve exact user workflows. |
@@ -115,3 +115,11 @@ The successful Project Quality run generated the tracked source inventory from 1
 - Extended `performance-bundle-metrics.cjs` to report source module lists against each individual emitted web JavaScript chunk, including the entry. The prior top-module table pooled all source maps and could not establish whether a large module was loaded on first paint.
 - This provides concrete entry-only evidence before the next optimisation decision. It does not change app output or the export budget.
 - Added a frontend source regression assertion for per-chunk profiling output.
+
+
+### Batch 4 — Shared pagination parser foundation — 2026-12-11
+
+- Added `server/utils/pagination.js` with strict positive-integer parsing for `page` and `limit`, configurable route defaults, a default limit of 50, a hard default maximum of 1,000, safe skip calculation, and stable 400 errors using `INVALID_PAGINATION`.
+- The helper rejects duplicate query parameters, blank/fractional/exponential/negative/zero values and limits above the configured ceiling. It does not silently clamp invalid requests.
+- Added unit coverage for defaults, explicit bounds, malformed values, limit overflow, safe-integer overflow and invalid route configuration.
+- This is infrastructure only: no endpoint has been wired to the helper, no arrays have been truncated, no response shape or header has changed, and no permission/tenant rule has been touched.

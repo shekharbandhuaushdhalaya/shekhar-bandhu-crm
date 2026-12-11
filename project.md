@@ -100,3 +100,10 @@ The checked-in font files are Inter 500/600/700, Manrope 500/600/700, and Noto S
 - Dashboard MR/manufacturing/marketing analytics components now use React lazy/Suspense with a shared loading fallback. Existing tab state, permission gates, analytics data requests and calculations are unchanged.
 - Measured exact-head web export did not demonstrate a bundle split: JS chunk count remained 8; entry gzip changed from 1,143,428 bytes to 1,143,597 bytes (+169 bytes). This change is not counted as a first-load size saving.
 - Improved `performance-bundle-metrics.cjs` to list source modules per emitted chunk, especially the entry bundle, because the earlier global source list pooled modules from all chunks. This will guide the next safe first-load optimisation.
+
+
+## Premium performance and efficiency — pagination helper foundation — 2026-12-11
+
+- Added `server/utils/pagination.js`, a strict reusable parser for optional `page` and `limit` query parameters. Default is 50 rows, maximum is 1,000 unless a route explicitly configures tighter bounds; malformed parameters return a structured 400 error with stable code `INVALID_PAGINATION`.
+- Added unit tests for valid paging, bounds, malformed/duplicated input, overflow and configuration safety.
+- No route is wired to the helper yet. No existing response shape or endpoint behaviour has changed; route-by-route triage is still required before applying limits.
