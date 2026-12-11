@@ -301,3 +301,11 @@ The checked-in font files are Inter 500/600/700, Manrope 500/600/700, and Noto S
 - Parallelised the independent reporting-MR and caller-own-MR lookups after the existing hierarchy traversal.
 - Preserved administrator bypass, hierarchy membership, explicit MR-ID precedence, email fallback and the resulting authorization scope.
 - Added focused concurrency and access-scope regression tests; no permissions or data visibility rules were changed.
+
+
+### 2026-12-11 — Premium efficiency: AI insights read parallelisation
+
+- Parallelized the independent low-stock product, recent completed-batch and customer-order reads in the AI insights endpoint after permission checks and reporting-window calculation.
+- Retained permission-based query suppression, existing filters/projections, signal calculations, aggregate-only external AI prompt and response shape.
+- Added a regression guard for the parallel read grouping and recorded the change in `docs/PERFORMANCE_ROADMAP.md`.
+- Exact-head CI is required before this optimisation is considered verified.
