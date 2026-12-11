@@ -1,6 +1,6 @@
 import { formatDate, formatNumber } from '../utils/format';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppModal } from '../components/AppModal';
 import { ListToolbar } from '../components/ListToolbar';
@@ -186,15 +186,17 @@ export default function SalesReturnsPage() {
           />
         )}
       />
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.content}
+      <FlatList
+        style={{ flex: 1 }}
+        contentContainerStyle={styles.content}
+        data={visibleReturns}
+        keyExtractor={(item) => item._id}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={() => { if (page === 1) load(); else setPage(1); }} tintColor={colors.primary} />}
-        scrollEventThrottle={300}
-        onScroll={({ nativeEvent }) => { const { layoutMeasurement, contentOffset, contentSize } = nativeEvent; if (layoutMeasurement.height + contentOffset.y >= contentSize.height - 160) handleLoadMore(); }}>
-        {loading && returns.length === 0 ? <ActivityIndicator color={colors.primary} /> : null}
-        {error ? <Text style={styles.error}>{error}</Text> : null}
-        {!loading && visibleReturns.length === 0 ? <Text style={styles.empty}>{returns.length === 0 ? 'No sales returns recorded yet.' : 'No returns match this search.'}</Text> : null}
-        {visibleReturns.map(row => (
-          <View key={row._id} style={[styles.card, String(params.returnId || '') === String(row._id) ? { borderColor: colors.primary, borderWidth: 2, backgroundColor: colors.primary + '08' } : null]}>
+        onEndReached={handleLoadMore}
+        onEndReachedThreshold={0.4}
+        ListHeaderComponent={error ? <Text style={styles.error}>{error}</Text> : null}
+        renderItem={({ item: row }) => (
+          <View style={[styles.card, String(params.returnId || '') === String(row._id) ? { borderColor: colors.primary, borderWidth: 2, backgroundColor: colors.primary + '08' } : null]}>
             <View style={styles.row}>
               <View style={{ flex: 1 }}>
                 <Text style={styles.cardTitle}>{row.returnNo}</Text>
@@ -227,9 +229,19 @@ export default function SalesReturnsPage() {
               </TouchableOpacity>
             ) : null}
           </View>
-        ))}
-        {loadingMore ? <View style={{ padding: 12, alignItems: 'center' }}><ActivityIndicator color={colors.primary} /><Text style={styles.muted}>Loading more returns…</Text></View> : null}
-      </ScrollView>
+        )}
+        ListFooterComponent={loadingMore ? (
+          <View style={{ padding: 12, alignItems: 'center' }}>
+            <ActivityIndicator color={colors.primary} />
+            <Text style={styles.muted}>Loading more returns…</Text>
+          </View>
+        ) : null}
+        ListEmptyComponent={loading ? (
+          <ActivityIndicator color={colors.primary} />
+        ) : (
+          <Text style={styles.empty}>{returns.length === 0 ? 'No sales returns recorded yet.' : 'No returns match this search.'}</Text>
+        )}
+      />
 
       <AppModal
         visible={modal !== null}
