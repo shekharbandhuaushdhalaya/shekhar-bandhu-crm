@@ -23,24 +23,28 @@ async function loadBatchPreviewReadData({
     return { manufacturingWarehouse: null, materialsById, availableQtyByMaterialId };
   }
 
+  const materials = await RawMaterial.find({ _id: { $in: rawMaterialIds } }).lean();
+  for (const material of materials) {
+    materialsById.set(String(material._id), material);
+  }
+  // Match the former per-ingredient flow: a missing material is skipped before
+  // resolving a manufacturing warehouse or querying its stock.
+  const existingMaterialIds = materials.map(material => String(material._id));
+  if (!existingMaterialIds.length) {
+    return { manufacturingWarehouse: null, materialsById, availableQtyByMaterialId };
+  }
+
   const manufacturingWarehouse = manufacturingUnitId
     ? await resolveManufacturingWarehouse(manufacturingUnitId)
     : null;
   const stockFilter = {
-    rawMaterialId: { $in: rawMaterialIds },
+    rawMaterialId: { $in: existingMaterialIds },
     qcStatus: 'approved',
     expiryDate: { $gt: now }
   };
   if (manufacturingWarehouse) stockFilter.warehouseId = manufacturingWarehouse._id;
+  const entries = await RawMaterialEntry.find(stockFilter).lean();
 
-  const [materials, entries] = await Promise.all([
-    RawMaterial.find({ _id: { $in: rawMaterialIds } }).lean(),
-    RawMaterialEntry.find(stockFilter).lean()
-  ]);
-
-  for (const material of materials) {
-    materialsById.set(String(material._id), material);
-  }
   for (const entry of entries) {
     const id = String(entry.rawMaterialId);
     const available = Math.max(0, Number(entry.qty || 0) - Number(entry.reservedQty || 0));
