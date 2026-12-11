@@ -129,7 +129,7 @@ router.get('/vendor-activity/:vendorId', authorize('vendor:view'), async (req, r
       .slice(0, 40);
     return res.json({ events, counts: { purchaseOrders: purchaseOrders.length, goodsReceipts: goodsReceipts.length, supplierReturns: supplierReturns.length } });
   } catch (error) {
-    return res.status(500).json({ error: 'Unable to load supplier activity history' });
+    return sendInternalError(error, req, res, { message: 'Unable to load supplier activity history' });
   }
 });
 
@@ -1013,7 +1013,7 @@ router.get('/:id', authorize('vendor:view'), async (req, res) => {
     if (!purchaseOrder) return res.status(404).json({ error: 'Purchase order not found' });
     return res.json(purchaseOrder);
   } catch (err) {
-    return res.status(500).json({ error: 'Failed to load purchase order' });
+    return sendInternalError(err, req, res, { message: 'Failed to load purchase order' });
   }
 });
 

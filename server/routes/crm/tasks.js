@@ -81,7 +81,7 @@ router.get('/reminder-policy', authorize('task:view'), async (req, res) => {
       version: policy.version
     });
   } catch (err) {
-    res.status(500).json({ error: 'Unable to retrieve reminder policy' });
+    sendInternalError(err, req, res, { message: 'Unable to retrieve reminder policy' });
   }
 });
 
@@ -124,7 +124,7 @@ router.put('/reminder-policy', authorize('rbac:manage'), idempotency, validate(t
       version: policy.version
     });
   } catch (err) {
-    res.status(500).json({ error: 'Unable to update reminder policy' });
+    sendInternalError(err, req, res, { message: 'Unable to update reminder policy' });
   }
 });
 

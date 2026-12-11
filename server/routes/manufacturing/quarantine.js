@@ -420,7 +420,7 @@ router.get('/mr-sample-returns', authorize('quality:approve'), async (req, res) 
     ]);
     return res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
   } catch (err) {
-    return res.status(500).json({ error: 'Unable to load MR sample return quarantine queue' });
+    return sendInternalError(err, req, res, { message: 'Unable to load MR sample return quarantine queue' });
   }
 });
 

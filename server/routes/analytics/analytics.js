@@ -163,7 +163,7 @@ router.get('/query', authorize('analytics:query'), async (req, res) => {
     });
   } catch (error) {
     console.error('AI Analytics Error:', error);
-    res.status(500).json({ error: 'Failed to process AI analytics query' });
+    sendInternalError(error, req, res, { message: 'Failed to process AI analytics query' });
   }
 });
 

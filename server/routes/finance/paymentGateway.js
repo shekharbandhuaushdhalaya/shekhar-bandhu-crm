@@ -10,6 +10,7 @@ const idempotency = require('../../middleware/requiredIdempotency');
 const { authorize } = require('../../middleware/authorize');
 const { postGatewayPayment } = require('../../services/paymentPostingService');
 const { runWithTenant, getFirmId } = require('../../utils/tenantContext');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const gatewaySchemas = {
   createOrder: z.object({
@@ -86,7 +87,7 @@ router.post('/create-order', authorize('payment:create'), idempotency, validate(
     const { settings, keyId, keySecret } = await gatewaySettings();
     if (!settings?.paymentGatewayEnabled || !keyId || !keySecret) return res.status(400).json({ error: 'Payment gateway is not configured.' });
     const firmId = getFirmId();
-    if (!firmId) return res.status(500).json({ error: 'Tenant context missing', code: 'TENANT_CONTEXT_REQUIRED' });
+    if (!firmId) return sendInternalError(new Error('Tenant context missing'), req, res, { message: 'Tenant context missing', code: 'TENANT_CONTEXT_REQUIRED' });
     const requestedAmountPaise = Math.round(outstanding * 100);
     const order = await razorpayApiRequest({
       keyId, keySecret, method: 'POST', path: '/orders',
@@ -142,7 +143,7 @@ router.post('/verify', authorize('payment:create'), idempotency, validate(gatewa
     const result = await postGatewayPayment({ invoice, amount: money(providerPayment.amount / 100), transactionId: razorpay_payment_id, gatewayOrderId: razorpay_order_id, gatewayMethod: providerPayment.method, createdByUserId: actorId, createdByName: actorName, gatewayData: { razorpay_order_id, razorpay_payment_id, paidAt: new Date(), verified: true, providerStatus: providerPayment.status, currency: providerPayment.currency } });
     if (req.io) { req.io.emit('payment_updated', { type: 'gateway_verified', invoiceId: invoice._id }); req.io.emit('invoice_updated', { type: 'payment_posted', id: invoice._id }); }
     res.json({ success: true, message: 'Payment verified successfully', invoice: result.invoice, payment: result.payment });
-  } catch (_) { res.status(500).json({ error: 'Unable to verify and post gateway payment', code: 'GATEWAY_VERIFY_FAILED' }); }
+  } catch (_) { sendInternalError(_, req, res, { message: 'Unable to verify and post gateway payment', code: 'GATEWAY_VERIFY_FAILED' }); }
 });
 
 router.post('/webhook', validate(gatewaySchemas.webhook), async (req, res) => {

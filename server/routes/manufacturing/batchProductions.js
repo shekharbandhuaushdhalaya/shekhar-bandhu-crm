@@ -2769,7 +2769,7 @@ router.get('/:id/cockpit', authorize('manufacturing:view'), async (req, res) => 
       releaseReadiness: { assessment: 'EVIDENCE_SNAPSHOT_ONLY', blockers, authoritativeDecision: 'This read-only snapshot does not authorise release. The controlled market-release endpoint revalidates all evidence transactionally.' }
     });
   } catch (err) {
-    return res.status(500).json({ error: 'Unable to load batch lifecycle cockpit', code: 'BATCH_COCKPIT_FAILED' });
+    return sendInternalError(err, req, res, { message: 'Unable to load batch lifecycle cockpit', code: 'BATCH_COCKPIT_FAILED' });
   }
 });
 
@@ -3725,7 +3725,7 @@ router.patch('/:id/batch-qr/revoke', authorize('manufacturing:release'), idempot
     req.io?.emit('mfg_batch_qr_revoked', { batchNo: updated.batchNo, revokedAt });
     return res.json({ success: true, batchNo: updated.batchNo, revokedAt });
   } catch (err) {
-    return res.status(500).json({ error: 'Unable to revoke batch QR', code: 'BATCH_QR_REVOCATION_FAILED' });
+    return sendInternalError(err, req, res, { message: 'Unable to revoke batch QR', code: 'BATCH_QR_REVOCATION_FAILED' });
   }
 });
 

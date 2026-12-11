@@ -53,7 +53,7 @@ router.get('/summary', authorize('payment:view'), async (req, res) => {
     });
     return res.json(summary);
   } catch {
-    return res.status(500).json({ error: 'Unable to load payment summary' });
+    return sendInternalError(new Error('Unable to load payment summary'), req, res, { message: 'Unable to load payment summary' });
   }
 });
 
@@ -87,7 +87,7 @@ router.get('/reconciliation/party-balances', authorize('payment:view'), async (r
     });
   } catch (error) {
     console.error('Party balance reconciliation failed:', error);
-    return res.status(500).json({ error: 'Unable to reconcile customer/vendor balances' });
+    return sendInternalError(error, req, res, { message: 'Unable to reconcile customer/vendor balances' });
   }
 });
 
@@ -126,8 +126,8 @@ router.get('/reconciliation', authorize('payment:view'), async (req, res) => {
       totals: result.totals,
       discrepancies: result.discrepancies.map(({ code }) => ({ code })),
     });
-  } catch {
-    return res.status(500).json({ error: 'Unable to reconcile payment allocations' });
+  } catch (error) {
+    return sendInternalError(error, req, res, { message: 'Unable to reconcile payment allocations' });
   }
 });
 
@@ -171,7 +171,7 @@ router.get('/ledger/:partyType/:partyId', authorize('payment:view'), async (req,
     return res.json({ party: { id: String(party._id), name: party.company || party.name || '' }, ...ledger });
   } catch (error) {
     console.error('Party ledger failed:', error);
-    return res.status(500).json({ error: 'Unable to load customer/vendor ledger' });
+    return sendInternalError(error, req, res, { message: 'Unable to load customer/vendor ledger' });
   }
 });
 
@@ -341,7 +341,7 @@ router.get(['/ageing', '/receivables/ageing'], authorize('payment:view'), async 
     }));
   } catch (err) {
     console.error('Receivables ageing failed:', err);
-    return res.status(500).json({ error: 'Unable to calculate receivables ageing' });
+    return sendInternalError(err, req, res, { message: 'Unable to calculate receivables ageing' });
   }
 });
 
@@ -375,7 +375,7 @@ router.get('/payables/ageing', authorize('payment:view'), async (req, res) => {
     }));
   } catch (err) {
     console.error('Payables ageing failed:', err);
-    return res.status(500).json({ error: 'Unable to calculate payables ageing' });
+    return sendInternalError(err, req, res, { message: 'Unable to calculate payables ageing' });
   }
 });
 
@@ -411,7 +411,7 @@ router.get('/:id', authorize('payment:view'), async (req, res) => {
     }
     return res.json(payment);
   } catch (error) {
-    return res.status(500).json({ error: 'Unable to load payment details' });
+    return sendInternalError(error, req, res, { message: 'Unable to load payment details' });
   }
 });
 

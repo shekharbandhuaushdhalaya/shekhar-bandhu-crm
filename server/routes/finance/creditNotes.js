@@ -172,8 +172,8 @@ router.get('/reconciliation', authorize('invoice:view'), async (req, res) => {
       ...vendors.map(party => ({ ...party, partyType: 'Vendor' }))
     ], invoices);
     return res.json(result);
-  } catch {
-    return res.status(500).json({ error: 'Unable to reconcile credit/debit note integrity' });
+  } catch (error) {
+    return sendInternalError(error, req, res, { message: 'Unable to reconcile credit/debit note integrity' });
   }
 });
 

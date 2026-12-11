@@ -24,6 +24,7 @@ const { authenticateJWT: hardenedAuthenticateToken } = require('../../middleware
 const { logAction } = require('../../utils/auditLogger');
 const { setRefreshCookie } = require('../../utils/refreshCookie');
 const config = require('../../src/config');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const numeric = z.union([z.number(), z.string()]);
 const mfaSchemas = {
@@ -105,7 +106,7 @@ router.post('/setup', authenticateToken, async (req, res) => {
       otpauthUrl: secret.otpauth_url,
     });
   } catch (err) {
-    res.status(500).json({ error: 'Unable to start MFA setup' });
+    sendInternalError(err, req, res, { message: 'Unable to start MFA setup' });
   }
 });
 
@@ -142,7 +143,7 @@ router.post('/verify-setup', mfaAttemptLimiter, authenticateToken, validate(mfaS
 
     res.json({ success: true, message: 'MFA enabled successfully. Save your authenticator — codes are required on every login.' });
   } catch (err) {
-    res.status(500).json({ error: 'Unable to verify MFA setup' });
+    sendInternalError(err, req, res, { message: 'Unable to verify MFA setup' });
   }
 });
 
@@ -224,7 +225,7 @@ router.post('/verify', mfaAttemptLimiter, validate(mfaSchemas.verify), async (re
       user: { id: user._id, name: user.name, email: user.email, role: membership.role, canAccessCash: user.canAccessCash, mustChangePassword: user.mustChangePassword, workspaceProfile, workspacesEnabled },
     });
   } catch (err) {
-    res.status(500).json({ error: 'Unable to complete MFA login' });
+    sendInternalError(err, req, res, { message: 'Unable to complete MFA login' });
   }
 });
 
@@ -265,7 +266,7 @@ router.post('/disable', mfaAttemptLimiter, authenticateToken, validate(mfaSchema
 
     res.json({ success: true, message: 'MFA has been disabled. Your account now uses password-only login.' });
   } catch (err) {
-    res.status(500).json({ error: 'Unable to disable MFA' });
+    sendInternalError(err, req, res, { message: 'Unable to disable MFA' });
   }
 });
 
@@ -300,7 +301,7 @@ router.put('/admin-disable/:userId', authenticateToken, async (req, res) => {
 
     res.json({ success: true, message: `MFA disabled for ${user.name}. They can re-enable from their Profile.` });
   } catch (err) {
-    res.status(500).json({ error: 'Unable to disable MFA for user' });
+    sendInternalError(err, req, res, { message: 'Unable to disable MFA for user' });
   }
 });
 

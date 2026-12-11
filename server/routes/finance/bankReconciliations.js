@@ -7,6 +7,7 @@ const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { withTransaction } = require('../../utils/withTransaction');
 const { suggestBankStatementMatches, evaluateBankPaymentMatch } = require('../../services/bankReconciliationService');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const numeric = z.union([z.number(), z.string()]);
 const bankSchemas = {
@@ -93,7 +94,7 @@ router.get('/', authorize('payment:view'), async (req, res) => {
       unreconciledBankLines: result.unreconciledBankLines
     });
   } catch (_err) {
-    res.status(500).json({ error: 'Bank reconciliation suggestions are temporarily unavailable' });
+    sendInternalError(_err, req, res, { message: 'Bank reconciliation suggestions are temporarily unavailable' });
   }
 });
 

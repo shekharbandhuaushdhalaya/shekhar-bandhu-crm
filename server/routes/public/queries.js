@@ -5,6 +5,7 @@ const { isValidImageBuffer, uploadImageBuffer } = require('../../utils/imageUplo
 const ProductQuery = require('../../models/ProductQuery');
 const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 
@@ -38,7 +39,7 @@ router.post('/submit', inquiryLimiter, upload.single('image'), validate(schemas.
     if (req.io) req.io.emit('query_updated', { type: 'created', id: doc._id });
     return res.status(201).json({ message: 'Query submitted successfully', query: doc });
   } catch (err) {
-    return res.status(500).json({ error: 'Unable to submit public inquiry' });
+    return sendInternalError(err, req, res, { message: 'Unable to submit public inquiry' });
   }
 });
 

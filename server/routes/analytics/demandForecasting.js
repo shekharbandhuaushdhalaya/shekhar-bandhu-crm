@@ -2,6 +2,7 @@ const express = require('express');
 const Product = require('../../models/Product');
 const Invoice = require('../../models/Invoice');
 const { authorize } = require('../../middleware/authorize');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 
@@ -196,7 +197,7 @@ router.get('/backtest', authorize('report:view'), async (req, res) => {
     const result = await computeDemandForecastBacktest();
     res.json(result);
   } catch (err) {
-    res.status(500).json({ error: 'Failed to backtest demand forecast' });
+    sendInternalError(err, req, res, { message: 'Failed to backtest demand forecast' });
   }
 });
 
@@ -205,7 +206,7 @@ router.get('/', authorize('report:view'), async (req, res) => {
     const forecastResults = await computeDemandForecast();
     res.json(forecastResults);
   } catch (err) {
-    res.status(500).json({ error: 'Failed to calculate demand forecast' });
+    sendInternalError(err, req, res, { message: 'Failed to calculate demand forecast' });
   }
 });
 

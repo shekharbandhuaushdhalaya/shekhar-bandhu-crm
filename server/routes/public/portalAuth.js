@@ -6,6 +6,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const Customer = require('../../models/Customer');
 const config = require('../../src/config');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const portalLoginSchemas = {
   login: z.object({
@@ -63,7 +64,7 @@ router.post('/login', portalLoginLimiter, validate(portalLoginSchemas.login), as
       }
     });
   } catch (_) {
-    res.status(500).json({ error: 'Unable to complete portal login' });
+    sendInternalError(_, req, res, { message: 'Unable to complete portal login' });
   }
 });
 

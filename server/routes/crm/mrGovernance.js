@@ -13,6 +13,7 @@ const DoctorApprovalRequest = require('../../models/DoctorApprovalRequest');
 const DoctorAssignmentAudit = require('../../models/DoctorAssignmentAudit');
 const { validate } = require('../../middleware/validate');
 const { z } = require('zod');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 // Shape-only schemas. Authority, approval-chain and duplicate rules stay in the
 // handlers so SAMPLE_QUOTA_POLICY_AUTHORITY_REQUIRED and friends still surface.
@@ -206,7 +207,7 @@ router.get('/hierarchy', authorize('mr:view'), async (req, res) => {
     }
     return res.json(visible);
   } catch (err) {
-    return res.status(500).json({ error: 'Unable to load reporting hierarchy' });
+    return sendInternalError(err, req, res, { message: 'Unable to load reporting hierarchy' });
   }
 });
 

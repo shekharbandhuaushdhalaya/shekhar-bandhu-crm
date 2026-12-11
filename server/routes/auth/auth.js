@@ -157,7 +157,7 @@ router.post('/register', validate(schemas.userSchema), async (req, res) => {
       user: { id: user._id, name: user.name, email: user.email, role: user.role, canAccessCash: user.canAccessCash }
     });
   } catch (err) {
-    if (!res.headersSent) res.status(500).json({ error: 'Unable to complete authentication request' });
+    if (!res.headersSent) sendInternalError(err, req, res, { message: 'Unable to complete authentication request' });
   }
 });
 
@@ -260,7 +260,7 @@ router.post('/login', validate(schemas.loginSchema), async (req, res) => {
       req
     });
   } catch (err) {
-    if (!res.headersSent) res.status(500).json({ error: 'Unable to complete authentication request' });
+    if (!res.headersSent) sendInternalError(err, req, res, { message: 'Unable to complete authentication request' });
   }
 });
 
@@ -295,7 +295,7 @@ router.post('/refresh', validate(authSchemas.refresh), async (req, res) => {
     setRefreshCookie(res, nextRefresh);
     const token = issueAccessToken(user, membership.firmId, membership.role);
     res.json({ token, refreshToken: nextRefresh, expiresIn: config.accessTokenTtl, firmId: String(membership.firmId) });
-  } catch (err) { res.status(500).json({ error: 'Unable to refresh session' }); }
+  } catch (err) { sendInternalError(err, req, res, { message: 'Unable to refresh session' }); }
 });
 
 router.post('/logout', authenticateToken, validate(authSchemas.logout), async (req, res) => {
@@ -304,7 +304,7 @@ router.post('/logout', authenticateToken, validate(authSchemas.logout), async (r
     if (raw) await RefreshSession.updateOne({ tokenHash: hashRefreshToken(raw), userId: req.user.id }, { $set: { revokedAt: new Date() } });
     clearRefreshCookie(res);
     res.json({ success: true });
-  } catch (err) { res.status(500).json({ error: 'Unable to logout' }); }
+  } catch (err) { sendInternalError(err, req, res, { message: 'Unable to logout' }); }
 });
 
 router.get('/firms', authenticateToken, async (req, res) => {
@@ -336,7 +336,7 @@ router.get('/me', authenticateToken, async (req, res) => {
       : 'office';
     res.json({ ...user, role, workspaceProfile, workspacesEnabled });
   } catch (err) {
-    if (!res.headersSent) res.status(500).json({ error: 'Unable to complete authentication request' });
+    if (!res.headersSent) sendInternalError(err, req, res, { message: 'Unable to complete authentication request' });
   }
 });
 
@@ -349,7 +349,7 @@ router.get('/users', authenticateToken, authorize('user:view'), async (req, res)
     const roleByUser = new Map(memberships.map(m => [String(m.userId), m.role]));
     res.json(users.map(u => ({ ...u, role: roleByUser.get(String(u._id)) || u.role, firmId: req.user.firmId })));
   } catch (err) {
-    if (!res.headersSent) res.status(500).json({ error: 'Unable to complete authentication request' });
+    if (!res.headersSent) sendInternalError(err, req, res, { message: 'Unable to complete authentication request' });
   }
 });
 
@@ -369,7 +369,7 @@ router.put('/users/:id', authenticateToken, authorize('user:edit'), validate(sch
     const user = await User.findById(req.params.id).select('-password').lean();
     res.json({ ...user, role: membership.role, firmId: req.user.firmId });
   } catch (err) {
-    if (!res.headersSent) res.status(500).json({ error: 'Unable to complete authentication request' });
+    if (!res.headersSent) sendInternalError(err, req, res, { message: 'Unable to complete authentication request' });
   }
 });
 
@@ -386,7 +386,7 @@ router.delete('/users/:id', authenticateToken, authorize('user:delete'), idempot
     if (!membership) return res.status(404).json({ error: 'User is not a member of the active firm' });
     res.json({ message: 'User removed from the active firm', userId: req.params.id, firmId: req.user.firmId });
   } catch (err) {
-    if (!res.headersSent) res.status(500).json({ error: 'Unable to complete authentication request' });
+    if (!res.headersSent) sendInternalError(err, req, res, { message: 'Unable to complete authentication request' });
   }
 });
 
@@ -419,7 +419,7 @@ router.post('/whatsapp/send-otp', validate(authSchemas.whatsappOtpSend), async (
 
     res.status(200).json({ message: 'Verification code sent to WhatsApp', ...(config.isProduction ? {} : { devOtp: code }) });
   } catch (err) {
-    if (!res.headersSent) res.status(500).json({ error: 'Unable to complete authentication request' });
+    if (!res.headersSent) sendInternalError(err, req, res, { message: 'Unable to complete authentication request' });
   }
 });
 
@@ -471,7 +471,7 @@ router.post('/whatsapp/verify-otp', validate(authSchemas.whatsappOtpVerify), asy
       customerName
     });
   } catch (err) {
-    if (!res.headersSent) res.status(500).json({ error: 'Unable to complete authentication request' });
+    if (!res.headersSent) sendInternalError(err, req, res, { message: 'Unable to complete authentication request' });
   }
 });
 
@@ -502,7 +502,7 @@ router.put('/update-profile', authenticateToken, validate(schemas.updateProfileS
       req
     });
   } catch (err) {
-    if (!res.headersSent) res.status(500).json({ error: 'Unable to complete authentication request' });
+    if (!res.headersSent) sendInternalError(err, req, res, { message: 'Unable to complete authentication request' });
   }
 });
 
@@ -539,7 +539,7 @@ router.put('/change-password', authenticateToken, validate(schemas.changePasswor
       req
     });
   } catch (err) {
-    if (!res.headersSent) res.status(500).json({ error: 'Unable to complete authentication request' });
+    if (!res.headersSent) sendInternalError(err, req, res, { message: 'Unable to complete authentication request' });
   }
 });
 
@@ -584,7 +584,7 @@ router.post('/forgot-password', passwordResetLimiter, validate(authSchemas.forgo
 
     return res.json({ message: genericMessage, ...(!config.isProduction ? { devOtp: code } : {}) });
   } catch (err) {
-    if (!res.headersSent) res.status(500).json({ error: 'Unable to complete authentication request' });
+    if (!res.headersSent) sendInternalError(err, req, res, { message: 'Unable to complete authentication request' });
   }
 });
 
@@ -647,7 +647,7 @@ router.post('/reset-password', passwordResetLimiter, validate(authSchemas.resetP
       req
     });
   } catch (err) {
-    if (!res.headersSent) res.status(500).json({ error: 'Unable to complete authentication request' });
+    if (!res.headersSent) sendInternalError(err, req, res, { message: 'Unable to complete authentication request' });
   }
 });
 
@@ -661,7 +661,7 @@ router.get('/sessions', authenticateToken, async (req, res) => {
     }).select('-tokenHash').sort({ lastUsedAt: -1, createdAt: -1 }).lean();
     res.json(sessions);
   } catch (err) {
-    if (!res.headersSent) res.status(500).json({ error: 'Unable to complete authentication request' });
+    if (!res.headersSent) sendInternalError(err, req, res, { message: 'Unable to complete authentication request' });
   }
 });
 
@@ -677,11 +677,12 @@ router.delete('/sessions/:sessionId', authenticateToken, async (req, res) => {
 
     res.json({ message: 'Device session revoked successfully', sessionId: req.params.sessionId });
   } catch (err) {
-    if (!res.headersSent) res.status(500).json({ error: 'Unable to complete authentication request' });
+    if (!res.headersSent) sendInternalError(err, req, res, { message: 'Unable to complete authentication request' });
   }
 });
 
 const { registerJobHandler } = require('../../services/jobQueue');
+const { sendInternalError } = require('../../utils/sendInternalError');
 registerJobHandler('email.send', async payload => { const { sendEmail } = require('../../services/emailService'); return sendEmail(payload); });
 
 module.exports = { router, authenticateToken };

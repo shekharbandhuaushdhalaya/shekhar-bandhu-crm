@@ -4,6 +4,7 @@ const Product = require('../../models/Product');
 const SystemSettings = require('../../models/SystemSettings');
 const Recall = require('../../models/Recall');
 const { hashBatchVerificationToken } = require('../../services/batchVerificationQr');
+const { sendInternalError } = require('../../utils/sendInternalError');
 const router = express.Router();
 
 // Mounted behind publicTenant: every lookup is scoped to the configured public firm.
@@ -73,7 +74,7 @@ router.get('/:token', async (req, res) => {
       }
     });
   } catch {
-    return res.status(500).json({ error: 'Batch verification is temporarily unavailable' });
+    return sendInternalError(new Error('Batch verification is temporarily unavailable'), req, res, { message: 'Batch verification is temporarily unavailable' });
   }
 });
 module.exports = router;
