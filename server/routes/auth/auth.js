@@ -13,9 +13,26 @@ const { trackAgentActivity } = require('../../utils/agentTracker');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const schemas = require('../../validation/schemas');
 const { authenticateJWT } = require('../../middleware/authenticateJWT');
 const { sendWhatsAppNotification } = require('../../utils/whatsappService');
+
+// Shape-only schemas. Presence checks keep their exact messages and status codes
+// (401 for a missing refresh token, 400 for a bad phone, 429 for OTP attempts).
+const authSchemas = {
+  refresh: z.object({ refreshToken: z.string().optional() }).passthrough().default({}),
+  logout: z.object({ refreshToken: z.string().optional() }).passthrough().default({}),
+  firmSwitch: z.object({ firmId: z.union([z.string(), z.number()]).optional() }).passthrough().default({}),
+  whatsappOtpSend: z.object({ phone: z.string().optional() }).passthrough(),
+  whatsappOtpVerify: z.object({ phone: z.string().optional(), code: z.union([z.string(), z.number()]).optional() }).passthrough(),
+  forgotPassword: z.object({ email: z.string().optional() }).passthrough(),
+  resetPassword: z.object({
+    email: z.string().optional(),
+    code: z.union([z.string(), z.number()]).optional(),
+    newPassword: z.string().optional(),
+  }).passthrough(),
+};
 
 const router = express.Router();
 const config = require('../../src/config');
@@ -247,7 +264,7 @@ router.post('/login', validate(schemas.loginSchema), async (req, res) => {
 
 
 // Rotate refresh token and issue a short-lived access token.
-router.post('/refresh', async (req, res) => {
+router.post('/refresh', validate(authSchemas.refresh), async (req, res) => {
   try {
     const raw = req.body.refreshToken;
     if (!raw) return res.status(401).json({ error: 'Refresh token required' });
@@ -275,7 +292,7 @@ router.post('/refresh', async (req, res) => {
   } catch (err) { res.status(500).json({ error: 'Unable to refresh session' }); }
 });
 
-router.post('/logout', authenticateToken, async (req, res) => {
+router.post('/logout', authenticateToken, validate(authSchemas.logout), async (req, res) => {
   try {
     if (req.body.refreshToken) await RefreshSession.updateOne({ tokenHash: hashRefreshToken(req.body.refreshToken), userId: req.user.id }, { $set: { revokedAt: new Date() } });
     res.json({ success: true });
@@ -287,7 +304,7 @@ router.get('/firms', authenticateToken, async (req, res) => {
   res.json(memberships.map(m => ({ ...m.firmId, membershipId: m._id, role: m.role, isDefault: m.isDefault })));
 });
 
-router.post('/firms/switch', authenticateToken, async (req, res) => {
+router.post('/firms/switch', authenticateToken, validate(authSchemas.firmSwitch), async (req, res) => {
   const firmId = toFirmObjectId(req.body?.firmId);
   if (!firmId) return res.status(400).json({ error: 'A valid firm identifier is required' });
   const membership = await UserFirm.findOne({ userId: req.user.id, firmId, active: true }).lean();
@@ -366,7 +383,7 @@ router.delete('/users/:id', authenticateToken, authorize('user:delete'), idempot
 });
 
 // POST /api/auth/whatsapp/send-otp — Generate and deliver an OTP via configured WhatsApp provider
-router.post('/whatsapp/send-otp', async (req, res) => {
+router.post('/whatsapp/send-otp', validate(authSchemas.whatsappOtpSend), async (req, res) => {
   try {
     const { phone } = req.body;
     if (!phone) return res.status(400).json({ error: 'Phone number is required' });
@@ -399,7 +416,7 @@ router.post('/whatsapp/send-otp', async (req, res) => {
 });
 
 // POST /api/auth/whatsapp/verify-otp — Verify WhatsApp OTP code
-router.post('/whatsapp/verify-otp', async (req, res) => {
+router.post('/whatsapp/verify-otp', validate(authSchemas.whatsappOtpVerify), async (req, res) => {
   try {
     const { phone, code } = req.body;
     if (!phone || !code) {
@@ -519,7 +536,7 @@ router.put('/change-password', authenticateToken, validate(schemas.changePasswor
 });
 
 // POST /api/auth/forgot-password — Initiate password reset via email/OTP
-router.post('/forgot-password', passwordResetLimiter, async (req, res) => {
+router.post('/forgot-password', passwordResetLimiter, validate(authSchemas.forgotPassword), async (req, res) => {
   const genericMessage = 'If that email address is registered, a password reset code has been issued.';
   try {
     const suppliedEmail = typeof req.body.email === 'string' ? req.body.email.trim() : '';
@@ -564,7 +581,7 @@ router.post('/forgot-password', passwordResetLimiter, async (req, res) => {
 });
 
 // POST /api/auth/reset-password — Complete password reset with a one-time code
-router.post('/reset-password', passwordResetLimiter, async (req, res) => {
+router.post('/reset-password', passwordResetLimiter, validate(authSchemas.resetPassword), async (req, res) => {
   try {
     const cleanEmail = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
     const code = typeof req.body.code === 'string' ? req.body.code.trim() : '';
