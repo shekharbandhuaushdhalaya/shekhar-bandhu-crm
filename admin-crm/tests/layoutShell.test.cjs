@@ -53,8 +53,8 @@ test('the offline banner is a full-width bar above the sidebar, not a column bes
 
 test('the initial workspace shell renders without waiting for custom fonts', () => {
   const appText = read('components/AppText.tsx');
-  assert.match(layout, /useFonts\(\{/);
-  assert.match(layout, /display: 'swap'/);
+  assert.match(layout, /useFonts\(FONT_ASSETS\)/);
+  assert.match(read('constants/fontAssets.web.ts'), /FontDisplay\.SWAP/);
   assert.match(layout, /SplashScreen\.hideAsync\(\)\.catch/);
   assert.doesNotMatch(layout, /if\s*\(!fontsLoaded\s*&&\s*!fontError\)\s*return null/);
   assert.match(appText, /Font\.isLoaded\(resolvedFamily\)/);
