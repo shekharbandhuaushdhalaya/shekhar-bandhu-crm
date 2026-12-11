@@ -503,7 +503,7 @@ router.get('/preview', authorize('manufacturing:view'), async (req, res) => {
     });
 
     for (const ing of (bom.ingredients || [])) {
-      const rawMaterialId = String(ing.rawMaterialId || '');
+      const rawMaterialId = String(ing.rawMaterialId || '').toLowerCase();
       const rm = previewReadData.materialsById.get(rawMaterialId);
       if (!rm) continue;
 
