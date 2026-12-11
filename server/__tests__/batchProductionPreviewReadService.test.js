@@ -27,7 +27,7 @@ describe('batch production preview bulk reads', () => {
     const result = await loadBatchPreviewReadData({
       ingredients: [
         { rawMaterialId: firstId },
-        { rawMaterialId: firstId },
+        { rawMaterialId: firstId.toUpperCase() },
         { rawMaterialId: secondId }
       ],
       manufacturingUnitId: 'unit-1',
