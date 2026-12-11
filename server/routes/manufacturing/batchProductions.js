@@ -1031,40 +1031,27 @@ router.patch('/:id/approve-bmr', authorize('manufacturing:approveBmr'), idempote
 
     const PharmacopoeiaEntry = require('../../models/PharmacopoeiaEntry');
     const RawMaterial = require('../../models/RawMaterial');
+    const { loadBmrPharmacopoeiaReadData } = require('../../services/bmrPharmacopoeiaReadService');
 
-    // Collect all raw material IDs referenced by batch
+    // Collect all raw material IDs referenced by batch.
     const rmIds = new Set();
-    if (batch.bomSnapshot && Array.isArray(batch.bomSnapshot.ingredients)) {
-      batch.bomSnapshot.ingredients.forEach(i => {
-        if (i.rawMaterialId) rmIds.add(i.rawMaterialId.toString());
-      });
-    }
-    if (Array.isArray(batch.ingredientsConsumed)) {
-      batch.ingredientsConsumed.forEach(i => {
-        if (i.rawMaterialId) rmIds.add(i.rawMaterialId.toString());
-      });
-    }
-    if (Array.isArray(batch.ingredientsReserved)) {
-      batch.ingredientsReserved.forEach(i => {
-        if (i.rawMaterialId) rmIds.add(i.rawMaterialId.toString());
-      });
+    for (const item of [
+      ...(batch.bomSnapshot.ingredients || []),
+      ...(Array.isArray(batch.ingredientsConsumed) ? batch.ingredientsConsumed : []),
+      ...(Array.isArray(batch.ingredientsReserved) ? batch.ingredientsReserved : [])
+    ]) {
+      if (item.rawMaterialId) rmIds.add(item.rawMaterialId.toString());
     }
 
     const rawMaterials = await RawMaterial.find({ _id: { $in: Array.from(rmIds) } }).lean();
+    const pharmacopoeiaByMaterialId = await loadBmrPharmacopoeiaReadData({
+      rawMaterials,
+      PharmacopoeiaEntry
+    });
     const unverifiedIngredients = [];
 
     for (const rm of rawMaterials) {
-      let entry = null;
-      if (rm.name) {
-        const escapedName = rm.name.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const escapedBot = (rm.botanicalName || '').trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const searchConds = [{ ayurvedicName: new RegExp(`^${escapedName}$`, 'i') }];
-        if (escapedBot) {
-          searchConds.push({ botanicalName: new RegExp(`^${escapedBot}$`, 'i') });
-        }
-        entry = await PharmacopoeiaEntry.findOne({ $or: searchConds }).lean();
-      }
-
+      const entry = pharmacopoeiaByMaterialId.get(String(rm._id));
       if (entry && entry.verified === false) {
         unverifiedIngredients.push({
           rawMaterialId: rm._id,
