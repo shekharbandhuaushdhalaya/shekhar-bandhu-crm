@@ -796,8 +796,15 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
       if (!isDirectPurchase) {
         if (linkedPlan) {
           const transferred = transferPlanReservations(linkedPlan, blockGroup);
+          const reservationEntryIds = [...new Set(transferred.map(item => String(item.rawMaterialEntryId)))];
+          const reservationEntries = reservationEntryIds.length
+            ? await RawMaterialEntry.find({ _id: { $in: reservationEntryIds } }).session(session)
+            : [];
+          const reservationEntriesById = new Map(
+            reservationEntries.map(entry => [String(entry._id), entry])
+          );
           for (const reservation of transferred) {
-            const entry = await RawMaterialEntry.findById(reservation.rawMaterialEntryId).session(session);
+            const entry = reservationEntriesById.get(String(reservation.rawMaterialEntryId));
             if (!entry || String(entry.rawMaterialId) !== String(reservation.rawMaterialId) ||
               String(entry.warehouseId) !== String(manufacturingWarehouse._id) ||
               entry.qcStatus !== 'approved' || Number(entry.qty || 0) < reservation.qtyReserved ||
