@@ -179,6 +179,7 @@ export default function QuotationsScreen() {
       title: 'Date',
       width: 120,
       hideOnMobile: true,
+      priority: 'secondary',
       render: (item) => (
         <Text style={styles.tableCell}>{formatDate(item.date)}</Text>
       )

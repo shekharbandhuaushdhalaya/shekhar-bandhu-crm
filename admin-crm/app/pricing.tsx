@@ -250,6 +250,7 @@ export default function PricingScreen() {
       title: 'Promo Label',
       flex: 1.8,
       hideOnMobile: true,
+      priority: 'secondary',
       render: (row) => (
         <TextInput
           style={[styles.labelInput, !canEdit && styles.inputDisabled, { width: '100%' }]}

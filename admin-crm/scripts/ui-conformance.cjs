@@ -64,6 +64,17 @@ const RULES = {
     message: 'Call the API through utils/api so requests share auth, timeout, retry, caching and error handling.',
     count: t => (t.match(/(?<![.\w])fetch\(/g) || []).length,
   },
+  'off-scale-spacing': {
+    message: 'Use Spacing tokens for layout spacing. A literal above 6px that is not a token value drifts from the scale; sub-6px nudges and print templates are allowed.',
+    count: t => {
+      const tokens = new Set([0, 4, 8, 16, 28, 40]);
+      const values = [
+        ...(t.match(/(?:padding|margin)(?:Top|Bottom|Left|Right|Horizontal|Vertical)?:\s*(\d+)/g) || []),
+        ...(t.match(/\bgap:\s*(\d+)/g) || []),
+      ].map(m => Number(m.replace(/[^0-9]/g, '')));
+      return values.filter(n => n > 6 && !tokens.has(n)).length;
+    },
+  },
   'hard-coded-colour': {
     message: 'Use theme tokens from useTheme() instead of hard-coded colours (white/black text, print templates and third-party preview chrome are exempt).',
     count: t => t.split('\n').filter(l => !/<td|<tr|<div style=|font-family:|^\s*(\/\/|\*)|:\s*#[0-9A-Fa-f]{3,6}\s*;|\d+px\s+solid\s+#[0-9A-Fa-f]{3,6}/.test(l)) // CSS declarations end in ';' (print templates)
