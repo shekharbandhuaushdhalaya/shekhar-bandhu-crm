@@ -38,6 +38,10 @@ describe('batch release equipment read batching', () => {
     expect(result.has('equipment-2')).toBe(false);
   });
 
+  test('normalizes populated equipment references', () => {
+    expect(equipmentIdsFromStages([{ equipmentId: { _id: 'equipment-populated' } }])).toEqual(['equipment-populated']);
+  });
+
   test('binds the bulk evidence read to the release transaction', async () => {
     const session = { id: 'transaction-session' };
     const query = equipmentQuery([]);
