@@ -90,7 +90,8 @@ function main() {
     allWebJavaScriptGzipBytes: js.reduce((sum, file) => sum + zlib.gzipSync(fs.readFileSync(file)).length, 0),
     nonJavaScriptAssetBytes: nonJs.reduce((sum, file) => sum + size(file), 0),
     totalExportBytes: exportFiles.reduce((sum, file) => sum + size(file), 0),
-    chunkProfiles,\n    javascriptChunks: js.map((file) => ({
+    chunkProfiles,
+    javascriptChunks: js.map((file) => ({
       path: relative(file),
       bytes: size(file),
       gzipBytes: zlib.gzipSync(fs.readFileSync(file)).length
@@ -112,13 +113,13 @@ function main() {
   for (const profile of report.chunkProfiles) {
     process.stdout.write('CHUNK_SOURCE_PROFILE ' + profile.path +
       ' source_modules=' + profile.sourceModuleCount +
-      ' sourcemap=' + (profile.sourceMapAvailable ? 'yes' : 'no') + '\\n');
-    const label = /\\/entry-[^/]+\\.js$/.test('/' + profile.path)
+      ' sourcemap=' + (profile.sourceMapAvailable ? 'yes' : 'no') + '\n');
+    const label = path.basename(profile.path).startsWith('entry-')
       ? 'ENTRY_SOURCE_MODULE'
       : 'CHUNK_SOURCE_MODULE';
     for (const module of profile.largestSourceModules.slice(0, 12)) {
       process.stdout.write(label + ' chunk=' + profile.path + ' ' + module.path +
-        ' raw=' + module.bytes + 'B gzip=' + module.gzipBytes + 'B\\n');
+        ' raw=' + module.bytes + 'B gzip=' + module.gzipBytes + 'B\n');
     }
   }
   for (const module of report.largestSourceModules.slice(0, 20)) {
