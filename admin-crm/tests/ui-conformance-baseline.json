@@ -6,7 +6,6 @@
   "inline-locale-format": {},
   "alert-alert": {},
   "screen-too-long": {
-    "app/profile/index.tsx": 1,
     "features/invoices/purchase/modals/AddInvoiceModal.tsx": 1,
     "features/invoices/sale/modals/AddInvoiceModal.tsx": 1,
     "features/products/modals/AddEditProductModal.tsx": 1
