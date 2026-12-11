@@ -24,4 +24,11 @@ module.exports = [
       'no-console': 'off',
     },
   },
+  {
+    // Seed data is transcribed from the pharmacopoeia sources as JSON-shaped
+    // literals; quoting style there is data, not code, and rewriting it buries
+    // real changes in a multi-thousand-line diff.
+    files: ['utils/*SeedData.js', 'utils/*seedData.js'],
+    rules: { quotes: 'off' },
+  },
 ];
