@@ -5,7 +5,7 @@ import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { View, ScrollView, RefreshControl, useWindowDimensions, Pressable, ActivityIndicator, DeviceEventEmitter } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Spacing, Radius, Typography } from '../constants/theme';
-import { api, DashboardStats, Activity, Contact, Product, Invoice, Challan, ConsolidatedInventory, ExpiryAlert, Campaign } from '../utils/api';
+import { api, DashboardStats, Contact, Product, Invoice, Challan, ConsolidatedInventory, ExpiryAlert, Campaign } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { useAuth } from '../utils/auth';
 import { usePermission } from '../utils/permissions';
@@ -39,7 +39,6 @@ export default function DashboardScreen() {
   const [mfgAnalytics, setMfgAnalytics] = useState<any>(null);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [stats, setStats] = useState<DashboardStats>({ totalPipeline: 0, closedWon: 0, activeLeadsCount: 0, pendingTasksCount: 0 });
-  const [activities, setActivities] = useState<Activity[]>([]);
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [recInvoice, setRecInvoice] = useState(0);
   const [payInvoice, setPayInvoice] = useState(0);
@@ -96,16 +95,14 @@ export default function DashboardScreen() {
     const requestId = ++dashboardLoadSequence.current;
     // 1. Phase 1: Fast Loading (Critical Path)
     try {
-      const [s, a, c, prods] = await Promise.all([
+      const [s, c, prods] = await Promise.all([
         canQueryAnalytics ? api.getStats() : Promise.resolve({ totalPipeline: 0, closedWon: 0, activeLeadsCount: 0, pendingTasksCount: 0 }),
-        canQueryAnalytics ? api.getActivities() : Promise.resolve([]),
         canViewContacts ? api.getContacts() : Promise.resolve([]),
         canViewProducts ? api.getProducts() : Promise.resolve([]),
       ]);
 
       if (requestId !== dashboardLoadSequence.current) return;
       setStats(s);
-      setActivities(a);
       setContacts(c);
       setProducts(prods);
       setHasLoadedInitialData(true);

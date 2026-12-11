@@ -103,7 +103,7 @@
       "count": 15
     },
     "@typescript-eslint/no-unused-vars": {
-      "count": 3
+      "count": 2
     }
   },
   "app/inventories/index.tsx": {
@@ -396,11 +396,6 @@
   "components/WorkspaceSwitcher.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 2
-    }
-  },
-  "components/dashboard/DashboardFinancialWidgets.tsx": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
     }
   },
   "constants/firm.ts": {

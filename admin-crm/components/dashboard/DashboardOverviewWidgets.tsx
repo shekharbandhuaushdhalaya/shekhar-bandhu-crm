@@ -1,14 +1,13 @@
 import { formatDate } from '../../utils/format';
 import { useTheme, useStyles } from '../../utils/themeContext';
-import { useWindowDimensions, View, ScrollView, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, ScrollView, ActivityIndicator, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import Svg, { Path, Circle, Text as SvgText, Line } from 'react-native-svg';
 import { AppText as Text } from '../AppText';
 import { PressableOpacity as TouchableOpacity } from '../PressableOpacity';
 import { EmptyState } from '../WorkspacePrimitives';
 import { Spacing, Radius, Typography, LightColors } from '../../constants/theme';
-import type { Activity, Contact, Product, ExpiryAlert } from '../../utils/api';
+import type { Product, ExpiryAlert } from '../../utils/api';
 
 const createDashboardWidgetStyles = (colors: typeof LightColors) => StyleSheet.create({
   chartCard: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.md, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.md },
@@ -18,90 +17,6 @@ const createDashboardWidgetStyles = (colors: typeof LightColors) => StyleSheet.c
   activityText: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '500' },
   activityTime: { ...Typography.caption, color: colors.text.muted, marginTop: 2 },
 });
-
-export function PipelineChart({ contacts }: { contacts: Contact[] }) {
-  const { themeMode, colors } = useTheme();
-  const { width: winWidth } = useWindowDimensions();
-  const styles = useStyles(createDashboardWidgetStyles);
-
-  // If desktop (side-by-side view), width is roughly 60% of container. If mobile, full width.
-  const width = winWidth > 900 ? (Math.min(winWidth, 1200) * 0.6) - 48 : winWidth - 64;
-  const height = 220;
-  const padX = 36;
-  const padY = 28;
-  const stages = ['lead', 'contacted', 'proposal', 'negotiation', 'won'];
-
-  const values = stages.map(stage =>
-    contacts.filter(c => c.stage === stage).reduce((s, c) => s + c.dealValue, 0)
-  );
-
-  const maxVal = Math.max(...values, 10000);
-  const gW = width - padX * 2;
-  const gH = height - padY * 2;
-
-  const points = values.map((val, idx) => ({
-    x: padX + (idx / (stages.length - 1)) * gW,
-    y: padY + gH - (val / maxVal) * gH,
-    val,
-    label: stages[idx].toUpperCase().slice(0, 4),
-  }));
-
-  let pathD = `M ${points[0].x} ${points[0].y}`;
-  for (let i = 1; i < points.length; i++) {
-    const cpX = points[i - 1].x + (points[i].x - points[i - 1].x) / 2;
-    pathD += ` C ${cpX} ${points[i - 1].y}, ${cpX} ${points[i].y}, ${points[i].x} ${points[i].y}`;
-  }
-
-  return (
-    <View style={styles.chartCard}>
-      <Text style={styles.sectionTitle}>Sales Pipeline Curve</Text>
-      <Svg width={width} height={height}>
-        <Line x1={padX} y1={padY + gH} x2={width - padX} y2={padY + gH} stroke={themeMode === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)'} />
-        <Path d={pathD} fill="none" stroke={colors.primary} strokeWidth={2} strokeLinecap="round" />
-        {points.map((pt, i) => (
-          <Circle key={i} cx={pt.x} cy={pt.y} r={5} fill={colors.bg.primary} stroke={colors.purple} strokeWidth={2.5} />
-        ))}
-        {points.map((pt, i) => (
-          <SvgText key={`l-${i}`} x={pt.x} y={padY + gH + 16} fill={colors.text.muted} fontSize={9} fontWeight="700" textAnchor="middle">{pt.label}</SvgText>
-        ))}
-        {points.map((pt, i) => (
-          <SvgText key={`v-${i}`} x={pt.x} y={pt.y - 10} fill={colors.text.primary} fontSize={10} fontWeight="700" textAnchor="middle">₹{(pt.val / 1000).toFixed(0)}k</SvgText>
-        ))}
-      </Svg>
-    </View>
-  );
-}
-
-export function ActivityFeed({ activities }: { activities: Activity[] }) {
-  const { colors } = useTheme();
-  const styles = useStyles(createDashboardWidgetStyles);
-  
-  const dotColor = (type: string) => type === 'call' ? colors.info : type === 'email' ? colors.warning : type === 'meeting' ? colors.success : colors.primary;
-  const timeAgo = (d: string) => {
-    const s = Math.floor((Date.now() - new Date(d).getTime()) / 1000);
-    if (s < 60) return 'just now';
-    if (s < 3600) return `${Math.floor(s / 60)}m ago`;
-    if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
-    return `${Math.floor(s / 86400)}d ago`;
-  };
-
-  return (
-    <View style={[styles.chartCard, { marginBottom: 0 }]}>
-      <Text style={styles.sectionTitle}>Audit Activities</Text>
-      {activities.length === 0 ? (
-        <EmptyState icon="time-outline" title="No recent activity" message="Updates from your team will appear here." />
-      ) : activities.slice(0, 5).map((a, i) => (
-        <View key={`${a.type}-${a.date}-${i}`} style={styles.activityItem}>
-          <View style={[styles.activityDot, { backgroundColor: dotColor(a.type) }]} />
-          <View style={{ flex: 1 }}>
-            <Text style={styles.activityText}>{a.text}</Text>
-            <Text style={styles.activityTime}>{timeAgo(a.date)}</Text>
-          </View>
-        </View>
-      ))}
-    </View>
-  );
-}
 
 export function LowStockAlerts({ products }: { products: Product[] }) {
   const { colors } = useTheme();

@@ -122,20 +122,20 @@ test('finished-goods expiry alerts support 30, 60 and 90 day windows with access
 
 test('dashboard overview widgets remain isolated from the route module', () => {
   const widgets = overviewWidgets;
-  for (const component of ['PipelineChart', 'ActivityFeed', 'LowStockAlerts', 'ExpiryAlerts']) {
+  for (const component of ['LowStockAlerts', 'ExpiryAlerts']) {
     assert.match(widgets, new RegExp('export function ' + component + '\\b'));
   }
   assert.match(source, /LowStockAlerts/);
   assert.match(source, /ExpiryAlerts/);
   assert.doesNotMatch(source, /function (?:PipelineChart|ActivityFeed|LowStockAlerts|ExpiryAlerts)\s*\(/);
+  assert.doesNotMatch(widgets, /export function (?:PipelineChart|ActivityFeed)\b/);
 });
 
 
 test('dashboard financial charts are isolated in their own component module', () => {
   const financialWidgets = fs.readFileSync(path.join(__dirname, '../components/dashboard/DashboardFinancialWidgets.tsx'), 'utf8');
-  for (const component of ['MonthlySalesWidget', 'RadialOverviewChart']) {
-    assert.match(financialWidgets, new RegExp('export function ' + component + '\\b'));
-    assert.doesNotMatch(source, new RegExp('function ' + component + '\\s*\\('));
-  }
+  assert.match(financialWidgets, /export function MonthlySalesWidget\b/);
+  assert.doesNotMatch(source, /function MonthlySalesWidget\s*\(/);
   assert.match(source, /MonthlySalesWidget/);
+  assert.doesNotMatch(financialWidgets, /export function RadialOverviewChart\b/);
 });

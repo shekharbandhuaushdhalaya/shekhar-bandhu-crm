@@ -8,13 +8,16 @@ const read = (relativePath) => fs.readFileSync(path.join(__dirname, '..', relati
 test('dashboard overview widgets are extracted and remain in the dashboard component layer', () => {
   const route = read('app/index.tsx');
   const widgets = read('components/dashboard/DashboardOverviewWidgets.tsx');
-  for (const name of ['PipelineChart', 'ActivityFeed', 'LowStockAlerts', 'ExpiryAlerts']) {
+  for (const name of ['LowStockAlerts', 'ExpiryAlerts']) {
     assert.match(widgets, new RegExp('export function ' + name + '\\b'));
     assert.doesNotMatch(route, new RegExp('function ' + name + '\\s*\\('));
   }
-  // The route imports only the widgets it renders; an unused import is a lint error.
   assert.match(route, /LowStockAlerts/);
   assert.match(route, /ExpiryAlerts/);
+  // The pipeline chart and activity feed were exported but never rendered, and
+  // the route still fetched activities for them. Neither may come back unused.
+  assert.doesNotMatch(widgets, /export function (?:PipelineChart|ActivityFeed)\b/);
+  assert.doesNotMatch(route, /getActivities/);
 });
 
 test('compliance requests ignore stale responses and provide an actual retry action', () => {
