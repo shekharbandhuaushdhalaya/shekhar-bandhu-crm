@@ -193,3 +193,10 @@ The checked-in font files are Inter 500/600/700, Manrope 500/600/700, and Noto S
 - Batched production-plan approval's raw-material metadata and eligible stock-lot reads into one query per model for all required materials, rather than two reads per material.
 - Preserved the transaction session, tenant-scoped model middleware, manufacturing warehouse, approved-QC and strictly future-expiry filters, FEFO ordering, shortage calculations and conditional reservation semantics.
 - Per-lot reservation updates remain sequential and transactional. Added regression tests for bulk query counts, deduplication, FEFO grouping and empty input.
+
+
+## Batch 5 — Batch creation BOM and stock-read batching — 2026-12-11
+
+- Batched raw-material metadata and eligible manufacturing stock-lot reads during batch creation into one query per model for the complete BOM, replacing per-ingredient and per-material reads.
+- Preserved FEFO allocation, warehouse/QC/expiry filters, reserved-quantity availability, shortage handling and sequential transactional stock reservation saves. Duplicate BOM material lines reuse the same loaded documents so in-memory reservation changes are cumulative.
+- Linked production-plan reservation handoff remains unchanged. Added regression coverage for query counts, session propagation, FEFO ordering and empty BOMs.
