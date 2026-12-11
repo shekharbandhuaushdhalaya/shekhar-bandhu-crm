@@ -16,6 +16,7 @@ const StockLedger = require('../../models/StockLedger');
 const { authorize, authorizeAny, getRolePermissions } = require('../../middleware/authorize');
 const { hasPermission } = require('../../utils/permissions');
 const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const schemas = require('../../validation/schemas');
 const { getSizeInMl, releaseAllReservations, deductPackagingMaterials, calculateAggregateMaterialSufficiency } = require('../../services/batchProductionService');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
@@ -39,6 +40,50 @@ const Dispatch = require('../../models/Dispatch');
 const Invoice = require('../../models/Invoice');
 const { hasCurrentVerifiedCalibration } = require('../../services/equipmentCalibrationEvidence');
 const { getOpenBatchDeviationReleaseSummary } = require('../../services/batchDeviationReleaseGate');
+
+// Shape-only request schemas. Presence and business rules stay in the handlers so
+// their domain codes (BATCH_QR_NOT_ISSUED, BATCH_COMPLETION_REQUIRED, ...) survive.
+const numeric = z.union([z.number(), z.string()]);
+const bpSchemas = {
+  aggregateSufficiency: z.object({ batchIds: z.array(z.string()).optional() }).passthrough(),
+  lineClearance: z.object({
+    previousBatchNo: z.string().optional(),
+    checklist: z.object({
+      equipmentCleaned: z.boolean().optional(),
+      previousMaterialsRemoved: z.boolean().optional(),
+      previousLabelsDocumentsRemoved: z.boolean().optional(),
+      areaVisuallyInspected: z.boolean().optional(),
+    }).passthrough().optional(),
+    notes: z.string().optional(),
+    phase: z.string().optional(),
+  }).passthrough(),
+  approveBmr: z.object({ acknowledgeUnverifiedRefs: z.boolean().optional() }).passthrough().default({}),
+  qcTests: z.object({
+    tests: z.array(z.unknown()).optional(),
+    qcSpecificationId: z.string().optional(),
+  }).passthrough(),
+  qcApproval: z.object({ notes: z.string().optional() }).passthrough().default({}),
+  correction: z.object({
+    reason: z.string().optional(),
+    updates: z.record(z.string(), z.unknown()).optional(),
+  }).passthrough(),
+  labelReconciliation: z.object({ items: z.array(z.unknown()).optional() }).passthrough(),
+  labelVerify: z.object({ discrepancyNote: z.string().optional() }).passthrough().default({}),
+  jobWorkDispatch: z.object({
+    jobWorkerId: z.string().optional(),
+    jobWorkerName: z.string().optional(),
+    expectedYieldQty: numeric.optional(),
+    jobWorkCharges: z.unknown().optional(),
+  }).passthrough(),
+  jobWorkReceive: z.object({
+    receivedYieldQty: numeric.optional(),
+    jobWorkerCertificateRef: z.string().optional(),
+    coaDocumentRef: z.string().optional(),
+    status: z.string().optional(),
+  }).passthrough(),
+  dualEsign: z.object({ role: z.string().optional(), comments: z.string().optional() }).passthrough(),
+  qrRevoke: z.object({ reason: z.string().optional() }).passthrough().default({}),
+};
 
 const router = express.Router();
 const { createBatchVerificationQr } = require('../../services/batchVerificationQr');
@@ -383,7 +428,7 @@ router.get('/reconciliation/material-consumption', authorize('manufacturing:view
 
 
 // POST /api/batch-productions/planning/aggregate-sufficiency — Aggregate raw material sufficiency across planned batches
-router.post('/planning/aggregate-sufficiency', authorize('manufacturing:view'), async (req, res) => {
+router.post('/planning/aggregate-sufficiency', authorize('manufacturing:view'), validate(bpSchemas.aggregateSufficiency), async (req, res) => {
   try {
     const { batchIds } = req.body;
     if (!batchIds || !Array.isArray(batchIds) || batchIds.length === 0) {
@@ -924,7 +969,7 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
 });
 
 // POST /api/batch-productions/:id/line-clearance — Submit checklist for independent verification.
-router.post('/:id/line-clearance', authorize('manufacturing:edit'), idempotency, async (req, res) => {
+router.post('/:id/line-clearance', authorize('manufacturing:edit'), idempotency, validate(bpSchemas.lineClearance), async (req, res) => {
   try {
     const { previousBatchNo, checklist, notes, phase = 'manufacturing' } = req.body;
     const batch = await BatchProduction.findById(req.params.id);
@@ -1013,7 +1058,7 @@ router.patch('/:id/line-clearance/:clearanceId/verify', authorize('manufacturing
 });
 
 // PATCH /api/batch-productions/:id/approve-bmr — Pre-execution BMR recipe snapshot approval
-router.patch('/:id/approve-bmr', authorize('manufacturing:approveBmr'), idempotency, async (req, res) => {
+router.patch('/:id/approve-bmr', authorize('manufacturing:approveBmr'), idempotency, validate(bpSchemas.approveBmr), async (req, res) => {
   try {
     const batch = await BatchProduction.findById(req.params.id);
     if (!batch) return res.status(404).json({ error: 'Batch production run not found' });
@@ -1774,7 +1819,7 @@ router.patch('/:id/complete', authorize('manufacturing:complete'), validate(sche
 
 // PATCH /api/batch-productions/:id/release — Market release approval separate from QC inspection
 // PATCH /api/batch-productions/:id/qc-tests — Record actual results against the pinned approved product specification.
-router.patch('/:id/qc-tests', authorize('manufacturing:complete'), idempotency, async (req, res) => {
+router.patch('/:id/qc-tests', authorize('manufacturing:complete'), idempotency, validate(bpSchemas.qcTests), async (req, res) => {
   try {
     const batch = await BatchProduction.findById(req.params.id);
     if (!batch) return res.status(404).json({ error: 'Batch production run not found' });
@@ -2003,7 +2048,7 @@ router.patch('/:id/qc-tests', authorize('manufacturing:complete'), idempotency, 
   }
 });
 
-router.patch('/:id/qc-approval', authorize('manufacturing:qcApprove'), idempotency, async (req, res) => {
+router.patch('/:id/qc-approval', authorize('manufacturing:qcApprove'), idempotency, validate(bpSchemas.qcApproval), async (req, res) => {
   try {
     const batch = await BatchProduction.findById(req.params.id);
     if (!batch) return res.status(404).json({ error: 'Batch production run not found' });
@@ -2326,7 +2371,7 @@ router.patch('/:id/release', authorize('manufacturing:release'), idempotency, as
 });
 
 // PATCH /api/batch-productions/:id/correct — Controlled audit correction for released batches
-router.patch('/:id/correct', authorize('manufacturing:correctReleased'), idempotency, async (req, res) => {
+router.patch('/:id/correct', authorize('manufacturing:correctReleased'), idempotency, validate(bpSchemas.correction), async (req, res) => {
   try {
     const { reason, updates } = req.body;
     if (!reason || typeof reason !== 'string' || reason.trim().length === 0) {
@@ -3192,7 +3237,7 @@ router.get('/analytics/yield-variance', authorize('manufacturing:view'), async (
 // ─── FEATURE 10: Packing Material Reconciliation & Schedule T Audit ───
 
 // POST /api/batch-productions/:id/label-reconciliation — Submit packaging reconciliation for independent verification.
-router.post('/:id/label-reconciliation', authorize('manufacturing:edit'), idempotency, async (req, res) => {
+router.post('/:id/label-reconciliation', authorize('manufacturing:edit'), idempotency, validate(bpSchemas.labelReconciliation), async (req, res) => {
   try {
     const { items } = req.body;
     const batch = await BatchProduction.findById(req.params.id);
@@ -3272,7 +3317,7 @@ router.post('/:id/label-reconciliation', authorize('manufacturing:edit'), idempo
 });
 
 // PATCH /api/batch-productions/:id/label-reconciliation/:itemId/verify — Independent verification of packaging reconciliation.
-router.patch('/:id/label-reconciliation/:itemId/verify', authorize('manufacturing:complete'), idempotency, async (req, res) => {
+router.patch('/:id/label-reconciliation/:itemId/verify', authorize('manufacturing:complete'), idempotency, validate(bpSchemas.labelVerify), async (req, res) => {
   try {
     const batch = await BatchProduction.findById(req.params.id);
     if (!batch) return res.status(404).json({ error: 'Batch production record not found' });
@@ -3416,7 +3461,7 @@ router.get('/job-work-summary', authorize('manufacturing:view'), async (req, res
 });
 
 // POST /api/batch-productions/:id/job-work/dispatch — Dispatch raw materials/bulk to job worker vendor
-router.post('/:id/job-work/dispatch', authorize('manufacturing:edit'), idempotency, async (req, res) => {
+router.post('/:id/job-work/dispatch', authorize('manufacturing:edit'), idempotency, validate(bpSchemas.jobWorkDispatch), async (req, res) => {
   try {
     const { jobWorkerId, jobWorkerName, expectedYieldQty, jobWorkCharges } = req.body || {};
     if (!/^[a-f0-9]{24}$/i.test(String(req.params.id || ''))) {
@@ -3481,7 +3526,7 @@ router.post('/:id/job-work/dispatch', authorize('manufacturing:edit'), idempoten
 });
 
 // POST /api/batch-productions/:id/job-work/receive — Record cumulative received bulk/finished goods & conversion loss
-router.post('/:id/job-work/receive', authorize('manufacturing:edit'), idempotency, async (req, res) => {
+router.post('/:id/job-work/receive', authorize('manufacturing:edit'), idempotency, validate(bpSchemas.jobWorkReceive), async (req, res) => {
   try {
     const { receivedYieldQty, jobWorkerCertificateRef, coaDocumentRef, status } = req.body || {};
     if (!/^[a-f0-9]{24}$/i.test(String(req.params.id || ''))) {
@@ -3545,7 +3590,7 @@ router.post('/:id/job-work/receive', authorize('manufacturing:edit'), idempotenc
 });
 
 // ─── Controlled two-person electronic signature for critical BMR stages ───
-router.post('/:id/stages/:stageIndex/dual-esign', authorize('manufacturing:edit'), idempotency, async (req, res) => {
+router.post('/:id/stages/:stageIndex/dual-esign', authorize('manufacturing:edit'), idempotency, validate(bpSchemas.dualEsign), async (req, res) => {
   try {
     const crypto = require('crypto');
     const AuditLog = require('../../models/AuditLog');
@@ -3633,7 +3678,7 @@ router.post('/:id/stages/:stageIndex/dual-esign', authorize('manufacturing:edit'
 
 
  // Permanently revoke an issued public batch QR after a controlled QA decision.
-router.patch('/:id/batch-qr/revoke', authorize('manufacturing:release'), idempotency, async (req, res) => {
+router.patch('/:id/batch-qr/revoke', authorize('manufacturing:release'), idempotency, validate(bpSchemas.qrRevoke), async (req, res) => {
   try {
     const reason = String(req.body?.reason || '').trim();
     if (reason.length < 10 || reason.length > 500) return res.status(400).json({ error: 'A revocation reason of 10–500 characters is required', code: 'BATCH_QR_REVOCATION_REASON_REQUIRED' });

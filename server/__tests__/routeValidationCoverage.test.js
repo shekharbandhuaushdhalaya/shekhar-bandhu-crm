@@ -8,11 +8,10 @@ const path = require('node:path');
 const ROUTES_DIR = path.join(__dirname, '..', 'routes');
 
 // Measured on the current tree. Lower it whenever routes are converted; never raise it.
-const MAX_UNVALIDATED_MUTATIONS = 226;
+const MAX_UNVALIDATED_MUTATIONS = 140;
 
-// Endpoints that intentionally take no body (actions, state transitions) and
-// therefore have nothing to validate.
-const BODYLESS_ALLOWED = new Set(['submit', 'approve', 'reject', 'complete', 'cancel', 'revoke', 'dispatch', 'receive', 'convert-to-invoice']);
+// A route that never reads req.body has nothing to validate: deletes, actions and
+// pure state transitions are out of scope by definition, not by name list.
 
 function listRouteFiles(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
@@ -46,10 +45,11 @@ function unvalidatedMutations() {
     for (const { verb, statement } of statements(text)) {
       // Retired compatibility endpoints answer 410 and never read the body.
       if (/\bretired\b|status\(410\)/.test(statement)) continue;
-      if (/\bvalidate\(/.test(statement)) continue;
+      // Handler-level `schema.safeParse(req.body)` validates just as strictly; it
+      // only keeps a domain-specific error message instead of VALIDATION_ERROR.
+      if (/\bvalidate\(|\bsafeParse\(/.test(statement)) continue;
+      if (!/req\.body/.test(statement)) continue;
       const routePath = (statement.match(/['"`]([^'"`]*)['"`]/) || [])[1] || '';
-      const lastSegment = routePath.split('/').filter(Boolean).pop() || '';
-      if (BODYLESS_ALLOWED.has(lastSegment)) continue;
       const line = text.slice(0, text.indexOf(statement)).split('\n').length;
       offenders.push(`${path.relative(ROUTES_DIR, file)}:${line} ${verb.toUpperCase()} ${routePath}`);
     }
