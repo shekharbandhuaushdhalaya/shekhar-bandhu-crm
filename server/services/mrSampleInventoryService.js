@@ -516,6 +516,28 @@ async function consumeSamplesFromMr({ mrId, sampleDetails, session }) {
   return { mrId, allocations };
 }
 
+async function loadMrSampleBagsForReturn(mrId, items, session) {
+  const uniquePairs = new Map();
+  for (const item of items) {
+    const productId = String(item.productId);
+    const batchNo = item.batchNo.trim();
+    uniquePairs.set(`${productId}|${batchNo}`, { productId, batchNo });
+  }
+  const pairs = [...uniquePairs.values()];
+  if (!pairs.length) return new Map();
+  const bags = await MrSampleBag.find({
+    mrId: { $eq: mrId },
+    $or: pairs.map(pair => ({
+      productId: { $eq: pair.productId },
+      batchNo: { $eq: pair.batchNo }
+    }))
+  }).session(session);
+  return new Map(bags.map(bag => [
+    `${String(bag.productId)}|${String(bag.batchNo || '').trim()}`,
+    bag
+  ]));
+}
+
 async function returnSamplesFromMr({ mrId, items, actorId, actorName, reason, returnNo, session }) {
   if (typeof mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(mrId) ||
       typeof actorId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(actorId) ||
@@ -537,14 +559,10 @@ async function returnSamplesFromMr({ mrId, items, actorId, actorName, reason, re
   }
 
   const persistedItems = [];
+  const bagsByProductAndBatch = await loadMrSampleBagsForReturn(mrId, items, session);
   for (const item of items) {
-    const updatedBag = await MrSampleBag.findOne({
-      mrId: { $eq: mrId },
-      productId: { $eq: item.productId },
-      batchNo: { $eq: item.batchNo.trim() },
-      qty: { $gte: Number(item.qty) }
-    }).session(session);
-    if (!updatedBag) {
+    const updatedBag = bagsByProductAndBatch.get(`${item.productId}|${item.batchNo.trim()}`);
+    if (!updatedBag || Number(updatedBag.qty || 0) < Number(item.qty)) {
       throw sampleError('MR_SAMPLE_RETURN_STOCK_CONFLICT', 'Returned quantity exceeds the available batch-specific MR field-bag balance');
     }
     const sourceAllocations = Array.isArray(updatedBag.sourceAllocations) ? updatedBag.sourceAllocations : [];
@@ -787,4 +805,4 @@ async function disposeMrSampleReturn({ returnId, actorId, actorName, witnessId, 
   return disposed;
 }
 
-module.exports = { issueSamplesToMr, consumeSamplesFromMr, returnSamplesFromMr, reserveDoctorMonthlySampleQuota, disposeMrSampleReturn, getInventoryEntryUnitCostPerBox, mergeBagUnitCost, calculateWeightedSampleCost, recordMrSampleIssuances };
+module.exports = { issueSamplesToMr, consumeSamplesFromMr, returnSamplesFromMr, reserveDoctorMonthlySampleQuota, disposeMrSampleReturn, getInventoryEntryUnitCostPerBox, mergeBagUnitCost, calculateWeightedSampleCost, recordMrSampleIssuances, loadMrSampleBagsForReturn };
