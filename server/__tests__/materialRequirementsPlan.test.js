@@ -278,7 +278,6 @@ describe('Material Requirements Planning (MRP) Engine & Endpoints', () => {
       // max(0, 0-5, 20-5) = 15 kg
       expect(sug.suggestedPurchaseQty).toBe(15);
     });
-  });
 
     test('1e. Skips the bulk lot query when no raw materials exist', async () => {
       Product.find.mockReturnValue({
