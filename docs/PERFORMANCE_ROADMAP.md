@@ -277,3 +277,10 @@ The successful Project Quality run generated the tracked source inventory from 1
 - Response fields, invoice eligibility filters, sample-cost completeness rules and the policy that ROI remains null until attribution is approved are unchanged.
 - Extended the existing MR sample ROI route test to assert each evidence read is performed once.
 - Exact-head CI remains the acceptance gate.
+
+### Batch 5 — MR footprint-trail independent-read parallelisation — 2026-12-11
+
+- The footprint-trail endpoint now loads the daily log, non-cancelled visits and preferred-day doctor portfolio concurrently after MR access and existence are confirmed.
+- The MR existence check remains first, preserving the previous 404 behaviour without issuing report reads for a missing MR. Date boundaries, visit filters, planned-doctor count and response payload remain unchanged.
+- Existing MR footprint integration tests continue to cover breadcrumbs, visit verification, planned-doctor count and MR access scoping.
+- Exact-head CI remains the acceptance gate.
