@@ -4,7 +4,7 @@ const { sortStockLotsFEFO } = require('./productionPlanReservationService');
  * Load BOM material metadata and eligible manufacturing stock lots once for
  * batch creation. The route retains sequential transactional reservation writes.
  */
-async function loadBatchReservationReadData({ ingredients, warehouseId, models, session, now = new Date() }) {
+async function loadBatchReservationReadData({ ingredients, warehouseId, models, session, includeStock = true, now = new Date() }) {
   const rawMaterialIds = [...new Set((ingredients || [])
     .map(item => item && item.rawMaterialId ? String(item.rawMaterialId).toLowerCase() : '')
     .filter(Boolean))];
@@ -14,12 +14,14 @@ async function loadBatchReservationReadData({ ingredients, warehouseId, models, 
 
   const [materials, entries] = await Promise.all([
     models.RawMaterial.find({ _id: { $in: rawMaterialIds } }).session(session),
-    models.RawMaterialEntry.find({
-      rawMaterialId: { $in: rawMaterialIds },
-      warehouseId,
-      qcStatus: 'approved',
-      expiryDate: { $gt: now }
-    }).session(session)
+    includeStock
+      ? models.RawMaterialEntry.find({
+        rawMaterialId: { $in: rawMaterialIds },
+        warehouseId,
+        qcStatus: 'approved',
+        expiryDate: { $gt: now }
+      }).session(session)
+      : Promise.resolve([])
   ]);
 
   const materialsById = new Map((materials || []).map(item => [String(item._id).toLowerCase(), item]));
