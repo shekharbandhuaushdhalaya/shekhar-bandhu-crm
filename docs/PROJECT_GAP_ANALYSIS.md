@@ -45,12 +45,18 @@ gate while still being slow to review. Split by section: `types.ts` into
 `sections/` and `hooks/`. `scripts/extract-step.cjs` and
 `scripts/wire-props.cjs` already do the mechanical part.
 
-### 2. Duplicated transaction forms — closed
+### 2. Duplicated transaction forms — maths closed, layout open
 
-The two `AddInvoiceModal.tsx` files were near-copies. Both are gone: the sale
-and purchase screens now compute through `utils/invoiceMath.ts` (line amounts,
-GST split, freight/cartage, round-off) and render totals with
-`components/InvoiceTotals.tsx`. `tests/invoiceMath.test.cjs` covers the maths.
+The two `AddInvoiceModal.tsx` files used to compute line amounts, GST split and
+round-off independently. Both now call `utils/invoiceMath.ts` and render
+`components/InvoiceTotals.tsx`; `tests/invoiceMath.test.cjs` covers the maths,
+so a rate change is made once.
+
+What is left is layout, not arithmetic. The sale (1,039 lines) and purchase
+(1,119 lines) modals are separate files with roughly 220 identical lines, so the
+line-item grid and address blocks can still drift. Extracting a shared
+`InvoiceLineEditor` remains worthwhile; it is now a presentation refactor with a
+fixed calculation layer underneath.
 
 ### 3. Route layout inconsistency
 

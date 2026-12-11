@@ -10,12 +10,12 @@ done on branch `project/production-readiness`, and what is still open.
 |---|---|---|
 | 1 | `utils/api.ts` was a 2,600-line module mixing transport, cache and 300+ endpoint methods, so no domain could be tested in isolation. | Fixed: split into `utils/api/{core,client,registry,types}.ts` and `utils/api/domains/*`; the barrel keeps the old import surface. `tests/apiRegistry.test.cjs` enforces it. |
 | 2 | `app/pack-serialisation.tsx` rebuilt the HTTP transport with raw `fetch`, so those calls skipped the auth refresh, timeout and error normalisation. | Fixed: three domain methods (`getPackSerialisation`, `generatePackSerialisation`, `revokePackSerial`) plus a `direct-fetch` conformance rule. |
-| 3 | Sale and purchase invoice modals each computed base, GST split and round-off inline, so the two could drift. | Fixed: `utils/invoiceMath.ts` + `components/InvoiceTotals.tsx`, covered by `tests/invoiceMath.test.cjs`. |
+| 3 | Sale and purchase invoice modals each computed base, GST split and round-off inline, so the two could drift. | Fixed for the maths: both modals now call `utils/invoiceMath.ts` and render `components/InvoiceTotals.tsx`, covered by `tests/invoiceMath.test.cjs`. The two modals are still separate files (1,119 and 1,039 lines) with only ~220 identical lines left, so the remaining work is layout, not arithmetic. |
 | 4 | Factory stage completion failed outright when the tablet lost signal, which is the normal shop-floor case. | Fixed: retryable failures queue through `utils/offlineQueue.ts` and show a pending banner. |
 | 5 | Mutation routes validate `req.body` by hand instead of `validate(schema)`. Error shapes differ, and a missing check is invisible. | In progress: leads, training records and the legacy audit training endpoint now use zod schemas, and the ratchet in `server/__tests__/routeValidationCoverage.test.js` fell from 231 to 226. Convert per domain — see below. |
 | 6 | Endpoints with no `authorize(...)` middleware. | Audited, no gaps: all 50 fall into one of four safe groups (see below). |
 | 7 | Web tokens live in an in-memory map, so a refresh logs the user out and refresh-token rotation never runs on web. | Open by design. Memory-only is the XSS-safe choice; the fix is an httpOnly refresh cookie on the server, not `localStorage`. |
-| 8 | ~900 explicit `any` in the client, concentrated where domain methods return `Promise<any>`. | Open. The split makes this fixable per domain: type one `domains/*.ts` return and its call sites compile clean. 166 `Promise<any>` remain across the domain files. |
+| 8 | 1,575 explicit `any` in the client, 210 of them `Promise<any>` returns across `utils/api/domains/*`. | Open. The split makes this fixable per domain: type one domain file and its call sites compile clean. |
 
 ### Why validation is not a bulk edit
 
