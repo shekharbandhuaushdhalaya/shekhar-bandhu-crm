@@ -674,3 +674,10 @@ Automated CI is green. Manual responsive/device review, keyboard/focus and scree
 - Prevent the directory's successful-empty-state message from rendering when the initial Doctors API request fails. The error and retry control remain visible; successful empty responses continue to show the empty-state prompt.
 - Existing doctor records, search/filter behavior, onboarding approval actions, hierarchy gates and API contracts are unchanged.
 - Exact-head CI is required after this correction; role-based operational/UAT review remains separate.
+
+
+## Manufacturing compliance and frontend usability — consolidated follow-up (2026-12-11)
+
+- Internal audit creation now checks the manufacturing unit and assigned auditor firm membership concurrently. `Promise.allSettled` preserves the established warehouse-first error precedence if both checks fail; no tenant boundary, audit payload or validation rule changed.
+- Product catalogue tablet layout now hides the secondary size-variant column at tablet widths while keeping name, type and action visible. Desktop and mobile layouts and all product data remain unchanged.
+- Added a regression guard for the audit read grouping/error precedence; exact-head CI remains the acceptance gate.

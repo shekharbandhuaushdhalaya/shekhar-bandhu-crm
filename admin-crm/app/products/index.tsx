@@ -207,6 +207,7 @@ export default function ProductsScreen() {
       title: 'Size Variants',
       flex: 2,
       hideOnMobile: true,
+      priority: 'secondary',
       render: (item) => {
         const children = products.filter(p => p.parentId === item._id);
         const allVariants = [item, ...children];

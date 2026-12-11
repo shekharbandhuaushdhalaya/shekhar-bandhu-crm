@@ -140,3 +140,9 @@ One primary action per screen region, one empty state, one table density, one
 header anatomy. Prefer deleting a control over restyling it. The rules that
 enforce the anatomy live in `admin-crm/scripts/ui-conformance.cjs`;
 `docs/UI_STANDARDS.md` describes the intent.
+
+
+## 2026-12-11 — Tablet product-catalogue density
+
+- The product catalogue now marks the size-variant detail column as secondary, so the shared DataTable hides it in the 768–1099 px tablet layout while retaining product name, type and row action.
+- Mobile behaviour and desktop columns are unchanged. This is a presentation-only change; variant data remains available in the product detail view.
