@@ -42,7 +42,7 @@ const NAV_GROUPS = APP_NAV_GROUPS.map(group => ({
 // Section headings rather than more pages: the rail stays one row per workspace,
 // and the headings give the column a rhythm instead of a long run of identical rows.
 const NAV_SECTIONS: { label: string; keys: string[] }[] = [
-  { label: 'Operations', keys: ['approvals', 'sales', 'inventory', 'purchasing'] },
+  { label: 'Operations', keys: ['approvals', 'sales', 'field', 'inventory', 'purchasing'] },
   { label: 'Analysis', keys: ['finance', 'insights'] },
   { label: 'Account', keys: ['settings'] },
 ];

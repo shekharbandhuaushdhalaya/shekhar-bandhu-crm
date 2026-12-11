@@ -33,7 +33,8 @@ export interface NavigationGroupMetadata {
 
 export const NAVIGATION_GROUPS: NavigationGroupMetadata[] = [
   { key: 'approvals', label: 'Approvals', icon: 'checkmark-done-outline', defaultPath: '/approval-centre', routePaths: ['/approval-centre'] },
-  { key: 'sales', label: 'Sales & CRM', icon: 'cart-outline', defaultPath: '/sales-workspace', routePaths: ['/sales-workspace', '/quotations', '/orders', '/invoices/sale', '/sales-returns', '/sales-intelligence', '/parties/customers', '/leads', '/contacts', '/doctors', '/medicalreps', '/mr-my-day', '/campaigns', '/queries', '/salescrm', '/pipeline'] },
+  { key: 'sales', label: 'Sell', icon: 'cart-outline', defaultPath: '/sales-workspace', routePaths: ['/sales-workspace', '/quotations', '/orders', '/invoices/sale', '/sales-returns', '/sales-intelligence', '/parties/customers', '/leads', '/contacts', '/salescrm', '/pipeline'] },
+  { key: 'field', label: 'Field', icon: 'briefcase-outline', defaultPath: '/medicalreps', routePaths: ['/medicalreps', '/mr-my-day', '/doctors', '/campaigns', '/queries'] },
   { key: 'inventory', label: 'Inventory', icon: 'cube-outline', defaultPath: '/inventories', routePaths: ['/inventories', '/products', '/inventory-reconciliation', '/inventorydispatch', '/incoming-qc', '/stockmovements', '/manufacturing', '/compliance'] },
   { key: 'purchasing', label: 'Purchasing', icon: 'bag-handle-outline', defaultPath: '/parties/vendors', routePaths: ['/parties/vendors', '/purchase-requisitions', '/purchase-orders', '/grn', '/invoices/purchase'] },
   { key: 'finance', label: 'Finance', icon: 'cash-outline', defaultPath: '/payments', routePaths: ['/payments', '/credit-notes', '/gst-returns', '/ageing'] },
@@ -56,13 +57,13 @@ export const APP_ROUTES: RouteMetadata[] = [
   { path: '/parties/customers', title: 'Customers', icon: 'people-outline', activeIcon: 'people', permission: 'customer:view', navigationGroup: 'sales', profiles: ['accounts'] },
   { path: '/leads', title: 'Leads', icon: 'git-branch-outline', activeIcon: 'git-branch', permission: 'contact:view', navigationGroup: 'sales' },
   { path: '/contacts', title: 'Contacts', icon: 'people-circle-outline', activeIcon: 'people-circle', permission: 'contact:view', navigationGroup: 'sales' },
-  { path: '/medicalreps', title: 'Medical Representatives', icon: 'briefcase-outline', activeIcon: 'briefcase', permission: 'mr:view', navigationGroup: 'sales' },
-  { path: '/mr-my-day', title: 'MR My Day', icon: 'today-outline', activeIcon: 'today', permission: 'mr:view', navigationGroup: 'sales', profiles: ['mr'] },
+  { path: '/medicalreps', title: 'Medical Representatives', icon: 'briefcase-outline', activeIcon: 'briefcase', permission: 'mr:view', navigationGroup: 'field' },
+  { path: '/mr-my-day', title: 'MR My Day', icon: 'today-outline', activeIcon: 'today', permission: 'mr:view', navigationGroup: 'field', profiles: ['mr'] },
   { path: '/mr/visits', title: 'MR Visits', icon: 'walk-outline', activeIcon: 'walk', permission: 'mr:visits', navigationGroup: 'sales', profiles: ['mr'] },
-  { path: '/doctors', title: 'Doctor Directory', icon: 'medkit-outline', activeIcon: 'medkit', permission: 'mr:view', navigationGroup: 'sales', profiles: ['mr'] },
+  { path: '/doctors', title: 'Doctor Directory', icon: 'medkit-outline', activeIcon: 'medkit', permission: 'mr:view', navigationGroup: 'field', profiles: ['mr'] },
   { path: '/factory', title: 'Factory Tasks', icon: 'construct-outline', activeIcon: 'construct', permission: 'manufacturing:view', navigationGroup: 'inventory', profiles: ['factory'] },
-  { path: '/campaigns', title: 'Campaigns', icon: 'megaphone-outline', activeIcon: 'megaphone', permission: 'campaign:view', navigationGroup: 'sales' },
-  { path: '/queries', title: 'Web Queries', icon: 'mail-outline', activeIcon: 'mail', permission: 'contact:view', navigationGroup: 'sales' },
+  { path: '/campaigns', title: 'Campaigns', icon: 'megaphone-outline', activeIcon: 'megaphone', permission: 'campaign:view', navigationGroup: 'field' },
+  { path: '/queries', title: 'Web Queries', icon: 'mail-outline', activeIcon: 'mail', permission: 'contact:view', navigationGroup: 'field' },
 
   // Inventory & Manufacturing
   { path: '/inventory-reconciliation', title: 'Inventory Reconciliation', icon: 'git-compare-outline', activeIcon: 'git-compare', permission: 'inventory:view', navigationGroup: 'inventory', profiles: ['accounts'] },
