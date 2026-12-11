@@ -111,7 +111,7 @@ and in which order to take it. Every number is reproducible from the repo.
 | Conformance deviations (non-baselined) | 0 | same |
 | Baselined `root-level-domain-screen` | 0 | same |
 | Baselined `off-scale-spacing` | 0 | same |
-| Inline style objects | 1,909 | `node scripts/ui-conformance.cjs` (`inline-style-object`) |
+| Inline style objects | 1,637 | `node scripts/ui-conformance.cjs` (`inline-style-object`) |
 | Hex literals outside the theme | 0 | `node scripts/ui-conformance.cjs` (`hard-coded-colour`) |
 | `any` occurrences | 934 | `grep -rc ": any" app features utils components` |
 | `ScrollView` screens / `FlatList` / `DataTable` | 68 / 4 / 17 | `grep -rl "<ScrollView"`, `<FlatList`, `DataTable` |
@@ -141,8 +141,17 @@ The rule that keeps this from regressing is `inline-style-object`: the count
 is ratcheted per file in `tests/ui-conformance-baseline.json`, so a new
 literal fails the suite while the backlog shrinks file by file.
 
-Still open, heaviest first: `PharmacopoeiaModal` (76), `ManufacturingModals`
-(73), `app/gst-returns` (65), `RawMaterialsTab` (65), `CoAModal` (63).
+Also done since: `app/gst-returns` (65), `RawMaterialsTab` (65),
+`DashboardMarketingAnalyticsTab` (109), `InventoryRow`, `CoAModal` (63, now one
+`CoaSection` shell and one `CoaTestRow`), `PharmacopoeiaModal` (73, now
+`WorkspaceTabs` + `FilterChip` instead of a private tab strip and chip row),
+`CustomerDetailModal` (60, now one `DetailSection` and one `LedgerRow`) and the
+stage advance dialog (73), which moved out of `ManufacturingModals` into
+`modals/StageActionModal.tsx` so the 841-line switchboard is a switchboard
+again. The manufacturing modals are at zero.
+
+Still open, heaviest first: `AddInvoiceModal` (purchase, 57), `app/salescrm`
+(56), `ProductFormulationStep` (54), `PaymentModals` (53), `MrVisitsTab` (46).
 
 Acceptance: identical rendered output, conformance count strictly lower, file
 under 1,000 lines.
