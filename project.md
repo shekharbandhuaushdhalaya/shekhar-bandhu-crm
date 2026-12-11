@@ -200,3 +200,10 @@ The checked-in font files are Inter 500/600/700, Manrope 500/600/700, and Noto S
 - Batched raw-material metadata and eligible manufacturing stock-lot reads during batch creation into one query per model for the complete BOM, replacing per-ingredient and per-material reads.
 - Preserved FEFO allocation, warehouse/QC/expiry filters, reserved-quantity availability, shortage handling and sequential transactional stock reservation saves. Duplicate BOM material lines reuse the same loaded documents so in-memory reservation changes are cumulative.
 - Linked production-plan reservation handoff remains unchanged. Added regression coverage for query counts, session propagation, FEFO ordering and empty BOMs.
+
+
+## Premium performance and efficiency — MR sample return re-entry read batching — 2026-12-11
+
+- Batched original inventory-entry, product, recall and manufacturing-batch reads across all sealed sample-return allocations, rather than issuing separate lookups per allocation.
+- Retained tenant-scoped models, transaction session, source-lot lineage and release eligibility checks, expiry/QC/market-release rules, and product+batch recall matching.
+- Reused live documents for sequential transactional stock, aggregate-product and ledger writes; no writes were parallelised. Regression coverage verifies query counts and batch release checks.
