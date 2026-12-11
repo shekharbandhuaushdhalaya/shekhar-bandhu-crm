@@ -10,7 +10,7 @@ const source = fs.readFileSync(
 
 describe('customer 360 read parallelisation', () => {
   test('loads outstanding invoices alongside independent customer activity reads', () => {
-    const route = source.match(/router\.get\('\/customers\/\:id\/360'[\s\S]*?\n\}\);/);
+    const route = source.match(/router\.get\('\/customers\/:id\/360'[\s\S]*?\n\}\);/);
     expect(route).not.toBeNull();
     expect(route[0]).toMatch(/const \[orders, challans, invoices, payments, visits, promises, openInvoices\] = await Promise\.all\(\[/);
     expect(route[0]).toMatch(/outstanding\(customer\._id\)/);
