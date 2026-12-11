@@ -332,3 +332,11 @@ The successful Project Quality run generated the tracked source inventory from 1
 - Preserved the exact completed-UTC-month windows, sale/finalization/cancellation filters, selected fields, box-quantity fallback rules, forecast coverage, moving-average calculations, reorder recommendations, backtest holdout windows and response structures.
 - Added a deferred-query regression test proving the invoice read starts before the product read resolves in both forecast paths. No writes, forecast assumptions or inventory recommendations were changed.
 - Exact-head CI remains the acceptance gate.
+
+
+## Premium performance and efficiency — doctor visibility-scope read parallelisation — 2026-12-11
+
+- After resolving the manager hierarchy, the doctor visibility helper now starts the reporting-MR lookup and the caller's own active-MR email fallback concurrently.
+- Preserved the administrator bypass, hierarchy traversal, reporting-line filter, explicit MR-ID precedence, normalized email matching, and final visible-MR union.
+- Added focused tests for concurrent start, explicit MR identity precedence, and administrator no-query behaviour. This is a read-only access-scope optimisation; the resulting visible-MR set and authorization decisions are unchanged.
+- Exact-head CI is the acceptance gate.
