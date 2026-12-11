@@ -5,7 +5,9 @@ import { AppText as Text } from '../../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { PageHeader } from '../../../components/PageHeader';
 import { EmptyState, StatusPill, WorkspaceError, WorkspaceLoading } from '../../../components/WorkspacePrimitives';
-import { api, BatchProduction, ManufacturingStage } from '../../../utils/api';
+import { api, BatchProduction, ManufacturingStage, createMutationKey } from '../../../utils/api';
+import { isRetryableWrite, offlineQueue } from '../../../utils/offlineQueue';
+import { useOfflineWrites } from '../../../utils/useOfflineWrites';
 import { useAuth } from '../../../utils/auth';
 import { usePermission } from '../../../utils/permissions';
 import { useConfirm } from '../../../utils/ConfirmContext';
@@ -28,6 +30,7 @@ export default function FactoryBatch() {
   const { user } = useAuth();
   const { can } = usePermission();
   const { confirm } = useConfirm();
+  const { pending, sync } = useOfflineWrites();
   const { showToast } = useToast();
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
@@ -80,6 +83,23 @@ export default function FactoryBatch() {
           showToast(`${stage.name} completed`, 'success');
           await load(true);
         } catch (e: any) {
+          if (isRetryableWrite(e)) {
+            try {
+              await offlineQueue.enqueue({
+                label: `${stage.name} · ${batch?.batchNo || 'batch'}`,
+                path: `/batch-productions/${id}/stage/${index}`,
+                method: 'PATCH',
+                body: { status: 'completed', completedBy: user?.name || '' },
+                idempotencyKey: createMutationKey(`batch-stage-${id}-${index}`),
+              });
+              showToast('No signal — stage completion queued on this device.', 'warning');
+              await load(true);
+              return;
+            } catch (queueError: any) {
+              showToast(queueError?.message || 'Could not queue the stage completion.', 'error');
+              return;
+            }
+          }
           showToast(e?.message || 'Could not complete the stage.', 'error');
         } finally {
           setSavingIndex(null);
@@ -121,6 +141,22 @@ export default function FactoryBatch() {
         contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={colors.primary} />}
       >
+        {pending.length ? (
+          <View style={styles.queueBanner}>
+            <Text style={styles.queueText}>
+              {pending.length} stage update{pending.length === 1 ? '' : 's'} waiting to sync
+            </Text>
+            <TouchableOpacity
+              onPress={() => void sync()}
+              accessibilityRole="button"
+              accessibilityLabel="Sync queued stage updates now"
+              style={styles.queueAction}
+            >
+              <Text style={styles.queueActionLabel}>Sync now</Text>
+            </TouchableOpacity>
+          </View>
+        ) : null}
+
         <View style={styles.summary}>
           <Text style={styles.product}>{typeof batch.productId === 'object' && batch.productId ? batch.productId.name : 'Unassigned product'}</Text>
           <View style={styles.summaryRow}>
@@ -172,6 +208,18 @@ export default function FactoryBatch() {
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
   content: { padding: Spacing.lg, gap: Spacing.md, paddingBottom: Spacing.xl },
+  queueBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: Spacing.sm,
+    padding: Spacing.sm,
+    borderRadius: Radius.md,
+    backgroundColor: colors.warningLight,
+  },
+  queueText: { ...Typography.bodySm, color: colors.text.secondary, flex: 1 },
+  queueAction: { minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.sm },
+  queueActionLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.warning },
   summary: {
     backgroundColor: colors.bg.card,
     borderRadius: Radius.md,
