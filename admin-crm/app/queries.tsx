@@ -5,7 +5,7 @@ import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { View, ScrollView, StyleSheet, RefreshControl, Image, Modal, ActivityIndicator, Platform, Linking } from 'react-native';
+import { View, FlatList, StyleSheet, RefreshControl, Image, Modal, ActivityIndicator, Platform, Linking } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Shadows, Typography } from '../constants/theme';
 import { api, ProductQuery, getImageUrl } from '../utils/api';
@@ -190,15 +190,16 @@ export default function QueriesScreen() {
       />
 
       {/* Query List */}
-      <ScrollView
+      <FlatList
         style={{ flex: 1 }}
         contentContainerStyle={{ padding: Spacing.lg, gap: Spacing.md }}
+        data={filteredQueries}
+        keyExtractor={(item) => item._id}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
-        scrollEventThrottle={300}
-        onScroll={({ nativeEvent }) => { const { layoutMeasurement, contentOffset, contentSize } = nativeEvent; if (layoutMeasurement.height + contentOffset.y >= contentSize.height - 220) handleLoadMore(); }}
-      >
-        {filteredQueries.map(q => (
-          <View key={q._id} style={[styles.queryCard, { borderLeftColor: getStatusColor(q.status), borderLeftWidth: 4 }]}>
+        onEndReached={handleLoadMore}
+        onEndReachedThreshold={0.4}
+        renderItem={({ item: q }) => (
+          <View style={[styles.queryCard, { borderLeftColor: getStatusColor(q.status), borderLeftWidth: 4 }]}>
             {/* Header info */}
             <View style={styles.cardHeader}>
               <View style={{ flex: 1 }}>
@@ -290,18 +291,28 @@ export default function QueriesScreen() {
               )}
             </View>
           </View>
-        ))}
-
-        {loading && queries.length === 0 ? <View style={{ padding: 24, alignItems: 'center' }}><ActivityIndicator color={colors.primary} /><Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: Spacing.sm }}>Loading queries…</Text></View> : null}
-        {loadingMore ? <View style={{ padding: 14, alignItems: 'center' }}><ActivityIndicator size="small" color={colors.primary} /><Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 6 }}>Loading more queries…</Text></View> : null}
-        {!loading && filteredQueries.length === 0 && (
-          <EmptyState title={<>No Queries Found</>} message={<>
+        )}
+        ListFooterComponent={loadingMore ? (
+          <View style={{ padding: 14, alignItems: 'center' }}>
+            <ActivityIndicator size="small" color={colors.primary} />
+            <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 6 }}>Loading more queries…</Text>
+          </View>
+        ) : null}
+        ListEmptyComponent={
+          loading && queries.length === 0 ? (
+            <View style={{ padding: 24, alignItems: 'center' }}>
+              <ActivityIndicator color={colors.primary} />
+              <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: Spacing.sm }}>Loading queries…</Text>
+            </View>
+          ) : (
+  <EmptyState title={<>No Queries Found</>} message={<>
               {activeTab === 'all' 
                 ? 'No inquiries have been submitted yet.' 
                 : `No queries with status "${activeTab}" found.`}
             </>} />
-        )}
-      </ScrollView>
+          )
+        }
+      />
 
       {/* Image Overlay Modal */}
       <Modal visible={!!selectedImage} transparent animationType="fade" onRequestClose={() => setSelectedImage(null)}>
