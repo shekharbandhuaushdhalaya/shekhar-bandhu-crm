@@ -300,3 +300,11 @@ The successful Project Quality run generated the tracked source inventory from 1
 - Preserved MR scoping, active/validity filters, excluded draft/cancelled orders, promoted-product call counts, order counts, sales totals and achievement calculations.
 - Added static regression tests to protect both route query groupings and their key filters.
 - Exact-head CI remains the acceptance gate.
+
+### Batch 8 — Customer 360 outstanding-invoice read parallelisation — 2026-12-11
+
+- The customer 360 endpoint now loads the outstanding-invoice balance set concurrently with its independent order, challan, invoice, payment, visit and payment-promise activity reads after the customer existence check.
+- Preserved the existing customer-scoped outstanding-invoice filter, selected fields, balance calculation, credit-health scoring and response shape.
+- Added a regression test that protects the parallel query grouping and outstanding-invoice dependency.
+- Also updated the BMR verification route test fixture to return the bulk PharmacopoeiaEntry.find result introduced in the prior optimisation; no production BMR behaviour was changed in this test-only correction.
+- Exact-head CI remains the acceptance gate.
