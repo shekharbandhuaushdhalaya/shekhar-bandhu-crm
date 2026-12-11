@@ -292,4 +292,11 @@ The successful Project Quality run generated the tracked source inventory from 1
 - Historical snapshot selection, snapshot visibility redaction, batch yield calculations, summaries, timeline, filters and response fields are unchanged.
 - Extended the manufacturing analytics integration test to assert each valuation source is read once with its original positive-stock filter.
 - Exact-head CI remains the acceptance gate.
-\n### Batch 7 — MR field-intelligence independent-read parallelisation — 2026-12-11\n\n- The MR coverage endpoint now loads active assignment and non-cancelled visit evidence concurrently; the coverage matching and priority calculations are unchanged.\n- The focus-products endpoint now loads active focus-product definitions, monthly visit evidence and monthly eligible-order evidence concurrently, sharing one month-start boundary.\n- Preserved MR scoping, active/validity filters, excluded draft/cancelled orders, promoted-product call counts, order counts, sales totals and achievement calculations.\n- Added static regression tests to protect both route query groupings and their key filters.\n- Exact-head CI remains the acceptance gate.\n
+
+### Batch 7 — MR field-intelligence independent-read parallelisation — 2026-12-11
+
+- The MR coverage endpoint now loads active assignment and non-cancelled visit evidence concurrently; the coverage matching and priority calculations are unchanged.
+- The focus-products endpoint now loads active focus-product definitions, monthly visit evidence and monthly eligible-order evidence concurrently, sharing one month-start boundary.
+- Preserved MR scoping, active/validity filters, excluded draft/cancelled orders, promoted-product call counts, order counts, sales totals and achievement calculations.
+- Added static regression tests to protect both route query groupings and their key filters.
+- Exact-head CI remains the acceptance gate.
