@@ -280,6 +280,29 @@ describe('Material Requirements Planning (MRP) Engine & Endpoints', () => {
     });
   });
 
+    test('1e. Skips the bulk lot query when no raw materials exist', async () => {
+      Product.find.mockReturnValue({
+        select: jest.fn().mockReturnValue({
+          lean: jest.fn().mockResolvedValue([])
+        })
+      });
+      Invoice.find.mockReturnValue({
+        select: jest.fn().mockReturnValue({
+          lean: jest.fn().mockResolvedValue([])
+        })
+      });
+      RawMaterial.find.mockReturnValue({
+        lean: jest.fn().mockResolvedValue([])
+      });
+
+      const res = await request(app).get('/api/analytics/material-requirements-plan');
+
+      expect(res.status).toBe(200);
+      expect(res.body.suggestions).toEqual([]);
+      expect(RawMaterialEntry.find).not.toHaveBeenCalled();
+    });
+  });
+
   describe('2. POST /api/analytics/material-requirements-plan/create-production-plans', () => {
     test('2a. Generates draft ProductionPlan documents for specified shortfall products', async () => {
       Product.find.mockReturnValue({
