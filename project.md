@@ -271,3 +271,11 @@ The checked-in font files are Inter 500/600/700, Manrope 500/600/700, and Noto S
 - Preserved customer scope, invoice status/type filters, selected fields, balance calculations, credit-health scoring and response shape.
 - Added `customer360ReadParallelism.test.js` to protect the concurrent read grouping.
 - Corrected `bmrVerificationGate.test.js` fixtures to model the bulk PharmacopoeiaEntry.find read; production behaviour unchanged by this test-only correction.
+
+
+### Premium performance and efficiency — doctor matrix independent-read parallelisation — 2026-12-11
+
+- The doctor classification/compliance matrix now resolves the caller's visible-MR hierarchy once, then loads the scoped doctor list and current-month visit evidence concurrently.
+- Removed the duplicate hierarchy traversal previously performed between the doctor and visit reads. The same visible-MR set scopes both collections for non-admin users; explicit MR filters outside that scope still return 403.
+- Preserved active/approval/category filters, populated MR fields, current-month boundaries, doctor-ID-first/name-fallback visit matching, category visit targets, compliance percentages and response fields.
+- Added integration coverage for category targets, visit aggregation and response compliance values. Exact-head CI is the acceptance gate for this change.
