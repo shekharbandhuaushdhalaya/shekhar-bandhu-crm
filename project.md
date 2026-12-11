@@ -146,5 +146,13 @@ The checked-in font files are Inter 500/600/700, Manrope 500/600/700, and Noto S
 - Preserved the active recipe preference (`isDefault` descending, then `updatedAt` descending), ingredient validation, packaging classification, formulation scaling, pinned BOM snapshots, target manufacturing warehouse, approved-QC filter, strictly future expiry requirement, and available-quantity calculation (`qty - reservedQty`, floored at zero).
 - The bulk loader uses the supplied Mongoose models, retaining their tenant query middleware. It performs no writes and does not alter the separate transactional FEFO reservation/approval path.
 - Added service-level regression tests asserting one query per model for recipe, product, material and stock reads; duplicate product IDs are deduplicated, preferred recipe selection is retained, and an empty product set performs no reads.
-- The static route query inventory currently scans `server/routes/**` rather than helper services, so it will need a scope update before its totals can accurately include the new service-level queries. Do not interpret the current inventory totals as a complete repository-wide query count.
+- The static query inventory now scans both `server/routes/**` and `server/services/**`, so helper-service reads are included. It remains a static inventory of awaited `Model.find()` calls, not a complete runtime query trace.
 - Exact-head CI for this batch is running; no passing result is claimed until all required workflows complete on the exact commit.
+
+
+## Premium performance and efficiency — service-aware query inventory — 2026-12-11
+
+- Expanded the static awaited-query inventory to scan both `server/routes/**` and `server/services/**`. Report paths are now relative to the server root, making service-level query call sites visible alongside route-level reads.
+- Added Jest coverage for scanning a service source file and for the expanded report scope.
+- The next successful Project Quality run will regenerate `docs/PERFORMANCE_QUERY_INVENTORY.md` with updated totals; no new totals are claimed before that exact-head run.
+- This static inventory remains limited to awaited `Model.find()` call sites and supported loop patterns. It is not a runtime query trace and does not include all Mongoose query APIs.
