@@ -222,3 +222,10 @@ The checked-in font files are Inter 500/600/700, Manrope 500/600/700, and Noto S
 - Replaced per-reservation raw-material lot reads during linked-plan batch creation with one tenant-scoped query for the deduplicated reservation-entry IDs, retaining the active transaction session.
 - Preserved all lot identity, warehouse, QC, quantity, reserved-balance and expiry checks; missing or ineligible lots continue to block creation.
 - Kept reservation handoff and all transactional writes unchanged and sequential. Added regression coverage for the bulk query and removal of per-lot `findById` calls.
+
+
+## Premium performance and efficiency — sales-order fulfillment product/history read batching — 2026-12-11
+
+- Batched product metadata and finalized/posted challan history reads across all requested fulfillment lines rather than repeating one product lookup and one history query per line.
+- Reused product records and precomputed physical/billable/free fulfillment totals by product while preserving the existing line-level stock-lot selection, FEFO and billing allocation behaviour.
+- Warehouse lot reads, market-release checks and all fulfillment writes remain unchanged. Added query-count and aggregation regression tests.
