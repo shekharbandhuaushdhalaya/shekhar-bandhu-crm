@@ -59,3 +59,29 @@ test('the initial workspace shell renders without waiting for custom fonts', () 
   assert.match(appText, /Font\.isLoaded\(resolvedFamily\)/);
   assert.match(appText, /system-ui/);
 });
+
+
+test('web uses generated WOFF2 font subsets while native retains TTF assets', () => {
+  const webFonts = read('constants/fontAssets.web.ts');
+  const nativeFonts = read('constants/fontAssets.ts');
+  const metro = read('metro.config.js');
+  const generator = read('scripts/generate-web-fonts.py');
+  const pkg = JSON.parse(read('package.json'));
+
+  assert.match(layout, /useFonts\(FONT_ASSETS\)/);
+  assert.match(webFonts, /assets\/fonts-web\/Inter_500\.woff2/);
+  assert.match(webFonts, /assets\/fonts-web\/NotoSansDevanagari_Regular\.woff2/);
+  assert.match(webFonts, /FontDisplay\.SWAP/);
+  assert.doesNotMatch(webFonts, /\.ttf/);
+  assert.match(nativeFonts, /Inter_500\.ttf/);
+  assert.match(nativeFonts, /NotoSansDevanagari_Regular\.ttf/);
+  assert.doesNotMatch(nativeFonts, /\.woff2/);
+  assert.match(metro, /assetExts\.push\('woff2'\)/);
+  assert.match(pkg.scripts.build, /generate-web-fonts\.py.*expo export/);
+  assert.match(generator, /0x0900, 0x097F/);
+  assert.match(generator, /0x1CD0, 0x1CFF/);
+  assert.match(generator, /0xA8E0, 0xA8FF/);
+  assert.match(generator, /layout_features = \["\*"\]/);
+  assert.match(generator, /failed the Devanagari glyph coverage check/);
+  assert.match(appText, /NotoSansDevanagari_400, system-ui/);
+});

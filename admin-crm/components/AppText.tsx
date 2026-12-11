@@ -15,8 +15,15 @@ export function fontForStyle(style: TextStyle) {
     resolvedFamily = `${heading ? 'Manrope' : 'Inter'}_${matched}`;
   }
   const isBundledFace = /^(?:Inter|Manrope|NotoSansDevanagari)_/.test(resolvedFamily);
-  if (!isBundledFace || Font.isLoaded(resolvedFamily)) return resolvedFamily;
-  return Platform.OS === 'web' ? 'system-ui' : undefined;
+  if (!isBundledFace) return resolvedFamily;
+  if (!Font.isLoaded(resolvedFamily)) {
+    return Platform.OS === 'web' ? 'system-ui, NotoSansDevanagari_400' : undefined;
+  }
+  // Inter and Manrope do not contain Devanagari; keep Noto as a glyph fallback in web.
+  if (Platform.OS === 'web' && /^(?:Inter|Manrope)_/.test(resolvedFamily)) {
+    return `${resolvedFamily}, NotoSansDevanagari_400, system-ui`;
+  }
+  return resolvedFamily;
 }
 
 export const AppText = forwardRef<NativeText, TextProps>(function AppText({ style, ...props }, ref) {
