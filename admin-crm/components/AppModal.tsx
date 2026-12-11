@@ -92,8 +92,39 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   footerButtonText: { ...Typography.bodySm, fontWeight: '600' },
 });
 
-function PanelWrapper({ enabled, panelStyle, children }: { enabled: boolean; panelStyle: ViewStyle; children: ReactNode }) {
-  const panel = <View style={panelStyle} accessibilityViewIsModal={true}>{children}</View>;
+// Keyboard users used to stay on the page behind the dialog: Tab walked the
+// screen underneath and closing dropped focus at the top of the document.
+function useModalFocus(visible: boolean) {
+  const panelRef = useRef<unknown>(null);
+  useEffect(() => {
+    if (!visible || Platform.OS !== 'web' || typeof document === 'undefined') return;
+    const node = panelRef.current as HTMLElement | null;
+    if (!node) return;
+    const previous = document.activeElement as HTMLElement | null;
+    const focusable = () => Array.from(node.querySelectorAll<HTMLElement>('input, textarea, select, button, [tabindex]:not([tabindex="-1"])'))
+      .filter(el => !el.hasAttribute('disabled') && el.offsetParent !== null);
+    focusable()[0]?.focus();
+    const trapTab = (event: KeyboardEvent) => {
+      if (event.key !== 'Tab') return;
+      const items = focusable();
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    };
+    node.addEventListener('keydown', trapTab);
+    return () => {
+      node.removeEventListener('keydown', trapTab);
+      previous?.focus?.();
+    };
+  }, [visible]);
+  return panelRef;
+}
+
+function PanelWrapper({ enabled, panelStyle, children, visible }: { enabled: boolean; panelStyle: ViewStyle; children: ReactNode; visible: boolean }) {
+  const panelRef = useModalFocus(visible);
+  const panel = <View ref={panelRef as never} style={panelStyle} accessibilityViewIsModal={true}>{children}</View>;
   if (!enabled) return panel;
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ width: '100%', alignItems: 'center' }}>
@@ -182,7 +213,7 @@ export function AppModal({
       <View style={[styles.overlay, isNarrow && styles.mobileOverlay]}>
         <Pressable style={StyleSheet.absoluteFillObject} onPress={handleClose}
           disabled={!dismissOnBackdrop || loading} accessibilityRole="button" accessibilityLabel="Dismiss dialog" />
-        <PanelWrapper enabled={keyboardAvoiding} panelStyle={panelStyle}>
+        <PanelWrapper enabled={keyboardAvoiding} panelStyle={panelStyle} visible={visible}>
           <View style={styles.header}>
             <View style={styles.heading}>
               <AppText accessibilityRole="header" style={styles.title}>{title}</AppText>
