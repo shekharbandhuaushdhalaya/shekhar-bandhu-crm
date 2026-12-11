@@ -165,3 +165,10 @@ The checked-in font files are Inter 500/600/700, Manrope 500/600/700, and Noto S
 - Preserved approved-QC and unexpired-lot filters, reserved-quantity subtraction, packaging classification, ingredient calculations, missing-material skipping, response fields and shortage/sufficiency semantics. Read data is lean because this path performs no writes.
 - Added focused service tests for deduplication, one-query-per-model behaviour, warehouse scoping, reserved stock subtraction and empty ingredients. Transactional batch creation and FEFO reservation writes are deliberately unchanged.
 - The change is pending exact-head CI; it is not counted complete until the focused tests and full CI pass.
+
+
+## Premium performance and efficiency — batch backward-trace read batching — 2026-12-11
+
+- Batched backward-trace raw-material entry and material metadata reads into one query per model for the consumed ingredient set.
+- Preserved explicit lot-reference authority, broken-link and mismatch warnings, unique-only legacy lot resolution, ambiguity handling, and tenant-scoped model middleware.
+- Forward trace and all inventory/manufacturing writes are unchanged. Added service-level query-count and legacy-resolution tests.
