@@ -235,3 +235,13 @@ The successful Project Quality run generated the tracked source inventory from 1
 - Preserved sealed-condition, complete-lineage, expiry, packing, warehouse, QC, market-release, recall and manufacturing-batch release checks. Missing or mismatched source lots still block re-entry.
 - Stock-entry, product aggregate and stock-ledger writes remain sequential and transactional. Repeated references reuse the same loaded documents so in-memory quantity changes accumulate.
 - Added regression assertions for one bulk read per model and batched manufacturing release verification. Exact-head CI remains the acceptance gate.
+
+
+## Batch 5 — MR sample issuance read batching — 2026-12-11
+
+- Replaced per-request-line product and warehouse-lot reads with one tenant-scoped product query and one tenant-scoped inventory-lot query for all requested product/batch scopes.
+- Existing MR field bags are preloaded in one product+batch-scoped query for eligible source lots. Batch labels remain paired with product IDs so identical labels on different products cannot cross-link.
+- Reused live product, inventory-entry and field-bag documents across repeated request lines. Later lines therefore see earlier in-transaction stock deductions and bag-quantity/lineage changes.
+- Preserved each request line's expiry cutoff, FEFO order, approved-QC and market-release gates, non-empty batch requirement, aggregate product-stock guard, source-lot lineage, weighted cost calculation, sequential saves and stock-ledger writes in the existing transaction.
+- Added focused tests for one-query batching, duplicate-line accumulation, batch isolation, and avoiding a field-bag read when no eligible lot exists. Writes remain deliberately sequential; this is a read-path optimisation.
+- Exact-head CI is the acceptance gate for this batch.
