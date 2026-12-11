@@ -1,10 +1,16 @@
 const express = require('express');
 const request = require('supertest');
 
-jest.mock('../middleware/authorize', () => ({
+jest.mock('../middleware/authorize', () => {
+  // Suites stub only the pieces they need; alias the OR-helper so the
+  // batch stage route registers without a dedicated stub.
+  const mod = ({
   authorize: () => (req, res, next) => { req.user = { role: 'store', firmRole: 'store' }; next(); },
   getRolePermissions: jest.fn(),
-}));
+});
+  mod.authorizeAny = mod.authorize;
+  return mod;
+});
 
 jest.mock('../routes/inventory/inventory-entries', () => {
   const actual = jest.requireActual('../routes/inventory/inventory-entries');

@@ -13,7 +13,7 @@ const Product = require('../../models/Product');
 const Warehouse = require('../../models/Warehouse');
 const InventoryEntry = require('../../models/InventoryEntry');
 const StockLedger = require('../../models/StockLedger');
-const { authorize, getRolePermissions } = require('../../middleware/authorize');
+const { authorize, authorizeAny, getRolePermissions } = require('../../middleware/authorize');
 const { hasPermission } = require('../../utils/permissions');
 const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
@@ -1100,7 +1100,7 @@ router.patch('/:id/approve-bmr', authorize('manufacturing:approveBmr'), idempote
 });
 
 // PATCH /api/batch-productions/:id/stage/:stageIndex — Advance a manufacturing stage
-router.patch('/:id/stage/:stageIndex', authorize('manufacturing:edit'), validate(schemas.batchStageUpdateSchema), idempotency, async (req, res) => {
+router.patch('/:id/stage/:stageIndex', authorizeAny('manufacturing:edit', 'manufacturing:complete'), validate(schemas.batchStageUpdateSchema), idempotency, async (req, res) => {
   try {
     const { status, notes, completedBy } = req.body;
     const stageIndex = parseInt(req.params.stageIndex, 10);

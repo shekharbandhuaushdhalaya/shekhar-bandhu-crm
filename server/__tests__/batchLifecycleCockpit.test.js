@@ -1,10 +1,16 @@
 const express = require('express');
 const request = require('supertest');
 
-jest.mock('../middleware/authorize', () => ({
+jest.mock('../middleware/authorize', () => {
+  // Suites stub only the pieces they need; alias the OR-helper so the
+  // batch stage route registers without a dedicated stub.
+  const mod = ({
   authorize: () => (req, res, next) => { req.user = { id: 'user-1', role: 'admin', firmRole: 'admin', firmId: 'firm-1' }; next(); },
   getRolePermissions: jest.fn().mockResolvedValue(['*'])
-}));
+});
+  mod.authorizeAny = mod.authorize;
+  return mod;
+});
 jest.mock('../models/BatchProduction');
 jest.mock('../models/ProductQualitySpecification');
 jest.mock('../models/LineClearance');

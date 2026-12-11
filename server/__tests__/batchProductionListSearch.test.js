@@ -2,12 +2,18 @@ const express = require('express');
 const request = require('supertest');
 
 jest.mock('../models/BatchProduction');
-jest.mock('../middleware/authorize', () => ({
+jest.mock('../middleware/authorize', () => {
+  // Suites stub only the pieces they need; alias the OR-helper so the
+  // batch stage route registers without a dedicated stub.
+  const mod = ({
   authorize: () => (req, res, next) => {
     req.user = { id: '507f1f77bcf86cd799439011', role: 'admin', firmId: '507f1f77bcf86cd799439012' };
     next();
   }
-}));
+});
+  mod.authorizeAny = mod.authorize;
+  return mod;
+});
 
 const BatchProduction = require('../models/BatchProduction');
 const router = require('../routes/manufacturing/batchProductions');

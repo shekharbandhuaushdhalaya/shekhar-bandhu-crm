@@ -715,7 +715,7 @@ const mrAssignmentSchema = mrAssignmentUpdateSchema.extend({
 
 const mrVisitSchema = z.object({
   doctorId: objectId.optional().nullable(),
-  doctorRefModel: z.enum(['Contact', 'Customer']).optional().default('Contact'),
+  doctorRefModel: z.enum(['Contact', 'Customer', 'Doctor']).optional().default('Contact'),
   doctorName: z.string().min(1),
   clinic: z.string().default(''),
   clinicName: z.string().optional().default(''),
