@@ -27,9 +27,17 @@ router.get('/', authorize('invoice:view'), async (req, res) => {
       { invoiceNo: { $regex: escapeRegex(search), $options: 'i' } },
     ];
     const paginationRequested = req.query.page !== undefined || req.query.limit !== undefined;
-    const pagination = paginationRequested
-      ? parsePagination(req.query, { defaultLimit: 50, maxLimit: 500 })
-      : null;
+    let pagination = null;
+    if (paginationRequested) {
+      try {
+        pagination = parsePagination(req.query, { defaultLimit: 50, maxLimit: 500 });
+      } catch (error) {
+        if (error && error.code === 'INVALID_PAGINATION') {
+          return res.status(400).json({ error: error.message, code: error.code, field: error.field });
+        }
+        throw error;
+      }
+    }
     const query = DebitNote.find(filter).sort({ date: -1 });
     if (!paginationRequested) return res.json(await query.lean());
     const [items, total] = await Promise.all([
