@@ -36,6 +36,7 @@ try {
     'utils/dashboardFinancialSummary.ts',
     'utils/avatar.ts',
     'utils/api.ts',
+    'utils/invoiceMath.ts',
     'utils/socket.ts',
     'utils/format.ts',
     'utils/lookup.ts',
@@ -88,7 +89,8 @@ try {
       'tests/lookup.test.cjs',
       'tests/workspaceProfile.test.cjs',
       'tests/offlineQueue.test.cjs',
-      'tests/apiRegistry.test.cjs'
+      'tests/apiRegistry.test.cjs',
+      'tests/invoiceMath.test.cjs'
     ]);
   }
 } finally {

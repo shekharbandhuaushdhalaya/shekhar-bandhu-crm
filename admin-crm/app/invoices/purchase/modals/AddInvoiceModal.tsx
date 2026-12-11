@@ -1,3 +1,5 @@
+import { InvoiceTotals } from '../../../../components/InvoiceTotals';
+import { addCharges, invoiceTotals, isGstActive as isGstMode, lineAmounts, sumLines } from '../../../../utils/invoiceMath';
 import { formatNumber } from '../../../../utils/format';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
 import { AppTextInput as TextInput } from '../../../../components/AppTextInput';
@@ -387,51 +389,22 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
   const isIntraState = stateCheck === 'uttar pradesh' || stateCheck === 'up';
 
   // Calculations
-  let itemsBaseTotal = 0;
-  let totalGstAmount = 0;
-  rows.forEach(r => {
-    const qty = parseFloat(r.boxes) || 0;
-    const rate = parseFloat(r.rate) || 0;
-    const gstRate = (mode === 'regular' || (mode as string) === 'pakka') ? (r.gstRate || 0) : 0;
-    const itemBase = qty * rate;
-    const itemGst = itemBase * (gstRate / 100);
-    itemsBaseTotal += itemBase;
-    totalGstAmount += itemGst;
-  });
+  const isGstActive = isGstMode(mode);
+  const lineTotals = rows.map(r => lineAmounts({
+    qtyPcs: parseFloat(r.boxes) || 0,
+    rate: parseFloat(r.rate) || 0,
+    gstRate: r.gstRate,
+  }, isGstActive));
 
-  let totalBase = itemsBaseTotal;
-
+  const itemsBaseTotal = lineTotals.reduce((sum, line) => sum + line.base, 0);
   const freightVal = parseFloat(freightAmount) || 0;
   const cartageVal = parseFloat(cartageAmount) || 0;
-  const isGstActive = (mode === 'regular' || (mode as string) === 'pakka');
 
-  if (freightVal > 0) {
-    totalBase += freightVal;
-    if (isGstActive) {
-      totalGstAmount += (freightVal * 18) / 100;
-    }
-  }
-  if (cartageVal > 0) {
-    totalBase += cartageVal;
-    if (isGstActive) {
-      totalGstAmount += (cartageVal * 18) / 100;
-    }
-  }
-
-  let computedCGST = 0;
-  let computedSGST = 0;
-  let computedIGST = 0;
-
-  if (isIntraState) {
-    computedCGST = totalGstAmount / 2;
-    computedSGST = totalGstAmount / 2;
-  } else {
-    computedIGST = totalGstAmount;
-  }
-
-  const rawTotal = totalBase + totalGstAmount;
-  const computedTotal = Math.round(rawTotal);
-  const roundOff = computedTotal - rawTotal;
+  const summed = addCharges(sumLines(lineTotals), { freight: freightVal, cartage: cartageVal }, isGstActive);
+  const totalBase = summed.base;
+  const totalGstAmount = summed.tax;
+  const { cgst: computedCGST, sgst: computedSGST, igst: computedIGST, rawTotal, total: computedTotal, roundOff } =
+    invoiceTotals(totalBase, totalGstAmount, isIntraState);
 
   const handleSave = async () => {
     if (!supplierName.trim()) {
@@ -1108,50 +1081,27 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
       {totalBase > 0 && (
         <View style={styles.gstCalculationPreview}>
           <Text style={styles.previewTitle}>Invoice Summary:</Text>
-           <View style={styles.previewRow}>
-             <Text style={styles.previewLabel}>Items Base Total:</Text>
-             <Text style={styles.previewValue}>₹{formatNumber(itemsBaseTotal, { minDecimals: 2, maxDecimals: 2 })}</Text>
-           </View>
-           {freightVal > 0 && (
-             <View style={styles.previewRow}>
-               <Text style={styles.previewLabel}>Vendor Freight Added:</Text>
-               <Text style={styles.previewValue}>₹{formatNumber(freightVal, { minDecimals: 2, maxDecimals: 2 })}</Text>
-             </View>
-           )}
-           {cartageVal > 0 && (
-             <View style={styles.previewRow}>
-               <Text style={styles.previewLabel}>Vendor Cartage Added:</Text>
-               <Text style={styles.previewValue}>₹{formatNumber(cartageVal, { minDecimals: 2, maxDecimals: 2 })}</Text>
-             </View>
-           )}
-           {totalGstAmount > 0 && (
-             <>
-               {isIntraState ? (
-                 <>
-                   <View style={styles.previewRow}>
-                     <Text style={styles.previewLabel}>CGST (State Intra):</Text>
-                     <Text style={styles.previewValue}>₹{formatNumber(computedCGST, { minDecimals: 2, maxDecimals: 2 })}</Text>
-                   </View>
-                   <View style={styles.previewRow}>
-                     <Text style={styles.previewLabel}>SGST (State Intra):</Text>
-                     <Text style={styles.previewValue}>₹{formatNumber(computedSGST, { minDecimals: 2, maxDecimals: 2 })}</Text>
-                   </View>
-                 </>
-               ) : (
-                 <View style={styles.previewRow}>
-                   <Text style={styles.previewLabel}>IGST (Inter State):</Text>
-                   <Text style={styles.previewValue}>₹{formatNumber(computedIGST, { minDecimals: 2, maxDecimals: 2 })}</Text>
-                 </View>
-               )}
-             </>
-           )}
-           <View style={styles.previewDivider} />
-           <View style={styles.previewRow}>
-             <Text style={[styles.previewLabel, { fontWeight: '600' }]}>Grand Total:</Text>
-             <Text style={[styles.previewValue, { fontWeight: '600', color: colors.success }]}>
-               ₹{formatNumber(computedTotal, { minDecimals: 2, maxDecimals: 2 })}
-             </Text>
-           </View>
+          <InvoiceTotals
+            rows={[
+              { label: 'Items Base Total', value: `₹${formatNumber(itemsBaseTotal, { minDecimals: 2, maxDecimals: 2 })}` },
+              ...(freightVal > 0
+                ? [{ label: 'Vendor Freight Added', value: `₹${formatNumber(freightVal, { minDecimals: 2, maxDecimals: 2 })}` }]
+                : []),
+              ...(cartageVal > 0
+                ? [{ label: 'Vendor Cartage Added', value: `₹${formatNumber(cartageVal, { minDecimals: 2, maxDecimals: 2 })}` }]
+                : []),
+              ...(totalGstAmount > 0
+                ? isIntraState
+                  ? [
+                      { label: 'CGST (State Intra)', value: `₹${formatNumber(computedCGST, { minDecimals: 2, maxDecimals: 2 })}`, tone: 'muted' as const },
+                      { label: 'SGST (State Intra)', value: `₹${formatNumber(computedSGST, { minDecimals: 2, maxDecimals: 2 })}`, tone: 'muted' as const },
+                    ]
+                  : [{ label: 'IGST (Inter State)', value: `₹${formatNumber(computedIGST, { minDecimals: 2, maxDecimals: 2 })}`, tone: 'muted' as const }]
+                : []),
+            ]}
+            totalLabel="Grand Total"
+            totalValue={`₹${formatNumber(computedTotal, { minDecimals: 2, maxDecimals: 2 })}`}
+          />
         </View>
       )}
 

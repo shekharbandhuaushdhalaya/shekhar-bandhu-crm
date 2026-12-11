@@ -1,4 +1,6 @@
 import { formatNumber } from '../../../../utils/format';
+import { invoiceTotals, isIntraStateSupply, lineAmounts, sumLines } from '../../../../utils/invoiceMath';
+import { InvoiceTotals } from '../../../../components/InvoiceTotals';
 import { AppModal } from '../../../../components/AppModal';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
 import { AppTextInput as TextInput } from '../../../../components/AppTextInput';
@@ -397,41 +399,16 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
     }
   };
 
-  const stateCheck = (customerState || 'Uttar Pradesh').trim().toLowerCase();
-  const isIntraState = stateCheck === 'uttar pradesh' || stateCheck === 'up';
+  const isIntraState = isIntraStateSupply(customerState);
+  const gstActive = mode === 'regular';
 
-  let totalMrpValue = 0;
-  let totalDiscountSaved = 0;
-  let totalBase = 0;
-  let totalTax = 0;
-  items.forEach(it => {
-    if (it.name.trim() !== '' && it.productId) {
-      const qtyPcs = it.qty * (it.packing || 1);
-      const mrpRate = it.mrp || 0;
-      const netRate = it.rate || 0;
-
-      const itemMrpTotal = mrpRate > 0 ? (qtyPcs * mrpRate) : (qtyPcs * netRate);
-      const itemBase = qtyPcs * netRate;
-      const itemDiscount = Math.max(0, itemMrpTotal - itemBase);
-
-      totalMrpValue += itemMrpTotal;
-      totalDiscountSaved += itemDiscount;
-      totalBase += itemBase;
-
-      const gst = it.gstRate || 0;
-      if (mode === 'regular') {
-        const itemTax = (itemBase * gst) / 100;
-        totalTax += itemTax;
-      }
-    }
-  });
-
-  const cgst = mode === 'regular' && isIntraState ? totalTax / 2 : 0;
-  const sgst = mode === 'regular' && isIntraState ? totalTax / 2 : 0;
-  const igst = mode === 'regular' && !isIntraState ? totalTax : 0;
-  const rawTotal = totalBase + cgst + sgst + igst;
-  const nettTotal = Math.round(rawTotal);
-  const roundOff = nettTotal - rawTotal;
+  const lineTotals = items
+    .filter(it => it.name.trim() !== '' && it.productId)
+    .map(it => lineAmounts({ qtyPcs: it.qty * (it.packing || 1), rate: it.rate || 0, gstRate: it.gstRate, mrp: it.mrp }, gstActive));
+  const summed = sumLines(lineTotals);
+  const totalMrpValue = summed.mrpValue;
+  const totalDiscountSaved = summed.discount;
+  const { base: totalBase, cgst, sgst, igst, rawTotal, total: nettTotal, roundOff } = invoiceTotals(summed.base, summed.tax, isIntraState);
 
   // Sale invoices are intentionally derived from posted Sale Challans. Keep
   // the edit modal for legacy corrections, but remove the unsafe standalone
@@ -1030,58 +1007,32 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
       })}
 
       {mode === 'regular' ? (
-        <View style={[styles.grandTotalContainer, { flexDirection: 'column', alignItems: 'stretch', gap: 6 }]}>
-          {totalMrpValue > 0 && (
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 2 }}>
-              <Text style={[styles.grandTotalLabel, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]}>Total Item MRP:</Text>
-              <Text style={[styles.grandTotalValue, { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary }]}>
-                ₹{formatNumber(totalMrpValue, { minDecimals: 2, maxDecimals: 2 })}
-              </Text>
-            </View>
-          )}
-
-          {totalDiscountSaved > 0 && (
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 2 }}>
-              <Text style={[styles.grandTotalLabel, { ...Typography.bodySm, fontWeight: '600', color: colors.success }]}>Total Discount Saved:</Text>
-              <View style={{ backgroundColor: colors.success + '18', paddingHorizontal: 6, paddingVertical: 2, borderRadius: Radius.sm }}>
-                <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.success }}>
-                  - ₹{formatNumber(totalDiscountSaved, { minDecimals: 2, maxDecimals: 2 })}
-                </Text>
-              </View>
-            </View>
-          )}
-
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 2 }}>
-            <Text style={[styles.grandTotalLabel, { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary }]}>Taxable Base Amount:</Text>
-            <Text style={[styles.grandTotalValue, { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary }]}>₹{formatNumber(totalBase, { minDecimals: 2, maxDecimals: 2 })}</Text>
-          </View>
-          {isIntraState ? (
-            <>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 2 }}>
-                <Text style={[styles.grandTotalLabel, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]}>CGST:</Text>
-                <Text style={[styles.grandTotalValue, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]}>₹{formatNumber(cgst, { minDecimals: 2, maxDecimals: 2 })}</Text>
-              </View>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 2 }}>
-                <Text style={[styles.grandTotalLabel, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]}>SGST:</Text>
-                <Text style={[styles.grandTotalValue, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]}>₹{formatNumber(sgst, { minDecimals: 2, maxDecimals: 2 })}</Text>
-              </View>
-            </>
-          ) : (
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 2 }}>
-              <Text style={[styles.grandTotalLabel, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]}>IGST:</Text>
-              <Text style={[styles.grandTotalValue, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]}>₹{formatNumber(igst, { minDecimals: 2, maxDecimals: 2 })}</Text>
-            </View>
-          )}
-          <View style={{ borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 6, marginTop: Spacing.xs, flexDirection: 'row', justifyContent: 'space-between' }}>
-            <Text style={styles.grandTotalLabel}>Nett Total:</Text>
-            <Text style={styles.grandTotalValue}>₹{formatNumber(nettTotal, { minDecimals: 2, maxDecimals: 2 })}</Text>
-          </View>
-        </View>
+        <InvoiceTotals
+          rows={[
+            ...(totalMrpValue > 0
+              ? [{ label: 'Total Item MRP', value: `₹${formatNumber(totalMrpValue, { minDecimals: 2, maxDecimals: 2 })}` }]
+              : []),
+            ...(totalDiscountSaved > 0
+              ? [{
+                  label: 'Total Discount Saved',
+                  value: `- ₹${formatNumber(totalDiscountSaved, { minDecimals: 2, maxDecimals: 2 })}`,
+                  tone: 'success' as const,
+                  pill: true,
+                }]
+              : []),
+            { label: 'Taxable Base Amount', value: `₹${formatNumber(totalBase, { minDecimals: 2, maxDecimals: 2 })}` },
+            ...(isIntraState
+              ? [
+                  { label: 'CGST', value: `₹${formatNumber(cgst, { minDecimals: 2, maxDecimals: 2 })}`, tone: 'muted' as const },
+                  { label: 'SGST', value: `₹${formatNumber(sgst, { minDecimals: 2, maxDecimals: 2 })}`, tone: 'muted' as const },
+                ]
+              : [{ label: 'IGST', value: `₹${formatNumber(igst, { minDecimals: 2, maxDecimals: 2 })}`, tone: 'muted' as const }]),
+          ]}
+          totalLabel="Nett Total"
+          totalValue={`₹${formatNumber(nettTotal, { minDecimals: 2, maxDecimals: 2 })}`}
+        />
       ) : (
-        <View style={styles.grandTotalContainer}>
-          <Text style={styles.grandTotalLabel}>Grand Total:</Text>
-          <Text style={styles.grandTotalValue}>₹{formatNumber(totalBase, { minDecimals: 2, maxDecimals: 2 })}</Text>
-        </View>
+        <InvoiceTotals rows={[]} totalLabel="Grand Total" totalValue={`₹${formatNumber(totalBase, { minDecimals: 2, maxDecimals: 2 })}`} />
       )}
     </AppModal>
   );
