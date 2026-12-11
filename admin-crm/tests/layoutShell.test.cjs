@@ -86,3 +86,26 @@ test('web uses generated WOFF2 font subsets while native retains TTF assets', ()
   assert.match(generator, /failed the Devanagari glyph coverage check/);
   assert.match(appText, /NotoSansDevanagari_400, system-ui/);
 });
+
+
+test('heavy workspaces load on demand and show the shared route skeleton', () => {
+  const routes = {
+    inventories: 'InventoriesScreen',
+    medicalreps: 'MedicalrepsScreen',
+    manufacturing: 'ManufacturingScreen',
+    reports: 'ReportsScreen',
+    campaigns: 'CampaignsScreen',
+    compliance: 'ComplianceScreen',
+    audit: 'AuditScreen',
+  };
+  for (const [route, screen] of Object.entries(routes)) {
+    const source = read('app/' + route + '.tsx');
+    assert.match(source, new RegExp("lazy\\(\\(\\) => import\\('\\.\\./screens/" + screen + "'\\)\\)"));
+    assert.match(source, /<Suspense fallback={<RouteLoadingSkeleton \/>}>/);
+  }
+  const loading = read('components/RouteLoadingSkeleton.tsx');
+  assert.match(loading, /<TableSkeleton rows={5} columns={4}/);
+  assert.match(loading, /accessibilityLabel="Loading workspace"/);
+  assert.doesNotMatch(read('app/index.tsx'), /RouteLoadingSkeleton|React\.lazy/);
+  assert.doesNotMatch(read('app/login.tsx'), /RouteLoadingSkeleton|React\.lazy/);
+});
