@@ -179,10 +179,13 @@ tests pass, web export builds.
 
 ## Batch D — forms
 
-Extract `InvoiceLineEditor` and `InvoicePartyBlock` from the sale and purchase
-invoice modals (37 identical lines today, but the grids are written twice).
-Then apply progressive disclosure to advanced invoice and batch fields behind a
-"More options" disclosure that is open by default when validation fails.
+The `InvoiceLineEditor` extraction is cancelled. Re-measured, the two grids
+share 43 non-trivial lines out of 1,369 and differ on purpose (purchase has a
+GST dropdown and expense split, sale has MRP, discount and net rate). Flags per
+column would cost more than the duplication.
+
+What remains here is progressive disclosure: advanced invoice and batch fields
+behind a "More options" panel that is open by default when validation fails.
 
 Acceptance: sale and purchase screenshots unchanged at default state; validation
 errors still visible without expanding; `tests/invoiceMath.test.cjs` untouched.

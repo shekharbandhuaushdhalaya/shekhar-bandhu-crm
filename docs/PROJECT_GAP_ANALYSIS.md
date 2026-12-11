@@ -50,18 +50,25 @@ The next cut is by concern, not by line count. `useMrWorkspace` and
 `useProductForm` still mix data loading with form state, and `app/_layout.tsx`
 still owns the shell, session bootstrap and workspace routing in one file.
 
-### 2. Duplicated transaction forms — maths closed, layout open
+### 2. Duplicated transaction forms — closed, and the remaining extraction is not worth it
 
 The two `AddInvoiceModal.tsx` files used to compute line amounts, GST split and
 round-off independently. Both now call `utils/invoiceMath.ts` and render
 `components/InvoiceTotals.tsx`; `tests/invoiceMath.test.cjs` covers the maths,
-so a rate change is made once.
+so a rate change is made once. The line maths itself is shared through
+`utils/invoiceLineModel.ts` (`rowTotal` for purchase, `lineSubtotal` / `withMrp`
+/ `withNetRate` / `withDiscountPercent` for sale).
 
-What is left is layout, not arithmetic. The sale (1,039 lines) and purchase
-(1,119 lines) modals are separate files with roughly 220 identical lines, so the
-line-item grid and address blocks can still drift. Extracting a shared
-`InvoiceLineEditor` remains worthwhile; it is now a presentation refactor with a
-fixed calculation layer underneath.
+Earlier revisions of this document promised a shared `InvoiceLineEditor` to
+remove "roughly 220 identical lines". Measured on the current tree that is
+wrong: purchase is 666 lines, sale is 703, and only 43 non-trivial lines are
+identical between them. The grids diverged on purpose — purchase rows carry a
+GST-rate dropdown and an expense split, sale rows carry MRP, discount and a
+back-solved net rate. A shared component would need a flag per column and would
+save about 40 lines, so it is not scheduled. If the grids need to converge
+later, the shape that works is the one `features/manufacturing/TraceTable.tsx`
+uses: declare columns as data and pass one `renderCell`, not one flag per
+difference.
 
 ### 3. Route layout inconsistency
 
@@ -168,7 +175,7 @@ the command in the Evidence column before starting an item.
 | 3 | ~~Hex literals outside the theme~~ done | 0 in themed style objects; brand colours in `constants/socialBrand.ts`, print templates exempt | — | — |
 | 4 | ~~Root-level domain screens~~ done | `root-level-domain-screen` 0 files | — | — |
 | 5 | `any` in screen code | 1,177 occurrences; `ManufacturingModals` 41, `inventories` 28, `sales-workspace` 27. Fix the response type first where the `any` reads API fields | per screen | P1 |
-| 6 | Shared invoice line editor | sale 704 / purchase 667 lines, 37 identical | one component | P1 |
+| 6 | ~~Shared invoice line editor~~ not worth it | 43 identical lines of 1,369; grids diverged by design | — | — |
 | 7 | Unbounded `ScrollView` lists | 68 screens use `ScrollView`, 4 use `FlatList`, 18 use `DataTable` | per screen, only where rows are unbounded | P2 |
 | 8 | MR field evidence | no geo/photo capture, no attendance check-in/out, no sample issue/return | server + screens | P2 |
 | 9 | Factory write path | stage completion only; no quantity/loss capture, QC hand-off or material consumption | server + screen | P2 |
