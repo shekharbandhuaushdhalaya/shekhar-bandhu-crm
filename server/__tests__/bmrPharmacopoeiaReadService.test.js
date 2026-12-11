@@ -31,7 +31,7 @@ describe('BMR pharmacopoeia read service', () => {
   it('does not query when no raw material has a searchable name', async () => {
     const { model, find } = makeModel([]);
     const result = await loadBmrPharmacopoeiaReadData({
-      rawMaterials: [{ _id: 'rm-1', name: ' ', botanicalName: '' }],
+      rawMaterials: [{ _id: 'rm-1', name: ' ', botanicalName: 'Withania somnifera' }],
       PharmacopoeiaEntry: model
     });
     expect(find).not.toHaveBeenCalled();
