@@ -1,9 +1,8 @@
 import { AppModal } from './../../../components/AppModal';
-import { WorkspaceLoading } from './../../../components/WorkspacePrimitives';
+import { WorkspaceLoading, WorkspaceTabs, FilterChip, EmptyState } from './../../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../../../components/PressableOpacity';
 import { AppTextInput as TextInput } from './../../../components/AppTextInput';
 import { AppText as Text } from './../../../components/AppText';
-import { Typography, Radius, Spacing } from '../../../constants/theme';
 import React, { useState, useEffect } from 'react';
 import { View, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -181,320 +180,268 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
       title="Ayurvedic Pharmacopoeia Library (API / AFI)"
       subtitle="Official Ayurvedic Ingredients Master Monograph Database & Verification Review"
       size="lg"
-      bodyStyle={{ padding: Spacing.md, gap: Spacing.compact }}
+      bodyStyle={styles.phBody}
       footer={[{ label: 'Close Library', onPress: onClose }]}
       toolbar={(
         <>
-          {/* Verification Tab Selector */}
-          <View style={{ flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, paddingHorizontal: Spacing.md, backgroundColor: colors.bg.secondary }}>
-            <TouchableOpacity
-              onPress={() => setViewTab('all')}
-              style={{
-                minHeight: 44, justifyContent: 'center', paddingVertical: Spacing.snug, paddingHorizontal: Spacing.airy, borderBottomWidth: 2,
-                borderBottomColor: viewTab === 'all' ? colors.primary : 'transparent'
-              }}
-            >
-              <Text style={{ ...Typography.bodySm, fontWeight: '600', color: viewTab === 'all' ? colors.primary : colors.text.secondary }}>
-                 All Monograph Database
-              </Text>
-            </TouchableOpacity>
-          
-            <TouchableOpacity
-              onPress={() => setViewTab('unverified')}
-              style={{
-                minHeight: 44, justifyContent: 'center', paddingVertical: Spacing.snug, paddingHorizontal: Spacing.airy, borderBottomWidth: 2,
-                borderBottomColor: viewTab === 'unverified' ? colors.warning : 'transparent',
-                flexDirection: 'row', alignItems: 'center', gap: Spacing.tight
-              }}
-            >
-              <Text style={{ ...Typography.bodySm, fontWeight: '600', color: viewTab === 'unverified' ? colors.warning : colors.text.secondary }}>
-                 Pending Review
-              </Text>
-              <View style={{ backgroundColor: colors.warning + '20', paddingHorizontal: Spacing.tight, paddingVertical: 1, borderRadius: Radius.md }}>
-                <Text style={{ ...Typography.caption, color: colors.warning }}>
-                  {unverifiedCount}
-                </Text>
-              </View>
-            </TouchableOpacity>
-          </View>
-          
-          {/* Quick Bulk Seed Action Bar */}
+          <WorkspaceTabs
+            tabs={[
+              { id: 'all', label: 'All Monograph Database' },
+              { id: 'unverified', label: 'Pending Review', badge: unverifiedCount },
+            ]}
+            value={viewTab}
+            onChange={setViewTab}
+            accessibilityLabel="Pharmacopoeia views"
+          />
+
           {viewTab === 'all' && (
-            <View style={{
-              backgroundColor: colors.primary + '12', padding: Spacing.compact, borderRadius: Radius.sm,
-              borderWidth: 1, borderColor: colors.primary + '30', marginHorizontal: Spacing.md, marginTop: Spacing.compact,
-              flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.snug
-            }}>
-              <View style={{ flex: 1, minWidth: 240 }}>
-                <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary }}>
-                   Bulk Import Ayurvedic Ingredients
-                </Text>
-                <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, marginTop: Spacing.xxs }}>
+            <View style={styles.phBanner}>
+              <View style={styles.phBannerBody}>
+                <Text style={styles.phBannerTitle}>Bulk Import Ayurvedic Ingredients</Text>
+                <Text style={styles.phBannerText}>
                   Instantly populate your Raw Materials Master with all standard Ayurvedic herbs, oils & Rasa Shastra minerals.
                 </Text>
               </View>
               <TouchableOpacity
-                style={{
-                  backgroundColor: colors.primary, minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.airy, paddingVertical: Spacing.sm,
-                  borderRadius: Radius.sm, flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, opacity: importingAll ? 0.6 : 1
-                }}
+                style={[styles.phActionBtn, styles.phActionPrimary, importingAll && styles.phActionBusy]}
                 disabled={importingAll}
                 onPress={handleImportAll}
+                accessibilityRole="button"
+                accessibilityLabel="Import all monograph ingredients"
               >
                 {importingAll ? (
                   <ActivityIndicator size="small" color={colors.onPrimary} />
                 ) : (
                   <Ionicons name="cloud-download-outline" size={16} color={colors.onPrimary} />
                 )}
-                <Text style={{ ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' }}>
+                <Text style={styles.phActionTextPrimary}>
                   {importingAll ? 'Importing All...' : 'Import All Monograph Ingredients'}
                 </Text>
               </TouchableOpacity>
             </View>
           )}
-          
-          {/* Search & Filter Toolbar */}
-          <View style={{ paddingHorizontal: Spacing.md, paddingTop: Spacing.compact, paddingBottom: Spacing.tight, flexDirection: 'row', gap: Spacing.snug, flexWrap: 'wrap' }}>
-            <View style={{ flex: 2, minWidth: 200, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.snug, paddingVertical: Spacing.tight, minHeight: 44 }}>
-              <Ionicons name="search-outline" size={16} color={colors.text.muted} style={{ marginRight: Spacing.tight }} />
+
+          <View style={styles.phToolbar}>
+            <View style={styles.phSearchShell}>
+              <Ionicons name="search-outline" size={16} color={colors.text.muted} style={styles.phSearchIcon} />
               <TextInput
-                style={{ ...Typography.bodySm, flex: 1, color: colors.text.primary, padding: 0 }}
+                style={styles.phSearchInput}
                 placeholder="Search Ayurvedic name, botanical binomial, or monograph ref..."
                 placeholderTextColor={colors.text.muted}
                 value={search}
                 onChangeText={setSearch}
               />
               {isSearching && (
-                <ActivityIndicator size="small" color={colors.primary} style={{ marginRight: Spacing.tight }} />
+                <ActivityIndicator size="small" color={colors.primary} style={styles.phSearchSpinner} />
               )}
               {search.length > 0 && (
-                <TouchableOpacity onPress={() => setSearch('')} style={{ minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}>
+                <TouchableOpacity
+                  onPress={() => setSearch('')}
+                  style={styles.phClearBtn}
+                  accessibilityRole="button"
+                  accessibilityLabel="Clear search"
+                >
                   <Ionicons name="close-circle" size={15} color={colors.text.muted} />
                 </TouchableOpacity>
               )}
             </View>
-          
+
             {viewTab === 'all' && (
-              <View style={{ flexDirection: 'row', gap: Spacing.tight }}>
-                {['all', 'API', 'AFI'].map(std => {
-                  const active = selectedStandard === std;
-                  return (
-                    <TouchableOpacity
-                      key={std}
-                      onPress={() => setSelectedStandard(std)}
-                      style={{
-                        minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.compact, paddingVertical: Spacing.tight, borderRadius: Radius.md, borderWidth: 1,
-                        backgroundColor: active ? colors.primary : colors.bg.secondary,
-                        borderColor: active ? colors.primary : colors.border
-                      }}
-                    >
-                      <Text style={{ ...Typography.caption, color: active ? colors.onPrimary : colors.text.secondary }}>
-                        {std === 'all' ? 'All Standards' : std}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
+              <View style={styles.phStdRow}>
+                {['all', 'API', 'AFI'].map(std => (
+                  <FilterChip
+                    key={std}
+                    label={std === 'all' ? 'All Standards' : std}
+                    selected={selectedStandard === std}
+                    onPress={() => setSelectedStandard(std)}
+                  />
+                ))}
               </View>
             )}
           </View>
-          
         </>
       )}
     >
-
-          {/* List Content */}
-          {loading ? (
-            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-              <WorkspaceLoading />
-              <Text style={{ ...Typography.bodySm, color: colors.text.secondary, marginTop: Spacing.sm }}>Loading Ayurvedic Pharmacopoeia database...</Text>
-            </View>
-          ) : (
-            <>
-              {monographs.length === 0 ? (
-                <View style={{ padding: Spacing.xl, alignItems: 'center' }}>
-                  <Text style={{ ...Typography.bodySm, color: colors.text.muted }}>
-                    {viewTab === 'unverified' ? 'All pharmacopoeia entries have been verified!' : 'No pharmacopoeia monographs match your search.'}
-                  </Text>
-                </View>
-              ) : (
-                monographs.map(m => (
-                  <View key={m._id} style={{
-                    backgroundColor: colors.bg.card, borderRadius: Radius.sm, borderWidth: 1,
-                    borderColor: m.verified === false ? colors.warning + '60' : colors.border, padding: Spacing.airy, gap: Spacing.sm
-                  }}>
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: Spacing.sm }}>
-                      <View style={{ flex: 1, minWidth: 240 }}>
-                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flexWrap: 'wrap' }}>
-                          <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.primary }}>
-                             {m.ayurvedicName}
-                          </Text>
-                          <View style={{ backgroundColor: colors.primary + '15', paddingHorizontal: Spacing.tight, paddingVertical: Spacing.xxs, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.primary + '40' }}>
-                            <Text style={{ ...Typography.eyebrow, color: colors.primary }}>
-                              {m.pharmacopoeialStandard || 'API'} Monograph
-                            </Text>
-                          </View>
-                          {m.verified === false ? (
-                            <View style={{ backgroundColor: colors.warning + '18', paddingHorizontal: Spacing.tight, paddingVertical: Spacing.xxs, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.warning + '50' }}>
-                              <Text style={{ ...Typography.eyebrow, color: colors.warning }}>
-                                 Pending Review (AI-generated)
-                              </Text>
-                            </View>
-                          ) : (
-                            <View style={{ backgroundColor: colors.success + '15', paddingHorizontal: Spacing.tight, paddingVertical: Spacing.xxs, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.success + '40' }}>
-                              <Text style={{ ...Typography.eyebrow, color: colors.success }}>
-                                 Verified Official
-                              </Text>
-                            </View>
-                          )}
-                          {m.isScheduleE1 && (
-                            <View style={{ backgroundColor: colors.danger + '15', paddingHorizontal: Spacing.tight, paddingVertical: Spacing.xxs, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.danger + '40' }}>
-                              <Text style={{ ...Typography.eyebrow, color: colors.danger }}>
-                                 Schedule E1 Toxic Herb
-                              </Text>
-                            </View>
-                          )}
-                        </View>
-                        <Text style={{ ...Typography.bodySm, fontStyle: 'italic', fontWeight: '600', color: colors.text.secondary, marginTop: 3 }}>
-                          {m.botanicalName} {m.family ? `(${m.family})` : ''}
+      {loading ? (
+        <View style={styles.phCenter}>
+          <WorkspaceLoading />
+          <Text style={styles.phLoadingText}>Loading Ayurvedic Pharmacopoeia database...</Text>
+        </View>
+      ) : monographs.length === 0 ? (
+        <EmptyState
+          icon={viewTab === 'unverified' ? 'checkmark-done-outline' : 'search-outline'}
+          title={viewTab === 'unverified' ? 'All pharmacopoeia entries have been verified' : 'No matching monographs'}
+          message={viewTab === 'unverified' ? undefined : 'Try a different Ayurvedic name, botanical binomial or monograph reference.'}
+        />
+      ) : (
+        <>
+          {monographs.map(m => (
+            <View key={m._id} style={[styles.phCard, m.verified === false && styles.phCardPending]}>
+              <View style={styles.phCardTop}>
+                <View style={styles.phCardHead}>
+                  <View style={styles.phNameRow}>
+                    <Text style={styles.phName}>{m.ayurvedicName}</Text>
+                    <View style={[styles.phBadge, styles.phBadgePrimary]}>
+                      <Text style={[styles.phBadgeText, styles.phBadgeTextPrimary]}>
+                        {m.pharmacopoeialStandard || 'API'} Monograph
+                      </Text>
+                    </View>
+                    {m.verified === false ? (
+                      <View style={[styles.phBadge, styles.phBadgeWarning]}>
+                        <Text style={[styles.phBadgeText, styles.phBadgeTextWarning]}>
+                          Pending Review (AI-generated)
                         </Text>
                       </View>
-
-                      {/* Actions */}
-                      <View style={{ flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap' }}>
-                        {m.verified === false && (
-                          <TouchableOpacity
-                            style={{
-                              backgroundColor: colors.primary, minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.compact, paddingVertical: Spacing.tight,
-                              borderRadius: Radius.sm, flexDirection: 'row', alignItems: 'center', gap: Spacing.tight,
-                              opacity: verifyingId === m._id ? 0.6 : 1
-                            }}
-                            disabled={verifyingId === m._id}
-                            onPress={() => handleVerify(m)}
-                          >
-                            {verifyingId === m._id ? (
-                              <ActivityIndicator size="small" color={colors.onPrimary} />
-                            ) : (
-                              <Ionicons name="checkmark-circle-outline" size={16} color={colors.onPrimary} />
-                            )}
-                            <Text style={{ ...Typography.caption, color: colors.onPrimary }}>
-                              Approve & Verify
-                            </Text>
-                          </TouchableOpacity>
-                        )}
-
-                        <TouchableOpacity
-                          style={{
-                            backgroundColor: colors.success + '15', borderColor: colors.success, borderWidth: 1,
-                            minHeight: 44, paddingHorizontal: Spacing.compact, paddingVertical: Spacing.tight, borderRadius: Radius.md, flexDirection: 'row',
-                            alignItems: 'center', gap: Spacing.tight, opacity: importingId === m._id ? 0.6 : 1
-                          }}
-                          disabled={importingId === m._id}
-                          onPress={() => handleImportSingle(m)}
-                        >
-                          {importingId === m._id ? (
-                            <ActivityIndicator size="small" color={colors.success} />
-                          ) : (
-                            <Ionicons name="add-circle-outline" size={16} color={colors.success} />
-                          )}
-                          <Text style={{ ...Typography.caption, color: colors.success }}>
-                            Import to Raw Materials
-                          </Text>
-                        </TouchableOpacity>
-                      </View>
-                    </View>
-
-                    {/* Metadata Specs & Monograph Citation Edit */}
-                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.compact, backgroundColor: colors.bg.secondary, padding: Spacing.sm, borderRadius: Radius.sm, alignItems: 'center' }}>
-                      <Text style={{ ...Typography.caption, color: colors.text.secondary }}>
-                        Part Used: <Text style={{ fontWeight: '600', color: colors.text.primary }}>{m.partUsed || 'Whole'}</Text>
-                      </Text>
-                      {editingRefId === m._id ? (
-                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, flex: 1, minWidth: 220 }}>
-                          <Text style={{ ...Typography.caption, color: colors.text.secondary }}>Ref:</Text>
-                          <TextInput
-                            style={{ ...Typography.caption, flex: 1, color: colors.text.primary, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.xs, paddingHorizontal: Spacing.tight, paddingVertical: Spacing.xxs }}
-                            value={refText}
-                            onChangeText={setRefText}
-                          />
-                          <TouchableOpacity onPress={() => handleVerify(m)} style={{ minHeight: 44, justifyContent: 'center', backgroundColor: colors.success, paddingHorizontal: Spacing.snug, paddingVertical: Spacing.tight, borderRadius: Radius.md }}>
-                            <Text style={{ ...Typography.eyebrow, color: colors.onPrimary }}>Save</Text>
-                          </TouchableOpacity>
-                        </View>
-                      ) : (
-                        <TouchableOpacity onPress={() => { setEditingRefId(m._id); setRefText(m.monographRef || ''); }} style={{ minHeight: 44, justifyContent: 'center' }}>
-                          <Text style={{ ...Typography.caption, color: colors.text.secondary }}>
-                            Ref: <Text style={{ fontWeight: '600', color: colors.text.primary }}>{m.monographRef || '(Click to edit ref)'}</Text>
-                            <Ionicons name="pencil-outline" size={11} color={colors.primary} style={{ marginLeft: Spacing.xs }} />
-                          </Text>
-                        </TouchableOpacity>
-                      )}
-                      {m.dosage && (
-                        <Text style={{ ...Typography.caption, color: colors.text.secondary }}>
-                          Dosage: <Text style={{ fontWeight: '600', color: colors.text.primary }}>{m.dosage}</Text>
+                    ) : (
+                      <View style={[styles.phBadge, styles.phBadgeSuccess]}>
+                        <Text style={[styles.phBadgeText, styles.phBadgeTextSuccess]}>
+                          Verified Official
                         </Text>
-                      )}
-                    </View>
-
-                    {/* Ayurvedic Dravyaguna Attributes */}
-                    {(m.rasa?.length > 0 || m.virya || m.vipaka) && (
-                      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, marginTop: Spacing.xxs }}>
-                        {m.rasa?.length > 0 && (
-                          <View style={{ backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.tight, paddingVertical: Spacing.xxs, borderRadius: Radius.xs }}>
-                            <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Rasa: <Text style={{ fontWeight: '600', color: colors.text.primary }}>{m.rasa.join(', ')}</Text></Text>
-                          </View>
-                        )}
-                        {m.virya && (
-                          <View style={{ backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.tight, paddingVertical: Spacing.xxs, borderRadius: Radius.xs }}>
-                            <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Virya: <Text style={{ fontWeight: '600', color: colors.text.primary }}>{m.virya}</Text></Text>
-                          </View>
-                        )}
-                        {m.vipaka && (
-                          <View style={{ backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.tight, paddingVertical: Spacing.xxs, borderRadius: Radius.xs }}>
-                            <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Vipaka: <Text style={{ fontWeight: '600', color: colors.text.primary }}>{m.vipaka}</Text></Text>
-                          </View>
-                        )}
                       </View>
                     )}
-
-                    {m.therapeuticUses?.length > 0 && (
-                      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.xs, alignItems: 'center' }}>
-                        <Text style={{ ...Typography.eyebrow, color: colors.primary }}>Therapeutic Uses:</Text>
-                        {m.therapeuticUses.map((use: string, uIdx: number) => (
-                          <View key={uIdx} style={{ backgroundColor: colors.primary + '10', paddingHorizontal: Spacing.tight, paddingVertical: Spacing.xxs, borderRadius: Radius.xs }}>
-                            <Text style={{ ...Typography.eyebrow, color: colors.primary }}>{use}</Text>
-                          </View>
-                        ))}
+                    {m.isScheduleE1 && (
+                      <View style={[styles.phBadge, styles.phBadgeDanger]}>
+                        <Text style={[styles.phBadgeText, styles.phBadgeTextDanger]}>
+                          Schedule E1 Toxic Herb
+                        </Text>
                       </View>
-                    )}
-
-                    {m.description && (
-                      <Text style={{ ...Typography.caption, color: colors.text.secondary }}>
-                        {m.description}
-                      </Text>
                     )}
                   </View>
-                ))
-              )}
-              {hasMore && viewTab === 'all' && (
-                <TouchableOpacity
-                  style={{
-                    padding: Spacing.compact, borderRadius: Radius.sm, backgroundColor: colors.bg.secondary,
-                    borderWidth: 1, borderColor: colors.border, alignItems: 'center', marginVertical: Spacing.sm
-                  }}
-                  disabled={loadingMore}
-                  onPress={handleLoadMore}
-                >
-                  {loadingMore ? (
-                    <ActivityIndicator size="small" color={colors.primary} />
-                  ) : (
-                    <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary }}>
-                      Load More Monographs (Page {page + 1})
-                    </Text>
+                  <Text style={styles.phBotanical}>
+                    {m.botanicalName} {m.family ? `(${m.family})` : ''}
+                  </Text>
+                </View>
+
+                <View style={styles.phActions}>
+                  {m.verified === false && (
+                    <TouchableOpacity
+                      style={[styles.phActionBtn, styles.phActionPrimary, verifyingId === m._id && styles.phActionBusy]}
+                      disabled={verifyingId === m._id}
+                      onPress={() => handleVerify(m)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Approve and verify ${m.ayurvedicName}`}
+                    >
+                      {verifyingId === m._id ? (
+                        <ActivityIndicator size="small" color={colors.onPrimary} />
+                      ) : (
+                        <Ionicons name="checkmark-circle-outline" size={16} color={colors.onPrimary} />
+                      )}
+                      <Text style={styles.phActionTextPrimary}>Approve & Verify</Text>
+                    </TouchableOpacity>
                   )}
-                </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={[styles.phActionBtn, styles.phActionSuccess, importingId === m._id && styles.phActionBusy]}
+                    disabled={importingId === m._id}
+                    onPress={() => handleImportSingle(m)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Import ${m.ayurvedicName} to raw materials`}
+                  >
+                    {importingId === m._id ? (
+                      <ActivityIndicator size="small" color={colors.success} />
+                    ) : (
+                      <Ionicons name="add-circle-outline" size={16} color={colors.success} />
+                    )}
+                    <Text style={styles.phActionTextSuccess}>Import to Raw Materials</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+
+              <View style={styles.phMetaRow}>
+                <Text style={styles.phMetaText}>
+                  Part Used: <Text style={styles.phMetaStrong}>{m.partUsed || 'Whole'}</Text>
+                </Text>
+                {editingRefId === m._id ? (
+                  <View style={styles.phRefEdit}>
+                    <Text style={styles.phMetaText}>Ref:</Text>
+                    <TextInput
+                      style={styles.phRefInput}
+                      value={refText}
+                      onChangeText={setRefText}
+                    />
+                    <TouchableOpacity
+                      onPress={() => handleVerify(m)}
+                      style={styles.phRefSave}
+                      accessibilityRole="button"
+                      accessibilityLabel="Save monograph reference"
+                    >
+                      <Text style={styles.phRefSaveText}>Save</Text>
+                    </TouchableOpacity>
+                  </View>
+                ) : (
+                  <TouchableOpacity
+                    onPress={() => { setEditingRefId(m._id); setRefText(m.monographRef || ''); }}
+                    style={styles.phRefBtn}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Edit monograph reference for ${m.ayurvedicName}`}
+                  >
+                    <Text style={styles.phMetaText}>
+                      Ref: <Text style={styles.phMetaStrong}>{m.monographRef || '(Click to edit ref)'}</Text>
+                      <Ionicons name="pencil-outline" size={11} color={colors.primary} style={styles.phRefPencil} />
+                    </Text>
+                  </TouchableOpacity>
+                )}
+                {m.dosage && (
+                  <Text style={styles.phMetaText}>
+                    Dosage: <Text style={styles.phMetaStrong}>{m.dosage}</Text>
+                  </Text>
+                )}
+              </View>
+
+              {(m.rasa?.length > 0 || m.virya || m.vipaka) && (
+                <View style={styles.phAttrRow}>
+                  {m.rasa?.length > 0 && (
+                    <View style={styles.phAttrChip}>
+                      <Text style={styles.phAttrText}>Rasa: <Text style={styles.phMetaStrong}>{m.rasa.join(', ')}</Text></Text>
+                    </View>
+                  )}
+                  {m.virya && (
+                    <View style={styles.phAttrChip}>
+                      <Text style={styles.phAttrText}>Virya: <Text style={styles.phMetaStrong}>{m.virya}</Text></Text>
+                    </View>
+                  )}
+                  {m.vipaka && (
+                    <View style={styles.phAttrChip}>
+                      <Text style={styles.phAttrText}>Vipaka: <Text style={styles.phMetaStrong}>{m.vipaka}</Text></Text>
+                    </View>
+                  )}
+                </View>
               )}
-            </>
+
+              {m.therapeuticUses?.length > 0 && (
+                <View style={styles.phUseRow}>
+                  <Text style={styles.phUseLabel}>Therapeutic Uses:</Text>
+                  {m.therapeuticUses.map((use: string, uIdx: number) => (
+                    <View key={uIdx} style={styles.phUseChip}>
+                      <Text style={styles.phUseChipText}>{use}</Text>
+                    </View>
+                  ))}
+                </View>
+              )}
+
+              {m.description && (
+                <Text style={styles.phDescription}>{m.description}</Text>
+              )}
+            </View>
+          ))}
+
+          {hasMore && viewTab === 'all' && (
+            <TouchableOpacity
+              style={styles.phLoadMore}
+              disabled={loadingMore}
+              onPress={handleLoadMore}
+              accessibilityRole="button"
+              accessibilityLabel="Load more monographs"
+            >
+              {loadingMore ? (
+                <ActivityIndicator size="small" color={colors.primary} />
+              ) : (
+                <Text style={styles.phLoadMoreText}>Load More Monographs (Page {page + 1})</Text>
+              )}
+            </TouchableOpacity>
           )}
+        </>
+      )}
     </AppModal>
   );
 }

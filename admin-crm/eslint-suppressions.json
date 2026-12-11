@@ -669,9 +669,6 @@
   "features/manufacturing/modals/PharmacopoeiaModal.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 9
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
     }
   },
   "features/manufacturing/modals/QCSignoffModal.tsx": {

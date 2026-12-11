@@ -81,7 +81,6 @@
     "features/manufacturing/modals/BatchLifecycleCockpitModal.tsx": 16,
     "features/manufacturing/modals/ConfirmDeleteModal.tsx": 25,
     "features/manufacturing/modals/LaunchBatchModal.tsx": 33,
-    "features/manufacturing/modals/PharmacopoeiaModal.tsx": 76,
     "features/manufacturing/modals/QCSignoffModal.tsx": 16,
     "features/medicalreps/tabs/MrAttendanceTab.tsx": 35,
     "features/medicalreps/tabs/MrDashboardTab.tsx": 11,
