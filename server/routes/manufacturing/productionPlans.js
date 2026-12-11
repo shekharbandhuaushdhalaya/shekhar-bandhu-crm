@@ -11,6 +11,7 @@ const Product = require('../../models/Product');
 const { calculateFormulationOutput, calculateBatchIngredientRequirement } = require('../../utils/productionFormula');
 const { getPlannedBatchIngredientRequirements, sortStockLotsFEFO } = require('../../services/productionPlanReservationService');
 const { loadProductionPlanReadData } = require('../../services/productionPlanReadService');
+const { loadProductionPlanApprovalReadData } = require('../../services/productionPlanApprovalReadService');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
@@ -248,7 +249,6 @@ router.post('/', authorize('manufacturing:create'), idempotency, async (req, res
 // PATCH /api/production-plans/:id/status — Update plan status with atomic material reservation
 router.patch('/:id/status', authorize('manufacturing:edit'), idempotency, async (req, res) => {
   const { withTransaction } = require('../../utils/withTransaction');
-const { loadProductionPlanApprovalReadData } = require('../../services/productionPlanApprovalReadService');
   try {
     const { status } = req.body;
     const allowedStatuses = ['draft', 'approved', 'in_production', 'completed', 'cancelled'];
@@ -322,8 +322,7 @@ const { loadProductionPlanApprovalReadData } = require('../../services/productio
           const material = approvalReadData.materialsById.get(rawMaterialId);
           let remaining = requiredQty;
           const entries = approvalReadData.entriesByMaterialId.get(rawMaterialId) || [];
-          // FEFO: only known, unexpired lots are eligible; select the earliest expiry first.
-          entries.splice(0, entries.length, ...sortStockLotsFEFO(entries));
+          // Lots are pre-sorted FEFO by the read service; only known, unexpired stock is eligible.
           for (const entry of entries) {
             if (remaining <= 1e-9) break;
             const available = Math.max(0, Number(entry.qty || 0) - Number(entry.reservedQty || 0));
