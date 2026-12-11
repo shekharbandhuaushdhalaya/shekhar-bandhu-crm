@@ -69,7 +69,10 @@ router.get('/:mrId/my-day', authorize('mr:view'), async(req,res)=>{
 router.get('/:mrId/coverage', authorize('mr:view'), async(req,res)=>{
  try{
   const from=req.query.from?new Date(req.query.from):new Date(new Date().getFullYear(),new Date().getMonth(),1), to=req.query.to?new Date(req.query.to):new Date();
-  const assignments=await MrAssignment.find({mrId:{$eq:req.params.mrId},isActive:true}).lean(); const visits=await MrVisit.find({mrId:{$eq:req.params.mrId},date:{$gte:from,$lte:to},status:{$ne:'cancelled'}}).lean();
+  const [assignments,visits]=await Promise.all([
+   MrAssignment.find({mrId:{$eq:req.params.mrId},isActive:true}).lean(),
+   MrVisit.find({mrId:{$eq:req.params.mrId},date:{$gte:from,$lte:to},status:{$ne:'cancelled'}}).lean()
+  ]);
   const visited=new Set(visits.map(v=>String(v.doctorId||v.doctorName||'')).filter(Boolean));
   const byPriority={A:{assigned:0,visited:0},B:{assigned:0,visited:0},C:{assigned:0,visited:0},normal:{assigned:0,visited:0}};
   const rows=assignments.map(a=>{const key=String(a.entityId||a.entityName||'');const hit=visited.has(key)||visits.some(v=>v.doctorName&&a.entityName&&v.doctorName.toLowerCase()===a.entityName.toLowerCase());const p=byPriority[a.priority]||byPriority.normal;p.assigned++;if(hit)p.visited++;return {...a,visited:hit};});
@@ -80,7 +83,11 @@ router.get('/:mrId/coverage', authorize('mr:view'), async(req,res)=>{
 router.post('/:mrId/focus-products', authorize('mr:create'), idempotency, async(req,res)=>{
  try{const p=await Product.findOne({_id:{$eq:req.body.productId}});if(!p)return res.status(404).json({error:'Product not found'});const doc=await FocusProduct.create({...req.body,productId:p._id,productName:p.name,mrIds:req.body.mrIds?.length?req.body.mrIds:[req.params.mrId]});res.status(201).json(doc);}catch(e){res.status(400).json({error:e.message});}
 });
-router.get('/:mrId/focus-products', authorize('mr:view'), async(req,res)=>{try{const now=new Date();const docs=await FocusProduct.find({active:true,validFrom:{$lte:now},$and:[{$or:[{mrIds:{$size:0}},{mrIds:{$eq:req.params.mrId}}]},{$or:[{validUntil:null},{validUntil:{$gte:now}}]}]}).lean();const visits=await MrVisit.find({mrId:{$eq:req.params.mrId},date:{$gte:new Date(now.getFullYear(),now.getMonth(),1)}}).lean();const orders=await Order.find({sourcePersonId:{$eq:req.params.mrId},createdAt:{$gte:new Date(now.getFullYear(),now.getMonth(),1)},status:{$nin:['draft','cancelled']}}).lean();const rows=docs.map(d=>{const calls=visits.filter(v=>(v.promotedProducts||[]).some(x=>String(x.productId)===String(d.productId))).length;const productOrders=orders.reduce((n,o)=>n+(o.items||[]).some(i=>String(i.productId)===String(d.productId))?1:0,0);const sales=money(orders.reduce((s,o)=>s+(o.items||[]).filter(i=>String(i.productId)===String(d.productId)).reduce((a,i)=>a+Number(i.qty||0)*Number(i.price||0),0),0));return {...d,calls,orders:productOrders,sales,callAchievement:d.targetCalls?money(calls/d.targetCalls*100):null,orderAchievement:d.targetOrders?money(productOrders/d.targetOrders*100):null};});res.json(rows);}catch(e){sendInternalError(e, req, res);}});
+router.get('/:mrId/focus-products', authorize('mr:view'), async(req,res)=>{try{const now=new Date();const monthStart=new Date(now.getFullYear(),now.getMonth(),1);const [docs,visits,orders]=await Promise.all([
+ FocusProduct.find({active:true,validFrom:{$lte:now},$and:[{$or:[{mrIds:{$size:0}},{mrIds:{$eq:req.params.mrId}}]},{$or:[{validUntil:null},{validUntil:{$gte:now}}]}]}).lean(),
+ MrVisit.find({mrId:{$eq:req.params.mrId},date:{$gte:monthStart}}).lean(),
+ Order.find({sourcePersonId:{$eq:req.params.mrId},createdAt:{$gte:monthStart},status:{$nin:['draft','cancelled']}}).lean()
+]);const rows=docs.map(d=>{const calls=visits.filter(v=>(v.promotedProducts||[]).some(x=>String(x.productId)===String(d.productId))).length;const productOrders=orders.reduce((n,o)=>n+(o.items||[]).some(i=>String(i.productId)===String(d.productId))?1:0,0);const sales=money(orders.reduce((s,o)=>s+(o.items||[]).filter(i=>String(i.productId)===String(d.productId)).reduce((a,i)=>a+Number(i.qty||0)*Number(i.price||0),0),0));return {...d,calls,orders:productOrders,sales,callAchievement:d.targetCalls?money(calls/d.targetCalls*100):null,orderAchievement:d.targetOrders?money(productOrders/d.targetOrders*100):null};});res.json(rows);}catch(e){sendInternalError(e, req, res);}});
 
 router.post('/:mrId/competitors', authorize('mr:create'), idempotency, async(req,res)=>{try{const doc=await CompetitorObservation.create({...req.body,mrId:req.params.mrId});res.status(201).json(doc);}catch(e){res.status(400).json({error:e.message});}});
 router.get('/:mrId/competitors', authorize('mr:view'), async(req,res)=>{try{res.json(await CompetitorObservation.find({mrId:{$eq:req.params.mrId}}).sort({observedAt:-1}).limit(200).lean());}catch(e){sendInternalError(e, req, res);}});
