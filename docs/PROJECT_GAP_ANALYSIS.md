@@ -65,13 +65,11 @@ fixed calculation layer underneath.
 
 ### 3. Route layout inconsistency
 
-34 root-level screens and 13 domain directories. Some domains are directories
-(`invoices/`, `parties/`, `profile/`, `reports/`), others are single root files
-(`campaigns.tsx`, `credit-notes.tsx`, `sales-workspace.tsx`). The
-`root-level-domain-screen` conformance rule is baselined at 29 files, so the
-count can only shrink. New workspaces (`app/mr/`,
-`app/factory/`) are directories. Pick the directory convention for every domain
-so file moves and code-splitting stay predictable.
+Closed. Every domain screen now lives in `app/<name>/index.tsx`, and the
+`root-level-domain-screen` rule sits at 0 files. `app/` holds only the shell
+(`_layout`, `index`, `login`, `more`, `+not-found`) plus one directory per
+domain, so ownership and code-splitting are predictable. The URL of every
+screen is unchanged because a directory index resolves to the same route.
 
 ### 4. MR workspace is a shell, not a workflow — partly closed
 
@@ -141,12 +139,18 @@ GST filing queue). `/ageing` and `/gst-returns` exist; the drilldown and
 - **Request validation**: closed. `__tests__/routeValidationCoverage.test.js`
   now pins `MAX_UNVALIDATED_MUTATIONS = 0`: every mutation route that reads
   `req.body` calls `validate(schema)` or `schema.safeParse`, or is retired.
-- **Frontend lint**: missing. `server` has `eslint.config.js` and a `lint`
-  script that CI runs; `admin-crm` has no ESLint config, so the frontend is
-  gated by `tsc`, `node:test` and the conformance script only. Adding
-  `eslint-config-expo` with `no-explicit-any`, `no-unused-vars`,
-  `react-hooks/exhaustive-deps` and `no-console` would catch the class of bug
-  the extraction work kept hitting (unused imports, missing deps).
+- **Frontend lint**: closed. `npm run lint` runs the flat config
+  (typescript-eslint, `react-hooks`, `unused-imports`) and CI gates on it at
+  0 errors / 78 warnings, with `tests/lintGate.test.cjs` pinning the count.
+- **API contract drift**: the batch-trace response is the worked example. The
+  route returned challans and invoices without `warehouseName`, so two UI
+  columns printed an em dash for every row, and a third column read a `type`
+  field the `Challan` model does not have, so it printed "Sale" for every row.
+  The client types under-described the same payload, which is why the screen
+  fell back to untyped rows instead of failing to compile. When a screen
+  reaches for `any` to read a field, the response type is usually the thing
+  that is wrong; the trace types now mirror `routes/system/trace.js` field for
+  field.
 - **End-to-end coverage**: missing. There is no Playwright or Maestro project,
   so no test drives a real browser or device through login, a list screen and a
   form save. The frontend suite is unit-level (`node:test`) plus source-level
@@ -160,10 +164,10 @@ the command in the Evidence column before starting an item.
 | # | Item | Evidence | Size | Priority |
 | --- | --- | --- | --- | --- |
 | 1 | ~~Frontend lint gate~~ done | `npm run lint`, `tests/lintGate.test.cjs`, 0 errors / 78 warnings | — | — |
-| 2 | Inline style objects | 2,715 `style={{` in `app/`, `features/` (ratcheted per file) | mechanical, ~40 screens | P0 |
+| 2 | Inline style objects | 2,595 `style={{` in `app/`, `features/` (ratcheted per file; 120 removed by the trace-table work) | mechanical, ~40 screens | P0 |
 | 3 | ~~Hex literals outside the theme~~ done | 0 in themed style objects; brand colours in `constants/socialBrand.ts`, print templates exempt | — | — |
-| 4 | Root-level domain screens | 29 files, baselined in the conformance run (`campaigns` done) | one domain per PR | P1 |
-| 5 | `any` in screen code | 1,177 occurrences; `ManufacturingModals` 41, `inventories` 28, `sales-workspace` 27 | per screen | P1 |
+| 4 | ~~Root-level domain screens~~ done | `root-level-domain-screen` 0 files | — | — |
+| 5 | `any` in screen code | 1,177 occurrences; `ManufacturingModals` 41, `inventories` 28, `sales-workspace` 27. Fix the response type first where the `any` reads API fields | per screen | P1 |
 | 6 | Shared invoice line editor | sale 704 / purchase 667 lines, 37 identical | one component | P1 |
 | 7 | Unbounded `ScrollView` lists | 68 screens use `ScrollView`, 4 use `FlatList`, 18 use `DataTable` | per screen, only where rows are unbounded | P2 |
 | 8 | MR field evidence | no geo/photo capture, no attendance check-in/out, no sample issue/return | server + screens | P2 |
@@ -183,18 +187,18 @@ removing structure, not by adding decoration.
 It is not the palette, the type scale or the components. It is style code that
 never moved out of the render functions:
 
-- **2,715 inline style objects** inside `app/` and `features/`. The heaviest
-  files are `StockTraceModal` (121), `CompanySettingsTab` (83),
-  `PharmacopoeiaModal` (73), `ManufacturingModals` (73) and
-  `FullManufacturingAnalyticsTab` (73); `BMRReportModal` is down to 37 after
-  its extraction. Each literal hides spacing, colour and type decisions inside
-  JSX where they cannot be reviewed, themed or reused.
+- **2,595 inline style objects** inside `app/` and `features/`. The heaviest
+  files are `RawMaterialModal` (89), `BatchProductionsTab` (88),
+  `CompanySettingsTab` (83), `PharmacopoeiaModal` (76),
+  `FullManufacturingAnalyticsTab` (73) and `ManufacturingModals` (73). Each
+  literal hides spacing, colour and type decisions inside JSX where they
+  cannot be reviewed, themed or reused. `BMRReportModal` (143 -> 37) and
+  `StockTraceModal` (121 -> 1) show the two ways down: extract the styles, or
+  find the primitive the markup was re-implementing.
 - **Brand colours and mockup chrome** used to be hard-coded in five places.
   They now live in `constants/socialBrand.ts`. The remaining `#rrggbb`
   literals are inside print/PDF templates, where CSS is the only option, and
   are exempt by rule.
-- **30 root-level screens** that each re-implement their own header, toolbar
-  and content padding instead of composing one shell.
 - **68 `ScrollView` list screens** against 4 `FlatList` and 18 `DataTable`.
 
 The extraction pattern that this branch established is the fix: markup stays in

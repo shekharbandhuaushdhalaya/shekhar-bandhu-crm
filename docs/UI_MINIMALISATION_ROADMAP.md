@@ -109,9 +109,9 @@ and in which order to take it. Every number is reproducible from the repo.
 | --- | --- | --- |
 | Screens above the 1,200-line gate | 0 | `node scripts/ui-conformance.cjs` |
 | Conformance deviations (non-baselined) | 0 | same |
-| Baselined `root-level-domain-screen` | 29 | same |
+| Baselined `root-level-domain-screen` | 0 | same |
 | Baselined `off-scale-spacing` | 1,159 | same |
-| Inline style objects | 2,715 | `node scripts/ui-conformance.cjs` (`inline-style-object`) |
+| Inline style objects | 2,595 | `node scripts/ui-conformance.cjs` (`inline-style-object`) |
 | Hex literals outside the theme | 0 | `node scripts/ui-conformance.cjs` (`hard-coded-colour`) |
 | `any` occurrences | 1,177 | `grep -rc ": any" app features utils components` |
 | `ScrollView` screens / `FlatList` / `DataTable` | 68 / 4 / 18 | `grep -rl "<ScrollView"`, `<FlatList`, `DataTable` |
@@ -163,20 +163,19 @@ test still passes.
 
 ## Batch C — shell and route convention
 
-Convert root-level domain screens to `app/<domain>/index.tsx` one domain per PR
-(`campaigns`, `credit-notes`, `sales-workspace`, ...). Route paths do not change,
-so deep links survive. Each conversion is the moment to delete the screen's own
-header/padding and compose `PageHeader` + `ListToolbar` instead.
+Done. All 30 domain screens moved to `app/<name>/index.tsx`; `app/` now holds
+only the shell (`_layout`, `index`, `login`, `more`, `+not-found`) and one
+directory per domain. Route paths did not change, so deep links survive.
 
-Done: `campaigns`. Remaining: 29 (`credit-notes`, `sales-workspace`, `ageing`,
-`approvals`, ...). Note that moving a file re-keys its ESLint suppressions, so
-each conversion ends with `eslint . --prune-suppressions && eslint .
---suppress-all`, and every `require('../assets/...')` has to be rebased too —
-`tests/relativeImportResolution.test.cjs` fails on any relative path that does
-not resolve, which is what caught the campaign logo after the move.
+Two mechanical details that cost time and are worth scripting next time: every
+relative specifier gains one level (`./x` -> `../x`, `../x` -> `../../x`), and
+moving a file re-keys its ESLint suppressions, so each batch ends with
+`eslint . --prune-suppressions && eslint . --suppress-all`. The relative-import
+test catches a botched rebase immediately; the conformance `--update` then
+removes the file from the baseline.
 
-Acceptance: `root-level-domain-screen` baseline drops by the number converted;
-navigation smoke test on the touched domain.
+Acceptance met: `root-level-domain-screen` 0 files, `tsc` clean, 247 frontend
+tests pass, web export builds.
 
 ## Batch D — forms
 
