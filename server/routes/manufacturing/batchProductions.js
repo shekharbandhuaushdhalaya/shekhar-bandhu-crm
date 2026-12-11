@@ -2175,9 +2175,15 @@ router.patch('/:id/release', authorize('manufacturing:release'), idempotency, as
     if (qaIsTestAnalyst) {
       return res.status(409).json({ error: 'Independent QA release is required; a QC test analyst cannot release the same batch' });
     }
-    const clearances = await LineClearance.find({ batchId: batch._id }).lean();
-
-    const dispensingRecords = await MaterialDispensing.find({ batchId: batch._id }).lean();
+    const [clearances, dispensingRecords, retentionSamples, deviationRows, existingRecall] = await Promise.all([
+      LineClearance.find({ batchId: batch._id }).lean(),
+      MaterialDispensing.find({ batchId: batch._id }).lean(),
+      RetentionSample.find({ batchId: batch._id }).lean(),
+      DeviationCapa.find({ batchId: batch._id, status: { $ne: 'closed' } }).lean(),
+      Recall.findOne({
+        $or: [{ batchId: batch._id }, { batchNo: batch.batchNo }]
+      }).select('_id recallNo status').lean()
+    ]);
     const materialGenealogyIssues = getMaterialGenealogyIssues(batch, dispensingRecords);
     if (materialGenealogyIssues.length) return res.status(400).json({
       error: 'Batch material genealogy and formula reconciliation must be complete before market release',
@@ -2185,7 +2191,6 @@ router.patch('/:id/release', authorize('manufacturing:release'), idempotency, as
       missingEvidence: materialGenealogyIssues
     });
 
-    const retentionSamples = await RetentionSample.find({ batchId: batch._id }).lean();
     const retentionIssues = getRetentionSampleIssues(batch, retentionSamples);
     if (retentionIssues.length) return res.status(400).json({
       error: 'Batch retention-sample evidence is incomplete',
@@ -2199,9 +2204,7 @@ router.patch('/:id/release', authorize('manufacturing:release'), idempotency, as
       missingEvidence: packagingIssues
     });
 
-    const openBatchDeviations = getOpenBatchDeviationReleaseSummary(await DeviationCapa.find({
-      batchId: batch._id, status: { $ne: 'closed' }
-    }).lean());
+    const openBatchDeviations = getOpenBatchDeviationReleaseSummary(deviationRows);
     if (openBatchDeviations.length) return res.status(409).json({
       error: 'All batch-linked deviations and CAPA records must be independently verified and closed before market release',
       code: 'BATCH_DEVIATION_OPEN',
@@ -2217,9 +2220,6 @@ router.patch('/:id/release', authorize('manufacturing:release'), idempotency, as
       }
     }
 
-    const existingRecall = await Recall.findOne({
-      $or: [{ batchId: batch._id }, { batchNo: batch.batchNo }]
-    }).select('_id recallNo status').lean();
     if (batch.recallHold?.active || existingRecall) {
       return res.status(409).json({
         error: 'A recalled batch cannot be released; recall containment remains in force even after recall closure',
