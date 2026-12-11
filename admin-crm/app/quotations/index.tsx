@@ -25,10 +25,10 @@ import { useListState } from '../../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
 import { useToast } from '../../utils/ToastContext';
 import { InlineAlert } from '../../components/InlineAlert'
-import { createStyles } from './quotationStyles';
-import { printQuotation } from './printQuotation';
-import QuotationDetailModal from './modals/QuotationDetailModal';
-import AddQuotationModal from './modals/AddQuotationModal';
+import { createStyles } from '../../features/quotations/quotationStyles';
+import { printQuotation } from '../../features/quotations/printQuotation';
+import QuotationDetailModal from '../../features/quotations/modals/QuotationDetailModal';
+import AddQuotationModal from '../../features/quotations/modals/AddQuotationModal';
 
 // ── End Print ──
 

@@ -21,15 +21,15 @@ import { ListToolbar } from '../../components/ListToolbar';
 import { useListState } from '../../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
 import { AppModal } from '../../components/AppModal';
-import { categoryIcons, MrSelector } from './mrHelpers';
-import { createStyles } from './medicalRepStyles';
-import MrDashboardTab from './tabs/MrDashboardTab';
-import MrListTab from './tabs/MrListTab';
-import MrAttendanceTab from './tabs/MrAttendanceTab';
-import MrVisitsTab from './tabs/MrVisitsTab';
-import MrPortfolioTab from './tabs/MrPortfolioTab';
-import MrExpensesTab from './tabs/MrExpensesTab';
-import MrHierarchyTab from './tabs/MrHierarchyTab';
+import { categoryIcons, MrSelector } from '../../features/medicalreps/mrHelpers';
+import { createStyles } from '../../features/medicalreps/medicalRepStyles';
+import MrDashboardTab from '../../features/medicalreps/tabs/MrDashboardTab';
+import MrListTab from '../../features/medicalreps/tabs/MrListTab';
+import MrAttendanceTab from '../../features/medicalreps/tabs/MrAttendanceTab';
+import MrVisitsTab from '../../features/medicalreps/tabs/MrVisitsTab';
+import MrPortfolioTab from '../../features/medicalreps/tabs/MrPortfolioTab';
+import MrExpensesTab from '../../features/medicalreps/tabs/MrExpensesTab';
+import MrHierarchyTab from '../../features/medicalreps/tabs/MrHierarchyTab';
 
 type Tab = 'dashboard' | 'mrs' | 'portfolio' | 'attendance' | 'visits' | 'expenses' | 'hierarchy';
 

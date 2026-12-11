@@ -39,7 +39,7 @@ test('the ageing bucket reaches the server so the summary stays complete', () =>
 
 test('the three tablet-era writes fall back to the offline queue instead of losing the entry', () => {
   for (const [file, path] of [
-    ['app/inventories/modals/AdjustStockModal.tsx', '/inventory-entries/'],
+    ['features/inventories/modals/AdjustStockModal.tsx', '/inventory-entries/'],
     ['app/sales-returns.tsx', '/sales-returns'],
     ['app/inventorydispatch.tsx', '/dispatches'],
   ]) {
@@ -81,8 +81,8 @@ test('the busiest tables keep the decision columns on a tablet', () => {
 });
 
 test('repeating line-item inputs announce which line they belong to', () => {
-  const sale = read('app/invoices/sale/modals/AddInvoiceModal.tsx');
-  const purchase = read('app/invoices/purchase/modals/AddInvoiceModal.tsx');
+  const sale = read('features/invoices/sale/modals/AddInvoiceModal.tsx');
+  const purchase = read('features/invoices/purchase/modals/AddInvoiceModal.tsx');
   for (const [file, source] of [['sale', sale], ['purchase', purchase]]) {
     assert.match(source, /const lineLabel = .*idx|const lineLabel = .*index/, `${file} should name each line`);
     assert.match(source, /accessibilityLabel=\{`Boxes for \$\{lineLabel\}`\}|accessibilityLabel=\{`Quantity for \$\{lineLabel\}`\}/);

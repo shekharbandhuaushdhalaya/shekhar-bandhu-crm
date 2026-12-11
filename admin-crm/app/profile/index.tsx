@@ -24,9 +24,9 @@ import { AppModal } from '../../components/AppModal';
 import { FormField } from '../../components/FormField';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { WorkspaceTabs } from '../../components/WorkspacePrimitives';
-import { createStyles } from './profileStyles';
-import CompanySettingsTab from './CompanySettingsTab';
-import ProfileFormsTab from './ProfileFormsTab';
+import { createStyles } from '../../features/profile/profileStyles';
+import CompanySettingsTab from '../../features/profile/CompanySettingsTab';
+import ProfileFormsTab from '../../features/profile/ProfileFormsTab';
 
 export default function ProfileScreen() {
   const { user, updateUser, switchFirm } = useAuth();

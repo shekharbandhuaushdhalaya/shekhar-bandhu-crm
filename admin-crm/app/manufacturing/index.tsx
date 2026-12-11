@@ -12,30 +12,30 @@ import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { api } from '../../utils/api';
 import { Spacing, Radius, Typography } from '../../constants/theme';
 
-import { useBatchStageActions } from './hooks/useBatchStageActions';
-import { useMaterialEditor } from './hooks/useMaterialEditor';
-import { useProductionRunActions } from './hooks/useProductionRunActions';
-import { useTraceAndReports } from './hooks/useTraceAndReports';
-import { useManufacturingData } from './hooks/useManufacturingData';
-import { useManufacturingDerived } from './hooks/useManufacturingDerived';
-import { useManufacturingState } from './hooks/useManufacturingState';
+import { useBatchStageActions } from '../../features/manufacturing/hooks/useBatchStageActions';
+import { useMaterialEditor } from '../../features/manufacturing/hooks/useMaterialEditor';
+import { useProductionRunActions } from '../../features/manufacturing/hooks/useProductionRunActions';
+import { useTraceAndReports } from '../../features/manufacturing/hooks/useTraceAndReports';
+import { useManufacturingData } from '../../features/manufacturing/hooks/useManufacturingData';
+import { useManufacturingDerived } from '../../features/manufacturing/hooks/useManufacturingDerived';
+import { useManufacturingState } from '../../features/manufacturing/hooks/useManufacturingState';
 
 // ── Extracted Modal Components ─────────────────────────────────────────────
 
-import ManufacturingModals from './components/ManufacturingModals';
+import ManufacturingModals from '../../features/manufacturing/components/ManufacturingModals';
 
 import { WorkspaceTabs, WorkspaceError } from '../../components/WorkspacePrimitives';
 import { MANUFACTURING_TABS, parseManufacturingTab, type ManufacturingTab } from '../../constants/manufacturingTabs';
 
-import RawMaterialsTab from './components/RawMaterialsTab';
-import BatchProductionsTab from './components/BatchProductionsTab';
-import ProductionSchedulerTab from './components/ProductionSchedulerTab';
-import ManufacturingUnitsTab from './components/ManufacturingUnitsTab';
-import MRPPlanTab from './components/MRPPlanTab';
+import RawMaterialsTab from '../../features/manufacturing/components/RawMaterialsTab';
+import BatchProductionsTab from '../../features/manufacturing/components/BatchProductionsTab';
+import ProductionSchedulerTab from '../../features/manufacturing/components/ProductionSchedulerTab';
+import ManufacturingUnitsTab from '../../features/manufacturing/components/ManufacturingUnitsTab';
+import MRPPlanTab from '../../features/manufacturing/components/MRPPlanTab';
 
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 
-import { isIntegerQty } from './manufacturingHelpers';
+import { isIntegerQty } from '../../features/manufacturing/manufacturingHelpers';
 export default function ManufacturingScreen() {
   const router = useRouter();
   const { tab: tabParam, search: batchSearchParam } = useLocalSearchParams<{ tab?: string; search?: string }>();

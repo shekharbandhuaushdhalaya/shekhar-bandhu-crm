@@ -22,9 +22,9 @@ import { useToast } from '../../utils/ToastContext';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { DataTable, Column } from '../../components/DataTable';
 import { ListToolbar } from '../../components/ListToolbar';
-import { createStyles } from './sale/saleStyles';
-import InvoiceDetailModal from './sale/modals/InvoiceDetailModal';
-import AddInvoiceModal from './sale/modals/AddInvoiceModal';
+import { createStyles } from '../../features/invoices/sale/saleStyles';
+import InvoiceDetailModal from '../../features/invoices/sale/modals/InvoiceDetailModal';
+import AddInvoiceModal from '../../features/invoices/sale/modals/AddInvoiceModal';
 
 import { useConfirm } from '../../utils/ConfirmContext';
 import { useListState } from '../../utils/useListState';

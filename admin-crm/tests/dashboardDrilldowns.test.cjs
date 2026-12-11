@@ -3,9 +3,14 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const dashboardSections = fs.readdirSync(path.join(__dirname, '../app/dashboard'))
-  .filter(file => /\.tsx?$/.test(file))
-  .map(file => fs.readFileSync(path.join(__dirname, '../app/dashboard', file), 'utf8'));
+const readSection = dir => {
+  const abs = path.join(__dirname, dir);
+  if (!fs.existsSync(abs)) return [];
+  return fs.readdirSync(abs)
+    .filter(file => /\.tsx?$/.test(file))
+    .map(file => fs.readFileSync(path.join(abs, file), 'utf8'));
+};
+const dashboardSections = [...readSection('../app/dashboard'), ...readSection('../features/dashboard')];
 const source = [fs.readFileSync(path.join(__dirname, '../app/index.tsx'), 'utf8'), ...dashboardSections].join('\n');
 const pulseMetric = fs.readFileSync(path.join(__dirname, '../components/dashboard/DashboardPulseMetric.tsx'), 'utf8');
 const overviewWidgets = fs.readFileSync(path.join(__dirname, '../components/dashboard/DashboardOverviewWidgets.tsx'), 'utf8');

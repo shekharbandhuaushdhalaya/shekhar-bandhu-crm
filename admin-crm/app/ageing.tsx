@@ -15,7 +15,7 @@ import { useToast } from '../utils/ToastContext';
 import { AppModal } from '../components/AppModal';
 import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
 import { InlineAlert } from '../components/InlineAlert';
-import CustomerLedgerModal from './parties/customers/modals/CustomerLedgerModal';
+import CustomerLedgerModal from '../features/parties/customers/modals/CustomerLedgerModal';
 
 const BUCKET_LABEL: Record<AgeingBucket, string> = {
   notDue: 'not due',

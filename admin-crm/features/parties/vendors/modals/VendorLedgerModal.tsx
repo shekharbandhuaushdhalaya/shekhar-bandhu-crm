@@ -11,7 +11,7 @@ import { api, Vendor } from '../../../../utils/api';
 import { useAuth } from '../../../../utils/auth';
 import { useTheme, useStyles } from '../../../../utils/themeContext';
 import { FIRM_DETAILS } from '../../../../constants/firm';
-import { AddPaymentModal } from '../../../payments';
+import { AddPaymentModal } from '../../../../app/payments';
 import { useToast } from '../../../../utils/ToastContext';
 import { AppModal } from '../../../../components/AppModal';
 import { createStyles } from '../vendorStyles';

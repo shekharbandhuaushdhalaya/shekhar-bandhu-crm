@@ -17,9 +17,9 @@ import { DataTable, Column } from '../../components/DataTable';
 import { useLocalSearchParams } from 'expo-router';
 import { ListToolbar } from '../../components/ListToolbar';
 import PricingScreen from '../pricing';
-import { createStyles } from './productsStyles';
-import ProductDetailModal from './modals/ProductDetailModal';
-import AddEditProductModal from './modals/AddEditProductModal';
+import { createStyles } from '../../features/products/productsStyles';
+import ProductDetailModal from '../../features/products/modals/ProductDetailModal';
+import AddEditProductModal from '../../features/products/modals/AddEditProductModal';
 
 const normalizeTitleCase = (str?: string) => {
   if (!str) return '';

@@ -92,6 +92,9 @@ const RULES = {
   },
 };
 
+// Domain UI lives in features/ beside the routes in app/, so both trees are in scope.
+const SOURCE_ROOTS = ['app', 'features'].map(dir => path.join(ROOT, dir));
+
 function listScreens(dir = path.join(ROOT, 'app')) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => {
     const p = path.join(dir, e.name);
@@ -103,7 +106,8 @@ function listScreens(dir = path.join(ROOT, 'app')) {
 function measure() {
   const result = {};
   for (const rule of Object.keys(RULES)) result[rule] = {};
-  for (const file of listScreens()) {
+  const files = SOURCE_ROOTS.filter(dir => fs.existsSync(dir)).flatMap(dir => listScreens(dir));
+  for (const file of files) {
     const rel = path.relative(ROOT, file).split(path.sep).join('/');
     const text = fs.readFileSync(file, 'utf8');
     for (const [rule, def] of Object.entries(RULES)) {

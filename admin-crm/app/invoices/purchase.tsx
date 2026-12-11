@@ -22,10 +22,10 @@ import { useConfirm } from '../../utils/ConfirmContext';
 import { useListState } from '../../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
-import { createStyles } from './purchase/purchaseStyles';
-import InvoiceDetailModal from './purchase/modals/InvoiceDetailModal';
-import AddInvoiceModal from './purchase/modals/AddInvoiceModal';
-import { getProductSelectorDisplayName, toTitleCase, formatSize, formatWeight } from './purchase/invoiceFormat';
+import { createStyles } from '../../features/invoices/purchase/purchaseStyles';
+import InvoiceDetailModal from '../../features/invoices/purchase/modals/InvoiceDetailModal';
+import AddInvoiceModal from '../../features/invoices/purchase/modals/AddInvoiceModal';
+import { getProductSelectorDisplayName, toTitleCase, formatSize, formatWeight } from '../../features/invoices/purchase/invoiceFormat';
 
 const getOverdueText = (item: Invoice, vendors: Vendor[], colors: any) => {
   if (item.status === 'Cancelled') return { text: '-', color: colors.text.muted };

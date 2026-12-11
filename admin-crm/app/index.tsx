@@ -20,11 +20,11 @@ import { PageHeader as WorkspaceHeader } from './../components/PageHeader';
 import DashboardPulseMetric from './../components/dashboard/DashboardPulseMetric';
 import { PipelineChart, ActivityFeed, LowStockAlerts, ExpiryAlerts } from './../components/dashboard/DashboardOverviewWidgets';
 import { MonthlySalesWidget, RadialOverviewChart } from './../components/dashboard/DashboardFinancialWidgets';
-import FullMrAnalyticsTab from './dashboard/FullMrAnalyticsTab';
-import FullManufacturingAnalyticsTab from './dashboard/FullManufacturingAnalyticsTab';
-import DashboardMarketingAnalyticsTab from './dashboard/DashboardMarketingAnalyticsTab';
-import { PLATFORM_LABELS } from './dashboard/dashboardConstants';
-import { createStyles } from './dashboard/dashboardStyles';
+import FullMrAnalyticsTab from '../features/dashboard/FullMrAnalyticsTab';
+import FullManufacturingAnalyticsTab from '../features/dashboard/FullManufacturingAnalyticsTab';
+import DashboardMarketingAnalyticsTab from '../features/dashboard/DashboardMarketingAnalyticsTab';
+import { PLATFORM_LABELS } from '../features/dashboard/dashboardConstants';
+import { createStyles } from '../features/dashboard/dashboardStyles';
 
 function getItemTotalPieces(item: any): number {
   const qty = item.qty || 0;

@@ -20,14 +20,14 @@ import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
-import { createStyles } from './inventoryStyles';
-import { toTitleCase, compareSizes, getDisplayName, formatVendorDisplay } from './inventoryFormat';
-import StockDisplay from './components/StockDisplay';
-import InventoryRow from './components/InventoryRow';
-import TransfersTab from './components/TransfersTab';
-import WarehousesTab from './components/WarehousesTab';
-import LedgerTab from './components/LedgerTab';
-import InventoryModals from './components/InventoryModals';
+import { createStyles } from '../../features/inventories/inventoryStyles';
+import { toTitleCase, compareSizes, getDisplayName, formatVendorDisplay } from '../../features/inventories/inventoryFormat';
+import StockDisplay from '../../features/inventories/components/StockDisplay';
+import InventoryRow from '../../features/inventories/components/InventoryRow';
+import TransfersTab from '../../features/inventories/components/TransfersTab';
+import WarehousesTab from '../../features/inventories/components/WarehousesTab';
+import LedgerTab from '../../features/inventories/components/LedgerTab';
+import InventoryModals from '../../features/inventories/components/InventoryModals';
 
 // MAIN INVENTORIES SCREEN COMPONENT
 export default function InventoriesScreen() {

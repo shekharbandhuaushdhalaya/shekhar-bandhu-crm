@@ -6,8 +6,11 @@ const path = require('node:path');
 const readScreen = routeFile => {
   const abs = path.join(__dirname, '..', routeFile);
   const sections = [fs.readFileSync(abs, 'utf8')];
-  const dir = abs.replace(/\.tsx$/, '');
-  if (fs.existsSync(dir)) {
+  // Screens keep their routes under app/ and their components under the mirrored
+  // features/ tree, so a screen's source is the route file plus both directories.
+  const roots = [abs.replace(/\.tsx$/, ''), abs.replace(/\.tsx$/, '').replace(`${path.sep}app${path.sep}`, `${path.sep}features${path.sep}`)];
+  for (const dir of new Set(roots)) {
+    if (!fs.existsSync(dir)) continue;
     const walk = current => fs.readdirSync(current, { withFileTypes: true }).forEach(entry => {
       const entryPath = path.join(current, entry.name);
       if (entry.isDirectory()) walk(entryPath);
@@ -57,13 +60,13 @@ test('workspace errors are announced as alerts with a readable message', () => {
 
 test('manufacturing dialogs support native back dismissal and accessible close controls', () => {
   const modalPaths = [
-    '../app/manufacturing/modals/BMRReportModal.tsx',
-    '../app/manufacturing/modals/BOMModal.tsx',
-    '../app/manufacturing/modals/CoAModal.tsx',
-    '../app/manufacturing/modals/LaunchBatchModal.tsx',
-    '../app/manufacturing/modals/PharmacopoeiaModal.tsx',
-    '../app/manufacturing/modals/StockTraceModal.tsx',
-    '../app/manufacturing/modals/QCSignoffModal.tsx',
+    '../features/manufacturing/modals/BMRReportModal.tsx',
+    '../features/manufacturing/modals/BOMModal.tsx',
+    '../features/manufacturing/modals/CoAModal.tsx',
+    '../features/manufacturing/modals/LaunchBatchModal.tsx',
+    '../features/manufacturing/modals/PharmacopoeiaModal.tsx',
+    '../features/manufacturing/modals/StockTraceModal.tsx',
+    '../features/manufacturing/modals/QCSignoffModal.tsx',
   ];
 
   for (const relativePath of modalPaths) {
@@ -72,7 +75,7 @@ test('manufacturing dialogs support native back dismissal and accessible close c
 });
 
 test('manufacturing and GST workspace load errors are announced to assistive technology', () => {
-  const qc = fs.readFileSync(path.join(__dirname, '../app/manufacturing/modals/FinishedProductQcModal.tsx'), 'utf8');
+  const qc = fs.readFileSync(path.join(__dirname, '../features/manufacturing/modals/FinishedProductQcModal.tsx'), 'utf8');
   const gst = fs.readFileSync(path.join(__dirname, '../app/gst-returns.tsx'), 'utf8');
   assert.match(qc, /<Text accessibilityRole="alert" style=\{styles\.error\}>\{loadError\}<\/Text>/);
   assert.match(gst, /<InlineAlert message=\{loadError\}/);
@@ -88,7 +91,7 @@ test('remaining route-level dialogs handle native back dismissal', () => {
     // campaigns moved its create/edit sheet onto AppModal, which owns onRequestClose and the busy guard
     ['../app/campaigns.tsx', /<AppModal[\s\S]{0,400}?onClose=\{handleCloseModal\}/],
     // the stage sheet is an AppModal too, so back dismissal is inherited
-    ['../app/manufacturing/components/ManufacturingModals.tsx', /<AppModal[\s\S]{0,200}?onClose=\{closeStageModal\}/],
+    ['../features/manufacturing/components/ManufacturingModals.tsx', /<AppModal[\s\S]{0,200}?onClose=\{closeStageModal\}/],
     // profile's MFA sheets share AppModal, which owns back dismissal
     ['../app/profile/index.tsx', /<AppModal[\s\S]{0,300}?onClose=\{\(\) => setMfaSetupModalVisible\(false\)\}/],
     ['../app/profile/index.tsx', /<AppModal[\s\S]{0,300}?onClose=\{\(\) => setMfaDisableModalVisible\(false\)\}/],
@@ -100,7 +103,7 @@ test('remaining route-level dialogs handle native back dismissal', () => {
     assert.match(route, pattern, relativePath);
   }
 
-  assertDialogContract(fs.readFileSync(path.join(__dirname, '../app/manufacturing/modals/RawMaterialModal.tsx'), 'utf8'), '../app/manufacturing/modals/RawMaterialModal.tsx');
+  assertDialogContract(fs.readFileSync(path.join(__dirname, '../features/manufacturing/modals/RawMaterialModal.tsx'), 'utf8'), '../features/manufacturing/modals/RawMaterialModal.tsx');
 });
 
 test('sales, pipeline and quotation load errors are announced', () => {
@@ -116,13 +119,14 @@ test('sales, pipeline and quotation load errors are announced', () => {
 
 test('every raw native Modal in app screens defines an Android back-dismiss handler', () => {
   const appRoot = path.join(__dirname, '../app');
+  const featureRoot = path.join(__dirname, '../features');
   const visit = (directory) => fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     const fullPath = path.join(directory, entry.name);
     if (entry.isDirectory()) return visit(fullPath);
     return entry.isFile() && /\.tsx?$/.test(entry.name) ? [fullPath] : [];
   });
 
-  for (const filePath of visit(appRoot)) {
+  for (const filePath of [...visit(appRoot), ...visit(featureRoot)]) {
     const screen = fs.readFileSync(filePath, 'utf8');
     const modalTags = [...screen.matchAll(/<Modal\b[^>]*>/gs)];
     for (const match of modalTags) {
@@ -273,9 +277,9 @@ test('MR My Day separates posted receipts from collection promises and links exa
 
 
 test('manufacturing workspace exposes a read-only batch lifecycle cockpit', () => {
-  const screen = fs.readFileSync(path.join(__dirname, '../app/manufacturing/hooks/useTraceAndReports.ts'), 'utf8');
-  const tab = fs.readFileSync(path.join(__dirname, '../app/manufacturing/components/BatchProductionsTab.tsx'), 'utf8');
-  const modal = fs.readFileSync(path.join(__dirname, '../app/manufacturing/modals/BatchLifecycleCockpitModal.tsx'), 'utf8');
+  const screen = fs.readFileSync(path.join(__dirname, '../features/manufacturing/hooks/useTraceAndReports.ts'), 'utf8');
+  const tab = fs.readFileSync(path.join(__dirname, '../features/manufacturing/components/BatchProductionsTab.tsx'), 'utf8');
+  const modal = fs.readFileSync(path.join(__dirname, '../features/manufacturing/modals/BatchLifecycleCockpitModal.tsx'), 'utf8');
   const route = fs.readFileSync(path.join(__dirname, '../../server/routes/manufacturing/batchProductions.js'), 'utf8');
   const api = fs.readFileSync(path.join(__dirname, '../utils/api/domains/manufacturing.ts'), 'utf8');
   assert.match(tab, /onOpenCockpit\(batch\._id\)/);
@@ -285,7 +289,7 @@ test('manufacturing workspace exposes a read-only batch lifecycle cockpit', () =
   assert.match(route, /EVIDENCE_SNAPSHOT_ONLY/);
   assert.match(route, /does not authorise release/);
   assert.match(modal, /This is a read-only evidence snapshot/);
-  const bmrModal = fs.readFileSync(path.join(__dirname, '../app/manufacturing/modals/BMRReportModal.tsx'), 'utf8');
+  const bmrModal = fs.readFileSync(path.join(__dirname, '../features/manufacturing/modals/BMRReportModal.tsx'), 'utf8');
   assert.match(bmrModal, /generated after independent QC disposition approval/);
   assert.match(bmrModal, /scans remain NOT_RELEASED/);
 });

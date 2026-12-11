@@ -19,9 +19,9 @@ import GstReturnsPage from '../gst-returns';
 import UnauthorizedScreen from '../../components/UnauthorizedScreen';
 import { ResponsiveSelect } from '../../components/ResponsiveSelect';
 import { useToast } from '../../utils/ToastContext';
-import { createStyles } from './reportStyles';
-import RawMaterialsReportTab from './RawMaterialsReportTab';
-import { isIntegerQty } from './isIntegerQty';
+import { createStyles } from '../../features/reports/reportStyles';
+import RawMaterialsReportTab from '../../features/reports/RawMaterialsReportTab';
+import { isIntegerQty } from '../../features/reports/isIntegerQty';
 
 type ReportTab = 'accounting' | 'gst' | 'aging' | 'manufacturing' | 'rawmaterials';
 

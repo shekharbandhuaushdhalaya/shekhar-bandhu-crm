@@ -13,10 +13,10 @@ import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { getAvatarColor } from '../../utils/avatar';
 import { isCompletePincode, lookupPincode } from '../../utils/lookup';
-import { createStyles } from './customers/customerStyles';
-import CustomerDetailModal from './customers/modals/CustomerDetailModal';
-import AddEditCustomerModal from './customers/modals/AddEditCustomerModal';
-import CustomerLedgerModal from './customers/modals/CustomerLedgerModal';
+import { createStyles } from '../../features/parties/customers/customerStyles';
+import CustomerDetailModal from '../../features/parties/customers/modals/CustomerDetailModal';
+import AddEditCustomerModal from '../../features/parties/customers/modals/AddEditCustomerModal';
+import CustomerLedgerModal from '../../features/parties/customers/modals/CustomerLedgerModal';
 
 import { FIRM_DETAILS } from '../../constants/firm';
 import { AddPaymentModal } from '../payments';
