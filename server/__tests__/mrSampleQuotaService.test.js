@@ -60,6 +60,8 @@ describe('MR sample stock movement input integrity', () => {
 
   test('blocks a recalled batch before decrementing the field bag', async () => {
     const bag = {
+      productId: '507f1f77bcf86cd799439011',
+      expiryDate: new Date('2030-12-01T00:00:00Z'),
       batchNo: 'BATCH-RECALLED',
       qty: 4,
       save: jest.fn().mockResolvedValue(undefined)
@@ -72,7 +74,7 @@ describe('MR sample stock movement input integrity', () => {
     Recall.find.mockReturnValue({
       select: jest.fn().mockReturnValue({
         session: jest.fn().mockReturnValue({
-          lean: jest.fn().mockResolvedValue([{ batchNo: 'BATCH-RECALLED' }])
+          lean: jest.fn().mockResolvedValue([{ productId: '507f1f77bcf86cd799439011', batchNo: 'BATCH-RECALLED' }])
         })
       })
     });
@@ -86,6 +88,8 @@ describe('MR sample stock movement input integrity', () => {
 
   test('blocks fractional legacy field-bag balances before stock mutation', async () => {
     const bag = {
+      productId: '507f1f77bcf86cd799439011',
+      expiryDate: new Date('2030-12-01T00:00:00Z'),
       batchNo: 'BATCH-FRACTIONAL',
       qty: 1.5,
       save: jest.fn().mockResolvedValue(undefined)
@@ -112,6 +116,8 @@ describe('MR sample stock movement input integrity', () => {
 
   test('returns the exact batch split consumed from the field bag', async () => {
     const bag = {
+      productId: '507f1f77bcf86cd799439011',
+      expiryDate: new Date('2030-12-01T00:00:00Z'),
       batchNo: 'BATCH-2026-001',
       qty: 7,
       sourceAllocations: [{ sourceInventoryEntryId: '507f1f77bcf86cd799439021', warehouseId: '507f1f77bcf86cd799439022', batchNo: 'BATCH-2026-001', qty: 7, packing: 10, expiryDate: new Date('2027-12-01T00:00:00Z'), unitCostPerBox: 0, costStatus: 'missing' }],
@@ -150,7 +156,7 @@ describe('MR sample stock movement input integrity', () => {
 
 describe('MR batch-specific sample returns', () => {
   test('blocks doctor handover from legacy field-bag quantities without source-lot lineage', async () => {
-    const bag = { batchNo: 'BATCH-LEGACY', qty: 2, sourceAllocations: [], save: jest.fn() };
+    const bag = { productId: '507f1f77bcf86cd799439011', expiryDate: new Date('2030-12-01T00:00:00Z'), batchNo: 'BATCH-LEGACY', qty: 2, sourceAllocations: [], save: jest.fn() };
     MrSampleBag.find.mockReturnValue({ session: jest.fn().mockReturnValue({ sort: jest.fn().mockResolvedValue([bag]) }) });
     Recall.find.mockReturnValue({ select: jest.fn().mockReturnValue({ session: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([]) }) }) });
     await expect(consumeSamplesFromMr({
