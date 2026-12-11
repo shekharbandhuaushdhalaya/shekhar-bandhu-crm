@@ -31,3 +31,10 @@ Two apps: `admin-crm/` (Expo / React Native, shipped as web) and `server/` (Expr
 - `APP_ROUTES` entries without `profiles` are office-only. Adding a route to an MR/factory shell means adding `profiles` plus a permission guard; `tests/workspaceProfile.test.cjs` asserts the registry only names known profiles.
 - Cost fields are stripped server-side by `utils/valueVisibility.js` for roles without `inventory:viewValue`. It fails closed when `getRolePermissions` is absent, so middleware stubs in tests cannot leak values.
 - Role bundles are seeded by `server/scripts/seed-workspace-roles.js` (dry-run unless `--apply`). Design notes and the deferred row-scoping work are in `docs/ROLE_WORKSPACES.md`; the wider gap list is `docs/PROJECT_GAP_ANALYSIS.md`.
+
+## Client structure (2026-12)
+- `admin-crm/utils/api.ts` is a barrel. Transport lives in `utils/api/client.ts`, shared helpers in `utils/api/core.ts`, and each surface in `utils/api/domains/*.ts`. A domain file both exports `this: ApiClient` functions and augments the `ApiClient` interface at the bottom; adding a method means editing both, and `tests/apiRegistry.test.cjs` fails if a domain method bypasses the shared `request`.
+- Screens must call the API through that client. `node scripts/ui-conformance.cjs` has a `direct-fetch` rule; the two public verification screens are the only place raw `fetch` is allowed (they are unauthenticated by design and live in `components/`).
+- Invoice maths (line amounts, GST split, freight/cartage, round-off) lives in `admin-crm/utils/invoiceMath.ts` and renders through `components/InvoiceTotals.tsx`. Do not re-derive totals inside a screen or modal.
+- Offline writes go through `utils/offlineQueue.ts` + `utils/useOfflineWrites.ts`; MR visits and factory stage completion both enqueue on a retryable failure. Reuse `isRetryableWrite` rather than inventing a new predicate.
+- `server/__tests__/routeValidationCoverage.test.js` ratchets mutation routes without `validate(schema)` at 231. Lower the constant when converting a route; never raise it.
