@@ -1,4 +1,5 @@
 import { Spacing, Radius, Shadows, LightColors, Typography } from '../../constants/theme';
+import { PLATFORM_PREVIEW } from '../../constants/socialBrand';
 import { StyleSheet } from 'react-native';
 
 export const createStyles = (colors: typeof LightColors) =>
@@ -86,58 +87,58 @@ export const createStyles = (colors: typeof LightColors) =>
     previewPillText: { ...Typography.eyebrow, color: colors.text.secondary },
 
     // Facebook mock styles
-    fbMockCard: { backgroundColor: '#ffffff', borderRadius: Radius.sm, borderWidth: 1, borderColor: '#e4e6eb', padding: Spacing.compact, width: '100%' },
+    fbMockCard: { backgroundColor: PLATFORM_PREVIEW.facebook.surface, borderRadius: Radius.sm, borderWidth: 1, borderColor: PLATFORM_PREVIEW.facebook.border, padding: Spacing.compact, width: '100%' },
     mockHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: Spacing.snug },
     mockAvatar: { width: 36, height: 36, borderRadius: 18 },
     mockUserInfo: { flex: 1, marginLeft: Spacing.sm },
-    mockProfileName: { ...Typography.bodySm, fontWeight: '600', color: '#050505' },
-    mockLocation: { ...Typography.caption, color: '#65676b', marginTop: 1 },
+    mockProfileName: { ...Typography.bodySm, fontWeight: '600', color: PLATFORM_PREVIEW.facebook.text },
+    mockLocation: { ...Typography.caption, color: PLATFORM_PREVIEW.facebook.muted, marginTop: 1 },
     mockTimeRow: { flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 1 },
-    mockTime: { ...Typography.caption, color: '#65676b' },
-    mockText: { ...Typography.bodySm, color: '#050505', marginBottom: Spacing.sm },
+    mockTime: { ...Typography.caption, color: PLATFORM_PREVIEW.facebook.muted },
+    mockText: { ...Typography.bodySm, color: PLATFORM_PREVIEW.facebook.text, marginBottom: Spacing.sm },
     mockImage: { width: '100%', height: 180, borderRadius: Radius.xs, marginBottom: Spacing.sm },
-    mockStatsRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: Spacing.sm, borderBottomWidth: 0.5, borderBottomColor: '#ced0d4' },
-    mockStatsText: { ...Typography.caption, color: '#65676b' },
+    mockStatsRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: Spacing.sm, borderBottomWidth: 0.5, borderBottomColor: PLATFORM_PREVIEW.facebook.divider },
+    mockStatsText: { ...Typography.caption, color: PLATFORM_PREVIEW.facebook.muted },
     mockActionsRow: { flexDirection: 'row', justifyContent: 'space-around', paddingTop: Spacing.tight },
     mockActionBtn: { flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, paddingVertical: Spacing.xs },
-    mockActionText: { ...Typography.bodySm, fontWeight: '600', color: '#65676b' },
+    mockActionText: { ...Typography.bodySm, fontWeight: '600', color: PLATFORM_PREVIEW.facebook.muted },
 
     // Instagram mock styles
-    igMockCard: { backgroundColor: '#ffffff', borderRadius: Radius.sm, borderWidth: 1, borderColor: '#dbdbdb', paddingVertical: Spacing.snug, width: '100%' },
+    igMockCard: { backgroundColor: PLATFORM_PREVIEW.instagram.surface, borderRadius: Radius.sm, borderWidth: 1, borderColor: PLATFORM_PREVIEW.instagram.border, paddingVertical: Spacing.snug, width: '100%' },
     mockImageIg: { width: '100%', height: 260 },
-    mockImagePlaceholderIg: { width: '100%', height: 260, backgroundColor: '#fafafa', alignItems: 'center', justifyContent: 'center' },
+    mockImagePlaceholderIg: { width: '100%', height: 260, backgroundColor: PLATFORM_PREVIEW.instagram.placeholder, alignItems: 'center', justifyContent: 'center' },
     mockActionsIg: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: Spacing.compact, paddingVertical: Spacing.snug },
-    mockLikesIg: { ...Typography.bodySm, fontWeight: '600', color: '#262626', paddingHorizontal: Spacing.compact, marginBottom: Spacing.xs },
-    mockCaptionIg: { ...Typography.bodySm, color: '#262626', paddingHorizontal: Spacing.compact },
+    mockLikesIg: { ...Typography.bodySm, fontWeight: '600', color: PLATFORM_PREVIEW.instagram.text, paddingHorizontal: Spacing.compact, marginBottom: Spacing.xs },
+    mockCaptionIg: { ...Typography.bodySm, color: PLATFORM_PREVIEW.instagram.text, paddingHorizontal: Spacing.compact },
 
     // Google Ad mock styles
-    googleMockCard: { backgroundColor: '#ffffff', borderRadius: Radius.sm, borderWidth: 1, borderColor: '#dadce0', padding: Spacing.md, width: '100%', gap: Spacing.tight },
+    googleMockCard: { backgroundColor: PLATFORM_PREVIEW.google.surface, borderRadius: Radius.sm, borderWidth: 1, borderColor: PLATFORM_PREVIEW.google.border, padding: Spacing.md, width: '100%', gap: Spacing.tight },
     googleMockHeader: { flexDirection: 'row', alignItems: 'center', gap: Spacing.tight },
-    googleAdBadge: { backgroundColor: '#f1f3f4', borderWidth: 1, borderColor: '#dadce0', borderRadius: Radius.xs, paddingHorizontal: Spacing.xs, paddingVertical: 1 },
-    googleAdBadgeText: { ...Typography.eyebrow, color: '#202124' },
-    googleMockUrl: { ...Typography.caption, color: '#202124', flex: 1 },
-    googleMockTitle: { ...Typography.h3, color: '#1a0dab', fontWeight: '500' },
-    googleMockDesc: { ...Typography.bodySm, color: '#4d5156' },
+    googleAdBadge: { backgroundColor: PLATFORM_PREVIEW.google.chip, borderWidth: 1, borderColor: PLATFORM_PREVIEW.google.border, borderRadius: Radius.xs, paddingHorizontal: Spacing.xs, paddingVertical: 1 },
+    googleAdBadgeText: { ...Typography.eyebrow, color: PLATFORM_PREVIEW.google.text },
+    googleMockUrl: { ...Typography.caption, color: PLATFORM_PREVIEW.google.text, flex: 1 },
+    googleMockTitle: { ...Typography.h3, color: PLATFORM_PREVIEW.google.link, fontWeight: '500' },
+    googleMockDesc: { ...Typography.bodySm, color: PLATFORM_PREVIEW.google.body },
 
     // Email mock styles
-    emailMockCard: { backgroundColor: '#ffffff', borderRadius: Radius.sm, borderWidth: 1, borderColor: '#e0e0e0', width: '100%', height: 350, overflow: 'hidden' },
-    emailMockHeader: { backgroundColor: '#f5f5f5', padding: Spacing.snug, borderBottomWidth: 1, borderBottomColor: '#e0e0e0', gap: Spacing.xs },
-    emailMockLabel: { ...Typography.eyebrow, color: '#444444', fontWeight: '500' },
-    emailMockBody: { padding: Spacing.md, backgroundColor: '#ffffff', flex: 1 },
+    emailMockCard: { backgroundColor: PLATFORM_PREVIEW.email.surface, borderRadius: Radius.sm, borderWidth: 1, borderColor: PLATFORM_PREVIEW.email.border, width: '100%', height: 350, overflow: 'hidden' },
+    emailMockHeader: { backgroundColor: PLATFORM_PREVIEW.email.header, padding: Spacing.snug, borderBottomWidth: 1, borderBottomColor: PLATFORM_PREVIEW.email.border, gap: Spacing.xs },
+    emailMockLabel: { ...Typography.eyebrow, color: PLATFORM_PREVIEW.email.label, fontWeight: '500' },
+    emailMockBody: { padding: Spacing.md, backgroundColor: PLATFORM_PREVIEW.email.surface, flex: 1 },
     emailMockLogo: { ...Typography.h3, fontWeight: '600', color: colors.primary, textAlign: 'center', marginVertical: Spacing.sm },
     emailMockImage: { width: '100%', height: 120, borderRadius: Radius.xs, marginBottom: Spacing.compact },
-    emailMockContentText: { ...Typography.bodySm, color: '#333333', marginBottom: Spacing.md },
+    emailMockContentText: { ...Typography.bodySm, color: PLATFORM_PREVIEW.email.body, marginBottom: Spacing.md },
     emailMockBtn: { backgroundColor: colors.primary, paddingVertical: Spacing.sm, paddingHorizontal: Spacing.md, borderRadius: Radius.xs, alignSelf: 'center', marginBottom: Spacing.md },
-    emailMockBtnText: { ...Typography.bodySm, color: '#ffffff', fontWeight: '600' },
+    emailMockBtnText: { ...Typography.bodySm, color: PLATFORM_PREVIEW.email.surface, fontWeight: '600' },
 
     // SMS mock styles
-    smsMockCard: { backgroundColor: '#f4f4f7', borderRadius: Radius.sm, borderWidth: 1, borderColor: '#d1d1d6', padding: Spacing.compact, width: '100%', gap: Spacing.snug },
+    smsMockCard: { backgroundColor: PLATFORM_PREVIEW.sms.surface, borderRadius: Radius.sm, borderWidth: 1, borderColor: PLATFORM_PREVIEW.sms.border, padding: Spacing.compact, width: '100%', gap: Spacing.snug },
     smsHeader: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, alignSelf: 'center', marginBottom: Spacing.xs },
-    smsAvatar: { width: 22, height: 22, borderRadius: Radius.md, backgroundColor: '#e5e5ea', alignItems: 'center', justifyContent: 'center' },
-    smsSender: { ...Typography.eyebrow, color: '#8e8e93' },
-    smsBubble: { backgroundColor: '#e5e5ea', borderRadius: Radius.lg, paddingHorizontal: Spacing.compact, paddingVertical: Spacing.sm, maxWidth: '85%', alignSelf: 'flex-start', position: 'relative' },
-    smsText: { ...Typography.bodySm, color: '#000000' },
-    smsTime: { ...Typography.eyebrow, color: '#8e8e93', marginTop: Spacing.xs, alignSelf: 'flex-end' },
+    smsAvatar: { width: 22, height: 22, borderRadius: Radius.md, backgroundColor: PLATFORM_PREVIEW.sms.bubble, alignItems: 'center', justifyContent: 'center' },
+    smsSender: { ...Typography.eyebrow, color: PLATFORM_PREVIEW.sms.muted },
+    smsBubble: { backgroundColor: PLATFORM_PREVIEW.sms.bubble, borderRadius: Radius.lg, paddingHorizontal: Spacing.compact, paddingVertical: Spacing.sm, maxWidth: '85%', alignSelf: 'flex-start', position: 'relative' },
+    smsText: { ...Typography.bodySm, color: PLATFORM_PREVIEW.sms.text },
+    smsTime: { ...Typography.eyebrow, color: PLATFORM_PREVIEW.sms.muted, marginTop: Spacing.xs, alignSelf: 'flex-end' },
     sectionTitle: { ...Typography.body, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.compact },
   });
 

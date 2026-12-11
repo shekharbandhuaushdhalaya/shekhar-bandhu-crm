@@ -182,7 +182,7 @@ export default function LoginScreen() {
                   width: 140,
                   height: 140,
                   borderRadius: 70,
-                  backgroundColor: '#ffffff',
+                  backgroundColor: colors.bg.card,
                   alignItems: 'center',
                   justifyContent: 'center',
                   marginBottom: Spacing.lg,
@@ -292,11 +292,11 @@ export default function LoginScreen() {
                   {/* Submit Action */}
                   <TouchableOpacity style={styles.loginBtn} onPress={() => handleLogin()} disabled={loading} activeOpacity={0.9}>
                     {loading ? (
-                      <ActivityIndicator color="#ffffff" size="small" />
+                      <ActivityIndicator color={colors.onPrimary} size="small" />
                     ) : (
                       <>
                         <Text style={styles.loginBtnText}>Sign In</Text>
-                        <Ionicons name="arrow-forward" size={16} color="#ffffff" style={{ marginLeft: Spacing.tight }} />
+                        <Ionicons name="arrow-forward" size={16} color={colors.onPrimary} style={{ marginLeft: Spacing.tight }} />
                       </>
                     )}
                   </TouchableOpacity>
@@ -339,11 +339,11 @@ export default function LoginScreen() {
 
                   <TouchableOpacity style={styles.loginBtn} onPress={handleMfaVerify} disabled={loading || totpCode.length !== 6} activeOpacity={0.9}>
                     {loading ? (
-                      <ActivityIndicator color="#ffffff" size="small" />
+                      <ActivityIndicator color={colors.onPrimary} size="small" />
                     ) : (
                       <>
                         <Text style={styles.loginBtnText}>Verify & Sign In</Text>
-                        <Ionicons name="shield-checkmark" size={16} color="#ffffff" style={{ marginLeft: Spacing.tight }} />
+                        <Ionicons name="shield-checkmark" size={16} color={colors.onPrimary} style={{ marginLeft: Spacing.tight }} />
                       </>
                     )}
                   </TouchableOpacity>
@@ -362,7 +362,7 @@ export default function LoginScreen() {
                   {recoveryNotice ? <Text style={{ ...Typography.bodySm, color: colors.success, marginBottom: Spacing.compact, textAlign: 'center' }}>{recoveryNotice}</Text> : null}
                   {recoveryStep === 'request' ? (
                     <TouchableOpacity style={styles.loginBtn} onPress={handleRequestPasswordReset} disabled={loading}>
-                      {loading ? <ActivityIndicator color="#ffffff" /> : <Text style={styles.loginBtnText}>Send reset code</Text>}
+                      {loading ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.loginBtnText}>Send reset code</Text>}
                     </TouchableOpacity>
                   ) : (
                     <>
@@ -373,7 +373,7 @@ export default function LoginScreen() {
                         <TextInput accessibilityLabel="New password" style={styles.input} value={newPassword} onChangeText={setNewPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} placeholder="At least 12 characters" />
                       </FormField>
                       <TouchableOpacity style={styles.loginBtn} onPress={handleResetPassword} disabled={loading || resetCode.length !== 6 || newPassword.length < 12}>
-                        {loading ? <ActivityIndicator color="#ffffff" /> : <Text style={styles.loginBtnText}>Reset password</Text>}
+                        {loading ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.loginBtnText}>Reset password</Text>}
                       </TouchableOpacity>
                     </>
                   )}
@@ -443,17 +443,17 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     marginTop: Spacing.xxl,
     maxWidth: 440,
   },
-  artTitle: { ...Typography.display, fontFamily: 'NotoSansDevanagari_700', fontWeight: '600', color: '#ffffff' },
-  artSubtitle: { ...Typography.bodySm, fontFamily: 'NotoSansDevanagari_700', fontWeight: '600', color: '#ffffff', opacity: 0.8, marginTop: Spacing.xs },
+  artTitle: { ...Typography.display, fontFamily: 'NotoSansDevanagari_700', fontWeight: '600', color: colors.onPrimary },
+  artSubtitle: { ...Typography.bodySm, fontFamily: 'NotoSansDevanagari_700', fontWeight: '600', color: colors.onPrimary, opacity: 0.8, marginTop: Spacing.xs },
   artDivider: {
     width: 50,
     height: 3,
-    backgroundColor: '#ffffff',
+    backgroundColor: colors.bg.card,
     marginVertical: Spacing.comfortable,
     borderRadius: Radius.xs,
   },
-  artDescription: { ...Typography.body, fontFamily: 'NotoSansDevanagari_400', color: '#ffffff', opacity: 0.9, fontWeight: '500' },
-  artFooter: { ...Typography.caption, color: '#ffffff', opacity: 0.7, fontWeight: '500' },
+  artDescription: { ...Typography.body, fontFamily: 'NotoSansDevanagari_400', color: colors.onPrimary, opacity: 0.9, fontWeight: '500' },
+  artFooter: { ...Typography.caption, color: colors.onPrimary, opacity: 0.7, fontWeight: '500' },
   formPanel: {
     flex: 1,
     backgroundColor: colors.bg.primary,
@@ -543,7 +543,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     shadowRadius: 6,
     ...Shadows.card
   },
-  loginBtnText: { ...Typography.body, color: '#ffffff', fontWeight: '600' },
+  loginBtnText: { ...Typography.body, color: colors.onPrimary, fontWeight: '600' },
   errorAlert: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -100,7 +100,7 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
                         <ActivityIndicator size="small" color={colors.primary} />
                       ) : isSelected ? (
                         <View style={{ paddingHorizontal: Spacing.snug, paddingVertical: Spacing.xs, borderRadius: Radius.md, backgroundColor: colors.primary }}>
-                          <Text style={{ ...Typography.eyebrow, color: '#ffffff' }}>Active</Text>
+                          <Text style={{ ...Typography.eyebrow, color: colors.onPrimary }}>Active</Text>
                         </View>
                       ) : null}
                     </TouchableOpacity>

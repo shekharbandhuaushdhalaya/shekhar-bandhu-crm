@@ -464,14 +464,14 @@ bankAccountNo, bankBranch, bankIfsc, bankName, bankUpi, canEdit, challanPrefix, 
                                 width: 105, 
                                 borderRadius: Radius.sm, 
                                 border: `1px solid ${colors.border}`, 
-                                backgroundColor: '#ffffff',
+                                backgroundColor: colors.bg.card,
                                 padding: Spacing.xs,
                                 objectFit: 'contain',
                                 
                               }} 
                             />
                           ) : (
-                            <View style={{ padding: Spacing.sm, backgroundColor: '#ffffff', borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border }}>
+                            <View style={{ padding: Spacing.sm, backgroundColor: colors.bg.card, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border }}>
                               <Ionicons name="qr-code" size={80} color={colors.text.primary} />
                             </View>
                           )}

@@ -1,4 +1,5 @@
 import { formatMoneyAuto } from '../../utils/format';
+import { PLATFORM_ACCENT } from '../../constants/socialBrand';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
 import { View } from 'react-native';
@@ -107,10 +108,7 @@ export default function DashboardMarketingAnalyticsTab({ campaigns, error, onRet
           const revenue = platformCampaigns.reduce((acc, c) => acc + c.analytics.revenue, 0);
           const profit = revenue - spent;
           const roi = spent > 0 ? (profit / spent) * 100 : 0;
-          const platformColor = platform === 'social_media' ? '#1877f2' :
-                                platform === 'google' ? '#ea4335' :
-                                platform === 'email' ? colors.purple :
-                                platform === 'whatsapp' ? '#25d366' : colors.primary;
+          const platformColor = platform === 'email' ? colors.purple : (PLATFORM_ACCENT[platform] || colors.primary);
 
           return (
             <View key={platform} style={{ flexDirection: 'row', paddingVertical: Spacing.snug, borderBottomWidth: 1, borderBottomColor: colors.border + '30', alignItems: 'center' }}>
@@ -136,10 +134,7 @@ export default function DashboardMarketingAnalyticsTab({ campaigns, error, onRet
         {campaigns.map(c => {
           const profit = c.analytics.revenue - c.spent;
           const roi = c.spent > 0 ? (profit / c.spent) * 100 : 0;
-          const platformColor = c.platform === 'social_media' ? '#1877f2' :
-                                c.platform === 'google' ? '#ea4335' :
-                                c.platform === 'email' ? colors.purple :
-                                c.platform === 'whatsapp' ? '#25d366' : colors.primary;
+          const platformColor = c.platform === 'email' ? colors.purple : (PLATFORM_ACCENT[c.platform] || colors.primary);
 
           return (
             <View key={c._id} style={{ flexDirection: 'row', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, borderLeftWidth: 4, borderLeftColor: platformColor, padding: Spacing.compact, justifyContent: 'space-between', alignItems: 'center' }}>

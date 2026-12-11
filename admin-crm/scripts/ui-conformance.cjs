@@ -85,6 +85,10 @@ const RULES = {
       return values.filter(n => n > 6 && !tokens.has(n)).length;
     },
   },
+  'inline-style-object': {
+    message: 'Move the object into createStyles(colors) and reference it by name; a style literal in JSX cannot be themed, reviewed or reused.',
+    count: t => (t.match(/style=\{\{/g) || []).length,
+  },
   'hard-coded-colour': {
     message: 'Use theme tokens from useTheme() instead of hard-coded colours (white/black text, print templates and third-party preview chrome are exempt).',
     count: t => t.split('\n').filter(l => !/<td|<tr|<div style=|font-family:|^\s*(\/\/|\*)|:\s*#[0-9A-Fa-f]{3,6}\s*;|\d+px\s+solid\s+#[0-9A-Fa-f]{3,6}/.test(l)) // CSS declarations end in ';' (print templates)

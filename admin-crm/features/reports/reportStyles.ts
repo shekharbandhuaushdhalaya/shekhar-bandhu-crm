@@ -178,7 +178,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     alignItems: 'center',
   },
   itcBannerTitle: { ...Typography.bodySm, fontWeight: '600' },
-  itcBannerValue: { ...Typography.h1, fontWeight: '600', color: '#000', marginVertical: Spacing.xxs },
+  itcBannerValue: { ...Typography.h1, fontWeight: '600', color: colors.text.primary, marginVertical: Spacing.xxs },
   itcBannerDesc: { ...Typography.caption, color: colors.text.secondary },
   gstMonthRow: {
     flexDirection: 'row',

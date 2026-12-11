@@ -22,7 +22,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   outstandingText: { ...Typography.bodySm, fontWeight: '600' },
   actionIconButton: { width: 44, height: 44, borderRadius: 20, backgroundColor: colors.primary + '15', alignItems: 'center', justifyContent: 'center' },
   viewBtn: { minHeight: 44, paddingHorizontal: Spacing.airy, paddingVertical: Spacing.tight, borderRadius: Radius.sm, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
-  viewBtnText: { ...Typography.bodySm, fontWeight: '600', color: '#fff' },
+  viewBtnText: { ...Typography.bodySm, fontWeight: '600', color: colors.onPrimary },
   emptyTableContainer: { padding: Spacing.xl, alignItems: 'center', justifyContent: 'center' },
 
   statusBadge: { paddingHorizontal: Spacing.snug, paddingVertical: Spacing.xs, borderRadius: 10, borderWidth: 1, alignSelf: 'flex-start' },
@@ -52,9 +52,9 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   dropdownItemText: { ...Typography.bodySm, color: colors.text.primary },
 
   editBtn: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, backgroundColor: colors.primary, borderRadius: Radius.md, paddingVertical: Spacing.compact, flex: 1 },
-  editBtnText: { ...Typography.body, color: '#fff', fontWeight: '600' },
+  editBtnText: { ...Typography.body, color: colors.onPrimary, fontWeight: '600' },
   deleteBtn: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, backgroundColor: colors.danger, borderRadius: Radius.md, paddingVertical: Spacing.compact, width: 120 },
-  deleteBtnText: { ...Typography.body, color: '#fff', fontWeight: '600' },
+  deleteBtnText: { ...Typography.body, color: colors.onPrimary, fontWeight: '600' },
 
   formGroup: { marginBottom: Spacing.md },
   formLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginBottom: Spacing.tight },

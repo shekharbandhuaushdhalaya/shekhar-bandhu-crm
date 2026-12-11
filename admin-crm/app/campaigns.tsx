@@ -10,6 +10,8 @@ import { Spacing, Radius, Shadows, Typography } from '../constants/theme';
 import { View, ScrollView, ActivityIndicator, RefreshControl, Pressable, Platform, Switch, Image } from 'react-native';
 import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from './../components/WorkspacePrimitives';
 import { useTheme } from '../utils/themeContext';
+import { SOCIAL_PLATFORMS, CONNECTED_SOCIAL_PLATFORMS, PLATFORM_PREVIEW } from '../constants/socialBrand';
+import type { SocialPlatformId } from '../constants/socialBrand';
 import { useCampaignsWorkspace } from '../features/campaigns/useCampaignsWorkspace';
 
 export default function CampaignsScreen() {
@@ -283,13 +285,7 @@ export default function CampaignsScreen() {
 
               <View style={styles.feedCardPlatforms}>
                 {post.platforms.map((p: string) => {
-                  const platformDetails: Record<string, { name: string; icon: React.ComponentProps<typeof Ionicons>['name']; color: string }> = {
-                    facebook: { name: 'Facebook', icon: 'logo-facebook' as const, color: '#1877f2' },
-                    instagram: { name: 'Instagram', icon: 'logo-instagram' as const, color: '#e1306c' },
-                    linkedin: { name: 'LinkedIn', icon: 'logo-linkedin' as const, color: '#0a66c2' },
-                    whatsapp: { name: 'WhatsApp', icon: 'logo-whatsapp' as const, color: '#25d366' },
-                  };
-                  const details = platformDetails[p] || { name: p, icon: 'globe-outline' as const, color: colors.primary };
+                  const details = SOCIAL_PLATFORMS[p as SocialPlatformId] || { name: p, icon: 'globe-outline' as const, color: colors.primary };
 
                   return (
                     <View key={p} style={[styles.feedPlatformBadge, { backgroundColor: details.color + '15' }]}>
@@ -417,12 +413,8 @@ export default function CampaignsScreen() {
                   <>
                     <Text style={styles.inputLabel}>Social Platforms</Text>
                     <View style={[styles.platformSelectorRow, { marginBottom: Spacing.compact, flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm }]}>
-                      {[
-                        { id: 'facebook', name: 'Facebook', icon: 'logo-facebook' as const, color: '#1877f2', connected: true },
-                        { id: 'instagram', name: 'Instagram', icon: 'logo-instagram' as const, color: '#e1306c', connected: true },
-                        { id: 'linkedin', name: 'LinkedIn', icon: 'logo-linkedin' as const, color: '#0a66c2', connected: false },
-                        { id: 'whatsapp', name: 'WhatsApp', icon: 'logo-whatsapp' as const, color: '#25d366', connected: true },
-                      ].map(acc => {
+                      {(['facebook', 'instagram', 'linkedin', 'whatsapp'] as const).map(id => {
+                        const acc = { id, ...SOCIAL_PLATFORMS[id], connected: CONNECTED_SOCIAL_PLATFORMS[id] };
                         const isSelected = campaignSelectedPlatforms[acc.id];
                         const isDisabled = !acc.connected;
                         return (
@@ -467,22 +459,22 @@ export default function CampaignsScreen() {
                   style={[styles.previewPill, previewPlatform === 'facebook' && styles.previewPillActive]}
                   onPress={() => setPreviewPlatform('facebook')}
                 >
-                  <Ionicons name="logo-facebook" size={12} color={previewPlatform === 'facebook' ? '#1877f2' : colors.text.secondary} />
-                  <Text style={[styles.previewPillText, previewPlatform === 'facebook' && { color: '#1877f2' }]}>Facebook</Text>
+                  <Ionicons name="logo-facebook" size={12} color={previewPlatform === 'facebook' ? SOCIAL_PLATFORMS.facebook.color : colors.text.secondary} />
+                  <Text style={[styles.previewPillText, previewPlatform === 'facebook' && { color: SOCIAL_PLATFORMS.facebook.color }]}>Facebook</Text>
                 </TouchableOpacity>
                 <TouchableOpacity 
                   style={[styles.previewPill, previewPlatform === 'instagram' && styles.previewPillActive]}
                   onPress={() => setPreviewPlatform('instagram')}
                 >
-                  <Ionicons name="logo-instagram" size={12} color={previewPlatform === 'instagram' ? '#e1306c' : colors.text.secondary} />
-                  <Text style={[styles.previewPillText, previewPlatform === 'instagram' && { color: '#e1306c' }]}>Instagram</Text>
+                  <Ionicons name="logo-instagram" size={12} color={previewPlatform === 'instagram' ? SOCIAL_PLATFORMS.instagram.color : colors.text.secondary} />
+                  <Text style={[styles.previewPillText, previewPlatform === 'instagram' && { color: SOCIAL_PLATFORMS.instagram.color }]}>Instagram</Text>
                 </TouchableOpacity>
                 <TouchableOpacity 
                   style={[styles.previewPill, previewPlatform === 'google' && styles.previewPillActive]}
                   onPress={() => setPreviewPlatform('google')}
                 >
-                  <Ionicons name="logo-google" size={12} color={previewPlatform === 'google' ? '#ea4335' : colors.text.secondary} />
-                  <Text style={[styles.previewPillText, previewPlatform === 'google' && { color: '#ea4335' }]}>Google Ad</Text>
+                  <Ionicons name="logo-google" size={12} color={previewPlatform === 'google' ? SOCIAL_PLATFORMS.google.color : colors.text.secondary} />
+                  <Text style={[styles.previewPillText, previewPlatform === 'google' && { color: SOCIAL_PLATFORMS.google.color }]}>Google Ad</Text>
                 </TouchableOpacity>
                 <TouchableOpacity 
                   style={[styles.previewPill, previewPlatform === 'email' && styles.previewPillActive]}
@@ -495,8 +487,8 @@ export default function CampaignsScreen() {
                   style={[styles.previewPill, previewPlatform === 'sms' && styles.previewPillActive]}
                   onPress={() => setPreviewPlatform('sms')}
                 >
-                  <Ionicons name="chatbox-ellipses" size={12} color={previewPlatform === 'sms' ? '#25d366' : colors.text.secondary} />
-                  <Text style={[styles.previewPillText, previewPlatform === 'sms' && { color: '#25d366' }]}>SMS</Text>
+                  <Ionicons name="chatbox-ellipses" size={12} color={previewPlatform === 'sms' ? SOCIAL_PLATFORMS.sms.color : colors.text.secondary} />
+                  <Text style={[styles.previewPillText, previewPlatform === 'sms' && { color: SOCIAL_PLATFORMS.sms.color }]}>SMS</Text>
                 </TouchableOpacity>
               </ScrollView>
             </View>
@@ -509,17 +501,17 @@ export default function CampaignsScreen() {
                     <Text style={styles.mockProfileName}>Shekhar Bandhu Aushadhalaya</Text>
                     <View style={styles.mockTimeRow}>
                       <Text style={styles.mockTime}>Just now</Text>
-                      <Ionicons name="earth" size={12} color="#8f9296" />
+                      <Ionicons name="earth" size={12} color={PLATFORM_PREVIEW.facebook.subtle} />
                     </View>
                   </View>
-                  <Ionicons name="ellipsis-horizontal" size={16} color="#65676b" />
+                  <Ionicons name="ellipsis-horizontal" size={16} color={PLATFORM_PREVIEW.facebook.muted} />
                 </View>
                 <Text style={styles.mockText}>
                   {form.content || 'Write your campaign content message to preview here...'}
                 </Text>
                 {campaignSocialImage ? (
                   imageLoadError ? (
-                    <View style={{ padding: Spacing.compact, backgroundColor: '#f0f2f5', borderRadius: Radius.xs, alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.sm, gap: Spacing.xs }}>
+                    <View style={{ padding: Spacing.compact, backgroundColor: PLATFORM_PREVIEW.facebook.canvas, borderRadius: Radius.xs, alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.sm, gap: Spacing.xs }}>
                       <Ionicons name="warning-outline" size={20} color={colors.warning} />
                       <Text style={{ ...Typography.caption, color: colors.text.secondary, textAlign: 'center' }}>Not a direct image URL</Text>
                     </View>
@@ -529,7 +521,7 @@ export default function CampaignsScreen() {
                 ) : null}
                 <View style={styles.mockStatsRow}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs }}>
-                    <View style={{ backgroundColor: '#1877f2', borderRadius: Radius.sm, width: 16, height: 16, alignItems: 'center', justifyContent: 'center' }}>
+                    <View style={{ backgroundColor: SOCIAL_PLATFORMS.facebook.color, borderRadius: Radius.sm, width: 16, height: 16, alignItems: 'center', justifyContent: 'center' }}>
                       <Ionicons name="thumbs-up" size={10} color={colors.onPrimary} />
                     </View>
                     <Text style={styles.mockStatsText}>1</Text>
@@ -538,15 +530,15 @@ export default function CampaignsScreen() {
                 </View>
                 <View style={styles.mockActionsRow}>
                   <View style={styles.mockActionBtn}>
-                    <Ionicons name="thumbs-up-outline" size={16} color="#65676b" />
+                    <Ionicons name="thumbs-up-outline" size={16} color={PLATFORM_PREVIEW.facebook.muted} />
                     <Text style={styles.mockActionText}>Like</Text>
                   </View>
                   <View style={styles.mockActionBtn}>
-                    <Ionicons name="chatbubble-outline" size={16} color="#65676b" />
+                    <Ionicons name="chatbubble-outline" size={16} color={PLATFORM_PREVIEW.facebook.muted} />
                     <Text style={styles.mockActionText}>Comment</Text>
                   </View>
                   <View style={styles.mockActionBtn}>
-                    <Ionicons name="share-social-outline" size={16} color="#65676b" />
+                    <Ionicons name="share-social-outline" size={16} color={PLATFORM_PREVIEW.facebook.muted} />
                     <Text style={styles.mockActionText}>Share</Text>
                   </View>
                 </View>
@@ -561,7 +553,7 @@ export default function CampaignsScreen() {
                     <Text style={styles.mockProfileName}>shekhar_bandhu_official</Text>
                     <Text style={styles.mockLocation}>Sponsored</Text>
                   </View>
-                  <Ionicons name="ellipsis-horizontal" size={16} color="#262626" />
+                  <Ionicons name="ellipsis-horizontal" size={16} color={PLATFORM_PREVIEW.instagram.text} />
                 </View>
                 {campaignSocialImage ? (
                   imageLoadError ? (
@@ -579,11 +571,11 @@ export default function CampaignsScreen() {
                 )}
                 <View style={styles.mockActionsIg}>
                   <View style={{ flexDirection: 'row', gap: Spacing.airy }}>
-                    <Ionicons name="heart-outline" size={22} color="#262626" />
-                    <Ionicons name="chatbubble-outline" size={22} color="#262626" />
-                    <Ionicons name="paper-plane-outline" size={22} color="#262626" />
+                    <Ionicons name="heart-outline" size={22} color={PLATFORM_PREVIEW.instagram.text} />
+                    <Ionicons name="chatbubble-outline" size={22} color={PLATFORM_PREVIEW.instagram.text} />
+                    <Ionicons name="paper-plane-outline" size={22} color={PLATFORM_PREVIEW.instagram.text} />
                   </View>
-                  <Ionicons name="bookmark-outline" size={22} color="#262626" />
+                  <Ionicons name="bookmark-outline" size={22} color={PLATFORM_PREVIEW.instagram.text} />
                 </View>
                 <Text style={styles.mockLikesIg}>1 like</Text>
                 <Text style={styles.mockCaptionIg} numberOfLines={3}>
@@ -618,7 +610,7 @@ export default function CampaignsScreen() {
                   <Text style={styles.emailMockLogo}>SHEKHAR BANDHU</Text>
                   {campaignSocialImage ? (
                     imageLoadError ? (
-                      <View style={[styles.emailMockImage, { backgroundColor: '#f5f5f5', alignItems: 'center', justifyContent: 'center', gap: Spacing.tight }]}>
+                      <View style={[styles.emailMockImage, { backgroundColor: PLATFORM_PREVIEW.email.header, alignItems: 'center', justifyContent: 'center', gap: Spacing.tight }]}>
                         <Ionicons name="warning-outline" size={20} color={colors.warning} />
                         <Text style={{ ...Typography.eyebrow, color: colors.text.muted, textAlign: 'center', paddingHorizontal: Spacing.compact }}>Not a direct image URL</Text>
                       </View>
@@ -640,7 +632,7 @@ export default function CampaignsScreen() {
               <View style={styles.smsMockCard}>
                 <View style={styles.smsHeader}>
                   <View style={styles.smsAvatar}>
-                    <Ionicons name="person" size={14} color="#8e8e93" />
+                    <Ionicons name="person" size={14} color={PLATFORM_PREVIEW.sms.muted} />
                   </View>
                   <Text style={styles.smsSender}>Shekhar Bandhu</Text>
                 </View>

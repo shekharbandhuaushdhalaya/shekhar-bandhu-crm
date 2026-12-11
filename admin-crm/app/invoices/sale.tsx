@@ -1,4 +1,5 @@
 import { formatDate, formatNumber } from '../../utils/format';
+import { SOCIAL_PLATFORMS } from '../../constants/socialBrand';
 import { StatusPill, EmptyState } from './../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../../components/PressableOpacity';
 import { AppText as Text } from './../../components/AppText';
@@ -304,7 +305,7 @@ export default function SaleInvoicesScreen() {
               flexDirection: 'row',
               alignItems: 'center',
               gap: Spacing.xs,
-              backgroundColor: '#25D366',
+              backgroundColor: SOCIAL_PLATFORMS.whatsapp.color,
               paddingHorizontal: Spacing.snug,
               paddingVertical: Spacing.tight,
               borderRadius: Radius.xs

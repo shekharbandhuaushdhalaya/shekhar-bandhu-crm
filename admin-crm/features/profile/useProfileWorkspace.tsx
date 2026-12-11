@@ -1,4 +1,5 @@
 import CompanySettingsTab from '../../features/profile/CompanySettingsTab';
+import { SOCIAL_PLATFORMS } from '../../constants/socialBrand';
 import ProfileFormsTab from '../../features/profile/ProfileFormsTab';
 import { AppText as Text } from '../../components/AppText';
 import { EmptyState } from '../../components/WorkspacePrimitives';
@@ -85,11 +86,11 @@ export function useProfileWorkspace() {
     color: string;
     dbId?: string;
   }[]>([
-    { id: 'facebook', name: 'Facebook Page', page: 'Shekhar Bandhu Aushadhalaya', followers: '15.4k followers', icon: 'logo-facebook' as const, connected: true, color: '#1877f2' },
-    { id: 'instagram', name: 'Instagram Business', page: '@shekhar_bandhu_official', followers: '8.9k followers', icon: 'logo-instagram' as const, connected: true, color: '#e1306c' },
-    { id: 'google', name: 'Google Ads & Analytics', page: 'GA4 - Shekhar Bandhu CRM', followers: 'API Connected', icon: 'logo-google' as const, connected: false, color: '#ea4335' },
-    { id: 'linkedin', name: 'LinkedIn Company', page: 'Shekhar Bandhu Pharmaceuticals', followers: '2.1k followers', icon: 'logo-linkedin' as const, connected: false, color: '#0077b5' },
-    { id: 'whatsapp', name: 'WhatsApp Business', page: '+91 98765 43210', followers: '3.2k reach', icon: 'logo-whatsapp' as const, connected: true, color: '#25d366' },
+    { id: 'facebook', name: 'Facebook Page', page: 'Shekhar Bandhu Aushadhalaya', followers: '15.4k followers', icon: 'logo-facebook' as const, connected: true, color: SOCIAL_PLATFORMS.facebook.color },
+    { id: 'instagram', name: 'Instagram Business', page: '@shekhar_bandhu_official', followers: '8.9k followers', icon: 'logo-instagram' as const, connected: true, color: SOCIAL_PLATFORMS.instagram.color },
+    { id: 'google', name: 'Google Ads & Analytics', page: 'GA4 - Shekhar Bandhu CRM', followers: 'API Connected', icon: 'logo-google' as const, connected: false, color: SOCIAL_PLATFORMS.google.color },
+    { id: 'linkedin', name: 'LinkedIn Company', page: 'Shekhar Bandhu Pharmaceuticals', followers: '2.1k followers', icon: 'logo-linkedin' as const, connected: false, color: SOCIAL_PLATFORMS.linkedin.color },
+    { id: 'whatsapp', name: 'WhatsApp Business', page: '+91 98765 43210', followers: '3.2k reach', icon: 'logo-whatsapp' as const, connected: true, color: SOCIAL_PLATFORMS.whatsapp.color },
   ]);
 
   const fetchSocialAccounts = useCallback(async () => {
