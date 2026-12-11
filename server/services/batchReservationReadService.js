@@ -1,5 +1,3 @@
-const { sortStockLotsFEFO } = require('./productionPlanReservationService');
-
 /**
  * Load BOM material metadata and eligible manufacturing stock lots once for
  * batch creation. The route retains sequential transactional reservation writes.
@@ -32,7 +30,9 @@ async function loadBatchReservationReadData({ ingredients, warehouseId, models, 
     entriesByMaterialId.get(id).push(entry);
   }
   for (const [id, lots] of entriesByMaterialId) {
-    entriesByMaterialId.set(id, sortStockLotsFEFO(lots));
+    // Preserve the original batch-creation ordering: expiry ascending, with
+    // JavaScript's stable sort retaining the query order for equal expiries.
+    entriesByMaterialId.set(id, lots.sort((a, b) => new Date(a.expiryDate) - new Date(b.expiryDate)));
   }
   return { materialsById, entriesByMaterialId };
 }
