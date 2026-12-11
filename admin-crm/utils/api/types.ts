@@ -1288,3 +1288,64 @@ export interface StockTransfer {
   cancelledAt?: string;
   createdAt?: string;
 }
+
+export type StockReceiptInput = {
+  warehouseId: string;
+  productId: string;
+  qtyBoxes: number;
+  reference?: string;
+  note?: string;
+  createdBy?: string;
+  vendorId?: string;
+  vendorName?: string;
+  packing?: number;
+  batchNo?: string;
+  mfgDate?: string;
+  expiryDate?: string;
+  createdAt?: string;
+};
+
+export type StockAdjustmentInput = {
+  qtyBoxes: number;
+  type: string;
+  reference?: string;
+  note?: string;
+  createdBy?: string;
+  createdAt?: string;
+};
+
+export type InventoryDiscrepancyRow = {
+  warehouseId: string;
+  productId?: string;
+  rawMaterialId?: string;
+  vendorId?: string;
+  packing?: number;
+  batchNo?: string;
+  storedQty?: number;
+  ledgerQty?: number;
+  difference: number;
+};
+
+export type OrphanPostedChallan = {
+  _id: string;
+  challanNo?: string;
+};
+
+export type InventoryReconciliationReport = {
+  ok: boolean;
+  complete: boolean;
+  truncated: boolean;
+  discrepancies: InventoryDiscrepancyRow[];
+  rawMaterialDiscrepancies: InventoryDiscrepancyRow[];
+  orphanPostedChallans: OrphanPostedChallan[];
+  checkedInventorySlots: number;
+  checkedLedgerRows: number;
+  checkedRawMaterialLedgerRows: number;
+  checkedRawMaterialLots: number;
+  checkedFinalizedChallans: number;
+  discrepancyCounts: {
+    inventory: number;
+    rawMaterials: number;
+    orphanPostedChallans: number | null;
+  };
+};

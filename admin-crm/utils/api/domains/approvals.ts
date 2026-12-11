@@ -18,7 +18,7 @@ export async function getWorkspaceApprovals(this: ApiClient, options: { type?: s
 
 
 /** Sends a decision to the owning domain endpoint; that endpoint enforces authority, maker-checker and audit. */
-export async function decideApproval(this: ApiClient, item: ApprovalQueueItem, action: ApprovalAction, reason: string): Promise<any> {
+export async function decideApproval(this: ApiClient, item: ApprovalQueueItem, action: ApprovalAction, reason: string): Promise<unknown> {
   const res = await this.request(`${API_BASE}${action.path}`, {
     method: action.method,
     headers: { 'Idempotency-Key': createMutationKey(`approval-${item.sourceType}-${item.id}-${action.key}`) },
@@ -31,7 +31,7 @@ declare module '../client' {
   interface ApiClient {
     getWorkspaceApprovalSummary(): Promise<{ counts: Record<string, number>; generatedAt: string; partial: boolean }>;
     getWorkspaceApprovals(options?: { type?: string; limit?: number }): Promise<ApprovalQueue>;
-    decideApproval(item: ApprovalQueueItem, action: ApprovalAction, reason: string): Promise<any>;
+    decideApproval(item: ApprovalQueueItem, action: ApprovalAction, reason: string): Promise<unknown>;
   }
 }
 

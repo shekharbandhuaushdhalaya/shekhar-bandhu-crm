@@ -8,15 +8,9 @@ import { EmptyState, MetricTile, Panel, StatusPill, WorkspaceError, WorkspaceLoa
 import { LightColors, Spacing, Typography } from '../constants/theme';
 import { api } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
+import type { InventoryReconciliationReport } from '../utils/api/types';
 
-type Reconciliation = {
-  ok: boolean;
-  discrepancies: Array<{ warehouseId: string; productId: string; vendorId: string; packing: number; batchNo: string; storedQty: number; ledgerQty: number; difference: number }>;
-  rawMaterialDiscrepancies: Array<{ warehouseId: string; rawMaterialId: string; batchNo: string; storedQty: number; ledgerQty: number; difference: number }>;
-  orphanPostedChallans: Array<{ _id: string; challanNo?: string }>;
-  checkedInventorySlots: number;
-  checkedLedgerRows: number;
-};
+type Reconciliation = InventoryReconciliationReport;
 
 export default function InventoryReconciliationScreen() {
   const { colors } = useTheme();

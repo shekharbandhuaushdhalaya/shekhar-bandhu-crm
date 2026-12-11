@@ -90,7 +90,8 @@ try {
       'tests/workspaceProfile.test.cjs',
       'tests/offlineQueue.test.cjs',
       'tests/apiRegistry.test.cjs',
-      'tests/invoiceMath.test.cjs'
+      'tests/invoiceMath.test.cjs',
+      'tests/apiTypingRatchet.test.cjs'
     ]);
   }
 } finally {

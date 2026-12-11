@@ -9,6 +9,9 @@ import type {
   DeadStockItem,
   ExpiryAlert,
   StockTransfer,
+  StockReceiptInput,
+  StockAdjustmentInput,
+  InventoryReconciliationReport,
 } from '../types';
 
 
@@ -29,7 +32,7 @@ export async function getConsolidatedInventory(this: ApiClient, search = '', pag
   return page !== undefined ? normalizePaginatedArray(payload, page, limit || 50) : payload;
 }
 
-export async function getInventoryReconciliation(this: ApiClient, filters: { warehouseId?: string; productId?: string; limit?: number } = {}): Promise<any> {
+export async function getInventoryReconciliation(this: ApiClient, filters: { warehouseId?: string; productId?: string; limit?: number } = {}): Promise<InventoryReconciliationReport> {
   const params = new URLSearchParams();
   if (filters.warehouseId) params.set('warehouseId', filters.warehouseId);
   if (filters.productId) params.set('productId', filters.productId);
@@ -39,7 +42,7 @@ export async function getInventoryReconciliation(this: ApiClient, filters: { war
   return res.json();
 }
 
-export async function addStock(this: ApiClient, data: any, idempotencyKey?: string) {
+export async function addStock(this: ApiClient, data: StockReceiptInput, idempotencyKey?: string): Promise<InventoryEntry> {
   const res = await this.request(`${API_BASE}/inventory-entries`, { method: 'POST', headers: { 'Idempotency-Key': idempotencyKey || createMutationKey('inventory-receipt') }, body: JSON.stringify(data) });
   return res.json();
 }
@@ -53,7 +56,7 @@ export async function updateInventoryEntryMetadata(this: ApiClient, id: string, 
   return res.json();
 }
 
-export async function adjustStock(this: ApiClient, id: string, data: any, idempotencyKey?: string) {
+export async function adjustStock(this: ApiClient, id: string, data: StockAdjustmentInput, idempotencyKey?: string): Promise<InventoryEntry> {
   const res = await this.request(`${API_BASE}/inventory-entries/${id}`, { method: 'PUT', headers: { 'Idempotency-Key': idempotencyKey || createMutationKey(`inventory-adjust-${id}`) }, body: JSON.stringify(data) });
   return res.json();
 }
@@ -218,10 +221,10 @@ declare module '../client' {
     getConsolidatedInventory(search?: string): Promise<ConsolidatedInventory[]>;
     getConsolidatedInventory(search: string, page: number, limit: number): Promise<{ items: ConsolidatedInventory[]; total: number; page: number; limit: number; totalPages: number }>;
     getConsolidatedInventory(search?: string, page?: number, limit?: number): Promise<ConsolidatedInventory[] | { items: ConsolidatedInventory[]; total: number; page: number; limit: number; totalPages: number }>;
-    getInventoryReconciliation(filters?: { warehouseId?: string; productId?: string; limit?: number }): Promise<any>;
-    addStock(data: any, idempotencyKey?: string): Promise<any>;
+    getInventoryReconciliation(filters?: { warehouseId?: string; productId?: string; limit?: number }): Promise<InventoryReconciliationReport>;
+    addStock(data: StockReceiptInput, idempotencyKey?: string): Promise<InventoryEntry>;
     updateInventoryEntryMetadata(id: string, data: Pick<InventoryEntry, 'purchaseRate' | 'purchaseRateBasis'>): Promise<InventoryEntry>;
-    adjustStock(id: string, data: any, idempotencyKey?: string): Promise<any>;
+    adjustStock(id: string, data: StockAdjustmentInput, idempotencyKey?: string): Promise<InventoryEntry>;
     getWarehouses(): Promise<Warehouse[]>;
     createWarehouse(data: Partial<Warehouse>): Promise<Warehouse>;
     updateWarehouse(id: string, data: Partial<Warehouse>): Promise<Warehouse>;
