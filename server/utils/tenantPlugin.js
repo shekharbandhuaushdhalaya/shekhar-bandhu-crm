@@ -39,6 +39,28 @@ module.exports = function tenantPlugin(schema) {
     if (!firmId) return;
     const query = this.getQuery ? this.getQuery() : {};
     this.setQuery({ $and: [query, { firmId }] });
+    stampUpsertOwnership(this, firmId);
+  }
+
+  // MongoDB does not copy filter equality into an upserted document when the filter
+  // is wrapped in $and, so an upsert would otherwise insert a row with no owner and
+  // become invisible to every later tenant-scoped read (each call then upserts again).
+  function stampUpsertOwnership(query, firmId) {
+    const options = query.getOptions ? query.getOptions() : null;
+    if (!options || !options.upsert) return;
+    const update = query.getUpdate ? query.getUpdate() : null;
+    if (!update || typeof update !== 'object' || Array.isArray(update)) return;
+    const keys = Object.keys(update);
+    // Replacement documents are handled by findOneAndReplace/replaceOne, which take
+    // the ownership from the replacement body instead of an update operator.
+    if (!keys.length || keys.some(key => !key.startsWith('$'))) return;
+    const declaresOwnership = ['$set', '$setOnInsert'].some(operator => {
+      const payload = update[operator];
+      return payload && typeof payload === 'object' &&
+        Object.keys(payload).some(key => key === 'firmId' || key.startsWith('firmId.'));
+    });
+    if (declaresOwnership) return;
+    query.setUpdate({ ...update, $setOnInsert: { ...(update.$setOnInsert || {}), firmId } });
   }
 
   const hasFirmPath = key => typeof key === 'string' && (key === 'firmId' || key.startsWith('firmId.'));

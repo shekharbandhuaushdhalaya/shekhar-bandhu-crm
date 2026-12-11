@@ -15,7 +15,8 @@ Keep these. They are the reason the gaps below are fixable at all.
 | UI conformance | 14 of 16 rules at zero: no raw `<Modal>`, no raw `TextInput`, no hand-built labels, no `alert()` or `Alert.alert`, no direct `fetch`, no hard-coded colour outside print and vendor chrome, no stray `console.log`, no unlabelled icon control, no hand-built tabs, badges or add buttons. |
 | Server validation | 83 of 101 route files carry a zod schema. |
 | Server authorisation | Every non-public router sits behind `authenticateJWT`; public routers are tenant-scoped and signed. |
-| Server tests | 270 suites; 1416 tests pass, 38 are blocked by the harness problem in 2.10. |
+| Server tests | 271 suites; 1468 tests pass, none blocked. |
+| Tenant isolation | `tenantPlugin` on 103 of 109 models (the six exceptions are identity and bootstrap models); `authenticateJWT` wraps each request in `runWithTenant`, so finds, updates, upserts, bulk writes and aggregates are all firm-scoped. |
 | Design tokens | Warm neutral canvas `#FAF9F7`, one accent `#A33D2E`, Manrope/Inter, tabular numerals, single shadow vocabulary, `Motion` 160/240ms. |
 | Money on screen | No ad-hoc `toLocale*` calls; `invoiceMath` and `invoiceLineModel` are shared and tested. |
 
@@ -34,16 +35,21 @@ back-navigation reach states that were never designed to be pages.
 Fix: move them to `components/<domain>/`. It is mechanical, changes no import semantics if paths are
 rewritten, and it lets the conformance rule `root-level-domain-screen` keep measuring real screens.
 
-### 2.2 The most important write path has no HTTP test
+### 2.2 The most important write path had no HTTP test (fixed)
 
-No test file references `/api/invoices`. Every sibling write path has one: `/api/payments` (8 files),
+No test file referenced `/api/invoices`. Every sibling write path had one: `/api/payments` (8 files),
 `/api/purchase-orders` (11), `/api/sales-returns` (4), `/api/inventory-entries` (4), `/api/orders` (3),
 `/api/customers` (3), `/api/challans` (1), `/api/dispatches` (2).
 
-That single route decrements stock, writes the ledger, computes GST and can finalise an invoice. It is
-the highest-consequence untested code in the repository.
+That route posts stock, writes the ledger, books vendor and customer liability and computes GST, so it
+was the highest-consequence untested code in the repository. `__tests__/invoicePosting.test.js` now
+covers thirteen cases against a real replica set: draft creation without stock movement, per-firm
+document series, duplicate-number rules per supplier, stock plus ledger plus batch entry on
+finalization, double-finalize rejection, the missing-warehouse block, raw material lines, cross-firm
+read and finalize denial, permission denial, the retired direct sale route, sale finalization without a
+challan, and sale finalization booking the receivable without moving stock.
 
-Also without an HTTP-level test: `/api/parties`, `/api/logistics`, `/api/general-expenses`,
+Still without an HTTP-level test: `/api/parties`, `/api/logistics`, `/api/general-expenses`,
 `/api/eway-bills`, `/api/debit-notes`, `/api/tds`, `/api/samples`, `/api/campaigns`,
 `/api/loyalty-schemes`, `/api/recurring-invoices`, `/api/sales-intelligence`,
 `/api/sample-conversions`, `/api/mr-governance`, `/api/analytics/custom-reports`,
@@ -143,22 +149,20 @@ Of the 135 `toFixed(` calls in `app/`, only 15 are computational rounding; the r
 Route them through `formatMoney` / `formatNumber` so the printed quotation, credit note and report
 match what the operator just approved.
 
-### 2.10 Integration tests cannot run in this environment
+### 2.10 Integration tests could not run in this environment (fixed)
 
-38 tests in 9 suites fail before any assertion: `MongoMemoryReplSet.create()` throws
+38 tests in 9 suites failed before any assertion: `MongoMemoryReplSet.create()` threw
 `MongoServerSelectionError: Missing required sub-document 'driver' in the client metadata document`.
 Affected: `challanConcurrency`, `materialDispensingPersistence.integration`,
 `productionPlanReservationLifecycle.integration`, `productionReceiptTransaction.integration`,
 `manufacturingUnitSetup.integration`, `mrAuditHistory`, `mrFootprints`, `mrSamplingEnhancements`,
 `mrJourneyPlanScorecard`.
 
-The combination is `mongodb-memory-server` 11.4.0 with an override pinning its bundled driver to
-`mongodb@7.8.0`, against mongod 7.0.14 and 8.2.6 — both binaries reject the handshake. This is
-dependency-level, not code-level: the transactional manufacturing and MR suites simply have no way to
-run locally, so regressions there are invisible until CI.
-
-Fix: align `mongodb-memory-server` with a driver that handshakes against the cached mongod, and drop
-the `mongodb` override. Until then, treat those nine suites as unverified.
+The cause was dependency-level: `mongodb-memory-server` 11.4.0 with an override pinning its bundled
+driver to `mongodb@7.8.0`, whose handshake both cached mongod binaries (7.0.14 and 8.2.6) rejected.
+Upgrading to `mongodb-memory-server` 12.0.0 and deleting the override fixed it; all nine suites pass.
+The lesson is that the override was silently trading a version pin for a test harness that could not
+connect, which is worse than either version being wrong.
 
 ### 2.11 Documentation has drifted into competing plans
 
@@ -253,12 +257,26 @@ focus ring on every interactive element, and error text tied to its field instea
 | # | Work | Why first | Effort |
 |---|---|---|---|
 | 1 | Move 59 components out of `app/` | Removes ghost routes and unblocks clean screen counting | 1 day, mechanical |
-| 2 | `POST /api/invoices` HTTP tests | Highest-consequence untested path | 1–2 days |
+| 2 | ~~`POST /api/invoices` HTTP tests~~ (done) | Highest-consequence untested path | 1–2 days |
 | 3 | Route printed money through `formatMoney` | Smallest fix with a user-visible defect | Half day |
-| 4 | Align `mongodb-memory-server` | Nine suites are unverified locally | Half day |
+| 4 | ~~Align `mongodb-memory-server`~~ (done) | Nine suites are unverified locally | Half day |
 | 5 | Extend the spacing scale, codemod, hand pass | Largest visible improvement | 3–4 days |
 | 6 | `PageHeader` / `ListToolbar` / state coverage to 44/44 | Removes bespoke chrome | 4–5 days |
 | 7 | Typed `sales` domain, ratchet 204 → ~160 | Error handling stops being `any` | 2–3 days |
 | 8 | Extract the invoice header hook | Kills 15 duplicated state fields | 1–2 days |
 | 9 | Decide each unbuilt feature: screen or delete | Stops paying for dead surface | product call |
 | 10 | Collapse the competing docs | One roadmap per workstream | Half day |
+
+## 5. Changes made after the first draft
+
+| Change | Effect |
+|---|---|
+| Upgraded `mongodb-memory-server` to 12.0.0 and removed the `mongodb@7.8.0` override | 38 previously blocked tests now run. The full suite is 271 suites and 1468 tests, all passing. |
+| Added `__tests__/invoicePosting.test.js` | Thirteen HTTP cases over the stock, ledger, liability and numbering behaviour of the invoice path. |
+| Fixed upsert ownership in `utils/tenantPlugin.js` | Document counters upserted a row with no `firmId`, because MongoDB does not copy filter equality into the inserted document when the filter is wrapped in `$and`. Every firm therefore restarted at `000001` and the second document of the same type hit the per-firm unique index. Upserts now stamp `$setOnInsert.firmId`; the regression is covered in `tenantIsolation`. |
+
+A correction to an earlier reading of this repository: multi-firm isolation is implemented, not
+cosmetic. Only six models sit outside `tenantPlugin`, and all six are identity or bootstrap records
+(`Firm`, `User`, `UserFirm`, `RefreshSession`, `Otp`, `Job`). The `firmId` columns that appear in only
+28 model files are the ones declared explicitly in the schema; the plugin adds the path to the rest, so
+a raw grep understates coverage badly.
