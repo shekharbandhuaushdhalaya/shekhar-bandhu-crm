@@ -36,6 +36,10 @@ describe('doctor visibility scope reads', () => {
       user: { id: 'manager-1', email: ' MANAGER@EXAMPLE.COM ' }
     });
 
+    // getVisibleMrIds must finish its awaited hierarchy read before the two
+    // independent MedicalRepresentative reads can be started.
+    await Promise.resolve();
+
     expect(SalesHierarchyNode.find).toHaveBeenCalledWith({ isActive: true });
     expect(MedicalRepresentative.find).toHaveBeenCalledWith({
       reportingTo: { $in: ['manager-1', 'manager-2'] }
