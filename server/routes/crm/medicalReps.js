@@ -1648,14 +1648,38 @@ router.get('/visits/all', authorize('mr:view'), requireMrQueryScope('mrId', { re
 
 router.get('/samples/distribution', authorize('mr:view'), requireMrOrganizationScope(), async (req, res) => {
   try {
-    const visits = await MrVisit.find({ 'sampleDetails.0': { $exists: true } })
-      .sort({ date: -1 })
-      .populate('mrId', 'name code territory')
-      .populate('sampleDetails.productId', 'name sku')
-      .lean();
-    res.json(visits);
+    const filter = { 'sampleDetails.0': { $exists: true } };
+    // This historical distribution list grows with each field visit. Keep its
+    // legacy array payload, but bound reads and expose the total for paging.
+    const pagination = parsePagination(req.query, { defaultLimit: 1000, maxLimit: 1000 });
+    const [visits, total] = await Promise.all([
+      MrVisit.find(filter)
+        .sort({ date: -1 })
+        .populate('mrId', 'name code territory')
+        .populate('sampleDetails.productId', 'name sku')
+        .skip(pagination.skip)
+        .limit(pagination.limit)
+        .lean(),
+      MrVisit.countDocuments(filter)
+    ]);
+    res.set('X-Total-Count', String(total));
+    if (pagination.limit === 1000 && total > pagination.skip + pagination.limit) {
+      console.warn(JSON.stringify({
+        level: 'warn',
+        event: 'mr_sample_distribution_ceiling_reached',
+        requestId: req.requestId,
+        path: req.path,
+        total,
+        page: pagination.page,
+        limit: pagination.limit
+      }));
+    }
+    return res.json(visits);
   } catch (err) {
-    sendInternalError(err, req, res);
+    if (err?.code === 'INVALID_PAGINATION') {
+      return res.status(400).json({ error: err.message, code: err.code });
+    }
+    return sendInternalError(err, req, res);
   }
 });
 

@@ -115,3 +115,10 @@ The checked-in font files are Inter 500/600/700, Manrope 500/600/700, and Noto S
 - Existing `mrId` scope, organization-admin access for unfiltered lists, status filter, population and sort order are retained. Mongoose tenant scoping applies to both list and count queries.
 - Invalid page/limit parameters return 400 with `INVALID_PAGINATION`; the route logs a structured warning if the 1,000-row default ceiling would truncate history.
 - Added route tests for paging, headers, array payload compatibility, defaults and malformed values. Other medical-rep query call sites remain pending classification and optimisation.
+
+
+## Premium performance and efficiency — MR sample distribution pagination — 2026-12-11
+
+- `GET /api/medical-reps/samples/distribution` now uses optional page/limit with a default and hard ceiling of 1,000, preserves its array response, and exposes the filtered total in `X-Total-Count`.
+- The sample-detail filter, descending visit-date order, MR/product populations, organization-only role gate, `mr:view` permission and tenant plugin are retained. Exceeding the default ceiling emits a structured warning.
+- Added route tests for the paged result, total count, array shape, population fields and invalid pagination.

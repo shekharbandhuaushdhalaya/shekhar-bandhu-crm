@@ -132,3 +132,11 @@ The successful Project Quality run generated the tracked source inventory from 1
 - Invalid paging values return HTTP 400 with stable `INVALID_PAGINATION`. A structured warning is logged when the default hard ceiling would truncate older history.
 - Added focused route tests for explicit paging, total count, array compatibility, default ceiling and validation failures.
 - Manually classified the route’s leave-history read as Type B. The tour-plan query is treated as Type A because the model enforces a unique `mrId/month/year` index; it is not capped solely because the static scanner sees no `.limit()`.
+
+
+### Batch 4 — MR sample distribution history — 2026-12-11
+
+- Added the shared bounded pagination pattern to `GET /api/medical-reps/samples/distribution`, an organization-only historical list of field-visit sample detail.
+- Retained the existing array body, sample-presence filter, descending visit date sort, and both populated references. Added safe skip/limit, `X-Total-Count`, strict 400 `INVALID_PAGINATION` responses, and a structured warning if the 1,000-row legacy default would truncate history.
+- Both list and count queries remain subject to the Mongoose firm tenant plugin. Existing `mr:view` permission and organization role gate are unchanged.
+- Added route tests for pagination, total header, array compatibility, population fields and malformed parameters.

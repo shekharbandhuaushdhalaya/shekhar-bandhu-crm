@@ -437,3 +437,57 @@ describe('MR leave list pagination', () => {
     expect(query.limit).toHaveBeenCalledWith(1000);
   });
 });
+
+
+describe('MR sample distribution pagination', () => {
+  let app;
+
+  beforeAll(() => {
+    app = express();
+    app.use(express.json());
+    app.use((req, res, next) => {
+      req.user = { id: '507f1f77bcf86cd799439011', name: 'Test Admin', role: 'admin' };
+      next();
+    });
+    app.use('/api/medical-reps', mrRouter);
+  });
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  test('returns a bounded visit array with count header and unchanged sample-detail populations', async () => {
+    const visits = [{ _id: 'visit-1' }];
+    const query = {
+      sort: jest.fn().mockReturnThis(),
+      populate: jest.fn().mockReturnThis(),
+      skip: jest.fn().mockReturnThis(),
+      limit: jest.fn().mockReturnThis(),
+      lean: jest.fn().mockResolvedValue(visits)
+    };
+    MrVisit.find.mockReturnValue(query);
+    MrVisit.countDocuments.mockResolvedValue(42);
+
+    const response = await request(app).get('/api/medical-reps/samples/distribution?page=3&limit=10');
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual(visits);
+    expect(response.headers['x-total-count']).toBe('42');
+    expect(MrVisit.find).toHaveBeenCalledWith({ 'sampleDetails.0': { $exists: true } });
+    expect(MrVisit.countDocuments).toHaveBeenCalledWith({ 'sampleDetails.0': { $exists: true } });
+    expect(query.sort).toHaveBeenCalledWith({ date: -1 });
+    expect(query.populate).toHaveBeenNthCalledWith(1, 'mrId', 'name code territory');
+    expect(query.populate).toHaveBeenNthCalledWith(2, 'sampleDetails.productId', 'name sku');
+    expect(query.skip).toHaveBeenCalledWith(20);
+    expect(query.limit).toHaveBeenCalledWith(10);
+  });
+
+  test('rejects malformed paging without executing the visit read', async () => {
+    const response = await request(app).get('/api/medical-reps/samples/distribution?limit=0');
+
+    expect(response.status).toBe(400);
+    expect(response.body.code).toBe('INVALID_PAGINATION');
+    expect(MrVisit.find).not.toHaveBeenCalled();
+    expect(MrVisit.countDocuments).not.toHaveBeenCalled();
+  });
+});
