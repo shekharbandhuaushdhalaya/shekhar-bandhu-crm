@@ -284,3 +284,11 @@ The successful Project Quality run generated the tracked source inventory from 1
 - The MR existence check remains first, preserving the previous 404 behaviour without issuing report reads for a missing MR. Date boundaries, visit filters, planned-doctor count and response payload remain unchanged.
 - Existing MR footprint integration tests continue to cover breadcrumbs, visit verification, planned-doctor count and MR access scoping.
 - Exact-head CI remains the acceptance gate.
+
+### Batch 6 — Manufacturing analytics independent-read parallelisation — 2026-12-11
+
+- The manufacturing analytics endpoint now executes its five independent batch-status count queries concurrently over the same validated start-date cohort.
+- Raw-material and finished-goods valuation source reads now run concurrently; their existing valuation formulas and daily snapshot upsert remain unchanged.
+- Historical snapshot selection, snapshot visibility redaction, batch yield calculations, summaries, timeline, filters and response fields are unchanged.
+- Extended the manufacturing analytics integration test to assert each valuation source is read once with its original positive-stock filter.
+- Exact-head CI remains the acceptance gate.
