@@ -168,7 +168,7 @@ export default function AuditLogsScreen() {
         const dateStr = formatDate(dateObj, 'dayNumeric');
         const timeStr = formatDate(dateObj, 'time');
         return (
-          <View style={{ flex: 1, paddingVertical: 6, justifyContent: 'center' }}>
+          <View style={{ flex: 1, paddingVertical: Spacing.tight, justifyContent: 'center' }}>
             <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>{dateStr} {timeStr}</Text>
           </View>
         );
@@ -179,7 +179,7 @@ export default function AuditLogsScreen() {
       title: 'User',
       flex: 2,
       render: (item) => (
-        <View style={{ flex: 1, paddingVertical: 6, justifyContent: 'center' }}>
+        <View style={{ flex: 1, paddingVertical: Spacing.tight, justifyContent: 'center' }}>
           <Text style={styles.logUser}>{item.userName}</Text>
           <Text style={styles.logEmail}>{item.userEmail || 'anonymous'}</Text>
         </View>
@@ -198,7 +198,7 @@ export default function AuditLogsScreen() {
         else if (a.includes('LOGIN')) actionColor = colors.primary;
 
         return (
-          <View style={{ flex: 1, paddingVertical: 6, justifyContent: 'center', alignItems: 'flex-start' }}>
+          <View style={{ flex: 1, paddingVertical: Spacing.tight, justifyContent: 'center', alignItems: 'flex-start' }}>
             <StatusPill label={<>{item.action}</>} textStyle={[styles.actionBadgeText, { color: actionColor }]} />
           </View>
         );
@@ -209,7 +209,7 @@ export default function AuditLogsScreen() {
       title: 'Description',
       flex: 4,
       render: (item) => (
-        <View style={{ flex: 1, paddingVertical: 6, justifyContent: 'center' }}>
+        <View style={{ flex: 1, paddingVertical: Spacing.tight, justifyContent: 'center' }}>
           <Text style={{ ...Typography.bodySm, color: colors.text.primary }}>{item.description}</Text>
         </View>
       )
@@ -221,10 +221,10 @@ export default function AuditLogsScreen() {
       flex: 1.5,
       align: 'right',
       render: (item) => (
-        <View style={{ flex: 1, paddingVertical: 6, justifyContent: 'center', alignItems: 'flex-end' }}>
+        <View style={{ flex: 1, paddingVertical: Spacing.tight, justifyContent: 'center', alignItems: 'flex-end' }}>
           <Text style={styles.logIp}>{item.ipAddress || '—'}</Text>
           {item.details && (
-            <Text style={{ ...Typography.eyebrow, color: colors.primary, fontWeight: '600', marginTop: 2 }}>
+            <Text style={{ ...Typography.eyebrow, color: colors.primary, fontWeight: '600', marginTop: Spacing.xxs }}>
               View detail
             </Text>
           )}
@@ -269,7 +269,7 @@ export default function AuditLogsScreen() {
       />
 
       {/* Log Feed */}
-      {loadError ? <View style={{ padding: Spacing.md }}><Text accessibilityRole="alert" style={{ color: colors.danger }}>{loadError}</Text><TouchableOpacity onPress={() => fetchLogs(page, activeSearch)}><Text style={{ color: colors.primary, fontWeight: '600', marginTop: 6 }}>Retry</Text></TouchableOpacity></View> : null}
+      {loadError ? <View style={{ padding: Spacing.md }}><Text accessibilityRole="alert" style={{ color: colors.danger }}>{loadError}</Text><TouchableOpacity onPress={() => fetchLogs(page, activeSearch)}><Text style={{ color: colors.primary, fontWeight: '600', marginTop: Spacing.tight }}>Retry</Text></TouchableOpacity></View> : null}
       {loading && !refreshing ? (
         <View style={styles.loadingContainer}>
           <WorkspaceLoading title="Loading audit records…" message="Fetching the latest activity log." />
@@ -298,27 +298,27 @@ export default function AuditLogsScreen() {
                 onRowPress={(item: any) => setSelectedLog(item)}
                 renderTableHeader={() => (
                   <View style={styles.tableHeader}>
-                    <TouchableOpacity style={{ flex: 1.5, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12 }} onPress={() => { setSortField('timestamp'); setSortDir(d => d === 'asc' ? 'desc' : 'asc'); }}>
+                    <TouchableOpacity style={{ flex: 1.5, flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.compact }} onPress={() => { setSortField('timestamp'); setSortDir(d => d === 'asc' ? 'desc' : 'asc'); }}>
                       <Text style={{ ...Typography.caption, color: colors.text.secondary }}>Timestamp</Text>
                       {sortField === 'timestamp' && <Ionicons name={sortDir === 'asc' ? 'arrow-up' : 'arrow-down'} size={10} color={colors.primary} style={{ marginLeft: Spacing.xs }} />}
                     </TouchableOpacity>
-                    <TouchableOpacity style={{ flex: 2, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12 }} onPress={() => { setSortField('user'); setSortDir(d => d === 'asc' ? 'desc' : 'asc'); }}>
+                    <TouchableOpacity style={{ flex: 2, flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.compact }} onPress={() => { setSortField('user'); setSortDir(d => d === 'asc' ? 'desc' : 'asc'); }}>
                       <Text style={{ ...Typography.caption, color: colors.text.secondary }}>User</Text>
                       {sortField === 'user' && <Ionicons name={sortDir === 'asc' ? 'arrow-up' : 'arrow-down'} size={10} color={colors.primary} style={{ marginLeft: Spacing.xs }} />}
                     </TouchableOpacity>
-                    <TouchableOpacity style={{ flex: 2, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12 }} onPress={() => { setSortField('action'); setSortDir(d => d === 'asc' ? 'desc' : 'asc'); }}>
+                    <TouchableOpacity style={{ flex: 2, flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.compact }} onPress={() => { setSortField('action'); setSortDir(d => d === 'asc' ? 'desc' : 'asc'); }}>
                       <Text style={{ ...Typography.caption, color: colors.text.secondary }}>Action</Text>
                       {sortField === 'action' && <Ionicons name={sortDir === 'asc' ? 'arrow-up' : 'arrow-down'} size={10} color={colors.primary} style={{ marginLeft: Spacing.xs }} />}
                     </TouchableOpacity>
-                    <Text style={[styles.headerCell, { flex: 4, paddingHorizontal: 12 }]}>Description</Text>
-                    <Text style={[styles.headerCell, { flex: 1.5, textAlign: 'right', paddingHorizontal: 12 }]}>IP & Detail</Text>
+                    <Text style={[styles.headerCell, { flex: 4, paddingHorizontal: Spacing.compact }]}>Description</Text>
+                    <Text style={[styles.headerCell, { flex: 1.5, textAlign: 'right', paddingHorizontal: Spacing.compact }]}>IP & Detail</Text>
                   </View>
                 )} 
               />
             </View>
           )}
 
-          {loadingMore ? <View style={{ padding: 12, alignItems: 'center' }}><Text style={{ ...Typography.caption, color: colors.text.muted }}>Loading more audit records…</Text></View> : null}
+          {loadingMore ? <View style={{ padding: Spacing.compact, alignItems: 'center' }}><Text style={{ ...Typography.caption, color: colors.text.muted }}>Loading more audit records…</Text></View> : null}
         </ScrollView>
       )}
 
@@ -412,7 +412,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   searchBar: {
     flexDirection: 'row',
     padding: Spacing.lg,
-    gap: 12,
+    gap: Spacing.compact,
   },
   searchFieldContainer: {
     flex: 1,
@@ -422,18 +422,18 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: Radius.md,
-    paddingHorizontal: 12,
+    paddingHorizontal: Spacing.compact,
   },
   searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.bodySm, flex: 1, height: 40, color: colors.text.primary },
   searchBtn: {
     backgroundColor: colors.primary,
     borderRadius: Radius.md,
-    paddingHorizontal: 20,
+    paddingHorizontal: Spacing.comfortable,
     justifyContent: 'center',
     alignItems: 'center',
   },
   searchBtnText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
-  dateInput: { ...Typography.bodySm, width: 110, height: 40, color: colors.text.primary, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 10 },
+  dateInput: { ...Typography.bodySm, width: 110, height: 40, color: colors.text.primary, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.snug },
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',
@@ -441,9 +441,9 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     padding: Spacing.xl,
   },
   emptyContainer: {
-    padding: 60,
+    padding: Spacing.xxl,
     alignItems: 'center',
-    gap: 12,
+    gap: Spacing.compact,
   },
   emptyText: { ...Typography.body, color: colors.text.muted },
   logsContainer: {
@@ -461,7 +461,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.02)',
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
-    paddingVertical: 12,
+    paddingVertical: Spacing.compact,
     paddingHorizontal: Spacing.md,
   },
   headerCell: { ...Typography.caption, color: colors.text.secondary },
@@ -469,7 +469,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     flexDirection: 'row',
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
-    paddingVertical: 14,
+    paddingVertical: Spacing.airy,
     paddingHorizontal: Spacing.md,
     alignItems: 'center',
   },
@@ -489,7 +489,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     padding: Spacing.md,
-    marginBottom: 12,
+    marginBottom: Spacing.compact,
     gap: Spacing.sm,
   },
   logCardHeader: {
@@ -524,7 +524,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderRadius: Radius.md,
     paddingVertical: Spacing.sm,
     paddingHorizontal: Spacing.md,
-    gap: 6,
+    gap: Spacing.tight,
   },
   pagerBtnDisabled: {
     borderColor: colors.border,
@@ -536,17 +536,17 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     padding: Spacing.lg,
   },
   detailRow: {
-    paddingVertical: 10,
+    paddingVertical: Spacing.snug,
     borderBottomWidth: 1,
     borderBottomColor: 'rgba(0,0,0,0.03)',
     flexDirection: 'row',
     justifyContent: 'space-between',
-    gap: 20,
+    gap: Spacing.comfortable,
   },
   detailLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, width: 120 },
   detailVal: { ...Typography.bodySm, flex: 1, color: colors.text.primary, textAlign: 'right' },
   jsonContainer: {
-    marginTop: 20,
+    marginTop: Spacing.comfortable,
   },
   jsonLabel: { ...Typography.caption, color: colors.text.secondary, marginBottom: Spacing.sm },
   jsonBox: {

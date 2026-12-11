@@ -1,3 +1,4 @@
+import { Spacing } from '../../constants/theme';
 import { Tabs, Redirect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useWorkspaceProfile } from '../../utils/useWorkspaceProfile';
@@ -24,8 +25,8 @@ export default function FactoryLayout() {
           backgroundColor: colors.bg.card,
           borderTopColor: colors.border,
           height: 72,
-          paddingBottom: 10,
-          paddingTop: 8,
+          paddingBottom: Spacing.snug,
+          paddingTop: Spacing.sm,
         },
         tabBarLabelStyle: { fontSize: 13, fontWeight: '700' },
       }}

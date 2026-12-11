@@ -578,7 +578,7 @@ export default function ReportsScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
       >
         {dataError ? (
-          <View style={{ padding: 12, borderRadius: Radius.sm, backgroundColor: colors.danger + '12', marginBottom: 12 }}>
+          <View style={{ padding: Spacing.compact, borderRadius: Radius.sm, backgroundColor: colors.danger + '12', marginBottom: Spacing.compact }}>
             <Text style={{ color: colors.danger }}>{dataError}</Text>
             <TouchableOpacity onPress={onRefresh} style={{ marginTop: Spacing.sm }}>
               <Text style={{ color: colors.primary, fontWeight: '600' }}>Retry loading report data</Text>
@@ -589,8 +589,8 @@ export default function ReportsScreen() {
         {activeTab === 'accounting' && (
           <View>
             <View style={styles.sectionCard}>
-              <View style={[styles.sectionCardHeader, { flexWrap: 'wrap', gap: 12 }]}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1, minWidth: 260 }}>
+              <View style={[styles.sectionCardHeader, { flexWrap: 'wrap', gap: Spacing.compact }]}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.compact, flex: 1, minWidth: 260 }}>
                   <View style={styles.iconBadge}>
                     <Ionicons name="document-text" size={20} color={colors.primary} />
                   </View>
@@ -711,7 +711,7 @@ export default function ReportsScreen() {
                 const total = filtered.reduce((s, i) => s + (i.amount || 0), 0);
                 const totalTax = filtered.reduce((s, i) => s + (i.cgst || 0) + (i.sgst || 0) + (i.igst || 0), 0);
                 return (
-                  <View style={[styles.previewGrid, { marginTop: 20 }]}>
+                  <View style={[styles.previewGrid, { marginTop: Spacing.comfortable }]}>
                     <View style={styles.previewCell}>
                       <Text style={styles.previewCellLabel}>Invoices Found</Text>
                       <Text style={[styles.previewCellValue, { color: colors.primary }]}>{filtered.length}</Text>
@@ -739,8 +739,8 @@ export default function ReportsScreen() {
         {activeTab === 'gst' && (
           <View>
             <View style={styles.sectionCard}>
-              <View style={[styles.sectionCardHeader, { flexWrap: 'wrap', gap: 12 }]}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1, minWidth: 260 }}>
+              <View style={[styles.sectionCardHeader, { flexWrap: 'wrap', gap: Spacing.compact }]}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.compact, flex: 1, minWidth: 260 }}>
                   <View style={styles.iconBadge}>
                     <Ionicons name="calculator" size={20} color={colors.success} />
                   </View>
@@ -810,8 +810,8 @@ export default function ReportsScreen() {
         {activeTab === 'aging' && (
           <View>
             <View style={styles.sectionCard}>
-              <View style={[styles.sectionCardHeader, { flexWrap: 'wrap', gap: 12 }]}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1, minWidth: 260 }}>
+              <View style={[styles.sectionCardHeader, { flexWrap: 'wrap', gap: Spacing.compact }]}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.compact, flex: 1, minWidth: 260 }}>
                   <View style={styles.iconBadge}>
                     <Ionicons name="time" size={20} color={colors.warning} />
                   </View>
@@ -903,8 +903,8 @@ export default function ReportsScreen() {
           <View>
             {/* Asset Valuation */}
             <View style={styles.sectionCard}>
-              <View style={[styles.sectionCardHeader, { flexWrap: 'wrap', gap: 12 }]}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1, minWidth: 260 }}>
+              <View style={[styles.sectionCardHeader, { flexWrap: 'wrap', gap: Spacing.compact }]}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.compact, flex: 1, minWidth: 260 }}>
                   <View style={styles.iconBadge}>
                     <Ionicons name="analytics" size={20} color={colors.purple || colors.primary} />
                   </View>
@@ -965,18 +965,18 @@ export default function ReportsScreen() {
               <View style={styles.divider} />
 
               {mfgAnalytics?.yieldPerformance && mfgAnalytics.yieldPerformance.length > 0 ? (
-                <View style={{ gap: 20 }}>
+                <View style={{ gap: Spacing.comfortable }}>
                   {mfgAnalytics.yieldPerformance.map((item: any, idx: number) => {
                     const isLow = item.efficiency < 95;
                     const barColor = isLow ? colors.warning : colors.success;
                     return (
                       <View key={idx}>
-                        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6, alignItems: 'center' }}>
+                        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: Spacing.tight, alignItems: 'center' }}>
                           <View style={{ flex: 1, marginRight: Spacing.sm }}>
                             <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>
                               Batch {item.batchNo} · {item.productName}
                             </Text>
-                            <Text style={{ ...Typography.caption, color: colors.text.secondary, marginTop: 2 }}>
+                            <Text style={{ ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.xxs }}>
                               Yielded {item.actualYieldQty} / {item.plannedQty} planned units
                             </Text>
                           </View>
@@ -1008,7 +1008,7 @@ export default function ReportsScreen() {
               <View style={styles.divider} />
 
               {mfgAnalytics?.timeline && mfgAnalytics.timeline.length > 0 ? (
-                <View style={{ gap: 12 }}>
+                <View style={{ gap: Spacing.compact }}>
                   {mfgAnalytics.timeline.map((run: any, idx: number) => {
                     const statusColors: Record<string, string> = {
                       in_progress: colors.primary,
@@ -1028,8 +1028,8 @@ export default function ReportsScreen() {
                             </Text>
                             <StatusPill  label={<>{run.status.toUpperCase()}</>} textStyle={{ ...Typography.eyebrow, color: statusColor }} />
                           </View>
-                          <Text style={{ ...Typography.bodySm, color: colors.text.secondary, marginTop: 2 }}>{run.productName}</Text>
-                          <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 2 }}>{start} → {end}</Text>
+                          <Text style={{ ...Typography.bodySm, color: colors.text.secondary, marginTop: Spacing.xxs }}>{run.productName}</Text>
+                          <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xxs }}>{start} → {end}</Text>
                         </View>
                         <View style={{ alignItems: 'flex-end' }}>
                           <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>{run.actualYieldQty || run.plannedQty} units</Text>

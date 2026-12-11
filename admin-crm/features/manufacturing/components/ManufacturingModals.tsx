@@ -516,7 +516,7 @@ addYieldRow, batchCockpitData, batchCockpitLoading, batchCockpitVisible, batches
       >
         {stageError ? <Text style={styles.modalError}>{stageError}</Text> : null}
         <>
-          <Text style={{ ...Typography.bodySm, color: colors.text.secondary, marginBottom: 12 }}>
+          <Text style={{ ...Typography.bodySm, color: colors.text.secondary, marginBottom: Spacing.compact }}>
             {stageAction === 'advance'
               ? 'Confirm that this production stage has been successfully processed and completed.'
               : 'Specify the justification reason for bypassing this manufacturing step.'}
@@ -553,7 +553,7 @@ addYieldRow, batchCockpitData, batchCockpitLoading, batchCockpitVisible, batches
             const isPacking = stage.name.trim().toLowerCase().includes('pack') || stage.name.trim().toLowerCase().includes('label');
             if (!isPacking) return null;
             return (
-              <View style={{ marginTop: 12, marginBottom: 12 }}>
+              <View style={{ marginTop: Spacing.compact, marginBottom: Spacing.compact }}>
                 <Text style={[styles.inputLabel, { color: colors.primary }]}>Production Yields (Bottle Split) *</Text>
                 <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginBottom: Spacing.sm }}>
                   Set the actual bottle sizes and quantities filled. Packaging material requirements auto-update.
@@ -561,7 +561,7 @@ addYieldRow, batchCockpitData, batchCockpitLoading, batchCockpitVisible, batches
                 {stageYields.map((y, yIdx) => {
                   const prod = productsForYield.find(p => p._id === y.productId);
                   return (
-                    <View key={y.productId + yIdx} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6, backgroundColor: colors.bg.card, borderRadius: Radius.sm, padding: Spacing.sm, borderWidth: 1, borderColor: colors.border }}>
+                    <View key={y.productId + yIdx} style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, marginBottom: Spacing.tight, backgroundColor: colors.bg.card, borderRadius: Radius.sm, padding: Spacing.sm, borderWidth: 1, borderColor: colors.border }}>
                       <View style={{ flex: 1 }}>
                         <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>{prod?.name || 'Unknown'}</Text>
                         <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>{y.size || prod?.size || ''}</Text>
@@ -643,7 +643,7 @@ addYieldRow, batchCockpitData, batchCockpitLoading, batchCockpitVisible, batches
             }
             const availableVariants = productsForYield.filter(p => variantIds.has(p._id) && !stageYields.some(y => y.productId === p._id));
             return (
-              <View style={{ marginTop: Spacing.sm, marginBottom: 12, backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: Spacing.sm, borderWidth: 1, borderColor: colors.border }}>
+              <View style={{ marginTop: Spacing.sm, marginBottom: Spacing.compact, backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: Spacing.sm, borderWidth: 1, borderColor: colors.border }}>
                 <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.sm }}>Select Product / Size</Text>
                 <ScrollView style={{ maxHeight: 200 }} nestedScrollEnabled>
                   {availableVariants.map(prod => (
@@ -672,13 +672,13 @@ addYieldRow, batchCockpitData, batchCockpitLoading, batchCockpitVisible, batches
 
           {stageAction === 'advance' && stageIngredients.length > 0 && (
             <View style={{ marginTop: Spacing.md }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: Spacing.xs }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, marginBottom: Spacing.xs }}>
                 <Ionicons name="flask-outline" size={16} color={colors.primary} />
                 <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary }}>
                   Raw Materials Added at This Stage
                 </Text>
               </View>
-              <Text style={{ ...Typography.caption, color: colors.text.secondary, marginBottom: 12 }}>
+              <Text style={{ ...Typography.caption, color: colors.text.secondary, marginBottom: Spacing.compact }}>
                 Theoretical qty is auto-calculated from your formula. Enter the actual qty used — wastage is computed automatically.
               </Text>
               {stageIngredients.map((si, siIdx) => {
@@ -694,8 +694,8 @@ addYieldRow, batchCockpitData, batchCockpitLoading, batchCockpitVisible, batches
                     style={{
                       backgroundColor: colors.bg.card,
                       borderRadius: Radius.md,
-                      padding: 12,
-                      marginBottom: 12,
+                      padding: Spacing.compact,
+                      marginBottom: Spacing.compact,
                       borderWidth: 1,
                       borderColor: isLoss ? colors.warning + '60' : colors.border,
                       borderLeftWidth: 4,
@@ -703,15 +703,15 @@ addYieldRow, batchCockpitData, batchCockpitLoading, batchCockpitVisible, batches
                     }}
                   >
                     {/* Header */}
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.snug }}>
                       <View style={{ flex: 1 }}>
                         <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary }}>{si.name}</Text>
-                        <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: 2 }}>Reserved lot: {si.lotNo || 'No reserved lot'} · Reserved: {si.qtyReserved || 0} {si.unit}</Text>
+                        <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xxs }}>Reserved lot: {si.lotNo || 'No reserved lot'} · Reserved: {si.qtyReserved || 0} {si.unit}</Text>
                         <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 1 }}>
                           Formula standard: <Text style={{ fontWeight: '600', color: colors.primary }}>{theoretical.toFixed(3)} {si.unit}</Text>
                         </Text>
                         {si.stockAvailable !== undefined && (
-                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, marginTop: 2 }}>
+                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, marginTop: Spacing.xxs }}>
                             <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Reserved:</Text>
                             <Text style={{ ...Typography.caption, color: (si.stockAvailable || 0) >= theoretical ? colors.success : colors.danger }}>
                               {si.stockAvailable} {si.unit}
@@ -734,7 +734,7 @@ addYieldRow, batchCockpitData, batchCockpitLoading, batchCockpitVisible, batches
                     </View>
 
                     {/* Two input fields side by side */}
-                    <View style={{ flexDirection: 'row', gap: 10, marginBottom: 10 }}>
+                    <View style={{ flexDirection: 'row', gap: Spacing.snug, marginBottom: Spacing.snug }}>
                       <View style={{ flex: 1 }}>
                         <Text style={{ ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.xs, fontWeight: '600' }}>
                            Weighed / issued ({si.unit})
@@ -747,9 +747,9 @@ addYieldRow, batchCockpitData, batchCockpitLoading, batchCockpitVisible, batches
                           placeholderTextColor={colors.text.muted}
                           placeholder={theoretical.toFixed(3)}
                         />
-                        <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: 2 }}>Submitted for independent stock issue</Text>
+                        <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xxs }}>Submitted for independent stock issue</Text>
                         {isOverUsed && (
-                          <Text style={{ ...Typography.eyebrow, color: colors.danger, marginTop: 2 }}> More than formula qty</Text>
+                          <Text style={{ ...Typography.eyebrow, color: colors.danger, marginTop: Spacing.xxs }}> More than formula qty</Text>
                         )}
                       </View>
                       <View style={{ flex: 1 }}>
@@ -764,12 +764,12 @@ addYieldRow, batchCockpitData, batchCockpitLoading, batchCockpitVisible, batches
                           placeholderTextColor={colors.text.muted}
                           placeholder="0"
                         />
-                        <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: 2 }}>Evaporation / spill / cleaning</Text>
+                        <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xxs }}>Evaporation / spill / cleaning</Text>
                       </View>
                     </View>
 
                     {/* Output preview bar */}
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, padding: Spacing.sm, borderWidth: 1, borderColor: colors.border, flexWrap: 'wrap' }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, padding: Spacing.sm, borderWidth: 1, borderColor: colors.border, flexWrap: 'wrap' }}>
                       <Text style={{ ...Typography.caption, color: colors.text.muted }}>Deducted:</Text>
                       <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary }}>{parseFloat(si.actualQty) || 0} {si.unit}</Text>
                       <Text style={{ ...Typography.caption, color: colors.text.muted }}>  −  Lost:</Text>
@@ -799,14 +799,14 @@ addYieldRow, batchCockpitData, batchCockpitLoading, batchCockpitVisible, batches
             </View>
           )}
           {stageAction === 'advance' && stageDispensings.length > 0 && (
-            <View style={{ marginTop: 12, padding: 10, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.secondary }}>
+            <View style={{ marginTop: Spacing.compact, padding: Spacing.snug, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.secondary }}>
               <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.sm }}>Material dispensing history</Text>
               {stageDispensings.map((record: any) => (
                 <View key={record._id} style={{ paddingVertical: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border }}>
                   <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>{record.dispensingNo} · {String(record.status || '').replace('_', ' ').toUpperCase()}</Text>
                   <Text style={{ ...Typography.caption, color: colors.text.secondary }}>{(record.items || []).map((item: any) => item.materialName + ' ' + item.qtyDispensed + ' ' + item.unit + (item.lotNo ? ' · ' + item.lotNo : '')).join(', ')}</Text>
                   {record.status === 'pending_verification' && (
-                    <TouchableOpacity style={{ marginTop: 6, alignSelf: 'flex-start', backgroundColor: colors.primary, paddingHorizontal: 12, paddingVertical: Spacing.sm, borderRadius: Radius.sm }} onPress={() => handleVerifyMaterialDispensing(record._id)}>
+                    <TouchableOpacity style={{ marginTop: Spacing.tight, alignSelf: 'flex-start', backgroundColor: colors.primary, paddingHorizontal: Spacing.compact, paddingVertical: Spacing.sm, borderRadius: Radius.sm }} onPress={() => handleVerifyMaterialDispensing(record._id)}>
                       <Text style={{ ...Typography.caption, color: colors.onPrimary, fontWeight: '600' }}>Verify as independent reviewer</Text>
                     </TouchableOpacity>
                   )}
@@ -816,7 +816,7 @@ addYieldRow, batchCockpitData, batchCockpitLoading, batchCockpitVisible, batches
             </View>
           )}
           {stageAction === 'advance' && stageIngredients.length === 0 && (
-            <View style={{ marginTop: 12, padding: 10, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, flexDirection: 'row', gap: Spacing.sm, alignItems: 'center' }}>
+            <View style={{ marginTop: Spacing.compact, padding: Spacing.snug, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, flexDirection: 'row', gap: Spacing.sm, alignItems: 'center' }}>
               <Ionicons name="checkmark-circle-outline" size={16} color={colors.success} />
               <Text style={{ ...Typography.bodySm, color: colors.text.secondary, flex: 1 }}>
                 All required material quantities are already verified, or no materials are assigned to this stage. You may complete the stage.

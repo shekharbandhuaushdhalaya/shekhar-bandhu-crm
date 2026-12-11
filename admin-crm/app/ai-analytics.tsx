@@ -213,7 +213,7 @@ export default function AiAnalyticsPage() {
               msg.sender === 'user' ? styles.userBubble : styles.aiBubble
             ]}
           >
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: Spacing.xs }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, marginBottom: Spacing.xs }}>
               <Ionicons
                 name={msg.sender === 'user' ? 'person-circle-outline' : 'sparkles'}
                 size={16}
@@ -242,7 +242,7 @@ export default function AiAnalyticsPage() {
         ))}
 
         {loading && (
-          <View style={[styles.msgBubble, styles.aiBubble, { flexDirection: 'row', alignItems: 'center', gap: 10 }]}>
+          <View style={[styles.msgBubble, styles.aiBubble, { flexDirection: 'row', alignItems: 'center', gap: Spacing.snug }]}>
             <ActivityIndicator size="small" color={colors.primary} />
             <Text style={{ ...Typography.bodySm, color: colors.text.muted, fontStyle: 'italic' }}>
               बिक्री, जीएसटी एवं डेटाबेस का विश्लेषण किया जा रहा है...
@@ -282,7 +282,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg.primary },
   header: {
     paddingHorizontal: Spacing.lg,
-    paddingVertical: 12,
+    paddingVertical: Spacing.compact,
     backgroundColor: colors.bg.card,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
@@ -293,25 +293,25 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   aiIconBadge: { width: 40, height: 40, borderRadius: Radius.xl, alignItems: 'center', justifyContent: 'center' },
   headerTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
   headerSubtitle: { ...Typography.caption, color: colors.text.muted, marginTop: 1 },
-  keyConfigBtn: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: 6, paddingHorizontal: 12, paddingVertical: 6, borderRadius: Radius.sm, backgroundColor: colors.primary + '12', borderWidth: 1, borderColor: colors.primary + '30' },
+  keyConfigBtn: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: Spacing.tight, paddingHorizontal: Spacing.compact, paddingVertical: Spacing.tight, borderRadius: Radius.sm, backgroundColor: colors.primary + '12', borderWidth: 1, borderColor: colors.primary + '30' },
   keyConfigBtnText: { ...Typography.bodySm, fontWeight: '600', color: colors.primary },
 
   keyCard: { margin: Spacing.lg, padding: Spacing.md, backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border },
   keyCardTitle: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
-  keyCardSubtitle: { ...Typography.bodySm, color: colors.text.muted, marginTop: 2 },
-  keyInput: { ...Typography.bodySm, flex: 1, minHeight: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 12, backgroundColor: colors.bg.primary, color: colors.text.primary },
+  keyCardSubtitle: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.xxs },
+  keyInput: { ...Typography.bodySm, flex: 1, minHeight: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.compact, backgroundColor: colors.bg.primary, color: colors.text.primary },
   keySaveBtn: { paddingHorizontal: Spacing.md, minHeight: 44, backgroundColor: colors.primary, borderRadius: Radius.md, justifyContent: 'center', alignItems: 'center' },
   keySaveBtnText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
 
-  metricDictionaryToggle: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: Spacing.sm, paddingHorizontal: 12, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
+  metricDictionaryToggle: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: Spacing.sm, paddingHorizontal: Spacing.compact, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
   metricDictionaryToggleText: { ...Typography.caption, color: colors.primary, fontWeight: '600' },
-  metricDictionaryCard: { marginTop: Spacing.sm, padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card, gap: 10 },
+  metricDictionaryCard: { marginTop: Spacing.sm, padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card, gap: Spacing.snug },
   metricDictionaryVersion: { ...Typography.caption, color: colors.text.muted, fontWeight: '600' },
   metricDefinition: { paddingTop: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border, gap: Spacing.xs },
   metricDefinitionTitle: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
   metricDefinitionText: { ...Typography.caption, color: colors.text.secondary },
   metricDefinitionNote: { ...Typography.caption, color: colors.text.muted },
-  promptChip: { paddingHorizontal: 14, paddingVertical: Spacing.sm, borderRadius: Radius.xl, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border },
+  promptChip: { paddingHorizontal: Spacing.airy, paddingVertical: Spacing.sm, borderRadius: Radius.xl, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border },
   promptChipText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
 
   msgBubble: { maxWidth: '85%', padding: Spacing.md, borderRadius: Radius.lg },
@@ -320,12 +320,12 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   msgSender: { ...Typography.caption },
   msgText: { ...Typography.bodySm },
   
-  dataContainer: { marginTop: 10, paddingTop: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border + '60' },
+  dataContainer: { marginTop: Spacing.snug, paddingTop: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border + '60' },
   dataTitle: { ...Typography.caption, color: colors.primary, marginBottom: Spacing.xs },
-  dataRow: { paddingVertical: 2 },
+  dataRow: { paddingVertical: Spacing.xxs },
   dataRowText: { ...Typography.caption, color: colors.text.muted },
 
-  bottomBar: { padding: Spacing.md, backgroundColor: colors.bg.card, borderTopWidth: 1, borderTopColor: colors.border, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  bottomInput: { ...Typography.body, flex: 1, height: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 14, backgroundColor: colors.bg.primary, color: colors.text.primary },
+  bottomBar: { padding: Spacing.md, backgroundColor: colors.bg.card, borderTopWidth: 1, borderTopColor: colors.border, flexDirection: 'row', alignItems: 'center', gap: Spacing.snug },
+  bottomInput: { ...Typography.body, flex: 1, height: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.airy, backgroundColor: colors.bg.primary, color: colors.text.primary },
   sendBtn: { width: 44, height: 44, borderRadius: Radius.md, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }
 });

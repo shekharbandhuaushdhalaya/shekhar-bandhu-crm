@@ -18,14 +18,14 @@ export default function ProductFormStepper({ activeStep, colors, isCompactSteppe
 
   if (isCompactStepper) {
     return (
-      <View style={{ marginBottom: 20, paddingHorizontal: Spacing.xs }}>
+      <View style={{ marginBottom: Spacing.comfortable, paddingHorizontal: Spacing.xs }}>
         <Text style={{ ...Typography.caption, color: colors.text.muted, fontWeight: '600' }}>
           Step {currentStep} of {STEP_KEYS.length}
         </Text>
-        <Text style={{ ...Typography.body, color: colors.text.primary, fontWeight: '600', marginTop: 2 }}>
+        <Text style={{ ...Typography.body, color: colors.text.primary, fontWeight: '600', marginTop: Spacing.xxs }}>
           {STEP_LABELS[currentStep - 1]}
         </Text>
-        <View style={{ flexDirection: 'row', gap: 6, marginTop: 10 }}>
+        <View style={{ flexDirection: 'row', gap: Spacing.tight, marginTop: Spacing.snug }}>
           {STEP_KEYS.map((key, i) => (
             <View
               key={key}
@@ -43,7 +43,7 @@ export default function ProductFormStepper({ activeStep, colors, isCompactSteppe
   }
 
   return (
-    <View style={{ flexDirection: 'row', marginBottom: 42, alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 10 }}>
+    <View style={{ flexDirection: 'row', marginBottom: Spacing.xl, alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: Spacing.snug }}>
       {STEP_KEYS.map((key, i) => {
         const isActive = activeStep === key;
         const isPast = currentStep > i + 1;
@@ -55,7 +55,7 @@ export default function ProductFormStepper({ activeStep, colors, isCompactSteppe
               </View>
               <Text style={{ position: 'absolute', top: 32, ...Typography.caption, color: isActive ? colors.primary : isPast ? colors.text.primary : colors.text.muted, fontWeight: isActive || isPast ? '700' : '500', width: 120, textAlign: 'center', marginLeft: -46 }}>{STEP_LABELS[i]}</Text>
             </View>
-            {i < STEP_KEYS.length - 1 && <View style={{ flex: 1, height: 2, backgroundColor: isPast ? colors.primary : colors.border, marginHorizontal: Spacing.sm, marginTop: 13 }} />}
+            {i < STEP_KEYS.length - 1 && <View style={{ flex: 1, height: 2, backgroundColor: isPast ? colors.primary : colors.border, marginHorizontal: Spacing.sm, marginTop: Spacing.compact }} />}
           </View>
         );
       })}

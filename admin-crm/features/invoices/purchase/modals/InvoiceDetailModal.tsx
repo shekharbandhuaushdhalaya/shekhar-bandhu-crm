@@ -305,7 +305,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
       </View>
 
       {invoice.items && invoice.items.length > 0 && (
-        <View style={{ marginTop: 20 }}>
+        <View style={{ marginTop: Spacing.comfortable }}>
           <Text style={[styles.formLabel, { ...Typography.body, marginBottom: Spacing.sm, color: colors.text.primary }]}>Invoice Items</Text>
           <View style={styles.detailTable}>
             {/* Table Header */}
@@ -334,7 +334,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
                   <View style={{ flex: 3.5 }}>
                     <Text style={[styles.detailTableCell, { fontWeight: '600', paddingRight: Spacing.xs }]} numberOfLines={2}>{item.name}</Text>
                     {(item.batchNo || item.expiryDate) ? (
-                      <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, marginTop: 2 }}>
+                      <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, marginTop: Spacing.xxs }}>
                         {item.batchNo ? `Batch: ${item.batchNo}` : ''}
                         {item.batchNo && item.expiryDate ? ' | ' : ''}
                         {item.expiryDate ? `Exp: ${formatDate(item.expiryDate)}` : ''}
@@ -353,14 +353,14 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
       )}
 
       {/* Supporting Documents Vault */}
-      <View style={{ gap: 6, marginVertical: 14, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 14 }}>
+      <View style={{ gap: Spacing.tight, marginVertical: Spacing.airy, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.airy }}>
         <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}> Supporting Documents & Scanned Receipts:</Text>
 
         {invoice.supportingDocuments && invoice.supportingDocuments.length > 0 ? (
-          <View style={{ gap: 6, marginTop: Spacing.xs }}>
+          <View style={{ gap: Spacing.tight, marginTop: Spacing.xs }}>
             {invoice.supportingDocuments.map((doc: any, docIdx: number) => (
-              <View key={docIdx} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.bg.secondary, paddingHorizontal: 10, paddingVertical: Spacing.sm, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border }}>
-                <TouchableOpacity onPress={() => Platform.OS === 'web' ? window.open(doc.url, '_blank') : Linking.openURL(doc.url).catch(() => showToast('Unable to open the supporting document.', 'error'))} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1, marginRight: Spacing.sm }}>
+              <View key={docIdx} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.snug, paddingVertical: Spacing.sm, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border }}>
+                <TouchableOpacity onPress={() => Platform.OS === 'web' ? window.open(doc.url, '_blank') : Linking.openURL(doc.url).catch(() => showToast('Unable to open the supporting document.', 'error'))} style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, flex: 1, marginRight: Spacing.sm }}>
                   <Ionicons name="document-attach" size={15} color={colors.primary} />
                   <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }} numberOfLines={1}>{doc.name}</Text>
                 </TouchableOpacity>
@@ -371,12 +371,12 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
             ))}
           </View>
         ) : (
-          <Text style={{ ...Typography.caption, color: colors.text.muted, fontStyle: 'italic', marginTop: 2 }}>No supporting documents uploaded.</Text>
+          <Text style={{ ...Typography.caption, color: colors.text.muted, fontStyle: 'italic', marginTop: Spacing.xxs }}>No supporting documents uploaded.</Text>
         )}
       </View>
 
       {/* Action Buttons Row (Single row layout for Desktop) */}
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 24, marginBottom: Spacing.md }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.snug, marginTop: Spacing.loose, marginBottom: Spacing.md }}>
         {/* Finalize Button */}
         {!invoice.isFinalized && (
           <TouchableOpacity

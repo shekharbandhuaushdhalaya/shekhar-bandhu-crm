@@ -60,10 +60,10 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
               <Text style={styles.cardTitle}>Active Business Entity / Firm Context</Text>
             </View>
             <View style={styles.cardContent}>
-              <Text style={[styles.label, { marginBottom: 10, textTransform: 'none' }]}>
+              <Text style={[styles.label, { marginBottom: Spacing.snug, textTransform: 'none' }]}>
                 Select the active firm context for processing invoices, orders, inventory, and reports:
               </Text>
-              <View style={{ gap: 10 }}>
+              <View style={{ gap: Spacing.snug }}>
                 {firmsList.map((f) => {
                   const isSelected = String(f._id) === String(user?.firmId) || (!user?.firmId && f.isDefault);
                   const isLoadingThis = switchingFirmId === String(f._id);
@@ -73,7 +73,7 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
                       style={{
                         flexDirection: 'row',
                         alignItems: 'center',
-                        padding: 14,
+                        padding: Spacing.airy,
                         borderRadius: Radius.md,
                         borderWidth: 1.5,
                         borderColor: isSelected ? colors.primary : colors.border,
@@ -83,7 +83,7 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
                       onPress={() => handleSelectFirm(String(f._id))}
                       activeOpacity={0.75}
                     >
-                      <View style={{ marginRight: 12 }}>
+                      <View style={{ marginRight: Spacing.compact }}>
                         <Ionicons
                           name={isSelected ? 'checkmark-circle' : 'business-outline'}
                           size={22}
@@ -92,14 +92,14 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
                       </View>
                       <View style={{ flex: 1 }}>
                         <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary }}>{f.name}</Text>
-                        <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 2 }}>
+                        <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xxs }}>
                           {f.role || 'Member Entity'} {f.firmGstin ? `• GSTIN: ${f.firmGstin}` : ''}
                         </Text>
                       </View>
                       {isLoadingThis ? (
                         <ActivityIndicator size="small" color={colors.primary} />
                       ) : isSelected ? (
-                        <View style={{ paddingHorizontal: 10, paddingVertical: Spacing.xs, borderRadius: Radius.md, backgroundColor: colors.primary }}>
+                        <View style={{ paddingHorizontal: Spacing.snug, paddingVertical: Spacing.xs, borderRadius: Radius.md, backgroundColor: colors.primary }}>
                           <Text style={{ ...Typography.eyebrow, color: '#ffffff' }}>Active</Text>
                         </View>
                       ) : null}
@@ -119,7 +119,7 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
               <Text style={styles.cardTitle}>Personal Details & Account Security</Text>
             </View>
             <View style={[styles.cardContent, { justifyContent: 'space-between', flex: 1 }]}>
-              <View style={{ gap: 12 }}>
+              <View style={{ gap: Spacing.compact }}>
                 <View>
                   <FormField label="Full Name">
                     <TextInput
@@ -145,7 +145,7 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
               </View>
 
               <TouchableOpacity
-                style={[styles.btnPrimary, { marginTop: 20 }, (!isProfileChanged || profileLoading) && { opacity: 0.5 }]}
+                style={[styles.btnPrimary, { marginTop: Spacing.comfortable }, (!isProfileChanged || profileLoading) && { opacity: 0.5 }]}
                 onPress={handleSaveProfile}
                 disabled={profileLoading || !isProfileChanged}
                 activeOpacity={0.8}
@@ -169,7 +169,7 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
               <Text style={styles.cardTitle}>Change Account Password</Text>
             </View>
             <View style={[styles.cardContent, { justifyContent: 'space-between', flex: 1 }]}>
-              <View style={{ gap: 12 }}>
+              <View style={{ gap: Spacing.compact }}>
                 <View>
                   <Text style={styles.label}>Current Password</Text>
                   <View style={{ position: 'relative', justifyContent: 'center' }}>
@@ -190,7 +190,7 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
                   </View>
                 </View>
 
-                <View style={{ flexDirection: isDesktop ? 'row' : 'column', gap: 12 }}>
+                <View style={{ flexDirection: isDesktop ? 'row' : 'column', gap: Spacing.compact }}>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.label}>New Password</Text>
                     <View style={{ position: 'relative', justifyContent: 'center' }}>
@@ -211,7 +211,7 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
                     </View>
 
                     {newPassword.length > 0 && (
-                      <View style={{ marginTop: 6, gap: Spacing.xs }}>
+                      <View style={{ marginTop: Spacing.tight, gap: Spacing.xs }}>
                         <View style={{ height: 4, backgroundColor: colors.border, borderRadius: Radius.xs, overflow: 'hidden' }}>
                           <View style={{ width: `${passStrength.score}%`, height: '100%', backgroundColor: passStrength.color }} />
                         </View>
@@ -242,7 +242,7 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
                     </View>
 
                     {confirmPassword.length > 0 && (
-                      <View style={{ marginTop: 6, flexDirection: 'row', alignItems: 'center', gap: Spacing.xs }}>
+                      <View style={{ marginTop: Spacing.tight, flexDirection: 'row', alignItems: 'center', gap: Spacing.xs }}>
                         <Ionicons
                           name={isMatching ? "checkmark-circle" : "close-circle"}
                           size={14}
@@ -258,7 +258,7 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
               </View>
 
               <TouchableOpacity
-                style={[styles.btnPrimary, { backgroundColor: colors.warning, marginTop: 20 }, (!isPasswordValid || passwordLoading) && { opacity: 0.5 }]}
+                style={[styles.btnPrimary, { backgroundColor: colors.warning, marginTop: Spacing.comfortable }, (!isPasswordValid || passwordLoading) && { opacity: 0.5 }]}
                 onPress={handleChangePassword}
                 disabled={passwordLoading || !isPasswordValid}
                 activeOpacity={0.8}

@@ -16,13 +16,13 @@ interface Props {
 const BatchLifecycleCockpitModal = ({ visible, loading, data, onClose }: Props) => {
   const { colors } = useTheme();
   const Section = ({ title, children }: any) => (
-    <View style={{ marginTop: 14, padding: 12, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card }}>
+    <View style={{ marginTop: Spacing.airy, padding: Spacing.compact, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card }}>
       <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.sm }}>{title}</Text>
       {children}
     </View>
   );
   const Line = ({ label, value }: { label: string; value: any }) => (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingVertical: Spacing.xs }}>
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.compact, paddingVertical: Spacing.xs }}>
       <Text style={{ ...Typography.caption, color: colors.text.secondary, flex: 1 }}>{label}</Text>
       <Text style={{ ...Typography.caption, color: colors.text.primary, fontWeight: '600', flex: 1, textAlign: 'right' }}>{String(value ?? '—')}</Text>
     </View>
@@ -40,10 +40,10 @@ const BatchLifecycleCockpitModal = ({ visible, loading, data, onClose }: Props) 
       size="lg"
       loading={loading}
     >
-      {loading ? <Text style={{ ...Typography.bodySm, color: colors.text.secondary, marginTop: 18 }}>Loading lifecycle evidence…</Text> : !data ? (
-        <Text style={{ ...Typography.bodySm, color: colors.text.secondary, marginTop: 18 }}>No batch evidence is available.</Text>
+      {loading ? <Text style={{ ...Typography.bodySm, color: colors.text.secondary, marginTop: Spacing.md }}>Loading lifecycle evidence…</Text> : !data ? (
+        <Text style={{ ...Typography.bodySm, color: colors.text.secondary, marginTop: Spacing.md }}>No batch evidence is available.</Text>
       ) : (
-        <View style={{ paddingBottom: 12 }}>
+        <View style={{ paddingBottom: Spacing.compact }}>
           <Section title="Batch and production">
             <Line label="Product" value={data.batch?.product?.name || data.batch?.product?.sku || '—'} />
             <Line label="Status" value={data.batch?.status} />

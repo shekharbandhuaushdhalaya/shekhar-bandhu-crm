@@ -41,7 +41,7 @@ activityErrors, activityLoadingMore, assignmentForm, assignmentModal, assignment
     if (!selectedMrId || !selectedMr) return <EmptyState title="No MR Selected" />;
     const grouped = assignments.reduce<Record<string, MrAssignment[]>>((acc, a) => { (acc[a.entityType] ||= []).push(a); return acc; }, {});
     return (
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 30 }}
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: Spacing.lg }}
         onScroll={(event: any) => {
           const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
           if (contentOffset.y + layoutMeasurement.height >= contentSize.height - 280) loadMoreMrActivity();

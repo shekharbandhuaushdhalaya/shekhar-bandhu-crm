@@ -68,7 +68,7 @@ export default function BOMModal({
       visible={visible}
       onClose={onClose}
       title={editingBomId ? 'Edit Recipe / BOM' : 'Configure Recipe / BOM'}
-      bodyStyle={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: 20 }}
+      bodyStyle={{ paddingHorizontal: Spacing.comfortable, paddingTop: Spacing.md, paddingBottom: Spacing.comfortable }}
       footer={[
         { label: 'Cancel', onPress: onClose },
         { label: editingBomId ? 'Save Changes' : 'Save Recipe', onPress: onSave, primary: true },
@@ -205,7 +205,7 @@ export default function BOMModal({
               Enter each ingredient and the quantity per 100 output units. Then select which process stage it is added in. Unassigned ingredients are deducted at batch start.
             </Text>
             {bomStages.filter(s => s.name.trim()).length === 0 && (
-              <View style={{ backgroundColor: colors.warning + '18', borderWidth: 1, borderColor: colors.warning + '40', borderRadius: Radius.sm, padding: 10, marginBottom: 10, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
+              <View style={{ backgroundColor: colors.warning + '18', borderWidth: 1, borderColor: colors.warning + '40', borderRadius: Radius.sm, padding: Spacing.snug, marginBottom: Spacing.snug, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
                 <Ionicons name="information-circle-outline" size={16} color={colors.warning} />
                 <Text style={{ ...Typography.caption, color: colors.warning, flex: 1 }}>
                   Add your process stages above first — then you can assign each ingredient to its stage.
@@ -293,22 +293,22 @@ export default function BOMModal({
               />
             </FormField>
 
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12, flexWrap: 'wrap' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.snug, marginBottom: Spacing.compact, flexWrap: 'wrap' }}>
               <Text style={styles.inputLabel}>Mark as Active Recipe</Text>
               <TouchableOpacity
                 onPress={() => setBomIsActive(!bomIsActive)}
-                style={{ minHeight: 44, justifyContent: 'center', flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 12, borderRadius: Radius.sm, borderWidth: 1, backgroundColor: bomIsActive ? colors.success : colors.bg.secondary, borderColor: bomIsActive ? colors.success : colors.border }}
+                style={{ minHeight: 44, justifyContent: 'center', flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, paddingVertical: Spacing.tight, paddingHorizontal: Spacing.compact, borderRadius: Radius.sm, borderWidth: 1, backgroundColor: bomIsActive ? colors.success : colors.bg.secondary, borderColor: bomIsActive ? colors.success : colors.border }}
               >
                 <Ionicons name={bomIsActive ? 'checkmark-circle' : 'ellipse-outline'} size={16} color={bomIsActive ? colors.onPrimary : colors.text.muted} />
                 <Text style={{ ...Typography.bodySm, fontWeight: '600', color: bomIsActive ? colors.onPrimary : colors.text.secondary }}>{bomIsActive ? 'Active' : 'Inactive'}</Text>
               </TouchableOpacity>
             </View>
 
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: Spacing.md, flexWrap: 'wrap' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.snug, marginBottom: Spacing.md, flexWrap: 'wrap' }}>
               <Text style={styles.inputLabel}>Set as Default Recipe</Text>
               <TouchableOpacity
                 onPress={() => setBomIsDefault(!bomIsDefault)}
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 12, borderRadius: Radius.sm, borderWidth: 1, backgroundColor: bomIsDefault ? colors.primary : colors.bg.secondary, borderColor: bomIsDefault ? colors.primary : colors.border }}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, paddingVertical: Spacing.tight, paddingHorizontal: Spacing.compact, borderRadius: Radius.sm, borderWidth: 1, backgroundColor: bomIsDefault ? colors.primary : colors.bg.secondary, borderColor: bomIsDefault ? colors.primary : colors.border }}
               >
                 <Ionicons name={bomIsDefault ? 'star' : 'star-outline'} size={16} color={bomIsDefault ? colors.onPrimary : colors.text.muted} />
                 <Text style={{ ...Typography.bodySm, fontWeight: '600', color: bomIsDefault ? colors.onPrimary : colors.text.secondary }}>{bomIsDefault ? 'Default' : 'Not Default'}</Text>

@@ -777,14 +777,14 @@ export default function ProfileScreen() {
         </View>
 
         {manufacturingUnits.length > 0 ? (
-          <View style={{ gap: 12 }}>
+          <View style={{ gap: Spacing.compact }}>
             {manufacturingUnits.map((unit: any) => (
-              <View key={unit._id} style={{ backgroundColor: colors.bg.primary, borderRadius: Radius.md, padding: 14, borderWidth: 1, borderColor: colors.border, borderLeftColor: colors.primary, borderLeftWidth: 4 }}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+              <View key={unit._id} style={{ backgroundColor: colors.bg.primary, borderRadius: Radius.md, padding: Spacing.airy, borderWidth: 1, borderColor: colors.border, borderLeftColor: colors.primary, borderLeftWidth: 4 }}>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.tight }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
                     <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary }}>{unit.name}</Text>
                     {unit.code ? (
-                      <View style={{ backgroundColor: colors.primary + '15', paddingHorizontal: 6, paddingVertical: 2, borderRadius: Radius.xs }}>
+                      <View style={{ backgroundColor: colors.primary + '15', paddingHorizontal: Spacing.tight, paddingVertical: Spacing.xxs, borderRadius: Radius.xs }}>
                         <Text style={{ ...Typography.eyebrow, color: colors.primary }}>{unit.code}</Text>
                       </View>
                     ) : null}
@@ -805,17 +805,17 @@ export default function ProfileScreen() {
                   </View>
                 </View>
 
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 6 }}>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.compact, marginTop: Spacing.tight }}>
                   <View style={{ flex: 1, minWidth: 120 }}>
                     <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Location</Text>
-                    <Text style={{ ...Typography.caption, color: colors.text.primary, marginTop: 2 }}>
+                    <Text style={{ ...Typography.caption, color: colors.text.primary, marginTop: Spacing.xxs }}>
                       {[unit.addressLine1, unit.city, unit.state, unit.pincode].filter(Boolean).join(', ') || 'No address specified'}
                     </Text>
                   </View>
                   {unit.contactPerson ? (
                     <View style={{ flex: 1, minWidth: 120 }}>
                       <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Contact</Text>
-                      <Text style={{ ...Typography.caption, color: colors.text.primary, marginTop: 2 }}>
+                      <Text style={{ ...Typography.caption, color: colors.text.primary, marginTop: Spacing.xxs }}>
                          {unit.contactPerson} {unit.phone ? `(${unit.phone})` : ''}
                       </Text>
                     </View>
@@ -885,7 +885,7 @@ export default function ProfileScreen() {
           ]}
         >
         {unitError ? (
-          <View style={{ backgroundColor: colors.danger + '15', padding: 10, borderRadius: Radius.sm, marginBottom: 12 }}>
+          <View style={{ backgroundColor: colors.danger + '15', padding: Spacing.snug, borderRadius: Radius.sm, marginBottom: Spacing.compact }}>
           <Text style={{ ...Typography.caption, color: colors.danger, fontWeight: '600' }}>{unitError}</Text>
           </View>
         ) : null}
@@ -902,7 +902,7 @@ export default function ProfileScreen() {
           <TextInput placeholder="Address..." placeholderTextColor={colors.text.muted} value={unitAddress} onChangeText={setUnitAddress} />
         </FormField>
 
-        <View style={{ flexDirection: 'row', gap: 10 }}>
+        <View style={{ flexDirection: 'row', gap: Spacing.snug }}>
           <View style={{ flex: 1 }}>
             <FormField label="City">
               <TextInput placeholder="City" placeholderTextColor={colors.text.muted} value={unitCity} onChangeText={setUnitCity} />
@@ -915,7 +915,7 @@ export default function ProfileScreen() {
           </View>
         </View>
 
-        <View style={{ flexDirection: 'row', gap: 10 }}>
+        <View style={{ flexDirection: 'row', gap: Spacing.snug }}>
           <View style={{ flex: 1 }}>
             <FormField label="Pincode">
               <TextInput placeholder="Pincode" placeholderTextColor={colors.text.muted} value={unitPincode} onChangeText={setUnitPincode} keyboardType="numeric" />
@@ -946,13 +946,13 @@ export default function ProfileScreen() {
           { label: 'Verify & enable', primary: true, onPress: handleVerifyMfa, loading: mfaLoading, disabled: mfaLoading || mfaCode.length !== 6 },
         ]}
       >
-          <View style={{ alignItems: 'center', marginBottom: 20 }}>
+          <View style={{ alignItems: 'center', marginBottom: Spacing.comfortable }}>
             <Text style={{ ...Typography.bodySm, color: colors.text.primary, textAlign: 'center', marginBottom: Spacing.md }}>
               1. Download Google Authenticator or Authy.{'\n'}
               2. Scan the QR code below.
             </Text>
             {mfaQrCode ? (
-              <View style={{ padding: 10, backgroundColor: colors.bg.card, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.md }}>
+              <View style={{ padding: Spacing.snug, backgroundColor: colors.bg.card, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.md }}>
                 <img src={mfaQrCode} style={{ width: 180, height: 180 }} alt="QR Code" />
               </View>
             ) : (
@@ -969,7 +969,7 @@ export default function ProfileScreen() {
 
           <View style={styles.divider} />
 
-          <View style={{ marginTop: 20 }}>
+          <View style={{ marginTop: Spacing.comfortable }}>
             <FormField label="3. Enter 6-Digit Code">
               <TextInput
                 style={{ ...Typography.h2, fontWeight: '600', textAlign: 'center' }}                  placeholder="000000"
@@ -996,7 +996,7 @@ export default function ProfileScreen() {
           { label: 'Disable 2FA', variant: 'danger', onPress: handleDisableMfa, loading: mfaLoading, disabled: mfaLoading || !mfaPassword || mfaCode.length !== 6 },
         ]}
       >
-          <View style={{ backgroundColor: colors.warning + '15', padding: 12, borderRadius: Radius.sm, marginBottom: 20 }}>
+          <View style={{ backgroundColor: colors.warning + '15', padding: Spacing.compact, borderRadius: Radius.sm, marginBottom: Spacing.comfortable }}>
             <Text style={{ ...Typography.bodySm, color: colors.warning, fontWeight: '600' }}>
               Disabling 2FA makes your account less secure.
             </Text>

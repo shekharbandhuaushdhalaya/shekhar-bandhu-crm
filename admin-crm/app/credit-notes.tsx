@@ -315,7 +315,7 @@ export default function CreditNotesPage() {
                     borderColor: colors.border,
                     borderRadius: Radius.sm,
                     height: 34,
-                    paddingHorizontal: 10,
+                    paddingHorizontal: Spacing.snug,
                   }}
                 />
               </View>
@@ -383,7 +383,7 @@ export default function CreditNotesPage() {
               </View>
             );
           }}
-          contentContainerStyle={{ paddingHorizontal: Spacing.lg, paddingBottom: 80, flexGrow: 1 }}
+          contentContainerStyle={{ paddingHorizontal: Spacing.lg, paddingBottom: Spacing.xxxl, flexGrow: 1 }}
           refreshControl={<RefreshControl refreshing={loading && !loadingMore} onRefresh={() => fetchNotes(1)} tintColor={colors.primary} />}
           onLoadMore={loadMoreNotes}
             hasMore={hasMore}
@@ -571,7 +571,7 @@ function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; onClose
 
             {/* Note Type Selector */}
             <Text style={styles.label}>Note Type *</Text>
-            <View style={{ flexDirection: 'row', gap: 10, marginBottom: Spacing.md }}>
+            <View style={{ flexDirection: 'row', gap: Spacing.snug, marginBottom: Spacing.md }}>
               <TouchableOpacity
                 style={[
                   styles.toggleBtn,
@@ -594,7 +594,7 @@ function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; onClose
 
             {/* Party Type Selector */}
             <Text style={styles.label}>Party Type *</Text>
-            <View style={{ flexDirection: 'row', gap: 10, marginBottom: Spacing.md }}>
+            <View style={{ flexDirection: 'row', gap: Spacing.snug, marginBottom: Spacing.md }}>
               <TouchableOpacity
                 style={[
                   styles.toggleBtn,
@@ -711,12 +711,12 @@ function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; onClose
             </View>
 
             {/* Amount & Tax Breakdown */}
-            <View style={{ backgroundColor: colors.bg.secondary, borderRadius: Radius.md, padding: 12, marginBottom: Spacing.md, borderWidth: 1, borderColor: colors.border }}>
+            <View style={{ backgroundColor: colors.bg.secondary, borderRadius: Radius.md, padding: Spacing.compact, marginBottom: Spacing.md, borderWidth: 1, borderColor: colors.border }}>
               <Text style={{ ...Typography.caption, color: colors.primary, marginBottom: Spacing.sm }}>
                  GST Tax & Value Adjustment (Rule 53)
               </Text>
               
-              <View style={{ flexDirection: 'row', gap: 10, marginBottom: Spacing.sm }}>
+              <View style={{ flexDirection: 'row', gap: Spacing.snug, marginBottom: Spacing.sm }}>
                 <View style={{ flex: 1 }}>
                   <FormField label="Taxable Base Amount (₹)" required>
                     <TextInput
@@ -781,48 +781,48 @@ function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; onClose
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
   innerContainer: { flex: 1, width: '100%' },
-  header: { marginBottom: Spacing.md, gap: 10 },
-  searchRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, borderRadius: Radius.md, paddingHorizontal: 12, borderWidth: 1, borderColor: colors.border, height: 44, gap: Spacing.sm },
+  header: { marginBottom: Spacing.md, gap: Spacing.snug },
+  searchRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, borderRadius: Radius.md, paddingHorizontal: Spacing.compact, borderWidth: 1, borderColor: colors.border, height: 44, gap: Spacing.sm },
   searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.body, flex: 1, height: '100%', color: colors.text.primary },
   filterRow: { flexDirection: 'row', gap: Spacing.sm },
-  filterChip: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: Radius.lg, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border },
+  filterChip: { paddingHorizontal: Spacing.airy, paddingVertical: Spacing.tight, borderRadius: Radius.lg, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border },
   filterChipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   filterChipText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
 
   summaryRow: { flexDirection: 'row', gap: Spacing.md, paddingHorizontal: Spacing.lg, marginTop: Spacing.xs, marginBottom: Spacing.md },
-  statCard: { flex: 1, backgroundColor: colors.bg.card, borderRadius: Radius.lg, paddingVertical: 12, paddingHorizontal: Spacing.md, borderWidth: 1, borderColor: colors.border },
+  statCard: { flex: 1, backgroundColor: colors.bg.card, borderRadius: Radius.lg, paddingVertical: Spacing.compact, paddingHorizontal: Spacing.md, borderWidth: 1, borderColor: colors.border },
   statLabel: { ...Typography.eyebrow },
-  statValue: { ...Typography.h2, fontWeight: '600', marginTop: 2 },
+  statValue: { ...Typography.h2, fontWeight: '600', marginTop: Spacing.xxs },
 
   card: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.md, marginBottom: Spacing.sm, borderWidth: 1, borderColor: colors.border },
-  cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
+  cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.tight },
   cardTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
   cardSub: { ...Typography.bodySm, color: colors.text.secondary, marginBottom: Spacing.xs },
   metaText: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.xs },
   cardAmount: { ...Typography.h2, fontWeight: '600', marginBottom: Spacing.xs },
-  cardReason: { ...Typography.bodySm, color: colors.text.muted, fontStyle: 'italic', marginBottom: 6 },
+  cardReason: { ...Typography.bodySm, color: colors.text.muted, fontStyle: 'italic', marginBottom: Spacing.tight },
   cardActions: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.sm },
-  actionBtn: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: 6, paddingHorizontal: 14, paddingVertical: 7, borderRadius: Radius.sm },
+  actionBtn: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: Spacing.tight, paddingHorizontal: Spacing.airy, paddingVertical: Spacing.tight, borderRadius: Radius.sm },
   actionBtnText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
   badge: { paddingHorizontal: Spacing.sm, paddingVertical: 3, borderRadius: Radius.md },
   badgeText: { ...Typography.eyebrow },
   emptyContainer: { padding: Spacing.xl, alignItems: 'center', justifyContent: 'center' },
-  emptyText: { ...Typography.body, marginTop: 10, color: colors.text.muted },
+  emptyText: { ...Typography.body, marginTop: Spacing.snug, color: colors.text.muted },
 
   fab: { position: 'absolute', bottom: 24, right: 24, width: 56, height: 56, borderRadius: 28, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', ...Shadows.floating },
 
   modalBody: { padding: Spacing.lg },
-  modalError: { ...Typography.bodySm, padding: 10, backgroundColor: colors.danger + '15', borderRadius: Radius.sm, color: colors.danger, fontWeight: '600', marginBottom: Spacing.md },
-  label: { ...Typography.caption, color: colors.text.secondary, marginBottom: 6 },
-  input: { ...Typography.body, height: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 12, backgroundColor: colors.bg.primary, color: colors.text.primary },
+  modalError: { ...Typography.bodySm, padding: Spacing.snug, backgroundColor: colors.danger + '15', borderRadius: Radius.sm, color: colors.danger, fontWeight: '600', marginBottom: Spacing.md },
+  label: { ...Typography.caption, color: colors.text.secondary, marginBottom: Spacing.tight },
+  input: { ...Typography.body, height: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.compact, backgroundColor: colors.bg.primary, color: colors.text.primary },
   
   toggleBtn: { flex: 1, height: 40, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.primary, justifyContent: 'center', alignItems: 'center', paddingHorizontal: Spacing.sm },
   toggleText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, textAlign: 'center' },
   
   dropdownList: { position: 'absolute', top: '100%', left: 0, right: 0, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, marginTop: Spacing.xs, maxHeight: 150, zIndex: 9999, ...Shadows.floating },
-  dropdownItem: { padding: 10, borderBottomWidth: 1, borderBottomColor: colors.border },
+  dropdownItem: { padding: Spacing.snug, borderBottomWidth: 1, borderBottomColor: colors.border },
   dropdownItemText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
-  dropdownItemSub: { ...Typography.caption, color: colors.text.muted, marginTop: 2 },
+  dropdownItemSub: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xxs },
 
   saveBtnText: { ...Typography.body, fontWeight: '600', color: colors.onPrimary }
 });

@@ -160,11 +160,11 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
           ) : coaData ? (
             <>
               {/* Header Branding */}
-              <View style={{ alignItems: 'center', borderBottomWidth: 2, borderBottomColor: colors.primary, paddingBottom: 12 }}>
+              <View style={{ alignItems: 'center', borderBottomWidth: 2, borderBottomColor: colors.primary, paddingBottom: Spacing.compact }}>
                 <Text style={{ ...Typography.h2, fontWeight: '600', color: colors.primary }}>
                   {coaData.firmDetails?.name || FIRM_DETAILS.name}
                 </Text>
-                <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, marginTop: 2 }}>
+                <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, marginTop: Spacing.xxs }}>
                   {coaData.firmDetails?.address || FIRM_DETAILS.address}
                 </Text>
 
@@ -186,10 +186,10 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
                   </View>
                 </View>
 
-                <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginTop: 10 }}>
+                <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginTop: Spacing.snug }}>
                   CERTIFICATE OF ANALYSIS (CoA)
                 </Text>
-                <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: 2 }}>
+                <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xxs }}>
                   Report No: {coaData.coaNumber || coaData._id || 'CoA-2026-001'}
                 </Text>
               </View>
@@ -201,7 +201,7 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
                     Sample & Batch Identification Metadata
                   </Text>
                 </View>
-                <View style={{ padding: 12, gap: Spacing.sm }}>
+                <View style={{ padding: Spacing.compact, gap: Spacing.sm }}>
                   {[
                     { label: 'Product Name:', val: coaData.productName || coaData.batchDetails?.productName },
                     { label: 'Batch Reference Number:', val: coaData.batchNo || coaData.batchDetails?.batchNo },
@@ -225,7 +225,7 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
                     I & II. Organoleptic Evaluation & Physicochemical Parameters
                   </Text>
                 </View>
-                <View style={{ padding: 10, gap: 6 }}>
+                <View style={{ padding: Spacing.snug, gap: Spacing.tight }}>
                   {[
                     { param: 'Loss on Drying (Moisture %)', limit: pc.lossOnDryingLimit || 'NMT 10.0% w/w', result: `${pc.lossOnDryingPercent || 4.2}% w/w` },
                     { param: 'Total Ash Value (% w/w)', limit: pc.totalAshLimit || 'NMT 5.0% w/w', result: `${pc.totalAshPercent || 2.8}% w/w` },
@@ -248,11 +248,11 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
                   <Text style={{ ...Typography.caption, color: colors.text.primary }}>
                     III. Heavy Metals Safety Limits (AYUSH Statutory Limits)
                   </Text>
-                  <View style={{ backgroundColor: (hm.passed !== false) ? colors.success : colors.danger, paddingHorizontal: 6, paddingVertical: 1, borderRadius: Radius.xs }}>
+                  <View style={{ backgroundColor: (hm.passed !== false) ? colors.success : colors.danger, paddingHorizontal: Spacing.tight, paddingVertical: 1, borderRadius: Radius.xs }}>
                     <Text style={{ ...Typography.eyebrow, color: colors.onPrimary }}>{(hm.passed !== false) ? 'PASS' : 'FAIL'}</Text>
                   </View>
                 </View>
-                <View style={{ padding: 10, gap: 6 }}>
+                <View style={{ padding: Spacing.snug, gap: Spacing.tight }}>
                   {[
                     { element: 'Lead (Pb)', limit: 'NMT 10.0 ppm', val: `${hm.leadPpm || 0.1} ppm` },
                     { element: 'Cadmium (Cd)', limit: 'NMT 0.3 ppm', val: `${hm.cadmiumPpm || 0.02} ppm` },
@@ -274,11 +274,11 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
                   <Text style={{ ...Typography.caption, color: colors.text.primary }}>
                     IV & V. Microbial Limit Test (MLT) & Safety Parameters
                   </Text>
-                  <View style={{ backgroundColor: (mb.passed !== false) ? colors.success : colors.danger, paddingHorizontal: 6, paddingVertical: 1, borderRadius: Radius.xs }}>
+                  <View style={{ backgroundColor: (mb.passed !== false) ? colors.success : colors.danger, paddingHorizontal: Spacing.tight, paddingVertical: 1, borderRadius: Radius.xs }}>
                     <Text style={{ ...Typography.eyebrow, color: colors.onPrimary }}>{(mb.passed !== false) ? 'PASS' : 'FAIL'}</Text>
                   </View>
                 </View>
-                <View style={{ padding: 10, gap: 6 }}>
+                <View style={{ padding: Spacing.snug, gap: Spacing.tight }}>
                   {[
                     { test: 'Total Plate Count (TVAC)', limit: mb.totalPlateCountLimit || 'NMT 10^5 CFU/g', result: `${mb.totalPlateCountCfu || 100} CFU/g` },
                     { test: 'Yeast & Mould Count (TYMC)', limit: mb.yeastMoldLimit || 'NMT 10^3 CFU/g', result: `${mb.yeastMoldCfu || 10} CFU/g` },
@@ -296,7 +296,7 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
               </View>
 
               {/* Quality Verdict Banner */}
-              <View style={{ backgroundColor: colors.success + '15', padding: 12, borderRadius: Radius.sm, borderWidth: 1.5, borderColor: colors.success, alignItems: 'center' }}>
+              <View style={{ backgroundColor: colors.success + '15', padding: Spacing.compact, borderRadius: Radius.sm, borderWidth: 1.5, borderColor: colors.success, alignItems: 'center' }}>
                 <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.success }}>
                    OFFICIAL QUALITY VERDICT: {coaData.overallResult || (coaData.status === 'rejected' ? 'REJECTED' : 'PASSED & APPROVED FOR MARKET DISTRIBUTION')}
                 </Text>
@@ -310,7 +310,7 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
                 <View style={{ backgroundColor: colors.bg.secondary, padding: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border }}>
                   <Text style={{ ...Typography.caption, color: colors.text.primary }}>Statutory Signatures</Text>
                 </View>
-                <View style={{ padding: 12, gap: Spacing.sm }}>
+                <View style={{ padding: Spacing.compact, gap: Spacing.sm }}>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                     <Text style={{ ...Typography.caption, color: colors.text.secondary }}>Analytical Chemist (QC Analyst):</Text>
                     <Text style={{ ...Typography.caption, color: colors.text.primary }}>

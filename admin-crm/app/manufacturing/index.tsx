@@ -506,10 +506,10 @@ export default function ManufacturingScreen() {
       />
 
       {/* Trace Lookup Bar */}
-      <View style={[styles.card, { margin: Spacing.lg, marginBottom: 0, padding: 10, flexDirection: 'row', gap: Spacing.sm, alignItems: 'center' }]}>
+      <View style={[styles.card, { margin: Spacing.lg, marginBottom: 0, padding: Spacing.snug, flexDirection: 'row', gap: Spacing.sm, alignItems: 'center' }]}>
         <Ionicons name="git-network-outline" size={16} color={colors.text.secondary} />
         <TextInput
-          style={{ ...Typography.bodySm, flex: 1, color: colors.text.primary, paddingVertical: 6 }}
+          style={{ ...Typography.bodySm, flex: 1, color: colors.text.primary, paddingVertical: Spacing.tight }}
           placeholder="Trace batch no. (raw or finished)..."
           placeholderTextColor={colors.text.muted}
           value={traceBatchNo}
@@ -531,7 +531,7 @@ export default function ManufacturingScreen() {
             borderColor: colors.success,
             borderWidth: 1,
             borderRadius: Radius.sm,
-            paddingHorizontal: 12,
+            paddingHorizontal: Spacing.compact,
             paddingVertical: Spacing.sm,
             backgroundColor: colors.success + '12'
           }}
@@ -650,7 +650,7 @@ export default function ManufacturingScreen() {
 
         {activeTab === 'batches' && batchPageError ? <WorkspaceError message={batchPageError} onRetry={loadMoreBatches} /> : null}
         {activeTab === 'batches' && batchesPage < batchesTotalPages && (
-          <View style={{ padding: 20, alignItems: 'center' }}>
+          <View style={{ padding: Spacing.comfortable, alignItems: 'center' }}>
             <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>Loading more batches...</Text>
           </View>
         )}

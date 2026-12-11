@@ -340,7 +340,7 @@ export default function CustomerLedgerModal({
               <TouchableOpacity
                 onPress={() => setActiveLedgerMode('regular')}
                 style={[
-                  { paddingVertical: 12, marginRight: 24, borderBottomWidth: 2, borderBottomColor: 'transparent', flexDirection: 'row', alignItems: 'center', gap: 6 },
+                  { paddingVertical: Spacing.compact, marginRight: Spacing.loose, borderBottomWidth: 2, borderBottomColor: 'transparent', flexDirection: 'row', alignItems: 'center', gap: Spacing.tight },
                   activeLedgerMode === 'regular' && { borderColor: colors.primary, backgroundColor: colors.primary + '0a' }
                 ]}
               >
@@ -350,7 +350,7 @@ export default function CustomerLedgerModal({
               <TouchableOpacity
                 onPress={() => setActiveLedgerMode('cash')}
                 style={[
-                  { paddingVertical: 12, borderBottomWidth: 2, borderBottomColor: 'transparent', flexDirection: 'row', alignItems: 'center', gap: 6 },
+                  { paddingVertical: Spacing.compact, borderBottomWidth: 2, borderBottomColor: 'transparent', flexDirection: 'row', alignItems: 'center', gap: Spacing.tight },
                   activeLedgerMode === 'cash' && { borderColor: colors.warning, backgroundColor: colors.warning + '0a' }
                 ]}
               >
@@ -361,10 +361,10 @@ export default function CustomerLedgerModal({
           )}
 
           {/* Date Filter */}
-          <View style={{ flexDirection: 'row', paddingHorizontal: Spacing.lg, paddingVertical: 10, gap: 10, backgroundColor: colors.bg.primary, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+          <View style={{ flexDirection: 'row', paddingHorizontal: Spacing.lg, paddingVertical: Spacing.snug, gap: Spacing.snug, backgroundColor: colors.bg.primary, borderBottomWidth: 1, borderBottomColor: colors.border }}>
             <View style={{ flex: 1 }}>
               <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginBottom: Spacing.xs }}>From Date</Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 10 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.snug }}>
                 <Ionicons name="calendar-outline" size={14} color={colors.text.muted} />
                 {Platform.OS === 'web' ? React.createElement('input', {
                   type: 'date',
@@ -378,7 +378,7 @@ export default function CustomerLedgerModal({
             </View>
             <View style={{ flex: 1 }}>
               <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginBottom: Spacing.xs }}>To Date</Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 10 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.snug }}>
                 <Ionicons name="calendar-outline" size={14} color={colors.text.muted} />
                 {Platform.OS === 'web' ? React.createElement('input', {
                   type: 'date',
@@ -420,12 +420,12 @@ export default function CustomerLedgerModal({
                 )}
 
                 {loading ? (
-                  <View style={{ padding: 32, alignItems: 'center', width: 670 }}>
+                  <View style={{ padding: Spacing.wide, alignItems: 'center', width: 670 }}>
                     <ActivityIndicator color={colors.primary} />
                     <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.sm }}>Loading transactions…</Text>
                   </View>
                 ) : rows.length === 0 ? (
-                  <View style={{ padding: 32, alignItems: 'center', width: 670 }}>
+                  <View style={{ padding: Spacing.wide, alignItems: 'center', width: 670 }}>
                     <Ionicons name="receipt-outline" size={32} color={colors.text.muted} />
                     <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.sm }}>No transactions found for this customer</Text>
                   </View>

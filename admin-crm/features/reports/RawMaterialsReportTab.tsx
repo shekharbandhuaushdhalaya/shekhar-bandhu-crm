@@ -49,8 +49,8 @@ export default function RawMaterialsReportTab({
             <View>
               {/* Header card */}
               <View style={styles.sectionCard}>
-                <View style={[styles.sectionCardHeader, { flexWrap: 'wrap', gap: 12 }]}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1, minWidth: 260 }}>
+                <View style={[styles.sectionCardHeader, { flexWrap: 'wrap', gap: Spacing.compact }]}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.compact, flex: 1, minWidth: 260 }}>
                     <View style={styles.iconBadge}>
                       <Ionicons name="leaf" size={20} color={colors.success} />
                     </View>
@@ -156,7 +156,7 @@ export default function RawMaterialsReportTab({
 
               {/* View toggle + Search */}
               <View style={[styles.sectionCard, { marginTop: Spacing.md }]}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 10 }}>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.airy, flexWrap: 'wrap', gap: Spacing.snug }}>
                   {/* Toggle */}
                   <View style={styles.toggleGroup}>
                     {(['summary', 'batches'] as const).map(mode => (
@@ -185,7 +185,7 @@ export default function RawMaterialsReportTab({
                       onChangeText={setRmSearchText}
                       placeholder="Search materials..."
                       placeholderTextColor={colors.text.muted}
-                      style={{ ...Typography.bodySm, color: colors.text.primary, flex: 1, paddingVertical: 2 }}
+                      style={{ ...Typography.bodySm, color: colors.text.primary, flex: 1, paddingVertical: Spacing.xxs }}
                     />
                   </View>
                 </View>
@@ -204,7 +204,7 @@ export default function RawMaterialsReportTab({
                     </View>
 
                     {filteredMaterials.length === 0 ? (
-                      <View style={{ alignItems: 'center', padding: 24 }}>
+                      <View style={{ alignItems: 'center', padding: Spacing.loose }}>
                         <Ionicons name="leaf-outline" size={32} color={colors.text.secondary} />
                         <Text style={{ color: colors.text.muted, marginTop: Spacing.sm }}>No raw materials found.</Text>
                       </View>
@@ -291,7 +291,7 @@ export default function RawMaterialsReportTab({
                       </View>
 
                       {activeBatches.length === 0 ? (
-                        <View style={{ alignItems: 'center', padding: 24 }}>
+                        <View style={{ alignItems: 'center', padding: Spacing.loose }}>
                           <Ionicons name="layers-outline" size={32} color={colors.text.secondary} />
                           <Text style={{ color: colors.text.muted, marginTop: Spacing.sm }}>No active stock batches.</Text>
                         </View>
@@ -317,7 +317,7 @@ export default function RawMaterialsReportTab({
                             >
                               <View style={{ flex: 2 }}>
                                 <Text style={styles.rmMaterialName} numberOfLines={1}>{rmName}</Text>
-                                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
+                                <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, marginTop: Spacing.xxs }}>
                                   <StatusPill  label={<>{entry.batchNo}</>} textStyle={{ ...Typography.eyebrow, color: colors.primary }} />
                                   {entry.vendorName ? (
                                     <Text style={styles.rmSkuLabel}>{entry.vendorName}</Text>

@@ -119,7 +119,7 @@ export default function CustomersScreen() {
         const compName = toTitleCase(c.company || c.name) || 'N/A';
         const avatar = getAvatarColor(compName, colors);
         return (
-          <Pressable style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }} onPress={() => { setSelectedCust(c); if (c.customerSegment === 'doctor') setDetailVisible(true); else setLedgerVisible(true); }}>
+          <Pressable style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.snug, flex: 1 }} onPress={() => { setSelectedCust(c); if (c.customerSegment === 'doctor') setDetailVisible(true); else setLedgerVisible(true); }}>
             <View style={[styles.avatarCircle, { backgroundColor: avatar.bg }]}>
               <Text style={[styles.avatarCircleText, { color: avatar.text }]}>
                 {compName.charAt(0).toUpperCase()}
@@ -171,7 +171,7 @@ export default function CustomersScreen() {
       width: 160,
       hideOnMobile: true,
       render: (c) => (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight }}>
           <Ionicons name="person-outline" size={12} color={colors.text.muted} />
           <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '500' }} numberOfLines={1}>
             {toTitleCase(c.contactPerson || c.name) || '—'}
@@ -185,7 +185,7 @@ export default function CustomersScreen() {
       title: 'Phone',
       width: 150,
       render: (c) => (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight }}>
           <Ionicons name="call-outline" size={12} color={colors.success} />
           <Text style={styles.monoText} numberOfLines={1}>{formatPhoneWithCountryCode(c.phone)}</Text>
         </View>
@@ -200,7 +200,7 @@ export default function CustomersScreen() {
       render: (c) => {
         const billing = c.billingAddress || { city: '', state: '', street: '' };
         return (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight }}>
             <Ionicons name="location-outline" size={13} color={colors.danger} />
             <View style={{ flex: 1 }}>
               <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '500' }} numberOfLines={1}>{toTitleCase(billing.city) || '—'}</Text>
@@ -248,7 +248,7 @@ export default function CustomersScreen() {
 
         <View style={{ flexDirection: 'row', gap: Spacing.sm, paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm }}>
           {([{ value: 'b2c', label: 'B2C' }, { value: 'b2b', label: 'B2B' }, { value: 'doctor', label: 'Doctors / HCPs' }] as const).map(item => (
-            <TouchableOpacity key={item.value} onPress={() => { setCustomerSegmentFilter(item.value); setPage(1); }} style={{ paddingHorizontal: 14, paddingVertical: 9, borderRadius: Radius.md, borderWidth: 1, borderColor: customerSegmentFilter === item.value ? colors.primary : colors.border, backgroundColor: customerSegmentFilter === item.value ? colors.primary + '14' : colors.bg.card }}>
+            <TouchableOpacity key={item.value} onPress={() => { setCustomerSegmentFilter(item.value); setPage(1); }} style={{ paddingHorizontal: Spacing.airy, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: customerSegmentFilter === item.value ? colors.primary : colors.border, backgroundColor: customerSegmentFilter === item.value ? colors.primary + '14' : colors.bg.card }}>
               <Text style={{ ...Typography.caption, color: customerSegmentFilter === item.value ? colors.primary : colors.text.secondary }}>{item.label}</Text>
             </TouchableOpacity>
           ))}

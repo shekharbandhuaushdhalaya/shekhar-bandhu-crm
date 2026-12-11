@@ -406,7 +406,7 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
             </View>
           </View>
 
-          <View style={{ flexDirection: 'row', gap: 10 }}>
+          <View style={{ flexDirection: 'row', gap: Spacing.snug }}>
             <View style={{ flex: 1 }}>
               <Text style={styles.formLabel}>Status</Text>
               <View style={styles.formInput}>
@@ -444,7 +444,7 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
                 onPress={() => setShowWarehouseDropdown(!showWarehouseDropdown)}
               >
                 <Ionicons name="business-outline" size={16} color={colors.text.muted} />
-                <Text style={[styles.formInputText, { paddingVertical: 12, lineHeight: 20 }]}>
+                <Text style={[styles.formInputText, { paddingVertical: Spacing.compact, lineHeight: 20 }]}>
                   {warehouses.find(w => w._id === warehouseId)?.name || 'Select Source Warehouse...'}
                 </Text>
                 <Ionicons name={showWarehouseDropdown ? "chevron-up" : "chevron-down"} size={16} color={colors.text.muted} />
@@ -491,7 +491,7 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
                 />
                 {customerName ? (
                   <TouchableOpacity onPress={() => { setPartyName(''); setShowCustomerDropdown(true); }}>
-                    <Ionicons name="close-circle" size={18} color={colors.text.muted} style={{ paddingLeft: 6 }} />
+                    <Ionicons name="close-circle" size={18} color={colors.text.muted} style={{ paddingLeft: Spacing.tight }} />
                   </TouchableOpacity>
                 ) : null}
               </View>
@@ -517,7 +517,7 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
                     );
                   })}
                   {filteredCustomers.length === 0 && (
-                    <View style={{ padding: 12 }}>
+                    <View style={{ padding: Spacing.compact }}>
                       <Text style={{ ...Typography.bodySm, color: colors.text.muted, textAlign: 'center' }}>
                         No customers found (typing custom name)
                       </Text>
@@ -568,7 +568,7 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
             </View>
           </View>
 
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 12, marginBottom: Spacing.sm }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: Spacing.compact, marginBottom: Spacing.sm }}>
             <Text style={styles.sectionTitle}>Quotation Items</Text>
             <WorkspaceButton label="Add Item" icon="add" onPress={addItemRow} variant="secondary" />
           </View>
@@ -630,7 +630,7 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
                           </TouchableOpacity>
                         ))}
                         {filtered.length === 0 && (
-                          <View style={{ padding: 12 }}>
+                          <View style={{ padding: Spacing.compact }}>
                             <Text style={{ ...Typography.bodySm, color: colors.text.muted, textAlign: 'center' }}>No available stock entries in this warehouse</Text>
                           </View>
                         )}
@@ -735,7 +735,7 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
                     />
                   </View>
 
-                  <View style={{ flex: 1.5, minWidth: 90, alignItems: 'flex-end', justifyContent: 'center', minHeight: 40, marginTop: 12 }}>
+                  <View style={{ flex: 1.5, minWidth: 90, alignItems: 'flex-end', justifyContent: 'center', minHeight: 40, marginTop: Spacing.compact }}>
                     <Text style={{ ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600' }}>Amount</Text>
                     <Text style={{ ...Typography.bodySm, color: colors.success, fontWeight: '600' }}>
                       ₹{formatNumber(subtotal, { minDecimals: 2, maxDecimals: 2 })}
@@ -743,7 +743,7 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
                   </View>
 
                   {items.length > 1 && (
-                    <TouchableOpacity style={[styles.itemRemoveBtn, { marginTop: 14 }]} onPress={() => removeItemRow(idx)}>
+                    <TouchableOpacity style={[styles.itemRemoveBtn, { marginTop: Spacing.airy }]} onPress={() => removeItemRow(idx)}>
                       <Ionicons name="trash-outline" size={16} color={colors.danger} />
                     </TouchableOpacity>
                   )}
@@ -775,7 +775,7 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
           })}
 
           {mode === 'pakka' ? (
-            <View style={[styles.grandTotalContainer, { flexDirection: 'column', alignItems: 'stretch', gap: 6 }]}>
+            <View style={[styles.grandTotalContainer, { flexDirection: 'column', alignItems: 'stretch', gap: Spacing.tight }]}>
               <View style={styles.previewRow}>
                 <Text style={styles.previewLabel}>Total Base Value:</Text>
                 <Text style={styles.previewValue}>₹{formatNumber(totalBase, { minDecimals: 2, maxDecimals: 2 })}</Text>
@@ -788,22 +788,22 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
               )}
               {isIntraState ? (
                 <>
-                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 2 }}>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: Spacing.xxs }}>
                     <Text style={[styles.grandTotalLabel, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]}>CGST:</Text>
                     <Text style={[styles.grandTotalValue, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]}>₹{formatNumber(cgst, { minDecimals: 2, maxDecimals: 2 })}</Text>
                   </View>
-                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 2 }}>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: Spacing.xxs }}>
                     <Text style={[styles.grandTotalLabel, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]}>SGST:</Text>
                     <Text style={[styles.grandTotalValue, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]}>₹{formatNumber(sgst, { minDecimals: 2, maxDecimals: 2 })}</Text>
                   </View>
                 </>
               ) : (
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 2 }}>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: Spacing.xxs }}>
                   <Text style={[styles.grandTotalLabel, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]}>IGST:</Text>
                   <Text style={[styles.grandTotalValue, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]}>₹{formatNumber(igst, { minDecimals: 2, maxDecimals: 2 })}</Text>
                 </View>
               )}
-              <View style={{ borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 6, marginTop: Spacing.xs, flexDirection: 'row', justifyContent: 'space-between' }}>
+              <View style={{ borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.tight, marginTop: Spacing.xs, flexDirection: 'row', justifyContent: 'space-between' }}>
                 <Text style={styles.grandTotalLabel}>Nett Total:</Text>
                 <Text style={styles.grandTotalValue}>₹{formatNumber(nettTotal, { minDecimals: 2, maxDecimals: 2 })}</Text>
               </View>

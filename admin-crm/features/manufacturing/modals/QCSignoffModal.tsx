@@ -68,7 +68,7 @@ export default function QCSignoffModal({
       visible={visible}
       onClose={onClose}
       title="Manufacturing Completion"
-      bodyStyle={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: 20 }}
+      bodyStyle={{ paddingHorizontal: Spacing.comfortable, paddingTop: Spacing.md, paddingBottom: Spacing.comfortable }}
       footer={[
         { label: 'Cancel', onPress: onClose },
         { label: 'Complete Batch & Create Transfer', onPress: onComplete, primary: true },
@@ -84,8 +84,8 @@ export default function QCSignoffModal({
 
             {/* Planned Sizes summary (multi-size batches) */}
             {selectedBatchRun && (selectedBatchRun as any).plannedYields?.length > 0 && (
-              <View style={{ backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, padding: 10, marginBottom: 10 }}>
-                <Text style={{ ...Typography.caption, color: colors.text.primary, marginBottom: 6 }}>Planned Sizes at Launch:</Text>
+              <View style={{ backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, padding: Spacing.snug, marginBottom: Spacing.snug }}>
+                <Text style={{ ...Typography.caption, color: colors.text.primary, marginBottom: Spacing.tight }}>Planned Sizes at Launch:</Text>
                 <View style={{ gap: Spacing.xs }}>
                   {((selectedBatchRun as any).plannedYields as any[]).map((py: any, idx: number) => {
                     const prodId = typeof py.productId === 'object' ? (py.productId as any)._id : py.productId;
@@ -104,15 +104,15 @@ export default function QCSignoffModal({
             {/* Split Yield Toggle (Only for multi-size variant batches) */}
             {selectedBatchRun && (selectedBatchRun as any).plannedYields?.length > 1 && (
               <>
-                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginVertical: 12 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginVertical: Spacing.compact }}>
                   <Text style={[styles.inputLabel, { marginBottom: 0 }]}>Split Yield into Multiple Sizes / Packages?</Text>
-                  <View style={{ flexDirection: 'row', gap: 6 }}>
+                  <View style={{ flexDirection: 'row', gap: Spacing.tight }}>
                     {[{ val: true, label: 'Yes' }, { val: false, label: 'No' }].map(({ val, label }) => (
                       <TouchableOpacity
                         key={label}
                         onPress={() => setQcEnableSplit(val)}
                         style={{
-                          minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 5, borderRadius: Radius.sm, borderWidth: 1,
+                          minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.compact, paddingVertical: 5, borderRadius: Radius.sm, borderWidth: 1,
                           backgroundColor: qcEnableSplit === val ? (val ? colors.primary : colors.text.muted) : colors.bg.secondary,
                           borderColor: qcEnableSplit === val ? (val ? colors.primary : colors.text.muted) : colors.border
                         }}
@@ -127,7 +127,7 @@ export default function QCSignoffModal({
                   <View style={{ marginBottom: Spacing.md }}>
                     <Text style={[styles.formIngredientsTitle, { ...Typography.bodySm, marginBottom: Spacing.sm }]}>Split Quantities across Products:</Text>
                     {qcYields.map((item, idx) => (
-                      <View key={idx} style={[styles.bomIngredientInputRow, { gap: 6 }]}>
+                      <View key={idx} style={[styles.bomIngredientInputRow, { gap: Spacing.tight }]}>
                         <View style={[styles.pickerWrapper, { flex: 2, marginBottom: 0 }]}>
                           {Platform.OS === 'web' ? (
                             <select value={item.productId} onChange={(e: any) => onQcYieldChange(idx, 'productId', e.target.value)} style={{ ...Typography.caption, flex: 1, padding: Spacing.sm, backgroundColor: 'transparent', border: 'none', color: colors.text.primary }}>
@@ -172,7 +172,7 @@ export default function QCSignoffModal({
             </FormField>
 
             {selectedBatchRun && selectedBatchRun.productionType === 'job_work' && (
-              <View style={{ backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, padding: 12, marginVertical: 14 }}>
+              <View style={{ backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, padding: Spacing.compact, marginVertical: Spacing.airy }}>
                 <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.sm }}>Job-work completion references</Text>
                 <FormField label="Job Worker Batch Certificate No. *">
                   <TextInput style={styles.input} placeholder="e.g. JW-CERT-88762" placeholderTextColor={colors.text.muted} value={qcJobWorkerCertificateRef} onChangeText={setQcJobWorkerCertificateRef} />

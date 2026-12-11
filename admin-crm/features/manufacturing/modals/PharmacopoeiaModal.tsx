@@ -181,7 +181,7 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
       title="Ayurvedic Pharmacopoeia Library (API / AFI)"
       subtitle="Official Ayurvedic Ingredients Master Monograph Database & Verification Review"
       size="lg"
-      bodyStyle={{ padding: Spacing.md, gap: 12 }}
+      bodyStyle={{ padding: Spacing.md, gap: Spacing.compact }}
       footer={[{ label: 'Close Library', onPress: onClose }]}
       toolbar={(
         <>
@@ -190,7 +190,7 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
             <TouchableOpacity
               onPress={() => setViewTab('all')}
               style={{
-                minHeight: 44, justifyContent: 'center', paddingVertical: 10, paddingHorizontal: 14, borderBottomWidth: 2,
+                minHeight: 44, justifyContent: 'center', paddingVertical: Spacing.snug, paddingHorizontal: Spacing.airy, borderBottomWidth: 2,
                 borderBottomColor: viewTab === 'all' ? colors.primary : 'transparent'
               }}
             >
@@ -202,15 +202,15 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
             <TouchableOpacity
               onPress={() => setViewTab('unverified')}
               style={{
-                minHeight: 44, justifyContent: 'center', paddingVertical: 10, paddingHorizontal: 14, borderBottomWidth: 2,
+                minHeight: 44, justifyContent: 'center', paddingVertical: Spacing.snug, paddingHorizontal: Spacing.airy, borderBottomWidth: 2,
                 borderBottomColor: viewTab === 'unverified' ? colors.warning : 'transparent',
-                flexDirection: 'row', alignItems: 'center', gap: 6
+                flexDirection: 'row', alignItems: 'center', gap: Spacing.tight
               }}
             >
               <Text style={{ ...Typography.bodySm, fontWeight: '600', color: viewTab === 'unverified' ? colors.warning : colors.text.secondary }}>
                  Pending Review
               </Text>
-              <View style={{ backgroundColor: colors.warning + '20', paddingHorizontal: 6, paddingVertical: 1, borderRadius: Radius.md }}>
+              <View style={{ backgroundColor: colors.warning + '20', paddingHorizontal: Spacing.tight, paddingVertical: 1, borderRadius: Radius.md }}>
                 <Text style={{ ...Typography.caption, color: colors.warning }}>
                   {unverifiedCount}
                 </Text>
@@ -221,22 +221,22 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
           {/* Quick Bulk Seed Action Bar */}
           {viewTab === 'all' && (
             <View style={{
-              backgroundColor: colors.primary + '12', padding: 12, borderRadius: Radius.sm,
-              borderWidth: 1, borderColor: colors.primary + '30', marginHorizontal: Spacing.md, marginTop: 12,
-              flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10
+              backgroundColor: colors.primary + '12', padding: Spacing.compact, borderRadius: Radius.sm,
+              borderWidth: 1, borderColor: colors.primary + '30', marginHorizontal: Spacing.md, marginTop: Spacing.compact,
+              flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.snug
             }}>
               <View style={{ flex: 1, minWidth: 240 }}>
                 <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary }}>
                    Bulk Import Ayurvedic Ingredients
                 </Text>
-                <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, marginTop: 2 }}>
+                <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, marginTop: Spacing.xxs }}>
                   Instantly populate your Raw Materials Master with all standard Ayurvedic herbs, oils & Rasa Shastra minerals.
                 </Text>
               </View>
               <TouchableOpacity
                 style={{
-                  backgroundColor: colors.primary, minHeight: 44, justifyContent: 'center', paddingHorizontal: 14, paddingVertical: Spacing.sm,
-                  borderRadius: Radius.sm, flexDirection: 'row', alignItems: 'center', gap: 6, opacity: importingAll ? 0.6 : 1
+                  backgroundColor: colors.primary, minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.airy, paddingVertical: Spacing.sm,
+                  borderRadius: Radius.sm, flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, opacity: importingAll ? 0.6 : 1
                 }}
                 disabled={importingAll}
                 onPress={handleImportAll}
@@ -254,9 +254,9 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
           )}
           
           {/* Search & Filter Toolbar */}
-          <View style={{ paddingHorizontal: Spacing.md, paddingTop: 12, paddingBottom: 6, flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
-            <View style={{ flex: 2, minWidth: 200, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 10, paddingVertical: 6, minHeight: 44 }}>
-              <Ionicons name="search-outline" size={16} color={colors.text.muted} style={{ marginRight: 6 }} />
+          <View style={{ paddingHorizontal: Spacing.md, paddingTop: Spacing.compact, paddingBottom: Spacing.tight, flexDirection: 'row', gap: Spacing.snug, flexWrap: 'wrap' }}>
+            <View style={{ flex: 2, minWidth: 200, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.snug, paddingVertical: Spacing.tight, minHeight: 44 }}>
+              <Ionicons name="search-outline" size={16} color={colors.text.muted} style={{ marginRight: Spacing.tight }} />
               <TextInput
                 style={{ ...Typography.bodySm, flex: 1, color: colors.text.primary, padding: 0 }}
                 placeholder="Search Ayurvedic name, botanical binomial, or monograph ref..."
@@ -265,7 +265,7 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
                 onChangeText={setSearch}
               />
               {isSearching && (
-                <ActivityIndicator size="small" color={colors.primary} style={{ marginRight: 6 }} />
+                <ActivityIndicator size="small" color={colors.primary} style={{ marginRight: Spacing.tight }} />
               )}
               {search.length > 0 && (
                 <TouchableOpacity onPress={() => setSearch('')} style={{ minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}>
@@ -275,7 +275,7 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
             </View>
           
             {viewTab === 'all' && (
-              <View style={{ flexDirection: 'row', gap: 6 }}>
+              <View style={{ flexDirection: 'row', gap: Spacing.tight }}>
                 {['all', 'API', 'AFI'].map(std => {
                   const active = selectedStandard === std;
                   return (
@@ -283,7 +283,7 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
                       key={std}
                       onPress={() => setSelectedStandard(std)}
                       style={{
-                        minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 6, borderRadius: Radius.md, borderWidth: 1,
+                        minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.compact, paddingVertical: Spacing.tight, borderRadius: Radius.md, borderWidth: 1,
                         backgroundColor: active ? colors.primary : colors.bg.secondary,
                         borderColor: active ? colors.primary : colors.border
                       }}
@@ -320,7 +320,7 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
                 monographs.map(m => (
                   <View key={m._id} style={{
                     backgroundColor: colors.bg.card, borderRadius: Radius.sm, borderWidth: 1,
-                    borderColor: m.verified === false ? colors.warning + '60' : colors.border, padding: 14, gap: Spacing.sm
+                    borderColor: m.verified === false ? colors.warning + '60' : colors.border, padding: Spacing.airy, gap: Spacing.sm
                   }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: Spacing.sm }}>
                       <View style={{ flex: 1, minWidth: 240 }}>
@@ -328,26 +328,26 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
                           <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.primary }}>
                              {m.ayurvedicName}
                           </Text>
-                          <View style={{ backgroundColor: colors.primary + '15', paddingHorizontal: 6, paddingVertical: 2, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.primary + '40' }}>
+                          <View style={{ backgroundColor: colors.primary + '15', paddingHorizontal: Spacing.tight, paddingVertical: Spacing.xxs, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.primary + '40' }}>
                             <Text style={{ ...Typography.eyebrow, color: colors.primary }}>
                               {m.pharmacopoeialStandard || 'API'} Monograph
                             </Text>
                           </View>
                           {m.verified === false ? (
-                            <View style={{ backgroundColor: colors.warning + '18', paddingHorizontal: 6, paddingVertical: 2, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.warning + '50' }}>
+                            <View style={{ backgroundColor: colors.warning + '18', paddingHorizontal: Spacing.tight, paddingVertical: Spacing.xxs, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.warning + '50' }}>
                               <Text style={{ ...Typography.eyebrow, color: colors.warning }}>
                                  Pending Review (AI-generated)
                               </Text>
                             </View>
                           ) : (
-                            <View style={{ backgroundColor: colors.success + '15', paddingHorizontal: 6, paddingVertical: 2, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.success + '40' }}>
+                            <View style={{ backgroundColor: colors.success + '15', paddingHorizontal: Spacing.tight, paddingVertical: Spacing.xxs, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.success + '40' }}>
                               <Text style={{ ...Typography.eyebrow, color: colors.success }}>
                                  Verified Official
                               </Text>
                             </View>
                           )}
                           {m.isScheduleE1 && (
-                            <View style={{ backgroundColor: colors.danger + '15', paddingHorizontal: 6, paddingVertical: 2, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.danger + '40' }}>
+                            <View style={{ backgroundColor: colors.danger + '15', paddingHorizontal: Spacing.tight, paddingVertical: Spacing.xxs, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.danger + '40' }}>
                               <Text style={{ ...Typography.eyebrow, color: colors.danger }}>
                                  Schedule E1 Toxic Herb
                               </Text>
@@ -364,8 +364,8 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
                         {m.verified === false && (
                           <TouchableOpacity
                             style={{
-                              backgroundColor: colors.primary, minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 6,
-                              borderRadius: Radius.sm, flexDirection: 'row', alignItems: 'center', gap: 6,
+                              backgroundColor: colors.primary, minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.compact, paddingVertical: Spacing.tight,
+                              borderRadius: Radius.sm, flexDirection: 'row', alignItems: 'center', gap: Spacing.tight,
                               opacity: verifyingId === m._id ? 0.6 : 1
                             }}
                             disabled={verifyingId === m._id}
@@ -385,8 +385,8 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
                         <TouchableOpacity
                           style={{
                             backgroundColor: colors.success + '15', borderColor: colors.success, borderWidth: 1,
-                            minHeight: 44, paddingHorizontal: 12, paddingVertical: 6, borderRadius: Radius.md, flexDirection: 'row',
-                            alignItems: 'center', gap: 6, opacity: importingId === m._id ? 0.6 : 1
+                            minHeight: 44, paddingHorizontal: Spacing.compact, paddingVertical: Spacing.tight, borderRadius: Radius.md, flexDirection: 'row',
+                            alignItems: 'center', gap: Spacing.tight, opacity: importingId === m._id ? 0.6 : 1
                           }}
                           disabled={importingId === m._id}
                           onPress={() => handleImportSingle(m)}
@@ -404,19 +404,19 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
                     </View>
 
                     {/* Metadata Specs & Monograph Citation Edit */}
-                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, backgroundColor: colors.bg.secondary, padding: Spacing.sm, borderRadius: Radius.sm, alignItems: 'center' }}>
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.compact, backgroundColor: colors.bg.secondary, padding: Spacing.sm, borderRadius: Radius.sm, alignItems: 'center' }}>
                       <Text style={{ ...Typography.caption, color: colors.text.secondary }}>
                         Part Used: <Text style={{ fontWeight: '600', color: colors.text.primary }}>{m.partUsed || 'Whole'}</Text>
                       </Text>
                       {editingRefId === m._id ? (
-                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1, minWidth: 220 }}>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, flex: 1, minWidth: 220 }}>
                           <Text style={{ ...Typography.caption, color: colors.text.secondary }}>Ref:</Text>
                           <TextInput
-                            style={{ ...Typography.caption, flex: 1, color: colors.text.primary, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.xs, paddingHorizontal: 6, paddingVertical: 2 }}
+                            style={{ ...Typography.caption, flex: 1, color: colors.text.primary, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.xs, paddingHorizontal: Spacing.tight, paddingVertical: Spacing.xxs }}
                             value={refText}
                             onChangeText={setRefText}
                           />
-                          <TouchableOpacity onPress={() => handleVerify(m)} style={{ minHeight: 44, justifyContent: 'center', backgroundColor: colors.success, paddingHorizontal: 10, paddingVertical: 6, borderRadius: Radius.md }}>
+                          <TouchableOpacity onPress={() => handleVerify(m)} style={{ minHeight: 44, justifyContent: 'center', backgroundColor: colors.success, paddingHorizontal: Spacing.snug, paddingVertical: Spacing.tight, borderRadius: Radius.md }}>
                             <Text style={{ ...Typography.eyebrow, color: colors.onPrimary }}>Save</Text>
                           </TouchableOpacity>
                         </View>
@@ -437,19 +437,19 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
 
                     {/* Ayurvedic Dravyaguna Attributes */}
                     {(m.rasa?.length > 0 || m.virya || m.vipaka) && (
-                      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, marginTop: 2 }}>
+                      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, marginTop: Spacing.xxs }}>
                         {m.rasa?.length > 0 && (
-                          <View style={{ backgroundColor: colors.bg.secondary, paddingHorizontal: 6, paddingVertical: 2, borderRadius: Radius.xs }}>
+                          <View style={{ backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.tight, paddingVertical: Spacing.xxs, borderRadius: Radius.xs }}>
                             <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Rasa: <Text style={{ fontWeight: '600', color: colors.text.primary }}>{m.rasa.join(', ')}</Text></Text>
                           </View>
                         )}
                         {m.virya && (
-                          <View style={{ backgroundColor: colors.bg.secondary, paddingHorizontal: 6, paddingVertical: 2, borderRadius: Radius.xs }}>
+                          <View style={{ backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.tight, paddingVertical: Spacing.xxs, borderRadius: Radius.xs }}>
                             <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Virya: <Text style={{ fontWeight: '600', color: colors.text.primary }}>{m.virya}</Text></Text>
                           </View>
                         )}
                         {m.vipaka && (
-                          <View style={{ backgroundColor: colors.bg.secondary, paddingHorizontal: 6, paddingVertical: 2, borderRadius: Radius.xs }}>
+                          <View style={{ backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.tight, paddingVertical: Spacing.xxs, borderRadius: Radius.xs }}>
                             <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Vipaka: <Text style={{ fontWeight: '600', color: colors.text.primary }}>{m.vipaka}</Text></Text>
                           </View>
                         )}
@@ -460,7 +460,7 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
                       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.xs, alignItems: 'center' }}>
                         <Text style={{ ...Typography.eyebrow, color: colors.primary }}>Therapeutic Uses:</Text>
                         {m.therapeuticUses.map((use: string, uIdx: number) => (
-                          <View key={uIdx} style={{ backgroundColor: colors.primary + '10', paddingHorizontal: 6, paddingVertical: 2, borderRadius: Radius.xs }}>
+                          <View key={uIdx} style={{ backgroundColor: colors.primary + '10', paddingHorizontal: Spacing.tight, paddingVertical: Spacing.xxs, borderRadius: Radius.xs }}>
                             <Text style={{ ...Typography.eyebrow, color: colors.primary }}>{use}</Text>
                           </View>
                         ))}
@@ -478,7 +478,7 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
               {hasMore && viewTab === 'all' && (
                 <TouchableOpacity
                   style={{
-                    padding: 12, borderRadius: Radius.sm, backgroundColor: colors.bg.secondary,
+                    padding: Spacing.compact, borderRadius: Radius.sm, backgroundColor: colors.bg.secondary,
                     borderWidth: 1, borderColor: colors.border, alignItems: 'center', marginVertical: Spacing.sm
                   }}
                   disabled={loadingMore}

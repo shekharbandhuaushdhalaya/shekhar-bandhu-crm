@@ -102,11 +102,11 @@ editMr, handleDeleteMr, handleLoadMoreMrs, handleOpenNewMrModal, handleSaveMr, h
                   <Text style={[styles.avatarLargeText, { color: m.isActive ? colors.primary : colors.text.muted }]}>{m.name.charAt(0)}</Text>
                 </View>
                 <View style={{ flex: 1 }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, flexWrap: 'wrap' }}>
                     <Text style={styles.mrDirectoryName}>{m.name}</Text>
                     {m.code ? <StatusPill  label={<>{m.code}</>} textStyle={styles.codePillText} /> : null}
                   </View>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, marginTop: Spacing.xxs }}>
                     <View style={[styles.statusDot, { backgroundColor: m.isActive ? colors.success : colors.danger }]} />
                     <Text style={{ ...Typography.caption, color: m.isActive ? colors.success : colors.danger }}>
                       {m.isActive ? 'Active' : 'Inactive'}
@@ -114,7 +114,7 @@ editMr, handleDeleteMr, handleLoadMoreMrs, handleOpenNewMrModal, handleSaveMr, h
                   </View>
                 </View>
 
-                <View style={{ flexDirection: 'row', gap: 6 }}>
+                <View style={{ flexDirection: 'row', gap: Spacing.tight }}>
                   {perm.can('mr:transferTerritory') && (
                     <TouchableOpacity style={styles.circleActionBtn} onPress={() => openTransferModal(m)}>
                       <Ionicons name="git-branch-outline" size={15} color={colors.warning} />
@@ -205,7 +205,7 @@ editMr, handleDeleteMr, handleLoadMoreMrs, handleOpenNewMrModal, handleSaveMr, h
           {transferDoctors.length === 0 ? <EmptyState title="No approved doctors currently assigned to this MR" /> : (
             <>
               <Text style={styles.sectionSubtitle}>Move selected doctors to:</Text>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginVertical: Spacing.sm }}>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.tight, marginVertical: Spacing.sm }}>
                 {mrs.filter(item => item.isActive && item._id !== transferMr?._id).map(item => (
                   <TouchableOpacity key={item._id} onPress={() => setTransferTargetMrId(item._id)} style={[styles.chipPill, transferTargetMrId === item._id && styles.chipPillActive]}>
                     <Text style={[styles.chipPillText, transferTargetMrId === item._id && styles.chipPillTextActive]}>{item.name}</Text>
@@ -215,10 +215,10 @@ editMr, handleDeleteMr, handleLoadMoreMrs, handleOpenNewMrModal, handleSaveMr, h
               {transferDoctors.map(doctor => {
                 const action = transferAssignments[doctor._id] || 'retain';
                 return (
-                  <View key={doctor._id} style={{ paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.border, gap: 7 }}>
+                  <View key={doctor._id} style={{ paddingVertical: Spacing.snug, borderBottomWidth: 1, borderBottomColor: colors.border, gap: Spacing.tight }}>
                     <Text style={styles.mrDirectoryName}>{doctor.name}</Text>
                     <Text style={styles.sectionSubtitle}>{doctor.clinicName || 'Clinic not recorded'} · {doctor.specialization || 'Specialty not recorded'}</Text>
-                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.tight }}>
                       {([
                         ['retain', 'Keep here'], ['assign', 'Move to selected MR'], ['unassign', 'Unassign']
                       ] as const).map(([value, label]) => (

@@ -363,7 +363,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   stageActive: { borderColor: colors.primary },
   stageHeader: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: Spacing.sm },
-  stageTitleGroup: { flex: 1, gap: 2 },
+  stageTitleGroup: { flex: 1, gap: Spacing.xxs },
   stageIndex: { ...Typography.caption, color: colors.text.muted, textTransform: 'uppercase' },
   stageName: { ...Typography.body, fontWeight: '700', color: colors.text.primary },
   completeButton: {
@@ -379,7 +379,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: colors.warningLight,
     borderRadius: Radius.md,
     padding: Spacing.md,
-    gap: 2,
+    gap: Spacing.xxs,
   },
   qcTitle: { ...Typography.bodySm, fontWeight: '700', color: colors.text.primary },
   qcBody: { ...Typography.caption, color: colors.text.secondary },

@@ -20,7 +20,7 @@ export default function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onR
 
   if (!mfgAnalytics) {
     return (
-      <View style={{ padding: 24, alignItems: 'center', gap: 10 }}>
+      <View style={{ padding: Spacing.loose, alignItems: 'center', gap: Spacing.snug }}>
         {error ? (
           <>
             <Text style={{ ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center' }}>{error}</Text>
@@ -31,7 +31,7 @@ export default function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onR
         ) : (
           <>
             <WorkspaceLoading />
-            <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginTop: 12 }}>Loading Manufacturing Analytics...</Text>
+            <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.compact }}>Loading Manufacturing Analytics...</Text>
           </>
         )}
       </View>
@@ -42,7 +42,7 @@ export default function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onR
     <View style={{ gap: Spacing.md }}>
       {error ? (
         <Panel title="Manufacturing analytics may be out of date" subtitle={error}>
-          <TouchableOpacity onPress={onRetry} activeOpacity={0.7} style={{ alignSelf: 'flex-start', paddingVertical: Spacing.sm, paddingHorizontal: 12 }}>
+          <TouchableOpacity onPress={onRetry} activeOpacity={0.7} style={{ alignSelf: 'flex-start', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.compact }}>
             <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '600' }}>Retry</Text>
           </TouchableOpacity>
         </Panel>
@@ -63,7 +63,7 @@ export default function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onR
             accessibilityRole="button"
             accessibilityLabel={`${option.label} manufacturing batch start window`}
             accessibilityState={{ selected: dateRange === option.id }}
-            style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: Radius.sm, backgroundColor: dateRange === option.id ? colors.primary : colors.bg.card, borderWidth: 1, borderColor: dateRange === option.id ? colors.primary : colors.border }}
+            style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.compact, borderRadius: Radius.sm, backgroundColor: dateRange === option.id ? colors.primary : colors.bg.card, borderWidth: 1, borderColor: dateRange === option.id ? colors.primary : colors.border }}
           >
             <Text style={{ ...Typography.caption, color: dateRange === option.id ? colors.onPrimary : colors.text.secondary, fontWeight: '600' }}>{option.label}</Text>
           </Pressable>
@@ -71,11 +71,11 @@ export default function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onR
       </View>
       <Panel title="Stock valuation history" subtitle="Choose a recorded daily snapshot. Historical values exist only for days when manufacturing analytics captured a snapshot; no historical stock is backfilled.">
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm }}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Show current stock valuation" accessibilityState={{ selected: snapshotDate === null }} onPress={() => onSnapshotDateChange(null)} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: Radius.sm, backgroundColor: snapshotDate === null ? colors.primary : colors.bg.card, borderWidth: 1, borderColor: snapshotDate === null ? colors.primary : colors.border }}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Show current stock valuation" accessibilityState={{ selected: snapshotDate === null }} onPress={() => onSnapshotDateChange(null)} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.compact, borderRadius: Radius.sm, backgroundColor: snapshotDate === null ? colors.primary : colors.bg.card, borderWidth: 1, borderColor: snapshotDate === null ? colors.primary : colors.border }}>
             <Text style={{ ...Typography.caption, color: snapshotDate === null ? colors.onPrimary : colors.text.secondary, fontWeight: '600' }}>Current</Text>
           </Pressable>
           {(mfgAnalytics?.stockSnapshots || []).map((snapshot: any) => (
-            <Pressable key={snapshot.dateString} accessibilityRole="button" accessibilityLabel={"Show stock valuation snapshot for " + snapshot.dateString} accessibilityState={{ selected: snapshotDate === snapshot.dateString }} onPress={() => onSnapshotDateChange(snapshot.dateString)} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: Radius.sm, backgroundColor: snapshotDate === snapshot.dateString ? colors.primary : colors.bg.card, borderWidth: 1, borderColor: snapshotDate === snapshot.dateString ? colors.primary : colors.border }}>
+            <Pressable key={snapshot.dateString} accessibilityRole="button" accessibilityLabel={"Show stock valuation snapshot for " + snapshot.dateString} accessibilityState={{ selected: snapshotDate === snapshot.dateString }} onPress={() => onSnapshotDateChange(snapshot.dateString)} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.compact, borderRadius: Radius.sm, backgroundColor: snapshotDate === snapshot.dateString ? colors.primary : colors.bg.card, borderWidth: 1, borderColor: snapshotDate === snapshot.dateString ? colors.primary : colors.border }}>
               <Text style={{ ...Typography.caption, color: snapshotDate === snapshot.dateString ? colors.onPrimary : colors.text.secondary, fontWeight: '600' }}>{snapshot.dateString}</Text>
             </Pressable>
           ))}
@@ -86,7 +86,7 @@ export default function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onR
       <View style={{ flexDirection: isDesktop ? 'row' : 'column', gap: Spacing.md }}>
         {/* Raw Materials Valuation */}
         <View style={[styles.chartCard, { flex: 1, padding: Spacing.md, marginBottom: 0 }]}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.compact }}>
             <View style={{ width: 44, height: 44, borderRadius: Radius.xl, backgroundColor: colors.success + '15', alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name="leaf-outline" size={20} color={colors.success} />
             </View>
@@ -101,7 +101,7 @@ export default function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onR
 
         {/* Finished Goods Valuation */}
         <View style={[styles.chartCard, { flex: 1, padding: Spacing.md, marginBottom: 0 }]}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.compact }}>
             <View style={{ width: 44, height: 44, borderRadius: Radius.xl, backgroundColor: colors.primary + '15', alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name="cube-outline" size={20} color={colors.primary} />
             </View>
@@ -116,7 +116,7 @@ export default function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onR
 
         {/* Facility Total Value */}
         <View style={[styles.chartCard, { flex: 1, padding: Spacing.md, backgroundColor: colors.primary + '05', marginBottom: 0 }]}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.compact }}>
             <View style={{ width: 44, height: 44, borderRadius: Radius.xl, backgroundColor: colors.primary + '25', alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name="wallet-outline" size={20} color={colors.primary} />
             </View>
@@ -156,9 +156,9 @@ export default function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onR
               <Text style={{ ...Typography.caption, color: colors.warning, marginTop: Spacing.sm }}>The report reached its 500-batch limit. Narrow the selected period to verify the full cohort.</Text>
             ) : null}
             {mfgAnalytics?.materialConsumptionReconciliation?.discrepancies?.length ? (
-              <View style={{ marginTop: 10, gap: 6 }}>
+              <View style={{ marginTop: Spacing.snug, gap: Spacing.tight }}>
                 {mfgAnalytics.materialConsumptionReconciliation.discrepancies.slice(0, 10).map((item: any) => (
-                  <TouchableOpacity key={item.batchNo} onPress={() => router.push('/manufacturing')} accessibilityRole="button" accessibilityLabel={"Open batch " + item.batchNo + " to review " + item.issueCount + " material reconciliation issues"} style={{ minHeight: 44, justifyContent: 'center', borderTopWidth: 1, borderTopColor: colors.border, paddingVertical: 6 }}>
+                  <TouchableOpacity key={item.batchNo} onPress={() => router.push('/manufacturing')} accessibilityRole="button" accessibilityLabel={"Open batch " + item.batchNo + " to review " + item.issueCount + " material reconciliation issues"} style={{ minHeight: 44, justifyContent: 'center', borderTopWidth: 1, borderTopColor: colors.border, paddingVertical: Spacing.tight }}>
                     <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>{item.batchNo}</Text>
                     <Text style={{ ...Typography.caption, color: colors.text.muted }}>{item.issueCodes.join(' · ')}</Text>
                   </TouchableOpacity>
@@ -184,14 +184,14 @@ export default function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onR
         <View style={{ flex: 1 }}>
           <Panel title="Product production summary" subtitle="Top products by batch count in the selected batch-start window.">
             {Array.isArray(mfgAnalytics?.productSummary) && mfgAnalytics.productSummary.length ? (
-              <View style={{ gap: 10 }}>
+              <View style={{ gap: Spacing.snug }}>
                 {mfgAnalytics.productSummary.map((item: any) => (
                   <TouchableOpacity
                     key={String(item.productId)}
                     onPress={() => router.push('/products')}
                     accessibilityRole="button"
                     accessibilityLabel={`Open products for ${item.productName}, ${item.batchCount} batches in selected period`}
-                    style={{ minHeight: 48, paddingVertical: Spacing.sm, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, borderBottomWidth: 1, borderBottomColor: colors.border }}
+                    style={{ minHeight: 48, paddingVertical: Spacing.sm, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.compact, borderBottomWidth: 1, borderBottomColor: colors.border }}
                   >
                     <View style={{ flex: 1 }}>
                       <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>{item.productName}</Text>
@@ -209,14 +209,14 @@ export default function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onR
         <View style={{ flex: 1 }}>
           <Panel title="Facility / team summary" subtitle="Batch workload by manufacturing unit for the selected batch-start window.">
             {Array.isArray(mfgAnalytics?.teamSummary) && mfgAnalytics.teamSummary.length ? (
-              <View style={{ gap: 10 }}>
+              <View style={{ gap: Spacing.snug }}>
                 {mfgAnalytics.teamSummary.map((item: any, index: number) => (
                   <TouchableOpacity
                     key={String(item.manufacturingUnitId || item.manufacturingUnitName || index)}
                     onPress={() => router.push('/manufacturing')}
                     accessibilityRole="button"
                     accessibilityLabel={`Open manufacturing for ${item.manufacturingUnitName}, ${item.batchCount} batches in selected period`}
-                    style={{ minHeight: 48, paddingVertical: Spacing.sm, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, borderBottomWidth: 1, borderBottomColor: colors.border }}
+                    style={{ minHeight: 48, paddingVertical: Spacing.sm, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.compact, borderBottomWidth: 1, borderBottomColor: colors.border }}
                   >
                     <View style={{ flex: 1 }}>
                       <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>{item.manufacturingUnitName}</Text>
@@ -242,7 +242,7 @@ export default function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onR
                 onPress={() => router.push('/manufacturing')}
                 accessibilityRole="button"
                 accessibilityLabel={`Open manufacturing workspace for batch ${run.batchNo}, ${run.productName}, status ${run.status}`}
-                style={{ minHeight: 48, paddingVertical: 10, paddingHorizontal: 12, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}
+                style={{ minHeight: 48, paddingVertical: Spacing.snug, paddingHorizontal: Spacing.compact, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.compact }}
               >
                 <View style={{ flex: 1 }}>
                   <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>{run.batchNo} · {run.productName}</Text>
@@ -268,10 +268,10 @@ export default function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onR
               const barColor = isLow ? colors.warning : colors.success;
               return (
                 <View key={idx}>
-                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6, alignItems: 'center' }}>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: Spacing.tight, alignItems: 'center' }}>
                     <View style={{ flex: 1, marginRight: Spacing.sm }}>
                       <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>Batch: {item.batchNo} · {item.productName}</Text>
-                      <Text style={{ ...Typography.caption, color: colors.text.secondary, marginTop: 2 }}>Yielded {item.actualYieldQty} / {item.plannedQty} planned units</Text>
+                      <Text style={{ ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.xxs }}>Yielded {item.actualYieldQty} / {item.plannedQty} planned units</Text>
                     </View>
                     <Text style={{ ...Typography.bodySm, fontWeight: '600', color: barColor }}>{item.efficiency}%</Text>
                   </View>
@@ -284,7 +284,7 @@ export default function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onR
             })}
           </View>
         ) : (
-          <View style={{ alignItems: 'center', padding: 24 }}>
+          <View style={{ alignItems: 'center', padding: Spacing.loose }}>
             <Ionicons name="bar-chart-outline" size={32} color={colors.text.secondary} />
             <Text style={{ ...Typography.bodySm, color: colors.text.secondary, marginTop: Spacing.sm }}>No completed yield batches to analyze.</Text>
           </View>

@@ -290,15 +290,15 @@ export default function SaleInvoicesScreen() {
       width: 160,
       align: 'center',
       render: (item) => (
-        <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ flexDirection: 'row', gap: Spacing.tight, alignItems: 'center', justifyContent: 'center' }}>
           <TouchableOpacity
             style={{
               flexDirection: 'row',
               alignItems: 'center',
               gap: Spacing.xs,
               backgroundColor: colors.primary,
-              paddingHorizontal: 10,
-              paddingVertical: 6,
+              paddingHorizontal: Spacing.snug,
+              paddingVertical: Spacing.tight,
               borderRadius: Radius.xs
             }}
             onPress={(e) => { e.stopPropagation?.(); printInvoice(item); }}
@@ -312,8 +312,8 @@ export default function SaleInvoicesScreen() {
               alignItems: 'center',
               gap: Spacing.xs,
               backgroundColor: '#25D366',
-              paddingHorizontal: 10,
-              paddingVertical: 6,
+              paddingHorizontal: Spacing.snug,
+              paddingVertical: Spacing.tight,
               borderRadius: Radius.xs
             }}
             onPress={(e) => { e.stopPropagation?.(); shareInvoiceOnWhatsApp(item, customers, message => showToast(message, 'error')); }}

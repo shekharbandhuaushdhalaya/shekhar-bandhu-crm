@@ -462,8 +462,8 @@ export default function RbacScreen() {
                         ? new Date().getTime() - new Date(item.lastActive).getTime() < 5 * 60 * 1000
                         : false;
                       return (
-                        <View style={{ marginTop: 6 }}>
-                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 2 }}>
+                        <View style={{ marginTop: Spacing.tight }}>
+                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, marginBottom: Spacing.xxs }}>
                             <View style={{ width: 6, height: 6, borderRadius: Radius.xs, backgroundColor: isOnline ? colors.success : colors.text.muted }} />
                             <Text style={{ ...Typography.caption, color: isOnline ? colors.success : colors.text.muted, fontWeight: isOnline ? '600' : '400' }}>
                               {isOnline ? 'Online' : 'Offline'}
@@ -552,7 +552,7 @@ export default function RbacScreen() {
                   </TouchableOpacity>
                 </View>
               </View>
-              <Text style={{ ...Typography.caption, color: colors.text.muted, marginBottom: 12 }}>
+              <Text style={{ ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.compact }}>
                 Configure exactly what each role can access. Changes take effect immediately for all users with that role.
               </Text>
               <View style={styles.roleSelectorRow}>
@@ -579,7 +579,7 @@ export default function RbacScreen() {
                           <TouchableOpacity
                             onPress={() => handleDeleteRole(role)}
                             disabled={deletingRole}
-                            style={{ padding: 2 }}
+                            style={{ padding: Spacing.xxs }}
                           >
                             <Ionicons name="close-circle-outline" size={14} color={colors.text.muted} />
                           </TouchableOpacity>
@@ -596,13 +596,13 @@ export default function RbacScreen() {
 
             {/* Search */}
             <View style={{
-              flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.bg.card, 
+              flexDirection: 'row', alignItems: 'center', gap: Spacing.compact, backgroundColor: colors.bg.card, 
               borderRadius: Radius.pill, borderWidth: 1, borderColor: colors.border, 
-              paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, marginTop: 20, marginBottom: Spacing.md,
+              paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, marginTop: Spacing.comfortable, marginBottom: Spacing.md,
               ...Shadows.card, }}>
               <Ionicons name="search-outline" size={18} color={colors.text.muted} />
               <TextInput
-                style={{ ...Typography.body, flex: 1, color: colors.text.primary, paddingVertical: 10 }}
+                style={{ ...Typography.body, flex: 1, color: colors.text.primary, paddingVertical: Spacing.snug }}
                   placeholder="Search permissions..."
                   placeholderTextColor={colors.text.muted}
                   value={searchPerm}
@@ -630,12 +630,12 @@ export default function RbacScreen() {
                   const allEnabled = permissionList.every(p => editPermissions.has(p));
                   return (
                     <View key={resource} style={styles.tableRow}>
-                      <View style={{ flex: 1.2, justifyContent: 'center', paddingRight: 10 }}>
+                      <View style={{ flex: 1.2, justifyContent: 'center', paddingRight: Spacing.snug }}>
                         <Text style={styles.tdResourceLabel}>{resource}</Text>
                         <Text style={styles.tdCount}>{permissionList.filter(p => editPermissions.has(p)).length} / {permissionList.length} selected</Text>
                       </View>
                       
-                      <View style={{ flex: 2.5, flexDirection: 'row', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
+                      <View style={{ flex: 2.5, flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.compact, alignItems: 'center' }}>
                         {permissionList.map(perm => {
                           const action = perm.split(':')[1];
                           const enabled = editPermissions.has(perm);
@@ -643,7 +643,7 @@ export default function RbacScreen() {
                           return (
                             <View key={perm} style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: enabled ? colors.primary + '10' : 'transparent', borderRadius: Radius.sm, paddingRight: Spacing.xs }}>
                               <TouchableOpacity
-                                style={[styles.tdCheckboxBtn, { paddingHorizontal: 6 }]}
+                                style={[styles.tdCheckboxBtn, { paddingHorizontal: Spacing.tight }]}
                                 onPress={() => handleTogglePermission(perm)}
                               >
                                 <Ionicons name={enabled ? 'checkbox' : 'square-outline'} size={18} color={enabled ? colors.primary : colors.text.muted} />
@@ -680,7 +680,7 @@ export default function RbacScreen() {
             )}
 
             {/* Action Buttons */}
-            <View style={{ flexDirection: 'row', gap: 12, marginTop: 20, marginBottom: Spacing.xl }}>
+            <View style={{ flexDirection: 'row', gap: Spacing.compact, marginTop: Spacing.comfortable, marginBottom: Spacing.xl }}>
               <TouchableOpacity
                 style={[styles.savePermBtn, { backgroundColor: colors.danger + '15', borderColor: colors.danger }]}
                 onPress={handleResetPermissions}
@@ -758,7 +758,7 @@ export default function RbacScreen() {
               </FormField>
               
               <View style={styles.modalCashAccessRow}>
-                <View style={{ flex: 1, paddingRight: 10 }}>
+                <View style={{ flex: 1, paddingRight: Spacing.snug }}>
                   <Text style={styles.modalCashLabel}>Grant Cash Access</Text>
                   <Text style={styles.modalCashDesc}>Allows view/edit actions for cash transactions and ledger tabs.</Text>
                 </View>
@@ -812,36 +812,36 @@ const createStyles = (colors: typeof LightColors) =>
   StyleSheet.create({
     screen: { flex: 1, backgroundColor: colors.bg.primary },
     loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg.primary },
-    loadingText: { ...Typography.body, marginTop: 12, color: colors.text.secondary, fontWeight: '600' },
-    addButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.primary, paddingHorizontal: 12, minHeight: 44, paddingVertical: Spacing.sm, borderRadius: Radius.md, gap: Spacing.xs },
+    loadingText: { ...Typography.body, marginTop: Spacing.compact, color: colors.text.secondary, fontWeight: '600' },
+    addButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.primary, paddingHorizontal: Spacing.compact, minHeight: 44, paddingVertical: Spacing.sm, borderRadius: Radius.md, gap: Spacing.xs },
     addButtonText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
     scrollContent: { padding: Spacing.md },
     card: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.md },
-    cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: 10 },
+    cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: Spacing.snug },
     cardTitleText: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
-    userRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: Spacing.md, position: 'relative', gap: 12 },
-    userInfoCol: { flexDirection: 'row', alignItems: 'center', gap: 12, minWidth: 260, flex: 1 },
+    userRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: Spacing.md, position: 'relative', gap: Spacing.compact },
+    userInfoCol: { flexDirection: 'row', alignItems: 'center', gap: Spacing.compact, minWidth: 260, flex: 1 },
     avatar: { width: 42, height: 42, borderRadius: 21, borderWidth: 2, justifyContent: 'center', alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.02)' },
     avatarText: { ...Typography.h3, fontWeight: '600' },
     nameRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginBottom: 3 },
     userName: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
-    roleBadge: { borderWidth: 1, borderRadius: Radius.xs, paddingHorizontal: 6, paddingVertical: 1.5 },
+    roleBadge: { borderWidth: 1, borderRadius: Radius.xs, paddingHorizontal: Spacing.tight, paddingVertical: 1.5 },
     roleBadgeText: { ...Typography.eyebrow },
     userEmail: { ...Typography.bodySm, color: colors.text.secondary },
-    actionsCol: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 20 },
+    actionsCol: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.comfortable },
     roleGroup: { flexDirection: 'row', borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, overflow: 'hidden', flexWrap: 'wrap' },
-    roleOptionBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 6, borderRightWidth: 1, borderRightColor: colors.border, backgroundColor: 'rgba(0,0,0,0.01)' },
+    roleOptionBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.compact, paddingVertical: Spacing.tight, borderRightWidth: 1, borderRightColor: colors.border, backgroundColor: 'rgba(0,0,0,0.01)' },
     roleOptionText: { ...Typography.eyebrow, color: colors.text.muted },
-    cashToggleGroup: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+    cashToggleGroup: { flexDirection: 'row', alignItems: 'center', gap: Spacing.tight },
     cashToggleLabel: { ...Typography.caption, color: colors.text.secondary },
-    deleteBtn: { padding: 6, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.danger + '20', backgroundColor: colors.danger + '08' },
+    deleteBtn: { padding: Spacing.tight, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.danger + '20', backgroundColor: colors.danger + '08' },
     rowOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(255,255,255,0.6)', justifyContent: 'center', alignItems: 'center', borderRadius: Radius.md },
-    emptyContainer: { alignItems: 'center', justifyContent: 'center', paddingVertical: Spacing.xl, gap: 10 },
+    emptyContainer: { alignItems: 'center', justifyContent: 'center', paddingVertical: Spacing.xl, gap: Spacing.snug },
     emptyText: { ...Typography.bodySm, color: colors.text.muted, fontWeight: '600' },
     helpText: { ...Typography.eyebrow, color: colors.text.muted, marginTop: -12, marginBottom: Spacing.md },
 
     // --- Permission Styles ---
-    roleSelectorRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+    roleSelectorRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.compact },
     roleSelectorBtn: { 
       flexDirection: 'column', alignItems: 'flex-start', paddingVertical: Spacing.md, paddingHorizontal: Spacing.md, 
       borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card, 
@@ -851,27 +851,27 @@ const createStyles = (colors: typeof LightColors) =>
     
     // --- Table Permission Styles ---
     tableContainer: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
-    tableHeaderRow: { flexDirection: 'row', backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.md, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.border },
+    tableHeaderRow: { flexDirection: 'row', backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.md, paddingVertical: Spacing.compact, borderBottomWidth: 1, borderBottomColor: colors.border },
     thText: { ...Typography.caption, color: colors.text.secondary },
-    tableRow: { flexDirection: 'row', paddingHorizontal: Spacing.md, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.primary },
+    tableRow: { flexDirection: 'row', paddingHorizontal: Spacing.md, paddingVertical: Spacing.airy, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.primary },
     tdResourceLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, textTransform: 'capitalize', marginBottom: Spacing.xs },
     tdCount: { ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600' },
-    tdCheckboxBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, minWidth: 70, paddingVertical: Spacing.xs },
+    tdCheckboxBtn: { flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, minWidth: 70, paddingVertical: Spacing.xs },
     tdActionText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, textTransform: 'capitalize' },
     
-    savePermBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, paddingVertical: 14, borderRadius: Radius.lg, borderWidth: 1 },
+    savePermBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, paddingVertical: Spacing.airy, borderRadius: Radius.lg, borderWidth: 1 },
 
     // --- Modal Styles ---
     modalForm: { padding: Spacing.lg },
-    inputLabel: { ...Typography.caption, color: colors.text.secondary, marginBottom: 6 },
-    input: { ...Typography.bodySm, backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 12, paddingVertical: 10, color: colors.text.primary, marginBottom: Spacing.md },
-    modalRoleGroup: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 20 },
-    modalRoleBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderWidth: 1.5, borderColor: colors.border, borderRadius: Radius.md, paddingVertical: 10, paddingHorizontal: 14 },
+    inputLabel: { ...Typography.caption, color: colors.text.secondary, marginBottom: Spacing.tight },
+    input: { ...Typography.bodySm, backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.compact, paddingVertical: Spacing.snug, color: colors.text.primary, marginBottom: Spacing.md },
+    modalRoleGroup: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.snug, marginBottom: Spacing.comfortable },
+    modalRoleBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.tight, borderWidth: 1.5, borderColor: colors.border, borderRadius: Radius.md, paddingVertical: Spacing.snug, paddingHorizontal: Spacing.airy },
     modalRoleText: { ...Typography.eyebrow, color: colors.text.secondary },
     radioDot: { width: 8, height: 8, borderRadius: Radius.xs, backgroundColor: 'rgba(0,0,0,0.1)' },
-    modalCashAccessRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderRadius: Radius.md, padding: 12, borderWidth: 1, borderColor: colors.border, marginBottom: 10 },
-    modalCashLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: 2 },
+    modalCashAccessRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderRadius: Radius.md, padding: Spacing.compact, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.snug },
+    modalCashLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.xxs },
     modalCashDesc: { ...Typography.caption, color: colors.text.muted },
-    errorAlert: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.danger + '10', borderWidth: 1, borderColor: colors.danger + '30', borderRadius: Radius.md, marginHorizontal: Spacing.lg, marginTop: Spacing.md, padding: 10 },
+    errorAlert: { flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, backgroundColor: colors.danger + '10', borderWidth: 1, borderColor: colors.danger + '30', borderRadius: Radius.md, marginHorizontal: Spacing.lg, marginTop: Spacing.md, padding: Spacing.snug },
     errorAlertText: { ...Typography.bodySm, color: colors.danger, fontWeight: '600', flex: 1 },
   });

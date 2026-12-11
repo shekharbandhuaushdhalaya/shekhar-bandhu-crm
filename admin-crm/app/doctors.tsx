@@ -467,7 +467,7 @@ export default function DoctorsScreen() {
                           <Text style={styles.avatarText}>{doc.name.charAt(0).toUpperCase()}</Text>
                         </View>
                         <View style={{ flex: 1 }}>
-                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight }}>
                             <Text style={styles.doctorName}>{doc.name}</Text>
                             {doc.category ? (
                               <StatusPill  label={<>Cat {doc.category}</>} textStyle={[styles.catBadgeText, { color: catStyle.text }]} />
@@ -525,7 +525,7 @@ export default function DoctorsScreen() {
                             </Text>
                           </View>
                         ) : null}
-                        <View style={{ marginTop: 6, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                        <View style={{ marginTop: Spacing.tight, flexDirection: 'row', alignItems: 'center', gap: Spacing.tight }}>
                           <TouchableOpacity
                             style={{ backgroundColor: colors.primary + '15', paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.xs, flexDirection: 'row', alignItems: 'center', gap: Spacing.xs }}
                             onPress={async () => {
@@ -547,7 +547,7 @@ export default function DoctorsScreen() {
                 })}
               </View>
 
-              {loadingMore ? <View style={{ padding: 12, alignItems: 'center' }}><ActivityIndicator size="small" color={colors.primary} /><Text style={styles.loadMoreText}>Loading more doctors…</Text></View> : null}
+              {loadingMore ? <View style={{ padding: Spacing.compact, alignItems: 'center' }}><ActivityIndicator size="small" color={colors.primary} /><Text style={styles.loadMoreText}>Loading more doctors…</Text></View> : null}
             </ScrollView>
               )}
             </>
@@ -567,7 +567,7 @@ export default function DoctorsScreen() {
             {matrixReport.map(item => (
               <View key={item._id} style={styles.matrixRow}>
                 <View style={{ flex: 1 }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight }}>
                     <Text style={styles.doctorName}>{item.name}</Text>
                     <StatusPill  label={<>Cat {item.category}</>} textStyle={[styles.catBadgeText, { color: (categoryBadgeColors[item.category] || categoryBadgeColors['C']).text }]} />
                   </View>
@@ -635,7 +635,7 @@ export default function DoctorsScreen() {
                   <Text style={styles.specText}>{doctor.clinicName || request.doctorSnapshot?.clinicName || 'Clinic not supplied'} · {doctor.specialization || request.doctorSnapshot?.specialization || 'Specialty not supplied'}</Text>
                   <Text style={styles.specText}>Request {request.requestNo} · MR {request.mrId?.name || 'Unknown'} · Current approver: {step?.roleTitle || 'Administrator'}</Text>
                   {request.duplicateCheckStatus === 'possible_match' ? (
-                    <View style={{ padding: 10, borderRadius: Radius.sm, backgroundColor: colors.warning + '12' }}>
+                    <View style={{ padding: Spacing.snug, borderRadius: Radius.sm, backgroundColor: colors.warning + '12' }}>
                       <Text style={{ ...Typography.bodySm, color: colors.warning, fontWeight: '600' }}>Possible duplicate: {request.duplicateCandidates?.length || 0} matching record(s). Resolve before approval.</Text>
                       {(request.duplicateCandidates || []).map((candidate: any) => <Text key={candidate._id} style={styles.specText}>{candidate.name} · {candidate.clinicName || 'Clinic unknown'} · {candidate.phone || 'No phone'}</Text>)}
                     </View>
@@ -667,7 +667,7 @@ export default function DoctorsScreen() {
             {tabErrors['my-requests'] ? <WorkspaceError message={tabErrors['my-requests']} onRetry={loadMyDoctorRequests} /> : null}
             {!tabErrors['my-requests'] && myDoctorRequests.length === 0 ? <EmptyState title="No doctor nominations submitted yet" /> : null}
             {!tabErrors['my-requests'] ? myDoctorRequests.map(request => (
-              <View key={request._id} style={{ borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: 12, gap: 5 }}>
+              <View key={request._id} style={{ borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: Spacing.compact, gap: 5 }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                   <Text style={styles.doctorName}>{request.doctorId?.name || request.doctorSnapshot?.name}</Text>
                   <StatusPill tone={request.status === 'approved' ? 'success' : request.status === 'rejected' ? 'danger' : 'warning'} label={String(request.status).replace(/_/g, ' ')} />
@@ -732,7 +732,7 @@ export default function DoctorsScreen() {
               <View style={styles.rowForm}>
                 <View style={[styles.formGroup, { flex: 1 }]}>
                   <Text style={styles.label}>Tier Category</Text>
-                  <View style={{ flexDirection: 'row', gap: 6, marginTop: Spacing.xs }}>
+                  <View style={{ flexDirection: 'row', gap: Spacing.tight, marginTop: Spacing.xs }}>
                     {(['A', 'B', 'C'] as const).map(cat => (
                       <TouchableOpacity
                         key={cat}
@@ -800,7 +800,7 @@ export default function DoctorsScreen() {
                 {isOrgAdmin && (
                 <View style={[styles.formGroup, { flex: 1 }]}>
                   <Text style={styles.label}>Assigned MR</Text>
-                  <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ gap: 6, marginTop: Spacing.xs }}>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ gap: Spacing.tight, marginTop: Spacing.xs }}>
                     <TouchableOpacity
                       style={[styles.mrChip, !doctorForm.assignedMrId && styles.mrChipActive]}
                       onPress={() => setDoctorForm({ ...doctorForm, assignedMrId: '' })}
@@ -900,13 +900,13 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderBottomColor: colors.border,
   },
   screenTitle: { ...Typography.h2, fontWeight: '600', color: colors.text.primary },
-  screenSubtitle: { ...Typography.bodySm, color: colors.text.muted, marginTop: 2 },
+  screenSubtitle: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.xxs },
   primaryBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: Spacing.tight,
     backgroundColor: colors.primary,
-    paddingHorizontal: 14,
+    paddingHorizontal: Spacing.airy,
     paddingVertical: Spacing.sm,
     borderRadius: Radius.md,
   },
@@ -927,18 +927,18 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: Radius.md,
-    paddingHorizontal: 10,
+    paddingHorizontal: Spacing.snug,
     height: 38,
-    gap: 6,
+    gap: Spacing.tight,
   },
   searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.bodySm, flex: 1, color: colors.text.primary },
   filterChips: {
     flexDirection: 'row',
-    gap: 6,
+    gap: Spacing.tight,
   },
   chip: {
-    paddingHorizontal: 10,
-    paddingVertical: 6,
+    paddingHorizontal: Spacing.snug,
+    paddingVertical: Spacing.tight,
     borderRadius: Radius.sm,
     backgroundColor: colors.bg.secondary,
     borderWidth: 1,
@@ -964,7 +964,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     alignItems: 'center',
     padding: Spacing.xl,
   },
-  emptyTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginTop: 10 },
+  emptyTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginTop: Spacing.snug },
   emptySub: { ...Typography.bodySm, color: colors.text.muted, textAlign: 'center', marginTop: Spacing.xs, maxWidth: 320 },
   gridContainer: {
     flexDirection: 'row',
@@ -979,12 +979,12 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     padding: Spacing.md,
-    gap: 10,
+    gap: Spacing.snug,
   },
   cardHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: Spacing.snug,
   },
   avatarCircle: {
     width: 36,
@@ -997,7 +997,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   avatarText: { ...Typography.h3, fontWeight: '600', color: colors.primary },
   doctorName: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
   catBadge: {
-    paddingHorizontal: 6,
+    paddingHorizontal: Spacing.tight,
     paddingVertical: 1,
     borderRadius: Radius.xs,
   },
@@ -1020,11 +1020,11 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   detailRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: Spacing.tight,
   },
   detailText: { ...Typography.bodySm, color: colors.text.secondary },
   loadMoreBtn: {
-    paddingVertical: 12,
+    paddingVertical: Spacing.compact,
     alignItems: 'center',
     backgroundColor: colors.bg.secondary,
     borderRadius: Radius.md,
@@ -1065,7 +1065,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   eventRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: Spacing.compact,
     paddingVertical: Spacing.sm,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
@@ -1078,11 +1078,11 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     justifyContent: 'center',
   },
   formGroup: {
-    marginBottom: 12,
+    marginBottom: Spacing.compact,
   },
   rowForm: {
     flexDirection: 'row',
-    gap: 10,
+    gap: Spacing.snug,
   },
   label: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.xs },
   catSelectBtn: {
@@ -1104,8 +1104,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     color: colors.primary,
   },
   mrChip: {
-    paddingHorizontal: 10,
-    paddingVertical: 6,
+    paddingHorizontal: Spacing.snug,
+    paddingVertical: Spacing.tight,
     borderRadius: Radius.sm,
     borderWidth: 1,
     borderColor: colors.border,

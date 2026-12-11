@@ -303,13 +303,13 @@ export default function CustomerDetailModal({
           </View>
 
           {/* Storefront E-Commerce Order History */}
-          <View style={{ marginTop: 20 }}>
+          <View style={{ marginTop: Spacing.comfortable }}>
             <View style={styles.infoSectionHeader}>
               <Text style={styles.infoSectionTitle}>Sales Order History</Text>
             </View>
 
             {loadingCustomer360 ? (
-              <ActivityIndicator size="small" color={colors.primary} style={{ marginVertical: 12 }} />
+              <ActivityIndicator size="small" color={colors.primary} style={{ marginVertical: Spacing.compact }} />
             ) : customerOrders.length === 0 ? (
               <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginVertical: Spacing.sm, fontStyle: 'italic' }}>
                 No Sales Orders found for this customer.
@@ -320,7 +320,7 @@ export default function CustomerDetailModal({
                   <View key={o._id} style={{
                     backgroundColor: colors.bg.secondary,
                     borderRadius: Radius.sm,
-                    padding: 12,
+                    padding: Spacing.compact,
                     borderLeftWidth: 3,
                     borderLeftColor: getOrderStatusColor(o.status),
                     flexDirection: 'row',
@@ -331,7 +331,7 @@ export default function CustomerDetailModal({
                       <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>
                         #{o._id.substring(o._id.length - 8).toUpperCase()}
                       </Text>
-                      <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 2 }}>
+                      <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xxs }}>
                         Date: {formatDate(o.createdAt)}  |  Amt: ₹{o.totalAmount}
                       </Text>
                     </View>
@@ -354,13 +354,13 @@ export default function CustomerDetailModal({
           </View>
 
           {customer360Error ? (
-            <View style={{ marginTop: 12, gap: Spacing.sm }}>
+            <View style={{ marginTop: Spacing.compact, gap: Spacing.sm }}>
               <Text accessibilityRole="alert" style={{ ...Typography.bodySm, color: colors.danger }}>{customer360Error}</Text>
               <TouchableOpacity
                 onPress={() => setCustomer360RefreshKey(value => value + 1)}
                 accessibilityRole="button"
                 accessibilityLabel="Retry loading customer activity"
-                style={{ alignSelf: 'flex-start', paddingVertical: Spacing.sm, paddingHorizontal: 12, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border }}
+                style={{ alignSelf: 'flex-start', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.compact, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border }}
               >
                 <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '600' }}>Retry customer activity</Text>
               </TouchableOpacity>
@@ -368,33 +368,33 @@ export default function CustomerDetailModal({
           ) : null}
 
           {canViewCustomerLedger ? (
-            <View style={{ marginTop: 20 }}>
+            <View style={{ marginTop: Spacing.comfortable }}>
               <View style={styles.infoSectionHeader}>
                 <Text style={styles.infoSectionTitle}>Financial Position</Text>
               </View>
               {loadingCustomer360 ? (
-                <ActivityIndicator size="small" color={colors.primary} style={{ marginVertical: 12 }} />
+                <ActivityIndicator size="small" color={colors.primary} style={{ marginVertical: Spacing.compact }} />
               ) : customerLedger ? (
-                <View style={{ backgroundColor: colors.bg.secondary, borderRadius: Radius.md, padding: 14, marginTop: Spacing.sm, gap: Spacing.sm }}>
-                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
+                <View style={{ backgroundColor: colors.bg.secondary, borderRadius: Radius.md, padding: Spacing.airy, marginTop: Spacing.sm, gap: Spacing.sm }}>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.compact }}>
                     <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>Opening balance</Text>
                     <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>₹{formatNumber(Number(customerLedger.openingBalance || 0))}</Text>
                   </View>
-                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.compact }}>
                     <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>Finalized invoices (debit)</Text>
                     <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>₹{formatNumber(Number(customerLedger.periodDebit || 0))}</Text>
                   </View>
-                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.compact }}>
                     <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>Receipts / credits</Text>
                     <Text style={{ ...Typography.bodySm, color: colors.success, fontWeight: '600' }}>₹{formatNumber(Number(customerLedger.periodCredit || 0))}</Text>
                   </View>
-                  <View style={{ borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.sm, flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
+                  <View style={{ borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.sm, flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.compact }}>
                     <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>Closing balance</Text>
                     <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>₹{formatNumber(Number(customerLedger.closingBalance || 0))}</Text>
                   </View>
                   <Text style={{ ...Typography.caption, color: colors.text.muted }}>Read-only posted ledger. Cash entries follow the user's existing cash-access permission.</Text>
                   {(customerLedger.entries || []).slice(-8).reverse().map((entry: any) => (
-                    <View key={entry.id} style={{ borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 7, flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
+                    <View key={entry.id} style={{ borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.tight, flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.compact }}>
                       <View style={{ flex: 1 }}>
                         <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>{entry.documentType} · {entry.documentNo || '—'}</Text>
                         <Text style={{ ...Typography.caption, color: colors.text.muted }}>{entry.date ? formatDate(entry.date) : 'Date unavailable'}</Text>
@@ -409,16 +409,16 @@ export default function CustomerDetailModal({
             </View>
           ) : null}
 
-          <View style={{ marginTop: 20 }}>
+          <View style={{ marginTop: Spacing.comfortable }}>
             <View style={styles.infoSectionHeader}>
               <Text style={styles.infoSectionTitle}>Recent Activity Timeline</Text>
             </View>
             {loadingCustomer360 ? (
-              <ActivityIndicator size="small" color={colors.primary} style={{ marginVertical: 12 }} />
+              <ActivityIndicator size="small" color={colors.primary} style={{ marginVertical: Spacing.compact }} />
             ) : customerTimeline.length === 0 ? (
               <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginVertical: Spacing.sm }}>No dated customer activity is available in the records you can access.</Text>
             ) : (
-              <View style={{ marginTop: Spacing.sm, gap: 10 }}>
+              <View style={{ marginTop: Spacing.sm, gap: Spacing.snug }}>
                 {customerTimeline.map((event: any) => (
                   <TouchableOpacity
                     key={event.id}
@@ -426,15 +426,15 @@ export default function CustomerDetailModal({
                     onPress={() => event.route && router.push(event.route as any)}
                     accessibilityRole={event.route ? 'button' : undefined}
                     accessibilityLabel={event.route ? `Open ${event.title} workspace for ${event.reference}` : undefined}
-                    style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start', opacity: event.route ? 1 : 0.82 }}
+                    style={{ flexDirection: 'row', gap: Spacing.snug, alignItems: 'flex-start', opacity: event.route ? 1 : 0.82 }}
                   >
-                    <View style={{ width: 8, height: 8, borderRadius: Radius.xs, marginTop: 6, backgroundColor: colors.primary }} />
-                    <View style={{ flex: 1, paddingBottom: 9, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+                    <View style={{ width: 8, height: 8, borderRadius: Radius.xs, marginTop: Spacing.tight, backgroundColor: colors.primary }} />
+                    <View style={{ flex: 1, paddingBottom: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border }}>
                       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.sm }}>
                         <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>{event.title} · {event.reference}</Text>
                         <Text style={{ ...Typography.caption, color: colors.text.muted }}>{formatDate(event.date)}</Text>
                       </View>
-                      <Text style={{ ...Typography.caption, color: colors.text.secondary, marginTop: 2 }}>{event.detail}{event.amount > 0 ? ` · ₹${formatNumber(event.amount)}` : ''}</Text>
+                      <Text style={{ ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.xxs }}>{event.detail}{event.amount > 0 ? ` · ₹${formatNumber(event.amount)}` : ''}</Text>
                       {event.route ? <Text style={{ ...Typography.caption, color: colors.primary, marginTop: 3 }}>Open source workspace →</Text> : null}
                     </View>
                   </TouchableOpacity>
@@ -444,18 +444,18 @@ export default function CustomerDetailModal({
           </View>
 
           {canViewCustomerReturns ? (
-            <View style={{ marginTop: 20 }}>
+            <View style={{ marginTop: Spacing.comfortable }}>
               <View style={styles.infoSectionHeader}>
                 <Text style={styles.infoSectionTitle}>Sales Return History</Text>
               </View>
               {loadingCustomer360 ? (
-                <ActivityIndicator size="small" color={colors.primary} style={{ marginVertical: 12 }} />
+                <ActivityIndicator size="small" color={colors.primary} style={{ marginVertical: Spacing.compact }} />
               ) : customerReturns.length === 0 ? (
                 <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginVertical: Spacing.sm, fontStyle: 'italic' }}>No sales returns found for this customer.</Text>
               ) : (
                 <View style={{ gap: Spacing.sm, marginTop: Spacing.sm }}>
                   {customerReturns.map((row: any) => (
-                    <View key={row._id} style={{ backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, padding: 12, flexDirection: 'row', justifyContent: 'space-between', gap: 10 }}>
+                    <View key={row._id} style={{ backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, padding: Spacing.compact, flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.snug }}>
                       <View style={{ flex: 1 }}>
                         <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>{row.returnNo || `Return ${String(row._id || '').slice(-8).toUpperCase()}`}</Text>
                         <Text style={{ ...Typography.caption, color: colors.text.muted }}>{row.createdAt ? formatDate(row.createdAt) : 'Date unavailable'}</Text>
@@ -468,7 +468,7 @@ export default function CustomerDetailModal({
             </View>
           ) : null}
 
-          <View style={{ flexDirection: 'row', gap: 12, marginTop: 24, marginBottom: Spacing.md }}>
+          <View style={{ flexDirection: 'row', gap: Spacing.compact, marginTop: Spacing.loose, marginBottom: Spacing.md }}>
             <TouchableOpacity style={styles.editBtn} onPress={onEdit}>
               <Ionicons name="create-outline" size={16} color={colors.onPrimary} />
               <Text style={styles.editBtnText}>Edit Details</Text>

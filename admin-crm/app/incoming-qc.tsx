@@ -334,7 +334,7 @@ export default function IncomingQcScreen() {
                 <Text style={styles.cardTitle}>{spec.materialName} · v{spec.specificationVersion}</Text>
                 <Text style={styles.muted}>{spec.pharmacopoeialStandard} · {spec.tests?.length || 0} configured tests · Effective {spec.effectiveDate ? formatDate(spec.effectiveDate) : '—'}</Text>
                 <Text style={styles.muted}>Author: {spec.createdByName || '—'}{spec.approvedByName ? ' · Approved by ' + spec.approvedByName : ''}</Text>
-                <View style={{ marginTop: 6 }}>
+                <View style={{ marginTop: Spacing.tight }}>
                   <StatusPill label={spec.status} status={spec.status} />
                 </View>
               </View>
@@ -388,7 +388,7 @@ export default function IncomingQcScreen() {
                   <Text style={styles.muted}>Batch {lot.batchNo} · {lot.supplierName}</Text>
                   <Text style={styles.muted}>{lot.qty} {lot.unit} · Spec {lot.qcSpecificationVersion || '—'}</Text>
                   <Text style={styles.muted}>Expiry {lot.expiryDate ? formatDate(lot.expiryDate) : '—'}</Text>
-                  <View style={{ marginTop: 6 }}>
+                  <View style={{ marginTop: Spacing.tight }}>
                     <StatusPill label={lot.quarantineStatus.replace('_', ' ')} status={lot.quarantineStatus} />
                   </View>
                   {hasResults ? <Text style={styles.muted}>Inspection by {lot.inspectionRecordedByName || 'QC analyst'} · {(lot.inspectionResults || []).length} results · {failed ? 'Failure recorded' : 'No failures recorded'}</Text> : null}
@@ -406,7 +406,7 @@ export default function IncomingQcScreen() {
             </View>
           );
         }) : !error ? <Text style={styles.muted}>No quarantine lots found.</Text> : null}
-        {entriesLoadingMore || lotsLoadingMore ? <View style={{ padding: 12, alignItems: 'center' }}><Text style={styles.muted}>Loading more QC records…</Text></View> : null}
+        {entriesLoadingMore || lotsLoadingMore ? <View style={{ padding: Spacing.compact, alignItems: 'center' }}><Text style={styles.muted}>Loading more QC records…</Text></View> : null}
       </ScrollView>
 
       <AppModal
@@ -516,7 +516,7 @@ export default function IncomingQcScreen() {
 
 const createStyles = (colors: any) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
-  content: { padding: Spacing.lg, gap: Spacing.sm, paddingBottom: 48 },
+  content: { padding: Spacing.lg, gap: Spacing.sm, paddingBottom: Spacing.xxl },
   sectionHeader: { gap: Spacing.xs, marginBottom: Spacing.sm },
   sectionTitle: { ...Typography.h3, color: colors.text.primary },
   card: { backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.lg, padding: Spacing.md, marginBottom: Spacing.sm },
@@ -524,13 +524,13 @@ const createStyles = (colors: any) => StyleSheet.create({
   cardTitle: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
   muted: { ...Typography.caption, color: colors.text.secondary, marginTop: 3 },
   warning: { ...Typography.caption, color: colors.warning, marginTop: Spacing.sm },
-  fieldLabel: { ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.sm, marginBottom: 2 },
-  primaryButton: { minHeight: 38, paddingHorizontal: 14, paddingVertical: 9, backgroundColor: colors.primary, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
+  fieldLabel: { ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.sm, marginBottom: Spacing.xxs },
+  primaryButton: { minHeight: 38, paddingHorizontal: Spacing.airy, paddingVertical: Spacing.sm, backgroundColor: colors.primary, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
   buttonText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
-  secondaryButton: { minHeight: 38, paddingHorizontal: 14, paddingVertical: 9, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, justifyContent: 'center' },
+  secondaryButton: { minHeight: 38, paddingHorizontal: Spacing.airy, paddingVertical: Spacing.sm, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, justifyContent: 'center' },
   secondaryText: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
-  testCard: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.md, marginVertical: 6, gap: Spacing.sm },
-  input: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 12, paddingVertical: 10, color: colors.text.primary, backgroundColor: colors.bg.secondary, ...Typography.body },
+  testCard: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.md, marginVertical: Spacing.tight, gap: Spacing.sm },
+  input: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.compact, paddingVertical: Spacing.snug, color: colors.text.primary, backgroundColor: colors.bg.secondary, ...Typography.body },
   choiceButton: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm },
   choiceSelected: { borderColor: colors.success, backgroundColor: colors.success + '18' },
   choiceFailed: { borderColor: colors.danger, backgroundColor: colors.danger + '18' },

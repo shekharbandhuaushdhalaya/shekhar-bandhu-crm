@@ -28,14 +28,14 @@ export default function DashboardMarketingAnalyticsTab({ campaigns, error, onRet
     <View style={{ gap: Spacing.md }}>
       {error ? (
         <Panel title="Marketing analytics may be out of date" subtitle={error}>
-          <TouchableOpacity onPress={onRetry} activeOpacity={0.7} style={{ alignSelf: 'flex-start', paddingVertical: Spacing.sm, paddingHorizontal: 12 }}>
+          <TouchableOpacity onPress={onRetry} activeOpacity={0.7} style={{ alignSelf: 'flex-start', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.compact }}>
             <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '600' }}>Retry</Text>
           </TouchableOpacity>
         </Panel>
       ) : null}
       {/* Marketing ROI Summary Header */}
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.primary + '10', padding: 14, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.primary + '30' }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.primary + '10', padding: Spacing.airy, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.primary + '30' }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.snug, flex: 1 }}>
           <View style={{ width: 36, height: 36, borderRadius: Radius.xl, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
             <Ionicons name="pie-chart" size={20} color={colors.onPrimary} />
           </View>
@@ -47,51 +47,51 @@ export default function DashboardMarketingAnalyticsTab({ campaigns, error, onRet
       </View>
 
       {/* ROI Cards */}
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-        <View style={{ flex: 1, minWidth: 140, backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: 14, borderWidth: 1, borderColor: colors.border, borderLeftWidth: 4, borderLeftColor: colors.primary }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.compact }}>
+        <View style={{ flex: 1, minWidth: 140, backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: Spacing.airy, borderWidth: 1, borderColor: colors.border, borderLeftWidth: 4, borderLeftColor: colors.primary }}>
           <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Total Budget</Text>
           <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.text.primary, marginTop: Spacing.xs }}>{formatCurrency(totalBudget)}</Text>
         </View>
-        <View style={{ flex: 1, minWidth: 140, backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: 14, borderWidth: 1, borderColor: colors.border, borderLeftWidth: 4, borderLeftColor: colors.warning }}>
+        <View style={{ flex: 1, minWidth: 140, backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: Spacing.airy, borderWidth: 1, borderColor: colors.border, borderLeftWidth: 4, borderLeftColor: colors.warning }}>
           <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Total Spent</Text>
           <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.warning, marginTop: Spacing.xs }}>{formatCurrency(totalSpent)}</Text>
         </View>
-        <View style={{ flex: 1, minWidth: 140, backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: 14, borderWidth: 1, borderColor: colors.border, borderLeftWidth: 4, borderLeftColor: colors.success }}>
+        <View style={{ flex: 1, minWidth: 140, backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: Spacing.airy, borderWidth: 1, borderColor: colors.border, borderLeftWidth: 4, borderLeftColor: colors.success }}>
           <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Revenue Yield</Text>
           <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.success, marginTop: Spacing.xs }}>{formatCurrency(totalRevenue)}</Text>
         </View>
       </View>
 
       {/* ROI Metric Blocks */}
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-        <View style={{ flex: 1, minWidth: 180, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: 14 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.compact }}>
+        <View style={{ flex: 1, minWidth: 180, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.airy }}>
           <Ionicons name="trending-up" size={24} color={netProfit >= 0 ? colors.success : colors.danger} />
-          <View style={{ marginLeft: 10 }}>
+          <View style={{ marginLeft: Spacing.snug }}>
             <Text style={{ ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600' }}>Net Yield Profit</Text>
-            <Text style={{ ...Typography.h3, fontWeight: '600', color: netProfit >= 0 ? colors.success : colors.danger, marginTop: 2 }}>{formatCurrency(netProfit)}</Text>
+            <Text style={{ ...Typography.h3, fontWeight: '600', color: netProfit >= 0 ? colors.success : colors.danger, marginTop: Spacing.xxs }}>{formatCurrency(netProfit)}</Text>
           </View>
         </View>
 
-        <View style={{ flex: 1, minWidth: 180, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: 14 }}>
+        <View style={{ flex: 1, minWidth: 180, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.airy }}>
           <Ionicons name="speedometer-outline" size={24} color={colors.primary} />
-          <View style={{ marginLeft: 10 }}>
+          <View style={{ marginLeft: Spacing.snug }}>
             <Text style={{ ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600' }}>Return on Spend (ROI)</Text>
-            <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.primary, marginTop: 2 }}>{overallRoi.toFixed(1)}%</Text>
+            <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.primary, marginTop: Spacing.xxs }}>{overallRoi.toFixed(1)}%</Text>
           </View>
         </View>
 
-        <View style={{ flex: 1, minWidth: 180, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: 14 }}>
+        <View style={{ flex: 1, minWidth: 180, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.airy }}>
           <Ionicons name="people" size={24} color={colors.info} />
-          <View style={{ marginLeft: 10 }}>
+          <View style={{ marginLeft: Spacing.snug }}>
             <Text style={{ ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600' }}>Cost Per Lead (CAC)</Text>
-            <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.info, marginTop: 2 }}>{formatCurrency(averageCac)}</Text>
+            <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.info, marginTop: Spacing.xxs }}>{formatCurrency(averageCac)}</Text>
           </View>
         </View>
       </View>
 
       {/* Yield Analysis by Channel */}
       <View style={{ backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.md }}>
-        <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary, marginBottom: 12 }}>Yield Analysis by Channel</Text>
+        <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.compact }}>Yield Analysis by Channel</Text>
         <View style={{ flexDirection: 'row', paddingBottom: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border + '50', marginBottom: Spacing.sm }}>
           <Text style={{ ...Typography.caption, flex: 1.5, fontWeight: '600', color: colors.text.secondary }}>Channel</Text>
           <Text style={{ ...Typography.caption, flex: 1, fontWeight: '600', color: colors.text.secondary, textAlign: 'right' }}>Spent</Text>
@@ -113,8 +113,8 @@ export default function DashboardMarketingAnalyticsTab({ campaigns, error, onRet
                                 platform === 'whatsapp' ? '#25d366' : colors.primary;
 
           return (
-            <View key={platform} style={{ flexDirection: 'row', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.border + '30', alignItems: 'center' }}>
-              <View style={{ flex: 1.5, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <View key={platform} style={{ flexDirection: 'row', paddingVertical: Spacing.snug, borderBottomWidth: 1, borderBottomColor: colors.border + '30', alignItems: 'center' }}>
+              <View style={{ flex: 1.5, flexDirection: 'row', alignItems: 'center', gap: Spacing.tight }}>
                 <View style={{ width: 8, height: 8, borderRadius: Radius.xs, backgroundColor: platformColor }} />
                 <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>
                   {PLATFORM_LABELS[platform] || platform}
@@ -131,7 +131,7 @@ export default function DashboardMarketingAnalyticsTab({ campaigns, error, onRet
       </View>
 
       {/* Campaign Financial Efficiency Table */}
-      <View style={{ gap: 10 }}>
+      <View style={{ gap: Spacing.snug }}>
         <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary }}>Campaign Financial Efficiency</Text>
         {campaigns.map(c => {
           const profit = c.analytics.revenue - c.spent;
@@ -142,14 +142,14 @@ export default function DashboardMarketingAnalyticsTab({ campaigns, error, onRet
                                 c.platform === 'whatsapp' ? '#25d366' : colors.primary;
 
           return (
-            <View key={c._id} style={{ flexDirection: 'row', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, borderLeftWidth: 4, borderLeftColor: platformColor, padding: 12, justifyContent: 'space-between', alignItems: 'center' }}>
+            <View key={c._id} style={{ flexDirection: 'row', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, borderLeftWidth: 4, borderLeftColor: platformColor, padding: Spacing.compact, justifyContent: 'space-between', alignItems: 'center' }}>
               <View style={{ flex: 1 }}>
                 <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }} numberOfLines={1}>{c.name}</Text>
-                <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 2 }}>Spent: {formatCurrency(c.spent)}</Text>
+                <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xxs }}>Spent: {formatCurrency(c.spent)}</Text>
               </View>
               <View style={{ alignItems: 'flex-end' }}>
                 <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.success }}>+{formatCurrency(c.analytics.revenue)}</Text>
-                <Text style={{ ...Typography.eyebrow, color: profit >= 0 ? colors.success : colors.danger, marginTop: 2 }}>
+                <Text style={{ ...Typography.eyebrow, color: profit >= 0 ? colors.success : colors.danger, marginTop: Spacing.xxs }}>
                   ROI: {roi.toFixed(0)}%
                 </Text>
               </View>

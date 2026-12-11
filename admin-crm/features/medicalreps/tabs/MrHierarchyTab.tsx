@@ -63,7 +63,7 @@ activityErrors, editHierarchyNode, handleOpenNewMrModal, handleSaveHierarchy, hi
           <FormField label="Designation / level title" required>
             <TextInput style={styles.fieldInput} value={hierarchyTitle} onChangeText={setHierarchyTitle} placeholder="e.g. Regional Manager" placeholderTextColor={colors.text.muted} />
           </FormField>
-          <View style={{ flexDirection: 'row', gap: 10 }}>
+          <View style={{ flexDirection: 'row', gap: Spacing.snug }}>
             <View style={{ flex: 1 }}>
               <FormField label="Level key" required>
                 <TextInput style={styles.fieldInput} value={hierarchyLevelKey} onChangeText={setHierarchyLevelKey} placeholder="e.g. regional" placeholderTextColor={colors.text.muted} autoCapitalize="none" />
@@ -76,7 +76,7 @@ activityErrors, editHierarchyNode, handleOpenNewMrModal, handleSaveHierarchy, hi
             </View>
           </View>
           <ResponsiveSelect label="Reports to" groups={parentGroups} value={hierarchyParentUserId} onChange={setHierarchyParentUserId} placeholder="Select immediate superior..." searchable />
-          <View style={{ flexDirection: 'row', gap: 10 }}>
+          <View style={{ flexDirection: 'row', gap: Spacing.snug }}>
             <View style={{ flex: 1 }}>
               <FormField label="Region">
                 <TextInput style={styles.fieldInput} value={hierarchyRegion} onChangeText={setHierarchyRegion} placeholder="Region" placeholderTextColor={colors.text.muted} />
@@ -99,7 +99,7 @@ activityErrors, editHierarchyNode, handleOpenNewMrModal, handleSaveHierarchy, hi
         <View style={styles.sectionCard}>
           <Text style={styles.sectionTitle}>Configured reporting seats</Text>
           {hierarchyNodes.length === 0 ? <EmptyState title="No hierarchy seats configured yet" message="Create the first reporting seat above. MRs cannot submit doctor nominations until an immediate superior is configured." /> : hierarchyNodes.map(node => (
-            <View key={node._id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+            <View key={node._id} style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.snug, paddingVertical: Spacing.snug, borderBottomWidth: 1, borderBottomColor: colors.border }}>
               <View style={{ flex: 1 }}>
                 <Text style={styles.mrDirectoryName}>{node.title} · Level {node.levelOrder}</Text>
                 <Text style={styles.sectionSubtitle}>{node.userId?.name || node.userId?.email || 'User'} → {node.parentUserId?.name || 'Top level'} · {node.region || 'No region'} / {node.zone || 'No zone'}</Text>

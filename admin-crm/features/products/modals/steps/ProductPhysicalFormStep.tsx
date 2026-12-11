@@ -1,3 +1,4 @@
+import { Spacing } from '../../../../constants/theme';
 import React from 'react';
 import { AppText as Text } from '../../../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
@@ -62,7 +63,7 @@ colors, colour, handleAddCustomShape, handleAddCustomType, newShapeName, newType
         </View>
 
         {showTypeInput && (
-          <View style={[styles.formInput, { marginTop: 10 }]}>
+          <View style={[styles.formInput, { marginTop: Spacing.snug }]}>
             <TextInput
               style={styles.formInputText}
               placeholder="Enter custom type..."
@@ -102,7 +103,7 @@ colors, colour, handleAddCustomShape, handleAddCustomType, newShapeName, newType
               </TouchableOpacity>
             </View>
             {showShapeInput && (
-              <View style={[styles.formInput, { marginTop: 10 }]}>
+              <View style={[styles.formInput, { marginTop: Spacing.snug }]}>
                 <TextInput
                   style={styles.formInputText}
                   placeholder="Enter custom form..."

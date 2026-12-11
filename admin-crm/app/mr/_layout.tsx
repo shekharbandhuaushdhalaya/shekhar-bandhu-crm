@@ -1,3 +1,4 @@
+import { Spacing } from '../../constants/theme';
 import { Tabs, Redirect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useWorkspaceProfile } from '../../utils/useWorkspaceProfile';
@@ -24,8 +25,8 @@ export default function MrLayout() {
           backgroundColor: colors.bg.card,
           borderTopColor: colors.border,
           height: 64,
-          paddingBottom: 8,
-          paddingTop: 6,
+          paddingBottom: Spacing.sm,
+          paddingTop: Spacing.tight,
         },
         tabBarLabelStyle: { fontSize: 12, fontWeight: '600' },
       }}

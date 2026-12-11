@@ -819,7 +819,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
       <View style={{ flexDirection: 'row', gap: Spacing.sm }}>
       {activeStep !== 'step1' && (
       <TouchableOpacity
-      style={{ minHeight: 44, justifyContent: 'center', paddingVertical: 11, paddingHorizontal: Spacing.md, borderRadius: Radius.sm, borderWidth: 0, backgroundColor: colors.bg.cardHover, marginRight: 10 }}
+      style={{ minHeight: 44, justifyContent: 'center', paddingVertical: Spacing.snug, paddingHorizontal: Spacing.md, borderRadius: Radius.sm, borderWidth: 0, backgroundColor: colors.bg.cardHover, marginRight: Spacing.snug }}
       onPress={() => {
       if (activeStep === 'step4') setActiveStep('step3');
       else if (activeStep === 'step3') setActiveStep('step2');
@@ -831,7 +831,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
       )}
       <TouchableOpacity
       disabled={isSaving}
-      style={{ flex: 1, minHeight: 44, justifyContent: 'center', paddingVertical: 11, borderRadius: Radius.sm, backgroundColor: colors.primary, alignItems: 'center', opacity: isSaving ? 0.7 : 1 }}
+      style={{ flex: 1, minHeight: 44, justifyContent: 'center', paddingVertical: Spacing.snug, borderRadius: Radius.sm, backgroundColor: colors.primary, alignItems: 'center', opacity: isSaving ? 0.7 : 1 }}
       onPress={() => {
       if (activeStep === 'step1') {
       if (!name.trim()) { setShowErrors(true); return; }
@@ -863,7 +863,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
       
       <View style={{ marginBottom: Spacing.lg }}>
       <Text style={styles.formLabel}>Product Gallery</Text>
-      <ScrollView horizontal showsHorizontalScrollIndicator={true} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ flexDirection: 'row', gap: 10, paddingVertical: 5 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={true} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ flexDirection: 'row', gap: Spacing.snug, paddingVertical: 5 }}>
       {Platform.OS === 'web' && (
       <input
       type="file"

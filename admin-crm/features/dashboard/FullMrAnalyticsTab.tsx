@@ -45,7 +45,7 @@ export default function FullMrAnalyticsTab() {
 
   if (!mrDashboard) {
     return (
-      <View style={{ padding: 24, alignItems: 'center', gap: 10 }}>
+      <View style={{ padding: Spacing.loose, alignItems: 'center', gap: Spacing.snug }}>
         {loadError ? (
           <>
             <Text style={{ ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center' }}>{loadError}</Text>
@@ -69,14 +69,14 @@ export default function FullMrAnalyticsTab() {
     <View style={{ gap: Spacing.md }}>
       {loadError ? (
         <Panel title="MR field analytics may be out of date" subtitle={loadError}>
-          <TouchableOpacity onPress={() => { void loadData(); }} activeOpacity={0.7} style={{ alignSelf: 'flex-start', paddingVertical: Spacing.sm, paddingHorizontal: 12 }}>
+          <TouchableOpacity onPress={() => { void loadData(); }} activeOpacity={0.7} style={{ alignSelf: 'flex-start', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.compact }}>
             <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '600' }}>Retry</Text>
           </TouchableOpacity>
         </Panel>
       ) : null}
       {/* Quick Navigation Banner to MR Attendance & Field Logs */}
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.primary + '10', padding: 14, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.primary + '30', flexWrap: 'wrap', gap: 10 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1, minWidth: 240 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.primary + '10', padding: Spacing.airy, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.primary + '30', flexWrap: 'wrap', gap: Spacing.snug }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.snug, flex: 1, minWidth: 240 }}>
           <View style={{ width: 36, height: 36, borderRadius: Radius.xl, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
             <Ionicons name="location" size={20} color={colors.onPrimary} />
           </View>
@@ -89,12 +89,12 @@ export default function FullMrAnalyticsTab() {
         <TouchableOpacity
           style={{
             backgroundColor: colors.primary,
-            paddingHorizontal: 14,
-            paddingVertical: 9,
+            paddingHorizontal: Spacing.airy,
+            paddingVertical: Spacing.sm,
             borderRadius: Radius.md,
             flexDirection: 'row',
             alignItems: 'center',
-            gap: 6
+            gap: Spacing.tight
           }}
           onPress={() => router.push('/medicalreps')}
           activeOpacity={0.8}
@@ -105,12 +105,12 @@ export default function FullMrAnalyticsTab() {
       </View>
 
       {/* Date Window Controls */}
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.bg.card, padding: 12, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.bg.card, padding: Spacing.compact, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight }}>
           <Ionicons name="calendar-outline" size={16} color={colors.primary} />
           <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>Performance Window:</Text>
         </View>
-        <View style={{ flexDirection: 'row', backgroundColor: colors.bg.primary, padding: 2, borderRadius: Radius.sm, gap: Spacing.xs }}>
+        <View style={{ flexDirection: 'row', backgroundColor: colors.bg.primary, padding: Spacing.xxs, borderRadius: Radius.sm, gap: Spacing.xs }}>
           {[
             { id: 'thisMonth', label: 'This Month' },
             { id: 'lastMonth', label: 'Last Month' },
@@ -119,8 +119,8 @@ export default function FullMrAnalyticsTab() {
             <Pressable
               key={d.id}
               style={{
-                paddingHorizontal: 12,
-                paddingVertical: 6,
+                paddingHorizontal: Spacing.compact,
+                paddingVertical: Spacing.tight,
                 borderRadius: Radius.sm,
                 backgroundColor: dateRange === d.id ? colors.primary : 'transparent'
               }}
@@ -138,31 +138,31 @@ export default function FullMrAnalyticsTab() {
       </View>
 
       {/* KPI Cards */}
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-        <View style={{ flex: 1, minWidth: 150, backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: 14, borderWidth: 1, borderColor: colors.primary + '30' }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.compact }}>
+        <View style={{ flex: 1, minWidth: 150, backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: Spacing.airy, borderWidth: 1, borderColor: colors.primary + '30' }}>
           <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Doctor visits</Text>
           <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.primary, marginTop: Spacing.xs }}>{totals.visits}</Text>
         </View>
-        <View style={{ flex: 1, minWidth: 150, backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: 14, borderWidth: 1, borderColor: colors.success + '30' }}>
+        <View style={{ flex: 1, minWidth: 150, backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: Spacing.airy, borderWidth: 1, borderColor: colors.success + '30' }}>
           <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Booked orders</Text>
           <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.success, marginTop: Spacing.xs }}>{totals.orders}</Text>
         </View>
-        <View style={{ flex: 1, minWidth: 150, backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: 14, borderWidth: 1, borderColor: colors.warning + '30' }}>
+        <View style={{ flex: 1, minWidth: 150, backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: Spacing.airy, borderWidth: 1, borderColor: colors.warning + '30' }}>
           <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Total order value</Text>
           <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.warning, marginTop: Spacing.xs }}>₹{formatNumber((totals.orderValue || 0))}</Text>
         </View>
-        <View style={{ flex: 1, minWidth: 150, backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: 14, borderWidth: 1, borderColor: colors.danger + '30' }}>
+        <View style={{ flex: 1, minWidth: 150, backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: Spacing.airy, borderWidth: 1, borderColor: colors.danger + '30' }}>
           <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Expenses submitted</Text>
           <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.danger, marginTop: Spacing.xs }}>₹{formatNumber((totals.expenses || 0))}</Text>
         </View>
-        <View style={{ flex: 1, minWidth: 150, backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: 14, borderWidth: 1, borderColor: colors.info + '30' }}>
+        <View style={{ flex: 1, minWidth: 150, backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: Spacing.airy, borderWidth: 1, borderColor: colors.info + '30' }}>
           <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Distance covered</Text>
           <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.info, marginTop: Spacing.xs }}>{(totals.distance || 0).toFixed(0)} <Text style={{ ...Typography.body }}>km</Text></Text>
         </View>
       </View>
 
       {/* Individual MR Performance Cards */}
-      <View style={{ gap: 12 }}>
+      <View style={{ gap: Spacing.compact }}>
         <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary }}>
           MR INDIVIDUAL PERFORMANCE & ROI ({mrData.length} ACTIVE REPS)
         </Text>
@@ -173,8 +173,8 @@ export default function FullMrAnalyticsTab() {
 
           return (
             <View key={m._id} style={{ backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.md, borderWidth: 1, borderColor: colors.border }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: Spacing.snug }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.snug }}>
                   <View style={{ width: 36, height: 36, borderRadius: Radius.xl, backgroundColor: colors.primary + '18', alignItems: 'center', justifyContent: 'center' }}>
                     <Text style={{ ...Typography.body, fontWeight: '600', color: colors.primary }}>{m.name.charAt(0)}</Text>
                   </View>
@@ -183,7 +183,7 @@ export default function FullMrAnalyticsTab() {
                     <Text style={{ ...Typography.caption, color: colors.text.secondary }}>{m.territory || 'Headquarters'} • Target: ₹{formatNumber((m.monthlyTarget || 0))}</Text>
                   </View>
                 </View>
-                <View style={{ backgroundColor: Number(roi) > 0 ? colors.success + '18' : colors.warning + '18', paddingHorizontal: 10, paddingVertical: Spacing.xs, borderRadius: 12 }}>
+                <View style={{ backgroundColor: Number(roi) > 0 ? colors.success + '18' : colors.warning + '18', paddingHorizontal: Spacing.snug, paddingVertical: Spacing.xs, borderRadius: 12 }}>
                   <Text style={{ ...Typography.caption, color: Number(roi) > 0 ? colors.success : colors.warning }}>
                     ROI: {roi}%
                   </Text>
@@ -191,7 +191,7 @@ export default function FullMrAnalyticsTab() {
               </View>
 
               {/* Progress Bar */}
-              <View style={{ marginBottom: 12 }}>
+              <View style={{ marginBottom: Spacing.compact }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: Spacing.xs }}>
                   <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Monthly target progress</Text>
                   <Text style={{ ...Typography.eyebrow, color: colors.primary }}>{targetAchievement}% Achieved</Text>
@@ -202,7 +202,7 @@ export default function FullMrAnalyticsTab() {
               </View>
 
               {/* Metrics Grid */}
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', backgroundColor: colors.bg.primary, padding: 10, borderRadius: Radius.md }}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', backgroundColor: colors.bg.primary, padding: Spacing.snug, borderRadius: Radius.md }}>
                 <View style={{ alignItems: 'center' }}>
                   <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>{m.visits}</Text>
                   <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Visits</Text>

@@ -304,7 +304,7 @@ export default function AddStockModal({ visible, initialProductId, onClose, onSa
           />
         </View>
 
-        <View style={{ flexDirection: 'row', gap: 12 }}>
+        <View style={{ flexDirection: 'row', gap: Spacing.compact }}>
           <View style={[styles.formGroup, { flex: 1 }]}>
             <Text style={styles.formLabel}>Mfg Date (Optional)</Text>
             {Platform.OS === 'web' ? (

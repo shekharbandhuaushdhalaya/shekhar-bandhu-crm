@@ -362,9 +362,9 @@ export default function DashboardScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
       ><WorkspaceTransition value={activeTab}>
         {activeTab === 'overview' ? (
-          <View style={{ gap: 22, paddingBottom: 32 }}>
+          <View style={{ gap: Spacing.comfortable, paddingBottom: Spacing.wide }}>
             {!hasLoadedInitialData && !dashboardLoadError ? (
-              <View style={{ padding: 24, alignItems: 'center', gap: 10 }}>
+              <View style={{ padding: Spacing.loose, alignItems: 'center', gap: Spacing.snug }}>
                 <ActivityIndicator size="small" color={colors.primary} />
                 <Text style={{ ...Typography.bodySm, color: colors.text.muted }}>Loading dashboard data...</Text>
               </View>
@@ -409,7 +409,7 @@ export default function DashboardScreen() {
                     accessibilityRole="button"
                     accessibilityLabel={`${option.label} sales performance window`}
                     accessibilityState={{ selected: salesDateRange === option.id }}
-                    style={{ minHeight: 44, minWidth: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: Radius.sm, backgroundColor: salesDateRange === option.id ? colors.primary : colors.bg.card, borderWidth: 1, borderColor: salesDateRange === option.id ? colors.primary : colors.border }}
+                    style={{ minHeight: 44, minWidth: 44, justifyContent: 'center', paddingHorizontal: Spacing.compact, borderRadius: Radius.sm, backgroundColor: salesDateRange === option.id ? colors.primary : colors.bg.card, borderWidth: 1, borderColor: salesDateRange === option.id ? colors.primary : colors.border }}
                   >
                     <Text style={{ ...Typography.caption, color: salesDateRange === option.id ? colors.onPrimary : colors.text.secondary, fontWeight: '600' }}>{option.label}</Text>
                   </Pressable>
@@ -483,7 +483,7 @@ export default function DashboardScreen() {
                               accessibilityRole="button"
                               accessibilityLabel={`Show expiry alerts for the next ${days} days`}
                               accessibilityState={{ selected: expiryAlertDays === days }}
-                              style={{ minHeight: 44, minWidth: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: Radius.sm, borderWidth: 1, borderColor: expiryAlertDays === days ? colors.primary : colors.border, backgroundColor: expiryAlertDays === days ? colors.primary : colors.bg.card }}
+                              style={{ minHeight: 44, minWidth: 44, justifyContent: 'center', paddingHorizontal: Spacing.compact, borderRadius: Radius.sm, borderWidth: 1, borderColor: expiryAlertDays === days ? colors.primary : colors.border, backgroundColor: expiryAlertDays === days ? colors.primary : colors.bg.card }}
                             >
                               <Text style={{ ...Typography.caption, color: expiryAlertDays === days ? colors.onPrimary : colors.text.secondary }}>{days} days</Text>
                             </TouchableOpacity>

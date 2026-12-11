@@ -560,7 +560,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
       )}
 
       {/* 1. Supplier Name & Destination Unit in 1 Row */}
-      <View style={{ flexDirection: 'row', gap: 12, marginBottom: Spacing.md, zIndex: (showVendorDropdown || showWarehouseDropdown) ? 3000 : 100 }}>
+      <View style={{ flexDirection: 'row', gap: Spacing.compact, marginBottom: Spacing.md, zIndex: (showVendorDropdown || showWarehouseDropdown) ? 3000 : 100 }}>
         {/* Supplier Name */}
         <View style={[styles.formGroup, { flex: 1, zIndex: showVendorDropdown ? 3005 : 100, marginBottom: 0 }]}>
           <Text style={styles.formLabel}>Supplier Name *</Text>
@@ -601,11 +601,11 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                         <Text style={styles.customSelectItemText}>{vName}</Text>
                         {isNonGst ? (
-                          <View style={{ backgroundColor: colors.warning + '18', paddingHorizontal: 6, paddingVertical: 2, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.warning }}>
+                          <View style={{ backgroundColor: colors.warning + '18', paddingHorizontal: Spacing.tight, paddingVertical: Spacing.xxs, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.warning }}>
                             <Text style={{ ...Typography.eyebrow, color: colors.warning }}> Non-GST</Text>
                           </View>
                         ) : (
-                          <View style={{ backgroundColor: colors.success + '18', paddingHorizontal: 6, paddingVertical: 2, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.success }}>
+                          <View style={{ backgroundColor: colors.success + '18', paddingHorizontal: Spacing.tight, paddingVertical: Spacing.xxs, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.success }}>
                             <Text style={{ ...Typography.eyebrow, color: colors.success }}> GST Vendor</Text>
                           </View>
                         )}
@@ -618,7 +618,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                   );
                 })}
                 {filteredVendors.length === 0 && (
-                  <View style={{ padding: 12 }}>
+                  <View style={{ padding: Spacing.compact }}>
                     <Text style={{ ...Typography.bodySm, color: colors.text.muted, textAlign: 'center' }}>
                       No suppliers found (typing custom name)
                     </Text>
@@ -684,7 +684,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                   </TouchableOpacity>
                 ))}
                 {filteredUnits.length === 0 && (
-                  <View style={{ padding: 12 }}>
+                  <View style={{ padding: Spacing.compact }}>
                     <Text style={{ ...Typography.bodySm, color: colors.text.muted, textAlign: 'center' }}>
                       No matching manufacturing units found
                     </Text>
@@ -697,7 +697,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
       </View>
 
       {/* 2. Ledger Mode, Invoice Number, Date in 1 Row */}
-      <View style={{ flexDirection: 'row', gap: 12, marginBottom: Spacing.md, zIndex: showDatePicker ? 3100 : 10 }}>
+      <View style={{ flexDirection: 'row', gap: Spacing.compact, marginBottom: Spacing.md, zIndex: showDatePicker ? 3100 : 10 }}>
         {/* Billing Mode Switch */}
         {(() => {
           const selectedVend = vendors.find(v => (v.company || v.name).toLowerCase() === supplierName.trim().toLowerCase() || (v.displayName || v.registeredName || '').toLowerCase() === supplierName.trim().toLowerCase());
@@ -773,12 +773,12 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
         ...Shadows.floating,
         zIndex: rows.some(r => r.showProductDropdown || r.showGstDropdown) ? 2500 : 50
       }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, paddingBottom: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.compact, paddingBottom: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight }}>
             <Ionicons name="cube-outline" size={18} color={colors.primary} />
             <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary }}>Items Breakdown *</Text>
           </View>
-          <View style={{ backgroundColor: colors.primary + '12', paddingHorizontal: 10, paddingVertical: Spacing.xs, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.primary + '25' }}>
+          <View style={{ backgroundColor: colors.primary + '12', paddingHorizontal: Spacing.snug, paddingVertical: Spacing.xs, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.primary + '25' }}>
             <Text style={{ ...Typography.caption, color: colors.primary }}>{rows.length} {rows.length === 1 ? 'Line Item' : 'Line Items'}</Text>
           </View>
         </View>
@@ -797,10 +797,10 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
             <View style={{
               flexDirection: 'row',
               alignItems: 'center',
-              gap: 10,
+              gap: Spacing.snug,
               borderBottomWidth: 1,
               borderBottomColor: colors.border,
-              paddingVertical: 10,
+              paddingVertical: Spacing.snug,
               paddingHorizontal: Spacing.sm,
               backgroundColor: colors.bg.secondary,
               borderRadius: Radius.md,
@@ -842,7 +842,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                 <View key={row.id} style={{
                   flexDirection: 'row',
                   alignItems: 'center',
-                  gap: 10,
+                  gap: Spacing.snug,
                   paddingVertical: Spacing.sm,
                   paddingHorizontal: Spacing.sm,
                   borderBottomWidth: 1,
@@ -882,7 +882,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                             </TouchableOpacity>
                           ))}
                           {rowFilteredItems.length === 0 && (
-                            <View style={{ padding: 10 }}>
+                            <View style={{ padding: Spacing.snug }}>
                               <Text style={{ ...Typography.caption, color: colors.text.muted, textAlign: 'center' }}>No materials or packaging found in Manufacturing Material Master</Text>
                             </View>
                           )}
@@ -921,7 +921,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                       }}
                     />
                     {row.unit ? (
-                      <View style={{ position: 'absolute', right: 5, backgroundColor: colors.primary + '18', paddingHorizontal: 6, paddingVertical: 2, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.primary + '30' }}>
+                      <View style={{ position: 'absolute', right: 5, backgroundColor: colors.primary + '18', paddingHorizontal: Spacing.tight, paddingVertical: Spacing.xxs, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.primary + '30' }}>
                         <Text style={{ ...Typography.eyebrow, color: colors.primary }}>{row.unit}</Text>
                       </View>
                     ) : null}
@@ -1018,19 +1018,19 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
           </View>
         </ScrollView>
 
-        <WorkspaceButton label="Add Raw Material Line" icon="add-circle" onPress={addRow} variant="secondary" style={{ marginTop: 14, marginBottom: 10 }} />
+        <WorkspaceButton label="Add Raw Material Line" icon="add-circle" onPress={addRow} variant="secondary" style={{ marginTop: Spacing.airy, marginBottom: Spacing.snug }} />
       </View>
 
       {/* Freight & Logistics Details */}
-      <View style={{ backgroundColor: colors.bg.secondary, padding: 14, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, marginTop: 10, marginBottom: 10 }}>
-        <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: 12 }}>
+      <View style={{ backgroundColor: colors.bg.secondary, padding: Spacing.airy, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, marginTop: Spacing.snug, marginBottom: Spacing.snug }}>
+        <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.compact }}>
           Freight & Logistics Notes
         </Text>
 
         <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginBottom: Spacing.sm }}>
           Charges Added in Vendor's Bill (Taxable)
         </Text>
-        <View style={{ flexDirection: 'row', gap: 12, marginBottom: 14 }}>
+        <View style={{ flexDirection: 'row', gap: Spacing.compact, marginBottom: Spacing.airy }}>
           <View style={{ flex: 1 }}>
             <Text style={styles.formLabel}>Freight / Forwarding</Text>
             <View style={styles.formInput}>
@@ -1048,7 +1048,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
         <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginBottom: Spacing.sm, marginTop: Spacing.xs }}>
           External Transport Details
         </Text>
-        <View style={{ flexDirection: 'row', gap: 12, marginBottom: 12 }}>
+        <View style={{ flexDirection: 'row', gap: Spacing.compact, marginBottom: Spacing.compact }}>
           <View style={{ flex: 1.5 }}>
             <Text style={styles.formLabel}>Transporter Name</Text>
             <View style={styles.formInput}>
@@ -1063,7 +1063,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
           </View>
         </View>
 
-        <View style={{ flexDirection: 'row', gap: 12 }}>
+        <View style={{ flexDirection: 'row', gap: Spacing.compact }}>
           <View style={{ flex: 1 }}>
             <Text style={styles.formLabel}>E-way Bill / GR No.</Text>
             <View style={styles.formInput}>

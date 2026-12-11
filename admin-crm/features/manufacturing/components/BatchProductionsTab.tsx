@@ -71,13 +71,13 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
           : 0;
 
         return (
-          <View key={batch._id} style={[styles.card, { marginBottom: 12 }]}>
+          <View key={batch._id} style={[styles.card, { marginBottom: Spacing.compact }]}>
             <View style={styles.batchCardHeader}>
               <View>
                 <Text style={styles.batchTitle}>
                   {batch.productId && typeof batch.productId === 'object' ? batch.productId.name : 'Product'}
                 </Text>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight }}>
                   <Text style={styles.batchSubNo}>Batch No: {batch.batchNo} {batch.manufacturingUnitName ? `· Unit: ${batch.manufacturingUnitName}` : ''}</Text>
                   <TouchableOpacity style={{ minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }} onPress={() => onTraceBatch(batch.batchNo)}>
                     <Ionicons name="git-network-outline" size={13} color={colors.primary} />
@@ -91,7 +91,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
 
             {/* Planned Sizes (multi-size batch) */}
             {(batch.plannedYields || []).length > 0 && (
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: Spacing.xs }}>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.tight, marginBottom: Spacing.xs }}>
                 {(batch.plannedYields || []).map((py: any, idx: number) => {
                   const pId = typeof py.productId === 'object' ? py.productId._id || py.productId : py.productId;
                   const prod = products.find(p => p._id === pId);
@@ -107,7 +107,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
             )}
 
             {/* Essential Key Metrics Bar */}
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, backgroundColor: colors.bg.secondary, padding: 10, borderRadius: Radius.sm, marginVertical: Spacing.sm }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.compact, backgroundColor: colors.bg.secondary, padding: Spacing.snug, borderRadius: Radius.sm, marginVertical: Spacing.sm }}>
               <View style={{ flex: 1, minWidth: 90 }}>
                 <Text style={{ ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600' }}>Output qty</Text>
                 <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>
@@ -139,8 +139,8 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
 
             {/* Full-Width Connected Timeline Stepper */}
             {batch.stages && batch.stages.length > 0 && (
-              <View style={{ marginVertical: 12, width: '100%' }}>
-                <View style={{ position: 'relative', width: '100%', paddingHorizontal: 10, minHeight: 65 }}>
+              <View style={{ marginVertical: Spacing.compact, width: '100%' }}>
+                <View style={{ position: 'relative', width: '100%', paddingHorizontal: Spacing.snug, minHeight: 65 }}>
                   {/* Background & Active Progress Connecting Lines (Strictly bounded between first and last dot center) */}
                   {(() => {
                     const N = batch.stages.length;
@@ -223,7 +223,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                           </View>
 
                           {/* Stage Title Label */}
-                          <Text style={{ ...Typography.eyebrow, fontWeight: isActive ? '800' : (isStageCompleted ? '700' : '500'), color: isActive ? colors.primary : (isStageCompleted ? colors.text.primary : colors.text.muted), textAlign: 'center', marginTop: 6 }} numberOfLines={2}>
+                          <Text style={{ ...Typography.eyebrow, fontWeight: isActive ? '800' : (isStageCompleted ? '700' : '500'), color: isActive ? colors.primary : (isStageCompleted ? colors.text.primary : colors.text.muted), textAlign: 'center', marginTop: Spacing.tight }} numberOfLines={2}>
                             {stage.name}
                           </Text>
                         </TouchableOpacity>
@@ -238,9 +238,9 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                   if (activeIdx === -1) return null;
                   const activeStageName = batch.stages[activeIdx].name;
                   return (
-                    <View style={{ marginTop: 10, flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
+                    <View style={{ marginTop: Spacing.snug, flexDirection: 'row', gap: Spacing.tight, flexWrap: 'wrap' }}>
                       <TouchableOpacity
-                        style={{ flex: 2, minWidth: 140, minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10, borderRadius: Radius.sm, backgroundColor: colors.success }}
+                        style={{ flex: 2, minWidth: 140, minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.tight, paddingVertical: Spacing.snug, borderRadius: Radius.sm, backgroundColor: colors.success }}
                         onPress={() => onAdvanceStage(batch._id, activeIdx)}
                       >
                         <Ionicons name="checkmark-circle-outline" size={16} color={colors.onPrimary} />
@@ -249,14 +249,14 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                         </Text>
                       </TouchableOpacity>
                       <TouchableOpacity
-                        style={{ flex: 1, minWidth: 70, minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.xs, paddingVertical: 10, borderRadius: Radius.sm, backgroundColor: colors.warning + '20', borderWidth: 1, borderColor: colors.warning }}
+                        style={{ flex: 1, minWidth: 70, minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.xs, paddingVertical: Spacing.snug, borderRadius: Radius.sm, backgroundColor: colors.warning + '20', borderWidth: 1, borderColor: colors.warning }}
                         onPress={() => onSkipStage(batch._id, activeIdx)}
                       >
                         <Ionicons name="play-forward-outline" size={14} color={colors.warning} />
                         <Text style={{ ...Typography.bodySm, color: colors.warning, fontWeight: '600' }}>Skip</Text>
                       </TouchableOpacity>
                       <TouchableOpacity
-                        style={{ flex: 1, minWidth: 70, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.xs, paddingVertical: 10, borderRadius: Radius.sm, backgroundColor: colors.danger + '20', borderWidth: 1, borderColor: colors.danger }}
+                        style={{ flex: 1, minWidth: 70, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.xs, paddingVertical: Spacing.snug, borderRadius: Radius.sm, backgroundColor: colors.danger + '20', borderWidth: 1, borderColor: colors.danger }}
                         onPress={() => onFailStage(batch._id, activeIdx)}
                       >
                         <Ionicons name="close-circle-outline" size={14} color={colors.danger} />
@@ -270,7 +270,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
 
             {/* Collapsible Details Toggle (Consumed Raw Materials & Stage Logs) */}
             <TouchableOpacity
-              style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 6, borderTopWidth: 1, borderTopColor: colors.border, marginTop: 6 }}
+              style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: Spacing.tight, borderTopWidth: 1, borderTopColor: colors.border, marginTop: Spacing.tight }}
               onPress={() => toggleBatchExpanded(batch._id)}
             >
               <Text style={{ ...Typography.caption, color: colors.primary }}>
@@ -281,7 +281,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
 
             {/* Collapsible Drawer Body */}
             {expandedBatchIds[batch._id] && (
-              <View style={{ backgroundColor: colors.bg.secondary, padding: 10, borderRadius: Radius.sm, marginTop: Spacing.xs, gap: Spacing.sm }}>
+              <View style={{ backgroundColor: colors.bg.secondary, padding: Spacing.snug, borderRadius: Radius.sm, marginTop: Spacing.xs, gap: Spacing.sm }}>
                 {batch.stages.some((s: any) => s.status === 'completed' || s.status === 'skipped') && (
                   <View style={{ gap: Spacing.xs }}>
                     <Text style={{ ...Typography.caption, color: colors.text.primary }}>Operator Audit Log:</Text>
@@ -314,7 +314,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                 {batch.qcParameters && (
                   <View style={{ gap: Spacing.xs, marginTop: Spacing.xs, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.sm }}>
                     <Text style={{ ...Typography.caption, color: colors.text.primary }}> QC Testing Parameters Log:</Text>
-                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: Spacing.xs }}>
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.snug, marginTop: Spacing.xs }}>
                       {batch.qcParameters.organoleptic ? (
                         <View style={{ minWidth: 120, flex: 1 }}><Text style={{ ...Typography.eyebrow, color: colors.text.secondary }}>Organoleptic: <Text style={{ color: colors.text.primary, fontWeight: '600' }}>{batch.qcParameters.organoleptic}</Text></Text></View>
                       ) : null}
@@ -344,14 +344,14 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                 )}
 
                 {/* Supporting Documents Vault */}
-                <View style={{ gap: 6, marginTop: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.sm }}>
+                <View style={{ gap: Spacing.tight, marginTop: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.sm }}>
                   <Text style={{ ...Typography.caption, color: colors.text.primary }}> Supporting Documents & Certification:</Text>
 
                   {batch.supportingDocuments && batch.supportingDocuments.length > 0 ? (
-                    <View style={{ gap: Spacing.xs, marginTop: 2 }}>
+                    <View style={{ gap: Spacing.xs, marginTop: Spacing.xxs }}>
                       {batch.supportingDocuments.map((doc: any, docIdx: number) => (
-                        <View key={docIdx} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.bg.primary, paddingHorizontal: Spacing.sm, paddingVertical: 6, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border }}>
-                          <TouchableOpacity onPress={() => Platform.OS === 'web' ? window.open(doc.url, '_blank') : Linking.openURL(doc.url).catch(() => showToast('Unable to open the batch document.', 'error'))} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1, marginRight: Spacing.sm }}>
+                        <View key={docIdx} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.bg.primary, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.tight, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border }}>
+                          <TouchableOpacity onPress={() => Platform.OS === 'web' ? window.open(doc.url, '_blank') : Linking.openURL(doc.url).catch(() => showToast('Unable to open the batch document.', 'error'))} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, flex: 1, marginRight: Spacing.sm }}>
                             <Ionicons name="document-attach-outline" size={13} color={colors.primary} />
                             <Text style={{ ...Typography.eyebrow, color: colors.text.primary, fontWeight: '600' }} numberOfLines={1}>{doc.name}</Text>
                           </TouchableOpacity>
@@ -369,15 +369,15 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
             )}
 
             {isFinished && !!batch.qcNotes && (
-              <View style={[styles.qcBox, { marginTop: 6, marginBottom: Spacing.xs }]}>
+              <View style={[styles.qcBox, { marginTop: Spacing.tight, marginBottom: Spacing.xs }]}>
                 <Text style={styles.qcBoxText}>QC Note: {batch.qcNotes}</Text>
               </View>
             )}
 
             {/* Action Controls */}
             {isQcHold && (
-              <View style={{ marginTop: 10, padding: 10, borderRadius: Radius.sm, backgroundColor: colors.danger + '12', borderWidth: 1, borderColor: colors.danger, marginBottom: Spacing.sm }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: Spacing.xs }}>
+              <View style={{ marginTop: Spacing.snug, padding: Spacing.snug, borderRadius: Radius.sm, backgroundColor: colors.danger + '12', borderWidth: 1, borderColor: colors.danger, marginBottom: Spacing.sm }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, marginBottom: Spacing.xs }}>
                   <Ionicons name="alert-circle-outline" size={15} color={colors.danger} />
                   <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.danger }}>QC FAILURE — DEVIATION / CAPA HOLD</Text>
                 </View>
@@ -385,11 +385,11 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
               </View>
             )}
             {/* Action Controls Row */}
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 12, flexWrap: 'wrap', gap: 10 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: Spacing.compact, flexWrap: 'wrap', gap: Spacing.snug }}>
               {/* Left Side: Report & Genealogy Actions */}
               <View style={{ flexDirection: 'row', gap: Spacing.sm }}>
                 <TouchableOpacity
-                  style={[styles.outlineBtn, { paddingVertical: 6, paddingHorizontal: 12, borderColor: colors.primary }]}
+                  style={[styles.outlineBtn, { paddingVertical: Spacing.tight, paddingHorizontal: Spacing.compact, borderColor: colors.primary }]}
                   onPress={() => onOpenCockpit(batch._id)}
                   accessibilityRole="button"
                   accessibilityLabel={`Open lifecycle evidence for batch ${batch.batchNo}`}
@@ -400,7 +400,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                 {(isFinished || isQcHold) && (
                   <>
                     <TouchableOpacity
-                      style={[styles.outlineBtn, { paddingVertical: 6, paddingHorizontal: 12 }]}
+                      style={[styles.outlineBtn, { paddingVertical: Spacing.tight, paddingHorizontal: Spacing.compact }]}
                       onPress={() => onOpenBMR(batch._id)}
                     >
                       <Ionicons name="document-text-outline" size={15} color={colors.primary} />
@@ -413,7 +413,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                     {onOpenCoA && (
                       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                         <TouchableOpacity
-                          style={[styles.outlineBtn, { paddingVertical: 6, paddingHorizontal: 12, borderColor: colors.success }]}
+                          style={[styles.outlineBtn, { paddingVertical: Spacing.tight, paddingHorizontal: Spacing.compact, borderColor: colors.success }]}
                           onPress={() => onOpenCoA(batch._id)}
                         >
                           <Ionicons name="ribbon-outline" size={15} color={colors.success} />
@@ -430,14 +430,14 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                 {!isCancelled && (
                   <>
                     <TouchableOpacity
-                      style={[styles.outlineBtn, { paddingVertical: 6, paddingHorizontal: 12, borderColor: colors.primary }]}
+                      style={[styles.outlineBtn, { paddingVertical: Spacing.tight, paddingHorizontal: Spacing.compact, borderColor: colors.primary }]}
                       onPress={() => onTraceBatch(batch.batchNo)}
                     >
                       <Ionicons name="list-outline" size={15} color={colors.primary} />
                       <Text style={[styles.outlineBtnText, { color: colors.primary }]}>Stock Trace & Genealogy</Text>
                     </TouchableOpacity>
                     <TouchableOpacity
-                      style={[styles.outlineBtn, { paddingVertical: 6, paddingHorizontal: 12, borderColor: colors.success }]}
+                      style={[styles.outlineBtn, { paddingVertical: Spacing.tight, paddingHorizontal: Spacing.compact, borderColor: colors.success }]}
                       onPress={() => onUploadBatchDoc(batch._id)}
                     >
                       <Ionicons name="cloud-upload-outline" size={15} color={colors.success} />
@@ -477,7 +477,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                 {batch.releasedBy && <>
                   <StatusPill label="Market released" tone="success" />
                   <TouchableOpacity
-                    style={[styles.outlineBtn, { paddingVertical: 6, paddingHorizontal: 12, borderColor: colors.success }]}
+                    style={[styles.outlineBtn, { paddingVertical: Spacing.tight, paddingHorizontal: Spacing.compact, borderColor: colors.success }]}
                     onPress={() => router.push({ pathname: '/pack-serialisation', params: { batchId: batch._id } })}
                   >
                     <Ionicons name="qr-code-outline" size={15} color={colors.success} />

@@ -98,7 +98,7 @@ const TopHeader = memo(function TopHeader({ user, isOnline, logout, toggleSideba
         )}
 
         {isDesktop && pageName ? (
-          <View style={{ paddingHorizontal: 20 }}>
+          <View style={{ paddingHorizontal: Spacing.comfortable }}>
             <WorkspaceSwitcher />
           </View>
         ) : null}
@@ -673,7 +673,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     height: 64,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: Spacing.snug,
     paddingHorizontal: Spacing.md,
     backgroundColor: colors.bg.secondary,
     borderBottomWidth: 1,
@@ -707,7 +707,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   headerBrand: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: Spacing.snug,
   },
   logoIconBg: {
     width: 32,
@@ -725,7 +725,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   headerControls: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: Spacing.snug,
   },
   headerDivider: {
     width: 1,
@@ -737,7 +737,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     minWidth: 44,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: Spacing.snug,
   },
   headerAvatar: {
     width: 34,
@@ -752,7 +752,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   headerUserInfo: {
     justifyContent: 'center',
   },
-  headerUserName: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: 2 },
+  headerUserName: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.xxs },
   roleBadge: {
     alignSelf: 'flex-start',
     paddingVertical: 1,
@@ -781,13 +781,13 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     height: 6,
     borderRadius: Radius.xs,
   },
-  badgeText: { ...Typography.caption, marginLeft: 6 },
+  badgeText: { ...Typography.caption, marginLeft: Spacing.tight },
   logoutBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 7,
+    gap: Spacing.tight,
+    paddingHorizontal: Spacing.snug,
+    paddingVertical: Spacing.tight,
     backgroundColor: 'transparent',
     borderRadius: Radius.sm,
   },
@@ -795,8 +795,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   hamburgerBtn: {
     minWidth: 44,
     minHeight: ControlHeight.buttonMd,
-    padding: 10,
-    marginRight: 2,
+    padding: Spacing.snug,
+    marginRight: Spacing.xxs,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -804,7 +804,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: colors.bg.secondary,
     borderTopColor: colors.border,
     borderTopWidth: 1,
-    paddingTop: 6,
+    paddingTop: Spacing.tight,
     flexDirection: 'row',
     alignItems: 'stretch',
     ...Shadows.header,
@@ -814,31 +814,31 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     minHeight: ControlHeight.buttonMd,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 2,
+    gap: Spacing.xxs,
   },
   mobileTabLabel: { ...Typography.eyebrow, textTransform: 'none', letterSpacing: 0.1 },
 
   // Submenu Styles
   submenuContainer: {
-    paddingLeft: 12,
-    marginTop: 2,
+    paddingLeft: Spacing.compact,
+    marginTop: Spacing.xxs,
     marginBottom: Spacing.xs,
     borderLeftWidth: 1.5,
     borderLeftColor: colors.border,
-    marginLeft: 18,
-    gap: 2,
+    marginLeft: Spacing.md,
+    gap: Spacing.xxs,
   },
   submenuItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 6,
-    paddingHorizontal: 10,
+    paddingVertical: Spacing.tight,
+    paddingHorizontal: Spacing.snug,
     borderRadius: Radius.sm,
   },
   submenuItemActive: {
     backgroundColor: colors.primaryLight,
   },
-  submenuText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginLeft: 10 },
+  submenuText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginLeft: Spacing.snug },
   submenuTextActive: {
     color: colors.primary,
     fontWeight: '600',
@@ -863,14 +863,14 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     flexDirection: 'column',
     backgroundColor: colors.bg.primary,
     ...Shadows.modal,
-    paddingTop: 10,
+    paddingTop: Spacing.snug,
   },
   drawerHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: Spacing.lg,
-    paddingVertical: 14,
+    paddingVertical: Spacing.airy,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
@@ -878,7 +878,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   drawerCloseBtn: {
     minWidth: 44,
     minHeight: ControlHeight.buttonMd,
-    padding: 10,
+    padding: Spacing.snug,
     alignItems: 'center',
     justifyContent: 'center',
   },

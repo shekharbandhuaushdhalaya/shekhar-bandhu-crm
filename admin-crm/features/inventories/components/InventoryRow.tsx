@@ -52,7 +52,7 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
           </View>
 
           {isLowStock && (
-            <View style={{ backgroundColor: colors.warning + '20', borderColor: colors.warning + '60', borderWidth: 1, paddingHorizontal: 6, paddingVertical: Spacing.xs, borderRadius: Radius.xs, marginTop: Spacing.sm, alignSelf: 'flex-start' }}>
+            <View style={{ backgroundColor: colors.warning + '20', borderColor: colors.warning + '60', borderWidth: 1, paddingHorizontal: Spacing.tight, paddingVertical: Spacing.xs, borderRadius: Radius.xs, marginTop: Spacing.sm, alignSelf: 'flex-start' }}>
               <Text style={{ ...Typography.eyebrow, color: colors.warning }}>
                  LOW STOCK ({item.totalBoxes}/{minReorderVal})
               </Text>
@@ -65,14 +65,14 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
             {item.vendorDetails.map((vd: any, idx: number) => (
               <View key={idx} style={{ marginBottom: Spacing.md, paddingBottom: Spacing.md, borderBottomWidth: idx === item.vendorDetails.length - 1 ? 0 : 1, borderBottomColor: colors.border }}>
                 <Text style={{ ...Typography.bodySm, fontWeight: '600' }}>{formatVendorDisplay(vd.vendorName)}</Text>
-                <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, marginTop: 2 }}>
+                <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, marginTop: Spacing.xxs }}>
                   Batch: {vd.batchNo || 'N/A'} • Exp: {vd.expiryDate ? formatDate(vd.expiryDate, 'monthYear') : 'N/A'}
                 </Text>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: Spacing.xs }}>
                   <Text style={{ ...Typography.caption, color: colors.success }}>MRP: ₹{vd.mrp}</Text>
                   <Text style={{ ...Typography.caption }}>Stock: {vd.qtyBoxes} Box</Text>
                 </View>
-                <View style={{ flexDirection: 'row', gap: 6, marginTop: Spacing.sm }}>
+                <View style={{ flexDirection: 'row', gap: Spacing.tight, marginTop: Spacing.sm }}>
                   <TouchableOpacity style={[styles.btnSmall, { backgroundColor: colors.primary, flex: 1 }]} onPress={() => onAdjustStock(vd)}>
                     <Ionicons name="create-outline" size={14} color={colors.onPrimary} />
                     <Text style={{ ...Typography.eyebrow, color: colors.onPrimary, fontWeight: '600', textAlign: 'center' }}>Adjust</Text>
@@ -118,10 +118,10 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
 
         <View style={[styles.tableCellContainer, { flex: 2.5 }]}>
           <Text style={styles.primaryText}>{getDisplayName(item)}</Text>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginTop: 2 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, flexWrap: 'wrap', marginTop: Spacing.xxs }}>
             <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>HSN: {item.hsnCode}</Text>
             {isLowStock && (
-              <View style={{ backgroundColor: colors.warning + '20', borderColor: colors.warning + '60', borderWidth: 1, paddingHorizontal: 6, paddingVertical: 1, borderRadius: Radius.xs }}>
+              <View style={{ backgroundColor: colors.warning + '20', borderColor: colors.warning + '60', borderWidth: 1, paddingHorizontal: Spacing.tight, paddingVertical: 1, borderRadius: Radius.xs }}>
                 <Text style={{ ...Typography.eyebrow, color: colors.warning }}>
                    LOW STOCK ({item.totalBoxes}/{minReorderVal})
                 </Text>
@@ -136,10 +136,10 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
           </Text>
         </View>
 
-        <View style={[styles.tableCellContainer, { flex: 2.2, flexDirection: 'row', flexWrap: 'wrap', gap: 6 }]}>
+        <View style={[styles.tableCellContainer, { flex: 2.2, flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.tight }]}>
           {isConsolidated ? (
             item.warehouses.map((w: any, idx: number) => (
-              <View key={idx} style={[styles.warehouseBadge, { flexDirection: 'row', alignItems: 'center', paddingVertical: 2 }]}>
+              <View key={idx} style={[styles.warehouseBadge, { flexDirection: 'row', alignItems: 'center', paddingVertical: Spacing.xxs }]}>
                 <Text style={styles.warehouseBadgeText}>
                   {w.warehouseName}: 
                 </Text>
@@ -161,7 +161,7 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
             packing={item.vendorDetails[0]?.packing || 1} 
             textStyle={{ ...Typography.bodySm, fontWeight: '600' }} 
           />
-          <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: 2 }}>
+          <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xxs }}>
             across {item.vendorDetails.length} batch{item.vendorDetails.length !== 1 ? 'es' : ''}
           </Text>
         </View>
@@ -173,7 +173,7 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
             <View style={styles.expandedBreakdownRow}>
               <View style={{ width: 40 }} />
               <Pressable
-                style={{ flex: 2.5, paddingLeft: 10 }}
+                style={{ flex: 2.5, paddingLeft: Spacing.snug }}
                 onPress={() => onShowLedger({ id: item.productId, name: getDisplayName(item), vendorId: '' })}
               >
                 <Text style={styles.breakdownVendorText}>↳ No Stock History</Text>
@@ -205,18 +205,18 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
                 <View style={{ width: 40 }} />
 
                 <Pressable
-                  style={{ flex: 2.5, paddingLeft: 10 }}
+                  style={{ flex: 2.5, paddingLeft: Spacing.snug }}
                   onPress={() => onShowLedger({ id: item.productId, name: `${getDisplayName(item)} (${vd.vendorName})`, packing: vd.packing, vendorId: vd.vendorId })}
                 >
                   <Text style={styles.breakdownVendorText}>↳ {formatVendorDisplay(vd.vendorName)}</Text>
                   <Text style={styles.breakdownPackingText}>Packing: {vd.packing} Pcs/Box</Text>
                   {vd.batchNo ? (
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginTop: 2 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, flexWrap: 'wrap', marginTop: Spacing.xxs }}>
                       <Text style={[styles.breakdownPackingText, { color: colors.warning, fontWeight: '600' }]}>
                         Batch: {vd.batchNo}
                       </Text>
                       {vd.manufacturingUnitName ? (
-                        <View style={{ backgroundColor: colors.primary + '15', paddingHorizontal: 6, paddingVertical: 1, borderRadius: Radius.xs }}>
+                        <View style={{ backgroundColor: colors.primary + '15', paddingHorizontal: Spacing.tight, paddingVertical: 1, borderRadius: Radius.xs }}>
                           <Text style={{ ...Typography.eyebrow, color: colors.primary }}>
                              {vd.manufacturingUnitName}
                           </Text>
@@ -239,7 +239,7 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
                       : daysLeft <= 90 ? ` (${daysLeft}d)`
                       : '';
                     return (
-                      <Text style={{ ...Typography.eyebrow, color: expiryColor, marginTop: 2, fontWeight: daysLeft !== null && daysLeft <= 30 ? '700' : '400' }}>
+                      <Text style={{ ...Typography.eyebrow, color: expiryColor, marginTop: Spacing.xxs, fontWeight: daysLeft !== null && daysLeft <= 30 ? '700' : '400' }}>
                         {vd.mfgDate ? `Mfg: ${formatDate(vd.mfgDate)}` : ''}
                         {vd.mfgDate && vd.expiryDate ? ' | ' : ''}
                         {vd.expiryDate ? `Exp: ${formatDate(vd.expiryDate)}${expiryLabel}` : ''}
@@ -250,10 +250,10 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
 
                 <View style={{ flex: 1.8 }} />
 
-                <View style={{ flex: 2.2, flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'flex-start', alignItems: 'center' }}>
+                <View style={{ flex: 2.2, flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.tight, justifyContent: 'flex-start', alignItems: 'center' }}>
                   {isConsolidated ? (
                     vd.warehouses.map((w: any, wIdx: number) => (
-                      <View key={wIdx} style={[styles.warehouseBadge, { backgroundColor: colors.primary + '08', borderColor: colors.primary + '20', flexDirection: 'row', alignItems: 'center', paddingVertical: 2 }]}>
+                      <View key={wIdx} style={[styles.warehouseBadge, { backgroundColor: colors.primary + '08', borderColor: colors.primary + '20', flexDirection: 'row', alignItems: 'center', paddingVertical: Spacing.xxs }]}>
                         <Text style={[styles.warehouseBadgeText, { color: colors.primary }]}>
                           {w.warehouseName}: 
                         </Text>

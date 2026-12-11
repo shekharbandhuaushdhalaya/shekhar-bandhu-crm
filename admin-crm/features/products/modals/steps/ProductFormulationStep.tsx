@@ -58,7 +58,7 @@ bomDefaultJobWorkMode, bomDefaultJobWorkerId, bomDefaultPackagingMode, bomDefaul
 }: Props) {
   return (
   <>
-    <View style={[styles.formSectionHeader, { marginTop: 24 }]}><Text style={styles.formSectionTitle}>Recipe Formulation & Process Stages</Text></View>
+    <View style={[styles.formSectionHeader, { marginTop: Spacing.loose }]}><Text style={styles.formSectionTitle}>Recipe Formulation & Process Stages</Text></View>
 
     <View style={styles.formGroup}>
       <Text style={styles.formLabel}>Overhead Cost per Batch Run (₹)</Text>
@@ -75,18 +75,18 @@ bomDefaultJobWorkMode, bomDefaultJobWorkerId, bomDefaultPackagingMode, bomDefaul
       </View>
     </View>
 
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginVertical: 12 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginVertical: Spacing.compact }}>
       <Text style={styles.formLabel}>Formulation Status</Text>
-      <View style={{ flexDirection: 'row', gap: 6 }}>
+      <View style={{ flexDirection: 'row', gap: Spacing.tight }}>
 <TouchableOpacity
   onPress={() => setBomIsActive(true)}
-  style={{ paddingHorizontal: 12, paddingVertical: 5, borderRadius: Radius.sm, backgroundColor: bomIsActive ? colors.success : colors.bg.secondary, borderWidth: 1, borderColor: bomIsActive ? colors.success : colors.border }}
+  style={{ paddingHorizontal: Spacing.compact, paddingVertical: 5, borderRadius: Radius.sm, backgroundColor: bomIsActive ? colors.success : colors.bg.secondary, borderWidth: 1, borderColor: bomIsActive ? colors.success : colors.border }}
 >
   <Text style={{ ...Typography.caption, color: bomIsActive ? colors.onPrimary : colors.text.secondary }}>Active</Text>
 </TouchableOpacity>
 <TouchableOpacity
   onPress={() => setBomIsActive(false)}
-  style={{ paddingHorizontal: 12, paddingVertical: 5, borderRadius: Radius.sm, backgroundColor: !bomIsActive ? colors.danger : colors.bg.secondary, borderWidth: 1, borderColor: !bomIsActive ? colors.danger : colors.border }}
+  style={{ paddingHorizontal: Spacing.compact, paddingVertical: 5, borderRadius: Radius.sm, backgroundColor: !bomIsActive ? colors.danger : colors.bg.secondary, borderWidth: 1, borderColor: !bomIsActive ? colors.danger : colors.border }}
 >
   <Text style={{ ...Typography.caption, color: !bomIsActive ? colors.onPrimary : colors.text.secondary }}>Inactive</Text>
 </TouchableOpacity>
@@ -167,8 +167,8 @@ bomDefaultJobWorkMode, bomDefaultJobWorkerId, bomDefaultPackagingMode, bomDefaul
       </>
     )}
 
-    <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginTop: 20, marginBottom: Spacing.xs }}> Step 1: Manufacturing Process Stages:</Text>
-    <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, marginBottom: 10 }}>
+    <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginTop: Spacing.comfortable, marginBottom: Spacing.xs }}> Step 1: Manufacturing Process Stages:</Text>
+    <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, marginBottom: Spacing.snug }}>
       Define each stage first (e.g. Kwath, Fermentation, Filtration). Then you can assign each ingredient to the stage where it is added in Step 2.
     </Text>
     {bomStages.map((item, idx) => (
@@ -197,16 +197,16 @@ bomDefaultJobWorkMode, bomDefaultJobWorkerId, bomDefaultPackagingMode, bomDefaul
 </TouchableOpacity>
       </View>
     ))}
-    <WorkspaceButton label="Add Stage" icon="add-circle-outline" onPress={handleAddStageRow} variant="secondary" style={{ alignSelf: 'flex-start', marginBottom: 20 }} />
+    <WorkspaceButton label="Add Stage" icon="add-circle-outline" onPress={handleAddStageRow} variant="secondary" style={{ alignSelf: 'flex-start', marginBottom: Spacing.comfortable }} />
 
-    <View style={{ backgroundColor: colors.primary + '10', borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.primary + '30', padding: 12, marginBottom: 12 }}>
+    <View style={{ backgroundColor: colors.primary + '10', borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.primary + '30', padding: Spacing.compact, marginBottom: Spacing.compact }}>
       <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary, marginBottom: Spacing.xs }}>
  Formulation Standard
       </Text>
-      <Text style={{ ...Typography.caption, color: colors.text.secondary, marginBottom: 10 }}>
+      <Text style={{ ...Typography.caption, color: colors.text.secondary, marginBottom: Spacing.snug }}>
 Enter ingredient quantities for this batch size. The system scales automatically to the actual production quantity.
       </Text>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.snug, flexWrap: 'wrap' }}>
 <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary }}>1 Batch =</Text>
 <View style={[styles.formInput, { width: 140, height: 42, flexDirection: 'row', alignItems: 'center' }]}>
   <TextInput
@@ -252,7 +252,7 @@ borderColor: colors.primary + '40'
       Enter each ingredient quantity {formulaStd.label}. When a batch is launched, amounts are scaled automatically to the actual planned yield.
     </Text>
     {bomStages.filter(s => s.name.trim()).length === 0 && (
-      <View style={{ backgroundColor: colors.warning + '18', borderWidth: 1, borderColor: colors.warning + '40', borderRadius: Radius.sm, padding: 10, marginBottom: 10, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
+      <View style={{ backgroundColor: colors.warning + '18', borderWidth: 1, borderColor: colors.warning + '40', borderRadius: Radius.sm, padding: Spacing.snug, marginBottom: Spacing.snug, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
 <Ionicons name="information-circle-outline" size={16} color={colors.warning} />
 <Text style={{ ...Typography.caption, color: colors.warning, flex: 1 }}>
   Add your process stages above first — then you can assign each ingredient to its stage.
@@ -260,7 +260,7 @@ borderColor: colors.primary + '40'
       </View>
     )}
 
-    <View style={{ flexDirection: 'row', gap: Spacing.sm, paddingHorizontal: 2, marginBottom: Spacing.xs }}>
+    <View style={{ flexDirection: 'row', gap: Spacing.sm, paddingHorizontal: Spacing.xxs, marginBottom: Spacing.xs }}>
       <Text style={{ ...Typography.eyebrow, flex: 2, fontWeight: '600', color: colors.text.muted }}>Ingredient</Text>
       <Text style={{ ...Typography.eyebrow, flex: 1.2, fontWeight: '600', color: colors.text.muted }}>QTY / {formulationBasis || 1}</Text>
       {bomStages.filter(s => s.name.trim()).length > 0 && (
@@ -317,7 +317,7 @@ return [rm.name, rm.sku, rm.category, rm.botanicalName]
           {matchingMaterials.length > 0 ? matchingMaterials.map(rm => (
             <TouchableOpacity
               key={rm._id}
-              style={{ paddingHorizontal: 10, paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: colors.border }}
+              style={{ paddingHorizontal: Spacing.snug, paddingVertical: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border }}
               onPress={() => {
                 handleIngredientChange(idx, 'rawMaterialId', rm._id);
                 setIngredientSearch(prev => ({ ...prev, [idx]: rm.name }));
@@ -330,7 +330,7 @@ return [rm.name, rm.sku, rm.category, rm.botanicalName]
               <Text style={{ ...Typography.caption, color: colors.text.muted }} numberOfLines={1}>{[rm.sku, rm.category, rm.unit].filter(Boolean).join(' • ')}</Text>
             </TouchableOpacity>
           )) : (
-            <Text style={{ ...Typography.caption, color: colors.text.muted, padding: 12 }}>No matching ingredients found.</Text>
+            <Text style={{ ...Typography.caption, color: colors.text.muted, padding: Spacing.compact }}>No matching ingredients found.</Text>
           )}
         </ScrollView>
       </View>
@@ -346,7 +346,7 @@ return [rm.name, rm.sku, rm.category, rm.botanicalName]
       keyboardType="numeric"
     />
     {rmUnit ? (
-      <Text style={{ ...Typography.caption, color: colors.primary, marginRight: 6, fontWeight: '600', minWidth: 24, textAlign: 'right' }}>{rmUnit}</Text>
+      <Text style={{ ...Typography.caption, color: colors.primary, marginRight: Spacing.tight, fontWeight: '600', minWidth: 24, textAlign: 'right' }}>{rmUnit}</Text>
     ) : (() => {
       const val = parseFloat(item.qtyRequired) || 0;
       const pct = (val * 100).toFixed(1);
@@ -391,7 +391,7 @@ return [rm.name, rm.sku, rm.category, rm.botanicalName]
     <WorkspaceButton label="Add Formulation Raw Material" icon="add-circle-outline" onPress={() => handleAddIngredientRow('formulation')} variant="secondary" style={{ alignSelf: 'flex-start', marginBottom: Spacing.md }} />
 
     <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginTop: Spacing.md, marginBottom: Spacing.xs }}> Packaging Materials per Size Variant (Per-Unit Pcs):</Text>
-    <Text style={{ ...Typography.caption, color: colors.text.secondary, marginBottom: 12 }}>
+    <Text style={{ ...Typography.caption, color: colors.text.secondary, marginBottom: Spacing.compact }}>
       Define container, cap, label, or boxes required for each specific size variant of this formulation.
     </Text>
 
@@ -401,7 +401,7 @@ return [rm.name, rm.sku, rm.category, rm.botanicalName]
       const packagingMaterials = materials.filter(rm => rm.category === 'Packaging' || rm.category === 'General');
 
       return (
-<View key={`var-pkg-${vIdx}`} style={{ marginBottom: 18, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 0, backgroundColor: 'transparent' }}>
+<View key={`var-pkg-${vIdx}`} style={{ marginBottom: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 0, backgroundColor: 'transparent' }}>
   <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary, marginBottom: Spacing.sm }}>
     Size Variant: {sizeDisplay}
   </Text>
@@ -439,7 +439,7 @@ return [rm.name, rm.sku, rm.category, rm.botanicalName]
           onChangeText={(val) => handleVariantPackagingChange(vIdx, pIdx, 'qtyRequired', val)}
           keyboardType="numeric"
         />
-        <Text style={{ ...Typography.eyebrow, color: colors.primary, marginRight: 6, fontWeight: '600' }}>Pcs/unit</Text>
+        <Text style={{ ...Typography.eyebrow, color: colors.primary, marginRight: Spacing.tight, fontWeight: '600' }}>Pcs/unit</Text>
       </View>
       {bomStages.filter(s => s.name.trim()).length > 0 && (
         <View style={[styles.formInput, { flex: 1.2, height: 42 }]}>
@@ -476,7 +476,7 @@ return [rm.name, rm.sku, rm.category, rm.botanicalName]
       );
     })}
 
-    <View style={[styles.formGroup, { marginTop: 12 }]}>
+    <View style={[styles.formGroup, { marginTop: Spacing.compact }]}>
       <Text style={styles.formLabel}>Manufacturing SOP & Operational Notes</Text>
       <View style={[styles.formInput, { height: 90, alignItems: 'flex-start', paddingTop: Spacing.sm }]}>
 <TextInput

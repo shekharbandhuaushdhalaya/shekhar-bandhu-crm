@@ -69,7 +69,7 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
       <ScrollView contentContainerStyle={{ padding: Spacing.lg }}>
           {/* Image Gallery */}
           <View style={{ marginBottom: Spacing.lg }}>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ flexDirection: 'row', gap: 10, alignSelf: 'center', paddingVertical: 5 }}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ flexDirection: 'row', gap: Spacing.snug, alignSelf: 'center', paddingVertical: 5 }}>
               {product.image ? (
                 product.image.split(',').map((img, idx) => (
                   <View key={idx} style={{ width: 120, height: 120, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, overflow: 'hidden', backgroundColor: colors.bg.secondary }}>
@@ -232,7 +232,7 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
             ) : null}
           </View>
 
-          <View style={{ marginTop: 20 }}>
+          <View style={{ marginTop: Spacing.comfortable }}>
             <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.sm }}>Available Sizes & Pricing:</Text>
             <View style={{ borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' }}>
               <View style={{ flexDirection: 'row', backgroundColor: colors.bg.secondary, padding: Spacing.sm }}>
@@ -254,7 +254,7 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
             </View>
           </View>
 
-          <View style={{ flexDirection: 'row', gap: 12, marginTop: 24, marginBottom: Spacing.md, flexWrap: 'wrap' }}>
+          <View style={{ flexDirection: 'row', gap: Spacing.compact, marginTop: Spacing.loose, marginBottom: Spacing.md, flexWrap: 'wrap' }}>
             {!product.parentId && perm.can('product:editPricing') && (
               <TouchableOpacity style={[styles.editBtn, { backgroundColor: colors.info }]} onPress={() => onAddSizeVariant(product._id)}>
                 <Ionicons name="git-branch-outline" size={16} color={colors.onPrimary} />

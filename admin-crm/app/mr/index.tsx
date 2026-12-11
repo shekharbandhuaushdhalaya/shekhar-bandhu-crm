@@ -238,7 +238,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   attendanceLabel: { ...Typography.bodySm, fontWeight: '700', color: colors.primary },
   screen: { flex: 1, backgroundColor: colors.bg.primary },
   content: { padding: Spacing.lg, gap: Spacing.md, paddingBottom: Spacing.xl },
-  greeting: { gap: 2 },
+  greeting: { gap: Spacing.xxs },
   hello: { ...Typography.h1, color: colors.text.primary },
   sub: { ...Typography.bodySm, color: colors.text.secondary },
   metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },

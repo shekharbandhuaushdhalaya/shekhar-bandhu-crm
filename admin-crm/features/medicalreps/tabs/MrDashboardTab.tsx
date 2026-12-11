@@ -37,7 +37,7 @@ activityErrors, dashboard, dateRange, loadDashboard, onRefresh, refreshing, setD
         {activityErrors.dashboard ? <WorkspaceError message={activityErrors.dashboard} onRetry={loadDashboard} /> : null}
         {/* Hero Filter Controls */}
         <View style={styles.heroFilterBar}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight }}>
             <Ionicons name="calendar-outline" size={16} color={colors.primary} />
             <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>Performance Window:</Text>
           </View>
@@ -143,7 +143,7 @@ activityErrors, dashboard, dateRange, loadDashboard, onRefresh, refreshing, setD
                   </View>
 
                   {/* Target Achievement Progress Bar */}
-                  <View style={{ marginTop: 12, marginBottom: 12 }}>
+                  <View style={{ marginTop: Spacing.compact, marginBottom: Spacing.compact }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: Spacing.xs }}>
                       <Text style={{ ...Typography.caption, color: colors.text.muted }}>Monthly target progress</Text>
                       <Text style={{ ...Typography.caption, color: colors.primary }}>{targetAchievement === null ? 'Not configured' : `${targetAchievement}% Achieved`}</Text>

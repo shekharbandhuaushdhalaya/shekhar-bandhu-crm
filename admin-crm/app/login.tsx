@@ -185,7 +185,7 @@ export default function LoginScreen() {
                   backgroundColor: '#ffffff',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  marginBottom: 30,
+                  marginBottom: Spacing.lg,
                   ...Shadows.card, 
                   borderWidth: 3,
                   borderColor: 'rgba(255, 255, 255, 0.4)'
@@ -196,13 +196,13 @@ export default function LoginScreen() {
                     resizeMode="contain"
                   />
                 </View>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: Spacing.sm }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.snug, marginBottom: Spacing.sm }}>
                   <Ionicons name={theme.icon as any} size={24} color={colors.warning} />
                   <Text style={styles.artTitle}>{theme.title}</Text>
                 </View>
                 <Text style={styles.artSubtitle}>{theme.subtitle}</Text>
                 <View style={styles.artDivider} />
-                <Text style={{ ...Typography.h3, fontFamily: 'NotoSansDevanagari_400', fontWeight: '600', color: colors.warning, fontStyle: 'italic', marginBottom: 12 }}>
+                <Text style={{ ...Typography.h3, fontFamily: 'NotoSansDevanagari_400', fontWeight: '600', color: colors.warning, fontStyle: 'italic', marginBottom: Spacing.compact }}>
                   {theme.quote}
                 </Text>
                 <Text style={styles.artDescription}>
@@ -242,7 +242,7 @@ export default function LoginScreen() {
                 </View>
               )}
               {recoveryNotice && recoveryStep === 'login' ? (
-                <Text style={{ ...Typography.bodySm, color: colors.success, marginBottom: 12, textAlign: 'center' }}>{recoveryNotice}</Text>
+                <Text style={{ ...Typography.bodySm, color: colors.success, marginBottom: Spacing.compact, textAlign: 'center' }}>{recoveryNotice}</Text>
               ) : null}
 
               {!mfaStep && recoveryStep === 'login' ? (
@@ -296,7 +296,7 @@ export default function LoginScreen() {
                     ) : (
                       <>
                         <Text style={styles.loginBtnText}>Sign In</Text>
-                        <Ionicons name="arrow-forward" size={16} color="#ffffff" style={{ marginLeft: 6 }} />
+                        <Ionicons name="arrow-forward" size={16} color="#ffffff" style={{ marginLeft: Spacing.tight }} />
                       </>
                     )}
                   </TouchableOpacity>
@@ -307,8 +307,8 @@ export default function LoginScreen() {
               ) : mfaStep ? (
                 <>
                   {/* MFA Step 2 — TOTP entry */}
-                  <View style={{ alignItems: 'center', marginBottom: 20 }}>
-                    <View style={{ width: 60, height: 60, borderRadius: 30, backgroundColor: colors.primary + '18', alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}>
+                  <View style={{ alignItems: 'center', marginBottom: Spacing.comfortable }}>
+                    <View style={{ width: 60, height: 60, borderRadius: 30, backgroundColor: colors.primary + '18', alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.compact }}>
                       <Ionicons name="shield-checkmark-outline" size={30} color={colors.primary} />
                     </View>
                     <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.xs }}>Two-Factor Authentication</Text>
@@ -343,7 +343,7 @@ export default function LoginScreen() {
                     ) : (
                       <>
                         <Text style={styles.loginBtnText}>Verify & Sign In</Text>
-                        <Ionicons name="shield-checkmark" size={16} color="#ffffff" style={{ marginLeft: 6 }} />
+                        <Ionicons name="shield-checkmark" size={16} color="#ffffff" style={{ marginLeft: Spacing.tight }} />
                       </>
                     )}
                   </TouchableOpacity>
@@ -359,7 +359,7 @@ export default function LoginScreen() {
                   <FormField label="Email Address" style={styles.formGroup}>
                     <TextInput accessibilityLabel="Email Address" style={styles.input} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} placeholder="Enter your email address" />
                   </FormField>
-                  {recoveryNotice ? <Text style={{ ...Typography.bodySm, color: colors.success, marginBottom: 12, textAlign: 'center' }}>{recoveryNotice}</Text> : null}
+                  {recoveryNotice ? <Text style={{ ...Typography.bodySm, color: colors.success, marginBottom: Spacing.compact, textAlign: 'center' }}>{recoveryNotice}</Text> : null}
                   {recoveryStep === 'request' ? (
                     <TouchableOpacity style={styles.loginBtn} onPress={handleRequestPasswordReset} disabled={loading}>
                       {loading ? <ActivityIndicator color="#ffffff" /> : <Text style={styles.loginBtnText}>Send reset code</Text>}
@@ -418,7 +418,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   artOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.25)',
-    padding: 50,
+    padding: Spacing.xxl,
     justifyContent: 'space-between',
   },
   decoCircle1: {
@@ -440,7 +440,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.05)',
   },
   artContent: {
-    marginTop: 60,
+    marginTop: Spacing.xxl,
     maxWidth: 440,
   },
   artTitle: { ...Typography.display, fontFamily: 'NotoSansDevanagari_700', fontWeight: '600', color: '#ffffff' },
@@ -449,7 +449,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     width: 50,
     height: 3,
     backgroundColor: '#ffffff',
-    marginVertical: 20,
+    marginVertical: Spacing.comfortable,
     borderRadius: Radius.xs,
   },
   artDescription: { ...Typography.body, fontFamily: 'NotoSansDevanagari_400', color: '#ffffff', opacity: 0.9, fontWeight: '500' },
@@ -471,15 +471,15 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   heroLogo: {
     width: 110,
     height: 70,
-    marginBottom: 6,
+    marginBottom: Spacing.tight,
   },
   mobileTitle: { ...Typography.h1, fontWeight: '600', color: colors.text.primary },
-  mobileSubtitle: { ...Typography.eyebrow, color: colors.text.secondary, marginTop: 2 },
+  mobileSubtitle: { ...Typography.eyebrow, color: colors.text.secondary, marginTop: Spacing.xxs },
   card: {
     backgroundColor: colors.bg.card,
     borderRadius: Radius.lg,
     paddingHorizontal: Spacing.xl,
-    paddingVertical: 32,
+    paddingVertical: Spacing.wide,
     shadowColor: colors.primary,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.04,
@@ -492,7 +492,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderColor: colors.border,
   },
   greetingText: { ...Typography.h1, fontWeight: '600', color: colors.text.primary, textAlign: 'center', marginBottom: Spacing.xs },
-  welcomeSub: { ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center', marginBottom: 26 },
+  welcomeSub: { ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center', marginBottom: Spacing.loose },
   formGroup: {
     marginBottom: Spacing.lg,
   },
@@ -512,7 +512,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: colors.dangerLight,
   },
   inputIcon: {
-    marginRight: 10,
+    marginRight: Spacing.snug,
   },
   // borderWidth:0 + transparent bg opts this out of AppTextInput's own border/fill,
   // which would otherwise draw a second border inside the bordered `inputContainer`.
@@ -526,7 +526,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   textLink: {
     minHeight: 44,
     justifyContent: 'center',
-    marginTop: 14,
+    marginTop: Spacing.airy,
     alignItems: 'center',
   },
   loginBtn: {
@@ -555,5 +555,5 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     marginBottom: Spacing.lg,
   },
   errorText: { ...Typography.bodySm, color: colors.danger, fontWeight: '600', flex: 1 },
-  footerText: { ...Typography.caption, color: colors.text.muted, textAlign: 'center', marginTop: 26, fontWeight: '500' },
+  footerText: { ...Typography.caption, color: colors.text.muted, textAlign: 'center', marginTop: Spacing.loose, fontWeight: '500' },
 });

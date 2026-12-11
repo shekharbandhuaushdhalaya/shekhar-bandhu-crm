@@ -147,10 +147,10 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   statusRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
   statusTitle: { ...Typography.h3, color: colors.text.primary },
-  statusCopy: { ...Typography.bodySm, color: colors.text.secondary, marginTop: 2 },
+  statusCopy: { ...Typography.bodySm, color: colors.text.secondary, marginTop: Spacing.xxs },
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: Spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   rowTitle: { ...Typography.body, color: colors.text.primary, fontWeight: '600' },
-  rowMeta: { ...Typography.caption, color: colors.text.muted, marginTop: 2 },
+  rowMeta: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xxs },
   delta: { ...Typography.h3, minWidth: 54, textAlign: 'right' },
   error: { ...Typography.bodySm, color: colors.danger, padding: Spacing.sm },
 });

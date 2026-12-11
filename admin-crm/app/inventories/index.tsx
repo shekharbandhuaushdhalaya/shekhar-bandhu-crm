@@ -634,7 +634,7 @@ export default function InventoriesScreen() {
         </View>
 
         {/* Controls Action & Filter Bar */}
-        <View style={{ zIndex: 1100, position: 'relative', marginTop: 12, paddingHorizontal: Spacing.lg }}>
+        <View style={{ zIndex: 1100, position: 'relative', marginTop: Spacing.compact, paddingHorizontal: Spacing.lg }}>
           {(showWarehouseFilterDropdown || showVendorFilterDropdown) && (
             <Pressable
               style={[
@@ -661,12 +661,12 @@ export default function InventoriesScreen() {
               searchValue={search}
               onSearchChange={setSearch}
               renderFilters={() => (
-                <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+                <View style={{ flexDirection: 'row', gap: Spacing.snug, flexWrap: 'wrap', alignItems: 'center' }}>
                   {/* View Toggles */}
                   <View style={{ flexDirection: 'row', gap: Spacing.sm }}>
                     <TouchableOpacity
                       style={{
-                        paddingHorizontal: 12,
+                        paddingHorizontal: Spacing.compact,
                         height: 40,
                         borderRadius: Radius.md,
                         backgroundColor: (!showZero && !showDeadStock) ? colors.success + '15' : colors.bg.card,
@@ -685,7 +685,7 @@ export default function InventoriesScreen() {
 
                     <TouchableOpacity
                       style={{
-                        paddingHorizontal: 12,
+                        paddingHorizontal: Spacing.compact,
                         height: 40,
                         borderRadius: Radius.md,
                         backgroundColor: showZero ? colors.warning + '15' : colors.bg.card,
@@ -704,7 +704,7 @@ export default function InventoriesScreen() {
 
                     <TouchableOpacity
                       style={{
-                        paddingHorizontal: 12,
+                        paddingHorizontal: Spacing.compact,
                         height: 40,
                         borderRadius: Radius.md,
                         backgroundColor: showDeadStock ? colors.danger + '15' : colors.bg.card,
@@ -1020,12 +1020,12 @@ export default function InventoriesScreen() {
                     </View>
                     <View style={{ flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.xs }}>
                        {perm.can('inventory:edit') && (
-                         <TouchableOpacity onPress={() => { setAddStockInitialProductId(item.productId); setAddStockVisible(true); }} style={{ backgroundColor: colors.primary+'10', padding: 6, borderRadius: Radius.sm }}>
+                         <TouchableOpacity onPress={() => { setAddStockInitialProductId(item.productId); setAddStockVisible(true); }} style={{ backgroundColor: colors.primary+'10', padding: Spacing.tight, borderRadius: Radius.sm }}>
                            <Text style={{ ...Typography.eyebrow, color: colors.primary, fontWeight: '600' }}>+ Add Stock</Text>
                          </TouchableOpacity>
                        )}
                        {perm.can('inventory:viewValue') && (
-                         <TouchableOpacity onPress={() => { setSelectedLedgerProduct({ id: item.productId, name: getDisplayName(item) }); setLedgerVisible(true); }} style={{ backgroundColor: colors.bg.secondary, padding: 6, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border }}>
+                         <TouchableOpacity onPress={() => { setSelectedLedgerProduct({ id: item.productId, name: getDisplayName(item) }); setLedgerVisible(true); }} style={{ backgroundColor: colors.bg.secondary, padding: Spacing.tight, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border }}>
                            <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, fontWeight: '600' }}>Ledger</Text>
                          </TouchableOpacity>
                        )}
@@ -1096,12 +1096,12 @@ export default function InventoriesScreen() {
                     </View>
                     <View style={{ flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.xs }}>
                        {perm.can('inventory:edit') && (
-                         <TouchableOpacity onPress={() => { setAddStockInitialProductId(item.productId); setAddStockVisible(true); }} style={{ backgroundColor: colors.primary+'10', padding: 6, borderRadius: Radius.sm }}>
+                         <TouchableOpacity onPress={() => { setAddStockInitialProductId(item.productId); setAddStockVisible(true); }} style={{ backgroundColor: colors.primary+'10', padding: Spacing.tight, borderRadius: Radius.sm }}>
                            <Text style={{ ...Typography.eyebrow, color: colors.primary, fontWeight: '600' }}>+ Add Stock</Text>
                          </TouchableOpacity>
                        )}
                        {perm.can('inventory:viewValue') && (
-                         <TouchableOpacity onPress={() => { setSelectedLedgerProduct({ id: item.productId, name: getDisplayName(item) }); setLedgerVisible(true); }} style={{ backgroundColor: colors.bg.secondary, padding: 6, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border }}>
+                         <TouchableOpacity onPress={() => { setSelectedLedgerProduct({ id: item.productId, name: getDisplayName(item) }); setLedgerVisible(true); }} style={{ backgroundColor: colors.bg.secondary, padding: Spacing.tight, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border }}>
                            <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, fontWeight: '600' }}>Ledger</Text>
                          </TouchableOpacity>
                        )}

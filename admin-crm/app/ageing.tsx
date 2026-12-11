@@ -260,7 +260,7 @@ export default function AgeingScreen() {
               accessibilityRole="button"
               accessibilityLabel={`${option.label} receivable invoice date window`}
               accessibilityState={{ selected: dateRange === option.id }}
-              style={{ minHeight: 44, minWidth: 44, justifyContent: 'center', paddingHorizontal: 12, borderWidth: 1, borderColor: dateRange === option.id ? colors.primary : colors.border, backgroundColor: dateRange === option.id ? colors.primary : colors.bg.card, borderRadius: Radius.md }}
+              style={{ minHeight: 44, minWidth: 44, justifyContent: 'center', paddingHorizontal: Spacing.compact, borderWidth: 1, borderColor: dateRange === option.id ? colors.primary : colors.border, backgroundColor: dateRange === option.id ? colors.primary : colors.bg.card, borderRadius: Radius.md }}
             >
               <Text style={{ ...Typography.caption, color: dateRange === option.id ? colors.onPrimary : colors.text.primary, fontWeight: '600' }}>{option.label}</Text>
             </TouchableOpacity>
@@ -268,7 +268,7 @@ export default function AgeingScreen() {
           <View style={{ flex: 1 }} />
           <TouchableOpacity
             onPress={loadData}
-            style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md }}
+            style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, paddingHorizontal: Spacing.compact, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md }}
             accessibilityRole="button"
             accessibilityLabel="Refresh receivable ageing"
           >
@@ -282,7 +282,7 @@ export default function AgeingScreen() {
       </View>
 
       {/* Summary Widget — each bracket is also the drill-down control for the list below. */}
-      <View style={[styles.grid, { flexDirection: isDesktop ? 'row' : 'column', gap: 12, marginBottom: 20 }]}>
+      <View style={[styles.grid, { flexDirection: isDesktop ? 'row' : 'column', gap: Spacing.compact, marginBottom: Spacing.comfortable }]}>
         {([
           { key: 'b0_30', label: '0 - 30 Days', color: colors.success },
           { key: 'b31_60', label: '31 - 60 Days', color: colors.info },
@@ -340,7 +340,7 @@ export default function AgeingScreen() {
               <Text style={styles.customerName}>{cust.customerName}</Text>
               <Text style={{ ...Typography.caption, color: colors.text.muted }}>{cust.invoices.length} outstanding invoices</Text>
             </View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.snug }}>
               <Text style={styles.customerOutstanding}>DR. {formatNumber(Math.round(cust.totalOutstanding))}</Text>
               {cust.partyId ? (
                 <TouchableOpacity
@@ -374,7 +374,7 @@ export default function AgeingScreen() {
         <EmptyState icon="checkmark-done-circle" title="All receivables settled" message="No outstanding invoices for this filter." />
       )}
 
-      {loadingMore ? <View style={{ padding: 14, alignItems: 'center' }}><Text style={{ ...Typography.caption, color: colors.text.muted }}>Loading more customers…</Text></View> : null}
+      {loadingMore ? <View style={{ padding: Spacing.airy, alignItems: 'center' }}><Text style={{ ...Typography.caption, color: colors.text.muted }}>Loading more customers…</Text></View> : null}
 
       <CustomerLedgerModal
         customer={statementCustomer}
@@ -396,11 +396,11 @@ export default function AgeingScreen() {
       >
         <View style={{ padding: Spacing.lg }}>
             <Text style={{ ...Typography.caption, color: colors.text.muted, fontWeight: '600' }}>Customer</Text>
-            <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: 14 }}>{selectedCustomer?.customerName}</Text>
+            <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.airy }}>{selectedCustomer?.customerName}</Text>
 
-            <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: 6 }}>1. Select Customer Payment Receipt Record</Text>
+            <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.tight }}>1. Select Customer Payment Receipt Record</Text>
             {availablePayments.length > 0 ? (
-              <View style={{ gap: 6, marginBottom: Spacing.md }}>
+              <View style={{ gap: Spacing.tight, marginBottom: Spacing.md }}>
                 {availablePayments.map((p) => (
                   <TouchableOpacity 
                     key={p._id} 
@@ -411,7 +411,7 @@ export default function AgeingScreen() {
                       <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>Receipt No: {p.referenceNo || p._id.slice(-6).toUpperCase()}</Text>
                       <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.success }}>₹{formatNumber(p.amount)}</Text>
                     </View>
-                    <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: 2 }}>Received Date: {formatDate(p.date)}</Text>
+                    <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xxs }}>Received Date: {formatDate(p.date)}</Text>
                   </TouchableOpacity>
                 ))}
               </View>
@@ -421,7 +421,7 @@ export default function AgeingScreen() {
 
             {selectedPayment && (
               <>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.snug }}>
                   <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>2. Distribute Receipt Amount</Text>
                   <TouchableOpacity style={styles.autoBtn} onPress={autoDistributePayment}>
                     <Ionicons name="flash-outline" size={12} color={colors.primary} />
@@ -465,7 +465,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   statementBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: Spacing.xs,
     minHeight: 44,
     paddingHorizontal: Spacing.sm,
     borderRadius: Radius.md,
@@ -501,10 +501,10 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   refreshBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: Spacing.tight,
     paddingHorizontal: Spacing.md,
     minHeight: 44,
-    paddingVertical: 6,
+    paddingVertical: Spacing.tight,
     borderRadius: Radius.md,
     borderWidth: 1,
     borderColor: colors.primary,
@@ -517,7 +517,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   card: {
     backgroundColor: colors.bg.card,
     borderRadius: Radius.lg,
-    padding: 14,
+    padding: Spacing.airy,
     borderWidth: 1,
     borderColor: colors.border, },
   cardLabel: { ...Typography.caption, color: colors.text.muted },
@@ -532,20 +532,20 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     height: '100%',
     borderRadius: Radius.xs
   },
-  sectionTitle: { ...Typography.body, fontWeight: '600', color: colors.text.primary, marginBottom: 10 },
+  sectionTitle: { ...Typography.body, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.snug },
   customerBlock: {
     backgroundColor: colors.bg.secondary,
     borderRadius: Radius.md,
     borderWidth: 1,
     borderColor: colors.border,
-    marginBottom: 12,
+    marginBottom: Spacing.compact,
     overflow: 'hidden'
   },
   customerHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: 12,
+    padding: Spacing.compact,
     backgroundColor: colors.bg.secondary,
     borderBottomWidth: 1,
     borderBottomColor: colors.border
@@ -568,8 +568,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: 10,
-    paddingHorizontal: 12,
+    paddingVertical: Spacing.snug,
+    paddingHorizontal: Spacing.compact,
     borderBottomWidth: 1,
     borderBottomColor: colors.border + '40'
   },
@@ -578,15 +578,15 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   badge: {
     borderWidth: 1,
     borderRadius: Radius.xs,
-    paddingHorizontal: 6,
-    paddingVertical: 2
+    paddingHorizontal: Spacing.tight,
+    paddingVertical: Spacing.xxs
   },
   paymentSelectCard: {
     backgroundColor: colors.bg.secondary,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: Radius.sm,
-    padding: 10
+    padding: Spacing.snug
   },
   autoBtn: {
     flexDirection: 'row',
@@ -603,13 +603,13 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: 10,
+    paddingVertical: Spacing.snug,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
     backgroundColor: colors.bg.secondary,
-    paddingHorizontal: 10,
+    paddingHorizontal: Spacing.snug,
     borderRadius: Radius.sm,
-    marginBottom: 6
+    marginBottom: Spacing.tight
   },
   fullMatchBtn: {
     alignSelf: 'center',

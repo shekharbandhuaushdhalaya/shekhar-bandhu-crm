@@ -108,13 +108,13 @@ export default function PackSerialisationScreen() {
     }
   };
 
-  const card: any = { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: 14, marginBottom: 12, backgroundColor: colors.bg.card };
+  const card: any = { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.airy, marginBottom: Spacing.compact, backgroundColor: colors.bg.card };
 
-  if (!batchId) return <View style={{ flex: 1, padding: 24, backgroundColor: colors.bg.primary }}><Text style={{ color: colors.text.primary }}>A batch ID is required.</Text></View>;
+  if (!batchId) return <View style={{ flex: 1, padding: Spacing.loose, backgroundColor: colors.bg.primary }}><Text style={{ color: colors.text.primary }}>A batch ID is required.</Text></View>;
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.bg.primary }} contentContainerStyle={{ padding: Spacing.md, maxWidth: 1100, width: '100%', alignSelf: 'center' }}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.airy }}>
         <View style={{ flex: 1 }}>
           <Text style={{ color: colors.text.primary, fontSize: 21, fontWeight: '600' }}>Retail Pack QR Serialisation</Text>
           <Text style={{ color: colors.text.secondary, marginTop: Spacing.xs }}>Batch {data?.batchNo || '—'} · Unique verification identity for each retail unit.</Text>
@@ -122,32 +122,32 @@ export default function PackSerialisationScreen() {
         <WorkspaceButton label="Back" variant="ghost" onPress={() => router.back()} />
       </View>
       <View style={card}>
-        <Text style={{ color: colors.text.primary, fontWeight: '600', marginBottom: 6 }}>Controlled generation</Text>
-        <Text style={{ color: colors.text.secondary, lineHeight: 20, marginBottom: 12 }}>
+        <Text style={{ color: colors.text.primary, fontWeight: '600', marginBottom: Spacing.tight }}>Controlled generation</Text>
+        <Text style={{ color: colors.text.secondary, lineHeight: 20, marginBottom: Spacing.compact }}>
           Serials are created only from QC-approved, market-released inventory linked to this batch. Pack count equals boxes multiplied by units per box. Re-running generation preserves existing serial identities.
         </Text>
         <WorkspaceButton label="Generate / Reconcile Pack Serials" onPress={generate} loading={generating} disabled={loading} />
       </View>
-      {notice ? <Text style={{ color: colors.success, marginBottom: 10 }}>{notice}</Text> : null}
-      {error ? <Text accessibilityRole="alert" style={{ color: colors.danger, marginBottom: 10 }}>{error}</Text> : null}
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, flexWrap: 'wrap', gap: Spacing.sm }}>
+      {notice ? <Text style={{ color: colors.success, marginBottom: Spacing.snug }}>{notice}</Text> : null}
+      {error ? <Text accessibilityRole="alert" style={{ color: colors.danger, marginBottom: Spacing.snug }}>{error}</Text> : null}
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.snug, flexWrap: 'wrap', gap: Spacing.sm }}>
         <Text style={{ color: colors.text.primary, fontWeight: '600' }}>{data ? data.total + ' serials · page ' + page + ' of ' + data.totalPages : 'Pack labels'}</Text>
         <WorkspaceButton label="Print visible labels" variant="secondary" onPress={printLabels} loading={printing} disabled={loading || !data?.items?.length} />
       </View>
       <View style={card}>
-        <Text style={{ color: colors.text.primary, fontWeight: '600', marginBottom: 6 }}>QA serial revocation</Text>
+        <Text style={{ color: colors.text.primary, fontWeight: '600', marginBottom: Spacing.tight }}>QA serial revocation</Text>
         <Text style={{ color: colors.text.secondary, marginBottom: Spacing.sm }}>Use only for a documented QA decision. Revocation is permanent and the public scan will show the revoked status.</Text>
         <FormField label="QA revocation reason" description="Enter 10–500 characters documenting the QA decision.">
           <AppTextInput value={revokeReason} onChangeText={setRevokeReason} placeholder="Reason (10–500 characters)"
-            multiline style={{ minHeight: 64, padding: 10, textAlignVertical: 'top' }} />
+            multiline style={{ minHeight: 64, padding: Spacing.snug, textAlignVertical: 'top' }} />
         </FormField>
       </View>
-      {loading ? <ActivityIndicator color={colors.primary} style={{ marginVertical: 24 }} /> : null}
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+      {loading ? <ActivityIndicator color={colors.primary} style={{ marginVertical: Spacing.loose }} /> : null}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.snug }}>
         {(data?.items || []).map((item: any) => (
           <View key={item.id} style={{ ...card, width: Platform.OS === 'web' ? '31%' as any : '47%' as any, alignItems: 'center' }}>
             {safeQrDataUrl(item.qrImageDataUrl) ? <Image source={{ uri: safeQrDataUrl(item.qrImageDataUrl) }} accessibilityLabel={`QR code for pack serial ${item.serial}, batch ${item.batchNo}`} style={{ width: 150, height: 150 }} resizeMode="contain" /> : <Text style={{ color: colors.danger }}>QR unavailable</Text>}
-            <Text style={{ color: colors.text.primary, fontWeight: '600', marginTop: 6 }}>{item.serial}</Text>
+            <Text style={{ color: colors.text.primary, fontWeight: '600', marginTop: Spacing.tight }}>{item.serial}</Text>
             <Text style={{ color: colors.text.secondary, fontSize: 12 }}>Batch {item.batchNo}</Text>
             <Text style={{ color: item.status === 'active' ? colors.success : colors.danger, fontWeight: '600', marginTop: Spacing.xs }}>{item.status.toUpperCase()}</Text>
             <Text style={{ color: colors.text.secondary, fontSize: 11 }}>Scans: {item.scanCount}</Text>
@@ -155,7 +155,7 @@ export default function PackSerialisationScreen() {
           </View>
         ))}
       </View>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginVertical: 18 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginVertical: Spacing.md }}>
         <WorkspaceButton label="Previous" variant="ghost" disabled={loading || page <= 1} onPress={() => load(page - 1)} />
         <WorkspaceButton label="Next" variant="ghost" disabled={loading || !data || page >= data.totalPages} onPress={() => load(page + 1)} />
       </View>

@@ -28,12 +28,12 @@ colors, getSizeUnit, gstRate, hsnCode, setGstRate, setHsnCode, setVariantsList, 
 }: Props) {
   return (
   <>
-    <View style={[styles.formSectionHeader, { marginTop: 12 }]}><Text style={styles.formSectionTitle}>Product Sizes & Pricing</Text></View>
-    <Text style={{ ...Typography.bodySm, color: colors.text.secondary, marginBottom: 12, marginTop: -4 }}>
+    <View style={[styles.formSectionHeader, { marginTop: Spacing.compact }]}><Text style={styles.formSectionTitle}>Product Sizes & Pricing</Text></View>
+    <Text style={{ ...Typography.bodySm, color: colors.text.secondary, marginBottom: Spacing.compact, marginTop: -4 }}>
       Define the sizes/packaging units for this formulation. At least one size is required.
     </Text>
     {showErrors && variantsList.filter(v => v.size.trim() && v.price.trim()).length === 0 && (
-      <Text style={{ ...Typography.caption, color: colors.danger, marginTop: -6, marginBottom: 10 }}>
+      <Text style={{ ...Typography.caption, color: colors.danger, marginTop: -6, marginBottom: Spacing.snug }}>
 Add at least one size with a B2B price before continuing.
       </Text>
     )}
@@ -54,7 +54,7 @@ Add at least one size with a B2B price before continuing.
     }}
     keyboardType="numeric"
   />
-  <Text style={{ ...Typography.caption, color: colors.text.muted, marginLeft: 2 }}>{getSizeUnit()}</Text>
+  <Text style={{ ...Typography.caption, color: colors.text.muted, marginLeft: Spacing.xxs }}>{getSizeUnit()}</Text>
 </View>
 
 <View style={[styles.formInput, { flex: 1.2, minWidth: 100 }]}>
@@ -107,7 +107,7 @@ Add at least one size with a B2B price before continuing.
       </View>
     ))}
 
-    <WorkspaceButton label="Add Size Variant" icon="add-circle-outline" onPress={() => setVariantsList([...variantsList, { size: '', price: '', mrp: '', packaging: [{ rawMaterialId: '', qtyRequired: '1', stageName: '' }] }])} style={{ alignSelf: 'flex-start', marginTop: 6, marginBottom: Spacing.md }} />
+    <WorkspaceButton label="Add Size Variant" icon="add-circle-outline" onPress={() => setVariantsList([...variantsList, { size: '', price: '', mrp: '', packaging: [{ rawMaterialId: '', qtyRequired: '1', stageName: '' }] }])} style={{ alignSelf: 'flex-start', marginTop: Spacing.tight, marginBottom: Spacing.md }} />
 
     <FormField label="HSN Code" required error={showErrors && !hsnCode.trim() ? 'HSN Code is required' : undefined} helpTooltip={{ title: 'HSN Code', description: 'Harmonized System of Nomenclature (HSN) is a 6-8 digit code that classifies goods for GST tax purposes. For pharma/ayurvedic products, this is typically 3004XXXX. It is mandatory on all GST invoices.' }}>
       <View style={styles.formInput}>

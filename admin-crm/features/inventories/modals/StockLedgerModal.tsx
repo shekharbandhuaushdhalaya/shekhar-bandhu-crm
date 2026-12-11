@@ -57,9 +57,9 @@ export default function StockLedgerModal({ visible, productInfo, warehouseId, on
           { label: 'Close', onPress: onClose },
         ]}
       >
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: Spacing.lg, paddingBottom: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.primary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 10, height: 32 }}>
-            <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginRight: 6 }}>From:</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.snug, paddingHorizontal: Spacing.lg, paddingBottom: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.primary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.snug, height: 32 }}>
+            <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginRight: Spacing.tight }}>From:</Text>
             {Platform.OS === 'web' ? (
               React.createElement('input', {
                 type: 'date',
@@ -76,8 +76,8 @@ export default function StockLedgerModal({ visible, productInfo, warehouseId, on
               />
             )}
           </View>
-          <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.primary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 10, height: 32 }}>
-            <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginRight: 6 }}>To:</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.primary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.snug, height: 32 }}>
+            <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginRight: Spacing.tight }}>To:</Text>
             {Platform.OS === 'web' ? (
               React.createElement('input', {
                 type: 'date',
@@ -95,7 +95,7 @@ export default function StockLedgerModal({ visible, productInfo, warehouseId, on
             )}
           </View>
           {(startDate || endDate) && (
-            <TouchableOpacity onPress={() => { setStartDate(''); setEndDate(''); }} style={{ paddingHorizontal: 10, paddingVertical: Spacing.xs, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border }}>
+            <TouchableOpacity onPress={() => { setStartDate(''); setEndDate(''); }} style={{ paddingHorizontal: Spacing.snug, paddingVertical: Spacing.xs, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border }}>
               <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>Clear</Text>
             </TouchableOpacity>
           )}
@@ -174,7 +174,7 @@ export default function StockLedgerModal({ visible, productInfo, warehouseId, on
               {ledger.length === 0 && (
                 <View style={{ padding: Spacing.xl, alignItems: 'center' }}>
                   <Ionicons name="clipboard-outline" size={24} color={colors.text.muted} />
-                  <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginTop: 6 }}>No ledger actions recorded yet</Text>
+                  <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.tight }}>No ledger actions recorded yet</Text>
                 </View>
               )}
             </View>

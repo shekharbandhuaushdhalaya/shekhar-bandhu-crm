@@ -56,7 +56,7 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
   return (
 
     <View style={{ flex: 1 }}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.tight }}>
         <View style={{ flex: 1 }}>
           {mrSelector(setSelectedMrId, selectedMrId)}
         </View>
@@ -76,16 +76,16 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
             const approved = expenses.filter(e => e.status === 'approved').reduce((a, b) => a + (b.amount || 0), 0);
             const pending = expenses.filter(e => e.status === 'pending').reduce((a, b) => a + (b.amount || 0), 0);
             return (
-              <View style={{ flexDirection: 'row', gap: 10, marginBottom: 12 }}>
-                <View style={[styles.kpiCard, { flex: 1, padding: 12, backgroundColor: colors.bg.card }]}>
+              <View style={{ flexDirection: 'row', gap: Spacing.snug, marginBottom: Spacing.compact }}>
+                <View style={[styles.kpiCard, { flex: 1, padding: Spacing.compact, backgroundColor: colors.bg.card }]}>
                   <Text style={styles.kpiLabel}>Total claimed</Text>
                   <Text style={[styles.kpiValue, { ...Typography.h3, color: colors.primary }]}>₹{formatNumber(total)}</Text>
                 </View>
-                <View style={[styles.kpiCard, { flex: 1, padding: 12, backgroundColor: colors.bg.card }]}>
+                <View style={[styles.kpiCard, { flex: 1, padding: Spacing.compact, backgroundColor: colors.bg.card }]}>
                   <Text style={styles.kpiLabel}>Approved</Text>
                   <Text style={[styles.kpiValue, { ...Typography.h3, color: colors.success }]}>₹{formatNumber(approved)}</Text>
                 </View>
-                <View style={[styles.kpiCard, { flex: 1, padding: 12, backgroundColor: colors.bg.card }]}>
+                <View style={[styles.kpiCard, { flex: 1, padding: Spacing.compact, backgroundColor: colors.bg.card }]}>
                   <Text style={styles.kpiLabel}>Pending approval</Text>
                   <Text style={[styles.kpiValue, { ...Typography.h3, color: colors.warning }]}>₹{formatNumber(pending)}</Text>
                 </View>
@@ -108,7 +108,7 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
             })}
           </View>
 
-          <View style={{ gap: 10 }}>
+          <View style={{ gap: Spacing.snug }}>
             {expenses.filter(e => expenseFilter === 'all' || e.status === expenseFilter).map(e => {
               const iconName = categoryIcons[e.category] || 'cash-outline';
               const statusFg = e.status === 'approved' ? colors.success : e.status === 'rejected' ? colors.danger : (e.status === 'cancelled' || e.status === 'reversed') ? colors.text.muted : colors.warning;
@@ -131,11 +131,11 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
                         <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.primary }}>₹{formatNumber(e.amount)}</Text>
                       </View>
                       {mrName ? (
-                        <Text style={{ ...Typography.caption, color: colors.primary, marginTop: 2 }}>
+                        <Text style={{ ...Typography.caption, color: colors.primary, marginTop: Spacing.xxs }}>
                           {mrName}
                         </Text>
                       ) : null}
-                      <Text style={{ ...Typography.bodySm, color: colors.text.secondary, marginTop: 2 }}>
+                      <Text style={{ ...Typography.bodySm, color: colors.text.secondary, marginTop: Spacing.xxs }}>
                         Submitted on {formatDate(e.date)} {e.description ? `• ${e.description}` : ''}
                       </Text>
                     </View>
@@ -158,7 +158,7 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
                       </TouchableOpacity>
                     )}
                     {e.status === 'pending' && perm.can('mr:approveExpenses') && (
-                      <View style={{ flexDirection: 'row', gap: 6 }}>
+                      <View style={{ flexDirection: 'row', gap: Spacing.tight }}>
                         <TouchableOpacity style={[styles.miniApproveBtn, { backgroundColor: colors.success }]} onPress={() => handleApproveExpense(e._id, 'approved')}>
                           <Ionicons name="checkmark" size={14} color={colors.onPrimary} />
                           <Text style={{ ...Typography.caption, color: colors.onPrimary, fontWeight: '600' }}>Approve</Text>
@@ -198,7 +198,7 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
         <View style={{ padding: Spacing.lg }}>
           <View style={styles.formField}>
             <Text style={styles.fieldLabelText}>Expense Category *</Text>
-            <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
+            <View style={{ flexDirection: 'row', gap: Spacing.tight, flexWrap: 'wrap' }}>
               {['travel', 'food', 'stay', 'conveyance', 'stationery', 'mobile', 'misc'].map(c => (
                 <TouchableOpacity key={c} style={[styles.chipPill, expenseForm.category === c && styles.chipPillActive]} onPress={() => setExpenseForm({ ...expenseForm, category: c })}>
                   <Text style={[styles.chipPillText, expenseForm.category === c && styles.chipPillTextActive]}>{c.toUpperCase()}</Text>

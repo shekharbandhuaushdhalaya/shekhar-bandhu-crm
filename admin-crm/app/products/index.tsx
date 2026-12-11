@@ -197,7 +197,7 @@ export default function ProductsScreen() {
       render: (item) => (
         <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
           {item.parentId ? (
-            <Ionicons name="git-branch-outline" size={14} color={colors.text.muted} style={{ marginRight: 6 }} />
+            <Ionicons name="git-branch-outline" size={14} color={colors.text.muted} style={{ marginRight: Spacing.tight }} />
           ) : null}
           <Text style={[styles.tableCell, { fontWeight: '600', flex: 1 }]} numberOfLines={1}>{item.name}</Text>
         </View>
@@ -212,9 +212,9 @@ export default function ProductsScreen() {
         const children = products.filter(p => p.parentId === item._id);
         const allVariants = [item, ...children];
         return (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.tight, alignItems: 'center' }}>
             {allVariants.map((v, idx) => (
-              <View key={idx} style={{ backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.xs, paddingHorizontal: 6, paddingVertical: 2 }}>
+              <View key={idx} style={{ backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.xs, paddingHorizontal: Spacing.tight, paddingVertical: Spacing.xxs }}>
                 <Text style={{ ...Typography.eyebrow, color: colors.text.primary }}>
                   {v.size || 'N/A'}{v.price !== undefined ? ` (₹${v.price})` : ''}
                 </Text>
@@ -250,7 +250,7 @@ export default function ProductsScreen() {
       {/* Top Sub-tab pills */}
       <View style={{ flexDirection: 'row', backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.xs, marginHorizontal: Spacing.lg, marginTop: Spacing.md }}>
         <TouchableOpacity
-          style={[{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: Spacing.sm, borderRadius: Radius.sm }, topTab === 'products' && { backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border }]}
+          style={[{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.tight, paddingVertical: Spacing.sm, borderRadius: Radius.sm }, topTab === 'products' && { backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border }]}
           onPress={() => setTopTab('products')}
         >
           <Ionicons name="cube-outline" size={16} color={topTab === 'products' ? colors.primary : colors.text.secondary} />
@@ -259,7 +259,7 @@ export default function ProductsScreen() {
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
-          style={[{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: Spacing.sm, borderRadius: Radius.sm }, topTab === 'pricing' && { backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border }]}
+          style={[{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.tight, paddingVertical: Spacing.sm, borderRadius: Radius.sm }, topTab === 'pricing' && { backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border }]}
           onPress={() => setTopTab('pricing')}
         >
           <Ionicons name="pricetag-outline" size={16} color={topTab === 'pricing' ? colors.primary : colors.text.secondary} />

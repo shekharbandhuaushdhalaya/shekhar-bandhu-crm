@@ -44,8 +44,8 @@ export default function MRPPlanTab({
     <View style={{ gap: Spacing.lg }}>
       {/* Header Banner */}
       <View style={[styles.card, { backgroundColor: colors.bg.card, borderColor: colors.border }]}>
-        <View style={{ flexDirection: isDesktop ? 'row' : 'column', justifyContent: 'space-between', alignItems: isDesktop ? 'center' : 'flex-start', gap: 12 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <View style={{ flexDirection: isDesktop ? 'row' : 'column', justifyContent: 'space-between', alignItems: isDesktop ? 'center' : 'flex-start', gap: Spacing.compact }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.compact }}>
             <View style={[styles.iconBadge, { backgroundColor: colors.primary + '18' }]}>
               <Ionicons name="cart-outline" size={24} color={colors.primary} />
             </View>
@@ -57,7 +57,7 @@ export default function MRPPlanTab({
             </View>
           </View>
 
-          <View style={{ flexDirection: 'row', gap: 10, alignSelf: isDesktop ? 'auto' : 'stretch' }}>
+          <View style={{ flexDirection: 'row', gap: Spacing.snug, alignSelf: isDesktop ? 'auto' : 'stretch' }}>
             <TouchableOpacity
               style={[styles.btnOutline, { borderColor: colors.primary }]}
               onPress={onRefresh}
@@ -86,7 +86,7 @@ export default function MRPPlanTab({
       </View>
 
       {/* Metric Cards */}
-      <View style={{ flexDirection: isDesktop ? 'row' : 'column', gap: 12 }}>
+      <View style={{ flexDirection: isDesktop ? 'row' : 'column', gap: Spacing.compact }}>
         <View style={[styles.metricCard, { flex: 1, backgroundColor: colors.bg.card, borderColor: colors.border }]}>
           <Text style={[styles.metricLabel, { color: colors.text.muted }]}>Items Needing Reorder</Text>
           <Text style={[styles.metricValue, { color: colors.primary }]}>{totalItemsNeedingPurchase}</Text>
@@ -110,12 +110,12 @@ export default function MRPPlanTab({
       {loading ? (
         <View style={[styles.card, { padding: Spacing.xl, alignItems: 'center', backgroundColor: colors.bg.card, borderColor: colors.border }]}>
           <WorkspaceLoading />
-          <Text style={{ ...Typography.bodySm, marginTop: 12, color: colors.text.secondary }}>Calculating Material Requirements Plan...</Text>
+          <Text style={{ ...Typography.bodySm, marginTop: Spacing.compact, color: colors.text.secondary }}>Calculating Material Requirements Plan...</Text>
         </View>
       ) : suggestions.length === 0 ? (
         <View style={[styles.card, { padding: Spacing.xl, alignItems: 'center', backgroundColor: colors.bg.card, borderColor: colors.border }]}>
           <Ionicons name="checkmark-circle-outline" size={48} color={colors.success} />
-          <Text style={{ ...Typography.h3, marginTop: 12, fontWeight: '600', color: colors.text.primary }}>Raw Material Stock Sufficient</Text>
+          <Text style={{ ...Typography.h3, marginTop: Spacing.compact, fontWeight: '600', color: colors.text.primary }}>Raw Material Stock Sufficient</Text>
           <Text style={{ ...Typography.bodySm, marginTop: Spacing.xs, color: colors.text.muted, textAlign: 'center' }}>
             No raw material purchase recommendations found. All current stocks satisfy projected production demand and safety stock thresholds.
           </Text>
@@ -131,7 +131,7 @@ export default function MRPPlanTab({
                 <Text style={[styles.th, { flex: 1.3, textAlign: 'right', paddingHorizontal: Spacing.sm }]}>Avail stock</Text>
                 <Text style={[styles.th, { flex: 1.3, textAlign: 'right', paddingHorizontal: Spacing.sm }]}>Safety stock</Text>
                 <Text style={[styles.th, { flex: 1.8, textAlign: 'right', paddingHorizontal: Spacing.sm }]}>Suggested purchase</Text>
-                <Text style={[styles.th, { flex: 1.5, paddingLeft: 20, paddingRight: Spacing.sm }]}>Preferred vendor</Text>
+                <Text style={[styles.th, { flex: 1.5, paddingLeft: Spacing.comfortable, paddingRight: Spacing.sm }]}>Preferred vendor</Text>
                 <Text style={[styles.th, { flex: 2.3, textAlign: 'center' }]}>Actions</Text>
               </View>
 
@@ -146,7 +146,7 @@ export default function MRPPlanTab({
                       {/* Raw Material Name & Details */}
                       <View style={{ flex: 2.5, paddingRight: Spacing.sm }}>
                         <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>{item.rawMaterialName}</Text>
-                        <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 2 }}>
+                        <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xxs }}>
                           Unit: {item.unit} • Category: {item.category || 'General'}
                         </Text>
                       </View>
@@ -180,14 +180,14 @@ export default function MRPPlanTab({
                       </View>
 
                       {/* Preferred Vendor */}
-                      <View style={{ flex: 1.5, paddingLeft: 20, paddingRight: Spacing.sm }}>
+                      <View style={{ flex: 1.5, paddingLeft: Spacing.comfortable, paddingRight: Spacing.sm }}>
                         <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '500' }}>
                           {item.preferredVendor.vendorName || 'Not Assigned'}
                         </Text>
                       </View>
 
                       {/* Actions */}
-                      <View style={{ flex: 2.3, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+                      <View style={{ flex: 2.3, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.tight }}>
                         {item.drivenByProducts.length > 0 && (
                           <TouchableOpacity
                             style={[styles.btnAction, { borderColor: colors.primary }]}
@@ -215,13 +215,13 @@ export default function MRPPlanTab({
                     {/* Expandable Accordion: Driven-By Products */}
                     {isExpanded && item.drivenByProducts.length > 0 && (
                       <View style={[styles.expandPanel, { backgroundColor: colors.bg.primary + '80', borderColor: colors.border }]}>
-                        <Text style={{ ...Typography.caption, color: colors.text.secondary, marginBottom: 6 }}>
+                        <Text style={{ ...Typography.caption, color: colors.text.secondary, marginBottom: Spacing.tight }}>
                           PRODUCTS DRIVING THIS RAW MATERIAL SHORTFALL:
                         </Text>
 
                         {item.drivenByProducts.map((p, pIdx) => (
                           <View key={pIdx} style={styles.drivenRow}>
-                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight }}>
                               <Ionicons name="cube-outline" size={14} color={colors.primary} />
                               <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>{p.productName}</Text>
                             </View>
@@ -262,13 +262,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   title: { ...Typography.h2, fontWeight: '600' },
-  subtitle: { ...Typography.bodySm, marginTop: 2 },
+  subtitle: { ...Typography.bodySm, marginTop: Spacing.xxs },
   btnOutline: {
     flexDirection: 'row',
     alignItems: 'center',
     minHeight: 44,
-    gap: 6,
-    paddingHorizontal: 14,
+    gap: Spacing.tight,
+    paddingHorizontal: Spacing.airy,
     paddingVertical: Spacing.sm,
     borderRadius: Radius.sm,
     borderWidth: 1,
@@ -278,7 +278,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     minHeight: 44,
-    gap: 6,
+    gap: Spacing.tight,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
     borderRadius: Radius.sm,
@@ -294,19 +294,19 @@ const styles = StyleSheet.create({
   metricSub: { ...Typography.caption },
   tableHeader: {
     flexDirection: 'row',
-    paddingVertical: 10,
-    paddingHorizontal: 14,
+    paddingVertical: Spacing.snug,
+    paddingHorizontal: Spacing.airy,
     borderBottomWidth: 1,
   },
   th: { ...Typography.caption, color: LightColors.text.muted },
   tableRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 14,
+    paddingVertical: Spacing.compact,
+    paddingHorizontal: Spacing.airy,
   },
   badge: {
-    paddingHorizontal: 10,
+    paddingHorizontal: Spacing.snug,
     paddingVertical: Spacing.xs,
     borderRadius: Radius.sm,
   },
@@ -321,14 +321,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   btnActionPrimary: {
-    paddingHorizontal: 10,
+    paddingHorizontal: Spacing.snug,
     paddingVertical: 5,
     borderRadius: Radius.sm,
   },
   expandPanel: {
     padding: Spacing.md,
-    marginHorizontal: 14,
-    marginBottom: 10,
+    marginHorizontal: Spacing.airy,
+    marginBottom: Spacing.snug,
     borderRadius: Radius.sm,
     borderWidth: 1,
   },

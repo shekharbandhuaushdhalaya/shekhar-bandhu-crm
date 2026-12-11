@@ -210,12 +210,12 @@ export default function SalesIntelligence() {
 
 const makeStyles = (c: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: c.bg.primary },
-  content: { padding: Spacing.md, paddingTop: Spacing.md, gap: Spacing.md, paddingBottom: 64, maxWidth: Layout.contentMaxWidth, width: '100%', alignSelf: 'center' },
-  metrics: { flexDirection: 'row', gap: 10, flexWrap: 'wrap' },
+  content: { padding: Spacing.md, paddingTop: Spacing.md, gap: Spacing.md, paddingBottom: Spacing.xxxl, maxWidth: Layout.contentMaxWidth, width: '100%', alignSelf: 'center' },
+  metrics: { flexDirection: 'row', gap: Spacing.snug, flexWrap: 'wrap' },
   twoColumn: { flexDirection: 'row', gap: Spacing.md, flexWrap: 'wrap', alignItems: 'flex-start' },
   listPanel: { flexGrow: 1, flexShrink: 1, flexBasis: 430, minWidth: 290 },
-  row: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border },
+  row: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: Spacing.compact, paddingVertical: Spacing.snug, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border },
   rowA: { ...Typography.bodySm, fontWeight: '600', color: c.text.primary },
   rowB: { ...Typography.caption, color: c.text.secondary, marginTop: 3 },
-  input: { minHeight: 44, paddingHorizontal: 12, borderWidth: 1, borderColor: c.border, borderRadius: Radius.md, color: c.text.primary, backgroundColor: c.bg.card, maxWidth: 440 },
+  input: { minHeight: 44, paddingHorizontal: Spacing.compact, borderWidth: 1, borderColor: c.border, borderRadius: Radius.md, color: c.text.primary, backgroundColor: c.bg.card, maxWidth: 440 },
 });

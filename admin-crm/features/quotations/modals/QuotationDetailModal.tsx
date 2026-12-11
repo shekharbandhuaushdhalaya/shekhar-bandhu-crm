@@ -178,7 +178,7 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
             })}
 
             {invoice.mode === 'pakka' && ((invoice.cgst || 0) > 0 || (invoice.sgst || 0) > 0 || (invoice.igst || 0) > 0) ? (
-              <View style={{ borderTopWidth: 2, borderTopColor: colors.border, paddingTop: 10, marginTop: Spacing.xs, gap: 6, paddingBottom: 10 }}>
+              <View style={{ borderTopWidth: 2, borderTopColor: colors.border, paddingTop: Spacing.snug, marginTop: Spacing.xs, gap: Spacing.tight, paddingBottom: Spacing.snug }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                   <Text style={[styles.itemNameText, { ...Typography.bodySm, color: colors.text.secondary }]}>Base Amount</Text>
                   <Text style={[styles.itemQtyText, { ...Typography.bodySm, color: colors.text.secondary }]}>
@@ -216,7 +216,7 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
                 </View>
               </View>
             ) : (
-              <View style={[styles.itemRowDetail, { borderTopWidth: 2, borderTopColor: colors.border, paddingVertical: 14, marginTop: Spacing.xs }]}>
+              <View style={[styles.itemRowDetail, { borderTopWidth: 2, borderTopColor: colors.border, paddingVertical: Spacing.airy, marginTop: Spacing.xs }]}>
                 <Text style={[styles.itemNameText, { ...Typography.body, fontWeight: '600' }]}>Grand Total</Text>
                 <Text style={[styles.itemQtyText, { ...Typography.h3, color: colors.success }]}>
                   ₹{formatNumber((invoice.amount || invoice.baseAmount || (invoice.items || []).reduce((acc, it) => acc + (it.qty * (it.rate || 0) * (it.packing || 1)), 0)), { minDecimals: 2, maxDecimals: 2 })}
@@ -228,7 +228,7 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
           {/* Finalize Button */}
           {!invoice.isFinalized && (
             <TouchableOpacity
-              style={[styles.printBtn, { marginTop: 24, backgroundColor: colors.success }]}
+              style={[styles.printBtn, { marginTop: Spacing.loose, backgroundColor: colors.success }]}
               onPress={async () => {
                 try {
                   await api.updateQuotation(invoice._id);
@@ -247,7 +247,7 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
           {/* Edit Button */}
           {!invoice.isFinalized && (
             <TouchableOpacity
-              style={[styles.printBtn, { marginTop: 10, backgroundColor: colors.info }]}
+              style={[styles.printBtn, { marginTop: Spacing.snug, backgroundColor: colors.info }]}
               onPress={() => {
                 onClose();
                 onEdit(invoice);
@@ -261,7 +261,7 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
           {/* Convert through the authoritative Sales Order → Sale Challan flow */}
           {!(invoice as any).convertedToChallan && (
             <TouchableOpacity
-              style={[styles.printBtn, { marginTop: 10, backgroundColor: colors.purple }]}
+              style={[styles.printBtn, { marginTop: Spacing.snug, backgroundColor: colors.purple }]}
               onPress={async () => {
                 try {
                   const res = await api.convertQuotationToChallan(invoice._id);

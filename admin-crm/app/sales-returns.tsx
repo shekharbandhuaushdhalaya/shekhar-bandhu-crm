@@ -248,7 +248,7 @@ export default function SalesReturnsPage() {
           </View>
         )}
         ListFooterComponent={loadingMore ? (
-          <View style={{ padding: 12, alignItems: 'center' }}>
+          <View style={{ padding: Spacing.compact, alignItems: 'center' }}>
             <ActivityIndicator color={colors.primary} />
             <Text style={styles.muted}>Loading more returns…</Text>
           </View>
@@ -360,7 +360,7 @@ const createStyles = (colors: any) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
   toolbar: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, paddingHorizontal: Spacing.md, paddingTop: Spacing.sm },
   content: { padding: Spacing.md, paddingBottom: Spacing.xl, gap: Spacing.md },
-  card: { backgroundColor: colors.bg.secondary, borderColor: colors.border, borderWidth: 1, borderRadius: Radius.lg, padding: Spacing.md, gap: 10 },
+  card: { backgroundColor: colors.bg.secondary, borderColor: colors.border, borderWidth: 1, borderRadius: Radius.lg, padding: Spacing.md, gap: Spacing.snug },
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm },
   cardTitle: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
   muted: { ...Typography.caption, color: colors.text.secondary },
@@ -370,26 +370,26 @@ const createStyles = (colors: any) => StyleSheet.create({
   itemRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.sm },
   itemTitle: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
   primaryButtonText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
-  secondaryButton: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.border, paddingHorizontal: 14, paddingVertical: 10, borderRadius: Radius.md, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  secondaryButton: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.airy, paddingVertical: Spacing.snug, borderRadius: Radius.md, flexDirection: 'row', alignItems: 'center', gap: Spacing.tight },
   secondaryButtonText: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
-  smallButton: { minHeight: 44, justifyContent: 'center', backgroundColor: colors.primaryLight, paddingHorizontal: 10, paddingVertical: 7, borderRadius: Radius.sm },
+  smallButton: { minHeight: 44, justifyContent: 'center', backgroundColor: colors.primaryLight, paddingHorizontal: Spacing.snug, paddingVertical: Spacing.tight, borderRadius: Radius.sm },
   smallButtonText: { ...Typography.caption, color: colors.primary, fontWeight: '600' },
-  actionButton: { minHeight: 44, justifyContent: 'center', backgroundColor: colors.primaryLight, borderRadius: Radius.md, padding: 12, alignItems: 'center' },
+  actionButton: { minHeight: 44, justifyContent: 'center', backgroundColor: colors.primaryLight, borderRadius: Radius.md, padding: Spacing.compact, alignItems: 'center' },
   actionText: { ...Typography.bodySm, color: colors.primary, fontWeight: '600' },
-  dangerButton: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.danger, borderRadius: Radius.md, padding: 10, alignItems: 'center' },
+  dangerButton: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.danger, borderRadius: Radius.md, padding: Spacing.snug, alignItems: 'center' },
   dangerText: { ...Typography.bodySm, color: colors.danger, fontWeight: '600' },
-  empty: { ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center', padding: 20 },
+  empty: { ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center', padding: Spacing.comfortable },
   error: { ...Typography.bodySm, color: colors.danger },
-  modalBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center', padding: 18 },
-  modalCard: { maxHeight: '90%', backgroundColor: colors.bg.secondary, borderRadius: Radius.lg, padding: Spacing.lg, gap: 12 },
+  modalBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center', padding: Spacing.md },
+  modalCard: { maxHeight: '90%', backgroundColor: colors.bg.secondary, borderRadius: Radius.lg, padding: Spacing.lg, gap: Spacing.compact },
   modalTitle: { ...Typography.h3, color: colors.text.primary, fontWeight: '600' },
-  fieldLabel: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600', marginTop: 12, marginBottom: 6 },
-  choice: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: 10, marginBottom: Spacing.sm },
+  fieldLabel: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600', marginTop: Spacing.compact, marginBottom: Spacing.tight },
+  choice: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.snug, marginBottom: Spacing.sm },
   choiceSelected: { borderColor: colors.primary, backgroundColor: colors.primaryLight },
   choiceTitle: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
-  linkText: { ...Typography.bodySm, color: colors.primary, marginBottom: 10 },
+  linkText: { ...Typography.bodySm, color: colors.primary, marginBottom: Spacing.snug },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
-  chip: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 12, paddingVertical: Spacing.sm },
+  chip: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.compact, paddingVertical: Spacing.sm },
   chipSelected: { borderColor: colors.primary, backgroundColor: colors.primaryLight },
   chipText: { ...Typography.caption, color: colors.text.secondary, textTransform: 'capitalize' },
   chipTextSelected: { color: colors.primary, fontWeight: '600' },

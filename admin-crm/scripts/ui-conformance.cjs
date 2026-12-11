@@ -46,8 +46,8 @@ const RULES = {
   },
   'alert-alert': { message: 'Use useConfirm for confirmations and useToast for messages instead of Alert.alert.', count: t => (t.match(/\bAlert\.alert\(/g) || []).length },
   'screen-too-long': {
-    message: 'Split the screen into sections/components; a screen over 1200 lines cannot be reviewed or modernised safely.',
-    count: t => (t.split('\n').length > 1200 ? 1 : 0),
+    message: 'Split the screen into sections/components; a screen over 1000 lines cannot be reviewed or modernised safely.',
+    count: t => (t.split('\n').length > 1000 ? 1 : 0),
   },
   'unlabelled-icon-control': {
     message: 'Give icon-only controls an accessibilityLabel (AppModal already labels its close control).',
@@ -77,10 +77,10 @@ const RULES = {
   'off-scale-spacing': {
     message: 'Use Spacing tokens for layout spacing. A literal above 6px that is not a token value drifts from the scale; sub-6px nudges and print templates are allowed.',
     count: t => {
-      const tokens = new Set([0, 4, 8, 16, 28, 40]);
+      const tokens = new Set([0, 2, 4, 6, 8, 10, 12, 14, 16, 20, 24, 28, 32, 40, 60, 80]);
       const values = [
-        ...(t.match(/(?:padding|margin)(?:Top|Bottom|Left|Right|Horizontal|Vertical)?:\s*(\d+)/g) || []),
-        ...(t.match(/\bgap:\s*(\d+)/g) || []),
+        ...(t.match(/(?:padding|margin)(?:Top|Bottom|Left|Right|Horizontal|Vertical)?:\s*(\d+)(?![\d.]*px)/g) || []),
+        ...(t.match(/\bgap:\s*(\d+)(?![\d.]*px)/g) || []),
       ].map(m => Number(m.replace(/[^0-9]/g, '')));
       return values.filter(n => n > 6 && !tokens.has(n)).length;
     },

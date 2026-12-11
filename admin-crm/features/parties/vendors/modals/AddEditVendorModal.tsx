@@ -351,7 +351,7 @@ export default function AddEditVendorModal({ visible, onClose, onSaved, vendor }
               ) : (
                 <TouchableOpacity
                   onPress={handleAutoFillGst}
-                  style={{ paddingHorizontal: 10, paddingVertical: Spacing.xs, backgroundColor: colors.primary + '15', borderRadius: Radius.xs, marginLeft: Spacing.sm }}
+                  style={{ paddingHorizontal: Spacing.snug, paddingVertical: Spacing.xs, backgroundColor: colors.primary + '15', borderRadius: Radius.xs, marginLeft: Spacing.sm }}
                 >
                   <Text style={{ ...Typography.caption, color: colors.primary }}>Auto-Fill</Text>
                 </TouchableOpacity>
@@ -423,7 +423,7 @@ export default function AddEditVendorModal({ visible, onClose, onSaved, vendor }
           {canAccessCash && (
             <>
               <View style={styles.formLabel}><Text style={styles.formLabel}>Ledger Tracking Style</Text></View>
-              <View style={[styles.formGroup, { flexDirection: 'row', gap: 12, marginTop: Spacing.xs, marginBottom: Spacing.md }]}>
+              <View style={[styles.formGroup, { flexDirection: 'row', gap: Spacing.compact, marginTop: Spacing.xs, marginBottom: Spacing.md }]}>
                 <TouchableOpacity
                   style={[
                     styles.typeSelectorBtn,

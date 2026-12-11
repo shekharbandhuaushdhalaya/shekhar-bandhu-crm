@@ -113,7 +113,7 @@ bankAccountNo, bankBranch, bankIfsc, bankName, bankUpi, canEdit, challanPrefix, 
       )}
 
       {/* Company Sub-Tab Selector */}
-      <View style={{ flexDirection: 'row', gap: 6, marginBottom: 12, backgroundColor: 'transparent', padding: 0, borderRadius: Radius.md, borderWidth: 0 }}>
+      <View style={{ flexDirection: 'row', gap: Spacing.tight, marginBottom: Spacing.compact, backgroundColor: 'transparent', padding: 0, borderRadius: Radius.md, borderWidth: 0 }}>
         {[
           { id: 'general', label: 'General Info', icon: 'business-outline' },
           { id: 'integrations', label: 'Integrations & AI', icon: 'logo-instagram' },
@@ -126,7 +126,7 @@ bankAccountNo, bankBranch, bankIfsc, bankName, bankUpi, canEdit, challanPrefix, 
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: 6,
+              gap: Spacing.tight,
               paddingVertical: Spacing.sm,
               borderRadius: Radius.sm,
               backgroundColor: companySubTab === tab.id ? colors.primary + '12' : 'transparent',
@@ -153,7 +153,7 @@ bankAccountNo, bankBranch, bankIfsc, bankName, bankUpi, canEdit, challanPrefix, 
             </View>
             <View style={[styles.cardContent, { pointerEvents: canEdit ? 'auto' : 'none' }]}>
               {/* Row 1: Firm Name, GSTIN, Phone */}
-              <View style={{ flexDirection: isDesktop ? 'row' : 'column', gap: 12 }}>
+              <View style={{ flexDirection: isDesktop ? 'row' : 'column', gap: Spacing.compact }}>
                 <View style={{ flex: 1 }}>
                   <FormField label="Firm / Company Name">
                     <TextInput
@@ -189,7 +189,7 @@ bankAccountNo, bankBranch, bankIfsc, bankName, bankUpi, canEdit, challanPrefix, 
               </View>
 
               {/* Row 2: Address, Email */}
-              <View style={{ flexDirection: isDesktop ? 'row' : 'column', gap: 12, marginTop: Spacing.sm }}>
+              <View style={{ flexDirection: isDesktop ? 'row' : 'column', gap: Spacing.compact, marginTop: Spacing.sm }}>
                 <View style={{ flex: 1 }}>
                   <FormField label="Address">
                     <TextInput
@@ -215,20 +215,20 @@ bankAccountNo, bankBranch, bankIfsc, bankName, bankUpi, canEdit, challanPrefix, 
                 </View>
               </View>
 
-              <View style={[styles.divider, { marginVertical: 12 }]} />
+              <View style={[styles.divider, { marginVertical: Spacing.compact }]} />
 
               {/* AYUSH Manufacturing License & GMP Section */}
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: Spacing.sm }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, marginBottom: Spacing.sm }}>
                 <Ionicons name="shield-checkmark-outline" size={16} color={colors.success} />
                 <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>AYUSH Manufacturing License & GMP</Text>
               </View>
 
-              <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginBottom: 10 }}>
+              <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginBottom: Spacing.snug }}>
                 Enter your AYUSH / State Drug Authority manufacturing license number and GMP certificate details. License format: e.g. "AYU/MFG/UP/12345" or as issued by your State Licensing Authority under Drugs & Cosmetics Act.
               </Text>
 
               {/* Row 3: All 4 License & GMP Fields in One Row */}
-              <View style={{ flexDirection: isDesktop ? 'row' : 'column', gap: 12 }}>
+              <View style={{ flexDirection: isDesktop ? 'row' : 'column', gap: Spacing.compact }}>
                 <View style={{ flex: 2 }}>
                   <FormField label="Manufacturing License No." required>
                     <TextInput
@@ -241,9 +241,9 @@ bankAccountNo, bankBranch, bankIfsc, bankName, bankUpi, canEdit, challanPrefix, 
                     />
                   </FormField>
                   {manufacturingLicenseNo.trim() && !/^[A-Z0-9\/\-\.\s]+$/i.test(manufacturingLicenseNo.trim()) ? (
-                    <Text style={{ ...Typography.eyebrow, color: colors.danger, marginTop: -2, marginBottom: 6 }}> Invalid format</Text>
+                    <Text style={{ ...Typography.eyebrow, color: colors.danger, marginTop: -2, marginBottom: Spacing.tight }}> Invalid format</Text>
                   ) : manufacturingLicenseNo.trim() ? (
-                    <Text style={{ ...Typography.eyebrow, color: colors.success, marginTop: -2, marginBottom: 6 }}> Valid format</Text>
+                    <Text style={{ ...Typography.eyebrow, color: colors.success, marginTop: -2, marginBottom: Spacing.tight }}> Valid format</Text>
                   ) : null}
                 </View>
 
@@ -256,7 +256,7 @@ bankAccountNo, bankBranch, bankIfsc, bankName, bankUpi, canEdit, challanPrefix, 
                     compact
                   />
                   {licenseValidTill && new Date(licenseValidTill) < new Date() ? (
-                    <Text style={{ ...Typography.eyebrow, color: colors.danger, marginTop: Spacing.xs, marginBottom: 6 }}> Expired</Text>
+                    <Text style={{ ...Typography.eyebrow, color: colors.danger, marginTop: Spacing.xs, marginBottom: Spacing.tight }}> Expired</Text>
                   ) : null}
                 </View>
 
@@ -292,14 +292,14 @@ bankAccountNo, bankBranch, bankIfsc, bankName, bankUpi, canEdit, challanPrefix, 
               <Text style={styles.cardTitle}>Bank, UPI & Payment Gateway Settlement Details</Text>
             </View>
             <View style={[styles.cardContent, { pointerEvents: canEdit ? 'auto' : 'none' }]}>
-              <View style={{ flexDirection: isDesktop ? 'row' : 'column', gap: 24 }}>
+              <View style={{ flexDirection: isDesktop ? 'row' : 'column', gap: Spacing.loose }}>
                 {/* Left Side: Bank Account Details */}
                 <View style={{ flex: 1.2 }}>
-                  <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary, marginBottom: 12 }}>
+                  <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary, marginBottom: Spacing.compact }}>
                      Bank Account Details
                   </Text>
 
-                  <View style={{ flexDirection: 'row', gap: 12, marginBottom: 12 }}>
+                  <View style={{ flexDirection: 'row', gap: Spacing.compact, marginBottom: Spacing.compact }}>
                     <View style={{ flex: 1 }}>
                       <Text style={styles.label}>IFSC Code *</Text>
                       <View style={{ position: 'relative', justifyContent: 'center' }}>
@@ -319,7 +319,7 @@ bankAccountNo, bankBranch, bankIfsc, bankName, bankUpi, canEdit, challanPrefix, 
                         )}
                       </View>
                       {bankIfsc.trim() && !/^[A-Z]{4}0[A-Z0-9]{6}$/i.test(bankIfsc.trim()) ? (
-                        <Text style={{ ...Typography.eyebrow, color: colors.danger, marginTop: Spacing.xs, marginBottom: 6 }}> Invalid 11-digit IFSC code</Text>
+                        <Text style={{ ...Typography.eyebrow, color: colors.danger, marginTop: Spacing.xs, marginBottom: Spacing.tight }}> Invalid 11-digit IFSC code</Text>
                       ) : null}
                     </View>
 
@@ -336,11 +336,11 @@ bankAccountNo, bankBranch, bankIfsc, bankName, bankUpi, canEdit, challanPrefix, 
                     </View>
                   </View>
 
-                  <View style={{ flexDirection: 'row', gap: 12 }}>
+                  <View style={{ flexDirection: 'row', gap: Spacing.compact }}>
                     <View style={{ flex: 1 }}>
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs }}>
                         <Text style={styles.label}>Bank Name</Text>
-                        <Text style={{ ...Typography.eyebrow, color: colors.text.muted, fontStyle: 'italic', marginBottom: 6 }}>(Auto-filled)</Text>
+                        <Text style={{ ...Typography.eyebrow, color: colors.text.muted, fontStyle: 'italic', marginBottom: Spacing.tight }}>(Auto-filled)</Text>
                       </View>
                       <TextInput
                         style={styles.input}
@@ -354,7 +354,7 @@ bankAccountNo, bankBranch, bankIfsc, bankName, bankUpi, canEdit, challanPrefix, 
                     <View style={{ flex: 1 }}>
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs }}>
                         <Text style={styles.label}>Branch Name</Text>
-                        <Text style={{ ...Typography.eyebrow, color: colors.text.muted, fontStyle: 'italic', marginBottom: 6 }}>(Auto-filled)</Text>
+                        <Text style={{ ...Typography.eyebrow, color: colors.text.muted, fontStyle: 'italic', marginBottom: Spacing.tight }}>(Auto-filled)</Text>
                       </View>
                       <TextInput
                         style={styles.input}
@@ -372,14 +372,14 @@ bankAccountNo, bankBranch, bankIfsc, bankName, bankUpi, canEdit, challanPrefix, 
 
                 {/* Right Side: UPI & QR Code Details */}
                 <View style={{ flex: 1.2 }}>
-                  <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary, marginBottom: 12 }}>
+                  <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary, marginBottom: Spacing.compact }}>
                      UPI & QR Code Details
                   </Text>
 
                   <View style={{ flexDirection: 'row', gap: Spacing.md, alignItems: 'flex-start' }}>
                     {/* Left sub-column: UPI ID + Upload Button */}
                     <View style={{ flex: 1 }}>
-                      <View style={{ marginBottom: 10 }}>
+                      <View style={{ marginBottom: Spacing.snug }}>
                         <FormField label="UPI ID">
                           <TextInput
                             value={bankUpi}
@@ -399,12 +399,12 @@ bankAccountNo, bankBranch, bankIfsc, bankName, bankUpi, canEdit, challanPrefix, 
                           borderStyle: 'dashed',
                           borderColor: colors.primary,
                           borderRadius: Radius.md,
-                          paddingHorizontal: 12,
+                          paddingHorizontal: Spacing.compact,
                           height: 42,
                           flexDirection: 'row',
                           alignItems: 'center',
                           justifyContent: 'center',
-                          gap: 6,
+                          gap: Spacing.tight,
                         }}
                         onPress={() => {
                           if (Platform.OS === 'web') {
@@ -511,11 +511,11 @@ bankAccountNo, bankBranch, bankIfsc, bankName, bankUpi, canEdit, challanPrefix, 
               </View>
 
               {/* Horizontal Divider */}
-              <View style={{ height: 1, backgroundColor: colors.border, marginVertical: 18 }} />
+              <View style={{ height: 1, backgroundColor: colors.border, marginVertical: Spacing.md }} />
 
               {/* Bottom Section: Payment Gateway Credentials (Razorpay) */}
               <View>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.tight }}>
                   <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary }}>
                      Online Payment Gateway Credentials (Razorpay)
                   </Text>
@@ -530,11 +530,11 @@ bankAccountNo, bankBranch, bankIfsc, bankName, bankUpi, canEdit, challanPrefix, 
                   </TouchableOpacity>
                 </View>
 
-                <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginBottom: 12 }}>
+                <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginBottom: Spacing.compact }}>
                   Configure your Razorpay API keys to accept online customer invoice payments & auto-reconcile settlements.
                 </Text>
 
-                <View style={{ flexDirection: isDesktop ? 'row' : 'column', gap: 12 }}>
+                <View style={{ flexDirection: isDesktop ? 'row' : 'column', gap: Spacing.compact }}>
                   <View style={{ flex: 1 }}>
                     <FormField label="Razorpay Key ID">
                       <TextInput
@@ -588,11 +588,11 @@ bankAccountNo, bankBranch, bankIfsc, bankName, bankUpi, canEdit, challanPrefix, 
               <Text style={styles.cardTitle}>Connected Pages & Accounts</Text>
             </View>
             <View style={styles.cardContent}>
-              <Text style={{ ...Typography.caption, color: colors.text.muted, marginBottom: 12 }}>
+              <Text style={{ ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.compact }}>
                 Link your brand's official social media pages, Google Ads, and communication channels to enable automated multi-platform promotions and analytics sync.
               </Text>
 
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.snug }}>
                 {socialAccounts.map(acc => (
                   <View 
                     key={acc.id} 
@@ -602,8 +602,8 @@ bankAccountNo, bankBranch, bankIfsc, bankName, bankUpi, canEdit, challanPrefix, 
                       borderWidth: 1, 
                       borderColor: colors.border, 
                       borderRadius: Radius.md, 
-                      padding: 10, 
-                      gap: 2 
+                      padding: Spacing.snug, 
+                      gap: Spacing.xxs 
                     }}
                   >
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.xs }}>
@@ -640,12 +640,12 @@ bankAccountNo, bankBranch, bankIfsc, bankName, bankUpi, canEdit, challanPrefix, 
               <Text style={styles.cardTitle}>Artificial Intelligence Credentials (Google Gemini 2.5)</Text>
             </View>
             <View style={[styles.cardContent, { pointerEvents: canEdit ? 'auto' : 'none' }]}>
-              <Text style={{ ...Typography.caption, color: colors.text.muted, marginBottom: 12 }}>
+              <Text style={{ ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.compact }}>
                 Configure your Google AI Studio API Key to power the natural language Business AI Assistant and executive CRM analytics.
               </Text>
 
               <Text style={styles.label}>Google Gemini API Key</Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.snug }}>
                 <TextInput
                   style={[styles.input, { flex: 1, marginBottom: 0 }]}
                   value={geminiApiKey}
@@ -655,7 +655,7 @@ bankAccountNo, bankBranch, bankIfsc, bankName, bankUpi, canEdit, challanPrefix, 
                   secureTextEntry
                 />
               </View>
-              <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: 6 }}>
+              <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.tight }}>
                 Status: {geminiApiKey ? ' Key configured (Gemini 2.5 Flash Engine Enabled)' : ' Not configured'}
               </Text>
             </View>
@@ -669,7 +669,7 @@ bankAccountNo, bankBranch, bankIfsc, bankName, bankUpi, canEdit, challanPrefix, 
             </View>
             <View style={styles.cardContent}>
               <Text style={styles.label}>Base API Server URL</Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.snug }}>
                 <TextInput
                   style={[styles.input, { flex: 1, marginBottom: 0 }]}
                   value={serverUrl}
@@ -713,7 +713,7 @@ bankAccountNo, bankBranch, bankIfsc, bankName, bankUpi, canEdit, challanPrefix, 
                     />
                   </FormField>
                 </View>
-                <View style={{ flex: 1, marginLeft: 12 }}>
+                <View style={{ flex: 1, marginLeft: Spacing.compact }}>
                   <FormField label="Quotation Prefix">
                     <TextInput
                       value={quotationPrefix}
@@ -736,7 +736,7 @@ bankAccountNo, bankBranch, bankIfsc, bankName, bankUpi, canEdit, challanPrefix, 
                     />
                   </FormField>
                 </View>
-                <View style={{ flex: 1, marginLeft: 12 }}>
+                <View style={{ flex: 1, marginLeft: Spacing.compact }}>
                   <FormField label="Default GST Slab (%)">
                     <TextInput
                       value={defaultGstRate}
@@ -766,7 +766,7 @@ bankAccountNo, bankBranch, bankIfsc, bankName, bankUpi, canEdit, challanPrefix, 
 
       {/* Save & Revert Action Buttons */}
       {canEdit && (
-        <View style={{ flexDirection: 'row', gap: 12, marginTop: 12 }}>
+        <View style={{ flexDirection: 'row', gap: Spacing.compact, marginTop: Spacing.compact }}>
           <TouchableOpacity
             style={[styles.btnPrimary, { flex: 1, backgroundColor: colors.success, marginTop: 0 }]}
             onPress={handleSaveCompanyConfig}
@@ -794,7 +794,7 @@ bankAccountNo, bankBranch, bankIfsc, bankName, bankUpi, canEdit, challanPrefix, 
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: 6
+              gap: Spacing.tight
             }}
             onPress={handleRevertCompanyConfig}
             disabled={companyLoading}

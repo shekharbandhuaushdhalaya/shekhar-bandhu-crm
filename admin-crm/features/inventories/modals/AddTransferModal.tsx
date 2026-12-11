@@ -88,7 +88,7 @@ export default function AddTransferModal({ visible, onClose, onSaved, warehouses
       >
         {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
-        <View style={{ flexDirection: 'row', gap: 12 }}>
+        <View style={{ flexDirection: 'row', gap: Spacing.compact }}>
           <View style={[styles.formGroup, { flex: 1 }]}>
             <Text style={styles.formLabel}>From Warehouse (Source) *</Text>
             {Platform.OS === 'web' ? (
@@ -173,7 +173,7 @@ export default function AddTransferModal({ visible, onClose, onSaved, warehouses
           </View>
         ))}
 
-        <WorkspaceButton label="Add Line Item" icon="add-circle" onPress={() => setItems([...items, { productId: '', qtyBoxes: '1', packing: '1', batchNo: '' }])} variant="secondary" style={{ marginTop: Spacing.xs, marginBottom: 12 }} />
+        <WorkspaceButton label="Add Line Item" icon="add-circle" onPress={() => setItems([...items, { productId: '', qtyBoxes: '1', packing: '1', batchNo: '' }])} variant="secondary" style={{ marginTop: Spacing.xs, marginBottom: Spacing.compact }} />
 
         <View style={styles.formGroup}>
           <Text style={styles.formLabel}>Notes</Text>
