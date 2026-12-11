@@ -29,6 +29,7 @@ const MaterialDispensing = require('../../models/MaterialDispensing');
 const LineClearance = require('../../models/LineClearance');
 const RetentionSample = require('../../models/RetentionSample');
 const DeviationCapa = require('../../models/DeviationCapa');
+const { loadQcRetestCapaReadData } = require('../../services/qcRetestCapaReadService');
 const Challan = require('../../models/Challan');
 
 const Vendor = require('../../models/Vendor');
@@ -1805,14 +1806,18 @@ router.patch('/:id/qc-tests', authorize('manufacturing:complete'), idempotency, 
     }
     const unresolvedFailures = Array.from(latestTestsByCode.values())
       .filter(test => String(test.status || '').toLowerCase() === 'fail');
-    for (const failedTest of unresolvedFailures) {
-      if (!failedTest.deviationCapaId) {
-        return res.status(409).json({ error: 'QC retest is blocked because the failed result has no linked Deviation/CAPA record', code: 'QC_RETEST_CAPA_REQUIRED' });
-      }
-      const deviation = await DeviationCapa.findById(failedTest.deviationCapaId).lean();
-      if (!deviation || deviation.status !== 'closed') {
-        return res.status(409).json({ error: 'QC retest is blocked until every failed-test Deviation/CAPA is independently verified and closed', code: 'QC_RETEST_CAPA_OPEN' });
-      }
+    if (unresolvedFailures.some(test => !test.deviationCapaId)) {
+      return res.status(409).json({ error: 'QC retest is blocked because the failed result has no linked Deviation/CAPA record', code: 'QC_RETEST_CAPA_REQUIRED' });
+    }
+    const retestCapasById = await loadQcRetestCapaReadData({
+      failedTests: unresolvedFailures,
+      DeviationCapa
+    });
+    if (unresolvedFailures.some(test => {
+      const deviation = retestCapasById.get(String(test.deviationCapaId));
+      return !deviation || deviation.status !== 'closed';
+    })) {
+      return res.status(409).json({ error: 'QC retest is blocked until every failed-test Deviation/CAPA is independently verified and closed', code: 'QC_RETEST_CAPA_OPEN' });
     }
     const submittedCodes = new Set();
     const normalized = [];
@@ -1882,18 +1887,25 @@ router.patch('/:id/qc-tests', authorize('manufacturing:complete'), idempotency, 
       for (const recordedTest of (current.qcTests || [])) {
         currentLatestByCode.set(String(recordedTest.code || '').trim().toLowerCase(), recordedTest);
       }
-      for (const failedTest of Array.from(currentLatestByCode.values()).filter(test => String(test.status || '').toLowerCase() === 'fail')) {
-        if (!failedTest.deviationCapaId) {
-          throw Object.assign(new Error('QC retest is blocked because a failed result has no linked Deviation/CAPA record.'), {
-            statusCode: 409, code: 'QC_RETEST_CAPA_REQUIRED'
-          });
-        }
-        const deviation = await DeviationCapa.findById(failedTest.deviationCapaId).session(session).lean();
-        if (!deviation || deviation.status !== 'closed') {
-          throw Object.assign(new Error('QC retest is blocked until every failed-test Deviation/CAPA is independently verified and closed.'), {
-            statusCode: 409, code: 'QC_RETEST_CAPA_OPEN'
-          });
-        }
+      const currentFailedTests = Array.from(currentLatestByCode.values())
+        .filter(test => String(test.status || '').toLowerCase() === 'fail');
+      if (currentFailedTests.some(test => !test.deviationCapaId)) {
+        throw Object.assign(new Error('QC retest is blocked because a failed result has no linked Deviation/CAPA record.'), {
+          statusCode: 409, code: 'QC_RETEST_CAPA_REQUIRED'
+        });
+      }
+      const currentRetestCapasById = await loadQcRetestCapaReadData({
+        failedTests: currentFailedTests,
+        DeviationCapa,
+        session
+      });
+      if (currentFailedTests.some(test => {
+        const deviation = currentRetestCapasById.get(String(test.deviationCapaId));
+        return !deviation || deviation.status !== 'closed';
+      })) {
+        throw Object.assign(new Error('QC retest is blocked until every failed-test Deviation/CAPA is independently verified and closed.'), {
+          statusCode: 409, code: 'QC_RETEST_CAPA_OPEN'
+        });
       }
       for (const test of normalized) {
         const key = String(test.code || '').trim().toLowerCase();
