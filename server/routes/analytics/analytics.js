@@ -375,21 +375,30 @@ router.get('/manufacturing', authorize('manufacturing:view'), async (req, res) =
 
     // Batch counts, yield and timeline use the same start-date cohort.
     // Stock valuation defaults to current state; a requested historical date reads a stored daily snapshot.
-    const totalBatches = await BatchProduction.countDocuments(batchStartFilter);
-    const completedBatches = await BatchProduction.countDocuments({ ...batchStartFilter, status: 'completed' });
-    const rejectedBatches = await BatchProduction.countDocuments({ ...batchStartFilter, status: 'rejected' });
-    const inProgressBatches = await BatchProduction.countDocuments({ ...batchStartFilter, status: 'in_progress' });
-    const qcHoldBatches = await BatchProduction.countDocuments({ ...batchStartFilter, status: 'qc_hold' });
+    // The five status counts share a cohort but are independent database reads.
+    // Run them together rather than serializing five round trips.
+    const [
+      totalBatches,
+      completedBatches,
+      rejectedBatches,
+      inProgressBatches,
+      qcHoldBatches
+    ] = await Promise.all([
+      BatchProduction.countDocuments(batchStartFilter),
+      BatchProduction.countDocuments({ ...batchStartFilter, status: 'completed' }),
+      BatchProduction.countDocuments({ ...batchStartFilter, status: 'rejected' }),
+      BatchProduction.countDocuments({ ...batchStartFilter, status: 'in_progress' }),
+      BatchProduction.countDocuments({ ...batchStartFilter, status: 'qc_hold' })
+    ]);
 
-    // Always compute dynamically so inventory moves during the day are reflected
+    // Always compute dynamically so inventory moves during the day are reflected.
+    // Raw-material and finished-goods valuation have independent source collections.
     const todaySnapshotDate = new Date().toISOString().slice(0, 10);
-
-    // Calculate Raw Stock Valuation
-    const rawEntries = await RawMaterialEntry.find({ qty: { $gt: 0 } }).lean();
+    const [rawEntries, finEntries] = await Promise.all([
+      RawMaterialEntry.find({ qty: { $gt: 0 } }).lean(),
+      InventoryEntry.find({ qtyBoxes: { $gt: 0 } }).lean()
+    ]);
     const netRawMaterialValue = rawEntries.reduce((sum, e) => sum + ((e.qty || 0) * (e.purchaseRate || 0)), 0);
-
-    // Calculate Finished Goods Valuation
-    const finEntries = await InventoryEntry.find({ qtyBoxes: { $gt: 0 } }).lean();
     const netFinishedGoodsValue = finEntries.reduce((sum, e) => sum + ((e.qtyBoxes || 0) * (e.purchaseRate || 0)), 0);
 
     // Async cache snapshot for daily records (non-blocking)
