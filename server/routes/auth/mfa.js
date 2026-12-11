@@ -199,12 +199,18 @@ router.post('/verify', mfaAttemptLimiter, async (req, res) => {
       req,
     });
 
+    const { isWorkspacesEnabled, resolveWorkspaceProfile } = require('../../utils/workspaceProfiles');
+    const workspacesEnabled = await isWorkspacesEnabled(membership.firmId);
+    const workspaceProfile = workspacesEnabled
+      ? await resolveWorkspaceProfile({ firmId: membership.firmId, role: membership.role })
+      : 'office';
+
     res.json({
       token: fullToken,
       refreshToken: refreshRaw,
       expiresIn: config.accessTokenTtl,
       firmId: String(membership.firmId),
-      user: { id: user._id, name: user.name, email: user.email, role: user.role, canAccessCash: user.canAccessCash, mustChangePassword: user.mustChangePassword },
+      user: { id: user._id, name: user.name, email: user.email, role: membership.role, canAccessCash: user.canAccessCash, mustChangePassword: user.mustChangePassword, workspaceProfile, workspacesEnabled },
     });
   } catch (err) {
     res.status(500).json({ error: 'Unable to complete MFA login' });

@@ -8,6 +8,8 @@ const MANUFACTURING_VALUE_FIELDS = [
 
 async function canSeeInventoryValue(req) {
   if (!req.user) return false;
+  // Fail closed when a caller stubs the authorize middleware without the resolver.
+  if (typeof getRolePermissions !== 'function') return false;
   const perms = await getRolePermissions(req.user.firmRole || req.user.role, req.user.firmId || null);
   return perms.includes('*') || perms.includes('inventory:viewValue');
 }
