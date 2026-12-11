@@ -316,3 +316,12 @@ The successful Project Quality run generated the tracked source inventory from 1
 - Removed the duplicate hierarchy traversal previously performed between the doctor and visit reads. The same visible-MR set scopes both collections for non-admin users; explicit MR filters outside that scope still return 403.
 - Preserved active/approval/category filters, populated MR fields, current-month boundaries, doctor-ID-first/name-fallback visit matching, category visit targets, compliance percentages and response fields.
 - Added integration coverage for category targets, visit aggregation and response compliance values. Exact-head CI is the acceptance gate for this change.
+
+
+### Batch 4 — Legacy debit-note history pagination — 2026-12-11
+
+- Added opt-in `page`/`limit` pagination to `GET /api/debit-notes` using the shared strict pagination parser (default 50, maximum 500).
+- Existing callers that omit both parameters retain the original unpaginated array response, filter semantics and descending date sort. Opt-in callers receive `{ items, total, page, limit, totalPages }`; the count uses the exact same filter and is executed concurrently with the page read.
+- Invalid paging is rejected before a database query is built, with the shared 400 `INVALID_PAGINATION` code. The endpoint remains read-only; retired create/update/finalize/cancel paths are unchanged.
+- Added route-level Supertest coverage for legacy compatibility, filtered page totals, offsets, defaults and invalid input.
+- This provides bounded reads for callers that opt in; existing clients are not silently switched to a partial result set.
