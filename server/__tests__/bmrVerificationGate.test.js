@@ -105,8 +105,8 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
     RawMaterial.find.mockReturnValue({
       lean: jest.fn().mockResolvedValue([{ _id: 'rm_1', name: 'ASHWAGANDHA', botanicalName: 'Withania somnifera' }])
     });
-    PharmacopoeiaEntry.findOne.mockReturnValue({
-      lean: jest.fn().mockResolvedValue({ ayurvedicName: 'ASHWAGANDHA', verified: true, source: 'manual' })
+    PharmacopoeiaEntry.find.mockReturnValue({
+      lean: jest.fn().mockResolvedValue([{ ayurvedicName: 'ASHWAGANDHA', verified: true, source: 'manual' }])
     });
 
     const res = await request(app).patch('/api/batch-productions/batch_verified_1/approve-bmr').send({});
@@ -129,8 +129,8 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
     RawMaterial.find.mockReturnValue({
       lean: jest.fn().mockResolvedValue([{ _id: 'rm_2', name: 'UNVERIFIED_HERB', botanicalName: 'Unverified species' }])
     });
-    PharmacopoeiaEntry.findOne.mockReturnValue({
-      lean: jest.fn().mockResolvedValue({ ayurvedicName: 'UNVERIFIED_HERB', verified: false, source: 'AI-generated' })
+    PharmacopoeiaEntry.find.mockReturnValue({
+      lean: jest.fn().mockResolvedValue([{ ayurvedicName: 'UNVERIFIED_HERB', verified: false, source: 'AI-generated' }])
     });
 
     const res = await request(app).patch('/api/batch-productions/batch_unverified_1/approve-bmr').send({});
@@ -154,8 +154,8 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
     RawMaterial.find.mockReturnValue({
       lean: jest.fn().mockResolvedValue([{ _id: 'rm_2', name: 'UNVERIFIED_HERB', botanicalName: 'Unverified species' }])
     });
-    PharmacopoeiaEntry.findOne.mockReturnValue({
-      lean: jest.fn().mockResolvedValue({ ayurvedicName: 'UNVERIFIED_HERB', verified: false, source: 'AI-generated' })
+    PharmacopoeiaEntry.find.mockReturnValue({
+      lean: jest.fn().mockResolvedValue([{ ayurvedicName: 'UNVERIFIED_HERB', verified: false, source: 'AI-generated' }])
     });
 
     const res = await request(app)
@@ -200,8 +200,8 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
       lean: jest.fn().mockResolvedValue({ purchaseRate: 100 })
     });
 
-    PharmacopoeiaEntry.findOne.mockReturnValue({
-      lean: jest.fn().mockResolvedValue({ ayurvedicName: 'UNVERIFIED_HERB', verified: false, source: 'AI-generated' })
+    PharmacopoeiaEntry.find.mockReturnValue({
+      lean: jest.fn().mockResolvedValue([{ ayurvedicName: 'UNVERIFIED_HERB', verified: false, source: 'AI-generated' }])
     });
 
     const res = await request(app).get('/api/batch-productions/batch_report_1/bmr-report');
