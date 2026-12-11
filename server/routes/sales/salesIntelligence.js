@@ -1,4 +1,6 @@
 const express = require('express');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const mongoose = require('mongoose');
 const Customer = require('../../models/Customer');
 const Order = require('../../models/Order');
@@ -14,6 +16,42 @@ const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { createSalesOrder } = require('../../services/salesOrderService');
 const { sendInternalError } = require('../../utils/sendInternalError');
+
+const numeric = z.union([z.number(), z.string()]);
+const siSchemas = {
+  repeatOrder: z.object({
+    warehouseId: z.string().optional(),
+    shippingAddress: z.unknown().optional(),
+    customerPoNo: z.string().optional(),
+    expectedDeliveryDate: z.union([z.string(), z.number()]).optional(),
+    priority: z.string().optional(),
+    sourceType: z.string().optional(),
+    sourcePersonId: z.string().optional(),
+    sourcePersonName: z.string().optional(),
+  }).passthrough(),
+  paymentPromiseCreate: z.object({
+    customerId: z.string().optional(),
+    invoiceId: z.string().nullable().optional(),
+    promisedDate: z.union([z.string(), z.number()]).optional(),
+    promisedAmount: numeric.optional(),
+    status: z.string().optional(),
+    notes: z.string().optional(),
+  }).passthrough(),
+  paymentPromiseUpdate: z.object({
+    promisedDate: z.union([z.string(), z.number()]).optional(),
+    promisedAmount: numeric.optional(),
+    status: z.string().optional(),
+    notes: z.string().optional(),
+  }).passthrough(),
+  lostSale: z.object({
+    productId: z.string().optional(),
+    customerId: z.string().nullable().optional(),
+    requestedQty: numeric.optional(),
+    reason: z.string().optional(),
+    notes: z.string().optional(),
+    source: z.string().optional(),
+  }).passthrough(),
+};
 
 const router = express.Router();
 const money = n => Number(Number(n || 0).toFixed(2));
@@ -66,7 +104,7 @@ router.get('/customers/:id/360', authorize('customer:view'), async (req,res) => 
   } catch(e){sendInternalError(e, req, res);}
 });
 
-router.post('/orders/:id/repeat', authorize('order:create'), idempotency, async (req,res) => {
+router.post('/orders/:id/repeat', authorize('order:create'), idempotency, validate(siSchemas.repeatOrder), async (req,res) => {
   try {
     const prior = await Order.findById(req.params.id).lean();
     if (!prior) return res.status(404).json({code:'ORDER_NOT_FOUND',error:'Order not found'});
@@ -101,7 +139,7 @@ router.get('/collections', authorize('payment:view'), async(req,res)=>{
   }catch(e){sendInternalError(e, req, res);}
 });
 
-router.post('/payment-promises', authorize('payment:create'), idempotency, async (req, res) => {
+router.post('/payment-promises', authorize('payment:create'), idempotency, validate(siSchemas.paymentPromiseCreate), async (req, res) => {
   try {
     const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {};
     const customerId = body.customerId;
@@ -148,7 +186,7 @@ router.post('/payment-promises', authorize('payment:create'), idempotency, async
     res.status(400).json({ error: error.message });
   }
 });
-router.patch('/payment-promises/:id', authorize('payment:create'), idempotency, async (req, res) => {
+router.patch('/payment-promises/:id', authorize('payment:create'), idempotency, validate(siSchemas.paymentPromiseUpdate), async (req, res) => {
   try {
     if (typeof req.params.id !== 'string' || !/^[a-f0-9]{24}$/i.test(req.params.id)) {
       return res.status(400).json({ error: 'A valid payment promise id is required' });
@@ -203,7 +241,7 @@ router.patch('/payment-promises/:id', authorize('payment:create'), idempotency, 
   }
 });
 
-router.post('/lost-sales', authorize('customer:create'), idempotency, async (req, res) => {
+router.post('/lost-sales', authorize('customer:create'), idempotency, validate(siSchemas.lostSale), async (req, res) => {
   try {
     const { productId, customerId, requestedQty, reason, notes, source } = req.body || {};
     if (!isObjectIdString(productId)) return res.status(400).json({ error: 'A valid productId is required' });

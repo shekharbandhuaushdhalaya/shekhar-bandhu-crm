@@ -1,4 +1,6 @@
 const express = require('express');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const mongoose = require('mongoose');
 const PurchaseRequisition = require('../../models/PurchaseRequisition');
 const SupplierQuotation = require('../../models/SupplierQuotation');
@@ -8,6 +10,31 @@ const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { sendInternalError } = require('../../utils/sendInternalError');
+
+const numeric = z.union([z.number(), z.string()]);
+const prSchemas = {
+  create: z.object({
+    department: z.string().optional(),
+    justification: z.string().optional(),
+    items: z.array(z.unknown()).optional(),
+    requiredByDate: z.union([z.string(), z.number()]).optional(),
+  }).passthrough(),
+  reject: z.object({ reason: z.string().optional() }).passthrough().default({}),
+  quotation: z.object({
+    vendorId: z.string().optional(),
+    items: z.array(z.unknown()).optional(),
+    vendorQuoteReference: z.string().optional(),
+    evidenceRef: z.string().optional(),
+    quoteDate: z.union([z.string(), z.number()]).optional(),
+    validUntil: z.union([z.string(), z.number()]).optional(),
+    freightAmount: numeric.optional(),
+    otherCharges: numeric.optional(),
+    deliveryLeadTimeDays: numeric.optional(),
+    paymentTerms: z.string().optional(),
+  }).passthrough(),
+  quotationSelect: z.object({ reviewNotes: z.string().optional() }).passthrough().default({}),
+  quotationReject: z.object({ reason: z.string().optional() }).passthrough().default({}),
+};
 
 const router = express.Router();
 const actor = req => ({
@@ -46,7 +73,7 @@ router.get('/', authorize('vendor:view'), async (req, res) => {
   } catch (err) { sendInternalError(err, req, res); }
 });
 
-router.post('/', authorize('vendor:create'), idempotency, async (req, res) => {
+router.post('/', authorize('vendor:create'), idempotency, validate(prSchemas.create), async (req, res) => {
   try {
     const user = actor(req);
     if (!user.id || !user.name) return res.status(401).json({ error: 'Authenticated requester identity is required' });
@@ -134,7 +161,7 @@ router.patch('/:id/approve', authorize('vendor:edit'), idempotency, async (req, 
   } catch (err) { res.status(400).json({ error: err.message }); }
 });
 
-router.patch('/:id/reject', authorize('vendor:edit'), idempotency, async (req, res) => {
+router.patch('/:id/reject', authorize('vendor:edit'), idempotency, validate(prSchemas.reject), async (req, res) => {
   try {
     const user = actor(req);
     if (!user.id || !user.name) return res.status(401).json({ error: 'Authenticated reviewer identity is required' });
@@ -173,7 +200,7 @@ router.get('/:id/quotations', authorize('vendor:view'), async (req, res) => {
   } catch (err) { sendInternalError(err, req, res); }
 });
 
-router.post('/:id/quotations', authorize('vendor:create'), idempotency, async (req, res) => {
+router.post('/:id/quotations', authorize('vendor:create'), idempotency, validate(prSchemas.quotation), async (req, res) => {
   try {
     const user = actor(req);
     if (!user.id || !user.name) return res.status(401).json({ error: 'Authenticated quotation recorder identity is required' });
@@ -230,7 +257,7 @@ router.post('/:id/quotations', authorize('vendor:create'), idempotency, async (r
   } catch (err) { res.status(400).json({ error: err.message }); }
 });
 
-router.patch('/:id/quotations/:quotationId/select', authorize('vendor:edit'), idempotency, async (req, res) => {
+router.patch('/:id/quotations/:quotationId/select', authorize('vendor:edit'), idempotency, validate(prSchemas.quotationSelect), async (req, res) => {
   try {
     const user = actor(req);
     if (!user.id || !user.name) return res.status(401).json({ error: 'Authenticated quotation reviewer identity is required' });
@@ -255,7 +282,7 @@ router.patch('/:id/quotations/:quotationId/select', authorize('vendor:edit'), id
   } catch (err) { res.status(err.statusCode || 400).json({ error: err.message, ...(err.code ? { code: err.code } : {}) }); }
 });
 
-router.patch('/:id/quotations/:quotationId/reject', authorize('vendor:edit'), idempotency, async (req, res) => {
+router.patch('/:id/quotations/:quotationId/reject', authorize('vendor:edit'), idempotency, validate(prSchemas.quotationReject), async (req, res) => {
   try {
     const user = actor(req); const reason = String(req.body.reason || '').trim();
     if (!user.id || !user.name) return res.status(401).json({ error: 'Authenticated quotation reviewer identity is required' });

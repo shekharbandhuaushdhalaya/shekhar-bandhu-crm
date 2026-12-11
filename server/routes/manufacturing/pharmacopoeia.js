@@ -1,10 +1,20 @@
 const express = require('express');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const mongoose = require('mongoose');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const PharmacopoeiaEntry = require('../../models/PharmacopoeiaEntry');
 const { PHARMACOPOEIA_SEED_DATA } = require('../../utils/pharmacopoeiaSeedData');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const numeric = z.union([z.number(), z.string()]);
+const pharmaSchemas = {
+  importToRawMaterials: z.object({ monographId: z.string().optional(), importAll: z.boolean().optional() }).passthrough().default({}),
+  create: z.object({ ayurvedicName: z.string().optional(), botanicalName: z.string().optional() }).passthrough(),
+  // parseMonographUpdate owns the field whitelist; the schema only guards the shape.
+  monographUpdate: z.object({}).passthrough(),
+};
+
 const router = express.Router();
 
 // Helper to escape special characters in regex patterns
@@ -255,7 +265,7 @@ router.post('/seed', authorize('manufacturing:edit'), idempotency, async (req, r
 });
 
 // POST /api/pharmacopoeia/import-to-raw-materials — Bulk/single import monographs into Raw Materials Master
-router.post('/import-to-raw-materials', authorize('manufacturing:create'), idempotency, async (req, res) => {
+router.post('/import-to-raw-materials', authorize('manufacturing:create'), idempotency, validate(pharmaSchemas.importToRawMaterials), async (req, res) => {
   try {
     const RawMaterial = require('../../models/RawMaterial');
     const { generateRawMaterialSku } = require('../../utils/skuGenerator');
@@ -334,7 +344,7 @@ router.get('/:id', authorize('manufacturing:view'), async (req, res) => {
 });
 
 // POST /api/pharmacopoeia — Create custom pharmacopoeia entry
-router.post('/', authorize('manufacturing:create'), idempotency, async (req, res) => {
+router.post('/', authorize('manufacturing:create'), idempotency, validate(pharmaSchemas.create), async (req, res) => {
   try {
     const { ayurvedicName, botanicalName } = req.body;
     if (!ayurvedicName || !botanicalName) {
@@ -348,7 +358,7 @@ router.post('/', authorize('manufacturing:create'), idempotency, async (req, res
 });
 
 // PUT /api/pharmacopoeia/:id/verify — Approve and optionally update monograph fields
-router.put('/:id/verify', authorize('quality:approve'), idempotency, async (req, res) => {
+router.put('/:id/verify', authorize('quality:approve'), idempotency, validate(pharmaSchemas.monographUpdate), async (req, res) => {
   try {
     if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) return res.status(400).json({ error: 'Invalid monograph identifier' });
     const updateData = parseMonographUpdate(req.body);
@@ -364,7 +374,7 @@ router.put('/:id/verify', authorize('quality:approve'), idempotency, async (req,
 });
 
 // PUT /api/pharmacopoeia/:id — Update pharmacopoeia entry
-router.put('/:id', authorize('manufacturing:edit'), idempotency, async (req, res) => {
+router.put('/:id', authorize('manufacturing:edit'), idempotency, validate(pharmaSchemas.monographUpdate), async (req, res) => {
   try {
     if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) return res.status(400).json({ error: 'Invalid monograph identifier' });
     const updateData = parseMonographUpdate(req.body);

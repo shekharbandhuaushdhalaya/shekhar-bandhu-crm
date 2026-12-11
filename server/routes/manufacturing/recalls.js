@@ -1,4 +1,6 @@
 const express = require('express');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const Recall = require('../../models/Recall');
 const Invoice = require('../../models/Invoice');
 const Challan = require('../../models/Challan');
@@ -12,6 +14,40 @@ const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { sendInternalError } = require('../../utils/sendInternalError');
+
+const numeric = z.union([z.number(), z.string()]);
+const recallSchemas = {
+  initiate: z.object({
+    batchNo: z.string().optional(),
+    productId: z.string().optional(),
+    productName: z.string().optional(),
+    reason: z.string().optional(),
+    severity: z.string().optional(),
+  }).passthrough(),
+  notifyCustomer: z.object({
+    invoiceNo: z.string().optional(),
+    notificationMethod: z.string().optional(),
+    notificationReference: z.string().optional(),
+    notificationNotes: z.string().optional(),
+  }).passthrough(),
+  recordRecovery: z.object({
+    invoiceNo: z.string().optional(),
+    recoveredQty: numeric.optional(),
+    recoveryReference: z.string().optional(),
+    recoveryNotes: z.string().optional(),
+  }).passthrough(),
+  notifyDispatch: z.object({
+    challanNo: z.string().optional(),
+    notificationMethod: z.string().optional(),
+    notificationReference: z.string().optional(),
+    notificationNotes: z.string().optional(),
+  }).passthrough(),
+  status: z.object({
+    status: z.string().optional(),
+    recalledQty: numeric.optional(),
+    closureNotes: z.string().optional(),
+  }).passthrough(),
+};
 
 const router = express.Router();
 
@@ -36,7 +72,7 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
 });
 
 // POST /api/recalls — Initiate a batch recall & auto-trace affected customers
-router.post('/', authorize('manufacturing:edit'), idempotency, async (req, res) => {
+router.post('/', authorize('manufacturing:edit'), idempotency, validate(recallSchemas.initiate), async (req, res) => {
   try {
     const { batchNo, productId, productName, reason, severity = 'class_II' } = req.body;
     const actorId = req.user?.id || req.user?._id;
@@ -218,7 +254,7 @@ router.post('/', authorize('manufacturing:edit'), idempotency, async (req, res) 
 });
 
 // PATCH /api/recalls/:id/notify-customer — Mark affected customer as notified
-router.patch('/:id/notify-customer', authorize('manufacturing:edit'), idempotency, async (req, res) => {
+router.patch('/:id/notify-customer', authorize('manufacturing:edit'), idempotency, validate(recallSchemas.notifyCustomer), async (req, res) => {
   try {
     const invoiceNo = String(req.body.invoiceNo || '').trim();
     const method = String(req.body.notificationMethod || '').trim().toLowerCase();
@@ -259,7 +295,7 @@ router.patch('/:id/notify-customer', authorize('manufacturing:edit'), idempotenc
 });
 
 // PATCH /api/recalls/:id/record-invoice-recovery — Record cumulative recovery for an invoice with no linked posted Challan.
-router.patch('/:id/record-invoice-recovery', authorize('manufacturing:edit'), idempotency, async (req, res) => {
+router.patch('/:id/record-invoice-recovery', authorize('manufacturing:edit'), idempotency, validate(recallSchemas.recordRecovery), async (req, res) => {
   try {
     const invoiceNo = String(req.body.invoiceNo || '').trim();
     const recoveredQty = Number(req.body.recoveredQty);
@@ -308,7 +344,7 @@ router.patch('/:id/record-invoice-recovery', authorize('manufacturing:edit'), id
 });
 
  // PATCH /api/recalls/:id/notify-dispatch — Record notification for a physical dispatch.
-router.patch('/:id/notify-dispatch', authorize('manufacturing:edit'), idempotency, async (req, res) => {
+router.patch('/:id/notify-dispatch', authorize('manufacturing:edit'), idempotency, validate(recallSchemas.notifyDispatch), async (req, res) => {
   try {
     const challanNo = String(req.body.challanNo || '').trim();
     const method = String(req.body.notificationMethod || '').trim().toLowerCase();
@@ -395,7 +431,7 @@ router.patch('/:id/reconcile-recovery', authorize('manufacturing:edit'), idempot
 });
 
 // PATCH /api/recalls/:id/status — Update recall status
-router.patch('/:id/status', authorize('manufacturing:edit'), idempotency, async (req, res) => {
+router.patch('/:id/status', authorize('manufacturing:edit'), idempotency, validate(recallSchemas.status), async (req, res) => {
   try {
     const { status, recalledQty, closureNotes } = req.body;
     const recall = await Recall.findById(req.params.id);

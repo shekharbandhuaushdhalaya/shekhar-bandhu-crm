@@ -8,7 +8,7 @@ const path = require('node:path');
 const ROUTES_DIR = path.join(__dirname, '..', 'routes');
 
 // Measured on the current tree. Lower it whenever routes are converted; never raise it.
-const MAX_UNVALIDATED_MUTATIONS = 140;
+const MAX_UNVALIDATED_MUTATIONS = 85;
 
 // A route that never reads req.body has nothing to validate: deletes, actions and
 // pure state transitions are out of scope by definition, not by name list.
