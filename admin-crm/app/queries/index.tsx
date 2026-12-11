@@ -9,6 +9,7 @@ import { Spacing, Radius, LightColors, Shadows, Typography } from '../../constan
 import { api, ProductQuery, getImageUrl } from '../../utils/api';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
+import { TableSkeleton } from '../../components/TableSkeleton';
 import { ListToolbar } from '../../components/ListToolbar';
 import { ResponsiveSelect } from '../../components/ResponsiveSelect';
 import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
@@ -298,9 +299,8 @@ export default function QueriesScreen() {
         ) : null}
         ListEmptyComponent={
           loading && queries.length === 0 ? (
-            <View style={{ padding: Spacing.loose, alignItems: 'center' }}>
-              <ActivityIndicator color={colors.primary} />
-              <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: Spacing.sm }}>Loading queries…</Text>
+            <View style={styles.skeletonPad}>
+              <TableSkeleton rows={5} columns={3} />
             </View>
           ) : (
   <EmptyState title={<>No Queries Found</>} message={<>
@@ -333,6 +333,7 @@ export default function QueriesScreen() {
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
+  skeletonPad: { paddingVertical: Spacing.md },
   screen: { flex: 1, backgroundColor: colors.bg.primary },
   topBar: { paddingHorizontal: Spacing.lg, paddingTop: Spacing.md, paddingBottom: Spacing.sm },
   searchBar: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.compact, height: 44 },

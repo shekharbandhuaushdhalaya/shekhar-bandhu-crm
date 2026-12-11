@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { AppModal } from '../../components/AppModal';
 import { PendingWritesBanner } from '../../components/PendingWritesBanner';
+import { TableSkeleton } from '../../components/TableSkeleton';
 import { ListToolbar } from '../../components/ListToolbar';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
@@ -253,7 +254,9 @@ export default function SalesReturnsPage() {
           </View>
         ) : null}
         ListEmptyComponent={loading ? (
-          <ActivityIndicator color={colors.primary} />
+          <View style={styles.skeletonPad}>
+            <TableSkeleton rows={5} columns={4} />
+          </View>
         ) : (
           <Text style={styles.empty}>{returns.length === 0 ? 'No sales returns recorded yet.' : 'No returns match this search.'}</Text>
         )}
@@ -356,6 +359,7 @@ export default function SalesReturnsPage() {
 }
 
 const createStyles = (colors: any) => StyleSheet.create({
+  skeletonPad: { paddingVertical: Spacing.md },
   screen: { flex: 1, backgroundColor: colors.bg.primary },
   toolbar: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, paddingHorizontal: Spacing.md, paddingTop: Spacing.sm },
   content: { padding: Spacing.md, paddingBottom: Spacing.xl, gap: Spacing.md },

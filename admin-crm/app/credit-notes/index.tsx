@@ -1,5 +1,6 @@
 import { useToast } from '../../utils/ToastContext';
 import { formatDate, formatMoney, formatNumber } from '../../utils/format';
+import { TableSkeleton } from '../../components/TableSkeleton';
 import { StatusPill, EmptyState } from '../../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
@@ -389,7 +390,13 @@ export default function CreditNotesPage() {
             hasMore={hasMore}
           isLoading={loading}
           isLoadingMore={loadingMore}
-          ListEmptyComponent={!loading ? <EmptyState title="No Credit / Debit Notes recorded." /> : null}
+          ListEmptyComponent={loading ? (
+            <View style={styles.skeletonPad}>
+              <TableSkeleton rows={6} columns={5} />
+            </View>
+          ) : (
+            <EmptyState title="No Credit / Debit Notes recorded." />
+          )}
         />
 
         {/* Pinned FAB */}
@@ -779,6 +786,7 @@ function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; onClose
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
+  skeletonPad: { paddingVertical: Spacing.md },
   screen: { flex: 1, backgroundColor: colors.bg.primary },
   innerContainer: { flex: 1, width: '100%' },
   header: { marginBottom: Spacing.md, gap: Spacing.snug },
