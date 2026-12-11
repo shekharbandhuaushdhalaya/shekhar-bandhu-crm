@@ -2,13 +2,13 @@ import { formatNumber } from '../../utils/format';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { View, Pressable, ActivityIndicator } from 'react-native';
+import { View, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { api, MrDashboardSummary } from '../../utils/api';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { getDashboardDateBounds } from '../../utils/dashboardDateRanges';
-import { MetricTile, Panel } from '../../components/WorkspacePrimitives';
+import { MetricTile, Panel, FilterChip } from '../../components/WorkspacePrimitives';
 import { createStyles } from './dashboardStyles';
 
 export default function FullMrAnalyticsTab() {
@@ -101,24 +101,19 @@ export default function FullMrAnalyticsTab() {
           <Ionicons name="calendar-outline" size={16} color={colors.primary} />
           <Text style={styles.windowLabel}>Performance Window:</Text>
         </View>
-        <View style={styles.windowTabs}>
+        <View style={styles.chipRow}>
           {[
             { id: 'thisMonth', label: 'This Month' },
             { id: 'lastMonth', label: 'Last Month' },
             { id: 'thisQuarter', label: 'This Quarter' }
           ].map(d => (
-            <Pressable
+            <FilterChip
               key={d.id}
-              style={[styles.windowTab, dateRange === d.id && styles.windowTabActive]}
+              label={d.label}
+              selected={dateRange === d.id}
               onPress={() => setDateRange(d.id as typeof dateRange)}
-              accessibilityRole="button"
               accessibilityLabel={`${d.label} performance window`}
-              accessibilityState={{ selected: dateRange === d.id }}
-            >
-              <Text style={[styles.windowTabText, dateRange === d.id && styles.windowTabTextActive]}>
-                {d.label}
-              </Text>
-            </Pressable>
+            />
           ))}
         </View>
       </View>

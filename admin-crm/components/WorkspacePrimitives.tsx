@@ -109,6 +109,22 @@ export function WorkspaceTabs<T extends string>({ tabs, value, onChange, accessi
   );
 }
 
+export function FilterChip({ label, selected, onPress, accessibilityLabel }: { label: string; selected: boolean; onPress: () => void; accessibilityLabel?: string }) {
+  const styles = useStyles(createStyles);
+  return (
+    <TouchableOpacity
+      onPress={onPress}
+      activeOpacity={0.75}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityState={{ selected }}
+      style={[styles.chip, selected && styles.chipSelected]}
+    >
+      <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{label}</Text>
+    </TouchableOpacity>
+  );
+}
+
 export function MetricTile({ label, value, icon, tone = 'primary', helper, loading = false, onPress }: { loading?: boolean; label: string; value: string; icon?: keyof typeof Ionicons.glyphMap; tone?: 'primary'|'success'|'warning'|'info'|'purple'|'danger'; helper?: string; onPress?: () => void }) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
@@ -270,6 +286,10 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   metricIcon: { width: 26, height: 26, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center' },
   metricValue: { ...Typography.display, fontSize: 28, lineHeight: 34, letterSpacing: -0.8, color: colors.text.primary, fontVariant: ['tabular-nums'] },
   metricHelper: { ...Typography.caption, color: colors.text.muted, marginTop: 6, fontWeight: '500' },
+  chip: { minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.compact, borderRadius: Radius.sm, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border },
+  chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
+  chipText: { ...Typography.caption, color: colors.text.secondary, fontWeight: '600' },
+  chipTextSelected: { color: colors.onPrimary },
   panel: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: 20 },
   panelHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginBottom: Spacing.md },
   panelTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
