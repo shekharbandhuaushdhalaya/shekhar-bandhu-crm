@@ -2,7 +2,7 @@
 
 function equipmentIdsFromStages(stages = []) {
   return [...new Set(stages
-    .map(stage => stage && stage.equipmentId ? String(stage.equipmentId) : '')
+    .map(stage => stage && stage.equipmentId ? String(stage.equipmentId._id || stage.equipmentId) : '')
     .filter(Boolean))];
 }
 
