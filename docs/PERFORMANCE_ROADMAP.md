@@ -53,9 +53,9 @@ The checked-in font files are Inter 500/600/700, Manrope 500/600/700, and Noto S
 
 | Batch | Status | Notes |
 |---|---|---|
-| 0 — Baseline, tooling and measurement | In progress | Baseline CI verified; new repeatable audit outputs await the first branch PR run and must be committed after measurement. |
-| 1 — Fonts and first paint | Not started | Audit actual font usage and glyph coverage before converting or removing assets. |
-| 2 — Route-level code splitting | Not started | Verify installed Expo Router/SDK support before selecting a splitting strategy. |
+| 0 — Baseline, tooling and measurement | In progress | Clean installs and exact-head baseline metrics are verified. The generated query inventory still needs to be materialised and reviewed into the tracked documentation. |
+| 1 — Fonts and first paint | In progress | WOFF2 subsets, system-font fallback and native TTF preservation are implemented. Logo resizing/favicons and visual glyph/layout-shift review remain. |
+| 2 — Route-level code splitting | In progress | Seven major workspaces are lazy-loaded; the three non-overview dashboard analytics tabs are now split into on-demand chunks. Initial gzip target is still unmet; additional large screens and exact after-metrics remain. |
 | 3 — Rate limiting and scale-readiness | Owner decision pending | Redis adapter vs documented per-process store must be decided before implementation. |
 | 4 — Query triage and pagination | Not started | Classify every unbounded read; preserve array response shapes, permission filtering and tenant predicates. |
 | 5 — Remove N+1 queries | Not started | Separate read-only lookups from intentional sequential mutation loops. |
@@ -70,3 +70,18 @@ The checked-in font files are Inter 500/600/700, Manrope 500/600/700, and Noto S
 - Phase 4 search, reminder lifecycle, approval queue and BMR audit work are already integrated; avoid touching those protected modules unless a measured performance change requires it and focused tests are added.
 - Redis and auth-cache default remain owner decisions. No Redis dependency or active auth cache is introduced by the baseline batch.
 - No batch is reported complete until its source changes, documentation, focused tests, typecheck/build where relevant, UI conformance, and exact-head CI evidence exist.
+
+
+### Batch 2 — Dashboard analytics split — 2026-12-11
+
+- Replaced eager imports for `FullMrAnalyticsTab`, `FullManufacturingAnalyticsTab` and `DashboardMarketingAnalyticsTab` with React lazy imports. These modules now load only when their dashboard tab is selected.
+- Added a `WorkspaceLoading` Suspense fallback, so the tab body shows a consistent loading surface rather than a blank area while the selected module downloads.
+- Preserved the dashboard's existing tab selection, deferred data-fetch lifecycle, permissions, date-range callbacks, analytics calculations and response contracts.
+- Added source-level regression assertions to the existing dashboard drilldown suite; no test-runner configuration was changed.
+- Before this change, exact-head c61b3929ab70dbfea686d2f15a1f8cc5629c325a measured the initial JavaScript at 4,125,958 raw bytes / 1,143,428 gzip bytes across 8 web JS chunks. The 600 KiB (614,400-byte) target remained 529,028 bytes above budget. This is the pre-change comparison; no post-change savings are claimed until the next CI build reports its chunk count and gzip size.
+
+
+## Remaining owner decisions
+
+- **Redis:** choose a shared Redis-backed rate-limit store now, or keep/document the existing per-process single-instance deployment model. No Redis dependency or Socket.IO adapter is being introduced without this decision.
+- **Auth cache default:** approve an in-process TTL cache default greater than zero, or retain the secure default-off configuration. No lookup cache is enabled; existing authentication and membership checks remain live on each request.

@@ -133,3 +133,15 @@ test('dashboard financial charts are isolated in their own component module', ()
     assert.doesNotMatch(source, new RegExp('function ' + component + '\\s*\\('));
   }
 });
+
+
+test('non-overview dashboard analytics tabs are loaded as separate on-demand chunks', () => {
+  const dashboard = fs.readFileSync(path.join(__dirname, '../app/index.tsx'), 'utf8');
+  for (const moduleName of ['FullMrAnalyticsTab', 'FullManufacturingAnalyticsTab', 'DashboardMarketingAnalyticsTab']) {
+    assert.match(dashboard, new RegExp('const ' + moduleName + ' = lazy\\(\\(\\) => import\\('));
+    assert.doesNotMatch(dashboard, new RegExp('import ' + moduleName + ' from'));
+  }
+  assert.match(dashboard, /<Suspense fallback=\\{<WorkspaceLoading title="Loading dashboard view/);
+  assert.match(dashboard, /activeTab === 'mr_analytics'/);
+  assert.match(dashboard, /activeTab === 'manufacturing_analytics'/);
+});

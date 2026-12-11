@@ -687,3 +687,10 @@ The earlier prompt warning about lockfile drift is no longer applicable to this 
 Batch 0 adds dependency-free reporting for frontend source shape, web bundle size, UI conformance and awaited Mongoose find queries. The initial 600 KiB entry-JavaScript gzip target is recorded in performance-budget.json; total exported asset budget remains unset until the exact bundle metrics are captured. No feature or business behaviour has been changed in this baseline instrumentation batch.
 
 Warm-heritage theme/UI consolidation and the Phase 4 search, reminder lifecycle, approval queue and BMR audit changes are already included in main; the new branch will build on them and avoid duplicating or destabilising those areas. Redis architecture and the default auth-cache policy remain owner decisions. See docs/PERFORMANCE_ROADMAP.md for batch status, measurements, gaps and decisions.
+
+
+## Premium performance and efficiency — dashboard analytics splitting — 2026-12-11
+
+- Deferred the dashboard's MR, manufacturing and marketing analytics modules with React lazy imports. The default dashboard overview remains eagerly available; analytics modules load when their corresponding tab is selected.
+- Added the shared workspace loading fallback and a source-level regression test for lazy imports. Existing permission checks, data-fetch triggers, financial calculations, date filters and response contracts are unchanged.
+- Pre-change exact-head metrics on `c61b3929ab70dbfea686d2f15a1f8cc5629c325a`: initial web JS 4,125,958 raw bytes / 1,143,428 gzip bytes across 8 chunks. Post-change bundle metrics await CI; the 600 KiB target is not yet met.

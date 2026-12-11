@@ -1,7 +1,7 @@
 import { formatDate, formatMoneyAuto, formatNumber } from '../utils/format';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
-import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
+import { lazy, Suspense, useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { View, ScrollView, StyleSheet, RefreshControl, useWindowDimensions, Pressable, ActivityIndicator, DeviceEventEmitter } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -20,9 +20,9 @@ import { PageHeader as WorkspaceHeader } from './../components/PageHeader';
 import DashboardPulseMetric from './../components/dashboard/DashboardPulseMetric';
 import { PipelineChart, ActivityFeed, LowStockAlerts, ExpiryAlerts } from './../components/dashboard/DashboardOverviewWidgets';
 import { MonthlySalesWidget, RadialOverviewChart } from './../components/dashboard/DashboardFinancialWidgets';
-import FullMrAnalyticsTab from './dashboard/FullMrAnalyticsTab';
-import FullManufacturingAnalyticsTab from './dashboard/FullManufacturingAnalyticsTab';
-import DashboardMarketingAnalyticsTab from './dashboard/DashboardMarketingAnalyticsTab';
+const FullMrAnalyticsTab = lazy(() => import('./dashboard/FullMrAnalyticsTab'));
+const FullManufacturingAnalyticsTab = lazy(() => import('./dashboard/FullManufacturingAnalyticsTab'));
+const DashboardMarketingAnalyticsTab = lazy(() => import('./dashboard/DashboardMarketingAnalyticsTab'));
 import { PLATFORM_LABELS } from './dashboard/dashboardConstants';
 import { createStyles } from './dashboard/dashboardStyles';
 
@@ -497,34 +497,37 @@ export default function DashboardScreen() {
               ) : null}
             </View>
           </View>
-        ) : activeTab === 'mr_analytics' ? (
-          <FullMrAnalyticsTab />
-        ) : activeTab === 'manufacturing_analytics' ? (
-          <FullManufacturingAnalyticsTab
-            mfgAnalytics={mfgAnalytics}
-            error={deferredErrors.mfg}
-            onRetry={() => retryDeferredLoad('mfg')}
-            dateRange={mfgDateRange}
-            snapshotDate={mfgStockSnapshotDate}
-            onSnapshotDateChange={(date) => {
-              if (date === mfgStockSnapshotDate) return;
-              setMfgStockSnapshotDate(date);
-              setMfgAnalytics(null);
-              setDeferredErrors((value) => ({ ...value, mfg: null }));
-              setDeferredLoaded((value) => ({ ...value, mfg: false }));
-            }}
-            onDateRangeChange={(range) => {
-              if (range === mfgDateRange) return;
-              setMfgDateRange(range);
-              setMfgAnalytics(null);
-              setDeferredErrors((value) => ({ ...value, mfg: null }));
-              setDeferredLoaded((value) => ({ ...value, mfg: false }));
-            }}
-          />
         ) : (
-          <DashboardMarketingAnalyticsTab campaigns={campaigns} error={deferredErrors.marketing} onRetry={() => retryDeferredLoad('marketing')} />
-        )}
-      </WorkspaceTransition></ScrollView>
+          <Suspense fallback={<WorkspaceLoading title="Loading dashboard view…" message="Preparing the selected analytics." />}>
+            {activeTab === 'mr_analytics' ? (
+              <FullMrAnalyticsTab />
+            ) : activeTab === 'manufacturing_analytics' ? (
+              <FullManufacturingAnalyticsTab
+                mfgAnalytics={mfgAnalytics}
+                error={deferredErrors.mfg}
+                onRetry={() => retryDeferredLoad('mfg')}
+                dateRange={mfgDateRange}
+                snapshotDate={mfgStockSnapshotDate}
+                onSnapshotDateChange={(date) => {
+                  if (date === mfgStockSnapshotDate) return;
+                  setMfgStockSnapshotDate(date);
+                  setMfgAnalytics(null);
+                  setDeferredErrors((value) => ({ ...value, mfg: null }));
+                  setDeferredLoaded((value) => ({ ...value, mfg: false }));
+                }}
+                onDateRangeChange={(range) => {
+                  if (range === mfgDateRange) return;
+                  setMfgDateRange(range);
+                  setMfgAnalytics(null);
+                  setDeferredErrors((value) => ({ ...value, mfg: null }));
+                  setDeferredLoaded((value) => ({ ...value, mfg: false }));
+                }}
+              />
+            ) : (
+              <DashboardMarketingAnalyticsTab campaigns={campaigns} error={deferredErrors.marketing} onRetry={() => retryDeferredLoad('marketing')} />
+            )}
+          </Suspense>
+        )}</ScrollView>
     </View>
   );
 }
