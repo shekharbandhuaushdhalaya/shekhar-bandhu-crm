@@ -2798,6 +2798,7 @@ router.get('/:id/bmr-report', authorize('manufacturing:view'), async (req, res) 
       const entry = traceabilityReadData.entriesById.get(String(ing.rawMaterialEntryId || '')) || null;
       const rm = ing.rawMaterialId || {};
       const pharmacopoeiaEntry = traceabilityReadData.pharmacopoeiaByMaterialId.get(String(rm._id || ing.rawMaterialId || '')) || null;
+      const referenceVerified = Boolean(pharmacopoeiaEntry && pharmacopoeiaEntry.verified === true);
 
       if (!pharmacopoeiaEntry) {
         missingPharmacopoeiaReferences.push({ rawMaterialId: rm._id || ing.rawMaterialId || null, name: rm.name || null });
