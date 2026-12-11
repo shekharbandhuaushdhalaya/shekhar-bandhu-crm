@@ -9,6 +9,19 @@ const source = fs.readFileSync(
 );
 
 describe('batch market-release equipment read batching', () => {
+  test('independent release evidence reads start together before ordered validation', () => {
+    const start = source.indexOf('const [clearances, dispensingRecords, retentionSamples, deviationRows, existingRecall] = await Promise.all([');
+    const end = source.indexOf('const materialGenealogyIssues =', start);
+    const reads = source.slice(start, end);
+
+    expect(start).toBeGreaterThanOrEqual(0);
+    expect(reads).toContain('LineClearance.find({ batchId: batch._id })');
+    expect(reads).toContain('MaterialDispensing.find({ batchId: batch._id })');
+    expect(reads).toContain('RetentionSample.find({ batchId: batch._id })');
+    expect(reads).toContain('DeviationCapa.find({ batchId: batch._id');
+    expect(reads).toContain('Recall.findOne({');
+  });
+
   test('preflight and transactional checks share the bulk equipment lookup', () => {
     const preflightStart = source.indexOf('const equipmentStages = criticalStages.filter');
     const preflightEnd = source.indexOf('const ProductQualitySpecification', preflightStart);
