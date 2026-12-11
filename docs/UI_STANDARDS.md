@@ -92,6 +92,12 @@ behind it.
 - Light mode uses a neutral, low-contrast slate canvas with white content surfaces; dark mode uses layered charcoal/slate surfaces. Brand colour is reserved for primary actions, active navigation and selected states.
 - Use semantic tokens for success, warning, danger and information; do not use status colours as decorative card borders.
 - Prefer restrained one-pixel separators and consistent shared radii over heavy shadows, nested borders or decorative card chrome.
+- One surface is one border. Do not stack a shadow and a border, do not nest a card in a card, and do not add an
+  accent bar to a row that already carries a tint — pick the signal, not both. Alpha borders (`colors.border + '30'`)
+  count as a second border colour and are not allowed.
+- Repeated actions share one button base plus tone variants (`rmActionBtn` + `rmActionPrimary|Success|Danger|Disabled`)
+  rather than four near-identical literals; the tint says what the action does, the shape says it is the same control.
+- An empty result is `EmptyState`, never a bare line of text: one icon, one sentence, one optional action.
 - Keep spacing compact but preserve readable line height, 44-point interactive targets, keyboard focus and accessible labels.
 - Dialogs own the keyboard: `AppModal` focuses the first control, wraps Tab and Shift+Tab inside the panel, closes on
   Escape and returns focus to the trigger. `FormField` links the label, description and error to the input and
