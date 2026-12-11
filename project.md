@@ -264,3 +264,10 @@ The checked-in font files are Inter 500/600/700, Manrope 500/600/700, and Noto S
 - Focus-product definitions, monthly visits and eligible monthly orders now load concurrently using one shared month-start boundary.
 - Preserved MR scope, active and validity filters, cancelled/draft exclusions, coverage matching, promoted-product counts, order/sales aggregation and achievement calculations.
 - Added `mrFieldIntelligenceReadParallelism.test.js` to guard both independent-read groupings and their filters.
+
+## Premium performance and efficiency — customer 360 outstanding-invoice read parallelisation — 2026-12-11
+
+- Customer 360 now fetches outstanding invoice balances concurrently with its independent customer activity datasets after customer existence is confirmed.
+- Preserved customer scope, invoice status/type filters, selected fields, balance calculations, credit-health scoring and response shape.
+- Added `customer360ReadParallelism.test.js` to protect the concurrent read grouping.
+- Corrected `bmrVerificationGate.test.js` fixtures to model the bulk PharmacopoeiaEntry.find read; production behaviour unchanged by this test-only correction.
