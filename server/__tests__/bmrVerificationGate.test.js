@@ -196,8 +196,10 @@ describe('BMR Pharmacopoeia Verification Gate Suite', () => {
       })
     });
 
-    RawMaterialEntry.findById.mockReturnValue({
-      lean: jest.fn().mockResolvedValue({ purchaseRate: 100 })
+    RawMaterialEntry.find.mockReturnValue({
+      select: jest.fn().mockReturnValue({
+        lean: jest.fn().mockResolvedValue([{ _id: 'entry_1', purchaseRate: 100 }])
+      })
     });
 
     PharmacopoeiaEntry.findOne.mockReturnValue({
