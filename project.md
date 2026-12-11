@@ -288,3 +288,9 @@ The checked-in font files are Inter 500/600/700, Manrope 500/600/700, and Noto S
 - Invalid paging is rejected before a database query is built, with the shared 400 `INVALID_PAGINATION` code. The endpoint remains read-only; retired create/update/finalize/cancel paths are unchanged.
 - Added route-level Supertest coverage for legacy compatibility, filtered page totals, offsets, defaults and invalid input.
 - This provides bounded reads for callers that opt in; existing clients are not silently switched to a partial result set.
+
+## Premium performance and efficiency — demand-forecast read parallelisation — 2026-12-11
+
+- Parallelised independent product-catalogue and invoice-history reads in both the live demand forecast and its historical backtest.
+- Retained all date windows, finalized-sale filters, box conversion rules, forecast calculations, backtest metrics and response fields.
+- Added a deferred-query regression test that proves both reads start concurrently in each path; no forecast logic or stock writes changed.
