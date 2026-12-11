@@ -71,15 +71,25 @@ async function getVisibleMrIds(req) {
     }
   }
   const mrIds = new Set();
-  if (managerIds.size) {
-    const reports = await MedicalRepresentative.find({ reportingTo: { $in: Array.from(managerIds) } }).select('_id').lean();
-    reports.forEach(mr => mrIds.add(String(mr._id)));
-  }
-  if (req.user?.mrId && /^[a-fA-F0-9]{24}$/.test(String(req.user.mrId))) mrIds.add(String(req.user.mrId));
-  else if (req.user?.email) {
-    const ownMr = await MedicalRepresentative.findOne({ email: String(req.user.email).trim().toLowerCase(), isActive: true }).select('_id').lean();
-    if (ownMr) mrIds.add(String(ownMr._id));
-  }
+  const hasExplicitMrId = req.user?.mrId && /^[a-fA-F0-9]{24}$/.test(String(req.user.mrId));
+
+  // The reporting-line lookup and the caller's own-MR lookup are independent
+  // once the hierarchy has been resolved. Start both together to reduce the
+  // access-scope cost on doctor list, event and detail requests.
+  const reportsPromise = managerIds.size
+    ? MedicalRepresentative.find({ reportingTo: { $in: Array.from(managerIds) } }).select('_id').lean()
+    : Promise.resolve([]);
+  const ownMrPromise = !hasExplicitMrId && req.user?.email
+    ? MedicalRepresentative.findOne({
+      email: String(req.user.email).trim().toLowerCase(),
+      isActive: true
+    }).select('_id').lean()
+    : Promise.resolve(null);
+
+  const [reports, ownMr] = await Promise.all([reportsPromise, ownMrPromise]);
+  reports.forEach(mr => mrIds.add(String(mr._id)));
+  if (hasExplicitMrId) mrIds.add(String(req.user.mrId));
+  else if (ownMr) mrIds.add(String(ownMr._id));
   return Array.from(mrIds);
 }
 
@@ -441,3 +451,5 @@ router.delete('/:id', authorize('mr:delete'), idempotency, async (req, res) => {
 });
 
 module.exports = router;
+
+module.exports.getVisibleMrIds = getVisibleMrIds;
