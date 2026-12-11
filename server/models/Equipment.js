@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 const tenantPlugin = require('../utils/tenantPlugin');
 
 const equipmentSchema = new mongoose.Schema({
-  code: { type: String, required: true, unique: true, trim: true },
+  code: { type: String, required: true, trim: true },
   name: { type: String, required: true, trim: true },
   category: {
     type: String,
@@ -51,5 +51,6 @@ const equipmentSchema = new mongoose.Schema({
 
 equipmentSchema.index({ code: 'text', name: 'text', category: 'text' });
 
+equipmentSchema.index({ code: 1 }, { unique: true });
 equipmentSchema.plugin(tenantPlugin);
 module.exports = mongoose.model('Equipment', equipmentSchema);

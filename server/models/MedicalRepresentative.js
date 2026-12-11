@@ -3,9 +3,9 @@ const tenantPlugin = require('../utils/tenantPlugin');
 
 const medicalRepresentativeSchema = new mongoose.Schema({
   name:          { type: String, required: true, trim: true },
-  phone:         { type: String, required: true, unique: true, trim: true },
+  phone: { type: String, required: true, trim: true },
   email:         { type: String, trim: true, lowercase: true },
-  code:          { type: String, unique: true, sparse: true }, // MR code like MR-001
+  code: { type: String, sparse: true }, // MR code like MR-001
   photo:         { type: String, default: '' }, // profile photo URL
   territory:     { type: String, default: '', trim: true },
   territories:   [{ type: String, trim: true }],
@@ -44,5 +44,7 @@ const medicalRepresentativeSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 medicalRepresentativeSchema.index({ reportingTo: 1, isActive: 1 });
+medicalRepresentativeSchema.index({ phone: 1 }, { unique: true });
+medicalRepresentativeSchema.index({ code: 1 }, { unique: true, sparse: true });
 medicalRepresentativeSchema.plugin(tenantPlugin);
 module.exports = mongoose.model('MedicalRepresentative', medicalRepresentativeSchema);

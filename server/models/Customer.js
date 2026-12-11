@@ -5,7 +5,7 @@ const { tradeCategoryForPartySubType } = require('../utils/partyTaxonomy');
 const customerSchema = new mongoose.Schema({
   name: { type: String, required: true, trim: true },
   company: { type: String, default: '', trim: true },
-  email: { type: String, unique: true, sparse: true, trim: true, lowercase: true },
+  email: { type: String, sparse: true, trim: true, lowercase: true },
   passwordHash: { type: String, default: null },
   portalEnabled: { type: Boolean, default: false },
   phone: { type: String, default: '' },
@@ -65,5 +65,6 @@ customerSchema.pre('validate', function deriveTradeCategory() {
   this.tradeCategory = tradeCategoryForPartySubType(this.partySubType);
 });
 
+customerSchema.index({ email: 1 }, { unique: true, sparse: true });
 customerSchema.plugin(tenantPlugin);
 module.exports = mongoose.model('Customer', customerSchema);

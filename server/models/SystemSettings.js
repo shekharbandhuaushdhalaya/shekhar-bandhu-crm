@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 const tenantPlugin = require('../utils/tenantPlugin');
 
 const systemSettingsSchema = new mongoose.Schema({
-  key: { type: String, default: 'company_config', unique: true },
+  key: { type: String, default: 'company_config' },
   firmName: { type: String, default: '' },
   firmAddress: { type: String, default: '' },
   firmEmail: { type: String, default: '' },
@@ -47,5 +47,6 @@ const systemSettingsSchema = new mongoose.Schema({
   }
 }, { timestamps: true });
 
+systemSettingsSchema.index({ key: 1 }, { unique: true });
 systemSettingsSchema.plugin(tenantPlugin);
 module.exports = mongoose.model('SystemSettings', systemSettingsSchema);

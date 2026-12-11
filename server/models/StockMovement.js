@@ -21,7 +21,7 @@ const stockMovementItemSchema = new mongoose.Schema({
 }, { _id: false });
 
 const stockMovementSchema = new mongoose.Schema({
-  docNo:   { type: String, required: true, unique: true, trim: true },
+  docNo: { type: String, required: true, trim: true },
   direction: { type: String, enum: ['in', 'out'], required: true },
   type: {
     type: String,
@@ -91,5 +91,6 @@ const stockMovementSchema = new mongoose.Schema({
 stockMovementSchema.index({ docNo: 'text', partyName: 'text' });
 stockMovementSchema.index({ createdAt: -1 });
 
+stockMovementSchema.index({ docNo: 1 }, { unique: true });
 stockMovementSchema.plugin(tenantPlugin);
 module.exports = mongoose.model('StockMovement', stockMovementSchema);

@@ -28,7 +28,7 @@ const grnItemSchema = new mongoose.Schema({
 }, { _id: false });
 
 const goodsReceivedNoteSchema = new mongoose.Schema({
-  grnNo: { type: String, required: true, unique: true, trim: true },
+  grnNo: { type: String, required: true, trim: true },
   poId: { type: mongoose.Schema.Types.ObjectId, ref: 'PurchaseOrder', required: true },
   poNo: { type: String, required: true, trim: true },
   vendorId: { type: mongoose.Schema.Types.ObjectId, ref: 'Vendor', required: true },
@@ -65,5 +65,6 @@ const goodsReceivedNoteSchema = new mongoose.Schema({
 
 goodsReceivedNoteSchema.index({ grnNo: 'text', poNo: 'text', vendorName: 'text' });
 
+goodsReceivedNoteSchema.index({ grnNo: 1 }, { unique: true });
 goodsReceivedNoteSchema.plugin(tenantPlugin);
 module.exports = mongoose.model('GoodsReceivedNote', goodsReceivedNoteSchema);

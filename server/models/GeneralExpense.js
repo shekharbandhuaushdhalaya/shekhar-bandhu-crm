@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 const tenantPlugin = require('../utils/tenantPlugin');
 
 const generalExpenseSchema = new mongoose.Schema({
-  expenseNo: { type: String, required: true, unique: true, trim: true },
+  expenseNo: { type: String, required: true, trim: true },
   category: {
     type: String,
     enum: ['rent', 'utilities', 'office_supplies', 'logistics', 'salaries', 'maintenance', 'marketing', 'other'],
@@ -20,5 +20,6 @@ const generalExpenseSchema = new mongoose.Schema({
 
 generalExpenseSchema.index({ expenseNo: 1, date: -1, category: 1 });
 
+generalExpenseSchema.index({ expenseNo: 1 }, { unique: true });
 generalExpenseSchema.plugin(tenantPlugin);
 module.exports = mongoose.model('GeneralExpense', generalExpenseSchema);

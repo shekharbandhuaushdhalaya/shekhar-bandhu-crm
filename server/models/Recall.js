@@ -43,7 +43,7 @@ const affectedDispatchSchema = new mongoose.Schema({
 }, { _id: false });
 
 const recallSchema = new mongoose.Schema({
-  recallNo: { type: String, required: true, unique: true, trim: true },
+  recallNo: { type: String, required: true, trim: true },
   batchNo: { type: String, required: true, trim: true },
   batchId: { type: mongoose.Schema.Types.ObjectId, ref: 'BatchProduction', default: null },
   stockHoldApplied: { type: Boolean, default: false },
@@ -69,5 +69,6 @@ const recallSchema = new mongoose.Schema({
 
 recallSchema.index({ recallNo: 1, batchNo: 1 });
 
+recallSchema.index({ recallNo: 1 }, { unique: true });
 recallSchema.plugin(tenantPlugin);
 module.exports = mongoose.model('Recall', recallSchema);

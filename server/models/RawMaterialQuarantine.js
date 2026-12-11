@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 const tenantPlugin = require('../utils/tenantPlugin');
 
 const rawMaterialQuarantineSchema = new mongoose.Schema({
-  quarantineLotNo: { type: String, required: true, unique: true },
+  quarantineLotNo: { type: String, required: true },
   herbName: { type: String, required: true, index: true },
   botanicalName: { type: String, default: '' },
   batchNo: { type: String, required: true, index: true },
@@ -65,5 +65,6 @@ rawMaterialQuarantineSchema.index({ rawMaterialEntryId: 1 }, {
   partialFilterExpression: { rawMaterialEntryId: { $type: 'objectId' } }
 });
 rawMaterialQuarantineSchema.index({ rawMaterialEntryId: 1, quarantineStatus: 1 });
+rawMaterialQuarantineSchema.index({ quarantineLotNo: 1 }, { unique: true });
 rawMaterialQuarantineSchema.plugin(tenantPlugin);
 module.exports = mongoose.model('RawMaterialQuarantine', rawMaterialQuarantineSchema);

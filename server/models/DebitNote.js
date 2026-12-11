@@ -13,7 +13,7 @@ const debitNoteItemSchema = new mongoose.Schema({
 });
 
 const debitNoteSchema = new mongoose.Schema({
-  debitNoteNo: { type: String, required: true, unique: true, trim: true },
+  debitNoteNo: { type: String, required: true, trim: true },
   partyType: { type: String, enum: ['customer', 'vendor'], default: 'customer' },
   partyId: { type: mongoose.Schema.Types.ObjectId, required: true },
   partyName: { type: String, required: true, trim: true },
@@ -32,5 +32,6 @@ const debitNoteSchema = new mongoose.Schema({
 
 debitNoteSchema.index({ partyId: 1, date: -1 });
 
+debitNoteSchema.index({ debitNoteNo: 1 }, { unique: true });
 debitNoteSchema.plugin(tenantPlugin);
 module.exports = mongoose.model('DebitNote', debitNoteSchema);

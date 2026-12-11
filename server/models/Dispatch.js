@@ -11,7 +11,7 @@ const dispatchItemSchema = new mongoose.Schema({
 }, { _id: false });
 
 const dispatchSchema = new mongoose.Schema({
-  dispatchNo:   { type: String, required: true, unique: true, trim: true },
+  dispatchNo: { type: String, required: true, trim: true },
   invoiceId:    { type: mongoose.Schema.Types.ObjectId, ref: 'Invoice' },
   invoiceNo:    { type: String, default: '', trim: true },
   challanId:    { type: mongoose.Schema.Types.ObjectId, ref: 'Challan' },
@@ -60,5 +60,6 @@ dispatchSchema.index({ invoiceId: 1 });
 dispatchSchema.index({ challanId: 1 });
 dispatchSchema.index({ firmId: 1, challanId: 1 }, { unique: true, sparse: true });
 
+dispatchSchema.index({ dispatchNo: 1 }, { unique: true });
 dispatchSchema.plugin(tenantPlugin);
 module.exports = mongoose.model('Dispatch', dispatchSchema);

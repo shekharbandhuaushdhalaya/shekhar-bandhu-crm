@@ -24,7 +24,7 @@ dispensingItemSchema.pre('validate', function () {
 });
 
 const schema = new mongoose.Schema({
-  dispensingNo: { type: String, required: true, unique: true },
+  dispensingNo: { type: String, required: true },
   batchId: { type: mongoose.Schema.Types.ObjectId, ref: 'BatchProduction', required: true, index: true },
   batchNo: { type: String, required: true, trim: true },
   stageIndex: { type: Number, required: true, min: 0 },
@@ -41,5 +41,6 @@ const schema = new mongoose.Schema({
 }, { timestamps: true });
 
 schema.index({ batchId: 1, stageIndex: 1, status: 1 });
+schema.index({ dispensingNo: 1 }, { unique: true });
 schema.plugin(tenantPlugin);
 module.exports = mongoose.model('MaterialDispensing', schema);
