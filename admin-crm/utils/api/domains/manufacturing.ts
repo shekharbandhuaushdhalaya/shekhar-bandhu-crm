@@ -180,6 +180,27 @@ export async function verifyMaterialDispensing(this: ApiClient, id: string, disp
   return res.json();
 }
 
+export async function getPackSerialisation(this: ApiClient, batchId: string, page = 1, limit = 50): Promise<any> {
+  const res = await this.request(`${API_BASE}/batch-productions/${batchId}/pack-serialisation?page=${page}&limit=${limit}`);
+  return res.json();
+}
+
+export async function generatePackSerialisation(this: ApiClient, batchId: string): Promise<any> {
+  const res = await this.request(`${API_BASE}/batch-productions/${batchId}/pack-serialisation/generate`, {
+    method: 'POST', headers: { 'Idempotency-Key': createMutationKey(`pack-serials-generate-${batchId}`) }
+  });
+  return res.json();
+}
+
+export async function revokePackSerial(this: ApiClient, batchId: string, serialId: string, reason: string): Promise<any> {
+  const res = await this.request(`${API_BASE}/batch-productions/${batchId}/pack-serialisation/${serialId}/revoke`, {
+    method: 'PATCH',
+    headers: { 'Idempotency-Key': createMutationKey(`pack-serial-revoke-${serialId}`) },
+    body: JSON.stringify({ reason })
+  });
+  return res.json();
+}
+
 export async function advanceStage(this: ApiClient, id: string, stageIndex: number, data: { status?: string; notes?: string; completedBy?: string; lossReason?: string; actualYieldQty?: number; yields?: { productId: string; actualYieldQty: number; packing?: number; size?: string }[] }): Promise<BatchProduction> {
   const res = await this.request(`${API_BASE}/batch-productions/${id}/stage/${stageIndex}`, { method: 'PATCH', headers: { 'Idempotency-Key': createMutationKey(`batch-stage-update-${id}-${stageIndex}`) }, body: JSON.stringify(data) });
   return res.json();
@@ -527,6 +548,9 @@ declare module '../client' {
     getMaterialDispensings(id: string): Promise<any[]>;
     createMaterialDispensing(id: string, stageIndex: number, items: any[]): Promise<any>;
     verifyMaterialDispensing(id: string, dispensingId: string, notes?: string): Promise<any>;
+    getPackSerialisation(batchId: string, page?: number, limit?: number): Promise<any>;
+    generatePackSerialisation(batchId: string): Promise<any>;
+    revokePackSerial(batchId: string, serialId: string, reason: string): Promise<any>;
     advanceStage(id: string, stageIndex: number, data: { status?: string; notes?: string; completedBy?: string; lossReason?: string; actualYieldQty?: number; yields?: { productId: string; actualYieldQty: number; packing?: number; size?: string }[] }): Promise<BatchProduction>;
     completeBatchProduction(id: string, data: { actualYieldQty: number; wasteQty?: number; wasteReason?: string; qcNotes: string; qcPassedBy: string; packing?: number; yields?: { productId: string; actualYieldQty: number; packing?: number; size?: string }[]; warehouseId: string; qcStatus?: string; organoleptic?: string; moistureContent?: number | null; ashValue?: number | null; pHValue?: number | null; disintegrationTime?: number | null; heavyMetals?: string; microbialLimit?: string; labReportRef?: string; jobWorkerCertificateRef?: string; coaDocumentRef?: string; jobWorkCharges?: number }): Promise<any>;
     recordBatchQcTests(id: string, data: { qcSpecificationId?: string; tests: Array<{ code: string; result?: string; numericResult?: number; status: 'pass' | 'fail'; remarks?: string; }> }): Promise<any>;

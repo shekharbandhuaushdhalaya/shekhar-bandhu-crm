@@ -60,6 +60,10 @@ const RULES = {
     message: 'Use WorkspaceButton (primary for page actions, secondary for add-a-row) instead of a hand-built add button.',
     count: t => (t.match(/<TouchableOpacity\b[^\n]*>\s*\n?\s*<Ionicons name="add[a-z-]*"/g) || []).length,
   },
+  'direct-fetch': {
+    message: 'Call the API through utils/api so requests share auth, timeout, retry, caching and error handling.',
+    count: t => (t.match(/(?<![.\w])fetch\(/g) || []).length,
+  },
   'hard-coded-colour': {
     message: 'Use theme tokens from useTheme() instead of hard-coded colours (white/black text, print templates and third-party preview chrome are exempt).',
     count: t => t.split('\n').filter(l => !/<td|<tr|<div style=|font-family:|^\s*(\/\/|\*)|:\s*#[0-9A-Fa-f]{3,6}\s*;|\d+px\s+solid\s+#[0-9A-Fa-f]{3,6}/.test(l)) // CSS declarations end in ';' (print templates)

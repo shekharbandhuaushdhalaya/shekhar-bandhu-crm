@@ -5,7 +5,7 @@ import { FormField } from '../components/FormField';
 import { WorkspaceButton } from '../components/WorkspaceButton';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Print from 'expo-print';
-import { api, getApiBaseUrl } from '../utils/api';
+import { api } from '../utils/api';
 import { useTheme } from '../utils/themeContext';
 import { Radius, Spacing } from '../constants/theme';
 
@@ -32,23 +32,12 @@ export default function PackSerialisationScreen() {
   const [revokeReason, setRevokeReason] = useState('');
   const [revokingId, setRevokingId] = useState('');
 
-  const request = async (path: string, options: RequestInit = {}) => {
-    const token = api.getAuthToken();
-    const response = await fetch(getApiBaseUrl() + path, {
-      ...options,
-      headers: { Accept: 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}), ...(options.headers || {}) }
-    });
-    const payload = await response.json();
-    if (!response.ok) throw new Error(payload.error || 'Pack serialisation request failed');
-    return payload;
-  };
-
   const load = useCallback(async (nextPage = 1) => {
     if (!batchId) return;
     setLoading(true);
     setError('');
     try {
-      const result = await request('/batch-productions/' + encodeURIComponent(String(batchId)) + '/pack-serialisation?page=' + nextPage + '&limit=50');
+      const result = await api.getPackSerialisation(String(batchId), nextPage, 50);
       setData(result);
       setPage(nextPage);
     } catch (err: any) {
@@ -66,10 +55,7 @@ export default function PackSerialisationScreen() {
     setError('');
     setNotice('');
     try {
-      const result = await request('/batch-productions/' + encodeURIComponent(String(batchId)) + '/pack-serialisation/generate', {
-        method: 'POST',
-        headers: { 'Idempotency-Key': 'pack-serials-' + String(batchId) + '-' + Date.now() }
-      });
+      const result = await api.generatePackSerialisation(String(batchId));
       setNotice('Serialisation complete: ' + result.inserted + ' new serials; ' + result.total + ' total registered.');
       await load(1);
     } catch (err: any) {
@@ -89,11 +75,7 @@ export default function PackSerialisationScreen() {
     setError('');
     setNotice('');
     try {
-      await request('/batch-productions/' + encodeURIComponent(String(batchId)) + '/pack-serialisation/' + encodeURIComponent(item.id) + '/revoke', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': 'pack-revoke-' + item.id + '-' + Date.now() },
-        body: JSON.stringify({ reason })
-      });
+      await api.revokePackSerial(String(batchId), String(item.id), reason);
       setNotice('Pack serial ' + item.serial + ' was revoked.');
       setRevokeReason('');
       await load(page);
