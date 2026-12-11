@@ -142,20 +142,28 @@ router.get('/matrix', authorize('mr:view'), async (req, res) => {
     if (mrId !== undefined && (typeof mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(mrId))) return res.status(400).json({ error: 'Invalid medical representative identifier' });
     const filter = { category: { $in: ['A', 'B', 'C'] }, approvalStatus: { $nin: ['pending', 'returned_for_correction', 'rejected'] }, isActive: { $ne: false } };
     if (mrId) filter.assignedMrId = { $eq: new mongoose.Types.ObjectId(mrId) };
-    if (!await applyDoctorScope(req, filter)) return res.status(403).json({ error: 'Access denied' });
 
-    const doctors = await Doctor.find(filter)
-      .populate('assignedMrId', 'name code')
-      .lean();
+    // Resolve the hierarchy scope once, then reuse it for both independent reads.
+    // This avoids a second hierarchy traversal and keeps doctor and visit visibility aligned.
+    const visibleMrIds = await getVisibleMrIds(req);
+    if (visibleMrIds !== null) {
+      if (filter.assignedMrId && filter.assignedMrId.$eq &&
+        !visibleMrIds.includes(String(filter.assignedMrId.$eq))) {
+        return res.status(403).json({ error: 'Access denied' });
+      }
+      filter.assignedMrId = { $in: visibleMrIds.map(id => new mongoose.Types.ObjectId(id)) };
+    }
 
     const now = new Date();
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
     const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
-
-    const visibleMrIds = await getVisibleMrIds(req);
     const visitFilter = { date: { $gte: startOfMonth, $lte: endOfMonth } };
     if (visibleMrIds !== null) visitFilter.mrId = { $in: visibleMrIds.map(id => new mongoose.Types.ObjectId(id)) };
-    const visitsThisMonth = await MrVisit.find(visitFilter).lean();
+
+    const [doctors, visitsThisMonth] = await Promise.all([
+      Doctor.find(filter).populate('assignedMrId', 'name code').lean(),
+      MrVisit.find(visitFilter).lean()
+    ]);
 
     const visitCountsById = {};
     const visitCountsByName = {};
