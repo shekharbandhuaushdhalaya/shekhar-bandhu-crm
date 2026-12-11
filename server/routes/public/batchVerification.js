@@ -30,9 +30,15 @@ router.get('/:token', async (req, res) => {
     if (batch.batchVerification && batch.batchVerification.revokedAt) {
       verificationStatus = 'REVOKED';
       message = 'This batch verification QR has been revoked. Do not rely on this label.';
-    } else if (recall || (batch.recallHold && batch.recallHold.active)) {
+    } else if (recall) {
       verificationStatus = 'RECALLED';
       message = 'A recall record exists for this batch. Do not use; contact the manufacturer.';
+    } else if (batch.recallHold && batch.recallHold.active) {
+      verificationStatus = 'HELD';
+      message = 'This batch is on hold and must not be used. Contact the manufacturer.';
+    } else if (batch.qcStatus === 'rejected') {
+      verificationStatus = 'REJECTED';
+      message = 'This batch did not pass quality control and has not been released.';
     } else if (!batch.expiryDate || !Number.isFinite(new Date(batch.expiryDate).getTime())) {
       verificationStatus = 'EXPIRY_UNKNOWN';
       message = 'The batch has no valid recorded expiry date. Do not use this medicine until the manufacturer confirms its status.';
