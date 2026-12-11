@@ -99,6 +99,7 @@ describe('stocktake lifecycle validation', () => {
   test('resolves warehouse and product references before creating a stocktake draft', () => {
     const route = fs.readFileSync(path.join(__dirname, '../routes/inventory/stocktakes.js'), 'utf8');
     const createHandler = route.slice(route.indexOf("router.post('/',"), route.indexOf("// PATCH /api/stocktakes"));
+    expect(createHandler).toContain('const [warehouse, products] = await Promise.all([');
     expect(createHandler).toContain('Warehouse.findById(normalized.warehouseId)');
     expect(createHandler).toContain('Product.find({ _id: { $in: productIds } })');
     expect(createHandler).toContain("code: 'STOCKTAKE_WAREHOUSE_NOT_FOUND'");
@@ -107,6 +108,8 @@ describe('stocktake lifecycle validation', () => {
     expect(createHandler).toContain('productName: productNames.get(item.productId.toLowerCase())');
     expect(createHandler.indexOf('Warehouse.findById(normalized.warehouseId)'))
       .toBeLessThan(createHandler.indexOf('Stocktake.create('));
+    expect(createHandler.indexOf('Warehouse.findById(normalized.warehouseId)'))
+      .toBeLessThan(createHandler.indexOf('Product.find({ _id: { $in: productIds } })') + 1);
     expect(createHandler.indexOf('Product.find({ _id: { $in: productIds } })'))
       .toBeLessThan(createHandler.indexOf('Stocktake.create('));
   });
