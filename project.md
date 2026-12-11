@@ -215,3 +215,10 @@ The checked-in font files are Inter 500/600/700, Manrope 500/600/700, and Noto S
 - Reused loaded live documents across repeated request lines so in-transaction stock deductions, field-bag quantities and source-lot allocations accumulate correctly.
 - Preserved expiry cutoffs, FEFO, approved QC, market-release checks, aggregate stock validation, batch isolation, lineage and cost calculations. Stock, field-bag and ledger writes remain sequential inside the existing transaction.
 - Added regression coverage for query counts, duplicate-line accumulation, batch isolation and empty eligible-lot handling. Exact-head CI remains the acceptance gate.
+
+
+## Premium performance and efficiency — linked production-plan reservation read batching — 2026-12-11
+
+- Replaced per-reservation raw-material lot reads during linked-plan batch creation with one tenant-scoped query for the deduplicated reservation-entry IDs, retaining the active transaction session.
+- Preserved all lot identity, warehouse, QC, quantity, reserved-balance and expiry checks; missing or ineligible lots continue to block creation.
+- Kept reservation handoff and all transactional writes unchanged and sequential. Added regression coverage for the bulk query and removal of per-lot `findById` calls.
