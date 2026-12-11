@@ -382,7 +382,7 @@ describe('MR leave list pagination', () => {
     jest.clearAllMocks();
   });
 
-  test('returns a paged array with total-count header and preserves firm/MR filters', async () => {
+  test('returns a paged array with total-count header and preserves MR/status filters', async () => {
     const leaves = [{ _id: 'leave-1' }];
     const query = {
       populate: jest.fn().mockReturnThis(),
@@ -395,13 +395,13 @@ describe('MR leave list pagination', () => {
     MrLeave.countDocuments.mockResolvedValue(23);
 
     const response = await request(app)
-      .get('/api/medical-reps/leaves?page=2&limit=10&status=pending');
+      .get('/api/medical-reps/leaves?page=2&limit=10&status=pending&mrId=507f1f77bcf86cd799439033');
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual(leaves);
     expect(response.headers['x-total-count']).toBe('23');
-    expect(MrLeave.find).toHaveBeenCalledWith({ status: { $eq: 'pending' } });
-    expect(MrLeave.countDocuments).toHaveBeenCalledWith({ status: { $eq: 'pending' } });
+    expect(MrLeave.find).toHaveBeenCalledWith({ mrId: { $eq: '507f1f77bcf86cd799439033' }, status: { $eq: 'pending' } });
+    expect(MrLeave.countDocuments).toHaveBeenCalledWith({ mrId: { $eq: '507f1f77bcf86cd799439033' }, status: { $eq: 'pending' } });
     expect(query.populate).toHaveBeenCalledWith('mrId', 'name code territory');
     expect(query.sort).toHaveBeenCalledWith({ startDate: -1 });
     expect(query.skip).toHaveBeenCalledWith(10);

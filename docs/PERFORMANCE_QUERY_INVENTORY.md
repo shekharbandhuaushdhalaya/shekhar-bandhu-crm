@@ -266,6 +266,6 @@ Manual review remains necessary for helper-wrapped queries, query-builder variab
 | routes/crm/medicalReps.js | 935 | MrTourPlan | A — naturally bounded | Per-MR/month/year unique index prevents more than one plan record for a given month. The route also requires an MR-scoped identifier and optional month/year filters. |
 | routes/crm/medicalReps.js | 1741 | MrLeave | B — growing history | Integrated bounded reads (default/max 1,000), optional page/limit, count header and ceiling warning. Tenant plugin keeps the query and count scoped to the active firm; existing optional MR scope and status filters remain. |
 
-Only the rows above have been manually classified so far. Other medical representative route queries remain in the inventory without a classification, and the remaining route families still require review.
-
 | routes/crm/medicalReps.js | 1650 | MrVisit | B — growing history | Integrated bounded list, optional page/limit, count header and ceiling warning; organization-only gate and tenant plugin are retained. |
+
+Only the rows above have been manually classified so far. Other medical representative route queries remain in the inventory without a classification, and the remaining route families still require review.
