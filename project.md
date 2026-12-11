@@ -138,3 +138,13 @@ The checked-in font files are Inter 500/600/700, Manrope 500/600/700, and Noto S
 - Added a regression assertion that the stock aggregation issues one `RawMaterialEntry.find()` with the full material-ID set.
 - This is the first confirmed N+1 read removal in Batch 5. The remaining detected loop queries include both read-only and transactional mutation paths; they will be reviewed individually rather than mechanically parallelised.
 - Exact-head CI is running for the resulting branch commit; no passing result is claimed until all required workflows complete on that exact SHA.
+
+
+## Premium performance and efficiency — production-plan read batching — 2026-12-11
+
+- Refactored production-plan creation to bulk-load active BOMs and products for all planned product IDs, then bulk-load referenced raw materials and eligible stock lots. The previous per-batch/per-ingredient/per-material read pattern is removed from the route.
+- Preserved the active recipe preference (`isDefault` descending, then `updatedAt` descending), ingredient validation, packaging classification, formulation scaling, pinned BOM snapshots, target manufacturing warehouse, approved-QC filter, strictly future expiry requirement, and available-quantity calculation (`qty - reservedQty`, floored at zero).
+- The bulk loader uses the supplied Mongoose models, retaining their tenant query middleware. It performs no writes and does not alter the separate transactional FEFO reservation/approval path.
+- Added service-level regression tests asserting one query per model for recipe, product, material and stock reads; duplicate product IDs are deduplicated, preferred recipe selection is retained, and an empty product set performs no reads.
+- The static route query inventory currently scans `server/routes/**` rather than helper services, so it will need a scope update before its totals can accurately include the new service-level queries. Do not interpret the current inventory totals as a complete repository-wide query count.
+- Exact-head CI for this batch is running; no passing result is claimed until all required workflows complete on the exact commit.
