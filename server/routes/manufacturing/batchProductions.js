@@ -46,6 +46,7 @@ const { getOpenBatchDeviationReleaseSummary } = require('../../services/batchDev
 const router = express.Router();
 const { createBatchVerificationQr } = require('../../services/batchVerificationQr');
 const { loadRawMaterialEntriesById, loadBmrTraceabilityReadData } = require('../../services/bmrTraceabilityReadService');
+const { loadEquipmentCalibrationById } = require('../../services/batchReleaseReadService');
 const { sendInternalError } = require('../../utils/sendInternalError');
 
 function getRetentionSampleIssues(batch, retentionSamples = [], now = new Date()) {
@@ -2130,8 +2131,9 @@ router.patch('/:id/release', authorize('manufacturing:release'), idempotency, as
     const equipmentStages = criticalStages.filter(stage => stage.equipmentId);
     if (equipmentStages.length) {
       const Equipment = require('../../models/Equipment');
+      const equipmentById = await loadEquipmentCalibrationById(equipmentStages, Equipment);
       for (const stage of equipmentStages) {
-        const equipment = await Equipment.findById(stage.equipmentId).lean();
+        const equipment = equipmentById.get(String(stage.equipmentId));
         if (!equipment || equipment.status !== 'active' || !hasCurrentVerifiedCalibration(equipment, new Date())) {
           return res.status(409).json({
             error: 'Current, independently verified equipment calibration evidence is required at market release',
@@ -2284,8 +2286,13 @@ router.patch('/:id/release', authorize('manufacturing:release'), idempotency, as
       // from being missed between preflight and the inventory-release write.
       const Equipment = require('../../models/Equipment');
       const equipmentStagesInTransaction = (current.stages || []).filter(stage => stage.equipmentId);
+      const equipmentByIdInTransaction = await loadEquipmentCalibrationById(
+        equipmentStagesInTransaction,
+        Equipment,
+        session
+      );
       for (const stage of equipmentStagesInTransaction) {
-        const equipment = await Equipment.findById(stage.equipmentId).session(session).lean();
+        const equipment = equipmentByIdInTransaction.get(String(stage.equipmentId));
         if (!equipment || equipment.status !== 'active' || !hasCurrentVerifiedCalibration(equipment, releasedAt)) {
           throw Object.assign(new Error('Current, independently verified equipment calibration evidence is required at market release'), {
             code: 'EQUIPMENT_CALIBRATION_STALE'
