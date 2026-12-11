@@ -431,3 +431,12 @@ The successful Project Quality run generated the tracked source inventory from 1
 - Independent line-clearance, material-dispensing, retention-sample, open-deviation and recall evidence reads now start together before the existing validation sequence.
 - The response/error validation order remains material genealogy, retention, packaging, deviations, line clearance and recall. Transactional re-reads remain sequential on the MongoDB session; no parallel operations were introduced inside the transaction.
 - Added a route regression guard for the preflight query grouping. Exact-head CI remains the acceptance gate.
+
+
+## Premium performance and efficiency — configurable layered API rate limits — 2026-12-11
+
+- Increased the default global edge budget from 100 to 300 requests per minute per IP, configurable with `API_RATE_LIMIT_PER_MINUTE`.
+- Added an authenticated per-user, per-selected-firm budget of 240 requests per minute, configurable with `AUTHENTICATED_USER_RATE_LIMIT_PER_MINUTE`; it runs only after JWT verification and active firm membership validation.
+- Retained the existing 600 requests/minute per-firm ceiling as a separate tenant-wide guard. Authentication endpoints retain their stricter 20/minute limiter.
+- The layered limits use the existing in-process express-rate-limit store. They are per application instance; distributed enforcement across multiple instances requires a separately approved shared store and is not claimed here.
+- No Redis dependency, token/session caching, authorization bypass or tenant-scope change was introduced.
