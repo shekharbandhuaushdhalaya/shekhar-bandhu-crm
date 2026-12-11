@@ -294,3 +294,10 @@ The checked-in font files are Inter 500/600/700, Manrope 500/600/700, and Noto S
 - Parallelised independent product-catalogue and invoice-history reads in both the live demand forecast and its historical backtest.
 - Retained all date windows, finalized-sale filters, box conversion rules, forecast calculations, backtest metrics and response fields.
 - Added a deferred-query regression test that proves both reads start concurrently in each path; no forecast logic or stock writes changed.
+
+
+## Premium performance and efficiency — doctor visibility-scope read parallelisation — 2026-12-11
+
+- Parallelised the independent reporting-MR and caller-own-MR lookups after the existing hierarchy traversal.
+- Preserved administrator bypass, hierarchy membership, explicit MR-ID precedence, email fallback and the resulting authorization scope.
+- Added focused concurrency and access-scope regression tests; no permissions or data visibility rules were changed.
