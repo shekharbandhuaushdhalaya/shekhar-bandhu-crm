@@ -110,4 +110,19 @@ describe('stocktake lifecycle validation', () => {
     expect(createHandler.indexOf('Product.find({ _id: { $in: productIds } })'))
       .toBeLessThan(createHandler.indexOf('Stocktake.create('));
   });
+
+  test('batches stocktake completion reads before applying transactional writes', () => {
+    const route = fs.readFileSync(path.join(__dirname, '../routes/inventory/stocktakes.js'), 'utf8');
+    const completionHandler = route.slice(route.indexOf("router.patch('/:id/complete'"));
+    expect(completionHandler).toContain('const changedItems = (stocktake.items || []).filter');
+    expect(completionHandler).toContain('InventoryEntry.find({ $or: slotFilters }).session(session)');
+    expect(completionHandler).toContain('Product.find({ _id: { $in: changedProductIds } }).session(session)');
+    expect(completionHandler).toContain('const matches = inventoryEntries.filter(candidate =>');
+    expect(completionHandler).toContain('const product = productsById.get(String(item.productId))');
+    expect(completionHandler).not.toContain('await InventoryEntry.find(entryQuery)');
+    expect(completionHandler).not.toContain('await Product.findById(item.productId)');
+    expect(completionHandler).toContain('await entry.save({ session })');
+    expect(completionHandler).toContain('await product.save({ session })');
+    expect(completionHandler).toContain('StockLedger.create([{');
+  });
 });
