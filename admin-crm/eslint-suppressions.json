@@ -569,7 +569,7 @@
   },
   "features/manufacturing/components/RawMaterialsTab.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 11
+      "count": 10
     }
   },
   "features/manufacturing/hooks/useBatchStageActions.ts": {

@@ -77,7 +77,6 @@
     "features/manufacturing/components/ManufacturingModals.tsx": 73,
     "features/manufacturing/components/ManufacturingUnitsTab.tsx": 20,
     "features/manufacturing/components/ProductionSchedulerTab.tsx": 23,
-    "features/manufacturing/components/RawMaterialsTab.tsx": 65,
     "features/manufacturing/modals/BMRReportModal.tsx": 37,
     "features/manufacturing/modals/BOMModal.tsx": 27,
     "features/manufacturing/modals/BatchLifecycleCockpitModal.tsx": 16,
