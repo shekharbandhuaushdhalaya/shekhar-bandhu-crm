@@ -426,11 +426,6 @@
       "count": 7
     }
   },
-  "features/dashboard/FullMrAnalyticsTab.tsx": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
   "features/doctors/useDoctorsWorkspace.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 15

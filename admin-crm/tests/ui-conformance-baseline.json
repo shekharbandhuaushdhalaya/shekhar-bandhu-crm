@@ -61,7 +61,6 @@
     "app/stockmovements/index.tsx": 1,
     "features/dashboard/DashboardMarketingAnalyticsTab.tsx": 55,
     "features/dashboard/FullManufacturingAnalyticsTab.tsx": 73,
-    "features/dashboard/FullMrAnalyticsTab.tsx": 72,
     "features/inventories/components/InventoryRow.tsx": 44,
     "features/inventories/components/LedgerTab.tsx": 4,
     "features/inventories/components/StockDisplay.tsx": 1,
