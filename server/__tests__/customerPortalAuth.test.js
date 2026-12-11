@@ -45,7 +45,7 @@ describe('Task 4 — B2B Customer Self-Service Portal Auth & Scoped Routes Suite
     if (mongoServer) {
       await mongoServer.stop();
     }
-  });
+  }, 30000);
 
   beforeEach(async () => {
     await Customer.deleteMany({});
