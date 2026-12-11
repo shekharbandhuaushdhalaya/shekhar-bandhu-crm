@@ -1,11 +1,11 @@
 jest.mock('../models/MrSampleReturn', () => ({ findById: jest.fn(), findOneAndUpdate: jest.fn() }));
 jest.mock('../models/User', () => ({ findById: jest.fn() }));
 jest.mock('../models/UserFirm', () => ({ findOne: jest.fn() }));
-jest.mock('../models/InventoryEntry', () => ({ findById: jest.fn() }));
-jest.mock('../models/Product', () => ({ findById: jest.fn() }));
-jest.mock('../models/Recall', () => ({ findOne: jest.fn() }));
+jest.mock('../models/InventoryEntry', () => ({ findById: jest.fn(), find: jest.fn() }));
+jest.mock('../models/Product', () => ({ findById: jest.fn(), find: jest.fn() }));
+jest.mock('../models/Recall', () => ({ findOne: jest.fn(), find: jest.fn() }));
 jest.mock('../models/StockLedger', () => ({ create: jest.fn() }));
-jest.mock('../models/BatchProduction', () => ({ findById: jest.fn() }));
+jest.mock('../models/BatchProduction', () => ({ findById: jest.fn(), find: jest.fn() }));
 
 const MrSampleReturn = require('../models/MrSampleReturn');
 const User = require('../models/User');
@@ -134,9 +134,9 @@ describe('MR sample return quality disposition', () => {
         marketReleased: true, unitCostPerBox: 25, costStatus: 'verified'
       }]
     }];
-    InventoryEntry.findById.mockReturnValue({ session: jest.fn().mockResolvedValue(sourceEntry) });
-    Product.findById.mockReturnValue({ session: jest.fn().mockResolvedValue(product) });
-    Recall.findOne.mockReturnValue({ session: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue(null) }) });
+    InventoryEntry.find.mockReturnValue({ session: jest.fn().mockResolvedValue([sourceEntry]) });
+    Product.find.mockReturnValue({ session: jest.fn().mockResolvedValue([product]) });
+    Recall.find.mockReturnValue({ session: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([]) }) });
     MrSampleReturn.findOneAndUpdate.mockResolvedValue({
       ...existing, status: 'disposed',
       disposition: { outcome: 'returned_to_warehouse', method: 'independent_qc_reinspection' }
@@ -148,6 +148,15 @@ describe('MR sample return quality disposition', () => {
     });
 
     expect(result.disposition.outcome).toBe('returned_to_warehouse');
+    expect(InventoryEntry.find).toHaveBeenCalledTimes(1);
+    expect(InventoryEntry.find).toHaveBeenCalledWith({ _id: { $in: [sourceEntry._id] } });
+    expect(Product.find).toHaveBeenCalledTimes(1);
+    expect(Product.find).toHaveBeenCalledWith({ _id: { $in: [product._id] } });
+    expect(Recall.find).toHaveBeenCalledTimes(1);
+    expect(Recall.find).toHaveBeenCalledWith({ $or: [{ productId: { $eq: product._id }, batchNo: { $eq: 'BATCH-RETURN-1' } }] });
+    expect(InventoryEntry.findById).not.toHaveBeenCalled();
+    expect(Product.findById).not.toHaveBeenCalled();
+    expect(Recall.findOne).not.toHaveBeenCalled();
     expect(sourceEntry.qtyBoxes).toBe(6);
     expect(sourceEntry.save).toHaveBeenCalledWith({ session });
     expect(product.stockLevel).toBe(10);
@@ -164,7 +173,9 @@ describe('MR sample return quality disposition', () => {
     existing.items = [{ productId: '507f1f77bcf86cd799439020', qty: 1, condition: 'sealed', sourceAllocations: [] }];
     await expect(disposeMrSampleReturn({ ...validInput, outcome: 'returned_to_warehouse', method: 'independent_qc_reinspection' }))
       .rejects.toMatchObject({ code: 'SAMPLE_RETURN_SOURCE_LINEAGE_REQUIRED' });
-    expect(InventoryEntry.findById).not.toHaveBeenCalled();
+    expect(InventoryEntry.find).not.toHaveBeenCalled();
+    expect(Product.find).not.toHaveBeenCalled();
+    expect(Recall.find).not.toHaveBeenCalled();
     expect(StockLedger.create).not.toHaveBeenCalled();
     existing.items = undefined;
   });
