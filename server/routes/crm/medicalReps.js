@@ -2349,13 +2349,15 @@ router.get('/:mrId/footprint-trail', authorize('mr:view'), requireMrScope, async
     const mr = await MedicalRepresentative.findById(req.params.mrId).lean();
     if (!mr) return res.status(404).json({ error: 'MR not found' });
 
-    const log = await MrDailyLog.findOne({ mrId: req.params.mrId, date: { $gte: startOfDay, $lte: endOfDay } }).lean();
-    const visits = await MrVisit.find({ mrId: req.params.mrId, date: { $gte: startOfDay, $lte: endOfDay }, status: { $ne: 'cancelled' } }).lean();
-
     const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
     const dayOfWeekStr = dayNames[targetDate.getDay()];
 
-    const plannedDoctors = await Doctor.find({ assignedMrId: req.params.mrId, preferredVisitDay: dayOfWeekStr }).lean();
+    // These report components are independent once MR access/existence is confirmed.
+    const [log, visits, plannedDoctors] = await Promise.all([
+      MrDailyLog.findOne({ mrId: req.params.mrId, date: { $gte: startOfDay, $lte: endOfDay } }).lean(),
+      MrVisit.find({ mrId: req.params.mrId, date: { $gte: startOfDay, $lte: endOfDay }, status: { $ne: 'cancelled' } }).lean(),
+      Doctor.find({ assignedMrId: req.params.mrId, preferredVisitDay: dayOfWeekStr }).lean()
+    ]);
     const totalPlanned = plannedDoctors.length;
     const verifiedVisits = visits.filter(v => v.doctorVerified);
 
