@@ -400,3 +400,11 @@ The checked-in font files are Inter 500/600/700, Manrope 500/600/700, and Noto S
 - Retained the existing 600 requests/minute per-firm ceiling as a separate tenant-wide guard. Authentication endpoints retain their stricter 20/minute limiter.
 - The layered limits use the existing in-process express-rate-limit store. They are per application instance; distributed enforcement across multiple instances requires a separately approved shared store and is not claimed here.
 - No Redis dependency, token/session caching, authorization bypass or tenant-scope change was introduced.
+
+
+## Premium performance and efficiency — additional workspace route lazy loading — 2026-12-11
+
+- Extracted Payments, Doctors, Sales Workspace, Sales CRM and Credit Notes into dedicated screen modules and replaced their route modules with React lazy/Suspense wrappers using the shared accessible route-loading skeleton.
+- This keeps the router entry points small and defers each large workspace module until its route is visited, reducing eager route-module loading on initial navigation.
+- Screen implementations and their existing relative imports were moved without changing component logic, API calls, permissions, tenant scoping, list behavior or business workflows.
+- The existing font and workspace accessibility conventions remain in force; exact-head typecheck, frontend tests, UI conformance and export bundle measurements remain required.
