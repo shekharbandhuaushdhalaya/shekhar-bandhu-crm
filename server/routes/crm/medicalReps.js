@@ -2080,12 +2080,30 @@ router.get('/:mrId/scorecard', authorize('mr:view'), requireMrScope, async (req,
       endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
     }
 
-    // 1. PJP Planned Visits & Adherence
-    const pjps = await PermanentJourneyPlan.find({
-      mrId,
-      plannedDate: { $gte: startOfMonth, $lte: endOfMonth }
-    }).lean();
+    // These four scorecard inputs are independent; fetch them together to avoid
+    // serialising the reporting page behind unrelated database round trips.
+    const { calculateMrIncentive } = require('../../services/mrIncentiveService');
+    const targetMonth = startOfMonth.getMonth() + 1;
+    const targetYear = startOfMonth.getFullYear();
+    const incentiveMonthStr = month || `${targetYear}-${String(targetMonth).padStart(2, '0')}`;
+    const [pjps, actualVisitsCount, conversions, incCalc] = await Promise.all([
+      PermanentJourneyPlan.find({
+        mrId,
+        plannedDate: { $gte: startOfMonth, $lte: endOfMonth }
+      }).lean(),
+      MrVisit.countDocuments({
+        mrId,
+        date: { $gte: startOfMonth, $lte: endOfMonth },
+        status: { $ne: 'cancelled' }
+      }),
+      SampleConversion.find({
+        mrId,
+        createdAt: { $gte: startOfMonth, $lte: endOfMonth }
+      }).lean(),
+      calculateMrIncentive(mrId, targetYear, targetMonth)
+    ]);
 
+    // 1. PJP Planned Visits & Adherence
     let totalPlannedVisits = 0;
     let totalMatchedVisits = 0;
     pjps.forEach(p => {
@@ -2095,35 +2113,18 @@ router.get('/:mrId/scorecard', authorize('mr:view'), requireMrScope, async (req,
       }
     });
 
-    // 2. Actual Visits Logged
-    const actualVisitsCount = await MrVisit.countDocuments({
-      mrId,
-      date: { $gte: startOfMonth, $lte: endOfMonth },
-      status: { $ne: 'cancelled' }
-    });
-
     const adherencePercentage = totalPlannedVisits > 0
       ? Math.round((totalMatchedVisits / totalPlannedVisits) * 100 * 10) / 10
       : 0;
 
-    // 3. Sample-to-Conversion Ratio
-    const conversions = await SampleConversion.find({
-      mrId,
-      createdAt: { $gte: startOfMonth, $lte: endOfMonth }
-    }).lean();
-
+    // 2. Sample-to-Conversion Ratio
     const totalSamplesGiven = conversions.reduce((sum, c) => sum + (c.samplesQtyGiven || 1), 0);
     const convertedCount = conversions.filter(c => c.conversionStatus === 'converted').length;
     const sampleToConversionRatio = totalSamplesGiven > 0
       ? Math.round((convertedCount / totalSamplesGiven) * 100 * 10) / 10
       : 0;
 
-    // 4. Incentive Payout
-    const { calculateMrIncentive } = require('../../services/mrIncentiveService');
-    const targetMonth = startOfMonth.getMonth() + 1;
-    const targetYear = startOfMonth.getFullYear();
-    const incentiveMonthStr = month || `${targetYear}-${String(targetMonth).padStart(2, '0')}`;
-    const incCalc = await calculateMrIncentive(mrId, targetYear, targetMonth);
+    // 3. Incentive Payout
     const incentivePayout = incCalc.incentivePayoutAmount;
 
     res.json({
