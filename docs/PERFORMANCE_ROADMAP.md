@@ -308,3 +308,11 @@ The successful Project Quality run generated the tracked source inventory from 1
 - Added a regression test that protects the parallel query grouping and outstanding-invoice dependency.
 - Also updated the BMR verification route test fixture to return the bulk PharmacopoeiaEntry.find result introduced in the prior optimisation; no production BMR behaviour was changed in this test-only correction.
 - Exact-head CI remains the acceptance gate.
+
+
+### Premium performance and efficiency — doctor matrix independent-read parallelisation — 2026-12-11
+
+- The doctor classification/compliance matrix now resolves the caller's visible-MR hierarchy once, then loads the scoped doctor list and current-month visit evidence concurrently.
+- Removed the duplicate hierarchy traversal previously performed between the doctor and visit reads. The same visible-MR set scopes both collections for non-admin users; explicit MR filters outside that scope still return 403.
+- Preserved active/approval/category filters, populated MR fields, current-month boundaries, doctor-ID-first/name-fallback visit matching, category visit targets, compliance percentages and response fields.
+- Added integration coverage for category targets, visit aggregation and response compliance values. Exact-head CI is the acceptance gate for this change.
