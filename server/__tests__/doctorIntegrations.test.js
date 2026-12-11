@@ -232,6 +232,46 @@ describe('5 CRM Enhancements Integration Suite', () => {
     });
   });
 
+  describe('5. Doctor Matrix Performance', () => {
+    test('GET /api/doctors/matrix preserves visit compliance while loading independent reads together', async () => {
+      const doctors = [
+        { _id: 'doctor_a', name: 'Dr. A', clinicName: 'Clinic A', category: 'A', specialization: 'Ayurveda', assignedMrId: { _id: 'mr_1', name: 'MR One', code: 'MR1' } },
+        { _id: 'doctor_b', name: 'Dr. B', clinicName: 'Clinic B', category: 'B', specialization: 'General', assignedMrId: { _id: 'mr_2', name: 'MR Two', code: 'MR2' } }
+      ];
+      Doctor.find.mockReturnValue({
+        populate: jest.fn().mockReturnValue({
+          lean: jest.fn().mockResolvedValue(doctors)
+        })
+      });
+      MrVisit.find.mockReturnValue({
+        lean: jest.fn().mockResolvedValue([
+          { doctorId: 'doctor_a', doctorName: 'Dr. A' },
+          { doctorId: 'doctor_a', doctorName: 'Dr. A' },
+          { doctorId: 'doctor_a', doctorName: 'Dr. A' },
+          { doctorId: 'doctor_b', doctorName: 'Dr. B' },
+          { doctorId: 'doctor_b', doctorName: 'Dr. B' }
+        ])
+      });
+
+      const res = await request(app).get('/api/doctors/matrix');
+
+      expect(res.status).toBe(200);
+      expect(res.body).toHaveLength(2);
+      expect(res.body[0]).toEqual(expect.objectContaining({ _id: 'doctor_a', requiredVisits: 4, actualVisits: 3, compliancePct: 75 }));
+      expect(res.body[1]).toEqual(expect.objectContaining({ _id: 'doctor_b', requiredVisits: 2, actualVisits: 2, compliancePct: 100 }));
+      expect(Doctor.find).toHaveBeenCalledWith(expect.objectContaining({
+        category: { $in: ['A', 'B', 'C'] },
+        approvalStatus: { $nin: ['pending', 'returned_for_correction', 'rejected'] },
+        isActive: { $ne: false }
+      }));
+      expect(MrVisit.find).toHaveBeenCalledTimes(1);
+      const visitFilter = MrVisit.find.mock.calls[0][0];
+      expect(visitFilter.date.$gte).toBeInstanceOf(Date);
+      expect(visitFilter.date.$lte).toBeInstanceOf(Date);
+      expect(visitFilter.mrId).toBeUndefined();
+    });
+  });
+
   describe('5. Doctor Route Map Clustering', () => {
     test('POST /api/medical-reps/:mrId/optimize-route clusters doctors and returns area summary', async () => {
       Doctor.find.mockReturnValue({
