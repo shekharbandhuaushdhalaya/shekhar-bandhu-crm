@@ -20,6 +20,7 @@ const schemas = require('../../validation/schemas');
 const { getSizeInMl, releaseAllReservations, deductPackagingMaterials, calculateAggregateMaterialSufficiency } = require('../../services/batchProductionService');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { resolveManufacturingWarehouse } = require('../../services/manufacturingWarehouseService');
+const { loadBatchPreviewReadData } = require('../../services/batchProductionPreviewReadService');
 const { withTransaction } = require('../../utils/withTransaction');
 const idempotency = require('../../middleware/requiredIdempotency');
 const { logAction } = require('../../utils/auditLogger');
@@ -494,9 +495,16 @@ router.get('/preview', authorize('manufacturing:view'), async (req, res) => {
 
     const projectedConsumption = [];
     let isStockSufficient = true;
+    const previewReadData = await loadBatchPreviewReadData({
+      ingredients: bom.ingredients || [],
+      manufacturingUnitId,
+      models: { RawMaterial, RawMaterialEntry },
+      resolveManufacturingWarehouse
+    });
 
     for (const ing of (bom.ingredients || [])) {
-      const rm = await RawMaterial.findById(ing.rawMaterialId);
+      const rawMaterialId = String(ing.rawMaterialId || '');
+      const rm = previewReadData.materialsById.get(rawMaterialId);
       if (!rm) continue;
 
       const isPackaging = ing.itemType === 'packaging' ||
@@ -508,16 +516,7 @@ router.get('/preview', authorize('manufacturing:view'), async (req, res) => {
         plannedQty: valPlanned,
         formulationScale: formulationOutput.scale
       });
-      let totalAvailable = 0;
-
-      if (manufacturingUnitId) {
-        const manufacturingWarehouse = await resolveManufacturingWarehouse(manufacturingUnitId);
-        const entries = await RawMaterialEntry.find({ rawMaterialId: rm._id, warehouseId: manufacturingWarehouse._id, qcStatus: 'approved', expiryDate: { $gt: new Date() } });
-        totalAvailable = entries.reduce((s, e) => s + Math.max(0, Number(e.qty || 0) - Number(e.reservedQty || 0)), 0);
-      } else {
-        const entries = await RawMaterialEntry.find({ rawMaterialId: rm._id, qcStatus: 'approved', expiryDate: { $gt: new Date() } });
-        totalAvailable = entries.reduce((sum, entry) => sum + Math.max(0, Number(entry.qty || 0) - Number(entry.reservedQty || 0)), 0);
-      }
+      const totalAvailable = previewReadData.availableQtyByMaterialId.get(rawMaterialId) || 0;
 
       const isSufficient = totalAvailable >= qtyNeeded;
       if (!isSufficient) isStockSufficient = false;
