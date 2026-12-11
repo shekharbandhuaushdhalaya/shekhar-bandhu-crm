@@ -44,6 +44,7 @@ export default function FactoryLayout() {
           tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'scan' : 'scan-outline'} size={size + 2} color={color} />,
         }}
       />
+      <Tabs.Screen name="batch/[id]" options={{ href: null }} />
       <Tabs.Screen
         name="more"
         options={{

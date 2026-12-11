@@ -86,7 +86,7 @@ test('the route registry only lists known profiles', () => {
 test('deep links resolve to the most specific route entry', () => {
   assert.equal(findRouteForPath('/invoices/sale/abc')?.path, '/invoices/sale');
   assert.equal(findRouteForPath('/payments/')?.path, '/payments');
-  assert.equal(findRouteForPath('/factory/scan')?.path, undefined);
+  assert.equal(findRouteForPath('/factory/scan')?.path, '/factory');
 });
 
 test('accountant navigation drops empty groups and puts finance first', () => {
@@ -128,4 +128,22 @@ test('workspace home paths stay inside the declared profile list', () => {
   for (const profile of WORKSPACE_PROFILES) {
     assert.ok(WORKSPACE_HOME[profile].startsWith('/'), `${profile} home must be absolute`);
   }
+});
+
+test('MR keeps the visit log and its deep links inside the workspace', () => {
+  assert.equal(isRouteAllowedForProfile('mr', '/mr/visits'), true);
+  assert.equal(isRouteAllowedForProfile('mr', '/mr/visits/new'), true);
+  assert.equal(shouldRedirectToHome('mr', '/mr/visits/new'), false);
+  const entry = APP_ROUTES.find(route => route.path === '/mr/visits');
+  assert.ok(entry, '/mr/visits must be registered so search can find it');
+  assert.equal(entry.permission, 'mr:visits');
+  assert.deepEqual(entry.profiles, ['mr']);
+});
+
+test('factory keeps the batch stage screen and its deep links inside the workspace', () => {
+  assert.equal(isRouteAllowedForProfile('factory', '/factory/batch/abc123'), true);
+  assert.equal(shouldRedirectToHome('factory', '/factory/batch/abc123'), false);
+  const entry = APP_ROUTES.find(route => route.path === '/factory');
+  assert.ok(entry, '/factory must be registered so search can find it');
+  assert.deepEqual(entry.profiles, ['factory']);
 });

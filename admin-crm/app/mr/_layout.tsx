@@ -38,6 +38,14 @@ export default function MrLayout() {
         }}
       />
       <Tabs.Screen
+        name="visits"
+        options={{
+          title: 'Visits',
+          tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'walk' : 'walk-outline'} size={size} color={color} />,
+        }}
+      />
+      <Tabs.Screen name="visits/new" options={{ href: null }} />
+      <Tabs.Screen
         name="doctors"
         options={{
           title: 'Doctors',

@@ -58,7 +58,9 @@ export const APP_ROUTES: RouteMetadata[] = [
   { path: '/contacts', title: 'Contacts', icon: 'people-circle-outline', activeIcon: 'people-circle', permission: 'contact:view', navigationGroup: 'sales' },
   { path: '/medicalreps', title: 'Medical Representatives', icon: 'briefcase-outline', activeIcon: 'briefcase', permission: 'mr:view', navigationGroup: 'sales' },
   { path: '/mr-my-day', title: 'MR My Day', icon: 'today-outline', activeIcon: 'today', permission: 'mr:view', navigationGroup: 'sales', profiles: ['mr'] },
+  { path: '/mr/visits', title: 'MR Visits', icon: 'walk-outline', activeIcon: 'walk', permission: 'mr:visits', navigationGroup: 'sales', profiles: ['mr'] },
   { path: '/doctors', title: 'Doctor Directory', icon: 'medkit-outline', activeIcon: 'medkit', permission: 'mr:view', navigationGroup: 'sales', profiles: ['mr'] },
+  { path: '/factory', title: 'Factory Tasks', icon: 'construct-outline', activeIcon: 'construct', permission: 'manufacturing:view', navigationGroup: 'inventory', profiles: ['factory'] },
   { path: '/campaigns', title: 'Campaigns', icon: 'megaphone-outline', activeIcon: 'megaphone', permission: 'campaign:view', navigationGroup: 'sales' },
   { path: '/queries', title: 'Web Queries', icon: 'mail-outline', activeIcon: 'mail', permission: 'contact:view', navigationGroup: 'sales' },
 

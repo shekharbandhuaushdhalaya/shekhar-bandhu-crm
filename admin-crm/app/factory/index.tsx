@@ -82,7 +82,13 @@ export default function FactoryTasks() {
       ) : null}
 
       {batches.map((batch) => (
-        <View key={batch._id} style={styles.card}>
+        <TouchableOpacity
+          key={batch._id}
+          style={styles.card}
+          onPress={() => router.push(`/factory/batch/${batch._id}`)}
+          accessibilityRole="button"
+          accessibilityLabel={`Open batch ${batch.batchNo || ''}`}
+        >
           <View style={styles.cardTop}>
             <Text style={styles.batchNo}>{batch.batchNo || 'Batch'}</Text>
             <StatusPill label={STATUS_LABELS[batch.status || ''] || batch.status || 'Unknown'} status={batch.status} />
@@ -93,7 +99,7 @@ export default function FactoryTasks() {
             {batch.productId?.packing ? <Text style={styles.meta}>{batch.productId.packing}</Text> : null}
             {batch.plannedQty ? <Text style={styles.meta}>Planned {batch.plannedQty}</Text> : null}
           </View>
-        </View>
+        </TouchableOpacity>
       ))}
     </ScrollView>
   );

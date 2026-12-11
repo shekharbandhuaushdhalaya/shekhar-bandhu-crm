@@ -1091,6 +1091,9 @@ export type MrVisit = {
   checkIn: { time?: string; photo?: string };
   checkOut: { time?: string; photo?: string };
   purpose: string;
+  visitType?: string;
+  outcome?: string;
+  followUpAt?: string | null;
   sampleDetails?: { productId?: { _id: string; name?: string }; name?: string; qty?: number }[];
   orderTaken: boolean;
   orderAmount: number;
