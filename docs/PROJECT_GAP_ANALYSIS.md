@@ -191,3 +191,9 @@ Nine server suites (`mrFootprints`, `mrAuditHistory`, `mrSamplingEnhancements`,
 `Missing required sub-document 'driver' in the client metadata document` from
 `mongodb-memory-server` replica sets. That is an environment/driver mismatch,
 not a code regression.
+
+
+## 2026-12-11 — Follow-up improvements
+
+- Product catalogue tablet layout now suppresses the secondary size-variant column between 768 and 1099 px, keeping the product identity, type and action visible without horizontal density.
+- Internal audit creation validates the manufacturing-unit reference and assigned auditor membership concurrently, while preserving warehouse-first validation error precedence and the existing tenant-scoped checks.
