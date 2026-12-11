@@ -440,10 +440,12 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
     if (limit > 0) query = query.skip(skip).limit(limit);
     const batches = await query.lean();
     const total = await BatchProduction.countDocuments(filter);
+    const { canSeeInventoryValue, stripManufacturingValues } = require('../../utils/valueVisibility');
+    const visible = (await canSeeInventoryValue(req)) ? batches : stripManufacturingValues(batches);
     if (limit > 0) {
-      res.json({ data: batches, total, limit, skip });
+      res.json({ data: visible, total, limit, skip });
     } else {
-      res.json(batches);
+      res.json(visible);
     }
   } catch (err) {
     sendInternalError(err, req, res);

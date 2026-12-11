@@ -1,6 +1,10 @@
 const { getRolePermissions } = require('../middleware/authorize');
 
 const INVENTORY_VALUE_FIELDS = ['purchaseRate', 'purchaseRateBasis'];
+const MANUFACTURING_VALUE_FIELDS = [
+  'rawMaterialCost', 'overheadCost', 'jobWorkCharges', 'totalCost',
+  'costPerUnit', 'materialCost', 'labourCost',
+];
 
 async function canSeeInventoryValue(req) {
   if (!req.user) return false;
@@ -18,4 +22,13 @@ function stripInventoryValues(rows) {
   return Array.isArray(rows) ? rows.map(strip) : strip(rows);
 }
 
-module.exports = { canSeeInventoryValue, stripInventoryValues, INVENTORY_VALUE_FIELDS };
+function stripManufacturingValues(rows) {
+  const strip = (row) => {
+    if (!row || typeof row !== 'object') return row;
+    MANUFACTURING_VALUE_FIELDS.forEach((field) => { delete row[field]; });
+    return row;
+  };
+  return Array.isArray(rows) ? rows.map(strip) : strip(rows);
+}
+
+module.exports = { canSeeInventoryValue, stripInventoryValues, stripManufacturingValues, INVENTORY_VALUE_FIELDS, MANUFACTURING_VALUE_FIELDS };
