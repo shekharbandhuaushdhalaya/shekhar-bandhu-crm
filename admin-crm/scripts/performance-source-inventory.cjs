@@ -28,8 +28,8 @@ function main() {
   const report = {
     screenFiles: files.length, routeFiles: routeFiles.length, lazyScreenModules: lazyScreenFiles.length,
     totalLines: 0, useStateCalls: 0, useMemoCalls: 0,
-    useCallbackCalls: 0, reactMemoCalls: 0, inlineStyleObjects: 0, rawModalTags: 0,
-    rawTextInputTags: 0, scrollViewFiles: 0, virtualizedListFiles: 0,
+    useCallbackCalls: 0, reactMemoCalls: 0, inlineStyleObjects: 0, modalElementTags: 0,
+    textInputElementTags: 0, scrollViewFiles: 0, virtualizedListFiles: 0,
     accessibilityLabelOccurrences: 0, accessibilityRoleOccurrences: 0,
     screensOver1200Lines: 0, longestScreens: [], fontAssetCount: 0, fontAssetBytes: 0,
     fonts: [], fontFamilyReferences: {}, fontFamilyLiteralValues: {}, fontWeightDistribution: {},

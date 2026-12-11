@@ -20,12 +20,36 @@ function main() {
     return;
   }
   const files = walk(DIST);
+  const sourceMaps = files.filter((file) => file.endsWith('.map'));
+  const exportFiles = files.filter((file) => !file.endsWith('.map'));
   const relative = (file) => path.relative(DIST, file).split(path.sep).join('/');
-  const js = files.filter((file) => /^_expo\/static\/js\/web\/.*\.js$/.test(relative(file)));
+  const js = exportFiles.filter((file) => /^_expo\/static\/js\/web\/.*\.js$/.test(relative(file)));
   const entries = js.filter((file) => /\/entry-[^/]+\.js$/.test('/' + relative(file)));
-  const nonJs = files.filter((file) => !/\.js$/.test(file));
+  const nonJs = exportFiles.filter((file) => !/\.js$/.test(file));
+  const sourceModules = new Map();
+  for (const mapFile of sourceMaps) {
+    const map = JSON.parse(fs.readFileSync(mapFile, 'utf8'));
+    (map.sources || []).forEach((source, index) => {
+      const content = map.sourcesContent?.[index];
+      if (typeof content !== 'string') return;
+      const normalized = source.replace(/\\\\/g, '/');
+      const bytes = Buffer.byteLength(content);
+      const gzipBytes = zlib.gzipSync(Buffer.from(content)).length;
+      const previous = sourceModules.get(normalized);
+      if (!previous || bytes > previous.bytes) {
+        sourceModules.set(normalized, { path: normalized, bytes, gzipBytes });
+      }
+    });
+  }
+  const largestSourceModules = [...sourceModules.values()]
+    .sort((a, b) => b.gzipBytes - a.gzipBytes)
+    .slice(0, 30);
   const report = {
-    distFileCount: files.length,
+    distFileCount: exportFiles.length,
+    sourceMapCount: sourceMaps.length,
+    sourceMapBytes: sourceMaps.reduce((sum, file) => sum + size(file), 0),
+    sourceModuleCount: sourceModules.size,
+    largestSourceModules,
     webJavaScriptChunkCount: js.length,
     entryBundleCount: entries.length,
     entryJavaScriptBytes: entries.reduce((sum, file) => sum + size(file), 0),
@@ -34,6 +58,11 @@ function main() {
     allWebJavaScriptGzipBytes: js.reduce((sum, file) => sum + zlib.gzipSync(fs.readFileSync(file)).length, 0),
     nonJavaScriptAssetBytes: nonJs.reduce((sum, file) => sum + size(file), 0),
     totalExportBytes: files.reduce((sum, file) => sum + size(file), 0),
+    javascriptChunks: js.map((file) => ({
+      path: relative(file),
+      bytes: size(file),
+      gzipBytes: zlib.gzipSync(fs.readFileSync(file)).length
+    })),
     entryBundles: entries.map((file) => ({
       path: relative(file),
       bytes: size(file),
@@ -43,7 +72,16 @@ function main() {
   process.stdout.write(JSON.stringify(report, null, 2) + '\n');
   process.stdout.write('WEB_BUNDLE_METRICS entry=' + report.entryJavaScriptBytes +
     'B entry_gzip=' + report.entryJavaScriptGzipBytes + 'B js_chunks=' +
-    report.webJavaScriptChunkCount + ' total_export=' + report.totalExportBytes + 'B\n');
+    report.webJavaScriptChunkCount + ' total_export=' + report.totalExportBytes +
+    'B sourcemaps=' + report.sourceMapCount + ' source_modules=' + report.sourceModuleCount + '\\n');
+  for (const chunk of report.javascriptChunks) {
+    process.stdout.write('JS_CHUNK ' + chunk.path + ' raw=' + chunk.bytes + 'B gzip=' + chunk.gzipBytes + 'B\\n');
+  }
+  for (const module of report.largestSourceModules.slice(0, 20)) {
+    process.stdout.write('SOURCE_MODULE ' + module.path + ' raw=' + module.bytes +
+      'B gzip=' + module.gzipBytes + 'B\\n');
+  }
+  for (const mapFile of sourceMaps) fs.unlinkSync(mapFile);
 }
 if (require.main === module) main();
 module.exports = { main, walk };

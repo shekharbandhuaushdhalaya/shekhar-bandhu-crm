@@ -48,7 +48,7 @@ jobs:
       - name: Frontend source inventory
         run: node scripts/performance-source-inventory.cjs
       - name: Export web build
-        run: npm run build
+        run: npm run build -- --source-maps
       - name: Web bundle metrics
         run: node scripts/performance-bundle-metrics.cjs
 
