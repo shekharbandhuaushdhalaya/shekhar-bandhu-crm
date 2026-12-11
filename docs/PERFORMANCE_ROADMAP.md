@@ -194,3 +194,11 @@ The successful Project Quality run generated the tracked source inventory from 1
 - Legacy records still resolve only when their material/lot match is unique; ambiguous and missing lots remain unassigned with their existing warning codes. Tenant-scoped Mongoose models remain in use.
 - Forward invoice, dispatch and stock-ledger trace logic is unchanged. This is a read-only optimisation and does not modify manufacturing or inventory records.
 - Added service tests for one-query batching, duplicate legacy references, broad legacy matching only when material identity is absent, and empty-reference behaviour; existing route tests cover broken explicit links and ambiguous legacy lots.
+
+## Batch 5 — Stocktake completion read batching — 2026-12-11
+
+- Replaced per-stocktake-row inventory-slot and product reads with one tenant-scoped bulk inventory query and one tenant-scoped product query inside the existing transaction.
+- Only rows with a non-zero variance are included in the read set. Existing exact-slot ambiguity checks, current-quantity concurrency checks, aggregate-stock guard, sequential document saves, stock-ledger entries, transaction boundaries and completion state transition remain in place.
+- Inventory entries are reused by product and optional batch identity; products are reused by ID. Stock and ledger writes remain sequential and transactional.
+- Added a regression test to prevent per-row InventoryEntry.find() and Product.findById() reads from returning to the completion loop.
+- This reduces completion read round trips from up to two per changed row to at most two total reads per stocktake, without changing the write path.
