@@ -2,6 +2,7 @@ const express = require('express');
 const DebitNote = require('../../models/DebitNote');
 const { authorize } = require('../../middleware/authorize');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { parsePagination } = require('../../utils/pagination');
 
 const router = express.Router();
 
@@ -25,7 +26,22 @@ router.get('/', authorize('invoice:view'), async (req, res) => {
       { partyName: { $regex: escapeRegex(search), $options: 'i' } },
       { invoiceNo: { $regex: escapeRegex(search), $options: 'i' } },
     ];
-    res.json(await DebitNote.find(filter).sort({ date: -1 }).lean());
+    const paginationRequested = req.query.page !== undefined || req.query.limit !== undefined;
+    const query = DebitNote.find(filter).sort({ date: -1 });
+    if (!paginationRequested) return res.json(await query.lean());
+
+    const pagination = parsePagination(req.query, { defaultLimit: 50, maxLimit: 500 });
+    const [items, total] = await Promise.all([
+      query.skip(pagination.skip).limit(pagination.limit).lean(),
+      DebitNote.countDocuments(filter)
+    ]);
+    res.json({
+      items,
+      total,
+      page: pagination.page,
+      limit: pagination.limit,
+      totalPages: Math.ceil(total / pagination.limit)
+    });
   } catch (err) { sendInternalError(err, req, res); }
 });
 
