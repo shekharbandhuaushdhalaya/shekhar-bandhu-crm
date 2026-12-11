@@ -97,5 +97,14 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   detailTableRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border + '50', paddingVertical: Spacing.snug, paddingHorizontal: Spacing.compact, alignItems: 'center' },
   detailTableCell: { ...Typography.bodySm, color: colors.text.primary },
   printBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, backgroundColor: colors.primary, borderRadius: Radius.md, paddingVertical: Spacing.compact, marginTop: Spacing.loose, marginBottom: Spacing.sm },
-  printBtnText: { ...Typography.body, color: colors.onPrimary, fontWeight: '600' }
+  printBtnText: { ...Typography.body, color: colors.onPrimary, fontWeight: '600' },
+  dropdownScroll: { maxHeight: 180 },
+  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  printTable: { width: '100%', minWidth: 1050, minHeight: 220 },
+  colNarrow: { width: 36 },
+  colUnit: { width: 110, position: 'relative', justifyContent: 'center' },
+  colIcon: { width: 44, justifyContent: 'center', alignItems: 'center' },
+  colTax: { width: 75, position: 'relative' },
+  fill: { flex: 1 },
+  fillWide: { flex: 1.5 },
 });

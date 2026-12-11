@@ -532,4 +532,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   choicePillTextActive: {
     color: colors.onPrimary,
   },
+  fill: { flex: 1 },
+  fillNarrow: { flex: 1, minWidth: 180 },
 });

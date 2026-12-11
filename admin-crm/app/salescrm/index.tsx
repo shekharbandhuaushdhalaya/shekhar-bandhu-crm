@@ -295,7 +295,7 @@ export default function SalesCRMScreen() {
         />
       </View>
 
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.content}
+      <ScrollView style={styles.fill} contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
         onScroll={(event: any) => {
           const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
@@ -343,7 +343,7 @@ export default function SalesCRMScreen() {
             ) : complaints.map(cmp => (
               <View key={cmp._id} style={styles.card}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: Spacing.sm }}>
-                  <View style={{ flex: 1 }}>
+                  <View style={styles.fill}>
                     <View style={{ flexDirection: 'row', gap: Spacing.sm, alignItems: 'center', flexWrap: 'wrap', marginBottom: Spacing.xs }}>
                       <Text style={styles.cardTitle}>{cmp.complaintNo}</Text>
                       <StatusPill  label={<>{cmp.status.replace('_',' ').toUpperCase()}</>} textStyle={[styles.badgeText, { color: statusColors[cmp.status] }]} />
@@ -398,7 +398,7 @@ export default function SalesCRMScreen() {
             </View>
 
             <View style={styles.card}>
-              <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
+              <View style={styles.rowEnd}>
                 <WorkspaceButton label="Log Sample" icon="add" onPress={() => { resetSampleForm(); setShowSampleModal(true); }} variant="secondary" />
               </View>
             </View>
@@ -407,8 +407,8 @@ export default function SalesCRMScreen() {
               <EmptyState title={<>No samples logged yet.</>}  />
             ) : samples.map(smp => (
               <View key={smp._id} style={styles.card}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                  <View style={{ flex: 1 }}>
+                <View style={styles.rowBetweenStart}>
+                  <View style={styles.fill}>
                     <View style={{ flexDirection: 'row', gap: Spacing.sm, alignItems: 'center', flexWrap: 'wrap', marginBottom: Spacing.xs }}>
                       <Text style={styles.cardTitle}>{smp.sampleNo}</Text>
                       <StatusPill  label={<>{smp.status.replace('_',' ').toUpperCase()}</>} textStyle={[styles.badgeText, { color: sampleStatusColors[smp.status] }]} />
@@ -511,7 +511,7 @@ export default function SalesCRMScreen() {
                   const pct = target ? Math.min(100, Math.round((ag.totalSales / target.targetAmount) * 100)) : null;
                   return (
                     <View key={i} style={[styles.tableRow, i % 2 === 1 && { backgroundColor: colors.bg.secondary }]}>
-                      <View style={{ flex: 2 }}>
+                      <View style={styles.fillWide}>
                         <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>{ag.agentName}</Text>
                         {pct !== null && (
                           <View>
@@ -560,7 +560,7 @@ export default function SalesCRMScreen() {
           </View>
         )}
 
-        <View style={{ height: 40 }} />
+        <View style={styles.inputHeight} />
         {(activeTab === 'complaints' && complaintLoadingMore) || (activeTab === 'samples' && sampleLoadingMore) ? <Text style={{ ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center', padding: Spacing.md }}>Loading more…</Text> : null}
       </ScrollView>
 
@@ -606,7 +606,7 @@ export default function SalesCRMScreen() {
             ))}
           </View>
           <FormField label="Description" required>
-            <TextInput style={{ height: 80, textAlignVertical: 'top' }}value={cmpDescription} onChangeText={setCmpDescription} placeholder="Describe the issue..." placeholderTextColor={colors.text.muted} multiline />
+            <TextInput style={styles.textareaTall}value={cmpDescription} onChangeText={setCmpDescription} placeholder="Describe the issue..." placeholderTextColor={colors.text.muted} multiline />
           </FormField>
         </View>
       </AppModal>
@@ -624,7 +624,7 @@ export default function SalesCRMScreen() {
       >
         <View style={styles.modalForm}>
           <FormField label="Resolution Details" required>
-            <TextInput style={{ height: 80, textAlignVertical: 'top' }}value={resolutionText} onChangeText={setResolutionText} placeholder="What action was taken?" placeholderTextColor={colors.text.muted} multiline />
+            <TextInput style={styles.textareaTall}value={resolutionText} onChangeText={setResolutionText} placeholder="What action was taken?" placeholderTextColor={colors.text.muted} multiline />
           </FormField>
           <FormField label="Resolved By">
             <TextInput value={resolvedBy} onChangeText={setResolvedBy} placeholder="Staff name" placeholderTextColor={colors.text.muted} />
@@ -670,13 +670,13 @@ export default function SalesCRMScreen() {
             <TextInput value={smpFollowUp} onChangeText={setSmpFollowUp} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} />
           </FormField>
           <FormField label="Notes">
-            <TextInput style={{ height: 60, textAlignVertical: 'top' }}value={smpNotes} onChangeText={setSmpNotes} placeholder="Additional notes..." placeholderTextColor={colors.text.muted} multiline />
+            <TextInput style={styles.textareaShort}value={smpNotes} onChangeText={setSmpNotes} placeholder="Additional notes..." placeholderTextColor={colors.text.muted} multiline />
           </FormField>
           <Text style={[styles.inputLabel, { marginTop: Spacing.sm }]}>Products Given:</Text>
           {smpItems.map((item, idx) => (
             <View key={idx} style={{ marginBottom: Spacing.sm }}>
               <View style={{ flexDirection: 'row', gap: Spacing.tight, alignItems: 'flex-start' }}>
-                <View style={{ flex: 2 }}>
+                <View style={styles.fillWide}>
                   <TextInput style={[styles.input, { marginBottom: 0 }]} value={item.productName} onChangeText={v => {
                     const n = [...smpItems];
                     n[idx].productName = v;
@@ -793,4 +793,11 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   modalError: { ...Typography.bodySm, margin: Spacing.compact, padding: Spacing.snug, backgroundColor: colors.danger + '15', borderRadius: Radius.sm, color: colors.danger, fontWeight: '600' },
   inputLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginBottom: Spacing.tight },
   input: { ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.compact, paddingVertical: Spacing.snug, color: colors.text.primary, marginBottom: Spacing.compact },
+  fill: { flex: 1 },
+  rowEnd: { flexDirection: 'row', justifyContent: 'flex-end' },
+  rowBetweenStart: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
+  fillWide: { flex: 2 },
+  inputHeight: { height: 40 },
+  textareaTall: { height: 80, textAlignVertical: 'top' },
+  textareaShort: { height: 60, textAlignVertical: 'top' },
 });

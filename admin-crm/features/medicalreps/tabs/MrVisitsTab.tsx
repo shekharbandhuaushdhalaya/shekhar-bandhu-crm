@@ -81,9 +81,9 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
 
   return (
 
-    <View style={{ flex: 1 }}>
+    <View style={styles.fill}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.tight }}>
-        <View style={{ flex: 1 }}>
+        <View style={styles.fill}>
           {mrSelector(setSelectedMrId, selectedMrId)}
         </View>
       </View>
@@ -103,7 +103,7 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
                   <View style={[styles.avatarLarge, { backgroundColor: colors.success + '15', borderColor: colors.success }]}>
                     <Ionicons name="person-outline" size={18} color={colors.success} />
                   </View>
-                  <View style={{ flex: 1 }}>
+                  <View style={styles.fill}>
                     <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary }}>{v.doctorName}</Text>
                     <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>
                       {v.clinicName} {v.specialization ? `(${v.specialization})` : ''} {v.city ? `• ${v.city}` : ''}
@@ -309,7 +309,7 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
                   ))}
                 </select>
               ) : (
-                <View style={{ flex: 1, minWidth: 180 }}>
+                <View style={styles.fillNarrow}>
                   <TextInput
                     style={styles.fieldInput}
                     value={sampleProdId}

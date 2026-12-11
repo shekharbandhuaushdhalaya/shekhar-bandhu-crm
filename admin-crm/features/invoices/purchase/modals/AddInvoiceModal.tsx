@@ -133,7 +133,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
 
           {showVendorDropdown && (
             <View style={styles.customSelectPanel}>
-              <ScrollView nestedScrollEnabled style={{ maxHeight: 180 }} keyboardShouldPersistTaps="handled">
+              <ScrollView nestedScrollEnabled style={styles.dropdownScroll} keyboardShouldPersistTaps="handled">
                 {filteredVendors.map(v => {
                   const vName = v.company || v.name;
                   const isNonGst = !v.gstin || !v.gstin.trim() || (v as any).recordTracking === 'cash_ledger';
@@ -143,7 +143,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                       style={styles.customSelectItem}
                       onPress={() => handleSelectVendor(v)}
                     >
-                      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <View style={styles.rowBetween}>
                         <Text style={styles.customSelectItemText}>{vName}</Text>
                         {isNonGst ? (
                           <View style={{ backgroundColor: colors.warning + '18', paddingHorizontal: Spacing.tight, paddingVertical: Spacing.xxs, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.warning }}>
@@ -213,7 +213,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
 
           {showWarehouseDropdown && (
             <View style={styles.customSelectPanel}>
-              <ScrollView nestedScrollEnabled style={{ maxHeight: 180 }} keyboardShouldPersistTaps="handled">
+              <ScrollView nestedScrollEnabled style={styles.dropdownScroll} keyboardShouldPersistTaps="handled">
                 {filteredUnits.map(m => (
                   <TouchableOpacity
                     key={m._id}
@@ -337,7 +337,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
           }}
           contentContainerStyle={{ minHeight: rows.some(r => r.showProductDropdown || r.showGstDropdown) ? Math.max(350, rows.length * 55 + 180) : 220, flexGrow: 1 }}
         >
-          <View style={{ width: '100%', minWidth: 1050, minHeight: 220 }}>
+          <View style={styles.printTable}>
             {/* Header Row */}
             <View style={{
               flexDirection: 'row',
@@ -360,7 +360,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                 <Text style={{ ...Typography.caption, width: 75, fontWeight: '600', color: colors.text.muted, textAlign: 'center' }}>GST Rate</Text>
               )}
               <Text style={{ ...Typography.caption, width: 120, fontWeight: '600', color: colors.text.muted, textAlign: 'right' }}>Line Total (₹)</Text>
-              <View style={{ width: 36 }} />
+              <View style={styles.colNarrow} />
             </View>
 
             {/* Rows */}
@@ -410,7 +410,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                     />
                     {row.showProductDropdown && (
                       <View style={styles.rowDropdown}>
-                        <ScrollView nestedScrollEnabled style={{ maxHeight: 180 }} keyboardShouldPersistTaps="handled">
+                        <ScrollView nestedScrollEnabled style={styles.dropdownScroll} keyboardShouldPersistTaps="handled">
                           {rowFilteredItems.map(item => (
                             <TouchableOpacity
                               key={`rm-${item.id}`}
@@ -443,7 +443,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                   </View>
 
                   {/* Qty (Unit) */}
-                  <View style={{ width: 110, position: 'relative', justifyContent: 'center' }}>
+                  <View style={styles.colUnit}>
                     <TextInput
                       style={[styles.tableInput, { width: '100%', textAlign: 'center', fontWeight: '600', paddingRight: row.unit ? 42 : 8 }]}
                       placeholder="0"
@@ -498,7 +498,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                   />
 
                   {/* Expiry Date Icon Only */}
-                  <View style={{ width: 44, justifyContent: 'center', alignItems: 'center' }}>
+                  <View style={styles.colIcon}>
                     <CustomDatePicker
                       value={row.expiryDate}
                       onChange={(date) => {
@@ -512,7 +512,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
 
                   {/* GST (Only in Regular mode) */}
                   {mode === 'regular' && (
-                    <View style={{ width: 75, position: 'relative' }}>
+                    <View style={styles.colTax}>
                       <TouchableOpacity
                         style={[styles.tableInputBtn, { width: '100%', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: Spacing.xs, backgroundColor: colors.primary + '0a', borderColor: colors.primary + '30' }]}
                         onPress={() => {
@@ -576,13 +576,13 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
           Charges Added in Vendor's Bill (Taxable)
         </Text>
         <View style={{ flexDirection: 'row', gap: Spacing.compact, marginBottom: Spacing.airy }}>
-          <View style={{ flex: 1 }}>
+          <View style={styles.fill}>
             <Text style={styles.formLabel}>Freight / Forwarding</Text>
             <View style={styles.formInput}>
               <TextInput style={styles.formInputText} placeholder="0.00" keyboardType="numeric" value={freightAmount} onChangeText={setFreightAmount} />
             </View>
           </View>
-          <View style={{ flex: 1 }}>
+          <View style={styles.fill}>
             <Text style={styles.formLabel}>Cartage / Loading</Text>
             <View style={styles.formInput}>
               <TextInput style={styles.formInputText} placeholder="0.00" keyboardType="numeric" value={cartageAmount} onChangeText={setCartageAmount} />
@@ -594,13 +594,13 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
           External Transport Details
         </Text>
         <View style={{ flexDirection: 'row', gap: Spacing.compact, marginBottom: Spacing.compact }}>
-          <View style={{ flex: 1.5 }}>
+          <View style={styles.fillWide}>
             <Text style={styles.formLabel}>Transporter Name</Text>
             <View style={styles.formInput}>
               <TextInput style={styles.formInputText} placeholder="Transport Name" value={transport} onChangeText={setTransport} />
             </View>
           </View>
-          <View style={{ flex: 1 }}>
+          <View style={styles.fill}>
             <Text style={styles.formLabel}>Vehicle No.</Text>
             <View style={styles.formInput}>
               <TextInput style={styles.formInputText} placeholder="UP65..." value={vehicleNo} onChangeText={setVehicleNo} />
@@ -609,13 +609,13 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
         </View>
 
         <View style={{ flexDirection: 'row', gap: Spacing.compact }}>
-          <View style={{ flex: 1 }}>
+          <View style={styles.fill}>
             <Text style={styles.formLabel}>E-way Bill / GR No.</Text>
             <View style={styles.formInput}>
               <TextInput style={styles.formInputText} placeholder="Doc No." value={ewayBillNo} onChangeText={setEwayBillNo} />
             </View>
           </View>
-          <View style={{ flex: 1 }}>
+          <View style={styles.fill}>
             <Text style={styles.formLabel}>Freight Expense (Paid us)</Text>
             <View style={styles.formInput}>
               <TextInput style={styles.formInputText} placeholder="0.00" keyboardType="numeric" value={internalFreightExpense} onChangeText={setInternalFreightExpense} />

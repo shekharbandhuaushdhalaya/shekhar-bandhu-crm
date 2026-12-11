@@ -48,5 +48,9 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   dropdownItemText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   dropdownItemSub: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xxs },
 
+  fieldShell: { position: 'relative' },
+  fill: { flex: 1, zIndex: 1000 },
+  alignEnd: { alignItems: 'flex-end' },
+  fill2: { flex: 1 },
 });
 

@@ -165,7 +165,7 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
       <View style={{ paddingHorizontal: Spacing.lg, paddingTop: Spacing.md, paddingBottom: Spacing.sm, zIndex: 100 } as any}>
         <Text style={styles.label}>{partyType} *</Text>
         {/* Inner wrapper is the positioning anchor — dropdown left:0/right:0 matches input width */}
-        <View style={{ position: 'relative' }}>
+        <View style={styles.fieldShell}>
           <TextInput
             style={[styles.input, fixedPartyId && { backgroundColor: colors.bg.secondary, color: colors.text.muted }]}
             placeholder={`Search ${type === 'receive' ? 'customer' : 'vendor'}...`}
@@ -270,7 +270,7 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
         {/* Mode & Method row */}
         {canAccessCash && (
           <View style={[styles.row, { zIndex: 1000, position: 'relative' }]}>
-            <View style={{ flex: 1, zIndex: 1000 }}>
+            <View style={styles.fill}>
               <Text style={styles.label}>Mode</Text>
               <View style={styles.toggleGroup}>
                 <TouchableOpacity
@@ -363,7 +363,7 @@ export function PaymentDetailModal({ visible, payment, onClose }: { visible: boo
                 <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: Spacing.xs, fontWeight: '600' }}>Date</Text>
                 <Text style={{ ...Typography.body, color: colors.text.primary }}>{formatDate(payment.date)}</Text>
               </View>
-              <View style={{ alignItems: 'flex-end' }}>
+              <View style={styles.alignEnd}>
                 <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: Spacing.xs, fontWeight: '600' }}>Amount</Text>
                 <Text style={{ ...Typography.h3, fontWeight: '600', color: payment.type === 'receive' ? colors.success : colors.danger }}>
                   {payment.type === 'receive' ? '+ ' : '- '}₹{formatNumber(payment.amount, { minDecimals: 2 })}
@@ -375,7 +375,7 @@ export function PaymentDetailModal({ visible, payment, onClose }: { visible: boo
                 <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: Spacing.xs, fontWeight: '600' }}>Mode & Method</Text>
                 <Text style={{ ...Typography.body, color: colors.text.primary }}>{payment.mode === 'regular' ? 'GST (Regular)' : 'Cash'} - {payment.paymentMethod}</Text>
               </View>
-              <View style={{ alignItems: 'flex-end' }}>
+              <View style={styles.alignEnd}>
                 <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: Spacing.xs, fontWeight: '600' }}>Reference No</Text>
                 <Text style={{ ...Typography.body, color: colors.text.primary }}>{payment.referenceNo || 'N/A'}</Text>
               </View>
@@ -496,7 +496,7 @@ export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boo
         </View>
 
         <View style={{ flexDirection: 'row', gap: Spacing.compact, marginBottom: Spacing.compact }}>
-          <View style={{ flex: 1 }}>
+          <View style={styles.fill2}>
             <FormField label="Gross Payout Amount" required>
               <TextInput
                 placeholder="e.g. 50000"
@@ -508,7 +508,7 @@ export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boo
             </FormField>
           </View>
 
-          <View style={{ flex: 1 }}>
+          <View style={styles.fill2}>
             <FormField label="Gateway / COD Fee">
               <TextInput
                 placeholder="e.g. 1000"
