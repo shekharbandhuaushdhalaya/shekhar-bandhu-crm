@@ -325,3 +325,10 @@ The successful Project Quality run generated the tracked source inventory from 1
 - Invalid paging is rejected before a database query is built, with the shared 400 `INVALID_PAGINATION` code. The endpoint remains read-only; retired create/update/finalize/cancel paths are unchanged.
 - Added route-level Supertest coverage for legacy compatibility, filtered page totals, offsets, defaults and invalid input.
 - This provides bounded reads for callers that opt in; existing clients are not silently switched to a partial result set.
+
+## Premium performance and efficiency — demand-forecast read parallelisation — 2026-12-11
+
+- The live three-month demand forecast now starts its product-catalogue and finalized invoice-history reads concurrently; the backtest likewise starts its product metadata and six-month invoice-history reads concurrently.
+- Preserved the exact completed-UTC-month windows, sale/finalization/cancellation filters, selected fields, box-quantity fallback rules, forecast coverage, moving-average calculations, reorder recommendations, backtest holdout windows and response structures.
+- Added a deferred-query regression test proving the invoice read starts before the product read resolves in both forecast paths. No writes, forecast assumptions or inventory recommendations were changed.
+- Exact-head CI remains the acceptance gate.
