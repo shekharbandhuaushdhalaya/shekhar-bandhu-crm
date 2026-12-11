@@ -372,7 +372,7 @@ export default function AgeingScreen() {
                 ))}
               </View>
             ) : (
-              <Text style={{ ...Typography.caption, color: colors.text.muted, fontStyle: 'italic', marginBottom: Spacing.md }}>No unallocated payment receipt logs available for this customer.</Text>
+              <EmptyState compact icon="receipt-outline" title="No unallocated receipts" message="Record a payment receipt to match it against this customer's bills." />
             )}
 
             {selectedPayment && (

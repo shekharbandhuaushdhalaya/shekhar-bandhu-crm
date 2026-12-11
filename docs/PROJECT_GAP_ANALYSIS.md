@@ -20,34 +20,37 @@ ergonomics and a few correctness gaps.
 
 ## Missing or misaligned code
 
-### 1. Oversized modules (hardest to modernise safely)
+### 1. Oversized modules — partly closed
+
+`utils/api.ts` was 2,655 lines. It is now an 18-line barrel over
+`utils/api/{core,client,registry,types}.ts` and one file per domain in
+`utils/api/domains/`, so a domain can be read, typed and tested on its own.
+
+What is still oversized:
 
 | File | Lines |
 | --- | --- |
-| `admin-crm/utils/api.ts` | 2655 |
-| `admin-crm/utils/api/types.ts` | 1240 |
+| `admin-crm/utils/api/types.ts` | 1290 |
 | `admin-crm/app/medicalreps.tsx` | 1182 |
 | `admin-crm/app/inventories.tsx` | 1175 |
-| `admin-crm/app/invoices/purchase/modals/AddInvoiceModal.tsx` | 1169 |
 | `admin-crm/app/doctors.tsx` | 1123 |
 | `admin-crm/app/campaigns.tsx` | 1120 |
-| `admin-crm/app/invoices/sale/modals/AddInvoiceModal.tsx` | 1088 |
-| `admin-crm/app/reports.tsx` | 1075 |
+| `admin-crm/app/reports.tsx` | 1066 |
 | `admin-crm/app/payments.tsx` | 1066 |
-| `admin-crm/app/profile.tsx` | 1038 |
+| `admin-crm/app/profile.tsx` | 1033 |
 
-The conformance rule only trips above 1200 lines, so these sit just under the
-gate while still being unreviewable. Split by section: `api.ts` into
-`utils/api/<domain>.ts` re-exported from one client; each 1000-line screen into
-`<screen>/index.tsx` plus `sections/` and `hooks/`.
+The conformance rule only trips above 1,200 lines, so these sit just under the
+gate while still being slow to review. Split by section: `types.ts` into
+`utils/api/types/<domain>.ts`, each 1,000-line screen into `index.tsx` plus
+`sections/` and `hooks/`. `scripts/extract-step.cjs` and
+`scripts/wire-props.cjs` already do the mechanical part.
 
-### 2. Duplicated transaction forms
+### 2. Duplicated transaction forms — closed
 
-`app/invoices/sale/modals/AddInvoiceModal.tsx` and
-`app/invoices/purchase/modals/AddInvoiceModal.tsx` are near-copies (line-item
-grid, totals, tax handling). Extract a shared `InvoiceLineEditor` and
-`InvoiceTotals` pair; keep the two tax/party behaviours as props. Any change to
-line-item maths currently has to be made twice.
+The two `AddInvoiceModal.tsx` files were near-copies. Both are gone: the sale
+and purchase screens now compute through `utils/invoiceMath.ts` (line amounts,
+GST split, freight/cartage, round-off) and render totals with
+`components/InvoiceTotals.tsx`. `tests/invoiceMath.test.cjs` covers the maths.
 
 ### 3. Route layout inconsistency
 
@@ -71,8 +74,11 @@ field user sees only their own record, a manager only their reporting line, and
 admin/owner the whole firm. Before this, any `mr:view` holder could read a
 colleague's day by changing the id.
 
-Still open: geo/photo evidence capture, an offline write queue, attendance
-check-in/out, sample issue/return, and a doctor detail view with call history.
+The visit log writes through `utils/offlineQueue.ts`, so a failed save on a weak
+connection is kept and retried instead of being lost.
+
+Still open: geo/photo evidence capture, attendance check-in/out, sample
+issue/return, and a doctor detail view with call history.
 
 ### 5. Factory workspace has no write path — partly closed
 
@@ -93,20 +99,35 @@ accountant-specific cockpit (receivables ageing drilldown, party statement,
 GST filing queue). `/ageing` and `/gst-returns` exist; the drilldown and
 "next action" layer does not.
 
-### 7. Cross-cutting gaps
+### 7. Cross-cutting gaps — partly closed
 
-- **Offline tolerance**: no request queue, no optimistic write buffer, no
-  conflict indicator. MR and factory are explicitly field/shared-device roles.
-- **Empty-state quality**: the shared `EmptyState` is used by the list screens;
-  what remains are short inline "no records" lines inside modals and report
-  tabs (`inventories/modals/AddStockModal.tsx`, `inventories/components/TransfersTab.tsx`,
-  `ageing.tsx`), which should move to the shared component.
-- **Table density**: list screens are hand-built per module; no shared
-  `DataTable` with column priorities, sticky header and row actions.
+- **Offline tolerance**: `utils/offlineQueue.ts` plus `utils/useOfflineWrites.ts`
+  queue retryable writes and replay them on reconnect. MR visit logging and
+  factory stage completion use it; stock adjustment, sales returns and the
+  challan screens still fail in place. Extend by reusing `isRetryableWrite`
+  rather than adding a second predicate.
+- **Empty-state quality**: every list, report tab and modal picker now renders
+  the shared `EmptyState` (full or `compact`), including the ageing allocation
+  panel and the stock/vendor pickers.
+- **Table density**: `components/DataTable.tsx` is the shared table — sticky
+  header, per-column `hideOnMobile`, card layout below 768 px, infinite scroll,
+  skeleton and empty state. 18 screens use it. What it does not have is a
+  tablet-width column priority; add `priority` only when a screen is being
+  redesigned, since hiding a column changes what an accountant can see.
 - **Search**: `utils/globalSearch.ts` covers navigation only; record search is
   per screen with different result shapes.
-- **Accessibility**: icon-only controls are labelled (conformance enforces it),
-  but focus order and screen-reader grouping on long forms are unverified.
+- **Accessibility**: icon-only controls are labelled (conformance enforces it)
+  and `PressableOpacity`/`AppTextInput` draw a keyboard focus ring that honours
+  reduced motion. Focus order and screen-reader grouping on long forms are
+  still unverified.
+- **Web sessions**: access and refresh tokens are deliberately memory-only on
+  web (`utils/storage.ts`) so an XSS payload cannot read them. The cost is that
+  a browser refresh signs the user out. Closing that means moving the refresh
+  token into an httpOnly cookie on the server, not `localStorage`.
+- **Request validation**: 226 mutation routes still hand-roll body checks.
+  `__tests__/routeValidationCoverage.test.js` pins the number and fails if it
+  grows; see `docs/CODE_ALIGNMENT_AND_UI_REVIEW.md` for why they are converted
+  per domain rather than in bulk.
 
 ## Making the UI more modern and minimalistic
 
