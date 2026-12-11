@@ -207,3 +207,11 @@ The checked-in font files are Inter 500/600/700, Manrope 500/600/700, and Noto S
 - Batched original inventory-entry, product, recall and manufacturing-batch reads across all sealed sample-return allocations, rather than issuing separate lookups per allocation.
 - Retained tenant-scoped models, transaction session, source-lot lineage and release eligibility checks, expiry/QC/market-release rules, and product+batch recall matching.
 - Reused live documents for sequential transactional stock, aggregate-product and ledger writes; no writes were parallelised. Regression coverage verifies query counts and batch release checks.
+
+
+## Premium performance and efficiency — MR sample issuance read batching — 2026-12-11
+
+- Batched MR sample issuance reads across all requested lines: one tenant-scoped product query, one warehouse-lot query covering the requested product/batch scopes, and one field-bag query for eligible product+batch pairs.
+- Reused loaded live documents across repeated request lines so in-transaction stock deductions, field-bag quantities and source-lot allocations accumulate correctly.
+- Preserved expiry cutoffs, FEFO, approved QC, market-release checks, aggregate stock validation, batch isolation, lineage and cost calculations. Stock, field-bag and ledger writes remain sequential inside the existing transaction.
+- Added regression coverage for query counts, duplicate-line accumulation, batch isolation and empty eligible-lot handling. Exact-head CI remains the acceptance gate.
