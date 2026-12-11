@@ -371,3 +371,10 @@ The checked-in font files are Inter 500/600/700, Manrope 500/600/700, and Noto S
 - Batch cancellation now preloads all unique consumed raw-material lot documents in the active transaction before restoring stock, instead of reading each lot separately.
 - The documents remain live Mongoose documents bound to the same transaction; quantity/issued-balance validation, sequential saves, ledger movement keys, reservation release order and rollback behaviour are preserved.
 - Added service and route regression tests for deduplication, transaction-session binding, missing/empty input and preservation of sequential ledger writes. Exact-head CI remains the acceptance gate.
+
+
+## Premium performance and efficiency — genealogy search lot batching — 2026-12-11
+
+- Finished-batch genealogy search now reuses the deduplicated raw-material lot lookup instead of issuing one database read per consumed ingredient.
+- Batch genealogy detail, genealogy search and BMR all share the same bounded lot-read helper; output order, source-lot fields and missing-lot fallback remain unchanged.
+- Added a route regression guard against reintroducing per-ingredient lookups. Exact-head CI remains the acceptance gate.
