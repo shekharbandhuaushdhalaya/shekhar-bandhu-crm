@@ -24,3 +24,10 @@ Two apps: `admin-crm/` (Expo / React Native, shipped as web) and `server/` (Expr
 - Page content uses `Layout.contentMaxWidth` (1440) from `constants/theme`; the dashboard is the only full-bleed screen.
 - Pagination is consistently bounded (`limit` 1..100, or 1..500 for batch productions); `?limit=` is not an unbounded lever anywhere I checked.
 - Zod 4 `.partial()` still materialises `.default()` values, so a `PUT` that re-parses `req.body` with `schema.partial()` overwrites every omitted field with its default. `validate()` already strips unsupplied keys; handlers must then apply only those keys (`Object.fromEntries(Object.entries(parsed.data).filter(([k]) => supplied.has(k)))`, as `routes/inventory/products.js` does). Fixed in customers, vendors, warehouses, complaints and medicalReps; `__tests__/partialUpdateFieldPreservation.test.js` guards it.
+
+## Role workspaces
+- One Expo app, four shells. `RolePermission.workspaceProfile` (`office|mr|factory|accounts`) picks the shell; `Firm.settings.workspaces.enabled` gates the whole thing and defaults off, in which case every caller resolves to `office`.
+- Resolve the profile only through `server/utils/workspaceProfiles.js#resolveWorkspaceProfile` and `admin-crm/utils/workspaceProfile.ts`. Do not read the stored value directly: the flag-off fallback and the unknown-value fallback live there.
+- `APP_ROUTES` entries without `profiles` are office-only. Adding a route to an MR/factory shell means adding `profiles` plus a permission guard; `tests/workspaceProfile.test.cjs` asserts the registry only names known profiles.
+- Cost fields are stripped server-side by `utils/valueVisibility.js` for roles without `inventory:viewValue`. It fails closed when `getRolePermissions` is absent, so middleware stubs in tests cannot leak values.
+- Role bundles are seeded by `server/scripts/seed-workspace-roles.js` (dry-run unless `--apply`). Design notes and the deferred row-scoping work are in `docs/ROLE_WORKSPACES.md`; the wider gap list is `docs/PROJECT_GAP_ANALYSIS.md`.
