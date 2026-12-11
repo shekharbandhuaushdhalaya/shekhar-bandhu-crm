@@ -745,6 +745,7 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
         warehouseId: manufacturingWarehouse._id,
         models: { RawMaterial, RawMaterialEntry },
         session,
+        includeStock: !isDirectPurchase && !linkedPlan,
         now: new Date()
       });
 
