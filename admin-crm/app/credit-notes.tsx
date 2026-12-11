@@ -1,5 +1,5 @@
 import { useToast } from '../utils/ToastContext';
-import { formatDate, formatNumber } from '../utils/format';
+import { formatDate, formatMoney, formatNumber } from '../utils/format';
 import { StatusPill, EmptyState } from './../components/WorkspacePrimitives';
 import { WorkspaceButton } from './../components/WorkspaceButton';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
@@ -54,7 +54,7 @@ const printCreditNote = (note: CreditNote, notify?: (message: string) => void) =
   const partyType = escapePrintHtml(note.partyType);
   const status = escapePrintHtml(note.status.toUpperCase());
   const signatureUrl = getSafePrintImageUrl(FIRM_DETAILS.signatureBase64 || FIRM_DETAILS.signatureUrl);
-  const qrPayload = encodeURIComponent(`GST ${docTitle} Verification | Seller: ${FIRM_DETAILS.name} | GSTIN: ${FIRM_DETAILS.gstin || ''} | Doc: ${note.noteNo} | InvRef: ${note.invoiceNo || 'N/A'} | Date: ${dateStr} | Amt: ₹${grandTotal.toFixed(2)} | CGST Rule 53 Compliant`);
+  const qrPayload = encodeURIComponent(`GST ${docTitle} Verification | Seller: ${FIRM_DETAILS.name} | GSTIN: ${FIRM_DETAILS.gstin || ''} | Doc: ${note.noteNo} | InvRef: ${note.invoiceNo || 'N/A'} | Date: ${dateStr} | Amt: ₹${formatMoney(grandTotal)} | CGST Rule 53 Compliant`);
   const qrImageUrl = escapePrintHtml(`https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${qrPayload}`);
 
   const signatureBlock = signatureUrl ? `
@@ -130,18 +130,18 @@ const printCreditNote = (note: CreditNote, notify?: (message: string) => void) =
             Adjustment towards ${isCredit ? 'Credit (Discount / Return)' : 'Debit (Price Increase)'} for Invoice ${escapePrintHtml(note.invoiceNo || 'Ref')}<br/>
             <span style="font-size:9px; color:#666;">${reason}</span>
           </td>
-          <td style="padding:8px; border-right:1px solid #000; text-align:right;">${baseAmt.toFixed(2)}</td>
+          <td style="padding:8px; border-right:1px solid #000; text-align:right;">${formatMoney(baseAmt)}</td>
           <td style="padding:8px; border-right:1px solid #000; text-align:right;">${Number(note.gstRate || 0)}%</td>
-          <td style="padding:8px; text-align:right; font-weight:bold;">${grandTotal.toFixed(2)}</td>
+          <td style="padding:8px; text-align:right; font-weight:bold;">${formatMoney(grandTotal)}</td>
         </tr>
       </tbody>
       <tfoot>
-        ${cgst > 0 ? `<tr><td colspan="3" style="text-align:right; padding:4px; border-right:1px solid #000;">CGST</td><td style="text-align:right; padding:4px;">${cgst.toFixed(2)}</td></tr>` : ''}
-        ${sgst > 0 ? `<tr><td colspan="3" style="text-align:right; padding:4px; border-right:1px solid #000;">SGST</td><td style="text-align:right; padding:4px;">${sgst.toFixed(2)}</td></tr>` : ''}
-        ${igst > 0 ? `<tr><td colspan="3" style="text-align:right; padding:4px; border-right:1px solid #000;">IGST</td><td style="text-align:right; padding:4px;">${igst.toFixed(2)}</td></tr>` : ''}
+        ${cgst > 0 ? `<tr><td colspan="3" style="text-align:right; padding:4px; border-right:1px solid #000;">CGST</td><td style="text-align:right; padding:4px;">${formatMoney(cgst)}</td></tr>` : ''}
+        ${sgst > 0 ? `<tr><td colspan="3" style="text-align:right; padding:4px; border-right:1px solid #000;">SGST</td><td style="text-align:right; padding:4px;">${formatMoney(sgst)}</td></tr>` : ''}
+        ${igst > 0 ? `<tr><td colspan="3" style="text-align:right; padding:4px; border-right:1px solid #000;">IGST</td><td style="text-align:right; padding:4px;">${formatMoney(igst)}</td></tr>` : ''}
         <tr style="border-top:1px solid #000; font-weight:bold; background:#f9fafb;">
           <td colspan="3" style="text-align:right; padding:6px; border-right:1px solid #000;">Net Total Adjustment</td>
-          <td style="text-align:right; padding:6px; font-size:14px; color: ${isCredit ? '#15803d' : '#b91c1c'};">₹${grandTotal.toFixed(2)}</td>
+          <td style="text-align:right; padding:6px; font-size:14px; color: ${isCredit ? '#15803d' : '#b91c1c'};">₹${formatMoney(grandTotal)}</td>
         </tr>
       </tfoot>
     </table>
@@ -764,10 +764,10 @@ function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; onClose
                 return (
                   <View style={{ marginTop: Spacing.xs, paddingTop: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                     <Text style={{ ...Typography.caption, color: colors.text.muted }}>
-                      Tax: ₹{tax.toFixed(2)} ({rate > 0 ? `CGST: ₹${(tax/2).toFixed(2)} | SGST: ₹${(tax/2).toFixed(2)}` : 'Nil'})
+                      Tax: ₹{formatMoney(tax)} ({rate > 0 ? `CGST: ₹${formatMoney(tax / 2)} | SGST: ₹${formatMoney(tax / 2)}` : 'Nil'})
                     </Text>
                     <Text style={{ ...Typography.bodySm, fontWeight: '600', color: type === 'credit_note' ? colors.success : colors.danger }}>
-                      Total: ₹{total.toFixed(2)}
+                      Total: ₹{formatMoney(total)}
                     </Text>
                   </View>
                 );

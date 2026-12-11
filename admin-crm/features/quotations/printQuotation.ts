@@ -1,4 +1,4 @@
-import { formatDate } from '../../utils/format';
+import { formatDate, formatMoney, formatNumber } from '../../utils/format';
 import * as Print from 'expo-print';
 import { Platform } from 'react-native';
 import { Quotation } from '../../utils/api';
@@ -6,6 +6,10 @@ import { getStateStrWithCode } from '../../utils/gst';
 import * as Sharing from 'expo-sharing';
 import { LOGO_BASE64 } from '../../utils/logo';
 import { FIRM_DETAILS } from '../../constants/firm';
+
+// Printed tables carry no currency symbol, so money keeps the screen's grouping without the mark.
+const money = (value: number) => formatMoney(value, { symbol: '' });
+const percent = (value: number) => formatNumber(value, { minDecimals: 2, maxDecimals: 2 }) + '%';
 
 export const printQuotation = (invoice: Quotation, notify?: (message: string) => void) => {
   if (Platform.OS !== 'web') {
@@ -77,23 +81,23 @@ export const printQuotation = (invoice: Quotation, notify?: (message: string) =>
           <td style="border-right: 1px solid #000; padding:1px 2px; text-align:center;">${i + 1}</td>
           <td style="border-right: 1px solid #000; padding:1px 2px; text-align:left;">${(it.name || '').replace(/\s+[0-9]+(?:\.[0-9]+)?[gG]$/, '')}</td>
           <td style="border-right: 1px solid #000; padding:1px 2px; text-align:center;">${it.hsnCode || ''}</td>
-          <td style="border-right: 1px solid #000; padding:1px 2px; text-align:right;font-size:9px;">${it.mrp && it.mrp > 0 ? '₹' + Number(it.mrp).toFixed(2) : '—'}</td>
+          <td style="border-right: 1px solid #000; padding:1px 2px; text-align:right;font-size:9px;">${it.mrp && it.mrp > 0 ? formatMoney(Number(it.mrp)) : '—'}</td>
           <td style="border-right: 1px solid #000; padding:1px 2px; text-align:center;">${it.discountPercent && it.discountPercent > 0 ? it.discountPercent + '%' : '—'}</td>
           <td style="border-right: 1px solid #000; padding:1px 2px; text-align:right;">${packing}</td>
           <td style="border-right: 1px solid #000; padding:1px 2px; text-align:right;">${qty}</td>
-          <td style="border-right: 1px solid #000; padding:1px 2px; text-align:right;">${rate.toFixed(2)}</td>
-          <td style="border-right: 1px solid #000; padding:1px 2px; text-align:right;">${taxable.toFixed(2)}</td>
+          <td style="border-right: 1px solid #000; padding:1px 2px; text-align:right;">${money(rate)}</td>
+          <td style="border-right: 1px solid #000; padding:1px 2px; text-align:right;">${money(taxable)}</td>
           
-          <td style="border-right: 1px solid #000; padding:1px 2px; text-align:right;">${cRate > 0 ? cRate.toFixed(2) + '%' : ''}</td>
-          <td style="border-right: 1px solid #000; padding:1px 2px; text-align:right;">${cAmt > 0 ? cAmt.toFixed(2) : ''}</td>
+          <td style="border-right: 1px solid #000; padding:1px 2px; text-align:right;">${cRate > 0 ? percent(cRate) : ''}</td>
+          <td style="border-right: 1px solid #000; padding:1px 2px; text-align:right;">${cAmt > 0 ? money(cAmt) : ''}</td>
           
-          <td style="border-right: 1px solid #000; padding:1px 2px; text-align:right;">${sRate > 0 ? sRate.toFixed(2) + '%' : ''}</td>
-          <td style="border-right: 1px solid #000; padding:1px 2px; text-align:right;">${sAmt > 0 ? sAmt.toFixed(2) : ''}</td>
+          <td style="border-right: 1px solid #000; padding:1px 2px; text-align:right;">${sRate > 0 ? percent(sRate) : ''}</td>
+          <td style="border-right: 1px solid #000; padding:1px 2px; text-align:right;">${sAmt > 0 ? money(sAmt) : ''}</td>
           
-          <td style="border-right: 1px solid #000; padding:1px 2px; text-align:right;">${iRate > 0 ? iRate.toFixed(2) + '%' : ''}</td>
-          <td style="border-right: 1px solid #000; padding:1px 2px; text-align:right;">${iAmt > 0 ? iAmt.toFixed(2) : ''}</td>
+          <td style="border-right: 1px solid #000; padding:1px 2px; text-align:right;">${iRate > 0 ? percent(iRate) : ''}</td>
+          <td style="border-right: 1px solid #000; padding:1px 2px; text-align:right;">${iAmt > 0 ? money(iAmt) : ''}</td>
           
-          <td style="padding:1px 2px; text-align:right;">${rowTotal.toFixed(2)}</td>
+          <td style="padding:1px 2px; text-align:right;">${money(rowTotal)}</td>
         </tr>`;
     })
     .join('');
@@ -208,11 +212,11 @@ export const printQuotation = (invoice: Quotation, notify?: (message: string) =>
             <td style="border-right: 1px solid #000; border-bottom: 1px solid #000; padding:4px; text-align:right;"><strong>${totalGoodsQty} Pcs.</strong></td>
             <td style="border-right: 1px solid #000; border-bottom: 1px solid #000; padding:4px; text-align:right;"><strong>${totalBoxes}</strong></td>
             <td style="border-right: 1px solid #000; border-bottom: 1px solid #000; padding:4px;"></td>
-            <td style="border-right: 1px solid #000; border-bottom: 1px solid #000; padding:4px; text-align:right;"><strong>${totalTaxable.toFixed(2)}</strong></td>
-            <td colspan="2" style="border-right: 1px solid #000; border-bottom: 1px solid #000; padding:4px; text-align:right;"><strong>${totalCGST > 0 ? totalCGST.toFixed(2) : ''}</strong></td>
-            <td colspan="2" style="border-right: 1px solid #000; border-bottom: 1px solid #000; padding:4px; text-align:right;"><strong>${totalSGST > 0 ? totalSGST.toFixed(2) : ''}</strong></td>
-            <td colspan="2" style="border-right: 1px solid #000; border-bottom: 1px solid #000; padding:4px; text-align:right;"><strong>${totalIGST > 0 ? totalIGST.toFixed(2) : ''}</strong></td>
-            <td style="border-bottom: 1px solid #000; padding:4px; text-align:right;"><strong>${grandTotal.toFixed(2)}</strong></td>
+            <td style="border-right: 1px solid #000; border-bottom: 1px solid #000; padding:4px; text-align:right;"><strong>${money(totalTaxable)}</strong></td>
+            <td colspan="2" style="border-right: 1px solid #000; border-bottom: 1px solid #000; padding:4px; text-align:right;"><strong>${totalCGST > 0 ? money(totalCGST) : ''}</strong></td>
+            <td colspan="2" style="border-right: 1px solid #000; border-bottom: 1px solid #000; padding:4px; text-align:right;"><strong>${totalSGST > 0 ? money(totalSGST) : ''}</strong></td>
+            <td colspan="2" style="border-right: 1px solid #000; border-bottom: 1px solid #000; padding:4px; text-align:right;"><strong>${totalIGST > 0 ? money(totalIGST) : ''}</strong></td>
+            <td style="border-bottom: 1px solid #000; padding:4px; text-align:right;"><strong>${money(grandTotal)}</strong></td>
           </tr>
         </tfoot>
       </table>
@@ -232,31 +236,31 @@ export const printQuotation = (invoice: Quotation, notify?: (message: string) =>
               ${Object.entries(hsnSummary).map(([hsn, data]) => `
                 <tr>
                   <td>${hsn}</td>
-                  <td>${data.taxable.toFixed(2)}</td>
-                  ${totalCGST > 0 ? `<td>${data.cgst.toFixed(2)}</td>` : ''}
-                  ${totalSGST > 0 ? `<td>${data.sgst.toFixed(2)}</td>` : ''}
-                  ${totalIGST > 0 ? `<td>${data.igst.toFixed(2)}</td>` : ''}
-                  <td>${data.totalTax.toFixed(2)}</td>
+                  <td>${money(data.taxable)}</td>
+                  ${totalCGST > 0 ? `<td>${money(data.cgst)}</td>` : ''}
+                  ${totalSGST > 0 ? `<td>${money(data.sgst)}</td>` : ''}
+                  ${totalIGST > 0 ? `<td>${money(data.igst)}</td>` : ''}
+                  <td>${money(data.totalTax)}</td>
                 </tr>
               `).join('')}
               <tr style="border-top: 1px solid #000; font-weight: bold;">
                 <td style="padding-top: 2px;">Total</td>
-                <td style="padding-top: 2px;">${totalTaxable.toFixed(2)}</td>
-                ${totalCGST > 0 ? `<td style="padding-top: 2px;">${totalCGST.toFixed(2)}</td>` : ''}
-                ${totalSGST > 0 ? `<td style="padding-top: 2px;">${totalSGST.toFixed(2)}</td>` : ''}
-                ${totalIGST > 0 ? `<td style="padding-top: 2px;">${totalIGST.toFixed(2)}</td>` : ''}
-                <td style="padding-top: 2px;">${(totalCGST + totalSGST + totalIGST).toFixed(2)}</td>
+                <td style="padding-top: 2px;">${money(totalTaxable)}</td>
+                ${totalCGST > 0 ? `<td style="padding-top: 2px;">${money(totalCGST)}</td>` : ''}
+                ${totalSGST > 0 ? `<td style="padding-top: 2px;">${money(totalSGST)}</td>` : ''}
+                ${totalIGST > 0 ? `<td style="padding-top: 2px;">${money(totalIGST)}</td>` : ''}
+                <td style="padding-top: 2px;">${money(totalCGST + totalSGST + totalIGST)}</td>
               </tr>
             </table>
           </td>
           <td style="width:30%; padding:5px; vertical-align:top; text-align:right;">
             <table style="width:100%; font-size:11px;">
-              <tr><td style="text-align:right;">Taxable Amount</td><td style="text-align:right;">${totalTaxable.toFixed(2)}</td></tr>
-              ${totalCGST > 0 ? `<tr><td style="text-align:right;">Add: CGST</td><td style="text-align:right;">${totalCGST.toFixed(2)}</td></tr>` : ''}
-              ${totalSGST > 0 ? `<tr><td style="text-align:right;">Add: SGST</td><td style="text-align:right;">${totalSGST.toFixed(2)}</td></tr>` : ''}
-              ${totalIGST > 0 ? `<tr><td style="text-align:right;">Add: IGST</td><td style="text-align:right;">${totalIGST.toFixed(2)}</td></tr>` : ''}
-              ${invoice.roundOff ? `<tr><td style="text-align:right;">Round Off</td><td style="text-align:right;">${invoice.roundOff > 0 ? '+' : ''}${invoice.roundOff.toFixed(2)}</td></tr>` : ''}
-              ${invoice.freightAmount && invoice.freightAmount > 0 ? `<tr><td style="text-align:right; font-weight: bold;">Add: Freight</td><td style="text-align:right; font-weight: bold;">${invoice.freightAmount.toFixed(2)}</td></tr>` : ''}
+              <tr><td style="text-align:right;">Taxable Amount</td><td style="text-align:right;">${money(totalTaxable)}</td></tr>
+              ${totalCGST > 0 ? `<tr><td style="text-align:right;">Add: CGST</td><td style="text-align:right;">${money(totalCGST)}</td></tr>` : ''}
+              ${totalSGST > 0 ? `<tr><td style="text-align:right;">Add: SGST</td><td style="text-align:right;">${money(totalSGST)}</td></tr>` : ''}
+              ${totalIGST > 0 ? `<tr><td style="text-align:right;">Add: IGST</td><td style="text-align:right;">${money(totalIGST)}</td></tr>` : ''}
+              ${invoice.roundOff ? `<tr><td style="text-align:right;">Round Off</td><td style="text-align:right;">${invoice.roundOff > 0 ? '+' : ''}${money(invoice.roundOff)}</td></tr>` : ''}
+              ${invoice.freightAmount && invoice.freightAmount > 0 ? `<tr><td style="text-align:right; font-weight: bold;">Add: Freight</td><td style="text-align:right; font-weight: bold;">${money(invoice.freightAmount)}</td></tr>` : ''}
             </table>
           </td>
         </tr>
@@ -267,7 +271,7 @@ export const printQuotation = (invoice: Quotation, notify?: (message: string) =>
           </td>
           <td style="width:30%; padding:5px; vertical-align:middle; text-align:right;">
             <table style="width:100%; font-size:11px;">
-              <tr><td style="text-align:right;"><strong>Grand Total</strong></td><td style="text-align:right; font-size:14px;"><strong>${finalGrandTotal.toFixed(2)}</strong></td></tr>
+              <tr><td style="text-align:right;"><strong>Grand Total</strong></td><td style="text-align:right; font-size:14px;"><strong>${money(finalGrandTotal)}</strong></td></tr>
             </table>
           </td>
         </tr>
@@ -292,7 +296,7 @@ export const printQuotation = (invoice: Quotation, notify?: (message: string) =>
                  DIGITALLY SIGNED QUOTATION
               </div>
               <div style="border: 1px dashed #16a34a; background-color: #f0fdf4; border-radius: 4px; padding: 5px; font-size: 8px; text-align: left; line-height: 1.3; display: flex; align-items: center; gap: 8px;">
-                <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${encodeURIComponent(`GST Quotation Verification | Seller: ${FIRM_DETAILS.name} | GSTIN: ${FIRM_DETAILS.gstin || ''} | Quotation: ${invoice.quotationNo} | Date: ${formatDate((invoice.date || Date.now()))} | Amt: ₹${finalGrandTotal.toFixed(2)} | Sec 5 IT Act Certified`)}" style="width: 48px; height: 48px; border: 1px solid #16a34a; padding: 2px; background: #fff; border-radius: 3px; flex-shrink: 0;" />
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${encodeURIComponent(`GST Quotation Verification | Seller: ${FIRM_DETAILS.name} | GSTIN: ${FIRM_DETAILS.gstin || ''} | Quotation: ${invoice.quotationNo} | Date: ${formatDate((invoice.date || Date.now()))} | Amt: ₹${money(finalGrandTotal)} | Sec 5 IT Act Certified`)}" style="width: 48px; height: 48px; border: 1px solid #16a34a; padding: 2px; background: #fff; border-radius: 3px; flex-shrink: 0;" />
                 <div style="flex: 1;">
                   <strong>Signed By:</strong> ${FIRM_DETAILS.name}<br/>
                   <strong>GSTIN:</strong> ${FIRM_DETAILS.gstin || ''}<br/>

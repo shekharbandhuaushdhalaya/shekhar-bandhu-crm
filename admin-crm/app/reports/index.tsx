@@ -1,4 +1,4 @@
-import { formatDate, formatNumber } from '../../utils/format';
+import { formatDate, formatMoney, formatNumber } from '../../utils/format';
 import { EmptyState, MetricTile, StatusPill } from '../../components/WorkspacePrimitives';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
@@ -24,6 +24,8 @@ import RawMaterialsReportTab from '../../features/reports/RawMaterialsReportTab'
 import { isIntegerQty } from '../../features/reports/isIntegerQty';
 
 type ReportTab = 'accounting' | 'gst' | 'aging' | 'manufacturing' | 'rawmaterials';
+
+const money = (value: number) => formatMoney(value, { symbol: '' });
 
 export default function ReportsScreen() {
   const { showToast } = useToast();
@@ -246,12 +248,12 @@ export default function ReportsScreen() {
         const intFr = Number(i.internalFreightExpense || 0);
         totVFr += vFr; totVCa += vCa; totIntFr += intFr;
         extraColsHtml = `
-          <td class="right">${vFr > 0 ? vFr.toFixed(2) : '-'}</td>
-          <td class="right">${vCa > 0 ? vCa.toFixed(2) : '-'}</td>
+          <td class="right">${vFr > 0 ? money(vFr) : '-'}</td>
+          <td class="right">${vCa > 0 ? money(vCa) : '-'}</td>
           <td>${i.transport || '-'}</td>
           <td>${i.vehicleNo || '-'}</td>
           <td>${i.ewayBillNo || '-'}</td>
-          <td class="right">${intFr > 0 ? intFr.toFixed(2) : '-'}</td>
+          <td class="right">${intFr > 0 ? money(intFr) : '-'}</td>
         `;
       }
 
@@ -272,12 +274,12 @@ export default function ReportsScreen() {
           ${extraColsHtml}
           ${hsnColsHtml}
           <td class="right">${tPcs}</td>
-          <td class="right">${taxable.toFixed(2)}</td>
-          <td class="right">${c.toFixed(2)}</td>
-          <td class="right">${s.toFixed(2)}</td>
-          <td class="right">${ig.toFixed(2)}</td>
-          <td class="right">${r.toFixed(2)}</td>
-          <td class="right">${grand.toFixed(2)}</td>
+          <td class="right">${money(taxable)}</td>
+          <td class="right">${money(c)}</td>
+          <td class="right">${money(s)}</td>
+          <td class="right">${money(ig)}</td>
+          <td class="right">${money(r)}</td>
+          <td class="right">${money(grand)}</td>
         </tr>
       `;
     });
@@ -290,7 +292,7 @@ export default function ReportsScreen() {
     let extraFootersHtml = '';
     if (reportType === 'purchase') {
       extraHeadersHtml = `<th class="right">V.Freight</th><th class="right">V.Cartage</th><th>Transporter</th><th>Vehicle No</th><th>GR/E-way</th><th class="right">Int.Fr.Exp</th>`;
-      extraFootersHtml = `<td class="right">${totVFr.toFixed(2)}</td><td class="right">${totVCa.toFixed(2)}</td><td colspan="3"></td><td class="right">${totIntFr.toFixed(2)}</td>`;
+      extraFootersHtml = `<td class="right">${money(totVFr)}</td><td class="right">${money(totVCa)}</td><td colspan="3"></td><td class="right">${money(totIntFr)}</td>`;
     }
 
     const hsnHeaders = sortedHsns.map(hsn => `<th class="right">HSN ${hsn}</th>`).join('');
@@ -341,12 +343,12 @@ export default function ReportsScreen() {
                 <td colspan="5">Grand total</td>
                 ${extraFootersHtml}${hsnFooters}
                 <td class="right">${totPcs}</td>
-                <td class="right">${totTaxable.toFixed(2)}</td>
-                <td class="right">${totCgst.toFixed(2)}</td>
-                <td class="right">${totSgst.toFixed(2)}</td>
-                <td class="right">${totIgst.toFixed(2)}</td>
-                <td class="right">${totRoundOff.toFixed(2)}</td>
-                <td class="right">${totGrand.toFixed(2)}</td>
+                <td class="right">${money(totTaxable)}</td>
+                <td class="right">${money(totCgst)}</td>
+                <td class="right">${money(totSgst)}</td>
+                <td class="right">${money(totIgst)}</td>
+                <td class="right">${money(totRoundOff)}</td>
+                <td class="right">${money(totGrand)}</td>
               </tr>
             </tbody>
           </table>
@@ -397,7 +399,7 @@ export default function ReportsScreen() {
           <td>${idx + 1}</td>
           <td>${rm.name}</td>
           <td>${rm.sku}</td>
-          <td class="right">${isIntegerQty(rm.unit, rm.category) ? stock.toFixed(0) : stock.toFixed(2)}</td>
+          <td class="right">${isIntegerQty(rm.unit, rm.category) ? formatNumber(stock, { minDecimals: 0, maxDecimals: 0 }) : formatNumber(stock, { minDecimals: 2, maxDecimals: 2 })}</td>
           <td>${rm.unit}</td>
           <td class="right">${rm.minReorder}</td>
           <td class="right">₹${formatNumber(value, { minDecimals: 2 })}</td>
@@ -424,9 +426,9 @@ export default function ReportsScreen() {
           <td>${idx + 1}</td>
           <td>${rmName}</td>
           <td>${e.batchNo}</td>
-          <td class="right">${e.rawMaterialId && typeof e.rawMaterialId === 'object' && isIntegerQty(e.rawMaterialId.unit, e.rawMaterialId.category) ? e.qty.toFixed(0) : e.qty.toFixed(2)}</td>
+          <td class="right">${e.rawMaterialId && typeof e.rawMaterialId === 'object' && isIntegerQty(e.rawMaterialId.unit, e.rawMaterialId.category) ? formatNumber(e.qty, { minDecimals: 0, maxDecimals: 0 }) : formatNumber(e.qty, { minDecimals: 2, maxDecimals: 2 })}</td>
           <td>${rmUnit}</td>
-          <td class="right">₹${(e.purchaseRate || 0).toFixed(2)}</td>
+          <td class="right">₹${money(e.purchaseRate || 0)}</td>
           <td class="right">₹${formatNumber(batchValue, { minDecimals: 2 })}</td>
           <td>${e.vendorName || '-'}</td>
           <td style="${isNearExpiry ? `color:${colors.danger};font-weight:700` : ''}">${expiry}</td>
