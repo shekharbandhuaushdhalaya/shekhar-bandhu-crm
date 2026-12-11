@@ -347,3 +347,11 @@ The checked-in font files are Inter 500/600/700, Manrope 500/600/700, and Noto S
 - Parallelised independent warehouse and deduplicated product lookups before stocktake draft creation.
 - Retained tenant scoping, reference validation, stored names, error codes, document numbering and create semantics.
 - Added a regression assertion for concurrent lookup grouping; exact-head CI remains required.
+
+
+## Premium performance and efficiency — BMR and genealogy lot-read batching — 2026-12-11
+
+- Batch genealogy now loads all referenced raw-material lot entries in one deduplicated, tenant-scoped query rather than issuing one read per consumed ingredient.
+- BMR generation now loads its raw-material lot evidence and unique pharmacopoeia matches through a shared traceability read service; repeated materials/lots are deduplicated and the independent reads start together.
+- Preserved the BMR/genealogy response fields, lot fallback behaviour, purchase-rate calculations, pharmacopoeia matching rules and verification status. No QC, batch-release or inventory-write behaviour changed.
+- Added service tests for deduplication, selected fields and empty input, plus route guards against reintroducing per-ingredient reads. Exact-head CI remains the acceptance gate.
