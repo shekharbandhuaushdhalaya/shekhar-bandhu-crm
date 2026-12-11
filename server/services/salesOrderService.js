@@ -7,6 +7,7 @@ const InventoryEntry = require('../models/InventoryEntry');
 const BatchProduction = require('../models/BatchProduction');
 const { generateAtomicDocumentNumber, getNextSequenceValue } = require('../utils/documentCounter');
 const { priceOrderItems, evaluateOrderApproval, money } = require('./salesPricingService');
+const { loadSalesOrderFulfillmentReadData } = require('./salesOrderFulfillmentReadService');
 
 function salesOrderError(code, message, status = 400) {
   const error = new Error(message);
@@ -189,20 +190,12 @@ const nonExpiredFilter = () => ({
   ],
 });
 
-async function priorFulfillment(orderId, productId) {
-  const challans = await Challan.find({
-    salesOrderId: orderId,
-    status: 'finalized',
-    inventoryPostingStatus: 'posted',
-  }).select('items').lean();
-  let physical = 0;
-  let billable = 0;
-  for (const row of challans.flatMap((challan) => challan.items || []).filter((item) => String(item.productId) === String(productId))) {
+function summarizePriorFulfillment(challans, productId) {
+  let physical = 0, billable = 0;
+  for (const row of challans.flatMap(challan => challan.items || []).filter(item => String(item.productId) === String(productId))) {
     const qty = Number(row.qty || 0);
     physical += qty;
-    billable += row.billableQty == null
-      ? Math.max(0, qty - Number(row.freeQty || 0))
-      : Number(row.billableQty || 0);
+    billable += row.billableQty == null ? Math.max(0, qty - Number(row.freeQty || 0)) : Number(row.billableQty || 0);
   }
   return { physical, billable, free: Math.max(0, physical - billable) };
 }
@@ -223,7 +216,7 @@ function allocateBillingAcrossLots(lots, { paidRemaining, freeRemaining }) {
   });
 }
 
-async function resolveRequestedLots({ order, orderItem, requestRow, warehouse }) {
+async function resolveRequestedLots({ order, orderItem, requestRow, warehouse, product, prior }) {
   const physicalRemaining = Math.max(
     0,
     Number(orderItem.qty || 0) + Number(orderItem.freeQty || 0) - Number(orderItem.fulfilledQty || 0)
@@ -237,7 +230,6 @@ async function resolveRequestedLots({ order, orderItem, requestRow, warehouse })
     );
   }
 
-  const product = await Product.findById(orderItem.productId);
   if (!product) throw salesOrderError('PRODUCT_NOT_FOUND', `Product not found: ${orderItem.name}`, 404);
   const packing = Number(requestRow.packing || 1);
   const base = {
@@ -299,7 +291,6 @@ async function resolveRequestedLots({ order, orderItem, requestRow, warehouse })
     }
   }
 
-  const prior = await priorFulfillment(order._id, orderItem.productId);
   return allocateBillingAcrossLots(lots, {
     paidRemaining: Math.max(0, Number(orderItem.qty || 0) - prior.billable),
     freeRemaining: Math.max(0, Number(orderItem.freeQty || 0) - prior.free),
@@ -320,12 +311,21 @@ async function createDraftFulfillment(order, payload) {
   const warehouse = await Warehouse.findOne({ _id: { $eq: warehouseId } });
   if (!warehouse) throw salesOrderError('WAREHOUSE_NOT_FOUND', 'Warehouse not found', 404);
 
-  const challanItems = [];
-  for (const row of payload.items || []) {
+  const requestRows = payload.items || [];
+  const orderItemsByProductId = new Map((order.items || []).map(item => [String(item.productId), item]));
+  const productIds = [...new Set(requestRows.map(row => {
     if (typeof row.productId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(row.productId)) throw salesOrderError('INVALID_PRODUCT_ID', 'Every fulfillment line requires a valid product identifier');
-    const orderItem = order.items.find((item) => String(item.productId) === row.productId);
-    if (!orderItem) throw salesOrderError('ORDER_ITEM_NOT_FOUND', 'Item does not belong to this order', 409);
-    challanItems.push(...await resolveRequestedLots({ order, orderItem, requestRow: row, warehouse }));
+    if (!orderItemsByProductId.has(row.productId)) throw salesOrderError('ORDER_ITEM_NOT_FOUND', 'Item does not belong to this order', 409);
+    return row.productId;
+  }))];
+  const { productsById, priorByProductId } = await loadSalesOrderFulfillmentReadData({ productIds, orderId: order._id, models: { Product, Challan } });
+  const challanItems = [];
+  for (const row of requestRows) {
+    const orderItem = orderItemsByProductId.get(row.productId);
+    const product = productsById.get(String(orderItem.productId));
+    if (!product) throw salesOrderError('PRODUCT_NOT_FOUND', `Product not found: ${orderItem.name}`, 404);
+    const prior = priorByProductId.get(String(orderItem.productId)) || { physical: 0, billable: 0, free: 0 };
+    challanItems.push(...await resolveRequestedLots({ order, orderItem, requestRow: row, warehouse, product, prior }));
   }
   if (!challanItems.length) throw salesOrderError('EMPTY_FULFILLMENT', 'Select quantities to fulfill');
 
