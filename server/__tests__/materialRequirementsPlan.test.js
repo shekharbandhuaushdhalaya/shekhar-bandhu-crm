@@ -171,6 +171,12 @@ describe('Material Requirements Planning (MRP) Engine & Endpoints', () => {
       // Suggested = 10 - 7 = 3 kg.
       expect(sug.suggestedPurchaseQty).toBe(3);
       expect(sug.preferredVendor.vendorName).toBe('Herb Traders');
+      // All approved lots are fetched in one query for the complete material set.
+      expect(RawMaterialEntry.find).toHaveBeenCalledTimes(1);
+      expect(RawMaterialEntry.find).toHaveBeenCalledWith({
+        rawMaterialId: { $in: ['rm_amla'] },
+        qcStatus: 'approved'
+      });
     });
 
     test('1c. Raw material used by multiple shortfall products aggregates demand across all products', async () => {
