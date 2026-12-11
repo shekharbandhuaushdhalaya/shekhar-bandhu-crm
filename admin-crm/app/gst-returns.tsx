@@ -9,7 +9,7 @@ import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { View, ScrollView, StyleSheet, ActivityIndicator, RefreshControl, Linking, Platform, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Typography } from '../constants/theme';
-import { api, getApiBaseUrl } from '../utils/api';
+import { api, getApiBaseUrl, GstFilingQueueRow } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { useToast } from '../utils/ToastContext';
 import { InlineAlert } from '../components/InlineAlert'
@@ -30,6 +30,8 @@ function GstReturnsPage() {
   const [arnModalVisible, setArnModalVisible] = useState(false);
   const [arnInput, setArnInput] = useState('');
   const [acknowledgementUrl, setAcknowledgementUrl] = useState('');
+  const [queue, setQueue] = useState<GstFilingQueueRow[]>([]);
+  const [queueError, setQueueError] = useState('');
 
   const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -57,10 +59,22 @@ function GstReturnsPage() {
     }
   }, [view, month, year]);
 
+  const loadQueue = useCallback(async () => {
+    try {
+      const res = await api.getGstFilingQueue(6);
+      setQueue(res.rows || []);
+      setQueueError('');
+    } catch (err: any) {
+      setQueueError(err?.message || 'Unable to load the filing queue.');
+    }
+  }, []);
+
   useEffect(() => {
     fetchData();
     return () => { fetchRequestRef.current += 1; };
   }, [fetchData]);
+
+  useEffect(() => { void loadQueue(); }, [loadQueue]);
 
   const handlePrevMonth = () => {
     if (month === 1) {
@@ -146,6 +160,45 @@ function GstReturnsPage() {
         </View>
 
         {loadError ? <InlineAlert message={loadError} onRetry={fetchData} /> : null}
+
+        {queue.length > 0 ? (
+          <View style={styles.queueCard}>
+            <View style={styles.queueHeader}>
+              <Text style={styles.queueTitle}>Filing queue</Text>
+              <Text style={styles.queueMeta}>
+                {queue.filter(row => row.overdue).length} past due · {queue.filter(row => !row.filed && !row.overdue).length} due soon
+              </Text>
+            </View>
+            {queue.map(row => {
+              const label = `${months[Number(row.period.slice(5, 7)) - 1]} ${row.period.slice(0, 4)}`;
+              const tone = row.filed ? colors.success : row.overdue ? colors.danger : colors.warning;
+              const status = row.filed ? 'Evidence recorded' : row.overdue ? 'Past due' : `Due ${formatDate(row.dueDate)}`;
+              return (
+                <TouchableOpacity
+                  key={`${row.period}-${row.returnType}`}
+                  style={styles.queueRow}
+                  onPress={() => {
+                    setMonth(Number(row.period.slice(5, 7)));
+                    setYear(Number(row.period.slice(0, 4)));
+                    setView(row.returnType);
+                  }}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Open ${row.returnType.toUpperCase()} for ${label}. ${status}`}
+                >
+                  <View style={[styles.queueDot, { backgroundColor: tone }]} />
+                  <Text style={styles.queuePeriod}>{label}</Text>
+                  <Text style={styles.queueReturn}>{row.returnType.toUpperCase()}</Text>
+                  <Text style={[styles.queueStatus, { color: tone }]}>{status}</Text>
+                  <Ionicons name="chevron-forward" size={14} color={colors.text.muted} />
+                </TouchableOpacity>
+              );
+            })}
+            <Text style={styles.queueFootnote}>
+              Standard monthly due dates (GSTR-1 on the 11th, GSTR-3B on the 20th). Extensions and quarterly QRMP schedules are not tracked.
+            </Text>
+          </View>
+        ) : null}
+        {queueError ? <InlineAlert message={queueError} onRetry={loadQueue} /> : null}
 
         {/* Filing status card */}
         <View style={{ backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.md, marginBottom: Spacing.lg, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
@@ -246,6 +299,7 @@ function GstReturnsPage() {
                 });
                 setArnModalVisible(false);
                 fetchData();
+                void loadQueue();
               } catch (err: any) {
                 showToast(err.message || 'Failed to save filing details', 'error');
               } finally {
@@ -471,6 +525,24 @@ function InfoRow({ label, value, isBold }: { label: string; value: string; isBol
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
+  queueCard: {
+    backgroundColor: colors.bg.card,
+    borderRadius: Radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: Spacing.md,
+    marginBottom: Spacing.lg,
+    gap: Spacing.xs,
+  },
+  queueHeader: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: Spacing.sm, marginBottom: Spacing.xs },
+  queueTitle: { ...Typography.bodySm, fontWeight: '700', color: colors.text.primary },
+  queueMeta: { ...Typography.caption, color: colors.text.muted },
+  queueRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, minHeight: 44 },
+  queueDot: { width: 8, height: 8, borderRadius: 4 },
+  queuePeriod: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600', width: 110 },
+  queueReturn: { ...Typography.caption, color: colors.text.secondary, width: 64 },
+  queueStatus: { ...Typography.caption, fontWeight: '600', flex: 1 },
+  queueFootnote: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
   screen: { flex: 1, backgroundColor: colors.bg.primary },
   tabBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.md },
   tabBtnText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },

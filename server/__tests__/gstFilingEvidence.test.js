@@ -101,4 +101,41 @@ describe('GST filing evidence controls', () => {
     expect(response.status).toBe(400);
     expect(GstFiling.findOne).not.toHaveBeenCalled();
   });
+
+  test('builds a filing queue that marks unfiled past-due returns and reports recorded evidence', async () => {
+    jest.useFakeTimers().setSystemTime(new Date('2026-12-15T00:00:00.000Z'));
+    GstFiling.find = jest.fn().mockReturnValue({
+      lean: jest.fn().mockResolvedValue([
+        { period: '2026-11', returnType: 'gstr1', arn: 'AA091126000001X', filedDate: new Date('2026-12-09'), filedBy: 'Finance Controller' },
+      ]),
+    });
+
+    const response = await request(app).get('/api/gst/filing-queue?months=3');
+    jest.useRealTimers();
+
+    expect(response.status).toBe(200);
+    expect(response.body.rows).toHaveLength(6);
+    const filedRow = response.body.rows.find((row) => row.period === '2026-11' && row.returnType === 'gstr1');
+    expect(filedRow.filed).toBe(true);
+    expect(filedRow.arn).toBe('AA091126000001X');
+    expect(filedRow.overdue).toBe(false);
+    // GSTR-3B for November is still inside its 20 December window.
+    const insideWindow = response.body.rows.find((row) => row.period === '2026-11' && row.returnType === 'gstr3b');
+    expect(insideWindow.dueDate).toBe('2026-12-20');
+    expect(insideWindow.filed).toBe(false);
+    expect(insideWindow.overdue).toBe(false);
+    const pastDue = response.body.rows.find((row) => row.period === '2026-10' && row.returnType === 'gstr3b');
+    expect(pastDue.dueDate).toBe('2026-11-20');
+    expect(pastDue.overdue).toBe(true);
+  });
+
+  test('caps the filing queue window so one request cannot scan years of periods', async () => {
+    GstFiling.find = jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([]) });
+
+    const response = await request(app).get('/api/gst/filing-queue?months=99');
+
+    expect(response.status).toBe(200);
+    expect(response.body.months).toBe(12);
+    expect(response.body.rows).toHaveLength(24);
+  });
 });

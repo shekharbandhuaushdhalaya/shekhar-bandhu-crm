@@ -328,11 +328,16 @@ router.get(['/ageing', '/receivables/ageing'], authorize('payment:view'), async 
     if (paginated && (!Number.isSafeInteger(page) || page < 1 || !Number.isSafeInteger(limit) || limit < 1 || limit > 100)) {
       return res.status(400).json({ error: 'Page and limit must be positive integers; limit cannot exceed 100', code: 'INVALID_PAGINATION' });
     }
+    const buckets = ['notDue', 'b0_30', 'b31_60', 'b61_90', 'b90_plus'];
+    const bucket = req.query.bucket ? String(req.query.bucket) : null;
+    if (bucket && !buckets.includes(bucket)) {
+      return res.status(400).json({ error: 'Unknown ageing bracket', code: 'INVALID_AGEING_BUCKET', buckets });
+    }
     const invoices = await Invoice.find({
       type: 'sale', isFinalized: true, status: { $nin: ['paid', 'cancelled', 'Cancelled'] }, ...dateFilter
     }).sort({ date: -1 }).lean();
     return res.json(buildInvoiceAgingReport(invoices, {
-      partyType: 'Customer', now: new Date(), includeCash: !!(req.user && req.user.canAccessCash), page, limit
+      partyType: 'Customer', now: new Date(), includeCash: !!(req.user && req.user.canAccessCash), page, limit, bucket
     }));
   } catch (err) {
     console.error('Receivables ageing failed:', err);

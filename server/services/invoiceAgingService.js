@@ -38,6 +38,7 @@ function buildInvoiceAgingReport(invoices = [], {
   includeCash = true,
   page,
   limit = 50,
+  bucket = null,
 } = {}) {
   const buckets = ['notDue', 'b0_30', 'b31_60', 'b61_90', 'b90_plus'];
   const summary = Object.fromEntries([...buckets.map(key => [key, 0]), ['totalOutstanding', 0]]);
@@ -58,6 +59,12 @@ function buildInvoiceAgingReport(invoices = [], {
     if (outstanding <= 0) continue;
 
     const age = getInvoiceAgeMetrics(invoice, now);
+    // The summary always covers every invoice so a bracket drill-down narrows the
+    // list without changing the totals the operator is reading.
+    summary[age.bucket] = money(summary[age.bucket] + outstanding);
+    summary.totalOutstanding = money(summary.totalOutstanding + outstanding);
+    if (bucket && age.bucket !== bucket) continue;
+
     const partyId = partyType === 'Vendor' ? invoice.vendorId : invoice.customerId;
     const partyName = partyType === 'Vendor'
       ? (invoice.partyName || invoice.vendorName || invoice.supplierName || 'Vendor')
@@ -75,8 +82,6 @@ function buildInvoiceAgingReport(invoices = [], {
     const party = parties.get(key);
     party.totalOutstanding = money(party.totalOutstanding + outstanding);
     party[age.bucket] = money(party[age.bucket] + outstanding);
-    summary[age.bucket] = money(summary[age.bucket] + outstanding);
-    summary.totalOutstanding = money(summary.totalOutstanding + outstanding);
     party.invoices.push({
       _id: invoice._id,
       invoiceNo: invoice.invoiceNo,
@@ -96,6 +101,7 @@ function buildInvoiceAgingReport(invoices = [], {
   const safePage = Math.max(1, Number.isInteger(page) ? page : 1);
   const result = { summary, [partyType === 'Vendor' ? 'vendors' : 'customers']: page == null ? rows : rows.slice((safePage - 1) * safeLimit, safePage * safeLimit) };
   if (page != null) Object.assign(result, { total: rows.length, page: safePage, limit: safeLimit, totalPages: Math.ceil(rows.length / safeLimit) });
+  if (bucket) result.bucket = bucket;
   return result;
 }
 

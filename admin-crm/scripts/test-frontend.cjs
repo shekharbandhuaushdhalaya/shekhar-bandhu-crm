@@ -94,7 +94,8 @@ try {
       'tests/invoiceMath.test.cjs',
       'tests/invoiceLineModel.test.cjs',
       'tests/apiTypingRatchet.test.cjs',
-      'tests/workspaceWritePaths.test.cjs'
+      'tests/workspaceWritePaths.test.cjs',
+      'tests/accountsCockpit.test.cjs'
     ]);
   }
 } finally {

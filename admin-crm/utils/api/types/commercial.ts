@@ -1,3 +1,6 @@
+/** Ageing brackets the receivables report is grouped into. */
+export type AgeingBucket = 'notDue' | 'b0_30' | 'b31_60' | 'b61_90' | 'b90_plus';
+
 export type Contact = {
   _id: string;
   name: string;
@@ -179,6 +182,18 @@ export type Challan = {
   convertedToInvoice?: boolean;
   invoiceId?: string;
   invoiceNo?: string;
+};
+
+/** One row of the GST filing queue: a period, a return type, and its evidence state. */
+export type GstFilingQueueRow = {
+  period: string;
+  returnType: 'gstr1' | 'gstr3b';
+  dueDate: string;
+  filed: boolean;
+  arn: string;
+  filedDate: string | null;
+  filedBy: string;
+  overdue: boolean;
 };
 
 export type Payment = {

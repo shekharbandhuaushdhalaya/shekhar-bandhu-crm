@@ -1,6 +1,8 @@
 import type { ApiClient } from '../client';
 import { API_BASE, createMutationKey, normalizePaginatedArray } from '../core';
 import type {
+  AgeingBucket,
+  GstFilingQueueRow,
   Payment,
   PaymentOrderResponse,
   PaymentVerifyResponse,
@@ -91,12 +93,13 @@ export async function verifyPayment(this: ApiClient, data: { razorpay_order_id: 
   return res.json();
 }
 
-export async function getReceivableAgeing(this: ApiClient, page?: number, limit?: number, from?: string, to?: string): Promise<{ summary: { notDue?: number; b0_30: number; b31_60: number; b61_90: number; b90_plus: number; totalOutstanding?: number }; customers: any[]; total?: number; page?: number; limit?: number; totalPages?: number }> {
+export async function getReceivableAgeing(this: ApiClient, page?: number, limit?: number, from?: string, to?: string, bucket?: AgeingBucket): Promise<{ summary: { notDue?: number; b0_30: number; b31_60: number; b61_90: number; b90_plus: number; totalOutstanding?: number }; customers: any[]; total?: number; page?: number; limit?: number; totalPages?: number; bucket?: AgeingBucket }> {
   const params = new URLSearchParams();
   if (page !== undefined) params.set('page', String(page));
   if (limit !== undefined) params.set('limit', String(limit));
   if (from) params.set('from', from);
   if (to) params.set('to', to);
+  if (bucket) params.set('bucket', bucket);
   const query = params.toString() ? `?${params.toString()}` : '';
   const res = await this.request(`${API_BASE}/payments/ageing${query}`);
   return res.json();
@@ -113,6 +116,12 @@ export async function allocatePayment(this: ApiClient, paymentId: string, alloca
 
 export async function getGstFilingStatus(this: ApiClient, period: string, returnType: 'gstr1' | 'gstr3b'): Promise<any> {
   const res = await this.request(`${API_BASE}/gst/filing-status?period=${period}&returnType=${returnType}`);
+  return res.json();
+}
+
+export async function getGstFilingQueue(this: ApiClient, months?: number): Promise<{ months: number; periods: string[]; rows: GstFilingQueueRow[] }> {
+  const query = months ? `?months=${months}` : '';
+  const res = await this.request(`${API_BASE}/gst/filing-queue${query}`);
   return res.json();
 }
 
@@ -139,15 +148,17 @@ declare module '../client' {
     deletePayment(id: string, reason?: string): Promise<boolean>;
     createPaymentOrder(invoiceId: string): Promise<PaymentOrderResponse>;
     verifyPayment(data: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string; invoiceId: string }): Promise<PaymentVerifyResponse>;
-    getReceivableAgeing(page?: number, limit?: number, from?: string, to?: string): Promise<{ summary: { notDue?: number; b0_30: number; b31_60: number; b61_90: number; b90_plus: number; totalOutstanding?: number }; customers: any[]; total?: number; page?: number; limit?: number; totalPages?: number }>;
+    getReceivableAgeing(page?: number, limit?: number, from?: string, to?: string, bucket?: AgeingBucket): Promise<{ summary: { notDue?: number; b0_30: number; b31_60: number; b61_90: number; b90_plus: number; totalOutstanding?: number }; customers: any[]; total?: number; page?: number; limit?: number; totalPages?: number; bucket?: AgeingBucket }>;
     allocatePayment(paymentId: string, allocations: Array<{ invoiceId: string, amount: number }>, idempotencyKey?: string): Promise<any>;
     getGstFilingStatus(period: string, returnType: 'gstr1' | 'gstr3b'): Promise<any>;
+    getGstFilingQueue(months?: number): Promise<{ months: number; periods: string[]; rows: GstFilingQueueRow[] }>;
     recordGstFiling(payload: { period: string, returnType: 'gstr1' | 'gstr3b', arn: string, url?: string, name?: string }): Promise<any>;
   }
 }
 
 export const financeMethods = {
   getGstReturn,
+  getGstFilingQueue,
   getPayments,
   getBankReconciliationReview,
   verifyBankStatementLine,

@@ -378,6 +378,51 @@ router.get('/gstr3b', authorize('report:view'), async (req, res) => {
   }
 });
 
+// Monthly statutory due days for the periods this queue covers. Extensions and
+// QRMP quarterly schedules are not modelled, so the queue reports the standard
+// monthly date and never claims a return is late beyond that assumption.
+const GST_STATUTORY_DUE_DAY = { gstr1: 11, gstr3b: 20 };
+
+// GET /api/gst/filing-queue — Evidence status for the most recent periods.
+router.get('/filing-queue', authorize('report:view'), async (req, res) => {
+  try {
+    const requested = Number(req.query.months);
+    const months = Number.isInteger(requested) ? Math.min(12, Math.max(1, requested)) : 6;
+    const today = new Date();
+    const periods = [];
+    for (let offset = 0; offset < months; offset += 1) {
+      const cursor = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - offset, 1));
+      periods.push(`${cursor.getUTCFullYear()}-${String(cursor.getUTCMonth() + 1).padStart(2, '0')}`);
+    }
+
+    const GstFiling = require('../../models/GstFiling');
+    const filings = await GstFiling.find({ period: { $in: periods } }).lean();
+    const evidence = new Map((filings || []).map(filing => [`${filing.period}:${filing.returnType}`, filing]));
+
+    const rows = [];
+    for (const period of periods) {
+      const [year, month] = period.split('-').map(Number);
+      for (const returnType of ['gstr1', 'gstr3b']) {
+        const dueDate = new Date(Date.UTC(year, month, GST_STATUTORY_DUE_DAY[returnType]));
+        const filing = evidence.get(`${period}:${returnType}`);
+        rows.push({
+          period,
+          returnType,
+          dueDate: dueDate.toISOString().slice(0, 10),
+          filed: Boolean(filing),
+          arn: filing?.arn || '',
+          filedDate: filing?.filedDate || null,
+          filedBy: filing?.filedBy || '',
+          overdue: !filing && today.getTime() > dueDate.getTime(),
+        });
+      }
+    }
+    res.json({ months, periods, rows });
+  } catch (err) {
+    sendInternalError(err, req, res, { code: 'GST_FILING_QUEUE_FAILED' });
+  }
+});
+
 // GET /api/gst/filing-status — Read the recorded filing evidence for a period.
 router.get('/filing-status', authorize('report:view'), async (req, res) => {
   try {

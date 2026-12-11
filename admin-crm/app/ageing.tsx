@@ -7,14 +7,25 @@ import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { View, ScrollView, StyleSheet, RefreshControl, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Typography } from '../constants/theme';
-import { api } from '../utils/api';
+import { api, AgeingBucket, Customer } from '../utils/api';
 import { getDashboardDateBounds } from '../utils/dashboardDateRanges';
 import type { DashboardDateRange } from '../utils/dashboardDateRanges';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { useToast } from '../utils/ToastContext';
 import { AppModal } from '../components/AppModal';
 import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
-import { InlineAlert } from '../components/InlineAlert'
+import { InlineAlert } from '../components/InlineAlert';
+import CustomerLedgerModal from './parties/customers/modals/CustomerLedgerModal';
+
+const BUCKET_LABEL: Record<AgeingBucket, string> = {
+  notDue: 'not due',
+  b0_30: '0-30 day',
+  b31_60: '31-60 day',
+  b61_90: '61-90 day',
+  b90_plus: '90+ day',
+};
+
+const bucketLabel = (bucket: AgeingBucket) => BUCKET_LABEL[bucket] || 'selected';
 
 export default function AgeingScreen() {
   const { colors } = useTheme();
@@ -31,6 +42,8 @@ export default function AgeingScreen() {
   const [hasMore, setHasMore] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [totalCustomers, setTotalCustomers] = useState(0);
+  const [bucket, setBucket] = useState<AgeingBucket | null>(null);
+  const [statementCustomer, setStatementCustomer] = useState<Customer | null>(null);
   const [data, setData] = useState<{ summary: any; customers: any[] }>({
     summary: { notDue: 0, b0_30: 0, b31_60: 0, b61_90: 0, b90_plus: 0, totalOutstanding: 0 },
     customers: []
@@ -51,7 +64,7 @@ export default function AgeingScreen() {
     setLoading(true); setLoadError(''); setLoadingMore(false); setHasMore(true); setPage(1);
     try {
       const { from, to } = getDashboardDateBounds(dateRange);
-      const res = await api.getReceivableAgeing(1, 50, from, to);
+      const res = await api.getReceivableAgeing(1, 50, from, to, bucket || undefined);
       if (requestId === loadRequestRef.current) {
         setData({ summary: res.summary, customers: res.customers || [] });
         setTotalCustomers(res.total ?? (res.customers || []).length);
@@ -63,7 +76,7 @@ export default function AgeingScreen() {
     } finally {
       if (requestId === loadRequestRef.current) setLoading(false);
     }
-  }, [dateRange]);
+  }, [dateRange, bucket]);
 
   const loadMoreCustomers = useCallback(async () => {
     if (!hasMore || loadingMore || loading) return;
@@ -72,7 +85,7 @@ export default function AgeingScreen() {
     setLoadingMore(true);
     try {
       const { from, to } = getDashboardDateBounds(dateRange);
-      const res = await api.getReceivableAgeing(nextPage, 50, from, to);
+      const res = await api.getReceivableAgeing(nextPage, 50, from, to, bucket || undefined);
       if (requestId !== loadRequestRef.current) return;
       setData(previous => {
         const existing = new Set(previous.customers.map(customer => customer.customerName));
@@ -86,7 +99,7 @@ export default function AgeingScreen() {
     } finally {
       if (requestId === loadRequestRef.current) setLoadingMore(false);
     }
-  }, [hasMore, loadingMore, loading, page, totalCustomers, dateRange]);
+  }, [hasMore, loadingMore, loading, page, totalCustomers, dateRange, bucket]);
 
   const handleLoadMore = useInfiniteScrollTrigger(loadMoreCustomers, loading || loadingMore, hasMore);
   useEffect(() => {
@@ -268,40 +281,54 @@ export default function AgeingScreen() {
         <Text style={{ ...Typography.caption, color: colors.text.muted }}>The selected period filters finalized invoices by issue date; outstanding balances are aged against today's date.</Text>
       </View>
 
-      {/* Summary Widget */}
+      {/* Summary Widget — each bracket is also the drill-down control for the list below. */}
       <View style={[styles.grid, { flexDirection: isDesktop ? 'row' : 'column', gap: 12, marginBottom: 20 }]}>
-        <View style={[styles.card, { flex: 1, borderLeftWidth: 5, borderLeftColor: colors.success }]}>
-          <Text style={styles.cardLabel}>0 - 30 Days</Text>
-          <Text style={[styles.cardValue, { color: colors.success }]}>{formatCurrency(summary.b0_30)}</Text>
-          <View style={styles.progressBg}>
-            <View style={[styles.progressBar, { width: `${(summary.b0_30 / (totalReceivables || 1)) * 100}%`, backgroundColor: colors.success }]} />
-          </View>
-        </View>
-
-        <View style={[styles.card, { flex: 1, borderLeftWidth: 5, borderLeftColor: colors.info }]}>
-          <Text style={styles.cardLabel}>31 - 60 Days</Text>
-          <Text style={[styles.cardValue, { color: colors.info }]}>{formatCurrency(summary.b31_60)}</Text>
-          <View style={styles.progressBg}>
-            <View style={[styles.progressBar, { width: `${(summary.b31_60 / (totalReceivables || 1)) * 100}%`, backgroundColor: colors.info }]} />
-          </View>
-        </View>
-
-        <View style={[styles.card, { flex: 1, borderLeftWidth: 5, borderLeftColor: colors.warning }]}>
-          <Text style={styles.cardLabel}>61 - 90 Days</Text>
-          <Text style={[styles.cardValue, { color: colors.warning }]}>{formatCurrency(summary.b61_90)}</Text>
-          <View style={styles.progressBg}>
-            <View style={[styles.progressBar, { width: `${(summary.b61_90 / (totalReceivables || 1)) * 100}%`, backgroundColor: colors.warning }]} />
-          </View>
-        </View>
-
-        <View style={[styles.card, { flex: 1, borderLeftWidth: 5, borderLeftColor: colors.danger }]}>
-          <Text style={styles.cardLabel}>90+ Days (Overdue)</Text>
-          <Text style={[styles.cardValue, { color: colors.danger }]}>{formatCurrency(summary.b90_plus)}</Text>
-          <View style={styles.progressBg}>
-            <View style={[styles.progressBar, { width: `${(summary.b90_plus / (totalReceivables || 1)) * 100}%`, backgroundColor: colors.danger }]} />
-          </View>
-        </View>
+        {([
+          { key: 'b0_30', label: '0 - 30 Days', color: colors.success },
+          { key: 'b31_60', label: '31 - 60 Days', color: colors.info },
+          { key: 'b61_90', label: '61 - 90 Days', color: colors.warning },
+          { key: 'b90_plus', label: '90+ Days (Overdue)', color: colors.danger },
+        ] as { key: AgeingBucket; label: string; color: string }[]).map(option => {
+          const amount = Number(summary[option.key] || 0);
+          const selected = bucket === option.key;
+          return (
+            <TouchableOpacity
+              key={option.key}
+              style={[styles.card, { flex: 1, borderLeftWidth: 5, borderLeftColor: option.color }, selected && styles.cardSelected]}
+              onPress={() => setBucket(selected ? null : option.key)}
+              accessibilityRole="button"
+              accessibilityState={{ selected }}
+              accessibilityLabel={`${option.label}: ${formatCurrency(amount)}. ${selected ? 'Showing only these bills' : 'Show only these bills'}`}
+            >
+              <View style={styles.cardHeaderRow}>
+                <Text style={styles.cardLabel}>{option.label}</Text>
+                {selected ? <Ionicons name="funnel" size={14} color={option.color} /> : null}
+              </View>
+              <Text style={[styles.cardValue, { color: option.color }]}>{formatCurrency(amount)}</Text>
+              <View style={styles.progressBg}>
+                <View style={[styles.progressBar, { width: `${(amount / (totalReceivables || 1)) * 100}%`, backgroundColor: option.color }]} />
+              </View>
+            </TouchableOpacity>
+          );
+        })}
       </View>
+
+      {bucket ? (
+        <View style={styles.filterChipRow}>
+          <Text style={styles.filterChipText}>
+            Showing {bucketLabel(bucket)} bills only
+          </Text>
+          <TouchableOpacity
+            onPress={() => setBucket(null)}
+            style={styles.filterChipClear}
+            accessibilityRole="button"
+            accessibilityLabel="Clear the ageing bracket filter"
+          >
+            <Ionicons name="close" size={14} color={colors.text.secondary} />
+            <Text style={styles.filterChipClearText}>Clear</Text>
+          </TouchableOpacity>
+        </View>
+      ) : null}
 
       {/* Customer Wise breakdown */}
       <Text style={styles.sectionTitle}>Breakdown By Customer ({totalCustomers})</Text>
@@ -315,6 +342,17 @@ export default function AgeingScreen() {
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
               <Text style={styles.customerOutstanding}>DR. {formatNumber(Math.round(cust.totalOutstanding))}</Text>
+              {cust.partyId ? (
+                <TouchableOpacity
+                  style={styles.statementBtn}
+                  onPress={() => setStatementCustomer({ _id: String(cust.partyId), name: cust.customerName, company: cust.customerName } as Customer)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Open the statement for ${cust.customerName}`}
+                >
+                  <Ionicons name="document-text-outline" size={12} color={colors.text.primary} />
+                  <Text style={{ ...Typography.caption, color: colors.text.primary, fontWeight: '600' }}>Statement</Text>
+                </TouchableOpacity>
+              ) : null}
               <TouchableOpacity style={styles.allocateBtn} onPress={() => openAllocationModal(cust)}>
                 <Ionicons name="link-outline" size={12} color={colors.onPrimary} />
                 <Text style={{ ...Typography.caption, color: colors.onPrimary, fontWeight: '600' }}>Match Bill</Text>
@@ -337,6 +375,12 @@ export default function AgeingScreen() {
       )}
 
       {loadingMore ? <View style={{ padding: 14, alignItems: 'center' }}><Text style={{ ...Typography.caption, color: colors.text.muted }}>Loading more customers…</Text></View> : null}
+
+      <CustomerLedgerModal
+        customer={statementCustomer}
+        visible={statementCustomer !== null}
+        onClose={() => { setStatementCustomer(null); void loadData(); }}
+      />
 
       {/* Bill-Wise Allocation Modal */}
       <AppModal
@@ -416,6 +460,33 @@ export default function AgeingScreen() {
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
+  cardHeaderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.xs },
+  cardSelected: { borderWidth: 2, borderColor: colors.primary },
+  statementBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    minHeight: 44,
+    paddingHorizontal: Spacing.sm,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.bg.card,
+  },
+  filterChipRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: Spacing.sm,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.xs,
+    borderRadius: Radius.md,
+    backgroundColor: colors.bg.secondary,
+    marginBottom: Spacing.md,
+  },
+  filterChipText: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
+  filterChipClear: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, minHeight: 44, paddingHorizontal: Spacing.sm },
+  filterChipClearText: { ...Typography.caption, color: colors.text.secondary, fontWeight: '600' },
   container: {
     flex: 1,
     backgroundColor: colors.bg.primary
