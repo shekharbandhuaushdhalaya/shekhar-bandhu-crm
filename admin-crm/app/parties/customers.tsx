@@ -139,6 +139,7 @@ export default function CustomersScreen() {
     },
     {
       key: 'gstin',
+      priority: 'secondary',
       title: 'GSTIN',
       width: 150,
       hideOnMobile: true,
@@ -165,6 +166,7 @@ export default function CustomersScreen() {
     },
     {
       key: 'contactPerson',
+      priority: 'secondary',
       title: 'Contact Person',
       width: 160,
       hideOnMobile: true,
@@ -179,6 +181,7 @@ export default function CustomersScreen() {
     },
     {
       key: 'phone',
+      priority: 'secondary',
       title: 'Phone',
       width: 150,
       render: (c) => (
@@ -190,6 +193,7 @@ export default function CustomersScreen() {
     },
     {
       key: 'city',
+      priority: 'secondary',
       title: 'City',
       width: 140,
       hideOnMobile: true,

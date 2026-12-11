@@ -216,6 +216,7 @@ export default function AuditLogsScreen() {
     },
     {
       key: 'ip',
+      priority: 'secondary',
       title: 'IP & Detail',
       flex: 1.5,
       align: 'right',

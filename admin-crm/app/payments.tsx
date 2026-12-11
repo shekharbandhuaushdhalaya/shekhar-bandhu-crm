@@ -805,6 +805,7 @@ export default function PaymentsScreen() {
     },
     {
       key: 'mode',
+      priority: 'secondary',
       title: 'Mode',
       width: 100,
       hideOnMobile: true,

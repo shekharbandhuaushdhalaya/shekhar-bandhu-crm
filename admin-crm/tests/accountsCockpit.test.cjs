@@ -60,3 +60,22 @@ test('queued writes stay visible and replayable from the screens that create the
     assert.match(read(file), /<PendingWritesBanner \/>/, `${file} should mount the banner`);
   }
 });
+
+test('the busiest tables keep the decision columns on a tablet', () => {
+  const expectations = {
+    'app/payments.tsx': ['mode'],
+    'app/parties/customers.tsx': ['gstin', 'contactPerson', 'phone', 'city'],
+    'app/parties/vendors.tsx': ['gstin', 'contactPerson', 'phone', 'city'],
+    'app/invoices/sale.tsx': ['overdue'],
+    'app/invoices/purchase.tsx': ['overdue'],
+    'app/orders.tsx': ['items'],
+    'app/audit.tsx': ['ip'],
+  };
+  for (const [file, keys] of Object.entries(expectations)) {
+    const source = read(file);
+    const secondary = (source.match(/priority: 'secondary'/g) || []).length;
+    assert.ok(secondary >= keys.length, `${file} should mark ${keys.length} supporting column(s), found ${secondary}`);
+  }
+  const table = read('components/DataTable.tsx');
+  assert.match(table, /if \(isTablet\) return columns\.filter\(col => col\.priority !== 'secondary'\);/);
+});

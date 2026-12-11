@@ -207,6 +207,7 @@ export default function PurchaseInvoicesScreen() {
     },
     {
       key: 'overdue',
+      priority: 'secondary',
       title: 'Overdue Status',
       width: 130,
       hideOnMobile: true,

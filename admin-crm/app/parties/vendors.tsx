@@ -138,6 +138,7 @@ export default function VendorsScreen() {
     },
     {
       key: 'gstin',
+      priority: 'secondary',
       title: 'GSTIN',
       width: 160,
       hideOnMobile: true,
@@ -158,6 +159,7 @@ export default function VendorsScreen() {
     },
     {
       key: 'contactPerson',
+      priority: 'secondary',
       title: 'Contact Person',
       width: 150,
       hideOnMobile: true,
@@ -172,6 +174,7 @@ export default function VendorsScreen() {
     },
     {
       key: 'phone',
+      priority: 'secondary',
       title: 'Contact No.',
       width: 150,
       render: (v) => (
@@ -183,6 +186,7 @@ export default function VendorsScreen() {
     },
     {
       key: 'city',
+      priority: 'secondary',
       title: 'City',
       width: 140,
       hideOnMobile: true,

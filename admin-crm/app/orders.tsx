@@ -249,6 +249,7 @@ export default function OrdersScreen() {
     },
     {
       key: 'items',
+      priority: 'secondary',
       title: 'Items',
       flex: 1.2,
       hideOnMobile: true,
