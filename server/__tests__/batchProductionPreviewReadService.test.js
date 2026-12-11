@@ -95,4 +95,22 @@ describe('batch production preview bulk reads', () => {
     expect(result.materialsById.size).toBe(0);
     expect(result.availableQtyByMaterialId.size).toBe(0);
   });
+  test('does not resolve a warehouse or query stock when every referenced material is missing', async () => {
+    const RawMaterial = { find: jest.fn().mockReturnValue(queryResult([])) };
+    const RawMaterialEntry = { find: jest.fn() };
+    const resolveWarehouse = jest.fn();
+
+    const result = await loadBatchPreviewReadData({
+      ingredients: [{ rawMaterialId: 'missing-material' }],
+      manufacturingUnitId: 'unit-1',
+      models: { RawMaterial, RawMaterialEntry },
+      resolveManufacturingWarehouse: resolveWarehouse
+    });
+
+    expect(RawMaterial.find).toHaveBeenCalledTimes(1);
+    expect(RawMaterialEntry.find).not.toHaveBeenCalled();
+    expect(resolveWarehouse).not.toHaveBeenCalled();
+    expect(result.materialsById.size).toBe(0);
+  });
+
 });
