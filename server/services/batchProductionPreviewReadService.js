@@ -15,7 +15,7 @@ async function loadBatchPreviewReadData({
   const rawMaterialIds = [...new Set(ingredients
     .map(ingredient => ingredient && ingredient.rawMaterialId)
     .filter(Boolean)
-    .map(id => String(id)))];
+    .map(id => String(id).toLowerCase()))];
 
   const materialsById = new Map();
   const availableQtyByMaterialId = new Map();
@@ -25,7 +25,7 @@ async function loadBatchPreviewReadData({
 
   const materials = await RawMaterial.find({ _id: { $in: rawMaterialIds } }).lean();
   for (const material of materials) {
-    materialsById.set(String(material._id), material);
+    materialsById.set(String(material._id).toLowerCase(), material);
   }
   // Match the former per-ingredient flow: a missing material is skipped before
   // resolving a manufacturing warehouse or querying its stock.
@@ -46,7 +46,7 @@ async function loadBatchPreviewReadData({
   const entries = await RawMaterialEntry.find(stockFilter).lean();
 
   for (const entry of entries) {
-    const id = String(entry.rawMaterialId);
+    const id = String(entry.rawMaterialId).toLowerCase();
     const available = Math.max(0, Number(entry.qty || 0) - Number(entry.reservedQty || 0));
     availableQtyByMaterialId.set(id, (availableQtyByMaterialId.get(id) || 0) + available);
   }
