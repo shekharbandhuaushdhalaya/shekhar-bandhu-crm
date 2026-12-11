@@ -250,3 +250,10 @@ The checked-in font files are Inter 500/600/700, Manrope 500/600/700, and Noto S
 - Daily MR log, non-cancelled visit history and preferred-day doctor portfolio reads now run concurrently after the MR has been confirmed.
 - Kept the MR existence check first, preserving 404 behaviour and avoiding unnecessary report reads for unknown MRs.
 - Date handling, tenant-scoped model access, visit filters, counts and response structure are unchanged. Existing footprint integration coverage exercises the endpoint.
+
+## Premium performance and efficiency — manufacturing analytics read parallelisation — 2026-12-11
+
+- Five independent manufacturing batch-status counts now execute concurrently after date-filter validation.
+- Raw-material and finished-goods valuation reads now execute concurrently because they use separate source collections.
+- Preserved positive-stock filters, valuation calculations, daily snapshot upsert, historical snapshot selection, role-based value redaction and analytics response structure.
+- Extended `manufacturingAnalyticsDateRange.test.js` with assertions for both valuation source reads.
