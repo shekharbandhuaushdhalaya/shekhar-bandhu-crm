@@ -340,3 +340,10 @@ The checked-in font files are Inter 500/600/700, Manrope 500/600/700, and Noto S
 - No reconciliation arithmetic, tenant scoping, aggregation pipelines, output fields or completeness semantics changed.
 - Added a focused regression test for concurrent start, matching filters, projection, ordering, limit and the dependent ledger-reference lookup.
 - Exact-head CI remains the acceptance gate; this optimisation is not considered verified until all required workflows pass on the resulting commit.
+
+
+### 2026-12-11 — Premium efficiency: stocktake creation reference reads
+
+- Parallelised independent warehouse and deduplicated product lookups before stocktake draft creation.
+- Retained tenant scoping, reference validation, stored names, error codes, document numbering and create semantics.
+- Added a regression assertion for concurrent lookup grouping; exact-head CI remains required.
