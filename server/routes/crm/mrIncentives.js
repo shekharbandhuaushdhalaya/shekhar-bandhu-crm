@@ -1,4 +1,6 @@
 const express = require('express');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const MedicalRepresentative = require('../../models/MedicalRepresentative');
 const MrVisit = require('../../models/MrVisit');
 const Doctor = require('../../models/Doctor');
@@ -14,6 +16,13 @@ const {
   calculateMRLeaderboard
 } = require('../../services/medicalRepService');
 const { sendInternalError } = require('../../utils/sendInternalError');
+
+const incentiveSchemas = {
+  commissionPolicy: z.object({}).passthrough(),
+  reject: z.object({
+    reason: z.string().optional(),
+  }).passthrough().default({}),
+};
 
 const router = express.Router();
 
@@ -233,7 +242,7 @@ router.get('/commission-policies', authorize('commission:view'), async (req, res
   } catch (err) { sendInternalError(err, req, res); }
 });
 
-router.post('/commission-policies', authorize('commission:manage'), async (req, res) => {
+router.post('/commission-policies', authorize('commission:manage'), validate(incentiveSchemas.commissionPolicy), async (req, res) => {
   try {
     const actor = policyActor(req);
     const policy = parseCommissionPolicy(req.body);
@@ -279,7 +288,7 @@ router.post('/commission-policies/:id/approve', authorize('commission:approve'),
   } catch (err) { sendInternalError(err, req, res); }
 });
 
-router.post('/commission-policies/:id/reject', authorize('commission:approve'), async (req, res) => {
+router.post('/commission-policies/:id/reject', authorize('commission:approve'), validate(incentiveSchemas.reject), async (req, res) => {
   try {
     const actor = policyActor(req);
     const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : '';

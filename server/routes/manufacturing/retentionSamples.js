@@ -1,4 +1,6 @@
 const express = require('express');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const mongoose = require('mongoose');
 const RetentionSample = require('../../models/RetentionSample');
 const BatchProduction = require('../../models/BatchProduction');
@@ -6,6 +8,22 @@ const Product = require('../../models/Product');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
+
+const numeric = z.union([z.number(), z.string()]);
+const retentionSchemas = {
+  create: z.object({
+    batchId: z.string().optional(),
+    qtyRetained: numeric.optional(),
+    unit: z.string().optional(),
+    storageLocation: z.string().optional(),
+    retentionUntil: z.union([z.string(), z.number()]).optional(),
+  }).passthrough(),
+  dispose: z.object({
+    disposalMethod: z.string().optional(),
+    witnessedBy: z.string().optional(),
+    disposalNotes: z.string().optional(),
+  }).passthrough().default({}),
+};
 
 const router = express.Router();
 
@@ -33,7 +51,7 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
 });
 
 // POST /api/retention-samples — Log new retention sample
-router.post('/', authorize('manufacturing:edit'), idempotency, async (req, res) => {
+router.post('/', authorize('manufacturing:edit'), idempotency, validate(retentionSchemas.create), async (req, res) => {
   try {
     const { batchId, qtyRetained, unit = 'units', storageLocation, retentionUntil } = req.body;
     const retainedQty = Number(qtyRetained);
@@ -89,7 +107,7 @@ router.get('/due-for-disposal', authorize('manufacturing:view'), async (req, res
 });
 
 // PATCH /api/retention-samples/:id/dispose — Mark reference sample as disposed with method & witness
-router.patch('/:id/dispose', authorize('manufacturing:edit'), idempotency, async (req, res) => {
+router.patch('/:id/dispose', authorize('manufacturing:edit'), idempotency, validate(retentionSchemas.dispose), async (req, res) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) {
       return res.status(400).json({ error: 'A valid retention sample identifier is required' });

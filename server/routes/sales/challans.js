@@ -1,4 +1,5 @@
 const express = require('express');
+const { z } = require('zod');
 const { escapeRegex } = require('../../utils/escapeRegex');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const mongoose = require('mongoose');
@@ -15,6 +16,16 @@ const Invoice = require('../../models/Invoice');
 const SystemSettings = require('../../models/SystemSettings');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { withTransaction } = require('../../utils/withTransaction');
+
+const challanDocSchemas = {
+  addDocument: z.object({
+    name: z.string().optional(),
+    url: z.string().optional(),
+  }).passthrough(),
+  removeDocument: z.object({
+    url: z.string().optional(),
+  }).passthrough().default({}),
+};
 
 const router = express.Router();
 
@@ -489,7 +500,7 @@ router.post('/:id/convert', authorize('invoice:create'), idempotency, async (req
 });
 
 // PATCH /api/challans/:id/documents — Add a supporting document
-router.patch('/:id/documents', authorize('challan:edit'), idempotency, async (req, res) => {
+router.patch('/:id/documents', authorize('challan:edit'), idempotency, validate(challanDocSchemas.addDocument), async (req, res) => {
   try {
     const { name, url } = req.body;
     if (!name || !url) return res.status(400).json({ error: 'Document name and url are required' });
@@ -508,7 +519,7 @@ router.patch('/:id/documents', authorize('challan:edit'), idempotency, async (re
 });
 
 // DELETE /api/challans/:id/documents — Remove a supporting document
-router.delete('/:id/documents', authorize('challan:edit'), idempotency, async (req, res) => {
+router.delete('/:id/documents', authorize('challan:edit'), idempotency, validate(challanDocSchemas.removeDocument), async (req, res) => {
   try {
     const { url } = req.body;
     if (!url) return res.status(400).json({ error: 'Document URL is required' });

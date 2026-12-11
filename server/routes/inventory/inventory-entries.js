@@ -1,4 +1,5 @@
 const express = require('express');
+const { z } = require('zod');
 const mongoose = require('mongoose');
 const { authorize } = require('../../middleware/authorize');
 const InventoryEntry = require('../../models/InventoryEntry');
@@ -16,6 +17,11 @@ const { getFirmId } = require('../../utils/tenantContext');
 const { escapeRegex } = require('../../utils/escapeRegex');
 const { canSeeInventoryValue, stripInventoryValues } = require('../../utils/valueVisibility');
 const { sendInternalError } = require('../../utils/sendInternalError');
+
+const entryUpdateSchemas = {
+  // The handler walks an explicit field whitelist; the schema guards the shape.
+  update: z.object({}).passthrough(),
+};
 
 const router = express.Router();
 
@@ -288,7 +294,7 @@ router.put('/:id', authorize('inventory:edit'), validate(schemas.inventoryEntryS
 });
 
 // PATCH /api/inventory-entries/:id — Update metadata fields (e.g. purchaseRate)
-router.patch('/:id', authorize('inventory:edit'), idempotency, async (req, res) => {
+router.patch('/:id', authorize('inventory:edit'), idempotency, validate(entryUpdateSchemas.update), async (req, res) => {
   try {
     // Batch number identifies the physical stock slot and is referenced by immutable ledger rows.
     // Do not rewrite it through a metadata PATCH; use controlled inventory correction workflows.

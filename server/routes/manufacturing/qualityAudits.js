@@ -1,4 +1,5 @@
 const express = require('express');
+const { z } = require('zod');
 const mongoose = require('mongoose');
 const InternalAudit = require('../../models/InternalAudit');
 const TrainingRecord = require('../../models/TrainingRecord');
@@ -8,6 +9,21 @@ const idempotency = require('../../middleware/idempotency');
 const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const { sendInternalError } = require('../../utils/sendInternalError');
+
+const auditSchemas = {
+  create: z.object({
+    manufacturingUnitId: z.string().optional(),
+    scheduledDate: z.union([z.string(), z.number()]).optional(),
+    auditors: z.array(z.unknown()).optional(),
+    scope: z.string().optional(),
+    findings: z.array(z.unknown()).optional(),
+  }).passthrough(),
+  update: z.object({
+    status: z.string().optional(),
+    findings: z.array(z.unknown()).optional(),
+    completedDate: z.union([z.string(), z.number()]).optional(),
+  }).passthrough().default({}),
+};
 
 const router = express.Router();
 const AUDIT_STATUSES = ['scheduled', 'in_progress', 'completed'];
@@ -58,7 +74,7 @@ router.get('/internal-audits', authorize('manufacturing:audit'), async (req, res
   } catch (err) { sendInternalError(err, req, res); }
 });
 
-router.post('/internal-audits', authorize('manufacturing:audit'), idempotency, async (req, res) => {
+router.post('/internal-audits', authorize('manufacturing:audit'), idempotency, validate(auditSchemas.create), async (req, res) => {
   try {
     const { manufacturingUnitId, scheduledDate, auditors, scope, findings } = req.body;
     if (!manufacturingUnitId || !scheduledDate) return res.status(400).json({ error: 'manufacturingUnitId and scheduledDate are required' });
@@ -82,7 +98,7 @@ router.post('/internal-audits', authorize('manufacturing:audit'), idempotency, a
   } catch (err) { res.status(err.status || 400).json({ error: err.message }); }
 });
 
-router.patch('/internal-audits/:id', authorize('manufacturing:audit'), idempotency, async (req, res) => {
+router.patch('/internal-audits/:id', authorize('manufacturing:audit'), idempotency, validate(auditSchemas.update), async (req, res) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid internal audit ID' });
     const allowed = new Set(['status', 'completedDate', 'findings']);

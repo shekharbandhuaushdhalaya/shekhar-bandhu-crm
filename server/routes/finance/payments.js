@@ -1,4 +1,5 @@
 const express = require('express');
+const { z } = require('zod');
 const mongoose = require('mongoose');
 const Payment = require('../../models/Payment');
 const Invoice = require('../../models/Invoice');
@@ -14,6 +15,12 @@ const { getInvoiceAgeMetrics, buildInvoiceAgingReport } = require('../../service
 const { reconcilePaymentAllocations } = require('../../services/paymentAllocationReconciliation');
 const { reconcilePartyBalances } = require('../../services/partyBalanceReconciliation');
 const { sendInternalError } = require('../../utils/sendInternalError');
+
+const paymentVoidSchemas = {
+  void: z.object({
+    reason: z.string().optional(),
+  }).passthrough().default({}),
+};
 
 const router = express.Router();
 
@@ -273,7 +280,7 @@ router.post('/', authorize('payment:create'), validate(schemas.paymentSchema), i
 });
 
 // DELETE /api/payments/:id — controlled, reasoned, maker-checker payment reversal
-router.delete('/:id', authorize('payment:create'), idempotency, async (req, res) => {
+router.delete('/:id', authorize('payment:create'), idempotency, validate(paymentVoidSchemas.void), async (req, res) => {
   try {
     const payment = await Payment.findById(req.params.id);
     if (!payment) return res.status(404).json({ error: 'Payment not found' });

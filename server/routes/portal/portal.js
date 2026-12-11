@@ -1,4 +1,6 @@
 const express = require('express');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const Invoice = require('../../models/Invoice');
 const Product = require('../../models/Product');
 const InventoryEntry = require('../../models/InventoryEntry');
@@ -11,6 +13,16 @@ const { resolvePrice, resolveScheme, money } = require('../../services/salesPric
 const { createSalesOrder } = require('../../services/salesOrderService');
 const idempotency = require('../../middleware/idempotency');
 const { escapeRegex } = require('../../utils/escapeRegex');
+
+const portalSchemas = {
+  orderCreate: z.object({
+    clientOrderRef: z.string().optional(),
+  }).passthrough(),
+  repeat: z.object({
+    clientOrderRef: z.string().optional(),
+    shippingAddress: z.unknown().optional(),
+  }).passthrough(),
+};
 
 const router = express.Router();
 router.use(authenticatePortalCustomer);
@@ -147,7 +159,7 @@ router.get('/catalog/:id', async (req, res) => {
   } catch (error) { res.status(500).json({ error: 'Unable to complete portal request' }); }
 });
 
-router.post('/orders', idempotency, async (req, res) => {
+router.post('/orders', idempotency, validate(portalSchemas.orderCreate), async (req, res) => {
   try {
     const result = await createSalesOrder({ ...req.body, customerId: req.customer._id, orderChannel: 'website', sourceType: 'online' }, { customer: req.customer, orderChannel: 'website', sourceType: 'online', fallbackEmail: 'portal@customer.invalid' });
     res.status(result.idempotent ? 200 : 201).json({ ...result, message: result.approvalRequired ? 'Order received and awaiting approval.' : 'Order received. Goods move only after a Sale Challan is finalized.' });
@@ -160,7 +172,7 @@ router.post('/orders', idempotency, async (req, res) => {
   }
 });
 
-router.post('/orders/:id/repeat', idempotency, async (req, res) => {
+router.post('/orders/:id/repeat', idempotency, validate(portalSchemas.repeat), async (req, res) => {
   try {
     const prior = await Order.findOne({ _id: { $eq: req.params.id }, customerId: { $eq: req.customer._id } }).lean();
     if (!prior) return res.status(404).json({ error: 'Order not found' });

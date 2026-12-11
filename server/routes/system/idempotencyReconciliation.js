@@ -1,6 +1,16 @@
 const express = require('express');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const mongoose = require('mongoose');
 const IdempotencyKey = require('../../models/IdempotencyKey');
+
+const reconciliationSchemas = {
+  resolve: z.object({
+    outcome: z.string().optional(),
+    reason: z.string().optional(),
+    reference: z.string().optional(),
+  }).passthrough().default({}),
+};
 
 const router = express.Router();
 
@@ -71,7 +81,7 @@ router.get('/:id', requireFirmAdmin, async (req, res) => {
   }
 });
 
-router.post('/:id/resolve', requireFirmAdmin, async (req, res) => {
+router.post('/:id/resolve', requireFirmAdmin, validate(reconciliationSchemas.resolve), async (req, res) => {
   try {
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).json({ error: 'Invalid idempotency record identifier' });
     const { outcome, reason, reference } = req.body || {};

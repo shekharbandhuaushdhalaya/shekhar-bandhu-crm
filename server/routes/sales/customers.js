@@ -1,4 +1,5 @@
 const express = require('express');
+const { z } = require('zod');
 const mongoose = require('mongoose');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const Customer = require('../../models/Customer');
@@ -8,6 +9,17 @@ const schemas = require('../../validation/schemas');
 const { logAction } = require('../../utils/auditLogger');
 const idempotency = require('../../middleware/idempotency');
 const { getCustomerReferenceCounts, hasReferences } = require('../../utils/partyReferenceCounts');
+
+const customerExtraSchemas = {
+  importCsv: z.object({
+    rows: z.array(z.unknown()).optional(),
+  }).passthrough(),
+  portalAccess: z.object({
+    email: z.string().optional(),
+    enabled: z.boolean().optional(),
+    password: z.string().optional(),
+  }).passthrough(),
+};
 
 const router = express.Router();
 
@@ -206,7 +218,7 @@ router.get('/export-csv', authorize('customer:view'), async (req, res) => {
 });
 
 // POST /api/customers/import-csv — Import customers from JSON array of CSV rows
-router.post('/import-csv', authorize('customer:create'), idempotency, async (req, res) => {
+router.post('/import-csv', authorize('customer:create'), idempotency, validate(customerExtraSchemas.importCsv), async (req, res) => {
   try {
     const { rows } = req.body;
     if (!rows || !Array.isArray(rows) || rows.length === 0) {
@@ -238,7 +250,7 @@ router.post('/import-csv', authorize('customer:create'), idempotency, async (req
 
 
 // PUT /api/customers/:id/portal-access — enable/disable website self-service safely.
-router.put('/:id/portal-access', authorize('customer:edit'), async (req, res) => {
+router.put('/:id/portal-access', authorize('customer:edit'), validate(customerExtraSchemas.portalAccess), async (req, res) => {
   try {
     const bcrypt = require('bcryptjs');
     const customer = await Customer.findById(req.params.id);

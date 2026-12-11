@@ -1,4 +1,6 @@
 const express = require('express');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const mongoose = require('mongoose');
 const { escapeRegex } = require('../../utils/escapeRegex');
 const Doctor = require('../../models/Doctor');
@@ -46,6 +48,14 @@ function parseDoctorUpdate(body) {
   }
   return updates;
 }
+
+const numeric = z.union([z.number(), z.string()]);
+const doctorSchemas = {
+  create: z.object({
+    monthlySampleQuota: numeric.nullable().optional(),
+  }).passthrough(),
+  update: z.object({}).passthrough(),
+};
 
 const router = express.Router();
 
@@ -372,7 +382,7 @@ router.get('/:id/sample-roi', authorize('mr:view'), async (req, res) => {
 });
 
 // POST /api/doctors — Create doctor
-router.post('/', authorize('mr:create'), idempotency, async (req, res) => {
+router.post('/', authorize('mr:create'), idempotency, validate(doctorSchemas.create), async (req, res) => {
   try {
     const role = String(req.user?.firmRole || req.user?.role || '').toLowerCase();
     if (!['admin', 'owner'].includes(role)) return res.status(403).json({ error: 'Doctors added by field staff must be submitted through the superior approval workflow', code: 'DOCTOR_APPROVAL_REQUIRED' });
@@ -393,7 +403,7 @@ router.post('/', authorize('mr:create'), idempotency, async (req, res) => {
 });
 
 // PUT /api/doctors/:id — Update doctor
-router.put('/:id', authorize('mr:edit'), idempotency, async (req, res) => {
+router.put('/:id', authorize('mr:edit'), idempotency, validate(doctorSchemas.update), async (req, res) => {
   try {
     if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) return res.status(400).json({ error: 'Invalid doctor identifier' });
     const updates = parseDoctorUpdate(req.body);

@@ -1,5 +1,24 @@
 const express = require('express');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const mongoose = require('mongoose');
+const coaSchemas = {
+  create: z.object({
+    batchNo: z.string().optional(),
+    productName: z.string().optional(),
+    manufacturingDate: z.union([z.string(), z.number()]).optional(),
+    expiryDate: z.union([z.string(), z.number()]).optional(),
+    testingDate: z.union([z.string(), z.number()]).optional(),
+    specificationId: z.string().optional(),
+    tests: z.array(z.unknown()).optional(),
+    remarks: z.string().optional(),
+  }).passthrough(),
+  approve: z.object({
+    status: z.string().optional(),
+    remarks: z.string().optional(),
+  }).passthrough().default({}),
+};
+
 const router = express.Router();
 const CertificateOfAnalysis = require('../../models/CertificateOfAnalysis');
 const SystemSettings = require('../../models/SystemSettings');
@@ -49,7 +68,7 @@ router.get('/:batchNo', authorize('quality:view'), async (req, res) => {
 });
 
 // POST /api/manufacturing/coa — Create an evidence-backed internal draft.
-router.post('/', authorize('quality:create'), idempotency, async (req, res) => {
+router.post('/', authorize('quality:create'), idempotency, validate(coaSchemas.create), async (req, res) => {
   try {
     const ProductQualitySpecification = require('../../models/ProductQualitySpecification');
     const BatchProduction = require('../../models/BatchProduction');
@@ -125,7 +144,7 @@ router.post('/', authorize('quality:create'), idempotency, async (req, res) => {
 });
 
 // PATCH /api/manufacturing/coa/:id/approve — Independent QA review of a manufacturer-issued CoA.
-router.patch('/:id/approve', authorize('quality:approve'), idempotency, async (req, res) => {
+router.patch('/:id/approve', authorize('quality:approve'), idempotency, validate(coaSchemas.approve), async (req, res) => {
   try {
     const { status, remarks } = req.body;
     if (!req.user || !req.user.id || !req.user.name) return res.status(401).json({ error: 'Authenticated QA reviewer identity is required' });

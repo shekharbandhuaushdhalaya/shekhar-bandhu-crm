@@ -1,5 +1,14 @@
 const express = require('express');
+const { z } = require('zod');
 const mongoose = require('mongoose');
+const sampleUpdateSchemas = {
+  update: z.object({
+    status: z.string().optional(),
+    followUpDate: z.string().optional(),
+    notes: z.string().optional(),
+  }).passthrough().default({}),
+};
+
 const router = express.Router();
 const Sample = require('../../models/Sample');
 const { escapeRegex } = require('../../utils/escapeRegex');
@@ -130,7 +139,7 @@ router.post('/', authorize('inventory:create'), validate(schemas.sampleSchema), 
   } catch (e) { res.status(400).json({ error: e.message, code: e.code || 'SAMPLE_CREATE_FAILED' }); }
 });
 
-router.patch('/:id', authorize('inventory:edit'), idempotency, async (req, res) => {
+router.patch('/:id', authorize('inventory:edit'), idempotency, validate(sampleUpdateSchemas.update), async (req, res) => {
   try {
     if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) return res.status(400).json({ error: 'Invalid sample identifier' });
     if (req.body.status !== undefined && (typeof req.body.status !== 'string' || req.body.status.length > 40)) return res.status(400).json({ error: 'Invalid sample status' });

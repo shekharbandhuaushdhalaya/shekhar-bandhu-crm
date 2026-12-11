@@ -1,5 +1,19 @@
 const express = require('express');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const mongoose = require('mongoose');
+const numeric = z.union([z.number(), z.string()]);
+const writeOffSchemas = {
+  writeOff: z.object({
+    productId: z.string().optional(),
+    warehouseId: z.string().optional(),
+    packing: z.string().optional(),
+    batchNo: z.string().optional(),
+    reason: z.string().optional(),
+    qtyBoxes: numeric.optional(),
+  }).passthrough(),
+};
+
 const router = express.Router();
 const InventoryEntry = require('../../models/InventoryEntry');
 const Product = require('../../models/Product');
@@ -71,7 +85,7 @@ router.get('/license-alerts', authorize('inventory:view'), async (req, res) => {
 });
 
 // POST /api/inventory/compliance/write-off — Write off expired or damaged stock
-router.post('/write-off', authorize('inventory:edit'), idempotency, async (req, res) => {
+router.post('/write-off', authorize('inventory:edit'), idempotency, validate(writeOffSchemas.writeOff), async (req, res) => {
   try {
     const { productId, warehouseId, packing, batchNo, reason } = req.body;
     const qty = Number(req.body.qtyBoxes);

@@ -12,10 +12,30 @@ done on branch `project/production-readiness`, and what is still open.
 | 2 | `app/pack-serialisation.tsx` rebuilt the HTTP transport with raw `fetch`, so those calls skipped the auth refresh, timeout and error normalisation. | Fixed: three domain methods (`getPackSerialisation`, `generatePackSerialisation`, `revokePackSerial`) plus a `direct-fetch` conformance rule. |
 | 3 | Sale and purchase invoice modals each computed base, GST split and round-off inline, so the two could drift. | Fixed for the maths: both modals now call `utils/invoiceMath.ts` and render `components/InvoiceTotals.tsx`, covered by `tests/invoiceMath.test.cjs`. The two modals are still separate files (1,119 and 1,039 lines) with only ~220 identical lines left, so the remaining work is layout, not arithmetic. |
 | 4 | Factory stage completion failed outright when the tablet lost signal, which is the normal shop-floor case. | Fixed: retryable failures queue through `utils/offlineQueue.ts` and show a pending banner. |
-| 5 | Mutation routes validate `req.body` by hand instead of `validate(schema)`. Error shapes differ, and a missing check is invisible. | In progress: leads, training records and the legacy audit training endpoint now use zod schemas, and the ratchet in `server/__tests__/routeValidationCoverage.test.js` fell from 231 to 226. Convert per domain — see below. |
+| 5 | Mutation routes validate `req.body` by hand instead of `validate(schema)`. Error shapes differ, and a missing check is invisible. | Fixed: every mutation route that reads `req.body` now parses it with a zod schema. The ratchet in `server/__tests__/routeValidationCoverage.test.js` fell from 183 to 0 and is pinned there, so a new unvalidated route fails CI. |
 | 6 | Endpoints with no `authorize(...)` middleware. | Audited, no gaps: all 50 fall into one of four safe groups (see below). |
 | 7 | Web tokens live in an in-memory map, so a refresh logs the user out and refresh-token rotation never runs on web. | Open by design. Memory-only is the XSS-safe choice; the fix is an httpOnly refresh cookie on the server, not `localStorage`. |
 | 8 | 1,575 explicit `any` in the client, 210 of them `Promise<any>` returns across `utils/api/domains/*`. | Partly fixed: inventory and approvals now return named types (`StockReceiptInput`, `StockAdjustmentInput`, `InventoryReconciliationReport`), which let the reconciliation screen drop its private copy of the report shape. `tests/apiTypingRatchet.test.cjs` caps the remaining count at 204 so it can only fall. |
+
+### What the validation pass did and did not change
+
+Schemas describe shape: types, arrays, nullability, and an object body where the
+handler used to spread `req.body` into a service. They are `passthrough()`, so a
+new field is accepted rather than silently dropped. Business rules stayed where
+they were, which is why domain codes such as
+`RECALL_INITIATION_EVIDENCE_REQUIRED`, `SAMPLE_QUOTA_POLICY_AUTHORITY_REQUIRED`
+and `BANK_MATCH_REVIEW_EVIDENCE_REQUIRED` still reach clients unchanged.
+
+Two structural findings came out of the pass:
+
+- `routes/procurement/purchaseOrders.js` had a stray `module.exports` followed by
+  498 lines that re-registered the same paths. Express answers with the first
+  match, so the second copy never ran; removing it deleted six dead routes.
+- The two signature-verified webhooks (`/finance/payment-gateway/webhook`,
+  `/operations/courier-tracking/webhook`) are validated with an open object
+  schema. Their HMAC covers `req.rawBody`, captured by the `verify` hook on
+  `express.json` in `server.js`, so re-serialising the parsed body cannot change
+  the signed bytes.
 
 ### Why validation is not a bulk edit
 

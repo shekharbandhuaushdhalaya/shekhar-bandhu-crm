@@ -1,4 +1,5 @@
 const express = require('express');
+const { z } = require('zod');
 const mongoose = require('mongoose');
 const ProductQuery = require('../../models/ProductQuery');
 const Contact = require('../../models/Contact');
@@ -7,6 +8,12 @@ const schemas = require('../../validation/schemas');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { escapeRegex } = require('../../utils/escapeRegex');
+
+const queryStatusSchemas = {
+  status: z.object({
+    status: z.string().optional(),
+  }).passthrough().default({}),
+};
 
 const router = express.Router();
 
@@ -48,7 +55,7 @@ router.get('/', authorize('contact:view'), async (req, res) => {
 });
 
 // PATCH /api/queries/:id/status — Update query status (Authenticated)
-router.patch('/:id/status', authorize('contact:edit'), idempotency, async (req, res) => {
+router.patch('/:id/status', authorize('contact:edit'), idempotency, validate(queryStatusSchemas.status), async (req, res) => {
   try {
     const { status } = req.body;
     const allowedStatuses = ['pending', 'contacted', 'converted', 'closed'];

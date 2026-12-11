@@ -1,4 +1,6 @@
 const express = require('express');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const Product = require('../../models/Product');
 const RawMaterial = require('../../models/RawMaterial');
 const RawMaterialEntry = require('../../models/RawMaterialEntry');
@@ -10,6 +12,12 @@ const idempotency = require('../../middleware/idempotency');
 const { computeDemandForecast } = require('./demandForecasting');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { sendInternalError } = require('../../utils/sendInternalError');
+
+const mrpSchemas = {
+  createPlans: z.object({
+    productIds: z.array(z.string()).optional(),
+  }).passthrough(),
+};
 
 const router = express.Router();
 
@@ -145,7 +153,7 @@ router.get('/', authorize('report:view'), async (req, res) => {
 });
 
 // POST /api/analytics/material-requirements-plan/create-production-plans — Create draft production plans for shortfall products
-router.post('/create-production-plans', authorize('manufacturing:create'), idempotency, async (req, res) => {
+router.post('/create-production-plans', authorize('manufacturing:create'), idempotency, validate(mrpSchemas.createPlans), async (req, res) => {
   try {
     const { productIds } = req.body;
     const forecasts = await computeDemandForecast();

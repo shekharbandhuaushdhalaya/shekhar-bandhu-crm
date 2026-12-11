@@ -1,4 +1,5 @@
 const express = require('express');
+const { z } = require('zod');
 const { escapeRegex } = require('../../utils/escapeRegex');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const Invoice = require('../../models/Invoice');
@@ -47,6 +48,16 @@ async function validateSaleInvoiceDate(dateToCheck) {
 }
 
 // Sale-side physical inventory is controlled exclusively by the authoritative Challan service.
+
+const invoiceDocSchemas = {
+  addDocument: z.object({
+    name: z.string().optional(),
+    url: z.string().optional(),
+  }).passthrough(),
+  removeDocument: z.object({
+    url: z.string().optional(),
+  }).passthrough().default({}),
+};
 
 const router = express.Router();
 
@@ -370,7 +381,7 @@ router.delete('/purchases/:id', authorize('invoice:delete'), idempotency, async 
 });
 
 // PATCH /api/invoices/:id/documents — Add a supporting document
-router.patch('/:id/documents', authorize('invoice:edit'), idempotency, async (req, res) => {
+router.patch('/:id/documents', authorize('invoice:edit'), idempotency, validate(invoiceDocSchemas.addDocument), async (req, res) => {
   try {
     const { name, url } = req.body;
     if (!name || !url) return res.status(400).json({ error: 'Document name and url are required' });
@@ -389,7 +400,7 @@ router.patch('/:id/documents', authorize('invoice:edit'), idempotency, async (re
 });
 
 // DELETE /api/invoices/:id/documents — Remove a supporting document
-router.delete('/:id/documents', authorize('invoice:edit'), idempotency, async (req, res) => {
+router.delete('/:id/documents', authorize('invoice:edit'), idempotency, validate(invoiceDocSchemas.removeDocument), async (req, res) => {
   try {
     const { url } = req.body;
     if (!url) return res.status(400).json({ error: 'Document URL is required' });

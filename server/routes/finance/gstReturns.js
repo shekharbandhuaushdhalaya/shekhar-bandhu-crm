@@ -1,9 +1,22 @@
 const express = require('express');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const Invoice = require('../../models/Invoice');
 const CreditNote = require('../../models/CreditNote');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
+
+const gstFilingSchemas = {
+  filingStatus: z.object({
+    period: z.string().optional(),
+    returnType: z.string().optional(),
+    arn: z.string().optional(),
+    url: z.string().optional(),
+    snapshot: z.unknown().optional(),
+    name: z.string().optional(),
+  }).passthrough(),
+};
 
 const router = express.Router();
 
@@ -386,7 +399,7 @@ router.get('/filing-status', authorize('report:view'), async (req, res) => {
 
 // POST /api/gst/filing-status — Record filing evidence after the external portal submission.
 // This endpoint records an operator assertion; it does not submit to or verify the GST portal.
-router.post('/filing-status', authorize('invoice:finalize'), idempotency, async (req, res) => {
+router.post('/filing-status', authorize('invoice:finalize'), idempotency, validate(gstFilingSchemas.filingStatus), async (req, res) => {
   try {
     const period = String(req.body.period || '').trim();
     const returnType = String(req.body.returnType || '').trim();

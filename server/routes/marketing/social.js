@@ -1,4 +1,14 @@
 const express = require('express');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
+const socialSchemas = {
+  publish: z.object({
+    platforms: z.array(z.string()).optional(),
+    text: z.string().optional(),
+    imageUrl: z.string().optional(),
+  }).passthrough(),
+};
+
 const router = express.Router();
 const SocialIntegration = require('../../models/SocialIntegration');
 const jwt = require('jsonwebtoken');
@@ -147,7 +157,7 @@ router.delete('/accounts/:id', authorize('campaign:edit'), idempotency, async (r
 });
 
 // 5. POST /api/social/publish -> Publish post to Facebook / Instagram
-router.post('/publish', authorize('campaign:publish'), idempotency, async (req, res) => {
+router.post('/publish', authorize('campaign:publish'), idempotency, validate(socialSchemas.publish), async (req, res) => {
   const { platforms, text, imageUrl } = req.body;
 
   if (!text) {

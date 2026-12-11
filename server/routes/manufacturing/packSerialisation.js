@@ -1,4 +1,6 @@
 const express = require('express');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const mongoose = require('mongoose');
 const BatchProduction = require('../../models/BatchProduction');
 const InventoryEntry = require('../../models/InventoryEntry');
@@ -9,6 +11,12 @@ const { getFirmId } = require('../../utils/tenantContext');
 const config = require('../../src/config');
 const { logAction } = require('../../utils/auditLogger');
 const { derivePackVerificationToken, hashPackVerificationToken, renderPackVerificationQr } = require('../../services/packSerialisation');
+const packRevokeSchemas = {
+  revoke: z.object({
+    reason: z.string().optional(),
+  }).passthrough().default({}),
+};
+
 const router = express.Router();
 const MAX_PACKS_PER_BATCH = 50000;
 const validId = value => mongoose.Types.ObjectId.isValid(String(value || '')) && String(value).length === 24;
@@ -140,7 +148,7 @@ router.get('/:batchId/pack-serialisation', authorize('manufacturing:view'), asyn
   }
 });
 
-router.patch('/:batchId/pack-serialisation/:packId/revoke', authorize('manufacturing:release'), idempotency, async (req, res) => {
+router.patch('/:batchId/pack-serialisation/:packId/revoke', authorize('manufacturing:release'), idempotency, validate(packRevokeSchemas.revoke), async (req, res) => {
   try {
     if (!validId(req.params.batchId) || !validId(req.params.packId)) return res.status(400).json({ error: 'Valid batch and pack identifiers are required', code: 'INVALID_PACK_ID' });
     const reason = String(req.body && req.body.reason || '').trim();
