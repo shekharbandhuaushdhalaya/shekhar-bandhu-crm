@@ -1,19 +1,21 @@
-const escapeRegex = value => value.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');
+const escapeRegex = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 function buildNameMatchers(rawMaterials = []) {
   const matchers = new Map();
   const conditions = [];
   for (const material of rawMaterials) {
     const id = String(material._id);
-    const names = [material.name, material.botanicalName]
-      .map(value => String(value || '').trim())
-      .filter(Boolean);
-    const patterns = names.map(name => new RegExp(`^${escapeRegex(name)}$`, 'i'));
-    matchers.set(id, patterns);
-    if (patterns.length) {
-      conditions.push({ ayurvedicName: patterns[0] });
-      if (patterns[1]) conditions.push({ botanicalName: patterns[1] });
+    const name = String(material.name || '').trim();
+    if (!name) {
+      matchers.set(id, []);
+      continue;
     }
+    const botanicalName = String(material.botanicalName || '').trim();
+    const patterns = [new RegExp(`^${escapeRegex(name)}$`, 'i')];
+    if (botanicalName) patterns.push(new RegExp(`^${escapeRegex(botanicalName)}$`, 'i'));
+    matchers.set(id, patterns);
+    conditions.push({ ayurvedicName: patterns[0] });
+    if (patterns[1]) conditions.push({ botanicalName: patterns[1] });
   }
   return { matchers, conditions };
 }
