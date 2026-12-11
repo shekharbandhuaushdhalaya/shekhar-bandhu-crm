@@ -26,7 +26,6 @@
     "app/doctors/index.tsx": 27,
     "app/factory/scan.tsx": 1,
     "app/grn/index.tsx": 2,
-    "app/gst-returns/index.tsx": 65,
     "app/incoming-qc/index.tsx": 7,
     "app/index.tsx": 15,
     "app/inventory-reconciliation/index.tsx": 5,
