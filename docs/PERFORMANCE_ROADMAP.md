@@ -245,3 +245,11 @@ The successful Project Quality run generated the tracked source inventory from 1
 - Preserved each request line's expiry cutoff, FEFO order, approved-QC and market-release gates, non-empty batch requirement, aggregate product-stock guard, source-lot lineage, weighted cost calculation, sequential saves and stock-ledger writes in the existing transaction.
 - Added focused tests for one-query batching, duplicate-line accumulation, batch isolation, and avoiding a field-bag read when no eligible lot exists. Writes remain deliberately sequential; this is a read-path optimisation.
 - Exact-head CI is the acceptance gate for this batch.
+
+
+### Batch 5 — Linked production-plan reservation read batching — 2026-12-11
+
+- Replaced the per-reservation `RawMaterialEntry.findById()` loop during linked-plan batch creation with one tenant-scoped bulk read for all unique reserved lot IDs in the existing transaction session.
+- Reused the loaded lot documents for the existing per-reservation eligibility checks. Missing, mismatched, wrong-warehouse, non-approved, under-quantity, inconsistent-reserved-balance and expired lots still block batch creation.
+- Reservation transfer semantics and production-plan handoff remain unchanged; no stock writes were parallelised. Added regression assertions for a single bulk query and no per-lot lookup.
+- Exact-head CI remains the acceptance gate.
