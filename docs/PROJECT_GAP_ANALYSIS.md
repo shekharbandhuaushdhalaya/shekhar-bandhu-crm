@@ -174,7 +174,7 @@ the command in the Evidence column before starting an item.
 | 2 | Inline style objects | 2,595 `style={{` in `app/`, `features/` (ratcheted per file; 120 removed by the trace-table work) | mechanical, ~40 screens | P0 |
 | 3 | ~~Hex literals outside the theme~~ done | 0 in themed style objects; brand colours in `constants/socialBrand.ts`, print templates exempt | — | — |
 | 4 | ~~Root-level domain screens~~ done | `root-level-domain-screen` 0 files | — | — |
-| 5 | `any` in screen code | 1,177 occurrences; `ManufacturingModals` 41, `inventories` 28, `sales-workspace` 27. Fix the response type first where the `any` reads API fields | per screen | P1 |
+| 5 | `any` in screen code | 934 occurrences (`grep -rc ": any" app features utils components`); `ManufacturingModals` 41, `inventories` 28, `sales-workspace` 27. Fix the response type first where the `any` reads API fields | per screen | P1 |
 | 6 | ~~Shared invoice line editor~~ not worth it | 43 identical lines of 1,369; grids diverged by design | — | — |
 | 7 | Unbounded `ScrollView` lists | 68 screens use `ScrollView`, 4 use `FlatList`, 18 use `DataTable` | per screen, only where rows are unbounded | P2 |
 | 8 | MR field evidence | no geo/photo capture, no attendance check-in/out, no sample issue/return | server + screens | P2 |

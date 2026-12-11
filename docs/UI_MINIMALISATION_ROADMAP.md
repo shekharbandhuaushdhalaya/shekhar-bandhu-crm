@@ -113,7 +113,7 @@ and in which order to take it. Every number is reproducible from the repo.
 | Baselined `off-scale-spacing` | 1,159 | same |
 | Inline style objects | 2,595 | `node scripts/ui-conformance.cjs` (`inline-style-object`) |
 | Hex literals outside the theme | 0 | `node scripts/ui-conformance.cjs` (`hard-coded-colour`) |
-| `any` occurrences | 1,177 | `grep -rc ": any" app features utils components` |
+| `any` occurrences | 934 | `grep -rc ": any" app features utils components` |
 | `ScrollView` screens / `FlatList` / `DataTable` | 68 / 4 / 18 | `grep -rl "<ScrollView"`, `<FlatList`, `DataTable` |
 | Frontend ESLint errors / warnings | 0 / 78 | `npm run lint` |
 
