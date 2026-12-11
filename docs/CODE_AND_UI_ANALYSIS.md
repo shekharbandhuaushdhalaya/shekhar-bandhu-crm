@@ -22,18 +22,18 @@ Keep these. They are the reason the gaps below are fixable at all.
 
 ## 2. Missing or misaligned code, worst first
 
-### 2.1 Fifty-nine components are registered as screens
+### 2.1 Ninety-three non-route files were registered as screens (fixed)
 
-`app/` holds 59 files that are components, not screens: 12 in `app/manufacturing/modals/`, 8 in
-`app/products/modals/`, 7 in `app/medicalreps/tabs/`, 6 each in `app/inventories/{modals,components}/`,
-plus domain modals under `app/parties`, `app/invoices`, `app/quotations`.
+expo-router turns every file under `app/` into a route, so `/inventories/modals/AdjustStockModal` was a real
+URL that rendered a modal with no shell, no provider and no permission gate. `app/` also held 21 helper
+modules and five tab components, which have no default export at all.
 
-expo-router turns every file under `app/` into a route, so `/inventories/modals/AdjustStockModal` is a
-real URL that renders a modal with no shell, no provider and no permission gate. Deep links and
-back-navigation reach states that were never designed to be pages.
+The count was larger than the 59 components I first measured: 65 files under `components/`, `modals/`,
+`tabs/` and `hooks/`, 21 helper modules, and seven standalone component files.
 
-Fix: move them to `components/<domain>/`. It is mechanical, changes no import semantics if paths are
-rewritten, and it lets the conformance rule `root-level-domain-screen` keep measuring real screens.
+They now live in `features/<domain>/`, which mirrors the old layout, so the relative imports inside the
+moved files were unchanged and only the importers needed rewriting. `app/` holds 45 screens and their
+layouts. Conformance scanning, the accessibility helpers and the affected tests cover both trees.
 
 ### 2.2 The most important write path had no HTTP test (fixed)
 
@@ -107,19 +107,23 @@ The line-item editors genuinely differ (table rows versus cards). The header doe
 | 1032 | `app/products/modals/AddEditProductModal.tsx` |
 | 885 | `app/_layout.tsx` |
 
-The conformance rule `screen-too-long` fires above 1200 lines, which is why it reads zero. Lower the
-threshold to 600 and split as screens are touched.
+The conformance rule `screen-too-long` now fires above 1000 lines, so those ten files are recorded in the
+baseline and the number can only fall. Split one per change, starting with `medicalreps`, `inventories`
+and `doctors`.
 
-### 2.7 Spacing is the one design rule the app does not follow
+### 2.7 Spacing was the one design rule the app ignored (fixed)
 
-`off-scale-spacing` is the only large open conformance violation: **1159 literal values across 94 files**
-that are not `Spacing` tokens (4/8/16/28/40). Five values account for 91% of them — `12` (470 uses),
-`10` (392), `14` (113), `20` (51), `24` (23). None of them is a token; `padding: 12` alone appears 87
-times.
+`off-scale-spacing` counted 1159 literal padding, margin and gap values across 94 files against a scale of
+4/8/16/28/40. Five values accounted for 91% of them: `12` (470 uses), `10` (392), `14` (113), `20` (51),
+`24` (23). The app had not drifted at random; it had converged on a finer scale than the tokens offered,
+and the rule was measuring that gap rather than any sloppiness.
 
-Typography, by contrast, is disciplined: only six `fontSize` literals sit outside `Typography`. So the
-inconsistency users see is rhythm, not type. See section 3.
+The ladder now steps by 2 below `md` and adds 20/24/32 plus 60/80 for page breathing room, with the
+existing keys keeping their values so nothing moved. Every literal became a token, strays within 2px of a
+step were snapped to it, and the rule reads zero. It also stops counting `px` lengths inside print CSS,
+which were never spacing.
 
+Typography, by contrast, was already disciplined: only six `fontSize` literals sat outside `Typography`. So the
 ### 2.8 Shared primitives are adopted unevenly
 
 Across 44 screens:
@@ -256,11 +260,11 @@ focus ring on every interactive element, and error text tied to its field instea
 
 | # | Work | Why first | Effort |
 |---|---|---|---|
-| 1 | Move 59 components out of `app/` | Removes ghost routes and unblocks clean screen counting | 1 day, mechanical |
+| 1 | ~~Move the non-route files out of `app/`~~ (done) | Removes ghost routes and unblocks clean screen counting | 1 day, mechanical |
 | 2 | ~~`POST /api/invoices` HTTP tests~~ (done) | Highest-consequence untested path | 1–2 days |
-| 3 | Route printed money through `formatMoney` | Smallest fix with a user-visible defect | Half day |
+| 3 | ~~Route printed money through `formatMoney`~~ (done) | Smallest fix with a user-visible defect | Half day |
 | 4 | ~~Align `mongodb-memory-server`~~ (done) | Nine suites are unverified locally | Half day |
-| 5 | Extend the spacing scale, codemod, hand pass | Largest visible improvement | 3–4 days |
+| 5 | ~~Extend the spacing scale, codemod, hand pass~~ (done) | Largest visible improvement | 3–4 days |
 | 6 | `PageHeader` / `ListToolbar` / state coverage to 44/44 | Removes bespoke chrome | 4–5 days |
 | 7 | Typed `sales` domain, ratchet 204 → ~160 | Error handling stops being `any` | 2–3 days |
 | 8 | Extract the invoice header hook | Kills 15 duplicated state fields | 1–2 days |
@@ -274,6 +278,10 @@ focus ring on every interactive element, and error text tied to its field instea
 | Upgraded `mongodb-memory-server` to 12.0.0 and removed the `mongodb@7.8.0` override | 38 previously blocked tests now run. The full suite is 271 suites and 1468 tests, all passing. |
 | Added `__tests__/invoicePosting.test.js` | Thirteen HTTP cases over the stock, ledger, liability and numbering behaviour of the invoice path. |
 | Fixed upsert ownership in `utils/tenantPlugin.js` | Document counters upserted a row with no `firmId`, because MongoDB does not copy filter equality into the inserted document when the filter is wrapped in `$and`. Every firm therefore restarted at `000001` and the second document of the same type hit the per-firm unique index. Upserts now stamp `$setOnInsert.firmId`; the regression is covered in `tenantIsolation`. |
+| Moved 93 non-route files into `features/` | `app/` now holds only the 45 screens and their layouts. Ghost URLs are gone. |
+| Extended the `Spacing` ladder and converted 1159 literals | `off-scale-spacing` is zero, and the rule no longer counts print CSS. |
+| Lowered `screen-too-long` to 1000 lines | Ten screens are recorded in the baseline, so the count can only fall. |
+| Grouped printed money through `formatMoney` | Paper and screen now agree on `12,345.50`. A test fails if `toFixed(2)` returns to those files. |
 
 A correction to an earlier reading of this repository: multi-firm isolation is implemented, not
 cosmetic. Only six models sit outside `tenantPlugin`, and all six are identity or bootstrap records
