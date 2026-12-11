@@ -5,7 +5,7 @@ import { AppText as Text } from '../../../components/AppText';
 import React from 'react';
 import { View, Pressable, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, Typography } from '../../../constants/theme';
+import { Typography } from '../../../constants/theme';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import StockDisplay from './StockDisplay';
 
@@ -15,82 +15,85 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
   const prodMatch = products.find((p: any) => p._id === item.productId);
   const minReorderVal = prodMatch ? (prodMatch.minReorder || 0) : 0;
   const isLowStock = minReorderVal > 0 ? item.totalBoxes <= minReorderVal : item.totalBoxes <= 0;
+  const stockQtyText = { ...Typography.bodySm, fontWeight: '600' as const };
+  const warehouseQtyText = { ...Typography.eyebrow, color: colors.text.primary };
 
   if (width < 768) {
     return (
-      <View style={[styles.expandableGroupContainer, { marginHorizontal: Spacing.md, marginTop: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' }]}>
+      <View style={styles.rowCardMobile}>
         <Pressable
           style={({ pressed }) => [
-            { padding: Spacing.md, backgroundColor: isLowStock ? colors.warning + '12' : (pressed ? colors.bg.secondary : colors.bg.card) }
+            styles.rowPressable,
+            isLowStock ? styles.rowLowStock : (pressed ? styles.rowPressed : null),
           ]}
           onPress={onToggleExpand}
         >
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-            <View style={{ flex: 1, paddingRight: Spacing.sm }}>
+          <View style={styles.rowMobileTop}>
+            <View style={styles.rowMobileName}>
               <Text style={styles.primaryText}>{getDisplayName(item)}</Text>
-              <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xs }}>HSN: {item.hsnCode}</Text>
+              <Text style={styles.rowHsn}>HSN: {item.hsnCode}</Text>
             </View>
-            <Ionicons 
-              name={isExpanded ? 'chevron-down-circle' : 'chevron-forward-circle'} 
-              size={20} 
-              color={colors.primary} 
+            <Ionicons
+              name={isExpanded ? 'chevron-down-circle' : 'chevron-forward-circle'}
+              size={20}
+              color={colors.primary}
             />
           </View>
-          
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: Spacing.sm, flexWrap: 'wrap', gap: Spacing.sm }}>
+
+          <View style={styles.rowMobileStats}>
             <View>
-              <Text style={{ ...Typography.eyebrow, color: colors.text.secondary }}>STOCK</Text>
-              <StockDisplay qtyBoxes={item.totalBoxes} packing={item.vendorDetails[0]?.packing || 1} textStyle={{ ...Typography.bodySm, fontWeight: '600' }} />
+              <Text style={styles.rowStatLabel}>Stock</Text>
+              <StockDisplay qtyBoxes={item.totalBoxes} packing={item.vendorDetails[0]?.packing || 1} textStyle={stockQtyText} />
             </View>
-            <View style={{ flex: 1, alignItems: 'flex-end' }}>
-              <Text style={{ ...Typography.eyebrow, color: colors.text.secondary }}>Vendors</Text>
-              <Text style={{ ...Typography.bodySm, textAlign: 'right' }} numberOfLines={2}>
+            <View style={styles.rowStatRight}>
+              <Text style={styles.rowStatLabel}>Vendors</Text>
+              <Text style={styles.rowStatValue} numberOfLines={2}>
                 {uniqueVendors.map(v => formatVendorDisplay(v)).join(', ')}
               </Text>
             </View>
           </View>
 
           {isLowStock && (
-            <View style={{ backgroundColor: colors.warning + '20', borderColor: colors.warning + '60', borderWidth: 1, paddingHorizontal: Spacing.tight, paddingVertical: Spacing.xs, borderRadius: Radius.xs, marginTop: Spacing.sm, alignSelf: 'flex-start' }}>
-              <Text style={{ ...Typography.eyebrow, color: colors.warning }}>
-                 LOW STOCK ({item.totalBoxes}/{minReorderVal})
+            <View style={styles.lowStockPill}>
+              <Text style={styles.lowStockPillText}>
+                LOW STOCK ({item.totalBoxes}/{minReorderVal})
               </Text>
             </View>
           )}
         </Pressable>
+
         {isExpanded && (
-          <View style={[styles.expandedContent, { borderTopWidth: 1, borderTopColor: colors.border, padding: Spacing.md }]}>
-            {/* Same expanded content but customized for mobile */}
+          <View style={styles.rowMobileExpanded}>
             {item.vendorDetails.map((vd: any, idx: number) => (
-              <View key={idx} style={{ marginBottom: Spacing.md, paddingBottom: Spacing.md, borderBottomWidth: idx === item.vendorDetails.length - 1 ? 0 : 1, borderBottomColor: colors.border }}>
-                <Text style={{ ...Typography.bodySm, fontWeight: '600' }}>{formatVendorDisplay(vd.vendorName)}</Text>
-                <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, marginTop: Spacing.xxs }}>
+              <View key={idx} style={idx === item.vendorDetails.length - 1 ? styles.vendorBlockLast : styles.vendorBlock}>
+                <Text style={styles.breakdownVendorText}>{formatVendorDisplay(vd.vendorName)}</Text>
+                <Text style={styles.vendorMeta}>
                   Batch: {vd.batchNo || 'N/A'} • Exp: {vd.expiryDate ? formatDate(vd.expiryDate, 'monthYear') : 'N/A'}
                 </Text>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: Spacing.xs }}>
-                  <Text style={{ ...Typography.caption, color: colors.success }}>MRP: ₹{vd.mrp}</Text>
-                  <Text style={{ ...Typography.caption }}>Stock: {vd.qtyBoxes} Box</Text>
+                <View style={styles.vendorMoneyRow}>
+                  <Text style={styles.vendorMoney}>MRP: ₹{vd.mrp}</Text>
+                  <Text style={styles.vendorQty}>Stock: {vd.qtyBoxes} Box</Text>
                 </View>
-                <View style={{ flexDirection: 'row', gap: Spacing.tight, marginTop: Spacing.sm }}>
-                  <TouchableOpacity style={[styles.btnSmall, { backgroundColor: colors.primary, flex: 1 }]} onPress={() => onAdjustStock(vd)}>
+                <View style={styles.vendorActions}>
+                  <TouchableOpacity style={[styles.btnSmall, styles.fillRow, { backgroundColor: colors.primary }]} onPress={() => onAdjustStock(vd)}>
                     <Ionicons name="create-outline" size={14} color={colors.onPrimary} />
-                    <Text style={{ ...Typography.eyebrow, color: colors.onPrimary, fontWeight: '600', textAlign: 'center' }}>Adjust</Text>
+                    <Text style={styles.btnLabelOnPrimary}>Adjust</Text>
                   </TouchableOpacity>
                   {perm.can('inventory:edit') && vd._id && (
-                    <TouchableOpacity style={[styles.btnSmall, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, flex: 1 }]} onPress={() => onEditCost(vd)}>
+                    <TouchableOpacity style={[styles.btnSmall, styles.fillRow, styles.btnSecondarySurface]} onPress={() => onEditCost(vd)}>
                       <Ionicons name="calculator-outline" size={14} color={colors.primary} />
-                      <Text style={{ ...Typography.eyebrow, color: colors.primary, fontWeight: '600', textAlign: 'center' }}>Cost basis</Text>
+                      <Text style={styles.btnLabelPrimary}>Cost basis</Text>
                     </TouchableOpacity>
                   )}
                   {isConsolidated && perm.can('inventory:edit') && idx === 0 && (
-                    <WorkspaceButton label="Restock" icon="add-circle" onPress={() => onAddStock(item.productId)} variant="secondary" style={{ flex: 1 }} />
+                    <WorkspaceButton label="Restock" icon="add-circle" onPress={() => onAddStock(item.productId)} variant="secondary" style={styles.fillRow} />
                   )}
                 </View>
               </View>
             ))}
-            <TouchableOpacity style={[styles.btnSmall, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, justifyContent: 'center' }]} onPress={() => onShowLedger({ id: item.productId, name: getDisplayName(item), packing: item.vendorDetails[0]?.packing, vendorId: item.vendorDetails[0]?.vendorId })}>
+            <TouchableOpacity style={[styles.btnSmall, styles.btnSecondaryPrimary]} onPress={() => onShowLedger({ id: item.productId, name: getDisplayName(item), packing: item.vendorDetails[0]?.packing, vendorId: item.vendorDetails[0]?.vendorId })}>
               <Ionicons name="list" size={14} color={colors.text.primary} />
-              <Text style={{ ...Typography.eyebrow, color: colors.text.primary, fontWeight: '600' }}>View Ledger</Text>
+              <Text style={styles.btnLabelSurface}>View Ledger</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -99,68 +102,66 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
   }
 
   return (
-    <View style={[styles.expandableGroupContainer, { borderLeftWidth: 4, borderLeftColor: isLowStock ? colors.warning : 'transparent' }]}>
+    <View style={styles.rowCard}>
       <Pressable
         style={({ pressed }) => [
           styles.tableBodyRow,
-          isLowStock ? { backgroundColor: colors.warning + '12' } : (pressed ? { backgroundColor: colors.bg.secondary } : {})
+          isLowStock ? styles.rowLowStock : (pressed ? styles.rowPressed : null),
         ]}
         onPress={onToggleExpand}
       >
-        <View style={[styles.tableCellContainer, { width: 40, alignItems: 'center', justifyContent: 'center' }]}>
-          <Ionicons 
-            name={isExpanded ? 'chevron-down-circle' : 'chevron-forward-circle'} 
-            size={18} 
-            color={colors.primary} 
+        <View style={[styles.tableCellContainer, styles.cellIcon]}>
+          <Ionicons
+            name={isExpanded ? 'chevron-down-circle' : 'chevron-forward-circle'}
+            size={18}
+            color={colors.primary}
           />
         </View>
 
-        <View style={[styles.tableCellContainer, { flex: 2.5 }]}>
+        <View style={[styles.tableCellContainer, styles.cellProduct]}>
           <Text style={styles.primaryText}>{getDisplayName(item)}</Text>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, flexWrap: 'wrap', marginTop: Spacing.xxs }}>
-            <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>HSN: {item.hsnCode}</Text>
+          <View style={styles.productMetaRow}>
+            <Text style={styles.rowHsnInline}>HSN: {item.hsnCode}</Text>
             {isLowStock && (
-              <View style={{ backgroundColor: colors.warning + '20', borderColor: colors.warning + '60', borderWidth: 1, paddingHorizontal: Spacing.tight, paddingVertical: 1, borderRadius: Radius.xs }}>
-                <Text style={{ ...Typography.eyebrow, color: colors.warning }}>
-                   LOW STOCK ({item.totalBoxes}/{minReorderVal})
+              <View style={styles.lowStockPillInline}>
+                <Text style={styles.lowStockPillText}>
+                  LOW STOCK ({item.totalBoxes}/{minReorderVal})
                 </Text>
               </View>
             )}
           </View>
         </View>
 
-        <View style={[styles.tableCellContainer, { flex: 1.8 }]}>
+        <View style={[styles.tableCellContainer, styles.cellVendors]}>
           <Text style={styles.tableCell} numberOfLines={1}>
             {uniqueVendors.map(v => formatVendorDisplay(v)).join(', ')}
           </Text>
         </View>
 
-        <View style={[styles.tableCellContainer, { flex: 2.2, flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.tight }]}>
+        <View style={[styles.tableCellContainer, styles.cellWarehouses]}>
           {isConsolidated ? (
             item.warehouses.map((w: any, idx: number) => (
-              <View key={idx} style={[styles.warehouseBadge, { flexDirection: 'row', alignItems: 'center', paddingVertical: Spacing.xxs }]}>
+              <View key={idx} style={[styles.warehouseBadge, styles.warehouseBadgeInline]}>
                 <Text style={styles.warehouseBadgeText}>
-                  {w.warehouseName}: 
+                  {w.warehouseName}:
                 </Text>
-                <View style={{ marginLeft: Spacing.xs }}>
-                  <StockDisplay qtyBoxes={w.qtyBoxes} packing={item.vendorDetails[0]?.packing || 1} textStyle={{ ...Typography.eyebrow, color: colors.text.primary }} />
+                <View style={styles.warehouseBadgeQty}>
+                  <StockDisplay qtyBoxes={w.qtyBoxes} packing={item.vendorDetails[0]?.packing || 1} textStyle={warehouseQtyText} />
                 </View>
               </View>
             ))
           ) : (
-            <StatusPill  label={<>
-                {currentWarehouseName}
-              </>} textStyle={styles.warehouseBadgeText} />
+            <StatusPill label={currentWarehouseName} textStyle={styles.warehouseBadgeText} />
           )}
         </View>
 
-        <View style={[styles.tableCellContainer, { flex: 1.2, borderRightWidth: 0 }]}>
-          <StockDisplay 
-            qtyBoxes={item.totalBoxes} 
-            packing={item.vendorDetails[0]?.packing || 1} 
-            textStyle={{ ...Typography.bodySm, fontWeight: '600' }} 
+        <View style={[styles.tableCellContainer, styles.cellTotal]}>
+          <StockDisplay
+            qtyBoxes={item.totalBoxes}
+            packing={item.vendorDetails[0]?.packing || 1}
+            textStyle={stockQtyText}
           />
-          <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xxs }}>
+          <Text style={styles.totalCaption}>
             across {item.vendorDetails.length} batch{item.vendorDetails.length !== 1 ? 'es' : ''}
           </Text>
         </View>
@@ -170,22 +171,20 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
         <View style={styles.expandedBreakdownArea}>
           {item.vendorDetails.length === 0 ? (
             <View style={styles.expandedBreakdownRow}>
-              <View style={{ width: 40 }} />
+              <View style={styles.breakdownIconSpacer} />
               <Pressable
-                style={{ flex: 2.5, paddingLeft: Spacing.snug }}
+                style={styles.breakdownVendorPress}
                 onPress={() => onShowLedger({ id: item.productId, name: getDisplayName(item), vendorId: '' })}
               >
                 <Text style={styles.breakdownVendorText}>↳ No Stock History</Text>
               </Pressable>
-              <View style={{ flex: 1.8 }} />
-              <View style={{ flex: 2.2 }} />
+              <View style={styles.breakdownEmptyCell} />
+              <View style={styles.breakdownWarehouseSpacer} />
               <Pressable
-                style={{ flex: 1.2, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingRight: Spacing.sm }}
+                style={styles.breakdownActionPress}
                 onPress={() => onShowLedger({ id: item.productId, name: getDisplayName(item), vendorId: '' })}
               >
-                <View>
-                  <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>0 Boxes</Text>
-                </View>
+                <Text style={styles.breakdownQtyText}>0 Boxes</Text>
                 <View style={styles.breakdownActionBadge}>
                   <Ionicons name="clipboard-outline" size={10} color={colors.text.secondary} />
                   <Text style={styles.breakdownActionText}>Ledger</Text>
@@ -198,26 +197,26 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
                 key={idx}
                 style={[
                   styles.expandedBreakdownRow,
-                  idx !== item.vendorDetails.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.border + '30' }
+                  idx !== item.vendorDetails.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.border }
                 ]}
               >
-                <View style={{ width: 40 }} />
+                <View style={styles.breakdownIconSpacer} />
 
                 <Pressable
-                  style={{ flex: 2.5, paddingLeft: Spacing.snug }}
+                  style={styles.breakdownVendorPress}
                   onPress={() => onShowLedger({ id: item.productId, name: `${getDisplayName(item)} (${vd.vendorName})`, packing: vd.packing, vendorId: vd.vendorId })}
                 >
                   <Text style={styles.breakdownVendorText}>↳ {formatVendorDisplay(vd.vendorName)}</Text>
                   <Text style={styles.breakdownPackingText}>Packing: {vd.packing} Pcs/Box</Text>
                   {vd.batchNo ? (
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, flexWrap: 'wrap', marginTop: Spacing.xxs }}>
-                      <Text style={[styles.breakdownPackingText, { color: colors.warning, fontWeight: '600' }]}>
+                    <View style={styles.breakdownBatchRow}>
+                      <Text style={styles.breakdownBatchText}>
                         Batch: {vd.batchNo}
                       </Text>
                       {vd.manufacturingUnitName ? (
-                        <View style={{ backgroundColor: colors.primary + '15', paddingHorizontal: Spacing.tight, paddingVertical: 1, borderRadius: Radius.xs }}>
-                          <Text style={{ ...Typography.eyebrow, color: colors.primary }}>
-                             {vd.manufacturingUnitName}
+                        <View style={styles.breakdownUnitPill}>
+                          <Text style={styles.breakdownUnitText}>
+                            {vd.manufacturingUnitName}
                           </Text>
                         </View>
                       ) : null}
@@ -238,7 +237,7 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
                       : daysLeft <= 90 ? ` (${daysLeft}d)`
                       : '';
                     return (
-                      <Text style={{ ...Typography.eyebrow, color: expiryColor, marginTop: Spacing.xxs, fontWeight: daysLeft !== null && daysLeft <= 30 ? '700' : '400' }}>
+                      <Text style={[styles.breakdownExpiryText, { color: expiryColor, fontWeight: daysLeft !== null && daysLeft <= 30 ? '700' : '400' }]}>
                         {vd.mfgDate ? `Mfg: ${formatDate(vd.mfgDate)}` : ''}
                         {vd.mfgDate && vd.expiryDate ? ' | ' : ''}
                         {vd.expiryDate ? `Exp: ${formatDate(vd.expiryDate)}${expiryLabel}` : ''}
@@ -247,26 +246,24 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
                   })() : null}
                 </Pressable>
 
-                <View style={{ flex: 1.8 }} />
+                <View style={styles.breakdownEmptyCell} />
 
-                <View style={{ flex: 2.2, flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.tight, justifyContent: 'flex-start', alignItems: 'center' }}>
+                <View style={styles.breakdownWarehousesCell}>
                   {isConsolidated ? (
                     vd.warehouses.map((w: any, wIdx: number) => (
-                      <View key={wIdx} style={[styles.warehouseBadge, { backgroundColor: colors.primary + '08', borderColor: colors.primary + '20', flexDirection: 'row', alignItems: 'center', paddingVertical: Spacing.xxs }]}>
-                        <Text style={[styles.warehouseBadgeText, { color: colors.primary }]}>
-                          {w.warehouseName}: 
+                      <View key={wIdx} style={[styles.warehouseBadge, styles.warehouseBadgeAccent]}>
+                        <Text style={styles.warehouseBadgeAccentText}>
+                          {w.warehouseName}:
                         </Text>
-                        <View style={{ marginLeft: Spacing.xs }}>
-                          <StockDisplay qtyBoxes={w.qtyBoxes} packing={vd.packing} textStyle={{ ...Typography.eyebrow, color: colors.primary }} />
+                        <View style={styles.warehouseBadgeQty}>
+                          <StockDisplay qtyBoxes={w.qtyBoxes} packing={vd.packing} textStyle={styles.warehouseBadgeAccentText} />
                         </View>
                       </View>
                     ))
                   ) : (
                     <>
                       {vd.warehouses.map((wh: any, wIdx: number) => (
-                        <StatusPill key={wIdx} label={<>
-                            {wh.warehouseName}
-                          </>} textStyle={styles.warehouseBadgeText} />
+                        <StatusPill key={wIdx} label={wh.warehouseName} textStyle={styles.warehouseBadgeText} />
                       ))}
                       {perm.can('inventory:edit') && (
                         <TouchableOpacity
@@ -291,16 +288,16 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
                 </View>
 
                 <Pressable
-                  style={{ flex: 1.2, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingRight: Spacing.sm }}
+                  style={styles.breakdownActionPress}
                   onPress={() => onShowLedger({ id: item.productId, name: `${getDisplayName(item)} (${vd.vendorName})`, packing: vd.packing, vendorId: vd.vendorId })}
                 >
                   <View>
-                    <StockDisplay 
-                      qtyBoxes={vd.qtyBoxes} 
-                      packing={vd.packing} 
-                      textStyle={{ ...Typography.bodySm, fontWeight: '600' }} 
+                    <StockDisplay
+                      qtyBoxes={vd.qtyBoxes}
+                      packing={vd.packing}
+                      textStyle={stockQtyText}
                     />
-                    <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Subtotal</Text>
+                    <Text style={styles.totalCaption}>Subtotal</Text>
                   </View>
                   <View style={styles.breakdownActionBadge}>
                     <Ionicons name="clipboard-outline" size={10} color={colors.text.secondary} />

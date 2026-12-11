@@ -109,9 +109,6 @@
   "app/inventories/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 33
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 5
     }
   },
   "app/inventory-reconciliation/index.tsx": {

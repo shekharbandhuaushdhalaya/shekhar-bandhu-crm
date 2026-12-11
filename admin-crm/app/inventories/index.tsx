@@ -4,17 +4,15 @@ import { ListToolbar } from '../../components/ListToolbar';
 import { DataTable } from '../../components/DataTable';
 import { useListState } from '../../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
-import { WorkspaceTabs, WorkspaceError } from '../../components/WorkspacePrimitives';
+import { WorkspaceTabs, WorkspaceError, FilterChip, EmptyState } from '../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
 import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { View, ScrollView, StyleSheet, Platform, Pressable, DeviceEventEmitter } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, Typography } from '../../constants/theme';
 import { useToast } from '../../utils/ToastContext';
 import { useConfirm } from '../../utils/ConfirmContext';
 import { api, Warehouse, InventoryEntry, ConsolidatedInventory, Product, DeadStockItem } from '../../utils/api';
-import { useAuth } from '../../utils/auth';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
@@ -23,8 +21,8 @@ import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { createStyles } from '../../features/inventories/inventoryStyles';
 import { toTitleCase, formatVendorDisplay } from '../../features/inventories/inventoryFormat';
 import { groupInventoryItems } from '../../features/inventories/groupInventoryItems';
-import StockDisplay from '../../features/inventories/components/StockDisplay';
 import InventoryRow from '../../features/inventories/components/InventoryRow';
+import StockMobileCard from '../../features/inventories/components/StockMobileCard';
 import TransfersTab from '../../features/inventories/components/TransfersTab';
 import WarehousesTab from '../../features/inventories/components/WarehousesTab';
 import LedgerTab from '../../features/inventories/components/LedgerTab';
@@ -35,7 +33,6 @@ export default function InventoriesScreen() {
   const { colors } = useTheme();
   const { showToast } = useToast();
   const { confirm } = useConfirm();
-  const { user } = useAuth();
   const perm = usePermission();
   const styles = useStyles(createStyles);
 
@@ -103,7 +100,6 @@ export default function InventoriesScreen() {
 
   // Selector Dropdowns visibility
   const [showWarehouseFilterDropdown, setShowWarehouseFilterDropdown] = useState(false);
-  const [showStockActionsDropdown, setShowStockActionsDropdown] = useState(false);
 
   // Visual Mode and Filters
   const [selectedVendorId, setSelectedVendorId] = useState('all');
@@ -115,7 +111,6 @@ export default function InventoriesScreen() {
   const [deadStockPage, setDeadStockPage] = useState(1);
   const [deadStockHasMore, setDeadStockHasMore] = useState(false);
   const [deadStockLoadingMore, setDeadStockLoadingMore] = useState(false);
-  const [showTransfers, setShowTransfers] = useState(false);
   const [transfers, setTransfers] = useState<any[]>([]);
   const [transferPage, setTransferPage] = useState(1);
   const [transferHasMore, setTransferHasMore] = useState(false);
@@ -434,7 +429,7 @@ export default function InventoriesScreen() {
         </View>
 
         {/* Controls Action & Filter Bar */}
-        <View style={{ zIndex: 1100, position: 'relative', marginTop: Spacing.compact, paddingHorizontal: Spacing.lg }}>
+        <View style={styles.controlsWrap}>
           {(showWarehouseFilterDropdown || showVendorFilterDropdown) && (
             <Pressable
               style={[
@@ -455,75 +450,45 @@ export default function InventoriesScreen() {
             <>
               <PendingWritesBanner />
             <ListToolbar
-              containerStyle={{ paddingHorizontal: 0 }}
+              containerStyle={styles.toolbarInset}
               searchPlaceholder="Search items..."
               itemCount={processedItems ? processedItems.length : 0}
               searchValue={search}
               onSearchChange={setSearch}
               renderFilters={() => (
-                <View style={{ flexDirection: 'row', gap: Spacing.snug, flexWrap: 'wrap', alignItems: 'center' }}>
-                  {/* View Toggles */}
-                  <View style={{ flexDirection: 'row', gap: Spacing.sm }}>
-                    <TouchableOpacity
-                      style={{
-                        paddingHorizontal: Spacing.compact,
-                        height: 40,
-                        borderRadius: Radius.md,
-                        backgroundColor: (!showZero && !showDeadStock) ? colors.success + '15' : colors.bg.card,
-                        borderWidth: 1,
-                        borderColor: (!showZero && !showDeadStock) ? colors.success + '40' : colors.border,
-                        justifyContent: 'center',
-                        alignItems: 'center'
-                      }}
+                <View style={styles.filterRow}>
+                  <View style={styles.chipGroup}>
+                    <FilterChip
+                      label="In-Stock"
+                      selected={!showZero && !showDeadStock}
+                      accessibilityLabel="Show in-stock items"
                       onPress={() => {
                         setShowZero(false);
                         setShowDeadStock(false);
                       }}
-                    >
-                      <Text style={{ ...Typography.bodySm, fontWeight: (!showZero && !showDeadStock) ? '700' : '600', color: (!showZero && !showDeadStock) ? colors.success : colors.text.secondary }}>In-Stock</Text>
-                    </TouchableOpacity>
-
-                    <TouchableOpacity
-                      style={{
-                        paddingHorizontal: Spacing.compact,
-                        height: 40,
-                        borderRadius: Radius.md,
-                        backgroundColor: showZero ? colors.warning + '15' : colors.bg.card,
-                        borderWidth: 1,
-                        borderColor: showZero ? colors.warning + '40' : colors.border,
-                        justifyContent: 'center',
-                        alignItems: 'center'
-                      }}
+                    />
+                    <FilterChip
+                      label="Zero Stock"
+                      selected={showZero}
+                      accessibilityLabel="Show zero-stock items"
                       onPress={() => {
                         setShowZero(true);
                         setShowDeadStock(false);
                       }}
-                    >
-                      <Text style={{ ...Typography.bodySm, fontWeight: showZero ? '700' : '600', color: showZero ? colors.warning : colors.text.secondary }}>Zero Stock</Text>
-                    </TouchableOpacity>
-
-                    <TouchableOpacity
-                      style={{
-                        paddingHorizontal: Spacing.compact,
-                        height: 40,
-                        borderRadius: Radius.md,
-                        backgroundColor: showDeadStock ? colors.danger + '15' : colors.bg.card,
-                        borderWidth: 1,
-                        borderColor: showDeadStock ? colors.danger + '40' : colors.border,
-                        justifyContent: 'center',
-                        alignItems: 'center'
-                      }}
+                    />
+                    <FilterChip
+                      label="Dead Stock"
+                      selected={showDeadStock}
+                      accessibilityLabel="Show dead-stock items"
                       onPress={() => {
                         setShowDeadStock(true);
                         setShowZero(false);
                       }}
-                    >
-                      <Text style={{ ...Typography.bodySm, fontWeight: showDeadStock ? '700' : '600', color: showDeadStock ? colors.danger : colors.text.secondary }}>Dead Stock</Text>
-                    </TouchableOpacity>
+                    />
                   </View>
 
                   {/* Vendor Filter Button */}
-                  <View style={{ position: 'relative', zIndex: showVendorFilterDropdown ? 1000 : 1 }}>
+                  <View style={[styles.dropdownAnchor, { zIndex: showVendorFilterDropdown ? 1000 : 1 }]}>
                     <TouchableOpacity
                       style={styles.filterDropdownButton}
                       onPress={() => {
@@ -540,7 +505,7 @@ export default function InventoriesScreen() {
 
                     {showVendorFilterDropdown && (
                       <View style={[styles.vendorDropdownPanel, { top: 42, right: 0 }]}>
-                        <ScrollView nestedScrollEnabled style={{ maxHeight: 250 }}>
+                        <ScrollView nestedScrollEnabled style={styles.dropdownScroll}>
                           <TouchableOpacity
                             style={[styles.filterDropdownItem, selectedVendorId === 'all' && styles.filterDropdownItemActive]}
                             onPress={() => {
@@ -565,7 +530,7 @@ export default function InventoriesScreen() {
                               <Text style={[styles.filterDropdownItemText, selectedVendorId === v._id && { fontWeight: '600', color: colors.primary }]}>
                                 {toTitleCase(v.displayName || v.name)}
                               </Text>
-                              {v.company ? <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>{v.company}</Text> : null}
+                              {v.company ? <Text style={styles.dropdownOptionMeta}>{v.company}</Text> : null}
                             </TouchableOpacity>
                           ))}
                         </ScrollView>
@@ -574,7 +539,7 @@ export default function InventoriesScreen() {
                   </View>
 
                   {/* Warehouse Filter Button */}
-                  <View style={{ position: 'relative', zIndex: showWarehouseFilterDropdown ? 1000 : 1 }}>
+                  <View style={[styles.dropdownAnchor, { zIndex: showWarehouseFilterDropdown ? 1000 : 1 }]}>
                     <TouchableOpacity
                       style={styles.filterDropdownButton}
                       onPress={() => {
@@ -591,7 +556,7 @@ export default function InventoriesScreen() {
 
                     {showWarehouseFilterDropdown && (
                       <View style={[styles.filterDropdownPanel, { top: 42, right: 0 }]}>
-                        <ScrollView nestedScrollEnabled style={{ maxHeight: 250 }}>
+                        <ScrollView nestedScrollEnabled style={styles.dropdownScroll}>
                           <TouchableOpacity
                             style={[styles.filterDropdownItem, selectedWarehouseId === 'all' && styles.filterDropdownItemActive]}
                             onPress={() => {
@@ -605,7 +570,7 @@ export default function InventoriesScreen() {
                           </TouchableOpacity>
 
                           {warehouses.map(w => (
-                            <View key={w._id} style={{ flexDirection: 'row', alignItems: 'center' }}>
+                            <View key={w._id} style={styles.dropdownOptionRow}>
                               <TouchableOpacity
                                 style={[styles.filterDropdownItem, { flex: 1, borderBottomWidth: 0 }, selectedWarehouseId === w._id && styles.filterDropdownItemActive]}
                                 onPress={() => {
@@ -616,7 +581,7 @@ export default function InventoriesScreen() {
                                 <Text style={[styles.filterDropdownItemText, selectedWarehouseId === w._id && { fontWeight: '600', color: colors.primary }]}>
                                   {w.name}
                                 </Text>
-                                <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>{w.city}, {w.state}</Text>
+                                <Text style={styles.dropdownOptionMeta}>{w.city}, {w.state}</Text>
                               </TouchableOpacity>
                             </View>
                           ))}
@@ -642,36 +607,36 @@ export default function InventoriesScreen() {
 
           {activeTab === 'transfers' && (
             <View style={[styles.controlsBar, { justifyContent: 'space-between', paddingHorizontal: 0 }]}>
-              <View style={{ flex: 1 }} />
+              <View style={styles.flexSpacer} />
               {perm.can('inventory:edit') && (
-                <WorkspaceButton label="Request Transfer" icon="add-circle" onPress={() => setAddTransferVisible(true)} style={{ alignSelf: 'center', marginVertical: Spacing.md, width: 200, marginTop: 0 }} />
+                <WorkspaceButton label="Request Transfer" icon="add-circle" onPress={() => setAddTransferVisible(true)} style={styles.tabActionBtn} />
               )}
             </View>
           )}
           
           {activeTab === 'warehouses' && (
             <View style={[styles.controlsBar, { justifyContent: 'space-between', paddingHorizontal: 0 }]}>
-              <View style={{ flex: 1 }} />
+              <View style={styles.flexSpacer} />
               {perm.can('inventory:edit') && (
                 <WorkspaceButton label="Add Warehouse" icon="add-circle" onPress={() => {
                     setEditingWarehouse(null);
                     setAddWarehouseVisible(true);
-                  }} style={{ alignSelf: 'center', marginVertical: Spacing.md, width: 200, marginTop: 0 }} />
+                  }} style={styles.tabActionBtn} />
               )}
             </View>
           )}
 
           {activeTab === 'ledger' && (
             <View style={[styles.controlsBar, { justifyContent: 'space-between', paddingHorizontal: 0 }]}>
-              <View style={{ flex: 1 }}>
-                <Text style={{ ...Typography.bodySm, color: colors.text.muted }}>Click Ledger button on any stock item to view its history here.</Text>
+              <View style={styles.flexSpacer}>
+                <Text style={styles.hintText}>Click Ledger button on any stock item to view its history here.</Text>
               </View>
             </View>
           )}
         </View>
 
         {/* Inventory List / Table */}
-        <View style={{ flex: 1, paddingHorizontal: Spacing.lg, paddingBottom: Spacing.lg }}>
+        <View style={styles.listContainer}>
           {activeTab === 'transfers' ? (
             <TransfersTab
               transfers={transfers}
@@ -691,7 +656,7 @@ export default function InventoriesScreen() {
             />
           ) : activeTab === 'stock' && showDeadStock ? (
             // --- DEAD STOCK REPORT VIEW ---
-            <View style={{ flex: 1, marginTop: Spacing.md }}>
+            <View style={styles.tableSection}>
               {deadStockError ? <WorkspaceError message={deadStockError} onRetry={loadData} /> : null}
               <DataTable 
                 data={deadStockItems} 
@@ -711,7 +676,7 @@ export default function InventoriesScreen() {
                     render: (item: any) => (
                       <View>
                         <Text style={[styles.tableCell, { fontWeight: '600' }]}>{item.productName}</Text>
-                        <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>SKU: {item.productSku} · Size: {item.size}</Text>
+                        <Text style={styles.deadStockSku}>SKU: {item.productSku} · Size: {item.size}</Text>
                       </View>
                     )
                   },
@@ -754,33 +719,34 @@ export default function InventoriesScreen() {
               />
 
                   {!deadStockError && deadStockItems.length === 0 ? (
-                    <View style={{ padding: Spacing.xl, alignItems: 'center' }}>
-                      <Ionicons name="checkmark-circle-outline" size={36} color={colors.success} />
-                      <Text style={{ ...Typography.bodySm, marginTop: Spacing.sm, color: colors.text.muted }}>All products have active stock movement!</Text>
-                    </View>
+                    <EmptyState
+                      icon="checkmark-circle-outline"
+                      title="No dead stock"
+                      message="All products have active stock movement."
+                    />
                   ) : (
-                    <View style={[styles.tableBodyRow, { backgroundColor: colors.danger + '0d', borderTopWidth: 2, borderTopColor: colors.danger }]}>
-                      <View style={[styles.tableCellContainer, { flex: 2.5 }]}>
-                        <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.danger }}>Total dead stock</Text>
+                    <View style={[styles.tableBodyRow, styles.deadStockSummaryRow]}>
+                      <View style={[styles.tableCellContainer, styles.cellProduct]}>
+                        <Text style={styles.deadStockSummaryText}>Total dead stock</Text>
                       </View>
-                      <View style={[styles.tableCellContainer, { flex: 1.8 }]} />
-                      <View style={[styles.tableCellContainer, { flex: 1.2 }]}>
-                        <Text style={[styles.tableCell, { textAlign: 'right', fontWeight: '600', color: colors.danger }]}>
+                      <View style={[styles.tableCellContainer, styles.cellVendors]} />
+                      <View style={[styles.tableCellContainer, styles.cellTotal]}>
+                        <Text style={styles.deadStockSummaryValue}>
                           {deadStockItems.reduce((s, a) => s + a.qtyBoxes, 0)}
                         </Text>
                       </View>
-                      <View style={[styles.tableCellContainer, { flex: 1.5 }]}>
-                        <Text style={[styles.tableCell, { textAlign: 'right', fontWeight: '600', color: colors.danger }]}>
+                      <View style={[styles.tableCellContainer, styles.deadStockValueCell]}>
+                        <Text style={styles.deadStockSummaryValue}>
                           ₹{formatNumber(deadStockItems.reduce((s, a) => s + a.stockValue, 0))}
                         </Text>
                       </View>
-                      <View style={[styles.tableCellContainer, { flex: 1.2, borderRightWidth: 0 }]} />
+                      <View style={[styles.tableCellContainer, styles.deadStockTailCell]} />
                     </View>
                   )}
             </View>
           ) : activeTab === 'stock' && selectedWarehouseId === 'all' ? (
             // --- CONSOLIDATED VIEW TABLE ---
-            <View style={{ flex: 1, marginTop: Spacing.md }}>
+            <View style={styles.tableSection}>
               {loadError ? <WorkspaceError message={loadError} onRetry={loadData} /> : null}
               <DataTable 
                 data={processedItems} 
@@ -803,34 +769,16 @@ export default function InventoriesScreen() {
                   </View>
                 )}
                 renderMobileCard={(item: any) => (
-                  <View style={{ gap: Spacing.sm }}>
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, flex: 1 }} numberOfLines={1}>
-                        {getDisplayName(item)}
-                      </Text>
-                      <StockDisplay qtyBoxes={item.totalBoxes} />
-                    </View>
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <Text style={{ ...Typography.caption, color: colors.text.muted }}>
-                        {item.productType} • {formatVendorDisplay(item.vendorName)}
-                      </Text>
-                      <Text style={{ ...Typography.caption, color: colors.text.muted }}>
-                        {item.warehouses.length} Godown(s)
-                      </Text>
-                    </View>
-                    <View style={{ flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.xs }}>
-                       {perm.can('inventory:edit') && (
-                         <TouchableOpacity onPress={() => { setAddStockInitialProductId(item.productId); setAddStockVisible(true); }} style={{ backgroundColor: colors.primary+'10', padding: Spacing.tight, borderRadius: Radius.sm }}>
-                           <Text style={{ ...Typography.eyebrow, color: colors.primary, fontWeight: '600' }}>+ Add Stock</Text>
-                         </TouchableOpacity>
-                       )}
-                       {perm.can('inventory:viewValue') && (
-                         <TouchableOpacity onPress={() => { setSelectedLedgerProduct({ id: item.productId, name: getDisplayName(item) }); setLedgerVisible(true); }} style={{ backgroundColor: colors.bg.secondary, padding: Spacing.tight, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border }}>
-                           <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, fontWeight: '600' }}>Ledger</Text>
-                         </TouchableOpacity>
-                       )}
-                    </View>
-                  </View>
+                  <StockMobileCard
+                    item={item}
+                    styles={styles}
+                    canEdit={perm.can('inventory:edit')}
+                    canViewValue={perm.can('inventory:viewValue')}
+                    onAddStock={(productId: string) => { setAddStockInitialProductId(productId); setAddStockVisible(true); }}
+                    onShowLedger={(product: { id: string; name: string }) => { setSelectedLedgerProduct(product); setLedgerVisible(true); }}
+                    getDisplayName={getDisplayName}
+                    formatVendorDisplay={formatVendorDisplay}
+                  />
                 )}
                 renderTableRow={(item: any) => (
                   <InventoryRow
@@ -856,7 +804,7 @@ export default function InventoriesScreen() {
             </View>
           ) : (
             // --- SINGLE GODOWN FILTERED TABLE ---
-            <View style={{ flex: 1, marginTop: Spacing.md }}>
+            <View style={styles.tableSection}>
               {loadError ? <WorkspaceError message={loadError} onRetry={loadData} /> : null}
               <DataTable 
                 data={processedItems} 
@@ -879,34 +827,16 @@ export default function InventoriesScreen() {
                   </View>
                 )}
                 renderMobileCard={(item: any) => (
-                  <View style={{ gap: Spacing.sm }}>
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, flex: 1 }} numberOfLines={1}>
-                        {getDisplayName(item)}
-                      </Text>
-                      <StockDisplay qtyBoxes={item.totalBoxes} />
-                    </View>
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <Text style={{ ...Typography.caption, color: colors.text.muted }}>
-                        {item.productType} • {formatVendorDisplay(item.vendorName)}
-                      </Text>
-                      <Text style={{ ...Typography.caption, color: colors.text.muted }}>
-                        {item.warehouses.length} Godown(s)
-                      </Text>
-                    </View>
-                    <View style={{ flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.xs }}>
-                       {perm.can('inventory:edit') && (
-                         <TouchableOpacity onPress={() => { setAddStockInitialProductId(item.productId); setAddStockVisible(true); }} style={{ backgroundColor: colors.primary+'10', padding: Spacing.tight, borderRadius: Radius.sm }}>
-                           <Text style={{ ...Typography.eyebrow, color: colors.primary, fontWeight: '600' }}>+ Add Stock</Text>
-                         </TouchableOpacity>
-                       )}
-                       {perm.can('inventory:viewValue') && (
-                         <TouchableOpacity onPress={() => { setSelectedLedgerProduct({ id: item.productId, name: getDisplayName(item) }); setLedgerVisible(true); }} style={{ backgroundColor: colors.bg.secondary, padding: Spacing.tight, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border }}>
-                           <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, fontWeight: '600' }}>Ledger</Text>
-                         </TouchableOpacity>
-                       )}
-                    </View>
-                  </View>
+                  <StockMobileCard
+                    item={item}
+                    styles={styles}
+                    canEdit={perm.can('inventory:edit')}
+                    canViewValue={perm.can('inventory:viewValue')}
+                    onAddStock={(productId: string) => { setAddStockInitialProductId(productId); setAddStockVisible(true); }}
+                    onShowLedger={(product: { id: string; name: string }) => { setSelectedLedgerProduct(product); setLedgerVisible(true); }}
+                    getDisplayName={getDisplayName}
+                    formatVendorDisplay={formatVendorDisplay}
+                  />
                 )}
                 renderTableRow={(item: any) => (
                     <InventoryRow
