@@ -100,12 +100,12 @@ test('heavy workspaces load on demand and show the shared route skeleton', () =>
   };
   for (const [route, screen] of Object.entries(routes)) {
     const source = read('app/' + route + '.tsx');
-    assert.match(source, new RegExp("lazy\\(\\(\\) => import\\('\\.\\./screens/" + screen + "'\\)\\)"));
-    assert.match(source, /<Suspense fallback={<RouteLoadingSkeleton \/>}>/);
+    assert.ok(source.includes("lazy(() => import('../screens/" + screen + "'))"), route + ' must use a dynamic screen import');
+    assert.ok(source.includes('<Suspense fallback={<RouteLoadingSkeleton />}>'), route + ' must show the shared skeleton while loading');
   }
   const loading = read('components/RouteLoadingSkeleton.tsx');
-  assert.match(loading, /<TableSkeleton rows={5} columns={4}/);
-  assert.match(loading, /accessibilityLabel="Loading workspace"/);
+  assert.ok(loading.includes('<TableSkeleton rows={5} columns={4} />'));
+  assert.ok(loading.includes('accessibilityLabel="Loading workspace"'));
   assert.doesNotMatch(read('app/index.tsx'), /RouteLoadingSkeleton|React\.lazy/);
   assert.doesNotMatch(read('app/login.tsx'), /RouteLoadingSkeleton|React\.lazy/);
 });
