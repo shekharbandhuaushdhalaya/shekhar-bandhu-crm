@@ -97,7 +97,8 @@ try {
       'tests/workspaceWritePaths.test.cjs',
       'tests/accountsCockpit.test.cjs',
       'tests/lintGate.test.cjs',
-      'tests/relativeImportResolution.test.cjs'
+      'tests/relativeImportResolution.test.cjs',
+      'tests/permissionKeys.test.cjs'
     ]);
   }
 } finally {

@@ -6,6 +6,7 @@ import { AppText as Text } from '../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { PageHeader } from '../../components/PageHeader';
 import { usePermission } from '../../utils/permissions';
+import type { Permission } from '../../utils/permissionKeys';
 import { api } from '../../utils/api';
 import { AppModal } from '../../components/AppModal';
 import { AppTextInput } from '../../components/AppTextInput';
@@ -19,7 +20,7 @@ type Queue = {
   title: string;
   description: string;
   route: string;
-  permission: string;
+  permission: Permission;
   icon: keyof typeof Ionicons.glyphMap;
   group: string;
   countKey?: string;

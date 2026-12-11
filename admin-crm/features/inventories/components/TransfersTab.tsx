@@ -1,3 +1,4 @@
+import type { Permission } from '../../../utils/permissionKeys';
 import React from 'react';
 import { View, Platform } from 'react-native';
 import { AppText as Text } from '../../../components/AppText';
@@ -25,7 +26,7 @@ interface Props {
   handleReceiveTransfer: (id: string) => void;
   handleCancelTransfer: (id: string) => void;
   setAddTransferVisible: (visible: boolean) => void;
-  perm: { can: (permission: string) => boolean };
+  perm: { can: (permission: Permission) => boolean };
 }
 
 export default function TransfersTab({

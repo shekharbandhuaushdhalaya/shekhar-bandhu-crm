@@ -6,13 +6,14 @@
  */
 import { MANUFACTURING_TABS } from './manufacturingTabs';
 import type { WorkspaceProfile } from '../utils/workspaceProfile';
+import type { Permission } from '../utils/permissionKeys';
 
 export interface RouteMetadata {
   path: string;
   title: string;
   icon: string;
   activeIcon?: string;
-  permission?: string;
+  permission?: Permission;
   navigationGroup?: string;
   /** Query parameters to open this entry with (e.g. a workspace tab). */
   params?: Record<string, string>;
@@ -72,7 +73,7 @@ export const APP_ROUTES: RouteMetadata[] = [
   { path: '/stockmovements', title: 'Stock Movements', icon: 'swap-horizontal-outline', activeIcon: 'swap-horizontal', permission: 'stockmovement:view', navigationGroup: 'inventory', profiles: ['accounts'] },
   // Canonical page entry is shown once under Inventory Operations; its own tab bar handles Manufacturing navigation.
   { path: '/manufacturing', title: 'Manufacturing & BMR', icon: 'hammer-outline', activeIcon: 'hammer', permission: 'manufacturing:view', navigationGroup: 'inventory' },
-  ...MANUFACTURING_TABS.map(tab => ({
+  ...MANUFACTURING_TABS.map((tab): RouteMetadata => ({
     path: '/manufacturing',
     title: tab.label,
     icon: tab.icon,

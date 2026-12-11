@@ -12,6 +12,7 @@ import { APP_NAV_GROUPS } from '../constants/routes';
 import { isRouteAllowedForProfile } from '../utils/workspaceProfile';
 import { useWorkspaceProfile } from '../utils/useWorkspaceProfile';
 import { parseManufacturingTab } from '../constants/manufacturingTabs';
+import type { Permission } from '../utils/permissionKeys';
 
 export const SIDEBAR_WIDTH = 264;
 
@@ -55,7 +56,7 @@ const initialsOf = (name?: string) =>
     .map((part) => part[0]?.toUpperCase() || '')
     .join('');
 
-const QUICK_ACTIONS: { label: string; icon: keyof typeof Ionicons.glyphMap; route: string; permissions: string[] }[] = [
+const QUICK_ACTIONS: { label: string; icon: keyof typeof Ionicons.glyphMap; route: string; permissions: Permission[] }[] = [
   { label: 'New sale', icon: 'add-circle-outline', route: 'sales-workspace', permissions: ['invoice:create', 'order:create'] },
   { label: 'Add customer', icon: 'person-add-outline', route: 'parties/customers', permissions: ['customer:create'] },
   { label: 'Add product', icon: 'cube-outline', route: 'products', permissions: ['product:create'] },

@@ -1,3 +1,4 @@
+import type { Permission } from '../../../utils/permissionKeys';
 import React from 'react';
 import { View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -15,7 +16,7 @@ interface Props {
   onRefresh: () => void;
   setEditingWarehouse: (warehouse: any) => void;
   setAddWarehouseVisible: (visible: boolean) => void;
-  perm: { can: (permission: string) => boolean };
+  perm: { can: (permission: Permission) => boolean };
 }
 
 export default function WarehousesTab({
