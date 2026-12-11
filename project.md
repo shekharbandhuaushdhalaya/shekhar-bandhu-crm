@@ -229,3 +229,11 @@ The checked-in font files are Inter 500/600/700, Manrope 500/600/700, and Noto S
 - Batched product metadata and finalized/posted challan history reads across all requested fulfillment lines rather than repeating one product lookup and one history query per line.
 - Reused product records and precomputed physical/billable/free fulfillment totals by product while preserving the existing line-level stock-lot selection, FEFO and billing allocation behaviour.
 - Warehouse lot reads, market-release checks and all fulfillment writes remain unchanged. Added query-count and aggregation regression tests.
+
+## Premium performance and efficiency — BMR pharmacopoeia verification read batching — 2026-12-11
+
+- Pre-execution BMR approval now bulk-loads the pharmacopoeia monographs matching all batch raw materials in one query rather than issuing one findOne() per material.
+- Exact case-insensitive Ayurvedic and botanical name matching remains; blank material names still skip lookup, and returned entries are mapped to each material before evaluating unverified citations.
+- The existing unverified citation response, explicit acknowledgement requirement, approver identity/timestamp, batch save and event emission are unchanged.
+- Added unit coverage for query count, per-material matching, empty-name handling and escaped regex metacharacters. No writes or approval controls were changed.
+- Increased only the MongoDB memory-server teardown timeout in customerPortalAuth.test.js to 30 seconds after the latest backend shard showed all 456 tests passing but teardown exceeded Jest's default five-second hook limit.
