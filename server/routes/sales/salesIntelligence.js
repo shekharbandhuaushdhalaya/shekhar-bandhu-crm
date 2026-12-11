@@ -45,15 +45,15 @@ router.get('/customers/:id/360', authorize('customer:view'), async (req,res) => 
   try {
     const customer = await Customer.findById(req.params.id).lean();
     if (!customer) return res.status(404).json({code:'CUSTOMER_NOT_FOUND',error:'Customer not found'});
-    const [orders, challans, invoices, payments, visits, promises] = await Promise.all([
+    const [orders, challans, invoices, payments, visits, promises, openInvoices] = await Promise.all([
       Order.find({customerId:customer._id}).sort({createdAt:-1}).limit(20).lean(),
       Challan.find({partyName:customer.name}).sort({createdAt:-1}).limit(20).lean(),
       Invoice.find({type:'sale',$or:[{customerId:customer._id},{customerName:customer.name}]}).sort({date:-1}).limit(20).lean(),
       Payment.find({type:'receive',$or:[{partyId:customer._id},{partyName:customer.name}]}).sort({date:-1,createdAt:-1}).limit(20).lean(),
       MrVisit.find({$or:[{customerId:customer._id},{doctorName:customer.name}]}).sort({date:-1}).limit(20).lean(),
-      PaymentPromise.find({customerId:customer._id}).sort({promisedDate:-1}).limit(20).lean()
+      PaymentPromise.find({customerId:customer._id}).sort({promisedDate:-1}).limit(20).lean(),
+      outstanding(customer._id)
     ]);
-    const openInvoices = await outstanding(customer._id);
     const monthStart = new Date(); monthStart.setDate(1); monthStart.setHours(0,0,0,0);
     const monthSales = money(invoices.filter(i=>new Date(i.date||i.createdAt)>=monthStart).reduce((s,i)=>s+Number(i.amount||i.nettTotal||0),0));
     const latest = [
