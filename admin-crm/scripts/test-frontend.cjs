@@ -98,7 +98,8 @@ try {
       'tests/accountsCockpit.test.cjs',
       'tests/lintGate.test.cjs',
       'tests/relativeImportResolution.test.cjs',
-      'tests/permissionKeys.test.cjs'
+      'tests/permissionKeys.test.cjs',
+      'tests/anyRatchet.test.cjs'
     ]);
   }
 } finally {

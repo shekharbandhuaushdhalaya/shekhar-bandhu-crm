@@ -46,8 +46,12 @@ const RULES = {
   },
   'alert-alert': { message: 'Use useConfirm for confirmations and useToast for messages instead of Alert.alert.', count: t => (t.match(/\bAlert\.alert\(/g) || []).length },
   'screen-too-long': {
-    message: 'Split the screen into sections/components; a screen over 1000 lines cannot be reviewed or modernised safely.',
-    count: t => (t.split('\n').length > 1000 ? 1 : 0),
+    message: 'Split the screen into sections/components: 600 lines is the ceiling, 1000 is urgent. Two points means over 1000.',
+    count: t => {
+      const lines = t.split('\n').length;
+      if (lines > 1000) return 2;
+      return lines > 600 ? 1 : 0;
+    },
   },
   'unlabelled-icon-control': {
     message: 'Give icon-only controls an accessibilityLabel (AppModal already labels its close control).',
