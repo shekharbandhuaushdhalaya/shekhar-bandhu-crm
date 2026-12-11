@@ -27,6 +27,10 @@ describe('batch cancellation material read batching', () => {
     expect(result.get('lot-1').save).toBe(document.save);
   });
 
+  test('normalizes populated raw-material entry references', () => {
+    expect(consumedEntryIds([{ rawMaterialEntryId: { _id: 'lot-populated' } }])).toEqual(['lot-populated']);
+  });
+
   test('skips the query when the batch has no consumed lot references', async () => {
     const RawMaterialEntry = { find: jest.fn() };
     expect(await loadRawMaterialEntryDocumentsById([], RawMaterialEntry)).toEqual(new Map());
