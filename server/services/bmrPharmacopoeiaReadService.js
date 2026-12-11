@@ -1,4 +1,7 @@
-const escapeRegex = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const REGEX_META_CHARACTERS = '.*+?^${}()|[]\\';
+const escapeRegex = value => value.split('').map(character =>
+  REGEX_META_CHARACTERS.includes(character) ? '\\' + character : character
+).join('');
 
 function buildNameMatchers(rawMaterials = []) {
   const matchers = new Map();
