@@ -317,3 +317,11 @@ The checked-in font files are Inter 500/600/700, Manrope 500/600/700, and Noto S
 - Kept warehouse filtering, quantity/reservation arithmetic, legacy unpaginated arrays, simple mode, and enriched paginated response contracts unchanged.
 - Started the page query and filtered count query concurrently; added tests for page-scoped aggregation and no-row query suppression.
 - Documented the optimisation in `docs/PERFORMANCE_ROADMAP.md`; awaiting exact-head CI verification.
+
+
+### Manufacturing — QC retest CAPA read batching — 2026-12-11
+
+- Replaced per-failed-test `DeviationCapa.findById()` reads in both the preflight and transaction-revalidation stages of `PATCH /api/batch-productions/:id/qc-tests` with one deduplicated, selected-field bulk read per stage.
+- The transactional recheck remains session-bound and is performed against the current batch QC history, so concurrent changes are still revalidated before any QC history write.
+- Missing CAPA links, missing CAPA records and non-closed CAPAs retain their existing rejection codes/messages; a failed retest cannot proceed unless every latest failed result has a linked closed CAPA.
+- Added focused service tests for deduplication, selected fields, session binding and empty input. No schema, API response, QC approval, CAPA lifecycle or audit behaviour changed.
