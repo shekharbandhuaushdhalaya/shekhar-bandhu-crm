@@ -1,0 +1,264 @@
+# Code and UI analysis (December 2026)
+
+Measured against the current `project/production-readiness` tree. Every number below came from the
+repository itself: `admin-crm/scripts/ui-conformance.cjs`, `tests/apiTypingRatchet.test.cjs`,
+`server/server.js` route mounts, and greps over `admin-crm/app`, `admin-crm/utils/api` and
+`server/routes`.
+
+## 1. What is already aligned
+
+Keep these. They are the reason the gaps below are fixable at all.
+
+| Area | Evidence |
+|---|---|
+| Client to server paths | 100 mounted API bases; every path the client calls is mounted. Zero dead client calls. |
+| UI conformance | 14 of 16 rules at zero: no raw `<Modal>`, no raw `TextInput`, no hand-built labels, no `alert()` or `Alert.alert`, no direct `fetch`, no hard-coded colour outside print and vendor chrome, no stray `console.log`, no unlabelled icon control, no hand-built tabs, badges or add buttons. |
+| Server validation | 83 of 101 route files carry a zod schema. |
+| Server authorisation | Every non-public router sits behind `authenticateJWT`; public routers are tenant-scoped and signed. |
+| Server tests | 270 suites; 1416 tests pass, 38 are blocked by the harness problem in 2.10. |
+| Design tokens | Warm neutral canvas `#FAF9F7`, one accent `#A33D2E`, Manrope/Inter, tabular numerals, single shadow vocabulary, `Motion` 160/240ms. |
+| Money on screen | No ad-hoc `toLocale*` calls; `invoiceMath` and `invoiceLineModel` are shared and tested. |
+
+## 2. Missing or misaligned code, worst first
+
+### 2.1 Fifty-nine components are registered as screens
+
+`app/` holds 59 files that are components, not screens: 12 in `app/manufacturing/modals/`, 8 in
+`app/products/modals/`, 7 in `app/medicalreps/tabs/`, 6 each in `app/inventories/{modals,components}/`,
+plus domain modals under `app/parties`, `app/invoices`, `app/quotations`.
+
+expo-router turns every file under `app/` into a route, so `/inventories/modals/AdjustStockModal` is a
+real URL that renders a modal with no shell, no provider and no permission gate. Deep links and
+back-navigation reach states that were never designed to be pages.
+
+Fix: move them to `components/<domain>/`. It is mechanical, changes no import semantics if paths are
+rewritten, and it lets the conformance rule `root-level-domain-screen` keep measuring real screens.
+
+### 2.2 The most important write path has no HTTP test
+
+No test file references `/api/invoices`. Every sibling write path has one: `/api/payments` (8 files),
+`/api/purchase-orders` (11), `/api/sales-returns` (4), `/api/inventory-entries` (4), `/api/orders` (3),
+`/api/customers` (3), `/api/challans` (1), `/api/dispatches` (2).
+
+That single route decrements stock, writes the ledger, computes GST and can finalise an invoice. It is
+the highest-consequence untested code in the repository.
+
+Also without an HTTP-level test: `/api/parties`, `/api/logistics`, `/api/general-expenses`,
+`/api/eway-bills`, `/api/debit-notes`, `/api/tds`, `/api/samples`, `/api/campaigns`,
+`/api/loyalty-schemes`, `/api/recurring-invoices`, `/api/sales-intelligence`,
+`/api/sample-conversions`, `/api/mr-governance`, `/api/analytics/custom-reports`,
+`/api/analytics/digests`, `/api/whatsapp-campaigns`, `/api/drip-campaigns`, `/api/social`,
+`/api/tally`, `/api/drug-licenses`, `/api/manufacturing-units`, `/api/contacts`, `/api/trace`.
+
+### 2.3 Thirty-four mounted endpoints the admin client never names
+
+Every path the client calls exists. The reverse does not hold: 34 of the 100 mounted bases are never
+named in `admin-crm`. That is a review queue, not a delete list — four different situations look
+identical from the mount table:
+
+| Group | Endpoints | Status |
+|---|---|---|
+| Other clients | `/portal`, `/portal/auth`, `/public/products`, `/public/orders`, `/public/queries`, `/orders/public`, `/logistics`, `/docs` | Correct. Customer portal, storefront, public verification, Swagger. |
+| Machine-facing | `/system/idempotency-reconciliation`, `/workspace/reminder-deliveries`, `/finance/export/tally` | Correct. Cron and export jobs have no screen. |
+| Reached indirectly | `/manufacturing/coa` | The client gets `coaData` inside the batch payload; `CoAModal` never calls the route. Verified. |
+| Unresolved | `/stocktakes`, `/debit-notes`, `/general-expenses`, `/eway-bills`, `/production-plans`, `/loyalty-schemes`, `/recurring-invoices`, `/mr-incentives`, `/analytics/custom-reports`, `/analytics/digests`, `/tally`, `/finance/reports`, `/inventory/compliance`, `/manufacturing/line-clearances`, `/manufacturing/quality-audits`, `/manufacturing/training-records`, `/manufacturing/batch-trace`, `/retention-samples`, `/drug-licenses`, `/whatsapp-campaigns`, `/drip-campaigns`, `/sample-conversions` | Needs a decision per row: build the screen, document the indirect path like CoA, or delete the route. |
+
+A route with no reachable screen is still cost: migrations, tenant scoping, tests, audit logging and
+permission entries for a feature nobody can open.
+
+### 2.4 Two thirds of the API surface is untyped
+
+204 of ~343 exported API functions return `Promise<any>` (60%). The ratchet test holds the line at 204,
+so the debt cannot grow but is not being repaid. Around it: 955 `: any` annotations in
+`app/`, `utils/`, `components/`, and 271 `catch (e: any)` handlers that discard the error shape.
+
+Type one domain per change (start with `sales.ts`, 40 functions), lower the ratchet, repeat.
+
+### 2.5 The two invoice forms duplicate their header
+
+`app/invoices/sale/modals/AddInvoiceModal.tsx` (1034 lines) and the purchase twin (1121 lines) share
+19% of their text but 15 of 27 state fields: `date`, `dueDate`, `ewayBillNo`, `invoiceNo`,
+`transport`, `vehicleNo`, `warehouseId`, `warehouses`, `paymentTermsDays`, `overridePaymentTerms`,
+`showTermsDropdown`, `showWarehouseDropdown`, `status`, `products`, `internalFreightExpense` — plus the
+same customer lookup, warehouse inventory load and totals wiring.
+
+The line-item editors genuinely differ (table rows versus cards). The header does not. Extract
+`useInvoiceHeader` and a `InvoiceHeaderFields` component, keep the two line editors.
+
+### 2.6 Eleven files are too large to change safely
+
+| Lines | File |
+|---|---|
+| 1182 | `app/medicalreps/index.tsx` |
+| 1179 | `app/inventories/index.tsx` |
+| 1123 | `app/doctors.tsx` |
+| 1121 | `app/invoices/purchase/modals/AddInvoiceModal.tsx` |
+| 1120 | `app/campaigns.tsx` |
+| 1067 | `app/payments.tsx` |
+| 1066 | `app/reports/index.tsx` |
+| 1034 | `app/invoices/sale/modals/AddInvoiceModal.tsx` |
+| 1033 | `app/profile/index.tsx` |
+| 1032 | `app/products/modals/AddEditProductModal.tsx` |
+| 885 | `app/_layout.tsx` |
+
+The conformance rule `screen-too-long` fires above 1200 lines, which is why it reads zero. Lower the
+threshold to 600 and split as screens are touched.
+
+### 2.7 Spacing is the one design rule the app does not follow
+
+`off-scale-spacing` is the only large open conformance violation: **1159 literal values across 94 files**
+that are not `Spacing` tokens (4/8/16/28/40). Five values account for 91% of them — `12` (470 uses),
+`10` (392), `14` (113), `20` (51), `24` (23). None of them is a token; `padding: 12` alone appears 87
+times.
+
+Typography, by contrast, is disciplined: only six `fontSize` literals sit outside `Typography`. So the
+inconsistency users see is rhythm, not type. See section 3.
+
+### 2.8 Shared primitives are adopted unevenly
+
+Across 44 screens:
+
+| Primitive | Screens using it |
+|---|---|
+| `EmptyState` | 31 |
+| `WorkspaceLoading` | 23 |
+| `WorkspaceError` | 22 |
+| `ListToolbar` | 20 |
+| `DataTable` | 12 |
+| `PageHeader` | 9 |
+| `InfiniteScrollList` | 3 |
+
+Every gap is a screen that hand-built its own header, toolbar or empty state — the direct source of
+2.7. Two screens out of three also render no error state, so a failed request shows a blank list.
+
+### 2.9 Printed documents format money differently from the screens
+
+`formatMoney` groups digits (`12,345.50`). Printed output bypasses it with raw `toFixed(2)`:
+`app/quotations/printQuotation.ts` (32 calls), `app/reports/index.tsx` (19), `app/credit-notes.tsx` (9),
+`app/medicalreps/tabs/MrAttendanceTab.tsx` (5), `app/manufacturing/components/ManufacturingModals.tsx`
+(5), `app/reports/RawMaterialsReportTab.tsx` (4), `app/ageing.tsx` (4). The same amount reads
+`₹12345.50` on paper and `₹12,345.50` on screen.
+
+Of the 135 `toFixed(` calls in `app/`, only 15 are computational rounding; the rest render money.
+Route them through `formatMoney` / `formatNumber` so the printed quotation, credit note and report
+match what the operator just approved.
+
+### 2.10 Integration tests cannot run in this environment
+
+38 tests in 9 suites fail before any assertion: `MongoMemoryReplSet.create()` throws
+`MongoServerSelectionError: Missing required sub-document 'driver' in the client metadata document`.
+Affected: `challanConcurrency`, `materialDispensingPersistence.integration`,
+`productionPlanReservationLifecycle.integration`, `productionReceiptTransaction.integration`,
+`manufacturingUnitSetup.integration`, `mrAuditHistory`, `mrFootprints`, `mrSamplingEnhancements`,
+`mrJourneyPlanScorecard`.
+
+The combination is `mongodb-memory-server` 11.4.0 with an override pinning its bundled driver to
+`mongodb@7.8.0`, against mongod 7.0.14 and 8.2.6 — both binaries reject the handshake. This is
+dependency-level, not code-level: the transactional manufacturing and MR suites simply have no way to
+run locally, so regressions there are invisible until CI.
+
+Fix: align `mongodb-memory-server` with a driver that handshakes against the cached mongod, and drop
+the `mongodb` override. Until then, treat those nine suites as unverified.
+
+### 2.11 Documentation has drifted into competing plans
+
+28 files in `docs/`, with three overlapping roadmaps (`PROJECT_DELIVERY_ROADMAP`,
+`PRODUCTION_READINESS_ROADMAP` plus its phase plan, `UI_MINIMALISATION_ROADMAP` plus its acceptance
+checklist and screen inventory) and two audits that partly contradict them
+(`PROJECT_GAP_ANALYSIS`, `CODE_ALIGNMENT_AND_UI_REVIEW`). Collapse to one roadmap per workstream and
+delete the superseded ones; the code is the source of truth for what is done.
+
+## 3. Making the UI modern and minimal
+
+The system is already modern-minimal. Warm off-white canvas, one accent, no card shadows, 1px warm
+borders, Manrope headings over Inter body, tabular numerals in every table. What reads as "not modern"
+is that 60% of screens bypass it. The work is adoption plus a small number of new shared patterns —
+not a redesign.
+
+Ordered by visual return per unit of risk.
+
+### 3.1 Enforce one spacing rhythm (highest return)
+
+The 1159 violations are not random. Five values account for 91% of them:
+
+| Value | Uses |
+|---|---|
+| 12 | 470 |
+| 10 | 392 |
+| 14 | 113 |
+| 20 | 51 |
+| 24 | 23 |
+
+The cause is the scale itself: `Spacing` is 4/8/16/28/40, with no 12. But 12px is the correct dense
+padding for a table toolbar or a card inset, so every author reached for it and the rule recorded a
+violation. The scale is too coarse, not the authors wrong.
+
+1. Add 12, 24 and 32 to `Spacing` under new keys. That alone resolves 501 of the 1159 with no call-site
+   change, because those values were already correct. Do not renumber `md` — `Spacing.md` is used 541
+   times and a renumber would shift every screen at once with no review trail.
+2. Codemod the rest, which is 658 sites and entirely mechanical: `10 → 12` (392), `14 → 16` (113),
+   `20 → 24` (51), `7 → 8` and `9 → 8` (50), `11 → 12` (11), `18 → 16` (10). Nothing moves by more than
+   4px, so no layout needs rework.
+3. Hand pass over the 12 screens with the most violations (`campaigns` 60, `RawMaterialModal` 54,
+   `contacts` 35, `payments` 35, `gst-returns` 33, `rbac` 30, `sales-workspace` 30,
+   `CompanySettingsTab` 27, `inventorydispatch` 26, `CustomerDetailModal` 25, `salescrm` 25,
+   `FullMrAnalyticsTab` 22) for the cases where the number carried meaning.
+
+Then ratchet the allowance file so it can only shrink. Result: every card, section and gutter sits on
+one grid — what "clean" actually looks like at this density.
+
+### 3.2 Finish the page chrome on all 44 screens
+
+One `PageHeader`, one `ListToolbar` (search left, filters middle, single primary action right), one
+`WorkspaceTabs` row, `EmptyState` / `WorkspaceError` / `WorkspaceLoading` for the three states. 24
+screens still lack `ListToolbar`, 35 lack `PageHeader`, 22 render no error state. This removes the
+bespoke headers, ad-hoc filter rows and blank failure screens in one sweep, and it is the change users
+notice first.
+
+### 3.3 Delete inline style objects
+
+3038 `style={{ ... }}` props across `app/`. They defeat memoisation and hide the spacing audit. The
+pattern already exists in the codebase (`useStyles(createStyles)` in the invoice modals). Convert per
+screen while doing 3.1, worst first: `BMRReportModal` 143, `StockTraceModal` 121, `RawMaterialModal` 89,
+`payments` 88, `BatchProductionsTab` 88, `CompanySettingsTab` 83.
+
+### 3.4 One table grammar, then delete the duplicate card views
+
+`DataTable` is used on 12 of 44 screens. Adopt it for the rest of the list screens with a fixed row
+grammar: 44px rows, single-line cells, `NumericText` for money and counts, decision columns first and
+supporting detail marked `priority: 'secondary'` (already the convention after the tablet pass). Where a
+screen renders both a card grid and a table for the same records, drop the card grid.
+
+### 3.5 Two weights, three sizes, no decoration
+
+Headings 700 Manrope (`h1`/`h2`/`h3`), body 500 Inter, section labels `eyebrow`. Remove letter-spacing
+tweaks outside the tokens and any `fontWeight` outside 500/600/700. Numerals stay tabular. This is what
+separates "minimal" from "plain" — a strict type hierarchy with generous spacing.
+
+### 3.6 Motion only where it explains something
+
+`Motion.fast` 160ms for state changes (hover, press, tab underline), `Motion.base` 240ms for surfaces
+entering (drawer, modal, workspace switch). Nothing else animates; the shimmer stays for table
+skeletons only. No decorative transitions on cards.
+
+### 3.7 Accessibility as part of the visual language
+
+Enforced by conformance rules: visible labels, `accessibilityLabel` on icon controls. Convention rather
+than rule: 44px control height, which `WorkspaceButton` and `ListToolbar` follow but bespoke buttons do
+not. Remaining: `FormField` on the long batch and product forms (the invoice forms are done), a visible
+focus ring on every interactive element, and error text tied to its field instead of a toast.
+
+## 4. Suggested sequence
+
+| # | Work | Why first | Effort |
+|---|---|---|---|
+| 1 | Move 59 components out of `app/` | Removes ghost routes and unblocks clean screen counting | 1 day, mechanical |
+| 2 | `POST /api/invoices` HTTP tests | Highest-consequence untested path | 1–2 days |
+| 3 | Route printed money through `formatMoney` | Smallest fix with a user-visible defect | Half day |
+| 4 | Align `mongodb-memory-server` | Nine suites are unverified locally | Half day |
+| 5 | Extend the spacing scale, codemod, hand pass | Largest visible improvement | 3–4 days |
+| 6 | `PageHeader` / `ListToolbar` / state coverage to 44/44 | Removes bespoke chrome | 4–5 days |
+| 7 | Typed `sales` domain, ratchet 204 → ~160 | Error handling stops being `any` | 2–3 days |
+| 8 | Extract the invoice header hook | Kills 15 duplicated state fields | 1–2 days |
+| 9 | Decide each unbuilt feature: screen or delete | Stops paying for dead surface | product call |
+| 10 | Collapse the competing docs | One roadmap per workstream | Half day |
