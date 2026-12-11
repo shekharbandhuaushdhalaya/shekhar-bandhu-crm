@@ -19,7 +19,7 @@ import AddEditVendorModal from '../../features/parties/vendors/modals/AddEditVen
 import VendorLedgerModal from '../../features/parties/vendors/modals/VendorLedgerModal';
 
 import { FIRM_DETAILS } from '../../constants/firm';
-import { AddPaymentModal } from '../payments';
+import { AddPaymentModal } from '../../features/payments/PaymentModals';
 import { validateGstinWithState, formatPhoneWithCountryCode, toTitleCase } from '../../utils/gst';
 import { useToast } from '../../utils/ToastContext';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';

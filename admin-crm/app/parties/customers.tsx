@@ -19,7 +19,7 @@ import AddEditCustomerModal from '../../features/parties/customers/modals/AddEdi
 import CustomerLedgerModal from '../../features/parties/customers/modals/CustomerLedgerModal';
 
 import { FIRM_DETAILS } from '../../constants/firm';
-import { AddPaymentModal } from '../payments';
+import { AddPaymentModal } from '../../features/payments/PaymentModals';
 import { validateGstinWithState, formatPhoneWithCountryCode, toTitleCase } from '../../utils/gst';
 import { useToast } from '../../utils/ToastContext';
 import { useConfirm } from '../../utils/ConfirmContext';
