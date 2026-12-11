@@ -176,7 +176,7 @@ the command in the Evidence column before starting an item.
 | 4 | ~~Root-level domain screens~~ done | `root-level-domain-screen` 0 files | — | — |
 | 5 | `any` in screen code | 934 occurrences (`grep -rc ": any" app features utils components`); `ManufacturingModals` 41, `inventories` 28, `sales-workspace` 27. Fix the response type first where the `any` reads API fields | per screen | P1 |
 | 6 | ~~Shared invoice line editor~~ not worth it | 43 identical lines of 1,369; grids diverged by design | — | — |
-| 7 | Unbounded `ScrollView` lists | 68 screens use `ScrollView`, 4 use `FlatList`, 18 use `DataTable` | per screen, only where rows are unbounded | P2 |
+| 7 | Unbounded `ScrollView` lists | 68 screens use `ScrollView`, 4 use `FlatList`, 17 use `DataTable` | per screen, only where rows are unbounded | P2 |
 | 8 | MR field evidence | no geo/photo capture, no attendance check-in/out, no sample issue/return | server + screens | P2 |
 | 9 | Factory write path | stage completion only; no quantity/loss capture, QC hand-off or material consumption | server + screen | P2 |
 | 10 | Accountant cockpit | no ageing drilldown, party statement or GST filing queue | new screens | P2 |
@@ -206,7 +206,7 @@ never moved out of the render functions:
   They now live in `constants/socialBrand.ts`. The remaining `#rrggbb`
   literals are inside print/PDF templates, where CSS is the only option, and
   are exempt by rule.
-- **68 `ScrollView` list screens** against 4 `FlatList` and 18 `DataTable`.
+- **68 `ScrollView` list screens** against 4 `FlatList` and 17 `DataTable`.
 
 The extraction pattern that this branch established is the fix: markup stays in
 the component, `createStyles(colors)` moves to a co-located `*Styles.ts`, and
