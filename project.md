@@ -325,3 +325,10 @@ The checked-in font files are Inter 500/600/700, Manrope 500/600/700, and Noto S
 - The transactional recheck remains session-bound and is performed against the current batch QC history, so concurrent changes are still revalidated before any QC history write.
 - Missing CAPA links, missing CAPA records and non-closed CAPAs retain their existing rejection codes/messages; a failed retest cannot proceed unless every latest failed result has a linked closed CAPA.
 - Added focused service tests for deduplication, selected fields, session binding and empty input. No schema, API response, QC approval, CAPA lifecycle or audit behaviour changed.
+
+
+### CRM — MR scorecard read parallelisation — 2026-12-11
+
+- The MR monthly scorecard now starts its independent PJP, non-cancelled visit-count, sample-conversion and incentive-calculation reads together with `Promise.all`.
+- Preserved the local-calendar month boundaries, MR scoping, cancelled-visit exclusion, conversion date window, all score calculations, incentive service behaviour and response fields.
+- Added a focused regression test to guard the four-way parallel read and key filters. This changes read scheduling only; it does not alter incentive policy or payout calculations.
