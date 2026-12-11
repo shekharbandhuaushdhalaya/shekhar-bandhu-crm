@@ -79,3 +79,15 @@ test('the busiest tables keep the decision columns on a tablet', () => {
   const table = read('components/DataTable.tsx');
   assert.match(table, /if \(isTablet\) return columns\.filter\(col => col\.priority !== 'secondary'\);/);
 });
+
+test('repeating line-item inputs announce which line they belong to', () => {
+  const sale = read('app/invoices/sale/modals/AddInvoiceModal.tsx');
+  const purchase = read('app/invoices/purchase/modals/AddInvoiceModal.tsx');
+  for (const [file, source] of [['sale', sale], ['purchase', purchase]]) {
+    assert.match(source, /const lineLabel = .*idx|const lineLabel = .*index/, `${file} should name each line`);
+    assert.match(source, /accessibilityLabel=\{`Boxes for \$\{lineLabel\}`\}|accessibilityLabel=\{`Quantity for \$\{lineLabel\}`\}/);
+  }
+  assert.match(sale, /accessibilityLabel=\{`Net rate for \$\{lineLabel\}`\}/);
+  assert.match(sale, /accessibilityLabel="Customer"/);
+  assert.match(sale, /accessibilityLabel="Billing address"/);
+});

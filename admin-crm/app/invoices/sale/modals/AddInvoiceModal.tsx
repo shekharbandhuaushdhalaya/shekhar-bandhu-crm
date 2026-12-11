@@ -483,6 +483,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
               <TextInput
                 style={styles.formInputText}
                 placeholder="YYYY-MM-DD"
+                accessibilityLabel="Invoice date"
                 value={date}
                 onChangeText={setDate}
               />
@@ -623,6 +624,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
               style={styles.formInputText}
               placeholder="Search and select customer..."
               placeholderTextColor={colors.text.muted}
+              accessibilityLabel="Customer"
               value={customerName}
               onChangeText={(val) => {
                 setPartyName(val);
@@ -686,6 +688,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
             style={styles.formInputText}
             placeholder="Enter billing address..."
             placeholderTextColor={colors.text.muted}
+            accessibilityLabel="Billing address"
             value={partyAddress}
             onChangeText={setPartyAddress}
             multiline
@@ -702,6 +705,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
             style={styles.formInputText}
             placeholder="Enter shipping address..."
             placeholderTextColor={colors.text.muted}
+            accessibilityLabel="Shipping address"
             value={shippingAddress}
             onChangeText={setShippingAddress}
             multiline
@@ -715,14 +719,14 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
           <Text style={styles.formLabel}>Transport</Text>
           <View style={styles.formInput}>
             <Ionicons name="bus-outline" size={16} color={colors.text.muted} />
-            <TextInput style={styles.formInputText} placeholder="Transport name..." placeholderTextColor={colors.text.muted} value={transport} onChangeText={setTransport} />
+            <TextInput style={styles.formInputText} placeholder="Transport name..." placeholderTextColor={colors.text.muted} accessibilityLabel="Transport name" value={transport} onChangeText={setTransport} />
           </View>
         </View>
         <View style={[styles.formGroup, { flex: 1 }]}>
           <Text style={styles.formLabel}>Vehicle No.</Text>
           <View style={styles.formInput}>
             <Ionicons name="car-outline" size={16} color={colors.text.muted} />
-            <TextInput style={styles.formInputText} placeholder="UP65..." placeholderTextColor={colors.text.muted} value={vehicleNo} onChangeText={setVehicleNo} />
+            <TextInput style={styles.formInputText} placeholder="UP65..." placeholderTextColor={colors.text.muted} accessibilityLabel="Vehicle number" value={vehicleNo} onChangeText={setVehicleNo} />
           </View>
         </View>
       </View>
@@ -731,14 +735,14 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
           <Text style={styles.formLabel}>E-Way Bill No.</Text>
           <View style={styles.formInput}>
             <Ionicons name="document-text-outline" size={16} color={colors.text.muted} />
-            <TextInput style={styles.formInputText} placeholder="E-Way Bill..." placeholderTextColor={colors.text.muted} value={ewayBillNo} onChangeText={setEwayBillNo} keyboardType="numeric" />
+            <TextInput style={styles.formInputText} placeholder="E-Way Bill..." placeholderTextColor={colors.text.muted} accessibilityLabel="E-Way Bill number" value={ewayBillNo} onChangeText={setEwayBillNo} keyboardType="numeric" />
           </View>
         </View>
         <View style={[styles.formGroup, { flex: 1 }]}>
           <Text style={styles.formLabel}>IRN</Text>
           <View style={styles.formInput}>
             <Ionicons name="qr-code-outline" size={16} color={colors.text.muted} />
-            <TextInput style={styles.formInputText} placeholder="IRN..." placeholderTextColor={colors.text.muted} value={irn} onChangeText={setIrn} />
+            <TextInput style={styles.formInputText} placeholder="IRN..." placeholderTextColor={colors.text.muted} accessibilityLabel="Invoice reference number (IRN)" value={irn} onChangeText={setIrn} />
           </View>
         </View>
       </View>
@@ -747,7 +751,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
           <Text style={styles.formLabel}>Internal Freight Exp.</Text>
           <View style={styles.formInput}>
             <Ionicons name="cube" size={16} color={colors.text.muted} />
-            <TextInput style={styles.formInputText} placeholder="Paid by Us..." placeholderTextColor={colors.text.muted} value={internalFreightExpense} onChangeText={setInternalFreightExpense} keyboardType="numeric" />
+            <TextInput style={styles.formInputText} placeholder="Paid by Us..." placeholderTextColor={colors.text.muted} accessibilityLabel="Internal freight expense" value={internalFreightExpense} onChangeText={setInternalFreightExpense} keyboardType="numeric" />
           </View>
         </View>
         <View style={[styles.formGroup, { flex: 1 }]} />
@@ -770,6 +774,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
         );
         const maxQty = matchedEntry ? matchedEntry.qtyBoxes : 0;
         const hasError = !!(it.productId && it.qty > maxQty);
+        const lineLabel = it.name || `line ${idx + 1}`;
 
         return (
           <View key={idx} style={[styles.itemCardForm, { zIndex: isDropdownOpen ? 1000 : 100 - idx, position: 'relative' }]}>
@@ -783,6 +788,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                   placeholder="Type to search product stock..."
                   placeholderTextColor={colors.text.muted}
                   value={it.name}
+                  accessibilityLabel={`Product for ${lineLabel}`}
                   onChangeText={(v) => handleItemNameChange(idx, v)}
                   onFocus={() => handleItemFocus(idx)}
                 />
@@ -840,6 +846,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                   style={[styles.itemInput, hasError && { borderColor: colors.danger, borderWidth: 1 }]}
                   placeholder="Qty"
                   placeholderTextColor={colors.text.muted}
+                  accessibilityLabel={`Boxes for ${lineLabel}`}
                   keyboardType="numeric"
                   value={it.qty.toString()}
                   onChangeText={(v) => {
@@ -858,6 +865,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                   style={styles.itemInput}
                   placeholder="0.00"
                   placeholderTextColor={colors.text.muted}
+                  accessibilityLabel={`MRP for ${lineLabel}`}
                   keyboardType="numeric"
                   value={it.mrpText !== undefined ? it.mrpText : (it.mrp || 0).toString()}
                   onChangeText={(v) => {
@@ -874,6 +882,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                   style={styles.itemInput}
                   placeholder="0%"
                   placeholderTextColor={colors.text.muted}
+                  accessibilityLabel={`Discount percent for ${lineLabel}`}
                   keyboardType="numeric"
                   value={it.discountText !== undefined ? it.discountText : (it.discountPercent || 0).toString()}
                   onChangeText={(v) => {
@@ -890,6 +899,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                   style={styles.itemInput}
                   placeholder="Rate"
                   placeholderTextColor={colors.text.muted}
+                  accessibilityLabel={`Net rate for ${lineLabel}`}
                   keyboardType="numeric"
                   value={it.rateText !== undefined ? it.rateText : (it.rate || 0).toString()}
                   onChangeText={(v) => {
@@ -927,6 +937,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                         style={{ ...Typography.eyebrow, color: colors.text.secondary, borderBottomWidth: 1, borderBottomColor: colors.border, minWidth: 55, paddingVertical: 1, paddingHorizontal: 2 }}
                         placeholder="HSN"
                         placeholderTextColor={colors.text.muted}
+                        accessibilityLabel={`HSN for ${lineLabel}`}
                         value={it.hsnCode || ''}
                         onChangeText={(v) => {
                           const next = [...items];
@@ -941,6 +952,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                         style={{ ...Typography.eyebrow, color: colors.primary, borderBottomWidth: 1, borderBottomColor: colors.primary + '50', minWidth: 65, paddingVertical: 1, paddingHorizontal: 2 }}
                         placeholder="Batch"
                         placeholderTextColor={colors.text.muted}
+                        accessibilityLabel={`Batch for ${lineLabel}`}
                         value={it.batchNo || ''}
                         onChangeText={(v) => {
                           const next = [...items];
@@ -958,6 +970,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                       style={{ ...Typography.eyebrow, color: colors.text.secondary, borderBottomWidth: 1, borderBottomColor: colors.border, minWidth: 85, paddingVertical: 1, paddingHorizontal: 2 }}
                       placeholder="MFG (YYYY-MM-DD)"
                       placeholderTextColor={colors.text.muted}
+                      accessibilityLabel={`Manufacturing date for ${lineLabel}`}
                       value={it.mfgDate || ''}
                       onChangeText={(v) => {
                         const next = [...items];
@@ -972,6 +985,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                       style={{ ...Typography.eyebrow, color: colors.danger, borderBottomWidth: 1, borderBottomColor: colors.danger + '50', minWidth: 85, paddingVertical: 1, paddingHorizontal: 2 }}
                       placeholder="Expiry (YYYY-MM-DD)"
                       placeholderTextColor={colors.text.muted}
+                      accessibilityLabel={`Expiry date for ${lineLabel}`}
                       value={it.expiryDate || ''}
                       onChangeText={(v) => {
                         const next = [...items];

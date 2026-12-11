@@ -821,6 +821,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
             {/* Rows */}
             {rows.map((row, index) => {
               const totals = rowTotal(row.boxes, row.rate, row.gstRate, mode === 'regular');
+              const lineLabel = row.productSearch || `line ${index + 1}`;
 
               const selectedOtherRawMaterialIds = rows
                 .filter(r => r.id !== row.id && r.rawMaterialId)
@@ -902,6 +903,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                       style={[styles.tableInput, { width: '100%', textAlign: 'center', fontWeight: '600', paddingRight: row.unit ? 42 : 8 }]}
                       placeholder="0"
                       placeholderTextColor={colors.text.muted}
+                      accessibilityLabel={`Quantity for ${lineLabel}`}
                       keyboardType="numeric"
                       value={row.boxes}
                       onChangeText={(text) => {
@@ -930,6 +932,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                     style={[styles.tableInput, { width: 95, textAlign: 'right', fontWeight: '600' }]}
                     placeholder="0.00"
                     placeholderTextColor={colors.text.muted}
+                    accessibilityLabel={`Rate for ${lineLabel}`}
                     keyboardType="numeric"
                     value={row.rate}
                     onChangeText={(text) => {
@@ -942,6 +945,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                     style={[styles.tableInput, { width: 100, fontWeight: '600' }]}
                     placeholder="e.g. B-09"
                     placeholderTextColor={colors.text.muted}
+                    accessibilityLabel={`Batch number for ${lineLabel}`}
                     value={row.batchNo}
                     onChangeText={(text) => {
                       setRows(prev => prev.map(r => r.id === row.id ? { ...r, batchNo: text } : r));
