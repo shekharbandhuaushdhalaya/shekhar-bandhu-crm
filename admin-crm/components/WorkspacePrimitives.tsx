@@ -150,9 +150,17 @@ export function Panel({ title, subtitle, action, children, style }: { title?: st
   );
 }
 
-export function EmptyState({ icon = 'file-tray-outline', title, message, actionLabel, onAction }: { icon?: keyof typeof Ionicons.glyphMap; title: ReactNode; message?: ReactNode; actionLabel?: string; onAction?: () => void }) {
+export function EmptyState({ icon = 'file-tray-outline', title, message, actionLabel, onAction, compact = false }: { icon?: keyof typeof Ionicons.glyphMap; title: ReactNode; message?: ReactNode; actionLabel?: string; onAction?: () => void; compact?: boolean }) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
+  if (compact) {
+    return (
+      <View style={styles.emptyCompact}>
+        <Ionicons name={icon} size={16} color={colors.text.muted} />
+        <Text style={styles.emptyCompactText}>{title}</Text>
+      </View>
+    );
+  }
   return (
     <View style={styles.empty}>
       <View style={styles.emptyIcon}><Ionicons name={icon} size={22} color={colors.text.muted} /></View>
@@ -267,6 +275,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   panelTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
   panelSubtitle: { ...Typography.caption, color: colors.text.secondary, marginTop: 2 },
   empty: { alignItems: 'center', justifyContent: 'center', paddingVertical: 36, paddingHorizontal: 20, minHeight: 180 },
+  emptyCompact: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.md, paddingHorizontal: Spacing.md },
+  emptyCompactText: { ...Typography.caption, color: colors.text.muted, flex: 1 },
   emptyIcon: { width: 38, height: 38, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg.secondary, marginBottom: 10 },
   emptyTitle: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, textAlign: 'center' },
   emptyMessage: { ...Typography.caption, color: colors.text.muted, textAlign: 'center', maxWidth: 360, marginTop: Spacing.xs },

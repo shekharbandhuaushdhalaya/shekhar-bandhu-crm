@@ -10,6 +10,8 @@ import { useAuth } from '../../../utils/auth';
 import { usePermission } from '../../../utils/permissions';
 import { api, MrVisit } from '../../../utils/api';
 import { formatDate, formatMoneyAuto, formatTime } from '../../../utils/format';
+import { useToast } from '../../../utils/ToastContext';
+import { useOfflineWrites } from '../../../utils/useOfflineWrites';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography } from '../../../constants/theme';
 
@@ -44,6 +46,8 @@ export default function MrVisits() {
   const { can } = usePermission();
   const styles = useStyles(createStyles);
   const { colors } = useTheme();
+  const { showToast } = useToast();
+  const { pending, syncing, sync } = useOfflineWrites();
   const [visits, setVisits] = useState<MrVisit[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -69,7 +73,26 @@ export default function MrVisits() {
     }
   }, [mrId]);
 
-  useFocusEffect(useCallback(() => { load(); }, [load]));
+  useFocusEffect(useCallback(() => {
+    let cancelled = false;
+    void (async () => {
+      const result = await sync().catch(() => null);
+      if (cancelled) return;
+      await load(Boolean(result?.sent));
+    })();
+    return () => { cancelled = true; };
+  }, [load, sync]));
+
+  const syncNow = async () => {
+    const result = await sync().catch(() => null);
+    if (!result) {
+      showToast('Still offline — the visits stay on this device.', 'warning');
+      return;
+    }
+    if (result.sent) showToast(`${result.sent} visit${result.sent === 1 ? '' : 's'} synced`, 'success');
+    if (result.discarded.length) showToast('Some queued visits could not be saved. Log them again.', 'error');
+    await load();
+  };
 
   const totals = useMemo(() => ({
     orders: visits.filter(v => v.orderTaken).length,
@@ -117,6 +140,25 @@ export default function MrVisits() {
           contentContainerStyle={styles.content}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={colors.primary} />}
         >
+          {pending.length ? (
+            <View style={styles.queueBanner}>
+              <Ionicons name="cloud-upload-outline" size={18} color={colors.warning} />
+              <View style={styles.queueBody}>
+                <Text style={styles.queueTitle}>{pending.length} visit{pending.length === 1 ? '' : 's'} waiting to sync</Text>
+                <Text style={styles.queueMeta} numberOfLines={1}>{pending.map(item => item.label).join(', ')}</Text>
+              </View>
+              <TouchableOpacity
+                onPress={syncNow}
+                disabled={syncing}
+                accessibilityRole="button"
+                accessibilityLabel="Sync queued visits now"
+                style={styles.queueAction}
+              >
+                <Text style={styles.queueActionLabel}>{syncing ? 'Syncing…' : 'Sync'}</Text>
+              </TouchableOpacity>
+            </View>
+          ) : null}
+
           <View style={styles.summaryRow}>
             <View style={styles.summaryTile}>
               <Text style={styles.summaryValue}>{visits.length}</Text>
@@ -132,7 +174,7 @@ export default function MrVisits() {
             </View>
           </View>
 
-          {visits.length === 0 ? (
+          {visits.length === 0 && pending.length === 0 ? (
             <EmptyState
               icon="walk-outline"
               title="No visits logged today"
@@ -172,6 +214,21 @@ export default function MrVisits() {
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
+  queueBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    padding: Spacing.md,
+    borderRadius: Radius.md,
+    backgroundColor: colors.bg.secondary,
+    borderWidth: 1,
+    borderColor: colors.warning,
+  },
+  queueBody: { flex: 1, gap: 2 },
+  queueTitle: { ...Typography.bodySm, fontWeight: '700', color: colors.text.primary },
+  queueMeta: { ...Typography.caption, color: colors.text.secondary },
+  queueAction: { minHeight: 44, minWidth: 64, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.sm, paddingHorizontal: Spacing.sm },
+  queueActionLabel: { ...Typography.bodySm, fontWeight: '700', color: colors.primary },
   content: { padding: Spacing.lg, gap: Spacing.md, paddingBottom: Spacing.xl },
   primaryAction: {
     flexDirection: 'row',

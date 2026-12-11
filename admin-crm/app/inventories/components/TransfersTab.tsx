@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { DataTable } from '../../../components/DataTable';
-import { StatusPill, WorkspaceError } from '../../../components/WorkspacePrimitives';
+import { EmptyState, StatusPill, WorkspaceError } from '../../../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import { Spacing, Radius, Typography } from '../../../constants/theme';
 import { formatDate } from '../../../utils/format';
@@ -197,10 +197,7 @@ export default function TransfersTab({
               />
 
                   {!transferError && transfers.length === 0 && (
-                    <View style={{ padding: Spacing.xl, alignItems: 'center' }}>
-                      <Ionicons name="swap-horizontal-outline" size={36} color={colors.text.muted} />
-                      <Text style={{ ...Typography.bodySm, marginTop: Spacing.sm, color: colors.text.muted }}>No warehouse stock transfers found.</Text>
-                    </View>
+                    <EmptyState icon="swap-horizontal-outline" title="No stock transfers yet" message="Transfers appear here once a warehouse sends or receives stock." />
                   )}
 
                   {perm.can('inventory:edit') && (

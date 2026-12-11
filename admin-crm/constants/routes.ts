@@ -94,6 +94,7 @@ export const APP_ROUTES: RouteMetadata[] = [
   // Finance
   { path: '/credit-notes', title: 'Credit / Debit Notes', icon: 'swap-horizontal-outline', activeIcon: 'swap-horizontal', permission: 'invoice:view', navigationGroup: 'finance', profiles: ['accounts'] },
   { path: '/gst-returns', title: 'GST Returns', icon: 'document-attach-outline', activeIcon: 'document-attach', permission: 'report:view', navigationGroup: 'finance', profiles: ['accounts'] },
+  { path: '/accounts', title: 'Finance Cockpit', icon: 'speedometer-outline', activeIcon: 'speedometer', permission: 'payment:view', navigationGroup: 'finance', profiles: ['accounts'] },
   { path: '/ageing', title: 'Receivable Ageing', icon: 'hourglass-outline', activeIcon: 'hourglass', permission: 'payment:view', navigationGroup: 'finance', profiles: ['accounts'] },
   { path: '/payments', title: 'Payments', icon: 'cash-outline', activeIcon: 'cash', permission: 'payment:view', navigationGroup: 'finance', profiles: ['accounts'] },
 

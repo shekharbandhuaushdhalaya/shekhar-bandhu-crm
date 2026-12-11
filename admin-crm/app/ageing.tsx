@@ -1,6 +1,6 @@
 import { formatDate, formatMoneyAuto, formatNumber } from '../utils/format';
 import { DataTable } from '../components/DataTable';
-import { WorkspaceLoading, WorkspaceError, StatusPill } from './../components/WorkspacePrimitives';
+import { EmptyState, WorkspaceLoading, WorkspaceError, StatusPill } from './../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
 import React, { useEffect, useState, useCallback, useRef } from 'react';
@@ -333,11 +333,7 @@ export default function AgeingScreen() {
       ))}
 
       {data.customers.length === 0 && (
-        <View style={{ padding: 30, alignItems: 'center', backgroundColor: colors.bg.secondary, borderRadius: 12 }}>
-          <Ionicons name="checkmark-done-circle" size={42} color={colors.success} />
-          <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginTop: Spacing.sm }}>All Receivables Settled!</Text>
-          <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 2 }}>No outstanding invoices found.</Text>
-        </View>
+        <EmptyState icon="checkmark-done-circle" title="All receivables settled" message="No outstanding invoices for this filter." />
       )}
 
       {loadingMore ? <View style={{ padding: 14, alignItems: 'center' }}><Text style={{ ...Typography.caption, color: colors.text.muted }}>Loading more customers…</Text></View> : null}

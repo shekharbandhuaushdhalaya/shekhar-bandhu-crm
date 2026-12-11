@@ -6,6 +6,7 @@ import React, { useEffect, useState } from 'react';
 import { View, ScrollView, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, Typography } from '../../../constants/theme';
+import { EmptyState } from '../../../components/WorkspacePrimitives';
 import { api, Warehouse, Product } from '../../../utils/api';
 import { useAuth } from '../../../utils/auth';
 import { useTheme, useStyles } from '../../../utils/themeContext';
@@ -216,9 +217,7 @@ export default function AddStockModal({ visible, initialProductId, onClose, onSa
                   </TouchableOpacity>
                 ))}
                 {filteredProducts.length === 0 && (
-                  <View style={{ padding: 12 }}>
-                    <Text style={{ ...Typography.bodySm, color: colors.text.muted, textAlign: 'center' }}>No products found</Text>
-                  </View>
+                  <EmptyState compact icon="search-outline" title="No products match that search" />
                 )}
               </ScrollView>
             </View>
@@ -274,9 +273,7 @@ export default function AddStockModal({ visible, initialProductId, onClose, onSa
                   </TouchableOpacity>
                 ))}
                 {filteredVendors.length === 0 && (
-                  <View style={{ padding: 12 }}>
-                    <Text style={{ ...Typography.bodySm, color: colors.text.muted, textAlign: 'center' }}>No vendors found</Text>
-                  </View>
+                  <EmptyState compact icon="business-outline" title="No vendors match that search" />
                 )}
               </ScrollView>
             </View>

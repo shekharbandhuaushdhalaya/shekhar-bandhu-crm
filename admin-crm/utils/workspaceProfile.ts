@@ -8,7 +8,7 @@ export const DEFAULT_WORKSPACE_PROFILE: WorkspaceProfile = 'office';
 
 export const WORKSPACE_HOME: Record<WorkspaceProfile, string> = {
   office: '/',
-  accounts: '/',
+  accounts: '/accounts',
   mr: '/mr',
   factory: '/factory',
 };

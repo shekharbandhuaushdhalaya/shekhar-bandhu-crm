@@ -9,7 +9,8 @@ import { FormField } from '../../../components/FormField';
 import { EmptyState } from '../../../components/WorkspacePrimitives';
 import { useAuth } from '../../../utils/auth';
 import { usePermission } from '../../../utils/permissions';
-import { api } from '../../../utils/api';
+import { api, createMutationKey } from '../../../utils/api';
+import { isRetryableWrite, offlineQueue } from '../../../utils/offlineQueue';
 import { useToast } from '../../../utils/ToastContext';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography } from '../../../constants/theme';
@@ -99,21 +100,39 @@ export default function NewMrVisit() {
     }
     setDoctorError('');
     setSubmitting(true);
+    const payload = {
+      doctorName: doctorName.trim(),
+      clinicName: clinicName.trim(),
+      city: city.trim(),
+      purpose,
+      outcome,
+      orderTaken,
+      orderAmount: orderTaken ? Number(orderAmount || 0) : 0,
+      notes: notes.trim(),
+      date: new Date().toISOString(),
+    };
     try {
-      await api.createMrVisit(mrId, {
-        doctorName: doctorName.trim(),
-        clinicName: clinicName.trim(),
-        city: city.trim(),
-        purpose,
-        outcome,
-        orderTaken,
-        orderAmount: orderTaken ? Number(orderAmount || 0) : 0,
-        notes: notes.trim(),
-        date: new Date().toISOString(),
-      } as any);
+      await api.createMrVisit(mrId, payload as any);
       showToast('Visit logged', 'success');
       router.back();
     } catch (e: any) {
+      if (isRetryableWrite(e)) {
+        try {
+          await offlineQueue.enqueue({
+            label: payload.doctorName,
+            path: `/medical-reps/${mrId}/visits`,
+            method: 'POST',
+            body: payload,
+            idempotencyKey: createMutationKey(`mr-visit-${mrId}`),
+          });
+          showToast('No signal — saved on this device and queued to sync.', 'warning');
+          router.back();
+          return;
+        } catch (queueError: any) {
+          showToast(queueError?.message || 'Could not save this visit.', 'error');
+          return;
+        }
+      }
       showToast(e?.message || 'Could not log the visit. Your entry is still here — retry when you have signal.', 'error');
     } finally {
       setSubmitting(false);

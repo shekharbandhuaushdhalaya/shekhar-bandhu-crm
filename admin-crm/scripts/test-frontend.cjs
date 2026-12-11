@@ -42,6 +42,7 @@ try {
     'utils/approvalDecision.ts',
     'utils/globalSearch.ts',
     'utils/workspaceProfile.ts',
+    'utils/offlineQueue.ts',
     'constants/manufacturingTabs.ts',
     'constants/routes.ts',
     'components/ErrorBoundary.tsx'
@@ -85,7 +86,9 @@ try {
       'tests/apiBaseUrl.test.cjs',
       'tests/socketUrl.test.cjs',
       'tests/lookup.test.cjs',
-      'tests/workspaceProfile.test.cjs'
+      'tests/workspaceProfile.test.cjs',
+      'tests/offlineQueue.test.cjs',
+      'tests/apiRegistry.test.cjs'
     ]);
   }
 } finally {

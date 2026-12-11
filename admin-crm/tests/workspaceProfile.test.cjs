@@ -61,7 +61,7 @@ test('factory reaches its own workspace and shared profile only', () => {
 test('each profile has a home path and MR/factory are redirected off other paths', () => {
   assert.equal(resolveHomePath('mr'), '/mr');
   assert.equal(resolveHomePath('factory'), '/factory');
-  assert.equal(resolveHomePath('accounts'), '/');
+  assert.equal(resolveHomePath('accounts'), '/accounts');
   assert.equal(resolveHomePath('office'), '/');
 
   assert.equal(shouldRedirectToHome('mr', '/'), true);
@@ -70,6 +70,7 @@ test('each profile has a home path and MR/factory are redirected off other paths
   assert.equal(shouldRedirectToHome('mr', '/profile'), false);
   assert.equal(shouldRedirectToHome('factory', '/factory'), false);
   assert.equal(shouldRedirectToHome('accounts', '/payments'), false);
+  assert.equal(shouldRedirectToHome('accounts', '/accounts'), false);
   assert.equal(shouldRedirectToHome('office', '/payments'), false);
 });
 
