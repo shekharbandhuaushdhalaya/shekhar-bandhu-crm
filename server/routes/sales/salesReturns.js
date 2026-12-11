@@ -1,4 +1,6 @@
 const express = require('express');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const mongoose = require('mongoose');
 const SalesReturn = require('../../models/SalesReturn');
 const {
@@ -8,6 +10,17 @@ const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/requiredIdempotency');
 const { logAction } = require('../../utils/auditLogger');
 const { sendInternalError } = require('../../utils/sendInternalError');
+
+const numeric = z.union([z.number(), z.string()]);
+const returnSchemas = {
+  create: z.object({
+    challanId: z.string().optional(),
+    items: z.array(z.unknown()).optional(),
+    resolution: z.string().optional(),
+  }).passthrough(),
+  disposition: z.object({ disposition: z.string().optional(), notes: z.string().optional() }).passthrough().default({}),
+  reverse: z.object({ reason: z.string().optional() }).passthrough().default({}),
+};
 
 const router = express.Router();
 
@@ -72,7 +85,7 @@ router.get('/', authorize('salesreturn:view'), async (req, res) => {
   } catch (error) { sendInternalError(error, req, res); }
 });
 
-router.post('/', authorize('salesreturn:create'), idempotency, async (req, res) => {
+router.post('/', authorize('salesreturn:create'), idempotency, validate(returnSchemas.create), async (req, res) => {
   try {
     const actor = actorFrom(req);
     if (!actor.id || !actor.name) return res.status(403).json({ error: 'Authenticated return requester identity is required' });
@@ -96,7 +109,7 @@ router.patch('/:id/post', authorize('salesreturn:post'), idempotency, async (req
   } catch (error) { res.status(statusFor(error)).json({ error: error.message, code: error.code || 'SALES_RETURN_POST_FAILED' }); }
 });
 
-router.patch('/:id/items/:itemIndex/disposition', authorize('quality:approve'), idempotency, async (req, res) => {
+router.patch('/:id/items/:itemIndex/disposition', authorize('quality:approve'), idempotency, validate(returnSchemas.disposition), async (req, res) => {
   try {
     const actor = actorFrom(req);
     if (!actor.id || !actor.name) return res.status(403).json({ error: 'Authenticated QA reviewer identity is required' });
@@ -110,7 +123,7 @@ router.patch('/:id/items/:itemIndex/disposition', authorize('quality:approve'), 
   } catch (error) { res.status(statusFor(error)).json({ error: error.message, code: error.code || 'SALES_RETURN_QC_FAILED' }); }
 });
 
-router.patch('/:id/reverse', authorize('salesreturn:reverse'), idempotency, async (req, res) => {
+router.patch('/:id/reverse', authorize('salesreturn:reverse'), idempotency, validate(returnSchemas.reverse), async (req, res) => {
   try {
     const actor = actorFrom(req);
     const reason = String(req.body.reason || '').trim();

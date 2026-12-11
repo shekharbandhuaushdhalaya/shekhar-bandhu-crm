@@ -1,4 +1,5 @@
 const express = require('express');
+const { z } = require('zod');
 const mongoose = require('mongoose');
 const Task = require('../../models/Task');
 const Contact = require('../../models/Contact');
@@ -11,6 +12,13 @@ const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const idempotency = require('../../middleware/idempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
+
+const numeric = z.union([z.number(), z.string()]);
+const taskSchemas = {
+  reminderPolicy: z.object({ enabled: z.boolean().optional(), escalationAfterHours: z.number().optional() }).passthrough(),
+  assign: z.object({ assignedTo: z.string().nullable().optional() }).passthrough().default({}),
+  status: z.object({ status: z.string().optional() }).passthrough().default({}),
+};
 
 const router = express.Router();
 const TASK_STATUSES = ['pending', 'in_progress', 'completed'];
@@ -77,7 +85,7 @@ router.get('/reminder-policy', authorize('task:view'), async (req, res) => {
   }
 });
 
-router.put('/reminder-policy', authorize('rbac:manage'), idempotency, async (req, res) => {
+router.put('/reminder-policy', authorize('rbac:manage'), idempotency, validate(taskSchemas.reminderPolicy), async (req, res) => {
   try {
     if (!req.user?.firmId) return res.status(403).json({ error: 'Firm context is required' });
     const body = req.body || {};
@@ -219,7 +227,7 @@ router.post('/', authorize('task:create'), validate(schemas.taskSchema), idempot
 });
 
 // PUT /api/tasks/:id/assign — assign or unassign a task.
-router.put('/:id/assign', authorize('task:edit'), idempotency, async (req, res) => {
+router.put('/:id/assign', authorize('task:edit'), idempotency, validate(taskSchemas.assign), async (req, res) => {
   try {
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).json({ error: 'Invalid task identifier' });
     const { assignedTo } = req.body || {};
@@ -250,7 +258,7 @@ router.put('/:id/assign', authorize('task:edit'), idempotency, async (req, res) 
 });
 
 // PATCH /api/tasks/:id/status — explicit, retry-safe lifecycle transition.
-router.patch('/:id/status', authorize('task:edit'), idempotency, async (req, res) => {
+router.patch('/:id/status', authorize('task:edit'), idempotency, validate(taskSchemas.status), async (req, res) => {
   try {
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).json({ error: 'Invalid task identifier' });
     const { status } = req.body || {};

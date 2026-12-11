@@ -1,10 +1,18 @@
 const express = require('express');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const BankStatement = require('../../models/BankStatement');
 const Payment = require('../../models/Payment');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { withTransaction } = require('../../utils/withTransaction');
 const { suggestBankStatementMatches, evaluateBankPaymentMatch } = require('../../services/bankReconciliationService');
+
+const numeric = z.union([z.number(), z.string()]);
+const bankSchemas = {
+  match: z.object({ paymentId: z.string().optional(), reviewNotes: z.string().optional() }).passthrough().default({}),
+  review: z.object({ decision: z.string().optional(), reviewNotes: z.string().optional() }).passthrough().default({}),
+};
 
 const router = express.Router();
 const RECONCILIATION_SCAN_LIMIT = 2000;
@@ -89,7 +97,7 @@ router.get('/', authorize('payment:view'), async (req, res) => {
   }
 });
 
-router.patch('/:id/match', authorize('payment:create'), idempotency, async (req, res) => {
+router.patch('/:id/match', authorize('payment:create'), idempotency, validate(bankSchemas.match), async (req, res) => {
   try {
     const paymentId = String(req.body.paymentId || '').trim();
     const reviewNotes = String(req.body.reviewNotes || '').trim();
@@ -160,7 +168,7 @@ router.patch('/:id/match', authorize('payment:create'), idempotency, async (req,
 // Record an authority review for a statement line that is not present in the ledger.
 // This deliberately creates no Payment/LedgerEntry: the normal finance posting workflow
 // must create the underlying accounting record after party and source-document details exist.
-router.patch('/:id/review', authorize('payment:create'), idempotency, async (req, res) => {
+router.patch('/:id/review', authorize('payment:create'), idempotency, validate(bankSchemas.review), async (req, res) => {
   try {
     const decision = String(req.body?.decision || '').trim();
     const reviewNotes = String(req.body?.reviewNotes || '').trim();

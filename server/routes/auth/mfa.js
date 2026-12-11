@@ -9,6 +9,8 @@
  */
 
 const express = require('express');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const rateLimit = require('express-rate-limit');
 const speakeasy = require('speakeasy');
 const QRCode = require('qrcode');
@@ -21,6 +23,13 @@ const crypto = require('crypto');
 const { authenticateJWT: hardenedAuthenticateToken } = require('../../middleware/authenticateJWT');
 const { logAction } = require('../../utils/auditLogger');
 const config = require('../../src/config');
+
+const numeric = z.union([z.number(), z.string()]);
+const mfaSchemas = {
+  verifySetup: z.object({ token: numeric.optional() }).passthrough(),
+  verify: z.object({ mfaToken: z.string().optional(), totpCode: numeric.optional() }).passthrough(),
+  disable: z.object({ password: z.string().optional(), totpCode: numeric.optional() }).passthrough(),
+};
 
 const router = express.Router();
 const JWT_SECRET = config.jwtSecret;
@@ -105,7 +114,7 @@ router.post('/setup', authenticateToken, async (req, res) => {
 // Activates MFA on success.
 // Body: { token: "123456" }
 // ─────────────────────────────────────────────────────────────────────────────
-router.post('/verify-setup', mfaAttemptLimiter, authenticateToken, async (req, res) => {
+router.post('/verify-setup', mfaAttemptLimiter, authenticateToken, validate(mfaSchemas.verifySetup), async (req, res) => {
   try {
     const { token } = req.body;
     if (!token) return res.status(400).json({ error: 'TOTP code is required' });
@@ -142,7 +151,7 @@ router.post('/verify-setup', mfaAttemptLimiter, authenticateToken, async (req, r
 // Body: { mfaToken: "<short-lived JWT>", totpCode: "123456" }
 // Returns: full session JWT on success.
 // ─────────────────────────────────────────────────────────────────────────────
-router.post('/verify', mfaAttemptLimiter, async (req, res) => {
+router.post('/verify', mfaAttemptLimiter, validate(mfaSchemas.verify), async (req, res) => {
   try {
     const { mfaToken, totpCode } = req.body;
     if (!mfaToken || !totpCode) {
@@ -222,7 +231,7 @@ router.post('/verify', mfaAttemptLimiter, async (req, res) => {
 // User disables their own MFA. Requires password + current TOTP code.
 // Body: { password: "...", totpCode: "123456" }
 // ─────────────────────────────────────────────────────────────────────────────
-router.post('/disable', mfaAttemptLimiter, authenticateToken, async (req, res) => {
+router.post('/disable', mfaAttemptLimiter, authenticateToken, validate(mfaSchemas.disable), async (req, res) => {
   try {
     const { password, totpCode } = req.body;
     if (!password || !totpCode) {

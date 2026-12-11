@@ -1,14 +1,26 @@
 const express = require('express');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const Invoice = require('../../models/Invoice');
 const Product = require('../../models/Product');
 const Customer = require('../../models/Customer');
 const { authorize } = require('../../middleware/authorize');
 const { sendInternalError } = require('../../utils/sendInternalError');
 
+const numeric = z.union([z.number(), z.string()]);
+const reportSchemas = {
+  query: z.object({
+    collection: z.string().optional(),
+    groupBy: z.string().optional(),
+    dateFrom: z.union([z.string(), z.number()]).optional(),
+    dateTo: z.union([z.string(), z.number()]).optional(),
+  }).passthrough().default({}),
+};
+
 const router = express.Router();
 
 // POST /api/analytics/custom-reports/query — Dynamic custom report builder query engine
-router.post('/query', authorize('report:view'), async (req, res) => {
+router.post('/query', authorize('report:view'), validate(reportSchemas.query), async (req, res) => {
   try {
     const { collection = 'invoices', groupBy = 'customerName', dateFrom, dateTo } = req.body;
 

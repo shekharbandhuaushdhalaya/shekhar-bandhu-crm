@@ -1,4 +1,11 @@
 const express = require('express');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
+const numeric = z.union([z.number(), z.string()]);
+const analyticsSchemas = {
+  ask: z.object({ prompt: z.string().optional() }).passthrough().default({}),
+};
+
 const router = express.Router();
 const { authorize, getRolePermissions } = require('../../middleware/authorize');
 const { METRIC_DICTIONARY_VERSION, METRIC_DEFINITIONS } = require('../../services/metricDictionary');
@@ -177,7 +184,7 @@ async function checkUserPermission(user, permName) {
 }
 
 // POST /api/analytics/ask — Query Business AI with strict RBAC permission enforcement
-router.post('/ask', authenticateToken, authorize('analytics:query'), async (req, res) => {
+router.post('/ask', authenticateToken, authorize('analytics:query'), validate(analyticsSchemas.ask), async (req, res) => {
   try {
     const prompt = req.body?.prompt;
     if (typeof prompt !== 'string' || !prompt.trim() || prompt.trim().length > 300) {

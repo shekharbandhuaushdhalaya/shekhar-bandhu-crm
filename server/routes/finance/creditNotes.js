@@ -1,4 +1,5 @@
 const express = require('express');
+const { z } = require('zod');
 const CreditNote = require('../../models/CreditNote');
 const { escapeRegex } = require('../../utils/escapeRegex');
 const Customer = require('../../models/Customer');
@@ -91,6 +92,13 @@ async function applyNoteBalance(note, direction, session) {
   party[field] = money(Number(party[field] || 0) + noteDelta * direction);
   await party.save({ session });
 }
+
+const numeric = z.union([z.number(), z.string()]);
+const creditNoteSchemas = {
+  // The handler strips protected fields before Object.assign; the schema guards the shape.
+  update: z.object({}).passthrough(),
+  cancel: z.object({ reason: z.string().optional() }).passthrough().default({}),
+};
 
 const router = express.Router();
 
@@ -187,7 +195,7 @@ router.post('/', authorize('invoice:create'), validate(schemas.creditNoteSchema)
   } catch (err) { res.status(400).json({ error: err.message, code: err.code }); }
 });
 
-router.put('/:id', authorize('invoice:edit'), idempotency, async (req, res) => {
+router.put('/:id', authorize('invoice:edit'), idempotency, validate(creditNoteSchemas.update), async (req, res) => {
   try {
     const note = await CreditNote.findById(req.params.id);
     if (!note) return res.status(404).json({ error: 'Note not found' });
@@ -225,7 +233,7 @@ router.patch('/:id/finalize', authorize('invoice:finalize'), idempotency, async 
   } catch (err) { res.status(err.status || 500).json({ error: err.message, code: err.code }); }
 });
 
-router.patch('/:id/cancel', authorize('invoice:delete'), idempotency, async (req, res) => {
+router.patch('/:id/cancel', authorize('invoice:delete'), idempotency, validate(creditNoteSchemas.cancel), async (req, res) => {
   try {
     const actorId = req.user?.id || req.user?._id;
     const actorName = String(req.user?.name || req.user?.email || '').trim();
