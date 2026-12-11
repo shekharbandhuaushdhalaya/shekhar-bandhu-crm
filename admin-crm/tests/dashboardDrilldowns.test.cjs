@@ -141,7 +141,7 @@ test('non-overview dashboard analytics tabs are loaded as separate on-demand chu
     assert.match(dashboard, new RegExp('const ' + moduleName + ' = lazy\\(\\(\\) => import\\('));
     assert.doesNotMatch(dashboard, new RegExp('import ' + moduleName + ' from'));
   }
-  assert.match(dashboard, /<Suspense fallback=\\{<WorkspaceLoading title="Loading dashboard view/);
+  assert.match(dashboard, /<Suspense fallback=\{<WorkspaceLoading title="Loading dashboard view/);
   assert.match(dashboard, /activeTab === 'mr_analytics'/);
   assert.match(dashboard, /activeTab === 'manufacturing_analytics'/);
 });
