@@ -122,6 +122,7 @@ describe('MR sample return quality disposition', () => {
       expiryDate,
       qcStatus: 'approved',
       marketReleased: true,
+      productionBatchId: '507f1f77bcf86cd799439023',
       qtyBoxes: 4,
       save: jest.fn().mockResolvedValue(true)
     };
@@ -137,6 +138,8 @@ describe('MR sample return quality disposition', () => {
     InventoryEntry.find.mockReturnValue({ session: jest.fn().mockResolvedValue([sourceEntry]) });
     Product.find.mockReturnValue({ session: jest.fn().mockResolvedValue([product]) });
     Recall.find.mockReturnValue({ session: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([]) }) });
+    const productionBatch = { _id: sourceEntry.productionBatchId, status: 'completed', qcStatus: 'approved', releasedBy: APPROVER_ID, releasedAt: new Date('2026-12-01T00:00:00Z') };
+    BatchProduction.find.mockReturnValue({ session: jest.fn().mockReturnValue({ select: jest.fn().mockResolvedValue([productionBatch]) }) });
     MrSampleReturn.findOneAndUpdate.mockResolvedValue({
       ...existing, status: 'disposed',
       disposition: { outcome: 'returned_to_warehouse', method: 'independent_qc_reinspection' }
@@ -154,6 +157,9 @@ describe('MR sample return quality disposition', () => {
     expect(Product.find).toHaveBeenCalledWith({ _id: { $in: [product._id] } });
     expect(Recall.find).toHaveBeenCalledTimes(1);
     expect(Recall.find).toHaveBeenCalledWith({ $or: [{ productId: { $eq: product._id }, batchNo: { $eq: 'BATCH-RETURN-1' } }] });
+    expect(BatchProduction.find).toHaveBeenCalledTimes(1);
+    expect(BatchProduction.find).toHaveBeenCalledWith({ _id: { $in: [sourceEntry.productionBatchId] } });
+    expect(BatchProduction.findById).not.toHaveBeenCalled();
     expect(InventoryEntry.findById).not.toHaveBeenCalled();
     expect(Product.findById).not.toHaveBeenCalled();
     expect(Recall.findOne).not.toHaveBeenCalled();
