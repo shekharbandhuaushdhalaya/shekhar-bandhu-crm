@@ -6,6 +6,7 @@ const path = require('node:path');
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 const layout = read('app/_layout.tsx');
 const sidebar = read('components/Sidebar.tsx');
+const appText = read('components/AppText.tsx');
 
 test('the sidebar has no "Recent" section and the layout does not track recent pages', () => {
   for (const source of [layout, sidebar]) {
