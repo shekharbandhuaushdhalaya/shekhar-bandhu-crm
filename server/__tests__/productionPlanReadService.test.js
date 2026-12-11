@@ -20,7 +20,8 @@ describe('production plan bulk read service', () => {
       _id: 'bom-fallback', productId, isDefault: false, updatedAt: new Date('2026-12-03'),
       ingredients: [{ rawMaterialId: materialId }]
     };
-    const BillOfMaterials = { find: jest.fn().mockReturnValue(queryResult([preferredBom, fallbackBom], true)) };
+    const bomQuery = queryResult([preferredBom, fallbackBom], true);
+    const BillOfMaterials = { find: jest.fn().mockReturnValue(bomQuery) };
     const Product = { find: jest.fn().mockReturnValue(queryResult([{ _id: productId, name: 'Product' }])) };
     const RawMaterial = { find: jest.fn().mockReturnValue(queryResult([{ _id: materialId, name: 'Herb' }])) };
     const RawMaterialEntry = { find: jest.fn().mockReturnValue(queryResult([
@@ -37,7 +38,7 @@ describe('production plan bulk read service', () => {
 
     expect(BillOfMaterials.find).toHaveBeenCalledTimes(1);
     expect(BillOfMaterials.find.mock.calls[0][0]).toEqual({ productId: { $in: [productId] }, isActive: true });
-    expect(BillOfMaterials.find().sort).toHaveBeenCalledWith({ isDefault: -1, updatedAt: -1 });
+    expect(bomQuery.sort).toHaveBeenCalledWith({ isDefault: -1, updatedAt: -1 });
     expect(Product.find).toHaveBeenCalledTimes(1);
     expect(RawMaterial.find).toHaveBeenCalledTimes(1);
     expect(RawMaterialEntry.find).toHaveBeenCalledTimes(1);
