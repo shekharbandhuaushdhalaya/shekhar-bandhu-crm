@@ -248,6 +248,7 @@ router.post('/', authorize('manufacturing:create'), idempotency, async (req, res
 // PATCH /api/production-plans/:id/status — Update plan status with atomic material reservation
 router.patch('/:id/status', authorize('manufacturing:edit'), idempotency, async (req, res) => {
   const { withTransaction } = require('../../utils/withTransaction');
+const { loadProductionPlanApprovalReadData } = require('../../services/productionPlanApprovalReadService');
   try {
     const { status } = req.body;
     const allowedStatuses = ['draft', 'approved', 'in_production', 'completed', 'cancelled'];
@@ -307,13 +308,20 @@ router.patch('/:id/status', authorize('manufacturing:edit'), idempotency, async 
 
         const reservations = [];
         const shortages = [];
+        // Approval is read-heavy: load every required material and eligible lot once,
+        // then retain FEFO allocation per material. Reservation writes stay sequential
+        // and conditional inside this transaction.
+        const approvalReadData = await loadProductionPlanApprovalReadData({
+          rawMaterialIds: [...needs.keys()],
+          warehouseId: warehouse._id,
+          models: { RawMaterial, RawMaterialEntry },
+          session,
+          now: new Date()
+        });
         for (const [rawMaterialId, requiredQty] of needs) {
-          const material = await RawMaterial.findById(rawMaterialId).select('name').session(session).lean();
+          const material = approvalReadData.materialsById.get(rawMaterialId);
           let remaining = requiredQty;
-          const entries = await RawMaterialEntry.find({
-            warehouseId: warehouse._id, rawMaterialId, qcStatus: 'approved',
-            expiryDate: { $gt: new Date() }
-          }).session(session).lean();
+          const entries = approvalReadData.entriesByMaterialId.get(rawMaterialId) || [];
           // FEFO: only known, unexpired lots are eligible; select the earliest expiry first.
           entries.splice(0, entries.length, ...sortStockLotsFEFO(entries));
           for (const entry of entries) {
