@@ -1,0 +1,156 @@
+import { formatDate } from '../../utils/format';
+import React, { useCallback, useRef, useState } from 'react';
+import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { useFocusEffect } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { AppText as Text } from '../../components/AppText';
+import { EmptyState, MetricTile, Panel, StatusPill, WorkspaceError, WorkspaceLoading } from '../../components/WorkspacePrimitives';
+import { LightColors, Spacing, Typography } from '../../constants/theme';
+import { api } from '../../utils/api';
+import { useTheme, useStyles } from '../../utils/themeContext';
+import type { InventoryReconciliationReport } from '../../utils/api/types';
+
+type Reconciliation = InventoryReconciliationReport;
+
+export default function InventoryReconciliationScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles(createStyles);
+  const [report, setReport] = useState<Reconciliation | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [recentMovements, setRecentMovements] = useState<any[]>([]);
+  const [movementError, setMovementError] = useState('');
+  const requestIdRef = useRef(0);
+
+  const load = useCallback(async () => {
+    const requestId = ++requestIdRef.current;
+    setLoading(true);
+    setError('');
+    try {
+      const result = await api.getInventoryReconciliation({ limit: 500 });
+      if (requestId === requestIdRef.current) setReport(result);
+      try {
+        const activity = await api.getRecentStockMovements({ limit: 20 });
+        if (requestId === requestIdRef.current) {
+          setRecentMovements(activity.items || []);
+          setMovementError('');
+        }
+      } catch {
+        if (requestId === requestIdRef.current) setMovementError('Recent stock movements could not be loaded.');
+      }
+    } catch (e: any) {
+      if (requestId === requestIdRef.current) setError(e.message || 'Unable to load reconciliation report');
+    } finally {
+      if (requestId === requestIdRef.current) setLoading(false);
+    }
+  }, []);
+  useFocusEffect(useCallback(() => {
+    load();
+    return () => { requestIdRef.current += 1; };
+  }, [load]));
+
+  if (loading && !report) return <WorkspaceLoading title="Checking inventory integrity" message="Comparing inventory slots with the append-only stock ledger." />;
+  if (error && !report) return <WorkspaceError message={error} onRetry={load} />;
+
+  return (
+    <View style={styles.container}>
+      <ScrollView contentContainerStyle={styles.content} refreshControl={<RefreshControl refreshing={loading} onRefresh={load} />}>
+        <View style={styles.metrics}>
+          <MetricTile label="Product variances" value={String(report?.discrepancies?.length || 0)} icon="cube-outline" tone={report?.discrepancies?.length ? 'warning' : 'success'} helper="Finished-goods stock" />
+          <MetricTile label="Raw-material variances" value={String(report?.rawMaterialDiscrepancies?.length || 0)} icon="flask-outline" tone={report?.rawMaterialDiscrepancies?.length ? 'warning' : 'success'} helper="Raw-material stock" />
+          <MetricTile label="Unlinked Challans" value={String(report?.orphanPostedChallans?.length || 0)} icon="document-text-outline" tone={report?.orphanPostedChallans?.length ? 'danger' : 'success'} helper="Posted without ledger link" />
+          <MetricTile label="Ledger rows checked" value={String(report?.checkedLedgerRows || 0)} icon="list-outline" tone="info" helper={`${report?.checkedInventorySlots || 0} inventory slots checked`} />
+        </View>
+        <Panel title="Integrity status" subtitle="No records are repaired automatically by this report.">
+          <View style={styles.statusRow}>
+            <Ionicons name={report?.ok ? 'checkmark-circle' : 'warning'} size={28} color={report?.ok ? colors.success : colors.danger} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.statusTitle}>{error ? 'Last successful check — refresh failed' : report?.ok ? 'No variance detected' : 'Review required'}</Text>
+              <Text style={styles.statusCopy}>{error ? 'Showing the previous successful reconciliation. Retry to verify current stock integrity.' : `${report?.checkedInventorySlots || 0} inventory slots and ${report?.checkedLedgerRows || 0} ledger rows checked.`}</Text>
+            </View>
+            <StatusPill label={error ? 'Stale' : report?.ok ? 'Healthy' : 'Variance'} tone={error ? 'info' : report?.ok ? 'success' : 'danger'} />
+          </View>
+        </Panel>
+
+        <Panel title="Recent stock movements" subtitle="Latest append-only IN, OUT and adjustment entries. This is activity history, not a balance recalculation.">
+          {movementError ? <WorkspaceError message={movementError} onRetry={load} /> : null}
+          {!movementError && recentMovements.length === 0 ? <EmptyState icon="time-outline" title="No recent stock movements" message="New receipts, dispatches and adjustments will appear here." /> : null}
+          {recentMovements.map((movement: any) => {
+            const product = movement.productId && typeof movement.productId === 'object' ? movement.productId : null;
+            const productLabel = product
+              ? [product.productType, product.size, product.colour, product.shape].filter(Boolean).join(' ') || 'Product'
+              : 'Product record unavailable';
+            const quantity = Number(movement.qtyBoxes || 0);
+            const tone = movement.type === 'IN' ? colors.success : movement.type === 'OUT' ? colors.warning : colors.info;
+            return (
+              <View key={String(movement._id)} style={styles.row}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.rowTitle}>{productLabel} · {movement.type || 'Movement'}</Text>
+                  <Text style={styles.rowMeta}>
+                    {movement.reference || movement.note || 'No reference'} · {movement.warehouseName || 'Warehouse unavailable'}
+                  </Text>
+                  <Text style={styles.rowMeta}>
+                    {movement.batchNo ? `Batch ${movement.batchNo} · ` : ''}{movement.createdAt ? formatDate(movement.createdAt, 'dateTime') : 'Date unavailable'}
+                  </Text>
+                </View>
+                <View style={{ alignItems: 'flex-end', minWidth: 86 }}>
+                  <Text style={[styles.rowTitle, { color: tone }]}>{quantity > 0 ? '+' : ''}{quantity} boxes</Text>
+                  <Text style={styles.rowMeta}>Balance {Number(movement.balanceBoxes || 0)}</Text>
+                </View>
+              </View>
+            );
+          })}
+        </Panel>
+
+        <Panel title="Quantity variances" subtitle="InventoryEntry quantity compared with net StockLedger movement.">
+          {!error && !report?.discrepancies?.length ? <EmptyState icon="checkmark-done-outline" title="No quantity variances" message="Stock slots and ledger movements are aligned." /> : report?.discrepancies?.map((row, index) => (
+            <View key={`${row.warehouseId}-${row.productId}-${row.batchNo}-${index}`} style={styles.row}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.rowTitle}>Product {row.productId}</Text>
+                <Text style={styles.rowMeta}>Warehouse {row.warehouseId} · Batch {row.batchNo || 'Unbatched'} · Packing {row.packing}</Text>
+              </View>
+              <Text style={[styles.delta, { color: row.difference < 0 ? colors.danger : colors.warning }]}>{row.difference > 0 ? '+' : ''}{row.difference}</Text>
+            </View>
+          ))}
+        </Panel>
+
+        <Panel title="Raw-material ledger variances" subtitle="New raw-material movements are tracked separately from finished-goods stock.">
+          {!error && !report?.rawMaterialDiscrepancies?.length ? <EmptyState icon="flask-outline" title="No raw-material variances" /> : report?.rawMaterialDiscrepancies?.map((row, index) => (
+            <View key={`${row.warehouseId}-${row.rawMaterialId}-${row.batchNo}-${index}`} style={styles.row}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.rowTitle}>Material {row.rawMaterialId}</Text>
+                <Text style={styles.rowMeta}>Warehouse {row.warehouseId} · Batch {row.batchNo || 'Unbatched'}</Text>
+              </View>
+              <Text style={[styles.delta, { color: row.difference < 0 ? colors.danger : colors.warning }]}>{row.difference > 0 ? '+' : ''}{row.difference}</Text>
+            </View>
+          ))}
+        </Panel>
+
+        <Panel title="Posted Challans without ledger references" subtitle="A posted Sale Challan should have a corresponding physical movement.">
+          {!error && !report?.orphanPostedChallans?.length ? <EmptyState icon="link-outline" title="All posted Challans are linked" /> : report?.orphanPostedChallans?.map(item => (
+            <View key={String(item._id)} style={styles.row}>
+              <Ionicons name="document-text-outline" size={18} color={colors.danger} />
+              <Text style={[styles.rowTitle, { flex: 1, marginLeft: Spacing.sm }]}>{item.challanNo || item._id}</Text>
+              <StatusPill label="Unlinked" tone="danger" />
+            </View>
+          ))}
+        </Panel>
+        {error ? <WorkspaceError message={error} onRetry={load} /> : null}
+      </ScrollView>
+    </View>
+  );
+}
+
+const createStyles = (colors: typeof LightColors) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.bg.primary },
+  content: { padding: Spacing.md, gap: Spacing.md },
+  metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
+  statusRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
+  statusTitle: { ...Typography.h3, color: colors.text.primary },
+  statusCopy: { ...Typography.bodySm, color: colors.text.secondary, marginTop: Spacing.xxs },
+  row: { flexDirection: 'row', alignItems: 'center', paddingVertical: Spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+  rowTitle: { ...Typography.body, color: colors.text.primary, fontWeight: '600' },
+  rowMeta: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xxs },
+  delta: { ...Typography.h3, minWidth: 54, textAlign: 'right' },
+  error: { ...Typography.bodySm, color: colors.danger, padding: Spacing.sm },
+});

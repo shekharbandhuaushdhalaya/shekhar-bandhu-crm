@@ -21,7 +21,7 @@ test('dashboard overview widgets are extracted and remain in the dashboard compo
 });
 
 test('compliance requests ignore stale responses and provide an actual retry action', () => {
-  const source = read('app/compliance.tsx');
+  const source = read('app/compliance/index.tsx');
   assert.match(source, /const loadRequestRef = useRef\(0\)/);
   assert.match(source, /requestId !== loadRequestRef\.current/);
   assert.match(source, /mountedRef\.current = false/);
@@ -75,8 +75,8 @@ test('desktop sidebar keeps one row per workspace and filters by permission', ()
 });
 
 test('GRN and incoming-QC pending list/detail requests are invalidated on unmount', () => {
-  const grn = read('app/grn.tsx');
-  const qc = read('app/incoming-qc.tsx');
+  const grn = read('app/grn/index.tsx');
+  const qc = read('app/incoming-qc/index.tsx');
   assert.match(grn, /loadRequestSequence\.current \+= 1/);
   assert.match(grn, /detailRequestSequence\.current \+= 1/);
   assert.match(qc, /loadRequestRef\.current \+= 1/);

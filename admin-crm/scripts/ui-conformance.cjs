@@ -21,7 +21,7 @@ const EXEMPT_COLOURS = [
 // Shell surfaces that are not dialogs: the app shell's loading curtain and navigation drawer, plus the
 // full-bleed image lightbox in queries. They own their Modal permanently. The allowance is fixed, so a
 // new raw Modal in these files still trips the rule.
-const RAW_MODAL_SHELL_ALLOWANCE = { 'app/_layout.tsx': 2, 'app/queries.tsx': 1 };
+const RAW_MODAL_SHELL_ALLOWANCE = { 'app/_layout.tsx': 2, 'app/queries/index.tsx': 1 };
 
 // Shell screens own the frame rather than a domain, so they stay at the app root.
 const SHELL_SCREENS = new Set(['_layout.tsx', 'index.tsx', 'login.tsx', 'more.tsx']);

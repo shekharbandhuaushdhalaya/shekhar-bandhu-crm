@@ -12,12 +12,12 @@
       "count": 1
     }
   },
-  "app/ageing.tsx": {
+  "app/ageing/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 21
     }
   },
-  "app/ai-analytics.tsx": {
+  "app/ai-analytics/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 9
     },
@@ -25,12 +25,12 @@
       "count": 3
     }
   },
-  "app/approval-centre.tsx": {
+  "app/approval-centre/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 4
     }
   },
-  "app/audit.tsx": {
+  "app/audit/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 4
     },
@@ -43,12 +43,12 @@
       "count": 4
     }
   },
-  "app/compliance.tsx": {
+  "app/compliance/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 12
     }
   },
-  "app/contacts.tsx": {
+  "app/contacts/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 13
     },
@@ -56,12 +56,12 @@
       "count": 1
     }
   },
-  "app/credit-notes.tsx": {
+  "app/credit-notes/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 12
     }
   },
-  "app/doctors.tsx": {
+  "app/doctors/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 3
     },
@@ -77,7 +77,7 @@
       "count": 1
     }
   },
-  "app/grn.tsx": {
+  "app/grn/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 6
     },
@@ -85,12 +85,12 @@
       "count": 1
     }
   },
-  "app/gst-returns.tsx": {
+  "app/gst-returns/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 15
     }
   },
-  "app/incoming-qc.tsx": {
+  "app/incoming-qc/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 15
     },
@@ -114,12 +114,12 @@
       "count": 5
     }
   },
-  "app/inventory-reconciliation.tsx": {
+  "app/inventory-reconciliation/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 3
     }
   },
-  "app/inventorydispatch.tsx": {
+  "app/inventorydispatch/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 10
     }
@@ -140,7 +140,7 @@
       "count": 4
     }
   },
-  "app/leads.tsx": {
+  "app/leads/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 4
     }
@@ -168,7 +168,7 @@
       "count": 1
     }
   },
-  "app/mr-my-day.tsx": {
+  "app/mr-my-day/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 22
     },
@@ -205,7 +205,7 @@
       "count": 3
     }
   },
-  "app/orders.tsx": {
+  "app/orders/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 31
     },
@@ -213,7 +213,7 @@
       "count": 4
     }
   },
-  "app/pack-serialisation.tsx": {
+  "app/pack-serialisation/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 12
     }
@@ -234,7 +234,7 @@
       "count": 6
     }
   },
-  "app/payments.tsx": {
+  "app/payments/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 12
     },
@@ -242,12 +242,12 @@
       "count": 2
     }
   },
-  "app/pipeline.tsx": {
+  "app/pipeline/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 3
     }
   },
-  "app/pricing.tsx": {
+  "app/pricing/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 5
     },
@@ -268,17 +268,17 @@
       "count": 1
     }
   },
-  "app/purchase-orders.tsx": {
+  "app/purchase-orders/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 4
     }
   },
-  "app/purchase-requisitions.tsx": {
+  "app/purchase-requisitions/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 8
     }
   },
-  "app/queries.tsx": {
+  "app/queries/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 7
     }
@@ -291,7 +291,7 @@
       "count": 3
     }
   },
-  "app/rbac.tsx": {
+  "app/rbac/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 11
     },
@@ -304,22 +304,22 @@
       "count": 4
     }
   },
-  "app/sales-intelligence.tsx": {
+  "app/sales-intelligence/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 21
     }
   },
-  "app/sales-returns.tsx": {
+  "app/sales-returns/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 17
     }
   },
-  "app/sales-workspace.tsx": {
+  "app/sales-workspace/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 43
     }
   },
-  "app/salescrm.tsx": {
+  "app/salescrm/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 12
     },
@@ -327,7 +327,7 @@
       "count": 5
     }
   },
-  "app/stockmovements.tsx": {
+  "app/stockmovements/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 1
     }

@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const screenSource = fs.readFileSync(path.join(__dirname, '../app/ageing.tsx'), 'utf8');
+const screenSource = fs.readFileSync(path.join(__dirname, '../app/ageing/index.tsx'), 'utf8');
 const apiSource = fs.readFileSync(path.join(__dirname, '../utils/api/domains/finance.ts'), 'utf8');
 
 describe('Receivable ageing date filters', () => {

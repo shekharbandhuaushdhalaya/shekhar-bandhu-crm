@@ -4,12 +4,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const source = fs.readFileSync(
-  path.join(__dirname, '../app/inventory-reconciliation.tsx'),
+  path.join(__dirname, '../app/inventory-reconciliation/index.tsx'),
   'utf8'
 );
 
 test('inventory reconciliation uses shared metric tiles for its integrity summary', () => {
-  assert.match(source, /import \{[^}]*MetricTile[^}]*\} from ['"]\.\.\/components\/WorkspacePrimitives['"]/);
+  assert.match(source, /import \{[^}]*MetricTile[^}]*\} from ['"](?:\.\.\/)+components\/WorkspacePrimitives['"]/);
   for (const label of ['Product variances', 'Raw-material variances', 'Unlinked Challans', 'Ledger rows checked']) {
     assert.ok(source.includes(label), `missing summary metric: ${label}`);
   }

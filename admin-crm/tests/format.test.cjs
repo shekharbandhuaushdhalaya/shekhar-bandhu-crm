@@ -62,7 +62,7 @@ test('printed money is grouped exactly like the screens', () => {
   const printSources = [
     '../features/quotations/printQuotation.ts',
     '../app/reports/index.tsx',
-    '../app/credit-notes.tsx',
+    '../app/credit-notes/index.tsx',
   ];
   for (const relative of printSources) {
     const source = require('node:fs').readFileSync(require('node:path').join(__dirname, relative), 'utf8');
