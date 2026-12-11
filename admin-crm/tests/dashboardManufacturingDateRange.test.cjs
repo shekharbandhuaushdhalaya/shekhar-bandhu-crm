@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 
 const dashboardSource = fs.readFileSync(path.join(__dirname, '../app/index.tsx'), 'utf8');
-const apiSource = fs.readFileSync(path.join(__dirname, '../utils/api.ts'), 'utf8');
+const apiSource = fs.readFileSync(path.join(__dirname, '../utils/api/domains/manufacturing.ts'), 'utf8');
 
 describe('Manufacturing dashboard date-range controls', () => {
   it('exposes accessible month and quarter batch-start window choices', () => {

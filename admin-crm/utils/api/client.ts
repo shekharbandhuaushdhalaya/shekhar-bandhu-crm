@@ -1,0 +1,280 @@
+import { DeviceEventEmitter } from 'react-native';
+import { authStorage } from '../storage';
+import { API_BASE, ApiError } from './core';
+
+// Transport layer: auth token lifecycle, SWR cache, in-flight dedupe and the
+// single fetch path every domain module calls through `this.request`.
+export class ApiClient {
+  authToken: string | null = null;
+  currentUser: any = null;
+  private refreshInFlight: Promise<string | null> | null = null;
+
+  async refreshAccessToken(): Promise<string | null> {
+    if (this.refreshInFlight) return this.refreshInFlight;
+    this.refreshInFlight = (async () => {
+      try {
+        const refreshToken = await authStorage.getItem('vp_crm_refresh_token');
+        if (!refreshToken) return null;
+        const base = API_BASE;
+        const res = await fetch(`${base}/auth/refresh`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refreshToken }) });
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (data.token) { this.authToken = data.token; await authStorage.setItem('vp_crm_token', data.token); }
+        if (data.refreshToken) await authStorage.setItem('vp_crm_refresh_token', data.refreshToken);
+        return data.token || null;
+      } catch { return null; } finally { this.refreshInFlight = null; }
+    })();
+    return this.refreshInFlight;
+  }
+
+  setToken(token: string | null, user?: any) {
+    // Never carry cached business data across sign-in/sign-out or account changes.
+    if (this.authToken !== token) this.clearCache();
+    this.authToken = token;
+    this.currentUser = user || null;
+  }
+
+  getAuthToken(): string {
+    return this.authToken || '';
+  }
+
+  async checkConnection(): Promise<boolean> {
+    try { const base = API_BASE.replace(/\/api\/?$/, ''); const res = await fetch(`${base}/api/health`, { method: 'GET' }); return res.ok; } catch { return false; }
+  }
+
+  activeRequests = 0;
+  // Small in-memory SWR cache. Keep it bounded so a long admin session cannot
+  // accumulate every URL ever visited. Socket events selectively invalidate it.
+  private cacheStore: Map<string, { data: any; timestamp: number }> = new Map();
+  // Prevent GETs started before an invalidation from repopulating stale cache entries.
+  private cacheGeneration = 0;
+  // Retain recently visited page data long enough for normal workspace switching.
+  // Mutations and realtime socket events still invalidate affected domains immediately.
+  private readonly cacheTTL = 45000;
+  private readonly maxCacheEntries = 80;
+  private inFlightRequests: Map<string, Promise<Response>> = new Map();
+
+  clearCache(pattern?: string) {
+    this.cacheGeneration += 1;
+    if (!pattern) {
+      this.cacheStore.clear();
+      this.inFlightRequests.clear();
+      return;
+    }
+    const lowerPattern = pattern.toLowerCase();
+    for (const key of this.cacheStore.keys()) {
+      if (key.toLowerCase().includes(lowerPattern)) this.cacheStore.delete(key);
+    }
+    // Do not let later callers join a GET that began before this invalidation.
+    for (const key of this.inFlightRequests.keys()) {
+      if (key.toLowerCase().includes(lowerPattern)) this.inFlightRequests.delete(key);
+    }
+  }
+
+  private invalidateMutation(url: string) {
+    const apiPath = url.replace(/^https?:\/\/[^/]+/i, '').replace(/^\/api\//, '');
+    const firstSegment = apiPath.split(/[/?#]/)[0].toLowerCase();
+    if (firstSegment) this.clearCache(firstSegment);
+    // Dashboard aggregates depend on most business mutations. Invalidate only
+    // those small, high-value aggregates rather than every cached endpoint.
+    this.clearCache('/dashboard');
+    this.clearCache('/activities');
+  }
+
+  private setCache(url: string, data: any) {
+    if (this.cacheStore.has(url)) this.cacheStore.delete(url);
+    this.cacheStore.set(url, { data, timestamp: Date.now() });
+    while (this.cacheStore.size > this.maxCacheEntries) {
+      const oldest = this.cacheStore.keys().next().value;
+      if (oldest) this.cacheStore.delete(oldest); else break;
+    }
+  }
+
+  async request(url: string, options: RequestInit = {}): Promise<Response> {
+    if (!API_BASE) {
+      throw new Error('API URL is not configured. Set EXPO_PUBLIC_API_URL, window.__CRM_CONFIG__.apiUrl, or the server URL under Profile > Server URL.');
+    }
+    const method = options.method || 'GET';
+    const isGet = method.toUpperCase() === 'GET';
+    const isMutating = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method.toUpperCase());
+    const hasCacheBust = url.includes('_cb=') || url.includes('_t=');
+
+    // SWR memory cache lookup (skip if cache-bust param present)
+    if (isGet && !hasCacheBust) {
+      const cached = this.cacheStore.get(url);
+      if (cached && (Date.now() - cached.timestamp < this.cacheTTL)) {
+        // Touch the entry so the Map doubles as a tiny LRU cache.
+        this.cacheStore.delete(url);
+        this.cacheStore.set(url, cached);
+        return {
+          ok: true,
+          status: 200,
+          json: async () => JSON.parse(JSON.stringify(cached.data)),
+          text: async () => JSON.stringify(cached.data),
+          clone: () => ({
+            json: async () => JSON.parse(JSON.stringify(cached.data))
+          })
+        } as any;
+      }
+
+      // Request deduplication: if request is already in flight, reuse its promise
+      if (this.inFlightRequests.has(url)) {
+        const inFlightRes = await this.inFlightRequests.get(url)!;
+        return inFlightRes.clone();
+      }
+    } else if (isMutating) {
+      // Do not flush the entire cache for every write. Invalidate the affected
+      // domain plus dashboard aggregates, preserving unrelated screen data.
+      this.invalidateMutation(url);
+    }
+
+    const requestCacheGeneration = this.cacheGeneration;
+    const promise = (async () => {
+      const headers = {
+        ...(options.headers || {}),
+        'Content-Type': 'application/json',
+      } as Record<string, string>;
+
+      if (!this.authToken) {
+        try {
+          this.authToken = await authStorage.getItem('vp_crm_token');
+        } catch (e) { }
+      }
+
+      if (this.authToken) {
+        headers['Authorization'] = `Bearer ${this.authToken}`;
+      }
+
+      // Let the server/browser cache policy work normally. The client SWR cache
+      // above already handles freshness and socket-driven invalidation.
+      const fetchUrl = url;
+
+      let loaderStarted = false;
+      let getLoaderTimer: ReturnType<typeof setTimeout> | null = null;
+      const startLoader = () => {
+        if (loaderStarted) return;
+        loaderStarted = true;
+        this.activeRequests++;
+        DeviceEventEmitter.emit('global_loader', { isLoading: this.activeRequests > 0 });
+      };
+      if (isMutating) startLoader();
+      else if (isGet) getLoaderTimer = setTimeout(startLoader, 300);
+
+      try {
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timeout = setTimeout(() => controller?.abort(), 30000);
+        let res: Response;
+        try {
+          res = await fetch(fetchUrl, { ...options, headers, ...(controller ? { signal: controller.signal } : {}) });
+        } catch (netErr: any) {
+          const message = netErr?.name === 'AbortError'
+            ? 'The server took too long to respond. Please try again.'
+            : `Connection Error: Unable to reach backend server (${netErr?.message || 'Network Failure'}). Please check your connection and try again.`;
+          throw new Error(message);
+        } finally {
+          clearTimeout(timeout);
+        }
+        if (!res.ok && res.status === 401 && !url.includes('/auth/refresh') && !url.includes('/auth/login')) {
+          const nextToken = this.authToken ? await this.refreshAccessToken() : null;
+          if (nextToken) {
+            headers['Authorization'] = `Bearer ${nextToken}`;
+            const retry = await fetch(fetchUrl, { ...options, headers });
+            if (retry.ok) {
+              return retry;
+            } else {
+              res = retry; 
+              if (retry.status === 401) {
+                DeviceEventEmitter.emit('auth_error');
+              } else if (retry.status === 403) {
+                DeviceEventEmitter.emit('auth_forbidden');
+              }
+            }
+          } else {
+            DeviceEventEmitter.emit('auth_error');
+          }
+        } else if (!res.ok && res.status === 403) {
+          DeviceEventEmitter.emit('auth_forbidden');
+        }
+        if (!res.ok) {
+          let errMsg = 'API Error';
+          let errCode: string | undefined;
+          let errRequestId: string | undefined;
+          let errIssues: { path?: string; message?: string }[] | undefined;
+          try {
+            const errData = await res.json();
+            errMsg = errData.error || errData.message || res.statusText;
+            if (typeof errData.code === 'string') errCode = errData.code;
+            if (typeof errData.requestId === 'string') errRequestId = errData.requestId;
+            if (Array.isArray(errData.issues)) errIssues = errData.issues;
+            if (res.status === 429) errMsg = 'Too many requests. Please wait a moment and try again.';
+            if (errData.issues && Array.isArray(errData.issues) && errData.issues.length > 0) {
+              const details = errData.issues.map((i: any) => `${i.path || 'field'}: ${i.message}`).join(', ');
+              errMsg = `${errMsg} (${details})`;
+            } else if (errData.fields && typeof errData.fields === 'object') {
+              const details = Object.entries(errData.fields).map(([k, v]) => `${k}: ${v}`).join(', ');
+              if (details) errMsg = `${errMsg} (${details})`;
+            }
+          } catch {
+            errMsg = res.statusText;
+          }
+          if (errRequestId) console.error(`API error ${res.status} (${errCode || 'no code'}) requestId=${errRequestId}`);
+          throw new ApiError(errMsg, { status: res.status, code: errCode, requestId: errRequestId, issues: errIssues });
+        }
+
+        // Populate memory cache on successful GET responses
+        if (isGet) {
+          try {
+            const resClone = res.clone();
+            const data = await resClone.json();
+            if (requestCacheGeneration === this.cacheGeneration) this.setCache(url, data);
+          } catch (e) {
+            // If clone fails, read directly and return custom response
+            try {
+              const data = await res.json();
+              if (requestCacheGeneration === this.cacheGeneration) this.setCache(url, data);
+              return {
+                ok: true,
+                status: res.status,
+                json: async () => data,
+                text: async () => JSON.stringify(data),
+                clone: () => ({
+                  json: async () => data
+                })
+              } as any;
+            } catch (errInner) { }
+          }
+        }
+
+        return res;
+      } finally {
+        // Invalidate again after the write settles so GETs started during the
+        // mutation cannot leave a pre-commit snapshot in the cache.
+        if (isMutating) this.invalidateMutation(url);
+        if (getLoaderTimer) clearTimeout(getLoaderTimer);
+        if (loaderStarted) {
+          this.activeRequests = Math.max(0, this.activeRequests - 1);
+          DeviceEventEmitter.emit('global_loader', { isLoading: this.activeRequests > 0 });
+        }
+      }
+    })();
+
+    if (isGet && !hasCacheBust) {
+      this.inFlightRequests.set(url, promise);
+      try {
+        return await promise;
+      } finally {
+        // An older request must not remove a newer request registered after
+        // an invalidation cleared the previous in-flight entry.
+        if (this.inFlightRequests.get(url) === promise) this.inFlightRequests.delete(url);
+      }
+    }
+
+    return promise;
+  }
+
+  async requestJson<T = any>(path: string, options: RequestInit = {}): Promise<T> {
+    const url = path.startsWith('http') ? path : `${API_BASE}${path.startsWith('/') ? path : `/${path}`}`;
+    const res = await this.request(url, options);
+    return res.json();
+  }
+}

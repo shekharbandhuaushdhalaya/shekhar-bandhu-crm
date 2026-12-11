@@ -1241,3 +1241,50 @@ export type MrpResponse = {
   generatedAt: string;
   suggestions: MrpSuggestion[];
 };
+
+export interface CreditNote {
+  _id: string;
+  noteNo: string;
+  type: 'credit_note' | 'debit_note';
+  partyType: 'Customer' | 'Vendor';
+  partyId?: string;
+  partyName: string;
+  invoiceNo?: string;
+  baseAmount?: number;
+  taxAmount?: number;
+  gstRate?: number;
+  cgst?: number;
+  sgst?: number;
+  igst?: number;
+  totalAmount: number;
+  reason?: string;
+  status: 'draft' | 'finalized' | 'cancelled';
+  date: string;
+}
+
+export interface StockTransfer {
+  _id?: string;
+  transferNo: string;
+  fromWarehouseId: string;
+  fromWarehouseName: string;
+  toWarehouseId: string;
+  toWarehouseName: string;
+  items: {
+    productId: string;
+    productName: string;
+    qtyBoxes: number;
+    packing: number;
+    batchNo: string;
+  }[];
+  status: 'pending' | 'in_transit' | 'completed' | 'cancelled';
+  notes?: string;
+  createdBy?: string;
+  approvedBy?: string;
+  approvedAt?: string;
+  challanId?: string;
+  challanNo?: string;
+  shippedAt?: string;
+  receivedAt?: string;
+  cancelledAt?: string;
+  createdAt?: string;
+}

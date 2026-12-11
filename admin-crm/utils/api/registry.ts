@@ -1,0 +1,25 @@
+import { ApiClient } from './client';
+import { sessionMethods } from './domains/session';
+import { crmMethods } from './domains/crm';
+import { salesMethods } from './domains/sales';
+import { inventoryMethods } from './domains/inventory';
+import { purchasingMethods } from './domains/purchasing';
+import { financeMethods } from './domains/finance';
+import { manufacturingMethods } from './domains/manufacturing';
+import { fieldforceMethods } from './domains/fieldforce';
+import { approvalsMethods } from './domains/approvals';
+
+// Each domain module owns a slice of the client and augments its interface;
+// the prototype merge keeps `api.<method>()` a single flat surface for callers.
+Object.assign(
+  ApiClient.prototype,
+  sessionMethods,
+  crmMethods,
+  salesMethods,
+  inventoryMethods,
+  purchasingMethods,
+  financeMethods,
+  manufacturingMethods,
+  fieldforceMethods,
+  approvalsMethods,
+);

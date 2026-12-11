@@ -277,7 +277,7 @@ test('manufacturing workspace exposes a read-only batch lifecycle cockpit', () =
   const tab = fs.readFileSync(path.join(__dirname, '../app/manufacturing/components/BatchProductionsTab.tsx'), 'utf8');
   const modal = fs.readFileSync(path.join(__dirname, '../app/manufacturing/modals/BatchLifecycleCockpitModal.tsx'), 'utf8');
   const route = fs.readFileSync(path.join(__dirname, '../../server/routes/manufacturing/batchProductions.js'), 'utf8');
-  const api = fs.readFileSync(path.join(__dirname, '../utils/api.ts'), 'utf8');
+  const api = fs.readFileSync(path.join(__dirname, '../utils/api/domains/manufacturing.ts'), 'utf8');
   assert.match(tab, /onOpenCockpit\(batch\._id\)/);
   assert.match(screen, /api\.getBatchLifecycleCockpit\(batchId\)/);
   assert.match(api, /batch-productions\/\$\{encodeURIComponent\(id\)\}\/cockpit/);
