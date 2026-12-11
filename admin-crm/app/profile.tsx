@@ -1,5 +1,5 @@
 import { formatDate } from '../utils/format';
-import { StatusPill } from './../components/WorkspacePrimitives';
+import { EmptyState, StatusPill } from './../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { AppText as Text } from './../components/AppText';
@@ -825,18 +825,13 @@ export default function ProfileScreen() {
             ))}
           </View>
         ) : (
-          <View style={{ padding: 24, alignItems: 'center' }}>
-            <Ionicons name="business-outline" size={40} color={colors.text.muted} />
-            <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginTop: Spacing.sm }}>No Manufacturing Units Configured</Text>
-            {canEdit && (
-              <TouchableOpacity
-                style={[styles.btnPrimary, { width: 'auto', paddingHorizontal: Spacing.md, marginTop: 12 }]}
-                onPress={() => setUnitModalVisible(true)}
-              >
-                <Text style={styles.btnText}>+ Define First Unit</Text>
-              </TouchableOpacity>
-            )}
-          </View>
+          <EmptyState
+            icon="business-outline"
+            title="No manufacturing units configured"
+            message="Add a unit to record where batches are produced."
+            actionLabel={canEdit ? 'Define first unit' : undefined}
+            onAction={canEdit ? () => setUnitModalVisible(true) : undefined}
+          />
         )}
       </View>
     </View>

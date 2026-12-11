@@ -890,10 +890,7 @@ export default function ReportsScreen() {
                 due.setHours(0, 0, 0, 0);
                 return today.getTime() > due.getTime();
               }).length === 0 && (
-                  <View style={{ alignItems: 'center', padding: 24 }}>
-                    <Ionicons name="checkmark-circle-outline" size={32} color={colors.success} />
-                    <Text style={{ color: colors.text.muted, marginTop: Spacing.sm }}>No overdue invoices. Great work!</Text>
-                  </View>
+                  <EmptyState compact icon="checkmark-circle-outline" title="No overdue invoices — great work!" />
                 )}
             </View>
           </View>
@@ -991,10 +988,7 @@ export default function ReportsScreen() {
                   })}
                 </View>
               ) : (
-                <View style={{ alignItems: 'center', padding: 32 }}>
-                  <Ionicons name="bar-chart-outline" size={36} color={colors.text.secondary} />
-                  <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.sm }}>No completed yield batches to analyze yet.</Text>
-                </View>
+                <EmptyState compact icon="bar-chart-outline" title="No completed yield batches to analyse yet." />
               )}
             </View>
 
@@ -1044,10 +1038,7 @@ export default function ReportsScreen() {
                   })}
                 </View>
               ) : (
-                <View style={{ alignItems: 'center', padding: 32 }}>
-                  <Ionicons name="calendar-outline" size={36} color={colors.text.secondary} />
-                  <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.sm }}>No production timeline data found.</Text>
-                </View>
+                <EmptyState compact icon="calendar-outline" title="No production timeline data." />
               )}
             </View>
           </View>
