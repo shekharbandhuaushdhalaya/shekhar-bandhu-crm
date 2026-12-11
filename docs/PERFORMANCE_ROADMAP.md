@@ -269,3 +269,11 @@ The successful Project Quality run generated the tracked source inventory from 1
 - Added focused tests for one-query batching, per-material matching, blank names and regex metacharacters.
 - The current backend CI failure was isolated to the MongoMemoryServer teardown hook in customerPortalAuth.test.js: all 456 tests in that shard passed, but teardown exceeded Jest's default five-second hook timeout. Raised only that teardown allowance to 30 seconds so CI runner shutdown has an appropriate window.
 - Exact-head CI remains the acceptance gate for this batch.
+
+### Batch 5 — MR sample ROI independent-read parallelisation — 2026-12-11
+
+- The MR sample ROI endpoint now loads assigned doctors, sample issuance cost records, sample conversions and sample-handover evidence concurrently because those four reads are independent for the selected MR.
+- Invoice matching still waits for the assigned-doctor result so the existing doctor-ID/name attribution filter is unchanged; credit-note aggregation still waits for the resulting invoice IDs.
+- Response fields, invoice eligibility filters, sample-cost completeness rules and the policy that ROI remains null until attribution is approved are unchanged.
+- Extended the existing MR sample ROI route test to assert each evidence read is performed once.
+- Exact-head CI remains the acceptance gate.
