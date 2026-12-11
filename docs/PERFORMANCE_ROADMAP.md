@@ -260,3 +260,12 @@ The successful Project Quality run generated the tracked source inventory from 1
 - Replaced per-fulfillment-line product lookups with one deduplicated product query and replaced repeated finalized/posted challan-history reads with one order-scoped read.
 - Precomputed per-product physical, billable and free fulfillment totals from the loaded history; the existing billing allocation rules and stock-lot selection/FEFO logic remain unchanged.
 - Existing warehouse-lot reads and market-release validation remain intact. Added focused tests for query counts, duplicate product IDs, legacy billable-quantity fallback and empty input. Exact-head CI remains the acceptance gate.
+
+### Batch 5 — BMR pharmacopoeia verification read batching — 2026-12-11
+
+- Replaced the per-raw-material PharmacopoeiaEntry.findOne() loop in pre-execution BMR approval with one exact-name bulk query covering the Ayurvedic and botanical names of the batch's referenced raw materials.
+- The read helper maps returned monographs back to each material in memory, keeps case-insensitive exact matching and the original Ayurvedic-name/botanical-name fields, and skips the query when no material has a searchable name.
+- The unverified-citation warning, acknowledgement requirement, approver identity, approval timestamp, and batch save/event flow are unchanged. This is read-only batching; no approval gate was relaxed.
+- Added focused tests for one-query batching, per-material matching, blank names and regex metacharacters.
+- The current backend CI failure was isolated to the MongoMemoryServer teardown hook in customerPortalAuth.test.js: all 456 tests in that shard passed, but teardown exceeded Jest's default five-second hook timeout. Raised only that teardown allowance to 30 seconds so CI runner shutdown has an appropriate window.
+- Exact-head CI remains the acceptance gate for this batch.
