@@ -43,7 +43,8 @@ describe('manufacturing recall and market-release concurrency boundary', () => {
     expect(transaction).toContain('LineClearance.find({ batchId: current._id }).session(session)');
     expect(transaction).toContain('MaterialDispensing.find({ batchId: current._id }).session(session)');
     expect(transaction).toContain('RetentionSample.find({ batchId: current._id }).session(session)');
-    expect(transaction).toContain('Equipment.findById(stage.equipmentId).session(session).lean()');
+    expect(transaction).toMatch(/loadEquipmentCalibrationById\([\s\S]*?Equipment,[\s\S]*?session/);
+    expect(transaction).not.toContain('Equipment.findById(stage.equipmentId)');
     expect(transaction).toContain('DeviationCapa.find({');
     expect(transaction).toContain('InventoryEntry.updateMany(');
   });
