@@ -47,6 +47,7 @@ const router = express.Router();
 const { createBatchVerificationQr } = require('../../services/batchVerificationQr');
 const { loadRawMaterialEntriesById, loadBmrTraceabilityReadData } = require('../../services/bmrTraceabilityReadService');
 const { loadEquipmentCalibrationById } = require('../../services/batchReleaseReadService');
+const { loadRawMaterialEntryDocumentsById } = require('../../services/batchCancellationReadService');
 const { sendInternalError } = require('../../utils/sendInternalError');
 
 function getRetentionSampleIssues(batch, retentionSamples = [], now = new Date()) {
@@ -2391,9 +2392,14 @@ router.patch('/:id/cancel', authorize('manufacturing:edit'), validate(schemas.ba
       if (current.status === 'completed') throw Object.assign(new Error('Cannot cancel a completed batch'), { status: 400, code: 'BATCH_COMPLETED' });
       if (current.status === 'cancelled') throw Object.assign(new Error('Batch is already cancelled'), { status: 409, code: 'BATCH_ALREADY_CANCELLED' });
 
+      const consumedEntriesById = await loadRawMaterialEntryDocumentsById(
+        current.ingredientsConsumed || [],
+        RawMaterialEntry,
+        session
+      );
       for (let idx = 0; idx < (current.ingredientsConsumed || []).length; idx += 1) {
         const item = current.ingredientsConsumed[idx];
-        const entry = await RawMaterialEntry.findById(item.rawMaterialEntryId).session(session);
+        const entry = consumedEntriesById.get(String(item.rawMaterialEntryId || ''));
         if (!entry) throw Object.assign(new Error(`Consumed raw-material entry ${item.rawMaterialEntryId} no longer exists; reconcile before cancelling`), { status: 409, code: 'RAW_MATERIAL_ENTRY_NOT_FOUND' });
         const restoredQty = Number(item.qtyConsumed || 0);
         const issuedQty = Number(entry.issuedQty || 0);
