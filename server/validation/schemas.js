@@ -727,6 +727,11 @@ const mrVisitSchema = z.object({
   visitType: z.enum(['doctor','chemist','stockist','hospital','distributor','followup','collection','other']).optional().default('doctor'),
   outcome: z.enum(['interested','follow_up','prescribing','order','not_interested','competitor','no_meeting','other']).optional().default('other'),
   followUpAt: z.string().or(z.date()).nullable().optional(),
+  // The model stores these; without them a logged order was silently dropped
+  // before it reached Mongoose.
+  orderTaken: z.boolean().optional().default(false),
+  orderAmount: z.number().min(0).optional().default(0),
+  feedback: z.string().optional().default(''),
   jointWithMrId: objectId.optional().nullable(),
   jointWithName: z.string().optional().default(''),
   promotedProducts: z.array(z.object({ productId: objectId.optional(), name: z.string().optional().default(''), response: z.string().optional().default('') })).optional().default([]),
