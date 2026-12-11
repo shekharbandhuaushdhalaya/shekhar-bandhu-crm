@@ -5,7 +5,7 @@ const path = require('node:path');
 const ROOT = path.resolve(__dirname, '..');
 const APP = path.join(ROOT, 'app');
 const ASSETS = path.join(ROOT, 'assets');
-function walk(dir, extensions = /\\.(?:tsx?|jsx?)$/) {
+function walk(dir, extensions = /\.(?:tsx?|jsx?)$/) {
   if (!fs.existsSync(dir)) return [];
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const file = path.join(dir, entry.name);
@@ -14,7 +14,7 @@ function walk(dir, extensions = /\\.(?:tsx?|jsx?)$/) {
 }
 function count(text, pattern) { return (text.match(pattern) || []).length; }
 function main() {
-  const files = walk(APP, /\\.tsx$/).sort();
+  const files = walk(APP, /\.tsx$/).sort();
   const auditRoots = ['app', 'components', 'constants', 'utils'].map((dir) => path.join(ROOT, dir));
   const auditFiles = auditRoots.flatMap((dir) => walk(dir)).sort();
   const fontFamilies = [
@@ -55,13 +55,13 @@ function main() {
   for (const file of auditFiles) {
     const text = fs.readFileSync(file, 'utf8');
     for (const family of fontFamilies) {
-      const occurrences = count(text, new RegExp('\\\\b' + family + '\\\\b', 'g'));
+      const occurrences = count(text, new RegExp('\\b' + family + '\\b', 'g'));
       if (occurrences) report.fontFamilyReferences[family] = (report.fontFamilyReferences[family] || 0) + occurrences;
     }
-    for (const match of text.matchAll(/fontFamily\\s*[:=]\\s*['"]([^'"]+)['"]/g)) {
+    for (const match of text.matchAll(/fontFamily\s*[:=]\s*['"]([^'"]+)['"]/g)) {
       report.fontFamilyLiteralValues[match[1]] = (report.fontFamilyLiteralValues[match[1]] || 0) + 1;
     }
-    for (const match of text.matchAll(/fontWeight\\s*[:=]\\s*['"]?(\\d{3}|bold|normal)['"]?/g)) {
+    for (const match of text.matchAll(/fontWeight\s*[:=]\s*['"]?(\d{3}|bold|normal)['"]?/g)) {
       report.fontWeightDistribution[match[1]] = (report.fontWeightDistribution[match[1]] || 0) + 1;
     }
   }
