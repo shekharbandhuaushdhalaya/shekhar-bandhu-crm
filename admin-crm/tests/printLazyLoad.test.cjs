@@ -28,7 +28,7 @@ test('quotation print module is lazy and uses a synchronously opened window', ()
   assert.match(detail, /import\(['"]\.\.\/printQuotation['"]\)/);
   assert.match(template, /printWindow\?: Window \| null/);
   assert.match(template, /printWindow \|\| window\.open/);
-  assert.match(template, /LOGO_BASE64/);
+  assert.match(template, /LOGO_SRC/);
 });
 
 
@@ -48,16 +48,18 @@ test('web print uses a public logo asset while native keeps the embedded fallbac
   const invoiceTemplate = read('utils/printInvoiceTemplate.ts');
   const quotationTemplate = read('app/quotations/printQuotation.ts');
   const publicLogo = path.join(__dirname, '..', 'public', 'logo.png');
+  const logoExpression = '$' + '{LOGO_SRC}';
 
-  assert.match(webLogo, /LOGO_SRC = ['"]\\/logo\\.png['"]/);
-  assert.doesNotMatch(webLogo, /LOGO_BASE64|iVBORw0KGgo/);
-  assert.match(nativeLogo, /data:image\\/png;base64,/);
-  assert.match(invoiceTemplate, /import \\{ LOGO_SRC \\} from ['"]\\.\\/logo['"]/);
-  assert.match(quotationTemplate, /import \\{ LOGO_SRC \\} from ['"]\\.\\.\\/\\.\\.\\/utils\\/logo['"]/);
-  assert.match(invoiceTemplate, /<img src="\\$\\{LOGO_SRC\\}"/);
-  assert.match(quotationTemplate, /<img src="\\$\\{LOGO_SRC\\}"/);
-  assert.doesNotMatch(invoiceTemplate, /LOGO_BASE64/);
-  assert.doesNotMatch(quotationTemplate, /LOGO_BASE64/);
+  assert.ok(webLogo.includes("export const LOGO_SRC = '/logo.png';"));
+  assert.ok(!webLogo.includes('LOGO_BASE64'));
+  assert.ok(nativeLogo.includes('data:image/png;base64,'));
+  assert.ok(nativeLogo.includes('LOGO_BASE64'));
+  assert.ok(invoiceTemplate.includes("import { LOGO_SRC } from './logo';"));
+  assert.ok(quotationTemplate.includes("import { LOGO_SRC } from '../../utils/logo';"));
+  assert.ok(invoiceTemplate.includes('<img src="' + logoExpression + '"'));
+  assert.ok(quotationTemplate.includes('<img src="' + logoExpression + '"'));
+  assert.ok(!invoiceTemplate.includes('LOGO_BASE64'));
+  assert.ok(!quotationTemplate.includes('LOGO_BASE64'));
   assert.ok(fs.existsSync(publicLogo), 'the web print logo must be copied from the public directory');
   assert.ok(fs.statSync(publicLogo).size > 250000, 'the public print logo must contain the full PNG asset');
 });
