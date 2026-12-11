@@ -356,3 +356,11 @@ The successful Project Quality run generated the tracked source inventory from 1
 - Empty pages skip the stock aggregation entirely. Paginated list retrieval and its matching count query now start concurrently because they share only the same filter and neither depends on the other's result.
 - Preserved simple-mode and enriched response shapes, pagination defaults/caps, search filters, material ordering, and unpaginated behaviour (the aggregation still covers all returned materials when no page is requested).
 - Added regression coverage for page-scoped aggregation, warehouse scoping, calculated quantities, pagination totals, and empty-page query suppression.
+
+
+### Manufacturing — QC retest CAPA read batching — 2026-12-11
+
+- Replaced per-failed-test `DeviationCapa.findById()` reads in both the preflight and transaction-revalidation stages of `PATCH /api/batch-productions/:id/qc-tests` with one deduplicated, selected-field bulk read per stage.
+- The transactional recheck remains session-bound and is performed against the current batch QC history, so concurrent changes are still revalidated before any QC history write.
+- Missing CAPA links, missing CAPA records and non-closed CAPAs retain their existing rejection codes/messages; a failed retest cannot proceed unless every latest failed result has a linked closed CAPA.
+- Added focused service tests for deduplication, selected fields, session binding and empty input. No schema, API response, QC approval, CAPA lifecycle or audit behaviour changed.
