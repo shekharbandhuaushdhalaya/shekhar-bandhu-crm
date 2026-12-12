@@ -541,7 +541,7 @@ export function useReportsWorkspace() {
         value={activeTab}
         onChange={(val) => setActiveTab(val as ReportTab)}
         placeholder="Select Report Section"
-        style={{ height: 38, borderColor: colors.primary }}
+        style={styles.height38BorderColorPrimary}
       />
     </View>
   );

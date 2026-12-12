@@ -80,7 +80,7 @@ export default function WorkspaceProfilePanel({ roles, onChanged }: Props) {
   return (
     <View style={styles.card}>
       <View style={styles.cardHeader}>
-        <View style={{ flex: 1 }}>
+        <View style={styles.flexFill}>
           <Text style={styles.title}>Role workspaces</Text>
           <Text style={styles.subtitle}>
             Choose which workspace each role lands in. Office keeps today's layout for everyone.
@@ -183,4 +183,5 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   chipLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
+  flexFill: { flex: 1 }
 });

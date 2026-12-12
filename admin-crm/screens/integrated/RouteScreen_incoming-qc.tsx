@@ -316,7 +316,7 @@ export default function IncomingQcScreen() {
         {error ? <WorkspaceError message={error} onRetry={() => load(true)} /> : null}
         <View style={styles.sectionHeader}>
           <View style={styles.row}>
-            <View style={{ flex: 1 }}>
+            <View style={styles.flexFill}>
               <Text style={styles.sectionTitle}>Material-specific incoming QC specifications</Text>
               <Text style={styles.muted}>Create draft test requirements for each raw material; approval must be independent.</Text>
             </View>
@@ -329,11 +329,11 @@ export default function IncomingQcScreen() {
           const sameAuthor = String(spec.createdByUserId || '') === String(user?.id || '');
           return <View key={spec._id} style={styles.card}>
             <View style={styles.row}>
-              <View style={{ flex: 1 }}>
+              <View style={styles.flexFill}>
                 <Text style={styles.cardTitle}>{spec.materialName} · v{spec.specificationVersion}</Text>
                 <Text style={styles.muted}>{spec.pharmacopoeialStandard} · {spec.tests?.length || 0} configured tests · Effective {spec.effectiveDate ? formatDate(spec.effectiveDate) : '—'}</Text>
                 <Text style={styles.muted}>Author: {spec.createdByName || '—'}{spec.approvedByName ? ' · Approved by ' + spec.approvedByName : ''}</Text>
-                <View style={{ marginTop: Spacing.tight }}>
+                <View style={styles.marginTopTight}>
                   <StatusPill label={spec.status} status={spec.status} />
                 </View>
               </View>
@@ -357,7 +357,7 @@ export default function IncomingQcScreen() {
           return (
             <View key={entry._id} style={styles.card}>
               <View style={styles.row}>
-                <View style={{ flex: 1 }}>
+                <View style={styles.flexFill}>
                   <Text style={styles.cardTitle}>{material?.name || 'Raw material'}</Text>
                   <Text style={styles.muted}>Batch {entry.batchNo} · {entry.vendorName}</Text>
                   <Text style={styles.muted}>{entry.qty} {material?.unit || ''} · Expires {formatDate(entry.expiryDate!)}</Text>
@@ -382,12 +382,12 @@ export default function IncomingQcScreen() {
           return (
             <View key={lot._id} style={styles.card}>
               <View style={styles.row}>
-                <View style={{ flex: 1 }}>
+                <View style={styles.flexFill}>
                   <Text style={styles.cardTitle}>{lot.herbName} · {lot.quarantineLotNo}</Text>
                   <Text style={styles.muted}>Batch {lot.batchNo} · {lot.supplierName}</Text>
                   <Text style={styles.muted}>{lot.qty} {lot.unit} · Spec {lot.qcSpecificationVersion || '—'}</Text>
                   <Text style={styles.muted}>Expiry {lot.expiryDate ? formatDate(lot.expiryDate) : '—'}</Text>
-                  <View style={{ marginTop: Spacing.tight }}>
+                  <View style={styles.marginTopTight}>
                     <StatusPill label={lot.quarantineStatus.replace('_', ' ')} status={lot.quarantineStatus} />
                   </View>
                   {hasResults ? <Text style={styles.muted}>Inspection by {lot.inspectionRecordedByName || 'QC analyst'} · {(lot.inspectionResults || []).length} results · {failed ? 'Failure recorded' : 'No failures recorded'}</Text> : null}
@@ -405,7 +405,7 @@ export default function IncomingQcScreen() {
             </View>
           );
         }) : !error ? <Text style={styles.muted}>No quarantine lots found.</Text> : null}
-        {entriesLoadingMore || lotsLoadingMore ? <View style={{ padding: Spacing.compact, alignItems: 'center' }}><Text style={styles.muted}>Loading more QC records…</Text></View> : null}
+        {entriesLoadingMore || lotsLoadingMore ? <View style={styles.padCompactCenter}><Text style={styles.muted}>Loading more QC records…</Text></View> : null}
       </ScrollView>
 
       <AppModal
@@ -533,5 +533,8 @@ const createStyles = (colors: any) => StyleSheet.create({
   choiceButton: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm },
   choiceSelected: { borderColor: colors.success, backgroundColor: colors.success + '18' },
   choiceFailed: { borderColor: colors.danger, backgroundColor: colors.danger + '18' },
-  choiceText: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }
+  choiceText: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
+  flexFill: { flex: 1 },
+  marginTopTight: { marginTop: Spacing.tight },
+  padCompactCenter: { padding: Spacing.compact, alignItems: 'center' }
 });

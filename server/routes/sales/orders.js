@@ -12,7 +12,6 @@ const schemas = require('../../validation/schemas');
 const { logAction } = require('../../utils/auditLogger');
 const { sendInternalError } = require('../../utils/sendInternalError');
 
-const numeric = z.union([z.number(), z.string()]);
 const orderSchemas = {
   status: z.object({ status: z.string().optional() }).passthrough().default({}),
   reject: z.object({ reason: z.string().optional() }).passthrough().default({}),

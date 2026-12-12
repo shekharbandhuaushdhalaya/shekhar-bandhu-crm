@@ -23,11 +23,11 @@ async function authenticatePortalCustomer(req, res, next) {
         req.customer = customer;
         req.portalFirmId = decoded.firmId;
         return next();
-      } catch (_) {
+      } catch {
         return res.status(401).json({ error: 'Unauthorized: Invalid customer context' });
       }
     });
-  } catch (_) {
+  } catch {
     return res.status(401).json({ error: 'Unauthorized: Invalid token' });
   }
 }

@@ -6,7 +6,8 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { View, DeviceEventEmitter } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
-import { Spacing, Radius, Typography , Shadows} from '../../constants/theme';
+import { Spacing, Typography } from '../../constants/theme';
+import { unwrapList, unwrapPage } from '../../utils/api/core';
 import { api, Invoice, RawMaterial, Vendor } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
@@ -104,20 +105,16 @@ export default function PurchaseInvoicesScreen() {
         api.getVendors(),
         api.getRawMaterials().catch(() => [])
       ]);
-      if (res && res.data) {
-        if (page === 1) setInvoices(res.data);
-        else setInvoices(prev => {
-          const existingIds = new Set(prev.map(inv => inv._id));
-          return [...prev, ...res.data.filter((inv: any) => !existingIds.has(inv._id))];
-        });
-        setTotalPages(res.totalPages || 1);
-      } else {
-        setInvoices(Array.isArray(res) ? res : []);
-        setTotalPages(1);
-      }
+      const invoicePage = unwrapPage(res, page, limit);
+      if (page === 1) setInvoices(invoicePage.data);
+      else setInvoices(prev => {
+        const existingIds = new Set(prev.map(inv => inv._id));
+        return [...prev, ...invoicePage.data.filter((inv) => !existingIds.has(inv._id))];
+      });
+      setTotalPages(invoicePage.totalPages || 1);
       if (page === 1) {
-        setVendors(vends);
-        setRawMaterials(rms);
+        setVendors(unwrapList(vends));
+        setRawMaterials(unwrapList(rms));
       }
     } catch (err: any) {
       showToast(err.message || 'Failed to load purchase invoices. Please retry.', 'error');
@@ -144,10 +141,10 @@ export default function PurchaseInvoicesScreen() {
 
   if (perm.permissions && !perm.can('invoice:view')) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg.primary, padding: Spacing.comfortable }}>
+      <View style={styles.stateScreen}>
         <Ionicons name="lock-closed" size={48} color={colors.danger} />
-        <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginTop: Spacing.compact }}>Access Denied</Text>
-        <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.xs, textAlign: 'center' }}>You do not have permission to access purchase invoices.</Text>
+        <Text style={styles.h3FontWeight600ColorPrimaryMarginTopCompact}>Access Denied</Text>
+        <Text style={styles.bodySmColorMutedMarginTopXsTextAlignCenter}>You do not have permission to access purchase invoices.</Text>
       </View>
     );
   }
@@ -221,10 +218,10 @@ export default function PurchaseInvoicesScreen() {
       align: 'center',
       render: (item) => (
         <TouchableOpacity 
-          style={{ backgroundColor: colors.primary, paddingHorizontal: Spacing.md, paddingVertical: Spacing.tight, borderRadius: Radius.xs }} 
+          style={styles.primaryTag} 
           onPress={() => { setSelectedInv(item); setDetailVisible(true); }}
         >
-          <Text style={{ ...Typography.bodySm, color: colors.onPrimary, fontWeight: 'bold' }}>View</Text>
+          <Text style={styles.bodySmColorOnPrimaryFontWeightBold}>View</Text>
         </TouchableOpacity>
       )
     }
@@ -233,7 +230,7 @@ export default function PurchaseInvoicesScreen() {
   return (
     <View style={styles.screen}>
       <View style={styles.innerContainer}>
-        <View style={{ zIndex: 1100, position: 'relative' }}>
+        <View style={styles.aboveOverlay}>
           <ListToolbar
             searchValue={search}
             onSearchChange={setSearch}
@@ -245,19 +242,9 @@ export default function PurchaseInvoicesScreen() {
               onPress: () => { setInvoiceToEdit(null); setAddVisible(true); }
             } : undefined}
             renderFilters={() => canAccessCash ? (
-              <View style={{ position: 'relative', zIndex: 2000 }}>
+              <View style={styles.positionRelativeZIndex2000}>
                 <TouchableOpacity
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: Spacing.tight,
-                    paddingHorizontal: Spacing.compact,
-                    paddingVertical: Spacing.sm,
-                    borderRadius: Radius.sm,
-                    backgroundColor: colors.bg.secondary,
-                    borderWidth: 1,
-                    borderColor: colors.border
-                  }}
+                  style={styles.rowCenterGapTightPaddingHorizontalCompactPaddingVerticalSmBorderRadiusSmBackgroundColorSecondaryBorderWidth1BorderColorBorder}
                   onPress={() => setShowFilterDropdown(!showFilterDropdown)}
                 >
                   <Ionicons 
@@ -265,25 +252,14 @@ export default function PurchaseInvoicesScreen() {
                     size={16} 
                     color={modeFilter === 'cash' ? colors.warning : colors.primary} 
                   />
-                  <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>
+                  <Text style={styles.bodySmStrong}>
                     {modeFilter === 'all' ? 'All Bills' : modeFilter === 'regular' ? 'GST Invoices' : 'Cash / Non-GST'}
                   </Text>
                   <Ionicons name={showFilterDropdown ? 'chevron-up' : 'chevron-down'} size={14} color={colors.text.muted} />
                 </TouchableOpacity>
 
                 {showFilterDropdown && (
-                  <View style={{
-                    position: 'absolute',
-                    top: 40,
-                    right: 0,
-                    minWidth: 170,
-                    backgroundColor: colors.bg.card,
-                    borderRadius: Radius.sm,
-                    borderWidth: 1,
-                    borderColor: colors.border,
-                    zIndex: 3000,
-                    ...Shadows.modal
-                  }}>
+                  <View style={styles.modalPositionAbsoluteTop40Right0MinWidth170BackgroundColorCardBorderRadiusSmBorderWidth1BorderColorBorderZIndex3000}>
                     {[
                       { id: 'all', label: ' All Bills' },
                       { id: 'regular', label: ' GST Invoices' },
@@ -315,7 +291,7 @@ export default function PurchaseInvoicesScreen() {
           />
         </View>
 
-        <View style={{ flex: 1, marginHorizontal: Spacing.lg, marginBottom: Spacing.md }}>
+        <View style={styles.flexFillGutter}>
           <DataTable
             data={invoices}
             columns={columns}

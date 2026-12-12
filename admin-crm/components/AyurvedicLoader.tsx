@@ -1,8 +1,8 @@
 import { AppText as Text } from './AppText';
 import { useEffect, useState } from 'react';
 import { View, StyleSheet, Animated } from 'react-native';
-import { useTheme } from '../utils/themeContext';
-import { Radius, Shadows, Typography, Motion, Spacing } from '../constants/theme';
+import { useTheme, useStyles } from '../utils/themeContext';
+import { Radius, Shadows, Typography, Motion, Spacing, LightColors } from '../constants/theme';
 
 const AYURVEDIC_PHRASES = [
   { text: 'सर्वे भवन्तु सुखिनः सर्वे सन्तु निरामयाः', subtext: 'सभी जीव स्वस्थ एवं रोगमुक्त रहें...', icon: '•' },
@@ -14,6 +14,7 @@ const AYURVEDIC_PHRASES = [
 
 export default function AyurvedicLoader({ message, inline = false }: { message?: string; inline?: boolean }) {
   const { colors } = useTheme();
+  const themed = useStyles(createThemedStyles);
   const [index, setIndex] = useState(0);
   const [fadeAnim] = useState(new Animated.Value(1));
 
@@ -46,13 +47,13 @@ export default function AyurvedicLoader({ message, inline = false }: { message?:
     <View style={[styles.fullContainer, { backgroundColor: 'rgba(0, 0, 0, 0.45)' }]}>
       <View style={[styles.card, { backgroundColor: colors.bg.card, borderColor: colors.primary + '40' }]}>
         {message ? (
-          <Text style={{ ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.sm }}>
+          <Text style={themed.message}>
             {message}
           </Text>
         ) : null}
 
         <Animated.View style={[{ alignItems: 'center' }, { opacity: fadeAnim }]}>
-          <Text style={{ ...Typography.display, marginBottom: 12 }}>{activePhrase.icon}</Text>
+          <Text style={themed.phraseIcon}>{activePhrase.icon}</Text>
           <Text style={[styles.heading, { color: colors.primary }]}>
             {activePhrase.text}
           </Text>
@@ -99,4 +100,9 @@ const styles = StyleSheet.create({
     padding: 12,
   },
   inlineText: { ...Typography.bodySm, fontWeight: '600' },
+});
+
+const createThemedStyles = (colors: typeof LightColors) => StyleSheet.create({
+  message: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.sm },
+  phraseIcon: { ...Typography.display, marginBottom: Spacing.compact },
 });

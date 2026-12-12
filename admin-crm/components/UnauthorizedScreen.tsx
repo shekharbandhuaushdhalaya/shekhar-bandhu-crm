@@ -5,8 +5,8 @@ import { View, StyleSheet, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import Svg, { Circle, Path, Rect, Defs, LinearGradient, Stop } from 'react-native-svg';
-import { useTheme } from '../utils/themeContext';
-import { Radius, Shadows, Spacing, Typography } from '../constants/theme';
+import { useTheme, useStyles } from '../utils/themeContext';
+import { Radius, Shadows, Spacing, Typography, LightColors } from '../constants/theme';
 
 interface Props {
   title?: string;
@@ -20,6 +20,7 @@ export default function UnauthorizedScreen({
   requiredPermission,
 }: Props) {
   const { colors } = useTheme();
+  const themed = useStyles(createThemedStyles);
   const router = useRouter();
   const { width } = useWindowDimensions();
   const isDesktop = width > 768;
@@ -62,8 +63,8 @@ export default function UnauthorizedScreen({
 
         {requiredPermission && (
           <View style={[styles.permPill, { backgroundColor: colors.bg.secondary, borderColor: colors.border }]}>
-            <Text style={{ ...Typography.caption, color: colors.text.muted }}>Required Permission Badge:</Text>
-            <Text style={{ ...Typography.caption, color: colors.primary }}>{requiredPermission}</Text>
+            <Text style={themed.permLabel}>Required Permission Badge:</Text>
+            <Text style={themed.permValue}>{requiredPermission}</Text>
           </View>
         )}
 
@@ -160,4 +161,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.md,
   },
   secondaryBtnText: { ...Typography.bodySm, fontWeight: '600' },
+});
+
+const createThemedStyles = (colors: typeof LightColors) => StyleSheet.create({
+  permLabel: { ...Typography.caption, color: colors.text.muted },
+  permValue: { ...Typography.caption, color: colors.primary },
 });

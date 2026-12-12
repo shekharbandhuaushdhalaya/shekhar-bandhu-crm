@@ -16,7 +16,7 @@ function walk(dir) {
 
 function measure() {
   const counts = {};
-  for (const file of [...walk(path.join(ROOT, 'app')), ...walk(path.join(ROOT, 'features'))]) {
+  for (const file of [...walk(path.join(ROOT, 'app')), ...walk(path.join(ROOT, 'features')), ...walk(path.join(ROOT, 'screens'))]) {
     const matches = fs.readFileSync(file, 'utf8').match(/:\s*any\b/g) || [];
     if (matches.length) counts[path.relative(ROOT, file)] = matches.length;
   }

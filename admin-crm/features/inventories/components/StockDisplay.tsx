@@ -10,7 +10,7 @@ const StockDisplay = ({ qtyBoxes, packing = 1, showSign = false, textStyle = {} 
   const color = isNegative ? colors.danger : (totalPcs === 0 ? colors.text.muted : colors.success);
   return (
     <Text style={[textStyle, { color, fontWeight: '600' }]}>
-      {sign}{totalPcs} <Text style={{ ...Typography.caption }}>Pcs</Text>
+      {sign}{totalPcs} <Text style={Typography.caption}>Pcs</Text>
     </Text>
   );
 };

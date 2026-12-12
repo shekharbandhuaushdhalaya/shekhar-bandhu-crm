@@ -1,10 +1,18 @@
 import { formatDate } from '../utils/format';
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
-import { Typography, Spacing, Radius } from '../constants/theme';
-import { useTheme } from '../utils/themeContext';
 import { useLocalSearchParams } from 'expo-router';
+import { useStyles, useTheme } from '../utils/themeContext';
+import { createStyles } from './publicVerificationStyles';
+import {
+  PublicVerificationShell,
+  VerificationField,
+  VerificationFootnote,
+  VerificationParagraph,
+  VerificationSection,
+  VerificationStatus,
+} from './PublicVerificationShell';
 import { getApiBaseUrl } from '../utils/api';
+import { AppText as Text } from './AppText';
 
 type Verification = {
   verificationStatus: string; verified: boolean; message: string;
@@ -13,13 +21,17 @@ type Verification = {
   manufacturer: { name?: string | null; address?: string | null; manufacturingLicenseNo?: string | null };
 };
 
+const NOT_RECORDED = 'Not recorded';
+
 export default function PublicBatchVerificationScreen({ token: suppliedToken }: { token?: string }) {
+  const styles = useStyles(createStyles);
   const { colors } = useTheme();
   const params = useLocalSearchParams<{ token?: string }>();
   const token = suppliedToken || String(params.token || '');
   const [record, setRecord] = useState<Verification | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
+
   useEffect(() => {
     let active = true;
     const load = async () => {
@@ -37,53 +49,56 @@ export default function PublicBatchVerificationScreen({ token: suppliedToken }: 
     load();
     return () => { active = false; };
   }, [token]);
-  const statusColor = record && record.verificationStatus === 'VERIFIED' ? colors.success : colors.danger;
-  const date = (value?: string | null) => value ? formatDate(value) : 'Not recorded';
+
+  const verified = record?.verificationStatus === 'VERIFIED';
+  const date = (value?: string | null) => value ? formatDate(value) : NOT_RECORDED;
+  const medicine = record?.medicine;
+
   return (
-    <ScrollView contentContainerStyle={{ flexGrow: 1, padding: Spacing.md, backgroundColor: colors.bg.primary }}>
-      <View style={{ width: '100%', maxWidth: 760, alignSelf: 'center', backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.lg, gap: Spacing.md, borderWidth: 1, borderColor: colors.border }}>
-        <View style={{ gap: Spacing.xs }}>
-          <Text style={{ ...Typography.eyebrow, color: colors.primary, letterSpacing: 1 }}>SHEKHAR BANDHU AYUSHADHALAYA</Text>
-          <Text style={{ ...Typography.h1, fontWeight: '600', color: colors.text.primary }}>Medicine & Batch Verification</Text>
-          <Text style={{ ...Typography.caption, color: colors.text.secondary }}>Public manufacturer verification record</Text>
-        </View>
-        {loading ? <ActivityIndicator size="large" color={colors.primary} /> : error ? (
-          <View accessibilityRole="alert" style={{ padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.danger, backgroundColor: colors.danger + '10' }}>
-            <Text style={{ ...Typography.bodySm, color: colors.danger, fontWeight: '600' }}>{error}</Text>
-          </View>
-        ) : record ? (
-          <>
-            <View style={{ borderWidth: 1, borderColor: statusColor, backgroundColor: statusColor + '10', borderRadius: Radius.lg, padding: Spacing.md, gap: 6 }}>
-              <Text style={{ ...Typography.h3, color: statusColor, fontWeight: '600' }}>{record.verificationStatus.replace('_', ' ')}</Text>
-              <Text style={{ ...Typography.bodySm, color: colors.text.primary }}>{record.message}</Text>
-            </View>
-            <View style={{ gap: 6 }}>
-              <Text style={{ ...Typography.h2, fontWeight: '600', color: colors.text.primary }}>{record.medicine?.name || 'Medicine details unavailable'}</Text>
-              <Text style={{ ...Typography.caption, color: colors.text.secondary }}>SKU: {record.medicine?.sku || '—'} · {record.medicine?.category || 'Category not recorded'}</Text>
-              {record.medicine?.description ? <Text style={{ ...Typography.bodySm, color: colors.text.primary }}>{record.medicine.description}</Text> : null}
-            </View>
-            {record.medicine?.indications ? <View style={{ gap: Spacing.xs }}><Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>Indications</Text><Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>{record.medicine.indications}</Text></View> : null}
-            {record.medicine?.benefits ? <View style={{ gap: Spacing.xs }}><Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>Product benefits</Text><Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>{record.medicine.benefits}</Text></View> : null}
-            {record.medicine?.suggestedDosage ? <View style={{ gap: Spacing.xs }}><Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>Suggested dosage (as recorded by manufacturer)</Text><Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>{record.medicine.suggestedDosage}</Text></View> : null}
-            <View style={{ backgroundColor: colors.bg.secondary, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.md, gap: Spacing.sm }}>
-              <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary }}>Batch details</Text>
-              <Text style={{ ...Typography.bodySm, color: colors.text.primary }}>Batch number: {record.batch.batchNo}</Text>
-              <Text style={{ ...Typography.bodySm, color: colors.text.primary }}>Manufacturing date: {date(record.batch.manufacturingDate)}</Text>
-              <Text style={{ ...Typography.bodySm, color: colors.text.primary }}>Expiry date: {date(record.batch.expiryDate)}</Text>
-              {record.medicine?.packSize ? <Text style={{ ...Typography.bodySm, color: colors.text.primary }}>Pack size: {record.medicine.packSize}</Text> : null}
-              {record.medicine?.mrp !== null && record.medicine?.mrp !== undefined ? <Text style={{ ...Typography.bodySm, color: colors.text.primary }}>MRP: ₹{record.medicine.mrp}</Text> : null}
-            </View>
-            {record.medicine?.ingredients ? <View style={{ gap: Spacing.xs }}><Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>Ingredients</Text><Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>{record.medicine.ingredients}</Text></View> : null}
-            <View style={{ backgroundColor: colors.bg.secondary, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.md, gap: Spacing.sm }}>
-              <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary }}>Manufacturer</Text>
-              <Text style={{ ...Typography.bodySm, color: colors.text.primary }}>{record.manufacturer?.name || 'Not recorded'}</Text>
-              <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>{record.manufacturer?.address || 'Address not recorded'}</Text>
-              <Text style={{ ...Typography.caption, color: colors.text.secondary }}>Manufacturing licence: {record.manufacturer?.manufacturingLicenseNo || 'Not recorded'}</Text>
-            </View>
-            <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs }}>This page verifies the batch record held by the manufacturer. It does not authenticate an individual pack or replace statutory labelling.</Text>
-          </>
-        ) : null}
-      </View>
-    </ScrollView>
+    <PublicVerificationShell
+      brand="Shekhar Bandhu Ayushadhalaya"
+      title="Medicine & batch verification"
+      subtitle="Public manufacturer verification record"
+      loading={loading}
+      error={error}
+    >
+      {record ? (
+        <>
+          <VerificationStatus
+            label={record.verificationStatus.replace('_', ' ')}
+            message={record.message}
+            color={verified ? colors.success : colors.danger}
+          />
+
+          <VerificationSection title="Medicine">
+            <Text style={styles.medicineName}>{medicine?.name || 'Medicine details unavailable'}</Text>
+            <Text style={styles.medicineMeta}>
+              SKU: {medicine?.sku || '—'} · {medicine?.category || 'Category not recorded'}
+            </Text>
+            {medicine?.description ? <VerificationParagraph text={medicine.description} /> : null}
+            <VerificationField label="Indications" value={medicine?.indications} strong={false} />
+            <VerificationField label="Product benefits" value={medicine?.benefits} strong={false} />
+            <VerificationField label="Suggested dosage (as recorded by manufacturer)" value={medicine?.suggestedDosage} strong={false} />
+            <VerificationField label="Ingredients" value={medicine?.ingredients} strong={false} />
+          </VerificationSection>
+
+          <VerificationSection title="Batch details">
+            <VerificationField label="Batch number" value={record.batch.batchNo} />
+            <VerificationField label="Manufacturing date" value={date(record.batch.manufacturingDate)} />
+            <VerificationField label="Expiry date" value={date(record.batch.expiryDate)} />
+            <VerificationField label="Pack size" value={medicine?.packSize} />
+            <VerificationField label="MRP" value={medicine?.mrp == null ? null : `₹${medicine.mrp}`} />
+          </VerificationSection>
+
+          <VerificationSection title="Manufacturer">
+            <VerificationField label="Name" value={record.manufacturer?.name || NOT_RECORDED} />
+            <VerificationField label="Address" value={record.manufacturer?.address || NOT_RECORDED} strong={false} />
+            <VerificationField label="Manufacturing licence" value={record.manufacturer?.manufacturingLicenseNo || NOT_RECORDED} />
+          </VerificationSection>
+
+          <VerificationFootnote text="This page verifies the batch record held by the manufacturer. It does not authenticate an individual pack or replace statutory labelling." />
+        </>
+      ) : null}
+    </PublicVerificationShell>
   );
 }

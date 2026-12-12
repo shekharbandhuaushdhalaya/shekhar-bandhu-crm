@@ -4,8 +4,9 @@ import { AppText as Text } from './AppText';
 import React, { useState, useRef } from 'react';
 import { View, Pressable, Modal, Platform, Dimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useTheme } from '../utils/themeContext';
-import { Radius, Typography, Shadows, Spacing } from '../constants/theme';
+import { useTheme, useStyles } from '../utils/themeContext';
+import { Radius, Typography, Shadows, Spacing, LightColors } from '../constants/theme';
+import { StyleSheet } from 'react-native';
 
 interface CustomDatePickerProps {
   value: string; // ISO date string "YYYY-MM-DD"
@@ -29,6 +30,7 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
   height,
 }) => {
   const { colors } = useTheme();
+  const styles = useStyles(createStyles);
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<View>(null);
   const [popoverCoords, setPopoverCoords] = useState<{ top: number; left: number } | null>(null);
@@ -134,9 +136,9 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
     : placeholder;
 
   return (
-    <View style={{ width: compact ? undefined : '100%' }}>
+    <View style={compact ? styles.triggerCompact : styles.triggerFull}>
       {label ? (
-        <Text style={{ ...Typography.caption, color: colors.text.secondary, marginBottom: Spacing.xs }}>
+        <Text style={styles.label}>
           {label}
         </Text>
       ) : null}
@@ -144,22 +146,17 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
       <TouchableOpacity
         ref={triggerRef}
         activeOpacity={0.7}
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 6,
-          backgroundColor: value ? colors.primary + '0d' : colors.bg.primary,
-          borderRadius: Radius.md,
-          borderWidth: 1,
-          borderColor: value ? colors.primary + '40' : colors.border,
-          paddingHorizontal: compact ? 8 : 12,
-          height: height ? height : (compact ? 36 : 40),
-        }}
+        style={[
+          styles.trigger,
+          compact ? styles.triggerPaddingCompact : styles.triggerPaddingFull,
+          { height: height ? height : (compact ? 36 : 40) },
+          value ? styles.triggerFilled : styles.triggerEmpty,
+        ]}
         onPress={(e) => handleOpen(e)}
       >
         <Ionicons name="calendar" size={compact ? 14 : 16} color={value ? colors.primary : colors.text.muted} />
         {!iconOnly && (
-          <Text style={{ flex: 1, color: value ? colors.text.primary : colors.text.muted, fontWeight: value ? '700' : '400', fontSize: compact ? Typography.bodySm.fontSize : Typography.body.fontSize }} numberOfLines={1}>
+          <Text style={[styles.triggerLabel, compact ? styles.triggerLabelCompact : styles.triggerLabelFull, value ? styles.triggerLabelFilled : styles.triggerLabelEmpty]} numberOfLines={1}>
             {formattedLabel}
           </Text>
         )}
@@ -172,54 +169,39 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
         animationType="none"
         onRequestClose={() => setOpen(false)}
       >
-        <Pressable
-          style={{
-            flex: 1,
-            backgroundColor: 'transparent',
-          }}
-          onPress={() => setOpen(false)}
-        >
+        <Pressable style={styles.backdrop} onPress={() => setOpen(false)}>
           <Pressable
-            style={[{
-              position: 'absolute',
-              top: popoverCoords ? popoverCoords.top : 100,
-              left: popoverCoords ? popoverCoords.left : 20,
-              width: 280,
-              backgroundColor: colors.bg.card,
-              borderRadius: Radius.lg,
-              borderWidth: 1,
-              borderColor: colors.border,
-              padding: 14,
-              zIndex: 999999,
-              ...(Platform.OS === 'web' ? { boxShadow: '0px 10px 30px rgba(0,0,0,0.2)' } : { ...Shadows.modal }),
-            }]}
+            style={[
+              styles.popover,
+              { top: popoverCoords ? popoverCoords.top : 100, left: popoverCoords ? popoverCoords.left : 20 },
+            ]}
             onPress={(e) => e.stopPropagation()}
           >
             {/* Calendar Header */}
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-              <TouchableOpacity onPress={() => handleMonthChange(-1)} style={{ padding: 6, borderRadius: Radius.sm, backgroundColor: colors.bg.secondary }}>
+            <View style={styles.calendarHeader}>
+              <TouchableOpacity onPress={() => handleMonthChange(-1)} style={styles.monthButton}>
                 <Ionicons name="chevron-back" size={16} color={colors.text.primary} />
               </TouchableOpacity>
-              <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>
+              <Text style={styles.monthLabel}>
                 {monthNames[viewMonth]} {viewYear}
               </Text>
-              <TouchableOpacity onPress={() => handleMonthChange(1)} style={{ padding: 6, borderRadius: Radius.sm, backgroundColor: colors.bg.secondary }}>
+              <TouchableOpacity onPress={() => handleMonthChange(1)} style={styles.monthButton}>
                 <Ionicons name="chevron-forward" size={16} color={colors.text.primary} />
               </TouchableOpacity>
             </View>
 
             {/* Weekday Labels */}
-            <View style={{ flexDirection: 'row', marginBottom: 6 }}>
+            <View style={styles.weekdayRow}>
               {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map(w => (
-                <Text key={w} style={{ ...Typography.eyebrow, flex: 1, textAlign: 'center', fontWeight: '600', color: colors.text.muted }}>{w}</Text>
+                <Text key={w} style={styles.weekdayLabel}>{w}</Text>
               ))}
             </View>
 
             {/* Day Grid */}
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+            <View style={styles.dayGrid}>
               {calendarDays.map((dayNum, i) => {
                 if (dayNum === null) {
-                  return <View key={`empty-${i}`} style={{ width: '14.28%', height: 32 }} />;
+                  return <View key={`empty-${i}`} style={styles.dayCell} />;
                 }
 
                 const dateStringCheck = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
@@ -231,16 +213,14 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
                 return (
                   <TouchableOpacity
                     key={`day-${dayNum}`}
-                    style={[{
-                      width: '14.28%',
-                      height: 32,
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                      borderRadius: Radius.sm
-                    }, isSelected && { backgroundColor: colors.primary }, isToday && !isSelected && { borderWidth: 1, borderColor: colors.primary }]}
+                    style={[
+                      styles.dayCell,
+                      styles.dayCellCentered,
+                      isSelected ? styles.daySelected : isToday ? styles.dayToday : null,
+                    ]}
                     onPress={() => handleSelectDay(dayNum)}
                   >
-                    <Text style={[{ ...Typography.bodySm, fontWeight: isSelected || isToday ? '800' : '500', color: isSelected ? colors.onPrimary : colors.text.primary }]}>
+                    <Text style={[styles.dayText, isSelected ? styles.dayTextSelected : isToday ? styles.dayTextToday : null]}>
                       {dayNum}
                     </Text>
                   </TouchableOpacity>
@@ -249,12 +229,12 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
             </View>
 
             {/* Footer */}
-            <View style={{ borderTopWidth: 1, borderTopColor: colors.border, marginTop: 10, paddingTop: Spacing.sm, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <View style={styles.popoverFooter}>
               <TouchableOpacity onPress={() => { onChange(new Date().toISOString().split('T')[0]); setOpen(false); }}>
-                <Text style={{ ...Typography.caption, color: colors.primary }}>Today</Text>
+                <Text style={styles.footerToday}>Today</Text>
               </TouchableOpacity>
               <TouchableOpacity onPress={() => setOpen(false)}>
-                <Text style={{ ...Typography.caption, color: colors.text.muted }}>Close</Text>
+                <Text style={styles.footerClose}>Close</Text>
               </TouchableOpacity>
             </View>
           </Pressable>
@@ -263,3 +243,61 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
     </View>
   );
 };
+
+const createStyles = (colors: typeof LightColors) => StyleSheet.create({
+  triggerFull: { width: '100%' },
+  triggerCompact: { width: undefined },
+  label: { ...Typography.caption, color: colors.text.secondary, marginBottom: Spacing.xs },
+  trigger: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.tight,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+  },
+  triggerPaddingCompact: { paddingHorizontal: Spacing.sm },
+  triggerPaddingFull: { paddingHorizontal: Spacing.compact },
+  triggerFilled: { backgroundColor: colors.primary + '0d', borderColor: colors.primary + '40' },
+  triggerEmpty: { backgroundColor: colors.bg.primary, borderColor: colors.border },
+  triggerLabel: { flex: 1 },
+  triggerLabelCompact: { fontSize: Typography.bodySm.fontSize },
+  triggerLabelFull: { fontSize: Typography.body.fontSize },
+  triggerLabelFilled: { color: colors.text.primary, fontWeight: '700' },
+  triggerLabelEmpty: { color: colors.text.muted, fontWeight: '400' },
+  backdrop: { flex: 1, backgroundColor: 'transparent' },
+  popover: {
+    position: 'absolute',
+    width: 280,
+    padding: Spacing.airy,
+    zIndex: 999999,
+    backgroundColor: colors.bg.card,
+    borderRadius: Radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    ...(Platform.OS === 'web' ? { boxShadow: '0px 10px 30px rgba(0,0,0,0.2)' } : { ...Shadows.modal }),
+  },
+  calendarHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.compact },
+  monthButton: { padding: Spacing.tight, borderRadius: Radius.sm, backgroundColor: colors.bg.secondary },
+  monthLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+  weekdayRow: { flexDirection: 'row', marginBottom: Spacing.tight },
+  weekdayLabel: { ...Typography.eyebrow, flex: 1, textAlign: 'center', fontWeight: '600', color: colors.text.muted },
+  dayGrid: { flexDirection: 'row', flexWrap: 'wrap' },
+  dayCell: { width: '14.28%', height: 32 },
+  dayCellCentered: { justifyContent: 'center', alignItems: 'center', borderRadius: Radius.sm },
+  daySelected: { backgroundColor: colors.primary },
+  dayToday: { borderWidth: 1, borderColor: colors.primary },
+  dayText: { ...Typography.bodySm, fontWeight: '500', color: colors.text.primary },
+  dayTextSelected: { fontWeight: '800', color: colors.onPrimary },
+  dayTextToday: { fontWeight: '800' },
+  popoverFooter: {
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    marginTop: Spacing.snug,
+    paddingTop: Spacing.sm,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  footerToday: { ...Typography.caption, color: colors.primary },
+  footerClose: { ...Typography.caption, color: colors.text.muted },
+});

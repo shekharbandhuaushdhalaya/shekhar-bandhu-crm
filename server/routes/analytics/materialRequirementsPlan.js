@@ -1,7 +1,6 @@
 const express = require('express');
 const { validate } = require('../../middleware/validate');
 const { z } = require('zod');
-const Product = require('../../models/Product');
 const RawMaterial = require('../../models/RawMaterial');
 const RawMaterialEntry = require('../../models/RawMaterialEntry');
 const BillOfMaterials = require('../../models/BillOfMaterials');

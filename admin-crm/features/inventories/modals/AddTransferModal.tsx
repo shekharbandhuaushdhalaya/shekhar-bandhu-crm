@@ -5,11 +5,12 @@ import { AppText as Text } from '../../../components/AppText';
 import { useEffect, useState } from 'react';
 import { View, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, Typography } from '../../../constants/theme';
+import { Spacing } from '../../../constants/theme';
 import { api, Warehouse, Product } from '../../../utils/api';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import { createStyles } from '../inventoryStyles';
+import { webFieldStyle } from '../../../utils/webStyles';
 
 export default function AddTransferModal({ visible, onClose, onSaved, warehouses, products }: { visible: boolean; onClose: () => void; onSaved: () => void; warehouses: Warehouse[]; products: Product[] }) {
   const { colors } = useTheme();
@@ -88,14 +89,14 @@ export default function AddTransferModal({ visible, onClose, onSaved, warehouses
       >
         {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
-        <View style={{ flexDirection: 'row', gap: Spacing.compact }}>
+        <View style={styles.rowGapCompact2}>
           <View style={[styles.formGroup, { flex: 1 }]}>
             <Text style={styles.formLabel}>From Warehouse (Source) *</Text>
             {Platform.OS === 'web' ? (
               <select
                 value={fromWarehouseId}
                 onChange={(e: any) => setFromWarehouseId(e.target.value)}
-                style={{ ...Typography.bodySm, padding: '8px 10px', borderRadius: Radius.sm, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.primary, color: colors.text.primary, width: '100%' }}
+                style={webFieldStyle(colors, { background: colors.bg.primary })}
               >
                 {warehouses.map(w => <option key={w._id} value={w._id}>{w.name}</option>)}
               </select>
@@ -110,7 +111,7 @@ export default function AddTransferModal({ visible, onClose, onSaved, warehouses
               <select
                 value={toWarehouseId}
                 onChange={(e: any) => setToWarehouseId(e.target.value)}
-                style={{ ...Typography.bodySm, padding: '8px 10px', borderRadius: Radius.sm, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.primary, color: colors.text.primary, width: '100%' }}
+                style={webFieldStyle(colors, { background: colors.bg.primary })}
               >
                 {warehouses.map(w => <option key={w._id} value={w._id}>{w.name}</option>)}
               </select>
@@ -122,8 +123,8 @@ export default function AddTransferModal({ visible, onClose, onSaved, warehouses
 
         <Text style={[styles.formLabel, { marginTop: Spacing.sm }]}>Transfer Items *</Text>
         {items.map((item, idx) => (
-          <View key={idx} style={{ flexDirection: 'row', gap: Spacing.sm, alignItems: 'center', marginBottom: Spacing.sm }}>
-            <View style={{ flex: 2 }}>
+          <View key={idx} style={styles.rowGapSmCenterMarginBottomSm}>
+            <View style={styles.flex2}>
               {Platform.OS === 'web' ? (
                 <select
                   value={item.productId}
@@ -132,7 +133,7 @@ export default function AddTransferModal({ visible, onClose, onSaved, warehouses
                     next[idx].productId = e.target.value;
                     setItems(next);
                   }}
-                  style={{ ...Typography.bodySm, padding: '8px 10px', borderRadius: Radius.sm, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.primary, color: colors.text.primary, width: '100%' }}
+                  style={webFieldStyle(colors, { background: colors.bg.primary })}
                 >
                   <option value="">Select Product</option>
                   {products.map(p => <option key={p._id} value={p._id}>{p.name} ({p.size})</option>)}
@@ -173,7 +174,7 @@ export default function AddTransferModal({ visible, onClose, onSaved, warehouses
           </View>
         ))}
 
-        <WorkspaceButton label="Add Line Item" icon="add-circle" onPress={() => setItems([...items, { productId: '', qtyBoxes: '1', packing: '1', batchNo: '' }])} variant="secondary" style={{ marginTop: Spacing.xs, marginBottom: Spacing.compact }} />
+        <WorkspaceButton label="Add Line Item" icon="add-circle" onPress={() => setItems([...items, { productId: '', qtyBoxes: '1', packing: '1', batchNo: '' }])} variant="secondary" style={styles.marginTopXsMarginBottomCompact} />
 
         <View style={styles.formGroup}>
           <Text style={styles.formLabel}>Notes</Text>

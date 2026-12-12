@@ -178,31 +178,20 @@ export default function LoginScreen() {
               <View style={styles.decoCircle2} />
               <View style={styles.artContent}>
                 {/* Logo Image with Golden/White circular container */}
-                <View style={{
-                  width: 140,
-                  height: 140,
-                  borderRadius: 70,
-                  backgroundColor: colors.bg.card,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  marginBottom: Spacing.lg,
-                  ...Shadows.card, 
-                  borderWidth: 3,
-                  borderColor: 'rgba(255, 255, 255, 0.4)'
-                }}>
+                <View style={styles.cardWidth140Height140BorderRadius70BackgroundColorCardCenterCenterMarginBottomLgBorderWidth3BorderColorRgba255}>
                   <Image 
                     source={require('../assets/logo.png')} 
-                    style={{ width: 100, height: 75 }}
+                    style={styles.width100Height75}
                     resizeMode="contain"
                   />
                 </View>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.snug, marginBottom: Spacing.sm }}>
+                <View style={styles.rowCenterGapSnugMarginBottomSm}>
                   <Ionicons name={theme.icon as any} size={24} color={colors.warning} />
                   <Text style={styles.artTitle}>{theme.title}</Text>
                 </View>
                 <Text style={styles.artSubtitle}>{theme.subtitle}</Text>
                 <View style={styles.artDivider} />
-                <Text style={{ ...Typography.h3, fontFamily: 'NotoSansDevanagari_400', fontWeight: '600', color: colors.warning, fontStyle: 'italic', marginBottom: Spacing.compact }}>
+                <Text style={styles.warningTagline}>
                   {theme.quote}
                 </Text>
                 <Text style={styles.artDescription}>
@@ -237,12 +226,12 @@ export default function LoginScreen() {
 
               {error && (
                 <View style={styles.errorAlert}>
-                  <Ionicons name="alert-circle-outline" size={18} color={colors.danger} style={{ marginRight: Spacing.sm }} />
+                  <Ionicons name="alert-circle-outline" size={18} color={colors.danger} style={styles.mrSm} />
                   <Text style={styles.errorText}>{error}</Text>
                 </View>
               )}
               {recoveryNotice && recoveryStep === 'login' ? (
-                <Text style={{ ...Typography.bodySm, color: colors.success, marginBottom: Spacing.compact, textAlign: 'center' }}>{recoveryNotice}</Text>
+                <Text style={styles.bodySmColorSuccessMarginBottomCompactTextAlignCenter}>{recoveryNotice}</Text>
               ) : null}
 
               {!mfaStep && recoveryStep === 'login' ? (
@@ -296,23 +285,23 @@ export default function LoginScreen() {
                     ) : (
                       <>
                         <Text style={styles.loginBtnText}>Sign In</Text>
-                        <Ionicons name="arrow-forward" size={16} color={colors.onPrimary} style={{ marginLeft: Spacing.tight }} />
+                        <Ionicons name="arrow-forward" size={16} color={colors.onPrimary} style={styles.marginLeftTight} />
                       </>
                     )}
                   </TouchableOpacity>
                   <TouchableOpacity onPress={() => { setRecoveryStep('request'); setRecoveryNotice(null); setError(null); }} style={styles.textLink}>
-                    <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '600' }}>Forgot password?</Text>
+                    <Text style={styles.bodySmPrimaryAccent}>Forgot password?</Text>
                   </TouchableOpacity>
                 </>
               ) : mfaStep ? (
                 <>
                   {/* MFA Step 2 — TOTP entry */}
-                  <View style={{ alignItems: 'center', marginBottom: Spacing.comfortable }}>
-                    <View style={{ width: 60, height: 60, borderRadius: 30, backgroundColor: colors.primary + '18', alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.compact }}>
+                  <View style={styles.centerMarginBottomComfortable}>
+                    <View style={styles.brandBadge}>
                       <Ionicons name="shield-checkmark-outline" size={30} color={colors.primary} />
                     </View>
-                    <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.xs }}>Two-Factor Authentication</Text>
-                    <Text style={{ ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center' }}>
+                    <Text style={styles.h3FontWeight600ColorPrimaryMarginBottomXs}>Two-Factor Authentication</Text>
+                    <Text style={styles.bodySmColorSecondaryTextAlignCenter}>
                       Open Google Authenticator and enter the 6-digit code for your account.
                     </Text>
                   </View>
@@ -343,13 +332,13 @@ export default function LoginScreen() {
                     ) : (
                       <>
                         <Text style={styles.loginBtnText}>Verify & Sign In</Text>
-                        <Ionicons name="shield-checkmark" size={16} color={colors.onPrimary} style={{ marginLeft: Spacing.tight }} />
+                        <Ionicons name="shield-checkmark" size={16} color={colors.onPrimary} style={styles.marginLeftTight} />
                       </>
                     )}
                   </TouchableOpacity>
 
                   <TouchableOpacity onPress={() => { setMfaStep(false); setTotpCode(''); setError(null); }} style={styles.textLink}>
-                    <Text style={{ ...Typography.bodySm, color: colors.text.secondary, fontWeight: '600' }}>← Back to Login</Text>
+                    <Text style={styles.bodySmColorSecondaryFontWeight600}>← Back to Login</Text>
                   </TouchableOpacity>
                 </>
               ) : (
@@ -359,7 +348,7 @@ export default function LoginScreen() {
                   <FormField label="Email Address" style={styles.formGroup}>
                     <TextInput accessibilityLabel="Email Address" style={styles.input} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} placeholder="Enter your email address" />
                   </FormField>
-                  {recoveryNotice ? <Text style={{ ...Typography.bodySm, color: colors.success, marginBottom: Spacing.compact, textAlign: 'center' }}>{recoveryNotice}</Text> : null}
+                  {recoveryNotice ? <Text style={styles.bodySmColorSuccessMarginBottomCompactTextAlignCenter}>{recoveryNotice}</Text> : null}
                   {recoveryStep === 'request' ? (
                     <TouchableOpacity style={styles.loginBtn} onPress={handleRequestPasswordReset} disabled={loading}>
                       {loading ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.loginBtnText}>Send reset code</Text>}
@@ -377,14 +366,14 @@ export default function LoginScreen() {
                       </TouchableOpacity>
                     </>
                   )}
-                  <TouchableOpacity onPress={() => { setRecoveryStep('login'); setRecoveryNotice(null); setError(null); }} style={{ marginTop: Spacing.md, alignItems: 'center' }}>
-                    <Text style={{ ...Typography.bodySm, color: colors.text.secondary, fontWeight: '600' }}>← Back to Login</Text>
+                  <TouchableOpacity onPress={() => { setRecoveryStep('login'); setRecoveryNotice(null); setError(null); }} style={styles.marginTopMdCenter}>
+                    <Text style={styles.bodySmColorSecondaryFontWeight600}>← Back to Login</Text>
                   </TouchableOpacity>
                 </View>
               )}
 
               {!mfaStep ? (
-                <Text style={{ ...Typography.caption, color: colors.text.muted, textAlign: 'center', marginTop: Spacing.md }}>
+                <Text style={styles.captionColorMutedTextAlignCenterMarginTopMd}>
                   Need access to a workspace? Contact your workspace administrator.
                 </Text>
               ) : null}
@@ -556,4 +545,30 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   errorText: { ...Typography.bodySm, color: colors.danger, fontWeight: '600', flex: 1 },
   footerText: { ...Typography.caption, color: colors.text.muted, textAlign: 'center', marginTop: Spacing.loose, fontWeight: '500' },
+  cardWidth140Height140BorderRadius70BackgroundColorCardCenterCenterMarginBottomLgBorderWidth3BorderColorRgba255: {
+                  width: 140,
+                  height: 140,
+                  borderRadius: 70,
+                  backgroundColor: colors.bg.card,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  marginBottom: Spacing.lg,
+                  ...Shadows.card, 
+                  borderWidth: 3,
+                  borderColor: 'rgba(255, 255, 255, 0.4)'
+                },
+  width100Height75: { width: 100, height: 75 },
+  rowCenterGapSnugMarginBottomSm: { flexDirection: 'row', alignItems: 'center', gap: Spacing.snug, marginBottom: Spacing.sm },
+  warningTagline: { ...Typography.h3, fontFamily: 'NotoSansDevanagari_400', fontWeight: '600', color: colors.warning, fontStyle: 'italic', marginBottom: Spacing.compact },
+  mrSm: { marginRight: Spacing.sm },
+  bodySmColorSuccessMarginBottomCompactTextAlignCenter: { ...Typography.bodySm, color: colors.success, marginBottom: Spacing.compact, textAlign: 'center' },
+  marginLeftTight: { marginLeft: Spacing.tight },
+  bodySmPrimaryAccent: { ...Typography.bodySm, color: colors.primary, fontWeight: '600' },
+  centerMarginBottomComfortable: { alignItems: 'center', marginBottom: Spacing.comfortable },
+  brandBadge: { width: 60, height: 60, borderRadius: 30, backgroundColor: colors.primary + '18', alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.compact },
+  h3FontWeight600ColorPrimaryMarginBottomXs: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.xs },
+  bodySmColorSecondaryTextAlignCenter: { ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center' },
+  bodySmColorSecondaryFontWeight600: { ...Typography.bodySm, color: colors.text.secondary, fontWeight: '600' },
+  marginTopMdCenter: { marginTop: Spacing.md, alignItems: 'center' },
+  captionColorMutedTextAlignCenterMarginTopMd: { ...Typography.caption, color: colors.text.muted, textAlign: 'center', marginTop: Spacing.md }
 });

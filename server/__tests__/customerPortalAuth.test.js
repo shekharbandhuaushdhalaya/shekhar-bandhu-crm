@@ -74,7 +74,7 @@ describe('Task 4 — B2B Customer Self-Service Portal Auth & Scoped Routes Suite
 
   it('allows valid enabled customer to log in and receive scoped JWT', async () => {
     const passwordHash = await bcrypt.hash('CustomerPass123!', 10);
-    const customer = await Customer.create({
+    await Customer.create({
       name: 'Varanasi Ayurveda Stores',
       email: 'store@varanasiayurveda.com',
       passwordHash,

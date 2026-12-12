@@ -4,7 +4,7 @@ import { AppText as Text } from '../../../../components/AppText';
 import React, { useEffect, useState } from 'react';
 import { View, ScrollView, Platform, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, Typography } from '../../../../constants/theme';
+import { Spacing, Typography } from '../../../../constants/theme';
 import { api, Vendor } from '../../../../utils/api';
 import { useAuth } from '../../../../utils/auth';
 import { useTheme, useStyles } from '../../../../utils/themeContext';
@@ -347,13 +347,13 @@ export default function AddEditVendorModal({ visible, onClose, onSaved, vendor }
               <Ionicons name="finger-print" size={16} color={colors.text.muted} />
               <TextInput style={[styles.formInputText, { flex: 1 }]} placeholder="e.g. 27AAAAA1111A1Z1" placeholderTextColor={colors.text.muted} value={gstin} onChangeText={handleGstinChange} autoCapitalize="characters" />
               {loadingGst ? (
-                <ActivityIndicator size="small" color={colors.primary} style={{ marginLeft: Spacing.sm }} />
+                <ActivityIndicator size="small" color={colors.primary} style={styles.marginLeftSm} />
               ) : (
                 <TouchableOpacity
                   onPress={handleAutoFillGst}
-                  style={{ paddingHorizontal: Spacing.snug, paddingVertical: Spacing.xs, backgroundColor: colors.primary + '15', borderRadius: Radius.xs, marginLeft: Spacing.sm }}
+                  style={styles.countBadge}
                 >
-                  <Text style={{ ...Typography.caption, color: colors.primary }}>Auto-Fill</Text>
+                  <Text style={styles.captionPrimary}>Auto-Fill</Text>
                 </TouchableOpacity>
               )}
             </View>
@@ -496,7 +496,7 @@ export default function AddEditVendorModal({ visible, onClose, onSaved, vendor }
                 React.createElement('option', { value: 'Custom', key: 'custom' }, 'Custom...')
               ]) : (
                 <>
-                  <TouchableOpacity style={{ flex: 1, height: '100%', justifyContent: 'center' }} onPress={() => setShowTermsDropdown(!showTermsDropdown)}>
+                  <TouchableOpacity style={styles.fillHeight100Center} onPress={() => setShowTermsDropdown(!showTermsDropdown)}>
                     <Text style={{ ...Typography.body, color: selectedDropdownTerm ? colors.text.primary : colors.text.muted }}>
                       {selectedDropdownTerm === 'Custom' ? 'Custom...' : (selectedDropdownTerm || 'Select Terms...')}
                     </Text>
@@ -510,7 +510,7 @@ export default function AddEditVendorModal({ visible, onClose, onSaved, vendor }
 
             {showTermsDropdown && Platform.OS !== 'web' && (
               <View style={[styles.customSelectPanel, { top: 75 }]}>
-                <ScrollView nestedScrollEnabled style={{ maxHeight: 150 }} keyboardShouldPersistTaps="handled">
+                <ScrollView nestedScrollEnabled style={styles.maxHeight150} keyboardShouldPersistTaps="handled">
                   {[
                     { val: 'Due on Receipt', label: 'Due on Receipt' },
                     { val: 'Net 15', label: 'Net 15 (15 Days)' },

@@ -3,7 +3,7 @@ import { AppText as Text } from '../../components/AppText';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { FormField } from '../../components/FormField';
 import { PageHeader } from '../../components/PageHeader';
-import { Spacing, Radius, Typography } from '../../constants/theme';
+import { Spacing } from '../../constants/theme';
 import { View, ScrollView, ActivityIndicator, RefreshControl } from 'react-native';
 import { WorkspaceTabs } from '../../components/WorkspacePrimitives';
 import { useProfileWorkspace } from '../../features/profile/useProfileWorkspace';
@@ -78,7 +78,7 @@ export default function ProfileScreen() {
       />
 
       <View style={styles.layoutGrid}>
-        <View style={{ flex: 1 }}>
+        <View style={styles.flexFill}>
           {renderActiveTabContent()}
         </View>
       </View>
@@ -98,8 +98,8 @@ export default function ProfileScreen() {
           ]}
         >
         {unitError ? (
-          <View style={{ backgroundColor: colors.danger + '15', padding: Spacing.snug, borderRadius: Radius.sm, marginBottom: Spacing.compact }}>
-          <Text style={{ ...Typography.caption, color: colors.danger, fontWeight: '600' }}>{unitError}</Text>
+          <View style={styles.dangerNotice}>
+          <Text style={styles.dangerNoticeText}>{unitError}</Text>
           </View>
         ) : null}
 
@@ -115,26 +115,26 @@ export default function ProfileScreen() {
           <TextInput placeholder="Address..." placeholderTextColor={colors.text.muted} value={unitAddress} onChangeText={setUnitAddress} />
         </FormField>
 
-        <View style={{ flexDirection: 'row', gap: Spacing.snug }}>
-          <View style={{ flex: 1 }}>
+        <View style={styles.rowSnug}>
+          <View style={styles.flexFill}>
             <FormField label="City">
               <TextInput placeholder="City" placeholderTextColor={colors.text.muted} value={unitCity} onChangeText={setUnitCity} />
             </FormField>
           </View>
-          <View style={{ flex: 1 }}>
+          <View style={styles.flexFill}>
             <FormField label="State">
               <TextInput placeholder="State" placeholderTextColor={colors.text.muted} value={unitState} onChangeText={setUnitState} />
             </FormField>
           </View>
         </View>
 
-        <View style={{ flexDirection: 'row', gap: Spacing.snug }}>
-          <View style={{ flex: 1 }}>
+        <View style={styles.rowSnug}>
+          <View style={styles.flexFill}>
             <FormField label="Pincode">
               <TextInput placeholder="Pincode" placeholderTextColor={colors.text.muted} value={unitPincode} onChangeText={setUnitPincode} keyboardType="numeric" />
             </FormField>
           </View>
-          <View style={{ flex: 1 }}>
+          <View style={styles.flexFill}>
             <FormField label="Phone">
               <TextInput placeholder="Phone" placeholderTextColor={colors.text.muted} value={unitPhone} onChangeText={setUnitPhone} keyboardType="phone-pad" />
             </FormField>
@@ -159,33 +159,34 @@ export default function ProfileScreen() {
           { label: 'Verify & enable', primary: true, onPress: handleVerifyMfa, loading: mfaLoading, disabled: mfaLoading || mfaCode.length !== 6 },
         ]}
       >
-          <View style={{ alignItems: 'center', marginBottom: Spacing.comfortable }}>
-            <Text style={{ ...Typography.bodySm, color: colors.text.primary, textAlign: 'center', marginBottom: Spacing.md }}>
+          <View style={styles.mfaIntroBlock}>
+            <Text style={styles.mfaIntroText}>
               1. Download Google Authenticator or Authy.{'\n'}
               2. Scan the QR code below.
             </Text>
             {mfaQrCode ? (
-              <View style={{ padding: Spacing.snug, backgroundColor: colors.bg.card, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.md }}>
-                <img src={mfaQrCode} style={{ width: 180, height: 180 }} alt="QR Code" />
+              <View style={styles.qrFrame}>
+                <img src={mfaQrCode} style={styles.qrImage} alt="QR Code" />
               </View>
             ) : (
-              <View style={{ width: 180, height: 180, backgroundColor: colors.bg.primary, justifyContent: 'center', alignItems: 'center', borderRadius: Radius.sm, marginBottom: Spacing.md }}>
+              <View style={styles.qrPlaceholder}>
                 <ActivityIndicator color={colors.primary} />
               </View>
             )}
 
-            <Text style={{ ...Typography.caption, color: colors.text.muted }}>Can't scan? Use this secret key:</Text>
-            <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary, marginTop: Spacing.xs }}>
+            <Text style={styles.captionColorMuted}>Can't scan? Use this secret key:</Text>
+            <Text style={styles.secretValue}>
               {mfaSecret}
             </Text>
           </View>
 
           <View style={styles.divider} />
 
-          <View style={{ marginTop: Spacing.comfortable }}>
+          <View style={styles.marginTopComfortable}>
             <FormField label="3. Enter 6-Digit Code">
               <TextInput
-                style={{ ...Typography.h2, fontWeight: '600', textAlign: 'center' }}                  placeholder="000000"
+                style={styles.codeInputLarge}
+                placeholder="000000"
                 placeholderTextColor={colors.text.muted}
                 value={mfaCode}
                 onChangeText={v => setMfaCode(v.replace(/[^0-9]/g, '').slice(0, 6))}
@@ -209,13 +210,13 @@ export default function ProfileScreen() {
           { label: 'Disable 2FA', variant: 'danger', onPress: handleDisableMfa, loading: mfaLoading, disabled: mfaLoading || !mfaPassword || mfaCode.length !== 6 },
         ]}
       >
-          <View style={{ backgroundColor: colors.warning + '15', padding: Spacing.compact, borderRadius: Radius.sm, marginBottom: Spacing.comfortable }}>
-            <Text style={{ ...Typography.bodySm, color: colors.warning, fontWeight: '600' }}>
+          <View style={styles.warningNotice}>
+            <Text style={styles.warningNoticeText}>
               Disabling 2FA makes your account less secure.
             </Text>
           </View>
 
-          <View style={{ gap: Spacing.md }}>
+          <View style={styles.gapMd}>
             <View>
               <FormField label="Current Password">
                 <TextInput
@@ -230,7 +231,8 @@ export default function ProfileScreen() {
             <View>
               <FormField label="Authenticator Code">
                 <TextInput
-                  style={{ ...Typography.h3, fontWeight: '600' }}                    placeholder="000000"
+                  style={styles.codeInputMedium}
+                  placeholder="000000"
                   keyboardType="number-pad"
                   maxLength={6}
                   value={mfaCode}

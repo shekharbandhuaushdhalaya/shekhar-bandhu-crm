@@ -11,7 +11,6 @@ const idempotency = require('../../middleware/requiredIdempotency');
 const { logAction } = require('../../utils/auditLogger');
 const { sendInternalError } = require('../../utils/sendInternalError');
 
-const numeric = z.union([z.number(), z.string()]);
 const returnSchemas = {
   create: z.object({
     challanId: z.string().optional(),

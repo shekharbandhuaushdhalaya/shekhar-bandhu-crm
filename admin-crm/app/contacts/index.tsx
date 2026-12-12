@@ -1,4 +1,5 @@
 import { useToast } from '../../utils/ToastContext';
+import { unwrapPage } from '../../utils/api/core';
 import { formatNumber } from '../../utils/format';
 import { DataTable } from '../../components/DataTable';
 import { StatusPill, EmptyState, WorkspaceError } from '../../components/WorkspacePrimitives';
@@ -70,7 +71,7 @@ export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { c
       size="full"
       bodyStyle={{ padding: Spacing.lg }}
       toolbar={(
-        <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
+        <View style={styles.rowEnd}>
           <WorkspaceButton
             label={logVisible ? 'Hide log form' : 'Log interaction'}
             icon={logVisible ? 'close-outline' : 'add-circle-outline'}
@@ -93,10 +94,10 @@ export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { c
           <TextInput style={styles.logInput} placeholder="What happened?" placeholderTextColor={colors.text.muted} value={logNote} onChangeText={setLogNote} />
           <View style={styles.logActions}>
             <TouchableOpacity style={styles.logCancel} onPress={() => setLogVisible(false)}>
-              <Text style={{ color: colors.text.secondary }}>Cancel</Text>
+              <Text style={styles.colorSecondary}>Cancel</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.logSave} onPress={handleLog}>
-              <Text style={{ color: colors.onPrimary, fontWeight: '600' }}>Save</Text>
+              <Text style={styles.colorOnPrimaryFontWeight600}>Save</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -186,7 +187,7 @@ export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { c
               <View style={styles.timelineDot}>
                 <Ionicons name={int.type === 'Call' ? 'call' : int.type === 'Email' ? 'mail' : int.type === 'Meeting' ? 'calendar' : 'information-circle'} size={14} color={colors.primary} />
               </View>
-              <View style={{ flex: 1 }}>
+              <View style={styles.flexFill}>
                 <Text style={styles.timelineType}>{int.type}</Text>
                 <Text style={styles.timelineNote}>{int.note}</Text>
                 <Text style={styles.timelineTime}>{timeAgo(int.date)}</Text>
@@ -290,7 +291,7 @@ export function AddContactModal({ visible, onClose, onSaved }: { visible: boolea
           </View>
 
           <Text style={[styles.formLabel, { marginTop: Spacing.md }]}>Lead Source</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ gap: Spacing.sm, paddingBottom: Spacing.md }}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.noShrink} contentContainerStyle={{ gap: Spacing.sm, paddingBottom: Spacing.md }}>
         {leadSources.map(s => (
           <TouchableOpacity key={s} style={[styles.stageSelectorBtn, leadSource === s && { backgroundColor: colors.success + '30', borderColor: colors.success }]} onPress={() => setLeadSource(s)}>
             <Text style={[styles.stageSelectorText, leadSource === s && { color: colors.success }]}>{s}</Text>
@@ -340,10 +341,10 @@ export default function ContactsScreen() {
     setLoading(true);
     if (resetPage) setLoadingMore(false);
     try {
-      const res = await api.getContacts(search, filterStage, targetPage, 25);
+      const contactsPage = unwrapPage(await api.getContacts(search, filterStage, targetPage, 25), targetPage, 25);
       if (requestId !== loadRequestRef.current) return;
-      const list = Array.isArray(res) ? res : (res?.data || []);
-      const totalP = res && !Array.isArray(res) && res.totalPages ? res.totalPages : 1;
+      const list = contactsPage.data;
+      const totalP = contactsPage.totalPages || 1;
 
       if (resetPage) {
         setContacts(list);
@@ -367,7 +368,7 @@ export default function ContactsScreen() {
     setLoadingMore(true);
     try {
       const nextPage = page + 1;
-      const res = await api.getContacts(search, filterStage, nextPage, 25);
+      const res = unwrapPage(await api.getContacts(search, filterStage, nextPage, 25), nextPage, 25);
       if (requestId !== loadRequestRef.current) return;
       const list = Array.isArray(res) ? res : (res?.data || []);
       const totalP = res && !Array.isArray(res) && res.totalPages ? res.totalPages : 1;
@@ -403,12 +404,12 @@ export default function ContactsScreen() {
         {loadError && contacts.length === 0 ? (
           <WorkspaceError message={loadError} onRetry={() => load(true)} />
         ) : loadError ? (
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: Spacing.compact, marginBottom: Spacing.snug, borderRadius: Radius.md, backgroundColor: colors.dangerLight }}>
-            <Text style={{ color: colors.danger, flex: 1 }}>{loadError}</Text>
+          <View style={styles.alertRow}>
+            <Text style={styles.colorDangerFill}>{loadError}</Text>
             <WorkspaceButton label="Retry" variant="secondary" onPress={() => load(true)} />
           </View>
         ) : null}
-        <View style={{ zIndex: 1100, position: 'relative' }}>
+        <View style={styles.aboveOverlay}>
           {showFilterDropdown && (
             <Pressable
               style={[
@@ -445,7 +446,7 @@ export default function ContactsScreen() {
 
                 {showFilterDropdown && (
                   <View style={[styles.filterDropdownPanel, { top: 40, right: 0 }]}>
-                    <ScrollView nestedScrollEnabled style={{ maxHeight: 250 }}>
+                    <ScrollView nestedScrollEnabled style={styles.maxHeight250}>
                       {['all', ...STAGES].map(s => (
                         <TouchableOpacity
                           key={s}
@@ -530,7 +531,7 @@ export default function ContactsScreen() {
                 flex: 1.5,
                 render: (item: any) => (
                   <View>
-                    <Text style={{ ...Typography.bodySm, color: colors.text.primary }} numberOfLines={1}>{item.phone || 'N/A'}</Text>
+                    <Text style={styles.bodySmPrimary} numberOfLines={1}>{item.phone || 'N/A'}</Text>
                     {item.email ? <Text style={styles.secondaryText} numberOfLines={1}>{item.email}</Text> : null}
                   </View>
                 )
@@ -644,4 +645,14 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     marginBottom: Spacing.md,
   },
   deleteContactBtnText: { ...Typography.body, color: colors.onPrimary, fontWeight: '600' },
+  rowEnd: { flexDirection: 'row', justifyContent: 'flex-end' },
+  colorSecondary: { color: colors.text.secondary },
+  colorOnPrimaryFontWeight600: { color: colors.onPrimary, fontWeight: '600' },
+  flexFill: { flex: 1 },
+  noShrink: { flexGrow: 0, flexShrink: 0 },
+  alertRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: Spacing.compact, marginBottom: Spacing.snug, borderRadius: Radius.md, backgroundColor: colors.dangerLight },
+  colorDangerFill: { color: colors.danger, flex: 1 },
+  aboveOverlay: { zIndex: 1100, position: 'relative' },
+  maxHeight250: { maxHeight: 250 },
+  bodySmPrimary: { ...Typography.bodySm, color: colors.text.primary }
 });

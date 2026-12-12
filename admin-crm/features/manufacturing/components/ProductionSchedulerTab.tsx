@@ -29,33 +29,33 @@ const ProductionSchedulerTab = React.memo(function ProductionSchedulerTab({
       </View>
 
       {mfgAnalytics?.timeline && mfgAnalytics.timeline.length > 0 ? (
-        <View style={{ gap: Spacing.compact }}>
+        <View style={styles.gapCompact2}>
           {mfgAnalytics.timeline.map((run: any) => {
             const start = formatDate(run.startDate, 'dayNumeric');
             const end = run.endDate ? formatDate(run.endDate, 'dayNumeric') : 'In Progress';
             const statusColor = getStatusColor(run.status);
             return (
               <View key={run.id} style={[styles.card, { padding: Spacing.md }]}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: Spacing.sm, alignItems: 'center' }}>
-                  <View style={{ flex: 1, marginRight: Spacing.sm }}>
-                    <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.text.primary }}>Batch: {run.batchNo}</Text>
-                    <Text style={{ ...Typography.bodySm, color: colors.text.secondary, marginTop: Spacing.xxs }}>{run.productName}</Text>
+                <View style={styles.rowBetweenMarginBottomSmCenter}>
+                  <View style={styles.fillMarginRightSm}>
+                    <Text style={styles.h3Strong2}>Batch: {run.batchNo}</Text>
+                    <Text style={styles.bodySmColorSecondaryMarginTopXxs}>{run.productName}</Text>
                   </View>
                   <StatusPill  label={<>{run.status.toUpperCase()}</>} textStyle={{ ...Typography.eyebrow, color: statusColor, fontWeight: '600' }} />
                 </View>
 
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginVertical: Spacing.sm, padding: Spacing.compact, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border }}>
+                <View style={styles.itemRow}>
                   <View>
-                    <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, fontWeight: '600' }}>Planned qty</Text>
-                    <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary, marginTop: Spacing.xxs }}>{run.plannedQty} units</Text>
+                    <Text style={styles.eyebrowColorSecondaryFontWeight600}>Planned qty</Text>
+                    <Text style={styles.bodyFontWeight600ColorPrimaryMarginTopXxs}>{run.plannedQty} units</Text>
                   </View>
                   <View>
-                    <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, fontWeight: '600' }}>Actual yield</Text>
-                    <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary, marginTop: Spacing.xxs }}>{run.actualYieldQty || '-'} units</Text>
+                    <Text style={styles.eyebrowColorSecondaryFontWeight600}>Actual yield</Text>
+                    <Text style={styles.bodyFontWeight600ColorPrimaryMarginTopXxs}>{run.actualYieldQty || '-'} units</Text>
                   </View>
                   <View>
-                    <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, fontWeight: '600' }}>Timeframe</Text>
-                    <Text style={{ ...Typography.caption, color: colors.text.primary, marginTop: Spacing.xxs }}>{start}  {end}</Text>
+                    <Text style={styles.eyebrowColorSecondaryFontWeight600}>Timeframe</Text>
+                    <Text style={styles.captionColorPrimaryMarginTopXxs}>{start}  {end}</Text>
                   </View>
                 </View>
 
@@ -72,12 +72,12 @@ const ProductionSchedulerTab = React.memo(function ProductionSchedulerTab({
                   }
                   return (
                     <View style={{ padding: Spacing.snug, backgroundColor: isOverdue ? colors.danger + '08' : colors.primary + '08', borderRadius: Radius.sm, borderWidth: 1, borderColor: isOverdue ? colors.danger : colors.primary + '20', marginBottom: Spacing.sm, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <View style={{ flex: 1, marginRight: Spacing.sm }}>
-                        <Text style={{ ...Typography.caption, color: colors.text.secondary }}>
-                          Active Stage: <Text style={{ color: colors.text.primary }}>{activeStage.name}</Text>
+                      <View style={styles.fillMarginRightSm}>
+                        <Text style={styles.captionSecondary}>
+                          Active Stage: <Text style={styles.colorPrimary}>{activeStage.name}</Text>
                         </Text>
                         {targetDate && (
-                          <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xxs }}>
+                          <Text style={styles.eyebrowColorMutedMarginTopXxs}>
                             Target Completion: {formatDate(targetDate)} ({activeStage.targetDurationDays} day{activeStage.targetDurationDays > 1 ? 's' : ''})
                           </Text>
                         )}
@@ -93,9 +93,9 @@ const ProductionSchedulerTab = React.memo(function ProductionSchedulerTab({
 
                 {/* Mini Visual Process Flow Stepper */}
                 {run.stages && run.stages.length > 0 && (
-                  <View style={{ marginTop: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.snug }}>
-                    <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, marginBottom: Spacing.tight }}>PROCESS FLOW STAGES:</Text>
-                    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ gap: Spacing.sm, paddingBottom: Spacing.xs }}>
+                  <View style={styles.sectionSeparator}>
+                    <Text style={styles.eyebrowColorSecondaryMarginBottomTight}>PROCESS FLOW STAGES:</Text>
+                    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.noShrink} contentContainerStyle={{ gap: Spacing.sm, paddingBottom: Spacing.xs }}>
                       {run.stages.map((st: any, idx: number) => {
                         const isDone = st.status === 'completed' || st.status === 'skipped';
                         const isCurrent = st.status === 'in_progress';
@@ -106,7 +106,7 @@ const ProductionSchedulerTab = React.memo(function ProductionSchedulerTab({
                         else if (isFailed) dotColor = colors.danger;
 
                         return (
-                          <View key={idx} style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight }}>
+                          <View key={idx} style={styles.rowCenterTight}>
                             <View style={{ width: 8, height: 8, borderRadius: Radius.xs, backgroundColor: dotColor }} />
                             <Text style={{ ...Typography.eyebrow, fontWeight: isCurrent ? '700' : '400', color: isCurrent ? colors.text.primary : colors.text.secondary }}>
                               {st.name}

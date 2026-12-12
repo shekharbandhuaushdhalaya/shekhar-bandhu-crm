@@ -170,7 +170,7 @@ export default function QueriesScreen() {
               <option value="closed">Closed ({statusCounts.closed || 0})</option>
             </select>
           ) : (
-            <View style={{ width: 180 }}>
+            <View style={styles.width180}>
               <ResponsiveSelect
                 options={[
                   { label: `All Statuses (${queries.length})`, value: 'all' },
@@ -190,7 +190,7 @@ export default function QueriesScreen() {
 
       {/* Query List */}
       <FlatList
-        style={{ flex: 1 }}
+        style={styles.flexFill}
         contentContainerStyle={{ padding: Spacing.lg, gap: Spacing.md }}
         data={filteredQueries}
         keyExtractor={(item) => item._id}
@@ -201,7 +201,7 @@ export default function QueriesScreen() {
           <View style={styles.queryCard}>
             {/* Header info */}
             <View style={styles.cardHeader}>
-              <View style={{ flex: 1 }}>
+              <View style={styles.flexFill}>
                 <Text style={styles.submitterName}>{q.name}</Text>
                 <Text style={styles.submissionDate}>
                   {formatDate(q.createdAt, 'dateTime')}
@@ -214,7 +214,7 @@ export default function QueriesScreen() {
 
             {/* Product Interest banner */}
             <View style={styles.productBanner}>
-              <Ionicons name="cube-outline" size={16} color={colors.primary} style={{ marginRight: Spacing.tight }} />
+              <Ionicons name="cube-outline" size={16} color={colors.primary} style={styles.marginRightTight} />
               <Text style={styles.productBannerText}>Inquiry Product: </Text>
               <Text style={styles.productNameText}>{q.productName}</Text>
             </View>
@@ -268,7 +268,7 @@ export default function QueriesScreen() {
             {/* Footer Actions */}
             <View style={styles.cardActions}>
               {actionLoading === q._id ? (
-                <ActivityIndicator size="small" color={colors.primary} style={{ marginVertical: Spacing.sm }} />
+                <ActivityIndicator size="small" color={colors.primary} style={styles.marginVerticalSm} />
               ) : (
                 <>
                   {q.status === 'pending' && (
@@ -292,9 +292,9 @@ export default function QueriesScreen() {
           </View>
         )}
         ListFooterComponent={loadingMore ? (
-          <View style={{ padding: Spacing.airy, alignItems: 'center' }}>
+          <View style={styles.paddingAiryCenter}>
             <ActivityIndicator size="small" color={colors.primary} />
-            <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: Spacing.tight }}>Loading more queries…</Text>
+            <Text style={styles.captionColorMutedMarginTopTight}>Loading more queries…</Text>
           </View>
         ) : null}
         ListEmptyComponent={
@@ -372,5 +372,11 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   emptySubtitle: { ...Typography.bodySm, color: colors.text.muted, textAlign: 'center', paddingHorizontal: Spacing.comfortable },
   overlayContainer: { flex: 1, backgroundColor: 'rgba(0,0,0,0.9)', justifyContent: 'center', alignItems: 'center' },
   overlayImage: { width: '90%', height: '80%' },
-  overlayCloseBtn: { position: 'absolute', top: 40, right: 24, zIndex: 10 }
+  overlayCloseBtn: { position: 'absolute', top: 40, right: 24, zIndex: 10 },
+  width180: { width: 180 },
+  flexFill: { flex: 1 },
+  marginRightTight: { marginRight: Spacing.tight },
+  marginVerticalSm: { marginVertical: Spacing.sm },
+  paddingAiryCenter: { padding: Spacing.airy, alignItems: 'center' },
+  captionColorMutedMarginTopTight: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.tight }
 });

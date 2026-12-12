@@ -735,7 +735,7 @@ async function disposeMrSampleReturn({ returnId, actorId, actorName, witnessId, 
     // Preserve the original eligibility checks and sequential, transactional
     // writes. Reused documents also make repeated allocations cumulative.
     for (const allocation of reentryAllocations) {
-      const { item, qty, expiry, sourceEntryId, productId, batchNo, allocation: sourceAllocation, itemIndex, allocationIndex } = allocation;
+      const { qty, expiry, sourceEntryId, productId, batchNo, allocation: sourceAllocation, itemIndex, allocationIndex } = allocation;
       const sourceEntry = sourceEntriesById.get(sourceEntryId);
       const product = productsById.get(productId);
       if (!sourceEntry || !product ||

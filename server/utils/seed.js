@@ -1,10 +1,5 @@
 const bcrypt = require('bcryptjs');
 const User = require('../models/User');
-const Warehouse = require('../models/Warehouse');
-const Product = require('../models/Product');
-const Inventory = require('../models/Inventory');
-const InventoryEntry = require('../models/InventoryEntry');
-const StockLedger = require('../models/StockLedger');
 
 // Seed database on first run
 async function seedDatabase() {

@@ -19,7 +19,7 @@ function validateEnvironment(env = process.env) {
       if (isProduction && ['localhost', '127.0.0.1', '::1'].includes(parsed.hostname.toLowerCase())) {
         failures.push('MONGODB_URI points to localhost in production');
       }
-    } catch (_) {
+    } catch {
       failures.push('MONGODB_URI must be a valid MongoDB connection URI');
     }
   }
@@ -46,7 +46,7 @@ function validateEnvironment(env = process.env) {
           Boolean(parsed.username || parsed.password) ||
           parsed.pathname !== '/' ||
           Boolean(parsed.search || parsed.hash);
-      } catch (_) {
+      } catch {
         return true;
       }
     };

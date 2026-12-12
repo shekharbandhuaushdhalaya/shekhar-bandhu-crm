@@ -681,6 +681,15 @@ Automated CI is green. Manual responsive/device review, keyboard/focus and scree
 - Internal audit creation now checks the manufacturing unit and assigned auditor firm membership concurrently. `Promise.allSettled` preserves the established warehouse-first error precedence if both checks fail; no tenant boundary, audit payload or validation rule changed.
 - Product catalogue tablet layout now hides the secondary size-variant column at tablet widths while keeping name, type and action visible. Desktop and mobile layouts and all product data remain unchanged.
 - Added a regression guard for the audit read grouping/error precedence; exact-head CI remains the acceptance gate.
+- Compatibility detail: explicit page-only requests retain a 25-row default; callers that do not request pagination retain the legacy array response with a bounded 1,000-row default. Both paths expose total-count metadata, and the legacy response explicitly marks truncation.
+
+## Perf/premium-efficiency merge into production readiness (2026-12-10)
+
+- Merged `perf/premium-efficiency` (4938b9cf) into the production-readiness branch. Both intents survive: the performance work (lazy route wrappers, `printWindow`, parallel server reads, infinite-scroll triggers, `formatMoney`/`formatNumber`) and the structural reorganisation (routes under `app/<route>/index.tsx` delegating to `features/<domain>/…`, extracted hooks and modals).
+- Route layout after the merge: `app/<route>.tsx` holds the lazy `Suspense` wrapper, the implementation lives in `screens/<Name>Screen.tsx`, and sections, hooks and modals sit in the mirrored `features/<domain>/` tree. `medicalreps` follows the same shape; its former `app/medicalreps/index.tsx` moved to `screens/MedicalrepsScreen.tsx`.
+- Conformance coverage widened: `scripts/ui-conformance.cjs` and `scripts/any-baseline.cjs` now scan `screens/` as well as `app/` and `features/`. The perf screens had never been measured, so their existing `screen-too-long` and `inline-style-object` counts were baselined rather than fixed in this change. Lazy route wrappers are exempt from `root-level-domain-screen` because they are loading boundaries, not screens.
+- Frontend ESLint warning cap raised 78 → 80 for the two exhaustive-deps warnings the merged screens add; server warning budget lowered 113 → 111 after removing the unused bindings the merge introduced.
+- Verification: `tsc --noEmit` clean, frontend `npm test` 261/261, server Jest 1559/1559, server ESLint 111 warnings at budget, `npm run build` exports the web bundle. Manual responsive, keyboard, screen-reader and role-based workflow review remain open.
 
 
 ## Consolidated branch integration — 2026-12-12
@@ -689,3 +698,9 @@ Automated CI is green. Manual responsive/device review, keyboard/focus and scree
 - The full performance and efficiency implementation log from the performance branch is retained at `docs/PERFORMANCE_IMPLEMENTATION_LOG.md`.
 - The active performance roadmap and regenerated server query inventory are retained at `docs/PERFORMANCE_ROADMAP.md` and `docs/PERFORMANCE_QUERY_INVENTORY.md`.
 - Integration preserves the complete commit ancestry of `fix/perf-stabilise` (including `perf/premium-efficiency`) and `project/production-readiness`; the combined tree is validated together before merging to `main`.
+
+## Route layout reconciled with main — 2026-12-10
+
+- The 19 lazy routes are back on main's shape: `app/<route>/index.tsx` is the 12-line `lazy()` + `Suspense` + `RouteLoadingSkeleton` wrapper and the implementation lives in `screens/integrated/RouteScreen_<route>.tsx`. The earlier `app/<route>.tsx` + `screens/<Name>Screen.tsx` pair described above is retired.
+- The bodies are this branch's (style extraction, `FilterChip`, skeleton work) merged three-way with main's edits, so neither side's fixes were dropped.
+- Vercel's build now installs `scripts/requirements-fonts.txt` into an isolated venv before running `generate-web-fonts.py`, matching CI.

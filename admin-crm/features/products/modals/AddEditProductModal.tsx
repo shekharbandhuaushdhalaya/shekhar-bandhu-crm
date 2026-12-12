@@ -9,7 +9,7 @@ import { AppText as Text } from './../../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { PressableOpacity as TouchableOpacity } from './../../../components/PressableOpacity';
 import { Product, getImageUrl } from '../../../utils/api';
-import { Spacing, Radius, Typography } from '../../../constants/theme';
+import { Spacing, Radius } from '../../../constants/theme';
 import { View, ScrollView, Platform, Image, ActivityIndicator } from 'react-native';
 import { useProductForm } from './useProductForm';
 
@@ -130,17 +130,17 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
       scrollable={false}
       bodyStyle={{ flex: 1 }}
       footer={(
-      <View style={{ flexDirection: 'row', gap: Spacing.sm }}>
+      <View style={styles.footerRow}>
       {activeStep !== 'step1' && (
       <TouchableOpacity
-      style={{ minHeight: 44, justifyContent: 'center', paddingVertical: Spacing.snug, paddingHorizontal: Spacing.md, borderRadius: Radius.sm, borderWidth: 0, backgroundColor: colors.bg.cardHover, marginRight: Spacing.snug }}
+      style={styles.footerBack}
       onPress={() => {
       if (activeStep === 'step4') setActiveStep('step3');
       else if (activeStep === 'step3') setActiveStep('step2');
       else if (activeStep === 'step2') setActiveStep('step1');
       }}
       >
-      <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary }}>Back</Text>
+      <Text style={styles.footerBackText}>Back</Text>
       </TouchableOpacity>
       )}
       <TouchableOpacity
@@ -165,7 +165,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
       {isSaving ? (
       <ActivityIndicator size="small" color={colors.onPrimary} />
       ) : (
-      <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.onPrimary }}>
+      <Text style={styles.footerNextText}>
       {activeStep === 'step4' ? 'Save Product' : 'Next Step'}
       </Text>
       )}
@@ -175,24 +175,24 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
       >
       <ScrollView ref={scrollRef} contentContainerStyle={{ padding: Spacing.lg }}>
       
-      <View style={{ marginBottom: Spacing.lg }}>
+      <View style={styles.galleryBlock}>
       <Text style={styles.formLabel}>Product Gallery</Text>
-      <ScrollView horizontal showsHorizontalScrollIndicator={true} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ flexDirection: 'row', gap: Spacing.snug, paddingVertical: 5 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={true} style={styles.galleryScroll} contentContainerStyle={styles.galleryScrollContent}>
       {Platform.OS === 'web' && (
       <input
       type="file"
       ref={fileInputRef}
-      style={{ display: 'none' }}
+      style={styles.hiddenFileInput}
       accept="image/*"
       onChange={handleFileChange}
     />
               )}
 
               {imagesList.map((url, idx) => (
-                <View key={`exist-${idx}`} style={{ width: 80, height: 80, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, overflow: 'hidden', position: 'relative' }}>
-                  <Image source={{ uri: getImageUrl(url) }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
+                <View key={`exist-${idx}`} style={styles.thumbFrame}>
+                  <Image source={{ uri: getImageUrl(url) }} style={styles.thumbImage} resizeMode="cover" />
                   <TouchableOpacity
-                    style={{ position: 'absolute', top: 4, right: 4, backgroundColor: 'rgba(0,0,0,0.6)', borderRadius: Radius.md, width: 24, height: 24, justifyContent: 'center', alignItems: 'center' }}
+                    style={styles.thumbDelete}
                     onPress={() => handleDeleteImage(url, idx)}
                     >
                     <Ionicons name="trash" size={14} color={colors.danger} />
@@ -201,10 +201,10 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                     ))}
                     
                     {localNewImages.map((uri, idx) => (
-                    <View key={`new-${idx}`} style={{ width: 80, height: 80, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, overflow: 'hidden', position: 'relative' }}>
-                    <Image source={{ uri }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
+                    <View key={`new-${idx}`} style={styles.thumbFrame}>
+                    <Image source={{ uri }} style={styles.thumbImage} resizeMode="cover" />
                     <TouchableOpacity
-                    style={{ position: 'absolute', top: 4, right: 4, backgroundColor: 'rgba(0,0,0,0.6)', borderRadius: Radius.md, width: 24, height: 24, justifyContent: 'center', alignItems: 'center' }}
+                    style={styles.thumbDelete}
                     onPress={() => handleDeleteImage(uri, idx)}
                     >
                     <Ionicons name="trash" size={14} color={colors.danger} />
@@ -214,10 +214,10 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
                     
                     <TouchableOpacity
                     onPress={triggerFileSelect}
-                    style={{ width: 80, height: 80, borderRadius: Radius.sm, borderStyle: 'dashed', borderWidth: 1.5, borderColor: colors.primary, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg.secondary }}
+                    style={styles.thumbAdd}
                     >
                     <Ionicons name="add" size={24} color={colors.primary} />
-                    <Text style={{ ...Typography.eyebrow, color: colors.primary, fontWeight: '600', marginTop: Spacing.xs }}>Add Photo</Text>
+                    <Text style={styles.thumbAddText}>Add Photo</Text>
                     </TouchableOpacity>
                     </ScrollView>
                     </View>

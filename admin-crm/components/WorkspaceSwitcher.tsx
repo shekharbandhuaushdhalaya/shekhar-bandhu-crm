@@ -63,7 +63,7 @@ export default function WorkspaceSwitcher() {
         {anchor ? (
           <View style={[styles.panel, { top: anchor.top, left: anchor.left }]}>
             <Text style={styles.panelLabel}>{group.label.toUpperCase()}</Text>
-            <ScrollView bounces={false} style={{ maxHeight: 420 }}>
+            <ScrollView bounces={false} style={styles.maxHeight420}>
               {items.map(item => {
                 const isActive = item.path === activePath;
                 return (
@@ -134,4 +134,5 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   panelItemActive: { backgroundColor: colors.primaryLight },
   panelItemText: { ...Typography.bodySm, color: colors.text.secondary, flex: 1 },
   panelItemTextActive: { color: colors.text.primary, fontWeight: '600' },
+  maxHeight420: { maxHeight: 420 }
 });

@@ -71,7 +71,9 @@ const RULES = {
     message: 'Move the screen into its domain folder (app/<domain>/index.tsx, or app/<domain>/<screen>.tsx for a second screen) so the domain owns its sections, hooks and modals in one place.',
     count: (t, rel) => {
       const match = /^app\/([^/]+)\.tsx$/.exec(rel);
-      return match && !SHELL_SCREENS.has(match[1] + '.tsx') ? 1 : 0;
+      if (!match || SHELL_SCREENS.has(match[1] + '.tsx')) return 0;
+      // A lazy route wrapper is a loading boundary, not a screen: its implementation lives in screens/.
+      return /lazy\(\(\)\s*=>\s*import\('\.\.\/screens\//.test(t) ? 0 : 1;
     },
   },
   'direct-fetch': {
@@ -114,8 +116,9 @@ const RULES = {
   },
 };
 
-// Domain UI lives in features/ beside the routes in app/, so both trees are in scope.
-const SOURCE_ROOTS = ['app', 'features'].map(dir => path.join(ROOT, dir));
+// Routes live in app/, extracted sections and hooks in features/, and the lazy route
+// targets in screens/, so all three trees are in scope.
+const SOURCE_ROOTS = ['app', 'features', 'screens'].map(dir => path.join(ROOT, dir));
 
 function listScreens(dir = path.join(ROOT, 'app')) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => {

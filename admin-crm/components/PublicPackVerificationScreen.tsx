@@ -1,15 +1,21 @@
 import { formatDate } from '../utils/format';
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
-import { getApiBaseUrl } from '../utils/api';
 import { useTheme } from '../utils/themeContext';
-import { Typography, Spacing, Radius } from '../constants/theme';
+import {
+  PublicVerificationShell,
+  VerificationField,
+  VerificationFootnote,
+  VerificationSection,
+  VerificationStatus,
+} from './PublicVerificationShell';
+import { getApiBaseUrl } from '../utils/api';
 
 export default function PublicPackVerificationScreen({ token }: { token: string }) {
   const { colors } = useTheme();
   const [data, setData] = useState<any>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
+
   useEffect(() => {
     let active = true;
     fetch(getApiBaseUrl() + '/public/pack-verification/' + encodeURIComponent(token), { headers: { Accept: 'application/json' }, cache: 'no-store' })
@@ -23,48 +29,54 @@ export default function PublicPackVerificationScreen({ token }: { token: string 
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [token]);
+
   const verified = data?.verificationStatus === 'VERIFIED';
-  const statusColor = verified ? colors.success : colors.danger;
-  const line = (label: string, value: any) => value ? <View style={{ marginBottom: Spacing.sm, gap: 3 }}><Text style={{ ...Typography.caption, color: colors.text.secondary }}>{label}</Text><Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>{String(value)}</Text></View> : null;
+
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: colors.bg.primary }} contentContainerStyle={{ flexGrow: 1, padding: Spacing.md, maxWidth: 760, width: '100%', alignSelf: 'center', gap: Spacing.md }}>
-      <Text style={{ color: colors.text.primary, ...Typography.h1, fontWeight: '600', marginBottom: Spacing.xs }}>Medicine Pack Verification</Text>
-      <Text style={{ color: colors.text.secondary, marginBottom: Spacing.xs }}>Public manufacturer verification record</Text>
-      {loading ? <ActivityIndicator color={colors.primary} size="large" /> : null}
-      {error ? <Text accessibilityRole="alert" style={{ color: colors.danger }}>{error}</Text> : null}
-      {data ? <>
-        <View style={{ borderWidth: 1, borderColor: statusColor, borderRadius: Radius.lg, padding: Spacing.md, marginBottom: Spacing.xs, backgroundColor: statusColor + '10' }}>
-          <Text style={{ color: statusColor, ...Typography.h3, fontWeight: '600' }}>{data.verificationStatus}</Text>
-          <Text style={{ color: colors.text.primary, marginTop: 6, lineHeight: 21 }}>{data.message}</Text>
-          {data.scanNotice ? <Text style={{ color: colors.warning, marginTop: Spacing.sm, lineHeight: 20 }}>{data.scanNotice}</Text> : null}
-        </View>
-        <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radius.lg, padding: Spacing.md, marginBottom: Spacing.xs, backgroundColor: colors.bg.card }}>
-          <Text style={{ color: colors.text.primary, ...Typography.body, fontWeight: '600', marginBottom: 12 }}>Pack identity</Text>
-          {line('Unique pack serial', data.pack?.serial)}
-          {line('Batch number', data.pack?.batchNo)}
-          {line('Recorded scans', data.pack?.scanCount)}
-        </View>
-        <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radius.lg, padding: Spacing.md, marginBottom: Spacing.xs, backgroundColor: colors.bg.card }}>
-          <Text style={{ color: colors.text.primary, ...Typography.body, fontWeight: '600', marginBottom: 12 }}>Medicine</Text>
-          {line('Name', data.medicine?.name)}
-          {line('SKU', data.medicine?.sku)}
-          {line('Category', data.medicine?.category)}
-          {line('Pack size', data.medicine?.packSize)}
-          {line('Ingredients', data.medicine?.ingredients)}
-          {line('Indications', data.medicine?.indications)}
-          {line('Suggested dosage', data.medicine?.suggestedDosage)}
-          {line('MRP', data.medicine?.mrp == null ? null : '₹' + data.medicine.mrp)}
-        </View>
-        <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.md, marginBottom: 12 }}>
-          <Text style={{ color: colors.text.primary, fontSize: 18, fontWeight: '600', marginBottom: 12 }}>Batch and manufacturer</Text>
-          {line('Manufacturing date', data.batch?.manufacturingDate ? formatDate(data.batch.manufacturingDate) : null)}
-          {line('Expiry date', data.batch?.expiryDate ? formatDate(data.batch.expiryDate) : null)}
-          {line('Manufacturer', data.manufacturer?.name)}
-          {line('Address', data.manufacturer?.address)}
-          {line('Manufacturing licence', data.manufacturer?.manufacturingLicenseNo)}
-        </View>
-      </> : null}
-      <Text style={{ color: colors.text.secondary, ...Typography.caption, lineHeight: 18, marginTop: Spacing.xs }}>This page confirms a registered pack serial and its batch release record. It does not replace medical advice or official regulatory documentation. If the status is not VERIFIED, do not rely on this label and contact the manufacturer.</Text>
-    </ScrollView>
+    <PublicVerificationShell
+      brand="Shekhar Bandhu Ayushadhalaya"
+      title="Medicine pack verification"
+      subtitle="Public manufacturer verification record"
+      loading={loading}
+      error={error}
+    >
+      {data ? (
+        <>
+          <VerificationStatus
+            label={data.verificationStatus}
+            message={data.message}
+            note={data.scanNotice}
+            color={verified ? colors.success : colors.danger}
+          />
+
+          <VerificationSection title="Pack identity">
+            <VerificationField label="Unique pack serial" value={data.pack?.serial} />
+            <VerificationField label="Batch number" value={data.pack?.batchNo} />
+            <VerificationField label="Recorded scans" value={data.pack?.scanCount} />
+          </VerificationSection>
+
+          <VerificationSection title="Medicine">
+            <VerificationField label="Name" value={data.medicine?.name} />
+            <VerificationField label="SKU" value={data.medicine?.sku} />
+            <VerificationField label="Category" value={data.medicine?.category} />
+            <VerificationField label="Pack size" value={data.medicine?.packSize} />
+            <VerificationField label="Ingredients" value={data.medicine?.ingredients} strong={false} />
+            <VerificationField label="Indications" value={data.medicine?.indications} strong={false} />
+            <VerificationField label="Suggested dosage" value={data.medicine?.suggestedDosage} strong={false} />
+            <VerificationField label="MRP" value={data.medicine?.mrp == null ? null : `₹${data.medicine.mrp}`} />
+          </VerificationSection>
+
+          <VerificationSection title="Batch and manufacturer">
+            <VerificationField label="Manufacturing date" value={data.batch?.manufacturingDate ? formatDate(data.batch.manufacturingDate) : null} />
+            <VerificationField label="Expiry date" value={data.batch?.expiryDate ? formatDate(data.batch.expiryDate) : null} />
+            <VerificationField label="Manufacturer" value={data.manufacturer?.name} />
+            <VerificationField label="Address" value={data.manufacturer?.address} strong={false} />
+            <VerificationField label="Manufacturing licence" value={data.manufacturer?.manufacturingLicenseNo} />
+          </VerificationSection>
+
+          <VerificationFootnote text="This page confirms a registered pack serial and its batch release record. It does not replace medical advice or official regulatory documentation. If the status is not VERIFIED, do not rely on this label and contact the manufacturer." />
+        </>
+      ) : null}
+    </PublicVerificationShell>
   );
 }

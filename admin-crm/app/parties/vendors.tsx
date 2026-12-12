@@ -5,7 +5,7 @@ import { AppText as Text } from './../../components/AppText';
 import React, { useEffect, useState, useCallback } from 'react';
 import { View, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Typography } from '../../constants/theme';
+import { Typography } from '../../constants/theme';
 import { api, Vendor } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
@@ -23,6 +23,7 @@ import { DataTable, Column } from '../../components/DataTable';
 import { ListToolbar } from '../../components/ListToolbar';
 import { useListState } from '../../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
+import { unwrapPage } from '../../utils/api/core';
 
 export default function VendorsScreen() {
 
@@ -65,18 +66,13 @@ export default function VendorsScreen() {
     if (page === 1) setListLoading(true);
     else setLoadingMore(true);
     try {
-      const res = await api.getVendors(debouncedSearch, page, limit);
-      if (res && res.data) {
-        if (page === 1) setVendors(res.data);
-        else setVendors(prev => {
-          const existingIds = new Set(prev.map(v => v._id));
-          return [...prev, ...res.data.filter((v: any) => !existingIds.has(v._id))];
-        });
-        setTotalPages(res.totalPages || 1);
-      } else {
-        setVendors(Array.isArray(res) ? res : []);
-        setTotalPages(1);
-      }
+      const res = unwrapPage(await api.getVendors(debouncedSearch, page, limit), page, limit);
+      if (page === 1) setVendors(res.data);
+      else setVendors(prev => {
+        const existingIds = new Set(prev.map(v => v._id));
+        return [...prev, ...res.data.filter(v => !existingIds.has(v._id))];
+      });
+      setTotalPages(res.totalPages || 1);
     } catch (err: any) {
       showToast(err.message || 'Failed to load vendors. Please retry.', 'error');
     } finally {
@@ -98,10 +94,10 @@ export default function VendorsScreen() {
 
   if (perm.permissions && !perm.can('vendor:view')) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg.primary, padding: Spacing.comfortable }}>
+      <View style={styles.stateScreen}>
         <Ionicons name="lock-closed" size={48} color={colors.danger} />
-        <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginTop: Spacing.compact }}>Access Denied</Text>
-        <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.xs, textAlign: 'center' }}>You do not have permission to access vendor data.</Text>
+        <Text style={styles.h3FontWeight600ColorPrimaryMarginTopCompact}>Access Denied</Text>
+        <Text style={styles.bodySmColorMutedMarginTopXsTextAlignCenter}>You do not have permission to access vendor data.</Text>
       </View>
     );
   }
@@ -116,13 +112,13 @@ export default function VendorsScreen() {
         const subName = (v.displayName && v.displayName !== compName) ? toTitleCase(v.displayName) : (v.name && v.name !== compName) ? toTitleCase(v.name) : '';
         const avatar = getAvatarColor(compName, colors);
         return (
-          <Pressable style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.snug, flex: 1 }} onPress={() => { setSelectedVend(v); setLedgerVisible(true); }}>
+          <Pressable style={styles.rowCenterGapSnugFill} onPress={() => { setSelectedVend(v); setLedgerVisible(true); }}>
             <View style={[styles.avatarCircle, { backgroundColor: avatar.bg }]}>
               <Text style={[styles.avatarCircleText, { color: avatar.text }]}>
                 {compName.charAt(0).toUpperCase()}
               </Text>
             </View>
-            <View style={{ flex: 1 }}>
+            <View style={styles.flexFill}>
               <Text style={styles.primaryText} numberOfLines={1}>{compName}</Text>
               {subName ? <Text style={styles.secondaryText} numberOfLines={1}>{subName}</Text> : null}
             </View>
@@ -158,9 +154,9 @@ export default function VendorsScreen() {
       width: 150,
       hideOnMobile: true,
       render: (v) => (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight }}>
+        <View style={styles.rowCenterTight}>
           <Ionicons name="person-outline" size={12} color={colors.text.muted} />
-          <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '500' }} numberOfLines={1}>
+          <Text style={styles.bodySmMedium} numberOfLines={1}>
             {toTitleCase(v.contactPerson) || '—'}
           </Text>
         </View>
@@ -172,7 +168,7 @@ export default function VendorsScreen() {
       title: 'Contact No.',
       width: 150,
       render: (v) => (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight }}>
+        <View style={styles.rowCenterTight}>
           <Ionicons name="call-outline" size={12} color={colors.success} />
           <Text style={styles.monoText} numberOfLines={1}>{formatPhoneWithCountryCode(v.phone)}</Text>
         </View>
@@ -185,10 +181,10 @@ export default function VendorsScreen() {
       width: 140,
       hideOnMobile: true,
       render: (v) => (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight }}>
+        <View style={styles.rowCenterTight}>
           <Ionicons name="location-outline" size={13} color={colors.danger} />
-          <View style={{ flex: 1 }}>
-            <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '500' }} numberOfLines={1}>{toTitleCase(v.addressCity) || '—'}</Text>
+          <View style={styles.flexFill}>
+            <Text style={styles.bodySmMedium} numberOfLines={1}>{toTitleCase(v.addressCity) || '—'}</Text>
             {v.state ? <Text style={styles.secondaryText} numberOfLines={1}>{toTitleCase(v.state)}</Text> : null}
           </View>
         </View>
@@ -243,7 +239,7 @@ export default function VendorsScreen() {
           } : undefined}
         />
 
-        <View style={{ flex: 1, marginHorizontal: Spacing.lg, marginBottom: Spacing.md }}>
+        <View style={styles.flexFillGutter}>
           <DataTable
             data={vendors}
             columns={columns}

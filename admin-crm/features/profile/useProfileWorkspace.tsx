@@ -5,7 +5,7 @@ import { AppText as Text } from '../../components/AppText';
 import { EmptyState } from '../../components/WorkspacePrimitives';
 import { Ionicons } from '@expo/vector-icons';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
-import { Spacing, Radius, Typography } from '../../constants/theme';
+import { Spacing } from '../../constants/theme';
 import { View, useWindowDimensions, Platform, Linking } from 'react-native';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { api, getApiBaseUrl, setApiBaseUrl } from '../../utils/api';
@@ -749,56 +749,56 @@ export function useProfileWorkspace() {
   const renderManufacturingUnits = () => (
     <View style={styles.formContainer}>
       <View style={[styles.card, { padding: Spacing.md }]}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.md }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
+        <View style={styles.rowBetweenCenterMarginBottomMd}>
+          <View style={styles.rowCenterSm}>
             <Ionicons name="business-outline" size={20} color={colors.primary} />
-            <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.text.primary }}>Manufacturing Facilities & Units</Text>
+            <Text style={styles.h3Strong}>Manufacturing Facilities & Units</Text>
           </View>
           {canEdit && (
-            <WorkspaceButton label="Define Unit" icon="add-circle-outline" onPress={() => setUnitModalVisible(true)} style={{ marginTop: 0, width: 'auto' }} />
+            <WorkspaceButton label="Define Unit" icon="add-circle-outline" onPress={() => setUnitModalVisible(true)} style={styles.marginTop0WidthAuto} />
           )}
         </View>
 
         {manufacturingUnits.length > 0 ? (
-          <View style={{ gap: Spacing.compact }}>
+          <View style={styles.gapCompact}>
             {manufacturingUnits.map((unit: any) => (
-              <View key={unit._id} style={{ backgroundColor: colors.bg.primary, borderRadius: Radius.md, padding: Spacing.airy, borderWidth: 1, borderColor: colors.border }}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.tight }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
-                    <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary }}>{unit.name}</Text>
+              <View key={unit._id} style={styles.formCard}>
+                <View style={styles.rowBetweenCenterMarginBottomTight}>
+                  <View style={styles.rowCenterSm}>
+                    <Text style={styles.bodyStrong}>{unit.name}</Text>
                     {unit.code ? (
-                      <View style={{ backgroundColor: colors.primary + '15', paddingHorizontal: Spacing.tight, paddingVertical: Spacing.xxs, borderRadius: Radius.xs }}>
-                        <Text style={{ ...Typography.eyebrow, color: colors.primary }}>{unit.code}</Text>
+                      <View style={styles.accentPill}>
+                        <Text style={styles.eyebrowColorPrimary}>{unit.code}</Text>
                       </View>
                     ) : null}
                   </View>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
-                    <View style={{ backgroundColor: colors.success + '15', paddingHorizontal: Spacing.sm, paddingVertical: 3, borderRadius: Radius.sm }}>
-                      <Text style={{ ...Typography.eyebrow, color: colors.success }}>Operational</Text>
+                  <View style={styles.rowCenterSm}>
+                    <View style={styles.successPill}>
+                      <Text style={styles.eyebrowColorSuccess}>Operational</Text>
                     </View>
                     {canEdit && (
                       <TouchableOpacity
-                        style={{ paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm, backgroundColor: colors.primary + '15', flexDirection: 'row', alignItems: 'center', gap: Spacing.xs }}
+                        style={styles.countChip}
                         onPress={() => handleOpenEditUnit(unit)}
                       >
                         <Ionicons name="pencil" size={12} color={colors.primary} />
-                        <Text style={{ ...Typography.caption, color: colors.primary }}>Edit Unit</Text>
+                        <Text style={styles.captionPrimary}>Edit Unit</Text>
                       </TouchableOpacity>
                     )}
                   </View>
                 </View>
 
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.compact, marginTop: Spacing.tight }}>
-                  <View style={{ flex: 1, minWidth: 120 }}>
-                    <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Location</Text>
-                    <Text style={{ ...Typography.caption, color: colors.text.primary, marginTop: Spacing.xxs }}>
+                <View style={styles.rowFlexWrapWrapGapCompactMarginTopTight}>
+                  <View style={styles.fillMinWidth120}>
+                    <Text style={styles.eyebrowMuted}>Location</Text>
+                    <Text style={styles.captionColorPrimaryMarginTopXxs}>
                       {[unit.addressLine1, unit.city, unit.state, unit.pincode].filter(Boolean).join(', ') || 'No address specified'}
                     </Text>
                   </View>
                   {unit.contactPerson ? (
-                    <View style={{ flex: 1, minWidth: 120 }}>
-                      <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Contact</Text>
-                      <Text style={{ ...Typography.caption, color: colors.text.primary, marginTop: Spacing.xxs }}>
+                    <View style={styles.fillMinWidth120}>
+                      <Text style={styles.eyebrowMuted}>Contact</Text>
+                      <Text style={styles.captionColorPrimaryMarginTopXxs}>
                          {unit.contactPerson} {unit.phone ? `(${unit.phone})` : ''}
                       </Text>
                     </View>

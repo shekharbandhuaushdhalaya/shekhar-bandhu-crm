@@ -3,34 +3,16 @@ const { z } = require('zod');
 const { escapeRegex } = require('../../utils/escapeRegex');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const Invoice = require('../../models/Invoice');
-const Customer = require('../../models/Customer');
 const Vendor = require('../../models/Vendor');
-const Product = require('../../models/Product');
-const RawMaterial = require('../../models/RawMaterial');
-const RawMaterialEntry = require('../../models/RawMaterialEntry');
-const InventoryEntry = require('../../models/InventoryEntry');
-const Warehouse = require('../../models/Warehouse');
-const StockLedger = require('../../models/StockLedger');
 const { authorize } = require('../../middleware/authorize');
 const { validate } = require('../../middleware/validate');
 const idempotency = require('../../middleware/idempotency');
 const schemas = require('../../validation/schemas');
-const { calculateInvoiceTotals, resolveWarehouse } = require('../../services/invoiceService');
 const { finalizeSaleInvoice, finalizePurchaseInvoice } = require('../../services/invoicePostingService');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { normalizeInvoicePagination } = require('../../utils/invoicePagination');
 const { applyInvoiceModeFilter } = require('../../utils/invoiceModeFilter');
 
-
-function getFinancialYearString(date = new Date()) {
-  const year = date.getFullYear();
-  const month = date.getMonth(); // 0-indexed, 0 = Jan, 3 = Apr
-  if (month >= 3) {
-    return `${year}-${(year + 1).toString().slice(-2)}`;
-  } else {
-    return `${year - 1}-${year.toString().slice(-2)}`;
-  }
-}
 
 async function validateSaleInvoiceDate(dateToCheck) {
   if (!dateToCheck) return;

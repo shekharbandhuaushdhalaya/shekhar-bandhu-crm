@@ -181,9 +181,9 @@ export default function ProductsScreen() {
       align: 'center',
       render: (item) => (
         item.image ? (
-          <Image source={{ uri: getImageUrl(item.image) }} style={{ width: 36, height: 36, borderRadius: Radius.pill }} />
+          <Image source={{ uri: getImageUrl(item.image) }} style={styles.width36Height36BorderRadiusPill} />
         ) : (
-          <View style={{ width: 36, height: 36, borderRadius: Radius.xl, backgroundColor: colors.bg.secondary, alignItems: 'center', justifyContent: 'center' }}>
+          <View style={styles.iconCircle}>
             <Ionicons name="cube" size={18} color={colors.primary} />
           </View>
         )
@@ -194,9 +194,9 @@ export default function ProductsScreen() {
       title: 'Name',
       flex: 2.5,
       render: (item) => (
-        <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
+        <View style={styles.rowCenterFill}>
           {item.parentId ? (
-            <Ionicons name="git-branch-outline" size={14} color={colors.text.muted} style={{ marginRight: Spacing.tight }} />
+            <Ionicons name="git-branch-outline" size={14} color={colors.text.muted} style={styles.marginRightTight} />
           ) : null}
           <Text style={[styles.tableCell, { fontWeight: '600', flex: 1 }]} numberOfLines={1}>{item.name}</Text>
         </View>
@@ -212,10 +212,10 @@ export default function ProductsScreen() {
         const children = products.filter(p => p.parentId === item._id);
         const allVariants = [item, ...children];
         return (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.tight, alignItems: 'center' }}>
+          <View style={styles.rowFlexWrapWrapGapTightCenter}>
             {allVariants.map((v, idx) => (
-              <View key={idx} style={{ backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.xs, paddingHorizontal: Spacing.tight, paddingVertical: Spacing.xxs }}>
-                <Text style={{ ...Typography.eyebrow, color: colors.text.primary }}>
+              <View key={idx} style={styles.smallChip}>
+                <Text style={styles.eyebrowColorPrimary}>
                   {v.size || 'N/A'}{v.price !== undefined ? ` (₹${v.price})` : ''}
                 </Text>
               </View>
@@ -248,7 +248,7 @@ export default function ProductsScreen() {
     <View style={styles.screen}>
 
       {/* Top Sub-tab pills */}
-      <View style={{ flexDirection: 'row', backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.xs, marginHorizontal: Spacing.lg, marginTop: Spacing.md }}>
+      <View style={styles.listCard}>
         <TouchableOpacity
           style={[{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.tight, paddingVertical: Spacing.sm, borderRadius: Radius.sm }, topTab === 'products' && { backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border }]}
           onPress={() => setTopTab('products')}
@@ -274,7 +274,7 @@ export default function ProductsScreen() {
       ) : (
         <>
           <View style={styles.innerContainer}>
-            <View style={{ zIndex: 1100, position: 'relative' }}>
+            <View style={styles.aboveOverlay}>
               {showFilterDropdown && (
                 <Pressable
                   style={[
@@ -313,7 +313,7 @@ export default function ProductsScreen() {
 
               {showFilterDropdown && (
                 <View style={styles.filterDropdownPanel}>
-                  <ScrollView nestedScrollEnabled style={{ maxHeight: 200 }}>
+                  <ScrollView nestedScrollEnabled style={styles.maxHeight200}>
                     <TouchableOpacity
                       style={styles.filterDropdownItem}
                       onPress={() => {
@@ -340,7 +340,7 @@ export default function ProductsScreen() {
               )}
             </View>
 
-            <View style={{ flex: 1, marginHorizontal: Spacing.lg, marginBottom: Spacing.md }}>
+            <View style={styles.flexFillGutter}>
               <DataTable
                 data={filteredProducts.filter(p => !p.parentId)}
                 columns={columns}

@@ -68,8 +68,8 @@ editMr, handleDeleteMr, handleLoadMoreMrs, handleOpenNewMrModal, handleSaveMr, h
 
   return (
 
-    <View style={{ flex: 1 }}>
-      <View style={{ marginBottom: Spacing.md }}>
+    <View style={styles.flexFill5}>
+      <View style={styles.mbMd}>
         <ListToolbar
           containerStyle={{ paddingHorizontal: 0, paddingBottom: 0 }}
           searchPlaceholder="Search name, phone or territory"
@@ -101,12 +101,12 @@ editMr, handleDeleteMr, handleLoadMoreMrs, handleOpenNewMrModal, handleSaveMr, h
                 <View style={[styles.avatarLarge, { backgroundColor: m.isActive ? colors.primary + '15' : colors.text.muted + '15', borderColor: m.isActive ? colors.primary : colors.text.muted }]}>
                   <Text style={[styles.avatarLargeText, { color: m.isActive ? colors.primary : colors.text.muted }]}>{m.name.charAt(0)}</Text>
                 </View>
-                <View style={{ flex: 1 }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, flexWrap: 'wrap' }}>
+                <View style={styles.flexFill5}>
+                  <View style={styles.rowCenterGapTightFlexWrapWrap}>
                     <Text style={styles.mrDirectoryName}>{m.name}</Text>
                     {m.code ? <StatusPill  label={<>{m.code}</>} textStyle={styles.codePillText} /> : null}
                   </View>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, marginTop: Spacing.xxs }}>
+                  <View style={styles.rowCenterGapTightMarginTopXxs}>
                     <View style={[styles.statusDot, { backgroundColor: m.isActive ? colors.success : colors.danger }]} />
                     <Text style={{ ...Typography.caption, color: m.isActive ? colors.success : colors.danger }}>
                       {m.isActive ? 'Active' : 'Inactive'}
@@ -114,7 +114,7 @@ editMr, handleDeleteMr, handleLoadMoreMrs, handleOpenNewMrModal, handleSaveMr, h
                   </View>
                 </View>
 
-                <View style={{ flexDirection: 'row', gap: Spacing.tight }}>
+                <View style={styles.rowGapTight2}>
                   {perm.can('mr:transferTerritory') && (
                     <TouchableOpacity style={styles.circleActionBtn} onPress={() => openTransferModal(m)}>
                       <Ionicons name="git-branch-outline" size={15} color={colors.warning} />
@@ -151,7 +151,7 @@ editMr, handleDeleteMr, handleLoadMoreMrs, handleOpenNewMrModal, handleSaveMr, h
                 <View style={styles.directoryInfoRow}>
                   <Ionicons name="trophy-outline" size={14} color={colors.warning} />
                   <Text style={styles.directoryInfoText}>
-                    Target: <Text style={{ fontWeight: '600', color: colors.text.primary }}>₹{formatNumber((m.monthlyTarget || 0))}</Text>
+                    Target: <Text style={styles.fontWeight600ColorPrimary2}>₹{formatNumber((m.monthlyTarget || 0))}</Text>
                   </Text>
                 </View>
               </View>
@@ -162,8 +162,8 @@ editMr, handleDeleteMr, handleLoadMoreMrs, handleOpenNewMrModal, handleSaveMr, h
             </View>
         )}
         ListHeaderComponent={mrLoadError && mrs.length > 0 ? (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.xs }}>
-            <Text style={{ ...Typography.bodySm, color: colors.danger, flex: 1 }}>{mrLoadError}</Text>
+          <View style={styles.rowCenterGapSmPaddingVerticalXs}>
+            <Text style={styles.bodySmColorDangerFill}>{mrLoadError}</Text>
             <WorkspaceButton label="Retry" variant="secondary" onPress={loadMrs} />
           </View>
         ) : null}
@@ -182,7 +182,7 @@ editMr, handleDeleteMr, handleLoadMoreMrs, handleOpenNewMrModal, handleSaveMr, h
           { label: 'Save transfer', variant: 'primary', onPress: handleSaveTransfer, loading: transferLoading },
         ]}
       >
-        <ScrollView style={{ padding: Spacing.lg, maxHeight: 620 }}>
+        <ScrollView style={styles.paddingLgMaxHeight620}>
           <FormField label="New territory / area">
             <TextInput style={styles.fieldInput} value={transferTerritory} onChangeText={setTransferTerritory} placeholder="Territory / area headquarters" placeholderTextColor={colors.text.muted} />
           </FormField>
@@ -205,7 +205,7 @@ editMr, handleDeleteMr, handleLoadMoreMrs, handleOpenNewMrModal, handleSaveMr, h
           {transferDoctors.length === 0 ? <EmptyState title="No approved doctors currently assigned to this MR" /> : (
             <>
               <Text style={styles.sectionSubtitle}>Move selected doctors to:</Text>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.tight, marginVertical: Spacing.sm }}>
+              <View style={styles.rowFlexWrapWrapGapTightMarginVerticalSm}>
                 {mrs.filter(item => item.isActive && item._id !== transferMr?._id).map(item => (
                   <TouchableOpacity key={item._id} onPress={() => setTransferTargetMrId(item._id)} style={[styles.chipPill, transferTargetMrId === item._id && styles.chipPillActive]}>
                     <Text style={[styles.chipPillText, transferTargetMrId === item._id && styles.chipPillTextActive]}>{item.name}</Text>
@@ -215,10 +215,10 @@ editMr, handleDeleteMr, handleLoadMoreMrs, handleOpenNewMrModal, handleSaveMr, h
               {transferDoctors.map(doctor => {
                 const action = transferAssignments[doctor._id] || 'retain';
                 return (
-                  <View key={doctor._id} style={{ paddingVertical: Spacing.snug, borderBottomWidth: 1, borderBottomColor: colors.border, gap: Spacing.tight }}>
+                  <View key={doctor._id} style={styles.listRowHeader}>
                     <Text style={styles.mrDirectoryName}>{doctor.name}</Text>
                     <Text style={styles.sectionSubtitle}>{doctor.clinicName || 'Clinic not recorded'} · {doctor.specialization || 'Specialty not recorded'}</Text>
-                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.tight }}>
+                    <View style={styles.rowFlexWrapWrapGapTight}>
                       {([
                         ['retain', 'Keep here'], ['assign', 'Move to selected MR'], ['unassign', 'Unassign']
                       ] as const).map(([value, label]) => (
@@ -247,7 +247,7 @@ editMr, handleDeleteMr, handleLoadMoreMrs, handleOpenNewMrModal, handleSaveMr, h
           { label: editMr ? 'Save changes' : 'Create representative', variant: 'primary', onPress: handleSaveMr, loading: mrSaving },
         ]}
       >
-        <View style={{ padding: Spacing.lg }}>
+        <View style={styles.padLg2}>
           {[
             ['name', 'Full Name', 'Enter name...', true],
             ['phone', 'Phone Number', 'Enter phone...', true],

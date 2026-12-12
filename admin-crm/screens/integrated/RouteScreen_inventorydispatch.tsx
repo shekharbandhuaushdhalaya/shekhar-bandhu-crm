@@ -21,6 +21,7 @@ import { getDashboardDateBounds } from '../../utils/dashboardDateRanges';
 import type { DashboardDateRange } from '../../utils/dashboardDateRanges';
 import { FormField } from '../../components/FormField';
 import { useLocalSearchParams } from 'expo-router';
+import { webFieldStyle } from '../../utils/webStyles';
 
 export default function InventoryDispatchScreen() {
   const { colors } = useTheme();
@@ -518,7 +519,7 @@ export default function InventoryDispatchScreen() {
         <View style={styles.modalForm}>
           <Text style={styles.inputLabel}>Status *</Text>
           {Platform.OS === 'web' ? (
-            <select value={statusVal} onChange={(e: any) => setStatusVal(e.target.value)} style={{ ...Typography.bodySm, padding: '8px 10px', borderRadius: Radius.sm, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.secondary, color: colors.text.primary, width: '100%' }}>
+            <select value={statusVal} onChange={(e: any) => setStatusVal(e.target.value)} style={webFieldStyle(colors, { background: colors.bg.secondary })}>
               {(['pending', 'dispatched', 'in_transit', 'out_for_delivery', 'delivered', 'returned'] as const).map(s => (
                 <option key={s} value={s}>{s.replace('_',' ').toUpperCase()}</option>
               ))}
@@ -593,5 +594,5 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   challanEmptyNote: { ...Typography.bodySm, color: colors.text.muted, padding: Spacing.compact },
   challanFooterNote: { ...Typography.caption, color: colors.text.secondary, paddingBottom: Spacing.sm },
   modalFooter: { flexDirection: 'row', gap: Spacing.snug },
-  notesInput: { height: 60, textAlignVertical: 'top' }
+  notesInput: { height: 60, textAlignVertical: 'top' },
 });

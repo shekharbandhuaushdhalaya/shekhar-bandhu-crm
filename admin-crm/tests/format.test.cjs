@@ -3,8 +3,11 @@ const assert = require('node:assert/strict');
 const {
   formatDate,
   formatDateTime,
+  formatCompact,
+  formatCoordinate,
   formatMoney,
   formatMoneyAuto,
+  formatMoneyCompact,
   formatNumber,
   formatPercent,
   formatQty,
@@ -42,6 +45,27 @@ test('counts use the same grouping without a currency symbol', () => {
   assert.equal(formatPercent(12.34), '12.3%');
 });
 
+test('compact labels keep the Indian scale for axis and chips', () => {
+  assert.equal(formatCompact(850), '850');
+  assert.equal(formatCompact(1234), '1.2k');
+  assert.equal(formatCompact(12000), '12k');
+  assert.equal(formatCompact(340000), '3.4L');
+  assert.equal(formatCompact(12345678), '1.2Cr');
+  assert.equal(formatCompact(-1500), '-1.5k');
+  assert.equal(formatCompact(null), '—');
+  assert.equal(formatMoneyCompact(340000), '₹3.4L');
+  assert.equal(formatMoneyCompact(-1500), '-₹1.5k');
+  assert.equal(formatMoneyCompact(0), '₹0');
+  assert.equal(formatMoneyCompact(undefined), '—');
+});
+
+test('coordinates print four decimals so a GPS pin stays exact', () => {
+  assert.equal(formatCoordinate(19.07601234), '19.0760');
+  assert.equal(formatCoordinate(-72.8776559), '-72.8777');
+  assert.equal(formatCoordinate(0), '0.0000');
+  assert.equal(formatCoordinate(null), '—');
+});
+
 test('date styles map to the forms the screens actually need', () => {
   const day = new Date(2026, 11, 10, 14, 5);
   assert.equal(formatDate(day), '10/12/2026');
@@ -61,11 +85,33 @@ test('printed money is grouped exactly like the screens', () => {
   assert.equal(formatMoney(-1234.5, { symbol: '' }), '-1,234.50');
   const printSources = [
     '../features/quotations/printQuotation.ts',
-    '../app/reports/index.tsx',
-    '../app/credit-notes/index.tsx',
+    '../screens/integrated/RouteScreen_reports.tsx',
+    '../screens/integrated/RouteScreen_credit-notes.tsx',
   ];
   for (const relative of printSources) {
     const source = require('node:fs').readFileSync(require('node:path').join(__dirname, relative), 'utf8');
     assert.doesNotMatch(source, /\.toFixed\(2\)/, `${relative} still formats money with toFixed`);
   }
+});
+
+test('screens do not format money by hand', () => {
+  // A `₹` next to toFixed() bypasses Indian grouping, so screen and paper disagree.
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const roots = ['app', 'features', 'screens', 'components'];
+  const offenders = [];
+  const walk = dir => {
+    for (const entry of fs.readdirSync(path.join(__dirname, '..', dir), { withFileTypes: true })) {
+      const relative = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(relative);
+        continue;
+      }
+      if (!/\.tsx?$/.test(entry.name) || entry.name.endsWith('.d.ts')) continue;
+      const source = fs.readFileSync(path.join(__dirname, '..', relative), 'utf8');
+      if (/₹\$?\{[^}]*\.toFixed\(/.test(source)) offenders.push(relative);
+    }
+  };
+  roots.forEach(walk);
+  assert.deepEqual(offenders, [], `format money with formatMoney/formatMoneyCompact: ${offenders.join(', ')}`);
 });

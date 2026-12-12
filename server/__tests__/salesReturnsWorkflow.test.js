@@ -11,7 +11,6 @@ jest.mock('../services/salesReturnService', () => ({
   dispositionSalesReturnItem: jest.fn()
 }));
 
-const SalesReturn = require('../models/SalesReturn');
 const service = require('../services/salesReturnService');
 const router = require('../routes/sales/salesReturns');
 

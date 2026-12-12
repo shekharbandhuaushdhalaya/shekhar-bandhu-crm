@@ -1,4 +1,12 @@
 /** Ageing brackets the receivables report is grouped into. */
+export type Paginated<T> = {
+  data: T[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+};
+
 export type AgeingBucket = 'notDue' | 'b0_30' | 'b31_60' | 'b61_90' | 'b90_plus';
 
 export type Contact = {
@@ -15,6 +23,13 @@ export type Contact = {
   leadSource: string;
   createdAt: string;
   interactions: { type: string; note: string; date: string }[];
+};
+
+export type ContactSummary = {
+  totalLeads: number;
+  totalPipeline: number;
+  wonTotal: number;
+  byStage: Record<string, { count: number; dealValue: number }>;
 };
 
 export type Task = {

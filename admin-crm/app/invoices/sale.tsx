@@ -8,6 +8,7 @@ import { View, ScrollView, StyleSheet, Platform, Linking, Pressable, DeviceEvent
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { Spacing, Radius, Typography } from '../../constants/theme';
+import { unwrapList, unwrapPage } from '../../utils/api/core';
 import { api, Invoice, Customer } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
@@ -186,18 +187,14 @@ export default function SaleInvoicesScreen() {
         api.getSaleInvoices(debouncedSearch, modeFilter, page, limit),
         api.getCustomers()
       ]);
-      if (resInvoices && resInvoices.data) {
-        if (page === 1) setInvoices(resInvoices.data);
-        else setInvoices(prev => {
-          const existingIds = new Set(prev.map(inv => inv._id));
-          return [...prev, ...resInvoices.data.filter((inv: any) => !existingIds.has(inv._id))];
-        });
-        setTotalPages(resInvoices.totalPages || 1);
-      } else {
-        setInvoices(Array.isArray(resInvoices) ? resInvoices : []);
-        setTotalPages(1);
-      }
-      if (page === 1) setCustomers(resCustomers);
+      const invoicePage = unwrapPage(resInvoices, page, limit);
+      if (page === 1) setInvoices(invoicePage.data);
+      else setInvoices(prev => {
+        const existingIds = new Set(prev.map(inv => inv._id));
+        return [...prev, ...invoicePage.data.filter((inv) => !existingIds.has(inv._id))];
+      });
+      setTotalPages(invoicePage.totalPages || 1);
+      if (page === 1) setCustomers(unwrapList(resCustomers));
     } catch (err: any) {
       showToast(err.message || 'Failed to load sale invoices. Please retry.', 'error');
     } finally {
@@ -296,22 +293,14 @@ export default function SaleInvoicesScreen() {
       width: 160,
       align: 'center',
       render: (item) => (
-        <View style={{ flexDirection: 'row', gap: Spacing.tight, alignItems: 'center', justifyContent: 'center' }}>
+        <View style={styles.rowGapTightCenterCenter}>
           <TouchableOpacity
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: Spacing.xs,
-              backgroundColor: colors.primary,
-              paddingHorizontal: Spacing.snug,
-              paddingVertical: Spacing.tight,
-              borderRadius: Radius.xs
-            }}
+            style={styles.rowCenterGapXsBackgroundColorPrimaryPaddingHorizontalSnugPaddingVerticalTightBorderRadiusXs}
             onPressIn={() => { void loadInvoicePrintModule().catch(() => undefined); }}
             onPress={(e) => { e.stopPropagation?.(); printInvoiceOnDemand(item, message => showToast(message, 'error')); }}
           >
             <Ionicons name="print-outline" size={13} color={colors.onPrimary} />
-            <Text style={{ ...Typography.bodySm, color: colors.onPrimary, fontWeight: 'bold' }}>Print</Text>
+            <Text style={styles.bodySmColorOnPrimaryFontWeightBold}>Print</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={{
@@ -326,7 +315,7 @@ export default function SaleInvoicesScreen() {
             onPress={(e) => { e.stopPropagation?.(); shareInvoiceOnWhatsApp(item, customers, message => showToast(message, 'error')); }}
           >
             <Ionicons name="logo-whatsapp" size={13} color={colors.onPrimary} />
-            <Text style={{ ...Typography.bodySm, color: colors.onPrimary, fontWeight: 'bold' }}>Share</Text>
+            <Text style={styles.bodySmColorOnPrimaryFontWeightBold}>Share</Text>
           </TouchableOpacity>
         </View>
       )
@@ -336,7 +325,7 @@ export default function SaleInvoicesScreen() {
   return (
     <View style={styles.screen}>
       <View style={styles.innerContainer}>
-        <View style={{ zIndex: 1100, position: 'relative' }}>
+        <View style={styles.aboveOverlay}>
           {showFilterDropdown && (
             <Pressable
               style={[
@@ -374,7 +363,7 @@ export default function SaleInvoicesScreen() {
 
                 {showFilterDropdown && (
                   <View style={[styles.filterDropdownPanel, { top: 40, right: 0 }]}>
-                    <ScrollView nestedScrollEnabled style={{ maxHeight: 200 }}>
+                    <ScrollView nestedScrollEnabled style={styles.maxHeight200}>
                       {availableFYs.map(fy => (
                         <TouchableOpacity
                           key={fy}
@@ -397,7 +386,7 @@ export default function SaleInvoicesScreen() {
           />
         </View>
 
-        <View style={{ flex: 1, marginHorizontal: Spacing.lg, marginBottom: Spacing.md }}>
+        <View style={styles.flexFillGutter}>
           <DataTable
             data={filteredInvoices}
             columns={columns}

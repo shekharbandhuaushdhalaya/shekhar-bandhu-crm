@@ -1,4 +1,4 @@
-import { formatDate } from '../../../utils/format';
+import { formatDate, formatNumber } from '../../../utils/format';
 import { PressableOpacity as TouchableOpacity } from './../../../components/PressableOpacity';
 import { AppText as Text } from './../../../components/AppText';
 import React from 'react';
@@ -65,7 +65,7 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
               <Text style={styles.rmExpiryMeta}>
                 Batch: <Text style={styles.rmExpiryMetaStrong}>{alert.batchNo}</Text> • Stock: {(() => {
                   const r = alert.rawMaterialId && typeof alert.rawMaterialId === 'object' ? alert.rawMaterialId : null;
-                  return r && isIntegerQty(r.unit, r.category) ? alert.qty.toFixed(0) : alert.qty.toFixed(2);
+                  return r && isIntegerQty(r.unit, r.category) ? formatNumber(alert.qty, { maxDecimals: 0 }) : formatNumber(alert.qty, { minDecimals: 2, maxDecimals: 2 });
                 })()} {alert.rawMaterialId && typeof alert.rawMaterialId === 'object' ? alert.rawMaterialId.unit : ''} • Expires on: <Text style={styles.rmExpiryMetaDanger}>{formatDate(alert.expiryDate!)}</Text>
               </Text>
             </View>
@@ -231,7 +231,7 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
                       <View style={[styles.rmStockPill, lowStock ? styles.rmStockPillLow : styles.rmStockPillOk]}>
                         <Ionicons name={lowStock ? 'alert-circle' : 'checkmark-circle'} size={13} color={lowStock ? colors.danger : colors.success} />
                         <Text style={lowStock ? styles.rmStockPillTextLow : styles.rmStockPillTextOk}>
-                          {rm.stockLevel !== undefined ? (isIntegerQty(rm.unit, rm.category) ? rm.stockLevel.toFixed(0) : rm.stockLevel.toFixed(1)) : (isIntegerQty(rm.unit, rm.category) ? '0' : '0.0')} {rm.unit}
+                          {rm.stockLevel !== undefined ? (isIntegerQty(rm.unit, rm.category) ? formatNumber(rm.stockLevel, { maxDecimals: 0 }) : formatNumber(rm.stockLevel, { minDecimals: 1, maxDecimals: 1 })) : (isIntegerQty(rm.unit, rm.category) ? '0' : '0.0')} {rm.unit}
                         </Text>
                       </View>
                     </View>

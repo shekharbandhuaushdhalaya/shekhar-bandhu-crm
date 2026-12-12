@@ -16,6 +16,8 @@ import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
 import { AppModal } from '../../components/AppModal';
 import { FormField } from '../../components/FormField';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
+import { webFieldStyle } from '../../utils/webStyles';
+import { unwrapList } from '../../utils/api/core';
 
 type CRMTab = 'complaints' | 'samples' | 'targets';
 
@@ -287,7 +289,7 @@ export default function SalesCRMScreen() {
   return (
     <View style={styles.screen}>
 
-      <View style={styles.tabBar}>
+      <View style={styles.tabsContainer}>
         <WorkspaceTabs
           tabs={TABS.map(tab => ({ ...tab }))}
           value={activeTab}
@@ -475,10 +477,10 @@ export default function SalesCRMScreen() {
                   <Text style={styles.periodLabel}>Period:</Text>
                   {Platform.OS === 'web' ? (
                     <>
-                      <select value={targetMonth} onChange={(e: any) => setTargetMonth(parseInt(e.target.value))} style={{ ...Typography.bodySm, padding: '6px 10px', borderRadius: Radius.sm, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.secondary, color: colors.text.primary }}>
+                      <select value={targetMonth} onChange={(e: any) => setTargetMonth(parseInt(e.target.value))} style={webFieldStyle(colors, { background: colors.bg.secondary }, { padding: '6px 10px' })}>
                         {MONTHS_FULL.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
                       </select>
-                      <select value={targetYear} onChange={(e: any) => setTargetYear(parseInt(e.target.value))} style={{ ...Typography.bodySm, padding: '6px 10px', borderRadius: Radius.sm, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.secondary, color: colors.text.primary }}>
+                      <select value={targetYear} onChange={(e: any) => setTargetYear(parseInt(e.target.value))} style={webFieldStyle(colors, { background: colors.bg.secondary }, { padding: '6px 10px' })}>
                         {[2024, 2025, 2026, 2027].map(y => <option key={y} value={y}>{y}</option>)}
                       </select>
                     </>
@@ -685,7 +687,7 @@ export default function SalesCRMScreen() {
                     n[idx].size = undefined;
                     setSmpItems(n);
                     if (v.length >= 2) {
-                      api.getProducts(v).then(res => { setSmpProductResults(res); setSmpProductDropdownIdx(idx); }).catch(() => {});
+                      api.getProducts(v).then(res => { setSmpProductResults(unwrapList(res)); setSmpProductDropdownIdx(idx); }).catch(() => {});
                     } else { setSmpProductResults([]); setSmpProductDropdownIdx(null); }
                   }} placeholder="Search product..." placeholderTextColor={colors.text.muted} />
                   {smpProductDropdownIdx === idx && smpProductResults.length > 0 && (
@@ -734,7 +736,7 @@ export default function SalesCRMScreen() {
         <View style={styles.modalForm}>
           <Text style={styles.inputLabel}>Select Agent *</Text>
           {Platform.OS === 'web' ? (
-            <select value={tgtAgentId} onChange={(e: any) => { setTgtAgentId(e.target.value); setTgtAgentName(users.find(u => u._id === e.target.value)?.name || ''); }} style={{ ...Typography.bodySm, padding: '8px 10px', borderRadius: Radius.sm, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.secondary, color: colors.text.primary, marginBottom: Spacing.compact, width: '100%' }}>
+            <select value={tgtAgentId} onChange={(e: any) => { setTgtAgentId(e.target.value); setTgtAgentName(users.find(u => u._id === e.target.value)?.name || ''); }} style={webFieldStyle(colors, { background: colors.bg.secondary, marginBottom: Spacing.compact })}>
               <option value="">-- Select Agent --</option>
               {users.map(u => <option key={u._id} value={u._id}>{u.name} ({u.role})</option>)}
             </select>
@@ -756,12 +758,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   pageHeader: { paddingHorizontal: Spacing.lg, paddingVertical: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
   pageTitle: { ...Typography.h2, fontWeight: '600', color: colors.text.primary },
   pageSubtitle: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.xxs },
-  tabBarScroll: { backgroundColor: colors.bg.secondary, borderBottomWidth: 1, borderBottomColor: colors.border, flexGrow: 0 },
-  tabBarContent: { paddingHorizontal: Spacing.lg, paddingVertical: Spacing.snug, gap: Spacing.sm, flexDirection: 'row' },
-  tabPill: { flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, paddingHorizontal: Spacing.airy, paddingVertical: Spacing.sm, borderRadius: Radius.xl, backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border },
-  tabPillActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  tabPillText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
-  tabPillTextActive: { color: colors.onPrimary, fontWeight: '600' },
   content: { padding: Spacing.lg, maxWidth: Layout.contentMaxWidth, alignSelf: 'center', width: '100%' },
   card: { backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: Spacing.lg, borderWidth: 0, marginBottom: Spacing.compact },
   statsRow: { flexDirection: 'row', gap: Spacing.snug, marginBottom: Spacing.compact, flexWrap: 'wrap' },
@@ -800,7 +796,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   inputHeight: { height: 40 },
   textareaTall: { height: 80, textAlignVertical: 'top' },
   textareaShort: { height: 60, textAlignVertical: 'top' },
-  tabBar: { backgroundColor: colors.bg.card, borderBottomWidth: 1, borderBottomColor: colors.border, paddingHorizontal: Spacing.md, minHeight: 46 },
+  tabsContainer: { backgroundColor: colors.bg.card, borderBottomWidth: 1, borderBottomColor: colors.border, paddingHorizontal: Spacing.md, minHeight: 46 },
   filterBar: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, alignItems: 'center', justifyContent: 'space-between' },
   filterChipsRow: { flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap' },
   cardTopRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: Spacing.sm },
@@ -834,5 +830,5 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   primaryText: { ...Typography.bodySm, color: colors.text.primary },
   mutedEyebrow: { ...Typography.eyebrow, color: colors.text.muted },
   addProductButton: { marginTop: Spacing.xs },
-  periodNote: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs }
+  periodNote: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
 });

@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { usePermission } from '../../../../utils/permissions';
 import { useTheme, useStyles } from '../../../../utils/themeContext';
 import { useToast } from '../../../../utils/ToastContext';
+import { unwrapList } from '../../../../utils/api/core';
 
 export function useAddPurchaseInvoiceForm({ visible, onClose, onSaved, invoiceToEdit }: { visible: boolean; onClose: () => void; onSaved: () => void; invoiceToEdit?: Invoice | null }) {
   const { colors } = useTheme();
@@ -151,10 +152,13 @@ export function useAddPurchaseInvoiceForm({ visible, onClose, onSaved, invoiceTo
             api.getRawMaterials().catch(() => []),
             api.getManufacturingUnits().catch(() => [])
           ]);
-          setVendors(v);
-          setProducts(p);
+          const vendorList = unwrapList(v);
+          const productList = unwrapList(p);
+          const rawMaterialList = unwrapList<RawMaterial>(rm);
+          setVendors(vendorList);
+          setProducts(productList);
           setWarehouses(w);
-          setRawMaterials(rm);
+          setRawMaterials(rawMaterialList);
           setManufacturingUnits(mfg);
           if (!invoiceToEdit) {
             if (mfg.length > 0) {
@@ -167,8 +171,8 @@ export function useAddPurchaseInvoiceForm({ visible, onClose, onSaved, invoiceTo
           }
           if (invoiceToEdit) {
             setRows((invoiceToEdit.items || []).map((it, idx) => {
-              const matchedProd = p.find((prod: Product) => prod._id === it.productId) || null;
-              const matchedRawMat = rm.find((r: RawMaterial) => r.name.toLowerCase() === (it.name || '').toLowerCase() || r._id === it.rawMaterialId);
+              const matchedProd = productList.find((prod: Product) => prod._id === it.productId) || null;
+              const matchedRawMat = rawMaterialList.find((r: RawMaterial) => r.name.toLowerCase() === (it.name || '').toLowerCase() || r._id === it.rawMaterialId);
               return {
                 id: idx.toString(),
                 productSearch: it.name || '',

@@ -53,7 +53,7 @@ router.get('/callback', async (req, res) => {
 
   try {
     let oauthState;
-    try { oauthState = jwt.verify(String(state), config.jwtSecret); } catch (_) { return res.status(400).send('Invalid or expired OAuth state'); }
+    try { oauthState = jwt.verify(String(state), config.jwtSecret); } catch { return res.status(400).send('Invalid or expired OAuth state'); }
     if (oauthState.purpose !== 'meta_oauth' || !oauthState.firmId) return res.status(400).send('Invalid OAuth state');
 
     return await runWithTenant({ firmId: String(oauthState.firmId), oauthUserId: String(oauthState.userId || '') }, async () => {

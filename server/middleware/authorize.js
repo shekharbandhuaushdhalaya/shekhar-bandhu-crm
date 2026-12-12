@@ -64,7 +64,7 @@ function authorize(...requiredPermissions) {
       }
 
       next();
-    } catch (err) {
+    } catch {
       res.status(500).json({ error: 'Authorization check failed' });
     }
   };
@@ -97,7 +97,7 @@ function authorizeAny(...anyOfPermissions) {
         error: `Access denied. One of these permissions is required: ${anyOfPermissions.join(', ')}`,
         missing: anyOfPermissions,
       });
-    } catch (err) {
+    } catch {
       res.status(500).json({ error: 'Authorization check failed' });
     }
   };

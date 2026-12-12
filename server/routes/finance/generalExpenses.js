@@ -8,10 +8,11 @@ const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { sendInternalError } = require('../../utils/sendInternalError');
 
 const numeric = z.union([z.number(), z.string()]);
+const EXPENSE_CATEGORIES = ['rent', 'utilities', 'office_supplies', 'logistics', 'salaries', 'maintenance', 'marketing', 'other'];
 const expenseSchemas = {
   create: z.object({
     title: z.string().optional(),
-    category: z.string().optional(),
+    category: z.enum(EXPENSE_CATEGORIES).optional(),
     amount: numeric.optional(),
     date: z.union([z.string(), z.number()]).optional(),
     vendorName: z.string().optional(),

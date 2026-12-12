@@ -122,7 +122,7 @@ export default function AdjustStockModal({ visible, entry, onClose, onSaved, pro
           { label: 'Apply adjustment', primary: true, onPress: handleSave, loading, disabled: loading },
         ]}
       >
-        <View style={{ marginVertical: Spacing.sm }}>
+        <View style={styles.marginVerticalSm}>
           {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
           {/* Adjustment Type Selector */}

@@ -4,7 +4,6 @@ const dotenv = require('dotenv');
 dotenv.config();
 
 const StockMovement = require('./models/Order'); // wait, import correct models
-const Order = require('./models/Order');
 const SM = require('./models/StockMovement');
 const Dispatch = require('./models/Dispatch');
 

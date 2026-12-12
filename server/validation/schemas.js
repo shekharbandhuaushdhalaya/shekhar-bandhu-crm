@@ -1185,7 +1185,9 @@ const salesTargetSchema = z.object({
 
 // ── Verification ─────────────────────────────────────────────
 const gstinVerifySchema = z.object({
-  gstin: z.string().length(15),
+  // Trim first so a padded value reaches the handler's uppercase/format check
+  // instead of failing on length.
+  gstin: z.string().trim().length(15),
 });
 
 // ── Batch Production Stage Advance ────────────────────────────

@@ -12,6 +12,7 @@ import { useTheme, useStyles } from '../utils/themeContext';
 import { useToast } from '../utils/ToastContext';
 import { AppModal } from './AppModal';
 import { FormField } from './FormField';
+import { unwrapList } from '../utils/api/core';
 
 export const GATEWAY_CLEARING_ACCOUNTS = [
   { _id: 'clearing_razorpay', name: 'Razorpay Online Gateway Clearing Account', code: 'RAZORPAY', type: 'online_gateway' },
@@ -74,9 +75,9 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
         try {
           let res: any[] = [];
           if (partyType === 'Customer') {
-            res = await api.getCustomers();
+            res = unwrapList(await api.getCustomers());
           } else if (partyType === 'Vendor') {
-            res = await api.getVendors();
+            res = unwrapList(await api.getVendors());
           } else {
             res = GATEWAY_CLEARING_ACCOUNTS;
           }
@@ -164,7 +165,7 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
       <View style={{ paddingHorizontal: Spacing.lg, paddingTop: Spacing.md, paddingBottom: Spacing.sm, zIndex: 100 } as any}>
         <Text style={styles.label}>{partyType} *</Text>
         {/* Inner wrapper is the positioning anchor — dropdown left:0/right:0 matches input width */}
-        <View style={{ position: 'relative' }}>
+        <View style={styles.positionRelative}>
           <TextInput
             style={[styles.input, fixedPartyId && { backgroundColor: colors.bg.secondary, color: colors.text.muted }]}
             placeholder={`Search ${type === 'receive' ? 'customer' : 'vendor'}...`}
@@ -205,16 +206,16 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
       <ScrollView style={styles.modalBody} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         {/* Selected Party Balance Preview & Quick Fill */}
         {partyId && (
-          <View style={{ backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, padding: 10, marginBottom: Spacing.md, borderWidth: 1, borderColor: colors.border, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          <View style={styles.summaryRow}>
             <View>
-              <Text style={{ ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600' }}>Current due balance</Text>
-              <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginTop: 2 }}>
+              <Text style={styles.eyebrowColorMutedFontWeight600}>Current due balance</Text>
+              <Text style={styles.bodySmFontWeight600ColorPrimaryMarginTop2}>
                 GST: ₹{formatNumber(((parties.find(p => p._id === partyId)?.regularBalance) || 0))}
                 {canAccessCash && ` | Cash: ₹${formatNumber((parties.find(p => p._id === partyId)?.cashBalance) || 0)}`}
               </Text>
             </View>
             <TouchableOpacity
-              style={{ backgroundColor: colors.primary + '15', borderColor: colors.primary + '40', borderWidth: 1, paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radius.xs }}
+              style={styles.accentChip}
               onPress={() => {
                 const selParty = parties.find(p => p._id === partyId);
                 if (selParty) {
@@ -223,18 +224,18 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
                 }
               }}
             >
-              <Text style={{ ...Typography.caption, color: colors.primary }}>Fill Due</Text>
+              <Text style={styles.captionPrimary}>Fill Due</Text>
             </TouchableOpacity>
           </View>
         )}
 
         {/* Amount */}
-        <View style={{ marginBottom: Spacing.md }}>
+        <View style={styles.mbMd}>
           <Text style={styles.label}>Amount *</Text>
           <View style={[styles.input, { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 0 }]}>
-            <Text style={{ paddingLeft: 12, paddingRight: Spacing.xs, color: colors.text.secondary, fontWeight: '600' }}>₹</Text>
+            <Text style={styles.paddingLeft12PaddingRightXsColorSecondaryFontWeight600}>₹</Text>
             <TextInput
-              style={{ ...Typography.body, flex: 1, height: '100%', color: colors.text.primary }}
+              style={styles.bodyFillHeight100ColorPrimary}
               placeholder="0.00"
               placeholderTextColor={colors.text.muted}
               value={amount}
@@ -245,7 +246,7 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
         </View>
 
         {/* Date */}
-        <View style={{ marginBottom: Spacing.md }}>
+        <View style={styles.mbMd}>
           <Text style={styles.label}>Date *</Text>
           <View style={[styles.input, { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingHorizontal: 12 }]}>
             <Ionicons name="calendar-outline" size={16} color={colors.text.muted} />
@@ -256,7 +257,7 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
               style: { ...Typography.body, flex: 1, height: '100%', border: 'none', outline: 'none', backgroundColor: 'transparent', color: colors.text.primary }
             }) : (
               <TextInput
-                style={{ ...Typography.body, flex: 1, height: '100%', color: colors.text.primary }}
+                style={styles.bodyFillHeight100ColorPrimary}
                 placeholder="YYYY-MM-DD"
                 placeholderTextColor={colors.text.muted}
                 value={date}
@@ -269,7 +270,7 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
         {/* Mode & Method row */}
         {canAccessCash && (
           <View style={[styles.row, { zIndex: 1000, position: 'relative' }]}>
-            <View style={{ flex: 1, zIndex: 1000 }}>
+            <View style={styles.fillZIndex1000}>
               <Text style={styles.label}>Mode</Text>
               <View style={styles.toggleGroup}>
                 <TouchableOpacity
@@ -289,9 +290,9 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
           </View>
         )}
           
-          <View style={{ marginBottom: Spacing.md }}>
+          <View style={styles.mbMd}>
             <Text style={styles.label}>Payment Method</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: Spacing.xs }}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.mtXs}>
               {methods.map(m => (
                 <TouchableOpacity
                   key={m}
@@ -309,7 +310,7 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
           </View>
 
         {/* Reference */}
-        <View style={{ marginBottom: Spacing.md, zIndex: 500, position: 'relative' }}>
+        <View style={styles.marginBottomMdZIndex500PositionRelative}>
           <FormField label="Reference No. (Cheque / UTR)">
             <TextInput
               placeholder="Optional"
@@ -321,10 +322,10 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
         </View>
 
         {/* Notes */}
-        <View style={{ marginBottom: Spacing.md, zIndex: 100, position: 'relative' }}>
+        <View style={styles.marginBottomMdZIndex100PositionRelative}>
           <FormField label="Notes">
             <TextInput
-              style={{ height: 80, paddingTop: 10 }}                placeholder="Remarks..."
+              style={styles.height80PaddingTop10}                placeholder="Remarks..."
               placeholderTextColor={colors.text.muted}
               value={notes}
               onChangeText={setNotes}
@@ -384,6 +385,19 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   dropdownItem: { padding: 10, borderBottomWidth: 1, borderBottomColor: colors.border },
   dropdownItemText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   dropdownItemSub: { ...Typography.caption, color: colors.text.muted, marginTop: 2 },
-
+  positionRelative: { position: 'relative' },
+  summaryRow: { backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, padding: 10, marginBottom: Spacing.md, borderWidth: 1, borderColor: colors.border, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  eyebrowColorMutedFontWeight600: { ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600' },
+  bodySmFontWeight600ColorPrimaryMarginTop2: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginTop: 2 },
+  accentChip: { backgroundColor: colors.primary + '15', borderColor: colors.primary + '40', borderWidth: 1, paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radius.xs },
+  captionPrimary: { ...Typography.caption, color: colors.primary },
+  mbMd: { marginBottom: Spacing.md },
+  paddingLeft12PaddingRightXsColorSecondaryFontWeight600: { paddingLeft: 12, paddingRight: Spacing.xs, color: colors.text.secondary, fontWeight: '600' },
+  bodyFillHeight100ColorPrimary: { ...Typography.body, flex: 1, height: '100%', color: colors.text.primary },
+  fillZIndex1000: { flex: 1, zIndex: 1000 },
+  mtXs: { marginTop: Spacing.xs },
+  marginBottomMdZIndex500PositionRelative: { marginBottom: Spacing.md, zIndex: 500, position: 'relative' },
+  marginBottomMdZIndex100PositionRelative: { marginBottom: Spacing.md, zIndex: 100, position: 'relative' },
+  height80PaddingTop10: { height: 80, paddingTop: 10 }
 });
 

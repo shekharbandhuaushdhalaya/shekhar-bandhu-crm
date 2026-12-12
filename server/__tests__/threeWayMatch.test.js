@@ -1,5 +1,4 @@
 const PurchaseOrder = require('../models/PurchaseOrder');
-const GoodsReceivedNote = require('../models/GoodsReceivedNote');
 
 describe('Procurement PO, GRN, and 3-Way Match Models', () => {
   it('instantiates PurchaseOrder correctly', () => {

@@ -204,7 +204,7 @@ export default function SalesReturnsPage() {
         )}
       />
       <FlatList
-        style={{ flex: 1 }}
+        style={styles.flexFill}
         contentContainerStyle={styles.content}
         data={visibleReturns}
         keyExtractor={(item) => item._id}
@@ -215,7 +215,7 @@ export default function SalesReturnsPage() {
         renderItem={({ item: row }) => (
           <View style={[styles.card, String(params.returnId || '') === String(row._id) ? { borderColor: colors.primary, borderWidth: 2, backgroundColor: colors.primary + '08' } : null]}>
             <View style={styles.row}>
-              <View style={{ flex: 1 }}>
+              <View style={styles.flexFill}>
                 <Text style={styles.cardTitle}>{row.returnNo}</Text>
                 <Text style={styles.muted}>Challan {row.challanNo || '—'} · {row.customerName || 'Customer'}</Text>
               </View>
@@ -224,7 +224,7 @@ export default function SalesReturnsPage() {
             <Text style={styles.amount}>₹{formatNumber(Number(row.totalAmount || 0), { maxDecimals: 2 })}</Text>
             {(row.items || []).map((item: any, index: number) => (
               <View key={index} style={styles.itemRow}>
-                <View style={{ flex: 1 }}>
+                <View style={styles.flexFill}>
                   <Text style={styles.itemTitle}>{item.name} · {item.batchNo || 'Batch not recorded'}</Text>
                   <Text style={styles.muted}>Qty {item.qty} · {item.condition} · QC {item.qcDisposition || 'pending'}</Text>
                 </View>
@@ -248,7 +248,7 @@ export default function SalesReturnsPage() {
           </View>
         )}
         ListFooterComponent={loadingMore ? (
-          <View style={{ padding: Spacing.compact, alignItems: 'center' }}>
+          <View style={styles.padCompactCenter}>
             <ActivityIndicator color={colors.primary} />
             <Text style={styles.muted}>Loading more returns…</Text>
           </View>
@@ -280,7 +280,7 @@ export default function SalesReturnsPage() {
           },
         ]}
       >
-        <View style={{ padding: Spacing.lg }}>
+        <View style={styles.padLg}>
           {modal === 'create' ? (
             <>
               {!selectedChallan ? (
@@ -396,5 +396,8 @@ const createStyles = (colors: any) => StyleSheet.create({
   chipSelected: { borderColor: colors.primary, backgroundColor: colors.primaryLight },
   chipText: { ...Typography.caption, color: colors.text.secondary, textTransform: 'capitalize' },
   chipTextSelected: { color: colors.primary, fontWeight: '600' },
-  modalActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: Spacing.sm, paddingTop: Spacing.sm }
+  modalActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: Spacing.sm, paddingTop: Spacing.sm },
+  flexFill: { flex: 1 },
+  padCompactCenter: { padding: Spacing.compact, alignItems: 'center' },
+  padLg: { padding: Spacing.lg }
 });

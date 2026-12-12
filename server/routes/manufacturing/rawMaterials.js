@@ -44,7 +44,7 @@ const ProductionPlan = require('../../models/ProductionPlan');
 const Invoice = require('../../models/Invoice');
 const { getFirmId } = require('../../utils/tenantContext');
 
-const { getBotanicalInfo, resolveHerbDetails } = require('../../utils/botanicalLookup');
+const { resolveHerbDetails } = require('../../utils/botanicalLookup');
 const { calculateRawMaterialCleaning } = require('../../utils/rawMaterialCleaning');
 const { sendInternalError } = require('../../utils/sendInternalError');
 
@@ -363,7 +363,6 @@ router.put('/:id', authorize('manufacturing:edit'), validate(schemas.rawMaterial
       const effectiveName = formattedName;
       const effectiveUnit = unit !== undefined ? unit : existingRM.unit;
       const effectiveCategory = category !== undefined ? category : existingRM.category;
-      const effectiveMaterialType = materialType !== undefined ? materialType : existingRM.materialType;
 
       const duplicate = await RawMaterial.findDuplicateByName(effectiveName, {
         unit: effectiveUnit,
@@ -775,8 +774,8 @@ router.post('/purchase', authorize('manufacturing:create'), idempotency, validat
 
       // Generate purchase reference atomically for this tenant.
       const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
-      const now = new Date();
-      const dateStr = now.toISOString().slice(0, 10).replace(/-/g, '');
+      const purchaseDate = date ? new Date(date) : new Date();
+      const dateStr = purchaseDate.toISOString().slice(0, 10).replace(/-/g, '');
       const purchaseRef = await generateAtomicDocumentNumber(`rawMaterialPurchase_${dateStr}`, `PR-${dateStr}-`, 3, session);
 
       const created = [];
@@ -791,6 +790,7 @@ router.post('/purchase', authorize('manufacturing:create'), idempotency, validat
           vendorId: vendorId || undefined,
           vendorName: vendorName || item.vendorName || '',
           expiryDate: item.expiryDate || undefined,
+          receivedDate: purchaseDate,
           purchaseRef,
           warehouseId: warehouse._id,
           warehouseName: warehouse.name,

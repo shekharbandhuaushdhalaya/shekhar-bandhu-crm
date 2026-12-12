@@ -1,4 +1,5 @@
 import { WorkspaceLoading } from '../../components/WorkspacePrimitives';
+import { unwrapPage } from '../../utils/api/core';
 import { AppText as Text } from '../../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { View, ScrollView, StyleSheet, RefreshControl, useWindowDimensions } from 'react-native';
@@ -8,6 +9,7 @@ import { useTheme, useStyles } from '../../utils/themeContext';
 import { LeadPipelineColumn } from '../../components/LeadPipelineColumn';
 import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
 import { InlineAlert } from '../../components/InlineAlert';
+import { formatMoneyCompact } from '../../utils/format';
 
 export default function PipelineScreen() {
   const [contacts, setContacts] = useState<Contact[]>([]);
@@ -32,12 +34,12 @@ export default function PipelineScreen() {
     const requestId = ++requestSequence.current;
     setLoading(true); setLoadingMore(false); setHasMore(true); setPage(1); setLoadError('');
     try {
-      const result = await api.getContacts('', 'all', 1, 50);
+      const firstPage = unwrapPage(await api.getContacts('', 'all', 1, 50), 1, 50);
       if (requestId === requestSequence.current) {
-        setContacts(result.data || []);
-        setSummary(result.summary || { totalLeads: result.total || 0, totalPipeline: 0, wonTotal: 0, byStage: {} });
-        setPage(result.page || 1);
-        setHasMore((result.page || 1) < (result.totalPages || 1));
+        setContacts(firstPage.data);
+        setSummary(firstPage.summary || { totalLeads: firstPage.total, totalPipeline: 0, wonTotal: 0, byStage: {} });
+        setPage(firstPage.page);
+        setHasMore(firstPage.page < firstPage.totalPages);
       }
     } catch (err: any) {
       if (requestId === requestSequence.current) setLoadError(err.message || 'Unable to load pipeline deals.');
@@ -53,15 +55,15 @@ export default function PipelineScreen() {
     const nextPage = page + 1;
     setLoadingMore(true);
     try {
-      const result = await api.getContacts('', 'all', nextPage, 50);
+      const nextPageData = unwrapPage(await api.getContacts('', 'all', nextPage, 50), nextPage, 50);
       if (requestId !== requestSequence.current) return;
       setContacts(previous => {
         const ids = new Set(previous.map(contact => contact._id));
-        return [...previous, ...(result.data || []).filter((contact: Contact) => !ids.has(contact._id))];
+        return [...previous, ...nextPageData.data.filter((contact: Contact) => !ids.has(contact._id))];
       });
       setPage(nextPage);
-      setHasMore(nextPage < (result.totalPages || nextPage));
-      if (result.summary) setSummary(result.summary);
+      setHasMore(nextPage < nextPageData.totalPages);
+      if (nextPageData.summary) setSummary(nextPageData.summary);
     } catch (err: any) {
       if (requestId === requestSequence.current) setLoadError(err.message || 'Unable to load more deals.');
     } finally {
@@ -98,12 +100,12 @@ export default function PipelineScreen() {
       <View style={styles.summaryBar}>
         <View style={styles.summaryItem}>
           <Text style={styles.summaryLabel}>Active Pipeline</Text>
-          <Text style={styles.summaryValue}>₹{(totalPipeline / 1000).toFixed(0)}k</Text>
+          <Text style={styles.summaryValue}>{formatMoneyCompact(totalPipeline)}</Text>
         </View>
         <View style={[styles.summaryDivider]} />
         <View style={styles.summaryItem}>
           <Text style={styles.summaryLabel}>Won Revenue</Text>
-          <Text style={[styles.summaryValue, { color: colors.success }]}>₹{(wonTotal / 1000).toFixed(0)}k</Text>
+          <Text style={[styles.summaryValue, { color: colors.success }]}>{formatMoneyCompact(wonTotal)}</Text>
         </View>
         <View style={[styles.summaryDivider]} />
         <View style={styles.summaryItem}>
@@ -112,10 +114,10 @@ export default function PipelineScreen() {
         </View>
       </View>
 
-      {loadError ? <InlineAlert message={loadError} style={{ marginHorizontal: Spacing.lg }} /> : null}
+      {loadError ? <InlineAlert message={loadError} style={styles.marginHorizontalLg} /> : null}
       {/* Horizontal scrollable columns */}
       {loading && contacts.length === 0 ? <WorkspaceLoading /> : null}
-      <ScrollView horizontal pagingEnabled={false} showsHorizontalScrollIndicator={winWidth <= 1100} style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: Spacing.md, gap: Spacing.md, paddingBottom: Spacing.lg }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
+      <ScrollView horizontal pagingEnabled={false} showsHorizontalScrollIndicator={winWidth <= 1100} style={styles.flexFill} contentContainerStyle={{ paddingHorizontal: Spacing.md, gap: Spacing.md, paddingBottom: Spacing.lg }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
         {STAGES.map(stage => (
           <LeadPipelineColumn key={stage} stage={stage} contacts={contacts.filter(c => c.stage === stage)} onMoveContact={handleMove} width={columnWidth} totalCount={summary.byStage?.[stage]?.count} totalValue={summary.byStage?.[stage]?.dealValue} hasMore={hasMore} loadingMore={loadingMore} onLoadMore={handleLoadMore} />
         ))}
@@ -150,4 +152,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   moveBtnText: { ...Typography.eyebrow, color: colors.text.muted },
   emptyColumn: { alignItems: 'center', paddingTop: Spacing.lg },
   emptyColText: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.tight },
+  marginHorizontalLg: { marginHorizontal: Spacing.lg },
+  flexFill: { flex: 1 }
 });

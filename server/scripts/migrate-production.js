@@ -324,6 +324,6 @@ async function main() {
 
 main().catch(async err => {
   console.error(err);
-  try { await mongoose.disconnect(); } catch (_) { /* connection is already closed */ }
+  try { await mongoose.disconnect(); } catch { /* connection is already closed */ }
   process.exit(1);
 });

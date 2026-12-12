@@ -55,9 +55,9 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
 
   return (
 
-    <View style={{ flex: 1 }}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.tight }}>
-        <View style={{ flex: 1 }}>
+    <View style={styles.flexFill3}>
+      <View style={styles.rowBetweenCenterMarginBottomTight}>
+        <View style={styles.flexFill3}>
           {mrSelector(setSelectedMrId, selectedMrId)}
         </View>
       </View>
@@ -76,7 +76,7 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
             const approved = expenses.filter(e => e.status === 'approved').reduce((a, b) => a + (b.amount || 0), 0);
             const pending = expenses.filter(e => e.status === 'pending').reduce((a, b) => a + (b.amount || 0), 0);
             return (
-              <View style={{ flexDirection: 'row', gap: Spacing.snug, marginBottom: Spacing.compact }}>
+              <View style={styles.rowGapSnugMarginBottomCompact}>
                 <View style={[styles.kpiCard, { flex: 1, padding: Spacing.compact, backgroundColor: colors.bg.card }]}>
                   <Text style={styles.kpiLabel}>Total claimed</Text>
                   <Text style={[styles.kpiValue, { ...Typography.h3, color: colors.primary }]}>₹{formatNumber(total)}</Text>
@@ -108,7 +108,7 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
             })}
           </View>
 
-          <View style={{ gap: Spacing.snug }}>
+          <View style={styles.gapSnug}>
             {expenses.filter(e => expenseFilter === 'all' || e.status === expenseFilter).map(e => {
               const iconName = categoryIcons[e.category] || 'cash-outline';
               const statusFg = e.status === 'approved' ? colors.success : e.status === 'rejected' ? colors.danger : (e.status === 'cancelled' || e.status === 'reversed') ? colors.text.muted : colors.warning;
@@ -125,17 +125,17 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
                       <Ionicons name={iconName} size={18} color={colors.primary} />
                     </View>
 
-                    <View style={{ flex: 1 }}>
-                      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                        <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary, textTransform: 'capitalize' }}>{e.category} Claim</Text>
-                        <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.primary }}>₹{formatNumber(e.amount)}</Text>
+                    <View style={styles.flexFill3}>
+                      <View style={styles.rowCenterBetween2}>
+                        <Text style={styles.bodyFontWeight600ColorPrimaryTextTransformCapitalize}>{e.category} Claim</Text>
+                        <Text style={styles.h3FontWeight600ColorPrimary}>₹{formatNumber(e.amount)}</Text>
                       </View>
                       {mrName ? (
-                        <Text style={{ ...Typography.caption, color: colors.primary, marginTop: Spacing.xxs }}>
+                        <Text style={styles.captionColorPrimaryMarginTopXxs}>
                           {mrName}
                         </Text>
                       ) : null}
-                      <Text style={{ ...Typography.bodySm, color: colors.text.secondary, marginTop: Spacing.xxs }}>
+                      <Text style={styles.bodySmColorSecondaryMarginTopXxs}>
                         Submitted on {formatDate(e.date)} {e.description ? `• ${e.description}` : ''}
                       </Text>
                     </View>
@@ -154,18 +154,18 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
                         }}
                       >
                         <Ionicons name="repeat" size={14} color={colors.onPrimary} />
-                        <Text style={{ ...Typography.caption, color: colors.onPrimary, fontWeight: '600' }}>Reverse</Text>
+                        <Text style={styles.captionColorOnPrimaryFontWeight600}>Reverse</Text>
                       </TouchableOpacity>
                     )}
                     {e.status === 'pending' && perm.can('mr:approveExpenses') && (
-                      <View style={{ flexDirection: 'row', gap: Spacing.tight }}>
+                      <View style={styles.rowGapTight}>
                         <TouchableOpacity style={[styles.miniApproveBtn, { backgroundColor: colors.success }]} onPress={() => handleApproveExpense(e._id, 'approved')}>
                           <Ionicons name="checkmark" size={14} color={colors.onPrimary} />
-                          <Text style={{ ...Typography.caption, color: colors.onPrimary, fontWeight: '600' }}>Approve</Text>
+                          <Text style={styles.captionColorOnPrimaryFontWeight600}>Approve</Text>
                         </TouchableOpacity>
                         <TouchableOpacity style={[styles.miniApproveBtn, { backgroundColor: colors.danger }]} onPress={() => handleApproveExpense(e._id, 'rejected')}>
                           <Ionicons name="close" size={14} color={colors.onPrimary} />
-                          <Text style={{ ...Typography.caption, color: colors.onPrimary, fontWeight: '600' }}>Reject</Text>
+                          <Text style={styles.captionColorOnPrimaryFontWeight600}>Reject</Text>
                         </TouchableOpacity>
                       </View>
                     )}
@@ -195,10 +195,10 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
           { label: 'Submit Claim', variant: 'primary', onPress: handleSaveExpense },
         ]}
       >
-        <View style={{ padding: Spacing.lg }}>
+        <View style={styles.padLg}>
           <View style={styles.formField}>
             <Text style={styles.fieldLabelText}>Expense Category *</Text>
-            <View style={{ flexDirection: 'row', gap: Spacing.tight, flexWrap: 'wrap' }}>
+            <View style={styles.rowGapTightFlexWrapWrap}>
               {['travel', 'food', 'stay', 'conveyance', 'stationery', 'mobile', 'misc'].map(c => (
                 <TouchableOpacity key={c} style={[styles.chipPill, expenseForm.category === c && styles.chipPillActive]} onPress={() => setExpenseForm({ ...expenseForm, category: c })}>
                   <Text style={[styles.chipPillText, expenseForm.category === c && styles.chipPillTextActive]}>{c.toUpperCase()}</Text>
@@ -229,8 +229,8 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
           { label: 'Reject Claim', variant: 'danger', onPress: handleConfirmExpenseRejection },
         ]}
       >
-        <View style={{ padding: Spacing.lg }}>
-          <Text style={{ ...Typography.bodySm, color: colors.text.secondary, marginBottom: Spacing.sm }}>
+        <View style={styles.padLg}>
+          <Text style={styles.bodySmColorSecondaryMarginBottomSm}>
             Record a clear reason. The claim and its review history will be retained.
           </Text>
           <TextInput
@@ -263,8 +263,8 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
           { label: 'Record Reversal', variant: 'danger', onPress: handleConfirmExpenseReversal },
         ]}
       >
-        <View style={{ padding: Spacing.lg }}>
-          <Text style={{ ...Typography.bodySm, color: colors.text.secondary, marginBottom: Spacing.sm }}>
+        <View style={styles.padLg}>
+          <Text style={styles.bodySmColorSecondaryMarginBottomSm}>
             Use this only after the matching finance journal or settlement adjustment has been posted. This records the claim reversal and audit reference; it does not move money automatically.
           </Text>
           <Text style={styles.fieldLabelText}>Finance journal / settlement reference *</Text>

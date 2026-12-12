@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, Modal, TouchableOpacity, FlatList, Platform, Pressable, TextInput } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useTheme } from '../utils/themeContext';
-import { Typography, Spacing, Radius, Shadows, ControlHeight } from '../constants/theme';
+import { useTheme, useStyles } from '../utils/themeContext';
+import { Typography, Spacing, Radius, Shadows, ControlHeight, LightColors } from '../constants/theme';
 
 export interface SelectOption {
   value: string;
@@ -37,6 +37,7 @@ export const ResponsiveSelect: React.FC<ResponsiveSelectProps> = ({
   style,
 }) => {
   const { colors } = useTheme();
+  const styles = useStyles(createStyles);
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -99,7 +100,7 @@ export const ResponsiveSelect: React.FC<ResponsiveSelectProps> = ({
   return (
     <>
       {label ? (
-        <Text style={{ ...Typography.caption, color: colors.text.secondary, fontWeight: '600', marginBottom: 6 }}>
+        <Text style={styles.fieldLabel}>
           {label}
         </Text>
       ) : null}
@@ -113,7 +114,7 @@ export const ResponsiveSelect: React.FC<ResponsiveSelectProps> = ({
         onPress={() => !disabled && setIsOpen(true)}
         activeOpacity={0.7}
       >
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 }}>
+        <View style={styles.triggerInner}>
           {selectedOption?.icon && (
             <Ionicons name={selectedOption.icon} size={16} color={colors.text.secondary} />
           )}
@@ -141,11 +142,11 @@ export const ResponsiveSelect: React.FC<ResponsiveSelectProps> = ({
             </View>
 
             {searchable && (
-              <View style={{ padding: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, paddingHorizontal: Spacing.sm }}>
+              <View style={styles.searchBlock}>
+                <View style={styles.searchField}>
                   <Ionicons name="search" size={16} color={colors.text.muted} />
                   <TextInput
-                    style={{ flex: 1, height: 40, marginLeft: Spacing.sm, ...Typography.body, color: colors.text.primary, borderWidth: 0, outlineStyle: 'none' } as any}
+                    style={styles.searchInput}
                     placeholder={searchPlaceholder}
                     placeholderTextColor={colors.text.muted}
                     value={searchQuery}
@@ -168,7 +169,7 @@ export const ResponsiveSelect: React.FC<ResponsiveSelectProps> = ({
                 contentContainerStyle={{ padding: Spacing.md, gap: Spacing.xs }}
                 renderItem={({ item }) => {
                   if (item._type === 'header') {
-                    return <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: Spacing.sm, marginBottom: 2 }}>{item.title.toUpperCase()}</Text>;
+                    return <Text style={styles.groupHeader}>{item.title.toUpperCase()}</Text>;
                   }
                   const opt = item as any;
                   const isSelected = opt.value === value;
@@ -183,7 +184,7 @@ export const ResponsiveSelect: React.FC<ResponsiveSelectProps> = ({
                         setIsOpen(false);
                       }}
                     >
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                      <View style={styles.optionInner}>
                         {opt.icon && (
                           <Ionicons name={opt.icon} size={20} color={isSelected ? colors.primary : colors.text.muted} />
                         )}
@@ -220,7 +221,7 @@ export const ResponsiveSelect: React.FC<ResponsiveSelectProps> = ({
                         setIsOpen(false);
                       }}
                     >
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                      <View style={styles.optionInner}>
                         {item.icon && (
                           <Ionicons name={item.icon} size={20} color={isSelected ? colors.primary : colors.text.muted} />
                         )}
@@ -247,7 +248,18 @@ export const ResponsiveSelect: React.FC<ResponsiveSelectProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: typeof LightColors) => StyleSheet.create({
+  ...baseStyles,
+  fieldLabel: { ...Typography.caption, color: colors.text.secondary, fontWeight: '600', marginBottom: Spacing.tight },
+  triggerInner: { flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, flex: 1 },
+  searchBlock: { padding: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
+  searchField: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, paddingHorizontal: Spacing.sm },
+  searchInput: { flex: 1, height: 40, marginLeft: Spacing.sm, ...Typography.body, color: colors.text.primary, borderWidth: 0, outlineStyle: 'none' } as any,
+  groupHeader: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.sm, marginBottom: Spacing.xxs },
+  optionInner: { flexDirection: 'row', alignItems: 'center', gap: Spacing.compact },
+});
+
+const baseStyles = StyleSheet.create({
   webWrapper: {
     borderWidth: 1,
     borderRadius: Radius.md,

@@ -11,7 +11,7 @@ const source = fs.readFileSync(
 describe('batch cancellation material read batching', () => {
   test('preloads consumed lot documents in the active transaction before sequential restores', () => {
     const start = source.indexOf("router.patch('/:id/cancel'");
-    const end = source.indexOf("\nrouter.", start + 1);
+    const end = source.indexOf('\nrouter.', start + 1);
     const route = source.slice(start, end < 0 ? source.length : end);
 
     expect(route).toMatch(/loadRawMaterialEntryDocumentsById\([\s\S]*?RawMaterialEntry,[\s\S]*?session/);

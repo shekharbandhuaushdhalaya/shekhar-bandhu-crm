@@ -10,6 +10,7 @@ import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../manufacturingStyles';
 import type { BatchProduction, Product } from '../../../utils/api';
 import type { StageIngredient } from '../manufacturingTypes';
+import { formatNumber, formatPercent } from '../../../utils/format';
 
 interface BatchYieldPlan {
   size?: string;
@@ -207,7 +208,7 @@ export default function StageActionModal(props: Props) {
                 </Text>
                 <Text style={styles.saPreviewLabel}>/ {availableMl} ml available</Text>
                 {overVolume && (
-                  <Text style={styles.saOverBy}>Over by {(totalVolumeMl - availableMl).toFixed(0)} ml</Text>
+                  <Text style={styles.saOverBy}>Over by {formatNumber(totalVolumeMl - availableMl, { maxDecimals: 0 })} ml</Text>
                 )}
               </View>
             </View>
@@ -257,7 +258,7 @@ export default function StageActionModal(props: Props) {
             const actual = parseFloat(ingredient.actualQty) || 0;
             const theoretical = ingredient.qtyTheoretical || 0;
             const wastage = parseFloat(ingredient.wastage) || 0;
-            const wastePercent = theoretical > 0 ? ((wastage / theoretical) * 100).toFixed(1) : '0';
+            const wastePercent = theoretical > 0 ? formatPercent((wastage / theoretical) * 100) : '0%';
             const isOverUsed = actual > theoretical * 1.01;
             const hasLoss = wastage > 0;
             const reservedEnough = (ingredient.stockAvailable || 0) >= theoretical;
@@ -274,7 +275,7 @@ export default function StageActionModal(props: Props) {
                       Reserved lot: {ingredient.lotNo || 'No reserved lot'} · Reserved: {ingredient.qtyReserved || 0} {ingredient.unit}
                     </Text>
                     <Text style={styles.saIngredientFormula}>
-                      Formula standard: <Text style={styles.saFormulaStrong}>{theoretical.toFixed(3)} {ingredient.unit}</Text>
+                      Formula standard: <Text style={styles.saFormulaStrong}>{formatNumber(theoretical, { minDecimals: 3, maxDecimals: 3 })} {ingredient.unit}</Text>
                     </Text>
                     {ingredient.stockAvailable !== undefined && (
                       <View style={styles.saReservedRow}>
@@ -283,14 +284,14 @@ export default function StageActionModal(props: Props) {
                           {ingredient.stockAvailable} {ingredient.unit}
                         </Text>
                         {!reservedEnough && (
-                          <Text style={styles.saShortBy}>Short by {(theoretical - (ingredient.stockAvailable || 0)).toFixed(2)}</Text>
+                          <Text style={styles.saShortBy}>Short by {formatNumber(theoretical - (ingredient.stockAvailable || 0), { minDecimals: 2, maxDecimals: 2 })}</Text>
                         )}
                       </View>
                     )}
                   </View>
                   {hasLoss ? (
                     <View style={[styles.saPill, styles.saPillWarning]}>
-                      <Text style={styles.saPillTextWarning}>{wastePercent}% process loss</Text>
+                      <Text style={styles.saPillTextWarning}>{wastePercent} process loss</Text>
                     </View>
                   ) : (
                     <View style={[styles.saPill, styles.saPillSuccess]}>
@@ -334,7 +335,7 @@ export default function StageActionModal(props: Props) {
                   <Text style={styles.saPreviewValueWarn}>{wastage} {ingredient.unit}</Text>
                   <Text style={styles.saPreviewLabel}>  =  Into product:</Text>
                   <Text style={styles.saPreviewValueOk}>
-                    {Math.max(0, actual - wastage).toFixed(3)} {ingredient.unit}
+                    {formatNumber(Math.max(0, actual - wastage), { minDecimals: 3, maxDecimals: 3 })} {ingredient.unit}
                   </Text>
                 </View>
               </View>

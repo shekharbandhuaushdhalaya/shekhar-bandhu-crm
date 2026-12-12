@@ -8,6 +8,7 @@ import { useAuth } from '../../../../utils/auth';
 import { usePermission } from '../../../../utils/permissions';
 import { useTheme, useStyles } from '../../../../utils/themeContext';
 import { useToast } from '../../../../utils/ToastContext';
+import { unwrapList } from '../../../../utils/api/core';
 
 export function useAddSaleInvoiceForm({ visible, onClose, onSaved, invoiceToEdit }: { visible: boolean; onClose: () => void; onSaved: () => void; invoiceToEdit?: Invoice | null }) {
   const { colors } = useTheme();
@@ -119,8 +120,8 @@ export function useAddSaleInvoiceForm({ visible, onClose, onSaved, invoiceToEdit
             api.getCustomers(),
             api.getWarehouses()
           ]);
-          setProducts(p);
-          setCustomers(c);
+          setProducts(unwrapList(p));
+          setCustomers(unwrapList(c));
           setWarehouses(w);
           if (w.length > 0 && !invoiceToEdit) {
             setWarehouseId(w[0]._id);

@@ -3,6 +3,11 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
+const filterChipSource = fs.readFileSync(
+  path.join(__dirname, '..', 'components', 'FilterChip.tsx'),
+  'utf8',
+);
+
 const readSection = dir => {
   const abs = path.join(__dirname, dir);
   if (!fs.existsSync(abs)) return [];
@@ -49,7 +54,8 @@ test('overview sales revenue and margin filters expose selected period state', (
   assert.match(source, /const \[salesDateRange, setSalesDateRange\] = useState<DashboardDateRange>\('thisMonth'\)/);
   assert.match(source, /getDashboardFinancialSummary\(allSales, allPurchases, allCreditNotes, salesDateRange\)/);
   assert.match(source, /accessibilityLabel=\{\`\$\{option\.label\} sales performance window\`\}/);
-  assert.match(source, /accessibilityState=\{\{ selected: salesDateRange === option\.id \}\}/);
+  assert.match(source, /selected=\{salesDateRange === option\.id\}/);
+  assert.match(filterChipSource, /accessibilityState=\{\{ selected \}\}/);
   assert.match(source, /helper=\{\`Finalized sales invoices · \$\{salesPeriodLabel\}\`\}/);
 });
 
@@ -117,7 +123,8 @@ test('finished-goods expiry alerts support 30, 60 and 90 day windows with access
   assert.match(source, /api\.getFinishedGoodsExpiryAlerts\(expiryAlertDays\)/);
   assert.match(source, /\(\[30, 60, 90\] as const\)\.map\(\(days\) =>/);
   assert.match(source, /accessibilityLabel=\{\`Show expiry alerts for the next \$\{days\} days\`\}/);
-  assert.match(source, /accessibilityState=\{\{ selected: expiryAlertDays === days \}\}/);
+  assert.match(source, /selected=\{expiryAlertDays === days\}/);
+  assert.match(filterChipSource, /accessibilityState=\{\{ selected \}\}/);
   assert.match(source, /retryDeferredLoad\('expiry'\)/);
 });
 

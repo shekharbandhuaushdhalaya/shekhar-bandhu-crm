@@ -12,7 +12,7 @@ function matchesWildcardOrigin(origin, wildcard) {
     }
     const hostname = parsed.hostname.toLowerCase();
     return hostname === domain || hostname.endsWith('.' + domain);
-  } catch (_) {
+  } catch {
     return false;
   }
 }

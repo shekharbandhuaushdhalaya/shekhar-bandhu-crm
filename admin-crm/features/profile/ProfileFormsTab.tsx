@@ -3,7 +3,7 @@ import { View, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
-import { Spacing, Radius, Typography } from '../../constants/theme';
+import { Spacing } from '../../constants/theme';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { createStyles } from './profileStyles';
 import { FormField } from '../../components/FormField';
@@ -70,15 +70,7 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
                   return (
                     <TouchableOpacity
                       key={String(f._id)}
-                      style={{
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        padding: Spacing.airy,
-                        borderRadius: Radius.md,
-                        borderWidth: 1.5,
-                        borderColor: isSelected ? colors.primary : colors.border,
-                        backgroundColor: isSelected ? colors.primaryLight : colors.bg.primary,
-                      }}
+                      style={[styles.firmOption, isSelected ? styles.firmOptionSelected : styles.firmOptionIdle]}
                       disabled={switchingFirmId !== null}
                       onPress={() => handleSelectFirm(String(f._id))}
                       activeOpacity={0.75}
@@ -111,7 +103,7 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
           </View>
         )}
 
-        <View style={{ flexDirection: isDesktop ? 'row' : 'column', gap: Spacing.md, alignItems: 'stretch' }}>
+        <View style={[styles.splitRow, isDesktop ? styles.splitRowWide : styles.splitRowNarrow]}>
           {/* Personal Details Card */}
           <View style={[styles.card, { flex: 1, width: '100%' }]}>
             <View style={styles.cardHeader}>
@@ -190,7 +182,7 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
                   </View>
                 </View>
 
-                <View style={{ flexDirection: isDesktop ? 'row' : 'column', gap: Spacing.compact }}>
+                <View style={[styles.splitRowTight, isDesktop ? styles.splitRowWide : styles.splitRowNarrow]}>
                   <View style={styles.flexFill}>
                     <Text style={styles.label}>New Password</Text>
                     <View style={styles.fieldWrap}>
@@ -213,9 +205,9 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
                     {newPassword.length > 0 && (
                       <View style={styles.strengthBlock}>
                         <View style={styles.strengthTrack}>
-                          <View style={{ width: `${passStrength.score}%`, height: '100%', backgroundColor: passStrength.color }} />
+                          <View style={[styles.strengthFill, { width: `${passStrength.score}%`, backgroundColor: passStrength.color }]} />
                         </View>
-                        <Text style={{ ...Typography.eyebrow, color: passStrength.color }}>
+                        <Text style={[styles.eyebrow, { color: passStrength.color }]}>
                           Strength: {passStrength.label}
                         </Text>
                       </View>
@@ -248,7 +240,7 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
                           size={14}
                           color={isMatching ? colors.success : colors.danger}
                         />
-                        <Text style={{ ...Typography.eyebrow, color: isMatching ? colors.success : colors.danger }}>
+                        <Text style={[styles.eyebrow, { color: isMatching ? colors.success : colors.danger }]}>
                           {isMatching ? ' Passwords Match' : ' Passwords do not match'}
                         </Text>
                       </View>

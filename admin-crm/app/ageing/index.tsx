@@ -1,9 +1,11 @@
-import { formatDate, formatMoneyAuto, formatNumber } from '../../utils/format';
+import { formatDate, formatMoney, formatMoneyAuto, formatNumber } from '../../utils/format';
 import { DataTable } from '../../components/DataTable';
-import { EmptyState, WorkspaceLoading, WorkspaceError, StatusPill } from '../../components/WorkspacePrimitives';
+import { EmptyState, WorkspaceError, StatusPill } from '../../components/WorkspacePrimitives';
+import { TableSkeleton } from '../../components/TableSkeleton';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
 import React, { useEffect, useState, useCallback, useRef } from 'react';
+import { FilterChip } from '../../components/FilterChip';
 import { View, ScrollView, StyleSheet, RefreshControl, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Typography } from '../../constants/theme';
@@ -186,7 +188,7 @@ export default function AgeingScreen() {
       }
       const outstanding = Number(invoice.outstanding) || 0;
       if (amount > outstanding + 0.005) {
-        showToast(`Allocation for ${invoice.invoiceNo || 'an invoice'} exceeds its outstanding balance (₹${outstanding.toFixed(2)}).`, 'error');
+        showToast(`Allocation for ${invoice.invoiceNo || 'an invoice'} exceeds its outstanding balance (${formatMoney(outstanding)}).`, 'error');
         return;
       }
       payloadAllocations.push({ invoiceId, amount: Math.round(amount * 100) / 100 });
@@ -200,7 +202,7 @@ export default function AgeingScreen() {
     const totalAllocated = payloadAllocations.reduce((sum, allocation) => sum + allocation.amount, 0);
     const paymentAmount = Number(selectedPayment.amount) || 0;
     if (!Number.isFinite(paymentAmount) || paymentAmount <= 0 || totalAllocated > paymentAmount + 0.005) {
-      showToast(`Allocated total (₹${totalAllocated.toFixed(2)}) exceeds payment receipt amount (₹${paymentAmount.toFixed(2)}).`, 'error');
+      showToast(`Allocated total (${formatMoney(totalAllocated)}) exceeds payment receipt amount (${formatMoney(paymentAmount)}).`, 'error');
       return;
     }
 
@@ -223,7 +225,7 @@ export default function AgeingScreen() {
   if (loading && data.customers.length === 0) {
     return (
       <View style={styles.loadingBox}>
-        <WorkspaceLoading />
+        <TableSkeleton rows={6} columns={7} />
         <Text style={styles.calculatingNote}>Calculating Brackets...</Text>
       </View>
     );
@@ -251,19 +253,16 @@ export default function AgeingScreen() {
             { id: 'lastMonth', label: 'Last Month' },
             { id: 'thisQuarter', label: 'This Quarter' },
           ] as { id: DashboardDateRange; label: string }[]).map((option) => (
-            <TouchableOpacity
+            <FilterChip
               key={option.id}
+              label={option.label}
+              selected={dateRange === option.id}
               onPress={() => {
                 if (option.id === dateRange) return;
                 setDateRange(option.id);
               }}
-              accessibilityRole="button"
               accessibilityLabel={`${option.label} receivable invoice date window`}
-              accessibilityState={{ selected: dateRange === option.id }}
-              style={{ minHeight: 44, minWidth: 44, justifyContent: 'center', paddingHorizontal: Spacing.compact, borderWidth: 1, borderColor: dateRange === option.id ? colors.primary : colors.border, backgroundColor: dateRange === option.id ? colors.primary : colors.bg.card, borderRadius: Radius.md }}
-            >
-              <Text style={{ ...Typography.caption, color: dateRange === option.id ? colors.onPrimary : colors.text.primary, fontWeight: '600' }}>{option.label}</Text>
-            </TouchableOpacity>
+            />
           ))}
           <View style={styles.flexFill} />
           <TouchableOpacity
@@ -446,7 +445,7 @@ export default function AgeingScreen() {
                         </TouchableOpacity>
                       </View>
                       <View style={styles.flexOneHalfEnd}>
-                        <Text style={styles.allocatedAmount}>₹{allocatedVal.toFixed(2)}</Text>
+                        <Text style={styles.allocatedAmount}>{formatMoney(allocatedVal)}</Text>
                       </View>
                     </View>
                   );

@@ -2,7 +2,6 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {
   normalizeUnit,
-  parseProductSize,
   calculateFormulationOutput,
   calculateBatchIngredientRequirement
 } = require('../utils/productionFormula');

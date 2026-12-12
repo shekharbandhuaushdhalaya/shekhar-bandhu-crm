@@ -3,7 +3,10 @@ import { Platform, DeviceEventEmitter } from 'react-native';
 import type { ApiClient } from '../client';
 import { API_BASE, createMutationKey, normalizePaginatedArray } from '../core';
 import type {
+  Activity,
   Contact,
+  ContactSummary,
+  Paginated,
   Task,
   DashboardStats,
   Customer,
@@ -15,7 +18,7 @@ import type {
 
 
 // --- Contacts ---
-export async function getContacts(this: ApiClient, search = '', stage = 'all', page?: number, limit?: number): Promise<any> {
+export async function getContacts(this: ApiClient, search = '', stage = 'all', page?: number, limit?: number): Promise<Contact[] | (Paginated<Contact> & { summary: ContactSummary })> {
   const params = new URLSearchParams();
   if (search) params.append('search', search);
   if (stage && stage !== 'all') params.append('stage', stage);
@@ -34,7 +37,14 @@ export async function getContacts(this: ApiClient, search = '', stage = 'all', p
     byStage[stage].dealValue += Number(contact.dealValue || 0);
   });
   const totalPipeline = Object.entries(byStage).reduce((sum, [stage, value]) => sum + (stage !== 'won' && stage !== 'lost' ? value.dealValue : 0), 0);
-  return { data: normalized.items, total: normalized.total, page: normalized.page, limit: normalized.limit, totalPages: normalized.totalPages, summary: { totalLeads: normalized.total, totalPipeline, wonTotal: byStage.won?.dealValue || 0, byStage } };
+  return {
+    data: normalized.items,
+    total: normalized.total,
+    page: normalized.page,
+    limit: normalized.limit,
+    totalPages: normalized.totalPages,
+    summary: { totalLeads: normalized.total, totalPipeline, wonTotal: byStage.won?.dealValue || 0, byStage },
+  };
 }
 
 export async function getContact(this: ApiClient, id: string): Promise<Contact | null> {
@@ -91,7 +101,7 @@ export async function getStats(this: ApiClient): Promise<DashboardStats> {
   return res.json();
 }
 
-export async function getActivities(this: ApiClient): Promise<any[]> {
+export async function getActivities(this: ApiClient): Promise<Activity[]> {
   const res = await this.request(`${API_BASE}/dashboard/activities`);
   return res.json();
 }
@@ -104,7 +114,7 @@ export async function askAiAnalytics(this: ApiClient, prompt: string): Promise<a
 
 
 // --- Customers ---
-export async function getCustomers(this: ApiClient, search = '', mode = 'all', page?: number, limit?: number, segment: 'all' | 'b2c' | 'b2b' | 'doctor' = 'all'): Promise<any> {
+export async function getCustomers(this: ApiClient, search = '', mode = 'all', page?: number, limit?: number, segment: 'all' | 'b2c' | 'b2b' | 'doctor' = 'all'): Promise<Customer[] | Paginated<Customer>> {
   const params = new URLSearchParams();
   if (search) params.append('search', search);
   if (mode && mode !== 'all') params.append('mode', mode);
@@ -138,7 +148,7 @@ export async function deleteCustomer(this: ApiClient, id: string): Promise<boole
 
 
 // --- Vendors ---
-export async function getVendors(this: ApiClient, search = '', page?: number, limit?: number): Promise<any> {
+export async function getVendors(this: ApiClient, search = '', page?: number, limit?: number): Promise<Vendor[] | Paginated<Vendor>> {
   const params = new URLSearchParams();
   if (search) params.append('search', search);
   if (page !== undefined) params.append('page', page.toString());
@@ -191,7 +201,7 @@ export async function verifyGSTIN(this: ApiClient, gstin: string): Promise<{ com
 
 
 // --- Products ---
-export async function getProducts(this: ApiClient, search = '', vendorId: string | number = '', page?: number, limit?: number): Promise<any> {
+export async function getProducts(this: ApiClient, search = '', vendorId: string | number = '', page?: number, limit?: number): Promise<Product[] | Paginated<Product>> {
   let actualVendorId = '';
   let actualPage = page;
   let actualLimit = limit;
@@ -449,7 +459,7 @@ export async function convertQueryToLead(this: ApiClient, id: string): Promise<{
 
 
 // --- E-commerce Orders ---
-export async function getOrders(this: ApiClient, page?: number, limit?: number, customerId?: string, status?: string): Promise<any> {
+export async function getOrders(this: ApiClient, page?: number, limit?: number, customerId?: string, status?: string): Promise<Order[] | Paginated<Order>> {
   const params = new URLSearchParams();
   if (page !== undefined) params.append('page', page.toString());
   if (limit !== undefined) params.append('limit', limit.toString());
@@ -479,7 +489,7 @@ export async function updateOrderDetails(this: ApiClient, id: string, data: { na
 }
 
 // --- Leads ---
-export async function getLeads(this: ApiClient, search = '', stage = 'all', page?: number, limit?: number): Promise<any> {
+export async function getLeads(this: ApiClient, search = '', stage = 'all', page?: number, limit?: number): Promise<Contact[] | Paginated<Contact>> {
   const params = new URLSearchParams();
   if (search) params.append('search', search);
   if (stage && stage !== 'all') params.append('stage', stage);
@@ -617,7 +627,7 @@ export async function deleteDocument(this: ApiClient, type: 'batch' | 'invoice' 
 
 declare module '../client' {
   interface ApiClient {
-    getContacts(search?: string, stage?: string, page?: number, limit?: number): Promise<any>;
+    getContacts(search?: string, stage?: string, page?: number, limit?: number): Promise<Contact[] | (Paginated<Contact> & { summary: ContactSummary })>;
     getContact(id: string): Promise<Contact | null>;
     createContact(data: Partial<Contact>): Promise<Contact>;
     updateContactStage(id: string, stage: string): Promise<Contact>;
@@ -628,14 +638,14 @@ declare module '../client' {
     toggleTask(id: string): Promise<Task>;
     deleteTask(id: string): Promise<boolean>;
     getStats(): Promise<DashboardStats>;
-    getActivities(): Promise<any[]>;
+    getActivities(): Promise<Activity[]>;
     askAiAnalytics(prompt: string): Promise<any>;
-    getCustomers(search?: string, mode?: string, page?: number, limit?: number, segment?: 'all' | 'b2c' | 'b2b' | 'doctor'): Promise<any>;
+    getCustomers(search?: string, mode?: string, page?: number, limit?: number, segment?: 'all' | 'b2c' | 'b2b' | 'doctor'): Promise<Customer[] | Paginated<Customer>>;
     getCustomer(id: string): Promise<Customer | null>;
     createCustomer(data: Partial<Customer>): Promise<Customer>;
     updateCustomer(id: string, data: Partial<Customer>): Promise<Customer>;
     deleteCustomer(id: string): Promise<boolean>;
-    getVendors(search?: string, page?: number, limit?: number): Promise<any>;
+    getVendors(search?: string, page?: number, limit?: number): Promise<Vendor[] | Paginated<Vendor>>;
     getVendor(id: string): Promise<Vendor | null>;
     createVendor(data: Partial<Vendor>): Promise<Vendor>;
     updateVendor(id: string, data: Partial<Vendor>): Promise<Vendor>;
@@ -643,7 +653,7 @@ declare module '../client' {
     getVendorActivityTimeline(vendorId: string): Promise<{ events: Array<{ id: string; type: string; date: string; reference: string; detail: string; amount: number | null }>; counts: Record<string, number> }>;
     getSupplierScorecard(id: string): Promise<any>;
     verifyGSTIN(gstin: string): Promise<{ companyName: string; billingAddress: string; state: string; placeOfSupply: string }>;
-    getProducts(search?: string, vendorId?: string | number, page?: number, limit?: number): Promise<any>;
+    getProducts(search?: string, vendorId?: string | number, page?: number, limit?: number): Promise<Product[] | Paginated<Product>>;
     getProduct(id: string): Promise<Product | null>;
     createProduct(data: Partial<Product>): Promise<Product>;
     updateProduct(id: string, data: Partial<Product>): Promise<Product>;
@@ -661,10 +671,10 @@ declare module '../client' {
     getQueries(page?: number, limit?: number, search?: string, status?: string): Promise<ProductQuery[] | { items: ProductQuery[]; total: number; page: number; limit: number; totalPages: number; statusCounts: Record<string, number> }>;
     updateQueryStatus(id: string, status: string): Promise<ProductQuery>;
     convertQueryToLead(id: string): Promise<{ message: string; lead: Contact; query: ProductQuery }>;
-    getOrders(page?: number, limit?: number, customerId?: string, status?: string): Promise<any>;
+    getOrders(page?: number, limit?: number, customerId?: string, status?: string): Promise<Order[] | Paginated<Order>>;
     updateOrderStatus(id: string, status: 'pending' | 'processing' | 'shipped' | 'delivered'): Promise<Order>;
     updateOrderDetails(id: string, data: { name?: string; email?: string; phone?: string; shippingAddress?: string; status?: string; totalAmount?: number }): Promise<Order>;
-    getLeads(search?: string, stage?: string, page?: number, limit?: number): Promise<any>;
+    getLeads(search?: string, stage?: string, page?: number, limit?: number): Promise<Contact[] | Paginated<Contact>>;
     uploadFile(fileUri: string, filename?: string): Promise<{ name: string, url: string }>;
     addDocument(type: 'batch' | 'invoice' | 'challan', id: string, doc: { name: string, url: string }): Promise<any>;
     deleteDocument(type: 'batch' | 'invoice' | 'challan', id: string, url: string): Promise<any>;

@@ -1,5 +1,4 @@
 const Payment = require('../models/Payment');
-const Invoice = require('../models/Invoice');
 
 describe('Payment Allocation & Receivables Ageing Logic', () => {
   it('instantiates Payment with bill-wise allocations', () => {

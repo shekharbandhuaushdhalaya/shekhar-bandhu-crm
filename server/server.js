@@ -133,7 +133,7 @@ io.use(async (socket, next) => {
     socket.user = { ...user, firmRole: membership.role };
     socket.firmId = String(user.firmId);
     return next();
-  } catch (_) {
+  } catch {
     return next(new Error('Unauthorized: Invalid or expired token'));
   }
 });
@@ -452,7 +452,7 @@ async function runStartupMigrations() {
     const Product = require('./models/Product');
     await Product.collection.dropIndex('productType_1_size_1_colour_1_shape_1_weight_1');
     console.log('✅ Dropped unique product characteristics index');
-  } catch (_) {
+  } catch {
     // intentionally ignored — index may not exist
   }
 
@@ -464,21 +464,21 @@ async function runStartupMigrations() {
     const InventoryEntry = require('./models/InventoryEntry');
     await InventoryEntry.collection.dropIndex('warehouseId_1_productId_1_packing_1');
     console.log('✅ Dropped old inventory index — new vendorId-aware index will be created');
-  } catch (_) {
+  } catch {
     // intentionally ignored — index may not exist
   }
   try {
     const InventoryEntry = require('./models/InventoryEntry');
     await InventoryEntry.collection.dropIndex('warehouseId_1_productId_1_vendorId_1_packing_1');
     console.log('✅ Dropped 4-field inventory index — new batchNo-aware index will be created');
-  } catch (_) {
+  } catch {
     // intentionally ignored — index may not exist
   }
   try {
     const Payment = require('./models/Payment');
     await Payment.collection.dropIndex('paymentNo_1');
     console.log('✅ Dropped old paymentNo index from payments collection');
-  } catch (_) {
+  } catch {
     // intentionally ignored — index may not exist
   }
   await require('./models/InventoryEntry').syncIndexes();

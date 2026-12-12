@@ -1,4 +1,4 @@
-import { formatDate, formatNumber } from '../../../utils/format';
+import { formatDate, formatMoney, formatNumber } from '../../../utils/format';
 import { AppModal } from '../../../components/AppModal';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { AppText as Text } from '../../../components/AppText';
@@ -110,11 +110,11 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
                       Base: ₹{formatNumber(invoice.baseAmount) || '0'} | Rate: {invoice.gstRate || 0}%
                     </Text>
                     {invoice.igst && invoice.igst > 0 ? (
-                      <Text style={{ ...Typography.caption, color: colors.text.secondary }}>
+                      <Text style={styles.captionSecondary}>
                         IGST: ₹{formatNumber(invoice.igst)} (Inter-state)
                       </Text>
                     ) : (
-                      <Text style={{ ...Typography.caption, color: colors.text.secondary }}>
+                      <Text style={styles.captionSecondary}>
                         CGST: ₹{formatNumber((invoice.cgst || 0))} | SGST: ₹{formatNumber((invoice.sgst || 0))} (Intra-state)
                       </Text>
                     )}
@@ -174,21 +174,21 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
               const sub = it.qty * rate * packing;
               return (
                 <View key={idx} style={[styles.itemRowDetail, idx < (invoice.items || []).length - 1 && styles.itemRowBorder]}>
-                  <View style={{ flex: 2 }}>
+                  <View style={styles.flex2}>
                     <Text style={styles.itemNameText}>{it.name}</Text>
                     <Text style={styles.itemSubTextDetail}>
-                      {it.hsnCode ? `HSN: ${it.hsnCode} | ` : ''}Rate: ₹{rate.toFixed(2)}/pc | Qty: {it.qty} boxes {it.packing !== undefined && it.packing > 1 ? `(${it.packing} pcs/box)` : ''}
+                      {it.hsnCode ? `HSN: ${it.hsnCode} | ` : ''}Rate: {formatMoney(rate)}/pc | Qty: {it.qty} boxes {it.packing !== undefined && it.packing > 1 ? `(${it.packing} pcs/box)` : ''}
                     </Text>
                     {(it as any).batchNo ? (
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, marginTop: 3 }}>
+                      <View style={styles.rowCenterGapXsMarginTop3}>
                         <Ionicons name="barcode-outline" size={11} color={colors.primary} />
-                        <Text style={{ ...Typography.eyebrow, color: colors.primary }}>
+                        <Text style={styles.eyebrowColorPrimary}>
                           Batch: {(it as any).batchNo}
                         </Text>
                       </View>
                     ) : null}
                   </View>
-                  <View style={{ flex: 1, alignItems: 'flex-end', justifyContent: 'center' }}>
+                  <View style={styles.fillEndCenter}>
                     <Text style={styles.itemQtyText}>₹{formatNumber(sub, { minDecimals: 2, maxDecimals: 2 })}</Text>
                   </View>
                 </View>
@@ -196,8 +196,8 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
             })}
 
             {invoice.mode === 'pakka' && ((invoice.cgst || 0) > 0 || (invoice.sgst || 0) > 0 || (invoice.igst || 0) > 0) ? (
-              <View style={{ borderTopWidth: 2, borderTopColor: colors.border, paddingTop: Spacing.snug, marginTop: Spacing.xs, gap: Spacing.tight, paddingBottom: Spacing.snug }}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+              <View style={styles.totalsDivider}>
+                <View style={styles.rowBetween}>
                   <Text style={[styles.itemNameText, { ...Typography.bodySm, color: colors.text.secondary }]}>Base Amount</Text>
                   <Text style={[styles.itemQtyText, { ...Typography.bodySm, color: colors.text.secondary }]}>
                     ₹{formatNumber((invoice.baseAmount || 0), { minDecimals: 2, maxDecimals: 2 })}
@@ -205,13 +205,13 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
                 </View>
                 {(invoice.cgst || 0) > 0 || (invoice.sgst || 0) > 0 ? (
                   <>
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                    <View style={styles.rowBetween}>
                       <Text style={[styles.itemNameText, { ...Typography.caption, color: colors.text.muted }]}>CGST</Text>
                       <Text style={[styles.itemQtyText, { ...Typography.caption, color: colors.text.muted }]}>
                         ₹{formatNumber((invoice.cgst || 0), { minDecimals: 2, maxDecimals: 2 })}
                       </Text>
                     </View>
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                    <View style={styles.rowBetween}>
                       <Text style={[styles.itemNameText, { ...Typography.caption, color: colors.text.muted }]}>SGST</Text>
                       <Text style={[styles.itemQtyText, { ...Typography.caption, color: colors.text.muted }]}>
                         ₹{formatNumber((invoice.sgst || 0), { minDecimals: 2, maxDecimals: 2 })}
@@ -219,14 +219,14 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
                     </View>
                   </>
                 ) : (
-                  <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                  <View style={styles.rowBetween}>
                     <Text style={[styles.itemNameText, { ...Typography.caption, color: colors.text.muted }]}>IGST</Text>
                     <Text style={[styles.itemQtyText, { ...Typography.caption, color: colors.text.muted }]}>
                       ₹{formatNumber((invoice.igst || 0), { minDecimals: 2, maxDecimals: 2 })}
                     </Text>
                   </View>
                 )}
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.sm, marginTop: Spacing.xs }}>
+                <View style={styles.totalsRow}>
                   <Text style={[styles.itemNameText, { ...Typography.body, fontWeight: '600' }]}>Nett Total</Text>
                   <Text style={[styles.itemQtyText, { ...Typography.h3, color: colors.success }]}>
                     ₹{formatNumber((invoice.amount || 0), { minDecimals: 2, maxDecimals: 2 })}

@@ -3,8 +3,8 @@ import { PressableOpacity as TouchableOpacity } from './PressableOpacity';
 import { AppText as Text } from './AppText';
 import React, { useCallback, memo } from 'react';
 import { View, StyleSheet, FlatList, ScrollView, RefreshControl, ViewStyle, TextStyle, DimensionValue, useWindowDimensions } from 'react-native';
-import { useTheme } from '../utils/themeContext';
-import { Radius, Spacing, Typography } from '../constants/theme';
+import { useTheme, useStyles } from '../utils/themeContext';
+import { NumericText, Radius, Spacing, Typography, LightColors } from '../constants/theme';
 import { TableSkeleton } from './TableSkeleton';
 import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
 
@@ -74,6 +74,7 @@ function DataTableInner<T>({
   onEmptyStateAction,
 }: DataTableProps<T>) {
   const { colors } = useTheme();
+  const styles = useStyles(createStyles);
   const { width } = useWindowDimensions();
   const handleLoadMore = useInfiniteScrollTrigger(onLoadMore, isLoadingMore || isLoading, hasMore);
   const isMobile = width < 768;
@@ -90,9 +91,9 @@ function DataTableInner<T>({
   const renderHeader = useCallback(() => {
     if (useCardLayout) return null;
     return renderTableHeader ? (
-    <View style={{ backgroundColor: colors.bg.primary, borderBottomWidth: 1, borderBottomColor: colors.border }}>{renderTableHeader()}</View>
+    <View style={styles.customHeader}>{renderTableHeader()}</View>
   ) : (
-    <View style={[styles.headerRow, { backgroundColor: colors.bg.primary, borderBottomColor: colors.border }, headerStyle]}>
+    <View style={[styles.headerRow, headerStyle]}>
       {visibleColumns.map((col) => (
         <View
           key={col.key}
@@ -109,7 +110,7 @@ function DataTableInner<T>({
       ))}
     </View>
   );
-  }, [visibleColumns, colors, headerStyle, headerTextStyle, renderTableHeader, useCardLayout]);
+  }, [visibleColumns, colors, styles, headerStyle, headerTextStyle, renderTableHeader, useCardLayout]);
 
   const renderRow = useCallback(({ item, index }: { item: T; index: number }) => {
     if (renderTableRow && !useCardLayout) {
@@ -145,17 +146,17 @@ function DataTableInner<T>({
       }
 
       const cardContent = (
-        <View style={{ padding: 12, gap: 10 }}>
+        <View style={styles.cardBody}>
           {visibleColumns.map((col) => {
             const val = col.render ? col.render(item) : (
-              <Text style={{ ...Typography.bodySm, color: colors.text.primary, textAlign: 'right' }}>
+              <Text style={[styles.cardValue, col.align === 'right' ? NumericText : null]}>
                 {String((item as any)[col.key] ?? '')}
               </Text>
             );
             return (
-              <View key={`${keyExtractor(item, index)}-${col.key}`} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
-                <Text style={{ ...Typography.caption, color: col.title ? colors.text.muted : 'transparent', fontWeight: '600', flexShrink: 1 }}>{col.title || ' '}</Text>
-                <View style={{ flex: 2, alignItems: 'flex-end' }}>
+              <View key={`${keyExtractor(item, index)}-${col.key}`} style={styles.cardField}>
+                <Text style={col.title ? styles.cardLabel : styles.cardLabelHidden}>{col.title || ' '}</Text>
+                <View style={styles.cardValueCell}>
                   {val}
                 </View>
               </View>
@@ -202,7 +203,7 @@ function DataTableInner<T>({
             {col.render ? (
               col.render(item)
             ) : (
-              <Text style={{ ...Typography.bodySm, color: colors.text.primary }} numberOfLines={1}>
+              <Text style={{ ...Typography.bodySm, color: colors.text.primary, ...(col.align === 'right' ? NumericText : null) }} numberOfLines={1}>
                 {String((item as any)[col.key] ?? '')}
               </Text>
             )}
@@ -234,16 +235,16 @@ function DataTableInner<T>({
         {rowContent}
       </View>
     );
-  }, [visibleColumns, colors, keyExtractor, rowStyle, renderTableRow, onRowPress, useCardLayout]);
+  }, [visibleColumns, colors, styles, keyExtractor, rowStyle, renderTableRow, onRowPress, useCardLayout, renderMobileCard]);
 
   const renderFooter = useCallback(() => {
     if (!isLoadingMore) return null;
     return (
-      <View style={{ padding: 20, alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>Loading more...</Text>
+      <View style={styles.footer}>
+        <Text style={styles.footerText}>Loading more...</Text>
       </View>
     );
-  }, [isLoadingMore, colors]);
+  }, [isLoadingMore, styles]);
 
   if (isLoading && !isRefreshing) {
     return <TableSkeleton columns={visibleColumns.length} rows={8} />;
@@ -278,8 +279,8 @@ function DataTableInner<T>({
       containerStyle
     ]}>
       {useCardLayout ? listComponent : (
-        <ScrollView horizontal showsHorizontalScrollIndicator={true} style={{ flex: 1 }} contentContainerStyle={{ minWidth: '100%' }}>
-          <View style={{ minWidth, flex: 1 }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={true} style={styles.scroll} contentContainerStyle={styles.scrollContent}>
+          <View style={[styles.minWidthFill, { minWidth }]}>
             {listComponent}
           </View>
         </ScrollView>
@@ -291,7 +292,7 @@ function DataTableInner<T>({
 // Wrap with React.memo to prevent unnecessary re-renders when parent state changes
 export const DataTable = memo(DataTableInner) as typeof DataTableInner;
 
-const styles = StyleSheet.create({
+const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   container: {
     flex: 1,
     borderRadius: Radius.lg,
@@ -299,17 +300,20 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
     overflow: 'hidden' as const,
   },
+  customHeader: { backgroundColor: colors.bg.primary, borderBottomWidth: 1, borderBottomColor: colors.border },
   headerRow: {
     flexDirection: 'row',
-    paddingVertical: 9,
+    paddingVertical: Spacing.sm,
     paddingHorizontal: Spacing.md,
     borderBottomWidth: 1,
+    backgroundColor: colors.bg.primary,
+    borderBottomColor: colors.border,
   },
   headerText: { ...Typography.caption },
   row: {
     flexDirection: 'row',
     minHeight: 44,
-    paddingVertical: 10,
+    paddingVertical: Spacing.snug,
     paddingHorizontal: Spacing.md,
     borderBottomWidth: 1,
   },
@@ -317,12 +321,23 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.sm,
     justifyContent: 'center',
   },
+  cardBody: { padding: Spacing.compact, gap: Spacing.snug },
+  cardValue: { ...Typography.bodySm, color: colors.text.primary, textAlign: 'right' },
+  cardField: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.compact },
+  cardLabel: { ...Typography.caption, color: colors.text.muted, fontWeight: '600', flexShrink: 1 },
+  cardLabelHidden: { ...Typography.caption, color: 'transparent', fontWeight: '600', flexShrink: 1 },
+  cardValueCell: { flex: 2, alignItems: 'flex-end' },
+  footer: { padding: Spacing.comfortable, alignItems: 'center', justifyContent: 'center' },
+  footerText: { ...Typography.bodySm, color: colors.text.secondary },
+  scroll: { flex: 1 },
+  scrollContent: { minWidth: '100%' },
+  minWidthFill: { flex: 1 },
   paginationContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: Spacing.md,
-    paddingVertical: 10,
+    paddingVertical: Spacing.snug,
     borderTopWidth: 1,
   },
   pageBtn: {
@@ -330,9 +345,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.xs,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingHorizontal: Spacing.compact,
+    paddingVertical: Spacing.tight,
     borderRadius: Radius.sm,
     borderWidth: 1,
-  }
+  },
 });

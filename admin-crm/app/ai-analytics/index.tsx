@@ -140,7 +140,7 @@ export default function AiAnalyticsPage() {
   return (
     <View style={styles.container}>
       {/* Governed definitions keep business terms and assumptions visible beside AI answers. */}
-      <View style={{ paddingHorizontal: Spacing.lg, paddingTop: Spacing.md }}>
+      <View style={styles.paddingHorizontalLgPaddingTopMd}>
         <TouchableOpacity
           style={styles.metricDictionaryToggle}
           onPress={() => setShowMetricDictionary(value => !value)}
@@ -171,30 +171,30 @@ export default function AiAnalyticsPage() {
       </View>
 
       {canViewForecastBacktest ? (
-        <View style={{ marginHorizontal: Spacing.lg, marginTop: Spacing.md, padding: Spacing.md, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, backgroundColor: colors.bg.card }}>
-          <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>Demand forecast backtest</Text>
-          <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 3 }}>Three rolling, held-out completed months; historical forecasts are compared with actual sales in boxes.</Text>
+        <View style={styles.summaryCard}>
+          <Text style={styles.bodySmPrimaryStrong}>Demand forecast backtest</Text>
+          <Text style={styles.captionColorMutedMarginTop3}>Three rolling, held-out completed months; historical forecasts are compared with actual sales in boxes.</Text>
           {forecastBacktestLoading ? (
-            <ActivityIndicator style={{ marginTop: Spacing.sm, alignSelf: 'flex-start' }} color={colors.primary} />
+            <ActivityIndicator style={styles.marginTopSmAlignSelfFlexstart} color={colors.primary} />
           ) : forecastBacktestError ? (
-            <Text style={{ ...Typography.caption, color: colors.warning, marginTop: Spacing.sm }}>{forecastBacktestError}</Text>
+            <Text style={styles.captionColorWarningMarginTopSm}>{forecastBacktestError}</Text>
           ) : forecastBacktest?.metrics ? (
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md, marginTop: Spacing.sm }}>
-              <View><Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>MAE</Text><Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>{forecastBacktest.metrics.maeBoxes ?? '—'} boxes</Text></View>
-              <View><Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>WAPE</Text><Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>{forecastBacktest.metrics.wapePercent == null ? '—' : `${forecastBacktest.metrics.wapePercent}%`}</Text></View>
-              <View><Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>MAPE</Text><Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>{forecastBacktest.metrics.mapePercent == null ? '—' : `${forecastBacktest.metrics.mapePercent}%`}</Text></View>
-              <View><Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Samples</Text><Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>{forecastBacktest.metrics.evaluatedProductMonths}</Text></View>
+            <View style={styles.rowFlexWrapWrapGapMdMarginTopSm}>
+              <View><Text style={styles.eyebrowMuted}>MAE</Text><Text style={styles.bodySmPrimaryStrong}>{forecastBacktest.metrics.maeBoxes ?? '—'} boxes</Text></View>
+              <View><Text style={styles.eyebrowMuted}>WAPE</Text><Text style={styles.bodySmPrimaryStrong}>{forecastBacktest.metrics.wapePercent == null ? '—' : `${forecastBacktest.metrics.wapePercent}%`}</Text></View>
+              <View><Text style={styles.eyebrowMuted}>MAPE</Text><Text style={styles.bodySmPrimaryStrong}>{forecastBacktest.metrics.mapePercent == null ? '—' : `${forecastBacktest.metrics.mapePercent}%`}</Text></View>
+              <View><Text style={styles.eyebrowMuted}>Samples</Text><Text style={styles.bodySmPrimaryStrong}>{forecastBacktest.metrics.evaluatedProductMonths}</Text></View>
             </View>
           ) : (
-            <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: Spacing.sm }}>No eligible historical product-months are available yet.</Text>
+            <Text style={styles.captionColorMutedMarginTopSm}>No eligible historical product-months are available yet.</Text>
           )}
-          {forecastBacktest?.evaluationMonths?.length ? <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs }}>Evaluation months: {forecastBacktest.evaluationMonths.join(', ')}. Zero-actual months are excluded from MAPE.</Text> : null}
+          {forecastBacktest?.evaluationMonths?.length ? <Text style={styles.captionMutedTopXs}>Evaluation months: {forecastBacktest.evaluationMonths.join(', ')}. Zero-actual months are excluded from MAPE.</Text> : null}
         </View>
       ) : null}
 
       {/* Suggested Quick Prompt Chips */}
-      <View style={{ paddingHorizontal: Spacing.lg, paddingTop: Spacing.md, marginBottom: Spacing.xs }}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ gap: Spacing.sm }}>
+      <View style={styles.paddingHorizontalLgPaddingTopMdMarginBottomXs}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.noShrink} contentContainerStyle={{ gap: Spacing.sm }}>
           {SUGGESTED_PROMPTS.map((sp, idx) => (
             <TouchableOpacity key={idx} style={styles.promptChip} onPress={() => handleAsk(sp)} disabled={loading}>
               <Text style={styles.promptChipText}>{sp}</Text>
@@ -204,7 +204,7 @@ export default function AiAnalyticsPage() {
       </View>
 
       {/* Conversational Message Feed */}
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: Spacing.lg, gap: Spacing.md }}>
+      <ScrollView style={styles.flexFill} contentContainerStyle={{ padding: Spacing.lg, gap: Spacing.md }}>
         {messages.map((msg, idx) => (
           <View
             key={idx}
@@ -213,7 +213,7 @@ export default function AiAnalyticsPage() {
               msg.sender === 'user' ? styles.userBubble : styles.aiBubble
             ]}
           >
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, marginBottom: Spacing.xs }}>
+            <View style={styles.rowCenterGapTightMarginBottomXs}>
               <Ionicons
                 name={msg.sender === 'user' ? 'person-circle-outline' : 'sparkles'}
                 size={16}
@@ -244,7 +244,7 @@ export default function AiAnalyticsPage() {
         {loading && (
           <View style={[styles.msgBubble, styles.aiBubble, { flexDirection: 'row', alignItems: 'center', gap: Spacing.snug }]}>
             <ActivityIndicator size="small" color={colors.primary} />
-            <Text style={{ ...Typography.bodySm, color: colors.text.muted, fontStyle: 'italic' }}>
+            <Text style={styles.bodySmColorMutedFontStyleItalic}>
               बिक्री, जीएसटी एवं डेटाबेस का विश्लेषण किया जा रहा है...
             </Text>
           </View>
@@ -327,5 +327,20 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   bottomBar: { padding: Spacing.md, backgroundColor: colors.bg.card, borderTopWidth: 1, borderTopColor: colors.border, flexDirection: 'row', alignItems: 'center', gap: Spacing.snug },
   bottomInput: { ...Typography.body, flex: 1, height: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.airy, backgroundColor: colors.bg.primary, color: colors.text.primary },
-  sendBtn: { width: 44, height: 44, borderRadius: Radius.md, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }
+  sendBtn: { width: 44, height: 44, borderRadius: Radius.md, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  paddingHorizontalLgPaddingTopMd: { paddingHorizontal: Spacing.lg, paddingTop: Spacing.md },
+  summaryCard: { marginHorizontal: Spacing.lg, marginTop: Spacing.md, padding: Spacing.md, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, backgroundColor: colors.bg.card },
+  bodySmPrimaryStrong: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
+  captionColorMutedMarginTop3: { ...Typography.caption, color: colors.text.muted, marginTop: 3 },
+  marginTopSmAlignSelfFlexstart: { marginTop: Spacing.sm, alignSelf: 'flex-start' },
+  captionColorWarningMarginTopSm: { ...Typography.caption, color: colors.warning, marginTop: Spacing.sm },
+  rowFlexWrapWrapGapMdMarginTopSm: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md, marginTop: Spacing.sm },
+  eyebrowMuted: { ...Typography.eyebrow, color: colors.text.muted },
+  captionColorMutedMarginTopSm: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.sm },
+  captionMutedTopXs: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
+  paddingHorizontalLgPaddingTopMdMarginBottomXs: { paddingHorizontal: Spacing.lg, paddingTop: Spacing.md, marginBottom: Spacing.xs },
+  noShrink: { flexGrow: 0, flexShrink: 0 },
+  flexFill: { flex: 1 },
+  rowCenterGapTightMarginBottomXs: { flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, marginBottom: Spacing.xs },
+  bodySmColorMutedFontStyleItalic: { ...Typography.bodySm, color: colors.text.muted, fontStyle: 'italic' }
 });

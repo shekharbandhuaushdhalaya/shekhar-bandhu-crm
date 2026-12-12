@@ -137,8 +137,8 @@ export default function AddWarehouseModal({ visible, onClose, onSaved, warehouse
         { label: loading ? 'Saving...' : 'Save', variant: 'primary' as const, onPress: handleSave, loading },
       ]}
     >
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
-            <ScrollView style={{ maxHeight: 400, marginVertical: Spacing.sm }} showsVerticalScrollIndicator={true}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.flexFill3}>
+            <ScrollView style={styles.maxHeight400MarginVerticalSm} showsVerticalScrollIndicator={true}>
               {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
               <View style={styles.formGroup}>

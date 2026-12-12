@@ -9,7 +9,6 @@ const { withTransaction } = require('../../utils/withTransaction');
 const { suggestBankStatementMatches, evaluateBankPaymentMatch } = require('../../services/bankReconciliationService');
 const { sendInternalError } = require('../../utils/sendInternalError');
 
-const numeric = z.union([z.number(), z.string()]);
 const bankSchemas = {
   match: z.object({ paymentId: z.string().optional(), reviewNotes: z.string().optional() }).passthrough().default({}),
   review: z.object({ decision: z.string().optional(), reviewNotes: z.string().optional() }).passthrough().default({}),

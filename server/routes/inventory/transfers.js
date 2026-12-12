@@ -246,7 +246,7 @@ router.patch('/:id/ship', authorize('inventory:edit'), idempotency, async (req, 
           { $set: { status: 'pending' } }
         );
       }
-    } catch (recoveryError) {
+    } catch {
       // Keep "shipping" as a visible recovery lock if authoritative state
       // cannot be determined. A retry must not duplicate physical movement.
     }
@@ -335,7 +335,7 @@ router.patch('/:id/cancel', authorize('inventory:edit'), idempotency, async (req
             { $set: { status: 'in_transit' } }
           );
         }
-      } catch (recoveryError) {
+      } catch {
         // Retain "cancelling" when the Challan state cannot be read safely.
       }
       throw error;

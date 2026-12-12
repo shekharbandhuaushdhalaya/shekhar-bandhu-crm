@@ -84,7 +84,7 @@ describe('stocktake lifecycle validation', () => {
 
   test('stocktake list filters reject Mongo operators and paginate with a bounded limit', () => {
     const route = fs.readFileSync(path.join(__dirname, '../routes/inventory/stocktakes.js'), 'utf8');
-    const listHandler = route.slice(route.indexOf("router.get('/',"), route.indexOf("// POST /api/stocktakes"));
+    const listHandler = route.slice(route.indexOf('router.get(\'/\','), route.indexOf('// POST /api/stocktakes'));
     expect(listHandler).toContain("const allowedQueryKeys = new Set(['warehouseId', 'status', 'page', 'limit'])");
     expect(listHandler).toContain("code: 'INVALID_STOCKTAKE_FILTER'");
     expect(listHandler).toContain("code: 'INVALID_STOCKTAKE_WAREHOUSE_FILTER'");

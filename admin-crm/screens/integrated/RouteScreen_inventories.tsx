@@ -27,6 +27,7 @@ import TransfersTab from '../../features/inventories/components/TransfersTab';
 import WarehousesTab from '../../features/inventories/components/WarehousesTab';
 import LedgerTab from '../../features/inventories/components/LedgerTab';
 import InventoryModals from '../../features/inventories/components/InventoryModals';
+import { unwrapList } from '../../utils/api/core';
 
 // MAIN INVENTORIES SCREEN COMPONENT
 export default function InventoriesScreen() {
@@ -150,8 +151,8 @@ export default function InventoriesScreen() {
       ]);
       if (requestId !== loadRequestRef.current) return;
       setWarehouses(ws);
-      setProducts(prods);
-      setVendors(vends);
+      setProducts(unwrapList(prods));
+      setVendors(unwrapList(vends));
       if (dead) {
         setDeadStockItems(dead.items || []);
         setDeadStockPage(dead.page || 1);

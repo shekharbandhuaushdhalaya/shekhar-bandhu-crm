@@ -9,7 +9,7 @@ import { AppModal } from '../../../components/AppModal';
 import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from '../../../components/WorkspacePrimitives';
 import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
-import { formatDate, formatNumber } from '../../../utils/format';
+import { formatCoordinate, formatDate, formatNumber } from '../../../utils/format';
 import { MrVisit, Doctor, Product } from '../../../utils/api';
 interface Props {
   activityErrors: Partial<Record<'portfolio' | 'attendance' | 'visits' | 'expenses' | 'dashboard' | 'hierarchy', string>>;
@@ -214,7 +214,7 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
               />
               <Text style={styles.onPrimaryStrong}>
                 {(visitForm.latitude && visitForm.longitude)
-                  ? `GPS logged: ${visitForm.latitude.toFixed(4)}, ${visitForm.longitude.toFixed(4)}`
+                  ? `GPS logged: ${formatCoordinate(visitForm.latitude)}, ${formatCoordinate(visitForm.longitude)}`
                   : 'Log GPS clinic location *'}
               </Text>
             </TouchableOpacity>
@@ -284,7 +284,7 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
             <View style={styles.samplePickerRow}>
               {Platform.OS === 'web' ? (
                 <select
-                  style={{ ...Typography.bodySm, flex: 1, minWidth: 180, height: 38, borderRadius: Radius.md, borderColor: colors.border, borderWidth: 1, backgroundColor: colors.bg.card, color: colors.text.primary, paddingLeft: Spacing.snug, outline: 'none' }}
+                  style={styles.sampleSelectField}
                   value={sampleProdId}
                   onChange={(e) => setSampleProdId(e.target.value)}
                 >

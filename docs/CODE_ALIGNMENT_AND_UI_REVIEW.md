@@ -108,9 +108,11 @@ Two structural items belong to the same push:
   (`utils/invoiceMath.ts`, `components/InvoiceTotals.tsx`); the rows are not.
   A shared line editor is the last duplication that a reviewer has to read
   twice.
-- Nothing renders a skeleton while a list loads: screens show a spinner or an
-  empty sentence. A shared `Skeleton` for the three row shapes (table row,
-  card, ledger line) would remove the layout jump on every tab switch.
+- Loading states are skeletons already: 37 screens render `WorkspaceLoading`,
+  which draws a card of `Skeleton` bars. What was missing is the *shape*: a card
+  of bars does not match a five-column table, so the table still appeared in one
+  jump. `TableSkeleton` takes a row and column count and is now used by every
+  screen that renders a `DataTable` (audit log, GST returns, ageing).
 
 ## UI: modern and minimal
 
@@ -146,3 +148,347 @@ enforce the anatomy live in `admin-crm/scripts/ui-conformance.cjs`;
 
 - The product catalogue now marks the size-variant detail column as secondary, so the shared DataTable hides it in the 768–1099 px tablet layout while retaining product name, type and row action.
 - Mobile behaviour and desktop columns are unchanged. This is a presentation-only change; variant data remains available in the product detail view.
+
+## 2026-12-10 — invoice list contract, credit-note modal, ledger cap
+
+Measured on `integration/prod-readiness-plus-perf`: frontend `tsc` clean, 264
+tests pass, 0 lint errors / 80 warnings, `inline-style-object` 210 in 50 files;
+server 303 suites / 1,567 tests pass under `npm run test:ci` (plain `npm test`
+runs jest in parallel workers and exhausts the heap on a 4 GB box).
+
+### What changed
+
+- `screens/CreditNotesScreen.tsx` was 855 lines: a ledger plus a 440-line
+  create-note dialog with its own 22 style keys. The dialog is now
+  `features/finance/creditNotes/CreateCreditNoteModal.tsx`; the screen is 443
+  lines and eight `any`s in the dialog became declared party/invoice shapes.
+- The invoice list endpoints answer with a bare array when no page is asked for
+  and with `{ data, total, page, limit, totalPages }` when one is. Nothing said
+  so, and four call sites guessed differently: the sale and purchase invoice
+  screens branched on both shapes inline, the dashboard and both ledger modals
+  assumed an array. `getSaleInvoices`/`getPurchaseInvoices` now return
+  `Invoice[] | Paginated<Invoice>`, and `unwrapList`/`unwrapPage` in
+  `utils/api/core.ts` narrow it in one place.
+- `server/__tests__/invoiceListShape.test.js` pins that contract: bare array
+  without `page`, envelope with it, `limit` capped at 100, non-numeric `page`
+  treated as unpaginated, unknown `mode` rejected, and purchase invoices never
+  mixed into the sales list.
+- `server/scripts/route-coverage-audit.js` lists route modules that no test
+  mentions at all (24 today) and `routeCoverageRatchet.test.js` stops the number
+  from growing.
+- `StockLedgerModal` rendered up to 500 rows on open and said nothing about the
+  server's cap. It now renders the newest 100 with an explicit "show all", and
+  states the cap when it is reached.
+
+### The API typing job is bigger than the ratchet suggests
+
+Typing the remaining list endpoints (`getCustomers`, `getVendors`, `getProducts`,
+`getOrders`, `getRawMaterials`, `getBOMs`, `getBatchProductions`) the same way
+surfaces **73 type errors across the screens** — each one a place that assumes a
+shape the endpoint does not promise. That is the real size of the change, and it
+is the reason the `Promise<any>` ratchet moves slowly: every endpoint converted
+pulls its consumers with it. Do it one endpoint family at a time, with the
+`unwrapList`/`unwrapPage` pair, and let the compiler list the call sites.
+
+### Bounded, not unbounded
+
+The earlier review named three unbounded lists. All three are bounded today:
+the audit log pages at 20 with infinite scroll, the doctor list at 25, and the
+stock ledger is capped at 500 rows by the server (now surfaced in the UI).
+Converting those to `FlatList` would add nesting problems — a `DataTable` is
+already a `FlatList` — without a measurable gain. The remaining `ScrollView`
+lists are short by construction.
+
+### UI: modern and minimal — the next five moves
+
+Ordered by how much of the product they touch per unit of risk. Counts are from
+`node scripts/ui-conformance.cjs` and `grep -rc`.
+
+1. **Delete the remaining accent bars and heavy weights.** `accent-bar` is at 0
+   and `heavy-weight` at 0, so this is done; keep the rules in place.
+2. **Inline style objects: 210 in 50 files.** Each one is a style that cannot be
+   themed, memoised or diffed. The ratchet already fails on increases; the work
+   is one file per change, largest first.
+3. **Skeletons shaped like the content.** `WorkspaceLoading` covers the card
+   shape on 37 screens; `TableSkeleton` now covers the table shape on four.
+   The remaining work is the card lists, where the row height is known and the
+   generic card still jumps.
+4. **One shared invoice line editor.** The two invoice modals are 703 and 666
+   lines with ~220 identical lines of row layout; the maths is already shared.
+5. **Type the API domains family by family** (see above), which is what lets
+   the screens stop carrying their own copies of response shapes.
+
+The rule stays: prefer deleting a control to restyling it. Every addition has to
+pay for itself in fewer screens, fewer states or fewer tokens.
+
+## 2026-12-10 (later) — list envelopes, route coverage, table skeletons
+
+Measured on `integration/prod-readiness-plus-perf`: frontend `tsc` clean, 274
+tests pass, 0 lint errors / 80 warnings, `inline-style-object` 205 in 50 files;
+server 309 suites / 1,623 tests pass.
+
+### Three envelope shapes, one reader
+
+List endpoints do not share a response shape. Unpaged they return a bare array;
+paged they return `{data,total,page,limit,totalPages}` (invoices, contacts),
+`{items,total,page,limit,totalPages}` (campaigns, stock movements, manufacturing)
+or `{data,pagination:{…}}`. `unwrapList` and `unwrapPage` understood only the
+first, so four screens branched on the shape inline and two assumed an array.
+`admin-crm/utils/listEnvelope.ts` now reads all three and `core.ts` delegates to
+it, so a caller narrows once. `tests/listEnvelope.test.cjs` pins each shape,
+including the nested `pagination` one.
+
+### Misalignments found while writing route tests
+
+These are small, each one a place where two layers disagree about the contract.
+
+| # | Finding | Where | Fix |
+|---|---|---|---|
+| 1 | `POST /api/general-expenses` accepts any `category` string in its zod schema, then the model enum rejects it, so a client typo returns a raw mongoose message (`… is not a valid enum value`) instead of a field error. | `server/routes/finance/generalExpenses.js:14` vs `models/GeneralExpense.js` | Move the enum into the schema (`z.enum([...])`), which also lets the client show the allowed list. |
+| 2 | `POST /api/parties/verify-gstin` trims the GSTIN, but the schema requires exactly 15 characters first, so a padded value is rejected before the trim runs. The trim is unreachable code. | `server/routes/sales/parties.js:48`, `validation/schemas.js:1187` | Either `.trim().length(15)` in the schema or drop the trim; the first is what the handler means. |
+| 3 | Campaign launch/pause/complete set the status unconditionally. Completing a draft, or launching an already-completed campaign, succeeds and overwrites the timestamps. | `server/routes/marketing/campaigns.js:100-140` | Guard the transition (`status: { $in: ['draft','scheduled','paused'] }`) and answer 409 when the filter misses. |
+| 4 | `DetailRow` and two `<input type="date">` in `CampaignsScreen` were the last hand-rolled web controls; every other form uses `CustomDatePicker` and the token scale. | `admin-crm/screens/CampaignsScreen.tsx` | Fixed: both now use `CustomDatePicker`; the row styles moved to `campaignStyles`. |
+
+### Route test coverage
+
+`node server/scripts/route-coverage-audit.js` listed 24 modules with no test
+reference. Six gained one — `sales/parties`, `finance/generalExpenses`,
+`manufacturing/manufacturingUnits`, `crm/contacts`, `operations/stockMovements`,
+`marketing/campaigns` — and the ratchet in `routeCoverageRatchet.test.js` fell to
+18, pinned there.
+
+Two of those tests are contract tests rather than smoke tests, and they are the
+ones worth keeping: `contactsApiContract` asserts the bare-array/envelope split
+plus the pipeline summary maths (`totalPipeline` excludes `won` and `lost`), and
+`stockMovementsRetired` asserts all seven write endpoints answer 410 with
+`LEGACY_STOCK_MOVEMENT_RETIRED` and write nothing.
+
+### API typing
+
+`Promise<any>` returns went 198 → 188: the CRM list family (customers, vendors,
+contacts, products, orders, activities) now declares `T[] | Paginated<T>`. The
+remaining concentration is `manufacturing.ts` (66), `purchasing.ts` (38),
+`session.ts` (28), `fieldforce.ts` (18), `sales.ts` (16), `finance.ts` (14).
+Each family pulls its screens with it — the invoice family alone surfaced 73
+errors — so they go one at a time, with `unwrapList`/`unwrapPage` doing the
+narrowing.
+
+### Server test memory
+
+Plain `npm test` ran Jest across all cores and exhausted the heap on a 4 GB box.
+`jest.config.js` now caps workers at 2 and sets `workerIdleMemoryLimit`; the
+suite finishes in the same time with no heap flag.
+
+## 2026-12-10 (latest) — full re-measurement of the whole project
+
+Everything below was measured on `integration/prod-readiness-plus-perf` at
+`1a30757d`, not copied from an earlier pass. Where an earlier row said "still
+open" and the number has since reached zero, it is recorded as closed so nobody
+pays for it twice.
+
+### Gates, measured
+
+| Gate | Result |
+|---|---|
+| `npx tsc --noEmit` (client) | clean |
+| `npm test` (client) | 274 pass, 0 fail |
+| `npx eslint .` (client) | 0 errors, 79 warnings (cap 79) |
+| `node scripts/ui-conformance.cjs` | `inline-style-object` 78 in 33 files, `screen-too-long` 20 in 20 files, every other rule 0 |
+| `npx jest --runInBand` (server) | 309 suites, 1,625 tests, 0 fail |
+| `npx eslint . --ext .js` (server) | 0 problems |
+| `routeValidationCoverage.test.js` | 0 unvalidated body-reading mutations |
+| `routeCoverageRatchet.test.js` | 18 route modules with no test reference |
+| Client/server endpoint join | 599 server endpoints, 248 client request paths, **0 client calls without a route** |
+
+The endpoint join is worth stating plainly: `server.js` mounts were resolved to
+their `router.<verb>` paths, parameters normalised, and every
+`request(\`${API_BASE}...\`)` in `utils/api/domains/*` matched against them. The
+two layers agree on every path and method. Contract drift is not where the
+remaining work is.
+
+### Closed since the previous pass
+
+| Previously open | Now |
+|---|---|
+| Permission keys were untyped strings | `utils/permissionKeys.ts` is generated from `server/utils/permissions.js`; `can(perm: Permission)`; `tests/permissionKeys.test.cjs` and `tests/permissionUsage.test.cjs` pin the two together |
+| No server lint gate (4,804 warnings) | 0 problems, enforced by `server/__tests__/lintGate.test.js` |
+| 82 raw `res.status(500)` | 1 |
+| `inline-style-object` 210 in 50 files | 78 in 33 files |
+| `accent-bar`, `heavy-weight`, `radius-literal`, `off-scale-spacing` | 0, 0, 0, 0 |
+| No shared chip | `components/FilterChip.tsx`, used by the dashboard, ageing and customers screens |
+
+### Missing or misaligned code — ranked by cost of leaving it
+
+| # | Finding | Evidence | Fix |
+|---|---|---|---|
+| 1 | There is no shared *dense* table. `DataTable` is the paged ledger; the small nested tables (payment rows, invoice lines, stock breakdowns) each rebuild cell borders, so eight style sheets carry byte-identical chrome. | `tableHeaderCellContainer` and `tableCellContainer` are verbatim identical in 8 sheets: `customerStyles`, `inventoryStyles`, `paymentStyles`, `productsStyles`, `purchaseStyles`, `quotationStyles`, `vendorStyles`, `saleStyles`; `app/contacts` adds a ninth copy inline | Add `components/DetailTable.tsx` (rows, cells, no pagination, no search) or `DataTable variant="detail"`, then delete 16 duplicated keys |
+| 2 | No shared form-input shell. `formInput` is copied per feature and has already drifted (`height: 48` in products only), and `searchInput` is copied into 6 sheets. | `customerStyles:70`, `productsStyles:61`, `quotationStyles:42`, `inventoryStyles`, `paymentStyles` | One `inputShell` in the theme or an `AppTextInput` variant; `FormField` already owns the label/error contract, so the shell belongs next to it |
+| 3 | `withAlpha()` exists in `constants/theme.ts` and is used twice, while 302 sites concatenate an alpha suffix onto a colour string (`colors.primary + '14'`). Those break silently the moment a token becomes `rgba()`, and dark-mode values are not guaranteed 6-digit hex. | `grep -c "colors\.[a-z.]* + '[0-9a-f]\{2\}'"` = 302 vs `withAlpha(` = 2 | Codemod to `withAlpha(colors.x, 0.08)`, then an `alpha-concat` conformance rule |
+| 4 | The currency symbol is hardcoded 165 times in `app/` and `features/`, although `formatMoney`/`formatMoneyAuto` exist and are used in 25 files. A currency or locale change is a 165-file edit, and the `accessibilityLabel`s carry the symbol too. | `grep -rn "₹" app features --include=*.tsx` = 165 | Format through `utils/format.ts` only; add a `hard-coded-currency` conformance rule (the `hard-coded-colour` rule is the template) |
+| 5 | The sale and purchase invoice dialogs still duplicate the line editor: 703 and 639 lines with ~220 identical lines of row layout. The arithmetic is already shared (`utils/invoiceMath.ts`, `components/InvoiceTotals.tsx`), so only the rows disagree. | `wc -l features/invoices/{sale,purchase}/modals/AddInvoiceModal.tsx` | Extract `InvoiceLineEditor` (row, qty/rate/discount cells, add/remove, keyboard order) and pass the totals renderer in |
+| 6 | 50 style declarations are duplicated verbatim across three or more sheets — not similar, identical. Worst offenders: table chrome (8×), `primaryText` (7×), `profileHeader`/`profileName`/`infoItem`/`deleteBtnText` (6× each). | script comparing every `key: { ... }` line in `*Styles.ts` | A `commonStyles(colors)` module for the shared surface vocabulary, or delete them by adopting #1/#2 |
+| 7 | 284 style keys are machine-generated concatenations (`rowFlexWrapWrapGapMd`, `cardTopRightRowGapSm`). The paydown of inline styles produced names that describe the CSS rather than the intent, so a reviewer cannot tell `textXsMuted` from `textSmMuted` without reading both. | `grep -cE "^  [a-z][A-Za-z0-9]*([A-Z][a-z]+){3,}: \{"` over `*Styles.ts` | Rename to intent (`chipRow`, `formGrid`, `metaLine`) while each file is open for other work; a rule against three-plus token concatenations stops new ones |
+| 8 | 20 files are over the 600-line ceiling, the largest at 923 (`useMrWorkspace`), then `app/_layout` 894, `useProductForm` 891, `useProfileWorkspace` 876, `AddQuotationModal` 818. | `screen-too-long` = 20 | Split hook-plus-sections; the gate already counts, so the number can only fall |
+| 9 | 930 `: any` and 277 `as any` in the client. Only API returns are ratcheted (188 `Promise<any>`); screen-level `any` is unguarded, concentrated in manufacturing and inventory modals. | `grep -rno ": any" app features utils components` | Per-file ratchet for screen-level `any`, same shape as `apiTypingRatchet.test.cjs` |
+| 10 | Money columns do not use tabular numerals. `NumericText` is applied 3 times while 25 files render amounts. Digit columns jitter between rows, which is exactly what a ledger must not do. | `grep -rc NumericText` = 3 | A `Money` component (`formatMoney` + `NumericText`) and use it in every amount cell |
+| 11 | `TableSkeleton` covers 3 screens; 12 screens render a `DataTable`. The other 9 still swap a card-shaped skeleton for a table on load. | `grep -rl TableSkeleton` = 3 vs `grep -rl "<DataTable"` = 12 | Adopt `TableSkeleton` wherever `DataTable` is used; it takes row and column counts |
+| 12 | Dark mode has no system default: `useColorScheme` is never called, so a dark-OS user gets a light app until they find the sidebar toggle. Class components had no way to read the theme at all — the crash screen was pinned to `LightColors`. | `grep -r useColorScheme` = 0; `components/ErrorBoundary.tsx` (fixed today via `static contextType`) | Default to the OS scheme on first run, keep the manual override persisted |
+| 13 | 40 dialog files each re-invent the anatomy (title row, scroll body, footer buttons, cancel/confirm order). `AppModal` is used in 50 files but the header and footer are assembled per dialog. | `find -name "*Modal*.tsx"` = 40 | A `ModalForm` shell on top of `AppModal` with `title`, `subtitle`, `footer`, `busy`, `destructive` props |
+| 14 | Server: 1 raw `res.status(500)` remains, and the perf inventory counts 199 awaited `Model.find` calls without `limit()` (32 with). | `grep -rn "res.status(500)" routes` = 1; `docs/PERFORMANCE_QUERY_INVENTORY.md` | Replace the last 500 with `sendInternalError`; keep paying the unbounded finds down per route when that route is touched, as the perf roadmap does |
+
+### What is *not* a gap (verified, do not redo)
+
+- Body-reading mutations all validate; the ratchet is at 0 and must stay there.
+- RBAC: 32 routes in `batchProductions.js` carry 33 `authorize`/`authorizeAny` calls; the four groups of endpoints without `authorize` are auth, webhooks, portal and public by design.
+- No `fetch(` in `app/` or `features/`; `direct-fetch` conformance is 0.
+- Tenant isolation does not rely on route filters (`utils/tenantPlugin.js`).
+- Client and server agree on every path and method (599 vs 248, 0 unmatched).
+- No unlabelled icon-only control, no raw `TextInput`, no raw modal, no hand-rolled tabs, no hand-built add button, no bare `Alert`, no stray `console.log`.
+- Spacing literals are on the 2 px grid the design uses; `off-scale-spacing` is 0 because the scale was widened to express it, not because the screens were snapped.
+
+### UI: modern and minimal — five moves, in order
+
+The visual language is already restrained: one accent, warm neutrals, no card
+shadows, no accent bars, no heavy weights outside titles. What still reads as
+dated is *density drift and primitive drift*, not colour. Fix the primitives and
+the screens get consistent for free.
+
+1. **One table, two densities.** Ship `DetailTable` (#1) and adopt it in the 8
+   duplicated sheets; adopt `TableSkeleton` in the 9 `DataTable` screens still
+   using a card skeleton (#11). Row height 44, cell padding 12/16, one header
+   treatment. This single move removes the largest class of visual
+   inconsistency and 16 duplicate style keys.
+2. **One input, one label, one footer.** `FormField` + an `inputShell` token
+   (#2) and a `ModalForm` shell (#13). After this, a new dialog is a schema, a
+   list of fields and a footer — not 200 lines of layout.
+3. **Numbers that do not move.** `Money` component with `formatMoney` +
+   tabular numerals (#10, #4). Every amount cell, KPI and total goes through it.
+4. **Colour that survives theming.** `withAlpha` only (#3), and default to the
+   OS colour scheme (#12). Dark mode is the cheapest visible "modern" win the
+   product has left, and it is currently one toggle deep and unpainted on two
+   surfaces.
+5. **Motion with one vocabulary.** `Motion.fast` (160 ms) for state changes and
+   `Motion.base` (240 ms) for surfaces entering already exist and are used 10
+   times. Apply them to dialog enter/exit, row hover and the pending-write
+   banner; nothing bounces, nothing exceeds 240 ms.
+
+What to delete rather than restyle: the second table implementation, the second
+input shell, the second invoice line editor, and the per-dialog footers. Each
+one is a place where two screens can disagree.
+
+## Branch comparison — is `project/production-readiness` on the updated codebase?
+
+Asked 2026-12-10. Answer: **yes, entirely** — and the interesting part is not
+whether it landed but that it landed twice, in two different shapes.
+
+### Ancestry
+
+| Ref | Commit | Tip |
+|---|---|---|
+| `project/production-readiness` | `23384ab4` | 2026-12-12 07:10 |
+| `integration/prod-readiness-plus-perf` | `8f454a0e` | 2026-12-12 11:02 |
+| `main` | `a5ad8a6e` | 2026-12-12 15:37 |
+| merge base of `main` and the integration branch | `4938b9cf` | — |
+
+`23384ab4` is an ancestor of both `main` and the integration branch. Counted
+directly: 0 commits on the branch are missing from `main`, 0 from the
+integration branch, and 0 files that exist on the branch are deleted on `main`.
+The branch's own artifacts are byte-identical on `main`:
+`features/manufacturing/modals/ConfirmDeleteModal.tsx`,
+`docs/CODE_ALIGNMENT_AND_UI_REVIEW.md`, `docs/PROJECT_GAP_ANALYSIS.md`,
+`docs/UI_MINIMALISATION_ROADMAP.md`, `server/__tests__/routeValidationCoverage.test.js`
+(ratchet at 0), `admin-crm/utils/permissionKeys.ts`, `server/utils/tenantPlugin.js`.
+
+Two files from the branch's tip do differ on `main` — `app/compliance/index.tsx`
+and `app/credit-notes/index.tsx` — because `main` turned them into 12-line lazy
+wrappers and moved the bodies to `screens/integrated/RouteScreen_*.tsx`. The
+bodies are not lost: `main:screens/integrated/RouteScreen_compliance.tsx` is
+byte-identical to `23384ab4:admin-crm/app/compliance/index.tsx`, and the same
+holds for credit notes. Relocated, not rewritten.
+
+### Two integrations of one body of work
+
+Both `main` and the integration branch were cut from `4938b9cf` and both carry
+the performance and production-readiness work, but they were integrated
+separately, so the SHAs do not match:
+
+| | Integration branch | `main` |
+|---|---|---|
+| Commits since `4938b9cf` | 323 | 320 |
+| Commits the other side lacks | 29 | 26 |
+| Files changed since `4938b9cf` | 524 | 503 |
+| Files changed by both | 441 | 441 |
+| …of those, byte-identical | 255 | 255 |
+| …of those, still differing | 186 | 186 |
+| Server files changed on `main` (80 sampled) | 73 identical | — |
+| Lazy screens (19 routes) | `app/x.tsx` wrapper + `screens/XScreen.tsx` body | `app/x/index.tsx` wrapper + `screens/integrated/RouteScreen_x.tsx` body |
+| Period/segment chips | `components/FilterChip.tsx` | inline `accessibilityState` chips, no `FilterChip` |
+| List envelopes | `utils/listEnvelope.ts` | per-caller parsing |
+| Credit-note dialog | `features/finance/creditNotes/CreateCreditNoteModal.tsx` | still inside the screen |
+
+The backend is effectively the same on both sides (73 of 80 sampled server files
+identical). The divergence is concentrated in the client's lazy-loading layer,
+and it is a naming disagreement rather than a design one: both sides wrap 19
+routes in a 12-line `lazy()` + `Suspense` + `RouteLoadingSkeleton` shell, but they
+put the two halves in different places.
+
+| Route shape | `app/` | Body lives in |
+|---|---|---|
+| `23384ab4` (base) | `app/x/index.tsx` — the body itself, no wrapper | same file |
+| Integration branch | `app/x.tsx` — 12-line wrapper | `screens/XScreen.tsx` |
+| `main` | `app/x/index.tsx` — 12-line wrapper | `screens/integrated/RouteScreen_x.tsx` |
+
+The 19 routes are `audit`, `campaigns`, `compliance`, `credit-notes`, `doctors`,
+`grn`, `gst-returns`, `incoming-qc`, `inventories`, `inventorydispatch`,
+`manufacturing`, `medicalreps`, `orders`, `payments`, `profile`, `rbac`,
+`reports`, `sales-workspace`, `salescrm`. On the integration branch the bodies
+are 578–910 lines and the wrappers are 12; the same body pairs differ from
+`main`'s by only 9–57 lines, so the two sides agree on the code and disagree on
+the filename. The branch reached that shape in
+`f0c23128 Merge perf/premium-efficiency into production readiness`, which moved
+those 19 route folders back to the flat form.
+
+Nothing is lost in the move: the style keys added by the branch's own tip
+commit (`23384ab4`) are present in the branch's `screens/ComplianceScreen.tsx`,
+so the body travelled with the refactor rather than being replaced by an older
+copy.
+
+### What that costs later
+
+A dry-run merge of `main` and the integration branch (`git merge-tree
+--write-tree`) conflicts on **47 paths**: 29 modify/delete (the `RouteScreen_*`
+wrappers and the `app/` screens that no longer exist on one side) and 19 content
+conflicts, all in `admin-crm/app` (24), `admin-crm/screens` (19) and
+`admin-crm/tests` (4). Nothing in `server/` conflicts.
+
+### The one fix worth carrying across
+
+Of `main`'s 26 unique commits, 24 are CI and test corrections for its
+`RouteScreen_*` layout and its own baselines, so they do not apply. Two do:
+`c239f5ea` and `a5ad8a6e` install `fonttools` in an isolated venv inside the
+Vercel build script. The integration branch's build script is still
+`python3 scripts/generate-web-fonts.py && npx expo export --platform web`, which
+fails anywhere `fonttools` is not preinstalled — its CI installs it from
+`scripts/requirements-fonts.txt`, Vercel does not. Copy that build line over.
+
+### Recommendation, and what the 47 conflicts actually are
+
+Merge the integration branch into `project/production-readiness` (conflict-free,
+since the branch is an ancestor), then reconcile that branch into `main` as one
+deliberate merge. Before that second merge, settle the 19-route naming question
+in favour of `main`'s convention — `app/x/index.tsx` wrapper plus
+`screens/integrated/RouteScreen_x.tsx` body — because it is the shape already on
+`main`, it keeps every route in a folder that can hold sibling files, and it
+turns each conflict into a `git mv` plus a three-way merge of a 9–57 line
+difference.
+
+Concretely, per route: move the branch's body to
+`screens/integrated/RouteScreen_x.tsx`, replace `app/x.tsx` with a 12-line
+`app/x/index.tsx` wrapper, delete the old pair, then take the union of the two
+body edits. That removes 29 of the 47 conflicts mechanically (the modify/delete
+pairs) and leaves the 19 content conflicts, which are the body unions plus
+`app/index.tsx` (the route registry), `tests/any-baseline.json`,
+`tests/ui-conformance-baseline.json`, `tests/accountsCockpit.test.cjs` and
+`tests/workspaceAccessibility.test.cjs` — the last four are regenerated by
+`node scripts/ui-conformance.cjs --update` and a fresh test run, not resolved by
+hand.

@@ -375,7 +375,6 @@ router.get('/expiry-alerts', authorize('inventory:view'), async (req, res) => {
   try {
     const days = parseInt(req.query.days) || 30;
     const now = new Date();
-    const threshold = new Date(now.getTime() + days * 24 * 60 * 60 * 1000);
 
     const entries = await InventoryEntry.find({
       qtyBoxes: { $gt: 0 },

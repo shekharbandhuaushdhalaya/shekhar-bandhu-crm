@@ -1,5 +1,7 @@
 // Transport primitives shared by every API domain module.
 import { Platform, DeviceEventEmitter } from 'react-native';
+import type { Paginated } from './types';
+import { toPage, toRows, type ListEnvelope } from '../listEnvelope';
 import Constants from 'expo-constants';
 
 // Runtime override lets an operator repoint a build without rebuilding: the host page
@@ -120,6 +122,22 @@ export function normalizePaginatedArray<T>(value: any, page: number, limit: numb
   const total = value.length;
   const start = (safePage - 1) * safeLimit;
   return { items: value.slice(start, start + safeLimit), total, page: safePage, limit: safeLimit, totalPages: Math.max(1, Math.ceil(total / safeLimit)) };
+}
+
+// List endpoints answer with a bare array when no page is requested and with one
+// of three envelopes when one is; see utils/listEnvelope.ts. Callers narrow
+// through these instead of guessing which shape came back.
+export function unwrapList<T>(value: T[] | (Paginated<T> & object) | ListEnvelope<T>): T[] {
+  return toRows(value as ListEnvelope<T>);
+}
+
+export function unwrapPage<T, E extends object = Record<string, never>>(
+  value: T[] | (Paginated<T> & E) | ListEnvelope<T>,
+  page = 1,
+  limit = 50,
+): Paginated<T> & Partial<E> {
+  const extras = Array.isArray(value) ? {} : (value as Partial<E>);
+  return { ...extras, ...toPage(value as ListEnvelope<T>, page, limit) } as Paginated<T> & Partial<E>;
 }
 
 export const getImageUrl = (imagePath: string | undefined): string => {

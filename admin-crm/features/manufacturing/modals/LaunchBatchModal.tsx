@@ -1,4 +1,4 @@
-import { formatDate } from '../../../utils/format';
+import { formatDate, formatNumber } from '../../../utils/format';
 import { AppModal } from './../../../components/AppModal';
 import { PressableOpacity as TouchableOpacity } from './../../../components/PressableOpacity';
 import { AppTextInput as TextInput } from './../../../components/AppTextInput';
@@ -103,9 +103,9 @@ export default function LaunchBatchModal({
     }
     if (totalVolumeMl <= 0) return '';
     if (totalVolumeMl >= 1000) {
-      return ` (≈ ${(totalVolumeMl / 1000).toFixed(1)} L)`;
+      return ` (≈ ${formatNumber(totalVolumeMl / 1000, { minDecimals: 1, maxDecimals: 1 })} L)`;
     }
-    return ` (≈ ${totalVolumeMl.toFixed(0)} ml)`;
+    return ` (≈ ${formatNumber(totalVolumeMl, { maxDecimals: 0 })} ml)`;
   })();
 
   // Recipes available for the selected product
@@ -434,12 +434,12 @@ export default function LaunchBatchModal({
                           </Text>
                         </Text>
                         <Text style={{ ...Typography.eyebrow, color: isShortage ? colors.danger : colors.text.secondary, marginTop: Spacing.xxs }}>
-                          Available in Unit: {item.available.toFixed(2)} {item.unit}
+                          Available in Unit: {formatNumber(item.available, { minDecimals: 2, maxDecimals: 2 })} {item.unit}
                         </Text>
                       </View>
                       <View style={styles.amountCell}>
                         <Text style={{ ...Typography.bodySm, fontWeight: '600', color: isShortage ? colors.danger : colors.text.primary }}>
-                          {item.qtyNeeded.toFixed(2)} {item.unit}
+                          {formatNumber(item.qtyNeeded, { minDecimals: 2, maxDecimals: 2 })} {item.unit}
                         </Text>
                         {isShortage && (
                           <View style={styles.shortageChip}>

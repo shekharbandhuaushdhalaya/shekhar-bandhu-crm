@@ -4,7 +4,7 @@ import { AppText as Text } from '../../../../components/AppText';
 import { useEffect, useState } from 'react';
 import { View, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, Typography } from '../../../../constants/theme';
+import { Spacing } from '../../../../constants/theme';
 import { api, Vendor } from '../../../../utils/api';
 import { useAuth } from '../../../../utils/auth';
 import { usePermission } from '../../../../utils/permissions';
@@ -252,14 +252,14 @@ export default function VendorDetailModal({ vendor, visible, onClose, onDeleted,
             <Text style={styles.infoSectionTitle}>Supplier Performance — Last 12 Months</Text>
           </View>
           {scorecardLoading ? (
-            <View style={{ paddingVertical: Spacing.airy, alignItems: 'center' }}>
+            <View style={styles.paddingVerticalAiryCenter}>
               <ActivityIndicator color={colors.primary} />
               <Text style={styles.infoLabel}>Loading verified PO, GRN, return and qualification metrics…</Text>
             </View>
           ) : scorecardError ? (
             <Text style={styles.infoValue}>{scorecardError}</Text>
           ) : scorecard ? (
-            <View style={{ gap: Spacing.snug, marginTop: Spacing.sm }}>
+            <View style={styles.gapSnugMarginTopSm}>
               <View style={styles.infoItem}>
                 <Ionicons name="cart-outline" size={16} color={colors.primary} style={styles.infoIcon} />
                 <View>
@@ -302,28 +302,28 @@ export default function VendorDetailModal({ vendor, visible, onClose, onDeleted,
           )}
 
           {canViewSupplierActivity ? (
-            <View style={{ marginTop: Spacing.comfortable }}>
+            <View style={styles.mtComfortable}>
               <View style={styles.infoSectionHeader}>
                 <Text style={styles.infoSectionTitle}>Procurement & Receipt Timeline</Text>
               </View>
               {supplierActivityLoading ? (
-                <ActivityIndicator color={colors.primary} style={{ marginVertical: Spacing.compact }} />
+                <ActivityIndicator color={colors.primary} style={styles.marginVerticalCompact} />
               ) : supplierActivityError ? (
-                <View style={{ gap: Spacing.sm }}>
+                <View style={styles.gapSm}>
                   <Text style={styles.infoValue}>{supplierActivityError}</Text>
                   <TouchableOpacity
                     onPress={() => setSupplierActivityRetry(value => value + 1)}
                     accessibilityRole="button"
                     accessibilityLabel="Retry supplier procurement history"
-                    style={{ alignSelf: 'flex-start', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.compact, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border }}
+                    style={styles.outlineChip}
                   >
-                    <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '600' }}>Retry procurement history</Text>
+                    <Text style={styles.bodySmPrimaryAccent}>Retry procurement history</Text>
                   </TouchableOpacity>
                 </View>
               ) : supplierActivity.length === 0 ? (
                 <Text style={styles.infoLabel}>No purchase orders, goods receipts or supplier returns are recorded for this vendor.</Text>
               ) : (
-                <View style={{ gap: Spacing.sm, marginTop: Spacing.sm }}>
+                <View style={styles.gapSmMarginTopSm}>
                   {supplierActivity.slice(0, 15).map((event: any) => (
                     <TouchableOpacity
                       key={`${event.type}-${event.id}`}
@@ -331,12 +331,12 @@ export default function VendorDetailModal({ vendor, visible, onClose, onDeleted,
                       onPress={() => event.sourceRoute && router.push(event.sourceRoute as any)}
                       accessibilityRole={event.sourceRoute ? 'button' : undefined}
                       accessibilityLabel={event.sourceRoute ? `Open source record for ${event.reference}` : undefined}
-                      style={{ flexDirection: 'row', gap: Spacing.snug, paddingBottom: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border }}
+                      style={styles.listHeader}
                     >
-                      <View style={{ flex: 1 }}>
+                      <View style={styles.flexFill2}>
                         <Text style={styles.infoValue}>{event.type} · {event.reference || 'Reference unavailable'}</Text>
                         <Text style={styles.infoLabel}>{event.detail || 'Status unavailable'} · {event.date ? formatDate(event.date) : 'Date unavailable'}</Text>
-                        {event.sourceRoute ? <Text style={{ ...Typography.caption, color: colors.primary, marginTop: 3 }}>Open source GRN →</Text> : null}
+                        {event.sourceRoute ? <Text style={styles.captionColorPrimaryMarginTop3}>Open source GRN →</Text> : null}
                       </View>
                       {event.amount != null ? (
                         <Text style={[styles.infoValue, { textAlign: 'right' }]}>₹{formatNumber(Number(event.amount), { maxDecimals: 2 })}</Text>
@@ -349,25 +349,25 @@ export default function VendorDetailModal({ vendor, visible, onClose, onDeleted,
           ) : null}
 
           {canViewSupplierLedger ? (
-            <View style={{ marginTop: Spacing.comfortable }}>
+            <View style={styles.mtComfortable}>
               <View style={styles.infoSectionHeader}>
                 <Text style={styles.infoSectionTitle}>Recent Financial Activity</Text>
               </View>
               {supplierLedgerLoading ? (
-                <ActivityIndicator color={colors.primary} style={{ marginVertical: Spacing.compact }} />
+                <ActivityIndicator color={colors.primary} style={styles.marginVerticalCompact} />
               ) : supplierLedgerError ? (
                 <Text style={styles.infoValue}>{supplierLedgerError}</Text>
               ) : (supplierLedger?.entries || []).length === 0 ? (
                 <Text style={styles.infoLabel}>No posted supplier ledger activity is available.</Text>
               ) : (
-                <View style={{ gap: Spacing.sm, marginTop: Spacing.sm }}>
+                <View style={styles.gapSmMarginTopSm}>
                   {(supplierLedger.entries || []).slice(0, 10).map((entry: any) => (
                     <TouchableOpacity key={entry.id} onPress={() => {
                       if (entry.sourceType === 'payment') router.push(`/payments?paymentId=${encodeURIComponent(entry.id)}`);
                       else if (entry.sourceType === 'credit-note' || entry.sourceType === 'debit-note') router.push(`/credit-notes?noteId=${encodeURIComponent(entry.id)}`);
                       else if (entry.sourceType === 'invoice' && entry.documentNo) router.push(`/invoices/purchase?search=${encodeURIComponent(entry.documentNo)}`);
-                    }} style={{ flexDirection: 'row', gap: Spacing.snug, paddingBottom: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-                      <View style={{ flex: 1 }}>
+                    }} style={styles.listHeader}>
+                      <View style={styles.flexFill2}>
                         <Text style={styles.infoValue}>{entry.documentType || 'Ledger entry'} · {entry.documentNo || 'Reference unavailable'}</Text>
                         <Text style={styles.infoLabel}>{entry.date ? formatDate(entry.date) : 'Date unavailable'} · View source</Text>
                       </View>
@@ -381,7 +381,7 @@ export default function VendorDetailModal({ vendor, visible, onClose, onDeleted,
             </View>
           ) : null}
 
-          <View style={{ flexDirection: 'row', gap: Spacing.compact, marginTop: Spacing.loose, marginBottom: Spacing.md }}>
+          <View style={styles.rowGapCompactMarginTopLooseMarginBottomMd}>
             <TouchableOpacity style={styles.editBtn} onPress={onEdit}>
               <Ionicons name="create-outline" size={16} color={colors.onPrimary} />
               <Text style={styles.editBtnText}>Edit Details</Text>

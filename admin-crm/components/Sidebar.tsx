@@ -120,7 +120,7 @@ function NavItemRow({
   const [hovered, setHovered] = useState(false);
 
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', marginHorizontal: Spacing.xs }}>
+    <View style={styles.navGroupRow}>
       <TouchableOpacity
         style={[
           styles.navItem,
@@ -165,6 +165,10 @@ const createSidebarStyles = (colors: typeof LightColors) =>
       height: '100%',
       flexDirection: 'column',
     },
+    navGroupRow: { flexDirection: 'row', alignItems: 'center', marginHorizontal: Spacing.xs },
+    scrollFlex: { flex: 1 },
+    userTextBlock: { flex: 1, minWidth: 0 },
+    statusRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.snug, width: '100%' },
     scrollContent: {
       paddingTop: 10,
       paddingBottom: Spacing.sm,
@@ -333,7 +337,7 @@ function Sidebar({ onNavigate, isOnline, logout }: { onNavigate?: () => void; is
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
-        style={{ flex: 1 }}
+        style={styles.scrollFlex}
         bounces={false}
       >
         {/* Dashboard */}
@@ -432,13 +436,13 @@ function Sidebar({ onNavigate, isOnline, logout }: { onNavigate?: () => void; is
             <View style={styles.userAvatar}>
               <Text style={styles.userInitials}>{initialsOf(user.name)}</Text>
             </View>
-            <View style={{ flex: 1, minWidth: 0 }}>
+            <View style={styles.userTextBlock}>
               <Text style={styles.userName} numberOfLines={1}>{user.name}</Text>
               <Text style={styles.userRole} numberOfLines={1}>{(user.firmRole || user.role || '').toUpperCase()}</Text>
             </View>
           </View>
         ) : null}
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, width: '100%' }}>
+        <View style={styles.statusRow}>
           {/* 1. Connection status */}
           <View style={[styles.statusBadge, { backgroundColor: isOnline ? colors.successLight : colors.warningLight, borderColor: isOnline ? colors.success : colors.warning }]}>
             <View style={[styles.dot, { backgroundColor: isOnline ? colors.success : colors.warning }]} />

@@ -163,7 +163,7 @@ describe('Product-specific QC test recording and independent QA disposition', ()
       ]
     });
     mockBatch(batch);
-    const capaQuery = mockCapas([{ _id: 'deviation-1', status: 'closed' }]);
+    mockCapas([{ _id: 'deviation-1', status: 'closed' }]);
     const res = await request(app).patch('/api/batch-productions/batch-qc-1/qc-tests')
       .send({ qcSpecificationId: specId, tests: [{ code: 'IDENTITY', result: 'Conforms after CAPA', status: 'pass' }] });
     expect(res.status).toBe(200);

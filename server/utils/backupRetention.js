@@ -25,7 +25,7 @@ async function pruneBackups({ directory, retainCount = 30, verify = verifyBackup
       if (!stats.isFile() || stats.isSymbolicLink()) continue;
       await verify(archivePath);
       candidates.push({ archivePath, checksumPath: archivePath + '.sha256', modifiedAt: stats.mtimeMs });
-    } catch (_) {
+    } catch {
       // Never prune an archive that cannot be verified; preserve it for operator review.
     }
   }

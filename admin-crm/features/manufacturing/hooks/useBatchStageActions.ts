@@ -2,6 +2,7 @@ import type { Dispatch, SetStateAction } from 'react';
 import type { StageIngredient } from '../manufacturingTypes';
 
 import { api, RawMaterial, RawMaterialEntry, BillOfMaterials, BatchProduction, Product } from '../../../utils/api';
+import { unwrapList } from '../../../utils/api/core';
 
 interface Deps {
   batches: BatchProduction[];
@@ -61,7 +62,7 @@ export function useBatchStageActions({ batches, boms, entries, loadData, materia
       setStageOutputYield(isPacking ? (batch.plannedQty ? batch.plannedQty.toString() : '10') : '');
 
       if (isPacking) {
-        api.getProducts().then(prods => setProductsForYield(prods || [])).catch((err: any) => {
+        api.getProducts().then(prods => setProductsForYield(unwrapList(prods))).catch((err: any) => {
           showToast(err?.message || 'Unable to load products for yield calculation.', 'error');
         });
       } else {

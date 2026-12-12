@@ -5,7 +5,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { DataTable } from '../../../components/DataTable';
-import { Spacing, Typography } from '../../../constants/theme';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../inventoryStyles';
 
@@ -26,7 +25,7 @@ export default function WarehousesTab({
   const styles = useStyles(createStyles);
 
   return (
-            <View style={{ flex: 1, marginTop: Spacing.md }}>
+            <View style={styles.fillMarginTopMd2}>
               <DataTable 
                 data={warehouses} 
                 keyExtractor={(item) => item._id} 
@@ -42,7 +41,7 @@ export default function WarehousesTab({
                     render: (item: any) => (
                       <View>
                         <Text style={[styles.tableCell, { fontWeight: '600' }]}>{item.name}</Text>
-                        <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>{item.city}, {item.state}</Text>
+                        <Text style={styles.eyebrowMuted2}>{item.city}, {item.state}</Text>
                       </View>
                     )
                   },
@@ -63,7 +62,7 @@ export default function WarehousesTab({
                     render: (item: any) => (
                       <View>
                         <Text style={styles.tableCell}>{item.contactPerson || '-'}</Text>
-                        {item.phone ? <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>{item.phone}</Text> : null}
+                        {item.phone ? <Text style={styles.eyebrowMuted2}>{item.phone}</Text> : null}
                       </View>
                     )
                   },
@@ -75,7 +74,7 @@ export default function WarehousesTab({
                     render: (item: any) => (
                       perm.can('inventory:viewValue') ? (
                         <TouchableOpacity
-                          style={{ padding: Spacing.sm }}
+                          style={styles.paddingSm}
                           onPress={() => {
                             setEditingWarehouse(item);
                             setAddWarehouseVisible(true);
@@ -88,16 +87,16 @@ export default function WarehousesTab({
                   }
                 ]}
                 renderMobileCard={(item: any) => (
-                  <View style={{ gap: Spacing.sm }}>
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                      <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>{item.name}</Text>
+                  <View style={styles.gapSm2}>
+                    <View style={styles.rowBetween}>
+                      <Text style={styles.bodySmStrong}>{item.name}</Text>
                       {perm.can('inventory:viewValue') && (
                         <TouchableOpacity onPress={() => { setEditingWarehouse(item); setAddWarehouseVisible(true); }}>
                           <Ionicons name="pencil" size={16} color={colors.primary} />
                         </TouchableOpacity>
                       )}
                     </View>
-                    <Text style={{ ...Typography.caption, color: colors.text.secondary }}>{item.city}, {item.state}</Text>
+                    <Text style={styles.captionSecondary}>{item.city}, {item.state}</Text>
                   </View>
                 )}
               />

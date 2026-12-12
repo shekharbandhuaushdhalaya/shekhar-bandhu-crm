@@ -36,7 +36,7 @@ export default function FactoryScan() {
           autoCorrect={false}
           returnKeyType="search"
           onSubmitEditing={submit}
-          style={{ minHeight: 56 }}
+          style={styles.minHeight56}
           accessibilityLabel="Batch number"
         />
       </FormField>
@@ -72,4 +72,5 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     justifyContent: 'center',
   },
   buttonText: { ...Typography.body, fontWeight: '600', color: colors.onPrimary },
+  minHeight56: { minHeight: 56 }
 });

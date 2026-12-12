@@ -7,6 +7,8 @@ import { normalizeTitleCase } from '../productFormUtils';
 import { useConfirm } from '../../../utils/ConfirmContext';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { useToast } from '../../../utils/ToastContext';
+import { formatPercent } from '../../../utils/format';
+import { unwrapList } from '../../../utils/api/core';
 
 export function useProductForm({ visible, onClose, onSaved, product, products }: {
   visible: boolean;
@@ -204,9 +206,9 @@ export function useProductForm({ visible, onClose, onSaved, product, products }:
         const mat = materials.find(m => m._id === ing.rawMaterialId);
         const name = mat ? mat.name : 'Ingredient';
         const qty = parseFloat(ing.qtyRequired) || 0;
-        const pct = ((qty / basisNum) * 100).toFixed(1);
+        const pct = formatPercent((qty / basisNum) * 100);
         const unit = mat?.unit || std.unit;
-        return `${name} ${qty}${unit} (${pct}% of ${basisNum}${std.unit})`;
+        return `${name} ${qty}${unit} (${pct} of ${basisNum}${std.unit})`;
       }).join(', ');
       setIngredients(summary);
     } else {
@@ -225,8 +227,8 @@ export function useProductForm({ visible, onClose, onSaved, product, products }:
           api.getRawMaterials(),
           api.getVendors()
         ]);
-        setMaterials(rms);
-        setVendors(vends);
+        setMaterials(unwrapList(rms));
+        setVendors(unwrapList(vends));
 
         if (product) {
           setName(product.name || '');

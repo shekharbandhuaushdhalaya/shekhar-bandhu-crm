@@ -1,4 +1,4 @@
-import { Spacing } from '../../../../constants/theme';
+import React from 'react';
 
 import { AppText as Text } from '../../../../components/AppText';
 import { FormField } from '../../../../components/FormField';
@@ -53,7 +53,7 @@ autoFocus={true}
       </View>
     </FormField>
 
-    <View style={{ flexDirection: 'row', gap: Spacing.compact }}>
+    <View style={styles.coreDetailsRow}>
       <View style={[styles.formGroup, { flex: 1 }]}>
 <Text style={styles.formLabel}>Minimum Alert Level</Text>
 <View style={styles.formInput}>

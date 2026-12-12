@@ -5,7 +5,6 @@ import { AppText as Text } from '../../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing} from '../../constants/theme';
 import { api, Quotation } from '../../utils/api';
 import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
@@ -227,7 +226,7 @@ export default function QuotationsScreen() {
           } : undefined}
         />
 
-        <View style={{ flex: 1, marginHorizontal: Spacing.lg, marginBottom: Spacing.md }}>
+        <View style={styles.flexFillGutter}>
           {loadError ? <InlineAlert message={loadError} onRetry={load} /> : null}
           <DataTable
             data={invoices}

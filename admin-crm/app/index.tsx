@@ -1,11 +1,12 @@
 import { formatDate, formatMoneyAuto, formatNumber } from '../utils/format';
-import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
 import { lazy, Suspense, useEffect, useState, useCallback, useRef, useMemo } from 'react';
-import { View, ScrollView, RefreshControl, useWindowDimensions, Pressable, ActivityIndicator, DeviceEventEmitter } from 'react-native';
+import { FilterChip } from '../components/FilterChip';
+import { View, ScrollView, RefreshControl, useWindowDimensions, ActivityIndicator, DeviceEventEmitter } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Spacing, Radius, Typography } from '../constants/theme';
-import { api, DashboardStats, Contact, Product, Invoice, Challan, ConsolidatedInventory, ExpiryAlert, Campaign } from '../utils/api';
+
+import { unwrapList } from '../utils/api/core';
+import { api, DashboardStats, Contact, Product, Invoice, Challan, ConsolidatedInventory, ExpiryAlert, Campaign, Customer, Vendor } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { useAuth } from '../utils/auth';
 import { usePermission } from '../utils/permissions';
@@ -14,7 +15,7 @@ import type { DashboardDateRange } from '../utils/dashboardDateRanges';
 import { getFinalizedSalesCostEstimate } from '../utils/dashboardCostEstimate';
 import { getDashboardFinancialSummary } from '../utils/dashboardFinancialSummary';
 import { sumPartyBalances } from '../utils/dashboardFinancials';
-import { MetricTile, QuickActionGrid, Panel, WorkspaceTabs, WorkspaceTransition, WorkspaceButton, WorkspaceLoading } from './../components/WorkspacePrimitives';
+import { MetricTile, QuickActionGrid, Panel, WorkspaceLoading, WorkspaceTabs, WorkspaceTransition, WorkspaceButton } from './../components/WorkspacePrimitives';
 import { PageHeader as WorkspaceHeader } from './../components/PageHeader';
 import DashboardPulseMetric from './../components/dashboard/DashboardPulseMetric';
 import { LowStockAlerts, ExpiryAlerts } from './../components/dashboard/DashboardOverviewWidgets';
@@ -102,12 +103,13 @@ export default function DashboardScreen() {
       ]);
 
       if (requestId !== dashboardLoadSequence.current) return;
+      const productList = unwrapList(prods);
       setStats(s);
-      setContacts(c);
-      setProducts(prods);
+      setContacts(unwrapList(c));
+      setProducts(productList);
       setHasLoadedInitialData(true);
       setDashboardLoadError(null);
-      setLowStockProds(canViewProducts ? prods.filter((p: any) => typeof p.minReorder === 'number' && p.stockLevel <= p.minReorder) : []);
+      setLowStockProds(canViewProducts ? productList.filter(p => typeof p.minReorder === 'number' && (p.stockLevel ?? 0) <= p.minReorder) : []);
     } catch (error) {
       if (requestId === dashboardLoadSequence.current) {
         console.error('Error loading dashboard overview:', error);
@@ -122,7 +124,7 @@ export default function DashboardScreen() {
     deferredLoadTimer.current = setTimeout(async () => {
       deferredLoadTimer.current = null;
       try {
-        const [custs, vends, invs, purchs, sales, challans, creditNotes] = await Promise.all([
+        const [custsRaw, vendsRaw, invs, purchsRaw, salesRaw, challans, creditNotes] = await Promise.all([
           canViewCustomers ? api.getCustomers() : Promise.resolve([] as any[]),
           canViewVendors ? api.getVendors() : Promise.resolve([] as any[]),
           canViewInventory ? api.getConsolidatedInventory() : Promise.resolve([] as ConsolidatedInventory[]),
@@ -133,6 +135,11 @@ export default function DashboardScreen() {
         ]);
 
         if (requestId !== dashboardLoadSequence.current) return;
+        // These endpoints answer with a bare array when no page is requested.
+        const custs = unwrapList<Customer>(custsRaw);
+        const vends = unwrapList<Vendor>(vendsRaw);
+        const purchs = unwrapList<Invoice>(purchsRaw);
+        const sales = unwrapList<Invoice>(salesRaw);
         const recInvoiceSum = sumPartyBalances(custs);
         const payInvoiceSum = sumPartyBalances(vends);
         
@@ -357,21 +364,21 @@ export default function DashboardScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
       ><WorkspaceTransition value={activeTab}>
         {activeTab === 'overview' ? (
-          <View style={{ gap: Spacing.comfortable, paddingBottom: Spacing.wide }}>
+          <View style={styles.gapComfortablePaddingBottomWide}>
             {!hasLoadedInitialData && !dashboardLoadError ? (
-              <View style={{ padding: Spacing.loose, alignItems: 'center', gap: Spacing.snug }}>
+              <View style={styles.paddingLooseCenterGapSnug}>
                 <ActivityIndicator size="small" color={colors.primary} />
-                <Text style={{ ...Typography.bodySm, color: colors.text.muted }}>Loading dashboard data...</Text>
+                <Text style={styles.bodySmColorMuted}>Loading dashboard data...</Text>
               </View>
             ) : null}
             {dashboardLoadError ? (
               <Panel title="Dashboard data unavailable" subtitle={dashboardLoadError}>
-                <WorkspaceButton label="Retry loading dashboard" variant="secondary" onPress={() => { void load(); }} style={{ alignSelf: 'flex-start' }} />
+                <WorkspaceButton label="Retry loading dashboard" variant="secondary" onPress={() => { void load(); }} style={styles.alignSelfFlexstart} />
               </Panel>
             ) : null}
             {workspaceSetupError ? (
               <Panel title="Some dashboard summaries are unavailable" subtitle={workspaceSetupError}>
-                <WorkspaceButton label="Retry summaries" variant="secondary" onPress={() => { void load(); }} style={{ alignSelf: 'flex-start' }} />
+                <WorkspaceButton label="Retry summaries" variant="secondary" onPress={() => { void load(); }} style={styles.alignSelfFlexstart} />
               </Panel>
             ) : null}
             {hasLoadedInitialData && hasLoadedWorkspaceSetupData && products.length === 0 && contacts.length === 0 && allSales.length === 0 && allChallans.length === 0 ? (
@@ -391,27 +398,24 @@ export default function DashboardScreen() {
               </Panel>
             ) : null}
             {canViewReports && canViewInvoices ? (
-              <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.sm }}>
-                <Text style={{ ...Typography.caption, color: colors.text.secondary, fontWeight: '600' }}>Financial period (sales & payments):</Text>
+              <View style={styles.rowCenterFlexWrapWrapGapSm}>
+                <Text style={styles.captionColorSecondaryFontWeight600}>Financial period (sales & payments):</Text>
                 {([
                   { id: 'thisMonth', label: 'This Month' },
                   { id: 'lastMonth', label: 'Last Month' },
                   { id: 'thisQuarter', label: 'This Quarter' },
                 ] as { id: DashboardDateRange; label: string }[]).map((option) => (
-                  <Pressable
+                  <FilterChip
                     key={option.id}
+                    label={option.label}
+                    selected={salesDateRange === option.id}
                     onPress={() => setSalesDateRange(option.id)}
-                    accessibilityRole="button"
                     accessibilityLabel={`${option.label} sales performance window`}
-                    accessibilityState={{ selected: salesDateRange === option.id }}
-                    style={{ minHeight: 44, minWidth: 44, justifyContent: 'center', paddingHorizontal: Spacing.compact, borderRadius: Radius.sm, backgroundColor: salesDateRange === option.id ? colors.primary : colors.bg.card, borderWidth: 1, borderColor: salesDateRange === option.id ? colors.primary : colors.border }}
-                  >
-                    <Text style={{ ...Typography.caption, color: salesDateRange === option.id ? colors.onPrimary : colors.text.secondary, fontWeight: '600' }}>{option.label}</Text>
-                  </Pressable>
+                  />
                 ))}
               </View>
             ) : null}
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md }}>
+            <View style={styles.rowFlexWrapWrapGapMd}>
               {canViewReports && canViewInvoices ? <MetricTile label="Sales revenue" value={formatMoneyAuto(financialSummary.revenue)} helper={`Finalized sales invoices · ${salesPeriodLabel}`} icon="trending-up-outline" tone="success" onPress={() => router.push('/invoices/sale')} /> : null}
               {canViewReports && canViewPayments ? <MetricTile label="Collections" value={paymentSummary ? formatMoneyAuto(paymentSummary.received) : '—'} helper={paymentSummaryError || `Active customer receipts · ${salesPeriodLabel}`} icon="wallet-outline" tone="success" onPress={() => router.push('/payments')} /> : null}
               {canViewReports && canViewPayments ? <MetricTile label="Vendor payments" value={paymentSummary ? formatMoneyAuto(paymentSummary.made) : '—'} helper={paymentSummaryError || `Active vendor payments · ${salesPeriodLabel}`} icon="cash-outline" tone="info" onPress={() => router.push('/payments')} /> : null}
@@ -461,27 +465,24 @@ export default function DashboardScreen() {
               ) : null}
               {(canViewProducts || canViewInventory) ? (
                 <View style={styles.feedWrapper}>
-                  <Panel title="Needs Attention" subtitle="Critical operational alerts requiring action." style={{ padding: 0 }}>
+                  <Panel title="Needs Attention" subtitle="Critical operational alerts requiring action." style={styles.padding0}>
                     {canViewProducts ? <LowStockAlerts products={lowStockProds} /> : null}
                     {canViewInventory ? (
                       <>
-                        <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.sm, paddingHorizontal: Spacing.md, paddingBottom: Spacing.sm }}>
-                          <Text style={{ ...Typography.caption, color: colors.text.secondary, fontWeight: '600' }}>Expiry window</Text>
+                        <View style={styles.toolbar}>
+                          <Text style={styles.captionColorSecondaryFontWeight600}>Expiry window</Text>
                           {([30, 60, 90] as const).map((days) => (
-                            <TouchableOpacity
+                            <FilterChip
                               key={days}
+                              label={`${days} days`}
+                              selected={expiryAlertDays === days}
                               onPress={() => {
                                 if (days === expiryAlertDays) return;
                                 setExpiryAlertDays(days);
                                 retryDeferredLoad('expiry');
                               }}
-                              accessibilityRole="button"
                               accessibilityLabel={`Show expiry alerts for the next ${days} days`}
-                              accessibilityState={{ selected: expiryAlertDays === days }}
-                              style={{ minHeight: 44, minWidth: 44, justifyContent: 'center', paddingHorizontal: Spacing.compact, borderRadius: Radius.sm, borderWidth: 1, borderColor: expiryAlertDays === days ? colors.primary : colors.border, backgroundColor: expiryAlertDays === days ? colors.primary : colors.bg.card }}
-                            >
-                              <Text style={{ ...Typography.caption, color: expiryAlertDays === days ? colors.onPrimary : colors.text.secondary }}>{days} days</Text>
-                            </TouchableOpacity>
+                            />
                           ))}
                         </View>
                         <ExpiryAlerts alerts={expiryAlerts} loading={expiryAlertsLoading} error={deferredErrors.expiry} onRetry={() => retryDeferredLoad('expiry')} />

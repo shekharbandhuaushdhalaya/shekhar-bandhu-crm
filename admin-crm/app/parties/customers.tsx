@@ -3,9 +3,10 @@ import { StatusPill, EmptyState, WorkspaceError, WorkspaceButton } from './../..
 import { PressableOpacity as TouchableOpacity } from './../../components/PressableOpacity';
 import { AppText as Text } from './../../components/AppText';
 import React, { useEffect, useState, useCallback } from 'react';
+import { FilterChip } from '../../components/FilterChip';
 import { View, ScrollView, Pressable, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, Typography } from '../../constants/theme';
+import { Spacing, Typography } from '../../constants/theme';
 import { api, Customer } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
@@ -22,6 +23,7 @@ import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { DataTable, Column } from '../../components/DataTable';
 import { ListToolbar } from '../../components/ListToolbar';
 import { useLocalSearchParams } from 'expo-router';
+import { unwrapPage } from '../../utils/api/core';
 
 export default function CustomersScreen() {
   const perm = usePermission();
@@ -66,18 +68,13 @@ export default function CustomersScreen() {
     else setLoadingMore(true);
     setLoadError('');
     try {
-      const res = await api.getCustomers(debouncedSearch, customerSegmentFilter === 'doctor' ? 'all' : customerSegmentFilter === 'b2c' ? 'cash' : activeTab, page, limit, customerSegmentFilter);
-      if (res && res.data) {
-        if (page === 1) setCustomers(res.data);
-        else setCustomers(prev => {
-          const existingIds = new Set(prev.map(c => c._id));
-          return [...prev, ...res.data.filter((c: any) => !existingIds.has(c._id))];
-        });
-        setTotalPages(res.totalPages || 1);
-      } else {
-        setCustomers(Array.isArray(res) ? res : []);
-        setTotalPages(1);
-      }
+      const res = unwrapPage(await api.getCustomers(debouncedSearch, customerSegmentFilter === 'doctor' ? 'all' : customerSegmentFilter === 'b2c' ? 'cash' : activeTab, page, limit, customerSegmentFilter), page, limit);
+      if (page === 1) setCustomers(res.data);
+      else setCustomers(prev => {
+        const existingIds = new Set(prev.map(c => c._id));
+        return [...prev, ...res.data.filter(c => !existingIds.has(c._id))];
+      });
+      setTotalPages(res.totalPages || 1);
     } catch (err: any) {
       setLoadError(err?.message || 'Failed to load customers. Please retry.');
     } finally {
@@ -111,13 +108,13 @@ export default function CustomersScreen() {
         const compName = toTitleCase(c.company || c.name) || 'N/A';
         const avatar = getAvatarColor(compName, colors);
         return (
-          <Pressable style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.snug, flex: 1 }} onPress={() => { setSelectedCust(c); if (c.customerSegment === 'doctor') setDetailVisible(true); else setLedgerVisible(true); }}>
+          <Pressable style={styles.rowCenterGapSnugFill} onPress={() => { setSelectedCust(c); if (c.customerSegment === 'doctor') setDetailVisible(true); else setLedgerVisible(true); }}>
             <View style={[styles.avatarCircle, { backgroundColor: avatar.bg }]}>
               <Text style={[styles.avatarCircleText, { color: avatar.text }]}>
                 {compName.charAt(0).toUpperCase()}
               </Text>
             </View>
-            <View style={{ flex: 1 }}>
+            <View style={styles.flexFill}>
               <Text style={styles.primaryText} numberOfLines={1}>{compName}</Text>
               {c.name && c.company ? <Text style={styles.secondaryText} numberOfLines={1}>{toTitleCase(c.name)}</Text> : null}
               <StatusPill
@@ -163,9 +160,9 @@ export default function CustomersScreen() {
       width: 160,
       hideOnMobile: true,
       render: (c) => (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight }}>
+        <View style={styles.rowCenterTight}>
           <Ionicons name="person-outline" size={12} color={colors.text.muted} />
-          <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '500' }} numberOfLines={1}>
+          <Text style={styles.bodySmMedium} numberOfLines={1}>
             {toTitleCase(c.contactPerson || c.name) || '—'}
           </Text>
         </View>
@@ -177,7 +174,7 @@ export default function CustomersScreen() {
       title: 'Phone',
       width: 150,
       render: (c) => (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight }}>
+        <View style={styles.rowCenterTight}>
           <Ionicons name="call-outline" size={12} color={colors.success} />
           <Text style={styles.monoText} numberOfLines={1}>{formatPhoneWithCountryCode(c.phone)}</Text>
         </View>
@@ -192,10 +189,10 @@ export default function CustomersScreen() {
       render: (c) => {
         const billing = c.billingAddress || { city: '', state: '', street: '' };
         return (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight }}>
+          <View style={styles.rowCenterTight}>
             <Ionicons name="location-outline" size={13} color={colors.danger} />
-            <View style={{ flex: 1 }}>
-              <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '500' }} numberOfLines={1}>{toTitleCase(billing.city) || '—'}</Text>
+            <View style={styles.flexFill}>
+              <Text style={styles.bodySmMedium} numberOfLines={1}>{toTitleCase(billing.city) || '—'}</Text>
               {c.state || billing.state ? <Text style={styles.secondaryText} numberOfLines={1}>{toTitleCase(c.state || billing.state)}</Text> : null}
             </View>
           </View>
@@ -211,8 +208,6 @@ export default function CustomersScreen() {
         const isCash = c.recordTracking === 'cash_ledger';
         const amount = isCash ? (c.cashBalance || 0) : (c.regularBalance || 0);
         const label = amount > 0 ? 'DR.' : amount < 0 ? 'CR.' : '';
-        const color = amount > 0 ? (isCash ? colors.warning : colors.success) : amount < 0 ? colors.danger : colors.text.muted;
-        const bg = amount > 0 ? (isCash ? colors.warning + '12' : colors.success + '12') : amount < 0 ? colors.danger + '12' : colors.bg.secondary;
         return (
           <StatusPill label={<>
             {label} {formatNumber(Math.abs(amount))}
@@ -238,14 +233,19 @@ export default function CustomersScreen() {
     <View style={styles.screen}>
       <View style={styles.innerContainer}>
 
-        <View style={{ flexDirection: 'row', gap: Spacing.sm, paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm }}>
+        <View style={styles.rowGapSmPaddingHorizontalLgPaddingTopSm}>
           {([{ value: 'b2c', label: 'B2C' }, { value: 'b2b', label: 'B2B' }, { value: 'doctor', label: 'Doctors / HCPs' }] as const).map(item => (
-            <TouchableOpacity key={item.value} onPress={() => { setCustomerSegmentFilter(item.value); setPage(1); }} style={{ paddingHorizontal: Spacing.airy, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: customerSegmentFilter === item.value ? colors.primary : colors.border, backgroundColor: customerSegmentFilter === item.value ? colors.primary + '14' : colors.bg.card }}>
-              <Text style={{ ...Typography.caption, color: customerSegmentFilter === item.value ? colors.primary : colors.text.secondary }}>{item.label}</Text>
-            </TouchableOpacity>
+            <FilterChip
+              key={item.value}
+              label={item.label}
+              selected={customerSegmentFilter === item.value}
+              onPress={() => { setCustomerSegmentFilter(item.value); setPage(1); }}
+              accessibilityLabel={`Filter customers by ${item.label}`}
+              tone="tint"
+            />
           ))}
         </View>
-        <View style={{ zIndex: 1100, position: 'relative' }}>
+        <View style={styles.aboveOverlay}>
           <ListToolbar
             searchValue={search}
             onSearchChange={setSearch}
@@ -257,7 +257,7 @@ export default function CustomersScreen() {
               onPress: () => { setSelectedCust(null); setIsEditing(false); setAddVisible(true); }
             } : undefined}
             renderFilters={() => customerSegmentFilter === 'doctor' ? null : (
-              <View style={{ position: 'relative', zIndex: 1200 }}>
+              <View style={styles.positionRelativeZIndex1200}>
                 <TouchableOpacity
                   style={[styles.filterDropdownButton, { borderWidth: 0, backgroundColor: 'transparent', paddingHorizontal: Spacing.xs }]}
                   onPress={() => setShowFilterDropdown(!showFilterDropdown)}
@@ -271,7 +271,7 @@ export default function CustomersScreen() {
 
                 {showFilterDropdown && (
                   <View style={[styles.filterDropdownPanel, { top: 40, right: 0, width: isDesktop ? 220 : 160 }]}>
-                    <ScrollView nestedScrollEnabled style={{ maxHeight: 200 }}>
+                    <ScrollView nestedScrollEnabled style={styles.maxHeight200}>
                       <TouchableOpacity
                         style={[styles.filterDropdownItem, activeTab === 'gst' && { backgroundColor: colors.primary + '08' }]}
                         onPress={() => {
@@ -304,14 +304,14 @@ export default function CustomersScreen() {
           />
         </View>
 
-        <View style={{ flex: 1, marginHorizontal: Spacing.lg, marginBottom: Spacing.md }}>
+        <View style={styles.flexFillGutter}>
           {loadError && customers.length === 0 && !listLoading ? (
             <WorkspaceError message={loadError} onRetry={load} />
           ) : (
             <>
               {loadError && customers.length > 0 ? (
-                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs }}>
-                  <Text style={{ ...Typography.bodySm, color: colors.danger, flex: 1 }} numberOfLines={2}>{loadError}</Text>
+                <View style={styles.rowCenterBetweenPaddingHorizontalSmPaddingVerticalXs}>
+                  <Text style={styles.bodySmColorDangerFill} numberOfLines={2}>{loadError}</Text>
                   <WorkspaceButton label="Retry" variant="secondary" onPress={load} />
                 </View>
               ) : null}

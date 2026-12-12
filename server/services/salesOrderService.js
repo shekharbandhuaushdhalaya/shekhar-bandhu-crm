@@ -190,15 +190,6 @@ const nonExpiredFilter = () => ({
   ],
 });
 
-function summarizePriorFulfillment(challans, productId) {
-  let physical = 0, billable = 0;
-  for (const row of challans.flatMap(challan => challan.items || []).filter(item => String(item.productId) === String(productId))) {
-    const qty = Number(row.qty || 0);
-    physical += qty;
-    billable += row.billableQty == null ? Math.max(0, qty - Number(row.freeQty || 0)) : Number(row.billableQty || 0);
-  }
-  return { physical, billable, free: Math.max(0, physical - billable) };
-}
 
 function allocateBillingAcrossLots(lots, { paidRemaining, freeRemaining }) {
   let paid = paidRemaining;
@@ -216,7 +207,7 @@ function allocateBillingAcrossLots(lots, { paidRemaining, freeRemaining }) {
   });
 }
 
-async function resolveRequestedLots({ order, orderItem, requestRow, warehouse, product, prior }) {
+async function resolveRequestedLots({ orderItem, requestRow, warehouse, product, prior }) {
   const physicalRemaining = Math.max(
     0,
     Number(orderItem.qty || 0) + Number(orderItem.freeQty || 0) - Number(orderItem.fulfilledQty || 0)
@@ -325,7 +316,7 @@ async function createDraftFulfillment(order, payload) {
     const product = productsById.get(String(orderItem.productId));
     if (!product) throw salesOrderError('PRODUCT_NOT_FOUND', `Product not found: ${orderItem.name}`, 404);
     const prior = priorByProductId.get(String(orderItem.productId)) || { physical: 0, billable: 0, free: 0 };
-    challanItems.push(...await resolveRequestedLots({ order, orderItem, requestRow: row, warehouse, product, prior }));
+    challanItems.push(...await resolveRequestedLots({ orderItem, requestRow: row, warehouse, product, prior }));
   }
   if (!challanItems.length) throw salesOrderError('EMPTY_FULFILLMENT', 'Select quantities to fulfill');
 

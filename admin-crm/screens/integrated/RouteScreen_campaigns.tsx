@@ -1,4 +1,5 @@
 import { AppModal } from '../../components/AppModal';
+import { CustomDatePicker } from '../../components/CustomDatePicker';
 import { AppText as Text } from '../../components/AppText';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { FormField } from '../../components/FormField';
@@ -9,7 +10,8 @@ import { PressableOpacity as TouchableOpacity } from '../../components/Pressable
 import { Spacing, Radius, Typography } from '../../constants/theme';
 import { View, ScrollView, ActivityIndicator, RefreshControl, Pressable, Platform, Switch, Image } from 'react-native';
 import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from '../../components/WorkspacePrimitives';
-import { useTheme } from '../../utils/themeContext';
+import { useStyles } from '../../utils/themeContext';
+import { createStyles } from '../../features/campaigns/campaignStyles';
 import { SOCIAL_PLATFORMS, CONNECTED_SOCIAL_PLATFORMS, PLATFORM_PREVIEW } from '../../constants/socialBrand';
 import type { SocialPlatformId } from '../../constants/socialBrand';
 import { useCampaignsWorkspace } from '../../features/campaigns/useCampaignsWorkspace';
@@ -337,29 +339,11 @@ export default function CampaignsScreen() {
             <View style={styles.formRow}>
               <View style={styles.flexFill}>
                 <Text style={styles.inputLabel}>Start Date</Text>
-                {Platform.OS === 'web' ? (
-                  <input
-                    type="date"
-                    value={form.startDate}
-                    onChange={(e: any) => setForm(p => ({ ...p, startDate: e.target.value }))}
-                    style={{ ...Typography.bodySm, padding: '8px 10px', borderRadius: Radius.md, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.primary, color: colors.text.primary, height: 40, width: '100%', outline: 'none', boxSizing: 'border-box', marginBottom: Spacing.airy } as any}
-                  />
-                ) : (
-                  <TextInput style={styles.input} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={form.startDate} onChangeText={v => setForm(p => ({ ...p, startDate: v }))} />
-                )}
+                <CustomDatePicker value={form.startDate} onChange={v => setForm(p => ({ ...p, startDate: v }))} placeholder="YYYY-MM-DD" />
               </View>
               <View style={styles.flexFill}>
                 <Text style={styles.inputLabel}>End Date</Text>
-                {Platform.OS === 'web' ? (
-                  <input
-                    type="date"
-                    value={form.endDate}
-                    onChange={(e: any) => setForm(p => ({ ...p, endDate: e.target.value }))}
-                    style={{ ...Typography.bodySm, padding: '8px 10px', borderRadius: Radius.md, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.primary, color: colors.text.primary, height: 40, width: '100%', outline: 'none', boxSizing: 'border-box', marginBottom: Spacing.airy } as any}
-                  />
-                ) : (
-                  <TextInput style={styles.input} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={form.endDate} onChangeText={v => setForm(p => ({ ...p, endDate: v }))} />
-                )}
+                <CustomDatePicker value={form.endDate} onChange={v => setForm(p => ({ ...p, endDate: v }))} placeholder="YYYY-MM-DD" />
               </View>
             </View>
             <FormField label="Budget (₹)">
@@ -687,11 +671,11 @@ export default function CampaignsScreen() {
 }
 
 function DetailRow({ label, value }: { label: string; value: string }) {
-  const { colors } = useTheme();
+  const styles = useStyles(createStyles);
   return (
-    <View style={{ flexDirection: 'row', paddingVertical: Spacing.tight, borderBottomWidth: 1, borderBottomColor: colors.border + '50' }}>
-      <Text style={{ ...Typography.bodySm, flex: 0.35, fontWeight: '600', color: colors.text.secondary }}>{label}</Text>
-      <Text style={{ ...Typography.bodySm, flex: 0.65, color: colors.text.primary }}>{value}</Text>
+    <View style={styles.detailRow}>
+      <Text style={styles.detailRowLabel}>{label}</Text>
+      <Text style={styles.detailRowValue}>{value}</Text>
     </View>
   );
 }

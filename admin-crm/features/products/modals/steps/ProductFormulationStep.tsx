@@ -5,10 +5,11 @@ import type { ProductVariant } from './types';
 import { FormField } from '../../../../components/FormField';
 import { Ionicons } from '@expo/vector-icons';
 import { View, ScrollView, Platform } from 'react-native';
-import { Spacing, Radius, Typography } from '../../../../constants/theme';
+import { Spacing, Typography } from '../../../../constants/theme';
 import { AppTextInput as TextInput } from '../../../../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
 import { WorkspaceButton } from '../../../../components/WorkspaceButton';
+import { formatNumber, formatPercent } from '../../../../utils/format';
 
 interface Props {
   bomDefaultJobWorkMode: 'raw_materials_supplied' | 'direct_purchase' | 'none';
@@ -80,15 +81,15 @@ bomDefaultJobWorkMode, bomDefaultJobWorkerId, bomDefaultPackagingMode, bomDefaul
       <View style={styles.statusToggleGroup}>
 <TouchableOpacity
   onPress={() => setBomIsActive(true)}
-  style={{ paddingHorizontal: Spacing.compact, paddingVertical: 5, borderRadius: Radius.sm, backgroundColor: bomIsActive ? colors.success : colors.bg.secondary, borderWidth: 1, borderColor: bomIsActive ? colors.success : colors.border }}
+  style={[styles.bomToggle, { backgroundColor: bomIsActive ? colors.success : colors.bg.secondary, borderColor: bomIsActive ? colors.success : colors.border }]}
 >
-  <Text style={{ ...Typography.caption, color: bomIsActive ? colors.onPrimary : colors.text.secondary }}>Active</Text>
+  <Text style={[styles.bomToggleText, { color: bomIsActive ? colors.onPrimary : colors.text.secondary }]}>Active</Text>
 </TouchableOpacity>
 <TouchableOpacity
   onPress={() => setBomIsActive(false)}
-  style={{ paddingHorizontal: Spacing.compact, paddingVertical: 5, borderRadius: Radius.sm, backgroundColor: !bomIsActive ? colors.danger : colors.bg.secondary, borderWidth: 1, borderColor: !bomIsActive ? colors.danger : colors.border }}
+  style={[styles.bomToggle, { backgroundColor: !bomIsActive ? colors.danger : colors.bg.secondary, borderColor: !bomIsActive ? colors.danger : colors.border }]}
 >
-  <Text style={{ ...Typography.caption, color: !bomIsActive ? colors.onPrimary : colors.text.secondary }}>Inactive</Text>
+  <Text style={[styles.bomToggleText, { color: !bomIsActive ? colors.onPrimary : colors.text.secondary }]}>Inactive</Text>
 </TouchableOpacity>
       </View>
     </View>
@@ -237,7 +238,7 @@ Enter ingredient quantities for this batch size. The system scales automatically
       <Text style={styles.bodyStrongText}> Step 2: Formulation Ingredients:</Text>
       <View style={styles.totalChip}>
 <Text style={styles.primaryCaption}>
-  Total: {totalFormulaQty.toFixed(3)} {formulaStd.unit}
+  Total: {formatNumber(totalFormulaQty, { minDecimals: 3, maxDecimals: 3 })} {formulaStd.unit}
 </Text>
       </View>
     </View>
@@ -273,7 +274,7 @@ return [rm.name, rm.sku, rm.category, rm.botanicalName]
       }).slice(0, 40);
       return (
 <View key={`ing-${idx}`} style={styles.rowActions}>
-  <View style={{ flex: 2, minWidth: 180, zIndex: openIngredientRow === idx ? 20 : 1 }}>
+  <View style={[styles.ingredientNameCell, { zIndex: openIngredientRow === idx ? 20 : 1 }]}>
     <View style={[styles.formInput, { height: 42 }]}>
       <TextInput
         style={[styles.formInputText, { minWidth: 0 }]}
@@ -342,7 +343,7 @@ return [rm.name, rm.sku, rm.category, rm.botanicalName]
       <Text style={styles.rowIndex}>{rmUnit}</Text>
     ) : (() => {
       const val = parseFloat(item.qtyRequired) || 0;
-      const pct = (val * 100).toFixed(1);
+      const pct = formatPercent(val * 100);
       return (
         <Text style={styles.rowBadge}>
           {pct}%

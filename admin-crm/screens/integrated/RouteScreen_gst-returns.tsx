@@ -1,7 +1,8 @@
 import { formatDate, formatMoney, formatMoneyAuto, formatNumber } from '../../utils/format';
 import { AppModal } from '../../components/AppModal';
 import { DataTable, Column } from '../../components/DataTable';
-import { WorkspaceLoading, WorkspaceTabs, EmptyState } from '../../components/WorkspacePrimitives';
+import { WorkspaceTabs, EmptyState } from '../../components/WorkspacePrimitives';
+import { TableSkeleton } from '../../components/TableSkeleton';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
@@ -256,7 +257,7 @@ function GstReturnsPage() {
         </View>
 
         {loading ? (
-          <WorkspaceLoading />
+          <TableSkeleton rows={7} columns={7} />
         ) : data && view === 'gstr1' ? (
           <Gstr1View data={data} styles={styles} />
         ) : data && view === 'gstr3b' ? (

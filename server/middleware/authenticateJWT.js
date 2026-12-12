@@ -68,6 +68,6 @@ async function authenticateJWT(req, res, next) {
     return runWithTenant({ firmId, userId: String(dbUser._id) }, () =>
       authenticatedUserRateLimiter(req, res, () => firmRateLimiter(req, res, next))
     );
-  } catch (_) { return res.status(403).json({ error: 'Forbidden: Invalid or expired token' }); }
+  } catch { return res.status(403).json({ error: 'Forbidden: Invalid or expired token' }); }
 }
 module.exports = { authenticateJWT };

@@ -4,7 +4,6 @@ const { authorize } = require('../../middleware/authorize');
 const router = express.Router();
 const SalesTarget = require('../../models/SalesTarget');
 const Invoice = require('../../models/Invoice');
-const User = require('../../models/User');
 const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const idempotency = require('../../middleware/idempotency');

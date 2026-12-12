@@ -17,6 +17,7 @@ import { ResponsiveSelect } from '../../components/ResponsiveSelect';
 import { useConfirm } from '../../utils/ConfirmContext';
 import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
 import { useToast } from '../../utils/ToastContext';
+import { webFieldStyle } from '../../utils/webStyles';
 
 type Tab = 'dashboard' | 'orders' | 'challans' | 'schemes' | 'returns' | 'commissions';
 
@@ -320,7 +321,7 @@ export default function SalesWorkspace() {
     return (
       <View style={[styles.orderCard, String(params.viewOrderId || '') === String(order._id) ? { borderColor: colors.primary, borderWidth: 2, backgroundColor: colors.primary + '08' } : null]}>
         <View style={styles.orderTop}>
-          <View style={{ flex: 1, minWidth: 220 }}>
+          <View style={styles.fillMinWidth220}>
             <View style={styles.orderTitleRow}>
               <Text style={styles.rowMain}>{order.orderNo || `#${order._id.slice(-6)}`}</Text>
               <StatusPill label={(order.status || 'draft').replaceAll('_', ' ')} tone={pendingApproval ? 'warning' : getStatusTone(order.status)} />
@@ -386,7 +387,6 @@ export default function SalesWorkspace() {
     ? Object.entries(searchResults).flatMap(([type, rows]: any) => (rows || []).map((x: any) => ({ type, ...x })))
     : [];
 
-  const webSelectStyle = { ...Typography.bodySm, minHeight: 42, padding: '0 12px', borderRadius: Radius.md, border: `1px solid ${colors.border}`, background: colors.bg.card, color: colors.text.primary, outline: 'none' } as any;
 
   return (
     <View style={styles.screen}>
@@ -394,7 +394,7 @@ export default function SalesWorkspace() {
         <WorkspaceTabs tabs={tabs} value={tab} onChange={setTab} />
       </View>
 
-      <View style={{ paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm, alignItems: 'flex-end' }}>
+      <View style={styles.paddingHorizontalLgPaddingTopSmEnd}>
         <WorkspaceButton
           label={showQuickSale ? 'Close quick sale' : 'New sale'}
           icon={showQuickSale ? 'close' : 'add'}
@@ -407,21 +407,21 @@ export default function SalesWorkspace() {
           <Panel title="Quick Sale" subtitle="Prepare a Sales Order and draft Sale Challan together. Stock moves only after Challan finalization.">
             {Platform.OS === 'web' ? (
               <View style={styles.formRow}>
-                <select value={qsCustomer} onChange={(e: any) => setQsCustomer(e.target.value)} style={{ ...webSelectStyle, minWidth: 220 }}>
+                <select value={qsCustomer} onChange={(e: any) => setQsCustomer(e.target.value)} style={webFieldStyle(colors, { minHeight: 42, minWidth: 220, width: 'auto', borderRadius: Radius.md }, { padding: '0 12px' })}>
                   <option value="">Select customer</option>
                   {customers.map((c) => <option key={c._id} value={c._id}>{c.name || c.company}</option>)}
                 </select>
-                <select value={qsWarehouse} onChange={(e: any) => setQsWarehouse(e.target.value)} style={{ ...webSelectStyle, minWidth: 190 }}>
+                <select value={qsWarehouse} onChange={(e: any) => setQsWarehouse(e.target.value)} style={webFieldStyle(colors, { minHeight: 42, minWidth: 190, width: 'auto', borderRadius: Radius.md }, { padding: '0 12px' })}>
                   <option value="">Select warehouse</option>
                   {warehouses.map((w) => <option key={w._id} value={w._id}>{w.name}</option>)}
                 </select>
-                <select value={qsProduct} onChange={(e: any) => setQsProduct(e.target.value)} style={{ ...webSelectStyle, minWidth: 230 }}>
+                <select value={qsProduct} onChange={(e: any) => setQsProduct(e.target.value)} style={webFieldStyle(colors, { minHeight: 42, minWidth: 230, width: 'auto', borderRadius: Radius.md }, { padding: '0 12px' })}>
                   <option value="">Select product</option>
                   {products.map((p) => <option key={p._id} value={p._id}>{p.name}</option>)}
                 </select>
               </View>
             ) : (
-              <View style={{ gap: Spacing.sm }}>
+              <View style={styles.gapSm}>
                 <ResponsiveSelect
                   value={qsCustomer}
                   onChange={setQsCustomer}
@@ -429,7 +429,7 @@ export default function SalesWorkspace() {
                   placeholder="Select customer"
                   searchPlaceholder="Search customers..."
                   searchable
-                  style={{ width: '100%' }}
+                  style={styles.fullWidth}
                 />
                 <ResponsiveSelect
                   value={qsWarehouse}
@@ -438,7 +438,7 @@ export default function SalesWorkspace() {
                   placeholder="Select warehouse"
                   searchPlaceholder="Search warehouses..."
                   searchable
-                  style={{ width: '100%' }}
+                  style={styles.fullWidth}
                 />
                 <ResponsiveSelect
                   value={qsProduct}
@@ -447,7 +447,7 @@ export default function SalesWorkspace() {
                   placeholder="Select product"
                   searchPlaceholder="Search products..."
                   searchable
-                  style={{ width: '100%' }}
+                  style={styles.fullWidth}
                 />
               </View>
             )}
@@ -477,7 +477,7 @@ export default function SalesWorkspace() {
       />
 
       {resultGroups.length ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={styles.searchResults}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.noShrink} contentContainerStyle={styles.searchResults}>
           {resultGroups.map((x: any) => (
             <View key={`${x.type}-${x._id}`} style={styles.searchChip}>
               <Text style={styles.searchChipType}>{String(x.type).toUpperCase()}</Text>
@@ -493,7 +493,7 @@ export default function SalesWorkspace() {
         <FlatList
           data={orders}
           keyExtractor={(order) => order._id}
-          style={{ flex: 1 }}
+          style={styles.flexFill}
           contentContainerStyle={styles.content}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.primary} />}
           ListHeaderComponent={<View style={styles.orderListHeader}><Text style={styles.panelListTitle}>Order pipeline</Text><Text style={styles.panelListSubtitle}>Review fulfillment, approvals and remaining quantities from one place.</Text></View>}
@@ -508,7 +508,7 @@ export default function SalesWorkspace() {
         />
       ) : (
       <ScrollView
-        style={{ flex: 1 }}
+        style={styles.flexFill}
         contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.primary} />}
         onScroll={(event: any) => {
@@ -563,7 +563,7 @@ export default function SalesWorkspace() {
               return (
                 <View style={[styles.orderCard, String(params.viewChallanId || '') === String(ch._id) ? { borderColor: colors.primary, borderWidth: 2, backgroundColor: colors.primary + '08' } : null]} key={ch._id}>
                   <View style={styles.orderTop}>
-                    <View style={{ flex: 1, minWidth: 220 }}>
+                    <View style={styles.fillMinWidth220}>
                       <View style={styles.orderTitleRow}>
                         <Text style={styles.rowMain}>{ch.challanNo}</Text>
                         <StatusPill label={posted ? 'Posted' : (ch.status || 'draft')} tone={posted ? 'success' : getStatusTone(ch.status)} />
@@ -603,7 +603,7 @@ export default function SalesWorkspace() {
                 placeholder="Select scheme product"
                 searchPlaceholder="Search products..."
                 searchable
-                style={{ width: '100%', marginBottom: Spacing.sm }}
+                style={styles.width100MarginBottomSm}
               />
               <View style={styles.formRow}>
                 <TextInput style={styles.input} placeholder="Buy qty" placeholderTextColor={colors.text.muted} keyboardType="numeric" value={schemeMin} onChangeText={setSchemeMin} />
@@ -615,7 +615,7 @@ export default function SalesWorkspace() {
             <Panel title="Active schemes" subtitle="Current promotional rules." style={styles.columnPanel}>
               {!schemes.length ? <EmptyState icon="pricetags-outline" title="No schemes configured" /> : schemes.map((scheme) => (
                 <View style={styles.dataRow} key={scheme._id}>
-                  <View style={{ flex: 1 }}>
+                  <View style={styles.flexFill}>
                     <Text style={styles.rowMain}>{scheme.name}</Text>
                     <Text style={styles.rowSub}>{scheme.code} • Buy {scheme.minQty}, free {scheme.freeQty} • {scheme.discountPercent}% off</Text>
                   </View>
@@ -630,7 +630,7 @@ export default function SalesWorkspace() {
           <Panel title="Sales returns" subtitle="Controlled incoming stock transaction linked to the original Challan.">
             {!returns.length ? <EmptyState icon="return-down-back-outline" title="No sales returns" message="Posted returns and credit-note resolutions will appear here." /> : returns.map((r) => (
               <View style={styles.dataRow} key={r._id}>
-                <View style={{ flex: 1 }}>
+                <View style={styles.flexFill}>
                   <View style={styles.orderTitleRow}><Text style={styles.rowMain}>{r.returnNo}</Text><StatusPill label={r.status || 'draft'} status={r.status || 'draft'} /></View>
                   <Text style={styles.rowSub}>{r.customerName} • {r.resolution} • {r.items?.length || 0} items</Text>
                 </View>
@@ -645,7 +645,7 @@ export default function SalesWorkspace() {
           <Panel title="MR / salesperson commissions" subtitle="Calculated from attributed business, not the operator who entered the order.">
             {!commissions?.rows?.length ? <EmptyState icon="cash-outline" title="No commission rows yet" /> : commissions.rows.map((row: any) => (
               <View style={styles.dataRow} key={row.orderId}>
-                <View style={{ flex: 1 }}>
+                <View style={styles.flexFill}>
                   <Text style={styles.rowMain}>{row.personName || 'Unassigned'}</Text>
                   <Text style={styles.rowSub}>{row.orderNo} • {formatMoneyAuto(row.netSales)} × {row.rate}%</Text>
                 </View>
@@ -715,4 +715,11 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   totalRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: Spacing.airy, marginTop: Spacing.tight, borderTopWidth: 1, borderTopColor: colors.border },
   totalLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
   totalValue: { ...Typography.h1, fontWeight: '600', color: colors.text.primary },
+  fillMinWidth220: { flex: 1, minWidth: 220 },
+  paddingHorizontalLgPaddingTopSmEnd: { paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm, alignItems: 'flex-end' },
+  gapSm: { gap: Spacing.sm },
+  fullWidth: { width: '100%' },
+  noShrink: { flexGrow: 0, flexShrink: 0 },
+  flexFill: { flex: 1 },
+  width100MarginBottomSm: { width: '100%', marginBottom: Spacing.sm }
 });
