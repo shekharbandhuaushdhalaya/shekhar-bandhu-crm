@@ -1,13 +1,13 @@
 import { formatMoneyCompact, formatNumber } from '../utils/format';
 import React from 'react';
-import { View, ScrollView } from 'react-native';
+import { View, ScrollView, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { EmptyState } from './WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './PressableOpacity';
 import { AppText as Text } from './AppText';
-import { Spacing, Radius, STAGES, Stage, getStageColors, Typography } from '../constants/theme';
+import { Spacing, Radius, STAGES, Stage, getStageColors, Typography, LightColors } from '../constants/theme';
 import { Contact } from '../utils/api';
-import { useTheme } from '../utils/themeContext';
+import { useTheme, useStyles } from '../utils/themeContext';
 
 interface LeadPipelineColumnProps {
   stage: Stage;
@@ -27,6 +27,7 @@ export function LeadPipelineColumn({
   hasMore = false, loadingMore = false, onLoadMore,
 }: LeadPipelineColumnProps) {
   const { colors } = useTheme();
+  const styles = useStyles(createStyles);
   const stageColors = getStageColors(colors);
   const stageColor = stageColors[stage];
   const stageValue = totalValue ?? contacts.reduce((sum, contact) => sum + contact.dealValue, 0);
@@ -34,18 +35,18 @@ export function LeadPipelineColumn({
   const stageIdx = STAGES.indexOf(stage);
 
   return (
-    <View style={{ width, flexShrink: 0, backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, borderTopWidth: 3, borderTopColor: stageColor, paddingBottom: Spacing.md, marginTop: Spacing.sm }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', padding: Spacing.lg, paddingBottom: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-        <View style={{ flex: 1 }}>
-          <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.text.primary }}>{stage.charAt(0).toUpperCase() + stage.slice(1)}</Text>
-          <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 2 }}>{stageCount} deals · {formatMoneyCompact(stageValue)}</Text>
+    <View style={[styles.column, { width, borderTopColor: stageColor }]}>
+      <View style={styles.columnHeader}>
+        <View style={styles.fill}>
+          <Text style={styles.columnTitle}>{stage.charAt(0).toUpperCase() + stage.slice(1)}</Text>
+          <Text style={styles.columnMeta}>{stageCount} deals · {formatMoneyCompact(stageValue)}</Text>
         </View>
-        <View style={{ width: 30, height: 30, borderRadius: Radius.lg, alignItems: 'center', justifyContent: 'center', backgroundColor: stageColor + '25' }}>
-          <Text style={{ ...Typography.bodySm, fontWeight: '600', color: stageColor }}>{stageCount}</Text>
+        <View style={[styles.countBadge, { backgroundColor: stageColor + '25' }]}>
+          <Text style={[styles.countText, { color: stageColor }]}>{stageCount}</Text>
         </View>
       </View>
       <ScrollView
-        style={{ flex: 1 }}
+        style={styles.fill}
         showsVerticalScrollIndicator={false}
         scrollEventThrottle={300}
         onScroll={({ nativeEvent }) => {
@@ -55,30 +56,30 @@ export function LeadPipelineColumn({
       >
         {contacts.map(contact => {
           const card = (
-            <View style={{ backgroundColor: colors.bg.primary, borderRadius: Radius.md, padding: Spacing.md, borderWidth: 1, borderColor: colors.border }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: Spacing.sm }}>
-                <View style={{ width: 34, height: 34, borderRadius: Radius.xl, borderWidth: 2, borderColor: stageColor, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg.secondary }}>
-                  <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary }}>{contact.name.charAt(0)}</Text>
+            <View style={styles.card}>
+              <View style={styles.cardHeader}>
+                <View style={[styles.avatar, { borderColor: stageColor }]}>
+                  <Text style={styles.avatarText}>{contact.name.charAt(0)}</Text>
                 </View>
-                <View style={{ flex: 1, minWidth: 0 }}>
-                  <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }} numberOfLines={1}>{contact.name}</Text>
-                  <Text style={{ ...Typography.caption, color: colors.text.secondary }} numberOfLines={1}>{contact.company}</Text>
+                <View style={styles.cardText}>
+                  <Text style={styles.cardName} numberOfLines={1}>{contact.name}</Text>
+                  <Text style={styles.cardCompany} numberOfLines={1}>{contact.company}</Text>
                 </View>
               </View>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, marginBottom: Spacing.sm }}>
+              <View style={styles.dealRow}>
                 <Ionicons name="cash-outline" size={12} color={colors.success} />
-                <Text style={{ ...Typography.bodySm, color: colors.success, fontWeight: '600' }}>₹{formatNumber(contact.dealValue)}</Text>
+                <Text style={styles.dealValue}>₹{formatNumber(contact.dealValue)}</Text>
               </View>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+              <View style={styles.cardActions}>
                 {stageIdx > 0 ? (
-                  <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border }} onPress={() => onMoveContact(contact._id, STAGES[stageIdx - 1])}>
+                  <TouchableOpacity style={styles.moveButton} onPress={() => onMoveContact(contact._id, STAGES[stageIdx - 1])}>
                     <Ionicons name="arrow-back" size={14} color={colors.text.muted} />
-                    <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>{STAGES[stageIdx - 1].slice(0, 4).toUpperCase()}</Text>
+                    <Text style={styles.moveLabel}>{STAGES[stageIdx - 1].slice(0, 4).toUpperCase()}</Text>
                   </TouchableOpacity>
                 ) : <View />}
                 {stageIdx < STAGES.length - 1 ? (
-                  <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border }} onPress={() => onMoveContact(contact._id, STAGES[stageIdx + 1])}>
-                    <Text style={{ ...Typography.eyebrow, color: stageColors[STAGES[stageIdx + 1]] }}>{STAGES[stageIdx + 1].slice(0, 4).toUpperCase()}</Text>
+                  <TouchableOpacity style={styles.moveButton} onPress={() => onMoveContact(contact._id, STAGES[stageIdx + 1])}>
+                    <Text style={[styles.moveLabel, { color: stageColors[STAGES[stageIdx + 1]] }]}>{STAGES[stageIdx + 1].slice(0, 4).toUpperCase()}</Text>
                     <Ionicons name="arrow-forward" size={14} color={stageColors[STAGES[stageIdx + 1]]} />
                   </TouchableOpacity>
                 ) : null}
@@ -86,14 +87,83 @@ export function LeadPipelineColumn({
             </View>
           );
           return onClickContact ? (
-            <TouchableOpacity key={contact._id} style={{ marginHorizontal: Spacing.md, marginTop: Spacing.sm }} onPress={() => onClickContact(contact)}>{card}</TouchableOpacity>
+            <TouchableOpacity key={contact._id} style={styles.cardSlot} onPress={() => onClickContact(contact)}>{card}</TouchableOpacity>
           ) : (
-            <View key={contact._id} style={{ marginHorizontal: Spacing.md, marginTop: Spacing.sm }}>{card}</View>
+            <View key={contact._id} style={styles.cardSlot}>{card}</View>
           );
         })}
         {contacts.length === 0 && !loadingMore ? <EmptyState title="No deals" /> : null}
-        {loadingMore ? <View style={{ padding: 12, alignItems: 'center' }}><Text style={{ ...Typography.caption, color: colors.text.muted }}>Loading more deals…</Text></View> : null}
+        {loadingMore ? <View style={styles.loadingRow}><Text style={styles.loadingText}>Loading more deals…</Text></View> : null}
       </ScrollView>
     </View>
   );
 }
+const createStyles = (colors: typeof LightColors) => StyleSheet.create({
+  column: {
+    flexShrink: 0,
+    marginTop: Spacing.sm,
+    paddingBottom: Spacing.md,
+    backgroundColor: colors.bg.card,
+    borderRadius: Radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderTopWidth: 3,
+  },
+  columnHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: Spacing.lg,
+    paddingBottom: Spacing.md,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  columnTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
+  columnMeta: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xxs },
+  countBadge: {
+    width: 30,
+    height: 30,
+    borderRadius: Radius.lg,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  countText: { ...Typography.bodySm, fontWeight: '600' },
+  fill: { flex: 1 },
+  card: {
+    padding: Spacing.md,
+    backgroundColor: colors.bg.primary,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  cardHeader: { flexDirection: 'row', alignItems: 'center', gap: Spacing.snug, marginBottom: Spacing.sm },
+  avatar: {
+    width: 34,
+    height: 34,
+    borderRadius: Radius.xl,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.bg.secondary,
+  },
+  avatarText: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
+  cardText: { flex: 1, minWidth: 0 },
+  cardName: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+  cardCompany: { ...Typography.caption, color: colors.text.secondary },
+  dealRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, marginBottom: Spacing.sm },
+  dealValue: { ...Typography.bodySm, color: colors.success, fontWeight: '600' },
+  cardActions: { flexDirection: 'row', justifyContent: 'space-between' },
+  moveButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xs,
+    paddingHorizontal: Spacing.snug,
+    paddingVertical: Spacing.xs,
+    borderRadius: Radius.sm,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  moveLabel: { ...Typography.eyebrow, color: colors.text.muted },
+  cardSlot: { marginHorizontal: Spacing.md, marginTop: Spacing.sm },
+  loadingRow: { padding: Spacing.compact, alignItems: 'center' },
+  loadingText: { ...Typography.caption, color: colors.text.muted },
+});

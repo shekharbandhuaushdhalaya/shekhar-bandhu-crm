@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Modal, SectionList, TouchableOpacity, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
+import { View, Modal, SectionList, TouchableOpacity, KeyboardAvoidingView, Platform, ActivityIndicator, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { AppText as Text } from './AppText';
 import { AppTextInput as TextInput } from './AppTextInput';
-import { useTheme } from '../utils/themeContext';
+import { useTheme, useStyles } from '../utils/themeContext';
 import { usePermission } from '../utils/permissions';
-import { Typography, Spacing, Radius, Shadows } from '../constants/theme';
+import { Typography, Spacing, Radius, Shadows, LightColors } from '../constants/theme';
 import { APP_ROUTES } from '../constants/routes';
 import { api } from '../utils/api';
 import { SEARCH_SOURCE_PERMISSIONS, searchTarget } from '../utils/globalSearch';
@@ -33,6 +33,7 @@ interface Props {
 
 export function GlobalSearchModal({ visible, onClose }: Props) {
   const { colors } = useTheme();
+  const styles = useStyles(createStyles);
   const router = useRouter();
   const perm = usePermission();
   const [query, setQuery] = useState('');
@@ -193,16 +194,13 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-start', alignItems: 'center', paddingTop: 60 }}>
-        <View 
-          style={{ width: '90%', maxWidth: 600, backgroundColor: colors.bg.card, borderRadius: Radius.lg, maxHeight: '80%', ...Shadows.modal }}
-          accessibilityViewIsModal={true}
-        >
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.backdrop}>
+        <View style={styles.panel} accessibilityViewIsModal={true}>
           
-          <View style={{ flexDirection: 'row', alignItems: 'center', padding: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+          <View style={styles.searchRow}>
             <Ionicons name="search" size={20} color={colors.text.muted} />
             <TextInput
-              style={{ flex: 1, marginLeft: 10, ...Typography.body, color: colors.text.primary, height: 40, borderWidth: 0, backgroundColor: 'transparent' }}
+              style={styles.searchInput}
               placeholder="Search customers, products, invoices, batches, GRNs, dispatches, returns, purchase orders, audit..."
               accessibilityLabel="Search workspace"
               placeholderTextColor={colors.text.muted}
@@ -219,38 +217,38 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
                 <Ionicons name="close-circle" size={20} color={colors.text.muted} />
               </TouchableOpacity>
             )}
-            <TouchableOpacity onPress={onClose} style={{ marginLeft: Spacing.md, padding: Spacing.xs }} accessibilityRole="button" accessibilityLabel="Close search">
-              <Text style={{ ...Typography.caption, color: colors.text.secondary }}>ESC</Text>
+            <TouchableOpacity onPress={onClose} style={styles.escButton} accessibilityRole="button" accessibilityLabel="Close search">
+              <Text style={styles.escText}>ESC</Text>
             </TouchableOpacity>
           </View>
 
           {searchError ? (
-            <View style={{ paddingHorizontal: Spacing.md, paddingTop: Spacing.sm }}>
-              <Text accessibilityRole="alert" style={{ ...Typography.caption, color: colors.warning }}>{searchError}</Text>
+            <View style={styles.errorRow}>
+              <Text accessibilityRole="alert" style={styles.errorText}>{searchError}</Text>
             </View>
           ) : null}
           {loading ? (
-            <View style={{ padding: Spacing.xl, alignItems: 'center' }}>
+            <View style={styles.stateBlock}>
               <ActivityIndicator color={colors.primary} />
-              <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: Spacing.sm }}>Searching across your workspace…</Text>
+              <Text style={styles.stateHint}>Searching across your workspace…</Text>
             </View>
           ) : (
             <SectionList
               sections={sections}
               keyExtractor={(item, index) => item._id || String(index)}
               keyboardShouldPersistTaps="handled"
-              contentContainerStyle={{ padding: Spacing.md }}
+              contentContainerStyle={styles.listContent}
               ListEmptyComponent={
                 query.trim() ? (
-                  <View style={{ padding: Spacing.xl, alignItems: 'center' }}>
-                    <Text style={{ ...Typography.body, color: colors.text.primary, fontWeight: '600' }}>No results found for "{query}"</Text>
-                    <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs }}>Try a customer, product, invoice, payment, batch, GRN, dispatch, sales return, purchase order, audit event, or page name.</Text>
+                  <View style={styles.stateBlock}>
+                    <Text style={styles.emptyTitle}>No results found for "{query}"</Text>
+                    <Text style={styles.stateHintTight}>Try a customer, product, invoice, payment, batch, GRN, dispatch, sales return, purchase order, audit event, or page name.</Text>
                   </View>
                 ) : null
               }
               renderSectionHeader={({ section: { title } }) => (
-                <View style={{ paddingHorizontal: Spacing.md, paddingTop: Spacing.md, paddingBottom: Spacing.xs, marginTop: Spacing.xs }}>
-                  <Text style={{ ...Typography.caption, color: colors.text.muted }}>{title.toLowerCase().replace(/(^|\s)\S/g, (c: string) => c.toUpperCase())}</Text>
+                <View style={styles.sectionHeader}>
+                  <Text style={styles.sectionTitle}>{title.toLowerCase().replace(/(^|\s)\S/g, (c: string) => c.toUpperCase())}</Text>
                 </View>
               )}
               renderItem={({ item }) => {
@@ -275,17 +273,17 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
                 
                 return (
                   <TouchableOpacity
-                    style={{ flexDirection: 'row', alignItems: 'center', padding: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.bg.secondary }}
+                    style={styles.resultRow}
                     onPress={() => handleSelect(item)}
                     accessibilityRole="button"
                     accessibilityLabel={`${label}: ${title}`}
                   >
-                    <View style={{ width: 28, height: 28, borderRadius: Radius.sm, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center', marginRight: Spacing.sm }}>
+                    <View style={styles.resultIcon}>
                       <Ionicons name={icon as any} size={16} color={colors.primary} />
                     </View>
-                    <View style={{ flex: 1 }}>
-                      <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>{title}</Text>
-                      <Text style={{ ...Typography.caption, color: colors.text.muted }}>{label}</Text>
+                    <View style={styles.resultText}>
+                      <Text style={styles.resultTitle}>{title}</Text>
+                      <Text style={styles.resultLabel}>{label}</Text>
                     </View>
                     <Ionicons name="chevron-forward" size={16} color={colors.border} />
                   </TouchableOpacity>
@@ -298,3 +296,72 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
     </Modal>
   );
 }
+
+const createStyles = (colors: typeof LightColors) => StyleSheet.create({
+  backdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'flex-start',
+    alignItems: 'center',
+    paddingTop: 60,
+  },
+  panel: {
+    width: '90%',
+    maxWidth: 600,
+    maxHeight: '80%',
+    backgroundColor: colors.bg.card,
+    borderRadius: Radius.lg,
+    ...Shadows.modal,
+  },
+  searchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: Spacing.md,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  searchInput: {
+    flex: 1,
+    height: 40,
+    marginLeft: Spacing.snug,
+    borderWidth: 0,
+    backgroundColor: 'transparent',
+    ...Typography.body,
+    color: colors.text.primary,
+  },
+  escButton: { marginLeft: Spacing.md, padding: Spacing.xs },
+  escText: { ...Typography.caption, color: colors.text.secondary },
+  errorRow: { paddingHorizontal: Spacing.md, paddingTop: Spacing.sm },
+  errorText: { ...Typography.caption, color: colors.warning },
+  stateBlock: { padding: Spacing.xl, alignItems: 'center' },
+  stateHint: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.sm },
+  stateHintTight: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
+  emptyTitle: { ...Typography.body, color: colors.text.primary, fontWeight: '600' },
+  listContent: { padding: Spacing.md },
+  sectionHeader: {
+    paddingHorizontal: Spacing.md,
+    paddingTop: Spacing.md,
+    paddingBottom: Spacing.xs,
+    marginTop: Spacing.xs,
+  },
+  sectionTitle: { ...Typography.caption, color: colors.text.muted },
+  resultRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: Spacing.md,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.bg.secondary,
+  },
+  resultIcon: {
+    width: 28,
+    height: 28,
+    borderRadius: Radius.sm,
+    backgroundColor: 'transparent',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: Spacing.sm,
+  },
+  resultText: { flex: 1 },
+  resultTitle: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+  resultLabel: { ...Typography.caption, color: colors.text.muted },
+});

@@ -24,7 +24,7 @@ export function TableSkeleton({ rows = 6, columns = 4 }: TableSkeletonProps) {
       </View>
 
       {/* Table Body Skeleton */}
-      <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
+      <ScrollView style={styles.bodyScroll} showsVerticalScrollIndicator={false}>
         {Array.from({ length: rows }).map((_, rowIdx) => (
           <View 
             key={`row-${rowIdx}`} 
@@ -41,7 +41,7 @@ export function TableSkeleton({ rows = 6, columns = 4 }: TableSkeletonProps) {
                   borderRadius={colIdx === 0 ? 16 : 4} 
                 />
                 {colIdx > 0 && (rowIdx + colIdx) % 2 === 0 && (
-                  <Skeleton width="40%" height={10} borderRadius={2} style={{ marginTop: 6 }} />
+                  <Skeleton width="40%" height={10} borderRadius={2} style={styles.sublineSkeleton} />
                 )}
               </View>
             ))}
@@ -53,6 +53,8 @@ export function TableSkeleton({ rows = 6, columns = 4 }: TableSkeletonProps) {
 }
 
 const styles = StyleSheet.create({
+  bodyScroll: { flex: 1 },
+  sublineSkeleton: { marginTop: Spacing.tight },
   container: {
     flex: 1,
     borderRadius: Radius.lg,

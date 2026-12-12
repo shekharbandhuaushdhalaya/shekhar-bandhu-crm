@@ -2,16 +2,14 @@ import { formatDate } from '../../../utils/format';
 import { AppModal } from './../../../components/AppModal';
 import { WorkspaceLoading } from './../../../components/WorkspacePrimitives';
 import { AppText as Text } from './../../../components/AppText';
-import { Typography } from './../../../constants/theme';
 import React from 'react';
 import { View, Platform, Image } from 'react-native';
 import * as Print from 'expo-print';
 import { useTheme, useStyles } from '../../../utils/themeContext';
-import { createStyles } from '../manufacturingStyles';
 import { createBmrReportStyles } from './bmrReportStyles';
 import { FIRM_DETAILS } from '../../../constants/firm';
 import { escapePrintHtml, getSafePrintImageUrl } from '../../../utils/printHtmlSecurity';
-import { Radius, Spacing } from '../../../constants/theme';
+import { Spacing } from '../../../constants/theme';
 
 interface Props {
   visible: boolean;
@@ -23,7 +21,6 @@ interface Props {
 
 export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose, onPrint }: Props) {
   const { colors } = useTheme();
-  const styles = useStyles(createStyles);
   const bmrStyles = useStyles(createBmrReportStyles);
 
   const fmtDate = (d: any) => (d ? formatDate(d) : '—');
@@ -285,7 +282,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                 ].map(({ label, val, valColor }) => (
                   <View key={label} style={bmrStyles.rowBetween}>
                     <Text style={bmrStyles.bodySecondary}>{label}</Text>
-                    <Text style={{ ...Typography.bodySm, fontWeight: '600', color: valColor || colors.text.primary }}>{val}</Text>
+                    <Text style={[bmrStyles.valueStrong, { color: valColor || colors.text.primary }]}>{val}</Text>
                   </View>
                 ))}
               </View>
@@ -382,11 +379,8 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                         {s.notes ? <Text style={bmrStyles.eyebrowMutedSpaced}>{s.notes}</Text> : null}
                       </View>
                       <View style={bmrStyles.flexFill}>
-                        <View style={{
-                          backgroundColor: isDone ? colors.success + '15' : colors.warning + '15',
-                          paddingHorizontal: Spacing.tight, paddingVertical: Spacing.xxs, borderRadius: Radius.xs, alignSelf: 'flex-start'
-                        }}>
-                          <Text style={{ ...Typography.eyebrow, color: isDone ? colors.success : colors.warning }}>
+                        <View style={[bmrStyles.stagePill, { backgroundColor: isDone ? colors.success + '15' : colors.warning + '15' }]}>
+                          <Text style={[bmrStyles.stagePillText, { color: isDone ? colors.success : colors.warning }]}>
                             {(s.status || 'pending').toUpperCase()}
                           </Text>
                         </View>
@@ -417,11 +411,11 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                 </View>
                 <View style={bmrStyles.rowBetween}>
                   <Text style={bmrStyles.bodySecondary}>Process Waste / Scrap Qty:</Text>
-                  <Text style={{ ...Typography.bodySm, fontWeight: '600', color: bmrReport.wasteQty > 0 ? colors.danger : colors.text.primary }}>{bmrReport.wasteQty} units</Text>
+                  <Text style={[bmrStyles.valueStrong, { color: bmrReport.wasteQty > 0 ? colors.danger : colors.text.primary }]}>{bmrReport.wasteQty} units</Text>
                 </View>
                 <View style={bmrStyles.rowBetween}>
                   <Text style={bmrStyles.bodySecondary}>Yield Variance %:</Text>
-                  <Text style={{ ...Typography.bodySm, fontWeight: '600', color: Math.abs(bmrReport.variancePercent) > 5 ? colors.danger : colors.success }}>
+                  <Text style={[bmrStyles.valueStrong, { color: Math.abs(bmrReport.variancePercent) > 5 ? colors.danger : colors.success }]}>
                     {bmrReport.variancePercent}% {Math.abs(bmrReport.variancePercent) > 5 ? ' Out of Tolerance' : ' Within Tolerance'}
                   </Text>
                 </View>
@@ -444,7 +438,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                 <View style={bmrStyles.padSm}>
                   <View style={bmrStyles.tableRowSpaced}>
                     {['Printed Component', 'Issued', 'Used', 'Damaged', 'Returned', 'Status'].map((h, i) => (
-                      <Text key={h} style={{ ...Typography.eyebrow, flex: i === 0 ? 2 : 1, fontWeight: '600', color: colors.text.secondary, textAlign: i > 0 && i < 5 ? 'right' : 'left' }}>{h}</Text>
+                      <Text key={h} style={[bmrStyles.tableHead, i === 0 ? bmrStyles.tableHeadWide : bmrStyles.tableHeadNarrow, i > 0 && i < 5 ? bmrStyles.tableHeadRight : bmrStyles.tableHeadLeft]}>{h}</Text>
                     ))}
                   </View>
                   {bmrReport.labelReconciliation.map((rec: any, idx: number) => (
@@ -454,7 +448,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                       <Text style={bmrStyles.cellRight}>{rec.qtyUsed}</Text>
                       <Text style={bmrStyles.cellRightDanger}>{rec.qtyDamaged}</Text>
                       <Text style={bmrStyles.cellRightSuccess}>{rec.qtyReturnedToStore}</Text>
-                      <Text style={{ ...Typography.caption, flex: 1, fontWeight: '600', color: rec.reconciled ? colors.success : colors.warning }}>
+                      <Text style={[bmrStyles.reconcileText, { color: rec.reconciled ? colors.success : colors.warning }]}>
                         {rec.reconciled ? 'RECONCILED' : 'DISCREPANCY'}
                       </Text>
                     </View>
@@ -474,7 +468,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                 <View style={bmrStyles.padSm}>
                   <View style={bmrStyles.tableRowSpaced}>
                     {['Product Name', 'Qty Retained', 'Storage Location', 'Mandatory Retention Until', 'Status'].map((h, i) => (
-                      <Text key={h} style={{ ...Typography.eyebrow, flex: i === 0 || i === 2 ? 1.5 : 1, fontWeight: '600', color: colors.text.secondary }}>{h}</Text>
+                      <Text key={h} style={[bmrStyles.tableHead, i === 0 || i === 2 ? bmrStyles.tableHeadWider : bmrStyles.tableHeadNarrow]}>{h}</Text>
                     ))}
                   </View>
                   {bmrReport.retentionSamples.map((rs: any, idx: number) => (
@@ -483,7 +477,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                       <Text style={bmrStyles.cellUnit}>{rs.qtyRetained} {rs.unit || 'units'}</Text>
                       <Text style={bmrStyles.cellMedium}>{rs.storageLocation || 'QC Shelf'}</Text>
                       <Text style={bmrStyles.cellUnitPrimary}>{fmtDate(rs.retentionUntil)}</Text>
-                      <Text style={{ ...Typography.caption, flex: 1, fontWeight: '600', color: rs.status === 'stored' ? colors.success : colors.text.muted }}>
+                      <Text style={[bmrStyles.reconcileText, { color: rs.status === 'stored' ? colors.success : colors.text.muted }]}>
                         {rs.status.toUpperCase()}
                       </Text>
                     </View>
@@ -498,7 +492,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                 <Text style={bmrStyles.captionAccent}>
                   SECTION VII: QC LABORATORY PHYSICOCHEMICAL TESTING & LIMITS
                 </Text>
-                <View style={{ backgroundColor: bmrReport.qcStatus === 'rejected' ? colors.danger : (bmrReport.qcStatus === 'approved' ? colors.success : colors.warning), paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xxs, borderRadius: Radius.xs }}>
+                <View style={[bmrStyles.qcPill, { backgroundColor: bmrReport.qcStatus === 'rejected' ? colors.danger : (bmrReport.qcStatus === 'approved' ? colors.success : colors.warning) }]}>
                   <Text style={bmrStyles.eyebrowOnPrimary}>
                     {bmrReport.qcStatus === 'rejected' ? 'REJECTED' : (bmrReport.qcStatus === 'approved' ? 'APPROVED — REVIEW EVIDENCE' : 'PENDING / NOT RELEASED')}
                   </Text>
@@ -511,7 +505,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                       <View key={test.code || idx} style={bmrStyles.divider}>
                         <Text style={bmrStyles.captionPrimary}>{test.name || test.code || 'Unnamed test'}</Text>
                         <Text style={bmrStyles.eyebrowSecondary}>Specification: {test.specification || 'Not recorded'} · Result: {test.result ?? test.numericResult ?? 'Not recorded'} {test.unit || ''}</Text>
-                        <Text style={{ ...Typography.eyebrow, color: test.status === 'pass' ? colors.success : (test.status === 'fail' ? colors.danger : colors.warning) }}>Status: {String(test.status || 'not_tested').replace('_', ' ').toUpperCase()} · Analyst: {test.testedByName || 'Not recorded'} · Tested: {fmtDateTime(test.testedAt)}</Text>
+                        <Text style={[bmrStyles.qcStatusText, { color: test.status === 'pass' ? colors.success : (test.status === 'fail' ? colors.danger : colors.warning) }]}>Status: {String(test.status || 'not_tested').replace('_', ' ').toUpperCase()} · Analyst: {test.testedByName || 'Not recorded'} · Tested: {fmtDateTime(test.testedAt)}</Text>
                       </View>
                     ))}
                   </View>
@@ -546,7 +540,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                 </View>
                 <View style={bmrStyles.rowBetween}>
                   <Text style={bmrStyles.captionSecondary}>Authorized QA Market Releaser:</Text>
-                  <Text style={{ ...Typography.caption, color: bmrReport.releasedByName ? colors.success : colors.warning }}>
+                  <Text style={[bmrStyles.releaseText, { color: bmrReport.releasedByName ? colors.success : colors.warning }]}>
                     {bmrReport.releasedByName ? `${bmrReport.releasedByName} (${fmtDateTime(bmrReport.releasedAt)})` : 'Pending Market Release'}
                   </Text>
                 </View>

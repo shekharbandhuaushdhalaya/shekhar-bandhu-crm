@@ -1,8 +1,8 @@
 import React from 'react';
 import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
-import { ActivityIndicator, FlatList, FlatListProps, Text, View } from 'react-native';
-import { Typography } from '../constants/theme';
-import { useTheme } from '../utils/themeContext';
+import { ActivityIndicator, FlatList, FlatListProps, StyleSheet, Text, View } from 'react-native';
+import { Spacing, Typography, LightColors } from '../constants/theme';
+import { useTheme, useStyles } from '../utils/themeContext';
 
 export type InfiniteScrollListProps<T> = Omit<FlatListProps<T>, 'onEndReached' | 'ListFooterComponent'> & {
   onLoadMore?: () => void | Promise<unknown>;
@@ -30,11 +30,12 @@ export function InfiniteScrollList<T>({
   ...listProps
 }: InfiniteScrollListProps<T>) {
   const { colors } = useTheme();
+  const styles = useStyles(createStyles);
   const handleLoadMore = useInfiniteScrollTrigger(onLoadMore, isLoadingMore || isLoading, hasMore);
   const footer = isLoadingMore ? (
-    <View style={{ padding: 14, alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+    <View style={styles.footer}>
       <ActivityIndicator size="small" color={colors.primary} />
-      <Text style={{ ...Typography.caption, color: colors.text.muted }}>{loadingMessage}</Text>
+      <Text style={styles.footerText}>{loadingMessage}</Text>
     </View>
   ) : null;
 
@@ -47,3 +48,8 @@ export function InfiniteScrollList<T>({
     />
   );
 }
+
+const createStyles = (colors: typeof LightColors) => StyleSheet.create({
+  footer: { padding: Spacing.airy, alignItems: 'center', justifyContent: 'center', gap: Spacing.tight },
+  footerText: { ...Typography.caption, color: colors.text.muted },
+});
