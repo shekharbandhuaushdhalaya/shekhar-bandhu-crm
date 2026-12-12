@@ -459,3 +459,10 @@ The successful Project Quality run generated the tracked source inventory from 1
 - Added regression guards for the bounds, page metadata, legacy shape and daily single-record behavior.
 
 - Extended the same bounded, backward-compatible list policy to the medical-representative master directory: deterministic newest-first sorting, a 1,000-row default ceiling, total-count/truncation headers, explicit page metadata and invalid-pagination errors.
+
+
+## Premium performance and efficiency — additional route-level screen splitting — 2026-12-12
+
+- Extracted Profile, RBAC, Orders, GRN, Incoming QC, Inventory Dispatch and GST Returns into dedicated screen modules and lazy-loaded them behind the shared route loading skeleton.
+- Kept the route wrappers and original screen implementations behaviorally unchanged; no API, role/permission, tenant-scope or workflow logic was altered by the extraction.
+- Extended the route-splitting regression test to cover these seven routes in addition to the prior Payments, Doctors, Sales Workspace, Sales CRM and Credit Notes routes.
