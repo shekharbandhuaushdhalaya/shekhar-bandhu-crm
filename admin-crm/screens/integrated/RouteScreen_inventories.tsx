@@ -244,7 +244,7 @@ export default function InventoriesScreen() {
     } finally {
       if (requestId === loadRequestRef.current) setTransferLoadingMore(false);
     }
-  }, [loading, transferLoadingMore, transferHasMore, transferPage, showToast]);
+  }, [loading, transferLoadingMore, transferHasMore, transferPage]);
 
   const handleLoadMoreTransfers = useInfiniteScrollTrigger(loadMoreTransfers, loading || transferLoadingMore, transferHasMore);
   const loadMoreDeadStock = useCallback(async () => {
@@ -267,7 +267,7 @@ export default function InventoriesScreen() {
     } finally {
       if (requestId === loadRequestRef.current) setDeadStockLoadingMore(false);
     }
-  }, [loading, deadStockLoadingMore, deadStockHasMore, deadStockPage, showToast]);
+  }, [loading, deadStockLoadingMore, deadStockHasMore, deadStockPage]);
 
   const handleLoadMoreDeadStock = useInfiniteScrollTrigger(loadMoreDeadStock, loading || deadStockLoadingMore, deadStockHasMore);
   useEffect(() => {
