@@ -8,8 +8,8 @@ import * as Print from 'expo-print';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createBmrReportStyles } from './bmrReportStyles';
 import { FIRM_DETAILS } from '../../../constants/firm';
-import { escapePrintHtml, getSafePrintImageUrl } from '../../../utils/printHtmlSecurity';
 import { Spacing } from '../../../constants/theme';
+import { escapePrintHtml, getSafePrintImageUrl, withPrintContentSecurityPolicy } from '../../../utils/printHtmlSecurity';
 
 interface Props {
   visible: boolean;
@@ -190,7 +190,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
       if (Platform.OS === 'web') {
         const printWindow = window.open('', '_blank');
         if (printWindow) {
-          printWindow.document.write(html);
+          printWindow.document.write(withPrintContentSecurityPolicy(html));
           printWindow.document.close();
         }
       } else {

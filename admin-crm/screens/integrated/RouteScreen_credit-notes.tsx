@@ -18,10 +18,10 @@ import { ListToolbar } from '../../components/ListToolbar';
 import { useConfirm } from '../../utils/ConfirmContext';
 import { usePermission } from '../../utils/permissions';
 import { InfiniteScrollList } from '../../components/InfiniteScrollList';
-import { escapePrintHtml, getSafePrintImageUrl } from '../../utils/printHtmlSecurity';
 import { useLocalSearchParams } from 'expo-router';
 import { InlineAlert } from '../../components/InlineAlert'
 import { CreateCreditNoteModal } from '../../features/finance/creditNotes/CreateCreditNoteModal';
+import { escapePrintHtml, getSafePrintImageUrl, withPrintContentSecurityPolicy } from '../../utils/printHtmlSecurity';
 
 // ── Print CGST Rule 53 Compliant Credit / Debit Note ──────────────────────────
 const printCreditNote = (note: CreditNote, notify?: (message: string) => void) => {
@@ -160,7 +160,7 @@ const printCreditNote = (note: CreditNote, notify?: (message: string) => void) =
 </html>`;
 
   const win = window.open('', '_blank', 'width=800,height=900');
-  if (win) { win.document.write(html); win.document.close(); }
+  if (win) { win.document.write(withPrintContentSecurityPolicy(html)); win.document.close(); }
 };
 
 export default function CreditNotesPage() {

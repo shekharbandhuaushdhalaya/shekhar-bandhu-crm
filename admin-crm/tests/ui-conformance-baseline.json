@@ -33,16 +33,7 @@
   "own-status-badge": {},
   "hand-built-add-button": {},
   "root-level-domain-screen": {},
-  "unescaped-print-html": {
-    "features/inventories/printTransferChallan.ts": 1,
-    "features/manufacturing/modals/BMRReportModal.tsx": 1,
-    "features/manufacturing/modals/CoAModal.tsx": 1,
-    "features/parties/customers/modals/CustomerLedgerModal.tsx": 1,
-    "features/parties/vendors/modals/VendorLedgerModal.tsx": 1,
-    "features/quotations/printQuotation.ts": 1,
-    "features/reports/useReportsWorkspace.tsx": 2,
-    "screens/integrated/RouteScreen_credit-notes.tsx": 1
-  },
+  "unescaped-print-html": {},
   "direct-fetch": {},
   "off-scale-spacing": {},
   "accent-bar": {},

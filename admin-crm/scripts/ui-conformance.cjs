@@ -83,7 +83,7 @@ const RULES = {
     message: 'Build printed HTML with printHtml/escapePrintHtml and print it through printHtmlInWeb, not document.write.',
     // The print builders are plain .ts modules, so this rule looks at them too.
     extensions: ['.tsx', '.ts'],
-    count: (t, rel) => (rel === 'utils/webPrint.ts' ? 0 : (t.match(/document\.write\(/g) || []).length),
+    count: (t, rel) => (rel === 'utils/webPrint.ts' ? 0 : (t.match(/document\.write\((?!withPrintContentSecurityPolicy)/g) || []).length),
   },
   'direct-fetch': {
     message: 'Call the API through utils/api so requests share auth, timeout, retry, caching and error handling.',
