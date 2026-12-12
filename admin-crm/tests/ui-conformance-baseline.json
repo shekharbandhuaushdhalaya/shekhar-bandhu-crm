@@ -52,7 +52,6 @@
     "features/manufacturing/TraceTable.tsx": 1,
     "features/manufacturing/components/MRPPlanTab.tsx": 4,
     "features/manufacturing/components/ProductionSchedulerTab.tsx": 3,
-    "features/manufacturing/modals/BOMModal.tsx": 4,
     "features/manufacturing/modals/ConfirmDeleteModal.tsx": 1,
     "features/manufacturing/modals/LaunchBatchModal.tsx": 4,
     "features/manufacturing/modals/QCSignoffModal.tsx": 2,

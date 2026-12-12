@@ -122,8 +122,8 @@ and the repository scaffolding.
 
 - [ ] **One money component.** *(partial: `components/Money.tsx` exists, ninety renderers
   now call `formatMoney`, and the 166 literal `₹` that remain are baselined per file in the
-  `hard-coded-currency` rule so the count only falls. The 302 alpha suffixes concatenated
-  onto colour strings are untouched.)*
+  `hard-coded-currency` rule so the count only falls. The 302 alpha suffixes are done:
+  every one calls `withAlpha()` and an `alpha-concat` rule holds the count at zero.)*
   *Change:* move the remaining renderers onto `<Money>`; codemod the alpha
   concatenations onto `withAlpha()`; add an `alpha-concat` rule.
 
@@ -159,7 +159,9 @@ and the repository scaffolding.
   typed database-name confirmation, prints the deletion plan); or, if kept, an
   environment allow-list, a typed firm name, an audit-log entry and default-off.
 
-- [ ] **One table, one input, one invoice line editor, one modal footer.** Table chrome is
+- [ ] **One table, one input, one invoice line editor, one modal footer.** *(started:
+  `ToggleChip` replaced the two hand-built BOM toggles; 74 inline style objects remain, baselined
+  per file.)* Table chrome is
   byte-identical in 8 style sheets plus one inline copy; `formInput` is copied per feature
   and has drifted (`height: 48` in products only); the sale and purchase invoice dialogs
   share about 220 identical lines across 703 and 639; 40 dialog files re-assemble header
@@ -261,7 +263,11 @@ tests) = 309 suites / 1625 tests, which is what the full local run reports.
 - Client and server agree on every path and method (599 vs 248, 0 unmatched).
 - No unlabelled icon-only control, no raw `TextInput`, no raw modal, no hand-rolled tabs,
   no hand-built add button, no bare `Alert`, no stray `console.log`.
-- Spacing literals sit on the 2 px grid; `off-scale-spacing` is 0.
+- Spacing uses the eight-step 4-point scale (4, 8, 12, 16, 24, 32, 48, 64) and no literal
+  outside it; `off-scale-spacing` is 0.
+- Colour with transparency goes through `withAlpha()`; `alpha-concat` is 0.
+- Money goes through `formatMoney`/`formatMoneyAuto`; the 166 literal `₹` that remain are
+  baselined per file under `hard-coded-currency` and can only fall.
 - Config fails fast in production; refresh tokens rotate atomically; helmet, CORS,
   compression, request-id, 2 MB body cap and 120 s request timeout are wired; graceful
   shutdown on SIGTERM; readiness probe checks the DB; nightly encrypted, verified,
