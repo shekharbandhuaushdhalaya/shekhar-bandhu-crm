@@ -70,15 +70,15 @@ export default function ReportsScreen() {
 
       {/* Content Area */}
       <ScrollView
-        style={{ flex: 1 }}
+        style={styles.flexFill}
         contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
       >
         {dataError ? (
-          <View style={{ padding: Spacing.compact, borderRadius: Radius.sm, backgroundColor: colors.danger + '12', marginBottom: Spacing.compact }}>
-            <Text style={{ color: colors.danger }}>{dataError}</Text>
-            <TouchableOpacity onPress={onRefresh} style={{ marginTop: Spacing.sm }}>
-              <Text style={{ color: colors.primary, fontWeight: '600' }}>Retry loading report data</Text>
+          <View style={styles.dataErrorBox}>
+            <Text style={styles.dangerText}>{dataError}</Text>
+            <TouchableOpacity onPress={onRefresh} style={styles.retryButton}>
+              <Text style={styles.primaryActionText}>Retry loading report data</Text>
             </TouchableOpacity>
           </View>
         ) : null}
@@ -87,11 +87,11 @@ export default function ReportsScreen() {
           <View>
             <View style={styles.sectionCard}>
               <View style={[styles.sectionCardHeader, { flexWrap: 'wrap', gap: Spacing.compact }]}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.compact, flex: 1, minWidth: 260 }}>
+                <View style={styles.sectionHeaderMain}>
                   <View style={styles.iconBadge}>
                     <Ionicons name="document-text" size={20} color={colors.primary} />
                   </View>
-                  <View style={{ flex: 1 }}>
+                  <View style={styles.flexFill}>
                     <Text style={styles.sectionCardTitle}>Monthly Accounting Report</Text>
                     <Text style={styles.sectionCardSubtitle}>Generate printable GST-compliant Sale / Purchase register PDF</Text>
                   </View>
@@ -102,7 +102,7 @@ export default function ReportsScreen() {
               <View style={[styles.divider]} />
 
               {/* Controls */}
-              <View style={{ zIndex: 4000 }}>
+              <View style={styles.overlayZ}>
                 {(showReportTypeDropdown || showMonthDropdown || showYearDropdown) && (
                   <Pressable
                     style={[StyleSheet.absoluteFill, { zIndex: 2500, ...(Platform.OS === 'web' ? { position: 'fixed' as any } : {}) }]}
@@ -148,7 +148,7 @@ export default function ReportsScreen() {
                     </TouchableOpacity>
                     {showMonthDropdown && (
                       <View style={[styles.dropdownPanel, { width: 130 }]}>
-                        <ScrollView nestedScrollEnabled style={{ maxHeight: 250 }}>
+                        <ScrollView nestedScrollEnabled style={styles.scrollCapTall}>
                           {MONTHS_FULL.map((m, idx) => (
                             <TouchableOpacity
                               key={m}
@@ -174,7 +174,7 @@ export default function ReportsScreen() {
                     </TouchableOpacity>
                     {showYearDropdown && (
                       <View style={[styles.dropdownPanel, { width: 90 }]}>
-                        <ScrollView nestedScrollEnabled style={{ maxHeight: 200 }}>
+                        <ScrollView nestedScrollEnabled style={styles.scrollCap}>
                           {[2023, 2024, 2025, 2026, 2027, 2028].map(y => (
                             <TouchableOpacity
                               key={y}
@@ -237,11 +237,11 @@ export default function ReportsScreen() {
           <View>
             <View style={styles.sectionCard}>
               <View style={[styles.sectionCardHeader, { flexWrap: 'wrap', gap: Spacing.compact }]}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.compact, flex: 1, minWidth: 260 }}>
+                <View style={styles.sectionHeaderMain}>
                   <View style={styles.iconBadge}>
                     <Ionicons name="calculator" size={20} color={colors.success} />
                   </View>
-                  <View style={{ flex: 1 }}>
+                  <View style={styles.flexFill}>
                     <Text style={styles.sectionCardTitle}>GST Tax Administration & ITC</Text>
                     <Text style={styles.sectionCardSubtitle}>Consolidated GST collected vs. paid, and net tax liability</Text>
                   </View>
@@ -291,7 +291,7 @@ export default function ReportsScreen() {
                 <View style={styles.iconBadge}>
                   <Ionicons name="document-attach" size={20} color={colors.primary} />
                 </View>
-                <View style={{ flex: 1 }}>
+                <View style={styles.flexFill}>
                   <Text style={styles.sectionCardTitle}>Monthly Statutory GST Returns (GSTR-1 & GSTR-3B)</Text>
                   <Text style={styles.sectionCardSubtitle}>Official filing reports with Table 9B Credit/Debit Notes</Text>
                 </View>
@@ -308,11 +308,11 @@ export default function ReportsScreen() {
           <View>
             <View style={styles.sectionCard}>
               <View style={[styles.sectionCardHeader, { flexWrap: 'wrap', gap: Spacing.compact }]}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.compact, flex: 1, minWidth: 260 }}>
+                <View style={styles.sectionHeaderMain}>
                   <View style={styles.iconBadge}>
                     <Ionicons name="time" size={20} color={colors.warning} />
                   </View>
-                  <View style={{ flex: 1 }}>
+                  <View style={styles.flexFill}>
                     <Text style={styles.sectionCardTitle}>Receivables Aging Report</Text>
                     <Text style={styles.sectionCardSubtitle}>Outstanding unpaid invoice balances by overdue period</Text>
                   </View>
@@ -340,7 +340,7 @@ export default function ReportsScreen() {
 
               <View style={[styles.overdueAlert, { borderColor: colors.danger, backgroundColor: colors.danger + '10' }]}>
                 <Ionicons name="alert-circle" size={20} color={colors.danger} />
-                <View style={{ flex: 1 }}>
+                <View style={styles.flexFill}>
                   <Text style={[styles.overdueAlertTitle, { color: colors.danger }]}>Total Overdue Receivables</Text>
                   <Text style={[styles.overdueAlertValue, { color: colors.danger }]}>₹{formatNumber(agingData.totalOverdue)}</Text>
                   <Text style={styles.overdueAlertDesc}>Total outstanding cash flow tied up in overdue invoices.</Text>
@@ -368,11 +368,11 @@ export default function ReportsScreen() {
                 const isHighRisk = diffDays > 60;
                 return (
                   <View key={inv._id || i} style={[styles.overdueRow, i < 14 && { borderBottomWidth: 1, borderBottomColor: colors.border }]}>
-                    <View style={{ flex: 1 }}>
+                    <View style={styles.flexFill}>
                       <Text style={styles.overdueRowParty} numberOfLines={1}>{inv.customerName || '—'}</Text>
                       <Text style={styles.overdueRowInvNo}>{inv.invoiceNo} · Due: {formatDate(due)}</Text>
                     </View>
-                    <View style={{ alignItems: 'flex-end' }}>
+                    <View style={styles.alignEnd}>
                       <Text style={[styles.overdueRowAmt, { color: isHighRisk ? colors.danger : colors.warning }]}>
                         ₹{formatNumber((inv.amount || 0))}
                       </Text>
@@ -401,11 +401,11 @@ export default function ReportsScreen() {
             {/* Asset Valuation */}
             <View style={styles.sectionCard}>
               <View style={[styles.sectionCardHeader, { flexWrap: 'wrap', gap: Spacing.compact }]}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.compact, flex: 1, minWidth: 260 }}>
+                <View style={styles.sectionHeaderMain}>
                   <View style={styles.iconBadge}>
                     <Ionicons name="analytics" size={20} color={colors.purple || colors.primary} />
                   </View>
-                  <View style={{ flex: 1 }}>
+                  <View style={styles.flexFill}>
                     <Text style={styles.sectionCardTitle}>Manufacturing Asset Valuation</Text>
                     <Text style={styles.sectionCardSubtitle}>Live raw material & finished goods inventory value</Text>
                   </View>
@@ -454,7 +454,7 @@ export default function ReportsScreen() {
                 <View style={styles.iconBadge}>
                   <Ionicons name="bar-chart" size={20} color={colors.success} />
                 </View>
-                <View style={{ flex: 1 }}>
+                <View style={styles.flexFill}>
                   <Text style={styles.sectionCardTitle}>Yield Performance & Efficiency</Text>
                   <Text style={styles.sectionCardSubtitle}>Last 10 completed production batch efficiency (actual vs. planned)</Text>
                 </View>
@@ -462,24 +462,24 @@ export default function ReportsScreen() {
               <View style={styles.divider} />
 
               {mfgAnalytics?.yieldPerformance && mfgAnalytics.yieldPerformance.length > 0 ? (
-                <View style={{ gap: Spacing.comfortable }}>
+                <View style={styles.yieldList}>
                   {mfgAnalytics.yieldPerformance.map((item: any, idx: number) => {
                     const isLow = item.efficiency < 95;
                     const barColor = isLow ? colors.warning : colors.success;
                     return (
                       <View key={idx}>
-                        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: Spacing.tight, alignItems: 'center' }}>
-                          <View style={{ flex: 1, marginRight: Spacing.sm }}>
-                            <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>
+                        <View style={styles.yieldHeaderRow}>
+                          <View style={styles.yieldLabelBlock}>
+                            <Text style={styles.bodyStrongText}>
                               Batch {item.batchNo} · {item.productName}
                             </Text>
-                            <Text style={{ ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.xxs }}>
+                            <Text style={styles.captionSpaced}>
                               Yielded {item.actualYieldQty} / {item.plannedQty} planned units
                             </Text>
                           </View>
                           <StatusPill  label={<>{item.efficiency}%</>} textStyle={{ ...Typography.bodySm, fontWeight: '600', color: barColor }} />
                         </View>
-                        <View style={{ height: 8, backgroundColor: colors.border, borderRadius: Radius.xs, overflow: 'hidden' }}>
+                        <View style={styles.progressTrack}>
                           <View style={{ height: '100%', width: `${Math.min(100, item.efficiency)}%`, backgroundColor: barColor, borderRadius: Radius.xs }} />
                         </View>
                       </View>
@@ -497,7 +497,7 @@ export default function ReportsScreen() {
                 <View style={styles.iconBadge}>
                   <Ionicons name="calendar" size={20} color={colors.info || colors.primary} />
                 </View>
-                <View style={{ flex: 1 }}>
+                <View style={styles.flexFill}>
                   <Text style={styles.sectionCardTitle}>Production Run Timeline</Text>
                   <Text style={styles.sectionCardSubtitle}>Recent 20 production runs and their status</Text>
                 </View>
@@ -505,7 +505,7 @@ export default function ReportsScreen() {
               <View style={styles.divider} />
 
               {mfgAnalytics?.timeline && mfgAnalytics.timeline.length > 0 ? (
-                <View style={{ gap: Spacing.compact }}>
+                <View style={styles.timelineList}>
                   {mfgAnalytics.timeline.map((run: any, idx: number) => {
                     const statusColors: Record<string, string> = {
                       in_progress: colors.primary,
@@ -518,19 +518,19 @@ export default function ReportsScreen() {
                     const end = run.endDate ? formatDate(run.endDate, 'shortDay') : 'Ongoing';
                     return (
                       <View key={run.id || idx} style={[styles.timelineRow, { borderLeftColor: statusColor }]}>
-                        <View style={{ flex: 1 }}>
-                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
-                            <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>
+                        <View style={styles.flexFill}>
+                          <View style={styles.batchTitleRow}>
+                            <Text style={styles.bodyStrongText}>
                               {run.batchNo}
                             </Text>
                             <StatusPill  label={<>{run.status.toUpperCase()}</>} textStyle={{ ...Typography.eyebrow, color: statusColor }} />
                           </View>
-                          <Text style={{ ...Typography.bodySm, color: colors.text.secondary, marginTop: Spacing.xxs }}>{run.productName}</Text>
-                          <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xxs }}>{start} → {end}</Text>
+                          <Text style={styles.bodyMutedSpaced}>{run.productName}</Text>
+                          <Text style={styles.captionMutedSpaced}>{start} → {end}</Text>
                         </View>
-                        <View style={{ alignItems: 'flex-end' }}>
-                          <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>{run.actualYieldQty || run.plannedQty} units</Text>
-                          <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Planned: {run.plannedQty}</Text>
+                        <View style={styles.alignEnd}>
+                          <Text style={styles.bodyStrongText}>{run.actualYieldQty || run.plannedQty} units</Text>
+                          <Text style={styles.mutedEyebrow}>Planned: {run.plannedQty}</Text>
                         </View>
                       </View>
                     );
@@ -557,7 +557,7 @@ export default function ReportsScreen() {
           />
         )}
 
-        <View style={{ height: 40 }} />
+        <View style={styles.scrollTail} />
 
       </ScrollView>
     </View>

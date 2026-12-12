@@ -224,7 +224,7 @@ export default function AgeingScreen() {
     return (
       <View style={styles.loadingBox}>
         <WorkspaceLoading />
-        <Text style={{ marginTop: Spacing.sm, color: colors.text.muted }}>Calculating Brackets...</Text>
+        <Text style={styles.calculatingNote}>Calculating Brackets...</Text>
       </View>
     );
   }
@@ -243,9 +243,9 @@ export default function AgeingScreen() {
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
     >
       {loadError ? <InlineAlert message={loadError} /> : null}
-      <View style={{ gap: Spacing.xs, marginBottom: Spacing.md }}>
-        <Text style={{ ...Typography.caption, color: colors.text.secondary, fontWeight: '600' }}>Invoice date window (ageing is calculated as of today)</Text>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.sm }}>
+      <View style={styles.periodHeader}>
+        <Text style={styles.periodLabel}>Invoice date window (ageing is calculated as of today)</Text>
+        <View style={styles.periodChips}>
           {([
             { id: 'thisMonth', label: 'This Month' },
             { id: 'lastMonth', label: 'Last Month' },
@@ -265,20 +265,20 @@ export default function AgeingScreen() {
               <Text style={{ ...Typography.caption, color: dateRange === option.id ? colors.onPrimary : colors.text.primary, fontWeight: '600' }}>{option.label}</Text>
             </TouchableOpacity>
           ))}
-          <View style={{ flex: 1 }} />
+          <View style={styles.flexFill} />
           <TouchableOpacity
             onPress={loadData}
-            style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, paddingHorizontal: Spacing.compact, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md }}
+            style={styles.refreshButton}
             accessibilityRole="button"
             accessibilityLabel="Refresh receivable ageing"
           >
             <Ionicons name="refresh-outline" size={16} color={colors.text.secondary} />
-            <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>Refresh</Text>
+            <Text style={styles.refreshLabel}>Refresh</Text>
           </TouchableOpacity>
         </View>
       </View>
-      <View style={{ marginBottom: Spacing.sm }}>
-        <Text style={{ ...Typography.caption, color: colors.text.muted }}>The selected period filters finalized invoices by issue date; outstanding balances are aged against today's date.</Text>
+      <View style={styles.periodNoteWrap}>
+        <Text style={styles.mutedCaption}>The selected period filters finalized invoices by issue date; outstanding balances are aged against today's date.</Text>
       </View>
 
       {/* Summary Widget — each bracket is also the drill-down control for the list below. */}
@@ -338,9 +338,9 @@ export default function AgeingScreen() {
           <View style={styles.customerHeader}>
             <View>
               <Text style={styles.customerName}>{cust.customerName}</Text>
-              <Text style={{ ...Typography.caption, color: colors.text.muted }}>{cust.invoices.length} outstanding invoices</Text>
+              <Text style={styles.mutedCaption}>{cust.invoices.length} outstanding invoices</Text>
             </View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.snug }}>
+            <View style={styles.customerActions}>
               <Text style={styles.customerOutstanding}>DR. {formatNumber(Math.round(cust.totalOutstanding))}</Text>
               {cust.partyId ? (
                 <TouchableOpacity
@@ -350,12 +350,12 @@ export default function AgeingScreen() {
                   accessibilityLabel={`Open the statement for ${cust.customerName}`}
                 >
                   <Ionicons name="document-text-outline" size={12} color={colors.text.primary} />
-                  <Text style={{ ...Typography.caption, color: colors.text.primary, fontWeight: '600' }}>Statement</Text>
+                  <Text style={styles.strongCaption}>Statement</Text>
                 </TouchableOpacity>
               ) : null}
               <TouchableOpacity style={styles.allocateBtn} onPress={() => openAllocationModal(cust)}>
                 <Ionicons name="link-outline" size={12} color={colors.onPrimary} />
-                <Text style={{ ...Typography.caption, color: colors.onPrimary, fontWeight: '600' }}>Match Bill</Text>
+                <Text style={styles.onPrimaryCaption}>Match Bill</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -363,9 +363,9 @@ export default function AgeingScreen() {
           {/* Invoices List */}
           <DataTable data={cust.invoices} embedded minWidth={640} containerStyle={{ height: Math.min(360, 58 + cust.invoices.length * 70), borderWidth: 0, borderRadius: 0 }} keyExtractor={(inv: any) => inv._id}
             columns={[
-              { key: 'invoiceNo', title: 'Invoice', flex: 2, render: (inv: any) => <View><Text style={styles.invoiceNo}>{inv.invoiceNo || 'Draft Invoice'}</Text><Text style={{ ...Typography.caption, color: colors.text.muted }}>Date: {formatDate(inv.date)}</Text></View> },
+              { key: 'invoiceNo', title: 'Invoice', flex: 2, render: (inv: any) => <View><Text style={styles.invoiceNo}>{inv.invoiceNo || 'Draft Invoice'}</Text><Text style={styles.mutedCaption}>Date: {formatDate(inv.date)}</Text></View> },
               { key: 'age', title: 'Age', flex: 1.5, render: (inv: any) => <StatusPill label={`${inv.daysOld} days old`} color={inv.bracket.includes('90+') ? colors.danger : inv.bracket.includes('61-90') ? colors.warning : colors.success} /> },
-              { key: 'outstanding', title: 'Outstanding', flex: 1.5, align: 'right', render: (inv: any) => <View><Text style={styles.invoiceOut}>₹{formatNumber(Math.round(inv.outstanding))}</Text><Text style={{ ...Typography.caption, color: colors.text.muted }}>of ₹{formatNumber(Math.round(inv.amount))}</Text></View> }
+              { key: 'outstanding', title: 'Outstanding', flex: 1.5, align: 'right', render: (inv: any) => <View><Text style={styles.invoiceOut}>₹{formatNumber(Math.round(inv.outstanding))}</Text><Text style={styles.mutedCaption}>of ₹{formatNumber(Math.round(inv.amount))}</Text></View> }
             ]} />
         </View>
       ))}
@@ -374,7 +374,7 @@ export default function AgeingScreen() {
         <EmptyState icon="checkmark-done-circle" title="All receivables settled" message="No outstanding invoices for this filter." />
       )}
 
-      {loadingMore ? <View style={{ padding: Spacing.airy, alignItems: 'center' }}><Text style={{ ...Typography.caption, color: colors.text.muted }}>Loading more customers…</Text></View> : null}
+      {loadingMore ? <View style={styles.loadMoreBox}><Text style={styles.mutedCaption}>Loading more customers…</Text></View> : null}
 
       <CustomerLedgerModal
         customer={statementCustomer}
@@ -394,24 +394,24 @@ export default function AgeingScreen() {
           { label: 'Save Allocation', variant: 'primary', onPress: handleSaveAllocation, loading: savingAllocation },
         ]}
       >
-        <View style={{ padding: Spacing.lg }}>
-            <Text style={{ ...Typography.caption, color: colors.text.muted, fontWeight: '600' }}>Customer</Text>
-            <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.airy }}>{selectedCustomer?.customerName}</Text>
+        <View style={styles.allocationBody}>
+            <Text style={styles.fieldLabel}>Customer</Text>
+            <Text style={styles.customerHeading}>{selectedCustomer?.customerName}</Text>
 
-            <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.tight }}>1. Select Customer Payment Receipt Record</Text>
+            <Text style={styles.stepHeading}>1. Select Customer Payment Receipt Record</Text>
             {availablePayments.length > 0 ? (
-              <View style={{ gap: Spacing.tight, marginBottom: Spacing.md }}>
+              <View style={styles.paymentList}>
                 {availablePayments.map((p) => (
                   <TouchableOpacity 
                     key={p._id} 
                     style={[styles.paymentSelectCard, selectedPayment?._id === p._id && { borderColor: colors.primary, backgroundColor: colors.primary + '08' }]}
                     onPress={() => setSelectedPayment(p)}
                   >
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>Receipt No: {p.referenceNo || p._id.slice(-6).toUpperCase()}</Text>
-                      <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.success }}>₹{formatNumber(p.amount)}</Text>
+                    <View style={styles.paymentRow}>
+                      <Text style={styles.strongBodySm}>Receipt No: {p.referenceNo || p._id.slice(-6).toUpperCase()}</Text>
+                      <Text style={styles.successAmount}>₹{formatNumber(p.amount)}</Text>
                     </View>
-                    <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xxs }}>Received Date: {formatDate(p.date)}</Text>
+                    <Text style={styles.paymentMeta}>Received Date: {formatDate(p.date)}</Text>
                   </TouchableOpacity>
                 ))}
               </View>
@@ -421,11 +421,11 @@ export default function AgeingScreen() {
 
             {selectedPayment && (
               <>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.snug }}>
-                  <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>2. Distribute Receipt Amount</Text>
+                <View style={styles.stepHeaderRow}>
+                  <Text style={styles.strongBodySm}>2. Distribute Receipt Amount</Text>
                   <TouchableOpacity style={styles.autoBtn} onPress={autoDistributePayment}>
                     <Ionicons name="flash-outline" size={12} color={colors.primary} />
-                    <Text style={{ ...Typography.eyebrow, color: colors.primary }}>Auto-Distribute (FIFO)</Text>
+                    <Text style={styles.primaryEyebrow}>Auto-Distribute (FIFO)</Text>
                   </TouchableOpacity>
                 </View>
 
@@ -433,20 +433,20 @@ export default function AgeingScreen() {
                   const allocatedVal = parseFloat(allocationAmounts[inv._id] || '0') || 0;
                   return (
                     <View key={inv._id} style={styles.allocRow}>
-                      <View style={{ flex: 2 }}>
-                        <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>{inv.invoiceNo}</Text>
-                        <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Outstanding: ₹{formatNumber(Math.round(inv.outstanding))}</Text>
+                      <View style={styles.flexTwo}>
+                        <Text style={styles.strongBodySm}>{inv.invoiceNo}</Text>
+                        <Text style={styles.mutedEyebrow}>Outstanding: ₹{formatNumber(Math.round(inv.outstanding))}</Text>
                       </View>
-                      <View style={{ flex: 1 }}>
+                      <View style={styles.flexFill}>
                         <TouchableOpacity 
                           style={styles.fullMatchBtn} 
                           onPress={() => setAllocationAmounts(prev => ({ ...prev, [inv._id]: inv.outstanding.toString() }))}
                         >
-                          <Text style={{ ...Typography.eyebrow, color: colors.primary, fontWeight: '600' }}>Match Full</Text>
+                          <Text style={styles.primaryEyebrowStrong}>Match Full</Text>
                         </TouchableOpacity>
                       </View>
-                      <View style={{ flex: 1.5, alignItems: 'flex-end' }}>
-                        <Text style={{ ...Typography.bodySm, color: colors.success, fontWeight: '600' }}>₹{allocatedVal.toFixed(2)}</Text>
+                      <View style={styles.flexOneHalfEnd}>
+                        <Text style={styles.allocatedAmount}>₹{allocatedVal.toFixed(2)}</Text>
                       </View>
                     </View>
                   );
@@ -619,4 +619,34 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     paddingVertical: 3,
     borderRadius: Radius.xs
   }
+,
+  calculatingNote: { marginTop: Spacing.sm, color: colors.text.muted },
+  periodHeader: { gap: Spacing.xs, marginBottom: Spacing.md },
+  periodLabel: { ...Typography.caption, color: colors.text.secondary, fontWeight: '600' },
+  periodChips: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.sm },
+  flexFill: { flex: 1 },
+  refreshButton: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, paddingHorizontal: Spacing.compact, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md },
+  refreshLabel: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
+  periodNoteWrap: { marginBottom: Spacing.sm },
+  mutedCaption: { ...Typography.caption, color: colors.text.muted },
+  customerActions: { flexDirection: 'row', alignItems: 'center', gap: Spacing.snug },
+  strongCaption: { ...Typography.caption, color: colors.text.primary, fontWeight: '600' },
+  onPrimaryCaption: { ...Typography.caption, color: colors.onPrimary, fontWeight: '600' },
+  loadMoreBox: { padding: Spacing.airy, alignItems: 'center' },
+  allocationBody: { padding: Spacing.lg },
+  fieldLabel: { ...Typography.caption, color: colors.text.muted, fontWeight: '600' },
+  customerHeading: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.airy },
+  stepHeading: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.tight },
+  paymentList: { gap: Spacing.tight, marginBottom: Spacing.md },
+  paymentRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  strongBodySm: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+  successAmount: { ...Typography.bodySm, fontWeight: '600', color: colors.success },
+  paymentMeta: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xxs },
+  stepHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.snug },
+  primaryEyebrow: { ...Typography.eyebrow, color: colors.primary },
+  flexTwo: { flex: 2 },
+  mutedEyebrow: { ...Typography.eyebrow, color: colors.text.muted },
+  primaryEyebrowStrong: { ...Typography.eyebrow, color: colors.primary, fontWeight: '600' },
+  flexOneHalfEnd: { flex: 1.5, alignItems: 'flex-end' },
+  allocatedAmount: { ...Typography.bodySm, color: colors.success, fontWeight: '600' }
 });

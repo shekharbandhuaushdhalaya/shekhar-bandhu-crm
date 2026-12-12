@@ -111,7 +111,7 @@ and in which order to take it. Every number is reproducible from the repo.
 | Conformance deviations (non-baselined) | 0 | same |
 | Baselined `root-level-domain-screen` | 0 | same |
 | Baselined `off-scale-spacing` | 0 | same |
-| Inline style objects | 1,637 | `node scripts/ui-conformance.cjs` (`inline-style-object`) |
+| Inline style objects | 1,448 | `node scripts/ui-conformance.cjs` (`inline-style-object`) |
 | Hex literals outside the theme | 0 | `node scripts/ui-conformance.cjs` (`hard-coded-colour`) |
 | `any` occurrences | 934 | `grep -rc ": any" app features utils components` |
 | `ScrollView` screens / `FlatList` / `DataTable` | 68 / 4 / 17 | `grep -rl "<ScrollView"`, `<FlatList`, `DataTable` |
@@ -150,8 +150,24 @@ stage advance dialog (73), which moved out of `ManufacturingModals` into
 `modals/StageActionModal.tsx` so the 841-line switchboard is a switchboard
 again. The manufacturing modals are at zero.
 
-Still open, heaviest first: `AddInvoiceModal` (purchase, 57), `app/salescrm`
-(56), `ProductFormulationStep` (54), `PaymentModals` (53), `MrVisitsTab` (46).
+Also done: `app/ageing` (38 -> 2), `app/inventorydispatch` (36 -> 3),
+`app/reports` (42 -> 4) and `features/invoices/sale/modals/InvoiceDetailModal`
+(43 -> 0). That pass took the count from 1,598 to 1,448 across 92 files.
+
+Two mechanical notes from it, both now scripted in
+`scripts/extract-inline-styles.py`:
+
+- A literal is extractable when its body references nothing but theme tokens.
+  Most of the "conditional by nature" leftovers were not conditional at all; an
+  earlier helper misread property keys as identifiers and overstated the
+  dynamic share by roughly an order of magnitude.
+- A DOM element (`<select>`, `<input>`) takes `CSSProperties`, not a registered
+  RN style. Its literal must stay inline, or `StyleSheet.create` will hand back
+  a union type that the DOM prop rejects.
+
+Still open, heaviest first: `ProductFormulationStep` (54), `PaymentModals` (48),
+`app/salescrm` (45), `AddInvoiceModal` (sale, 44), `app/campaigns` (43),
+`AddInvoiceModal` (purchase, 42).
 
 Acceptance: identical rendered output, conformance count strictly lower, file
 under 1,000 lines.

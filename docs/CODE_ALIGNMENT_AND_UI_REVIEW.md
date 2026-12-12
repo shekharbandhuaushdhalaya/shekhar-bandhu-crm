@@ -99,7 +99,7 @@ each measurable and each removable without touching behaviour:
 | Coloured left accent bars on cards (`borderLeftWidth: 3-5`) | 15 in 12 files | `app/salescrm` (344, 409), `app/queries` (200, 358), `app/pricing` (366, 474), `app/ageing` (297), `app/orders` (391, 697), `app/inventorydispatch` (344), `ManufacturingUnitsTab` (37), `ProductionSchedulerTab` (38), `useProfileWorkspace` (765), `components/Sidebar` (185, 212) | The status pill or the row's own `StatusPill` already carries the colour. Drop the bar, keep the pill. Add an `accent-bar` conformance rule so it cannot return. |
 | `fontWeight: '700'` and above | 31 | `app/mr/visits` (5), `app/mr` (4), `app/mr/doctors/[id]` (4), `app/factory/batch/[id]` (4), `app/accounts` (3) | Hierarchy from size and colour: 500 for values, 600 for headings. Reserve 700 for the single page title. |
 | Off-scale `borderRadius` literals | 4 (`borderRadius: 4`) plus 13 distinct radius values overall | scattered style files | Use `Radius` tokens only; add a `radius-token` rule. Circle radii (50/70/130/160/9999) are legitimate avatar and badge shapes and should be exempt by name. |
-| Inline style objects | 1,637 in 93 files | heaviest: `AddInvoiceModal` purchase (57), `app/salescrm` (56), `ProductFormulationStep` (54), `PaymentModals` (53), `MrVisitsTab` (46) | Continue batch A of the roadmap, file by file, with the existing ratchet. |
+| Inline style objects | 1,448 in 92 files | heaviest: `ProductFormulationStep` (54), `PaymentModals` (48), `app/salescrm` (45), `AddInvoiceModal` sale (44), `app/campaigns` (43) | Continue batch A of the roadmap, file by file, with the existing ratchet. |
 
 Two structural items belong to the same push:
 

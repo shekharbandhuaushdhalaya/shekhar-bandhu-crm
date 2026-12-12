@@ -5,7 +5,7 @@ import { AppText as Text } from '../../../../components/AppText';
 import { View, Platform, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Spacing, Radius, Typography } from '../../../../constants/theme';
+import { Spacing, Typography } from '../../../../constants/theme';
 import { api, Invoice } from '../../../../utils/api';
 import { getStateStrWithCode } from '../../../../utils/gst';
 import { useAuth } from '../../../../utils/auth';
@@ -133,24 +133,14 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
         <View style={styles.profileAvatar}>
           <Ionicons name="receipt" size={36} color={colors.primary} />
         </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, justifyContent: 'center', marginVertical: Spacing.xs }}>
+        <View style={styles.invoiceNoRow}>
           <Text style={styles.profileName}>{invoice.invoiceNo}</Text>
           <TouchableOpacity
-            style={{
-              backgroundColor: colors.success + '15',
-              paddingHorizontal: Spacing.sm,
-              paddingVertical: Spacing.xs,
-              borderRadius: Radius.sm,
-              borderWidth: 1,
-              borderColor: colors.success,
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: Spacing.xs
-            }}
+            style={styles.uploadButton}
             onPress={handleUploadInvoiceDoc}
           >
             <Ionicons name="cloud-upload-outline" size={13} color={colors.success} />
-            <Text style={{ ...Typography.eyebrow, color: colors.success, fontWeight: '600' }}>Upload POD / Rec Copy</Text>
+            <Text style={styles.paidEyebrow}>Upload POD / Rec Copy</Text>
           </TouchableOpacity>
         </View>
         <Text style={styles.profileCustomer}>{invoice.customerName}</Text>
@@ -190,11 +180,11 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
                   Base: ₹{formatNumber(invoice.baseAmount, { minDecimals: 2, maxDecimals: 2 }) || '0.00'} | Rate: {invoice.gstRate || 0}%
                 </Text>
                 {invoice.igst && invoice.igst > 0 ? (
-                  <Text style={{ ...Typography.caption, color: colors.text.secondary }}>
+                  <Text style={styles.mutedCaption}>
                     IGST: ₹{formatNumber(invoice.igst, { minDecimals: 2, maxDecimals: 2 })} (Inter-state)
                   </Text>
                 ) : (
-                  <Text style={{ ...Typography.caption, color: colors.text.secondary }}>
+                  <Text style={styles.mutedCaption}>
                     CGST: ₹{formatNumber((invoice.cgst || 0), { minDecimals: 2, maxDecimals: 2 })} | SGST: ₹{formatNumber((invoice.sgst || 0), { minDecimals: 2, maxDecimals: 2 })} (Intra-state)
                   </Text>
                 )}
@@ -258,48 +248,48 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
 
         {/* Dispatch Record Reference Info */}
         {(invoice as any).dispatch && (
-          <View style={{ backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, padding: Spacing.compact, marginTop: Spacing.xs, borderWidth: 1, borderColor: colors.border, width: '100%' }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, marginBottom: Spacing.tight }}>
+          <View style={styles.dispatchPanel}>
+            <View style={styles.dispatchHeader}>
               <Ionicons name="bus-outline" size={16} color={colors.primary} />
-              <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary }}> DISPATCH & COURIER INFORMATION</Text>
+              <Text style={styles.dispatchTitle}> DISPATCH & COURIER INFORMATION</Text>
             </View>
 
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.compact, rowGap: 6 }}>
-              <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>Dispatch No: <Text style={{ fontWeight: '600', color: colors.text.primary }}>{(invoice as any).dispatch.dispatchNo}</Text></Text>
-              <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>Status: <Text style={{ fontWeight: '600', color: colors.success }}>{(invoice as any).dispatch.status.toUpperCase()}</Text></Text>
+            <View style={styles.dispatchFacts}>
+              <Text style={styles.factLabel}>Dispatch No: <Text style={styles.factValue}>{(invoice as any).dispatch.dispatchNo}</Text></Text>
+              <Text style={styles.factLabel}>Status: <Text style={styles.factValueSuccess}>{(invoice as any).dispatch.status.toUpperCase()}</Text></Text>
 
               {((invoice as any).dispatch.transporter || (invoice as any).dispatch.courierName) ? (
-                <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>Carrier: <Text style={{ fontWeight: '600', color: colors.text.primary }}>{(invoice as any).dispatch.transporter || (invoice as any).dispatch.courierName}</Text></Text>
+                <Text style={styles.factLabel}>Carrier: <Text style={styles.factValue}>{(invoice as any).dispatch.transporter || (invoice as any).dispatch.courierName}</Text></Text>
               ) : null}
 
               {(invoice as any).dispatch.lrNo ? (
-                <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>LR/GR No: <Text style={{ fontWeight: '600', color: colors.text.primary }}>{(invoice as any).dispatch.lrNo}</Text></Text>
+                <Text style={styles.factLabel}>LR/GR No: <Text style={styles.factValue}>{(invoice as any).dispatch.lrNo}</Text></Text>
               ) : null}
 
               {(invoice as any).dispatch.vehicleNo ? (
-                <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>Vehicle: <Text style={{ fontWeight: '600', color: colors.text.primary }}>{(invoice as any).dispatch.vehicleNo}</Text></Text>
+                <Text style={styles.factLabel}>Vehicle: <Text style={styles.factValue}>{(invoice as any).dispatch.vehicleNo}</Text></Text>
               ) : null}
 
               {(invoice as any).dispatch.trackingId ? (
-                <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>Tracking ID: <Text style={{ fontWeight: '600', color: colors.text.primary }}>{(invoice as any).dispatch.trackingId}</Text></Text>
+                <Text style={styles.factLabel}>Tracking ID: <Text style={styles.factValue}>{(invoice as any).dispatch.trackingId}</Text></Text>
               ) : null}
 
               {(invoice as any).dispatch.totalBoxes ? (
-                <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>Boxes: <Text style={{ fontWeight: '600', color: colors.text.primary }}>{(invoice as any).dispatch.totalBoxes}</Text></Text>
+                <Text style={styles.factLabel}>Boxes: <Text style={styles.factValue}>{(invoice as any).dispatch.totalBoxes}</Text></Text>
               ) : null}
 
               {(invoice as any).dispatch.totalWeight ? (
-                <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>Weight: <Text style={{ fontWeight: '600', color: colors.text.primary }}>{(invoice as any).dispatch.totalWeight}</Text></Text>
+                <Text style={styles.factLabel}>Weight: <Text style={styles.factValue}>{(invoice as any).dispatch.totalWeight}</Text></Text>
               ) : null}
             </View>
 
             {Platform.OS === 'web' && (invoice as any).dispatch.trackingUrl ? (
               <TouchableOpacity
                 onPress={() => window.open((invoice as any).dispatch.trackingUrl, '_blank')}
-                style={{ marginTop: Spacing.sm, flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, alignSelf: 'flex-start' }}
+                style={styles.trackLink}
               >
                 <Ionicons name="open-outline" size={13} color={colors.primary} />
-                <Text style={{ ...Typography.caption, color: colors.primary, fontWeight: '600', textDecorationLine: 'underline' }}>Track shipment online</Text>
+                <Text style={styles.trackLinkText}>Track shipment online</Text>
               </TouchableOpacity>
             ) : null}
           </View>
@@ -314,31 +304,31 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
           const sub = it.qty * rate * packing;
           return (
             <View key={idx} style={[styles.itemRowDetail, idx < (invoice.items || []).length - 1 && styles.itemRowBorder]}>
-              <View style={{ flex: 2 }}>
+              <View style={styles.itemMainColumn}>
                 <Text style={styles.itemNameText}>{it.name}</Text>
                 <Text style={styles.itemSubTextDetail}>
                   {it.hsnCode ? `HSN: ${it.hsnCode} | ` : ''}{it.discountPercent && it.discountPercent > 0 ? `MRP: ₹${(it.mrp || rate).toFixed(2)} (Disc: ${it.discountPercent}%) | Net: ` : ''}Rate: ₹{rate.toFixed(2)}/pc | Qty: {it.qty} boxes {it.packing !== undefined && it.packing > 1 ? `(${it.packing} pcs/box)` : ''}
                 </Text>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginTop: 3 }}>
+                <View style={styles.itemBadgesRow}>
                   {(it as any).batchNo ? (
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs }}>
+                    <View style={styles.badgeRow}>
                       <Ionicons name="barcode-outline" size={11} color={colors.primary} />
-                      <Text style={{ ...Typography.eyebrow, color: colors.primary }}>
+                      <Text style={styles.primaryEyebrow}>
                         Batch: {(it as any).batchNo}
                       </Text>
                     </View>
                   ) : null}
                   {(it as any).expiryDate ? (
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs }}>
+                    <View style={styles.badgeRow}>
                       <Ionicons name="calendar-outline" size={11} color={colors.danger} />
-                      <Text style={{ ...Typography.eyebrow, color: colors.danger }}>
+                      <Text style={styles.dangerEyebrow}>
                         Exp: {formatDate(((it as any).expiryDate))}
                       </Text>
                     </View>
                   ) : null}
                 </View>
               </View>
-              <View style={{ flex: 1, alignItems: 'flex-end', justifyContent: 'center' }}>
+              <View style={styles.itemAmountColumn}>
                 <Text style={styles.itemQtyText}>₹{formatNumber(sub, { minDecimals: 2, maxDecimals: 2 })}</Text>
               </View>
             </View>
@@ -346,9 +336,9 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
         })}
 
         {invoice.mode === 'regular' && ((invoice.cgst || 0) > 0 || (invoice.sgst || 0) > 0 || (invoice.igst || 0) > 0) ? (
-          <View style={{ borderTopWidth: 2, borderTopColor: colors.border, paddingTop: Spacing.snug, marginTop: Spacing.xs, gap: Spacing.tight, paddingBottom: Spacing.snug }}>
+          <View style={styles.totalsBlock}>
             {(invoice.totalMrp || 0) > 0 && (
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+              <View style={styles.totalRow}>
                 <Text style={[styles.itemNameText, { ...Typography.bodySm, color: colors.text.muted }]}>Total Item MRP</Text>
                 <Text style={[styles.itemQtyText, { ...Typography.bodySm, color: colors.text.muted }]}>
                   ₹{formatNumber((invoice.totalMrp || 0), { minDecimals: 2, maxDecimals: 2 })}
@@ -356,14 +346,14 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
               </View>
             )}
             {(invoice.totalDiscount || 0) > 0 && (
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <View style={styles.totalRowCentered}>
                 <Text style={[styles.itemNameText, { ...Typography.bodySm, fontWeight: '600', color: colors.success }]}>Total Discount Saved</Text>
                 <Text style={[styles.itemQtyText, { ...Typography.bodySm, fontWeight: '600', color: colors.success }]}>
                   - ₹{formatNumber((invoice.totalDiscount || 0), { minDecimals: 2, maxDecimals: 2 })}
                 </Text>
               </View>
             )}
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            <View style={styles.totalRow}>
               <Text style={[styles.itemNameText, { ...Typography.bodySm, color: colors.text.secondary }]}>Taxable Base Amount</Text>
               <Text style={[styles.itemQtyText, { ...Typography.bodySm, color: colors.text.secondary }]}>
                 ₹{formatNumber((invoice.baseAmount || 0), { minDecimals: 2, maxDecimals: 2 })}
@@ -371,13 +361,13 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
             </View>
             {(invoice.cgst || 0) > 0 || (invoice.sgst || 0) > 0 ? (
               <>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                <View style={styles.totalRow}>
                   <Text style={[styles.itemNameText, { ...Typography.caption, color: colors.text.muted }]}>CGST</Text>
                   <Text style={[styles.itemQtyText, { ...Typography.caption, color: colors.text.muted }]}>
                     ₹{formatNumber((invoice.cgst || 0), { minDecimals: 2, maxDecimals: 2 })}
                   </Text>
                 </View>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                <View style={styles.totalRow}>
                   <Text style={[styles.itemNameText, { ...Typography.caption, color: colors.text.muted }]}>SGST</Text>
                   <Text style={[styles.itemQtyText, { ...Typography.caption, color: colors.text.muted }]}>
                     ₹{formatNumber((invoice.sgst || 0), { minDecimals: 2, maxDecimals: 2 })}
@@ -385,14 +375,14 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
                 </View>
               </>
             ) : (
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+              <View style={styles.totalRow}>
                 <Text style={[styles.itemNameText, { ...Typography.caption, color: colors.text.muted }]}>IGST</Text>
                 <Text style={[styles.itemQtyText, { ...Typography.caption, color: colors.text.muted }]}>
                   ₹{formatNumber((invoice.igst || 0), { minDecimals: 2, maxDecimals: 2 })}
                 </Text>
               </View>
             )}
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.sm, marginTop: Spacing.xs }}>
+            <View style={styles.nettTotalRow}>
               <Text style={[styles.itemNameText, { ...Typography.body, fontWeight: '600' }]}>Nett Total</Text>
               <Text style={[styles.itemQtyText, { ...Typography.h3, color: colors.success }]}>
                 ₹{formatNumber((invoice.amount || 0), { minDecimals: 2, maxDecimals: 2 })}
@@ -410,7 +400,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
       </View>
 
       {/* Action Buttons Row (Single row layout for Desktop) */}
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.snug, marginTop: Spacing.loose, marginBottom: Spacing.md }}>
+      <View style={styles.actionRow}>
         {/* Finalize Button */}
         {!invoice.isFinalized && (
           <TouchableOpacity

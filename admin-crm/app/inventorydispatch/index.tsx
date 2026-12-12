@@ -265,7 +265,7 @@ export default function InventoryDispatchScreen() {
 
       {loading ? <WorkspaceLoading title="Loading Dispatch…" message="Fetching posted Challans and logistics records." /> : null}
       {!loading && loadError && dispatches.length === 0 ? <WorkspaceError message={loadError} onRetry={load} /> : null}
-      {!loading && (dispatches.length > 0 || !loadError) ? <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.content}
+      {!loading && (dispatches.length > 0 || !loadError) ? <ScrollView style={styles.flexFill} contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
         onScroll={(event: any) => {
           const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
@@ -297,15 +297,15 @@ export default function InventoryDispatchScreen() {
               searchPlaceholder="Search dispatch, challan or transporter..."
               itemCount={dispatches.length}
               renderFilters={() => (
-                <View style={{ gap: Spacing.sm }}>
-                  <View style={{ flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap' }}>
+                <View style={styles.filterStack}>
+                  <View style={styles.filterChips}>
                     {(['all', 'dispatched', 'in_transit', 'delivered', 'returned'] as const).map(s => (
                       <TouchableOpacity key={s} accessibilityRole="button" accessibilityLabel={`Filter dispatch status: ${s.replace('_', ' ')}`} accessibilityState={{ selected: dispStatusFilter === s }} style={[styles.filterChip, { minHeight: 44, justifyContent: 'center' }, dispStatusFilter === s && { backgroundColor: colors.primary, borderColor: colors.primary }]} onPress={() => setDispStatusFilter(s)}>
                         <Text style={[styles.filterChipText, dispStatusFilter === s && { color: colors.onPrimary }]}>{s.replace('_',' ').toUpperCase()}</Text>
                       </TouchableOpacity>
                     ))}
                   </View>
-                  <View style={{ flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap' }} accessibilityLabel="Dispatch event date range">
+                  <View style={styles.filterChips} accessibilityLabel="Dispatch event date range">
                     {([
                       { id: 'thisMonth', label: 'This Month' },
                       { id: 'lastMonth', label: 'Last Month' },
@@ -316,7 +316,7 @@ export default function InventoryDispatchScreen() {
                       </TouchableOpacity>
                     ))}
                   </View>
-                  <View style={{ flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap' }} accessibilityLabel="Dispatch date basis">
+                  <View style={styles.filterChips} accessibilityLabel="Dispatch date basis">
                     {([
                       { id: 'dispatch', label: 'Shipment date' },
                       { id: 'delivery', label: 'Delivery date' },
@@ -342,12 +342,12 @@ export default function InventoryDispatchScreen() {
               <EmptyState title={<>No dispatch records found.</>}  />
             ) : dispatches.map(disp => (
               <View key={disp._id} style={[styles.card, String(params.viewDispatchId || '') === String(disp._id) ? { borderWidth: 2, borderColor: colors.primary, backgroundColor: colors.primary + '08' } : null]}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                  <View style={{ flex: 1 }}>
-                    <View style={{ flexDirection: 'row', gap: Spacing.sm, alignItems: 'center', flexWrap: 'wrap', marginBottom: Spacing.tight }}>
+                <View style={styles.cardHeader}>
+                  <View style={styles.flexFill}>
+                    <View style={styles.cardMetaRow}>
                       <Text style={styles.cardTitle}>{disp.dispatchNo}</Text>
                       <StatusPill  label={<>{disp.status.toUpperCase()}</>} textStyle={[styles.badgeText, { color: dispatchStatusColors[disp.status] }]} />
-                      <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary }}>
+                      <Text style={styles.documentRef}>
                         {disp.invoiceNo ? `Invoice: ${disp.invoiceNo}` : `Challan: ${disp.challanNo}`}
                       </Text>
                     </View>
@@ -356,21 +356,21 @@ export default function InventoryDispatchScreen() {
 
                     {/* Dispatch Details */}
                     <View style={styles.detailsGrid}>
-                      {disp.transporter ? <Text style={styles.detailsItem}>Transporter: <Text style={{ fontWeight: '600' }}>{disp.transporter}</Text></Text> : null}
-                      {disp.lrNo ? <Text style={styles.detailsItem}>LR/GR No: <Text style={{ fontWeight: '600' }}>{disp.lrNo}</Text></Text> : null}
-                      {disp.vehicleNo ? <Text style={styles.detailsItem}>Vehicle No: <Text style={{ fontWeight: '600' }}>{disp.vehicleNo}</Text></Text> : null}
-                      {disp.courierName ? <Text style={styles.detailsItem}>Courier: <Text style={{ fontWeight: '600' }}>{disp.courierName}</Text></Text> : null}
-                      {disp.trackingId ? <Text style={styles.detailsItem}>Tracking ID: <Text style={{ fontWeight: '600' }}>{disp.trackingId}</Text></Text> : null}
-                      <Text style={styles.detailsItem}>Boxes: <Text style={{ fontWeight: '600' }}>{disp.totalBoxes}</Text></Text>
-                      {disp.totalWeight ? <Text style={styles.detailsItem}>Weight: <Text style={{ fontWeight: '600' }}>{disp.totalWeight}</Text></Text> : null}
-                      {disp.freightCharge ? <Text style={styles.detailsItem}>Freight Charge: <Text style={{ fontWeight: '600', color: colors.success }}>₹{formatNumber(disp.freightCharge)}</Text></Text> : null}
+                      {disp.transporter ? <Text style={styles.detailsItem}>Transporter: <Text style={styles.detailValue}>{disp.transporter}</Text></Text> : null}
+                      {disp.lrNo ? <Text style={styles.detailsItem}>LR/GR No: <Text style={styles.detailValue}>{disp.lrNo}</Text></Text> : null}
+                      {disp.vehicleNo ? <Text style={styles.detailsItem}>Vehicle No: <Text style={styles.detailValue}>{disp.vehicleNo}</Text></Text> : null}
+                      {disp.courierName ? <Text style={styles.detailsItem}>Courier: <Text style={styles.detailValue}>{disp.courierName}</Text></Text> : null}
+                      {disp.trackingId ? <Text style={styles.detailsItem}>Tracking ID: <Text style={styles.detailValue}>{disp.trackingId}</Text></Text> : null}
+                      <Text style={styles.detailsItem}>Boxes: <Text style={styles.detailValue}>{disp.totalBoxes}</Text></Text>
+                      {disp.totalWeight ? <Text style={styles.detailsItem}>Weight: <Text style={styles.detailValue}>{disp.totalWeight}</Text></Text> : null}
+                      {disp.freightCharge ? <Text style={styles.detailsItem}>Freight Charge: <Text style={styles.detailAmount}>₹{formatNumber(disp.freightCharge)}</Text></Text> : null}
                     </View>
 
                     {disp.notes ? <Text style={[styles.metaText, { marginTop: Spacing.tight, fontStyle: 'italic' }]}>Note: {disp.notes}</Text> : null}
                   </View>
 
                   {/* Actions */}
-                  <View style={{ flexDirection: 'row', gap: Spacing.tight }}>
+                  <View style={styles.actionRow}>
                     <TouchableOpacity style={[styles.iconBtn, { backgroundColor: colors.primary + '15' }]} onPress={() => { setUpdatingDisp(disp); setStatusVal(disp.status); setShowStatusModal(true); }}>
                       <Ionicons name="create-outline" size={16} color={colors.primary} />
                     </TouchableOpacity>
@@ -383,9 +383,9 @@ export default function InventoryDispatchScreen() {
               </View>
             ))}
           </View>
-          {dispatchLoadingMore ? <Text style={{ ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center', padding: Spacing.md }}>Loading more dispatches…</Text> : null}
+          {dispatchLoadingMore ? <Text style={styles.loadingMoreText}>Loading more dispatches…</Text> : null}
 
-        <View style={{ height: 40 }} />
+        <View style={styles.scrollTail} />
       </ScrollView> : null}
 
       {/* ===== MODAL: CREATE DISPATCH ===== */}
@@ -412,16 +412,16 @@ export default function InventoryDispatchScreen() {
             placeholderTextColor={colors.text.muted}
           />
           {selectedChallan ? (
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: Spacing.snug, marginBottom: Spacing.sm, borderRadius: Radius.sm, backgroundColor: colors.primary + '12' }}>
-              <Text style={{ ...Typography.bodySm, color: colors.text.primary, flex: 1 }}>
+            <View style={styles.selectedChallanBar}>
+              <Text style={styles.selectedChallanText}>
                 Selected: {selectedChallan.challanNo} — {selectedChallan.partyName}
               </Text>
               <TouchableOpacity onPress={() => setSelectedChallan(null)}>
-                <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '600' }}>Change</Text>
+                <Text style={styles.primaryStrongText}>Change</Text>
               </TouchableOpacity>
             </View>
           ) : null}
-          <View style={{ maxHeight: 220, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, marginBottom: Spacing.compact }}>
+          <View style={styles.challanListBox}>
             <ScrollView
               keyboardShouldPersistTaps="handled"
               scrollEventThrottle={250}
@@ -438,21 +438,21 @@ export default function InventoryDispatchScreen() {
                   onPress={() => setSelectedChallan(challan)}
                   style={{ paddingVertical: Spacing.snug, paddingHorizontal: Spacing.compact, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: selectedChallan?._id === challan._id ? colors.primary + '12' : 'transparent' }}
                 >
-                  <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }}>{challan.challanNo}</Text>
-                  <Text style={{ ...Typography.caption, color: colors.text.secondary }}>{challan.partyName}</Text>
+                  <Text style={styles.bodyStrongText}>{challan.challanNo}</Text>
+                  <Text style={styles.mutedCaption}>{challan.partyName}</Text>
                 </TouchableOpacity>
               ))}
               {challans.length === 0 && !challanLoading ? (
-                <Text style={{ ...Typography.bodySm, color: colors.text.muted, padding: Spacing.compact }}>
+                <Text style={styles.challanEmptyNote}>
                   {challanHasMore ? 'No eligible Challans on this page. Load more to continue.' : 'No eligible posted Sale Challans found.'}
                 </Text>
               ) : null}
             </ScrollView>
           </View>
-          {challanLoading ? <Text style={{ ...Typography.caption, color: colors.text.secondary, paddingBottom: Spacing.sm }}>Loading Challans…</Text> : null}
+          {challanLoading ? <Text style={styles.challanFooterNote}>Loading Challans…</Text> : null}
           {challanHasMore ? (
             <TouchableOpacity disabled={challanLoading} onPress={() => loadEligibleChallans(false)} style={{ alignSelf: 'flex-start', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.compact, marginBottom: Spacing.compact, borderRadius: Radius.sm, backgroundColor: colors.bg.secondary, opacity: challanLoading ? 0.5 : 1 }}>
-              <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '600' }}>Load more Challans</Text>
+              <Text style={styles.primaryStrongText}>Load more Challans</Text>
             </TouchableOpacity>
           ) : null}
 
@@ -480,13 +480,13 @@ export default function InventoryDispatchScreen() {
             <TextInput value={trackingUrl} onChangeText={setTrackingUrl} placeholder="https://..." placeholderTextColor={colors.text.muted} />
           </FormField>
 
-          <View style={{ flexDirection: 'row', gap: Spacing.snug }}>
-            <View style={{ flex: 1 }}>
+          <View style={styles.modalFooter}>
+            <View style={styles.flexFill}>
               <FormField label="Total Boxes">
                 <TextInput value={totalBoxes} onChangeText={setTotalBoxes} keyboardType="numeric" placeholder="1" placeholderTextColor={colors.text.muted} />
               </FormField>
             </View>
-            <View style={{ flex: 1 }}>
+            <View style={styles.flexFill}>
               <FormField label="Total Weight">
                 <TextInput value={totalWeight} onChangeText={setTotalWeight} placeholder="e.g. 15 kg" placeholderTextColor={colors.text.muted} />
               </FormField>
@@ -498,7 +498,7 @@ export default function InventoryDispatchScreen() {
           </FormField>
 
           <FormField label="Dispatch Notes">
-            <TextInput style={{ height: 60, textAlignVertical: 'top' }}value={dispNotes} onChangeText={setDispNotes} placeholder="Any delivery instructions..." placeholderTextColor={colors.text.muted} multiline />
+            <TextInput style={styles.notesInput}value={dispNotes} onChangeText={setDispNotes} placeholder="Any delivery instructions..." placeholderTextColor={colors.text.muted} multiline />
           </FormField>
         </View>
       </AppModal>
@@ -573,4 +573,25 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   input: { ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.compact, paddingVertical: Spacing.snug, color: colors.text.primary, marginBottom: Spacing.compact },
   badge: { paddingHorizontal: Spacing.tight, paddingVertical: Spacing.xxs, borderRadius: Radius.md, borderWidth: 1 },
   badgeText: { ...Typography.eyebrow },
+  flexFill: { flex: 1 },
+  filterStack: { gap: Spacing.sm },
+  filterChips: { flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap' },
+  cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
+  cardMetaRow: { flexDirection: 'row', gap: Spacing.sm, alignItems: 'center', flexWrap: 'wrap', marginBottom: Spacing.tight },
+  documentRef: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
+  detailValue: { fontWeight: '600' },
+  detailAmount: { fontWeight: '600', color: colors.success },
+  actionRow: { flexDirection: 'row', gap: Spacing.tight },
+  loadingMoreText: { ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center', padding: Spacing.md },
+  scrollTail: { height: 40 },
+  selectedChallanBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: Spacing.snug, marginBottom: Spacing.sm, borderRadius: Radius.sm, backgroundColor: colors.primary + '12' },
+  selectedChallanText: { ...Typography.bodySm, color: colors.text.primary, flex: 1 },
+  primaryStrongText: { ...Typography.bodySm, color: colors.primary, fontWeight: '600' },
+  challanListBox: { maxHeight: 220, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, marginBottom: Spacing.compact },
+  bodyStrongText: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
+  mutedCaption: { ...Typography.caption, color: colors.text.secondary },
+  challanEmptyNote: { ...Typography.bodySm, color: colors.text.muted, padding: Spacing.compact },
+  challanFooterNote: { ...Typography.caption, color: colors.text.secondary, paddingBottom: Spacing.sm },
+  modalFooter: { flexDirection: 'row', gap: Spacing.snug },
+  notesInput: { height: 60, textAlignVertical: 'top' }
 });
