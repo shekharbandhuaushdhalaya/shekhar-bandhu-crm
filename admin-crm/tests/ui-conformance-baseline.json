@@ -113,7 +113,7 @@
     "features/medicalreps/tabs/MrHierarchyTab.tsx": 9,
     "features/medicalreps/tabs/MrListTab.tsx": 15,
     "features/medicalreps/tabs/MrPortfolioTab.tsx": 2,
-    "features/medicalreps/tabs/MrVisitsTab.tsx": 42,
+    "features/medicalreps/tabs/MrVisitsTab.tsx": 5,
     "features/parties/customers/modals/AddEditCustomerModal.tsx": 15,
     "features/parties/customers/modals/CustomerLedgerModal.tsx": 16,
     "features/parties/vendors/modals/AddEditVendorModal.tsx": 6,

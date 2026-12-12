@@ -2,7 +2,7 @@ import { View, ScrollView, RefreshControl, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
-import { Spacing, Radius, Typography, Shadows } from '../../../constants/theme';
+import { Spacing, Radius, Typography } from '../../../constants/theme';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../medicalRepStyles';
 import { AppModal } from '../../../components/AppModal';
@@ -82,7 +82,7 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
   return (
 
     <View style={styles.fill}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.tight }}>
+      <View style={styles.headerRow}>
         <View style={styles.fill}>
           {mrSelector(setSelectedMrId, selectedMrId)}
         </View>
@@ -95,7 +95,7 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
             if (contentOffset.y + layoutMeasurement.height >= contentSize.height - 280) loadMoreMrActivity();
           }}
           scrollEventThrottle={300}>
-          <View style={{ gap: Spacing.snug }}>
+          <View style={styles.visitList}>
             {activityErrors.visits ? <WorkspaceError message={activityErrors.visits} onRetry={() => loadVisits(selectedMrId)} /> : null}
             {visits.map(v => (
               <View key={v._id} style={styles.visitCard}>
@@ -104,8 +104,8 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
                     <Ionicons name="person-outline" size={18} color={colors.success} />
                   </View>
                   <View style={styles.fill}>
-                    <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary }}>{v.doctorName}</Text>
-                    <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>
+                    <Text style={styles.doctorName}>{v.doctorName}</Text>
+                    <Text style={styles.doctorMeta}>
                       {v.clinicName} {v.specialization ? `(${v.specialization})` : ''} {v.city ? `• ${v.city}` : ''}
                     </Text>
                   </View>
@@ -116,15 +116,15 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
                 </View>
 
                 <View style={styles.visitCardMetaRow}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs }}>
+                  <View style={styles.metaRow}>
                     <Ionicons name="calendar-outline" size={13} color={colors.text.muted} />
-                    <Text style={{ ...Typography.bodySm, color: colors.text.muted }}>{formatDate(v.date)}</Text>
+                    <Text style={styles.metaText}>{formatDate(v.date)}</Text>
                   </View>
 
                   {v.checkIn?.time ? (
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs }}>
+                    <View style={styles.metaRow}>
                       <Ionicons name="time-outline" size={13} color={colors.text.muted} />
-                      <Text style={{ ...Typography.bodySm, color: colors.text.muted }}>
+                      <Text style={styles.metaText}>
                         {formatDate(v.checkIn.time, 'time')}
                       </Text>
                     </View>
@@ -138,14 +138,14 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
                 </View>
 
                 {v.sampleDetails && v.sampleDetails.length > 0 && (
-                  <View style={{ marginTop: Spacing.sm, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, padding: Spacing.sm, borderWidth: 1, borderColor: colors.border }}>
-                    <Text style={{ ...Typography.eyebrow, color: colors.primary, marginBottom: Spacing.xs }}>
+                  <View style={styles.samplePanel}>
+                    <Text style={styles.samplePanelTitle}>
                       Free samples distributed
                     </Text>
-                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.tight }}>
+                    <View style={styles.sampleChips}>
                       {v.sampleDetails.map((s: any, idx: number) => (
-                        <View key={idx} style={{ backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.sm, paddingVertical: 3, borderRadius: Radius.sm }}>
-                          <Text style={{ ...Typography.caption, color: colors.text.primary }}>
+                        <View key={idx} style={styles.sampleChip}>
+                          <Text style={styles.chipText}>
                             {s.productId?.name || s.name || 'Sample Product'} × {s.qty || 1}
                           </Text>
                         </View>
@@ -156,8 +156,8 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
 
                 {v.feedback ? (
                   <View style={styles.feedbackBox}>
-                    <Text style={{ ...Typography.caption, color: colors.primary }}>Doctor feedback</Text>
-                    <Text style={{ ...Typography.bodySm, color: colors.text.primary, marginTop: Spacing.xxs }}>{v.feedback}</Text>
+                    <Text style={styles.feedbackLabel}>Doctor feedback</Text>
+                    <Text style={styles.feedbackBody}>{v.feedback}</Text>
                   </View>
                 ) : null}
               </View>
@@ -184,13 +184,13 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
           { label: 'Save Visit', variant: 'primary', onPress: handleSaveVisit },
         ]}
       >
-        <View style={{ padding: Spacing.lg }}>
+        <View style={styles.formBody}>
           {/* Mandatory GPS Location Capture Section */}
           <View style={{ backgroundColor: (visitForm.latitude && visitForm.longitude) ? colors.success + '10' : colors.primary + '10', padding: Spacing.compact, borderRadius: Radius.md, borderWidth: 1, borderColor: (visitForm.latitude && visitForm.longitude) ? colors.success + '30' : colors.primary + '30', marginBottom: Spacing.md }}>
             <Text style={{ ...Typography.caption, color: (visitForm.latitude && visitForm.longitude) ? colors.success : colors.primary, marginBottom: Spacing.xs }}>
               CLINIC GPS LOCATION *
             </Text>
-            <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, marginBottom: Spacing.snug }}>
+            <Text style={styles.gpsHint}>
               Doctor visit records cannot be saved without logging physical GPS coordinates.
             </Text>
 
@@ -212,7 +212,7 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
                 size={18}
                 color={colors.onPrimary}
               />
-              <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.onPrimary }}>
+              <Text style={styles.onPrimaryStrong}>
                 {(visitForm.latitude && visitForm.longitude)
                   ? `GPS logged: ${visitForm.latitude.toFixed(4)}, ${visitForm.longitude.toFixed(4)}`
                   : 'Log GPS clinic location *'}
@@ -231,29 +231,16 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
               onFocus={() => { if (doctorSuggestions.length > 0) setShowDoctorSuggestions(true); }}
             />
             {showDoctorSuggestions && doctorSuggestions.length > 0 && (
-              <View style={{
-                backgroundColor: colors.bg.card,
-                borderWidth: 1,
-                borderColor: colors.border,
-                borderRadius: Radius.md,
-                marginTop: Spacing.xs,
-                maxHeight: 180,
-                ...Shadows.card, 
-              }}>
+              <View style={styles.doctorSuggestions}>
                 <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled">
                   {doctorSuggestions.map((doc) => (
                     <TouchableOpacity
                       key={doc._id}
-                      style={{
-                        paddingHorizontal: Spacing.compact,
-                        paddingVertical: Spacing.sm,
-                        borderBottomWidth: 1,
-                        borderBottomColor: colors.border,
-                      }}
+                      style={styles.suggestionRow}
                       onPress={() => handleSelectDoctorSuggestion(doc)}
                     >
-                      <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>{doc.name}</Text>
-                      <Text style={{ ...Typography.caption, color: colors.text.secondary }}>
+                      <Text style={styles.bodyStrongText}>{doc.name}</Text>
+                      <Text style={styles.mutedCaption}>
                         {[doc.clinicName, doc.specialization, doc.city].filter(Boolean).join(' • ')}
                       </Text>
                     </TouchableOpacity>
@@ -267,7 +254,7 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
             <TextInput style={styles.fieldInput} value={visitForm.clinicName} onChangeText={v => setVisitForm({ ...visitForm, clinicName: v })} placeholder="e.g. City Health Clinic" placeholderTextColor={colors.text.muted} />
           </View>
 
-          <View style={{ flexDirection: 'row', gap: Spacing.snug }}>
+          <View style={styles.formRow}>
             <View style={[styles.formField, { flex: 1 }]}>
               <Text style={styles.fieldLabelText}>Specialization</Text>
               <TextInput style={styles.fieldInput} value={visitForm.specialization} onChangeText={v => setVisitForm({ ...visitForm, specialization: v })} placeholder="e.g. Physician" placeholderTextColor={colors.text.muted} />
@@ -280,7 +267,7 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
 
           <View style={styles.formField}>
             <Text style={styles.fieldLabelText}>Visit Purpose</Text>
-            <View style={{ flexDirection: 'row', gap: Spacing.tight, flexWrap: 'wrap' }}>
+            <View style={styles.purposeChips}>
               {['promotion', 'sampling', 'collection', 'followup', 'meeting'].map(p => (
                 <TouchableOpacity key={p} style={[styles.chipPill, visitForm.purpose === p && styles.chipPillActive]} onPress={() => setVisitForm({ ...visitForm, purpose: p })}>
                   <Text style={[styles.chipPillText, visitForm.purpose === p && styles.chipPillTextActive]}>{p.toUpperCase()}</Text>
@@ -291,10 +278,10 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
 
           {/* Free Samples Distribution Dropdown Selector */}
           <View style={[styles.formField, { backgroundColor: colors.bg.secondary, padding: Spacing.compact, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border }]}>
-            <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary, marginBottom: Spacing.sm }}>
+            <Text style={styles.samplesLabel}>
               Add free samples (creates sample challan & deducts inventory)
             </Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flexWrap: 'wrap' }}>
+            <View style={styles.samplePickerRow}>
               {Platform.OS === 'web' ? (
                 <select
                   style={{ ...Typography.bodySm, flex: 1, minWidth: 180, height: 38, borderRadius: Radius.md, borderColor: colors.border, borderWidth: 1, backgroundColor: colors.bg.card, color: colors.text.primary, paddingLeft: Spacing.snug, outline: 'none' }}
@@ -330,26 +317,26 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
             </View>
 
             {visitForm.sampleDetails.length > 0 && (
-              <View style={{ gap: Spacing.tight, marginTop: Spacing.compact }}>
-                <Text style={{ ...Typography.caption, color: colors.text.muted }}>ADDED SAMPLES LIST:</Text>
+              <View style={styles.addedSamples}>
+                <Text style={styles.mutedCaptionSm}>ADDED SAMPLES LIST:</Text>
                 {visitForm.sampleDetails.map((s, idx) => (
-                  <View key={idx} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.snug, paddingVertical: Spacing.tight, borderRadius: Radius.sm }}>
-                    <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, flex: 1 }}>{s.name}</Text>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
-                      <TouchableOpacity style={{ width: 24, height: 24, borderRadius: Radius.md, backgroundColor: colors.bg.secondary, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border }} onPress={() => handleUpdateSampleQty(s.productId, -1)}>
+                  <View key={idx} style={styles.addedSampleRow}>
+                    <Text style={styles.addedSampleName}>{s.name}</Text>
+                    <View style={styles.qtyControls}>
+                      <TouchableOpacity style={styles.qtyButton} onPress={() => handleUpdateSampleQty(s.productId, -1)}>
                         <Ionicons name="remove" size={14} color={colors.text.primary} />
                       </TouchableOpacity>
-                      <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary, minWidth: 20, textAlign: 'center' }}>{s.qty}</Text>
+                      <Text style={styles.qtyValue}>{s.qty}</Text>
                       <TouchableOpacity
-                        style={{ width: 24, height: 24, borderRadius: Radius.md, backgroundColor: colors.bg.secondary, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border }}
+                        style={styles.qtyButton}
                         onPress={() => handleUpdateSampleQty(s.productId, 1)}
                         accessibilityRole="button"
                         accessibilityLabel={`Increase sample quantity for ${s.name}`}
                         accessibilityHint="Adds one sample unit"
                       >
-                        <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>+</Text>
+                        <Text style={styles.bodyStrongText}>+</Text>
                       </TouchableOpacity>
-                      <TouchableOpacity onPress={() => handleRemoveSampleProduct(s.productId)} style={{ marginLeft: Spacing.tight }}>
+                      <TouchableOpacity onPress={() => handleRemoveSampleProduct(s.productId)} style={styles.removeButton}>
                         <Ionicons name="trash-outline" size={16} color={colors.danger} />
                       </TouchableOpacity>
                     </View>
@@ -360,7 +347,7 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
           </View>
 
           <View style={[styles.formField, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.bg.secondary, padding: Spacing.snug, borderRadius: Radius.md }]}>
-            <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>Was an order booked during this call?</Text>
+            <Text style={styles.bodyStrongText}>Was an order booked during this call?</Text>
             <TouchableOpacity style={[styles.chipPill, visitForm.orderTaken && { backgroundColor: colors.success }]} onPress={() => setVisitForm({ ...visitForm, orderTaken: !visitForm.orderTaken })}>
               <Text style={{ ...Typography.bodySm, fontWeight: '600', color: visitForm.orderTaken ? colors.onPrimary : colors.text.primary }}>
                 {visitForm.orderTaken ? ' YES, ORDER BOOKED' : 'NO ORDER'}

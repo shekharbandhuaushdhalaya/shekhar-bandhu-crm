@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { LightColors, Spacing, Radius, Typography, Layout } from '../../constants/theme';
+import { LightColors, Spacing, Radius, Typography, Layout, Shadows } from '../../constants/theme';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
@@ -534,4 +534,49 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   fill: { flex: 1 },
   fillNarrow: { flex: 1, minWidth: 180 },
+  headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.tight },
+  visitList: { gap: Spacing.snug },
+  doctorName: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
+  doctorMeta: { ...Typography.bodySm, color: colors.text.secondary },
+  metaRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
+  metaText: { ...Typography.bodySm, color: colors.text.muted },
+  samplePanel: { marginTop: Spacing.sm, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, padding: Spacing.sm, borderWidth: 1, borderColor: colors.border },
+  samplePanelTitle: { ...Typography.eyebrow, color: colors.primary, marginBottom: Spacing.xs },
+  sampleChips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.tight },
+  sampleChip: { backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.sm, paddingVertical: 3, borderRadius: Radius.sm },
+  chipText: { ...Typography.caption, color: colors.text.primary },
+  feedbackLabel: { ...Typography.caption, color: colors.primary },
+  feedbackBody: { ...Typography.bodySm, color: colors.text.primary, marginTop: Spacing.xxs },
+  formBody: { padding: Spacing.lg },
+  gpsHint: { ...Typography.eyebrow, color: colors.text.secondary, marginBottom: Spacing.snug },
+  onPrimaryStrong: { ...Typography.bodySm, fontWeight: '600', color: colors.onPrimary },
+  doctorSuggestions: {
+                backgroundColor: colors.bg.card,
+                borderWidth: 1,
+                borderColor: colors.border,
+                borderRadius: Radius.md,
+                marginTop: Spacing.xs,
+                maxHeight: 180,
+                ...Shadows.card, 
+              },
+  suggestionRow: {
+                        paddingHorizontal: Spacing.compact,
+                        paddingVertical: Spacing.sm,
+                        borderBottomWidth: 1,
+                        borderBottomColor: colors.border,
+                      },
+  bodyStrongText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+  mutedCaption: { ...Typography.caption, color: colors.text.secondary },
+  formRow: { flexDirection: 'row', gap: Spacing.snug },
+  purposeChips: { flexDirection: 'row', gap: Spacing.tight, flexWrap: 'wrap' },
+  samplesLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.primary, marginBottom: Spacing.sm },
+  samplePickerRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flexWrap: 'wrap' },
+  addedSamples: { gap: Spacing.tight, marginTop: Spacing.compact },
+  mutedCaptionSm: { ...Typography.caption, color: colors.text.muted },
+  addedSampleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.snug, paddingVertical: Spacing.tight, borderRadius: Radius.sm },
+  addedSampleName: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, flex: 1 },
+  qtyControls: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
+  qtyButton: { width: 24, height: 24, borderRadius: Radius.md, backgroundColor: colors.bg.secondary, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border },
+  qtyValue: { ...Typography.bodySm, fontWeight: '600', color: colors.primary, minWidth: 20, textAlign: 'center' },
+  removeButton: { marginLeft: Spacing.tight }
 });
