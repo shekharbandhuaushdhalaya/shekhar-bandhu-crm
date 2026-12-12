@@ -390,10 +390,10 @@ function Gstr1View({ data, styles }: { data: any; styles: any }) {
     { key: 'invoiceNo', title: 'Invoice No', width: 140, render: inv => <View style={styles.cellWrap}><Text style={styles.tableCellStrong}>{inv.invoiceNo}</Text></View> },
     { key: 'customerName', title: 'Customer Name', flex: 2, render: inv => <View style={styles.cellWrap}><Text style={styles.tableCell} numberOfLines={1}>{inv.customerName}</Text></View> },
     { key: 'gstin', title: 'GSTIN', width: 140, render: inv => <View style={styles.cellWrap}><Text style={styles.tableCell}>{inv.gstin}</Text></View> },
-    { key: 'taxable', title: 'Taxable (₹)', width: 120, render: inv => <View style={styles.cellWrap}><Text style={styles.tableCell}>₹{formatNumber((inv.taxableValue || 0))}</Text></View> },
-    { key: 'cgst', title: 'CGST (₹)', width: 100, render: inv => <View style={styles.cellWrap}><Text style={styles.tableCell}>₹{formatNumber((inv.cgst || 0))}</Text></View> },
-    { key: 'sgst', title: 'SGST (₹)', width: 100, render: inv => <View style={styles.cellWrap}><Text style={styles.tableCell}>₹{formatNumber((inv.sgst || 0))}</Text></View> },
-    { key: 'igst', title: 'IGST (₹)', width: 100, render: inv => <View style={styles.cellWrap}><Text style={styles.tableCell}>₹{formatNumber((inv.igst || 0))}</Text></View> }
+    { key: 'taxable', title: 'Taxable (₹)', width: 120, render: inv => <View style={styles.cellWrap}><Text style={styles.tableCell}>{formatMoneyAuto((inv.taxableValue || 0))}</Text></View> },
+    { key: 'cgst', title: 'CGST (₹)', width: 100, render: inv => <View style={styles.cellWrap}><Text style={styles.tableCell}>{formatMoneyAuto((inv.cgst || 0))}</Text></View> },
+    { key: 'sgst', title: 'SGST (₹)', width: 100, render: inv => <View style={styles.cellWrap}><Text style={styles.tableCell}>{formatMoneyAuto((inv.sgst || 0))}</Text></View> },
+    { key: 'igst', title: 'IGST (₹)', width: 100, render: inv => <View style={styles.cellWrap}><Text style={styles.tableCell}>{formatMoneyAuto((inv.igst || 0))}</Text></View> }
   ];
 
   return (
@@ -425,18 +425,18 @@ function Gstr1View({ data, styles }: { data: any; styles: any }) {
         <View style={styles.noteRow}>
           <View>
             <Text style={styles.label}>Credit Notes Issued (-)</Text>
-            <Text style={[styles.value, styles.valueDanger]}>- ₹{formatNumber((table9B_CN.baseAmount || 0))}</Text>
+            <Text style={[styles.value, styles.valueDanger]}>- {formatMoneyAuto((table9B_CN.baseAmount || 0))}</Text>
             <Text style={styles.noteCount}>{table9B_CN.count || 0} Credit Notes</Text>
           </View>
           <View>
             <Text style={styles.label}>Debit Notes Issued (+)</Text>
-            <Text style={[styles.value, styles.valueSuccess]}>+ ₹{formatNumber((table9B_DN.baseAmount || 0))}</Text>
+            <Text style={[styles.value, styles.valueSuccess]}>+ {formatMoneyAuto((table9B_DN.baseAmount || 0))}</Text>
             <Text style={styles.noteCount}>{table9B_DN.count || 0} Debit Notes</Text>
           </View>
           <View>
             <Text style={styles.label}>Net Tax Adjustment</Text>
             <Text style={[styles.value, styles.valuePrimary]}>
-              ₹{formatNumber(((table9B_DN.cgst + table9B_DN.sgst + table9B_DN.igst) - (table9B_CN.cgst + table9B_CN.sgst + table9B_CN.igst)))}
+              {formatMoneyAuto(((table9B_DN.cgst + table9B_DN.sgst + table9B_DN.igst) - (table9B_CN.cgst + table9B_CN.sgst + table9B_CN.igst)))}
             </Text>
             <Text style={styles.noteCount}>Reflected in GSTR-1 & GSTR-3B</Text>
           </View>
@@ -466,11 +466,11 @@ function Gstr1View({ data, styles }: { data: any; styles: any }) {
             </View>
             <View>
               <Text style={styles.label}>B2C Taxable Value</Text>
-              <Text style={styles.value}>₹{formatNumber((data.b2c.totalTaxableValue || 0))}</Text>
+              <Text style={styles.value}>{formatMoneyAuto((data.b2c.totalTaxableValue || 0))}</Text>
             </View>
             <View>
               <Text style={styles.label}>B2C Total GST</Text>
-              <Text style={[styles.value, styles.valueSuccess]}>₹{formatNumber((data.b2c.totalGST || 0))}</Text>
+              <Text style={[styles.value, styles.valueSuccess]}>{formatMoneyAuto((data.b2c.totalGST || 0))}</Text>
             </View>
           </View>
         </View>

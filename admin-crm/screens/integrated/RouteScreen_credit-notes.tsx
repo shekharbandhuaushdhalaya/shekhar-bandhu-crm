@@ -1,5 +1,5 @@
 import { useToast } from '../../utils/ToastContext';
-import { formatDate, formatMoney, formatNumber } from '../../utils/format';
+import { formatDate, formatMoney, formatNumber, formatMoneyAuto } from '../../utils/format';
 import { TableSkeleton } from '../../components/TableSkeleton';
 import { StatusPill, EmptyState } from '../../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
@@ -320,11 +320,11 @@ export default function CreditNotesPage() {
         <View style={styles.summaryRow}>
           <View style={[styles.statCard, { backgroundColor: colors.success + '10', borderColor: colors.success + '30' }]}>
             <Text style={[styles.statLabel, { color: colors.success }]}>Loaded credit notes</Text>
-            <Text style={[styles.statValue, { color: colors.success }]}>₹{formatNumber(totalCreditAmt)}</Text>
+            <Text style={[styles.statValue, { color: colors.success }]}>{formatMoneyAuto(totalCreditAmt)}</Text>
           </View>
           <View style={[styles.statCard, { backgroundColor: colors.danger + '10', borderColor: colors.danger + '30' }]}>
             <Text style={[styles.statLabel, { color: colors.danger }]}>Loaded debit notes</Text>
-            <Text style={[styles.statValue, { color: colors.danger }]}>₹{formatNumber(totalDebitAmt)}</Text>
+            <Text style={[styles.statValue, { color: colors.danger }]}>{formatMoneyAuto(totalDebitAmt)}</Text>
           </View>
         </View>
 

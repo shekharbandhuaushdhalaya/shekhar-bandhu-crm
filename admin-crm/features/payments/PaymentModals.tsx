@@ -8,7 +8,7 @@ import { PressableOpacity as TouchableOpacity } from '../../components/Pressable
 import { Spacing, Radius, Typography } from '../../constants/theme';
 import { View, ScrollView, Platform } from 'react-native';
 import { api, Payment } from '../../utils/api';
-import { formatDate, formatNumber } from '../../utils/format';
+import { formatDate, formatNumber, formatMoneyAuto } from '../../utils/format';
 import { useAuth } from '../../utils/auth';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useToast } from '../../utils/ToastContext';
@@ -192,7 +192,7 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
                   >
                     <Text style={styles.dropdownItemText}>{p.company || p.name}</Text>
                     <Text style={styles.dropdownItemSub}>
-                      GST Bal: ₹{formatNumber((p.regularBalance || 0))}
+                      GST Bal: {formatMoneyAuto((p.regularBalance || 0))}
                       {canAccessCash && ` | Cash Bal: ₹${formatNumber((p.cashBalance || 0))}`}
                     </Text>
                   </TouchableOpacity>
@@ -211,7 +211,7 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
             <View>
               <Text style={styles.balanceLabel}>Current due balance</Text>
               <Text style={styles.balanceValue}>
-                GST: ₹{formatNumber(((parties.find(p => p._id === partyId)?.regularBalance) || 0))}
+                GST: {formatMoneyAuto(((parties.find(p => p._id === partyId)?.regularBalance) || 0))}
                 {canAccessCash && ` | Cash: ₹${formatNumber((parties.find(p => p._id === partyId)?.cashBalance) || 0)}`}
               </Text>
             </View>
@@ -525,10 +525,10 @@ export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boo
         <View style={styles.netDepositCard}>
           <Text style={styles.netDepositLabel}>Net Bank Deposit</Text>
           <Text style={styles.netDepositValue}>
-            ₹{formatNumber(netDeposited)}
+            {formatMoneyAuto(netDeposited)}
           </Text>
           <Text style={styles.netDepositMeta}>
-            (Gross ₹{formatNumber(Number(grossAmount || 0))} − Fee ₹{formatNumber(Number(feeAmount || 0))})
+            (Gross {formatMoneyAuto(Number(grossAmount || 0))} − Fee {formatMoneyAuto(Number(feeAmount || 0))})
           </Text>
         </View>
 
