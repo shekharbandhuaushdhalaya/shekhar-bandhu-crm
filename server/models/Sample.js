@@ -11,7 +11,7 @@ const sampleItemSchema = new mongoose.Schema({
 }, { _id: false });
 
 const sampleSchema = new mongoose.Schema({
-  sampleNo:    { type: String, required: true, unique: true, trim: true },
+  sampleNo: { type: String, required: true, trim: true },
   givenTo:     { type: String, required: true, trim: true },
   designation: { type: String, default: '', trim: true },      // e.g. Doctor, Distributor
   phone:       { type: String, default: '', trim: true },
@@ -31,5 +31,6 @@ const sampleSchema = new mongoose.Schema({
 
 sampleSchema.index({ createdAt: -1 });
 
+sampleSchema.index({ sampleNo: 1 }, { unique: true });
 sampleSchema.plugin(tenantPlugin);
 module.exports = mongoose.model('Sample', sampleSchema);

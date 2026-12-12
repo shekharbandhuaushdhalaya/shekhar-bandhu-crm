@@ -1,35 +1,41 @@
 import { formatDate, formatNumber } from '../../utils/format';
-import { AppModal } from './../../components/AppModal';
+import { SOCIAL_PLATFORMS } from '../../constants/socialBrand';
 import { StatusPill, EmptyState } from './../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../../components/PressableOpacity';
-import { AppTextInput as TextInput } from './../../components/AppTextInput';
 import { AppText as Text } from './../../components/AppText';
 import React, { useEffect, useState, useCallback } from 'react';
-import { View, ScrollView, StyleSheet, Platform, Linking, Pressable, DeviceEventEmitter, Alert } from 'react-native';
+import { View, ScrollView, StyleSheet, Platform, Linking, Pressable, DeviceEventEmitter } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
-import { Spacing, Radius, Shadows, LightColors, Typography } from '../../constants/theme';
-import { api, Invoice, Product, Customer, Warehouse, InventoryEntry, InvoiceItem } from '../../utils/api';
-import { shortenPartyName } from '../../utils/string';
-import { getStateStrWithCode } from '../../utils/gst';
+import { Spacing, Radius, Typography } from '../../constants/theme';
+import { api, Invoice, Customer } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
-import { LOGO_BASE64 } from '../../utils/logo';
 import { FIRM_DETAILS } from '../../constants/firm';
-import { printInvoice } from '../../utils/printInvoiceTemplate';
 import { useToast } from '../../utils/ToastContext';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { DataTable, Column } from '../../components/DataTable';
 import { ListToolbar } from '../../components/ListToolbar';
-import { createStyles } from './sale/saleStyles';
-import InvoiceDetailModal from './sale/modals/InvoiceDetailModal';
-import AddInvoiceModal from './sale/modals/AddInvoiceModal';
+import { createStyles } from '../../features/invoices/sale/saleStyles';
+import InvoiceDetailModal from '../../features/invoices/sale/modals/InvoiceDetailModal';
+import AddInvoiceModal from '../../features/invoices/sale/modals/AddInvoiceModal';
 
-import { useConfirm } from '../../utils/ConfirmContext';
 import { useListState } from '../../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
-import { WorkspaceButton } from '../../components/WorkspaceButton';
+
+let invoicePrintModule: Promise<typeof import('../../utils/printInvoiceTemplate')> | null = null;
+
+const loadInvoicePrintModule = () => {
+  if (!invoicePrintModule) invoicePrintModule = import('../../utils/printInvoiceTemplate');
+  return invoicePrintModule;
+};
+
+const printInvoiceOnDemand = (invoice: Invoice, notify?: (message: string) => void) => {
+  void loadInvoicePrintModule()
+    .then(({ printInvoice }) => printInvoice(invoice))
+    .catch(() => notify?.('Unable to load the invoice print service. Please try again.'));
+};
 
 const getFinancialYearString = (date: Date): string => {
   const startYear = date.getMonth() >= 3 ? date.getFullYear() : date.getFullYear() - 1;
@@ -54,7 +60,7 @@ const shareInvoiceOnWhatsApp = (invoice: Invoice, customers: Customer[], notify?
 
   // First open the PDF in a new window
   if (Platform.OS === 'web') {
-    printInvoice(invoice);
+    printInvoiceOnDemand(invoice, notify);
   }
 
   // Then open WhatsApp
@@ -271,6 +277,7 @@ export default function SaleInvoicesScreen() {
     },
     {
       key: 'overdue',
+      priority: 'secondary',
       title: 'Overdue Status',
       width: 130,
       hideOnMobile: true,
@@ -289,18 +296,19 @@ export default function SaleInvoicesScreen() {
       width: 160,
       align: 'center',
       render: (item) => (
-        <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ flexDirection: 'row', gap: Spacing.tight, alignItems: 'center', justifyContent: 'center' }}>
           <TouchableOpacity
             style={{
               flexDirection: 'row',
               alignItems: 'center',
               gap: Spacing.xs,
               backgroundColor: colors.primary,
-              paddingHorizontal: 10,
-              paddingVertical: 6,
+              paddingHorizontal: Spacing.snug,
+              paddingVertical: Spacing.tight,
               borderRadius: Radius.xs
             }}
-            onPress={(e) => { e.stopPropagation?.(); printInvoice(item); }}
+            onPressIn={() => { void loadInvoicePrintModule().catch(() => undefined); }}
+            onPress={(e) => { e.stopPropagation?.(); printInvoiceOnDemand(item, message => showToast(message, 'error')); }}
           >
             <Ionicons name="print-outline" size={13} color={colors.onPrimary} />
             <Text style={{ ...Typography.bodySm, color: colors.onPrimary, fontWeight: 'bold' }}>Print</Text>
@@ -310,9 +318,9 @@ export default function SaleInvoicesScreen() {
               flexDirection: 'row',
               alignItems: 'center',
               gap: Spacing.xs,
-              backgroundColor: '#25D366',
-              paddingHorizontal: 10,
-              paddingVertical: 6,
+              backgroundColor: SOCIAL_PLATFORMS.whatsapp.color,
+              paddingHorizontal: Spacing.snug,
+              paddingVertical: Spacing.tight,
               borderRadius: Radius.xs
             }}
             onPress={(e) => { e.stopPropagation?.(); shareInvoiceOnWhatsApp(item, customers, message => showToast(message, 'error')); }}

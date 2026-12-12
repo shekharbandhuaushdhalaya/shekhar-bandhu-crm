@@ -2,6 +2,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const { escapeRegex } = require('../../utils/escapeRegex');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { parsePagination } = require('../../utils/pagination');
 const { logAction } = require('../../utils/auditLogger');
 const { reverseApprovedMrExpense } = require('../../services/mrExpenseService');
 const crypto = require('crypto');
@@ -21,6 +22,7 @@ const MrLeave = require('../../models/MrLeave');
 const MrAssignment = require('../../models/MrAssignment');
 const { authorize } = require('../../middleware/authorize');
 const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const schemas = require('../../validation/schemas');
 const { getHaversineDistanceInMeters, getMRInvoicedSalesSummary, compileMRDailyCallReport, calculateMRLeaderboard, calculateTourPlanCompliance, calculateMRProfitability } = require('../../services/medicalRepService');
 const { safeEscapeRegex, sendWhatsAppNotification } = require('../../utils/whatsappService');
@@ -31,6 +33,83 @@ const requiredIdempotency = require('../../middleware/requiredIdempotency');
 const idempotency = require('../../middleware/idempotency');
 const MrSampleOtp = require('../../models/MrSampleOtp');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
+
+// Request shapes for the MR endpoints that still validated inline. These describe
+// types and bounds only: the handlers keep the business rules and their domain
+// error codes (VISIT_CANCELLATION_REASON_REQUIRED, DOCTOR_PHONE_REQUIRED, ...).
+const mrSchemas = {
+  checkout: z.object({
+    endKmReading: z.number().optional(),
+    latitude: z.number().optional(),
+    longitude: z.number().optional(),
+  }).passthrough(),
+  reasonOnly: z.object({ reason: z.string().optional() }).passthrough().default({}),
+  decision: z.object({
+    status: z.string(),
+    rejectionReason: z.string().max(1000).optional(),
+  }).passthrough(),
+  expenseReverse: z.object({ reason: z.string().optional(), reference: z.string().optional() }).passthrough().default({}),
+  otpSend: z.object({
+    doctorId: z.string().optional(),
+    doctorPhone: z.string().optional(),
+    doctorName: z.string().optional(),
+  }).passthrough(),
+  otpVerify: z.object({
+    otpKey: z.string().optional(),
+    otp: z.union([z.string(), z.number()]).optional(),
+  }).passthrough(),
+  sampleReturn: z.object({
+    items: z.array(z.object({
+      productId: z.string(),
+      batchNo: z.string().optional(),
+      qty: z.union([z.number(), z.string()]),
+    }).passthrough()),
+    reason: z.string().optional(),
+  }).passthrough(),
+  sampleIssue: z.object({
+    items: z.array(z.object({
+      productId: z.string(),
+      batchNo: z.string().optional(),
+      qty: z.union([z.number(), z.string()]),
+    }).passthrough()),
+    warehouseId: z.string().optional(),
+  }).passthrough(),
+  sampleIssueToDoctor: z.object({
+    mrId: z.string(),
+    doctorId: z.string(),
+    productId: z.string(),
+    qty: z.union([z.number(), z.string()]).optional(),
+    date: z.union([z.string(), z.number()]).optional(),
+    batchNo: z.string().optional(),
+  }).passthrough(),
+  journeyPlan: z.object({
+    plannedDate: z.union([z.string(), z.number()]).optional(),
+    targetDoctors: z.array(z.unknown()).optional(),
+  }).passthrough(),
+  assignDoctors: z.object({
+    mrId: z.string().optional(),
+    doctorIds: z.array(z.string()).optional(),
+    contactIds: z.array(z.string()).optional(),
+    customerIds: z.array(z.string()).optional(),
+    areaName: z.string().optional(),
+    preferredVisitDay: z.string().optional(),
+    reason: z.string().optional(),
+  }).passthrough(),
+  locationPing: z.object({
+    latitude: z.number().optional(),
+    longitude: z.number().optional(),
+    speed: z.number().optional(),
+    accuracy: z.number().nullable().optional(),
+  }).passthrough(),
+  optimizeRoute: z.object({
+    dayOfWeek: z.string().optional(),
+    areaName: z.string().optional(),
+    currentLat: z.number().optional(),
+    currentLng: z.number().optional(),
+  }).passthrough().default({}),
+  whatsappSend: z.object({ doctorPhone: z.string().optional() }).passthrough().default({}),
+  acknowledgeSamples: z.object({ doctorSignature: z.string().optional() }).passthrough().default({}),
+};
 
 const router = express.Router();
 
@@ -68,8 +147,7 @@ router.get('/', authorize('mr:view'), async (req, res) => {
       return res.status(400).json({ error: 'active must be true or false', code: 'INVALID_MR_ACTIVE_FILTER' });
     }
     const hasPagination = req.query.page !== undefined || req.query.limit !== undefined;
-    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
-    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 25));
+    const pagination = parsePagination(req.query, { defaultLimit: hasPagination ? 25 : 1000, maxLimit: 1000 });
     const filter = {};
     if (active === 'true') filter.isActive = true;
     if (active === 'false') filter.isActive = false;
@@ -81,17 +159,30 @@ router.get('/', authorize('mr:view'), async (req, res) => {
         { territory: { $regex: escapeRegex(search), $options: 'i' } },
       ];
     }
-    const query = MedicalRepresentative.find(filter)
-      .populate('reportingTo', 'name email')
-      .sort({ createdAt: -1 });
-    if (!hasPagination) return res.json(await query.lean());
-
     const [items, total] = await Promise.all([
-      query.skip((page - 1) * limit).limit(limit).lean(),
+      MedicalRepresentative.find(filter)
+        .populate('reportingTo', 'name email')
+        .sort({ createdAt: -1, _id: -1 })
+        .skip(pagination.skip)
+        .limit(pagination.limit)
+        .lean(),
       MedicalRepresentative.countDocuments(filter),
     ]);
-    res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
+    res.set('X-Total-Count', String(total));
+    if (!hasPagination && total > pagination.limit) {
+      res.set('X-Results-Truncated', 'true');
+      console.warn(JSON.stringify({
+        level: 'warn', event: 'mr_master_list_ceiling_reached',
+        requestId: req.requestId, path: req.path, total, limit: pagination.limit
+      }));
+    }
+    res.json(hasPagination
+      ? { items, total, page: pagination.page, limit: pagination.limit, totalPages: Math.ceil(total / pagination.limit) }
+      : items);
   } catch (err) {
+    if (err?.code === 'INVALID_PAGINATION') {
+      return res.status(400).json({ error: err.message, code: err.code });
+    }
     sendInternalError(err, req, res);
   }
 });
@@ -397,7 +488,7 @@ router.post('/:mrId/checkin', authorize('mr:attendance'), requireMrScope, valida
 
 
 
-router.post('/:mrId/checkout', authorize('mr:attendance'), requireMrScope, idempotency, async (req, res) => {
+router.post('/:mrId/checkout', authorize('mr:attendance'), requireMrScope, idempotency, validate(mrSchemas.checkout), async (req, res) => {
   try {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -687,7 +778,7 @@ router.put('/visits/:visitId', authorize('mr:visits'), requireMrRecordScope(MrVi
   }
 });
 
-router.delete('/visits/:visitId', authorize('mr:delete'), requireMrRecordScope(MrVisit, 'visitId', 'Visit'), idempotency, async (req, res) => {
+router.delete('/visits/:visitId', authorize('mr:delete'), requireMrRecordScope(MrVisit, 'visitId', 'Visit'), idempotency, validate(mrSchemas.reasonOnly), async (req, res) => {
   try {
     const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : '';
     if (reason.length < 10) return res.status(400).json({ error: 'A cancellation reason of at least 10 characters is required', code: 'VISIT_CANCELLATION_REASON_REQUIRED' });
@@ -819,7 +910,7 @@ router.post('/:mrId/expenses', authorize('mr:expenses'), requireMrScope, validat
   }
 });
 
-router.put('/expenses/:expenseId/approve', authorize('mr:approveExpenses'), requireMrOrganizationScope(), idempotency, async (req, res) => {
+router.put('/expenses/:expenseId/approve', authorize('mr:approveExpenses'), requireMrOrganizationScope(), idempotency, validate(mrSchemas.decision), async (req, res) => {
   try {
     if (typeof req.params.expenseId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.expenseId)) return res.status(400).json({ error: 'Invalid expense identifier' });
     const approverId = req.user?.id || req.user?._id;
@@ -854,7 +945,7 @@ router.put('/expenses/:expenseId/approve', authorize('mr:approveExpenses'), requ
 });
 
 
-router.put('/expenses/:expenseId/reverse', authorize('mr:approveExpenses'), requireMrOrganizationScope(), idempotency, async (req, res) => {
+router.put('/expenses/:expenseId/reverse', authorize('mr:approveExpenses'), requireMrOrganizationScope(), idempotency, validate(mrSchemas.expenseReverse), async (req, res) => {
   try {
     const actorId = String(req.user?.id || req.user?._id || '');
     if (!/^[a-fA-F0-9]{24}$/.test(actorId)) return res.status(403).json({ error: 'Authenticated expense reversal identity is required' });
@@ -889,7 +980,7 @@ router.put('/expenses/:expenseId/reverse', authorize('mr:approveExpenses'), requ
   }
 });
 
-router.delete('/expenses/:expenseId', authorize('mr:delete'), requireMrRecordScope(MrExpense, 'expenseId', 'Expense'), idempotency, async (req, res) => {
+router.delete('/expenses/:expenseId', authorize('mr:delete'), requireMrRecordScope(MrExpense, 'expenseId', 'Expense'), idempotency, validate(mrSchemas.reasonOnly), async (req, res) => {
   try {
     const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : '';
     if (reason.length < 10) return res.status(400).json({ error: 'A cancellation reason of at least 10 characters is required', code: 'EXPENSE_CANCELLATION_REASON_REQUIRED' });
@@ -977,7 +1068,7 @@ router.post('/:mrId/tour-plans', authorize('mr:visits'), requireMrScope, validat
   }
 });
 
-router.put('/tour-plans/:id/status', authorize('mr:edit'), requireMrOrganizationScope(), idempotency, async (req, res) => {
+router.put('/tour-plans/:id/status', authorize('mr:edit'), requireMrOrganizationScope(), idempotency, validate(mrSchemas.decision), async (req, res) => {
   try {
     if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) return res.status(400).json({ error: 'Invalid tour plan identifier' });
     const { status, rejectionReason } = req.body;
@@ -1262,7 +1353,7 @@ router.post('/:mrId/sample-bag/issue', authorize('mr:edit'), requireMrScope, val
 
 // ─── Doctor Sample OTP Acknowledgment ───
 
-router.post('/sample-otp/send', authorize('mr:visits'), idempotency, async (req, res) => {
+router.post('/sample-otp/send', authorize('mr:visits'), idempotency, validate(mrSchemas.otpSend), async (req, res) => {
   try {
     const { doctorId, doctorPhone, doctorName } = req.body;
     if (!doctorId && !doctorPhone && !doctorName) return res.status(400).json({ error: 'doctorId, doctorPhone, or doctorName is required' });
@@ -1292,7 +1383,7 @@ router.post('/sample-otp/send', authorize('mr:visits'), idempotency, async (req,
   } catch (err) { sendInternalError(err, req, res); }
 });
 
-router.post('/sample-otp/verify', authorize('mr:visits'), idempotency, async (req, res) => {
+router.post('/sample-otp/verify', authorize('mr:visits'), idempotency, validate(mrSchemas.otpVerify), async (req, res) => {
   try {
     const { otpKey, otp } = req.body;
     if (!otpKey || !otp) return res.status(400).json({ error: 'otpKey and otp are required' });
@@ -1338,7 +1429,7 @@ router.get('/:mrId/sample-stock/returns', authorize('mr:view'), requireMrScope, 
 });
 
 // POST /api/medical-reps/:mrId/sample-stock/return — return batch-specific stock to quarantine, never directly to saleable inventory
-router.post('/:mrId/sample-stock/return', authorize('mr:edit'), requireMrScope, requiredIdempotency, async (req, res) => {
+router.post('/:mrId/sample-stock/return', authorize('mr:edit'), requireMrScope, requiredIdempotency, validate(mrSchemas.sampleReturn), async (req, res) => {
   try {
     const actorId = req.user?.id || req.user?._id;
     const actorName = req.user?.name || req.user?.email;
@@ -1366,7 +1457,7 @@ router.post('/:mrId/sample-stock/return', authorize('mr:edit'), requireMrScope, 
 });
 
 // POST /api/medical-reps/:mrId/sample-stock/issue — allocate approved warehouse stock into the canonical MR bag
-router.post('/:mrId/sample-stock/issue', authorize('mr:edit'), requireMrScope, requiredIdempotency, async (req, res) => {
+router.post('/:mrId/sample-stock/issue', authorize('mr:edit'), requireMrScope, requiredIdempotency, validate(mrSchemas.sampleIssue), async (req, res) => {
   try {
     if (!(await verifyMrAccess(req, req.params.mrId, MedicalRepresentative))) return res.status(403).json({ error: 'Access denied' });
     const { items, warehouseId } = req.body;
@@ -1384,7 +1475,7 @@ router.post('/:mrId/sample-stock/issue', authorize('mr:edit'), requireMrScope, r
 });
 
 // POST /api/medical-reps/sample-stock/issue-to-doctor — backwards-compatible direct issuance using the same MR bag
-router.post('/sample-stock/issue-to-doctor', authorize('mr:visits'), requireMrBodyScope('mrId'), requiredIdempotency, async (req, res) => {
+router.post('/sample-stock/issue-to-doctor', authorize('mr:visits'), requireMrBodyScope('mrId'), requiredIdempotency, validate(mrSchemas.sampleIssueToDoctor), async (req, res) => {
   try {
 
     if (typeof req.body?.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.body.mrId) ||
@@ -1647,14 +1738,38 @@ router.get('/visits/all', authorize('mr:view'), requireMrQueryScope('mrId', { re
 
 router.get('/samples/distribution', authorize('mr:view'), requireMrOrganizationScope(), async (req, res) => {
   try {
-    const visits = await MrVisit.find({ 'sampleDetails.0': { $exists: true } })
-      .sort({ date: -1 })
-      .populate('mrId', 'name code territory')
-      .populate('sampleDetails.productId', 'name sku')
-      .lean();
-    res.json(visits);
+    const filter = { 'sampleDetails.0': { $exists: true } };
+    // This historical distribution list grows with each field visit. Keep its
+    // legacy array payload, but bound reads and expose the total for paging.
+    const pagination = parsePagination(req.query, { defaultLimit: 1000, maxLimit: 1000 });
+    const [visits, total] = await Promise.all([
+      MrVisit.find(filter)
+        .sort({ date: -1 })
+        .populate('mrId', 'name code territory')
+        .populate('sampleDetails.productId', 'name sku')
+        .skip(pagination.skip)
+        .limit(pagination.limit)
+        .lean(),
+      MrVisit.countDocuments(filter)
+    ]);
+    res.set('X-Total-Count', String(total));
+    if (pagination.limit === 1000 && total > pagination.skip + pagination.limit) {
+      console.warn(JSON.stringify({
+        level: 'warn',
+        event: 'mr_sample_distribution_ceiling_reached',
+        requestId: req.requestId,
+        path: req.path,
+        total,
+        page: pagination.page,
+        limit: pagination.limit
+      }));
+    }
+    return res.json(visits);
   } catch (err) {
-    sendInternalError(err, req, res);
+    if (err?.code === 'INVALID_PAGINATION') {
+      return res.status(400).json({ error: err.message, code: err.code });
+    }
+    return sendInternalError(err, req, res);
   }
 });
 
@@ -1730,7 +1845,6 @@ router.post('/leaves', authorize('mr:attendance'), requireMrBodyScope('mrId'), v
 // GET /api/medical-reps/leaves — List MR leaves
 router.get('/leaves', authorize('mr:view'), requireMrQueryScope('mrId', { required: false }), async (req, res) => {
   try {
-
     if (req.query.mrId !== undefined && (typeof req.query.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.query.mrId))) return res.status(400).json({ error: 'Invalid medical representative identifier' });
     if (req.query.status !== undefined && (typeof req.query.status !== 'string' || !['pending', 'approved', 'rejected'].includes(req.query.status))) return res.status(400).json({ error: 'Invalid leave status' });
     const { mrId, status } = req.query;
@@ -1738,15 +1852,42 @@ router.get('/leaves', authorize('mr:view'), requireMrQueryScope('mrId', { requir
     if (mrId) filter.mrId = { $eq: mrId };
     if (status && status !== 'all') filter.status = { $eq: status };
 
-    const leaves = await MrLeave.find(filter).populate('mrId', 'name code territory').sort({ startDate: -1 }).lean();
-    res.json(leaves);
+    // Leave history grows over time. Keep the legacy array response while
+    // bounding every read; callers can opt into pages without a shape change.
+    // The 1,000 default preserves existing clients for normal firm-sized data.
+    const pagination = parsePagination(req.query, { defaultLimit: 1000, maxLimit: 1000 });
+    const [leaves, total] = await Promise.all([
+      MrLeave.find(filter)
+        .populate('mrId', 'name code territory')
+        .sort({ startDate: -1 })
+        .skip(pagination.skip)
+        .limit(pagination.limit)
+        .lean(),
+      MrLeave.countDocuments(filter)
+    ]);
+    res.set('X-Total-Count', String(total));
+    if (pagination.limit === 1000 && total > pagination.skip + pagination.limit) {
+      console.warn(JSON.stringify({
+        level: 'warn',
+        event: 'mr_leave_list_ceiling_reached',
+        requestId: req.requestId,
+        path: req.path,
+        total,
+        page: pagination.page,
+        limit: pagination.limit
+      }));
+    }
+    return res.json(leaves);
   } catch (err) {
-    sendInternalError(err, req, res);
+    if (err?.code === 'INVALID_PAGINATION') {
+      return res.status(400).json({ error: err.message, code: err.code });
+    }
+    return sendInternalError(err, req, res);
   }
 });
 
 // PUT /api/medical-reps/leaves/:id/status — Approve or Reject MR Leave Application
-router.put('/leaves/:id/status', authorize('mr:edit'), requireMrOrganizationScope(), idempotency, async (req, res) => {
+router.put('/leaves/:id/status', authorize('mr:edit'), requireMrOrganizationScope(), idempotency, validate(mrSchemas.decision), async (req, res) => {
   try {
     if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) return res.status(400).json({ error: 'Invalid leave identifier' });
     const { status, rejectionReason } = req.body;
@@ -1801,7 +1942,17 @@ router.get('/:id/sample-roi', authorize('mr:view'), requireMrRecordScope(Medical
     const mr = await MedicalRepresentative.findById(mrId).lean();
     if (!mr) return res.status(404).json({ error: 'MR not found' });
 
-    const doctors = await Doctor.find({ assignedMrId: { $eq: mrId } }).lean();
+    // Doctor attribution and sample-cost evidence are independent reads. Load them
+    // together; invoice matching depends on the doctor identities returned here.
+    const [doctors, issuances, conversions, visitHandovers] = await Promise.all([
+      Doctor.find({ assignedMrId: { $eq: mrId } }).lean(),
+      MrSampleIssuance.find({ mrId: { $eq: mrId } }).lean(),
+      SampleConversion.find({ mrId: { $eq: mrId } }).lean(),
+      MrVisit.find({
+        mrId: { $eq: mrId },
+        sampleDetails: { $elemMatch: { qty: { $gt: 0 } } }
+      }).select('_id').lean()
+    ]);
     const docIds = doctors.map(doctor => doctor._id);
     const docNames = doctors.map(doctor => String(doctor.name || '').trim()).filter(Boolean);
     const doctorInvoiceMatch = [
@@ -1819,15 +1970,7 @@ router.get('/:id/sample-roi', authorize('mr:view'), requireMrRecordScope(Medical
           ]
         }).select('_id amount').lean()
       : Promise.resolve([]);
-    const [issuances, conversions, visitHandovers, invoices] = await Promise.all([
-      MrSampleIssuance.find({ mrId: { $eq: mrId } }).lean(),
-      SampleConversion.find({ mrId: { $eq: mrId } }).lean(),
-      MrVisit.find({
-        mrId: { $eq: mrId },
-        sampleDetails: { $elemMatch: { qty: { $gt: 0 } } }
-      }).select('_id').lean(),
-      invoiceQuery
-    ]);
+    const invoices = await invoiceQuery;
 
     const invoiceIds = invoices.map(invoice => invoice._id);
     const creditNotes = invoiceIds.length
@@ -1944,7 +2087,7 @@ router.get('/analytics/leaderboard', authorize('mr:view'), requireMrOrganization
 // ─── Permanent Journey Plan (PJP) & Performance Scorecard ───
 
 // POST /api/medical-reps/:mrId/journey-plans — Create a PJP for a date
-router.post('/:mrId/journey-plans', authorize('mr:visits'), requireMrScope, idempotency, async (req, res) => {
+router.post('/:mrId/journey-plans', authorize('mr:visits'), requireMrScope, idempotency, validate(mrSchemas.journeyPlan), async (req, res) => {
   try {
     const PermanentJourneyPlan = require('../../models/PermanentJourneyPlan');
     const { plannedDate, targetDoctors } = req.body;
@@ -1995,9 +2138,38 @@ router.get('/:mrId/journey-plans', authorize('mr:view'), requireMrScope, async (
       filter.plannedDate = { $gte: startOfDay, $lte: endOfDay };
     }
 
-    const pjps = await PermanentJourneyPlan.find(filter).sort({ plannedDate: -1 }).lean();
-    res.json(date ? (pjps[0] || null) : pjps);
+    if (date) {
+      const pjp = await PermanentJourneyPlan.findOne(filter).sort({ plannedDate: -1 }).lean();
+      return res.json(pjp || null);
+    }
+
+    // Journey-plan history grows over time. Preserve the legacy array payload,
+    // but bound the default response and expose opt-in page metadata.
+    const hasPagination = req.query.page !== undefined || req.query.limit !== undefined;
+    const pagination = parsePagination(req.query, { defaultLimit: hasPagination ? 25 : 1000, maxLimit: 1000 });
+    const [pjps, total] = await Promise.all([
+      PermanentJourneyPlan.find(filter)
+        .sort({ plannedDate: -1, _id: -1 })
+        .skip(pagination.skip)
+        .limit(pagination.limit)
+        .lean(),
+      PermanentJourneyPlan.countDocuments(filter)
+    ]);
+    res.set('X-Total-Count', String(total));
+    if (!hasPagination && total > pagination.limit) {
+      res.set('X-Results-Truncated', 'true');
+      console.warn(JSON.stringify({
+        level: 'warn', event: 'mr_journey_plan_list_ceiling_reached',
+        requestId: req.requestId, path: req.path, total, limit: pagination.limit
+      }));
+    }
+    return res.json(hasPagination
+      ? { items: pjps, total, page: pagination.page, limit: pagination.limit, totalPages: Math.ceil(total / pagination.limit) }
+      : pjps);
   } catch (err) {
+    if (err?.code === 'INVALID_PAGINATION') {
+      return res.status(400).json({ error: err.message, code: err.code });
+    }
     sendInternalError(err, req, res);
   }
 });
@@ -2027,12 +2199,30 @@ router.get('/:mrId/scorecard', authorize('mr:view'), requireMrScope, async (req,
       endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
     }
 
-    // 1. PJP Planned Visits & Adherence
-    const pjps = await PermanentJourneyPlan.find({
-      mrId,
-      plannedDate: { $gte: startOfMonth, $lte: endOfMonth }
-    }).lean();
+    // These four scorecard inputs are independent; fetch them together to avoid
+    // serialising the reporting page behind unrelated database round trips.
+    const { calculateMrIncentive } = require('../../services/mrIncentiveService');
+    const targetMonth = startOfMonth.getMonth() + 1;
+    const targetYear = startOfMonth.getFullYear();
+    const incentiveMonthStr = month || `${targetYear}-${String(targetMonth).padStart(2, '0')}`;
+    const [pjps, actualVisitsCount, conversions, incCalc] = await Promise.all([
+      PermanentJourneyPlan.find({
+        mrId,
+        plannedDate: { $gte: startOfMonth, $lte: endOfMonth }
+      }).lean(),
+      MrVisit.countDocuments({
+        mrId,
+        date: { $gte: startOfMonth, $lte: endOfMonth },
+        status: { $ne: 'cancelled' }
+      }),
+      SampleConversion.find({
+        mrId,
+        createdAt: { $gte: startOfMonth, $lte: endOfMonth }
+      }).lean(),
+      calculateMrIncentive(mrId, targetYear, targetMonth)
+    ]);
 
+    // 1. PJP Planned Visits & Adherence
     let totalPlannedVisits = 0;
     let totalMatchedVisits = 0;
     pjps.forEach(p => {
@@ -2042,35 +2232,18 @@ router.get('/:mrId/scorecard', authorize('mr:view'), requireMrScope, async (req,
       }
     });
 
-    // 2. Actual Visits Logged
-    const actualVisitsCount = await MrVisit.countDocuments({
-      mrId,
-      date: { $gte: startOfMonth, $lte: endOfMonth },
-      status: { $ne: 'cancelled' }
-    });
-
     const adherencePercentage = totalPlannedVisits > 0
       ? Math.round((totalMatchedVisits / totalPlannedVisits) * 100 * 10) / 10
       : 0;
 
-    // 3. Sample-to-Conversion Ratio
-    const conversions = await SampleConversion.find({
-      mrId,
-      createdAt: { $gte: startOfMonth, $lte: endOfMonth }
-    }).lean();
-
+    // 2. Sample-to-Conversion Ratio
     const totalSamplesGiven = conversions.reduce((sum, c) => sum + (c.samplesQtyGiven || 1), 0);
     const convertedCount = conversions.filter(c => c.conversionStatus === 'converted').length;
     const sampleToConversionRatio = totalSamplesGiven > 0
       ? Math.round((convertedCount / totalSamplesGiven) * 100 * 10) / 10
       : 0;
 
-    // 4. Incentive Payout
-    const { calculateMrIncentive } = require('../../services/mrIncentiveService');
-    const targetMonth = startOfMonth.getMonth() + 1;
-    const targetYear = startOfMonth.getFullYear();
-    const incentiveMonthStr = month || `${targetYear}-${String(targetMonth).padStart(2, '0')}`;
-    const incCalc = await calculateMrIncentive(mrId, targetYear, targetMonth);
+    // 3. Incentive Payout
     const incentivePayout = incCalc.incentivePayoutAmount;
 
     res.json({
@@ -2097,7 +2270,7 @@ router.get('/:mrId/scorecard', authorize('mr:view'), requireMrScope, async (req,
 // ─── Doctor Portfolio Mapping, Area Turns & GPS Footprints ───
 
 // POST /api/medical-reps/assign-doctors — Bulk assign doctors to MR & area turn schedule
-router.post('/assign-doctors', authorize('mr:edit'), requireMrBodyScope('mrId'), idempotency, async (req, res) => {
+router.post('/assign-doctors', authorize('mr:edit'), requireMrBodyScope('mrId'), idempotency, validate(mrSchemas.assignDoctors), async (req, res) => {
   try {
     const { mrId, doctorIds = [], contactIds = [], customerIds = [], areaName, preferredVisitDay, reason } = req.body;
     if (typeof mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(mrId)) return res.status(400).json({ error: 'A valid mrId is required' });
@@ -2207,8 +2380,18 @@ router.get('/:mrId/assigned-doctors', authorize('mr:view'), requireMrScope, asyn
     if (dayOfWeek) filter.preferredVisitDay = { $eq: dayOfWeek };
     if (areaName) filter.areaName = { $eq: areaName };
 
-    const doctors = await Doctor.find(filter).lean();
-
+    // A representative's portfolio can grow indefinitely. Keep legacy array
+    // consumers working while bounding the default response and supporting pages.
+    const hasPagination = req.query.page !== undefined || req.query.limit !== undefined;
+    const pagination = parsePagination(req.query, { defaultLimit: hasPagination ? 25 : 1000, maxLimit: 1000 });
+    const [doctors, total] = await Promise.all([
+      Doctor.find(filter)
+        .sort({ name: 1, _id: 1 })
+        .skip(pagination.skip)
+        .limit(pagination.limit)
+        .lean(),
+      Doctor.countDocuments(filter)
+    ]);
     const result = doctors.map(c => ({
       _id: c._id,
       name: c.name,
@@ -2222,14 +2405,27 @@ router.get('/:mrId/assigned-doctors', authorize('mr:view'), requireMrScope, asyn
       type: 'Doctor'
     }));
 
-    res.json(result);
+    res.set('X-Total-Count', String(total));
+    if (!hasPagination && total > pagination.limit) {
+      res.set('X-Results-Truncated', 'true');
+      console.warn(JSON.stringify({
+        level: 'warn', event: 'mr_assigned_doctors_list_ceiling_reached',
+        requestId: req.requestId, path: req.path, total, limit: pagination.limit
+      }));
+    }
+    res.json(hasPagination
+      ? { items: result, total, page: pagination.page, limit: pagination.limit, totalPages: Math.ceil(total / pagination.limit) }
+      : result);
   } catch (err) {
+    if (err?.code === 'INVALID_PAGINATION') {
+      return res.status(400).json({ error: err.message, code: err.code });
+    }
     sendInternalError(err, req, res);
   }
 });
 
 // POST /api/medical-reps/:mrId/location-ping — Background GPS location breadcrumbs ping (MR Scoped)
-router.post('/:mrId/location-ping', authorize('mr:attendance'), requireMrScope, async (req, res) => {
+router.post('/:mrId/location-ping', authorize('mr:attendance'), requireMrScope, validate(mrSchemas.locationPing), async (req, res) => {
   try {
     if (!(await verifyMrAccess(req, req.params.mrId, MedicalRepresentative))) {
       return res.status(403).json({ error: 'Access denied: You can only record location pings for yourself.' });
@@ -2296,13 +2492,15 @@ router.get('/:mrId/footprint-trail', authorize('mr:view'), requireMrScope, async
     const mr = await MedicalRepresentative.findById(req.params.mrId).lean();
     if (!mr) return res.status(404).json({ error: 'MR not found' });
 
-    const log = await MrDailyLog.findOne({ mrId: req.params.mrId, date: { $gte: startOfDay, $lte: endOfDay } }).lean();
-    const visits = await MrVisit.find({ mrId: req.params.mrId, date: { $gte: startOfDay, $lte: endOfDay }, status: { $ne: 'cancelled' } }).lean();
-
     const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
     const dayOfWeekStr = dayNames[targetDate.getDay()];
 
-    const plannedDoctors = await Doctor.find({ assignedMrId: req.params.mrId, preferredVisitDay: dayOfWeekStr }).lean();
+    // These report components are independent once MR access/existence is confirmed.
+    const [log, visits, plannedDoctors] = await Promise.all([
+      MrDailyLog.findOne({ mrId: req.params.mrId, date: { $gte: startOfDay, $lte: endOfDay } }).lean(),
+      MrVisit.find({ mrId: req.params.mrId, date: { $gte: startOfDay, $lte: endOfDay }, status: { $ne: 'cancelled' } }).lean(),
+      Doctor.find({ assignedMrId: req.params.mrId, preferredVisitDay: dayOfWeekStr }).lean()
+    ]);
     const totalPlanned = plannedDoctors.length;
     const verifiedVisits = visits.filter(v => v.doctorVerified);
 
@@ -2336,7 +2534,7 @@ router.get('/:mrId/footprint-trail', authorize('mr:view'), requireMrScope, async
 });
 
 // POST /api/medical-reps/:mrId/optimize-route — AI-powered route & OPD timing visit optimizer (MR Scoped)
-router.post('/:mrId/optimize-route', authorize('mr:view'), requireMrScope, async (req, res) => {
+router.post('/:mrId/optimize-route', authorize('mr:view'), requireMrScope, validate(mrSchemas.optimizeRoute), async (req, res) => {
   try {
     if (typeof req.params.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.mrId)) return res.status(400).json({ error: 'Invalid medical representative identifier' });
     if (req.body?.dayOfWeek !== undefined && (typeof req.body.dayOfWeek !== 'string' || req.body.dayOfWeek.length > 20)) return res.status(400).json({ error: 'Invalid visit day' });
@@ -2419,7 +2617,7 @@ router.post('/:mrId/optimize-route', authorize('mr:view'), requireMrScope, async
 });
 
 // POST /api/medical-reps/visits/:visitId/send-summary-whatsapp — Automated Post-Visit Engagement & Digital Sample Receipt Dispatch
-router.post('/visits/:visitId/send-summary-whatsapp', authorize('mr:visits'), requireMrRecordScope(MrVisit, 'visitId', 'Visit'), idempotency, async (req, res) => {
+router.post('/visits/:visitId/send-summary-whatsapp', authorize('mr:visits'), requireMrRecordScope(MrVisit, 'visitId', 'Visit'), idempotency, validate(mrSchemas.whatsappSend), async (req, res) => {
   try {
     const visit = await MrVisit.findById(req.params.visitId);
     if (!visit) return res.status(404).json({ error: 'Visit record not found' });
@@ -2455,7 +2653,7 @@ router.post('/visits/:visitId/send-summary-whatsapp', authorize('mr:visits'), re
 });
 
 // POST /api/medical-reps/visits/:visitId/send-sample-ack-whatsapp — Dispatch 1-tap sample acknowledgment link via WhatsApp
-router.post('/visits/:visitId/send-sample-ack-whatsapp', authorize('mr:visits'), requireMrRecordScope(MrVisit, 'visitId', 'Visit'), idempotency, async (req, res) => {
+router.post('/visits/:visitId/send-sample-ack-whatsapp', authorize('mr:visits'), requireMrRecordScope(MrVisit, 'visitId', 'Visit'), idempotency, validate(mrSchemas.whatsappSend), async (req, res) => {
   try {
     const visit = await MrVisit.findById(req.params.visitId);
     if (!visit) return res.status(404).json({ error: 'Visit record not found' });
@@ -2486,7 +2684,7 @@ router.post('/visits/:visitId/send-sample-ack-whatsapp', authorize('mr:visits'),
 });
 
 // POST /api/medical-reps/visits/:visitId/acknowledge-samples — Digitally confirm doctor sample receipt
-router.post('/visits/:visitId/acknowledge-samples', authorize('mr:visits'), requireMrRecordScope(MrVisit, 'visitId', 'Visit'), idempotency, async (req, res) => {
+router.post('/visits/:visitId/acknowledge-samples', authorize('mr:visits'), requireMrRecordScope(MrVisit, 'visitId', 'Visit'), idempotency, validate(mrSchemas.acknowledgeSamples), async (req, res) => {
   try {
     const { doctorSignature } = req.body;
     const visit = await MrVisit.findById(req.params.visitId);

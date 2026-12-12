@@ -81,6 +81,21 @@ describe('Finance ageing report reconciliation', () => {
     expect(report.summary.totalOutstanding).toBe(80);
   });
 
+  it('narrows the list to one bracket while keeping the whole summary', () => {
+    const report = buildInvoiceAgingReport([
+      { _id: 'a', invoiceNo: 'S-A', customerId: 'c1', customerName: 'Fresh', isFinalized: true, type: 'sale', amount: 100, amountPaid: 0, date: new Date('2026-11-20'), dueDate: new Date('2026-11-20') },
+      { _id: 'b', invoiceNo: 'S-B', customerId: 'c2', customerName: 'Late', isFinalized: true, type: 'sale', amount: 400, amountPaid: 0, date: new Date('2026-08-01'), dueDate: new Date('2026-08-01') },
+    ], { partyType: 'Customer', now, bucket: 'b90_plus' });
+
+    expect(report.customers).toHaveLength(1);
+    expect(report.customers[0].customerName).toBe('Late');
+    expect(report.customers[0].totalOutstanding).toBe(400);
+    expect(report.bucket).toBe('b90_plus');
+    expect(report.summary.totalOutstanding).toBe(500);
+    expect(report.summary.b0_30).toBe(100);
+    expect(report.summary.b90_plus).toBe(400);
+  });
+
   it('rounds totals and returns bounded pagination metadata', () => {
     const rows = Array.from({ length: 3 }, (_, index) => ({
       _id: 'i' + index, invoiceNo: 'S-' + index, customerId: 'c' + index, customerName: 'Customer ' + index,

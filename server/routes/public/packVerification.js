@@ -5,6 +5,7 @@ const Product = require('../../models/Product');
 const SystemSettings = require('../../models/SystemSettings');
 const Recall = require('../../models/Recall');
 const { hashPackVerificationToken } = require('../../services/packSerialisation');
+const { sendInternalError } = require('../../utils/sendInternalError');
 const router = express.Router();
 
 router.get('/:token', async (req, res) => {
@@ -62,7 +63,7 @@ router.get('/:token', async (req, res) => {
       }
     });
   } catch (_) {
-    return res.status(500).json({ error: 'Pack verification is temporarily unavailable' });
+    return sendInternalError(_, req, res, { message: 'Pack verification is temporarily unavailable' });
   }
 });
 module.exports = router;

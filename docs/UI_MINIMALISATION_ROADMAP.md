@@ -95,3 +95,155 @@ The user approved an all-module modern redesign. Execute as coordinated, sequent
 ## Batch completion rule
 
 A batch is complete only when its implementation and documentation are committed, changed files are reviewed, relevant tests/typecheck/build are run where available, UI conformance does not gain deviations, and exact-head CI is checked. If execution tooling is unavailable, record that explicitly as pending rather than claiming verification.
+
+---
+
+# Measured UI debt — 2026-12-10
+
+The programme above is unchanged; this section records what is actually left
+and in which order to take it. Every number is reproducible from the repo.
+
+## Current state
+
+| Signal | Count | How to reproduce |
+| --- | --- | --- |
+| Screens above the 1,200-line gate | 0 | `node scripts/ui-conformance.cjs` |
+| Conformance deviations (non-baselined) | 0 | same |
+| Baselined `root-level-domain-screen` | 0 | same |
+| Baselined `off-scale-spacing` | 0 | same |
+| Inline style objects | 794 | `node scripts/ui-conformance.cjs` (`inline-style-object`) |
+| Hex literals outside the theme | 0 | `node scripts/ui-conformance.cjs` (`hard-coded-colour`) |
+| `any` occurrences | 934 | `grep -rc ": any" app features utils components` |
+| `ScrollView` screens / `FlatList` / `DataTable` | 68 / 4 / 17 | `grep -rl "<ScrollView"`, `<FlatList`, `DataTable` |
+| Frontend ESLint errors / warnings | 0 / 78 | `npm run lint` |
+
+## Batch A — style extraction (visual change: none)
+
+Move style literals out of render functions and into co-located
+`*Styles.ts` modules, replacing them with named entries.
+
+Done: `BMRReportModal` — 106 of its 143 literals now live in
+`bmrReportStyles.ts` as `tableWrap`, `tableHeaderRow`, `captionSecondary`,
+`badgePrimary` and friends. The remaining 37 are table cells whose `flex` and
+colour come from the row being rendered, so they stay inline by design.
+
+Also done: `StockTraceModal` (rewritten against the `TraceTable` primitive),
+`RawMaterialModal` (62 literals into `manufacturingStyles.ts`),
+`BatchProductionsTab` (88, via a local `QcParam` for the eight QC cells),
+`FullMrAnalyticsTab` (72), `FullManufacturingAnalyticsTab` (73) and
+`CompanySettingsTab` (83, behind a local `Field` wrapper that also removed an
+unreachable `renderSidebar`). The two
+analytics tabs now share three primitives instead of three private dialects:
+`MetricTile` for every number, `FilterChip` for every date or snapshot choice,
+and `Panel` for every section.
+
+The rule that keeps this from regressing is `inline-style-object`: the count
+is ratcheted per file in `tests/ui-conformance-baseline.json`, so a new
+literal fails the suite while the backlog shrinks file by file.
+
+Also done since: `app/gst-returns` (65), `RawMaterialsTab` (65),
+`DashboardMarketingAnalyticsTab` (109), `InventoryRow`, `CoAModal` (63, now one
+`CoaSection` shell and one `CoaTestRow`), `PharmacopoeiaModal` (73, now
+`WorkspaceTabs` + `FilterChip` instead of a private tab strip and chip row),
+`CustomerDetailModal` (60, now one `DetailSection` and one `LedgerRow`) and the
+stage advance dialog (73), which moved out of `ManufacturingModals` into
+`modals/StageActionModal.tsx` so the 841-line switchboard is a switchboard
+again. The manufacturing modals are at zero.
+
+Also done: `app/ageing` (38 -> 2), `app/inventorydispatch` (36 -> 3),
+`app/reports` (42 -> 4) and `features/invoices/sale/modals/InvoiceDetailModal`
+(43 -> 0). That pass, plus `PaymentModals` (48 -> 4), `app/salescrm` (45 -> 5) and
+`app/campaigns` (43 -> 9), `MrVisitsTab` (42 -> 5), `ProductFormulationStep`
+(54 -> 5) and both `AddInvoiceModal`s (44 -> 3 sale, 42 -> 6 purchase), `BMRReportModal` (37 -> 12),
+`MrAttendanceTab` (35 -> 4), `app/payments` (34 -> 3), `MRPPlanTab` (34 -> 4),
+`LaunchBatchModal` (33 -> 4), `ProductDetailModal` (31 -> 1),
+`ProfileFormsTab` (30 -> 6), `AddQuotationModal` (29 -> 2), `app/doctors`
+(27 -> 0), `app/pack-serialisation` (27 -> 2) and `BOMModal` (27 -> 4) took the
+count from 1,598 to 865, then `app/compliance` (26 -> 0), `app/credit-notes`
+(25 -> 4) and `ConfirmDeleteModal` (25 -> 1) took it to 794 across 90 files.
+
+Two mechanical notes from it, both now scripted in
+`scripts/extract-inline-styles.py`:
+
+- A literal is extractable when its body references nothing but theme tokens.
+  Most of the "conditional by nature" leftovers were not conditional at all; an
+  earlier helper misread property keys as identifiers and overstated the
+  dynamic share by roughly an order of magnitude.
+- A DOM element (`<select>`, `<input>`) takes `CSSProperties`, not a registered
+  RN style. Its literal must stay inline, or `StyleSheet.create` will hand back
+  a union type that the DOM prop rejects.
+- A file with two sheets needs `--ref` so the new references point at the right
+  one; `BMRReportModal` reads `bmrStyles`, not `styles`.
+- `existing_names()` matches keys at any indentation. It used to demand exactly
+  two spaces, so a sheet written with four re-used a name silently and
+  `tsc` reported TS1117.
+- `--names` keys are the literal body, whitespace-insensitive, not a line number.
+  A map whose keys are off by one character matches nothing and every style
+  silently falls back to a generated name, so the tool now warns when a supplied
+  map matches nothing.
+
+Still open, heaviest first: `app/audit` (24), `app/rbac` (23),
+`ProductionSchedulerTab` (23), `useProfileWorkspace` (23),
+`RawMaterialsReportTab` (23).
+
+Acceptance: identical rendered output, conformance count strictly lower, file
+under 1,000 lines.
+
+## Batch B — colour and type discipline
+
+Done. The earlier count of 93 hex literals was mostly miscounted: 60 of them
+were CSS inside the print/PDF templates (`<td style="color:#15803d">`), where
+React Native tokens cannot reach, and the rest were third-party brand colours
+and platform mockup chrome. What was real:
+
+- Brand colours lived in five copies of the same platform table. They now live
+  in `constants/socialBrand.ts` (`SOCIAL_PLATFORMS`, `PLATFORM_ACCENT`,
+  `CONNECTED_SOCIAL_PLATFORMS`, `PLATFORM_PREVIEW`).
+- White text on primary buttons used `#fff`; white card surfaces used
+  `#ffffff`. Both now use `colors.onPrimary` / `colors.bg.card`, which is what
+  made those cards stay white in dark mode. The report banner's `#000` is now
+  `colors.text.primary`.
+
+Remaining literals: the print templates (exempt, they are HTML/CSS) and
+`app/queries.tsx`'s black image placeholder. `hard-coded-colour` reads 0.
+
+Acceptance met: no hex literal in a themed style object; dark mode contrast
+test still passes.
+
+## Batch C — shell and route convention
+
+Done. All 30 domain screens moved to `app/<name>/index.tsx`; `app/` now holds
+only the shell (`_layout`, `index`, `login`, `more`, `+not-found`) and one
+directory per domain. Route paths did not change, so deep links survive.
+
+Two mechanical details that cost time and are worth scripting next time: every
+relative specifier gains one level (`./x` -> `../x`, `../x` -> `../../x`), and
+moving a file re-keys its ESLint suppressions, so each batch ends with
+`eslint . --prune-suppressions && eslint . --suppress-all`. The relative-import
+test catches a botched rebase immediately; the conformance `--update` then
+removes the file from the baseline.
+
+Acceptance met: `root-level-domain-screen` 0 files, `tsc` clean, 247 frontend
+tests pass, web export builds.
+
+## Batch D — forms
+
+The `InvoiceLineEditor` extraction is cancelled. Re-measured, the two grids
+share 43 non-trivial lines out of 1,369 and differ on purpose (purchase has a
+GST dropdown and expense split, sale has MRP, discount and net rate). Flags per
+column would cost more than the duplication.
+
+What remains here is progressive disclosure: advanced invoice and batch fields
+behind a "More options" panel that is open by default when validation fails.
+
+Acceptance: sale and purchase screenshots unchanged at default state; validation
+errors still visible without expanding; `tests/invoiceMath.test.cjs` untouched.
+
+## Batch E — lists
+
+For the 68 `ScrollView` screens, convert only those whose row count is
+unbounded (server-paginated or infinite-scroll). Bounded screens stay as they
+are; the doc above already argues that conversion there buys nothing.
+
+Acceptance: no layout shift at 360/768/1280 px; scroll position preserved on
+navigation back.

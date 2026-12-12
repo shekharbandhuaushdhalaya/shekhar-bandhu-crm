@@ -1,4 +1,5 @@
 const express = require('express');
+const { z } = require('zod');
 const Equipment = require('../../models/Equipment');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
@@ -6,6 +7,27 @@ const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const { hasCurrentVerifiedCalibration } = require('../../services/equipmentCalibrationEvidence');
 const { sendInternalError } = require('../../utils/sendInternalError');
+
+const numeric = z.union([z.number(), z.string()]);
+const equipmentSchemas = {
+  update: z.object({
+    name: z.string().optional(),
+    category: z.string().optional(),
+    manufacturingUnitId: z.string().optional(),
+    notes: z.string().optional(),
+    calibrationFrequencyDays: numeric.optional(),
+  }).passthrough(),
+  calibrate: z.object({
+    certificateNo: z.union([z.string(), z.number()]).optional(),
+    certificateRef: z.string().optional(),
+    calibratedOn: z.union([z.string(), z.number()]).optional(),
+    nextCalibrationDue: z.union([z.string(), z.number()]).optional(),
+    notes: z.string().optional(),
+  }).passthrough(),
+  calibrationVerify: z.object({ status: z.string().optional(), notes: z.string().optional() }).passthrough().default({}),
+  maintenance: z.object({ type: z.string().optional(), details: z.string().optional(), cost: numeric.optional() }).passthrough(),
+  maintenanceComplete: z.object({ notes: z.string().optional() }).passthrough().default({}),
+};
 
 const router = express.Router();
 
@@ -68,7 +90,7 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.equipmentSc
   } catch (err) { res.status(400).json({ error: err.message }); }
 });
 
-router.put('/:id', authorize('manufacturing:edit'), idempotency, async (req, res) => {
+router.put('/:id', authorize('manufacturing:edit'), idempotency, validate(equipmentSchemas.update), async (req, res) => {
   try {
     if (['calibrationDueDate', 'calibrationLogs', 'status'].some(key => Object.prototype.hasOwnProperty.call(req.body, key))) {
       return res.status(400).json({ error: 'Equipment status and calibration evidence can only be changed through controlled workflows' });
@@ -83,7 +105,7 @@ router.put('/:id', authorize('manufacturing:edit'), idempotency, async (req, res
 });
 
 // Record calibration evidence; equipment remains unavailable pending independent verification.
-router.post('/:id/calibrate', authorize('manufacturing:edit'), idempotency, async (req, res) => {
+router.post('/:id/calibrate', authorize('manufacturing:edit'), idempotency, validate(equipmentSchemas.calibrate), async (req, res) => {
   try {
     const { certificateNo, certificateRef, calibratedOn, nextCalibrationDue, notes } = req.body;
     if (!req.user || !req.user.id || !req.user.name) return res.status(401).json({ error: 'Authenticated calibration recorder identity is required' });
@@ -118,7 +140,7 @@ router.post('/:id/calibrate', authorize('manufacturing:edit'), idempotency, asyn
 });
 
 // Independent reviewer verifies the recorded certificate reference before equipment activation.
-router.patch('/:id/calibrations/:index/verify', authorize('manufacturing:edit'), idempotency, async (req, res) => {
+router.patch('/:id/calibrations/:index/verify', authorize('manufacturing:edit'), idempotency, validate(equipmentSchemas.calibrationVerify), async (req, res) => {
   try {
     if (!req.user || !req.user.id || !req.user.name) return res.status(401).json({ error: 'Authenticated calibration reviewer identity is required' });
     const item = await Equipment.findById(req.params.id);
@@ -156,7 +178,7 @@ router.patch('/:id/calibrations/:index/verify', authorize('manufacturing:edit'),
   }
 });
 
-router.post('/:id/maintenance', authorize('manufacturing:edit'), idempotency, async (req, res) => {
+router.post('/:id/maintenance', authorize('manufacturing:edit'), idempotency, validate(equipmentSchemas.maintenance), async (req, res) => {
   try {
     const { type = 'preventive', details, cost = 0 } = req.body;
     if (!req.user || !req.user.id || !req.user.name) return res.status(401).json({ error: 'Authenticated maintenance recorder identity is required' });
@@ -178,7 +200,7 @@ router.post('/:id/maintenance', authorize('manufacturing:edit'), idempotency, as
 
 // Close a maintenance record with independent review; equipment is released only when all
 // maintenance work is closed and current calibration evidence is independently verified.
-router.patch('/:id/maintenance/:index/complete', authorize('manufacturing:edit'), idempotency, async (req, res) => {
+router.patch('/:id/maintenance/:index/complete', authorize('manufacturing:edit'), idempotency, validate(equipmentSchemas.maintenanceComplete), async (req, res) => {
   try {
     if (!req.user || !req.user.id || !req.user.name) return res.status(401).json({ error: 'Authenticated maintenance reviewer identity is required' });
     const notes = String(req.body.notes || '').trim();

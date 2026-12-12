@@ -54,4 +54,41 @@ describe('tenant-scoped uniqueness', () => {
       $and: expect.arrayContaining([{ firmId: { $type: 'objectId' } }]),
     }));
   });
+
+  test('no tenant model declares uniqueness inline on a path', () => {
+    // tenantPlugin converts declared indexes only. An inline `unique: true` leaves a
+    // global index behind that removeIndex() cannot retire.
+    const offenders = [];
+    for (const Model of tenantModels) {
+      if (GLOBAL_BY_DESIGN.has(Model.modelName)) continue;
+      for (const schemaPath of Object.values(Model.schema.paths)) {
+        if (schemaPath?.options?.unique) offenders.push(`${Model.modelName}.${schemaPath.path}`);
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  test('no converted index is both sparse and partial', () => {
+    const offenders = [];
+    for (const Model of tenantModels) {
+      for (const [fields, options] of uniqueIndexes(Model)) {
+        if (options.sparse && options.partialFilterExpression) {
+          offenders.push(`${Model.modelName}: ${Object.keys(fields).join('+')}`);
+        }
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  test('a sparse unique index keeps its "field exists" behaviour', () => {
+    const Customer = mongoose.model('Customer');
+    const emailIndex = uniqueIndexes(Customer)
+      .find(([keys]) => Object.keys(keys).join('+') === 'firmId+email');
+
+    expect(emailIndex).toBeDefined();
+    expect(emailIndex[1].sparse).toBeUndefined();
+    expect(emailIndex[1].partialFilterExpression).toEqual(expect.objectContaining({
+      $and: expect.arrayContaining([{ email: { $exists: true } }]),
+    }));
+  });
 });

@@ -1,4 +1,6 @@
 const express = require('express');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const mongoose = require('mongoose');
 const { escapeRegex } = require('../../utils/escapeRegex');
 const Doctor = require('../../models/Doctor');
@@ -47,6 +49,14 @@ function parseDoctorUpdate(body) {
   return updates;
 }
 
+const numeric = z.union([z.number(), z.string()]);
+const doctorSchemas = {
+  create: z.object({
+    monthlySampleQuota: numeric.nullable().optional(),
+  }).passthrough(),
+  update: z.object({}).passthrough(),
+};
+
 const router = express.Router();
 
 async function getVisibleMrIds(req) {
@@ -71,15 +81,25 @@ async function getVisibleMrIds(req) {
     }
   }
   const mrIds = new Set();
-  if (managerIds.size) {
-    const reports = await MedicalRepresentative.find({ reportingTo: { $in: Array.from(managerIds) } }).select('_id').lean();
-    reports.forEach(mr => mrIds.add(String(mr._id)));
-  }
-  if (req.user?.mrId && /^[a-fA-F0-9]{24}$/.test(String(req.user.mrId))) mrIds.add(String(req.user.mrId));
-  else if (req.user?.email) {
-    const ownMr = await MedicalRepresentative.findOne({ email: String(req.user.email).trim().toLowerCase(), isActive: true }).select('_id').lean();
-    if (ownMr) mrIds.add(String(ownMr._id));
-  }
+  const hasExplicitMrId = req.user?.mrId && /^[a-fA-F0-9]{24}$/.test(String(req.user.mrId));
+
+  // The reporting-line lookup and the caller's own-MR lookup are independent
+  // once the hierarchy has been resolved. Start both together to reduce the
+  // access-scope cost on doctor list, event and detail requests.
+  const reportsPromise = managerIds.size
+    ? MedicalRepresentative.find({ reportingTo: { $in: Array.from(managerIds) } }).select('_id').lean()
+    : Promise.resolve([]);
+  const ownMrPromise = !hasExplicitMrId && req.user?.email
+    ? MedicalRepresentative.findOne({
+      email: String(req.user.email).trim().toLowerCase(),
+      isActive: true
+    }).select('_id').lean()
+    : Promise.resolve(null);
+
+  const [reports, ownMr] = await Promise.all([reportsPromise, ownMrPromise]);
+  reports.forEach(mr => mrIds.add(String(mr._id)));
+  if (hasExplicitMrId) mrIds.add(String(req.user.mrId));
+  else if (ownMr) mrIds.add(String(ownMr._id));
   return Array.from(mrIds);
 }
 
@@ -142,20 +162,28 @@ router.get('/matrix', authorize('mr:view'), async (req, res) => {
     if (mrId !== undefined && (typeof mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(mrId))) return res.status(400).json({ error: 'Invalid medical representative identifier' });
     const filter = { category: { $in: ['A', 'B', 'C'] }, approvalStatus: { $nin: ['pending', 'returned_for_correction', 'rejected'] }, isActive: { $ne: false } };
     if (mrId) filter.assignedMrId = { $eq: new mongoose.Types.ObjectId(mrId) };
-    if (!await applyDoctorScope(req, filter)) return res.status(403).json({ error: 'Access denied' });
 
-    const doctors = await Doctor.find(filter)
-      .populate('assignedMrId', 'name code')
-      .lean();
+    // Resolve the hierarchy scope once, then reuse it for both independent reads.
+    // This avoids a second hierarchy traversal and keeps doctor and visit visibility aligned.
+    const visibleMrIds = await getVisibleMrIds(req);
+    if (visibleMrIds !== null) {
+      if (filter.assignedMrId && filter.assignedMrId.$eq &&
+        !visibleMrIds.includes(String(filter.assignedMrId.$eq))) {
+        return res.status(403).json({ error: 'Access denied' });
+      }
+      filter.assignedMrId = { $in: visibleMrIds.map(id => new mongoose.Types.ObjectId(id)) };
+    }
 
     const now = new Date();
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
     const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
-
-    const visibleMrIds = await getVisibleMrIds(req);
     const visitFilter = { date: { $gte: startOfMonth, $lte: endOfMonth } };
     if (visibleMrIds !== null) visitFilter.mrId = { $in: visibleMrIds.map(id => new mongoose.Types.ObjectId(id)) };
-    const visitsThisMonth = await MrVisit.find(visitFilter).lean();
+
+    const [doctors, visitsThisMonth] = await Promise.all([
+      Doctor.find(filter).populate('assignedMrId', 'name code').lean(),
+      MrVisit.find(visitFilter).lean()
+    ]);
 
     const visitCountsById = {};
     const visitCountsByName = {};
@@ -277,6 +305,27 @@ router.get('/:id', authorize('mr:view'), async (req, res) => {
   }
 });
 
+// GET /api/doctors/:id/calls — the visit history behind a doctor's relationship,
+// newest first. The MR workspace shows it under the doctor so a rep can see what
+// was promised last time without leaving the record.
+router.get('/:id/calls', authorize('mr:view'), async (req, res) => {
+  try {
+    const doctor = await Doctor.findById(req.params.id).select('assignedMrId name').lean();
+    if (!doctor) return res.status(404).json({ error: 'Doctor not found' });
+    if (!await canAccessDoctor(req, doctor)) return res.status(403).json({ error: 'Access denied' });
+
+    const limit = Math.min(Number(req.query.limit) || 50, 200);
+    const calls = await MrVisit.find({ doctorId: { $eq: doctor._id } })
+      .sort({ date: -1 })
+      .limit(limit)
+      .populate('mrId', 'name code')
+      .lean();
+    res.json(calls);
+  } catch (err) {
+    sendInternalError(err, req, res);
+  }
+});
+
 // GET /api/doctors/:id/rx-analytics — Prescription Revenue Analytics for a Doctor
 router.get('/:id/rx-analytics', authorize('mr:view'), async (req, res) => {
   try {
@@ -372,7 +421,7 @@ router.get('/:id/sample-roi', authorize('mr:view'), async (req, res) => {
 });
 
 // POST /api/doctors — Create doctor
-router.post('/', authorize('mr:create'), idempotency, async (req, res) => {
+router.post('/', authorize('mr:create'), idempotency, validate(doctorSchemas.create), async (req, res) => {
   try {
     const role = String(req.user?.firmRole || req.user?.role || '').toLowerCase();
     if (!['admin', 'owner'].includes(role)) return res.status(403).json({ error: 'Doctors added by field staff must be submitted through the superior approval workflow', code: 'DOCTOR_APPROVAL_REQUIRED' });
@@ -393,7 +442,7 @@ router.post('/', authorize('mr:create'), idempotency, async (req, res) => {
 });
 
 // PUT /api/doctors/:id — Update doctor
-router.put('/:id', authorize('mr:edit'), idempotency, async (req, res) => {
+router.put('/:id', authorize('mr:edit'), idempotency, validate(doctorSchemas.update), async (req, res) => {
   try {
     if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) return res.status(400).json({ error: 'Invalid doctor identifier' });
     const updates = parseDoctorUpdate(req.body);
@@ -433,3 +482,5 @@ router.delete('/:id', authorize('mr:delete'), idempotency, async (req, res) => {
 });
 
 module.exports = router;
+
+module.exports.getVisibleMrIds = getVisibleMrIds;

@@ -117,7 +117,7 @@ router.get('/net-sales-reconciliation', authorize('report:view'), async (req, re
       generatedAt: new Date().toISOString()
     });
   } catch {
-    return res.status(500).json({ error: 'Unable to reconcile net sales', code: 'NET_SALES_RECONCILIATION_FAILED' });
+    return sendInternalError(new Error('Unable to reconcile net sales'), req, res, { message: 'Unable to reconcile net sales', code: 'NET_SALES_RECONCILIATION_FAILED' });
   }
 });
 
@@ -345,6 +345,6 @@ router.get('/sales-fulfillment-reconciliation', authorize('report:view'), async 
       ]
     });
   } catch (error) {
-    res.status(500).json({ error: 'Unable to build sales fulfillment reconciliation' });
+    sendInternalError(error, req, res, { message: 'Unable to build sales fulfillment reconciliation' });
   }
 });

@@ -78,6 +78,8 @@ module.exports = {
   trustProxy: process.env.TRUST_PROXY === 'true',
   enforceTenancy: process.env.ENFORCE_TENANCY !== 'false',
   workerPollMs: positiveInt('WORKER_POLL_MS', 2000),
+  apiRateLimitPerMinute: positiveInt('API_RATE_LIMIT_PER_MINUTE', 300),
+  authenticatedUserRateLimitPerMinute: positiveInt('AUTHENTICATED_USER_RATE_LIMIT_PER_MINUTE', 240),
   isOriginAllowed(origin) {
     // Requests without an Origin header (server-to-server, health checks, curl) are not CORS requests.
     if (!origin) return true;

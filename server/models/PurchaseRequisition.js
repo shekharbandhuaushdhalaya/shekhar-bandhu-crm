@@ -13,7 +13,7 @@ const itemSchema = new mongoose.Schema({
 }, { _id: true });
 
 const schema = new mongoose.Schema({
-  requisitionNo: { type: String, required: true, unique: true, trim: true },
+  requisitionNo: { type: String, required: true, trim: true },
   requestedByUserId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
   requestedByName: { type: String, required: true, trim: true },
   department: { type: String, required: true, trim: true },
@@ -36,5 +36,6 @@ const schema = new mongoose.Schema({
 
 schema.index({ status: 1, createdAt: -1 });
 schema.index({ requestedByUserId: 1, createdAt: -1 });
+schema.index({ requisitionNo: 1 }, { unique: true });
 schema.plugin(tenantPlugin);
 module.exports = mongoose.model('PurchaseRequisition', schema);

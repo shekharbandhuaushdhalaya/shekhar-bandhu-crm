@@ -2,6 +2,7 @@ const express = require('express');
 const request = require('supertest');
 
 jest.mock('../models/RawMaterial');
+jest.mock('../models/RawMaterialEntry');
 jest.mock('../middleware/requiredIdempotency', () => (req, res, next) => next());
 jest.mock('../utils/auditLogger', () => ({ logAction: jest.fn() }));
 jest.mock('../middleware/authorize', () => ({
@@ -9,6 +10,7 @@ jest.mock('../middleware/authorize', () => ({
 }));
 
 const RawMaterial = require('../models/RawMaterial');
+const RawMaterialEntry = require('../models/RawMaterialEntry');
 const router = require('../routes/manufacturing/rawMaterials');
 
 // Chainable stand-in for the Mongoose query used by the list endpoint.
@@ -32,6 +34,7 @@ describe('GET /api/raw-materials list pagination and search', () => {
     q = listQuery([{ _id: 'm1', name: 'Ashwagandha' }]);
     RawMaterial.find.mockReturnValue(q);
     RawMaterial.countDocuments.mockResolvedValue(95);
+    RawMaterialEntry.aggregate.mockResolvedValue([]);
   });
 
   test('page + limit return the paginated envelope and skip the right number of rows', async () => {
@@ -41,6 +44,45 @@ describe('GET /api/raw-materials list pagination and search', () => {
     expect(q.skip).toHaveBeenCalledWith(40);
     expect(q.limit).toHaveBeenCalledWith(20);
     expect(RawMaterial.countDocuments).toHaveBeenCalledWith({});
+  });
+
+  test('stock enrichment aggregates only the raw materials on the requested page and counts concurrently', async () => {
+    RawMaterialEntry.aggregate.mockResolvedValue([
+      { _id: 'm1', totalQty: 18, totalReserved: 3 }
+    ]);
+
+    const res = await request(app).get('/api/raw-materials?page=2&limit=10&warehouseId=warehouse-1');
+
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({
+      data: [{ _id: 'm1', stockLevel: 18, blockedQty: 3, availableQty: 15 }],
+      total: 95,
+      page: 2,
+      limit: 10,
+      totalPages: 10
+    });
+    expect(RawMaterial.countDocuments).toHaveBeenCalledWith({});
+    expect(RawMaterialEntry.aggregate).toHaveBeenCalledWith([
+      { $match: { rawMaterialId: { $in: ['m1'] }, warehouseId: 'warehouse-1' } },
+      {
+        $group: {
+          _id: '$rawMaterialId',
+          totalQty: { $sum: '$qty' },
+          totalReserved: { $sum: { $ifNull: ['$reservedQty', 0] } }
+        }
+      }
+    ]);
+  });
+
+  test('skips the stock aggregation when the requested page contains no materials', async () => {
+    q = listQuery([]);
+    RawMaterial.find.mockReturnValue(q);
+
+    const res = await request(app).get('/api/raw-materials?page=8&limit=10');
+
+    expect(res.status).toBe(200);
+    expect(res.body.data).toEqual([]);
+    expect(RawMaterialEntry.aggregate).not.toHaveBeenCalled();
   });
 
   test('without page the response stays a plain array and nothing is skipped or limited', async () => {

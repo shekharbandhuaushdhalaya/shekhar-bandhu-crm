@@ -1,8 +1,23 @@
 const express = require('express');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const DrugLicense = require('../../models/DrugLicense');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
+
+const drugLicenceSchemas = {
+  create: z.object({
+    licenseNo: z.string().optional(),
+    title: z.string().optional(),
+    licenseType: z.string().optional(),
+    issuingAuthority: z.string().optional(),
+    state: z.string().optional(),
+    issuedDate: z.union([z.string(), z.number()]).optional(),
+    expiryDate: z.union([z.string(), z.number()]).optional(),
+    notes: z.string().optional(),
+  }).passthrough(),
+};
 
 const router = express.Router();
 
@@ -29,7 +44,7 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
 });
 
 // POST /api/drug-licenses — Register a drug license
-router.post('/', authorize('manufacturing:create'), idempotency, async (req, res) => {
+router.post('/', authorize('manufacturing:create'), idempotency, validate(drugLicenceSchemas.create), async (req, res) => {
   try {
     const { licenseNo, title, licenseType = 'Ayush_Form_25D', issuingAuthority, state, issuedDate, expiryDate, notes } = req.body;
     if (!licenseNo || !title || !issuingAuthority || !expiryDate) {

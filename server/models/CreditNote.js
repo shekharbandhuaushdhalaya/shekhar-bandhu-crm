@@ -16,7 +16,7 @@ const creditNoteItemSchema = new mongoose.Schema({
 }, { _id: false });
 
 const creditNoteSchema = new mongoose.Schema({
-  noteNo: { type: String, required: true, unique: true },
+  noteNo: { type: String, required: true },
   type: { type: String, enum: ['credit_note', 'debit_note'], required: true },
   invoiceId: { type: mongoose.Schema.Types.ObjectId, ref: 'Invoice' },
   invoiceNo: { type: String, default: '' },
@@ -45,5 +45,6 @@ const creditNoteSchema = new mongoose.Schema({
 creditNoteSchema.index({ noteNo: 'text', partyName: 'text' });
 creditNoteSchema.index({ date: -1, createdAt: -1 });
 
+creditNoteSchema.index({ noteNo: 1 }, { unique: true });
 creditNoteSchema.plugin(tenantPlugin);
 module.exports = mongoose.model('CreditNote', creditNoteSchema);

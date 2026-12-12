@@ -1,5 +1,4 @@
 const SampleConversion = require('../models/SampleConversion');
-const LoyaltyScheme = require('../models/LoyaltyScheme');
 
 describe('Backlog Phase H — Field Force Conversion, Loyalty Pricing, Custom Reports & OpenAPI Docs Suite', () => {
   it('instantiates SampleConversion and computes conversion percentage', () => {

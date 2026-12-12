@@ -190,7 +190,9 @@ describe('5 CRM Enhancements Integration Suite', () => {
       const PharmacopoeiaEntry = require('../models/PharmacopoeiaEntry');
 
       MaterialDispensing.find.mockReturnValue({ sort: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([]) }) });
-      PharmacopoeiaEntry.findOne.mockReturnValue({ lean: jest.fn().mockResolvedValue({ verified: true, source: 'manual' }) });
+      PharmacopoeiaEntry.find.mockReturnValue({
+        lean: jest.fn().mockResolvedValue([{ ayurvedicName: 'Ashwagandha', verified: true, source: 'manual' }])
+      });
       SystemSettings.findOne.mockReturnValue({ lean: jest.fn().mockResolvedValue({}) });
       LineClearance.find.mockReturnValue({ lean: jest.fn().mockResolvedValue([]) });
       RetentionSample.find.mockReturnValue({ lean: jest.fn().mockResolvedValue([]) });
@@ -219,8 +221,11 @@ describe('5 CRM Enhancements Integration Suite', () => {
         })
       });
 
-      RawMaterialEntry.findById.mockReturnValue({
-        lean: jest.fn().mockResolvedValue({ purchaseRate: 150 })
+      // The BMR report now loads every consumed lot in one batched query.
+      RawMaterialEntry.find.mockReturnValue({
+        select: jest.fn().mockReturnValue({
+          lean: jest.fn().mockResolvedValue([{ _id: 'rm_entry_1', purchaseRate: 150 }])
+        })
       });
 
       const res = await request(app).get('/api/batch-productions/batch_1/bmr-report');
@@ -229,6 +234,46 @@ describe('5 CRM Enhancements Integration Suite', () => {
       expect(res.body.ingredients).toHaveLength(1);
       expect(res.body.ingredients[0].pharmacopoeiaReference).toEqual(expect.objectContaining({ verified: true, source: 'manual' }));
       expect(res.body.ingredients[0].pharmacopoeialStandard).toBeNull();
+    });
+  });
+
+  describe('5. Doctor Matrix Performance', () => {
+    test('GET /api/doctors/matrix preserves visit compliance while loading independent reads together', async () => {
+      const doctors = [
+        { _id: 'doctor_a', name: 'Dr. A', clinicName: 'Clinic A', category: 'A', specialization: 'Ayurveda', assignedMrId: { _id: 'mr_1', name: 'MR One', code: 'MR1' } },
+        { _id: 'doctor_b', name: 'Dr. B', clinicName: 'Clinic B', category: 'B', specialization: 'General', assignedMrId: { _id: 'mr_2', name: 'MR Two', code: 'MR2' } }
+      ];
+      Doctor.find.mockReturnValue({
+        populate: jest.fn().mockReturnValue({
+          lean: jest.fn().mockResolvedValue(doctors)
+        })
+      });
+      MrVisit.find.mockReturnValue({
+        lean: jest.fn().mockResolvedValue([
+          { doctorId: 'doctor_a', doctorName: 'Dr. A' },
+          { doctorId: 'doctor_a', doctorName: 'Dr. A' },
+          { doctorId: 'doctor_a', doctorName: 'Dr. A' },
+          { doctorId: 'doctor_b', doctorName: 'Dr. B' },
+          { doctorId: 'doctor_b', doctorName: 'Dr. B' }
+        ])
+      });
+
+      const res = await request(app).get('/api/doctors/matrix');
+
+      expect(res.status).toBe(200);
+      expect(res.body).toHaveLength(2);
+      expect(res.body[0]).toEqual(expect.objectContaining({ _id: 'doctor_a', requiredVisits: 4, actualVisits: 3, compliancePct: 75 }));
+      expect(res.body[1]).toEqual(expect.objectContaining({ _id: 'doctor_b', requiredVisits: 2, actualVisits: 2, compliancePct: 100 }));
+      expect(Doctor.find).toHaveBeenCalledWith(expect.objectContaining({
+        category: { $in: ['A', 'B', 'C'] },
+        approvalStatus: { $nin: ['pending', 'returned_for_correction', 'rejected'] },
+        isActive: { $ne: false }
+      }));
+      expect(MrVisit.find).toHaveBeenCalledTimes(1);
+      const visitFilter = MrVisit.find.mock.calls[0][0];
+      expect(visitFilter.date.$gte).toBeInstanceOf(Date);
+      expect(visitFilter.date.$lte).toBeInstanceOf(Date);
+      expect(visitFilter.mrId).toBeUndefined();
     });
   });
 

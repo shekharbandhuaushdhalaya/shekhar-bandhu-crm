@@ -6,6 +6,7 @@ const path = require('node:path');
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 const layout = read('app/_layout.tsx');
 const sidebar = read('components/Sidebar.tsx');
+const appText = read('components/AppText.tsx');
 
 test('the sidebar has no "Recent" section and the layout does not track recent pages', () => {
   for (const source of [layout, sidebar]) {
@@ -48,4 +49,63 @@ test('the offline banner is a full-width bar above the sidebar, not a column bes
   assert.ok(bannerAt > 0 && shellAt > bannerAt && sidebarAt > shellAt, 'banner, then the shell row, then the sidebar');
   assert.match(layout, /shellDesktop:[\s\S]*?flexDirection: 'row'/);
   assert.equal(/wrapperDesktop:[\s\S]{0,80}flexDirection: 'row'/.test(layout), false, 'the wrapper itself must stay a column');
+});
+
+test('the initial workspace shell renders without waiting for custom fonts', () => {
+  const appText = read('components/AppText.tsx');
+  assert.match(layout, /useFonts\(FONT_ASSETS\)/);
+  assert.match(read('constants/fontAssets.web.ts'), /FontDisplay\.SWAP/);
+  assert.match(layout, /SplashScreen\.hideAsync\(\)\.catch/);
+  assert.doesNotMatch(layout, /if\s*\(!fontsLoaded\s*&&\s*!fontError\)\s*return null/);
+  assert.match(appText, /Font\.isLoaded\(resolvedFamily\)/);
+  assert.match(appText, /system-ui/);
+});
+
+
+test('web uses generated WOFF2 font subsets while native retains TTF assets', () => {
+  const webFonts = read('constants/fontAssets.web.ts');
+  const nativeFonts = read('constants/fontAssets.ts');
+  const metro = read('metro.config.js');
+  const generator = read('scripts/generate-web-fonts.py');
+  const pkg = JSON.parse(read('package.json'));
+
+  assert.match(layout, /useFonts\(FONT_ASSETS\)/);
+  assert.match(webFonts, /assets\/fonts-web\/Inter_500\.woff2/);
+  assert.match(webFonts, /assets\/fonts-web\/NotoSansDevanagari_Regular\.woff2/);
+  assert.match(webFonts, /FontDisplay\.SWAP/);
+  assert.doesNotMatch(webFonts, /\.ttf/);
+  assert.match(nativeFonts, /Inter_500\.ttf/);
+  assert.match(nativeFonts, /NotoSansDevanagari_Regular\.ttf/);
+  assert.doesNotMatch(nativeFonts, /\.woff2/);
+  assert.match(metro, /assetExts\.push\('woff2'\)/);
+  assert.match(pkg.scripts.build, /generate-web-fonts\.py.*expo export/);
+  assert.match(generator, /0x0900, 0x097F/);
+  assert.match(generator, /0x1CD0, 0x1CFF/);
+  assert.match(generator, /0xA8E0, 0xA8FF/);
+  assert.match(generator, /layout_features = \["\*"\]/);
+  assert.match(generator, /failed the Devanagari glyph coverage check/);
+  assert.match(appText, /NotoSansDevanagari_400, system-ui/);
+});
+
+
+test('heavy workspaces load on demand and show the shared route skeleton', () => {
+  const routes = {
+    inventories: 'InventoriesScreen',
+    medicalreps: 'MedicalrepsScreen',
+    manufacturing: 'ManufacturingScreen',
+    reports: 'ReportsScreen',
+    campaigns: 'CampaignsScreen',
+    compliance: 'ComplianceScreen',
+    audit: 'AuditScreen',
+  };
+  for (const [route, screen] of Object.entries(routes)) {
+    const source = read('app/' + route + '/index.tsx');
+    assert.ok(source.includes("lazy(() => import('../../screens/integrated/RouteScreen_" + route + "'))"), route + ' must use a dynamic screen import');
+    assert.ok(source.includes('<Suspense fallback={<RouteLoadingSkeleton />}>'), route + ' must show the shared skeleton while loading');
+  }
+  const loading = read('components/RouteLoadingSkeleton.tsx');
+  assert.ok(loading.includes('<TableSkeleton rows={5} columns={4} />'));
+  assert.ok(loading.includes('accessibilityLabel="Loading workspace"'));
+  assert.doesNotMatch(read('app/index.tsx'), /RouteLoadingSkeleton|React\.lazy/);
+  assert.doesNotMatch(read('app/login.tsx'), /RouteLoadingSkeleton|React\.lazy/);
 });

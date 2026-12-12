@@ -1,7 +1,6 @@
 const DebitNote = require('../models/DebitNote');
 const Quotation = require('../models/Quotation');
 const Customer = require('../models/Customer');
-const Product = require('../models/Product');
 const BatchProduction = require('../models/BatchProduction');
 
 describe('Backlog Phase A — Sales, Quality & Security Suite', () => {

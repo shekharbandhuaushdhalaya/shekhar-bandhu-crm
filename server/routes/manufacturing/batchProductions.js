@@ -13,13 +13,16 @@ const Product = require('../../models/Product');
 const Warehouse = require('../../models/Warehouse');
 const InventoryEntry = require('../../models/InventoryEntry');
 const StockLedger = require('../../models/StockLedger');
-const { authorize, getRolePermissions } = require('../../middleware/authorize');
+const { authorize, authorizeAny, getRolePermissions } = require('../../middleware/authorize');
 const { hasPermission } = require('../../utils/permissions');
 const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const schemas = require('../../validation/schemas');
 const { getSizeInMl, releaseAllReservations, deductPackagingMaterials, calculateAggregateMaterialSufficiency } = require('../../services/batchProductionService');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { resolveManufacturingWarehouse } = require('../../services/manufacturingWarehouseService');
+const { loadBatchPreviewReadData } = require('../../services/batchProductionPreviewReadService');
+const { loadBatchReservationReadData } = require('../../services/batchReservationReadService');
 const { withTransaction } = require('../../utils/withTransaction');
 const idempotency = require('../../middleware/requiredIdempotency');
 const { logAction } = require('../../utils/auditLogger');
@@ -27,6 +30,7 @@ const MaterialDispensing = require('../../models/MaterialDispensing');
 const LineClearance = require('../../models/LineClearance');
 const RetentionSample = require('../../models/RetentionSample');
 const DeviationCapa = require('../../models/DeviationCapa');
+const { loadQcRetestCapaReadData } = require('../../services/qcRetestCapaReadService');
 const Challan = require('../../models/Challan');
 
 const Vendor = require('../../models/Vendor');
@@ -40,8 +44,55 @@ const Invoice = require('../../models/Invoice');
 const { hasCurrentVerifiedCalibration } = require('../../services/equipmentCalibrationEvidence');
 const { getOpenBatchDeviationReleaseSummary } = require('../../services/batchDeviationReleaseGate');
 
+// Shape-only request schemas. Presence and business rules stay in the handlers so
+// their domain codes (BATCH_QR_NOT_ISSUED, BATCH_COMPLETION_REQUIRED, ...) survive.
+const numeric = z.union([z.number(), z.string()]);
+const bpSchemas = {
+  aggregateSufficiency: z.object({ batchIds: z.array(z.string()).optional() }).passthrough(),
+  lineClearance: z.object({
+    previousBatchNo: z.string().optional(),
+    checklist: z.object({
+      equipmentCleaned: z.boolean().optional(),
+      previousMaterialsRemoved: z.boolean().optional(),
+      previousLabelsDocumentsRemoved: z.boolean().optional(),
+      areaVisuallyInspected: z.boolean().optional(),
+    }).passthrough().optional(),
+    notes: z.string().optional(),
+    phase: z.string().optional(),
+  }).passthrough(),
+  approveBmr: z.object({ acknowledgeUnverifiedRefs: z.boolean().optional() }).passthrough().default({}),
+  qcTests: z.object({
+    tests: z.array(z.unknown()).optional(),
+    qcSpecificationId: z.string().optional(),
+  }).passthrough(),
+  qcApproval: z.object({ notes: z.string().optional() }).passthrough().default({}),
+  correction: z.object({
+    reason: z.string().optional(),
+    updates: z.record(z.string(), z.unknown()).optional(),
+  }).passthrough(),
+  labelReconciliation: z.object({ items: z.array(z.unknown()).optional() }).passthrough(),
+  labelVerify: z.object({ discrepancyNote: z.string().optional() }).passthrough().default({}),
+  jobWorkDispatch: z.object({
+    jobWorkerId: z.string().optional(),
+    jobWorkerName: z.string().optional(),
+    expectedYieldQty: numeric.optional(),
+    jobWorkCharges: z.unknown().optional(),
+  }).passthrough(),
+  jobWorkReceive: z.object({
+    receivedYieldQty: numeric.optional(),
+    jobWorkerCertificateRef: z.string().optional(),
+    coaDocumentRef: z.string().optional(),
+    status: z.string().optional(),
+  }).passthrough(),
+  dualEsign: z.object({ role: z.string().optional(), comments: z.string().optional() }).passthrough(),
+  qrRevoke: z.object({ reason: z.string().optional() }).passthrough().default({}),
+};
+
 const router = express.Router();
 const { createBatchVerificationQr } = require('../../services/batchVerificationQr');
+const { loadRawMaterialEntriesById, loadBmrTraceabilityReadData } = require('../../services/bmrTraceabilityReadService');
+const { loadEquipmentCalibrationById } = require('../../services/batchReleaseReadService');
+const { loadRawMaterialEntryDocumentsById } = require('../../services/batchCancellationReadService');
 const { sendInternalError } = require('../../utils/sendInternalError');
 
 function getRetentionSampleIssues(batch, retentionSamples = [], now = new Date()) {
@@ -144,7 +195,7 @@ function getMaterialGenealogyIssues(batch, dispensingRecords = []) {
       continue;
     }
     for (const item of record.items) {
-      const entryId = String(item.rawMaterialEntryId || '');
+      const entryId = String(item.rawMaterialEntryId?._id || item.rawMaterialEntryId || '');
       const materialId = item.rawMaterialId && item.rawMaterialId._id
         ? String(item.rawMaterialId._id) : String(item.rawMaterialId || '');
       const qtyDispensed = Number(item.qtyDispensed);
@@ -383,7 +434,7 @@ router.get('/reconciliation/material-consumption', authorize('manufacturing:view
 
 
 // POST /api/batch-productions/planning/aggregate-sufficiency — Aggregate raw material sufficiency across planned batches
-router.post('/planning/aggregate-sufficiency', authorize('manufacturing:view'), async (req, res) => {
+router.post('/planning/aggregate-sufficiency', authorize('manufacturing:view'), validate(bpSchemas.aggregateSufficiency), async (req, res) => {
   try {
     const { batchIds } = req.body;
     if (!batchIds || !Array.isArray(batchIds) || batchIds.length === 0) {
@@ -440,10 +491,12 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
     if (limit > 0) query = query.skip(skip).limit(limit);
     const batches = await query.lean();
     const total = await BatchProduction.countDocuments(filter);
+    const { canSeeInventoryValue, stripManufacturingValues } = require('../../utils/valueVisibility');
+    const visible = (await canSeeInventoryValue(req)) ? batches : stripManufacturingValues(batches);
     if (limit > 0) {
-      res.json({ data: batches, total, limit, skip });
+      res.json({ data: visible, total, limit, skip });
     } else {
-      res.json(batches);
+      res.json(visible);
     }
   } catch (err) {
     sendInternalError(err, req, res);
@@ -494,9 +547,16 @@ router.get('/preview', authorize('manufacturing:view'), async (req, res) => {
 
     const projectedConsumption = [];
     let isStockSufficient = true;
+    const previewReadData = await loadBatchPreviewReadData({
+      ingredients: bom.ingredients || [],
+      manufacturingUnitId,
+      models: { RawMaterial, RawMaterialEntry },
+      resolveManufacturingWarehouse
+    });
 
     for (const ing of (bom.ingredients || [])) {
-      const rm = await RawMaterial.findById(ing.rawMaterialId);
+      const rawMaterialId = String(ing.rawMaterialId || '').toLowerCase();
+      const rm = previewReadData.materialsById.get(rawMaterialId);
       if (!rm) continue;
 
       const isPackaging = ing.itemType === 'packaging' ||
@@ -508,16 +568,7 @@ router.get('/preview', authorize('manufacturing:view'), async (req, res) => {
         plannedQty: valPlanned,
         formulationScale: formulationOutput.scale
       });
-      let totalAvailable = 0;
-
-      if (manufacturingUnitId) {
-        const manufacturingWarehouse = await resolveManufacturingWarehouse(manufacturingUnitId);
-        const entries = await RawMaterialEntry.find({ rawMaterialId: rm._id, warehouseId: manufacturingWarehouse._id, qcStatus: 'approved', expiryDate: { $gt: new Date() } });
-        totalAvailable = entries.reduce((s, e) => s + Math.max(0, Number(e.qty || 0) - Number(e.reservedQty || 0)), 0);
-      } else {
-        const entries = await RawMaterialEntry.find({ rawMaterialId: rm._id, qcStatus: 'approved', expiryDate: { $gt: new Date() } });
-        totalAvailable = entries.reduce((sum, entry) => sum + Math.max(0, Number(entry.qty || 0) - Number(entry.reservedQty || 0)), 0);
-      }
+      const totalAvailable = previewReadData.availableQtyByMaterialId.get(rawMaterialId) || 0;
 
       const isSufficient = totalAvailable >= qtyNeeded;
       if (!isSufficient) isStockSufficient = false;
@@ -740,10 +791,18 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
       const packagingStageName = packagingStage && packagingStage.name ? packagingStage.name : firstStageName;
       const blockGroup = [];
       const ingredientSnapshots = [];
+      const reservationReadData = await loadBatchReservationReadData({
+        ingredients: bom.ingredients || [],
+        warehouseId: manufacturingWarehouse._id,
+        models: { RawMaterial, RawMaterialEntry },
+        session,
+        includeStock: !isDirectPurchase && !linkedPlan,
+        now: new Date()
+      });
 
       for (const ing of (bom.ingredients || [])) {
         if (!ing.rawMaterialId) throw new Error('Every BOM ingredient must reference a raw material');
-        const rm = await RawMaterial.findById(ing.rawMaterialId).session(session);
+        const rm = reservationReadData.materialsById.get(String(ing.rawMaterialId).toLowerCase());
         if (!rm) throw new Error('Raw material referenced by BOM was not found: ' + String(ing.rawMaterialId));
 
         const isPackaging = linkedPlan
@@ -788,8 +847,15 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
       if (!isDirectPurchase) {
         if (linkedPlan) {
           const transferred = transferPlanReservations(linkedPlan, blockGroup);
+          const reservationEntryIds = [...new Set(transferred.map(item => String(item.rawMaterialEntryId)))];
+          const reservationEntries = reservationEntryIds.length
+            ? await RawMaterialEntry.find({ _id: { $in: reservationEntryIds } }).session(session)
+            : [];
+          const reservationEntriesById = new Map(
+            reservationEntries.map(entry => [String(entry._id), entry])
+          );
           for (const reservation of transferred) {
-            const entry = await RawMaterialEntry.findById(reservation.rawMaterialEntryId).session(session);
+            const entry = reservationEntriesById.get(String(reservation.rawMaterialEntryId));
             if (!entry || String(entry.rawMaterialId) !== String(reservation.rawMaterialId) ||
               String(entry.warehouseId) !== String(manufacturingWarehouse._id) ||
               entry.qcStatus !== 'approved' || Number(entry.qty || 0) < reservation.qtyReserved ||
@@ -801,14 +867,7 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
           }
         } else {
           for (const item of blockGroup) {
-            const entries = await RawMaterialEntry.find({
-              rawMaterialId: item.rawMaterialId,
-              warehouseId: manufacturingWarehouse._id,
-              qcStatus: 'approved',
-              expiryDate: { $gt: new Date() }
-            }).session(session);
-
-            entries.sort((a, b) => new Date(a.expiryDate) - new Date(b.expiryDate));
+            const entries = reservationReadData.entriesByMaterialId.get(String(item.rawMaterialId).toLowerCase()) || [];
 
             const totalAvailable = entries.reduce((sum, entry) =>
               sum + Math.max(0, Number(entry.qty || 0) - Number(entry.reservedQty || 0)), 0);
@@ -922,7 +981,7 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
 });
 
 // POST /api/batch-productions/:id/line-clearance — Submit checklist for independent verification.
-router.post('/:id/line-clearance', authorize('manufacturing:edit'), idempotency, async (req, res) => {
+router.post('/:id/line-clearance', authorize('manufacturing:edit'), idempotency, validate(bpSchemas.lineClearance), async (req, res) => {
   try {
     const { previousBatchNo, checklist, notes, phase = 'manufacturing' } = req.body;
     const batch = await BatchProduction.findById(req.params.id);
@@ -1011,7 +1070,7 @@ router.patch('/:id/line-clearance/:clearanceId/verify', authorize('manufacturing
 });
 
 // PATCH /api/batch-productions/:id/approve-bmr — Pre-execution BMR recipe snapshot approval
-router.patch('/:id/approve-bmr', authorize('manufacturing:approveBmr'), idempotency, async (req, res) => {
+router.patch('/:id/approve-bmr', authorize('manufacturing:approveBmr'), idempotency, validate(bpSchemas.approveBmr), async (req, res) => {
   try {
     const batch = await BatchProduction.findById(req.params.id);
     if (!batch) return res.status(404).json({ error: 'Batch production run not found' });
@@ -1023,40 +1082,27 @@ router.patch('/:id/approve-bmr', authorize('manufacturing:approveBmr'), idempote
 
     const PharmacopoeiaEntry = require('../../models/PharmacopoeiaEntry');
     const RawMaterial = require('../../models/RawMaterial');
+    const { loadBmrPharmacopoeiaReadData } = require('../../services/bmrPharmacopoeiaReadService');
 
-    // Collect all raw material IDs referenced by batch
+    // Collect all raw material IDs referenced by batch.
     const rmIds = new Set();
-    if (batch.bomSnapshot && Array.isArray(batch.bomSnapshot.ingredients)) {
-      batch.bomSnapshot.ingredients.forEach(i => {
-        if (i.rawMaterialId) rmIds.add(i.rawMaterialId.toString());
-      });
-    }
-    if (Array.isArray(batch.ingredientsConsumed)) {
-      batch.ingredientsConsumed.forEach(i => {
-        if (i.rawMaterialId) rmIds.add(i.rawMaterialId.toString());
-      });
-    }
-    if (Array.isArray(batch.ingredientsReserved)) {
-      batch.ingredientsReserved.forEach(i => {
-        if (i.rawMaterialId) rmIds.add(i.rawMaterialId.toString());
-      });
+    for (const item of [
+      ...(batch.bomSnapshot.ingredients || []),
+      ...(Array.isArray(batch.ingredientsConsumed) ? batch.ingredientsConsumed : []),
+      ...(Array.isArray(batch.ingredientsReserved) ? batch.ingredientsReserved : [])
+    ]) {
+      if (item.rawMaterialId) rmIds.add(item.rawMaterialId.toString());
     }
 
     const rawMaterials = await RawMaterial.find({ _id: { $in: Array.from(rmIds) } }).lean();
+    const pharmacopoeiaByMaterialId = await loadBmrPharmacopoeiaReadData({
+      rawMaterials,
+      PharmacopoeiaEntry
+    });
     const unverifiedIngredients = [];
 
     for (const rm of rawMaterials) {
-      let entry = null;
-      if (rm.name) {
-        const escapedName = rm.name.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const escapedBot = (rm.botanicalName || '').trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const searchConds = [{ ayurvedicName: new RegExp(`^${escapedName}$`, 'i') }];
-        if (escapedBot) {
-          searchConds.push({ botanicalName: new RegExp(`^${escapedBot}$`, 'i') });
-        }
-        entry = await PharmacopoeiaEntry.findOne({ $or: searchConds }).lean();
-      }
-
+      const entry = pharmacopoeiaByMaterialId.get(String(rm._id));
       if (entry && entry.verified === false) {
         unverifiedIngredients.push({
           rawMaterialId: rm._id,
@@ -1098,7 +1144,7 @@ router.patch('/:id/approve-bmr', authorize('manufacturing:approveBmr'), idempote
 });
 
 // PATCH /api/batch-productions/:id/stage/:stageIndex — Advance a manufacturing stage
-router.patch('/:id/stage/:stageIndex', authorize('manufacturing:edit'), validate(schemas.batchStageUpdateSchema), idempotency, async (req, res) => {
+router.patch('/:id/stage/:stageIndex', authorizeAny('manufacturing:edit', 'manufacturing:complete'), validate(schemas.batchStageUpdateSchema), idempotency, async (req, res) => {
   try {
     const { status, notes, completedBy } = req.body;
     const stageIndex = parseInt(req.params.stageIndex, 10);
@@ -1299,6 +1345,38 @@ router.patch('/:id/stage/:stageIndex', authorize('manufacturing:edit'), validate
             verifiedDispensedQty: Number(consumedQty.toFixed(2))
           });
         }
+      }
+    }
+
+    // Process loss belongs to the stage that produced it: the operator records what
+    // entered and what left, and a reason is mandatory whenever material is lost.
+    // wasteQty is recomputed from the previous stage value so a re-saved stage does
+    // not double count.
+    const readQty = value => (value === undefined || value === null || value === '' ? null : Number(value));
+    const stageInputQty = readQty(req.body.inputQty);
+    const stageOutputQty = readQty(req.body.outputQty);
+    if (typeof req.body.lossReason === 'string') currentStage.lossReason = req.body.lossReason.trim();
+    if (stageInputQty !== null) currentStage.inputQty = stageInputQty;
+    if (stageOutputQty !== null) currentStage.outputQty = stageOutputQty;
+
+    if (newStatus === 'completed' && stageInputQty !== null && stageOutputQty !== null) {
+      const previousLoss = Number(currentStage.lossQty || 0);
+      const loss = Math.max(0, stageInputQty - stageOutputQty);
+      currentStage.lossQty = Number(loss.toFixed(3));
+      currentStage.lossPercent = stageInputQty > 0 ? Number(((loss / stageInputQty) * 100).toFixed(2)) : 0;
+
+      if (loss > 0 && !String(currentStage.lossReason || '').trim()) {
+        return res.status(400).json({
+          error: 'A loss reason is required when a stage records process loss',
+          code: 'STAGE_LOSS_REASON_REQUIRED',
+          lossQty: currentStage.lossQty,
+          lossPercent: currentStage.lossPercent,
+        });
+      }
+
+      batch.wasteQty = Math.max(0, Number(batch.wasteQty || 0) - previousLoss + currentStage.lossQty);
+      if (currentStage.lossQty > 0 && !String(batch.wasteReason || '').trim()) {
+        batch.wasteReason = currentStage.lossReason;
       }
     }
 
@@ -1772,7 +1850,7 @@ router.patch('/:id/complete', authorize('manufacturing:complete'), validate(sche
 
 // PATCH /api/batch-productions/:id/release — Market release approval separate from QC inspection
 // PATCH /api/batch-productions/:id/qc-tests — Record actual results against the pinned approved product specification.
-router.patch('/:id/qc-tests', authorize('manufacturing:complete'), idempotency, async (req, res) => {
+router.patch('/:id/qc-tests', authorize('manufacturing:complete'), idempotency, validate(bpSchemas.qcTests), async (req, res) => {
   try {
     const batch = await BatchProduction.findById(req.params.id);
     if (!batch) return res.status(404).json({ error: 'Batch production run not found' });
@@ -1810,14 +1888,18 @@ router.patch('/:id/qc-tests', authorize('manufacturing:complete'), idempotency, 
     }
     const unresolvedFailures = Array.from(latestTestsByCode.values())
       .filter(test => String(test.status || '').toLowerCase() === 'fail');
-    for (const failedTest of unresolvedFailures) {
-      if (!failedTest.deviationCapaId) {
-        return res.status(409).json({ error: 'QC retest is blocked because the failed result has no linked Deviation/CAPA record', code: 'QC_RETEST_CAPA_REQUIRED' });
-      }
-      const deviation = await DeviationCapa.findById(failedTest.deviationCapaId).lean();
-      if (!deviation || deviation.status !== 'closed') {
-        return res.status(409).json({ error: 'QC retest is blocked until every failed-test Deviation/CAPA is independently verified and closed', code: 'QC_RETEST_CAPA_OPEN' });
-      }
+    if (unresolvedFailures.some(test => !test.deviationCapaId)) {
+      return res.status(409).json({ error: 'QC retest is blocked because the failed result has no linked Deviation/CAPA record', code: 'QC_RETEST_CAPA_REQUIRED' });
+    }
+    const retestCapasById = await loadQcRetestCapaReadData({
+      failedTests: unresolvedFailures,
+      DeviationCapa
+    });
+    if (unresolvedFailures.some(test => {
+      const deviation = retestCapasById.get(String(test.deviationCapaId));
+      return !deviation || deviation.status !== 'closed';
+    })) {
+      return res.status(409).json({ error: 'QC retest is blocked until every failed-test Deviation/CAPA is independently verified and closed', code: 'QC_RETEST_CAPA_OPEN' });
     }
     const submittedCodes = new Set();
     const normalized = [];
@@ -1887,18 +1969,25 @@ router.patch('/:id/qc-tests', authorize('manufacturing:complete'), idempotency, 
       for (const recordedTest of (current.qcTests || [])) {
         currentLatestByCode.set(String(recordedTest.code || '').trim().toLowerCase(), recordedTest);
       }
-      for (const failedTest of Array.from(currentLatestByCode.values()).filter(test => String(test.status || '').toLowerCase() === 'fail')) {
-        if (!failedTest.deviationCapaId) {
-          throw Object.assign(new Error('QC retest is blocked because a failed result has no linked Deviation/CAPA record.'), {
-            statusCode: 409, code: 'QC_RETEST_CAPA_REQUIRED'
-          });
-        }
-        const deviation = await DeviationCapa.findById(failedTest.deviationCapaId).session(session).lean();
-        if (!deviation || deviation.status !== 'closed') {
-          throw Object.assign(new Error('QC retest is blocked until every failed-test Deviation/CAPA is independently verified and closed.'), {
-            statusCode: 409, code: 'QC_RETEST_CAPA_OPEN'
-          });
-        }
+      const currentFailedTests = Array.from(currentLatestByCode.values())
+        .filter(test => String(test.status || '').toLowerCase() === 'fail');
+      if (currentFailedTests.some(test => !test.deviationCapaId)) {
+        throw Object.assign(new Error('QC retest is blocked because a failed result has no linked Deviation/CAPA record.'), {
+          statusCode: 409, code: 'QC_RETEST_CAPA_REQUIRED'
+        });
+      }
+      const currentRetestCapasById = await loadQcRetestCapaReadData({
+        failedTests: currentFailedTests,
+        DeviationCapa,
+        session
+      });
+      if (currentFailedTests.some(test => {
+        const deviation = currentRetestCapasById.get(String(test.deviationCapaId));
+        return !deviation || deviation.status !== 'closed';
+      })) {
+        throw Object.assign(new Error('QC retest is blocked until every failed-test Deviation/CAPA is independently verified and closed.'), {
+          statusCode: 409, code: 'QC_RETEST_CAPA_OPEN'
+        });
       }
       for (const test of normalized) {
         const key = String(test.code || '').trim().toLowerCase();
@@ -2001,7 +2090,7 @@ router.patch('/:id/qc-tests', authorize('manufacturing:complete'), idempotency, 
   }
 });
 
-router.patch('/:id/qc-approval', authorize('manufacturing:qcApprove'), idempotency, async (req, res) => {
+router.patch('/:id/qc-approval', authorize('manufacturing:qcApprove'), idempotency, validate(bpSchemas.qcApproval), async (req, res) => {
   try {
     const batch = await BatchProduction.findById(req.params.id);
     if (!batch) return res.status(404).json({ error: 'Batch production run not found' });
@@ -2122,8 +2211,9 @@ router.patch('/:id/release', authorize('manufacturing:release'), idempotency, as
     const equipmentStages = criticalStages.filter(stage => stage.equipmentId);
     if (equipmentStages.length) {
       const Equipment = require('../../models/Equipment');
+      const equipmentById = await loadEquipmentCalibrationById(equipmentStages, Equipment);
       for (const stage of equipmentStages) {
-        const equipment = await Equipment.findById(stage.equipmentId).lean();
+        const equipment = equipmentById.get(String(stage.equipmentId));
         if (!equipment || equipment.status !== 'active' || !hasCurrentVerifiedCalibration(equipment, new Date())) {
           return res.status(409).json({
             error: 'Current, independently verified equipment calibration evidence is required at market release',
@@ -2164,9 +2254,15 @@ router.patch('/:id/release', authorize('manufacturing:release'), idempotency, as
     if (qaIsTestAnalyst) {
       return res.status(409).json({ error: 'Independent QA release is required; a QC test analyst cannot release the same batch' });
     }
-    const clearances = await LineClearance.find({ batchId: batch._id }).lean();
-
-    const dispensingRecords = await MaterialDispensing.find({ batchId: batch._id }).lean();
+    const [clearances, dispensingRecords, retentionSamples, deviationRows, existingRecall] = await Promise.all([
+      LineClearance.find({ batchId: batch._id }).lean(),
+      MaterialDispensing.find({ batchId: batch._id }).lean(),
+      RetentionSample.find({ batchId: batch._id }).lean(),
+      DeviationCapa.find({ batchId: batch._id, status: { $ne: 'closed' } }).lean(),
+      Recall.findOne({
+        $or: [{ batchId: batch._id }, { batchNo: batch.batchNo }]
+      }).select('_id recallNo status').lean()
+    ]);
     const materialGenealogyIssues = getMaterialGenealogyIssues(batch, dispensingRecords);
     if (materialGenealogyIssues.length) return res.status(400).json({
       error: 'Batch material genealogy and formula reconciliation must be complete before market release',
@@ -2174,7 +2270,6 @@ router.patch('/:id/release', authorize('manufacturing:release'), idempotency, as
       missingEvidence: materialGenealogyIssues
     });
 
-    const retentionSamples = await RetentionSample.find({ batchId: batch._id }).lean();
     const retentionIssues = getRetentionSampleIssues(batch, retentionSamples);
     if (retentionIssues.length) return res.status(400).json({
       error: 'Batch retention-sample evidence is incomplete',
@@ -2188,9 +2283,7 @@ router.patch('/:id/release', authorize('manufacturing:release'), idempotency, as
       missingEvidence: packagingIssues
     });
 
-    const openBatchDeviations = getOpenBatchDeviationReleaseSummary(await DeviationCapa.find({
-      batchId: batch._id, status: { $ne: 'closed' }
-    }).lean());
+    const openBatchDeviations = getOpenBatchDeviationReleaseSummary(deviationRows);
     if (openBatchDeviations.length) return res.status(409).json({
       error: 'All batch-linked deviations and CAPA records must be independently verified and closed before market release',
       code: 'BATCH_DEVIATION_OPEN',
@@ -2206,9 +2299,6 @@ router.patch('/:id/release', authorize('manufacturing:release'), idempotency, as
       }
     }
 
-    const existingRecall = await Recall.findOne({
-      $or: [{ batchId: batch._id }, { batchNo: batch.batchNo }]
-    }).select('_id recallNo status').lean();
     if (batch.recallHold?.active || existingRecall) {
       return res.status(409).json({
         error: 'A recalled batch cannot be released; recall containment remains in force even after recall closure',
@@ -2276,8 +2366,13 @@ router.patch('/:id/release', authorize('manufacturing:release'), idempotency, as
       // from being missed between preflight and the inventory-release write.
       const Equipment = require('../../models/Equipment');
       const equipmentStagesInTransaction = (current.stages || []).filter(stage => stage.equipmentId);
+      const equipmentByIdInTransaction = await loadEquipmentCalibrationById(
+        equipmentStagesInTransaction,
+        Equipment,
+        session
+      );
       for (const stage of equipmentStagesInTransaction) {
-        const equipment = await Equipment.findById(stage.equipmentId).session(session).lean();
+        const equipment = equipmentByIdInTransaction.get(String(stage.equipmentId));
         if (!equipment || equipment.status !== 'active' || !hasCurrentVerifiedCalibration(equipment, releasedAt)) {
           throw Object.assign(new Error('Current, independently verified equipment calibration evidence is required at market release'), {
             code: 'EQUIPMENT_CALIBRATION_STALE'
@@ -2324,7 +2419,7 @@ router.patch('/:id/release', authorize('manufacturing:release'), idempotency, as
 });
 
 // PATCH /api/batch-productions/:id/correct — Controlled audit correction for released batches
-router.patch('/:id/correct', authorize('manufacturing:correctReleased'), idempotency, async (req, res) => {
+router.patch('/:id/correct', authorize('manufacturing:correctReleased'), idempotency, validate(bpSchemas.correction), async (req, res) => {
   try {
     const { reason, updates } = req.body;
     if (!reason || typeof reason !== 'string' || reason.trim().length === 0) {
@@ -2376,9 +2471,14 @@ router.patch('/:id/cancel', authorize('manufacturing:edit'), validate(schemas.ba
       if (current.status === 'completed') throw Object.assign(new Error('Cannot cancel a completed batch'), { status: 400, code: 'BATCH_COMPLETED' });
       if (current.status === 'cancelled') throw Object.assign(new Error('Batch is already cancelled'), { status: 409, code: 'BATCH_ALREADY_CANCELLED' });
 
+      const consumedEntriesById = await loadRawMaterialEntryDocumentsById(
+        current.ingredientsConsumed || [],
+        RawMaterialEntry,
+        session
+      );
       for (let idx = 0; idx < (current.ingredientsConsumed || []).length; idx += 1) {
         const item = current.ingredientsConsumed[idx];
-        const entry = await RawMaterialEntry.findById(item.rawMaterialEntryId).session(session);
+        const entry = consumedEntriesById.get(String(item.rawMaterialEntryId?._id || item.rawMaterialEntryId || ''));
         if (!entry) throw Object.assign(new Error(`Consumed raw-material entry ${item.rawMaterialEntryId} no longer exists; reconcile before cancelling`), { status: 409, code: 'RAW_MATERIAL_ENTRY_NOT_FOUND' });
         const restoredQty = Number(item.qtyConsumed || 0);
         const issuedQty = Number(entry.issuedQty || 0);
@@ -2456,10 +2556,13 @@ router.get('/genealogy/search', authorize('manufacturing:view'), async (req, res
       .lean();
 
     if (fb) {
-      const enrichedIngredients = [];
-      for (const ing of fb.ingredientsConsumed) {
-        const entry = await RawMaterialEntry.findById(ing.rawMaterialEntryId).lean();
-        enrichedIngredients.push({
+      const genealogyEntriesById = await loadRawMaterialEntriesById(
+        fb.ingredientsConsumed || [],
+        RawMaterialEntry
+      );
+      const enrichedIngredients = (fb.ingredientsConsumed || []).map(ing => {
+        const entry = genealogyEntriesById.get(String(ing.rawMaterialEntryId?._id || ing.rawMaterialEntryId || '')) || null;
+        return {
           rawMaterialId: ing.rawMaterialId,
           rawMaterialEntryId: ing.rawMaterialEntryId,
           qtyConsumed: ing.qtyConsumed,
@@ -2470,8 +2573,8 @@ router.get('/genealogy/search', authorize('manufacturing:view'), async (req, res
             originalQty: (entry.qty || 0) + ing.qtyConsumed,
             expiryDate: entry.expiryDate
           } : null
-        });
-      }
+        };
+      });
       return res.json({
         type: 'batch',
         data: {
@@ -2690,7 +2793,7 @@ router.get('/:id/cockpit', authorize('manufacturing:view'), async (req, res) => 
       releaseReadiness: { assessment: 'EVIDENCE_SNAPSHOT_ONLY', blockers, authoritativeDecision: 'This read-only snapshot does not authorise release. The controlled market-release endpoint revalidates all evidence transactionally.' }
     });
   } catch (err) {
-    return res.status(500).json({ error: 'Unable to load batch lifecycle cockpit', code: 'BATCH_COCKPIT_FAILED' });
+    return sendInternalError(err, req, res, { message: 'Unable to load batch lifecycle cockpit', code: 'BATCH_COCKPIT_FAILED' });
   }
 });
 
@@ -2704,10 +2807,13 @@ router.get('/:id/genealogy', authorize('manufacturing:view'), async (req, res) =
 
     if (!batch) return res.status(404).json({ error: 'Batch production run not found' });
 
-    const enrichedIngredients = [];
-    for (const ing of batch.ingredientsConsumed) {
-      const entry = await RawMaterialEntry.findById(ing.rawMaterialEntryId).lean();
-      enrichedIngredients.push({
+    const genealogyEntriesById = await loadRawMaterialEntriesById(
+      batch.ingredientsConsumed || [],
+      RawMaterialEntry
+    );
+    const enrichedIngredients = (batch.ingredientsConsumed || []).map(ing => {
+      const entry = genealogyEntriesById.get(String(ing.rawMaterialEntryId?._id || ing.rawMaterialEntryId || '')) || null;
+      return {
         rawMaterialId: ing.rawMaterialId,
         rawMaterialEntryId: ing.rawMaterialEntryId,
         qtyConsumed: ing.qtyConsumed,
@@ -2718,8 +2824,8 @@ router.get('/:id/genealogy', authorize('manufacturing:view'), async (req, res) =
           originalQty: (entry.qty || 0) + ing.qtyConsumed,
           expiryDate: entry.expiryDate
         } : null
-      });
-    }
+      };
+    });
 
     res.json({
       batchNo: batch.batchNo,
@@ -2767,29 +2873,28 @@ router.get('/:id/bmr-report', authorize('manufacturing:view'), async (req, res) 
     const PharmacopoeiaEntry = require('../../models/PharmacopoeiaEntry');
 
     const settings = await SystemSettings.findOne().lean() || {};
-    const [lineClearance, retentionSamples, dispensingRecords, qualitySpecification, openQcDeviations] = await Promise.all([
+    const [lineClearance, retentionSamples, dispensingRecords, qualitySpecification, openQcDeviations, traceabilityReadData] = await Promise.all([
       LineClearance.find({ batchId: batch._id }).lean(),
       RetentionSample.find({ batchId: batch._id }).lean(),
       MaterialDispensing.find({ batchId: batch._id }).sort({ stageIndex: 1, dispensedAt: 1 }).lean(),
       batch.qcSpecificationId ? ProductQualitySpecification.findById(batch.qcSpecificationId).lean() : Promise.resolve(null),
-      DeviationCapa.find({ batchId: batch._id, deviationType: 'qc_failure', status: { $ne: 'closed' } }).lean()
+      DeviationCapa.find({ batchId: batch._id, deviationType: 'qc_failure', status: { $ne: 'closed' } }).lean(),
+      loadBmrTraceabilityReadData({
+        ingredients: batch.ingredientsConsumed || [],
+        RawMaterialEntry,
+        PharmacopoeiaEntry
+      })
     ]);
 
     const enrichedIngredients = [];
     const unverifiedIngredients = [];
     const missingPharmacopoeiaReferences = [];
     for (const ing of (batch.ingredientsConsumed || [])) {
-      const entry = ing.rawMaterialEntryId ? await RawMaterialEntry.findById(ing.rawMaterialEntryId).lean() : null;
+      const entry = traceabilityReadData.entriesById.get(String(ing.rawMaterialEntryId?._id || ing.rawMaterialEntryId || '')) || null;
       const rm = ing.rawMaterialId || {};
-      let pharmacopoeiaEntry = null;
-      if (rm.name) {
-        const escapedName = rm.name.trim().replace(/[.*+?^{}()|[\]\\]/g, '\\$&');
-        const escapedBot = (rm.botanicalName || '').trim().replace(/[.*+?^{}()|[\]\\]/g, '\\$&');
-        const searchConds = [{ ayurvedicName: new RegExp('^' + escapedName + '$', 'i') }];
-        if (escapedBot) searchConds.push({ botanicalName: new RegExp('^' + escapedBot + '$', 'i') });
-        pharmacopoeiaEntry = await PharmacopoeiaEntry.findOne({ $or: searchConds }).lean();
-      }
+      const pharmacopoeiaEntry = traceabilityReadData.pharmacopoeiaByMaterialId.get(String(rm._id || rm.name || ing.rawMaterialId || '')) || null;
       const referenceVerified = Boolean(pharmacopoeiaEntry && pharmacopoeiaEntry.verified === true);
+
       if (!pharmacopoeiaEntry) {
         missingPharmacopoeiaReferences.push({ rawMaterialId: rm._id || ing.rawMaterialId || null, name: rm.name || null });
       } else if (!referenceVerified) {
@@ -3190,7 +3295,7 @@ router.get('/analytics/yield-variance', authorize('manufacturing:view'), async (
 // ─── FEATURE 10: Packing Material Reconciliation & Schedule T Audit ───
 
 // POST /api/batch-productions/:id/label-reconciliation — Submit packaging reconciliation for independent verification.
-router.post('/:id/label-reconciliation', authorize('manufacturing:edit'), idempotency, async (req, res) => {
+router.post('/:id/label-reconciliation', authorize('manufacturing:edit'), idempotency, validate(bpSchemas.labelReconciliation), async (req, res) => {
   try {
     const { items } = req.body;
     const batch = await BatchProduction.findById(req.params.id);
@@ -3270,7 +3375,7 @@ router.post('/:id/label-reconciliation', authorize('manufacturing:edit'), idempo
 });
 
 // PATCH /api/batch-productions/:id/label-reconciliation/:itemId/verify — Independent verification of packaging reconciliation.
-router.patch('/:id/label-reconciliation/:itemId/verify', authorize('manufacturing:complete'), idempotency, async (req, res) => {
+router.patch('/:id/label-reconciliation/:itemId/verify', authorize('manufacturing:complete'), idempotency, validate(bpSchemas.labelVerify), async (req, res) => {
   try {
     const batch = await BatchProduction.findById(req.params.id);
     if (!batch) return res.status(404).json({ error: 'Batch production record not found' });
@@ -3414,7 +3519,7 @@ router.get('/job-work-summary', authorize('manufacturing:view'), async (req, res
 });
 
 // POST /api/batch-productions/:id/job-work/dispatch — Dispatch raw materials/bulk to job worker vendor
-router.post('/:id/job-work/dispatch', authorize('manufacturing:edit'), idempotency, async (req, res) => {
+router.post('/:id/job-work/dispatch', authorize('manufacturing:edit'), idempotency, validate(bpSchemas.jobWorkDispatch), async (req, res) => {
   try {
     const { jobWorkerId, jobWorkerName, expectedYieldQty, jobWorkCharges } = req.body || {};
     if (!/^[a-f0-9]{24}$/i.test(String(req.params.id || ''))) {
@@ -3479,7 +3584,7 @@ router.post('/:id/job-work/dispatch', authorize('manufacturing:edit'), idempoten
 });
 
 // POST /api/batch-productions/:id/job-work/receive — Record cumulative received bulk/finished goods & conversion loss
-router.post('/:id/job-work/receive', authorize('manufacturing:edit'), idempotency, async (req, res) => {
+router.post('/:id/job-work/receive', authorize('manufacturing:edit'), idempotency, validate(bpSchemas.jobWorkReceive), async (req, res) => {
   try {
     const { receivedYieldQty, jobWorkerCertificateRef, coaDocumentRef, status } = req.body || {};
     if (!/^[a-f0-9]{24}$/i.test(String(req.params.id || ''))) {
@@ -3543,7 +3648,7 @@ router.post('/:id/job-work/receive', authorize('manufacturing:edit'), idempotenc
 });
 
 // ─── Controlled two-person electronic signature for critical BMR stages ───
-router.post('/:id/stages/:stageIndex/dual-esign', authorize('manufacturing:edit'), idempotency, async (req, res) => {
+router.post('/:id/stages/:stageIndex/dual-esign', authorize('manufacturing:edit'), idempotency, validate(bpSchemas.dualEsign), async (req, res) => {
   try {
     const crypto = require('crypto');
     const AuditLog = require('../../models/AuditLog');
@@ -3631,7 +3736,7 @@ router.post('/:id/stages/:stageIndex/dual-esign', authorize('manufacturing:edit'
 
 
  // Permanently revoke an issued public batch QR after a controlled QA decision.
-router.patch('/:id/batch-qr/revoke', authorize('manufacturing:release'), idempotency, async (req, res) => {
+router.patch('/:id/batch-qr/revoke', authorize('manufacturing:release'), idempotency, validate(bpSchemas.qrRevoke), async (req, res) => {
   try {
     const reason = String(req.body?.reason || '').trim();
     if (reason.length < 10 || reason.length > 500) return res.status(400).json({ error: 'A revocation reason of 10–500 characters is required', code: 'BATCH_QR_REVOCATION_REASON_REQUIRED' });
@@ -3646,7 +3751,7 @@ router.patch('/:id/batch-qr/revoke', authorize('manufacturing:release'), idempot
     req.io?.emit('mfg_batch_qr_revoked', { batchNo: updated.batchNo, revokedAt });
     return res.json({ success: true, batchNo: updated.batchNo, revokedAt });
   } catch (err) {
-    return res.status(500).json({ error: 'Unable to revoke batch QR', code: 'BATCH_QR_REVOCATION_FAILED' });
+    return sendInternalError(err, req, res, { message: 'Unable to revoke batch QR', code: 'BATCH_QR_REVOCATION_FAILED' });
   }
 });
 

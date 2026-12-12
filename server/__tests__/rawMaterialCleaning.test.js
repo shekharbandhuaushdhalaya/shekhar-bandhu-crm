@@ -33,7 +33,7 @@ describe('raw-material cleaning quantity controls', () => {
     const end = route.indexOf("router.delete('/entries/:id'", start);
     const handler = route.slice(start, end);
     expect(handler).toContain('withTransaction(async session');
-    expect(handler).toContain("RawMaterialEntry.findById(req.params.id).session(session)");
+    expect(handler).toContain('RawMaterialEntry.findById(req.params.id).session(session)');
     expect(handler).toContain("type: 'ADJUSTMENT'");
     expect(handler).toContain('qty: -adjustment.loss');
     expect(handler).toContain('RawMaterialLedger.create');

@@ -67,7 +67,13 @@ test('business pages are grouped into focused workspaces while Manufacturing kee
   assert.equal(groupFor('/sales-workspace'), 'sales');
   assert.equal(groupFor('/orders'), 'sales');
   assert.equal(groupFor('/contacts'), 'sales');
-  assert.equal(groupFor('/mr-my-day'), 'sales');
+  assert.equal(groupFor('/mr-my-day'), 'field');
+  assert.equal(groupFor('/doctors'), 'field');
+  assert.equal(groupFor('/medicalreps'), 'field');
+  assert.equal(groupFor('/campaigns'), 'field');
+  assert.equal(groupFor('/queries'), 'field');
+  // Sell stays transactional; field work lives in its own workspace.
+  assert.ok(NAVIGATION_GROUPS.find(group => group.key === 'sales').routePaths.length <= 12);
   assert.equal(groupFor('/inventories'), 'inventory');
   assert.equal(groupFor('/inventory-reconciliation'), 'inventory');
   assert.equal(groupFor('/parties/vendors'), 'purchasing');

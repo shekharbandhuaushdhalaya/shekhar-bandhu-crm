@@ -402,7 +402,7 @@ describe('Task 2: Quarantine / QC Enforcement for Production & MRP', () => {
           return {
             sort: jest.fn().mockReturnValue({
               lean: jest.fn().mockResolvedValue([
-                { _id: 'entry_approved', qty: 5, reservedQty: 0, qcStatus: 'approved' }
+                { _id: 'entry_approved', rawMaterialId: 'rm_101', qty: 5, reservedQty: 0, qcStatus: 'approved' }
               ])
             })
           };

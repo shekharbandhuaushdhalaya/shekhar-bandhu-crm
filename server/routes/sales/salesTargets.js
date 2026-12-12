@@ -79,7 +79,7 @@ router.get('/commission', authorize('report:view'), async (req, res) => {
       agents
     });
   } catch (_err) {
-    res.status(500).json({ error: 'Commission report is temporarily unavailable' });
+    sendInternalError(_err, req, res, { message: 'Commission report is temporarily unavailable' });
   }
 });
 

@@ -1,5 +1,17 @@
 const express = require('express');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const mongoose = require('mongoose');
+const transferSchemas = {
+  create: z.object({
+    fromWarehouseId: z.string().optional(),
+    toWarehouseId: z.string().optional(),
+    items: z.array(z.unknown()).optional(),
+    notes: z.string().optional(),
+  }).passthrough(),
+  reject: z.object({}).passthrough(),
+};
+
 const router = express.Router();
 const StockTransfer = require('../../models/StockTransfer');
 const Warehouse = require('../../models/Warehouse');
@@ -31,7 +43,7 @@ router.get('/', authorize('inventory:view'), async (req, res) => {
 });
 
 // POST /api/inventory/transfers — Create a transfer request
-router.post('/', authorize('inventory:create'), idempotency, async (req, res) => {
+router.post('/', authorize('inventory:create'), idempotency, validate(transferSchemas.create), async (req, res) => {
   try {
     const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {};
     const { fromWarehouseId, toWarehouseId, items, notes } = body;
@@ -129,7 +141,7 @@ router.patch('/:id/approve', authorize('inventory:edit'), idempotency, async (re
 });
 
 // PATCH /api/inventory/transfers/:id/reject — Reject transfer request
-router.patch('/:id/reject', authorize('inventory:edit'), idempotency, async (req, res) => {
+router.patch('/:id/reject', authorize('inventory:edit'), idempotency, validate(transferSchemas.reject), async (req, res) => {
   try {
     const rejectionReason = getStockTransferRejectionReason(req.body);
     const transfer = await StockTransfer.findById(req.params.id);

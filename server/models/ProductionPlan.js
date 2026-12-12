@@ -23,7 +23,7 @@ const plannedBatchSchema = new mongoose.Schema({
 }, { _id: false });
 
 const productionPlanSchema = new mongoose.Schema({
-  planNo: { type: String, required: true, unique: true, trim: true },
+  planNo: { type: String, required: true, trim: true },
   title: { type: String, required: true, trim: true },
   manufacturingUnitId: { type: mongoose.Schema.Types.ObjectId, ref: 'Warehouse', required: true },
   manufacturingUnitName: { type: String, required: true, trim: true },
@@ -53,5 +53,6 @@ const productionPlanSchema = new mongoose.Schema({
 
 productionPlanSchema.index({ planNo: 1, startDate: 1, manufacturingUnitId: 1 });
 
+productionPlanSchema.index({ planNo: 1 }, { unique: true });
 productionPlanSchema.plugin(tenantPlugin);
 module.exports = mongoose.model('ProductionPlan', productionPlanSchema);

@@ -1,3 +1,5 @@
+import type { Permission } from './permissionKeys';
+
 /**
  * Global search: which sources a user may query and where each result type navigates.
  * Pure and framework-free so access rules and deep links can be tested directly.
@@ -9,7 +11,7 @@ export type SearchSource =
   | 'customers' | 'vendors' | 'products' | 'salesInvoices' | 'purchaseInvoices' | 'payments'
   | 'medicalReps' | 'batches' | 'goodsReceivedNotes' | 'dispatches' | 'salesReturns' | 'auditLogs' | 'purchaseOrders';
 
-export const SEARCH_SOURCE_PERMISSIONS: Record<SearchSource, string> = {
+export const SEARCH_SOURCE_PERMISSIONS: Record<SearchSource, Permission> = {
   customers: 'customer:view',
   vendors: 'vendor:view',
   products: 'product:view',

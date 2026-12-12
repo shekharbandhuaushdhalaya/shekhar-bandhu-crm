@@ -10,6 +10,7 @@ const MrExpense = require('../../models/MrExpense');
 const SupplierReturn = require('../../models/SupplierReturn');
 
 const { buildApprovalQueue, sourceTypes } = require('../../services/approvalQueueService');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const router = express.Router();
 const QUEUE_PERMISSIONS = {
@@ -70,7 +71,7 @@ router.get('/approval-summary', async (req, res) => {
     await Promise.all(jobs);
     return res.json({ counts, generatedAt: new Date().toISOString(), partial: false });
   } catch (error) {
-    return res.status(500).json({ error: 'Unable to load approval queue summary' });
+    return sendInternalError(error, req, res, { message: 'Unable to load approval queue summary' });
   }
 });
 
@@ -88,8 +89,8 @@ router.get('/approvals', async (req, res) => {
     const userId = req.user?.id || req.user?._id;
     const queue = await buildApprovalQueue({ canSee, userId, type, limit: req.query.limit });
     return res.json(queue);
-  } catch {
-    return res.status(500).json({ error: 'Unable to load approval queue' });
+  } catch (error) {
+    return sendInternalError(error, req, res, { message: 'Unable to load approval queue' });
   }
 });
 

@@ -201,7 +201,7 @@ app.use(helmet({
 // requests are handled above and do not consume the API request budget.
 app.use(rateLimit({
   windowMs: 60 * 1000,
-  limit: 100,
+  limit: config.apiRateLimitPerMinute,
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'Too many requests, please try again later.' },

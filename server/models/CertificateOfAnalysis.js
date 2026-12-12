@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 const tenantPlugin = require('../utils/tenantPlugin');
 
 const certificateOfAnalysisSchema = new mongoose.Schema({
-  coaNumber: { type: String, required: true, unique: true },
+  coaNumber: { type: String, required: true },
   documentType: { type: String, default: 'INTERNAL_QC_RESULT_DRAFT' },
   officialCertificate: { type: Boolean, default: false },
   batchNo: { type: String, required: true, index: true },
@@ -82,5 +82,6 @@ const certificateOfAnalysisSchema = new mongoose.Schema({
   qaReviewedByName: { type: String, default: '' }
 }, { timestamps: true });
 
+certificateOfAnalysisSchema.index({ coaNumber: 1 }, { unique: true });
 certificateOfAnalysisSchema.plugin(tenantPlugin);
 module.exports = mongoose.model('CertificateOfAnalysis', certificateOfAnalysisSchema);

@@ -14,7 +14,7 @@ const poItemSchema = new mongoose.Schema({
 }, { _id: false });
 
 const purchaseOrderSchema = new mongoose.Schema({
-  poNo: { type: String, required: true, unique: true, trim: true },
+  poNo: { type: String, required: true, trim: true },
   vendorId: { type: mongoose.Schema.Types.ObjectId, ref: 'Vendor', required: true },
   sourceRequisitionId: { type: mongoose.Schema.Types.ObjectId, ref: 'PurchaseRequisition', default: null, index: true },
   sourceQuotationId: { type: mongoose.Schema.Types.ObjectId, ref: 'SupplierQuotation', default: null, index: true },
@@ -41,5 +41,6 @@ const purchaseOrderSchema = new mongoose.Schema({
 
 purchaseOrderSchema.index({ poNo: 'text', vendorName: 'text', status: 'text' });
 
+purchaseOrderSchema.index({ poNo: 1 }, { unique: true });
 purchaseOrderSchema.plugin(tenantPlugin);
 module.exports = mongoose.model('PurchaseOrder', purchaseOrderSchema);

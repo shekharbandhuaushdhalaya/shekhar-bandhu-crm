@@ -1,4 +1,6 @@
 const express = require('express');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const Product = require('../../models/Product');
 const RawMaterial = require('../../models/RawMaterial');
 const RawMaterialEntry = require('../../models/RawMaterialEntry');
@@ -10,6 +12,12 @@ const idempotency = require('../../middleware/idempotency');
 const { computeDemandForecast } = require('./demandForecasting');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { sendInternalError } = require('../../utils/sendInternalError');
+
+const mrpSchemas = {
+  createPlans: z.object({
+    productIds: z.array(z.string()).optional(),
+  }).passthrough(),
+};
 
 const router = express.Router();
 
@@ -72,8 +80,25 @@ router.get('/', authorize('report:view'), async (req, res) => {
       }
     }
 
-    // Fetch all RawMaterials to include those with stock below minReorder
+    // Fetch all RawMaterials to include those with stock below minReorder.
+    // Load their approved lots in one tenant-scoped query instead of issuing one
+    // RawMaterialEntry.find() per material (an N+1 read pattern).
     const allRawMaterials = await RawMaterial.find({}).lean();
+    const entriesByRawMaterial = new Map();
+    if (allRawMaterials.length > 0) {
+      const rawMaterialIds = allRawMaterials.map(rm => rm._id);
+      const approvedEntries = await RawMaterialEntry.find({
+        rawMaterialId: { $in: rawMaterialIds },
+        qcStatus: 'approved'
+      }).sort({ createdAt: -1 }).lean();
+
+      for (const entry of approvedEntries) {
+        const entryRawMaterialId = entry.rawMaterialId ? entry.rawMaterialId.toString() : '';
+        if (!entriesByRawMaterial.has(entryRawMaterialId)) entriesByRawMaterial.set(entryRawMaterialId, []);
+        entriesByRawMaterial.get(entryRawMaterialId).push(entry);
+      }
+    }
+
     const now = new Date();
     const suggestions = [];
 
@@ -83,11 +108,9 @@ router.get('/', authorize('report:view'), async (req, res) => {
       const requiredForProduction = reqData ? Number(reqData.requiredForProduction.toFixed(4)) : 0;
       const minReorderThreshold = rm.minReorder || 0;
 
-      // Calculate current net available stock from non-expired & approved lots
-      const entries = await RawMaterialEntry.find({ rawMaterialId: rm._id, qcStatus: 'approved' })
-        .sort({ createdAt: -1 })
-        .lean();
-
+      // Entries are grouped from a single descending-createdAt query, preserving
+      // the prior per-material lot order and preferred-vendor selection.
+      const entries = entriesByRawMaterial.get(rmId) || [];
       let currentAvailableStock = 0;
       let preferredVendor = { vendorId: null, vendorName: '' };
 
@@ -145,7 +168,7 @@ router.get('/', authorize('report:view'), async (req, res) => {
 });
 
 // POST /api/analytics/material-requirements-plan/create-production-plans — Create draft production plans for shortfall products
-router.post('/create-production-plans', authorize('manufacturing:create'), idempotency, async (req, res) => {
+router.post('/create-production-plans', authorize('manufacturing:create'), idempotency, validate(mrpSchemas.createPlans), async (req, res) => {
   try {
     const { productIds } = req.body;
     const forecasts = await computeDemandForecast();

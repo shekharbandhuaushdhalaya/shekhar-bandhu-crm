@@ -1,4 +1,11 @@
 const express = require('express');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
+const numeric = z.union([z.number(), z.string()]);
+const analyticsSchemas = {
+  ask: z.object({ prompt: z.string().optional() }).passthrough().default({}),
+};
+
 const router = express.Router();
 const { authorize, getRolePermissions } = require('../../middleware/authorize');
 const { METRIC_DICTIONARY_VERSION, METRIC_DEFINITIONS } = require('../../services/metricDictionary');
@@ -156,7 +163,7 @@ router.get('/query', authorize('analytics:query'), async (req, res) => {
     });
   } catch (error) {
     console.error('AI Analytics Error:', error);
-    res.status(500).json({ error: 'Failed to process AI analytics query' });
+    sendInternalError(error, req, res, { message: 'Failed to process AI analytics query' });
   }
 });
 
@@ -177,7 +184,7 @@ async function checkUserPermission(user, permName) {
 }
 
 // POST /api/analytics/ask — Query Business AI with strict RBAC permission enforcement
-router.post('/ask', authenticateToken, authorize('analytics:query'), async (req, res) => {
+router.post('/ask', authenticateToken, authorize('analytics:query'), validate(analyticsSchemas.ask), async (req, res) => {
   try {
     const prompt = req.body?.prompt;
     if (typeof prompt !== 'string' || !prompt.trim() || prompt.trim().length > 300) {
@@ -375,21 +382,30 @@ router.get('/manufacturing', authorize('manufacturing:view'), async (req, res) =
 
     // Batch counts, yield and timeline use the same start-date cohort.
     // Stock valuation defaults to current state; a requested historical date reads a stored daily snapshot.
-    const totalBatches = await BatchProduction.countDocuments(batchStartFilter);
-    const completedBatches = await BatchProduction.countDocuments({ ...batchStartFilter, status: 'completed' });
-    const rejectedBatches = await BatchProduction.countDocuments({ ...batchStartFilter, status: 'rejected' });
-    const inProgressBatches = await BatchProduction.countDocuments({ ...batchStartFilter, status: 'in_progress' });
-    const qcHoldBatches = await BatchProduction.countDocuments({ ...batchStartFilter, status: 'qc_hold' });
+    // The five status counts share a cohort but are independent database reads.
+    // Run them together rather than serializing five round trips.
+    const [
+      totalBatches,
+      completedBatches,
+      rejectedBatches,
+      inProgressBatches,
+      qcHoldBatches
+    ] = await Promise.all([
+      BatchProduction.countDocuments(batchStartFilter),
+      BatchProduction.countDocuments({ ...batchStartFilter, status: 'completed' }),
+      BatchProduction.countDocuments({ ...batchStartFilter, status: 'rejected' }),
+      BatchProduction.countDocuments({ ...batchStartFilter, status: 'in_progress' }),
+      BatchProduction.countDocuments({ ...batchStartFilter, status: 'qc_hold' })
+    ]);
 
-    // Always compute dynamically so inventory moves during the day are reflected
+    // Always compute dynamically so inventory moves during the day are reflected.
+    // Raw-material and finished-goods valuation have independent source collections.
     const todaySnapshotDate = new Date().toISOString().slice(0, 10);
-
-    // Calculate Raw Stock Valuation
-    const rawEntries = await RawMaterialEntry.find({ qty: { $gt: 0 } }).lean();
+    const [rawEntries, finEntries] = await Promise.all([
+      RawMaterialEntry.find({ qty: { $gt: 0 } }).lean(),
+      InventoryEntry.find({ qtyBoxes: { $gt: 0 } }).lean()
+    ]);
     const netRawMaterialValue = rawEntries.reduce((sum, e) => sum + ((e.qty || 0) * (e.purchaseRate || 0)), 0);
-
-    // Calculate Finished Goods Valuation
-    const finEntries = await InventoryEntry.find({ qtyBoxes: { $gt: 0 } }).lean();
     const netFinishedGoodsValue = finEntries.reduce((sum, e) => sum + ((e.qtyBoxes || 0) * (e.purchaseRate || 0)), 0);
 
     // Async cache snapshot for daily records (non-blocking)
@@ -721,19 +737,25 @@ router.get('/ai-insights', authorize('analytics:query'), async (req, res) => {
       ? null
       : (lastRevenue > 0 ? Math.round(((currentRevenue - lastRevenue) / lastRevenue) * 1000) / 10 : 0);
 
-    // Product schema defines minReorder, not minReorderLevel.
-    const lowStockProducts = canViewInventory ? await Product.find({
-      $expr: { $lte: ['$stockLevel', { $ifNull: ['$minReorder', 5] }] }
-    }).select('name sku stockLevel minReorder').lean() : [];
-    const lowStockCount = canViewInventory ? lowStockProducts.length : null;
-
-    // Compare each completed batch with the same product's other completed
-    // batches in the trailing 90 days; the batch is excluded from its baseline.
+    // Inventory, manufacturing and customer signals are independent after
+    // permission resolution and the shared reporting window is known. Start
+    // the three reads together rather than serialising their database latency.
     const ninetyDaysAgo = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000);
-    const recentBatches = canViewManufacturing ? await BatchProduction.find({
-      status: 'completed',
-      createdAt: { $gte: ninetyDaysAgo }
-    }).lean() : [];
+    const threeMonthsAgo = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 3, 1));
+    const [lowStockProducts, recentBatches, pastOrders] = await Promise.all([
+      canViewInventory ? Product.find({
+        $expr: { $lte: ['$stockLevel', { $ifNull: ['$minReorder', 5] }] }
+      }).select('name sku stockLevel minReorder').lean() : Promise.resolve([]),
+      canViewManufacturing ? BatchProduction.find({
+        status: 'completed',
+        createdAt: { $gte: ninetyDaysAgo }
+      }).lean() : Promise.resolve([]),
+      canViewCustomers ? Order.find({
+        createdAt: { $gte: threeMonthsAgo, $lt: currentPeriodEnd },
+        status: { $nin: ['cancelled', 'Cancelled'] }
+      }).lean() : Promise.resolve([])
+    ]);
+    const lowStockCount = canViewInventory ? lowStockProducts.length : null;
     const productYields = new Map();
     recentBatches.forEach(batch => {
       if (!batch.productId) return;
@@ -776,11 +798,6 @@ router.get('/ai-insights', authorize('analytics:query'), async (req, res) => {
 
     // Use the last three completed UTC calendar months plus current month-to-date;
     // compare customer activity by stable customer ID when available.
-    const threeMonthsAgo = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 3, 1));
-    const pastOrders = canViewCustomers ? await Order.find({
-      createdAt: { $gte: threeMonthsAgo, $lt: currentPeriodEnd },
-      status: { $nin: ['cancelled', 'Cancelled'] }
-    }).lean() : [];
     const custOrdersMonthMap = {};
     pastOrders.forEach(order => {
       const key = order.customerId

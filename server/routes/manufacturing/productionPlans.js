@@ -1,4 +1,6 @@
 const express = require('express');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const mongoose = require('mongoose');
 const ProductionPlan = require('../../models/ProductionPlan');
 const BatchProduction = require('../../models/BatchProduction');
@@ -10,9 +12,26 @@ const RawMaterial = require('../../models/RawMaterial');
 const Product = require('../../models/Product');
 const { calculateFormulationOutput, calculateBatchIngredientRequirement } = require('../../utils/productionFormula');
 const { getPlannedBatchIngredientRequirements, sortStockLotsFEFO } = require('../../services/productionPlanReservationService');
+const { loadProductionPlanReadData } = require('../../services/productionPlanReadService');
+const { loadProductionPlanApprovalReadData } = require('../../services/productionPlanApprovalReadService');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
+
+const planSchemas = {
+  create: z.object({
+    title: z.string().optional(),
+    manufacturingUnitId: z.string().optional(),
+    manufacturingUnitName: z.string().optional(),
+    startDate: z.union([z.string(), z.number()]).optional(),
+    endDate: z.union([z.string(), z.number()]).optional(),
+    plannedBatches: z.array(z.unknown()).optional(),
+    notes: z.string().optional(),
+  }).passthrough(),
+  status: z.object({
+    status: z.string().optional(),
+  }).passthrough().default({}),
+};
 
 const router = express.Router();
 
@@ -62,7 +81,7 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
 });
 
 // POST /api/production-plans — Create new production plan & run aggregate raw material sufficiency check
-router.post('/', authorize('manufacturing:create'), idempotency, async (req, res) => {
+router.post('/', authorize('manufacturing:create'), idempotency, validate(planSchemas.create), async (req, res) => {
   try {
     const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {};
     const { title, manufacturingUnitId, manufacturingUnitName, startDate, endDate, plannedBatches, notes } = body;
@@ -116,15 +135,22 @@ router.post('/', authorize('manufacturing:create'), idempotency, async (req, res
     const planNo = await generateAtomicDocumentNumber(`productionPlan_${fy}`, `PLN/${fy}/`, 5);
     const manufacturingWarehouse = await resolveManufacturingWarehouse(manufacturingUnitId);
 
-    // Aggregate total raw material requirements across all planned batches
+    // Resolve all read-only recipe, product, material and stock data in bounded bulk queries.
+    // This preserves the existing per-product recipe preference and stock eligibility filters.
+    const productIds = [...new Set(plannedBatches.map(batch => String(batch.productId).toLowerCase()))];
+    const readData = await loadProductionPlanReadData({
+      productIds,
+      warehouseId: manufacturingWarehouse._id,
+      models: { BillOfMaterials, Product, RawMaterial, RawMaterialEntry }
+    });
+
+    // Aggregate total raw material requirements across all planned batches.
     const rawMaterialNeeds = new Map(); // rawMaterialId -> totalNeeded
     const pinnedBatches = [];
 
     for (const pb of plannedBatches) {
-      const productId = new mongoose.Types.ObjectId(pb.productId);
-      const bom = await BillOfMaterials.findOne({ productId, isActive: true })
-        .sort({ isDefault: -1, updatedAt: -1 })
-        .lean();
+      const productId = String(pb.productId).toLowerCase();
+      const bom = readData.bomByProductId.get(productId);
       if (!bom) {
         return res.status(400).json({ error: `No active recipe found for planned product ${pb.productName || pb.productId}` });
       }
@@ -133,7 +159,7 @@ router.post('/', authorize('manufacturing:create'), idempotency, async (req, res
       }
       const basis = Number(bom.formulationBasis) || 100;
       if (!Number.isFinite(basis) || basis <= 0) return res.status(400).json({ error: 'Active recipe has an invalid formulation basis' });
-      const product = await Product.findById(productId).lean();
+      const product = readData.productsById.get(productId);
       if (!product) return res.status(400).json({ error: `Planned product was not found: ${pb.productName || pb.productId}` });
       let formulationOutput;
       try {
@@ -155,11 +181,11 @@ router.post('/', authorize('manufacturing:create'), idempotency, async (req, res
         if (!Number.isFinite(requiredPerYield) || requiredPerYield < 0) {
           return res.status(400).json({ error: `Active recipe for ${pb.productName || pb.productId} has an invalid ingredient quantity` });
         }
-        const material = await RawMaterial.findById(rmId).lean();
+        const material = readData.materialsById.get(rmId);
         if (!material) return res.status(400).json({ error: `Active recipe references a missing raw material: ${rmId}` });
         const isPackaging = ing.itemType === 'packaging' || Boolean(ing.isPrintedMaterial) ||
-          material?.materialType === 'packaging' || material?.category === 'Packaging' ||
-          material?.category === 'Packaging Material';
+          material.materialType === 'packaging' || material.category === 'Packaging' ||
+          material.category === 'Packaging Material';
         snapshotIngredients.push({
           rawMaterialId: ing.rawMaterialId,
           qtyRequired: requiredPerYield,
@@ -197,22 +223,13 @@ router.post('/', authorize('manufacturing:create'), idempotency, async (req, res
       });
     }
 
-    // Check available stock in target warehouse/unit for approved raw materials
+    // Aggregate eligible lot balances once, then compare each material's requirement.
     let shortageDetected = false;
     const shortageDetails = [];
-
     for (const [rmId, requiredQty] of rawMaterialNeeds.entries()) {
-      const rm = await RawMaterial.findById(rmId).lean();
-      const rmName = rm ? rm.name : 'Raw Material';
-
-      const entries = await RawMaterialEntry.find({
-        warehouseId: manufacturingWarehouse._id,
-        rawMaterialId: rmId,
-        qcStatus: 'approved',
-        expiryDate: { $gt: new Date() }
-      }).lean();
-
-      const availableQty = entries.reduce((acc, e) => acc + Math.max(0, Number(e.qty || 0) - Number(e.reservedQty || 0)), 0);
+      const material = readData.materialsById.get(rmId);
+      const rmName = material ? material.name : 'Raw Material';
+      const availableQty = readData.availableQtyByMaterialId.get(rmId) || 0;
       if (availableQty < requiredQty) {
         shortageDetected = true;
         shortageDetails.push({
@@ -247,7 +264,7 @@ router.post('/', authorize('manufacturing:create'), idempotency, async (req, res
 });
 
 // PATCH /api/production-plans/:id/status — Update plan status with atomic material reservation
-router.patch('/:id/status', authorize('manufacturing:edit'), idempotency, async (req, res) => {
+router.patch('/:id/status', authorize('manufacturing:edit'), idempotency, validate(planSchemas.status), async (req, res) => {
   const { withTransaction } = require('../../utils/withTransaction');
   try {
     const { status } = req.body;
@@ -308,15 +325,21 @@ router.patch('/:id/status', authorize('manufacturing:edit'), idempotency, async 
 
         const reservations = [];
         const shortages = [];
+        // Approval is read-heavy: load every required material and eligible lot once,
+        // then retain FEFO allocation per material. Reservation writes stay sequential
+        // and conditional inside this transaction.
+        const approvalReadData = await loadProductionPlanApprovalReadData({
+          rawMaterialIds: [...needs.keys()],
+          warehouseId: warehouse._id,
+          models: { RawMaterial, RawMaterialEntry },
+          session,
+          now: new Date()
+        });
         for (const [rawMaterialId, requiredQty] of needs) {
-          const material = await RawMaterial.findById(rawMaterialId).select('name').session(session).lean();
+          const material = approvalReadData.materialsById.get(rawMaterialId);
           let remaining = requiredQty;
-          const entries = await RawMaterialEntry.find({
-            warehouseId: warehouse._id, rawMaterialId, qcStatus: 'approved',
-            expiryDate: { $gt: new Date() }
-          }).session(session).lean();
-          // FEFO: only known, unexpired lots are eligible; select the earliest expiry first.
-          entries.splice(0, entries.length, ...sortStockLotsFEFO(entries));
+          const entries = approvalReadData.entriesByMaterialId.get(rawMaterialId) || [];
+          // Lots are pre-sorted FEFO by the read service; only known, unexpired stock is eligible.
           for (const entry of entries) {
             if (remaining <= 1e-9) break;
             const available = Math.max(0, Number(entry.qty || 0) - Number(entry.reservedQty || 0));

@@ -72,11 +72,12 @@ describe('market-release calibration transaction guard', () => {
     const path = require('path');
     const route = fs.readFileSync(path.join(__dirname, '../routes/manufacturing/batchProductions.js'), 'utf8');
     const releaseStart = route.indexOf("router.patch('/:id/release'");
-    const releaseEnd = route.indexOf("// PATCH /api/batch-productions/:id/correct", releaseStart);
+    const releaseEnd = route.indexOf('// PATCH /api/batch-productions/:id/correct', releaseStart);
     const releaseHandler = route.slice(releaseStart, releaseEnd);
 
     expect(releaseStart).toBeGreaterThanOrEqual(0);
-    expect(releaseHandler).toContain('Equipment.findById(stage.equipmentId).session(session).lean()');
+    expect(releaseHandler).toContain('loadEquipmentCalibrationById(');
+    expect(releaseHandler).toContain('equipmentByIdInTransaction.get(String(stage.equipmentId))');
     expect(releaseHandler).toContain('hasCurrentVerifiedCalibration(equipment, releasedAt)');
     expect(releaseHandler).toContain("code: 'EQUIPMENT_CALIBRATION_STALE'");
     expect(releaseHandler).toContain("'BATCH_RELEASE_EVIDENCE_STALE'].includes(err.code)");

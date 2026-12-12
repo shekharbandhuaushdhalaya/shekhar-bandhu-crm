@@ -1,4 +1,6 @@
 const express = require('express');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const rateLimit = require('express-rate-limit');
 const crypto = require('crypto');
 const WebhookEvent = require('../../models/WebhookEvent');
@@ -7,6 +9,15 @@ const { publicTenant } = require('../../middleware/publicTenant');
 const { runWithTenant } = require('../../utils/tenantContext');
 const { recomputeOrderLogisticsFromChallan } = require('../../services/dispatchService');
 const { sendInternalError } = require('../../utils/sendInternalError');
+
+const courierSchemas = {
+  webhook: z.object({
+    trackingId: z.string().optional(),
+    status: z.string().optional(),
+    courierName: z.string().optional(),
+    trackingUrl: z.string().optional(),
+  }).passthrough(),
+};
 
 const router = express.Router();
 const allowedStatuses = new Set(['pending','dispatched','in_transit','out_for_delivery','delivered','returned']);
@@ -41,7 +52,7 @@ router.get('/track/:trackingId', publicTrackingLimiter, publicTenant, async (req
 });
 
 // Carrier webhook: signed globally, then bound to the tenant that owns the tracking record.
-router.post('/webhook', async (req, res) => {
+router.post('/webhook', validate(courierSchemas.webhook), async (req, res) => {
   const raw = req.rawBody || Buffer.from(JSON.stringify(req.body || {}));
   try {
     const secret = process.env.COURIER_WEBHOOK_SECRET;

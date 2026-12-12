@@ -12,25 +12,23 @@ module.exports = function tenantPlugin(schema) {
   }
 
   // Convert business uniqueness to per-firm uniqueness before model compilation.
+  // Models must declare uniqueness with schema.index(); inline `unique: true` path
+  // options synthesise an index that removeIndex() cannot retire.
   for (const [fields, options] of [...schema.indexes()]) {
     if (!options?.unique || Object.prototype.hasOwnProperty.call(fields, 'firmId')) continue;
-    // Inline `unique: true` declarations are synthesised from the path, so removeIndex()
-    // cannot drop them; clearing the path metadata is the only way to retire the global index.
-    const keys = Object.keys(fields);
-    if (keys.length === 1) {
-      const path = schema.path(keys[0]);
-      if (path?._index?.unique) {
-        path._index = null;
-        path.options.unique = false;
-      }
-    }
     const nextFields = { firmId: 1, ...fields };
     const nextOptions = { ...options };
     delete nextOptions.name;
+    // MongoDB rejects an index that is both sparse and partial. A sparse unique index
+    // only indexes documents that carry the field, so that behaviour is preserved by
+    // requiring the field to exist inside the partial filter instead.
+    const sparseKeys = nextOptions.sparse ? Object.keys(fields) : [];
+    delete nextOptions.sparse;
     const existingPartial = nextOptions.partialFilterExpression;
-    nextOptions.partialFilterExpression = existingPartial
-      ? { $and: [existingPartial, { firmId: { $type: 'objectId' } }] }
-      : { firmId: { $type: 'objectId' } };
+    const filters = [{ firmId: { $type: 'objectId' } }];
+    if (existingPartial) filters.push(existingPartial);
+    sparseKeys.forEach(key => filters.push({ [key]: { $exists: true } }));
+    nextOptions.partialFilterExpression = filters.length === 1 ? filters[0] : { $and: filters };
     // removeIndex() takes the field spec in Mongoose 9, not the generated index name.
     schema.removeIndex(fields);
     schema.index(nextFields, nextOptions);
@@ -41,6 +39,28 @@ module.exports = function tenantPlugin(schema) {
     if (!firmId) return;
     const query = this.getQuery ? this.getQuery() : {};
     this.setQuery({ $and: [query, { firmId }] });
+    stampUpsertOwnership(this, firmId);
+  }
+
+  // MongoDB does not copy filter equality into an upserted document when the filter
+  // is wrapped in $and, so an upsert would otherwise insert a row with no owner and
+  // become invisible to every later tenant-scoped read (each call then upserts again).
+  function stampUpsertOwnership(query, firmId) {
+    const options = query.getOptions ? query.getOptions() : null;
+    if (!options || !options.upsert) return;
+    const update = query.getUpdate ? query.getUpdate() : null;
+    if (!update || typeof update !== 'object' || Array.isArray(update)) return;
+    const keys = Object.keys(update);
+    // Replacement documents are handled by findOneAndReplace/replaceOne, which take
+    // the ownership from the replacement body instead of an update operator.
+    if (!keys.length || keys.some(key => !key.startsWith('$'))) return;
+    const declaresOwnership = ['$set', '$setOnInsert'].some(operator => {
+      const payload = update[operator];
+      return payload && typeof payload === 'object' &&
+        Object.keys(payload).some(key => key === 'firmId' || key.startsWith('firmId.'));
+    });
+    if (declaresOwnership) return;
+    query.setUpdate({ ...update, $setOnInsert: { ...(update.$setOnInsert || {}), firmId } });
   }
 
   const hasFirmPath = key => typeof key === 'string' && (key === 'firmId' || key.startsWith('firmId.'));

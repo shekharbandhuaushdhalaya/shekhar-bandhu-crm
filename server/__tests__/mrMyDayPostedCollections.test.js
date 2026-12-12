@@ -15,6 +15,8 @@ const RolePermission = require('../models/RolePermission');
 const mrRouter = require('../routes/crm/mrFieldIntelligence');
 const { clearPermissionCache } = require('../middleware/authorize');
 
+const MR_ID = '64b000000000000000000001';
+
 function query(value) {
   return {
     sort() { return this; },
@@ -27,7 +29,7 @@ function query(value) {
 function createApp(canAccessCash = false) {
   const app = express();
   app.use((req, res, next) => {
-    req.user = { id: 'user-1', role: 'manager', firmId: 'firm-1', canAccessCash };
+    req.user = { id: '64b0000000000000000000aa', role: 'admin', firmId: 'firm-1', canAccessCash };
     next();
   });
   app.use('/api/mr-field-intelligence', mrRouter);
@@ -40,7 +42,7 @@ describe('MR My Day posted collection attribution', () => {
     jest.spyOn(RolePermission, 'getEffectivePermissions').mockResolvedValue({
       permissions: ['mr:view', 'payment:view'],
     });
-    jest.spyOn(MedicalRepresentative, 'findOne').mockReturnValue(query({ _id: 'mr-1', name: 'Field Representative' }));
+    jest.spyOn(MedicalRepresentative, 'findOne').mockReturnValue(query({ _id: MR_ID, name: 'Field Representative' }));
     jest.spyOn(MrAssignment, 'find').mockReturnValue(query([
       { entityType: 'doctor', entityId: 'doctor-1' },
       { entityType: 'chemist', entityId: 'customer-2' },
@@ -66,7 +68,7 @@ describe('MR My Day posted collection attribution', () => {
   it('attributes receipts only to assigned Customer records and excludes cash without cash access', async () => {
     const paymentFind = jest.spyOn(Payment, 'find').mockReturnValue(query([]));
 
-    const response = await request(createApp(false)).get('/api/mr-field-intelligence/mr-1/my-day');
+    const response = await request(createApp(false)).get(`/api/mr-field-intelligence/${MR_ID}/my-day`);
 
     expect(response.status).toBe(200);
     expect(paymentFind).toHaveBeenCalledWith(expect.objectContaining({
@@ -84,7 +86,7 @@ describe('MR My Day posted collection attribution', () => {
     RolePermission.getEffectivePermissions.mockResolvedValue({ permissions: ['mr:view'] });
     const paymentFind = jest.spyOn(Payment, 'find');
 
-    const response = await request(createApp(false)).get('/api/mr-field-intelligence/mr-1/my-day');
+    const response = await request(createApp(false)).get(`/api/mr-field-intelligence/${MR_ID}/my-day`);
 
     expect(response.status).toBe(200);
     expect(paymentFind).not.toHaveBeenCalled();

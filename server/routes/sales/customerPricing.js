@@ -1,4 +1,5 @@
 const express = require('express');
+const { z } = require('zod');
 const CustomerPricing = require('../../models/CustomerPricing');
 const Product = require('../../models/Product');
 const RawMaterial = require('../../models/RawMaterial');
@@ -8,6 +9,10 @@ const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const idempotency = require('../../middleware/idempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
+
+const pricingMatrixSchemas = {
+  tradeMatrix: z.object({}).passthrough(),
+};
 
 const router = express.Router();
 
@@ -96,7 +101,7 @@ router.get('/trade-matrix', authorize('pricing:view'), async (req, res) => {
 });
 
 // POST /api/customer-pricing/trade-matrix — Update trade category discount matrix
-router.post('/trade-matrix', authorize('pricing:edit'), idempotency, async (req, res) => {
+router.post('/trade-matrix', authorize('pricing:edit'), idempotency, validate(pricingMatrixSchemas.tradeMatrix), async (req, res) => {
   try {
     const SystemSettings = require('../../models/SystemSettings');
     const matrix = req.body;

@@ -1,4 +1,5 @@
 const express = require('express');
+const { z } = require('zod');
 const DeviationCapa = require('../../models/DeviationCapa');
 const BatchProduction = require('../../models/BatchProduction');
 const { authorize } = require('../../middleware/authorize');
@@ -7,6 +8,19 @@ const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { sendInternalError } = require('../../utils/sendInternalError');
+
+const deviationSchemas = {
+  signoff: z.object({
+    status: z.string().optional(),
+    rootCause: z.string().optional(),
+    correctiveAction: z.string().optional(),
+    preventiveAction: z.string().optional(),
+  }).passthrough().default({}),
+  verifyClosure: z.object({
+    effectivenessCheck: z.string().optional(),
+    effectivenessEvidenceRef: z.string().optional(),
+  }).passthrough().default({}),
+};
 
 const router = express.Router();
 
@@ -97,7 +111,7 @@ router.post('/', authorize('manufacturing:edit'), validate(schemas.deviationCapa
 });
 
 // PUT /api/manufacturing/deviations/:id/signoff — Resolve and Sign Off Deviation CAPA
-router.put('/:id/signoff', authorize('manufacturing:edit'), idempotency, async (req, res) => {
+router.put('/:id/signoff', authorize('manufacturing:edit'), idempotency, validate(deviationSchemas.signoff), async (req, res) => {
   try {
     const { status = 'resolved', rootCause, correctiveAction, preventiveAction } = req.body || {};
     const dev = await DeviationCapa.findById(req.params.id);
@@ -150,7 +164,7 @@ router.put('/:id/signoff', authorize('manufacturing:edit'), idempotency, async (
 });
 
 // PATCH /api/manufacturing/deviations/:id/verify-closure — independent CAPA effectiveness verification and closure.
-router.patch('/:id/verify-closure', authorize('manufacturing:edit'), idempotency, async (req, res) => {
+router.patch('/:id/verify-closure', authorize('manufacturing:edit'), idempotency, validate(deviationSchemas.verifyClosure), async (req, res) => {
   try {
     const { effectivenessCheck, effectivenessEvidenceRef } = req.body || {};
     const dev = await DeviationCapa.findById(req.params.id);

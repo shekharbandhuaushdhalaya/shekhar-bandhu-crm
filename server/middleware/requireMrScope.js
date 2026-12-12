@@ -53,6 +53,26 @@ function requireMrBodyScope(field = 'mrId') {
   };
 }
 
+// Scopes a route whose :mrId path segment names the representative, e.g.
+// GET /mr-field/:mrId/my-day. Field users see only their own record; managers
+// see their reporting line; admin and owner see the firm.
+function requireMrParamScope(paramName = 'mrId') {
+  return async function mrParamScope(req, res, next) {
+    try {
+      const id = req.params?.[paramName];
+      if (typeof id !== 'string' || !OBJECT_ID_PATTERN.test(id)) {
+        return res.status(400).json({ error: 'Invalid medical representative identifier' });
+      }
+      if (!(await verifyMrAccess(req, id, require('../models/MedicalRepresentative')))) {
+        return res.status(403).json({ error: 'Access denied' });
+      }
+      return next();
+    } catch (err) {
+      return next(err);
+    }
+  };
+}
+
 function requireMrRecordScope(Model, paramName, label = 'Record', mrIdPath = 'mrId') {
   if (!Model || typeof Model.findById !== 'function') throw new TypeError('A Mongoose model is required for MR record scope');
   return async function mrRecordScope(req, res, next) {
@@ -80,5 +100,6 @@ module.exports = {
   requireMrBodyScope,
   requireMrOrganizationScope,
   requireMrQueryScope,
-  requireMrRecordScope
+  requireMrRecordScope,
+  requireMrParamScope
 };

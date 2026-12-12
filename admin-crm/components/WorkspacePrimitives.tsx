@@ -5,7 +5,7 @@ import { Skeleton } from './Skeleton';
 export { WorkspaceButton } from './WorkspaceButton';
 export { WorkspaceTransition } from './WorkspaceTransition';
 import React, { ReactNode, useCallback, useRef, useState } from 'react';
-import { View, StyleSheet, ScrollView, ViewStyle, useWindowDimensions, StyleProp, TextStyle } from 'react-native';
+import { View, StyleSheet, ScrollView, ViewStyle, StyleProp, TextStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { LightColors, Radius, Spacing, withAlpha, Typography } from '../constants/theme';
@@ -109,6 +109,22 @@ export function WorkspaceTabs<T extends string>({ tabs, value, onChange, accessi
   );
 }
 
+export function FilterChip({ label, selected, onPress, accessibilityLabel }: { label: string; selected: boolean; onPress: () => void; accessibilityLabel?: string }) {
+  const styles = useStyles(createStyles);
+  return (
+    <TouchableOpacity
+      onPress={onPress}
+      activeOpacity={0.75}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityState={{ selected }}
+      style={[styles.chip, selected && styles.chipSelected]}
+    >
+      <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{label}</Text>
+    </TouchableOpacity>
+  );
+}
+
 export function MetricTile({ label, value, icon, tone = 'primary', helper, loading = false, onPress }: { loading?: boolean; label: string; value: string; icon?: keyof typeof Ionicons.glyphMap; tone?: 'primary'|'success'|'warning'|'info'|'purple'|'danger'; helper?: string; onPress?: () => void }) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
@@ -150,9 +166,17 @@ export function Panel({ title, subtitle, action, children, style }: { title?: st
   );
 }
 
-export function EmptyState({ icon = 'file-tray-outline', title, message, actionLabel, onAction }: { icon?: keyof typeof Ionicons.glyphMap; title: ReactNode; message?: ReactNode; actionLabel?: string; onAction?: () => void }) {
+export function EmptyState({ icon = 'file-tray-outline', title, message, actionLabel, onAction, compact = false }: { icon?: keyof typeof Ionicons.glyphMap; title: ReactNode; message?: ReactNode; actionLabel?: string; onAction?: () => void; compact?: boolean }) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
+  if (compact) {
+    return (
+      <View style={styles.emptyCompact}>
+        <Ionicons name={icon} size={16} color={colors.text.muted} />
+        <Text style={styles.emptyCompactText}>{title}</Text>
+      </View>
+    );
+  }
   return (
     <View style={styles.empty}>
       <View style={styles.emptyIcon}><Ionicons name={icon} size={22} color={colors.text.muted} /></View>
@@ -262,11 +286,17 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   metricIcon: { width: 26, height: 26, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center' },
   metricValue: { ...Typography.display, fontSize: 28, lineHeight: 34, letterSpacing: -0.8, color: colors.text.primary, fontVariant: ['tabular-nums'] },
   metricHelper: { ...Typography.caption, color: colors.text.muted, marginTop: 6, fontWeight: '500' },
+  chip: { minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.compact, borderRadius: Radius.sm, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border },
+  chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
+  chipText: { ...Typography.caption, color: colors.text.secondary, fontWeight: '600' },
+  chipTextSelected: { color: colors.onPrimary },
   panel: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: 20 },
   panelHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginBottom: Spacing.md },
   panelTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
   panelSubtitle: { ...Typography.caption, color: colors.text.secondary, marginTop: 2 },
   empty: { alignItems: 'center', justifyContent: 'center', paddingVertical: 36, paddingHorizontal: 20, minHeight: 180 },
+  emptyCompact: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.md, paddingHorizontal: Spacing.md },
+  emptyCompactText: { ...Typography.caption, color: colors.text.muted, flex: 1 },
   emptyIcon: { width: 38, height: 38, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg.secondary, marginBottom: 10 },
   emptyTitle: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, textAlign: 'center' },
   emptyMessage: { ...Typography.caption, color: colors.text.muted, textAlign: 'center', maxWidth: 360, marginTop: Spacing.xs },

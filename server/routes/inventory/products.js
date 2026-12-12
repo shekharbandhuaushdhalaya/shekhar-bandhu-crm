@@ -30,6 +30,20 @@ const { sendInternalError } = require('../../utils/sendInternalError');
 const ALLOWED_IMAGE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024, files: 1 }, fileFilter: (_req, file, cb) => cb(null, ALLOWED_IMAGE_MIME_TYPES.includes(file.mimetype)) });
 
+const productExtraSchemas = {
+  imageDelete: z.object({
+    imageUrl: z.string().optional(),
+  }).passthrough().default({}),
+  generateSpc: z.object({
+    stateCode: z.string().optional(),
+    licenceType: z.string().optional(),
+    licenceSerial: z.string().optional(),
+    systemOfMedicine: z.string().optional(),
+    productSerial: z.string().optional(),
+    approvalYear: z.string().optional(),
+  }).passthrough().default({}),
+};
+
 const router = express.Router();
 
 // GET /api/products — List products with optional search filter and optional pagination
@@ -350,7 +364,7 @@ router.post('/:id/image/append', authorize('product:edit'), upload.single('image
 });
 
 // POST /api/products/:id/image/delete — Remove a specific image URL from the product's image list
-router.post('/:id/image/delete', authorize('product:edit'), idempotency, async (req, res) => {
+router.post('/:id/image/delete', authorize('product:edit'), idempotency, validate(productExtraSchemas.imageDelete), async (req, res) => {
   try {
     const { imageUrl } = req.body;
     if (!imageUrl) return res.status(400).json({ error: 'imageUrl is required' });
@@ -401,7 +415,7 @@ router.patch('/:id/pricing', authorize('product:editPricing'), validate(z.object
 });
 
 // POST /api/products/:id/generate-spc — Generate Specific Product Code (SPC) per Schedule T (Rule 158B)
-router.post('/:id/generate-spc', authorize('product:edit'), idempotency, async (req, res) => {
+router.post('/:id/generate-spc', authorize('product:edit'), idempotency, validate(productExtraSchemas.generateSpc), async (req, res) => {
   try {
     const { stateCode, licenceType, licenceSerial, systemOfMedicine, productSerial, approvalYear } = req.body;
 

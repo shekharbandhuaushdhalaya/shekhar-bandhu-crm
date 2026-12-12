@@ -1,9 +1,19 @@
 const express = require('express');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const rateLimit = require('express-rate-limit');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const Customer = require('../../models/Customer');
 const config = require('../../src/config');
+const { sendInternalError } = require('../../utils/sendInternalError');
+
+const portalLoginSchemas = {
+  login: z.object({
+    email: z.string().optional(),
+    password: z.string().optional(),
+  }).passthrough(),
+};
 
 const router = express.Router();
 const portalLoginLimiter = rateLimit({
@@ -15,7 +25,7 @@ const portalLoginLimiter = rateLimit({
 });
 
 // POST /api/portal/auth/login — Customer B2B self-service portal login
-router.post('/login', portalLoginLimiter, async (req, res) => {
+router.post('/login', portalLoginLimiter, validate(portalLoginSchemas.login), async (req, res) => {
   try {
     const { email, password } = req.body;
 
@@ -54,7 +64,7 @@ router.post('/login', portalLoginLimiter, async (req, res) => {
       }
     });
   } catch (_) {
-    res.status(500).json({ error: 'Unable to complete portal login' });
+    sendInternalError(_, req, res, { message: 'Unable to complete portal login' });
   }
 });
 

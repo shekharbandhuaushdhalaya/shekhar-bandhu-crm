@@ -81,7 +81,7 @@ orderSchema.index(
   { unique: true, partialFilterExpression: { firmId: { $type: 'objectId' }, orderNo: { $type: 'string', $gt: '' } } }
 );
 orderSchema.index({ firmId: 1, customerId: 1, status: 1, createdAt: -1 });
-orderSchema.index({ firmId: 1, clientOrderRef: 1 }, { unique: true, sparse: true, partialFilterExpression: { clientOrderRef: { $type: 'string', $ne: '' } } });
+orderSchema.index({ firmId: 1, clientOrderRef: 1 }, { unique: true, partialFilterExpression: { clientOrderRef: { $type: 'string', $ne: '' } } });
 orderSchema.index({ firmId: 1, status: 1 });
 orderSchema.index({ firmId: 1, totalAmount: 1 });
 

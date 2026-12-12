@@ -1,12 +1,11 @@
 import { formatDate, formatMoneyAuto, formatNumber } from '../utils/format';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
-import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
-import { View, ScrollView, StyleSheet, RefreshControl, useWindowDimensions, Pressable, ActivityIndicator, DeviceEventEmitter } from 'react-native';
+import { lazy, Suspense, useEffect, useState, useCallback, useRef, useMemo } from 'react';
+import { View, ScrollView, RefreshControl, useWindowDimensions, Pressable, ActivityIndicator, DeviceEventEmitter } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, LightColors, Typography } from '../constants/theme';
-import { api, DashboardStats, Activity, Contact, Product, Invoice, Challan, ConsolidatedInventory, MrDashboardSummary, ExpiryAlert, Campaign } from '../utils/api';
+import { Spacing, Radius, Typography } from '../constants/theme';
+import { api, DashboardStats, Contact, Product, Invoice, Challan, ConsolidatedInventory, ExpiryAlert, Campaign } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { useAuth } from '../utils/auth';
 import { usePermission } from '../utils/permissions';
@@ -15,16 +14,15 @@ import type { DashboardDateRange } from '../utils/dashboardDateRanges';
 import { getFinalizedSalesCostEstimate } from '../utils/dashboardCostEstimate';
 import { getDashboardFinancialSummary } from '../utils/dashboardFinancialSummary';
 import { sumPartyBalances } from '../utils/dashboardFinancials';
-import { MetricTile, QuickActionGrid, Panel, EmptyState, WorkspaceTabs, WorkspaceLoading, WorkspaceTransition, WorkspaceButton } from './../components/WorkspacePrimitives';
+import { MetricTile, QuickActionGrid, Panel, WorkspaceTabs, WorkspaceTransition, WorkspaceButton, WorkspaceLoading } from './../components/WorkspacePrimitives';
 import { PageHeader as WorkspaceHeader } from './../components/PageHeader';
 import DashboardPulseMetric from './../components/dashboard/DashboardPulseMetric';
-import { PipelineChart, ActivityFeed, LowStockAlerts, ExpiryAlerts } from './../components/dashboard/DashboardOverviewWidgets';
-import { MonthlySalesWidget, RadialOverviewChart } from './../components/dashboard/DashboardFinancialWidgets';
-import FullMrAnalyticsTab from './dashboard/FullMrAnalyticsTab';
-import FullManufacturingAnalyticsTab from './dashboard/FullManufacturingAnalyticsTab';
-import DashboardMarketingAnalyticsTab from './dashboard/DashboardMarketingAnalyticsTab';
-import { PLATFORM_LABELS } from './dashboard/dashboardConstants';
-import { createStyles } from './dashboard/dashboardStyles';
+import { LowStockAlerts, ExpiryAlerts } from './../components/dashboard/DashboardOverviewWidgets';
+import { MonthlySalesWidget } from './../components/dashboard/DashboardFinancialWidgets';
+const FullMrAnalyticsTab = lazy(() => import('../features/dashboard/FullMrAnalyticsTab'));
+const FullManufacturingAnalyticsTab = lazy(() => import('../features/dashboard/FullManufacturingAnalyticsTab'));
+const DashboardMarketingAnalyticsTab = lazy(() => import('../features/dashboard/DashboardMarketingAnalyticsTab'));
+import { createStyles } from '../features/dashboard/dashboardStyles';
 
 function getItemTotalPieces(item: any): number {
   const qty = item.qty || 0;
@@ -41,7 +39,6 @@ export default function DashboardScreen() {
   const [mfgAnalytics, setMfgAnalytics] = useState<any>(null);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [stats, setStats] = useState<DashboardStats>({ totalPipeline: 0, closedWon: 0, activeLeadsCount: 0, pendingTasksCount: 0 });
-  const [activities, setActivities] = useState<Activity[]>([]);
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [recInvoice, setRecInvoice] = useState(0);
   const [payInvoice, setPayInvoice] = useState(0);
@@ -98,16 +95,14 @@ export default function DashboardScreen() {
     const requestId = ++dashboardLoadSequence.current;
     // 1. Phase 1: Fast Loading (Critical Path)
     try {
-      const [s, a, c, prods] = await Promise.all([
+      const [s, c, prods] = await Promise.all([
         canQueryAnalytics ? api.getStats() : Promise.resolve({ totalPipeline: 0, closedWon: 0, activeLeadsCount: 0, pendingTasksCount: 0 }),
-        canQueryAnalytics ? api.getActivities() : Promise.resolve([]),
         canViewContacts ? api.getContacts() : Promise.resolve([]),
         canViewProducts ? api.getProducts() : Promise.resolve([]),
       ]);
 
       if (requestId !== dashboardLoadSequence.current) return;
       setStats(s);
-      setActivities(a);
       setContacts(c);
       setProducts(prods);
       setHasLoadedInitialData(true);
@@ -362,9 +357,9 @@ export default function DashboardScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
       ><WorkspaceTransition value={activeTab}>
         {activeTab === 'overview' ? (
-          <View style={{ gap: 22, paddingBottom: 32 }}>
+          <View style={{ gap: Spacing.comfortable, paddingBottom: Spacing.wide }}>
             {!hasLoadedInitialData && !dashboardLoadError ? (
-              <View style={{ padding: 24, alignItems: 'center', gap: 10 }}>
+              <View style={{ padding: Spacing.loose, alignItems: 'center', gap: Spacing.snug }}>
                 <ActivityIndicator size="small" color={colors.primary} />
                 <Text style={{ ...Typography.bodySm, color: colors.text.muted }}>Loading dashboard data...</Text>
               </View>
@@ -409,7 +404,7 @@ export default function DashboardScreen() {
                     accessibilityRole="button"
                     accessibilityLabel={`${option.label} sales performance window`}
                     accessibilityState={{ selected: salesDateRange === option.id }}
-                    style={{ minHeight: 44, minWidth: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: Radius.sm, backgroundColor: salesDateRange === option.id ? colors.primary : colors.bg.card, borderWidth: 1, borderColor: salesDateRange === option.id ? colors.primary : colors.border }}
+                    style={{ minHeight: 44, minWidth: 44, justifyContent: 'center', paddingHorizontal: Spacing.compact, borderRadius: Radius.sm, backgroundColor: salesDateRange === option.id ? colors.primary : colors.bg.card, borderWidth: 1, borderColor: salesDateRange === option.id ? colors.primary : colors.border }}
                   >
                     <Text style={{ ...Typography.caption, color: salesDateRange === option.id ? colors.onPrimary : colors.text.secondary, fontWeight: '600' }}>{option.label}</Text>
                   </Pressable>
@@ -483,7 +478,7 @@ export default function DashboardScreen() {
                               accessibilityRole="button"
                               accessibilityLabel={`Show expiry alerts for the next ${days} days`}
                               accessibilityState={{ selected: expiryAlertDays === days }}
-                              style={{ minHeight: 44, minWidth: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: Radius.sm, borderWidth: 1, borderColor: expiryAlertDays === days ? colors.primary : colors.border, backgroundColor: expiryAlertDays === days ? colors.primary : colors.bg.card }}
+                              style={{ minHeight: 44, minWidth: 44, justifyContent: 'center', paddingHorizontal: Spacing.compact, borderRadius: Radius.sm, borderWidth: 1, borderColor: expiryAlertDays === days ? colors.primary : colors.border, backgroundColor: expiryAlertDays === days ? colors.primary : colors.bg.card }}
                             >
                               <Text style={{ ...Typography.caption, color: expiryAlertDays === days ? colors.onPrimary : colors.text.secondary }}>{days} days</Text>
                             </TouchableOpacity>
@@ -497,32 +492,36 @@ export default function DashboardScreen() {
               ) : null}
             </View>
           </View>
-        ) : activeTab === 'mr_analytics' ? (
-          <FullMrAnalyticsTab />
-        ) : activeTab === 'manufacturing_analytics' ? (
-          <FullManufacturingAnalyticsTab
-            mfgAnalytics={mfgAnalytics}
-            error={deferredErrors.mfg}
-            onRetry={() => retryDeferredLoad('mfg')}
-            dateRange={mfgDateRange}
-            snapshotDate={mfgStockSnapshotDate}
-            onSnapshotDateChange={(date) => {
-              if (date === mfgStockSnapshotDate) return;
-              setMfgStockSnapshotDate(date);
-              setMfgAnalytics(null);
-              setDeferredErrors((value) => ({ ...value, mfg: null }));
-              setDeferredLoaded((value) => ({ ...value, mfg: false }));
-            }}
-            onDateRangeChange={(range) => {
-              if (range === mfgDateRange) return;
-              setMfgDateRange(range);
-              setMfgAnalytics(null);
-              setDeferredErrors((value) => ({ ...value, mfg: null }));
-              setDeferredLoaded((value) => ({ ...value, mfg: false }));
-            }}
-          />
         ) : (
-          <DashboardMarketingAnalyticsTab campaigns={campaigns} error={deferredErrors.marketing} onRetry={() => retryDeferredLoad('marketing')} />
+          <Suspense fallback={<WorkspaceLoading title="Loading dashboard view…" message="Preparing the selected analytics." />}>
+            {activeTab === 'mr_analytics' ? (
+              <FullMrAnalyticsTab />
+            ) : activeTab === 'manufacturing_analytics' ? (
+              <FullManufacturingAnalyticsTab
+                mfgAnalytics={mfgAnalytics}
+                error={deferredErrors.mfg}
+                onRetry={() => retryDeferredLoad('mfg')}
+                dateRange={mfgDateRange}
+                snapshotDate={mfgStockSnapshotDate}
+                onSnapshotDateChange={(date) => {
+                  if (date === mfgStockSnapshotDate) return;
+                  setMfgStockSnapshotDate(date);
+                  setMfgAnalytics(null);
+                  setDeferredErrors((value) => ({ ...value, mfg: null }));
+                  setDeferredLoaded((value) => ({ ...value, mfg: false }));
+                }}
+                onDateRangeChange={(range) => {
+                  if (range === mfgDateRange) return;
+                  setMfgDateRange(range);
+                  setMfgAnalytics(null);
+                  setDeferredErrors((value) => ({ ...value, mfg: null }));
+                  setDeferredLoaded((value) => ({ ...value, mfg: false }));
+                }}
+              />
+            ) : (
+              <DashboardMarketingAnalyticsTab campaigns={campaigns} error={deferredErrors.marketing} onRetry={() => retryDeferredLoad('marketing')} />
+            )}
+          </Suspense>
         )}
       </WorkspaceTransition></ScrollView>
     </View>

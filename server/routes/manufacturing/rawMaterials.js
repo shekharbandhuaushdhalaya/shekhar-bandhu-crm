@@ -1,4 +1,5 @@
 const express = require('express');
+const { z } = require('zod');
 const mongoose = require('mongoose');
 const RawMaterial = require('../../models/RawMaterial');
 const RawMaterialEntry = require('../../models/RawMaterialEntry');
@@ -8,6 +9,26 @@ const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/requiredIdempotency');
 const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
+const numeric = z.union([z.number(), z.string()]);
+const rmSchemas = {
+  herbResolve: z.object({ name: z.string().optional(), herbName: z.string().optional(), query: z.string().optional() }).passthrough(),
+  voidEntry: z.object({ reason: z.string().optional() }).passthrough().default({}),
+  purchase: z.object({
+    vendorId: z.string().optional(),
+    vendorName: z.string().optional(),
+    date: z.union([z.string(), z.number()]).optional(),
+    items: z.array(z.unknown()).optional(),
+    warehouseId: z.string().optional(),
+    manufacturingUnitId: z.string().optional(),
+  }).passthrough(),
+  adjustStock: z.object({
+    newStockLevel: numeric.optional(),
+    reason: z.string().optional(),
+    warehouseId: z.string().optional(),
+    manufacturingUnitId: z.string().optional(),
+  }).passthrough(),
+};
+
 const router = express.Router();
 const { withTransaction } = require('../../utils/withTransaction');
 const { logAction } = require('../../utils/auditLogger');
@@ -94,7 +115,7 @@ router.get(['/botanical-lookup', '/herb-service/lookup'], authorize('manufacturi
 });
 
 // POST /api/raw-materials/herb-service/resolve — API Service to resolve herb scientific name & metadata
-router.post('/herb-service/resolve', authorize('manufacturing:view'), async (req, res) => {
+router.post('/herb-service/resolve', authorize('manufacturing:view'), validate(rmSchemas.herbResolve), async (req, res) => {
   try {
     const name = req.body.name || req.body.herbName || req.body.query;
     if (!name) return res.status(400).json({ error: 'Herb name is required in request body' });
@@ -136,11 +157,15 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
       query = query.skip((pageNum - 1) * limitNum).limit(limitNum);
     }
 
-    const rawMaterials = await query.lean();
+    // Fetch the page and its count together; the count uses the same filter
+    // and does not depend on the returned material rows.
+    const [rawMaterials, total] = await Promise.all([
+      query.lean(),
+      isPaginated ? RawMaterial.countDocuments(filter) : Promise.resolve(null)
+    ]);
 
     if (simple === 'true') {
       if (isPaginated) {
-        const total = await RawMaterial.countDocuments(filter);
         return res.json({
           data: rawMaterials,
           total,
@@ -152,24 +177,27 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
       return res.json(rawMaterials);
     }
 
-    // Enrich with aggregated live stock level, blocked qty, and available qty using MongoDB aggregation
-    const matchStage = {};
+    // Enrich only the materials in this result page. The previous unbounded
+    // aggregation grouped every stock entry even when the caller requested a
+    // small page; keep the same quantity/reservation arithmetic and warehouse
+    // scope while constraining the input set to the returned material IDs.
+    const stockMaterialIds = rawMaterials.map(material => material._id);
+    const matchStage = { rawMaterialId: { $in: stockMaterialIds } };
     if (warehouseId && warehouseId !== 'all') {
       matchStage.warehouseId = warehouseId;
     }
-    const pipeline = [
-      {
-        $group: {
-          _id: '$rawMaterialId',
-          totalQty: { $sum: '$qty' },
-          totalReserved: { $sum: { $ifNull: ['$reservedQty', 0] } }
+    const stockAgg = stockMaterialIds.length
+      ? await RawMaterialEntry.aggregate([
+        { $match: matchStage },
+        {
+          $group: {
+            _id: '$rawMaterialId',
+            totalQty: { $sum: '$qty' },
+            totalReserved: { $sum: { $ifNull: ['$reservedQty', 0] } }
+          }
         }
-      }
-    ];
-    if (Object.keys(matchStage).length > 0) {
-      pipeline.unshift({ $match: matchStage });
-    }
-    const stockAgg = await RawMaterialEntry.aggregate(pipeline);
+      ])
+      : [];
     const stockMap = {};
     stockAgg.forEach(s => {
       const stockLevel = Number((s.totalQty || 0).toFixed(2));
@@ -189,7 +217,6 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
     });
 
     if (isPaginated) {
-      const total = await RawMaterial.countDocuments(filter);
       return res.json({
         data: enriched,
         total,
@@ -634,7 +661,7 @@ router.post('/entries/:id/clean', authorize('manufacturing:edit'), validate(sche
 });
 
 // DELETE /api/raw-materials/entries/:id — Void/Delete a stock entry
-router.delete('/entries/:id', authorize('manufacturing:delete'), idempotency, async (req, res) => {
+router.delete('/entries/:id', authorize('manufacturing:delete'), idempotency, validate(rmSchemas.voidEntry), async (req, res) => {
   try {
     const reason = String(req.body?.reason || '').trim();
     if (!reason) return res.status(400).json({ error: 'A reason is required when voiding a raw-material stock entry', code: 'ADJUSTMENT_REASON_REQUIRED' });
@@ -736,7 +763,7 @@ router.get('/purchases/list', authorize('manufacturing:view'), async (req, res) 
 });
 
 // POST /api/raw-materials/purchase — Create a bulk purchase (creates RawMaterialEntry records)
-router.post('/purchase', authorize('manufacturing:create'), idempotency, async (req, res) => {
+router.post('/purchase', authorize('manufacturing:create'), idempotency, validate(rmSchemas.purchase), async (req, res) => {
   try {
     const { vendorId, vendorName, date, items, warehouseId, manufacturingUnitId } = req.body;
     if (!items || !Array.isArray(items) || items.length === 0) {
@@ -795,7 +822,7 @@ router.post('/purchase', authorize('manufacturing:create'), idempotency, async (
 });
 
 // POST /api/raw-materials/:id/adjust-stock — Adjust raw material stock level with audit reason
-router.post('/:id/adjust-stock', authorize('manufacturing:edit'), idempotency, async (req, res) => {
+router.post('/:id/adjust-stock', authorize('manufacturing:edit'), idempotency, validate(rmSchemas.adjustStock), async (req, res) => {
   try {
     const { newStockLevel, reason, warehouseId, manufacturingUnitId } = req.body;
     if (newStockLevel === undefined || newStockLevel === null) {

@@ -74,7 +74,7 @@ const stageSchema = new mongoose.Schema({
 }, { _id: false });
 
 const batchProductionSchema = new mongoose.Schema({
-  batchNo: { type: String, required: true, unique: true, trim: true },
+  batchNo: { type: String, required: true, trim: true },
   productionPlanId: { type: mongoose.Schema.Types.ObjectId, ref: 'ProductionPlan' },
   plannedBatchIndex: { type: Number, min: 0 },
   productId: {
@@ -331,6 +331,7 @@ batchProductionSchema.index({ productionPlanId: 1, plannedBatchIndex: 1 }, {
 batchProductionSchema.index({ productionTransferChallanId: 1 }, { sparse: true });
 batchProductionSchema.index({ manufacturingUnitId: 1, status: 1, endDate: -1 });
 
+batchProductionSchema.index({ batchNo: 1 }, { unique: true });
 batchProductionSchema.plugin(tenantPlugin);
 const BatchProduction = mongoose.model('BatchProduction', batchProductionSchema);
 module.exports = BatchProduction;

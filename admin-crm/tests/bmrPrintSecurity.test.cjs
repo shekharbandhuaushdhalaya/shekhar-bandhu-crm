@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const source = fs.readFileSync(
-  path.join(__dirname, '..', 'app', 'manufacturing', 'modals', 'BMRReportModal.tsx'),
+  path.join(__dirname, '..', 'features', 'manufacturing', 'modals', 'BMRReportModal.tsx'),
   'utf8'
 );
 

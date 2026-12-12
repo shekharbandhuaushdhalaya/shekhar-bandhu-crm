@@ -1,34 +1,28 @@
-import { formatDate, formatMoneyAuto, formatNumber } from '../../utils/format';
+import { formatNumber } from '../../utils/format';
 import { StatusPill, EmptyState } from './../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../../components/PressableOpacity';
-import { AppTextInput as TextInput } from './../../components/AppTextInput';
 import { AppText as Text } from './../../components/AppText';
 import React, { useEffect, useState, useCallback } from 'react';
-import { View, ScrollView, Pressable, StyleSheet, RefreshControl, Platform, ActivityIndicator } from 'react-native';
+import { View, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, LightColors, Typography, Shadows, Layout } from '../../constants/theme';
-import { api, Vendor, Invoice } from '../../utils/api';
+import { Spacing, Typography } from '../../constants/theme';
+import { api, Vendor } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { getAvatarColor } from '../../utils/avatar';
-import { isCompleteIfsc, isCompletePincode, lookupIfsc, lookupPincode } from '../../utils/lookup';
-import { createStyles } from './vendors/vendorStyles';
-import VendorDetailModal from './vendors/modals/VendorDetailModal';
-import AddEditVendorModal from './vendors/modals/AddEditVendorModal';
-import VendorLedgerModal from './vendors/modals/VendorLedgerModal';
+import { createStyles } from '../../features/parties/vendors/vendorStyles';
+import VendorDetailModal from '../../features/parties/vendors/modals/VendorDetailModal';
+import AddEditVendorModal from '../../features/parties/vendors/modals/AddEditVendorModal';
+import VendorLedgerModal from '../../features/parties/vendors/modals/VendorLedgerModal';
 
-import { FIRM_DETAILS } from '../../constants/firm';
-import { AddPaymentModal } from '../payments';
-import { validateGstinWithState, formatPhoneWithCountryCode, toTitleCase } from '../../utils/gst';
+import { formatPhoneWithCountryCode, toTitleCase } from '../../utils/gst';
 import { useToast } from '../../utils/ToastContext';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { DataTable, Column } from '../../components/DataTable';
 import { ListToolbar } from '../../components/ListToolbar';
-import { FormField } from '../../components/FormField';
-import { AppModal } from '../../components/AppModal';
 import { useListState } from '../../utils/useListState';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 
 export default function VendorsScreen() {
 
@@ -104,9 +98,9 @@ export default function VendorsScreen() {
 
   if (perm.permissions && !perm.can('vendor:view')) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg.primary, padding: 20 }}>
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg.primary, padding: Spacing.comfortable }}>
         <Ionicons name="lock-closed" size={48} color={colors.danger} />
-        <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginTop: 12 }}>Access Denied</Text>
+        <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginTop: Spacing.compact }}>Access Denied</Text>
         <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.xs, textAlign: 'center' }}>You do not have permission to access vendor data.</Text>
       </View>
     );
@@ -122,7 +116,7 @@ export default function VendorsScreen() {
         const subName = (v.displayName && v.displayName !== compName) ? toTitleCase(v.displayName) : (v.name && v.name !== compName) ? toTitleCase(v.name) : '';
         const avatar = getAvatarColor(compName, colors);
         return (
-          <Pressable style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }} onPress={() => { setSelectedVend(v); setLedgerVisible(true); }}>
+          <Pressable style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.snug, flex: 1 }} onPress={() => { setSelectedVend(v); setLedgerVisible(true); }}>
             <View style={[styles.avatarCircle, { backgroundColor: avatar.bg }]}>
               <Text style={[styles.avatarCircleText, { color: avatar.text }]}>
                 {compName.charAt(0).toUpperCase()}
@@ -138,6 +132,7 @@ export default function VendorsScreen() {
     },
     {
       key: 'gstin',
+      priority: 'secondary',
       title: 'GSTIN',
       width: 160,
       hideOnMobile: true,
@@ -158,11 +153,12 @@ export default function VendorsScreen() {
     },
     {
       key: 'contactPerson',
+      priority: 'secondary',
       title: 'Contact Person',
       width: 150,
       hideOnMobile: true,
       render: (v) => (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight }}>
           <Ionicons name="person-outline" size={12} color={colors.text.muted} />
           <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '500' }} numberOfLines={1}>
             {toTitleCase(v.contactPerson) || '—'}
@@ -172,10 +168,11 @@ export default function VendorsScreen() {
     },
     {
       key: 'phone',
+      priority: 'secondary',
       title: 'Contact No.',
       width: 150,
       render: (v) => (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight }}>
           <Ionicons name="call-outline" size={12} color={colors.success} />
           <Text style={styles.monoText} numberOfLines={1}>{formatPhoneWithCountryCode(v.phone)}</Text>
         </View>
@@ -183,11 +180,12 @@ export default function VendorsScreen() {
     },
     {
       key: 'city',
+      priority: 'secondary',
       title: 'City',
       width: 140,
       hideOnMobile: true,
       render: (v) => (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight }}>
           <Ionicons name="location-outline" size={13} color={colors.danger} />
           <View style={{ flex: 1 }}>
             <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '500' }} numberOfLines={1}>{toTitleCase(v.addressCity) || '—'}</Text>

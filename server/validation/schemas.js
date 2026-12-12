@@ -715,7 +715,7 @@ const mrAssignmentSchema = mrAssignmentUpdateSchema.extend({
 
 const mrVisitSchema = z.object({
   doctorId: objectId.optional().nullable(),
-  doctorRefModel: z.enum(['Contact', 'Customer']).optional().default('Contact'),
+  doctorRefModel: z.enum(['Contact', 'Customer', 'Doctor']).optional().default('Contact'),
   doctorName: z.string().min(1),
   clinic: z.string().default(''),
   clinicName: z.string().optional().default(''),
@@ -727,6 +727,11 @@ const mrVisitSchema = z.object({
   visitType: z.enum(['doctor','chemist','stockist','hospital','distributor','followup','collection','other']).optional().default('doctor'),
   outcome: z.enum(['interested','follow_up','prescribing','order','not_interested','competitor','no_meeting','other']).optional().default('other'),
   followUpAt: z.string().or(z.date()).nullable().optional(),
+  // The model stores these; without them a logged order was silently dropped
+  // before it reached Mongoose.
+  orderTaken: z.boolean().optional().default(false),
+  orderAmount: z.number().min(0).optional().default(0),
+  feedback: z.string().optional().default(''),
   jointWithMrId: objectId.optional().nullable(),
   jointWithName: z.string().optional().default(''),
   promotedProducts: z.array(z.object({ productId: objectId.optional(), name: z.string().optional().default(''), response: z.string().optional().default('') })).optional().default([]),
@@ -963,6 +968,44 @@ const deviationCapaSchema = z.object({
   preventiveAction: z.string().optional().default('')
 });
 
+// ── Lead ─────────────────────────────────────────────────────
+const LEAD_STAGES = ['lead', 'qualification', 'proposal', 'negotiation', 'won', 'lost'];
+
+const leadSchema = z.object({
+  title: z.string().trim().min(1, 'title and customerName are required').max(200, 'title must be at most 200 characters'),
+  customerName: z.string().trim().min(1, 'title and customerName are required').max(160, 'customerName must be at most 160 characters'),
+  stage: z.enum(LEAD_STAGES, { message: 'Invalid lead stage' }).default('lead'),
+  dealValue: z.coerce.number().finite('dealValue must be a finite non-negative number').min(0, 'dealValue must be a finite non-negative number').optional().default(0),
+  winProbability: z.coerce.number().min(0, 'winProbability must be between 0 and 100').max(100, 'winProbability must be between 0 and 100').optional(),
+  expectedCloseDate: z.union([z.coerce.date({ message: 'expectedCloseDate must be a valid date' }), z.literal(''), z.null()])
+    .optional()
+    .transform(value => (value === '' || value === null ? undefined : value)),
+  notes: z.string().max(5000, 'notes is too long').optional().default(''),
+  source: z.string().max(200, 'source is too long').optional().default('Direct'),
+  contactPhone: z.string().max(200, 'contactPhone is too long').optional().default(''),
+  contactEmail: z.string().max(200, 'contactEmail is too long').optional().default('')
+});
+
+const leadStageSchema = z.object({
+  stage: z.enum(LEAD_STAGES, { message: 'Invalid lead stage' }),
+  lostReason: z.string().max(1000, 'lostReason must be a string of at most 1000 characters').optional()
+});
+
+// ── Training record ──────────────────────────────────────────
+const trainingRecordSchema = z.object({
+  userId: objectId,
+  userName: z.string().max(160).optional().default(''),
+  topic: z.string().trim().min(1, 'Training topic is required').max(160, 'Training topic must be 1–160 characters'),
+  trainedOn: z.coerce.date({ message: 'Training date must be a valid date' }),
+  validUntil: z.coerce.date({ message: 'Validity date must be a valid date' }),
+  certificateRef: z.string().trim().min(1, 'Certificate evidence reference is required').max(500, 'Certificate evidence reference must be 1–500 characters')
+});
+
+const trainingVerificationSchema = z.object({
+  status: z.enum(['verified', 'rejected'], { message: 'Reviewer disposition must be verified or rejected' }).default('verified'),
+  notes: z.string().max(2000, 'Verification notes must be 2000 characters or fewer').optional().default('')
+});
+
 // ── Task ─────────────────────────────────────────────────────
 const taskSchema = z.object({
   title: z.string().trim().min(1).max(200),
@@ -1105,6 +1148,16 @@ const rbacPermissionsSchema = z.object({
   description: z.string().optional(),
 });
 
+const workspaceProfileSchema = z.object({
+  workspaceProfile: z.enum(['office', 'mr', 'factory', 'accounts']),
+  reason: z.string().trim().min(3).max(500),
+});
+
+const workspacesFlagSchema = z.object({
+  enabled: z.boolean(),
+  reason: z.string().trim().min(3).max(500),
+});
+
 // ── Web Query ────────────────────────────────────────────────
 const querySubmitSchema = z.object({
   name: z.string().trim().min(1),
@@ -1220,6 +1273,10 @@ module.exports = {
   productionPlanSchema,
   equipmentSchema,
   deviationCapaSchema,
+  leadSchema,
+  leadStageSchema,
+  trainingRecordSchema,
+  trainingVerificationSchema,
   taskSchema,
   campaignSchema,
   complaintSchema,
@@ -1227,6 +1284,8 @@ module.exports = {
   dispatchUpdateSchema,
   systemSettingsSchema,
   rbacPermissionsSchema,
+  workspaceProfileSchema,
+  workspacesFlagSchema,
   querySubmitSchema,
   queryConvertSchema,
   salesTargetSchema,

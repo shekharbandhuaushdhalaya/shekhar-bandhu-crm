@@ -1,10 +1,22 @@
 const express = require('express');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const mongoose = require('mongoose');
 const LineClearance = require('../../models/LineClearance');
 const BatchProduction = require('../../models/BatchProduction');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
+
+const lineClearanceSchemas = {
+  create: z.object({
+    batchId: z.string().optional(),
+    phase: z.string().optional(),
+    previousBatchNo: z.string().optional(),
+    checklist: z.unknown().optional(),
+    notes: z.string().optional(),
+  }).passthrough(),
+};
 
 const router = express.Router();
 const PHASES = ['manufacturing', 'filling', 'packing'];
@@ -25,7 +37,7 @@ router.get('/', authorize('quality:view'), async (req, res) => {
   } catch (error) { sendInternalError(error, req, res); }
 });
 
-router.post('/', authorize('quality:create'), idempotency, async (req, res) => {
+router.post('/', authorize('quality:create'), idempotency, validate(lineClearanceSchemas.create), async (req, res) => {
   try {
     const { batchId, phase, previousBatchNo = '', checklist = {}, notes = '' } = req.body;
     if (typeof batchId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(batchId)) return res.status(400).json({ error: 'A valid batchId is required' });

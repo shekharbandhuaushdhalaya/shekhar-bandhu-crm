@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 const tenantPlugin = require('../utils/tenantPlugin');
 
 const deviationCapaSchema = new mongoose.Schema({
-  deviationNo: { type: String, required: true, unique: true, trim: true },
+  deviationNo: { type: String, required: true, trim: true },
   batchId: { type: mongoose.Schema.Types.ObjectId, ref: 'BatchProduction', default: null },
   complaintIds: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Complaint' }],
   recallId: { type: mongoose.Schema.Types.ObjectId, ref: 'Recall', default: null },
@@ -42,5 +42,6 @@ const deviationCapaSchema = new mongoose.Schema({
 
 deviationCapaSchema.index({ deviationNo: 'text', batchNo: 'text', deviationType: 'text' });
 
+deviationCapaSchema.index({ deviationNo: 1 }, { unique: true });
 deviationCapaSchema.plugin(tenantPlugin);
 module.exports = mongoose.model('DeviationCapa', deviationCapaSchema);

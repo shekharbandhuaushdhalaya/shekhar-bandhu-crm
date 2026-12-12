@@ -9,6 +9,8 @@
  */
 
 const express = require('express');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const rateLimit = require('express-rate-limit');
 const speakeasy = require('speakeasy');
 const QRCode = require('qrcode');
@@ -20,7 +22,16 @@ const RefreshSession = require('../../models/RefreshSession');
 const crypto = require('crypto');
 const { authenticateJWT: hardenedAuthenticateToken } = require('../../middleware/authenticateJWT');
 const { logAction } = require('../../utils/auditLogger');
+const { setRefreshCookie } = require('../../utils/refreshCookie');
 const config = require('../../src/config');
+const { sendInternalError } = require('../../utils/sendInternalError');
+
+const numeric = z.union([z.number(), z.string()]);
+const mfaSchemas = {
+  verifySetup: z.object({ token: numeric.optional() }).passthrough(),
+  verify: z.object({ mfaToken: z.string().optional(), totpCode: numeric.optional() }).passthrough(),
+  disable: z.object({ password: z.string().optional(), totpCode: numeric.optional() }).passthrough(),
+};
 
 const router = express.Router();
 const JWT_SECRET = config.jwtSecret;
@@ -95,7 +106,7 @@ router.post('/setup', authenticateToken, async (req, res) => {
       otpauthUrl: secret.otpauth_url,
     });
   } catch (err) {
-    res.status(500).json({ error: 'Unable to start MFA setup' });
+    sendInternalError(err, req, res, { message: 'Unable to start MFA setup' });
   }
 });
 
@@ -105,7 +116,7 @@ router.post('/setup', authenticateToken, async (req, res) => {
 // Activates MFA on success.
 // Body: { token: "123456" }
 // ─────────────────────────────────────────────────────────────────────────────
-router.post('/verify-setup', mfaAttemptLimiter, authenticateToken, async (req, res) => {
+router.post('/verify-setup', mfaAttemptLimiter, authenticateToken, validate(mfaSchemas.verifySetup), async (req, res) => {
   try {
     const { token } = req.body;
     if (!token) return res.status(400).json({ error: 'TOTP code is required' });
@@ -132,7 +143,7 @@ router.post('/verify-setup', mfaAttemptLimiter, authenticateToken, async (req, r
 
     res.json({ success: true, message: 'MFA enabled successfully. Save your authenticator — codes are required on every login.' });
   } catch (err) {
-    res.status(500).json({ error: 'Unable to verify MFA setup' });
+    sendInternalError(err, req, res, { message: 'Unable to verify MFA setup' });
   }
 });
 
@@ -142,7 +153,7 @@ router.post('/verify-setup', mfaAttemptLimiter, authenticateToken, async (req, r
 // Body: { mfaToken: "<short-lived JWT>", totpCode: "123456" }
 // Returns: full session JWT on success.
 // ─────────────────────────────────────────────────────────────────────────────
-router.post('/verify', mfaAttemptLimiter, async (req, res) => {
+router.post('/verify', mfaAttemptLimiter, validate(mfaSchemas.verify), async (req, res) => {
   try {
     const { mfaToken, totpCode } = req.body;
     if (!mfaToken || !totpCode) {
@@ -189,6 +200,7 @@ router.post('/verify', mfaAttemptLimiter, async (req, res) => {
     const fullToken = jwt.sign({ id: user._id, name: user.name, email: user.email, role: membership.role, firmRole: membership.role, firmId: membership.firmId, canAccessCash: user.canAccessCash, mustChangePassword: user.mustChangePassword }, JWT_SECRET, { expiresIn: config.accessTokenTtl });
     const refreshRaw = crypto.randomBytes(48).toString('base64url');
     await RefreshSession.create({ userId: user._id, firmId: membership.firmId, tokenHash: crypto.createHash('sha256').update(refreshRaw).digest('hex'), sessionId: crypto.randomUUID(), expiresAt: new Date(Date.now() + config.refreshTokenTtlDays * 86400000), userAgent: req.headers['user-agent'] || '', ipAddress: req.ip || '' });
+    setRefreshCookie(res, refreshRaw);
 
     await logAction({
       userId: user._id,
@@ -199,15 +211,21 @@ router.post('/verify', mfaAttemptLimiter, async (req, res) => {
       req,
     });
 
+    const { isWorkspacesEnabled, resolveWorkspaceProfile } = require('../../utils/workspaceProfiles');
+    const workspacesEnabled = await isWorkspacesEnabled(membership.firmId);
+    const workspaceProfile = workspacesEnabled
+      ? await resolveWorkspaceProfile({ firmId: membership.firmId, role: membership.role })
+      : 'office';
+
     res.json({
       token: fullToken,
       refreshToken: refreshRaw,
       expiresIn: config.accessTokenTtl,
       firmId: String(membership.firmId),
-      user: { id: user._id, name: user.name, email: user.email, role: user.role, canAccessCash: user.canAccessCash, mustChangePassword: user.mustChangePassword },
+      user: { id: user._id, name: user.name, email: user.email, role: membership.role, canAccessCash: user.canAccessCash, mustChangePassword: user.mustChangePassword, workspaceProfile, workspacesEnabled },
     });
   } catch (err) {
-    res.status(500).json({ error: 'Unable to complete MFA login' });
+    sendInternalError(err, req, res, { message: 'Unable to complete MFA login' });
   }
 });
 
@@ -216,7 +234,7 @@ router.post('/verify', mfaAttemptLimiter, async (req, res) => {
 // User disables their own MFA. Requires password + current TOTP code.
 // Body: { password: "...", totpCode: "123456" }
 // ─────────────────────────────────────────────────────────────────────────────
-router.post('/disable', mfaAttemptLimiter, authenticateToken, async (req, res) => {
+router.post('/disable', mfaAttemptLimiter, authenticateToken, validate(mfaSchemas.disable), async (req, res) => {
   try {
     const { password, totpCode } = req.body;
     if (!password || !totpCode) {
@@ -248,7 +266,7 @@ router.post('/disable', mfaAttemptLimiter, authenticateToken, async (req, res) =
 
     res.json({ success: true, message: 'MFA has been disabled. Your account now uses password-only login.' });
   } catch (err) {
-    res.status(500).json({ error: 'Unable to disable MFA' });
+    sendInternalError(err, req, res, { message: 'Unable to disable MFA' });
   }
 });
 
@@ -283,7 +301,7 @@ router.put('/admin-disable/:userId', authenticateToken, async (req, res) => {
 
     res.json({ success: true, message: `MFA disabled for ${user.name}. They can re-enable from their Profile.` });
   } catch (err) {
-    res.status(500).json({ error: 'Unable to disable MFA for user' });
+    sendInternalError(err, req, res, { message: 'Unable to disable MFA for user' });
   }
 });
 

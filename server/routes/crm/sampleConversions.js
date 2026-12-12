@@ -1,8 +1,27 @@
 const express = require('express');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const SampleConversion = require('../../models/SampleConversion');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
+
+const numeric = z.union([z.number(), z.string()]);
+const conversionSchemas = {
+  create: z.object({
+    mrId: z.string().optional(),
+    mrName: z.string().optional(),
+    doctorId: z.string().optional(),
+    doctorName: z.string().optional(),
+    productId: z.string().optional(),
+    productName: z.string().optional(),
+    samplesQtyGiven: numeric.optional(),
+  }).passthrough(),
+  convert: z.object({
+    resultingInvoiceId: z.string().optional(),
+    prescriptionOrderAmount: numeric.optional(),
+  }).passthrough().default({}),
+};
 
 const router = express.Router();
 
@@ -35,7 +54,7 @@ router.get('/', authorize('mr:view'), async (req, res) => {
 });
 
 // POST /api/sample-conversions — Record sample distribution to doctor
-router.post('/', authorize('mr:create'), idempotency, async (req, res) => {
+router.post('/', authorize('mr:create'), idempotency, validate(conversionSchemas.create), async (req, res) => {
   try {
     const { mrId, mrName, doctorId, doctorName, productId, productName, samplesQtyGiven } = req.body;
     if (!mrId || !doctorId || !productId || !samplesQtyGiven) {
@@ -61,7 +80,7 @@ router.post('/', authorize('mr:create'), idempotency, async (req, res) => {
 });
 
 // PATCH /api/sample-conversions/:id/convert — Mark sample converted with resulting prescription invoice amount
-router.patch('/:id/convert', authorize('mr:edit'), idempotency, async (req, res) => {
+router.patch('/:id/convert', authorize('mr:edit'), idempotency, validate(conversionSchemas.convert), async (req, res) => {
   try {
     const { resultingInvoiceId, prescriptionOrderAmount } = req.body;
     const rec = await SampleConversion.findById(req.params.id);

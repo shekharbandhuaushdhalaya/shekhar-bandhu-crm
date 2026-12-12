@@ -1,4 +1,32 @@
 const express = require('express');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
+const numeric = z.union([z.number(), z.string()]);
+const quarantineSchemas = {
+  create: z.object({
+    batchNo: z.string().optional(),
+    supplierName: z.string().optional(),
+    qty: numeric.optional(),
+    unit: z.string().optional(),
+    expiryDate: z.union([z.string(), z.number()]).optional(),
+    rawMaterialId: z.string().optional(),
+    rawMaterialEntryId: z.string().optional(),
+  }).passthrough(),
+  inspection: z.object({ inspectionResults: z.array(z.unknown()).optional() }).passthrough(),
+  release: z.object({
+    quarantineStatus: z.string().optional(),
+    testReportNo: z.string().optional(),
+    remarks: z.string().optional(),
+  }).passthrough(),
+  disposition: z.object({
+    witnessId: z.string().optional(),
+    outcome: z.string().optional(),
+    method: z.string().optional(),
+    reason: z.string().optional(),
+    evidenceRef: z.string().optional(),
+  }).passthrough().default({}),
+};
+
 const router = express.Router();
 const RawMaterialQuarantine = require('../../models/RawMaterialQuarantine');
 const RawMaterial = require('../../models/RawMaterial');
@@ -77,7 +105,7 @@ router.get('/near-expiry', authorize('inventory:view'), async (req, res) => {
 });
 
 // POST /api/manufacturing/quarantine — register a specific received stock lot for QC.
-router.post('/', authorize('inventory:create'), idempotency, async (req, res) => {
+router.post('/', authorize('inventory:create'), idempotency, validate(quarantineSchemas.create), async (req, res) => {
   try {
     const RawMaterialEntry = require('../../models/RawMaterialEntry');
     const { batchNo, supplierName, qty, unit, expiryDate, rawMaterialId, rawMaterialEntryId } = req.body;
@@ -149,7 +177,7 @@ router.post('/', authorize('inventory:create'), idempotency, async (req, res) =>
 });
 
 // PATCH /api/manufacturing/quarantine/:id/inspection — record actual incoming QC observations.
-router.patch('/:id/inspection', authorize('quality:approve'), idempotency, async (req, res) => {
+router.patch('/:id/inspection', authorize('quality:approve'), idempotency, validate(quarantineSchemas.inspection), async (req, res) => {
   try {
     const { inspectionResults } = req.body;
     const actorId = req.user && (req.user.id || req.user._id);
@@ -227,7 +255,7 @@ router.patch('/:id/inspection', authorize('quality:approve'), idempotency, async
 });
 
 // PATCH /api/manufacturing/quarantine/:id/release — evidence-backed QC disposition.
-router.patch('/:id/release', authorize('quality:approve'), idempotency, async (req, res) => {
+router.patch('/:id/release', authorize('quality:approve'), idempotency, validate(quarantineSchemas.release), async (req, res) => {
   try {
     const RawMaterialEntry = require('../../models/RawMaterialEntry');
     const { withTransaction } = require('../../utils/withTransaction');
@@ -392,13 +420,13 @@ router.get('/mr-sample-returns', authorize('quality:approve'), async (req, res) 
     ]);
     return res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
   } catch (err) {
-    return res.status(500).json({ error: 'Unable to load MR sample return quarantine queue' });
+    return sendInternalError(err, req, res, { message: 'Unable to load MR sample return quarantine queue' });
   }
 });
 
 // PATCH /api/manufacturing/quarantine/mr-sample-returns/:id/disposition
 // Returned promotional medicines remain quarantined until independently witnessed destruction.
-router.patch('/mr-sample-returns/:id/disposition', authorize('quality:approve'), idempotency, async (req, res) => {
+router.patch('/mr-sample-returns/:id/disposition', authorize('quality:approve'), idempotency, validate(quarantineSchemas.disposition), async (req, res) => {
   try {
     const actorId = String(req.user?.id || req.user?._id || '');
     const actorName = req.user?.name || req.user?.email || '';

@@ -1,0 +1,442 @@
+import type { TraceChallan, TraceFinishedGood, TraceProductionBatch, TraceRawMaterialEntry } from './manufacturing';
+
+export type TraceInvoice = {
+  _id: string; invoiceNo: string; customerName: string;
+  status: string; isFinalized?: boolean; type: string; date: string; amount: number;
+  warehouseName: string;
+  paymentTransactionId: string;
+  items: { name: string; qty: number; packing: number }[];
+};
+
+export type TraceDispatch = {
+  _id: string; dispatchNo: string; customerName: string;
+  status: string; dispatchDate: string; transporter: string;
+  lrNo: string; trackingId: string;
+  items: { name: string; qty: number; packing: number }[];
+};
+
+export type TraceResult = {
+  batchNo: string;
+  rawMaterialEntries: TraceRawMaterialEntry[];
+  productionBatches: TraceProductionBatch[];
+  finishedGoodsEntries: TraceFinishedGood[];
+  challans: TraceChallan[];
+  invoices: TraceInvoice[];
+  dispatches: TraceDispatch[];
+  materialSku?: string;
+  materialName?: string;
+};
+
+export type RolePermissionConfig = {
+  _id: string; role: string; permissions: string[]; mfaPermissions?: string[]; label: string; description: string; isCustom?: boolean;
+  workspaceProfile?: 'office' | 'mr' | 'factory' | 'accounts';
+};
+
+export type RBACPermissionsResponse = {
+  allPermissions: string[];
+  grouped: Record<string, string[]>;
+  roles: RolePermissionConfig[];
+};
+
+export type PaymentOrderResponse = {
+  orderId: string; amount: number; currency: string;
+  receipt: string; keyId: string; invoiceNo: string;
+  customerName: string; customerEmail: string; customerPhone: string;
+};
+
+export type PaymentVerifyResponse = {
+  success: boolean; message: string;
+  invoice: { _id: string; invoiceNo: string; status: string; paymentTransactionId: string };
+};
+
+export type ManufacturingAnalytics = {
+  netRawMaterialValue: number | null;
+  netFinishedGoodsValue: number | null;
+  /** Set when the caller lacks inventory:viewValue; the valuation figures are null. */
+  valuationHidden?: boolean;
+  yieldPerformance: {
+    batchNo: string;
+    productName: string;
+    plannedQty: number;
+    actualYieldQty: number;
+    efficiency: number;
+  }[];
+  timeline: {
+    id: string;
+    batchNo: string;
+    productName: string;
+    plannedQty: number;
+    actualYieldQty: number;
+    status: string;
+    startDate: string;
+    endDate?: string;
+  }[];
+};
+
+export type OrderItem = {
+  productId: string;
+  name: string;
+  qty: number;
+  price: number;
+  size?: string;
+};
+
+export type Order = {
+  _id: string;
+  name: string;
+  email: string;
+  phone: string;
+  shippingAddress: string;
+  items: OrderItem[];
+  totalAmount: number;
+  status: 'pending' | 'processing' | 'shipped' | 'delivered' | 'cancelled';
+  courierName?: string;
+  trackingId?: string;
+  courierLink?: string;
+  adminNotes?: string;
+  notifications?: string[];
+  createdAt: string;
+  updatedAt: string;
+  hasInvoice?: boolean;
+  invoiceNo?: string | null;
+  hasChallan?: boolean;
+  challanNo?: string | null;
+  hasDispatch?: boolean;
+  dispatchNo?: string | null;
+};
+
+export type MrAssignment = {
+  _id: string;
+  mrId: string;
+  entityType: 'doctor' | 'chemist' | 'stockist' | 'institution' | 'distributor' | 'other';
+  entityId?: string | null;
+  entityName: string;
+  entityPhone?: string;
+  territory?: string;
+  area?: string;
+  role: 'primary' | 'secondary' | 'temporary';
+  priority: 'A' | 'B' | 'C' | 'normal';
+  preferredVisitDays?: string[];
+  preferredVisitTime?: string;
+  startDate?: string;
+  endDate?: string | null;
+  notes?: string;
+  isActive: boolean;
+  createdAt: string;
+};
+
+export type MedicalRepresentative = {
+  _id: string;
+  name: string;
+  phone: string;
+  email?: string;
+  code?: string;
+  photo?: string;
+  territory?: string;
+  territories?: string[];
+  division?: string;
+  team?: string;
+  designation?: string;
+  employmentType?: 'full_time' | 'part_time' | 'contract' | 'other';
+  backupMrId?: string | null;
+  defaultVisitTypes?: string[];
+  targetConfig?: { sales?: number; visits?: number; newDoctors?: number; followUps?: number; orders?: number };
+  reportingTo?: { _id: string; name: string; email: string } | null;
+  dateOfJoining?: string;
+  isActive: boolean;
+  monthlyTarget: number;
+  address?: string;
+  alternatePhone?: string;
+  notes?: string;
+  createdAt: string;
+};
+
+export type MrDailyLog = {
+  _id: string;
+  mrId: string;
+  date: string;
+  checkIn: { time?: string; latitude?: number; longitude?: number; photo?: string; location?: string };
+  checkOut: { time?: string; latitude?: number; longitude?: number; photo?: string; location?: string };
+  startKmReading?: number;
+  endKmReading?: number;
+  totalDistance?: number;
+  gpsDistance?: number;
+  status: 'checked_in' | 'checked_out';
+  notes?: string;
+};
+
+export type MrVisit = {
+  _id: string;
+  mrId: string | { _id: string; name: string; code?: string; phone?: string };
+  dailyLogId?: string;
+  date: string;
+  doctorId?: string;
+  doctorName: string;
+  clinicName?: string;
+  specialization?: string;
+  address?: string;
+  city?: string;
+  latitude?: number;
+  longitude?: number;
+  checkIn: { time?: string; photo?: string };
+  checkOut: { time?: string; photo?: string };
+  purpose: string;
+  visitType?: string;
+  outcome?: string;
+  followUpAt?: string | null;
+  sampleDetails?: { productId?: { _id: string; name?: string }; name?: string; qty?: number }[];
+  promotedProducts?: { productId?: string; name?: string; response?: string }[];
+  orderTaken: boolean;
+  orderAmount: number;
+  feedback?: string;
+  doctorVerified: boolean;
+  status: string;
+  notes?: string;
+};
+
+export type Doctor = {
+  _id: string;
+  name: string;
+  clinicName?: string;
+  specialization?: string;
+  specialty?: string;
+  category?: 'A' | 'B' | 'C' | '';
+  phone?: string;
+  email?: string;
+  address?: string;
+  city?: string;
+  pincode?: string;
+  latitude?: number;
+  longitude?: number;
+  birthday?: string | Date;
+  anniversary?: string | Date;
+  preferredTime?: string;
+  preferredVisitDay?: string;
+  monthlySampleQuota?: number | null;
+  assignedMrId?: any;
+  areaName?: string;
+  linkedContactId?: string;
+  linkedCustomerId?: string;
+  notes?: string;
+  createdAt?: string;
+  updatedAt?: string;
+};
+
+export type MrExpense = {
+  _id: string;
+  mrId: string | { _id: string; name: string; code?: string; phone?: string };
+  date: string;
+  category: string;
+  amount: number;
+  description?: string;
+  receiptUrl?: string;
+  latitude?: number;
+  longitude?: number;
+  location?: string;
+  status: 'pending' | 'approved' | 'rejected' | 'cancelled' | 'reversed';
+  createdBy?: string | null;
+  createdByName?: string;
+  cancelledBy?: string | null;
+  cancelledAt?: string | null;
+  cancellationReason?: string;
+  approvedBy?: { _id: string; name?: string } | null;
+  approvedAt?: string;
+  rejectionReason?: string;
+  reversedBy?: string | { _id: string; name?: string } | null;
+  reversedAt?: string | null;
+  reversalReason?: string;
+  reversalReference?: string;
+};
+
+export type MrDashboardSummary = {
+  mrs: {
+    _id: string;
+    name: string;
+    code?: string;
+    phone: string;
+    photo?: string;
+    territory?: string;
+    monthlyTarget: number;
+    visits: number;
+    orders: number;
+    orderValue: number;
+    expenses: number;
+    daysWorked: number;
+    totalDistance: number;
+  }[];
+  totals: { visits: number; orders: number; orderValue: number; expenses: number; distance: number };
+};
+
+export type CampaignAnalytics = {
+  impressions: number;
+  clicks: number;
+  leads: number;
+  conversions: number;
+  revenue: number;
+};
+
+export type Campaign = {
+  _id: string;
+  name: string;
+  platform: 'social_media' | 'email' | 'sms' | 'whatsapp' | 'google' | 'other';
+  status: 'draft' | 'scheduled' | 'running' | 'paused' | 'completed' | 'cancelled';
+  startDate: string | null;
+  endDate: string | null;
+  budget: number;
+  spent: number;
+  targetAudience: string;
+  content: string;
+  notes: string;
+  analytics: CampaignAnalytics;
+  createdBy: { _id: string; name: string; email: string } | null;
+  launchedAt: string | null;
+  completedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type MrSampleStock = {
+  _id: string;
+  mrId: string;
+  productId: any;
+  qty: number;
+  lastIssuedAt?: string;
+  createdAt?: string;
+  updatedAt?: string;
+};
+
+export type MrpDrivenByProduct = {
+  productId: string;
+  productName: string;
+  shortfallUnits: number;
+  requiredQtyForProduct: number;
+};
+
+export type MrpSuggestion = {
+  rawMaterialId: string;
+  rawMaterialName: string;
+  unit: string;
+  category?: string;
+  requiredForProduction: number;
+  currentAvailableStock: number;
+  minReorderThreshold: number;
+  suggestedPurchaseQty: number;
+  drivenByProducts: MrpDrivenByProduct[];
+  preferredVendor: {
+    vendorId: string | null;
+    vendorName: string;
+  };
+};
+
+export type MrpResponse = {
+  generatedAt: string;
+  suggestions: MrpSuggestion[];
+};
+
+export interface CreditNote {
+  _id: string;
+  noteNo: string;
+  type: 'credit_note' | 'debit_note';
+  partyType: 'Customer' | 'Vendor';
+  partyId?: string;
+  partyName: string;
+  invoiceNo?: string;
+  baseAmount?: number;
+  taxAmount?: number;
+  gstRate?: number;
+  cgst?: number;
+  sgst?: number;
+  igst?: number;
+  totalAmount: number;
+  reason?: string;
+  status: 'draft' | 'finalized' | 'cancelled';
+  date: string;
+}
+
+export interface StockTransfer {
+  _id?: string;
+  transferNo: string;
+  fromWarehouseId: string;
+  fromWarehouseName: string;
+  toWarehouseId: string;
+  toWarehouseName: string;
+  items: {
+    productId: string;
+    productName: string;
+    qtyBoxes: number;
+    packing: number;
+    batchNo: string;
+  }[];
+  status: 'pending' | 'in_transit' | 'completed' | 'cancelled';
+  notes?: string;
+  createdBy?: string;
+  approvedBy?: string;
+  approvedAt?: string;
+  challanId?: string;
+  challanNo?: string;
+  shippedAt?: string;
+  receivedAt?: string;
+  cancelledAt?: string;
+  createdAt?: string;
+}
+
+export type StockReceiptInput = {
+  warehouseId: string;
+  productId: string;
+  qtyBoxes: number;
+  reference?: string;
+  note?: string;
+  createdBy?: string;
+  vendorId?: string;
+  vendorName?: string;
+  packing?: number;
+  batchNo?: string;
+  mfgDate?: string;
+  expiryDate?: string;
+  createdAt?: string;
+};
+
+export type StockAdjustmentInput = {
+  qtyBoxes: number;
+  type: string;
+  reference?: string;
+  note?: string;
+  createdBy?: string;
+  createdAt?: string;
+};
+
+export type InventoryDiscrepancyRow = {
+  warehouseId: string;
+  productId?: string;
+  rawMaterialId?: string;
+  vendorId?: string;
+  packing?: number;
+  batchNo?: string;
+  storedQty?: number;
+  ledgerQty?: number;
+  difference: number;
+};
+
+export type OrphanPostedChallan = {
+  _id: string;
+  challanNo?: string;
+};
+
+export type InventoryReconciliationReport = {
+  ok: boolean;
+  complete: boolean;
+  truncated: boolean;
+  discrepancies: InventoryDiscrepancyRow[];
+  rawMaterialDiscrepancies: InventoryDiscrepancyRow[];
+  orphanPostedChallans: OrphanPostedChallan[];
+  checkedInventorySlots: number;
+  checkedLedgerRows: number;
+  checkedRawMaterialLedgerRows: number;
+  checkedRawMaterialLots: number;
+  checkedFinalizedChallans: number;
+  discrepancyCounts: {
+    inventory: number;
+    rawMaterials: number;
+    orphanPostedChallans: number | null;
+  };
+};

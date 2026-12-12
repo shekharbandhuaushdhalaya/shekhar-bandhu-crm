@@ -1,4 +1,5 @@
 const express = require('express');
+const { z } = require('zod');
 const mongoose = require('mongoose');
 const Contact = require('../../models/Contact');
 const Activity = require('../../models/Activity');
@@ -8,6 +9,13 @@ const schemas = require('../../validation/schemas');
 const idempotency = require('../../middleware/idempotency');
 const { escapeRegex } = require('../../utils/escapeRegex');
 const { sendInternalError } = require('../../utils/sendInternalError');
+
+const contactExtraSchemas = {
+  merge: z.object({
+    masterId: z.string().optional(),
+    duplicateId: z.string().optional(),
+  }).passthrough(),
+};
 
 const router = express.Router();
 
@@ -204,7 +212,7 @@ router.get('/duplicates/scan', authorize('contact:view'), async (req, res) => {
 });
 
 // POST /api/contacts/merge — Merge duplicate contact into target master contact
-router.post('/merge', authorize('contact:edit'), idempotency, async (req, res) => {
+router.post('/merge', authorize('contact:edit'), idempotency, validate(contactExtraSchemas.merge), async (req, res) => {
   try {
     const { masterId, duplicateId } = req.body;
     if (typeof masterId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(masterId) ||

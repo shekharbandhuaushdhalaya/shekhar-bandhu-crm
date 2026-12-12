@@ -1,4 +1,6 @@
 const express = require('express');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const mongoose = require('mongoose');
 const StabilityStudy = require('../../models/StabilityStudy');
 const Product = require('../../models/Product');
@@ -6,6 +8,24 @@ const BatchProduction = require('../../models/BatchProduction');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
+
+const numeric = z.union([z.number(), z.string()]);
+const stabilitySchemas = {
+  create: z.object({
+    productId: z.string().optional(),
+    batchId: z.string().optional(),
+    studyType: z.string().optional(),
+    durationMonthsStudied: numeric.optional(),
+    grantedShelfLifeYears: numeric.optional(),
+    reportRef: z.string().optional(),
+    notes: z.string().optional(),
+  }).passthrough(),
+  followUp: z.object({
+    realTimeFollowUpStudyId: z.string().optional(),
+    reportSubmittedAt: z.union([z.string(), z.number()]).optional(),
+    reportRef: z.string().optional(),
+  }).passthrough().default({}),
+};
 
 const router = express.Router();
 const STUDY_TYPES = ['accelerated', 'real_time'];
@@ -50,7 +70,7 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
 });
 
 // POST /api/stability-studies — Create stability study
-router.post('/', authorize('manufacturing:edit'), idempotency, async (req, res) => {
+router.post('/', authorize('manufacturing:edit'), idempotency, validate(stabilitySchemas.create), async (req, res) => {
   try {
     const { productId, batchId, studyType, durationMonthsStudied, grantedShelfLifeYears, reportRef, notes } = req.body;
     if (typeof productId !== 'string' || !mongoose.isValidObjectId(productId) ||
@@ -93,7 +113,7 @@ router.post('/', authorize('manufacturing:edit'), idempotency, async (req, res) 
 });
 
 // PATCH /api/stability-studies/:id/follow-up — Link real-time follow-up study
-router.patch('/:id/follow-up', authorize('manufacturing:edit'), idempotency, async (req, res) => {
+router.patch('/:id/follow-up', authorize('manufacturing:edit'), idempotency, validate(stabilitySchemas.followUp), async (req, res) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'A valid stability study identifier is required' });
     const { realTimeFollowUpStudyId, reportSubmittedAt, reportRef } = req.body;

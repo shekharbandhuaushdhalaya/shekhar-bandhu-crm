@@ -1,13 +1,24 @@
 const express = require('express');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const Invoice = require('../../models/Invoice');
 const SystemSettings = require('../../models/SystemSettings');
 const { authorize } = require('../../middleware/authorize');
 const { sendInternalError } = require('../../utils/sendInternalError');
 
+const ewaySchemas = {
+  generate: z.object({
+    invoiceId: z.string().optional(),
+    vehicleNo: z.string().optional(),
+    transporterId: z.string().optional(),
+    transporterName: z.string().optional(),
+  }).passthrough(),
+};
+
 const router = express.Router();
 
 // POST /api/eway-bills/generate — Prepare NIC E-Way Bill payload. This endpoint never fabricates an official E-Way Bill number.
-router.post('/generate', authorize('invoice:create'), async (req, res) => {
+router.post('/generate', authorize('invoice:create'), validate(ewaySchemas.generate), async (req, res) => {
   try {
     const { invoiceId, vehicleNo, transporterId, transporterName } = req.body;
     if (!invoiceId) return res.status(400).json({ error: 'invoiceId is required' });

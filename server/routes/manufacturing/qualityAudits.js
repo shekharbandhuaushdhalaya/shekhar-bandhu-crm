@@ -1,11 +1,29 @@
 const express = require('express');
+const { z } = require('zod');
 const mongoose = require('mongoose');
 const InternalAudit = require('../../models/InternalAudit');
 const TrainingRecord = require('../../models/TrainingRecord');
 const { authorize } = require('../../middleware/authorize');
 const { assertFirmMembers, findFirmMemberUser, assertFirmWarehouse } = require('../../utils/qualityAuditScope');
 const idempotency = require('../../middleware/idempotency');
+const { validate } = require('../../middleware/validate');
+const schemas = require('../../validation/schemas');
 const { sendInternalError } = require('../../utils/sendInternalError');
+
+const auditSchemas = {
+  create: z.object({
+    manufacturingUnitId: z.string().optional(),
+    scheduledDate: z.union([z.string(), z.number()]).optional(),
+    auditors: z.array(z.unknown()).optional(),
+    scope: z.string().optional(),
+    findings: z.array(z.unknown()).optional(),
+  }).passthrough(),
+  update: z.object({
+    status: z.string().optional(),
+    findings: z.array(z.unknown()).optional(),
+    completedDate: z.union([z.string(), z.number()]).optional(),
+  }).passthrough().default({}),
+};
 
 const router = express.Router();
 const AUDIT_STATUSES = ['scheduled', 'in_progress', 'completed'];
@@ -56,7 +74,7 @@ router.get('/internal-audits', authorize('manufacturing:audit'), async (req, res
   } catch (err) { sendInternalError(err, req, res); }
 });
 
-router.post('/internal-audits', authorize('manufacturing:audit'), idempotency, async (req, res) => {
+router.post('/internal-audits', authorize('manufacturing:audit'), idempotency, validate(auditSchemas.create), async (req, res) => {
   try {
     const { manufacturingUnitId, scheduledDate, auditors, scope, findings } = req.body;
     if (!manufacturingUnitId || !scheduledDate) return res.status(400).json({ error: 'manufacturingUnitId and scheduledDate are required' });
@@ -67,8 +85,14 @@ router.post('/internal-audits', authorize('manufacturing:audit'), idempotency, a
       !auditors.every((id) => mongoose.isValidObjectId(id)) || new Set(auditors.map(String)).size !== auditors.length)) {
       return res.status(400).json({ error: 'Auditors must contain up to 20 unique valid user IDs' });
     }
-    await assertFirmWarehouse(manufacturingUnitId);
-    await assertFirmMembers(auditors || [], req.user?.firmId);
+    // Validate independent tenant references concurrently, but retain the
+    // historical warehouse-first error precedence if both checks fail.
+    const [warehouseCheck, memberCheck] = await Promise.allSettled([
+      assertFirmWarehouse(manufacturingUnitId),
+      assertFirmMembers(auditors || [], req.user?.firmId),
+    ]);
+    if (warehouseCheck.status === 'rejected') throw warehouseCheck.reason;
+    if (memberCheck.status === 'rejected') throw memberCheck.reason;
     if (scope !== undefined && (typeof scope !== 'string' || scope.length > MAX_SCOPE)) return res.status(400).json({ error: 'Audit scope must be 2000 characters or fewer' });
     if (findings !== undefined && !validFindings(findings)) return res.status(400).json({ error: 'Audit findings are invalid or exceed the allowed limits' });
     const audit = await InternalAudit.create({
@@ -80,7 +104,7 @@ router.post('/internal-audits', authorize('manufacturing:audit'), idempotency, a
   } catch (err) { res.status(err.status || 400).json({ error: err.message }); }
 });
 
-router.patch('/internal-audits/:id', authorize('manufacturing:audit'), idempotency, async (req, res) => {
+router.patch('/internal-audits/:id', authorize('manufacturing:audit'), idempotency, validate(auditSchemas.update), async (req, res) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid internal audit ID' });
     const allowed = new Set(['status', 'completedDate', 'findings']);
@@ -142,14 +166,10 @@ router.get('/training-records', authorize('manufacturing:audit'), async (req, re
   } catch (err) { sendInternalError(err, req, res); }
 });
 
-router.post('/training-records', authorize('manufacturing:audit'), idempotency, async (req, res) => {
+router.post('/training-records', authorize('manufacturing:audit'), validate(schemas.trainingRecordSchema), idempotency, async (req, res) => {
   try {
     const { userId, topic, trainedOn, validUntil, certificateRef } = req.body;
-    if (!userId || !topic || !trainedOn || !validUntil || !certificateRef) return res.status(400).json({ error: 'userId, topic, trainedOn, validUntil and certificateRef are required' });
     if (!req.user || !req.user.id || !req.user.name) return res.status(401).json({ error: 'Authenticated training recorder identity is required' });
-    if (!mongoose.isValidObjectId(userId)) return res.status(400).json({ error: 'Invalid operator ID' });
-    if (typeof topic !== 'string' || !topic.trim() || topic.trim().length > 160) return res.status(400).json({ error: 'Training topic must be 1–160 characters' });
-    if (typeof certificateRef !== 'string' || !certificateRef.trim() || certificateRef.trim().length > 500) return res.status(400).json({ error: 'Certificate evidence reference must be 1–500 characters' });
     const start = new Date(trainedOn), end = new Date(validUntil);
     if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || start > new Date() || end <= start || end <= new Date()) return res.status(400).json({ error: 'Training dates must be valid, not future-dated, and validity must be in the future' });
     const user = await findFirmMemberUser(new mongoose.Types.ObjectId(userId), req.user?.firmId);

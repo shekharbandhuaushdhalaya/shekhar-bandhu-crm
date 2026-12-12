@@ -54,3 +54,18 @@ test('date styles map to the forms the screens actually need', () => {
   assert.equal(formatDateTime(day), '10 Dec 2026, 02:05 pm');
   assert.equal(formatTime(day), '02:05 pm');
 });
+
+test('printed money is grouped exactly like the screens', () => {
+  // Print tables drop the symbol but keep the grouping, so paper and screen agree.
+  assert.equal(formatMoney(12345.5, { symbol: '' }), '12,345.50');
+  assert.equal(formatMoney(-1234.5, { symbol: '' }), '-1,234.50');
+  const printSources = [
+    '../features/quotations/printQuotation.ts',
+    '../app/reports/index.tsx',
+    '../app/credit-notes/index.tsx',
+  ];
+  for (const relative of printSources) {
+    const source = require('node:fs').readFileSync(require('node:path').join(__dirname, relative), 'utf8');
+    assert.doesNotMatch(source, /\.toFixed\(2\)/, `${relative} still formats money with toFixed`);
+  }
+});

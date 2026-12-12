@@ -1,0 +1,476 @@
+/** Ageing brackets the receivables report is grouped into. */
+export type AgeingBucket = 'notDue' | 'b0_30' | 'b31_60' | 'b61_90' | 'b90_plus';
+
+export type Contact = {
+  _id: string;
+  name: string;
+  company: string;
+  email: string;
+  phone: string;
+  stage: string;
+  dealValue: number;
+  productInterest?: string[];
+  estimatedVolume?: string;
+  city?: string;
+  leadSource: string;
+  createdAt: string;
+  interactions: { type: string; note: string; date: string }[];
+};
+
+export type Task = {
+  _id: string;
+  title: string;
+  desc: string;
+  priority: string;
+  dueDate: string;
+  completed: boolean;
+  contactId: string | null;
+};
+
+export type Activity = {
+  _id: string;
+  type: string;
+  text: string;
+  date: string;
+};
+
+export type DashboardStats = {
+  totalPipeline: number;
+  closedWon: number;
+  activeLeadsCount: number;
+  pendingTasksCount: number;
+  totalWebSales?: number;
+  activeWebOrdersCount?: number;
+  completedWebOrdersCount?: number;
+  webQueriesCount?: number;
+};
+
+export type Customer = {
+  _id: string;
+  name: string;
+  company: string;
+  email: string;
+  phone: string;
+  regularBalance: number;
+  cashBalance: number;
+  outstandingInvoices: number;
+  salesVolume: number;
+  createdAt: string;
+  gstin?: string;
+  state?: string;
+  contactPerson?: string;
+  pan?: string;
+  placeOfSupply?: string;
+  paymentTerms?: string;
+  billingAddress?: {
+    street: string;
+    pin: string;
+    city: string;
+    state: string;
+  };
+  shippingAddress?: {
+    street: string;
+    pin: string;
+    city: string;
+    state: string;
+  };
+  shippingSameAsBilling?: boolean;
+  customerType?: 'gst' | 'cash';
+  customerSegment?: 'b2c' | 'b2b' | 'doctor';
+  partySubType?: 'individual' | 'retailer' | 'pharmacy' | 'distributor' | 'super_stockist' | 'wholesaler' | 'stockist' | 'hospital' | 'clinic' | 'institution' | 'doctor' | 'other';
+  salesTerritory?: string;
+  linkedDoctorId?: string;
+  recordTracking?: 'invoice_ledger' | 'cash_ledger';
+  discountPercent?: number;
+};
+
+export type Vendor = {
+  _id: string;
+  name: string;
+  company: string;
+  email: string;
+  phone: string;
+  productCategory: string;
+  regularBalance: number;
+  cashBalance: number;
+  paymentTerms: string;
+  createdAt: string;
+  gstin?: string;
+  state?: string;
+  registeredName?: string;
+  displayName?: string;
+  contactPerson?: string;
+  addressPin?: string;
+  addressCity?: string;
+  pan?: string;
+  bankAccountNumber?: string;
+  bankIfsc?: string;
+  bankName?: string;
+  bankBranch?: string;
+  recordTracking?: 'invoice_ledger' | 'cash_ledger';
+  manufacturingLicenseNo?: string;
+  manufacturingLicenseExpiry?: string | null;
+};
+
+export type Product = {
+  _id: string;
+  name: string;
+  sku: string;
+  price: number;
+  mrp?: number;
+  discount?: number;
+  stockLevel: number;
+  category: string;
+  minReorder: number;
+  hsnCode?: string;
+  gstRate?: number;
+  productType?: string;
+  size?: string;
+  colour?: string;
+  shape?: string;
+  weight?: string;
+  vendorId?: string;
+  vendorName?: string;
+  image?: string;
+  description?: string;
+  disease?: string;
+  ingredients?: string;
+  parentId?: string | null;
+};
+
+export type ChallanItem = {
+  productId?: string;
+  name: string;
+  qty: number;
+  billableQty?: number;
+  freeQty?: number;
+  rate?: number;
+  packing?: number;
+  vendorId?: string;
+  vendorName?: string;
+  gstRate?: number;
+  hsnCode?: string;
+};
+
+export type Challan = {
+  _id: string;
+  challanNo: string;
+  partyName: string;
+  partyAddress: string;
+  shippingAddress?: string;
+  partyCity: string;
+  stateOfSupply?: string;
+  gstin?: string;
+  date: string;
+  warehouseId?: string;
+  warehouseName?: string;
+  items: ChallanItem[];
+  status: string;
+  challanType?: 'sale' | 'transfer' | 'production_transfer';
+  inventoryPostingStatus?: 'not_posted' | 'posting' | 'posted' | 'reversed';
+  customerId?: string;
+  salesOrderId?: string;
+  mode: 'regular';
+  baseAmount?: number;
+  cgst?: number;
+  sgst?: number;
+  igst?: number;
+  roundOff?: number;
+  freightAmount?: number;
+  internalFreightExpense?: number;
+  nettTotal?: number;
+  convertedToInvoice?: boolean;
+  invoiceId?: string;
+  invoiceNo?: string;
+};
+
+/** One row of the GST filing queue: a period, a return type, and its evidence state. */
+export type GstFilingQueueRow = {
+  period: string;
+  returnType: 'gstr1' | 'gstr3b';
+  dueDate: string;
+  filed: boolean;
+  arn: string;
+  filedDate: string | null;
+  filedBy: string;
+  overdue: boolean;
+};
+
+export type Payment = {
+  _id: string;
+  type: 'receive' | 'make';
+  partyType: 'Customer' | 'Vendor';
+  partyId: string;
+  partyName: string;
+  amount: number;
+  mode: 'regular' | 'cash';
+  paymentMethod: 'Cash' | 'Bank Transfer' | 'Cheque' | 'UPI';
+  referenceNo: string;
+  notes: string;
+  date: string;
+  createdByUserId?: string | null;
+  createdByName?: string;
+  approvedByUserId?: string | null;
+  approvedByName?: string;
+  approvedAt?: string | null;
+};
+
+export type ProductQuery = {
+  _id: string;
+  name: string;
+  email: string;
+  phone: string;
+  productName: string;
+  productId?: string;
+  query: string;
+  image?: string;
+  status: 'pending' | 'contacted' | 'converted' | 'closed';
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type Inventory = {
+  _id: string;
+  warehouse: string;
+  itemSku: string;
+  itemName: string;
+  qty: number;
+  minReorder: number;
+  val: number;
+};
+
+export type Warehouse = {
+  _id: string;
+  name: string;
+  addressLine1: string;
+  addressLine2: string;
+  city: string;
+  state: string;
+  pincode: string;
+  contactPerson: string;
+  phone: string;
+  createdAt: string;
+};
+
+export type ManufacturingUnit = {
+  _id: string;
+  name: string;
+  code: string;
+  addressLine1: string;
+  city: string;
+  state: string;
+  pincode: string;
+  contactPerson: string;
+  phone: string;
+  isActive: boolean;
+  createdAt: string;
+};
+
+export type InventoryEntry = {
+  _id: string;
+  warehouseId: string;
+  warehouseName: string;
+  productId: string;
+  productType: string;
+  size?: string;
+  colour: string;
+  shape: string;
+  weight: string;
+  hsnCode: string;
+  vendorId?: string;
+  vendorName: string;
+  qtyBoxes: number;
+  purchaseRate?: number;
+  purchaseRateBasis?: 'unknown' | 'per_box' | 'per_piece';
+  updatedAt: string;
+  packing: number;
+  batchNo?: string;
+  unitCostPerBox?: number;
+  costStatus?: 'verified' | 'missing';
+  mfgDate?: string;
+  expiryDate?: string;
+  manufacturingUnitId?: string;
+  manufacturingUnitName?: string;
+};
+
+export type ConsolidatedInventory = {
+  _id: string;
+  productId: string;
+  vendorId: string;
+  productType: string;
+  size?: string;
+  colour: string;
+  shape: string;
+  weight: string;
+  hsnCode: string;
+  vendorName: string;
+  totalBoxes: number;
+  val?: number;
+  warehouses: { warehouseId: string; warehouseName: string; qtyBoxes: number }[];
+  packing: number;
+  batchNo?: string;
+  mfgDate?: string;
+  expiryDate?: string;
+  manufacturingUnitId?: string;
+  manufacturingUnitName?: string;
+};
+
+export type StockLedger = {
+  _id: string;
+  productId: string;
+  warehouseId: string;
+  warehouseName: string;
+  type: 'IN' | 'OUT' | 'ADJUSTMENT';
+  qtyBoxes: number;
+  balanceBoxes: number;
+  reference: string;
+  note: string;
+  createdBy: string;
+  createdAt: string;
+  packing: number;
+  vendorId?: string;
+  vendorName?: string;
+  batchNo?: string;
+  mfgDate?: string;
+  expiryDate?: string;
+  manufacturingUnitId?: string;
+  manufacturingUnitName?: string;
+};
+
+export type InvoiceItem = {
+  productId?: string;
+  rawMaterialId?: string;
+  itemType?: 'product' | 'raw_material' | 'packaging' | 'consumable' | 'excipient' | 'semi_finished' | 'other';
+  name: string;
+  qty: number;
+  boxes: number;
+  packing: number;
+  unit?: string;
+  mrp?: number;
+  discountPercent?: number;
+  discountAmount?: number;
+  rate: number;
+  qtyBoxes?: number;
+  hsnCode?: string;
+  gstRate: number;
+  batchNo?: string;
+  mfgDate?: string;
+  expiryDate?: string;
+};
+
+export type Invoice = {
+  _id: string;
+  invoiceNo: string;
+  customerName?: string;
+  supplierName?: string;
+  prescribingDoctorId?: any;
+  doctorName?: string;
+  partyAddress?: string;
+  shippingAddress?: string;
+  date: string;
+  dueDate?: string;
+  amount: number;
+  status: string;
+  mode: 'regular' | 'cash';
+  baseAmount?: number;
+  totalMrp?: number;
+  totalDiscount?: number;
+  gstRate?: number;
+  hsnCode?: string;
+  cgst?: number;
+  sgst?: number;
+  igst?: number;
+  roundOff?: number;
+  freightAmount?: number;
+  cartageAmount?: number;
+  stateOfSupply?: string;
+  gstin?: string;
+  warehouseId?: string;
+  warehouseName?: string;
+  items?: InvoiceItem[];
+  subTotal?: number;
+  grandTotal?: number;
+  vendorName?: string;
+  partyGstin?: string;
+  deductInventory?: boolean;
+  isFinalized?: boolean;
+  transport?: string;
+  vehicleNo?: string;
+  ewayBillNo?: string;
+  irn?: string;
+  internalFreightExpense?: number;
+  qrCode?: string;
+  supportingDocuments?: any[];
+  firmDetails?: {
+    name?: string;
+    address?: string;
+    email?: string;
+    phone?: string;
+    gstin?: string;
+    bankName?: string;
+    bankAccountNo?: string;
+    bankIfsc?: string;
+    bankBranch?: string;
+  };
+};
+
+export type QuotationItem = {
+  productId?: string;
+  name: string;
+  qty: number;
+  boxes: number;
+  packing: number;
+  rate: number;
+  mrp?: number;
+  discountPercent?: number;
+  discountAmount?: number;
+  batchNo?: string;
+  expiryDate?: string;
+  hsnCode?: string;
+  gstRate: number;
+};
+
+export type Quotation = {
+  _id: string;
+  quotationNo: string;
+  customerName?: string;
+  partyAddress?: string;
+  shippingAddress?: string;
+  date: string;
+  amount: number;
+  status: string;
+  baseAmount?: number;
+  gstRate?: number;
+  hsnCode?: string;
+  cgst?: number;
+  sgst?: number;
+  igst?: number;
+  roundOff?: number;
+  freightAmount?: number;
+  stateOfSupply?: string;
+  gstin?: string;
+  items?: QuotationItem[];
+  warehouseName?: string;
+  mode?: string;
+  isFinalized?: boolean;
+  warehouseId?: string;
+};
+
+export type MockDataType = {
+  contacts: Contact[];
+  tasks: Task[];
+  activities: Activity[];
+  customers: Customer[];
+  vendors: Vendor[];
+  products: Product[];
+  challans: Challan[];
+  inventories: Inventory[];
+  saleInvoices: Invoice[];
+  purchaseInvoices: Invoice[];
+  quotations?: Quotation[];
+  warehouses?: Warehouse[];
+  inventoryEntries?: InventoryEntry[];
+  stockLedgers?: StockLedger[];
+  payments?: Payment[];
+  queries?: ProductQuery[];
+};

@@ -1,31 +1,25 @@
 import { formatDate, formatNumber } from '../../utils/format';
 import { StatusPill, EmptyState } from './../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../../components/PressableOpacity';
-import { AppTextInput as TextInput } from './../../components/AppTextInput';
 import { AppText as Text } from './../../components/AppText';
 import React, { useEffect, useState, useCallback } from 'react';
-import { View, ScrollView, StyleSheet, Platform, Pressable, Linking, DeviceEventEmitter, Alert } from 'react-native';
+import { View, DeviceEventEmitter } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
-import { Spacing, Radius, LightColors, Typography , Shadows} from '../../constants/theme';
-import { api, Invoice, Product, RawMaterial, Vendor, Warehouse, ManufacturingUnit } from '../../utils/api';
+import { Spacing, Radius, Typography , Shadows} from '../../constants/theme';
+import { api, Invoice, RawMaterial, Vendor } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
-import { CustomDatePicker } from '../../components/CustomDatePicker';
 import { useToast } from '../../utils/ToastContext';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { DataTable, Column } from '../../components/DataTable';
 import { ListToolbar } from '../../components/ListToolbar';
-import { AppModal } from '../../components/AppModal';
-import { useConfirm } from '../../utils/ConfirmContext';
 import { useListState } from '../../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
-import { WorkspaceButton } from '../../components/WorkspaceButton';
-import { createStyles } from './purchase/purchaseStyles';
-import InvoiceDetailModal from './purchase/modals/InvoiceDetailModal';
-import AddInvoiceModal from './purchase/modals/AddInvoiceModal';
-import { getProductSelectorDisplayName, toTitleCase, formatSize, formatWeight } from './purchase/invoiceFormat';
+import { createStyles } from '../../features/invoices/purchase/purchaseStyles';
+import InvoiceDetailModal from '../../features/invoices/purchase/modals/InvoiceDetailModal';
+import AddInvoiceModal from '../../features/invoices/purchase/modals/AddInvoiceModal';
 
 const getOverdueText = (item: Invoice, vendors: Vendor[], colors: any) => {
   if (item.status === 'Cancelled') return { text: '-', color: colors.text.muted };
@@ -150,9 +144,9 @@ export default function PurchaseInvoicesScreen() {
 
   if (perm.permissions && !perm.can('invoice:view')) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg.primary, padding: 20 }}>
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg.primary, padding: Spacing.comfortable }}>
         <Ionicons name="lock-closed" size={48} color={colors.danger} />
-        <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginTop: 12 }}>Access Denied</Text>
+        <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginTop: Spacing.compact }}>Access Denied</Text>
         <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.xs, textAlign: 'center' }}>You do not have permission to access purchase invoices.</Text>
       </View>
     );
@@ -207,6 +201,7 @@ export default function PurchaseInvoicesScreen() {
     },
     {
       key: 'overdue',
+      priority: 'secondary',
       title: 'Overdue Status',
       width: 130,
       hideOnMobile: true,
@@ -226,7 +221,7 @@ export default function PurchaseInvoicesScreen() {
       align: 'center',
       render: (item) => (
         <TouchableOpacity 
-          style={{ backgroundColor: colors.primary, paddingHorizontal: Spacing.md, paddingVertical: 6, borderRadius: Radius.xs }} 
+          style={{ backgroundColor: colors.primary, paddingHorizontal: Spacing.md, paddingVertical: Spacing.tight, borderRadius: Radius.xs }} 
           onPress={() => { setSelectedInv(item); setDetailVisible(true); }}
         >
           <Text style={{ ...Typography.bodySm, color: colors.onPrimary, fontWeight: 'bold' }}>View</Text>
@@ -255,8 +250,8 @@ export default function PurchaseInvoicesScreen() {
                   style={{
                     flexDirection: 'row',
                     alignItems: 'center',
-                    gap: 6,
-                    paddingHorizontal: 12,
+                    gap: Spacing.tight,
+                    paddingHorizontal: Spacing.compact,
                     paddingVertical: Spacing.sm,
                     borderRadius: Radius.sm,
                     backgroundColor: colors.bg.secondary,
@@ -297,8 +292,8 @@ export default function PurchaseInvoicesScreen() {
                       <TouchableOpacity
                         key={f.id}
                         style={{
-                          paddingVertical: 10,
-                          paddingHorizontal: 12,
+                          paddingVertical: Spacing.snug,
+                          paddingHorizontal: Spacing.compact,
                           borderBottomWidth: f.id === 'cash' ? 0 : 1,
                           borderBottomColor: colors.border + '60',
                           backgroundColor: modeFilter === f.id ? colors.primary + '15' : 'transparent'

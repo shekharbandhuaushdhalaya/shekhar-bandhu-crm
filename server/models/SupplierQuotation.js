@@ -15,7 +15,7 @@ const itemSchema = new mongoose.Schema({
 }, { _id: false });
 
 const schema = new mongoose.Schema({
-  quotationNo: { type: String, required: true, unique: true, trim: true },
+  quotationNo: { type: String, required: true, trim: true },
   requisitionId: { type: mongoose.Schema.Types.ObjectId, ref: 'PurchaseRequisition', required: true, index: true },
   vendorId: { type: mongoose.Schema.Types.ObjectId, ref: 'Vendor', required: true },
   vendorName: { type: String, required: true, trim: true },
@@ -44,5 +44,6 @@ const schema = new mongoose.Schema({
 
 schema.index({ requisitionId: 1, vendorId: 1, status: 1 });
 schema.index({ requisitionId: 1, totalAmount: 1 });
+schema.index({ quotationNo: 1 }, { unique: true });
 schema.plugin(tenantPlugin);
 module.exports = mongoose.model('SupplierQuotation', schema);

@@ -1,4 +1,6 @@
 const express=require('express');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const mongoose=require('mongoose');
 const RawMaterialQualitySpecification=require('../../models/RawMaterialQualitySpecification');
 const RawMaterial=require('../../models/RawMaterial');
@@ -6,6 +8,18 @@ const {authorize}=require('../../middleware/authorize');
 const idempotency=require('../../middleware/idempotency');
 const {logAction}=require('../../utils/auditLogger');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const rmQualitySpecSchemas = {
+  create: z.object({
+    rawMaterialId: z.string().optional(),
+    pharmacopoeialStandard: z.string().optional(),
+    monographReference: z.string().optional(),
+    specificationVersion: z.string().optional(),
+    effectiveDate: z.union([z.string(), z.number()]).optional(),
+    tests: z.array(z.unknown()).optional(),
+    sourceNote: z.string().optional(),
+  }).passthrough(),
+};
+
 const router=express.Router();
 function validateTests(tests){
  if(!Array.isArray(tests)||!tests.length)return 'At least one material-specific incoming QC test is required';
@@ -29,7 +43,7 @@ router.get('/',authorize('quality:view'),async(req,res)=>{
  }
  catch(err){sendInternalError(err, req, res);}
 });
-router.post('/',authorize('quality:create'),idempotency,async(req,res)=>{
+router.post('/',authorize('quality:create'),idempotency,validate(rmQualitySpecSchemas.create), async(req,res)=>{
  try{
   const actorId=req.user?.id||req.user?._id,actorName=req.user?.name||req.user?.email;
   if(!actorId||!actorName)return res.status(401).json({error:'Authenticated specification author identity is required'});

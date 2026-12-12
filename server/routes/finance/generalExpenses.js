@@ -1,9 +1,25 @@
 const express = require('express');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const GeneralExpense = require('../../models/GeneralExpense');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { sendInternalError } = require('../../utils/sendInternalError');
+
+const numeric = z.union([z.number(), z.string()]);
+const expenseSchemas = {
+  create: z.object({
+    title: z.string().optional(),
+    category: z.string().optional(),
+    amount: numeric.optional(),
+    date: z.union([z.string(), z.number()]).optional(),
+    vendorName: z.string().optional(),
+    paymentMode: z.string().optional(),
+    receiptUrl: z.string().optional(),
+    notes: z.string().optional(),
+  }).passthrough(),
+};
 
 const router = express.Router();
 
@@ -47,7 +63,7 @@ router.get('/', authorize('report:view'), async (req, res) => {
 });
 
 // POST /api/general-expenses — Record new office expense
-router.post('/', authorize('payment:create'), idempotency, async (req, res) => {
+router.post('/', authorize('payment:create'), idempotency, validate(expenseSchemas.create), async (req, res) => {
   try {
     const { title, category = 'other', amount, date, vendorName, paymentMode = 'bank_transfer', receiptUrl, notes } = req.body;
     if (!title || amount === undefined) {

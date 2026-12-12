@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 const tenantPlugin = require('../utils/tenantPlugin');
 
 const complaintSchema = new mongoose.Schema({
-  complaintNo:  { type: String, required: true, unique: true, trim: true },
+  complaintNo: { type: String, required: true, trim: true },
   type:         { type: String, enum: ['complaint', 'return', 'exchange'], default: 'complaint' },
   customerId:   { type: mongoose.Schema.Types.ObjectId, ref: 'Customer' },
   customerName: { type: String, required: true, trim: true },
@@ -32,5 +32,6 @@ const complaintSchema = new mongoose.Schema({
 complaintSchema.index({ createdAt: -1 });
 complaintSchema.index({ status: 1 });
 
+complaintSchema.index({ complaintNo: 1 }, { unique: true });
 complaintSchema.plugin(tenantPlugin);
 module.exports = mongoose.model('Complaint', complaintSchema);
