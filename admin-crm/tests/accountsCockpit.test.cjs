@@ -69,7 +69,7 @@ test('the busiest tables keep the decision columns on a tablet', () => {
     'app/invoices/sale.tsx': ['overdue'],
     'app/invoices/purchase.tsx': ['overdue'],
     'screens/integrated/RouteScreen_orders.tsx': ['items'],
-    'app/audit/index.tsx': ['ip'],
+    'screens/integrated/RouteScreen_audit.tsx': ['ip'],
   };
   for (const [file, keys] of Object.entries(expectations)) {
     const source = read(file);
