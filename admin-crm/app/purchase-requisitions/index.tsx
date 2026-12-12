@@ -231,22 +231,22 @@ export default function PurchaseRequisitionsScreen() {
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.bg.primary, padding: Spacing.md },
+  container: { flex: 1, backgroundColor: colors.bg.primary, padding: Spacing.lg },
   filters: { gap: Spacing.sm, paddingVertical: Spacing.sm },
-  chip: { paddingHorizontal: Spacing.compact, paddingVertical: Spacing.sm, borderRadius: Radius.xl, borderWidth: 1, borderColor: colors.border },
+  chip: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.xl, borderWidth: 1, borderColor: colors.border },
   chipActive: { backgroundColor: colors.primaryLight, borderColor: colors.primary },
   chipText: { ...Typography.caption, color: colors.text.secondary }, chipTextActive: { color: colors.primary, fontWeight: '600' },
   count: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.sm },
-  list: { gap: Spacing.snug, paddingBottom: Spacing.lg }, card: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.md, gap: Spacing.sm },
-  cardTop: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.snug },
+  list: { gap: Spacing.md, paddingBottom: Spacing.xxl }, card: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.lg, gap: Spacing.sm },
+  cardTop: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.md },
   number: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }, department: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
   meta: { ...Typography.caption, color: colors.text.muted }, body: { ...Typography.bodySm, color: colors.text.primary },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, marginTop: Spacing.tight }, action: { borderWidth: 1, borderColor: colors.primary, borderRadius: Radius.md, paddingHorizontal: Spacing.compact, paddingVertical: Spacing.sm },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, marginTop: Spacing.sm }, action: { borderWidth: 1, borderColor: colors.primary, borderRadius: Radius.md, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm },
   actionText: { ...Typography.caption, color: colors.primary, fontWeight: '600' }, rejectAction: { borderColor: colors.danger }, rejectText: { ...Typography.caption, color: colors.danger, fontWeight: '600' },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center' }, error: { ...Typography.caption, color: colors.danger, marginVertical: Spacing.sm },
-  section: { ...Typography.caption, color: colors.text.muted, fontWeight: '600', textTransform: 'uppercase' }, line: { padding: Spacing.snug, borderRadius: Radius.md, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, gap: Spacing.xs },
-  primary: { backgroundColor: colors.primary, borderRadius: Radius.md, paddingHorizontal: Spacing.airy, paddingVertical: Spacing.snug, alignItems: 'center' }, primaryText: { ...Typography.caption, color: colors.onPrimary, fontWeight: '600' },
-  input: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.snug, minHeight: 44, color: colors.text.primary, backgroundColor: colors.bg.primary, textAlignVertical: 'top' },
+  section: { ...Typography.caption, color: colors.text.muted, fontWeight: '600', textTransform: 'uppercase' }, line: { padding: Spacing.md, borderRadius: Radius.md, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, gap: Spacing.xs },
+  primary: { backgroundColor: colors.primary, borderRadius: Radius.md, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.md, alignItems: 'center' }, primaryText: { ...Typography.caption, color: colors.onPrimary, fontWeight: '600' },
+  input: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.md, minHeight: 44, color: colors.text.primary, backgroundColor: colors.bg.primary, textAlignVertical: 'top' },
   flexFill: { flex: 1 }
 });
 

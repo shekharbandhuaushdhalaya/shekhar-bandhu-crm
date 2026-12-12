@@ -5,13 +5,13 @@ import { FormField } from '../../components/FormField';
 import { Ionicons } from '@expo/vector-icons';
 import { ListToolbar } from '../../components/ListToolbar';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
-import { Spacing } from '../../constants/theme';
+import { Spacing, withAlpha } from '../../constants/theme';
 import { View, ScrollView, ActivityIndicator, RefreshControl } from 'react-native';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from '../../components/WorkspacePrimitives';
 import { WorkspaceTabs } from '../../components/WorkspacePrimitives';
 import { api } from '../../utils/api';
-import { formatDate, formatNumber } from '../../utils/format';
+import { formatDate, formatMoneyAuto } from '../../utils/format';
 import { useStyles } from '../../utils/themeContext';
 import { createStyles } from '../../features/doctors/doctorStyles';
 import { useDoctorsWorkspace } from '../../features/doctors/useDoctorsWorkspace';
@@ -134,7 +134,7 @@ export default function DoctorsScreen() {
                 )
               ) : (
             <ScrollView
-              contentContainerStyle={{ padding: Spacing.md, gap: Spacing.md }}
+              contentContainerStyle={{ padding: Spacing.lg, gap: Spacing.lg }}
               refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
               scrollEventThrottle={300}
               onScroll={({ nativeEvent }) => {
@@ -172,7 +172,7 @@ export default function DoctorsScreen() {
                             </TouchableOpacity>
                           )}
                           {perm.can('mr:delete') && (
-                            <TouchableOpacity style={[styles.iconBtn, { backgroundColor: colors.danger + '10' }]} onPress={() => handleDeleteDoctor(doc._id)}>
+                            <TouchableOpacity style={[styles.iconBtn, { backgroundColor: withAlpha(colors.danger, 0.063) }]} onPress={() => handleDeleteDoctor(doc._id)}>
                               <Ionicons name="trash-outline" size={15} color={colors.danger} />
                             </TouchableOpacity>
                           )}
@@ -218,7 +218,7 @@ export default function DoctorsScreen() {
                             onPress={async () => {
                               try {
                                 const roi = await api.getDoctorSampleROI(doc._id);
-                                showToast(`Dr. ${doc.name} ROI: ${roi.roiRatio}x (Revenue: ₹${formatNumber(roi.totalRxRevenue)} | Sample Cost: ₹${formatNumber(roi.totalSampleCost)})`, 'info');
+                                showToast(`Dr. ${doc.name} ROI: ${roi.roiRatio}x (Revenue: ${formatMoneyAuto(roi.totalRxRevenue)} | Sample Cost: ${formatMoneyAuto(roi.totalSampleCost)})`, 'info');
                               } catch (err: any) {
                                 showToast(err.message || 'Failed to fetch ROI metrics', 'error');
                               }
@@ -244,7 +244,7 @@ export default function DoctorsScreen() {
 
       {/* ── 2. CLASSIFICATION MATRIX TAB ──────────────────────────────────── */}
       {activeTab === 'matrix' && (
-        <ScrollView contentContainerStyle={{ padding: Spacing.md, gap: Spacing.md }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
+        <ScrollView contentContainerStyle={{ padding: Spacing.lg, gap: Spacing.lg }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
           <View style={styles.sectionCard}>
             <Text style={styles.sectionTitle}>Doctor Classification & Monthly Call Compliance</Text>
             <Text style={styles.sectionSub}>Required visits by tier: Category A = 4 calls/mo, B = 2 calls/mo, C = 1 call/mo</Text>
@@ -277,7 +277,7 @@ export default function DoctorsScreen() {
 
       {/* ── 3. EVENTS & REMINDERS TAB ─────────────────────────────────────── */}
       {activeTab === 'events' && (
-        <ScrollView contentContainerStyle={{ padding: Spacing.md, gap: Spacing.md }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
+        <ScrollView contentContainerStyle={{ padding: Spacing.lg, gap: Spacing.lg }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
           <View style={styles.sectionCard}>
             <Text style={styles.sectionTitle}>Upcoming Birthdays & Anniversaries</Text>
             {tabErrors.events ? <WorkspaceError message={tabErrors.events} onRetry={loadEvents} /> : null}
@@ -286,7 +286,7 @@ export default function DoctorsScreen() {
             ) : (
               eventsList.map((evt, idx) => (
                 <View key={idx} style={styles.eventRow}>
-                  <View style={[styles.eventBadge, { backgroundColor: evt.eventType === 'Birthday' ? colors.primary + '15' : colors.warning + '15' }]}>
+                  <View style={[styles.eventBadge, { backgroundColor: evt.eventType === 'Birthday' ? withAlpha(colors.primary, 0.082) : withAlpha(colors.warning, 0.082) }]}>
                     <Ionicons name={evt.eventType === 'Birthday' ? 'gift-outline' : 'heart-outline'} size={18} color={evt.eventType === 'Birthday' ? colors.primary : colors.warning} />
                   </View>
                   <View style={styles.flexFill}>
@@ -304,7 +304,7 @@ export default function DoctorsScreen() {
       )}
 
       {activeTab === 'approvals' && (
-        <ScrollView contentContainerStyle={{ padding: Spacing.md, gap: Spacing.md }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
+        <ScrollView contentContainerStyle={{ padding: Spacing.lg, gap: Spacing.lg }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
           <View style={styles.sectionCard}>
             <Text style={styles.sectionTitle}>Doctor Onboarding Approval Queue</Text>
             <Text style={styles.sectionSub}>Review only the requests assigned to your current hierarchy level. Approval advances to the next configured superior.</Text>
@@ -348,7 +348,7 @@ export default function DoctorsScreen() {
       )}
 
       {activeTab === 'my-requests' && (
-        <ScrollView contentContainerStyle={{ padding: Spacing.md, gap: Spacing.md }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
+        <ScrollView contentContainerStyle={{ padding: Spacing.lg, gap: Spacing.lg }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
           <View style={styles.sectionCard}>
             <Text style={styles.sectionTitle}>My Doctor Nominations</Text>
             {tabErrors['my-requests'] ? <WorkspaceError message={tabErrors['my-requests']} onRetry={loadMyDoctorRequests} /> : null}
@@ -487,7 +487,7 @@ export default function DoctorsScreen() {
                 {isOrgAdmin && (
                 <View style={[styles.formGroup, { flex: 1 }]}>
                   <Text style={styles.label}>Assigned MR</Text>
-                  <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.fixedBox} contentContainerStyle={{ gap: Spacing.tight, marginTop: Spacing.xs }}>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.fixedBox} contentContainerStyle={{ gap: Spacing.sm, marginTop: Spacing.xs }}>
                     <TouchableOpacity
                       style={[styles.mrChip, !doctorForm.assignedMrId && styles.mrChipActive]}
                       onPress={() => setDoctorForm({ ...doctorForm, assignedMrId: '' })}

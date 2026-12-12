@@ -5,7 +5,7 @@ import { AppText as Text } from '../../components/AppText';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { FormField } from '../../components/FormField';
-import { Spacing, Radius } from '../../constants/theme';
+import { Spacing, Radius, withAlpha } from '../../constants/theme';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useConfirm } from '../../utils/ConfirmContext';
 import { createStyles } from './profileStyles';
@@ -224,7 +224,7 @@ bankAccountNo, bankBranch, bankIfsc, bankName, bankUpi, canEdit, challanPrefix, 
                 </Field>
               </View>
 
-              <View style={[styles.divider, { marginVertical: Spacing.compact }]} />
+              <View style={[styles.divider, { marginVertical: Spacing.md }]} />
 
               {/* AYUSH Manufacturing License & GMP Section */}
               <View style={styles.subHeader}>
@@ -571,13 +571,13 @@ bankAccountNo, bankBranch, bankIfsc, bankName, bankUpi, canEdit, challanPrefix, 
                     style={[styles.socialCard, isDesktop ? styles.socialCardWide : styles.socialCardNarrow]}
                   >
                     <View style={styles.socialCardTop}>
-                      <View style={[styles.socialIcon, { backgroundColor: acc.color + '15' }]}>
+                      <View style={[styles.socialIcon, { backgroundColor: withAlpha(acc.color, 0.082) }]}>
                         <Ionicons name={acc.icon} size={16} color={acc.color} />
                       </View>
                       <Switch
                         value={acc.connected}
                         onValueChange={() => toggleAccountConnection(acc.id)}
-                        trackColor={{ false: colors.border, true: colors.primary + '80' }}
+                        trackColor={{ false: colors.border, true: withAlpha(colors.primary, 0.502) }}
                         thumbColor={acc.connected ? colors.primary : colors.bg.cardHover}
                         style={Platform.OS === 'web' ? { transform: [{ scale: 0.8 }] } : { transform: [{ scaleX: 0.8 }, { scaleY: 0.8 }] }}
                       />

@@ -1,5 +1,4 @@
-import { formatDate, formatNumber } from '../../utils/format';
-import { SOCIAL_PLATFORMS } from '../../constants/socialBrand';
+import { formatDate, formatMoney } from '../../utils/format';
 import { StatusPill, EmptyState } from './../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../../components/PressableOpacity';
 import { AppText as Text } from './../../components/AppText';
@@ -7,7 +6,6 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { View, ScrollView, StyleSheet, Platform, Linking, Pressable, DeviceEventEmitter } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
-import { Spacing, Radius, Typography } from '../../constants/theme';
 import { unwrapList, unwrapPage } from '../../utils/api/core';
 import { api, Invoice, Customer } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
@@ -57,7 +55,7 @@ const shareInvoiceOnWhatsApp = (invoice: Invoice, customers: Customer[], notify?
   const amount = invoice.amount || invoice.baseAmount || 0;
   const dateStr = formatDate(invoice.date, 'day');
   const docType = 'Tax Invoice';
-  const message = `Dear ${invoice.customerName},\n\nPlease find attached your ${docType}.\n\n Invoice No: ${invoice.invoiceNo}\n Date: ${dateStr}\n Amount: ₹${formatNumber(amount, { minDecimals: 2, maxDecimals: 2 })}\n\nThank you for your business!\n\n— ${FIRM_DETAILS.name}`;
+  const message = `Dear ${invoice.customerName},\n\nPlease find attached your ${docType}.\n\n Invoice No: ${invoice.invoiceNo}\n Date: ${dateStr}\n Amount: ${formatMoney(amount)}\n\nThank you for your business!\n\n— ${FIRM_DETAILS.name}`;
 
   // First open the PDF in a new window
   if (Platform.OS === 'web') {
@@ -260,7 +258,7 @@ export default function SaleInvoicesScreen() {
       title: 'Amount',
       width: 120,
       render: (item) => (
-        <Text style={[styles.tableCell, { fontWeight: '600' }]}>₹{formatNumber(item.amount, { minDecimals: 2, maxDecimals: 2 })}</Text>
+        <Text style={[styles.tableCell, { fontWeight: '600' }]}>{formatMoney(item.amount)}</Text>
       )
     },
     {
@@ -281,7 +279,7 @@ export default function SaleInvoicesScreen() {
       render: (item) => {
         const overdueInfo = getOverdueText(item, customers, colors);
         return (
-          <Text style={{ ...Typography.bodySm, fontWeight: '600', color: overdueInfo.color }}>
+          <Text style={[styles.overdueLabel, { color: overdueInfo.color }]}>
             {overdueInfo.text}
           </Text>
         );
@@ -303,15 +301,7 @@ export default function SaleInvoicesScreen() {
             <Text style={styles.bodySmColorOnPrimaryFontWeightBold}>Print</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: Spacing.xs,
-              backgroundColor: SOCIAL_PLATFORMS.whatsapp.color,
-              paddingHorizontal: Spacing.snug,
-              paddingVertical: Spacing.tight,
-              borderRadius: Radius.xs
-            }}
+            style={styles.whatsappButton}
             onPress={(e) => { e.stopPropagation?.(); shareInvoiceOnWhatsApp(item, customers, message => showToast(message, 'error')); }}
           >
             <Ionicons name="logo-whatsapp" size={13} color={colors.onPrimary} />
@@ -350,7 +340,7 @@ export default function SaleInvoicesScreen() {
               onPress: () => router.push('/sales-workspace?tab=challans')
             } : undefined}
             renderFilters={() => (
-              <View style={{ position: 'relative', zIndex: showFilterDropdown ? 1000 : 1 }}>
+              <View style={[styles.dropdownAnchor, showFilterDropdown && styles.dropdownAnchorRaised]}>
                 <TouchableOpacity
                   style={styles.filterDropdownButton}
                   onPress={() => setShowFilterDropdown(!showFilterDropdown)}

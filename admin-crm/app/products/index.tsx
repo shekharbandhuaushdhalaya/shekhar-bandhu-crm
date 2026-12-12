@@ -5,7 +5,7 @@ import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { View, ScrollView, StyleSheet, Platform, Image, Pressable, DeviceEventEmitter } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
-import { Spacing, Radius, Typography } from '../../constants/theme';
+import { Spacing, Radius } from '../../constants/theme';
 import { api, Product, getImageUrl } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
@@ -19,6 +19,7 @@ import PricingScreen from '../pricing';
 import { createStyles } from '../../features/products/productsStyles';
 import ProductDetailModal from '../../features/products/modals/ProductDetailModal';
 import AddEditProductModal from '../../features/products/modals/AddEditProductModal';
+import { formatMoneyAuto } from '../../utils/format';
 
 const normalizeTitleCase = (str?: string) => {
   if (!str) return '';
@@ -216,7 +217,7 @@ export default function ProductsScreen() {
             {allVariants.map((v, idx) => (
               <View key={idx} style={styles.smallChip}>
                 <Text style={styles.eyebrowColorPrimary}>
-                  {v.size || 'N/A'}{v.price !== undefined ? ` (₹${v.price})` : ''}
+                  {v.size || 'N/A'}{v.price !== undefined ? ` (${formatMoneyAuto(v.price)})` : ''}
                 </Text>
               </View>
             ))}
@@ -250,20 +251,20 @@ export default function ProductsScreen() {
       {/* Top Sub-tab pills */}
       <View style={styles.listCard}>
         <TouchableOpacity
-          style={[{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.tight, paddingVertical: Spacing.sm, borderRadius: Radius.sm }, topTab === 'products' && { backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border }]}
+          style={[{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, paddingVertical: Spacing.sm, borderRadius: Radius.sm }, topTab === 'products' && { backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border }]}
           onPress={() => setTopTab('products')}
         >
           <Ionicons name="cube-outline" size={16} color={topTab === 'products' ? colors.primary : colors.text.secondary} />
-          <Text style={{ ...Typography.bodySm, fontWeight: '600', color: topTab === 'products' ? colors.primary : colors.text.secondary }}>
+          <Text style={[styles.tabLabel, topTab === 'products' && styles.tabLabelActive]}>
             Product Catalog
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
-          style={[{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.tight, paddingVertical: Spacing.sm, borderRadius: Radius.sm }, topTab === 'pricing' && { backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border }]}
+          style={[{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, paddingVertical: Spacing.sm, borderRadius: Radius.sm }, topTab === 'pricing' && { backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border }]}
           onPress={() => setTopTab('pricing')}
         >
           <Ionicons name="pricetag-outline" size={16} color={topTab === 'pricing' ? colors.primary : colors.text.secondary} />
-          <Text style={{ ...Typography.bodySm, fontWeight: '600', color: topTab === 'pricing' ? colors.primary : colors.text.secondary }}>
+          <Text style={[styles.tabLabel, topTab === 'pricing' && styles.tabLabelActive]}>
             Pricing &amp; Discounts
           </Text>
         </TouchableOpacity>

@@ -3,12 +3,12 @@ import { DataTable, Column } from '../../components/DataTable';
 import { Ionicons } from '@expo/vector-icons';
 import { ListToolbar } from '../../components/ListToolbar';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
-import { Spacing, Typography } from '../../constants/theme';
+import { Spacing, withAlpha } from '../../constants/theme';
 import { StatusPill, EmptyState } from '../../components/WorkspacePrimitives';
 import { View, ScrollView, DeviceEventEmitter } from 'react-native';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { api, Payment } from '../../utils/api';
-import { formatDate, formatNumber, formatMoneyAuto } from '../../utils/format';
+import { formatDate, formatMoneyAuto, formatMoney } from '../../utils/format';
 import { useAuth } from '../../utils/auth';
 import { useConfirm } from '../../utils/ConfirmContext';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
@@ -274,8 +274,8 @@ export default function PaymentsScreen() {
       width: 120,
       align: 'right',
       render: (p) => (
-        <Text style={{ ...Typography.bodySm, fontWeight: '600', color: p.type === 'receive' ? colors.success : colors.danger }}>
-          {p.type === 'receive' ? '+' : '-'} ₹{formatNumber(p.amount, { minDecimals: 2 })}
+        <Text style={[styles.rowAmount, p.type === 'receive' ? styles.rowAmountIn : styles.rowAmountOut]}>
+          {p.type === 'receive' ? '+' : '-'} {formatMoney(p.amount)}
         </Text>
       )
     },
@@ -304,7 +304,7 @@ export default function PaymentsScreen() {
             itemCount={sortedPayments ? sortedPayments.length : 0}
             searchPlaceholder="Search by party or reference..."
             renderFilters={() => (
-              <View style={{ position: 'relative', zIndex: showFilterDropdown ? 1000 : 1 }}>
+              <View style={[styles.dropdownAnchor, showFilterDropdown && styles.dropdownAnchorRaised]}>
                 <TouchableOpacity
                   style={[styles.filterDropdownButton, { borderWidth: 0, backgroundColor: 'transparent', paddingHorizontal: Spacing.xs }]}
                   onPress={() => setShowFilterDropdown(!showFilterDropdown)}
@@ -397,9 +397,9 @@ export default function PaymentsScreen() {
                     <View style={styles.flexFill}>
                       <Text style={styles.reviewDescription} numberOfLines={1}>{entry.description || entry.reference || 'Bank statement entry'}</Text>
                       <Text style={styles.mutedCaption}>
-                        {entry.transactionDate ? formatDate(entry.transactionDate) : 'Date unavailable'} · ₹{formatNumber(amount, { minDecimals: 2 })} · {entry.credit > 0 ? 'Credit' : 'Debit'}
+                        {entry.transactionDate ? formatDate(entry.transactionDate) : 'Date unavailable'} · {formatMoney(amount)} · {entry.credit > 0 ? 'Credit' : 'Debit'}
                       </Text>
-                      <Text style={{ ...Typography.caption, color: entry.reviewStatus === 'exception' ? colors.warning : colors.text.muted }}>
+                      <Text style={[styles.reviewCaption, entry.reviewStatus === 'exception' && styles.reviewCaptionException]}>
                         {entry.reviewStatus === 'exception' ? 'Exception — not posted' : suggestion ? 'Ledger payment suggestion available' : 'Awaiting ledger verification'}
                       </Text>
                     </View>
@@ -424,15 +424,15 @@ export default function PaymentsScreen() {
           const netFlow = totalReceived - totalPaid;
           return (
             <View style={styles.statsRow}>
-              <View style={[styles.statCard, { backgroundColor: colors.success + '10', borderColor: colors.success + '30' }]}>
+              <View style={[styles.statCard, { backgroundColor: withAlpha(colors.success, 0.063), borderColor: withAlpha(colors.success, 0.188) }]}>
                 <Text style={[styles.statLabel, { color: colors.success }]}>Total received</Text>
                 <Text style={[styles.statValue, { color: colors.success }]}>{formatMoneyAuto(totalReceived)}</Text>
               </View>
-              <View style={[styles.statCard, { backgroundColor: colors.danger + '10', borderColor: colors.danger + '30' }]}>
+              <View style={[styles.statCard, { backgroundColor: withAlpha(colors.danger, 0.063), borderColor: withAlpha(colors.danger, 0.188) }]}>
                 <Text style={[styles.statLabel, { color: colors.danger }]}>Total paid out</Text>
                 <Text style={[styles.statValue, { color: colors.danger }]}>{formatMoneyAuto(totalPaid)}</Text>
               </View>
-              <View style={[styles.statCard, { backgroundColor: colors.primary + '10', borderColor: colors.primary + '30' }]}>
+              <View style={[styles.statCard, { backgroundColor: withAlpha(colors.primary, 0.063), borderColor: withAlpha(colors.primary, 0.188) }]}>
                 <Text style={[styles.statLabel, { color: colors.primary }]}>Net inflow</Text>
                 <Text style={[styles.statValue, { color: colors.primary }]}>{formatMoneyAuto(netFlow)}</Text>
               </View>

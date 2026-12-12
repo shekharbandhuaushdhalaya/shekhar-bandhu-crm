@@ -9,7 +9,7 @@ import { AppText as Text } from './../../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { PressableOpacity as TouchableOpacity } from './../../../components/PressableOpacity';
 import { Product, getImageUrl } from '../../../utils/api';
-import { Spacing, Radius } from '../../../constants/theme';
+import { Spacing } from '../../../constants/theme';
 import { View, ScrollView, Platform, Image, ActivityIndicator } from 'react-native';
 import { useProductForm } from './useProductForm';
 
@@ -145,7 +145,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
       )}
       <TouchableOpacity
       disabled={isSaving}
-      style={{ flex: 1, minHeight: 44, justifyContent: 'center', paddingVertical: Spacing.snug, borderRadius: Radius.sm, backgroundColor: colors.primary, alignItems: 'center', opacity: isSaving ? 0.7 : 1 }}
+      style={[styles.footerPrimary, isSaving && styles.footerPrimaryBusy]}
       onPress={() => {
       if (activeStep === 'step1') {
       if (!name.trim()) { setShowErrors(true); return; }
@@ -173,7 +173,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
       </View>
       )}
       >
-      <ScrollView ref={scrollRef} contentContainerStyle={{ padding: Spacing.lg }}>
+      <ScrollView ref={scrollRef} contentContainerStyle={{ padding: Spacing.xxl }}>
       
       <View style={styles.galleryBlock}>
       <Text style={styles.formLabel}>Product Gallery</Text>

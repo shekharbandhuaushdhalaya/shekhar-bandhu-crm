@@ -82,7 +82,7 @@ export function ListToolbar({
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   container: {
-    paddingHorizontal: Spacing.lg,
+    paddingHorizontal: Spacing.xxl,
     paddingTop: Spacing.xs,
     paddingBottom: Spacing.sm,
   },

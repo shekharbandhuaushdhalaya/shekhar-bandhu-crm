@@ -3,7 +3,7 @@ import { View, ScrollView, RefreshControl } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
-import { Spacing, Typography } from '../../../constants/theme';
+import { Spacing, Typography, withAlpha } from '../../../constants/theme';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import type { MedicalRepresentative, MrExpense } from '../../../utils/api';
 import { createStyles } from '../medicalRepStyles';
@@ -77,15 +77,15 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
             const pending = expenses.filter(e => e.status === 'pending').reduce((a, b) => a + (b.amount || 0), 0);
             return (
               <View style={styles.rowGapSnugMarginBottomCompact}>
-                <View style={[styles.kpiCard, { flex: 1, padding: Spacing.compact, backgroundColor: colors.bg.card }]}>
+                <View style={[styles.kpiCard, { flex: 1, padding: Spacing.md, backgroundColor: colors.bg.card }]}>
                   <Text style={styles.kpiLabel}>Total claimed</Text>
                   <Text style={[styles.kpiValue, { ...Typography.h3, color: colors.primary }]}>{formatMoneyAuto(total)}</Text>
                 </View>
-                <View style={[styles.kpiCard, { flex: 1, padding: Spacing.compact, backgroundColor: colors.bg.card }]}>
+                <View style={[styles.kpiCard, { flex: 1, padding: Spacing.md, backgroundColor: colors.bg.card }]}>
                   <Text style={styles.kpiLabel}>Approved</Text>
                   <Text style={[styles.kpiValue, { ...Typography.h3, color: colors.success }]}>{formatMoneyAuto(approved)}</Text>
                 </View>
-                <View style={[styles.kpiCard, { flex: 1, padding: Spacing.compact, backgroundColor: colors.bg.card }]}>
+                <View style={[styles.kpiCard, { flex: 1, padding: Spacing.md, backgroundColor: colors.bg.card }]}>
                   <Text style={styles.kpiLabel}>Pending approval</Text>
                   <Text style={[styles.kpiValue, { ...Typography.h3, color: colors.warning }]}>{formatMoneyAuto(pending)}</Text>
                 </View>
@@ -121,7 +121,7 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
               return (
                 <View key={e._id} style={styles.expenseCard}>
                   <View style={styles.expenseCardHeader}>
-                    <View style={[styles.avatarLarge, { backgroundColor: colors.primary + '15', borderColor: colors.primary }]}>
+                    <View style={[styles.avatarLarge, { backgroundColor: withAlpha(colors.primary, 0.082), borderColor: colors.primary }]}>
                       <Ionicons name={iconName} size={18} color={colors.primary} />
                     </View>
 
@@ -276,7 +276,7 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
             placeholderTextColor={colors.text.muted}
             accessibilityLabel="Finance reversal reference"
           />
-          <Text style={[styles.fieldLabelText, { marginTop: Spacing.md }]}>Reversal reason *</Text>
+          <Text style={[styles.fieldLabelText, { marginTop: Spacing.lg }]}>Reversal reason *</Text>
           <TextInput
             style={[styles.fieldInput, { minHeight: 96, textAlignVertical: 'top', paddingTop: Spacing.sm }]}
             value={expenseReversalReason}

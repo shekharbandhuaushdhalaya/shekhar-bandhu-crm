@@ -1,4 +1,4 @@
-import { formatDate, formatNumber } from '../../utils/format';
+import { formatDate, formatMoney } from '../../utils/format';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
 import { View } from 'react-native';
@@ -80,21 +80,21 @@ export default function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onR
       <View style={styles.kpiRow}>
         <MetricTile
           label="Raw stock valuation"
-          value={mfgAnalytics?.valuationHidden ? '—' : `₹${formatNumber((mfgAnalytics?.netRawMaterialValue || 0), { minDecimals: 2 })}`}
+          value={mfgAnalytics?.valuationHidden ? '—' : `${formatMoney((mfgAnalytics?.netRawMaterialValue || 0))}`}
           helper="Raw materials on hand"
           icon="leaf-outline"
           tone="success"
         />
         <MetricTile
           label="Finished goods value"
-          value={mfgAnalytics?.valuationHidden ? '—' : `₹${formatNumber((mfgAnalytics?.netFinishedGoodsValue || 0), { minDecimals: 2 })}`}
+          value={mfgAnalytics?.valuationHidden ? '—' : `${formatMoney((mfgAnalytics?.netFinishedGoodsValue || 0))}`}
           helper="Released and in-stock output"
           icon="cube-outline"
           tone="primary"
         />
         <MetricTile
           label="Total facility assets"
-          value={mfgAnalytics?.valuationHidden ? '—' : `₹${formatNumber(((mfgAnalytics?.netRawMaterialValue || 0) + (mfgAnalytics?.netFinishedGoodsValue || 0)), { minDecimals: 2 })}`}
+          value={mfgAnalytics?.valuationHidden ? '—' : `${formatMoney(((mfgAnalytics?.netRawMaterialValue || 0) + (mfgAnalytics?.netFinishedGoodsValue || 0)))}`}
           helper="Raw stock plus finished goods"
           icon="wallet-outline"
           tone="info"

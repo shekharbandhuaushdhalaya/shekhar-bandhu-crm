@@ -5,7 +5,7 @@ import React, { useState, useRef } from 'react';
 import { View, Pressable, Modal, Platform, Dimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../utils/themeContext';
-import { Radius, Typography, Shadows, Spacing, LightColors } from '../constants/theme';
+import { Radius, Typography, Shadows, Spacing, LightColors, withAlpha } from '../constants/theme';
 import { StyleSheet } from 'react-native';
 
 interface CustomDatePickerProps {
@@ -251,13 +251,13 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   trigger: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.tight,
+    gap: Spacing.sm,
     borderRadius: Radius.md,
     borderWidth: 1,
   },
   triggerPaddingCompact: { paddingHorizontal: Spacing.sm },
-  triggerPaddingFull: { paddingHorizontal: Spacing.compact },
-  triggerFilled: { backgroundColor: colors.primary + '0d', borderColor: colors.primary + '40' },
+  triggerPaddingFull: { paddingHorizontal: Spacing.md },
+  triggerFilled: { backgroundColor: withAlpha(colors.primary, 0.051), borderColor: withAlpha(colors.primary, 0.251) },
   triggerEmpty: { backgroundColor: colors.bg.primary, borderColor: colors.border },
   triggerLabel: { flex: 1 },
   triggerLabelCompact: { fontSize: Typography.bodySm.fontSize },
@@ -268,7 +268,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   popover: {
     position: 'absolute',
     width: 280,
-    padding: Spacing.airy,
+    padding: Spacing.lg,
     zIndex: 999999,
     backgroundColor: colors.bg.card,
     borderRadius: Radius.lg,
@@ -276,10 +276,10 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderColor: colors.border,
     ...(Platform.OS === 'web' ? { boxShadow: '0px 10px 30px rgba(0,0,0,0.2)' } : { ...Shadows.modal }),
   },
-  calendarHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.compact },
-  monthButton: { padding: Spacing.tight, borderRadius: Radius.sm, backgroundColor: colors.bg.secondary },
+  calendarHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.md },
+  monthButton: { padding: Spacing.sm, borderRadius: Radius.sm, backgroundColor: colors.bg.secondary },
   monthLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
-  weekdayRow: { flexDirection: 'row', marginBottom: Spacing.tight },
+  weekdayRow: { flexDirection: 'row', marginBottom: Spacing.sm },
   weekdayLabel: { ...Typography.eyebrow, flex: 1, textAlign: 'center', fontWeight: '600', color: colors.text.muted },
   dayGrid: { flexDirection: 'row', flexWrap: 'wrap' },
   dayCell: { width: '14.28%', height: 32 },
@@ -292,7 +292,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   popoverFooter: {
     borderTopWidth: 1,
     borderTopColor: colors.border,
-    marginTop: Spacing.snug,
+    marginTop: Spacing.md,
     paddingTop: Spacing.sm,
     flexDirection: 'row',
     justifyContent: 'space-between',

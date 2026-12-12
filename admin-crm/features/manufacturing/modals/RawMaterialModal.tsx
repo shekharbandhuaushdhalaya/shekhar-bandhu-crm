@@ -2,7 +2,7 @@ import { AppModal } from './../../../components/AppModal';
 import { PressableOpacity as TouchableOpacity } from './../../../components/PressableOpacity';
 import { AppTextInput as TextInput } from './../../../components/AppTextInput';
 import { AppText as Text } from './../../../components/AppText';
-import { Spacing } from '../../../constants/theme';
+import { Spacing, withAlpha } from '../../../constants/theme';
 import React, { useState, useMemo, useEffect } from 'react';
 import { View, Switch } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -269,7 +269,7 @@ export default function RawMaterialModal({
       title={editingMaterialId ? 'Edit Material / Item' : 'Define New Material / Item'}
       subtitle="Raw Materials Master • Supports Herbs, Packaging (Boxes/Bottles/Labels), Excipients (Sugar/Salt), Oils & Minerals"
       size="md"
-      bodyStyle={{ paddingHorizontal: Spacing.comfortable, paddingTop: Spacing.md, paddingBottom: Spacing.md }}
+      bodyStyle={{ paddingHorizontal: Spacing.xl, paddingTop: Spacing.lg, paddingBottom: Spacing.lg }}
       footer={[
         { label: 'Cancel', onPress: onClose },
         { label: editingMaterialId ? 'Save Material Changes' : 'Define Material', onPress: onSave, primary: true },
@@ -388,14 +388,14 @@ export default function RawMaterialModal({
                 <FormField label="Grade / Specification">
                   <TextInput style={styles.input} placeholder="e.g. Amber PET, 300 GSM Duplex Board, Food Grade HDPE" placeholderTextColor={colors.text.muted} value={rmMaterialGrade} onChangeText={setRmMaterialGrade} />
                 </FormField>
-                <TextInput style={[styles.input, { marginTop: Spacing.tight }]} placeholder="Dimensions / print / pack details (optional)" placeholderTextColor={colors.text.muted} value={rmSpecification} onChangeText={setRmSpecification} />
+                <TextInput style={[styles.input, { marginTop: Spacing.sm }]} placeholder="Dimensions / print / pack details (optional)" placeholderTextColor={colors.text.muted} value={rmSpecification} onChangeText={setRmSpecification} />
               </>}
 
               <View style={styles.fieldLabelRow}>
                 <Text style={styles.inputLabel}>{isPackaging ? 'Material grade / spec code' : 'Botanical / Scientific Name'}</Text>
                 {autoFilledBadge && <View style={styles.badgeSoft}><Text style={styles.badgeSoftText}>Auto-matched</Text></View>}
               </View>
-              <TextInput style={[styles.input, autoFilledBadge ? { borderColor: colors.success, backgroundColor: colors.success + '05' } : null]} placeholder={isPackaging ? 'e.g. 300 GSM Duplex Board / Amber PET' : 'e.g. Withania somnifera (L.) Dunal'} placeholderTextColor={colors.text.muted} value={rmBotanicalName} onChangeText={(v) => { setRmBotanicalName(v); setAutoFilledBadge(null); }} />
+              <TextInput style={[styles.input, autoFilledBadge ? { borderColor: colors.success, backgroundColor: withAlpha(colors.success, 0.02) } : null]} placeholder={isPackaging ? 'e.g. 300 GSM Duplex Board / Amber PET' : 'e.g. Withania somnifera (L.) Dunal'} placeholderTextColor={colors.text.muted} value={rmBotanicalName} onChangeText={(v) => { setRmBotanicalName(v); setAutoFilledBadge(null); }} />
               <Text style={styles.fieldHint}>{isPackaging ? 'Physical material grade or thickness specification.' : 'Latin botanical binomial or mineral / chemical identity.'}</Text>
 
               <Text style={styles.inputLabel}>{isPackaging ? 'Form Factor / Part' : 'Plant Part Used'}</Text>

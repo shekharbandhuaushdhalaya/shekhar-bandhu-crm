@@ -41,7 +41,7 @@ activityErrors, activityLoadingMore, assignmentForm, assignmentModal, assignment
     if (!selectedMrId || !selectedMr) return <EmptyState title="No MR Selected" />;
     const grouped = assignments.reduce<Record<string, MrAssignment[]>>((acc, a) => { (acc[a.entityType] ||= []).push(a); return acc; }, {});
     return (
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: Spacing.lg }}
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: Spacing.xxl }}
         onScroll={(event: any) => {
           const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
           if (contentOffset.y + layoutMeasurement.height >= contentSize.height - 280) loadMoreMrActivity();
@@ -78,7 +78,7 @@ activityErrors, activityLoadingMore, assignmentForm, assignmentModal, assignment
           title="Add portfolio assignment"
           size="md"
           keyboardAvoiding
-          bodyStyle={{ padding: Spacing.lg }}
+          bodyStyle={{ padding: Spacing.xxl }}
           footer={[
             { label: 'Cancel', variant: 'secondary', onPress: () => setAssignmentModal(false) },
             { label: 'Save assignment', primary: true, onPress: saveAssignment },

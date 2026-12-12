@@ -295,7 +295,7 @@ export const printQuotation = (invoice: Quotation, notify?: (message: string) =>
                  DIGITALLY SIGNED QUOTATION
               </div>
               <div style="border: 1px dashed #16a34a; background-color: #f0fdf4; border-radius: 4px; padding: 5px; font-size: 8px; text-align: left; line-height: 1.3; display: flex; align-items: center; gap: 8px;">
-                <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${encodeURIComponent(`GST Quotation Verification | Seller: ${FIRM_DETAILS.name} | GSTIN: ${FIRM_DETAILS.gstin || ''} | Quotation: ${invoice.quotationNo} | Date: ${formatDate((invoice.date || Date.now()))} | Amt: ₹${money(finalGrandTotal)} | Sec 5 IT Act Certified`)}" style="width: 48px; height: 48px; border: 1px solid #16a34a; padding: 2px; background: #fff; border-radius: 3px; flex-shrink: 0;" />
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${encodeURIComponent(`GST Quotation Verification | Seller: ${FIRM_DETAILS.name} | GSTIN: ${FIRM_DETAILS.gstin || ''} | Quotation: ${invoice.quotationNo} | Date: ${formatDate((invoice.date || Date.now()))} | Amt: ${formatMoney((finalGrandTotal))} | Sec 5 IT Act Certified`)}" style="width: 48px; height: 48px; border: 1px solid #16a34a; padding: 2px; background: #fff; border-radius: 3px; flex-shrink: 0;" />
                 <div style="flex: 1;">
                   <strong>Signed By:</strong> ${FIRM_DETAILS.name}<br/>
                   <strong>GSTIN:</strong> ${FIRM_DETAILS.gstin || ''}<br/>

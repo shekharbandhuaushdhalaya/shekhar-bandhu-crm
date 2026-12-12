@@ -143,14 +143,14 @@ export default function InventoryReconciliationScreen() {
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg.primary },
-  content: { padding: Spacing.md, gap: Spacing.md },
+  content: { padding: Spacing.lg, gap: Spacing.lg },
   metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
-  statusRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
+  statusRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.lg },
   statusTitle: { ...Typography.h3, color: colors.text.primary },
-  statusCopy: { ...Typography.bodySm, color: colors.text.secondary, marginTop: Spacing.xxs },
+  statusCopy: { ...Typography.bodySm, color: colors.text.secondary, marginTop: Spacing.xs },
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: Spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   rowTitle: { ...Typography.body, color: colors.text.primary, fontWeight: '600' },
-  rowMeta: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xxs },
+  rowMeta: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
   delta: { ...Typography.h3, minWidth: 54, textAlign: 'right' },
   error: { ...Typography.bodySm, color: colors.danger, padding: Spacing.sm },
   flexFill: { flex: 1 },

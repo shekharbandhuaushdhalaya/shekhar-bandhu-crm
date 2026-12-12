@@ -6,7 +6,7 @@ import { View, ActivityIndicator, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { AppModal } from '../../../components/AppModal';
-import { LightColors, Radius, Spacing } from '../../../constants/theme';
+import { LightColors, Radius, Spacing, withAlpha } from '../../../constants/theme';
 
 interface ConfirmDeleteModalProps {
   visible: boolean;
@@ -103,7 +103,7 @@ export default function ConfirmDeleteModal({
                   Category: <Text style={styles.primaryText}>{rawMaterial.category || 'Herb'}</Text>
                 </Text>
                 <Text style={styles.secondaryCaption}>
-                  Stock Qty: <Text style={{ fontWeight: '600', color: isBlocked ? colors.danger : colors.success }}>
+                  Stock Qty: <Text style={[styles.qty, isBlocked ? styles.qtyBlocked : styles.qtyOk]}>
                     {stock} {rawMaterial.unit || 'kg'}
                   </Text>
                 </Text>
@@ -112,7 +112,7 @@ export default function ConfirmDeleteModal({
 
             {/* Error banner if delete API call fails */}
             {errorMessage ? (
-              <View style={[styles.errorBanner, { backgroundColor: colors.danger + '15', borderColor: colors.danger }]}>
+              <View style={[styles.errorBanner, { backgroundColor: withAlpha(colors.danger, 0.082), borderColor: colors.danger }]}>
                 <Ionicons name="alert-circle" size={16} color={colors.danger} />
                 <Text style={styles.dangerStrongFill}>
                   {errorMessage}
@@ -122,7 +122,7 @@ export default function ConfirmDeleteModal({
 
             {/* Safety Validation Rules */}
             {isBlocked ? (
-              <View style={[styles.alertCard, { backgroundColor: colors.danger + '08', borderColor: colors.danger + '40' }]}>
+              <View style={[styles.alertCard, { backgroundColor: withAlpha(colors.danger, 0.031), borderColor: withAlpha(colors.danger, 0.251) }]}>
                 <View style={styles.warnRow}>
                   <Ionicons name="shield-half-outline" size={20} color={colors.danger} style={styles.topSpacing} />
                   <View style={styles.flexFill}>
@@ -139,7 +139,7 @@ export default function ConfirmDeleteModal({
                 </View>
               </View>
             ) : (
-              <View style={[styles.alertCard, { backgroundColor: colors.warning + '08', borderColor: colors.warning + '40' }]}>
+              <View style={[styles.alertCard, { backgroundColor: withAlpha(colors.warning, 0.031), borderColor: withAlpha(colors.warning, 0.251) }]}>
                 <View style={styles.warnRow}>
                   <Ionicons name="alert-circle-outline" size={20} color={colors.warning} style={styles.topSpacing} />
                   <View style={styles.flexFill}>
@@ -161,46 +161,50 @@ export default function ConfirmDeleteModal({
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   infoCard: {
-    padding: Spacing.compact,
+    padding: Spacing.md,
     borderRadius: Radius.sm,
     borderWidth: 1,
-    marginBottom: Spacing.compact
+    marginBottom: Spacing.md
   },
   errorBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.tight,
-    padding: Spacing.snug,
+    gap: Spacing.sm,
+    padding: Spacing.md,
     borderRadius: Radius.sm,
     borderWidth: 1,
-    marginBottom: Spacing.compact
+    marginBottom: Spacing.md
   },
   alertCard: {
-    padding: Spacing.compact,
+    padding: Spacing.md,
     borderRadius: Radius.sm,
     borderWidth: 1
   },
 
-  footer: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', alignItems: 'center', gap: Spacing.snug },
-  btnCancel: { minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.sm, borderWidth: 1 },
-  btnDelete: { minHeight: 44, justifyContent: 'center', flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.xs },
+  footer: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', alignItems: 'center', gap: Spacing.md },
+  btnCancel: { minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderRadius: Radius.sm, borderWidth: 1 },
+  btnDelete: { minHeight: 44, justifyContent: 'center', flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderRadius: Radius.xs },
   strongPrimary: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   iconSpacing: { marginRight: Spacing.xs },
   onPrimaryStrong: { ...Typography.bodySm, fontWeight: '600', color: colors.onPrimary },
-  bodyPadding: { padding: Spacing.md },
+  bodyPadding: { padding: Spacing.lg },
   titleStrong: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
-  italicHint: { ...Typography.caption, fontStyle: 'italic', color: colors.text.secondary, marginTop: Spacing.xxs },
-  inlineRowSpaced: { flexDirection: 'row', alignItems: 'center', gap: Spacing.compact, marginTop: Spacing.sm },
+  italicHint: { ...Typography.caption, fontStyle: 'italic', color: colors.text.secondary, marginTop: Spacing.xs },
+  inlineRowSpaced: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, marginTop: Spacing.sm },
   secondaryCaption: { ...Typography.caption, color: colors.text.secondary },
   primaryText: { color: colors.text.primary },
   dangerStrongFill: { ...Typography.bodySm, fontWeight: '600', color: colors.danger, flex: 1 },
   warnRow: { flexDirection: 'row', gap: Spacing.sm, alignItems: 'flex-start' },
-  topSpacing: { marginTop: Spacing.xxs },
+  topSpacing: { marginTop: Spacing.xs },
   flexFill: { flex: 1 },
   dangerStrong: { ...Typography.bodySm, fontWeight: '600', color: colors.danger },
   bodySpaced: { ...Typography.caption, color: colors.text.primary, marginTop: Spacing.xs },
   dangerStrongInline: { fontWeight: '600', color: colors.danger },
-  italicFootnote: { ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.tight, fontStyle: 'italic' },
+  italicFootnote: { ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.sm, fontStyle: 'italic' },
   warningStrong: { ...Typography.bodySm, fontWeight: '600', color: colors.warning },
-  strongInline: { fontWeight: '600' }
+  strongInline: { fontWeight: '600' },
+
+  qty: { fontWeight: '600' },
+  qtyBlocked: { color: colors.danger },
+  qtyOk: { color: colors.success },
 });

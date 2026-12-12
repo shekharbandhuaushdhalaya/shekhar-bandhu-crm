@@ -54,7 +54,7 @@ activityErrors, editHierarchyNode, handleOpenNewMrModal, handleSaveHierarchy, hi
   const userGroups = [{ title: 'Firm users', options: orgUsers.map(item => ({ value: String(item._id), label: `${item.name || item.email} · ${item.role || 'user'}` })) }];
     const parentGroups = [{ title: 'Reporting superiors', options: [{ value: '', label: 'No parent / top of hierarchy' }, ...orgUsers.filter(item => String(item._id) !== hierarchyUserId).map(item => ({ value: String(item._id), label: `${item.name || item.email} · ${item.role || 'user'}` }))] }];
     return (
-      <ScrollView contentContainerStyle={{ padding: Spacing.md, gap: Spacing.md }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
+      <ScrollView contentContainerStyle={{ padding: Spacing.lg, gap: Spacing.lg }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
         <View style={styles.sectionCard}>
           <Text style={styles.sectionTitle}>Configure reporting hierarchy</Text>
           {activityErrors.hierarchy ? <WorkspaceError message={activityErrors.hierarchy} onRetry={loadHierarchy} /> : null}

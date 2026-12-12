@@ -5,7 +5,7 @@ import { AppText as Text } from '../../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { View, ScrollView, StyleSheet, RefreshControl, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, LightColors, Typography, Layout } from '../../constants/theme';
+import { Spacing, Radius, LightColors, Typography, Layout, withAlpha } from '../../constants/theme';
 import { api, createMutationKey, Dispatch, Challan } from '../../utils/api';
 import { submitOrQueue } from '../../utils/offlineQueue';
 import { useTheme, useStyles } from '../../utils/themeContext';
@@ -335,14 +335,14 @@ export default function InventoryDispatchScreen() {
                 icon: 'add',
                 onPress: () => { setSelectedChallan(null); setShowDispModal(true); },
               }}
-              containerStyle={{ paddingHorizontal: 0, paddingTop: 0, paddingBottom: Spacing.md }}
+              containerStyle={{ paddingHorizontal: 0, paddingTop: 0, paddingBottom: Spacing.lg }}
             />
 
             {/* List */}
             {!loadError && dispatches.length === 0 ? (
               <EmptyState title={<>No dispatch records found.</>}  />
             ) : dispatches.map(disp => (
-              <View key={disp._id} style={[styles.card, String(params.viewDispatchId || '') === String(disp._id) ? { borderWidth: 2, borderColor: colors.primary, backgroundColor: colors.primary + '08' } : null]}>
+              <View key={disp._id} style={[styles.card, String(params.viewDispatchId || '') === String(disp._id) ? { borderWidth: 2, borderColor: colors.primary, backgroundColor: withAlpha(colors.primary, 0.031) } : null]}>
                 <View style={styles.cardHeader}>
                   <View style={styles.flexFill}>
                     <View style={styles.cardMetaRow}>
@@ -367,15 +367,15 @@ export default function InventoryDispatchScreen() {
                       {disp.freightCharge ? <Text style={styles.detailsItem}>Freight Charge: <Text style={styles.detailAmount}>{formatMoneyAuto(disp.freightCharge)}</Text></Text> : null}
                     </View>
 
-                    {disp.notes ? <Text style={[styles.metaText, { marginTop: Spacing.tight, fontStyle: 'italic' }]}>Note: {disp.notes}</Text> : null}
+                    {disp.notes ? <Text style={[styles.metaText, { marginTop: Spacing.sm, fontStyle: 'italic' }]}>Note: {disp.notes}</Text> : null}
                   </View>
 
                   {/* Actions */}
                   <View style={styles.actionRow}>
-                    <TouchableOpacity style={[styles.iconBtn, { backgroundColor: colors.primary + '15' }]} onPress={() => { setUpdatingDisp(disp); setStatusVal(disp.status); setShowStatusModal(true); }}>
+                    <TouchableOpacity style={[styles.iconBtn, { backgroundColor: withAlpha(colors.primary, 0.082) }]} onPress={() => { setUpdatingDisp(disp); setStatusVal(disp.status); setShowStatusModal(true); }}>
                       <Ionicons name="create-outline" size={16} color={colors.primary} />
                     </TouchableOpacity>
-                    <TouchableOpacity style={[styles.iconBtn, { backgroundColor: colors.danger + '15' }]} onPress={() => handleDeleteDispatch(disp._id)}>
+                    <TouchableOpacity style={[styles.iconBtn, { backgroundColor: withAlpha(colors.danger, 0.082) }]} onPress={() => handleDeleteDispatch(disp._id)}>
                       <Ionicons name="trash-outline" size={16} color={colors.danger} />
                     </TouchableOpacity>
                   </View>
@@ -437,7 +437,7 @@ export default function InventoryDispatchScreen() {
                 <TouchableOpacity
                   key={challan._id}
                   onPress={() => setSelectedChallan(challan)}
-                  style={{ paddingVertical: Spacing.snug, paddingHorizontal: Spacing.compact, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: selectedChallan?._id === challan._id ? colors.primary + '12' : 'transparent' }}
+                  style={[styles.challanRow, selectedChallan?._id === challan._id && styles.challanRowSelected]}
                 >
                   <Text style={styles.bodyStrongText}>{challan.challanNo}</Text>
                   <Text style={styles.mutedCaption}>{challan.partyName}</Text>
@@ -452,7 +452,7 @@ export default function InventoryDispatchScreen() {
           </View>
           {challanLoading ? <Text style={styles.challanFooterNote}>Loading Challans…</Text> : null}
           {challanHasMore ? (
-            <TouchableOpacity disabled={challanLoading} onPress={() => loadEligibleChallans(false)} style={{ alignSelf: 'flex-start', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.compact, marginBottom: Spacing.compact, borderRadius: Radius.sm, backgroundColor: colors.bg.secondary, opacity: challanLoading ? 0.5 : 1 }}>
+            <TouchableOpacity disabled={challanLoading} onPress={() => loadEligibleChallans(false)} style={[styles.reloadButton, challanLoading && styles.reloadButtonBusy]}>
               <Text style={styles.primaryStrongText}>Load more Challans</Text>
             </TouchableOpacity>
           ) : null}
@@ -535,64 +535,69 @@ export default function InventoryDispatchScreen() {
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
-  pageHeader: { paddingHorizontal: Spacing.lg, paddingVertical: Spacing.compact, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
+  pageHeader: { paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
   pageTitle: { ...Typography.h2, fontWeight: '600', color: colors.text.primary },
-  pageSubtitle: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.xxs },
+  pageSubtitle: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.xs },
   tabBarScroll: { backgroundColor: colors.bg.secondary, borderBottomWidth: 1, borderBottomColor: colors.border },
-  tabBarContent: { paddingHorizontal: Spacing.lg, paddingVertical: Spacing.snug, gap: Spacing.sm, flexDirection: 'row' },
-  tabPill: { flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, paddingHorizontal: Spacing.airy, paddingVertical: Spacing.sm, borderRadius: Radius.xl, backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border },
+  tabBarContent: { paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.md, gap: Spacing.sm, flexDirection: 'row' },
+  tabPill: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderRadius: Radius.xl, backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border },
   tabPillActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   tabPillText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
   tabPillTextActive: { color: colors.onPrimary, fontWeight: '600' },
-  content: { padding: Spacing.md, maxWidth: Layout.contentMaxWidth, alignSelf: 'center', width: '100%' },
-  card: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.md, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.compact },
-  statsRow: { flexDirection: 'row', gap: Spacing.snug, marginBottom: Spacing.compact, flexWrap: 'wrap' },
-  statCard: { flex: 1, minWidth: 80, backgroundColor: 'transparent', borderRadius: Radius.md, padding: Spacing.compact, borderWidth: 0, alignItems: 'center' },
+  content: { padding: Spacing.lg, maxWidth: Layout.contentMaxWidth, alignSelf: 'center', width: '100%' },
+  card: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.lg, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.md },
+  statsRow: { flexDirection: 'row', gap: Spacing.md, marginBottom: Spacing.md, flexWrap: 'wrap' },
+  statCard: { flex: 1, minWidth: 80, backgroundColor: 'transparent', borderRadius: Radius.md, padding: Spacing.md, borderWidth: 0, alignItems: 'center' },
   statValue: { ...Typography.h1, fontWeight: '600' },
   statLabel: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xs, textAlign: 'center' },
-  addBtn: { flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, backgroundColor: colors.primary, paddingHorizontal: Spacing.airy, paddingVertical: Spacing.sm, borderRadius: Radius.md },
+  addBtn: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, backgroundColor: colors.primary, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderRadius: Radius.md },
   addBtnText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
-  filterChip: { paddingHorizontal: Spacing.snug, paddingVertical: Spacing.tight, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.secondary },
+  filterChip: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.secondary },
   filterChipText: { ...Typography.caption, color: colors.text.secondary },
   cardTitle: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
   cardSubTitle: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
-  metaText: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xxs },
+  metaText: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
   dateText: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.sm },
-  detailsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.compact, marginTop: Spacing.sm, padding: Spacing.snug, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm },
+  detailsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md, marginTop: Spacing.sm, padding: Spacing.md, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm },
   detailsItem: { ...Typography.bodySm, color: colors.text.secondary, width: '45%' },
   iconBtn: { width: 30, height: 30, borderRadius: Radius.lg, alignItems: 'center', justifyContent: 'center' },
-  emptyBox: { alignItems: 'center', padding: Spacing.xl, gap: Spacing.sm },
+  emptyBox: { alignItems: 'center', padding: Spacing.xxxl, gap: Spacing.sm },
   emptyText: { ...Typography.bodySm, color: colors.text.muted },
   sectionTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.sm },
   tableHeader: { flexDirection: 'row', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.xs, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, marginBottom: Spacing.xs },
   th: { ...Typography.eyebrow, color: colors.text.muted },
-  tableRow: { flexDirection: 'row', paddingVertical: Spacing.compact, paddingHorizontal: Spacing.xs, alignItems: 'center', borderRadius: Radius.sm },
+  tableRow: { flexDirection: 'row', paddingVertical: Spacing.md, paddingHorizontal: Spacing.xs, alignItems: 'center', borderRadius: Radius.sm },
   td: { ...Typography.bodySm, color: colors.text.secondary },
-  modalForm: { padding: Spacing.md, maxHeight: 420 },
-  modalError: { ...Typography.bodySm, margin: Spacing.compact, padding: Spacing.snug, backgroundColor: colors.danger + '15', borderRadius: Radius.sm, color: colors.danger, fontWeight: '600' },
-  inputLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginBottom: Spacing.tight },
-  input: { ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.compact, paddingVertical: Spacing.snug, color: colors.text.primary, marginBottom: Spacing.compact },
-  badge: { paddingHorizontal: Spacing.tight, paddingVertical: Spacing.xxs, borderRadius: Radius.md, borderWidth: 1 },
+  modalForm: { padding: Spacing.lg, maxHeight: 420 },
+  modalError: { ...Typography.bodySm, margin: Spacing.md, padding: Spacing.md, backgroundColor: withAlpha(colors.danger, 0.082), borderRadius: Radius.sm, color: colors.danger, fontWeight: '600' },
+  inputLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginBottom: Spacing.sm },
+  input: { ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md, paddingVertical: Spacing.md, color: colors.text.primary, marginBottom: Spacing.md },
+  badge: { paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.md, borderWidth: 1 },
   badgeText: { ...Typography.eyebrow },
   flexFill: { flex: 1 },
   filterStack: { gap: Spacing.sm },
   filterChips: { flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap' },
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
-  cardMetaRow: { flexDirection: 'row', gap: Spacing.sm, alignItems: 'center', flexWrap: 'wrap', marginBottom: Spacing.tight },
+  cardMetaRow: { flexDirection: 'row', gap: Spacing.sm, alignItems: 'center', flexWrap: 'wrap', marginBottom: Spacing.sm },
   documentRef: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
   detailValue: { fontWeight: '600' },
   detailAmount: { fontWeight: '600', color: colors.success },
-  actionRow: { flexDirection: 'row', gap: Spacing.tight },
-  loadingMoreText: { ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center', padding: Spacing.md },
+  actionRow: { flexDirection: 'row', gap: Spacing.sm },
+  loadingMoreText: { ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center', padding: Spacing.lg },
   scrollTail: { height: 40 },
-  selectedChallanBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: Spacing.snug, marginBottom: Spacing.sm, borderRadius: Radius.sm, backgroundColor: colors.primary + '12' },
+  selectedChallanBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: Spacing.md, marginBottom: Spacing.sm, borderRadius: Radius.sm, backgroundColor: withAlpha(colors.primary, 0.071) },
   selectedChallanText: { ...Typography.bodySm, color: colors.text.primary, flex: 1 },
   primaryStrongText: { ...Typography.bodySm, color: colors.primary, fontWeight: '600' },
-  challanListBox: { maxHeight: 220, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, marginBottom: Spacing.compact },
+  challanListBox: { maxHeight: 220, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, marginBottom: Spacing.md },
   bodyStrongText: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
   mutedCaption: { ...Typography.caption, color: colors.text.secondary },
-  challanEmptyNote: { ...Typography.bodySm, color: colors.text.muted, padding: Spacing.compact },
+  challanEmptyNote: { ...Typography.bodySm, color: colors.text.muted, padding: Spacing.md },
   challanFooterNote: { ...Typography.caption, color: colors.text.secondary, paddingBottom: Spacing.sm },
-  modalFooter: { flexDirection: 'row', gap: Spacing.snug },
+  modalFooter: { flexDirection: 'row', gap: Spacing.md },
   notesInput: { height: 60, textAlignVertical: 'top' },
+
+  challanRow: { paddingVertical: Spacing.md, paddingHorizontal: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
+  challanRowSelected: { backgroundColor: withAlpha(colors.primary, 0.071) },
+  reloadButton: { alignSelf: 'flex-start', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.md, marginBottom: Spacing.md, borderRadius: Radius.sm, backgroundColor: colors.bg.secondary },
+  reloadButtonBusy: { opacity: 0.5 },
 });

@@ -61,14 +61,14 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.45)',
     justifyContent: 'center',
     alignItems: 'center',
-    padding: Spacing.lg,
+    padding: Spacing.xxl,
   },
   popover: {
     width: '100%',
     maxWidth: 380,
     borderRadius: Radius.lg,
     borderWidth: 1,
-    padding: Spacing.lg,
+    padding: Spacing.xxl,
     ...Shadows.modal,
   },
   header: {

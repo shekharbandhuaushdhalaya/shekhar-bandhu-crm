@@ -1,4 +1,4 @@
-import { formatDate, formatNumber, formatMoneyAuto } from '../../../../utils/format';
+import { formatDate, formatMoneyAuto, formatMoney } from '../../../../utils/format';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
 import { AppText as Text } from '../../../../components/AppText';
 import React from 'react';
@@ -11,8 +11,9 @@ import { useToast } from '../../../../utils/ToastContext';
 import { AppModal } from '../../../../components/AppModal';
 import { useRouter } from 'expo-router';
 import { createStyles } from '../customerStyles';
+import { withAlpha } from '../../../../constants/theme';
 
-const statusPillStyle = (tone: string) => ({ borderColor: tone, backgroundColor: tone + '15' });
+const statusPillStyle = (tone: string) => ({ borderColor: tone, backgroundColor: withAlpha(tone, 0.082) });
 const statusTextStyle = (tone: string) => ({ color: tone });
 
 function DetailSection({ title, children }: { title: string; children: React.ReactNode }) {
@@ -299,7 +300,7 @@ export default function CustomerDetailModal({
               <View>
                 <Text style={styles.infoLabel}>Invoice Balance (GST) {customer.recordTracking !== 'cash_ledger' ? '⭐ (Active Ledger)' : ''}</Text>
                 <Text style={[styles.infoValue, customer.regularBalance > 0 ? styles.cdBalanceSuccess : styles.cdBalanceMuted]}>
-                  ₹{formatNumber(customer.regularBalance, { minDecimals: 2, maxDecimals: 2 })}
+                  {formatMoney(customer.regularBalance)}
                 </Text>
               </View>
             </View>
@@ -309,7 +310,7 @@ export default function CustomerDetailModal({
               <View>
                 <Text style={styles.infoLabel}>Challan Balance (Cash/No GST) {customer.recordTracking === 'cash_ledger' ? '⭐ (Active Ledger)' : ''}</Text>
                 <Text style={[styles.infoValue, (customer.cashBalance || 0) > 0 ? styles.cdBalanceWarning : styles.cdBalanceMuted]}>
-                  ₹{formatNumber((customer.cashBalance || 0), { minDecimals: 2, maxDecimals: 2 })}
+                  {formatMoney((customer.cashBalance || 0))}
                 </Text>
               </View>
             </View>
@@ -343,7 +344,7 @@ export default function CustomerDetailModal({
                           #{o._id.substring(o._id.length - 8).toUpperCase()}
                         </Text>
                         <Text style={styles.cdOrderMeta}>
-                          Date: {formatDate(o.createdAt)}  |  Amt: ₹{o.totalAmount}
+                          Date: {formatDate(o.createdAt)}  |  Amt: {formatMoneyAuto(o.totalAmount)}
                         </Text>
                       </View>
                       <View style={[styles.cdStatusPill, statusPillStyle(tone)]}>
@@ -376,10 +377,10 @@ export default function CustomerDetailModal({
                 <ActivityIndicator size="small" color={colors.primary} style={styles.cdSpinner} />
               ) : customerLedger ? (
                 <View style={styles.cdLedgerCard}>
-                  <LedgerRow label="Opening balance" value={`₹${formatNumber(Number(customerLedger.openingBalance || 0))}`} />
-                  <LedgerRow label="Finalized invoices (debit)" value={`₹${formatNumber(Number(customerLedger.periodDebit || 0))}`} />
-                  <LedgerRow label="Receipts / credits" value={`₹${formatNumber(Number(customerLedger.periodCredit || 0))}`} success />
-                  <LedgerRow label="Closing balance" value={`₹${formatNumber(Number(customerLedger.closingBalance || 0))}`} strong divider />
+                  <LedgerRow label="Opening balance" value={`${formatMoneyAuto(Number(customerLedger.openingBalance || 0))}`} />
+                  <LedgerRow label="Finalized invoices (debit)" value={`${formatMoneyAuto(Number(customerLedger.periodDebit || 0))}`} />
+                  <LedgerRow label="Receipts / credits" value={`${formatMoneyAuto(Number(customerLedger.periodCredit || 0))}`} success />
+                  <LedgerRow label="Closing balance" value={`${formatMoneyAuto(Number(customerLedger.closingBalance || 0))}`} strong divider />
                   <Text style={styles.cdLedgerNote}>Read-only posted ledger. Cash entries follow the user's existing cash-access permission.</Text>
                   {(customerLedger.entries || []).slice(-8).reverse().map((entry: any) => (
                     <View key={entry.id} style={styles.cdLedgerEntry}>
@@ -419,7 +420,7 @@ export default function CustomerDetailModal({
                         <Text style={styles.cdTimelineTitle}>{event.title} · {event.reference}</Text>
                         <Text style={styles.cdTimelineDate}>{formatDate(event.date)}</Text>
                       </View>
-                      <Text style={styles.cdTimelineDetail}>{event.detail}{event.amount > 0 ? ` · ₹${formatNumber(event.amount)}` : ''}</Text>
+                      <Text style={styles.cdTimelineDetail}>{event.detail}{event.amount > 0 ? ` · ${formatMoneyAuto(event.amount)}` : ''}</Text>
                       {event.route ? <Text style={styles.cdTimelineLink}>Open source workspace →</Text> : null}
                     </View>
                   </TouchableOpacity>

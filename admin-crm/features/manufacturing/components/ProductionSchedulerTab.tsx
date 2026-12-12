@@ -8,7 +8,7 @@ import { View, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../manufacturingStyles';
-import { Radius, Spacing } from '../../../constants/theme';
+import { Spacing } from '../../../constants/theme';
 
 interface Props {
   mfgAnalytics: any;
@@ -35,7 +35,7 @@ const ProductionSchedulerTab = React.memo(function ProductionSchedulerTab({
             const end = run.endDate ? formatDate(run.endDate, 'dayNumeric') : 'In Progress';
             const statusColor = getStatusColor(run.status);
             return (
-              <View key={run.id} style={[styles.card, { padding: Spacing.md }]}>
+              <View key={run.id} style={[styles.card, { padding: Spacing.lg }]}>
                 <View style={styles.rowBetweenMarginBottomSmCenter}>
                   <View style={styles.fillMarginRightSm}>
                     <Text style={styles.h3Strong2}>Batch: {run.batchNo}</Text>
@@ -71,7 +71,7 @@ const ProductionSchedulerTab = React.memo(function ProductionSchedulerTab({
                     daysDiff = Math.ceil(timeDiff / (1000 * 60 * 60 * 24));
                   }
                   return (
-                    <View style={{ padding: Spacing.snug, backgroundColor: isOverdue ? colors.danger + '08' : colors.primary + '08', borderRadius: Radius.sm, borderWidth: 1, borderColor: isOverdue ? colors.danger : colors.primary + '20', marginBottom: Spacing.sm, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <View style={[styles.stageBanner, isOverdue ? styles.stageBannerOverdue : styles.stageBannerNormal]}>
                       <View style={styles.fillMarginRightSm}>
                         <Text style={styles.captionSecondary}>
                           Active Stage: <Text style={styles.colorPrimary}>{activeStage.name}</Text>
@@ -107,8 +107,8 @@ const ProductionSchedulerTab = React.memo(function ProductionSchedulerTab({
 
                         return (
                           <View key={idx} style={styles.rowCenterTight}>
-                            <View style={{ width: 8, height: 8, borderRadius: Radius.xs, backgroundColor: dotColor }} />
-                            <Text style={{ ...Typography.eyebrow, fontWeight: isCurrent ? '700' : '400', color: isCurrent ? colors.text.primary : colors.text.secondary }}>
+                            <View style={[styles.statusDot, { backgroundColor: dotColor }]} />
+                            <Text style={[styles.schedulerStageLabel, isCurrent && styles.schedulerStageLabelCurrent]}>
                               {st.name}
                             </Text>
                             {idx < run.stages.length - 1 && (
@@ -123,7 +123,7 @@ const ProductionSchedulerTab = React.memo(function ProductionSchedulerTab({
 
                 {run.status === 'completed' && (
                   <TouchableOpacity
-                    style={[styles.outlineBtn, { minHeight: 44, justifyContent: 'center', marginTop: Spacing.compact, alignSelf: 'flex-start', paddingVertical: Spacing.tight, paddingHorizontal: Spacing.compact }]}
+                    style={[styles.outlineBtn, { minHeight: 44, justifyContent: 'center', marginTop: Spacing.md, alignSelf: 'flex-start', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.md }]}
                     onPress={() => onOpenBMR(run.id)}
                   >
                     <Ionicons name="document-text-outline" size={14} color={colors.primary} />

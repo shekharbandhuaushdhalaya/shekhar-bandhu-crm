@@ -221,11 +221,11 @@ export default function NewMrVisit() {
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
-  content: { padding: Spacing.lg, paddingBottom: Spacing.xl },
+  content: { padding: Spacing.xxl, paddingBottom: Spacing.xxxl },
   choiceRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   choice: {
     minHeight: TOUCH_TARGET,
-    paddingHorizontal: Spacing.lg,
+    paddingHorizontal: Spacing.xxl,
     borderRadius: Radius.md,
     borderWidth: 1,
     borderColor: colors.border,
@@ -246,5 +246,5 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   submitDisabled: { opacity: 0.6 },
   submitLabel: { ...Typography.body, fontWeight: '600', color: colors.onPrimary },
-  offlineNote: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.md, textAlign: 'center' },
+  offlineNote: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.lg, textAlign: 'center' },
 });

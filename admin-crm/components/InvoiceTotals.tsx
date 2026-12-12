@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { AppText as Text } from './AppText';
-import { Radius, Spacing, Typography } from '../constants/theme';
+import { Radius, Spacing, Typography, withAlpha } from '../constants/theme';
 import { useTheme } from '../utils/themeContext';
 
 export type InvoiceTotalRow = {
@@ -30,7 +30,7 @@ export function InvoiceTotals({ rows, totalLabel, totalValue }: Props) {
         <View key={row.label} style={styles.row}>
           <Text style={[styles.label, { color: toneColour(row.tone) }]}>{row.label}</Text>
           {row.pill ? (
-            <View style={[styles.pill, { backgroundColor: colors.success + '18' }]}>
+            <View style={[styles.pill, { backgroundColor: withAlpha(colors.success, 0.094) }]}>
               <Text style={[styles.value, { color: colors.success }]}>{row.value}</Text>
             </View>
           ) : (

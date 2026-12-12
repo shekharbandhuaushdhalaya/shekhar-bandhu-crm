@@ -1,11 +1,11 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { View, ScrollView, Platform, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { formatNumber } from '../utils/format';
+import { formatMoneyAuto } from '../utils/format';
 import { PressableOpacity as TouchableOpacity } from './PressableOpacity';
 import { AppTextInput as TextInput } from './AppTextInput';
 import { AppText as Text } from './AppText';
-import { Spacing, Radius, LightColors, Typography, Shadows } from '../constants/theme';
+import { Spacing, Radius, LightColors, Typography, Shadows, withAlpha } from '../constants/theme';
 import { api } from '../utils/api';
 import { useAuth } from '../utils/auth';
 import { useTheme, useStyles } from '../utils/themeContext';
@@ -162,7 +162,7 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
       ]}
     >
       {/* Party Selection — outside ScrollView so dropdown can render below without being clipped by ScrollView */}
-      <View style={{ paddingHorizontal: Spacing.lg, paddingTop: Spacing.md, paddingBottom: Spacing.sm, zIndex: 100 } as any}>
+      <View style={{ paddingHorizontal: Spacing.xxl, paddingTop: Spacing.lg, paddingBottom: Spacing.sm, zIndex: 100 } as any}>
         <Text style={styles.label}>{partyType} *</Text>
         {/* Inner wrapper is the positioning anchor — dropdown left:0/right:0 matches input width */}
         <View style={styles.positionRelative}>
@@ -191,8 +191,8 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
                   >
                     <Text style={styles.dropdownItemText}>{p.company || p.name}</Text>
                     <Text style={styles.dropdownItemSub}>
-                      GST Bal: ₹{formatNumber((p.regularBalance || 0))}
-                      {canAccessCash && ` | Cash Bal: ₹${formatNumber((p.cashBalance || 0))}`}
+                      GST Bal: {formatMoneyAuto((p.regularBalance || 0))}
+                      {canAccessCash && ` | Cash Bal: ${formatMoneyAuto((p.cashBalance || 0))}`}
                     </Text>
                   </TouchableOpacity>
                 ))}
@@ -210,8 +210,8 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
             <View>
               <Text style={styles.eyebrowColorMutedFontWeight600}>Current due balance</Text>
               <Text style={styles.bodySmFontWeight600ColorPrimaryMarginTop2}>
-                GST: ₹{formatNumber(((parties.find(p => p._id === partyId)?.regularBalance) || 0))}
-                {canAccessCash && ` | Cash: ₹${formatNumber((parties.find(p => p._id === partyId)?.cashBalance) || 0)}`}
+                GST: {formatMoneyAuto(((parties.find(p => p._id === partyId)?.regularBalance) || 0))}
+                {canAccessCash && ` | Cash: ${formatMoneyAuto((parties.find(p => p._id === partyId)?.cashBalance) || 0)}`}
               </Text>
             </View>
             <TouchableOpacity
@@ -298,7 +298,7 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
                   key={m}
                   style={[
                     styles.toggleBtn, 
-                    { marginRight: Spacing.sm, paddingHorizontal: Spacing.md, borderRadius: 9999 },
+                    { marginRight: Spacing.sm, paddingHorizontal: Spacing.lg, borderRadius: 9999 },
                     method === m && { backgroundColor: colors.primary, borderColor: colors.primary }
                   ]}
                   onPress={() => setMethod(m as any)}
@@ -342,7 +342,7 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
   innerContainer: { flex: 1, width: '100%' },
-  headerBar: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, marginBottom: Spacing.sm },
+  headerBar: { flexDirection: 'row', alignItems: 'center', gap: Spacing.lg, marginBottom: Spacing.sm },
   searchBar: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, paddingHorizontal: 14, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, gap: 10 },
   searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.body, flex: 1, height: 46, color: colors.text.primary },
   
@@ -350,7 +350,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   filterDropdownButtonText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
   filterDropdownPanel: { position: 'absolute', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, width: 160, zIndex: 9999, ...Shadows.floating },
   filterDropdownItem: { paddingVertical: 10, paddingHorizontal: 12, borderBottomWidth: 1, borderBottomColor: colors.border },
-  filterDropdownItemActive: { backgroundColor: colors.primary + '08' },
+  filterDropdownItemActive: { backgroundColor: withAlpha(colors.primary, 0.031) },
   filterDropdownItemText: { ...Typography.bodySm, color: colors.text.primary },
 
   tableCard: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
@@ -365,14 +365,14 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   statCard: { flex: 1, minWidth: 130, backgroundColor: colors.bg.card, borderRadius: Radius.lg, paddingVertical: 12, paddingHorizontal: 14, borderWidth: 1, borderColor: colors.border },
   statLabel: { ...Typography.eyebrow },
   statValue: { ...Typography.h3, fontWeight: '600', marginTop: 2 },
-  actionPillBtn: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, minHeight: 44, borderRadius: Radius.md, borderWidth: 1, backgroundColor: colors.primary + '15', borderColor: colors.primary + '40' },
+  actionPillBtn: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, minHeight: 44, borderRadius: Radius.md, borderWidth: 1, backgroundColor: withAlpha(colors.primary, 0.082), borderColor: withAlpha(colors.primary, 0.251) },
   actionPillText: { ...Typography.caption },
   iconBtn: { padding: 6 },
-  emptyContainer: { padding: Spacing.xl, alignItems: 'center', justifyContent: 'center' },
+  emptyContainer: { padding: Spacing.xxxl, alignItems: 'center', justifyContent: 'center' },
   emptyText: { ...Typography.body, marginTop: 10, color: colors.text.muted },
 
-  modalBody: { padding: Spacing.lg },
-  row: { flexDirection: 'row', gap: Spacing.md, marginBottom: Spacing.md },
+  modalBody: { padding: Spacing.xxl },
+  row: { flexDirection: 'row', gap: Spacing.lg, marginBottom: Spacing.lg },
   label: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginBottom: 6 },
   input: { ...Typography.body, height: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 12, backgroundColor: colors.bg.primary, color: colors.text.primary },
   
@@ -386,18 +386,18 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   dropdownItemText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   dropdownItemSub: { ...Typography.caption, color: colors.text.muted, marginTop: 2 },
   positionRelative: { position: 'relative' },
-  summaryRow: { backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, padding: 10, marginBottom: Spacing.md, borderWidth: 1, borderColor: colors.border, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  summaryRow: { backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, padding: 10, marginBottom: Spacing.lg, borderWidth: 1, borderColor: colors.border, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   eyebrowColorMutedFontWeight600: { ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600' },
   bodySmFontWeight600ColorPrimaryMarginTop2: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginTop: 2 },
-  accentChip: { backgroundColor: colors.primary + '15', borderColor: colors.primary + '40', borderWidth: 1, paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radius.xs },
+  accentChip: { backgroundColor: withAlpha(colors.primary, 0.082), borderColor: withAlpha(colors.primary, 0.251), borderWidth: 1, paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radius.xs },
   captionPrimary: { ...Typography.caption, color: colors.primary },
-  mbMd: { marginBottom: Spacing.md },
+  mbMd: { marginBottom: Spacing.lg },
   paddingLeft12PaddingRightXsColorSecondaryFontWeight600: { paddingLeft: 12, paddingRight: Spacing.xs, color: colors.text.secondary, fontWeight: '600' },
   bodyFillHeight100ColorPrimary: { ...Typography.body, flex: 1, height: '100%', color: colors.text.primary },
   fillZIndex1000: { flex: 1, zIndex: 1000 },
   mtXs: { marginTop: Spacing.xs },
-  marginBottomMdZIndex500PositionRelative: { marginBottom: Spacing.md, zIndex: 500, position: 'relative' },
-  marginBottomMdZIndex100PositionRelative: { marginBottom: Spacing.md, zIndex: 100, position: 'relative' },
+  marginBottomMdZIndex500PositionRelative: { marginBottom: Spacing.lg, zIndex: 500, position: 'relative' },
+  marginBottomMdZIndex100PositionRelative: { marginBottom: Spacing.lg, zIndex: 100, position: 'relative' },
   height80PaddingTop10: { height: 80, paddingTop: 10 }
 });
 

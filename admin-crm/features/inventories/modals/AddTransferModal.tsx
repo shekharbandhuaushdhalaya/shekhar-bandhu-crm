@@ -1,6 +1,5 @@
 import { AppModal } from '../../../components/AppModal';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
-import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { AppText as Text } from '../../../components/AppText';
 import { useEffect, useState } from 'react';
 import { View, Platform } from 'react-native';
@@ -11,6 +10,7 @@ import { useTheme, useStyles } from '../../../utils/themeContext';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import { createStyles } from '../inventoryStyles';
 import { webFieldStyle } from '../../../utils/webStyles';
+import { InputShell } from '../../../components/InputShell';
 
 export default function AddTransferModal({ visible, onClose, onSaved, warehouses, products }: { visible: boolean; onClose: () => void; onSaved: () => void; warehouses: Warehouse[]; products: Product[] }) {
   const { colors } = useTheme();
@@ -81,7 +81,7 @@ export default function AddTransferModal({ visible, onClose, onSaved, warehouses
         title="Inter-Warehouse Transfer"
         size="lg"
         keyboardAvoiding
-          bodyStyle={{ padding: Spacing.lg }}
+          bodyStyle={{ padding: Spacing.xxl }}
         footer={[
           { label: 'Cancel', variant: 'secondary', onPress: onClose, disabled: loading },
           { label: 'Initiate transfer', primary: true, onPress: handleSave, loading, disabled: loading },
@@ -101,7 +101,7 @@ export default function AddTransferModal({ visible, onClose, onSaved, warehouses
                 {warehouses.map(w => <option key={w._id} value={w._id}>{w.name}</option>)}
               </select>
             ) : (
-              <TextInput style={styles.formInput} value={fromWarehouseId} onChangeText={setFromWarehouseId} />
+              <InputShell value={fromWarehouseId} onChangeText={setFromWarehouseId} />
             )}
           </View>
 
@@ -116,7 +116,7 @@ export default function AddTransferModal({ visible, onClose, onSaved, warehouses
                 {warehouses.map(w => <option key={w._id} value={w._id}>{w.name}</option>)}
               </select>
             ) : (
-              <TextInput style={styles.formInput} value={toWarehouseId} onChangeText={setToWarehouseId} />
+              <InputShell value={toWarehouseId} onChangeText={setToWarehouseId} />
             )}
           </View>
         </View>
@@ -139,30 +139,11 @@ export default function AddTransferModal({ visible, onClose, onSaved, warehouses
                   {products.map(p => <option key={p._id} value={p._id}>{p.name} ({p.size})</option>)}
                 </select>
               ) : (
-                <TextInput style={styles.formInput} value={item.productId} placeholder="ProductID" />
+                <InputShell value={item.productId} placeholder="ProductID" />
               )}
             </View>
-            <TextInput
-              style={[styles.formInput, { flex: 1 }]}
-              placeholder="Qty"
-              keyboardType="numeric"
-              value={item.qtyBoxes}
-              onChangeText={(val) => {
-                const next = [...items];
-                next[idx].qtyBoxes = val;
-                setItems(next);
-              }}
-            />
-            <TextInput
-              style={[styles.formInput, { flex: 1.2 }]}
-              placeholder="Batch No"
-              value={item.batchNo}
-              onChangeText={(val) => {
-                const next = [...items];
-                next[idx].batchNo = val;
-                setItems(next);
-              }}
-            />
+            <InputShell containerStyle={{ flex: 1 }} placeholder="Qty" keyboardType="numeric" value={item.qtyBoxes} onChangeText={(val) => { const next = [...items]; next[idx].qtyBoxes = val; setItems(next); }} />
+            <InputShell containerStyle={{ flex: 1.2 }} placeholder="Batch No" value={item.batchNo} onChangeText={(val) => { const next = [...items]; next[idx].batchNo = val; setItems(next); }} />
             <TouchableOpacity
               onPress={() => {
                 if (items.length === 1) return;
@@ -178,13 +159,7 @@ export default function AddTransferModal({ visible, onClose, onSaved, warehouses
 
         <View style={styles.formGroup}>
           <Text style={styles.formLabel}>Notes</Text>
-          <TextInput
-            style={styles.formInput}
-            placeholder="Additional transfer notes..."
-            placeholderTextColor={colors.text.muted}
-            value={notes}
-            onChangeText={setNotes}
-          />
+          <InputShell placeholder="Additional transfer notes..." placeholderTextColor={colors.text.muted} value={notes} onChangeText={setNotes} />
         </View>
       </AppModal>
   );

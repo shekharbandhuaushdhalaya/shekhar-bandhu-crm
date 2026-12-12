@@ -6,7 +6,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { FilterChip } from '../../components/FilterChip';
 import { View, ScrollView, Pressable, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Typography } from '../../constants/theme';
+import { Spacing, Typography, withAlpha } from '../../constants/theme';
 import { api, Customer } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
@@ -136,7 +136,7 @@ export default function CustomersScreen() {
         const gstin = (c.gstin || '').trim();
         const isCash = c.customerType ? c.customerType === 'cash' : !gstin;
         return isCash ? (
-          <View style={[styles.gstinBadge, { backgroundColor: colors.warning + '0c', borderColor: colors.warning + '20' }]}>
+          <View style={[styles.gstinBadge, { backgroundColor: withAlpha(colors.warning, 0.047), borderColor: withAlpha(colors.warning, 0.125) }]}>
             <Ionicons name="cash" size={10} color={colors.warning} />
             <Text style={[styles.gstinText, { color: colors.warning }]}>Cash only</Text>
           </View>
@@ -146,7 +146,7 @@ export default function CustomersScreen() {
             <Text style={styles.gstinText} numberOfLines={1}>{gstin}</Text>
           </View>
         ) : (
-          <View style={[styles.gstinBadge, { backgroundColor: colors.text.muted + '0c', borderColor: colors.text.muted + '20' }]}>
+          <View style={[styles.gstinBadge, { backgroundColor: withAlpha(colors.text.muted, 0.047), borderColor: withAlpha(colors.text.muted, 0.125) }]}>
             <Ionicons name="alert-circle-outline" size={10} color={colors.text.muted} />
             <Text style={[styles.gstinText, { color: colors.text.muted }]}>GST · no number</Text>
           </View>
@@ -273,7 +273,7 @@ export default function CustomersScreen() {
                   <View style={[styles.filterDropdownPanel, { top: 40, right: 0, width: isDesktop ? 220 : 160 }]}>
                     <ScrollView nestedScrollEnabled style={styles.maxHeight200}>
                       <TouchableOpacity
-                        style={[styles.filterDropdownItem, activeTab === 'gst' && { backgroundColor: colors.primary + '08' }]}
+                        style={[styles.filterDropdownItem, activeTab === 'gst' && { backgroundColor: withAlpha(colors.primary, 0.031) }]}
                         onPress={() => {
                           setActiveTab('gst');
                           setShowFilterDropdown(false);
@@ -285,7 +285,7 @@ export default function CustomersScreen() {
                       </TouchableOpacity>
                       {canAccessCash && (
                         <TouchableOpacity
-                          style={[styles.filterDropdownItem, activeTab === 'cash' && { backgroundColor: colors.primary + '08' }]}
+                          style={[styles.filterDropdownItem, activeTab === 'cash' && { backgroundColor: withAlpha(colors.primary, 0.031) }]}
                           onPress={() => {
                             setActiveTab('cash');
                             setShowFilterDropdown(false);

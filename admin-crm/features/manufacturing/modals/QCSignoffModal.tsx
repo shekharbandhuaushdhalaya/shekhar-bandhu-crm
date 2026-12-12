@@ -11,7 +11,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../manufacturingStyles';
 import { BatchProduction, Warehouse } from '../../../utils/api';
-import { Radius, Spacing } from '../../../constants/theme';
+import { Spacing } from '../../../constants/theme';
 import { webFieldStyle } from '../../../utils/webStyles';
 
 interface QcYield { productId: string; actualYieldQty: string; packing: string; }
@@ -69,7 +69,7 @@ export default function QCSignoffModal({
       visible={visible}
       onClose={onClose}
       title="Manufacturing Completion"
-      bodyStyle={{ paddingHorizontal: Spacing.comfortable, paddingTop: Spacing.md, paddingBottom: Spacing.comfortable }}
+      bodyStyle={{ paddingHorizontal: Spacing.xl, paddingTop: Spacing.lg, paddingBottom: Spacing.xl }}
       footer={[
         { label: 'Cancel', onPress: onClose },
         { label: 'Complete Batch & Create Transfer', onPress: onComplete, primary: true },
@@ -112,13 +112,9 @@ export default function QCSignoffModal({
                       <TouchableOpacity
                         key={label}
                         onPress={() => setQcEnableSplit(val)}
-                        style={{
-                          minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.compact, paddingVertical: 5, borderRadius: Radius.sm, borderWidth: 1,
-                          backgroundColor: qcEnableSplit === val ? (val ? colors.primary : colors.text.muted) : colors.bg.secondary,
-                          borderColor: qcEnableSplit === val ? (val ? colors.primary : colors.text.muted) : colors.border
-                        }}
+                        style={[styles.splitChip, qcEnableSplit === val ? (val ? styles.splitChipOn : styles.splitChipOff) : styles.splitChipIdle]}
                       >
-                        <Text style={{ ...Typography.caption, color: qcEnableSplit === val ? colors.onPrimary : colors.text.secondary }}>{label}</Text>
+                        <Text style={[styles.splitChipLabel, qcEnableSplit === val && styles.splitChipLabelOn]}>{label}</Text>
                       </TouchableOpacity>
                     ))}
                   </View>
@@ -128,7 +124,7 @@ export default function QCSignoffModal({
                   <View style={styles.mbMd}>
                     <Text style={[styles.formIngredientsTitle, { ...Typography.bodySm, marginBottom: Spacing.sm }]}>Split Quantities across Products:</Text>
                     {qcYields.map((item, idx) => (
-                      <View key={idx} style={[styles.bomIngredientInputRow, { gap: Spacing.tight }]}>
+                      <View key={idx} style={[styles.bomIngredientInputRow, { gap: Spacing.sm }]}>
                         <View style={[styles.pickerWrapper, { flex: 2, marginBottom: 0 }]}>
                           {Platform.OS === 'web' ? (
                             <select value={item.productId} onChange={(e: any) => onQcYieldChange(idx, 'productId', e.target.value)} style={webFieldStyle(colors, { flex: 1, padding: Spacing.sm, background: 'transparent', border: 'none', width: 'auto' }, { variant: 'caption' })}>

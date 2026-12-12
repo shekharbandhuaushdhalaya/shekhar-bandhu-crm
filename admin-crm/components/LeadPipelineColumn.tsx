@@ -1,11 +1,11 @@
-import { formatMoneyCompact, formatNumber } from '../utils/format';
+import { formatMoneyCompact, formatMoneyAuto } from '../utils/format';
 import React from 'react';
 import { View, ScrollView, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { EmptyState } from './WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './PressableOpacity';
 import { AppText as Text } from './AppText';
-import { Spacing, Radius, STAGES, Stage, getStageColors, Typography, LightColors } from '../constants/theme';
+import { Spacing, Radius, STAGES, Stage, getStageColors, Typography, LightColors, withAlpha } from '../constants/theme';
 import { Contact } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
 
@@ -41,7 +41,7 @@ export function LeadPipelineColumn({
           <Text style={styles.columnTitle}>{stage.charAt(0).toUpperCase() + stage.slice(1)}</Text>
           <Text style={styles.columnMeta}>{stageCount} deals · {formatMoneyCompact(stageValue)}</Text>
         </View>
-        <View style={[styles.countBadge, { backgroundColor: stageColor + '25' }]}>
+        <View style={[styles.countBadge, { backgroundColor: withAlpha(stageColor, 0.145) }]}>
           <Text style={[styles.countText, { color: stageColor }]}>{stageCount}</Text>
         </View>
       </View>
@@ -68,7 +68,7 @@ export function LeadPipelineColumn({
               </View>
               <View style={styles.dealRow}>
                 <Ionicons name="cash-outline" size={12} color={colors.success} />
-                <Text style={styles.dealValue}>₹{formatNumber(contact.dealValue)}</Text>
+                <Text style={styles.dealValue}>{formatMoneyAuto(contact.dealValue)}</Text>
               </View>
               <View style={styles.cardActions}>
                 {stageIdx > 0 ? (
@@ -102,7 +102,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   column: {
     flexShrink: 0,
     marginTop: Spacing.sm,
-    paddingBottom: Spacing.md,
+    paddingBottom: Spacing.lg,
     backgroundColor: colors.bg.card,
     borderRadius: Radius.lg,
     borderWidth: 1,
@@ -112,13 +112,13 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   columnHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: Spacing.lg,
-    paddingBottom: Spacing.md,
+    padding: Spacing.xxl,
+    paddingBottom: Spacing.lg,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
   columnTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
-  columnMeta: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xxs },
+  columnMeta: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
   countBadge: {
     width: 30,
     height: 30,
@@ -129,13 +129,13 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   countText: { ...Typography.bodySm, fontWeight: '600' },
   fill: { flex: 1 },
   card: {
-    padding: Spacing.md,
+    padding: Spacing.lg,
     backgroundColor: colors.bg.primary,
     borderRadius: Radius.md,
     borderWidth: 1,
     borderColor: colors.border,
   },
-  cardHeader: { flexDirection: 'row', alignItems: 'center', gap: Spacing.snug, marginBottom: Spacing.sm },
+  cardHeader: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, marginBottom: Spacing.sm },
   avatar: {
     width: 34,
     height: 34,
@@ -156,14 +156,14 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.xs,
-    paddingHorizontal: Spacing.snug,
+    paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.xs,
     borderRadius: Radius.sm,
     borderWidth: 1,
     borderColor: colors.border,
   },
   moveLabel: { ...Typography.eyebrow, color: colors.text.muted },
-  cardSlot: { marginHorizontal: Spacing.md, marginTop: Spacing.sm },
-  loadingRow: { padding: Spacing.compact, alignItems: 'center' },
+  cardSlot: { marginHorizontal: Spacing.lg, marginTop: Spacing.sm },
+  loadingRow: { padding: Spacing.md, alignItems: 'center' },
   loadingText: { ...Typography.caption, color: colors.text.muted },
 });

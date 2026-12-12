@@ -25,7 +25,7 @@ export default function FactoryLayout() {
           backgroundColor: colors.bg.card,
           borderTopColor: colors.border,
           height: 72,
-          paddingBottom: Spacing.snug,
+          paddingBottom: Spacing.md,
           paddingTop: Spacing.sm,
         },
         tabBarLabelStyle: { fontSize: 13, fontWeight: '600' },

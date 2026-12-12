@@ -8,7 +8,7 @@ import { View, ScrollView, StyleSheet, RefreshControl, Platform, FlatList } from
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { api } from '../../utils/api';
-import { LightColors, Radius, Shadows, Spacing, Typography, getStatusTone, Layout } from '../../constants/theme';
+import { LightColors, Radius, Shadows, Spacing, Typography, getStatusTone, Layout, withAlpha } from '../../constants/theme';
 import { EmptyState, MetricTile, Panel, StatusPill, WorkspaceTransition, WorkspaceTabs, WorkspaceLoading, WorkspaceError } from '../../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { ListToolbar } from '../../components/ListToolbar';
@@ -319,7 +319,7 @@ export default function SalesWorkspace() {
     const ordered = (order.items || []).reduce((sum: number, item: any) => sum + Number(item.qty || 0) + Number(item.freeQty || 0), 0);
     const pendingApproval = order.approvalStatus === 'pending_approval';
     return (
-      <View style={[styles.orderCard, String(params.viewOrderId || '') === String(order._id) ? { borderColor: colors.primary, borderWidth: 2, backgroundColor: colors.primary + '08' } : null]}>
+      <View style={[styles.orderCard, String(params.viewOrderId || '') === String(order._id) ? { borderColor: colors.primary, borderWidth: 2, backgroundColor: withAlpha(colors.primary, 0.031) } : null]}>
         <View style={styles.orderTop}>
           <View style={styles.fillMinWidth220}>
             <View style={styles.orderTitleRow}>
@@ -473,7 +473,7 @@ export default function SalesWorkspace() {
           label: 'Search',
           onPress: doSearch
         }}
-        containerStyle={{ paddingHorizontal: Spacing.lg, paddingBottom: Spacing.sm }}
+        containerStyle={{ paddingHorizontal: Spacing.xxl, paddingBottom: Spacing.sm }}
       />
 
       {resultGroups.length ? (
@@ -561,7 +561,7 @@ export default function SalesWorkspace() {
               const posted = ch.status === 'finalized' && ch.inventoryPostingStatus === 'posted';
               const sale = (ch.challanType || 'sale') === 'sale';
               return (
-                <View style={[styles.orderCard, String(params.viewChallanId || '') === String(ch._id) ? { borderColor: colors.primary, borderWidth: 2, backgroundColor: colors.primary + '08' } : null]} key={ch._id}>
+                <View style={[styles.orderCard, String(params.viewChallanId || '') === String(ch._id) ? { borderColor: colors.primary, borderWidth: 2, backgroundColor: withAlpha(colors.primary, 0.031) } : null]} key={ch._id}>
                   <View style={styles.orderTop}>
                     <View style={styles.fillMinWidth220}>
                       <View style={styles.orderTitleRow}>
@@ -663,26 +663,26 @@ export default function SalesWorkspace() {
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
-  sectionNavigation: { backgroundColor: colors.bg.card, borderBottomWidth: 1, borderBottomColor: colors.border, paddingHorizontal: Spacing.md, minHeight: 46 },
-  inlinePanelWrap: { paddingHorizontal: Spacing.lg, paddingBottom: Spacing.md },
-  searchWrap: { paddingHorizontal: Spacing.lg, paddingBottom: Spacing.sm },
-  searchBar: { minHeight: 44, maxWidth: 760, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card, borderRadius: Radius.md, paddingLeft: Spacing.compact, paddingRight: 5, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, ...Shadows.card },
+  sectionNavigation: { backgroundColor: colors.bg.card, borderBottomWidth: 1, borderBottomColor: colors.border, paddingHorizontal: Spacing.lg, minHeight: 46 },
+  inlinePanelWrap: { paddingHorizontal: Spacing.xxl, paddingBottom: Spacing.lg },
+  searchWrap: { paddingHorizontal: Spacing.xxl, paddingBottom: Spacing.sm },
+  searchBar: { minHeight: 44, maxWidth: 760, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card, borderRadius: Radius.md, paddingLeft: Spacing.md, paddingRight: 5, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, ...Shadows.card },
   searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.bodySm, flex: 1, minHeight: 42, color: colors.text.primary },
   iconButton: { width: 30, height: 30, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.sm },
-  searchButton: { minHeight: 34, paddingHorizontal: Spacing.compact, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.md, backgroundColor: colors.primaryLight },
+  searchButton: { minHeight: 34, paddingHorizontal: Spacing.md, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.md, backgroundColor: colors.primaryLight },
   searchButtonText: { ...Typography.caption, color: colors.primary, fontWeight: '600' },
-  searchResults: { gap: Spacing.sm, paddingHorizontal: Spacing.lg, paddingBottom: Spacing.sm },
-  searchChip: { backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.snug, paddingVertical: Spacing.sm, width: 170 },
+  searchResults: { gap: Spacing.sm, paddingHorizontal: Spacing.xxl, paddingBottom: Spacing.sm },
+  searchChip: { backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, width: 170 },
   searchChipType: { ...Typography.eyebrow, color: colors.primary },
-  searchChipText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginTop: Spacing.xxs },
-  content: { paddingHorizontal: Spacing.lg, paddingTop: Spacing.md, paddingBottom: Spacing.xxl, gap: Spacing.md, maxWidth: Layout.contentMaxWidth, width: '100%', alignSelf: 'center' },
+  searchChipText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginTop: Spacing.xs },
+  content: { paddingHorizontal: Spacing.xxl, paddingTop: Spacing.lg, paddingBottom: Spacing.huge, gap: Spacing.lg, maxWidth: Layout.contentMaxWidth, width: '100%', alignSelf: 'center' },
   orderListHeader: { paddingBottom: Spacing.sm },
   panelListTitle: { ...Typography.h2, fontWeight: '600', color: colors.text.primary },
   panelListSubtitle: { ...Typography.bodySm, color: colors.text.secondary, marginTop: 3 },
-  metricsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.snug },
-  twoColumn: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md, alignItems: 'flex-start' },
+  metricsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md },
+  twoColumn: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.lg, alignItems: 'flex-start' },
   columnPanel: { flexGrow: 1, flexShrink: 1, flexBasis: 420, minWidth: 290 },
-  dataRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.compact, paddingVertical: Spacing.snug, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+  dataRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.md, paddingVertical: Spacing.md, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   rowLabelWrap: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flex: 1 },
   dot: { width: 7, height: 7, borderRadius: Radius.xs, backgroundColor: colors.primary },
   rowMain: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
@@ -692,31 +692,31 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   healthRow: { minHeight: 42, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   healthLabel: { ...Typography.bodySm, color: colors.text.secondary },
   healthValue: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
-  ruleBox: { marginTop: Spacing.compact, flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.sm, padding: Spacing.snug, borderRadius: Radius.md, backgroundColor: colors.primaryLight },
+  ruleBox: { marginTop: Spacing.md, flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.sm, padding: Spacing.md, borderRadius: Radius.md, backgroundColor: colors.primaryLight },
   ruleText: { ...Typography.caption, flex: 1, color: colors.text.secondary },
-  orderCard: { paddingVertical: Spacing.airy, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
-  orderTop: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.airy },
-  orderTitleRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, flexWrap: 'wrap' },
+  orderCard: { paddingVertical: Spacing.lg, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+  orderTop: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.lg },
+  orderTitleRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flexWrap: 'wrap' },
   orderAmount: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
-  fulfillmentTrack: { height: 5, borderRadius: Radius.pill, backgroundColor: colors.bg.secondary, overflow: 'hidden', marginTop: Spacing.compact },
+  fulfillmentTrack: { height: 5, borderRadius: Radius.pill, backgroundColor: colors.bg.secondary, overflow: 'hidden', marginTop: Spacing.md },
   fulfillmentFill: { height: '100%', backgroundColor: colors.success, borderRadius: Radius.pill },
-  orderFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.compact, marginTop: Spacing.sm, flexWrap: 'wrap' },
+  orderFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.md, marginTop: Spacing.sm, flexWrap: 'wrap' },
   fulfillmentText: { ...Typography.eyebrow, color: colors.text.muted },
-  rowActions: { flexDirection: 'row', gap: Spacing.tight, flexWrap: 'wrap' },
-  primarySmallButton: { minHeight: 32, paddingHorizontal: Spacing.snug, borderRadius: Radius.sm, backgroundColor: colors.primary, flexDirection: 'row', alignItems: 'center', gap: 5 },
+  rowActions: { flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap' },
+  primarySmallButton: { minHeight: 32, paddingHorizontal: Spacing.md, borderRadius: Radius.sm, backgroundColor: colors.primary, flexDirection: 'row', alignItems: 'center', gap: 5 },
   primarySmallButtonText: { ...Typography.eyebrow, color: colors.onPrimary, fontWeight: '600' },
-  secondaryButton: { minHeight: 32, paddingHorizontal: Spacing.snug, borderRadius: Radius.sm, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  secondaryButton: { minHeight: 32, paddingHorizontal: Spacing.md, borderRadius: Radius.sm, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
   secondaryButtonText: { ...Typography.eyebrow, color: colors.primary, fontWeight: '600' },
-  primaryButton: { minHeight: 42, paddingHorizontal: Spacing.airy, borderRadius: Radius.md, backgroundColor: colors.primary, flexDirection: 'row', gap: Spacing.tight, alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-start' },
+  primaryButton: { minHeight: 42, paddingHorizontal: Spacing.lg, borderRadius: Radius.md, backgroundColor: colors.primary, flexDirection: 'row', gap: Spacing.sm, alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-start' },
   primaryButtonText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
   formRow: { flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap', marginBottom: Spacing.sm, alignItems: 'center' },
-  input: { ...Typography.bodySm, minWidth: 145, flexGrow: 1, flexShrink: 1, minHeight: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.snug, color: colors.text.primary, backgroundColor: colors.bg.card },
-  inputWide: { ...Typography.bodySm, minHeight: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.snug, color: colors.text.primary, backgroundColor: colors.bg.card, marginBottom: Spacing.sm },
-  totalRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: Spacing.airy, marginTop: Spacing.tight, borderTopWidth: 1, borderTopColor: colors.border },
+  input: { ...Typography.bodySm, minWidth: 145, flexGrow: 1, flexShrink: 1, minHeight: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, color: colors.text.primary, backgroundColor: colors.bg.card },
+  inputWide: { ...Typography.bodySm, minHeight: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, color: colors.text.primary, backgroundColor: colors.bg.card, marginBottom: Spacing.sm },
+  totalRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: Spacing.lg, marginTop: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border },
   totalLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
   totalValue: { ...Typography.h1, fontWeight: '600', color: colors.text.primary },
   fillMinWidth220: { flex: 1, minWidth: 220 },
-  paddingHorizontalLgPaddingTopSmEnd: { paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm, alignItems: 'flex-end' },
+  paddingHorizontalLgPaddingTopSmEnd: { paddingHorizontal: Spacing.xxl, paddingTop: Spacing.sm, alignItems: 'flex-end' },
   gapSm: { gap: Spacing.sm },
   fullWidth: { width: '100%' },
   noShrink: { flexGrow: 0, flexShrink: 0 },

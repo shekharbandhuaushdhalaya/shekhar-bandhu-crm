@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, Modal, TouchableOpacity, FlatList, Platform, Pressable, TextInput } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../utils/themeContext';
-import { Typography, Spacing, Radius, Shadows, ControlHeight, LightColors } from '../constants/theme';
+import { Typography, Spacing, Radius, Shadows, ControlHeight, LightColors, withAlpha } from '../constants/theme';
 
 export interface SelectOption {
   value: string;
@@ -72,7 +72,7 @@ export const ResponsiveSelect: React.FC<ResponsiveSelectProps> = ({
             background: 'transparent',
             color: colors.text.primary,
             paddingLeft: Spacing.sm,
-            paddingRight: Spacing.xl,
+            paddingRight: Spacing.xxxl,
             outline: 'none',
             appearance: 'none',
             cursor: disabled ? 'not-allowed' : 'pointer',
@@ -166,7 +166,7 @@ export const ResponsiveSelect: React.FC<ResponsiveSelectProps> = ({
               <FlatList
                 data={filteredGroups.flatMap(g => [{ _type: 'header' as const, title: g.title }, ...g.options.map(o => ({ _type: 'item' as const, ...o }))])}
                 keyExtractor={(item, index) => item._type === 'header' ? `header-${item.title}` : (item as SelectOption).value}
-                contentContainerStyle={{ padding: Spacing.md, gap: Spacing.xs }}
+                contentContainerStyle={{ padding: Spacing.lg, gap: Spacing.xs }}
                 renderItem={({ item }) => {
                   if (item._type === 'header') {
                     return <Text style={styles.groupHeader}>{item.title.toUpperCase()}</Text>;
@@ -177,7 +177,7 @@ export const ResponsiveSelect: React.FC<ResponsiveSelectProps> = ({
                     <TouchableOpacity
                       style={[
                         styles.optionItem,
-                        isSelected && { backgroundColor: colors.primary + '15' }
+                        isSelected && { backgroundColor: withAlpha(colors.primary, 0.082) }
                       ]}
                       onPress={() => {
                         onChange(opt.value);
@@ -207,14 +207,14 @@ export const ResponsiveSelect: React.FC<ResponsiveSelectProps> = ({
               <FlatList
                 data={filteredOptions}
                 keyExtractor={item => item.value}
-                contentContainerStyle={{ padding: Spacing.md, gap: Spacing.xs }}
+                contentContainerStyle={{ padding: Spacing.lg, gap: Spacing.xs }}
                 renderItem={({ item }) => {
                   const isSelected = item.value === value;
                   return (
                     <TouchableOpacity
                       style={[
                         styles.optionItem,
-                        isSelected && { backgroundColor: colors.primary + '15' }
+                        isSelected && { backgroundColor: withAlpha(colors.primary, 0.082) }
                       ]}
                       onPress={() => {
                         onChange(item.value);
@@ -250,13 +250,13 @@ export const ResponsiveSelect: React.FC<ResponsiveSelectProps> = ({
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   ...baseStyles,
-  fieldLabel: { ...Typography.caption, color: colors.text.secondary, fontWeight: '600', marginBottom: Spacing.tight },
-  triggerInner: { flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, flex: 1 },
-  searchBlock: { padding: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
+  fieldLabel: { ...Typography.caption, color: colors.text.secondary, fontWeight: '600', marginBottom: Spacing.sm },
+  triggerInner: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flex: 1 },
+  searchBlock: { padding: Spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.border },
   searchField: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, paddingHorizontal: Spacing.sm },
   searchInput: { flex: 1, height: 40, marginLeft: Spacing.sm, ...Typography.body, color: colors.text.primary, borderWidth: 0, outlineStyle: 'none' } as any,
-  groupHeader: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.sm, marginBottom: Spacing.xxs },
-  optionInner: { flexDirection: 'row', alignItems: 'center', gap: Spacing.compact },
+  groupHeader: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.sm, marginBottom: Spacing.xs },
+  optionInner: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
 });
 
 const baseStyles = StyleSheet.create({
@@ -269,7 +269,7 @@ const baseStyles = StyleSheet.create({
   },
   webIcon: {
     position: 'absolute',
-    right: Spacing.md,
+    right: Spacing.lg,
     top: 14,
   },
   mobileTrigger: {
@@ -279,7 +279,7 @@ const baseStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: Spacing.md,
+    paddingHorizontal: Spacing.lg,
   },
   triggerText: {
     ...Typography.bodySm,
@@ -299,7 +299,7 @@ const baseStyles = StyleSheet.create({
     maxHeight: '80%',
     ...Shadows.hover,
   },
-  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.lg, paddingVertical: 14, borderBottomWidth: 1 },
+  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.xxl, paddingVertical: 14, borderBottomWidth: 1 },
   modalTitle: {
     ...Typography.h3,
   },
@@ -310,7 +310,7 @@ const baseStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    padding: Spacing.md,
+    padding: Spacing.lg,
     borderRadius: Radius.md,
   },
   optionText: {

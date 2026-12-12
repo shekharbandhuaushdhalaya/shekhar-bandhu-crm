@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
-import { Spacing, Typography } from '../../constants/theme';
+import { Spacing, Typography, withAlpha } from '../../constants/theme';
 import { formatDate, formatMoney, formatNumber } from '../../utils/format';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { createStyles } from './reportStyles';
@@ -49,7 +49,7 @@ export default function RawMaterialsReportTab({
             <View>
               {/* Header card */}
               <View style={styles.sectionCard}>
-                <View style={[styles.sectionCardHeader, { flexWrap: 'wrap', gap: Spacing.compact }]}>
+                <View style={[styles.sectionCardHeader, { flexWrap: 'wrap', gap: Spacing.md }]}>
                   <View style={styles.rowCenterGapCompactFillMinWidth260}>
                     <View style={styles.iconBadge}>
                       <Ionicons name="leaf" size={20} color={colors.success} />
@@ -82,7 +82,7 @@ export default function RawMaterialsReportTab({
                   <View style={styles.previewCell}>
                     <Text style={styles.previewCellLabel}>Stock Value</Text>
                     <Text style={[styles.previewCellValue, { ...Typography.body, color: colors.success }]}>
-                      ₹{formatNumber(totalStockValue, { maxDecimals: 0 })}
+                      {formatMoney(totalStockValue, { minDecimals: 0, maxDecimals: 0 })}
                     </Text>
                   </View>
                   <View style={[styles.previewCell, lowStockCount > 0 && { borderColor: colors.danger, borderWidth: 1 }]}>
@@ -102,7 +102,7 @@ export default function RawMaterialsReportTab({
 
               {/* Expiry Alerts */}
               {expiryAlerts.length > 0 && (
-                <View style={[styles.sectionCard, { marginTop: Spacing.md, borderColor: colors.danger, borderWidth: 1.5 }]}>
+                <View style={[styles.sectionCard, { marginTop: Spacing.lg, borderColor: colors.danger, borderWidth: 1.5 }]}>
                   <View style={styles.sectionCardHeader}>
                     <View style={styles.iconBadge}>
                       <Ionicons name="warning" size={20} color={colors.danger} />
@@ -127,7 +127,7 @@ export default function RawMaterialsReportTab({
                         style={[
                           styles.expiryRow,
                           i < expiryAlerts.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.border },
-                          isCritical && { backgroundColor: colors.danger + '08' }
+                          isCritical && { backgroundColor: withAlpha(colors.danger, 0.031) }
                         ]}
                       >
                         <View style={[styles.expiryDot, { backgroundColor: isCritical ? colors.danger : colors.warning }]} />
@@ -155,7 +155,7 @@ export default function RawMaterialsReportTab({
               )}
 
               {/* View toggle + Search */}
-              <View style={[styles.sectionCard, { marginTop: Spacing.md }]}>
+              <View style={[styles.sectionCard, { marginTop: Spacing.lg }]}>
                 <View style={styles.rowBetweenCenterMarginBottomAiryFlexWrapWrapGapSnug}>
                   {/* Toggle */}
                   <View style={styles.toggleGroup}>
@@ -225,7 +225,7 @@ export default function RawMaterialsReportTab({
                             style={[
                               styles.rmSummaryRow,
                               i % 2 === 1 && { backgroundColor: colors.bg.secondary },
-                              isLow && { backgroundColor: colors.danger + '08' },
+                              isLow && { backgroundColor: withAlpha(colors.danger, 0.031) },
                               i < filteredMaterials.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.border }
                             ]}
                           >
@@ -240,7 +240,7 @@ export default function RawMaterialsReportTab({
                               {rm.minReorder} {rm.unit}
                             </Text>
                             <Text style={[styles.rmTd, { flex: 1.3, textAlign: 'right', color: colors.success, fontWeight: '600' }]}>
-                              ₹{formatNumber(value, { maxDecimals: 0 })}
+                              {formatMoney(value, { minDecimals: 0, maxDecimals: 0 })}
                             </Text>
                             <View style={styles.width56Center}>
                               {isLow ? (
@@ -256,12 +256,12 @@ export default function RawMaterialsReportTab({
 
                     {/* Total row */}
                     {filteredMaterials.length > 0 && (
-                      <View style={[styles.rmSummaryRow, { backgroundColor: colors.primary + '08', borderTopWidth: 2, borderTopColor: colors.primary }]}>
+                      <View style={[styles.rmSummaryRow, { backgroundColor: withAlpha(colors.primary, 0.031), borderTopWidth: 2, borderTopColor: colors.primary }]}>
                         <Text style={styles.bodySmFlex25FontWeight600ColorPrimary}>TOTAL</Text>
                         <Text style={styles.flexFill2} />
                         <Text style={styles.flexFill2} />
                         <Text style={[styles.rmTd, { ...Typography.body, flex: 1.3, textAlign: 'right', color: colors.primary, fontWeight: '600' }]}>
-                          ₹{formatNumber(totalStockValue, { maxDecimals: 0 })}
+                          {formatMoney(totalStockValue, { minDecimals: 0, maxDecimals: 0 })}
                         </Text>
                         <View style={styles.width56} />
                       </View>
@@ -311,7 +311,7 @@ export default function RawMaterialsReportTab({
                               style={[
                                 styles.rmBatchRow,
                                 i % 2 === 1 && { backgroundColor: colors.bg.secondary },
-                                isNearExpiry && { backgroundColor: isCritical ? colors.danger + '08' : colors.warning + '08' },
+                                isNearExpiry && { backgroundColor: isCritical ? withAlpha(colors.danger, 0.031) : withAlpha(colors.warning, 0.031) },
                                 i < activeBatches.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.border }
                               ]}
                             >
@@ -331,7 +331,7 @@ export default function RawMaterialsReportTab({
                                 {formatMoney(entry.purchaseRate || 0)}
                               </Text>
                               <Text style={[styles.rmTd, { flex: 1.2, textAlign: 'right', color: colors.success, fontWeight: '600' }]}>
-                                ₹{formatNumber(batchValue, { maxDecimals: 0 })}
+                                {formatMoney(batchValue, { minDecimals: 0, maxDecimals: 0 })}
                               </Text>
                               <View style={styles.flexFill2}>
                                 {expDate ? (
@@ -340,7 +340,7 @@ export default function RawMaterialsReportTab({
                                       {formatDate(expDate, 'dayShortYear')}
                                     </Text>
                                     {daysLeft !== null && isNearExpiry && (
-                                      <Text style={{ ...Typography.eyebrow, color: isCritical ? colors.danger : colors.warning }}>
+                                      <Text style={[styles.criticalEyebrow, isCritical ? styles.criticalEyebrowHigh : styles.criticalEyebrowLow]}>
                                         {daysLeft <= 0 ? 'EXPIRED' : `${daysLeft}d left`}
                                       </Text>
                                     )}

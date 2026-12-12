@@ -1,4 +1,4 @@
-import { formatNumber } from '../../../utils/format';
+import { formatMoney } from '../../../utils/format';
 import { AppModal } from '../../../components/AppModal';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
@@ -14,6 +14,7 @@ import { FIRM_DETAILS } from '../../../constants/firm';
 import { useToast } from '../../../utils/ToastContext';
 import { createStyles } from '../quotationStyles';
 import { unwrapList } from '../../../utils/api/core';
+import { InputShell } from '../../../components/InputShell';
 
 interface ExtendedQuotationItem extends QuotationItem {
   maxQty?: number;
@@ -378,7 +379,7 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
       title={invoiceToEdit ? 'Edit Sale Quotation' : 'New Sale Quotation'}
       size="full"
       keyboardAvoiding
-      bodyStyle={{ padding: Spacing.lg }}
+      bodyStyle={{ padding: Spacing.xxl }}
       footer={[
         { label: 'Cancel', variant: 'secondary', onPress: onClose, disabled: saving },
         { label: 'Save quotation', primary: true, onPress: handleSave, loading: saving, disabled: saving },
@@ -399,38 +400,18 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
           )}
           <View style={styles.formGroup}>
             <Text style={styles.formLabel}>Quotation Number</Text>
-            <View style={[styles.formInput, { backgroundColor: colors.bg.secondary, borderColor: colors.border }]}>
-              <Ionicons name="barcode-outline" size={16} color={colors.text.muted} />
-              <TextInput style={[styles.formInputText, { color: colors.text.muted }]} value={invoiceToEdit ? quotationNo : "Auto-generated on Save"} editable={false} />
-            </View>
+            <InputShell icon="barcode-outline" readOnly value={invoiceToEdit ? quotationNo : "Auto-generated on Save"} editable={false} />
           </View>
 
           <View style={styles.headerRow}>
             <View style={styles.flexFill}>
               <Text style={styles.formLabel}>Status</Text>
-              <View style={styles.formInput}>
-                <Ionicons name="information-circle" size={18} color={colors.text.muted} />
-                <TextInput
-                  style={styles.formInputText}
-                  value={status}
-                  editable={false}
-                />
-              </View>
+              <InputShell icon="information-circle" value={status} editable={false} />
             </View>
 
             <View style={styles.flexFill}>
               <Text style={styles.formLabel}>Freight (₹)</Text>
-              <View style={styles.formInput}>
-                <Ionicons name="cube" size={18} color={colors.text.muted} />
-                <TextInput
-                  style={styles.formInputText}
-                  placeholder="0.00"
-                  placeholderTextColor={colors.text.muted}
-                  value={freightAmount}
-                  onChangeText={setFreightAmount}
-                  keyboardType="numeric"
-                />
-              </View>
+              <InputShell icon="cube" placeholder="0.00" placeholderTextColor={colors.text.muted} value={freightAmount} onChangeText={setFreightAmount} keyboardType="numeric" />
             </View>
           </View>
 
@@ -438,16 +419,16 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
           <View style={[styles.formGroup, { zIndex: 1020 }]}>
             <Text style={styles.formLabel}>Source Warehouse *</Text>
             <View style={styles.customSearchSelectContainer}>
-              <TouchableOpacity
-                style={styles.formInput}
+              <InputShell
+                icon="business-outline"
+                accessibilityLabel="Source Warehouse"
                 onPress={() => setShowWarehouseDropdown(!showWarehouseDropdown)}
+                right={<Ionicons name={showWarehouseDropdown ? "chevron-up" : "chevron-down"} size={16} color={colors.text.muted} />}
               >
-                <Ionicons name="business-outline" size={16} color={colors.text.muted} />
-                <Text style={[styles.formInputText, { paddingVertical: Spacing.compact, lineHeight: 20 }]}>
+                <Text style={styles.formInputText} numberOfLines={1}>
                   {warehouses.find(w => w._id === warehouseId)?.name || 'Select Source Warehouse...'}
                 </Text>
-                <Ionicons name={showWarehouseDropdown ? "chevron-up" : "chevron-down"} size={16} color={colors.text.muted} />
-              </TouchableOpacity>
+              </InputShell>
 
               {showWarehouseDropdown && (
                 <View style={styles.customSelectPanel}>
@@ -475,25 +456,11 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
           <View style={[styles.formGroup, { zIndex: 1010 }]}>
             <Text style={styles.formLabel}>Party Name (Customer/Vendor) *</Text>
             <View style={styles.customSearchSelectContainer}>
-              <View style={styles.formInput}>
-                <Ionicons name="person-outline" size={16} color={colors.text.muted} />
-                <TextInput
-                  style={styles.formInputText}
-                  placeholder="Search and select customer..."
-                  placeholderTextColor={colors.text.muted}
-                  value={customerName}
-                  onChangeText={(val) => {
-                    setPartyName(val);
-                    setShowCustomerDropdown(true);
-                  }}
-                  onFocus={() => setShowCustomerDropdown(true)}
-                />
-                {customerName ? (
+              <InputShell icon="person-outline" placeholder="Search and select customer..." placeholderTextColor={colors.text.muted} value={customerName} onChangeText={(val) => { setPartyName(val); setShowCustomerDropdown(true); }} onFocus={() => setShowCustomerDropdown(true)} right={customerName ? (
                   <TouchableOpacity onPress={() => { setPartyName(''); setShowCustomerDropdown(true); }}>
                     <Ionicons name="close-circle" size={18} color={colors.text.muted} style={styles.clearIcon} />
                   </TouchableOpacity>
-                ) : null}
-              </View>
+                ) : null} />
             </View>
 
             {showCustomerDropdown && (
@@ -538,33 +505,13 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
           {/* Billing Address Input */}
           <View style={styles.formGroup}>
             <Text style={styles.formLabel}>Billing Address (Party Address)</Text>
-            <View style={styles.formInput}>
-              <Ionicons name="location-outline" size={16} color={colors.text.muted} />
-              <TextInput
-                style={styles.formInputText}
-                placeholder="Enter billing address..."
-                placeholderTextColor={colors.text.muted}
-                value={partyAddress}
-                onChangeText={setPartyAddress}
-                multiline
-              />
-            </View>
+            <InputShell icon="location-outline" placeholder="Enter billing address..." placeholderTextColor={colors.text.muted} value={partyAddress} onChangeText={setPartyAddress} multiline />
           </View>
 
           {/* Shipping Address Input */}
           <View style={styles.formGroup}>
             <Text style={styles.formLabel}>Shipping Address</Text>
-            <View style={styles.formInput}>
-              <Ionicons name="bus-outline" size={16} color={colors.text.muted} />
-              <TextInput
-                style={styles.formInputText}
-                placeholder="Enter shipping address..."
-                placeholderTextColor={colors.text.muted}
-                value={shippingAddress}
-                onChangeText={setShippingAddress}
-                multiline
-              />
-            </View>
+            <InputShell icon="bus-outline" placeholder="Enter shipping address..." placeholderTextColor={colors.text.muted} value={shippingAddress} onChangeText={setShippingAddress} multiline />
           </View>
 
           <View style={styles.sectionHeaderRow}>
@@ -588,19 +535,9 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
             return (
               <View key={idx} style={[styles.itemCardForm, { zIndex: isDropdownOpen ? 1000 : 100 - idx, position: 'relative' }]}>
                 {/* Row Header/Top line: Product Selection */}
-                <View style={{ position: 'relative', zIndex: isDropdownOpen ? 10 : 1 }}>
+                <View style={[styles.dropdownAnchor, isDropdownOpen && styles.dropdownAnchorInline]}>
                   <Text style={styles.itemSublabel}>Select Product (From Warehouse Stock) *</Text>
-                  <View style={styles.formInput}>
-                    <Ionicons name="cube-outline" size={14} color={colors.text.muted} />
-                    <TextInput
-                      style={styles.formInputText}
-                      placeholder="Type to search product stock..."
-                      placeholderTextColor={colors.text.muted}
-                      value={it.name}
-                      onChangeText={(v) => handleItemNameChange(idx, v)}
-                      onFocus={() => handleItemFocus(idx)}
-                    />
-                    {it.name ? (
+                  <InputShell icon="cube-outline" placeholder="Type to search product stock..." placeholderTextColor={colors.text.muted} value={it.name} onChangeText={(v) => handleItemNameChange(idx, v)} onFocus={() => handleItemFocus(idx)} right={it.name ? (
                       <TouchableOpacity onPress={() => {
                         const next = [...items];
                         next[idx] = { name: '', qty: 1, boxes: 1, rate: 0, packing: 1, rateText: '', gstRate: 0 };
@@ -610,8 +547,7 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
                       }}>
                         <Ionicons name="close-circle" size={16} color={colors.text.muted} />
                       </TouchableOpacity>
-                    ) : null}
-                  </View>
+                    ) : null} />
 
                   {isDropdownOpen && (
                     <View style={styles.customSelectPanel}>
@@ -737,12 +673,12 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
                   <View style={styles.amountCell}>
                     <Text style={styles.amountLabel}>Amount</Text>
                     <Text style={styles.amountValue}>
-                      ₹{formatNumber(subtotal, { minDecimals: 2, maxDecimals: 2 })}
+                      {formatMoney(subtotal)}
                     </Text>
                   </View>
 
                   {items.length > 1 && (
-                    <TouchableOpacity style={[styles.itemRemoveBtn, { marginTop: Spacing.airy }]} onPress={() => removeItemRow(idx)}>
+                    <TouchableOpacity style={[styles.itemRemoveBtn, { marginTop: Spacing.lg }]} onPress={() => removeItemRow(idx)}>
                       <Ionicons name="trash-outline" size={16} color={colors.danger} />
                     </TouchableOpacity>
                   )}
@@ -750,7 +686,7 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
 
                 {it.productId ? (
                   <View style={styles.stockRow}>
-                    <Text style={{ ...Typography.eyebrow, color: hasError ? colors.danger : colors.text.muted, fontWeight: '600' }}>
+                    <Text style={[styles.fieldEyebrow, hasError && styles.fieldEyebrowError]}>
                       {hasError ? ` Exceeds stock: ${maxQty} boxes` : `Stock: ${maxQty} boxes (Pack: ${it.packing || 1})`}
                     </Text>
                     <View style={styles.inlineRow}>
@@ -774,43 +710,43 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
           })}
 
           {mode === 'pakka' ? (
-            <View style={[styles.grandTotalContainer, { flexDirection: 'column', alignItems: 'stretch', gap: Spacing.tight }]}>
+            <View style={[styles.grandTotalContainer, { flexDirection: 'column', alignItems: 'stretch', gap: Spacing.sm }]}>
               <View style={styles.previewRow}>
                 <Text style={styles.previewLabel}>Total Base Value:</Text>
-                <Text style={styles.previewValue}>₹{formatNumber(totalBase, { minDecimals: 2, maxDecimals: 2 })}</Text>
+                <Text style={styles.previewValue}>{formatMoney(totalBase)}</Text>
               </View>
               {freightVal > 0 && (
                 <View style={styles.previewRow}>
                   <Text style={styles.previewLabel}>Freight Added:</Text>
-                  <Text style={styles.previewValue}>₹{formatNumber(freightVal, { minDecimals: 2, maxDecimals: 2 })}</Text>
+                  <Text style={styles.previewValue}>{formatMoney(freightVal)}</Text>
                 </View>
               )}
               {isIntraState ? (
                 <>
                   <View style={styles.summaryRow}>
                     <Text style={[styles.grandTotalLabel, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]}>CGST:</Text>
-                    <Text style={[styles.grandTotalValue, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]}>₹{formatNumber(cgst, { minDecimals: 2, maxDecimals: 2 })}</Text>
+                    <Text style={[styles.grandTotalValue, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]}>{formatMoney(cgst)}</Text>
                   </View>
                   <View style={styles.summaryRow}>
                     <Text style={[styles.grandTotalLabel, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]}>SGST:</Text>
-                    <Text style={[styles.grandTotalValue, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]}>₹{formatNumber(sgst, { minDecimals: 2, maxDecimals: 2 })}</Text>
+                    <Text style={[styles.grandTotalValue, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]}>{formatMoney(sgst)}</Text>
                   </View>
                 </>
               ) : (
                 <View style={styles.summaryRow}>
                   <Text style={[styles.grandTotalLabel, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]}>IGST:</Text>
-                  <Text style={[styles.grandTotalValue, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]}>₹{formatNumber(igst, { minDecimals: 2, maxDecimals: 2 })}</Text>
+                  <Text style={[styles.grandTotalValue, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]}>{formatMoney(igst)}</Text>
                 </View>
               )}
               <View style={styles.summaryTotalRow}>
                 <Text style={styles.grandTotalLabel}>Nett Total:</Text>
-                <Text style={styles.grandTotalValue}>₹{formatNumber(nettTotal, { minDecimals: 2, maxDecimals: 2 })}</Text>
+                <Text style={styles.grandTotalValue}>{formatMoney(nettTotal)}</Text>
               </View>
             </View>
           ) : (
             <View style={styles.grandTotalContainer}>
               <Text style={styles.grandTotalLabel}>Grand Total:</Text>
-              <Text style={styles.grandTotalValue}>₹{formatNumber(totalBase, { minDecimals: 2, maxDecimals: 2 })}</Text>
+              <Text style={styles.grandTotalValue}>{formatMoney(totalBase)}</Text>
             </View>
           )}
     </AppModal>

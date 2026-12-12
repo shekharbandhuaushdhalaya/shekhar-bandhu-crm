@@ -90,12 +90,12 @@ const RULES = {
     count: t => (t.match(/(?<![.\w])fetch\(/g) || []).length,
   },
   'off-scale-spacing': {
-    message: 'Use Spacing tokens for layout spacing. A literal above 6px that is not a token value drifts from the scale; sub-6px nudges and print templates are allowed.',
+    message: 'Use Spacing tokens for layout spacing. The scale is 4, 8, 12, 16, 24, 32, 48, 64; a literal above 6px outside it drifts, and sub-6px nudges are allowed.',
     count: t => {
-      const tokens = new Set([0, 2, 4, 6, 8, 10, 12, 14, 16, 20, 24, 28, 32, 40, 60, 80]);
+      const tokens = new Set([0, 2, 4, 6, 8, 12, 16, 24, 32, 48, 64]);
       const values = [
-        ...(t.match(/(?:padding|margin)(?:Top|Bottom|Left|Right|Horizontal|Vertical)?:\s*(\d+)(?![\d.]*px)/g) || []),
-        ...(t.match(/\bgap:\s*(\d+)(?![\d.]*px)/g) || []),
+        ...(t.match(/(?:padding|margin)(?:Top|Bottom|Left|Right|Horizontal|Vertical)?:\s*(\d+)(?![\d.]*(?:px|mm|pt|em|rem|%))/g) || []),
+        ...(t.match(/\bgap:\s*(\d+)(?![\d.]*(?:px|mm|pt|em|rem|%))/g) || []),
       ].map(m => Number(m.replace(/[^0-9]/g, '')));
       return values.filter(n => n > 6 && !tokens.has(n)).length;
     },
@@ -118,14 +118,24 @@ const RULES = {
     message: 'Move the object into createStyles(colors) and reference it by name; a style literal in JSX cannot be themed, reviewed or reused.',
     count: t => (t.match(/style=\{\{/g) || []).length,
   },
+  'hand-form-shell': {
+    message: 'Use InputShell for the bordered form-control row; a local formInput style copy drifts in height, border and focus treatment.',
+    count: t => (t.match(/styles\.formInput[,}]/g) || []).length,
+  },
+  'alpha-concat': {
+    message: 'Use withAlpha(colour, alpha) instead of concatenating a hex suffix; a suffix only works on 6-digit hex and silently breaks the moment a token is rgba.',
+    count: t => (t.match(/\+ '[0-9A-Fa-f]{2}'/g) || []).length,
+  },
+  // A bare ₹ in copy - a column header such as "MRP (₹)" - is a unit label, not a formatted
+  // amount. Only a ₹ glued to an interpolation is re-implementing the symbol and grouping.
   'hard-coded-currency': {
-    message: 'Render money through <Money> or formatMoney; a literal ₹ re-implements the symbol, grouping and decimals.',
-    count: t => (t.match(/₹/g) || []).length,
+    message: 'Render money through <Money> or formatMoney; a literal ₹ before an interpolation re-implements the symbol and grouping.',
+    count: t => (t.match(/₹(?=[{$])/g) || []).length,
   },
   'hard-coded-colour': {
     message: 'Use theme tokens from useTheme() instead of hard-coded colours (white/black text, print templates and third-party preview chrome are exempt).',
     count: t => t.split('\n').filter(l => !/<td|<tr|<div style=|font-family:|^\s*(\/\/|\*)|:\s*#[0-9A-Fa-f]{3,6}\s*;|\d+px\s+solid\s+#[0-9A-Fa-f]{3,6}/.test(l)) // CSS declarations end in ';' (print templates)
-      .reduce((n, l) => n + (l.match(/#[0-9A-Fa-f]{6}\b|#[0-9A-Fa-f]{3}\b/g) || []).filter(h => !EXEMPT_COLOURS.includes(h.toUpperCase())).length, 0),
+      .reduce((n, l) => n + (l.match(/#[0-9A-Fa-f]{8}\b|#[0-9A-Fa-f]{6}\b|#[0-9A-Fa-f]{3}\b/g) || []).filter(h => !EXEMPT_COLOURS.includes(h.toUpperCase())).length, 0),
   },
 };
 

@@ -1,10 +1,9 @@
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
-import { AppTextInput as TextInput } from '../../../../components/AppTextInput';
 import { AppText as Text } from '../../../../components/AppText';
 import React, { useEffect, useState } from 'react';
 import { View, ScrollView, Platform, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Typography } from '../../../../constants/theme';
+import { Spacing, Typography, withAlpha } from '../../../../constants/theme';
 import { api, Vendor } from '../../../../utils/api';
 import { useAuth } from '../../../../utils/auth';
 import { useTheme, useStyles } from '../../../../utils/themeContext';
@@ -12,6 +11,7 @@ import { isCompleteIfsc, isCompletePincode, lookupIfsc, lookupPincode } from '..
 import { validateGstinWithState } from '../../../../utils/gst';
 import { useToast } from '../../../../utils/ToastContext';
 import { FormField } from '../../../../components/FormField';
+import { InputShell } from '../../../../components/InputShell';
 import { AppModal } from '../../../../components/AppModal';
 import { createStyles } from '../vendorStyles';
 
@@ -269,7 +269,7 @@ export default function AddEditVendorModal({ visible, onClose, onSaved, vendor }
       size="lg"
       keyboardAvoiding
       loading={saving}
-      bodyStyle={{ padding: Spacing.lg }}
+      bodyStyle={{ padding: Spacing.xxl }}
       footer={[
         { label: 'Cancel', onPress: onClose },
         { label: vendor ? 'Save vendor' : 'Add vendor', primary: true, onPress: handleSave, loading: saving },
@@ -278,144 +278,98 @@ export default function AddEditVendorModal({ visible, onClose, onSaved, vendor }
           <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>General Profiles</Text></View>
 
           <FormField label="Registered Business Name" required error={showErrors && !registeredName.trim() && !displayName.trim() ? 'Registered Name or Display Name is required' : undefined}>
-            <View style={styles.formInput}>
-              <Ionicons name="business" size={16} color={colors.text.muted} />
-              <TextInput style={styles.formInputText} placeholder="e.g. Queen Industries Pvt Ltd" placeholderTextColor={colors.text.muted} value={registeredName} onChangeText={setRegisteredName} />
-            </View>
+            <InputShell icon="business" placeholder="e.g. Queen Industries Pvt Ltd" placeholderTextColor={colors.text.muted} value={registeredName} onChangeText={setRegisteredName} />
           </FormField>
 
           <FormField label="Display Name" required error={showErrors && !registeredName.trim() && !displayName.trim() ? 'Registered Name or Display Name is required' : undefined}>
-            <View style={styles.formInput}>
-              <Ionicons name="person" size={16} color={colors.text.muted} />
-              <TextInput style={styles.formInputText} placeholder="e.g. Queen Industries" placeholderTextColor={colors.text.muted} value={displayName} onChangeText={setDisplayName} />
-            </View>
+            <InputShell icon="person" placeholder="e.g. Queen Industries" placeholderTextColor={colors.text.muted} value={displayName} onChangeText={setDisplayName} />
           </FormField>
 
           <FormField label="Contact Person">
-            <View style={styles.formInput}>
-              <Ionicons name="people" size={16} color={colors.text.muted} />
-              <TextInput style={styles.formInputText} placeholder="e.g. Oliver Queen" placeholderTextColor={colors.text.muted} value={contactPerson} onChangeText={setContactPerson} />
-            </View>
+            <InputShell icon="people" placeholder="e.g. Oliver Queen" placeholderTextColor={colors.text.muted} value={contactPerson} onChangeText={setContactPerson} />
           </FormField>
 
           <FormField label="Phone Number">
-            <View style={styles.formInput}>
-              <Ionicons name="call" size={16} color={colors.text.muted} />
-              <TextInput style={styles.formInputText} placeholder="e.g. +91 9999999999" placeholderTextColor={colors.text.muted} value={phone} onChangeText={setPhone} keyboardType="phone-pad" />
-            </View>
+            <InputShell icon="call" placeholder="e.g. +91 9999999999" placeholderTextColor={colors.text.muted} value={phone} onChangeText={setPhone} keyboardType="phone-pad" />
           </FormField>
 
           <FormField label="Email Address">
-            <View style={styles.formInput}>
-              <Ionicons name="mail" size={16} color={colors.text.muted} />
-              <TextInput style={styles.formInputText} placeholder="e.g. billing@queen.com" placeholderTextColor={colors.text.muted} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
-            </View>
+            <InputShell icon="mail" placeholder="e.g. billing@queen.com" placeholderTextColor={colors.text.muted} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
           </FormField>
 
           <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Address Details (Lookup)</Text></View>
 
           <View style={styles.formGroup}>
             <Text style={styles.formLabel}>PIN Code (6 Digits)</Text>
-            <View style={styles.formInput}>
-              <Ionicons name="location" size={16} color={colors.text.muted} />
-              <TextInput style={styles.formInputText} placeholder="e.g. 400001" placeholderTextColor={colors.text.muted} value={addressPin} onChangeText={handlePinChange} keyboardType="numeric" maxLength={6} />
-              {loadingPin && <ActivityIndicator size="small" color={colors.primary} />}
-            </View>
+            <InputShell icon="location" placeholder="e.g. 400001" placeholderTextColor={colors.text.muted} value={addressPin} onChangeText={handlePinChange} keyboardType="numeric" maxLength={6} right={loadingPin ? <ActivityIndicator size="small" color={colors.primary} /> : null} />
           </View>
 
           <View style={styles.formGroup}>
             <Text style={styles.formLabel}>City (Auto-filled)</Text>
-            <View style={styles.formInput}>
-              <Ionicons name="map" size={16} color={colors.text.muted} />
-              <TextInput style={styles.formInputText} placeholder="City name" placeholderTextColor={colors.text.muted} value={addressCity} onChangeText={setAddressCity} />
-            </View>
+            <InputShell icon="map" placeholder="City name" placeholderTextColor={colors.text.muted} value={addressCity} onChangeText={setAddressCity} />
           </View>
 
           <View style={styles.formGroup}>
             <Text style={styles.formLabel}>State / UT (Auto-filled)</Text>
-            <View style={styles.formInput}>
-              <Ionicons name="map-outline" size={16} color={colors.text.muted} />
-              <TextInput style={styles.formInputText} placeholder="State name" placeholderTextColor={colors.text.muted} value={state} onChangeText={setState} />
-            </View>
+            <InputShell icon="map-outline" placeholder="State name" placeholderTextColor={colors.text.muted} value={state} onChangeText={setState} />
           </View>
 
           <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Tax & Statutory Information</Text></View>
 
           <View style={styles.formGroup}>
             <Text style={styles.formLabel}>GSTIN</Text>
-            <View style={styles.formInput}>
-              <Ionicons name="finger-print" size={16} color={colors.text.muted} />
-              <TextInput style={[styles.formInputText, { flex: 1 }]} placeholder="e.g. 27AAAAA1111A1Z1" placeholderTextColor={colors.text.muted} value={gstin} onChangeText={handleGstinChange} autoCapitalize="characters" />
-              {loadingGst ? (
-                <ActivityIndicator size="small" color={colors.primary} style={styles.marginLeftSm} />
-              ) : (
-                <TouchableOpacity
-                  onPress={handleAutoFillGst}
-                  style={styles.countBadge}
-                >
-                  <Text style={styles.captionPrimary}>Auto-Fill</Text>
-                </TouchableOpacity>
-              )}
-            </View>
+            <InputShell
+              icon="finger-print"
+              placeholder="e.g. 27AAAAA1111A1Z1"
+              placeholderTextColor={colors.text.muted}
+              value={gstin}
+              onChangeText={handleGstinChange}
+              autoCapitalize="characters"
+              right={loadingGst
+                ? <ActivityIndicator size="small" color={colors.primary} />
+                : (
+                  <TouchableOpacity onPress={handleAutoFillGst} style={styles.countBadge}>
+                    <Text style={styles.captionPrimary}>Auto-Fill</Text>
+                  </TouchableOpacity>
+                )}
+            />
           </View>
 
           <View style={styles.formGroup}>
             <Text style={styles.formLabel}>PAN Card Number (Auto-extracted)</Text>
-            <View style={styles.formInput}>
-              <Ionicons name="card" size={16} color={colors.text.muted} />
-              <TextInput style={styles.formInputText} placeholder="PAN details" placeholderTextColor={colors.text.muted} value={pan} onChangeText={setPan} autoCapitalize="characters" />
-            </View>
+            <InputShell icon="card" placeholder="PAN details" placeholderTextColor={colors.text.muted} value={pan} onChangeText={setPan} autoCapitalize="characters" />
           </View>
 
           <View style={styles.formGroup}>
             <Text style={styles.formLabel}>Manufacturing License Number (Job Work GMP)</Text>
-            <View style={styles.formInput}>
-              <Ionicons name="ribbon-outline" size={16} color={colors.text.muted} />
-              <TextInput style={styles.formInputText} placeholder="e.g. AYUSH-GMP-2026/09" placeholderTextColor={colors.text.muted} value={manufacturingLicenseNo} onChangeText={setManufacturingLicenseNo} autoCapitalize="characters" />
-            </View>
+            <InputShell icon="ribbon-outline" placeholder="e.g. AYUSH-GMP-2026/09" placeholderTextColor={colors.text.muted} value={manufacturingLicenseNo} onChangeText={setManufacturingLicenseNo} autoCapitalize="characters" />
           </View>
 
           <View style={styles.formGroup}>
             <Text style={styles.formLabel}>License Expiry Date (YYYY-MM-DD)</Text>
-            <View style={styles.formInput}>
-              <Ionicons name="calendar-outline" size={16} color={colors.text.muted} />
-              <TextInput style={styles.formInputText} placeholder="e.g. 2029-12-31" placeholderTextColor={colors.text.muted} value={manufacturingLicenseExpiry} onChangeText={setManufacturingLicenseExpiry} />
-            </View>
+            <InputShell icon="calendar-outline" placeholder="e.g. 2029-12-31" placeholderTextColor={colors.text.muted} value={manufacturingLicenseExpiry} onChangeText={setManufacturingLicenseExpiry} />
           </View>
 
           <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Bank Settlement Details</Text></View>
 
           <View style={styles.formGroup}>
             <Text style={styles.formLabel}>Bank Account Number</Text>
-            <View style={styles.formInput}>
-              <Ionicons name="business" size={16} color={colors.text.muted} />
-              <TextInput style={styles.formInputText} placeholder="e.g. 9199920192019" placeholderTextColor={colors.text.muted} value={bankAccountNumber} onChangeText={setBankAccountNumber} keyboardType="numeric" />
-            </View>
+            <InputShell icon="business" placeholder="e.g. 9199920192019" placeholderTextColor={colors.text.muted} value={bankAccountNumber} onChangeText={setBankAccountNumber} keyboardType="numeric" />
           </View>
 
           <View style={styles.formGroup}>
             <Text style={styles.formLabel}>IFSC Code</Text>
-            <View style={styles.formInput}>
-              <Ionicons name="barcode" size={16} color={colors.text.muted} />
-              <TextInput style={styles.formInputText} placeholder="e.g. SBIN0000300" placeholderTextColor={colors.text.muted} value={bankIfsc} onChangeText={handleIfscChange} autoCapitalize="characters" />
-              {loadingIfsc && <ActivityIndicator size="small" color={colors.primary} />}
-            </View>
+            <InputShell icon="barcode" placeholder="e.g. SBIN0000300" placeholderTextColor={colors.text.muted} value={bankIfsc} onChangeText={handleIfscChange} autoCapitalize="characters" right={loadingIfsc ? <ActivityIndicator size="small" color={colors.primary} /> : null} />
           </View>
 
           <View style={styles.formGroup}>
             <Text style={styles.formLabel}>Bank Name (Auto-filled)</Text>
-            <View style={styles.formInput}>
-              <Ionicons name="wallet-outline" size={16} color={colors.text.muted} />
-              <TextInput style={styles.formInputText} placeholder="Bank Name" placeholderTextColor={colors.text.muted} value={bankName} onChangeText={setBankName} />
-            </View>
+            <InputShell icon="wallet-outline" placeholder="Bank Name" placeholderTextColor={colors.text.muted} value={bankName} onChangeText={setBankName} />
           </View>
 
           <View style={styles.formGroup}>
             <Text style={styles.formLabel}>Bank Branch (Auto-filled)</Text>
-            <View style={styles.formInput}>
-              <Ionicons name="location-outline" size={16} color={colors.text.muted} />
-              <TextInput style={styles.formInputText} placeholder="Bank Branch" placeholderTextColor={colors.text.muted} value={bankBranch} onChangeText={setBankBranch} />
-            </View>
+            <InputShell icon="location-outline" placeholder="Bank Branch" placeholderTextColor={colors.text.muted} value={bankBranch} onChangeText={setBankBranch} />
           </View>
 
           <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Balances & Terms</Text></View>
@@ -423,11 +377,11 @@ export default function AddEditVendorModal({ visible, onClose, onSaved, vendor }
           {canAccessCash && (
             <>
               <View style={styles.formLabel}><Text style={styles.formLabel}>Ledger Tracking Style</Text></View>
-              <View style={[styles.formGroup, { flexDirection: 'row', gap: Spacing.compact, marginTop: Spacing.xs, marginBottom: Spacing.md }]}>
+              <View style={[styles.formGroup, { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.xs, marginBottom: Spacing.lg }]}>
                 <TouchableOpacity
                   style={[
                     styles.typeSelectorBtn,
-                    recordTracking === 'invoice_ledger' && { backgroundColor: colors.primary + '18', borderColor: colors.primary }
+                    recordTracking === 'invoice_ledger' && { backgroundColor: withAlpha(colors.primary, 0.094), borderColor: colors.primary }
                   ]}
                   onPress={() => setRecordTracking('invoice_ledger')}
                 >
@@ -439,7 +393,7 @@ export default function AddEditVendorModal({ visible, onClose, onSaved, vendor }
                 <TouchableOpacity
                   style={[
                     styles.typeSelectorBtn,
-                    recordTracking === 'cash_ledger' && { backgroundColor: colors.warning + '18', borderColor: colors.warning }
+                    recordTracking === 'cash_ledger' && { backgroundColor: withAlpha(colors.warning, 0.094), borderColor: colors.warning }
                   ]}
                   onPress={() => setRecordTracking('cash_ledger')}
                 >
@@ -454,35 +408,24 @@ export default function AddEditVendorModal({ visible, onClose, onSaved, vendor }
 
           <View style={styles.formGroup}>
             <Text style={styles.formLabel}>Opening Invoice Balance (GST) (₹)</Text>
-            <View style={styles.formInput}>
-              <Ionicons name="cash" size={16} color={colors.text.muted} />
-              <TextInput style={styles.formInputText} placeholder="0" placeholderTextColor={colors.text.muted} value={regularBalance} onChangeText={setRegularBalance} keyboardType="numeric" />
-            </View>
+            <InputShell icon="cash" placeholder="0" placeholderTextColor={colors.text.muted} value={regularBalance} onChangeText={setRegularBalance} keyboardType="numeric" />
           </View>
 
           {canAccessCash && (
             <View style={styles.formGroup}>
               <Text style={styles.formLabel}>Opening Cash/Challan Balance (₹)</Text>
-              <View style={styles.formInput}>
-                <Ionicons name="wallet-outline" size={16} color={colors.text.muted} />
-                <TextInput style={styles.formInputText} placeholder="0" placeholderTextColor={colors.text.muted} value={cashBalance} onChangeText={setCashBalance} keyboardType="numeric" />
-              </View>
+              <InputShell icon="wallet-outline" placeholder="0" placeholderTextColor={colors.text.muted} value={cashBalance} onChangeText={setCashBalance} keyboardType="numeric" />
             </View>
           )}
 
           <View style={styles.formGroup}>
             <Text style={styles.formLabel}>Product Category</Text>
-            <View style={styles.formInput}>
-              <Ionicons name="cube" size={16} color={colors.text.muted} />
-              <TextInput style={styles.formInputText} placeholder="e.g. Raw Materials" placeholderTextColor={colors.text.muted} value={category} onChangeText={setCategory} />
-            </View>
+            <InputShell icon="cube" placeholder="e.g. Raw Materials" placeholderTextColor={colors.text.muted} value={category} onChangeText={setCategory} />
           </View>
 
           <View style={[styles.formGroup, { zIndex: 1010 }]}>
             <Text style={styles.formLabel}>Payment Terms</Text>
-            <View style={styles.formInput}>
-              <Ionicons name="time" size={16} color={colors.text.muted} />
-              {Platform.OS === 'web' ? React.createElement('select', {
+            <InputShell icon="time">{Platform.OS === 'web' ? React.createElement('select', {
                 value: selectedDropdownTerm,
                 onChange: (e: any) => handleDropdownTermChange(e.target.value),
                 style: { ...Typography.body, flex: 1, padding: Spacing.sm, border: 'none', outline: 'none', backgroundColor: 'transparent', color: colors.text.primary }
@@ -497,7 +440,7 @@ export default function AddEditVendorModal({ visible, onClose, onSaved, vendor }
               ]) : (
                 <>
                   <TouchableOpacity style={styles.fillHeight100Center} onPress={() => setShowTermsDropdown(!showTermsDropdown)}>
-                    <Text style={{ ...Typography.body, color: selectedDropdownTerm ? colors.text.primary : colors.text.muted }}>
+                    <Text style={[styles.dropdownValue, selectedDropdownTerm && styles.dropdownValueFilled]}>
                       {selectedDropdownTerm === 'Custom' ? 'Custom...' : (selectedDropdownTerm || 'Select Terms...')}
                     </Text>
                   </TouchableOpacity>
@@ -505,8 +448,7 @@ export default function AddEditVendorModal({ visible, onClose, onSaved, vendor }
                     <Ionicons name={showTermsDropdown ? "chevron-up" : "chevron-down"} size={16} color={colors.text.muted} />
                   </TouchableOpacity>
                 </>
-              )}
-            </View>
+              )}</InputShell>
 
             {showTermsDropdown && Platform.OS !== 'web' && (
               <View style={[styles.customSelectPanel, { top: 75 }]}>
@@ -539,16 +481,7 @@ export default function AddEditVendorModal({ visible, onClose, onSaved, vendor }
           {selectedDropdownTerm === 'Custom' && (
             <View style={styles.formGroup}>
               <Text style={styles.formLabel}>Custom Payment Terms</Text>
-              <View style={styles.formInput}>
-                <Ionicons name="create-outline" size={16} color={colors.text.muted} />
-                <TextInput
-                  style={styles.formInputText}
-                  placeholder="e.g. Net 7 or 10 Days"
-                  placeholderTextColor={colors.text.muted}
-                  value={terms}
-                  onChangeText={setTerms}
-                />
-              </View>
+              <InputShell icon="create-outline" placeholder="e.g. Net 7 or 10 Days" placeholderTextColor={colors.text.muted} value={terms} onChangeText={setTerms} />
             </View>
           )}
     </AppModal>

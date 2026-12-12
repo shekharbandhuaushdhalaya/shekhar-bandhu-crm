@@ -161,7 +161,7 @@ export default function QueriesScreen() {
             <select
               value={activeTab}
               onChange={(e: any) => setActiveTab(e.target.value)}
-              style={{ ...Typography.bodySm, padding: '6px 12px', borderRadius: Radius.sm, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.secondary, color: colors.text.primary, fontWeight: '600', outline: 'none', height: 34, cursor: 'pointer' } as any}
+              style={styles.statusSelect}
             >
               <option value="all">All Statuses ({statusCounts.all || 0})</option>
               <option value="pending">Pending ({statusCounts.pending || 0})</option>
@@ -191,7 +191,7 @@ export default function QueriesScreen() {
       {/* Query List */}
       <FlatList
         style={styles.flexFill}
-        contentContainerStyle={{ padding: Spacing.lg, gap: Spacing.md }}
+        contentContainerStyle={{ padding: Spacing.xxl, gap: Spacing.lg }}
         data={filteredQueries}
         keyExtractor={(item) => item._id}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
@@ -333,50 +333,52 @@ export default function QueriesScreen() {
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  skeletonPad: { paddingVertical: Spacing.md },
+  skeletonPad: { paddingVertical: Spacing.lg },
   screen: { flex: 1, backgroundColor: colors.bg.primary },
-  topBar: { paddingHorizontal: Spacing.lg, paddingTop: Spacing.md, paddingBottom: Spacing.sm },
-  searchBar: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.compact, height: 44 },
+  topBar: { paddingHorizontal: Spacing.xxl, paddingTop: Spacing.lg, paddingBottom: Spacing.sm },
+  searchBar: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md, height: 44 },
   searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.body, flex: 1, height: '100%', color: colors.text.primary, marginLeft: Spacing.sm },
-  tabsContainer: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.tight, paddingHorizontal: Spacing.lg, paddingBottom: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },
-  tabBtn: { flexDirection: 'row', alignItems: 'center', minHeight: 44, justifyContent: 'center', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.airy, borderRadius: Radius.md, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border },
+  tabsContainer: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, paddingHorizontal: Spacing.xxl, paddingBottom: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },
+  tabBtn: { flexDirection: 'row', alignItems: 'center', minHeight: 44, justifyContent: 'center', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.lg, borderRadius: Radius.md, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border },
   tabBtnActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   tabBtnText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
   tabBtnTextActive: { color: colors.onPrimary, fontWeight: '600' },
-  badge: { marginLeft: Spacing.tight, paddingHorizontal: Spacing.tight, paddingVertical: 1, borderRadius: Radius.md },
+  badge: { marginLeft: Spacing.sm, paddingHorizontal: Spacing.sm, paddingVertical: 1, borderRadius: Radius.md },
   badgeText: { ...Typography.eyebrow },
-  queryCard: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.lg, borderWidth: 1, borderColor: colors.border, ...Shadows.card },
-  cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: Spacing.compact },
+  queryCard: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.xxl, borderWidth: 1, borderColor: colors.border, ...Shadows.card },
+  cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: Spacing.md },
   submitterName: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
-  submissionDate: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xxs },
-  statusBadge: { borderWidth: 1, borderRadius: Radius.xs, paddingHorizontal: Spacing.tight, paddingVertical: Spacing.xxs },
-  productBanner: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.primary, paddingHorizontal: Spacing.compact, paddingVertical: Spacing.sm, borderRadius: Radius.sm, marginBottom: Spacing.compact },
+  submissionDate: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
+  statusBadge: { borderWidth: 1, borderRadius: Radius.xs, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs },
+  productBanner: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.primary, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.sm, marginBottom: Spacing.md },
   productBannerText: { ...Typography.bodySm, color: colors.text.secondary },
   productNameText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
-  contactRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md, marginBottom: Spacing.compact },
-  contactItem: { flexDirection: 'row', alignItems: 'center', gap: Spacing.tight },
+  contactRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.lg, marginBottom: Spacing.md },
+  contactItem: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   contactText: { ...Typography.bodySm, color: colors.text.secondary },
-  messageBox: { backgroundColor: colors.bg.primary, padding: Spacing.compact, borderRadius: Radius.sm, marginBottom: Spacing.compact },
+  messageBox: { backgroundColor: colors.bg.primary, padding: Spacing.md, borderRadius: Radius.sm, marginBottom: Spacing.md },
   messageLabel: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.xs },
   messageText: { ...Typography.bodySm, color: colors.text.primary },
-  attachmentBox: { marginBottom: Spacing.md },
-  attachmentLabel: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.tight },
+  attachmentBox: { marginBottom: Spacing.lg },
+  attachmentLabel: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.sm },
   attachmentThumb: { width: '100%', height: 160, borderRadius: Radius.sm, backgroundColor: '#000' },
   zoomOverlay: { position: 'absolute', bottom: 8, right: 8, flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, backgroundColor: 'rgba(0,0,0,0.6)', paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.xs },
   zoomText: { ...Typography.caption, color: colors.onPrimary, fontWeight: '600' },
-  cardActions: { flexDirection: 'row', justifyContent: 'flex-end', flexWrap: 'wrap', gap: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.compact },
-  successLabel: { flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, paddingVertical: Spacing.tight },
+  cardActions: { flexDirection: 'row', justifyContent: 'flex-end', flexWrap: 'wrap', gap: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.md },
+  successLabel: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.sm },
   successLabelText: { ...Typography.bodySm, color: colors.success, fontWeight: '600' },
-  emptyContainer: { alignItems: 'center', paddingVertical: Spacing.xxxl, gap: Spacing.compact },
+  emptyContainer: { alignItems: 'center', paddingVertical: Spacing.huge, gap: Spacing.md },
   emptyTitle: { ...Typography.h2, fontWeight: '600', color: colors.text.primary },
-  emptySubtitle: { ...Typography.bodySm, color: colors.text.muted, textAlign: 'center', paddingHorizontal: Spacing.comfortable },
+  emptySubtitle: { ...Typography.bodySm, color: colors.text.muted, textAlign: 'center', paddingHorizontal: Spacing.xl },
   overlayContainer: { flex: 1, backgroundColor: 'rgba(0,0,0,0.9)', justifyContent: 'center', alignItems: 'center' },
   overlayImage: { width: '90%', height: '80%' },
   overlayCloseBtn: { position: 'absolute', top: 40, right: 24, zIndex: 10 },
   width180: { width: 180 },
   flexFill: { flex: 1 },
-  marginRightTight: { marginRight: Spacing.tight },
+  marginRightTight: { marginRight: Spacing.sm },
   marginVerticalSm: { marginVertical: Spacing.sm },
-  paddingAiryCenter: { padding: Spacing.airy, alignItems: 'center' },
-  captionColorMutedMarginTopTight: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.tight }
+  paddingAiryCenter: { padding: Spacing.lg, alignItems: 'center' },
+  captionColorMutedMarginTopTight: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.sm },
+
+  statusSelect: ({ ...Typography.bodySm, padding: '6px 12px', borderRadius: Radius.sm, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.secondary, color: colors.text.primary, fontWeight: '600', outline: 'none', height: 34, cursor: 'pointer' } as any),
 });

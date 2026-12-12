@@ -2,7 +2,7 @@ import React from 'react';
 import { View, ScrollView, StyleSheet } from 'react-native';
 import { AppText as Text } from '../../components/AppText';
 import { useTheme, useStyles } from '../../utils/themeContext';
-import { Spacing, Typography, Radius, LightColors } from '../../constants/theme';
+import { Spacing, Typography, Radius, LightColors, withAlpha } from '../../constants/theme';
 
 export type TraceColumn = {
   key: string;
@@ -20,12 +20,12 @@ const createTraceStyles = (colors: typeof LightColors) => StyleSheet.create({
   scroll: { flexGrow: 0, flexShrink: 0 },
   scrollContent: { flexGrow: 1 },
   body: { minWidth: '100%', flex: 1 },
-  banner: { padding: Spacing.compact, borderBottomWidth: 1, borderBottomColor: colors.border },
+  banner: { padding: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
   headerRow: {
     flexDirection: 'row',
     backgroundColor: colors.bg.secondary,
     paddingVertical: Spacing.sm,
-    paddingHorizontal: Spacing.snug,
+    paddingHorizontal: Spacing.md,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
@@ -33,12 +33,14 @@ const createTraceStyles = (colors: typeof LightColors) => StyleSheet.create({
   row: {
     flexDirection: 'row',
     paddingVertical: Spacing.sm,
-    paddingHorizontal: Spacing.snug,
+    paddingHorizontal: Spacing.md,
     alignItems: 'center',
   },
   rowDivider: { borderBottomWidth: 0.5, borderBottomColor: colors.border },
   alignRight: { textAlign: 'right' },
-  empty: { padding: Spacing.md, textAlign: 'center', color: colors.text.secondary },
+  empty: { padding: Spacing.lg, textAlign: 'center', color: colors.text.secondary },
+
+  bannerTitle: { ...Typography.bodySm, fontWeight: '600' },
 });
 
 const createTraceCellStyles = (colors: typeof LightColors) => StyleSheet.create({
@@ -127,8 +129,8 @@ export function TraceTable<T>({
   return (
     <View style={styles.frame}>
       {title ? (
-        <View style={[styles.banner, { backgroundColor: tint + '10' }]}>
-          <Text style={{ ...Typography.bodySm, fontWeight: '600', color: tint }}>{title}</Text>
+        <View style={[styles.banner, { backgroundColor: withAlpha(tint, 0.063) }]}>
+          <Text style={[styles.bannerTitle, { color: tint }]}>{title}</Text>
         </View>
       ) : null}
       {body}

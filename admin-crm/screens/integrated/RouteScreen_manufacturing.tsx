@@ -506,7 +506,7 @@ export default function ManufacturingScreen() {
       />
 
       {/* Trace Lookup Bar */}
-      <View style={[styles.card, { margin: Spacing.lg, marginBottom: 0, padding: Spacing.snug, flexDirection: 'row', gap: Spacing.sm, alignItems: 'center' }]}>
+      <View style={[styles.card, { margin: Spacing.xxl, marginBottom: 0, padding: Spacing.md, flexDirection: 'row', gap: Spacing.sm, alignItems: 'center' }]}>
         <Ionicons name="git-network-outline" size={16} color={colors.text.secondary} />
         <TextInput
           style={styles.traceInput}

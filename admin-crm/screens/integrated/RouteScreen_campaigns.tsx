@@ -7,7 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { ListToolbar } from '../../components/ListToolbar';
 import { PLATFORM_LABELS } from '../../features/campaigns/campaignHelpers';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
-import { Spacing, Radius, Typography } from '../../constants/theme';
+import { Spacing, withAlpha } from '../../constants/theme';
 import { View, ScrollView, ActivityIndicator, RefreshControl, Pressable, Platform, Switch, Image } from 'react-native';
 import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from '../../components/WorkspacePrimitives';
 import { useStyles } from '../../utils/themeContext';
@@ -139,16 +139,16 @@ export default function CampaignsScreen() {
                         setIsStatusDropdownOpen(false);
                       }}
                       style={({ pressed }) => ({
-                        paddingHorizontal: Spacing.compact,
+                        paddingHorizontal: Spacing.md,
                         paddingVertical: Spacing.sm,
                         backgroundColor: statusFilter === item.val
                           ? colors.primaryLight
                           : (pressed ? colors.bg.secondary : colors.bg.card),
                         borderBottomWidth: 1,
-                        borderBottomColor: colors.border + '40',
+                        borderBottomColor: withAlpha(colors.border, 0.251),
                       })}
                     >
-                      <Text style={{ ...Typography.caption, fontWeight: statusFilter === item.val ? '700' : '600', color: statusFilter === item.val ? colors.primary : colors.text.secondary }}>
+                      <Text style={[styles.filterLabel, statusFilter === item.val && styles.filterLabelActive]}>
                         {item.label}
                       </Text>
                     </Pressable>
@@ -246,7 +246,7 @@ export default function CampaignsScreen() {
         ))}
 
         {/* Active & Scheduled Social Promotions Feed */}
-        <Text style={[styles.sectionTitle, { marginTop: Spacing.loose, paddingHorizontal: Spacing.sm }]}>Active & Scheduled Social Promotions Feed</Text>
+        <Text style={[styles.sectionTitle, { marginTop: Spacing.xl, paddingHorizontal: Spacing.sm }]}>Active & Scheduled Social Promotions Feed</Text>
         {socialPosts.length === 0 ? (
           <EmptyState title={<>No social promotions published yet.</>}  />
         ) : (
@@ -268,9 +268,9 @@ export default function CampaignsScreen() {
                   const details = SOCIAL_PLATFORMS[p as SocialPlatformId] || { name: p, icon: 'globe-outline' as const, color: colors.primary };
 
                   return (
-                    <View key={p} style={[styles.feedPlatformBadge, { backgroundColor: details.color + '15' }]}>
+                    <View key={p} style={[styles.feedPlatformBadge, { backgroundColor: withAlpha(details.color, 0.082) }]}>
                       <Ionicons name={details.icon} size={12} color={details.color} />
-                      <Text style={{ ...Typography.eyebrow, color: details.color }}>{details.name}</Text>
+                      <Text style={[styles.platformEyebrow, { color: details.color }]}>{details.name}</Text>
                     </View>
                   );
                 })}
@@ -312,7 +312,7 @@ export default function CampaignsScreen() {
         bodyStyle={{ flex: 1, padding: 0 }}
         loading={modalSubmitting}
         toolbar={modalError ? (
-          <View style={[styles.errorAlert, { marginHorizontal: Spacing.lg }]}>
+          <View style={[styles.errorAlert, { marginHorizontal: Spacing.xxl }]}>
             <Ionicons name="alert-circle" size={16} color={colors.danger} />
             <Text style={styles.errorAlertText}>{modalError}</Text>
           </View>
@@ -331,7 +331,7 @@ export default function CampaignsScreen() {
             <Text style={styles.inputLabel}>Platform</Text>
             <View style={styles.platformRow}>
               {Object.entries(PLATFORM_LABELS).map(([key, label]) => (
-                <TouchableOpacity key={key} style={[styles.platformChip, form.platform === key && { backgroundColor: colors.primary + '15', borderColor: colors.primary }]} onPress={() => setForm(p => ({ ...p, platform: key }))}>
+                <TouchableOpacity key={key} style={[styles.platformChip, form.platform === key && { backgroundColor: withAlpha(colors.primary, 0.082), borderColor: colors.primary }]} onPress={() => setForm(p => ({ ...p, platform: key }))}>
                   <Text style={[styles.platformChipText, form.platform === key && { color: colors.primary, fontWeight: '600' }]}>{label}</Text>
                 </TouchableOpacity>
               ))}
@@ -366,7 +366,7 @@ export default function CampaignsScreen() {
                   <Switch
                     value={publishSocialNow}
                     onValueChange={setPublishSocialNow}
-                    trackColor={{ false: colors.border, true: colors.primary + '80' }}
+                    trackColor={{ false: colors.border, true: withAlpha(colors.primary, 0.502) }}
                     thumbColor={publishSocialNow ? colors.primary : colors.bg.cardHover}
                   />
                 </View>
@@ -374,7 +374,7 @@ export default function CampaignsScreen() {
                 {publishSocialNow && (
                   <>
                     <Text style={styles.inputLabel}>Social Platforms</Text>
-                    <View style={[styles.platformSelectorRow, { marginBottom: Spacing.compact, flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm }]}>
+                    <View style={[styles.platformSelectorRow, { marginBottom: Spacing.md, flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm }]}>
                       {(['facebook', 'instagram', 'linkedin', 'whatsapp'] as const).map(id => {
                         const acc = { id, ...SOCIAL_PLATFORMS[id], connected: CONNECTED_SOCIAL_PLATFORMS[id] };
                         const isSelected = campaignSelectedPlatforms[acc.id];
@@ -385,7 +385,7 @@ export default function CampaignsScreen() {
                             disabled={isDisabled}
                             style={[
                               styles.platformSelectorChip,
-                              isSelected && { borderColor: acc.color, backgroundColor: acc.color + '10' },
+                              isSelected && { borderColor: acc.color, backgroundColor: withAlpha(acc.color, 0.063) },
                               isDisabled && { opacity: 0.4 }
                             ]}
                             onPress={() => setCampaignSelectedPlatforms(prev => ({ ...prev, [acc.id]: !prev[acc.id] }))}
@@ -413,7 +413,7 @@ export default function CampaignsScreen() {
           </ScrollView>
 
           {/* Live Preview Side Panel */}
-          <ScrollView style={styles.previewPane} contentContainerStyle={{ gap: Spacing.compact }}>
+          <ScrollView style={styles.previewPane} contentContainerStyle={{ gap: Spacing.md }}>
             <View style={styles.previewToggleRow}>
               <Text style={styles.previewTitle}>Live Platform Preview</Text>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.previewPillsStrip} contentContainerStyle={styles.previewPills}>
@@ -473,7 +473,7 @@ export default function CampaignsScreen() {
                 </Text>
                 {campaignSocialImage ? (
                   imageLoadError ? (
-                    <View style={{ padding: Spacing.compact, backgroundColor: PLATFORM_PREVIEW.facebook.canvas, borderRadius: Radius.xs, alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.sm, gap: Spacing.xs }}>
+                    <View style={[styles.previewCanvas, { backgroundColor: PLATFORM_PREVIEW.facebook.canvas }]}>
                       <Ionicons name="warning-outline" size={20} color={colors.warning} />
                       <Text style={styles.centeredCaption}>Not a direct image URL</Text>
                     </View>
@@ -483,7 +483,7 @@ export default function CampaignsScreen() {
                 ) : null}
                 <View style={styles.mockStatsRow}>
                   <View style={styles.inlineRow}>
-                    <View style={{ backgroundColor: SOCIAL_PLATFORMS.facebook.color, borderRadius: Radius.sm, width: 16, height: 16, alignItems: 'center', justifyContent: 'center' }}>
+                    <View style={[styles.platformDot, { backgroundColor: SOCIAL_PLATFORMS.facebook.color }]}>
                       <Ionicons name="thumbs-up" size={10} color={colors.onPrimary} />
                     </View>
                     <Text style={styles.mockStatsText}>1</Text>
@@ -519,7 +519,7 @@ export default function CampaignsScreen() {
                 </View>
                 {campaignSocialImage ? (
                   imageLoadError ? (
-                    <View style={[styles.mockImagePlaceholderIg, { gap: Spacing.tight }]}>
+                    <View style={[styles.mockImagePlaceholderIg, { gap: Spacing.sm }]}>
                       <Ionicons name="warning-outline" size={24} color={colors.warning} />
                       <Text style={styles.previewNotice}>Not a direct image URL</Text>
                     </View>
@@ -572,7 +572,7 @@ export default function CampaignsScreen() {
                   <Text style={styles.emailMockLogo}>SHEKHAR BANDHU</Text>
                   {campaignSocialImage ? (
                     imageLoadError ? (
-                      <View style={[styles.emailMockImage, { backgroundColor: PLATFORM_PREVIEW.email.header, alignItems: 'center', justifyContent: 'center', gap: Spacing.tight }]}>
+                      <View style={[styles.emailMockImage, { backgroundColor: PLATFORM_PREVIEW.email.header, alignItems: 'center', justifyContent: 'center', gap: Spacing.sm }]}>
                         <Ionicons name="warning-outline" size={20} color={colors.warning} />
                         <Text style={styles.mockImageNotice}>Not a direct image URL</Text>
                       </View>

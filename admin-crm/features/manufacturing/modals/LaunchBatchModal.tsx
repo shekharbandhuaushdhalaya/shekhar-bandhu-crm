@@ -3,7 +3,6 @@ import { AppModal } from './../../../components/AppModal';
 import { PressableOpacity as TouchableOpacity } from './../../../components/PressableOpacity';
 import { AppTextInput as TextInput } from './../../../components/AppTextInput';
 import { AppText as Text } from './../../../components/AppText';
-import { Typography } from './../../../constants/theme';
 import { ResponsiveSelect } from './../../../components/ResponsiveSelect';
 import React from 'react';
 import { View, Platform } from 'react-native';
@@ -12,7 +11,7 @@ import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../manufacturingStyles';
 import { RawMaterial, BillOfMaterials, Vendor, ManufacturingUnit } from '../../../utils/api';
 import { FormField } from '../../../components/FormField';
-import { Radius, Spacing } from '../../../constants/theme';
+import { Spacing, withAlpha } from '../../../constants/theme';
 
 interface PlannedYield { productId: string; plannedQty: string; size: string; enabled: boolean; }
 
@@ -120,7 +119,7 @@ export default function LaunchBatchModal({
       onClose={onClose}
       title="Launch Production Batch"
       size="md"
-      bodyStyle={{ paddingHorizontal: Spacing.comfortable, paddingTop: Spacing.md, paddingBottom: Spacing.comfortable }}
+      bodyStyle={{ paddingHorizontal: Spacing.xl, paddingTop: Spacing.lg, paddingBottom: Spacing.xl }}
       footer={[
         { label: 'Cancel', onPress: onClose },
         { label: 'Launch Batch', onPress: onLaunch, primary: true, disabled: Boolean(formulaConversionError) },
@@ -211,7 +210,7 @@ export default function LaunchBatchModal({
                           if (!updated[idx].enabled) updated[idx].plannedQty = '';
                           setProdPlannedYields(updated);
                         }}
-                        style={{ width: 22, height: 22, borderRadius: Radius.xs, borderWidth: 1.5, borderColor: yieldItem.enabled ? colors.primary : colors.border, backgroundColor: yieldItem.enabled ? colors.primary : 'transparent', alignItems: 'center', justifyContent: 'center' }}
+                        style={[styles.checkBox, yieldItem.enabled && styles.checkBoxOn]}
                       >
                         {yieldItem.enabled && <Ionicons name="checkmark" size={14} color={colors.onPrimary} />}
                       </TouchableOpacity>
@@ -401,7 +400,7 @@ export default function LaunchBatchModal({
               </Text>
             )}
             {isDirectPurchaseJobWork && prodPackagingMode === 'packed_by_vendor' && (
-              <Text style={[styles.warningDisclaimer, { color: colors.primary, borderColor: colors.primary + '30', backgroundColor: colors.primary + '08' }]}>
+              <Text style={[styles.warningDisclaimer, { color: colors.primary, borderColor: withAlpha(colors.primary, 0.188), backgroundColor: withAlpha(colors.primary, 0.031) }]}>
                 ℹ Under Direct Purchase Job Work, raw material stock deductions are skipped since ingredients are provided and processed by the third-party vendor.
               </Text>
             )}
@@ -412,7 +411,7 @@ export default function LaunchBatchModal({
             )}
 
             {formulaConversionError ? (
-              <Text style={[styles.warningDisclaimer, { color: colors.danger, borderColor: colors.danger + '40' }]}>
+              <Text style={[styles.warningDisclaimer, { color: colors.danger, borderColor: withAlpha(colors.danger, 0.251) }]}>
                 {formulaConversionError} Batch launch is blocked until the product size and BOM basis are compatible.
               </Text>
             ) : null}
@@ -425,7 +424,7 @@ export default function LaunchBatchModal({
                 {previewIngredients.map((item, idx) => {
                   const isShortage = item.available < item.qtyNeeded;
                   return (
-                    <View key={idx} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: Spacing.tight, borderBottomWidth: idx === previewIngredients.length - 1 ? 0 : 0.5, borderBottomColor: colors.border }}>
+                    <View key={idx} style={[styles.previewRow, idx === previewIngredients.length - 1 && styles.previewRowLast]}>
                       <View style={styles.previewName}>
                         <Text style={styles.bodyText}>
                           {item.itemType === 'packaging' ? '' : ''} {item.name}{' '}
@@ -433,12 +432,12 @@ export default function LaunchBatchModal({
                             ({item.ratioLabel})
                           </Text>
                         </Text>
-                        <Text style={{ ...Typography.eyebrow, color: isShortage ? colors.danger : colors.text.secondary, marginTop: Spacing.xxs }}>
+                        <Text style={[styles.previewEyebrow, isShortage && styles.previewEyebrowShort]}>
                           Available in Unit: {formatNumber(item.available, { minDecimals: 2, maxDecimals: 2 })} {item.unit}
                         </Text>
                       </View>
                       <View style={styles.amountCell}>
-                        <Text style={{ ...Typography.bodySm, fontWeight: '600', color: isShortage ? colors.danger : colors.text.primary }}>
+                        <Text style={[styles.previewValue, isShortage && styles.previewValueShort]}>
                           {formatNumber(item.qtyNeeded, { minDecimals: 2, maxDecimals: 2 })} {item.unit}
                         </Text>
                         {isShortage && (

@@ -36,10 +36,10 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: Spacing.md,
-    paddingHorizontal: Spacing.lg,
+    gap: Spacing.lg,
+    paddingHorizontal: Spacing.xxl,
     paddingTop: 24,
-    paddingBottom: Spacing.md,
+    paddingBottom: Spacing.lg,
     backgroundColor: colors.bg.primary,
   },
   leftGroup: {
@@ -122,7 +122,7 @@ export function PageHeader({ title, showTitle = false, subtitle, eyebrow, breadc
   };
 
   return (
-    <View style={[styles.container, width < 768 && { flexDirection: 'column', alignItems: 'stretch', paddingHorizontal: Spacing.md, paddingTop: Spacing.md, paddingBottom: Spacing.md }, style]}>
+    <View style={[styles.container, width < 768 && { flexDirection: 'column', alignItems: 'stretch', paddingHorizontal: Spacing.lg, paddingTop: Spacing.lg, paddingBottom: Spacing.lg }, style]}>
       {(backButton || showTitle || subtitle || eyebrow || (breadcrumbs && breadcrumbs.length > 0)) ? (
         <View style={styles.leftGroup}>
           {backButton ? (

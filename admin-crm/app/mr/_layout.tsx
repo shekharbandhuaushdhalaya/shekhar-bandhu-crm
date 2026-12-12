@@ -26,7 +26,7 @@ export default function MrLayout() {
           borderTopColor: colors.border,
           height: 64,
           paddingBottom: Spacing.sm,
-          paddingTop: Spacing.tight,
+          paddingTop: Spacing.sm,
         },
         tabBarLabelStyle: { fontSize: 12, fontWeight: '600' },
       }}

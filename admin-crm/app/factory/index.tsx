@@ -107,10 +107,10 @@ export default function FactoryTasks() {
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
-  content: { padding: Spacing.lg, gap: Spacing.md, paddingBottom: Spacing.xl },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.md },
+  content: { padding: Spacing.xxl, gap: Spacing.lg, paddingBottom: Spacing.xxxl },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.lg },
   title: { ...Typography.h2, color: colors.text.primary },
-  subtitle: { ...Typography.bodySm, color: colors.text.secondary, marginTop: Spacing.xxs },
+  subtitle: { ...Typography.bodySm, color: colors.text.secondary, marginTop: Spacing.xs },
   scanButton: {
     width: 56,
     height: 56,
@@ -126,13 +126,13 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderRadius: Radius.md,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: Spacing.lg,
-    gap: Spacing.tight,
+    padding: Spacing.xxl,
+    gap: Spacing.sm,
     minHeight: 96,
   },
   cardTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm },
   batchNo: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
   product: { ...Typography.bodySm, color: colors.text.secondary },
-  metaRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, marginTop: Spacing.xxs },
+  metaRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, marginTop: Spacing.xs },
   meta: { ...Typography.caption, color: colors.text.muted },
 });

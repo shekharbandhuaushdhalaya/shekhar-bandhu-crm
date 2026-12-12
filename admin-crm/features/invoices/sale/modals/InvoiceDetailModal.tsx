@@ -1,4 +1,4 @@
-import { formatDate, formatMoney, formatNumber } from '../../../../utils/format';
+import { formatDate, formatMoney } from '../../../../utils/format';
 import { AppModal } from '../../../../components/AppModal';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
 import { AppText as Text } from '../../../../components/AppText';
@@ -15,6 +15,7 @@ import { printInvoice } from '../../../../utils/printInvoiceTemplate';
 import { useToast } from '../../../../utils/ToastContext';
 import { useConfirm } from '../../../../utils/ConfirmContext';
 import { createStyles } from '../saleStyles';
+import { DetailItem } from '../../../../components/DetailItem';
 
 export default function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit }: { invoice: Invoice | null; visible: boolean; onClose: () => void; onDeleted: () => void; onEdit: (invoice: Invoice) => void }) {
   const { colors } = useTheme();
@@ -127,7 +128,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
       title="Sale Invoice"
       subtitle={invoice.invoiceNo}
       size="full"
-      bodyStyle={{ padding: Spacing.lg }}
+      bodyStyle={{ padding: Spacing.xxl }}
     >
       <View style={styles.profileHeader}>
         <View style={styles.profileAvatar}>
@@ -147,104 +148,30 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
       </View>
 
       <View style={styles.infoGrid}>
-        <View style={styles.infoItem}>
-          <View style={[styles.infoIcon, { backgroundColor: colors.successLight }]}>
-            <Ionicons name="pricetag" size={16} color={colors.success} />
-          </View>
-          <View>
-            <Text style={styles.infoLabel}>Billing Mode</Text>
-            <Text style={[styles.infoValue, { color: colors.success }]}>
-              INVOICE
-            </Text>
-          </View>
-        </View>
-        <View style={styles.infoItem}>
-          <View style={[styles.infoIcon, { backgroundColor: colors.successLight }]}>
-            <Ionicons name="cash" size={16} color={colors.success} />
-          </View>
-          <View>
-            <Text style={styles.infoLabel}>Total Amount</Text>
-            <Text style={styles.infoValue}>₹{formatNumber(invoice.amount, { minDecimals: 2, maxDecimals: 2 })}</Text>
-          </View>
-        </View>
+        <DetailItem icon="pricetag" tone="success" valueTone="success" label="Billing Mode">INVOICE</DetailItem>
+        <DetailItem icon="cash" tone="success" label="Total Amount">{formatMoney(invoice.amount)}</DetailItem>
 
         {invoice.mode === 'regular' && (
           <>
-            <View style={styles.infoItem}>
-              <View style={[styles.infoIcon, { backgroundColor: colors.primaryLight }]}>
-                <Ionicons name="calculator-outline" size={16} color={colors.primary} />
-              </View>
-              <View>
-                <Text style={styles.infoLabel}>GST Breakdown</Text>
-                <Text style={styles.infoValue}>
-                  Base: ₹{formatNumber(invoice.baseAmount, { minDecimals: 2, maxDecimals: 2 }) || '0.00'} | Rate: {invoice.gstRate || 0}%
-                </Text>
-                {invoice.igst && invoice.igst > 0 ? (
-                  <Text style={styles.mutedCaption}>
-                    IGST: ₹{formatNumber(invoice.igst, { minDecimals: 2, maxDecimals: 2 })} (Inter-state)
-                  </Text>
-                ) : (
-                  <Text style={styles.mutedCaption}>
-                    CGST: ₹{formatNumber((invoice.cgst || 0), { minDecimals: 2, maxDecimals: 2 })} | SGST: ₹{formatNumber((invoice.sgst || 0), { minDecimals: 2, maxDecimals: 2 })} (Intra-state)
-                  </Text>
-                )}
-              </View>
-            </View>
-            <View style={styles.infoItem}>
-              <View style={[styles.infoIcon, { backgroundColor: colors.infoLight }]}>
-                <Ionicons name="map-outline" size={16} color={colors.info} />
-              </View>
-              <View>
-                <Text style={styles.infoLabel}>State of Supply & Party GSTIN</Text>
-                <Text style={styles.infoValue}>
-                  State: {getStateStrWithCode(invoice.stateOfSupply)} | GSTIN: {invoice.gstin || 'None'}
-                </Text>
-              </View>
-            </View>
+            <DetailItem
+              icon="calculator-outline"
+              tone="primary"
+              label="GST Breakdown"
+              caption={invoice.igst && invoice.igst > 0
+                ? `IGST: ${formatMoney(invoice.igst)} (Inter-state)`
+                : `CGST: ${formatMoney((invoice.cgst || 0))} | SGST: ${formatMoney((invoice.sgst || 0))} (Intra-state)`}
+            >
+              Base: {formatMoney(invoice.baseAmount) || '0.00'} | Rate: {invoice.gstRate || 0}%
+            </DetailItem>
+            <DetailItem icon="map-outline" tone="info" label="State of Supply & Party GSTIN">State: {getStateStrWithCode(invoice.stateOfSupply)} | GSTIN: {invoice.gstin || 'None'}</DetailItem>
           </>
         )}
-        <View style={styles.infoItem}>
-          <View style={[styles.infoIcon, { backgroundColor: colors.primaryLight }]}>
-            <Ionicons name="calendar" size={16} color={colors.primary} />
-          </View>
-          <View>
-            <Text style={styles.infoLabel}>Invoice Date</Text>
-            <Text style={styles.infoValue}>{formatDate(invoice.date)} {formatDate(invoice.date, 'time')}</Text>
-          </View>
-        </View>
-        <View style={styles.infoItem}>
-          <View style={[styles.infoIcon, { backgroundColor: isOutstanding ? colors.warningLight : colors.successLight }]}>
-            <Ionicons name="shield-checkmark" size={16} color={isOutstanding ? colors.warning : colors.success} />
-          </View>
-          <View>
-            <Text style={styles.infoLabel}>Payment Status</Text>
-            <Text style={[styles.infoValue, { color: isOutstanding ? colors.warning : colors.success }]}>
-              {invoice.status.toUpperCase()}
-            </Text>
-          </View>
-        </View>
+        <DetailItem icon="calendar" tone="primary" label="Invoice Date">{formatDate(invoice.date)} {formatDate(invoice.date, 'time')}</DetailItem>
+        <DetailItem icon="shield-checkmark" tone={isOutstanding ? 'warning' : 'success'} valueTone={isOutstanding ? 'warning' : 'success'} label="Payment Status">{invoice.status.toUpperCase()}</DetailItem>
         {invoice.internalFreightExpense && invoice.internalFreightExpense > 0 ? (
-          <View style={styles.infoItem}>
-            <View style={[styles.infoIcon, { backgroundColor: colors.warningLight }]}>
-              <Ionicons name="cube-outline" size={16} color={colors.warning} />
-            </View>
-            <View>
-              <Text style={styles.infoLabel}>Internal Freight Exp.</Text>
-              <Text style={styles.infoValue}>₹{formatNumber(invoice.internalFreightExpense, { minDecimals: 2, maxDecimals: 2 })}</Text>
-            </View>
-          </View>
+          <DetailItem icon="cube-outline" tone="warning" label="Internal Freight Exp.">{formatMoney(invoice.internalFreightExpense)}</DetailItem>
         ) : null}
-        <View style={styles.infoItem}>
-          <View style={[styles.infoIcon, { backgroundColor: invoice.isFinalized ? colors.successLight : colors.warningLight }]}>
-            <Ionicons name={invoice.isFinalized ? "lock-closed" : "document-text"} size={16} color={invoice.isFinalized ? colors.success : colors.warning} />
-          </View>
-          <View>
-            <Text style={styles.infoLabel}>Document Status</Text>
-            <Text style={[styles.infoValue, { color: invoice.isFinalized ? colors.success : colors.warning }]}>
-              {invoice.isFinalized ? 'FINALIZED' : 'DRAFT'}
-            </Text>
-          </View>
-        </View>
+        <DetailItem icon={invoice.isFinalized ? "lock-closed" : "document-text"} tone={invoice.isFinalized ? 'success' : 'warning'} valueTone={invoice.isFinalized ? 'success' : 'warning'} label="Document Status">{invoice.isFinalized ? 'FINALIZED' : 'DRAFT'}</DetailItem>
 
         {/* Dispatch Record Reference Info */}
         {(invoice as any).dispatch && (
@@ -329,7 +256,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
                 </View>
               </View>
               <View style={styles.itemAmountColumn}>
-                <Text style={styles.itemQtyText}>₹{formatNumber(sub, { minDecimals: 2, maxDecimals: 2 })}</Text>
+                <Text style={styles.itemQtyText}>{formatMoney(sub)}</Text>
               </View>
             </View>
           );
@@ -341,7 +268,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
               <View style={styles.totalRow}>
                 <Text style={[styles.itemNameText, { ...Typography.bodySm, color: colors.text.muted }]}>Total Item MRP</Text>
                 <Text style={[styles.itemQtyText, { ...Typography.bodySm, color: colors.text.muted }]}>
-                  ₹{formatNumber((invoice.totalMrp || 0), { minDecimals: 2, maxDecimals: 2 })}
+                  {formatMoney((invoice.totalMrp || 0))}
                 </Text>
               </View>
             )}
@@ -349,14 +276,14 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
               <View style={styles.totalRowCentered}>
                 <Text style={[styles.itemNameText, { ...Typography.bodySm, fontWeight: '600', color: colors.success }]}>Total Discount Saved</Text>
                 <Text style={[styles.itemQtyText, { ...Typography.bodySm, fontWeight: '600', color: colors.success }]}>
-                  - ₹{formatNumber((invoice.totalDiscount || 0), { minDecimals: 2, maxDecimals: 2 })}
+                  - {formatMoney((invoice.totalDiscount || 0))}
                 </Text>
               </View>
             )}
             <View style={styles.totalRow}>
               <Text style={[styles.itemNameText, { ...Typography.bodySm, color: colors.text.secondary }]}>Taxable Base Amount</Text>
               <Text style={[styles.itemQtyText, { ...Typography.bodySm, color: colors.text.secondary }]}>
-                ₹{formatNumber((invoice.baseAmount || 0), { minDecimals: 2, maxDecimals: 2 })}
+                {formatMoney((invoice.baseAmount || 0))}
               </Text>
             </View>
             {(invoice.cgst || 0) > 0 || (invoice.sgst || 0) > 0 ? (
@@ -364,13 +291,13 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
                 <View style={styles.totalRow}>
                   <Text style={[styles.itemNameText, { ...Typography.caption, color: colors.text.muted }]}>CGST</Text>
                   <Text style={[styles.itemQtyText, { ...Typography.caption, color: colors.text.muted }]}>
-                    ₹{formatNumber((invoice.cgst || 0), { minDecimals: 2, maxDecimals: 2 })}
+                    {formatMoney((invoice.cgst || 0))}
                   </Text>
                 </View>
                 <View style={styles.totalRow}>
                   <Text style={[styles.itemNameText, { ...Typography.caption, color: colors.text.muted }]}>SGST</Text>
                   <Text style={[styles.itemQtyText, { ...Typography.caption, color: colors.text.muted }]}>
-                    ₹{formatNumber((invoice.sgst || 0), { minDecimals: 2, maxDecimals: 2 })}
+                    {formatMoney((invoice.sgst || 0))}
                   </Text>
                 </View>
               </>
@@ -378,22 +305,22 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
               <View style={styles.totalRow}>
                 <Text style={[styles.itemNameText, { ...Typography.caption, color: colors.text.muted }]}>IGST</Text>
                 <Text style={[styles.itemQtyText, { ...Typography.caption, color: colors.text.muted }]}>
-                  ₹{formatNumber((invoice.igst || 0), { minDecimals: 2, maxDecimals: 2 })}
+                  {formatMoney((invoice.igst || 0))}
                 </Text>
               </View>
             )}
             <View style={styles.nettTotalRow}>
               <Text style={[styles.itemNameText, { ...Typography.body, fontWeight: '600' }]}>Nett Total</Text>
               <Text style={[styles.itemQtyText, { ...Typography.h3, color: colors.success }]}>
-                ₹{formatNumber((invoice.amount || 0), { minDecimals: 2, maxDecimals: 2 })}
+                {formatMoney((invoice.amount || 0))}
               </Text>
             </View>
           </View>
         ) : (
-          <View style={[styles.itemRowDetail, { borderTopWidth: 2, borderTopColor: colors.border, paddingVertical: Spacing.airy, marginTop: Spacing.xs }]}>
+          <View style={[styles.itemRowDetail, { borderTopWidth: 2, borderTopColor: colors.border, paddingVertical: Spacing.lg, marginTop: Spacing.xs }]}>
             <Text style={[styles.itemNameText, { ...Typography.body, fontWeight: '600' }]}>Grand Total</Text>
             <Text style={[styles.itemQtyText, { ...Typography.h3, color: colors.success }]}>
-              ₹{formatNumber((invoice.amount || invoice.baseAmount || (invoice.items || []).reduce((acc, it) => acc + (it.qty * (it.rate || 0) * (it.packing || 1)), 0)), { minDecimals: 2, maxDecimals: 2 })}
+              {formatMoney((invoice.amount || invoice.baseAmount || (invoice.items || []).reduce((acc, it) => acc + (it.qty * (it.rate || 0) * (it.packing || 1)), 0)))}
             </Text>
           </View>
         )}
@@ -409,7 +336,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
               try {
                 const val = invoice.amount || invoice.baseAmount || 0;
                 if (val > 49999 && !invoice.ewayBillNo) {
-                  showToast('GST Compliance Error: E-Way Bill No. is mandatory for invoices exceeding ₹49,999.', 'error');
+                  showToast(`GST Compliance Error: E-Way Bill No. is mandatory for invoices exceeding ${formatMoney(49999, { minDecimals: 0 })}.`, 'error');
                   return;
                 }
                 await api.finalizeSaleInvoice(invoice._id);

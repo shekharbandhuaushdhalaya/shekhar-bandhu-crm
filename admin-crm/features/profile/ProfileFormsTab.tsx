@@ -54,13 +54,13 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
       <View style={styles.formContainer}>
         {/* Active Firm Selection Card */}
         {firmsList.length > 0 && (
-          <View style={[styles.card, { width: '100%', marginBottom: Spacing.md }]}>
+          <View style={[styles.card, { width: '100%', marginBottom: Spacing.lg }]}>
             <View style={styles.cardHeader}>
               <Ionicons name="business-outline" size={18} color={colors.primary} />
               <Text style={styles.cardTitle}>Active Business Entity / Firm Context</Text>
             </View>
             <View style={styles.cardContent}>
-              <Text style={[styles.label, { marginBottom: Spacing.snug, textTransform: 'none' }]}>
+              <Text style={[styles.label, { marginBottom: Spacing.md, textTransform: 'none' }]}>
                 Select the active firm context for processing invoices, orders, inventory, and reports:
               </Text>
               <View style={styles.tabList}>
@@ -137,7 +137,7 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
               </View>
 
               <TouchableOpacity
-                style={[styles.btnPrimary, { marginTop: Spacing.comfortable }, (!isProfileChanged || profileLoading) && { opacity: 0.5 }]}
+                style={[styles.btnPrimary, { marginTop: Spacing.xl }, (!isProfileChanged || profileLoading) && { opacity: 0.5 }]}
                 onPress={handleSaveProfile}
                 disabled={profileLoading || !isProfileChanged}
                 activeOpacity={0.8}
@@ -166,7 +166,7 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
                   <Text style={styles.label}>Current Password</Text>
                   <View style={styles.fieldWrap}>
                     <TextInput
-                      style={[styles.input, { paddingRight: Spacing.xl }]}
+                      style={[styles.input, { paddingRight: Spacing.xxxl }]}
                       value={currentPassword}
                       onChangeText={setCurrentPassword}
                       placeholder="Enter current password"
@@ -187,7 +187,7 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
                     <Text style={styles.label}>New Password</Text>
                     <View style={styles.fieldWrap}>
                       <TextInput
-                        style={[styles.input, { paddingRight: Spacing.xl }]}
+                        style={[styles.input, { paddingRight: Spacing.xxxl }]}
                         value={newPassword}
                         onChangeText={setNewPassword}
                         placeholder="Enter new password"
@@ -218,7 +218,7 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
                     <Text style={styles.label}>Confirm New Password</Text>
                     <View style={styles.fieldWrap}>
                       <TextInput
-                        style={[styles.input, { paddingRight: Spacing.xl }]}
+                        style={[styles.input, { paddingRight: Spacing.xxxl }]}
                         value={confirmPassword}
                         onChangeText={setConfirmPassword}
                         placeholder="Re-enter new password"
@@ -250,7 +250,7 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
               </View>
 
               <TouchableOpacity
-                style={[styles.btnPrimary, { backgroundColor: colors.warning, marginTop: Spacing.comfortable }, (!isPasswordValid || passwordLoading) && { opacity: 0.5 }]}
+                style={[styles.btnPrimary, { backgroundColor: colors.warning, marginTop: Spacing.xl }, (!isPasswordValid || passwordLoading) && { opacity: 0.5 }]}
                 onPress={handleChangePassword}
                 disabled={passwordLoading || !isPasswordValid}
                 activeOpacity={0.8}
@@ -269,12 +269,12 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
         </View>
 
         {/* Two-Factor Authentication (MFA) Card */}
-        <View style={[styles.card, { marginTop: Spacing.md }]}>
+        <View style={[styles.card, { marginTop: Spacing.lg }]}>
           <View style={styles.cardHeader}>
             <Ionicons name="shield-checkmark-outline" size={18} color={colors.primary} />
             <Text style={styles.cardTitle}>Two-Factor Authentication (2FA)</Text>
           </View>
-          <View style={[styles.cardContent, { flexDirection: isDesktop ? 'row' : 'column', justifyContent: 'space-between', alignItems: isDesktop ? 'center' : 'flex-start', gap: Spacing.md }]}>
+          <View style={[styles.cardContent, { flexDirection: isDesktop ? 'row' : 'column', justifyContent: 'space-between', alignItems: isDesktop ? 'center' : 'flex-start', gap: Spacing.lg }]}>
             <View style={styles.flexFill}>
               <Text style={styles.profileSectionTitle}>
                 {user?.mfaEnabled ? '2FA is Currently Enabled' : '2FA is Not Enabled'}

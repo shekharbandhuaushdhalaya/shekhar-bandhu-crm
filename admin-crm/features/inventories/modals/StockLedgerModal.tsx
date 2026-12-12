@@ -7,7 +7,7 @@ import { AppText as Text } from '../../../components/AppText';
 import React, { useEffect, useState, useCallback } from 'react';
 import { View, ScrollView, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Typography } from '../../../constants/theme';
+import { Typography, withAlpha } from '../../../constants/theme';
 import { useToast } from '../../../utils/ToastContext';
 import { api, StockLedger } from '../../../utils/api';
 import { useTheme, useStyles } from '../../../utils/themeContext';
@@ -134,13 +134,13 @@ export default function StockLedgerModal({ visible, productInfo, warehouseId, on
                 let badgeBg = colors.bg.secondary;
                 let badgeText = colors.text.muted;
                 if (log.type === 'IN') {
-                  badgeBg = colors.success + '15';
+                  badgeBg = withAlpha(colors.success, 0.082);
                   badgeText = colors.success;
                 } else if (log.type === 'OUT') {
-                  badgeBg = colors.danger + '15';
+                  badgeBg = withAlpha(colors.danger, 0.082);
                   badgeText = colors.danger;
                 } else {
-                  badgeBg = colors.primary + '15';
+                  badgeBg = withAlpha(colors.primary, 0.082);
                   badgeText = colors.primary;
                 }
 
