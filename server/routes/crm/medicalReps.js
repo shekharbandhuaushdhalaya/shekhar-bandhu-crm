@@ -69,7 +69,7 @@ router.get('/', authorize('mr:view'), async (req, res) => {
       return res.status(400).json({ error: 'active must be true or false', code: 'INVALID_MR_ACTIVE_FILTER' });
     }
     const hasPagination = req.query.page !== undefined || req.query.limit !== undefined;
-    const pagination = parsePagination(req.query, { defaultLimit: 1000, maxLimit: 1000 });
+    const pagination = parsePagination(req.query, { defaultLimit: hasPagination ? 25 : 1000, maxLimit: 1000 });
     const filter = {};
     if (active === 'true') filter.isActive = true;
     if (active === 'false') filter.isActive = false;
@@ -2068,7 +2068,7 @@ router.get('/:mrId/journey-plans', authorize('mr:view'), requireMrScope, async (
     // Journey-plan history grows over time. Preserve the legacy array payload,
     // but bound the default response and expose opt-in page metadata.
     const hasPagination = req.query.page !== undefined || req.query.limit !== undefined;
-    const pagination = parsePagination(req.query, { defaultLimit: 1000, maxLimit: 1000 });
+    const pagination = parsePagination(req.query, { defaultLimit: hasPagination ? 25 : 1000, maxLimit: 1000 });
     const [pjps, total] = await Promise.all([
       PermanentJourneyPlan.find(filter)
         .sort({ plannedDate: -1, _id: -1 })
@@ -2305,7 +2305,7 @@ router.get('/:mrId/assigned-doctors', authorize('mr:view'), requireMrScope, asyn
     // A representative's portfolio can grow indefinitely. Keep legacy array
     // consumers working while bounding the default response and supporting pages.
     const hasPagination = req.query.page !== undefined || req.query.limit !== undefined;
-    const pagination = parsePagination(req.query, { defaultLimit: 1000, maxLimit: 1000 });
+    const pagination = parsePagination(req.query, { defaultLimit: hasPagination ? 25 : 1000, maxLimit: 1000 });
     const [doctors, total] = await Promise.all([
       Doctor.find(filter)
         .sort({ name: 1, _id: 1 })
