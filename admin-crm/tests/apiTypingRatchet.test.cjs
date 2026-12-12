@@ -7,7 +7,7 @@ const path = require('node:path');
 // with ~210 untyped returns; each conversion is real work against a server route,
 // so this only stops the number from growing. Lower it whenever a domain is typed.
 const DOMAINS = path.join(__dirname, '..', 'utils', 'api');
-const MAX_UNTYPED_RETURNS = 204;
+const MAX_UNTYPED_RETURNS = 200;
 
 function countUntyped() {
   const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
