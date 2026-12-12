@@ -2077,6 +2077,9 @@ router.get('/:mrId/journey-plans', authorize('mr:view'), requireMrScope, async (
       ? { items: pjps, total, page: pagination.page, limit: pagination.limit, totalPages: Math.ceil(total / pagination.limit) }
       : pjps);
   } catch (err) {
+    if (err?.code === 'INVALID_PAGINATION') {
+      return res.status(400).json({ error: err.message, code: err.code });
+    }
     sendInternalError(err, req, res);
   }
 });
