@@ -169,21 +169,24 @@ router.post('/purchases', authorize('invoice:create'), validate(schemas.invoiceS
     const SystemSettings = require('../../models/SystemSettings');
     const settings = await SystemSettings.findOne({ key: 'company_config' }) || {};
 
-    const invoiceNo = req.body.invoiceNo ? req.body.invoiceNo.trim() : await generateAtomicDocumentNumber('purchaseInvoiceNo', 'INV-PURCH-', 6);
-    const supplierName = req.body.supplierName ? req.body.supplierName.trim() : '';
+    const { sanitizeInvoiceDraftCreate } = require('../../utils/sanitizeInvoiceDraftUpdate');
+    const submitted = sanitizeInvoiceDraftCreate(req.body);
+
+    const invoiceNo = submitted.invoiceNo ? submitted.invoiceNo.trim() : await generateAtomicDocumentNumber('purchaseInvoiceNo', 'INV-PURCH-', 6);
+    const supplierName = submitted.supplierName ? submitted.supplierName.trim() : '';
     const existing = await Invoice.findOne({ type: 'purchase', invoiceNo, supplierName });
     if (existing) {
       return res.status(400).json({ error: `Purchase invoice number "${invoiceNo}" already exists for supplier "${supplierName || 'this supplier'}".` });
     }
 
-    let vendorId = req.body.vendorId || null;
+    let vendorId = submitted.vendorId || null;
     if (!vendorId && supplierName) {
       const matches = await Vendor.find({ $or: [{ name: supplierName }, { company: supplierName }] }).limit(2);
       if (matches.length === 1) vendorId = matches[0]._id;
     }
 
     const data = {
-      ...req.body,
+      ...submitted,
       vendorId,
       type: 'purchase',
       invoiceNo,
