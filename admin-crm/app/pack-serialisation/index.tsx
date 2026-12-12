@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Image, Platform, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Image, ScrollView, Text, View } from 'react-native';
 import { AppTextInput } from '../../components/AppTextInput';
 import { FormField } from '../../components/FormField';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
@@ -147,11 +147,11 @@ export default function PackSerialisationScreen() {
       {loading ? <ActivityIndicator color={colors.primary} style={styles.loader} /> : null}
       <View style={styles.cardGrid}>
         {(data?.items || []).map((item: any) => (
-          <View key={item.id} style={{ ...card, width: Platform.OS === 'web' ? '31%' as any : '47%' as any, alignItems: 'center' }}>
+          <View key={item.id} style={[card, styles.cardWidth, styles.cardCentered]}>
             {safeQrDataUrl(item.qrImageDataUrl) ? <Image source={{ uri: safeQrDataUrl(item.qrImageDataUrl) }} accessibilityLabel={`QR code for pack serial ${item.serial}, batch ${item.batchNo}`} style={styles.qrImage} resizeMode="contain" /> : <Text style={styles.dangerText}>QR unavailable</Text>}
             <Text style={styles.serialText}>{item.serial}</Text>
             <Text style={styles.smallMutedText}>Batch {item.batchNo}</Text>
-            <Text style={{ color: item.status === 'active' ? colors.success : colors.danger, fontWeight: '600', marginTop: Spacing.xs }}>{item.status.toUpperCase()}</Text>
+            <Text style={[styles.cardStatus, item.status === 'active' ? styles.cardStatusActive : styles.cardStatusInactive]}>{item.status.toUpperCase()}</Text>
             <Text style={styles.tinyMutedText}>Scans: {item.scanCount}</Text>
             {item.status === 'active' ? <WorkspaceButton label="Revoke serial" variant="secondary" color={colors.danger} onPress={() => revokePack(item)} loading={revokingId === item.id} style={styles.revokeButton} /> : null}
           </View>

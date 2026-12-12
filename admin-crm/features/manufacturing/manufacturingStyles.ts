@@ -586,4 +586,27 @@ export const createStyles = (colors: typeof LightColors) =>
   loadingMoreBlock: { padding: Spacing.xl, alignItems: 'center' },
   loadingMoreText: { ...Typography.bodySm, color: colors.text.secondary },
   marginRightXs: { marginRight: Spacing.xs },
+
+  checkBox: { width: 22, height: 22, borderRadius: Radius.xs, borderWidth: 1.5, borderColor: colors.border, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
+  checkBoxOn: { borderColor: colors.primary, backgroundColor: colors.primary },
+  previewRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: Spacing.sm, borderBottomWidth: 0.5, borderBottomColor: colors.border },
+  previewRowLast: { borderBottomWidth: 0 },
+  previewEyebrow: { ...Typography.eyebrow, color: colors.text.secondary, marginTop: Spacing.xs },
+  previewEyebrowShort: { color: colors.danger },
+  previewValue: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+  previewValueShort: { color: colors.danger },
+
+  stageBanner: { padding: Spacing.md, borderRadius: Radius.sm, borderWidth: 1, marginBottom: Spacing.sm, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  stageBannerNormal: { backgroundColor: withAlpha(colors.primary, 0.031), borderColor: withAlpha(colors.primary, 0.125) },
+  stageBannerOverdue: { backgroundColor: withAlpha(colors.danger, 0.031), borderColor: colors.danger },
+  statusDot: { width: 8, height: 8, borderRadius: Radius.xs },
+  schedulerStageLabel: { ...Typography.eyebrow, fontWeight: '400', color: colors.text.secondary },
+  schedulerStageLabelCurrent: { fontWeight: '700', color: colors.text.primary },
+
+  splitChip: { minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.md, paddingVertical: 5, borderRadius: Radius.sm, borderWidth: 1 },
+  splitChipIdle: { backgroundColor: colors.bg.secondary, borderColor: colors.border },
+  splitChipOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  splitChipOff: { backgroundColor: colors.text.muted, borderColor: colors.text.muted },
+  splitChipLabel: { ...Typography.caption, color: colors.text.secondary },
+  splitChipLabelOn: { color: colors.onPrimary },
 });

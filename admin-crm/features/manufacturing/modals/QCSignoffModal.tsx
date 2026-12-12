@@ -11,7 +11,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../manufacturingStyles';
 import { BatchProduction, Warehouse } from '../../../utils/api';
-import { Radius, Spacing } from '../../../constants/theme';
+import { Spacing } from '../../../constants/theme';
 import { webFieldStyle } from '../../../utils/webStyles';
 
 interface QcYield { productId: string; actualYieldQty: string; packing: string; }
@@ -112,13 +112,9 @@ export default function QCSignoffModal({
                       <TouchableOpacity
                         key={label}
                         onPress={() => setQcEnableSplit(val)}
-                        style={{
-                          minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.md, paddingVertical: 5, borderRadius: Radius.sm, borderWidth: 1,
-                          backgroundColor: qcEnableSplit === val ? (val ? colors.primary : colors.text.muted) : colors.bg.secondary,
-                          borderColor: qcEnableSplit === val ? (val ? colors.primary : colors.text.muted) : colors.border
-                        }}
+                        style={[styles.splitChip, qcEnableSplit === val ? (val ? styles.splitChipOn : styles.splitChipOff) : styles.splitChipIdle]}
                       >
-                        <Text style={{ ...Typography.caption, color: qcEnableSplit === val ? colors.onPrimary : colors.text.secondary }}>{label}</Text>
+                        <Text style={[styles.splitChipLabel, qcEnableSplit === val && styles.splitChipLabelOn]}>{label}</Text>
                       </TouchableOpacity>
                     ))}
                   </View>

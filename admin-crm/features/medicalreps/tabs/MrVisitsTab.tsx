@@ -186,8 +186,8 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
       >
         <View style={styles.formBody}>
           {/* Mandatory GPS Location Capture Section */}
-          <View style={{ backgroundColor: (visitForm.latitude && visitForm.longitude) ? withAlpha(colors.success, 0.063) : withAlpha(colors.primary, 0.063), padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: (visitForm.latitude && visitForm.longitude) ? withAlpha(colors.success, 0.188) : withAlpha(colors.primary, 0.188), marginBottom: Spacing.lg }}>
-            <Text style={{ ...Typography.caption, color: (visitForm.latitude && visitForm.longitude) ? colors.success : colors.primary, marginBottom: Spacing.xs }}>
+          <View style={[styles.gpsNotice, (visitForm.latitude && visitForm.longitude) ? styles.gpsNoticeReady : styles.gpsNoticePending]}>
+            <Text style={[styles.gpsNoticeTitle, (visitForm.latitude && visitForm.longitude) ? styles.gpsNoticeTitleReady : styles.gpsNoticeTitlePending]}>
               CLINIC GPS LOCATION *
             </Text>
             <Text style={styles.gpsHint}>
@@ -195,15 +195,7 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
             </Text>
 
             <TouchableOpacity
-              style={{
-                height: 40,
-                borderRadius: Radius.md,
-                backgroundColor: (visitForm.latitude && visitForm.longitude) ? colors.success : colors.primary,
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: Spacing.sm
-              }}
+              style={[styles.gpsButton, (visitForm.latitude && visitForm.longitude) ? styles.gpsButtonReady : null]}
               onPress={handleLogVisitLocation}
               activeOpacity={0.8}
             >
@@ -349,7 +341,7 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
           <View style={[styles.formField, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.bg.secondary, padding: Spacing.md, borderRadius: Radius.md }]}>
             <Text style={styles.bodyStrongText}>Was an order booked during this call?</Text>
             <TouchableOpacity style={[styles.chipPill, visitForm.orderTaken && { backgroundColor: colors.success }]} onPress={() => setVisitForm({ ...visitForm, orderTaken: !visitForm.orderTaken })}>
-              <Text style={{ ...Typography.bodySm, fontWeight: '600', color: visitForm.orderTaken ? colors.onPrimary : colors.text.primary }}>
+              <Text style={[styles.orderTakenLabel, visitForm.orderTaken && styles.orderTakenLabelOn]}>
                 {visitForm.orderTaken ? ' YES, ORDER BOOKED' : 'NO ORDER'}
               </Text>
             </TouchableOpacity>

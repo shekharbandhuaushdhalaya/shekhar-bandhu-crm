@@ -3,7 +3,7 @@ import { DataTable, Column } from '../../components/DataTable';
 import { Ionicons } from '@expo/vector-icons';
 import { ListToolbar } from '../../components/ListToolbar';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
-import { Spacing, Typography, withAlpha } from '../../constants/theme';
+import { Spacing, withAlpha } from '../../constants/theme';
 import { StatusPill, EmptyState } from '../../components/WorkspacePrimitives';
 import { View, ScrollView, DeviceEventEmitter } from 'react-native';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
@@ -274,7 +274,7 @@ export default function PaymentsScreen() {
       width: 120,
       align: 'right',
       render: (p) => (
-        <Text style={{ ...Typography.bodySm, fontWeight: '600', color: p.type === 'receive' ? colors.success : colors.danger }}>
+        <Text style={[styles.rowAmount, p.type === 'receive' ? styles.rowAmountIn : styles.rowAmountOut]}>
           {p.type === 'receive' ? '+' : '-'} ₹{formatNumber(p.amount, { minDecimals: 2 })}
         </Text>
       )
@@ -304,7 +304,7 @@ export default function PaymentsScreen() {
             itemCount={sortedPayments ? sortedPayments.length : 0}
             searchPlaceholder="Search by party or reference..."
             renderFilters={() => (
-              <View style={{ position: 'relative', zIndex: showFilterDropdown ? 1000 : 1 }}>
+              <View style={[styles.dropdownAnchor, showFilterDropdown && styles.dropdownAnchorRaised]}>
                 <TouchableOpacity
                   style={[styles.filterDropdownButton, { borderWidth: 0, backgroundColor: 'transparent', paddingHorizontal: Spacing.xs }]}
                   onPress={() => setShowFilterDropdown(!showFilterDropdown)}
@@ -399,7 +399,7 @@ export default function PaymentsScreen() {
                       <Text style={styles.mutedCaption}>
                         {entry.transactionDate ? formatDate(entry.transactionDate) : 'Date unavailable'} · ₹{formatNumber(amount, { minDecimals: 2 })} · {entry.credit > 0 ? 'Credit' : 'Debit'}
                       </Text>
-                      <Text style={{ ...Typography.caption, color: entry.reviewStatus === 'exception' ? colors.warning : colors.text.muted }}>
+                      <Text style={[styles.reviewCaption, entry.reviewStatus === 'exception' && styles.reviewCaptionException]}>
                         {entry.reviewStatus === 'exception' ? 'Exception — not posted' : suggestion ? 'Ledger payment suggestion available' : 'Awaiting ledger verification'}
                       </Text>
                     </View>

@@ -129,7 +129,7 @@
   },
   "app/pack-serialisation/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 12
+      "count": 10
     }
   },
   "app/parties/customers.tsx": {
@@ -658,10 +658,10 @@
   },
   "features/payments/PaymentModals.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 11
+      "count": 10
     },
     "@typescript-eslint/no-unused-vars": {
-      "count": 5
+      "count": 1
     }
   },
   "features/products/modals/ProductDetailModal.tsx": {

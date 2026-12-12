@@ -209,5 +209,12 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   bodySmFillHeight36ColorPrimaryPaddingLeftSm: { ...Typography.bodySm, flex: 1, height: 36, color: colors.text.primary, paddingLeft: Spacing.sm },
   paddingWideCenterWidth670: { padding: Spacing.xxl, alignItems: 'center', width: 670 },
   bodySmColorMutedMarginTopSm: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.sm },
-  width80PaddingRightSmCenter: { width: 80, paddingRight: Spacing.sm, justifyContent: 'center' }
+  width80PaddingRightSmCenter: { width: 80, paddingRight: Spacing.sm, justifyContent: 'center' },
+
+  typeChip: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
+  typeChipActive: { borderColor: colors.primary, backgroundColor: withAlpha(colors.primary, 0.078) },
+  typeChipLabel: { ...Typography.caption, color: colors.text.secondary },
+  typeChipLabelActive: { color: colors.primary },
+  dropdownValue: { ...Typography.body, color: colors.text.muted },
+  dropdownValueFilled: { color: colors.text.primary },
 });

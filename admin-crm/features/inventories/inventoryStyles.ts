@@ -238,5 +238,12 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   noShrink: { flexGrow: 0, flexShrink: 0 },
   eyebrowColorPrimaryMarginTop1: { ...Typography.eyebrow, color: colors.primary, marginTop: 1 },
   captionMuted2: { ...Typography.caption, color: colors.text.muted },
-  bodySmColorMutedMarginTopTight: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.sm }
+  bodySmColorMutedMarginTopTight: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.sm },
+
+  basisChip: { flex: 1, minHeight: 40, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
+  basisChipActive: { borderColor: colors.primary, backgroundColor: withAlpha(colors.primary, 0.071) },
+  basisChipLabel: { ...Typography.caption, color: colors.text.secondary },
+  basisChipLabelActive: { color: colors.primary },
+  warehouseValue: { color: colors.text.muted },
+  warehouseValueFilled: { color: colors.text.primary },
 });

@@ -497,7 +497,7 @@ export default function AddEditVendorModal({ visible, onClose, onSaved, vendor }
               ]) : (
                 <>
                   <TouchableOpacity style={styles.fillHeight100Center} onPress={() => setShowTermsDropdown(!showTermsDropdown)}>
-                    <Text style={{ ...Typography.body, color: selectedDropdownTerm ? colors.text.primary : colors.text.muted }}>
+                    <Text style={[styles.dropdownValue, selectedDropdownTerm && styles.dropdownValueFilled]}>
                       {selectedDropdownTerm === 'Custom' ? 'Custom...' : (selectedDropdownTerm || 'Select Terms...')}
                     </Text>
                   </TouchableOpacity>

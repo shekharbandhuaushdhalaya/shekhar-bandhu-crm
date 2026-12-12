@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native';
 import { Spacing, Radius, Shadows, LightColors, Typography, withAlpha } from '../../../constants/theme';
+import { SOCIAL_PLATFORMS } from '../../../constants/socialBrand';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
@@ -171,5 +172,15 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   bodySmColorOnPrimaryFontWeightBold: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: 'bold' },
   aboveOverlay: { zIndex: 1100, position: 'relative' },
   maxHeight200: { maxHeight: 200 },
-  flexFillGutter: { flex: 1, marginHorizontal: Spacing.xxl, marginBottom: Spacing.lg }
+  flexFillGutter: { flex: 1, marginHorizontal: Spacing.xxl, marginBottom: Spacing.lg },
+
+  overdueLabel: { ...Typography.bodySm, fontWeight: '600' },
+  whatsappButton: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, backgroundColor: SOCIAL_PLATFORMS.whatsapp.color, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.xs },
+  dropdownAnchor: { position: 'relative', zIndex: 1 },
+  dropdownAnchorRaised: { position: 'relative', zIndex: 1000 },
+  dropdownAnchorInline: { position: 'relative', zIndex: 10 },
+  hintText: { ...Typography.body, color: colors.text.muted },
+  hintTextFilled: { color: colors.text.primary },
+  fieldEyebrow: { ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600' },
+  fieldEyebrowError: { color: colors.danger },
 });

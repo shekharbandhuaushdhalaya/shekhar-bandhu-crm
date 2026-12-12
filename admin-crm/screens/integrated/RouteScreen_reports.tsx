@@ -4,7 +4,7 @@ import { AppText as Text } from '../../components/AppText';
 import { EmptyState, StatusPill } from '../../components/WorkspacePrimitives';
 import { Ionicons } from '@expo/vector-icons';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
-import { Spacing, Radius, Typography, withAlpha } from '../../constants/theme';
+import { Spacing, Typography, withAlpha } from '../../constants/theme';
 import { View, ScrollView, StyleSheet, RefreshControl, Pressable, Platform } from 'react-native';
 import { formatDate, formatNumber, formatMoneyAuto } from '../../utils/format';
 import UnauthorizedScreen from '../../components/UnauthorizedScreen';
@@ -112,7 +112,7 @@ export default function ReportsScreen() {
 
                 <View style={[styles.controlsRow, { zIndex: 3000 }]}>
                   {/* Report Type */}
-                  <View style={{ position: 'relative', zIndex: showReportTypeDropdown ? 2000 : 1 }}>
+                  <View style={[styles.dropdownAnchor, showReportTypeDropdown && styles.dropdownAnchorTop]}>
                     <TouchableOpacity
                       style={[styles.dropdownTrigger, { width: 160 }]}
                       onPress={() => { setShowReportTypeDropdown(!showReportTypeDropdown); setShowMonthDropdown(false); setShowYearDropdown(false); }}
@@ -138,7 +138,7 @@ export default function ReportsScreen() {
                   </View>
 
                   {/* Month */}
-                  <View style={{ position: 'relative', zIndex: showMonthDropdown ? 2000 : 1 }}>
+                  <View style={[styles.dropdownAnchor, showMonthDropdown && styles.dropdownAnchorTop]}>
                     <TouchableOpacity
                       style={[styles.dropdownTrigger, { width: 130 }]}
                       onPress={() => { setShowMonthDropdown(!showMonthDropdown); setShowYearDropdown(false); setShowReportTypeDropdown(false); }}
@@ -164,7 +164,7 @@ export default function ReportsScreen() {
                   </View>
 
                   {/* Year */}
-                  <View style={{ position: 'relative', zIndex: showYearDropdown ? 2000 : 1 }}>
+                  <View style={[styles.dropdownAnchor, showYearDropdown && styles.dropdownAnchorTop]}>
                     <TouchableOpacity
                       style={[styles.dropdownTrigger, { width: 90 }]}
                       onPress={() => { setShowYearDropdown(!showYearDropdown); setShowMonthDropdown(false); setShowReportTypeDropdown(false); }}
@@ -480,7 +480,7 @@ export default function ReportsScreen() {
                           <StatusPill  label={<>{item.efficiency}%</>} textStyle={{ ...Typography.bodySm, fontWeight: '600', color: barColor }} />
                         </View>
                         <View style={styles.progressTrack}>
-                          <View style={{ height: '100%', width: `${Math.min(100, item.efficiency)}%`, backgroundColor: barColor, borderRadius: Radius.xs }} />
+                          <View style={[styles.barFill, { width: `${Math.min(100, item.efficiency)}%`, backgroundColor: barColor }]} />
                         </View>
                       </View>
                     );

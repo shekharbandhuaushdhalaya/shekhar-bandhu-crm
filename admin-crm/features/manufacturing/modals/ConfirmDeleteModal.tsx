@@ -103,7 +103,7 @@ export default function ConfirmDeleteModal({
                   Category: <Text style={styles.primaryText}>{rawMaterial.category || 'Herb'}</Text>
                 </Text>
                 <Text style={styles.secondaryCaption}>
-                  Stock Qty: <Text style={{ fontWeight: '600', color: isBlocked ? colors.danger : colors.success }}>
+                  Stock Qty: <Text style={[styles.qty, isBlocked ? styles.qtyBlocked : styles.qtyOk]}>
                     {stock} {rawMaterial.unit || 'kg'}
                   </Text>
                 </Text>
@@ -202,5 +202,9 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   dangerStrongInline: { fontWeight: '600', color: colors.danger },
   italicFootnote: { ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.sm, fontStyle: 'italic' },
   warningStrong: { ...Typography.bodySm, fontWeight: '600', color: colors.warning },
-  strongInline: { fontWeight: '600' }
+  strongInline: { fontWeight: '600' },
+
+  qty: { fontWeight: '600' },
+  qtyBlocked: { color: colors.danger },
+  qtyOk: { color: colors.success },
 });

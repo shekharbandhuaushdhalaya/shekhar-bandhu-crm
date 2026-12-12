@@ -197,6 +197,12 @@ export const createStyles = (colors: typeof LightColors) =>
   analyticsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   metricTile: { backgroundColor: colors.bg.secondary, borderRadius: Radius.md, padding: Spacing.md, minWidth: 100, flex: 1 },
   metricValue: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
-  metricLabel: { ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600' }
+  metricLabel: { ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600' },
+
+  filterLabel: { ...Typography.caption, fontWeight: '600', color: colors.text.secondary },
+  filterLabelActive: { fontWeight: '700', color: colors.primary },
+  platformEyebrow: { ...Typography.eyebrow },
+  previewCanvas: { padding: Spacing.md, borderRadius: Radius.xs, alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.sm, gap: Spacing.xs },
+  platformDot: { borderRadius: Radius.sm, width: 16, height: 16, alignItems: 'center', justifyContent: 'center' },
 });
 

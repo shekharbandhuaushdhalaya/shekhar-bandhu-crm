@@ -235,4 +235,11 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   itemRowEven: { backgroundColor: 'transparent' },
   itemRowOdd: { backgroundColor: withAlpha(colors.bg.secondary, 0.251) },
   itemNameCell: { flex: 1, position: 'relative' },
+
+  overdueLabel: { ...Typography.bodySm, fontWeight: '600' },
+  modeFilterRow: { paddingVertical: Spacing.md, paddingHorizontal: Spacing.md, borderBottomWidth: 1, borderBottomColor: withAlpha(colors.border, 0.376) },
+  modeFilterRowLast: { borderBottomWidth: 0 },
+  modeFilterRowActive: { backgroundColor: withAlpha(colors.primary, 0.082) },
+  modeFilterLabel: { ...Typography.bodySm, fontWeight: '500', color: colors.text.primary },
+  modeFilterLabelActive: { fontWeight: '700', color: colors.primary },
 });

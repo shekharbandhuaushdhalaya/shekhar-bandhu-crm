@@ -39,6 +39,8 @@ const createTraceStyles = (colors: typeof LightColors) => StyleSheet.create({
   rowDivider: { borderBottomWidth: 0.5, borderBottomColor: colors.border },
   alignRight: { textAlign: 'right' },
   empty: { padding: Spacing.lg, textAlign: 'center', color: colors.text.secondary },
+
+  bannerTitle: { ...Typography.bodySm, fontWeight: '600' },
 });
 
 const createTraceCellStyles = (colors: typeof LightColors) => StyleSheet.create({
@@ -128,7 +130,7 @@ export function TraceTable<T>({
     <View style={styles.frame}>
       {title ? (
         <View style={[styles.banner, { backgroundColor: withAlpha(tint, 0.063) }]}>
-          <Text style={{ ...Typography.bodySm, fontWeight: '600', color: tint }}>{title}</Text>
+          <Text style={[styles.bannerTitle, { color: tint }]}>{title}</Text>
         </View>
       ) : null}
       {body}

@@ -446,7 +446,7 @@ export default function SalesCRMScreen() {
                 </View>
                 <View style={styles.sampleItems}>
                   {smp.items.map((item, idx) => (
-                    <View key={idx} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: Spacing.xs, borderTopWidth: idx === 0 ? 0 : 1, borderTopColor: colors.border }}>
+                    <View key={idx} style={[styles.metaRow, idx === 0 && styles.metaRowFirst]}>
                       <Text style={styles.sampleItemName}>{item.productName}{item.size ? ` (${item.size})` : ''}</Text>
                       <Text style={styles.secondaryText}>× {item.qty}</Text>
                       <Text style={styles.sampleItemAmount}>₹{item.mrp}</Text>
@@ -519,7 +519,7 @@ export default function SalesCRMScreen() {
                           <View>
                             <Text style={styles.metaSpaced}>Target: {formatMoneyAuto(target!.targetAmount)} ({pct}%)</Text>
                             <View style={styles.progressTrack}>
-                              <View style={{ height: '100%', width: `${pct}%`, backgroundColor: pct >= 100 ? colors.success : pct >= 75 ? colors.warning : colors.danger, borderRadius: Radius.xs }} />
+                              <View style={[styles.barFill, pct >= 100 ? styles.barFull : pct >= 75 ? styles.barNear : styles.barLow, { width: `${pct}%` }]} />
                             </View>
                           </View>
                         )}
@@ -831,4 +831,11 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   mutedEyebrow: { ...Typography.eyebrow, color: colors.text.muted },
   addProductButton: { marginTop: Spacing.xs },
   periodNote: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
+
+  metaRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: Spacing.xs, borderTopWidth: 1, borderTopColor: colors.border },
+  metaRowFirst: { borderTopWidth: 0 },
+  barFill: { height: '100%', borderRadius: Radius.xs },
+  barFull: { backgroundColor: colors.success },
+  barNear: { backgroundColor: colors.warning },
+  barLow: { backgroundColor: colors.danger },
 });

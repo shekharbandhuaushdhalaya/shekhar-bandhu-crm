@@ -433,7 +433,7 @@ export default function ContactsScreen() {
               onPress: () => setAddVisible(true)
             } : undefined}
             renderFilters={() => (
-              <View style={{ position: 'relative', zIndex: showFilterDropdown ? 1000 : 1 }}>
+              <View style={[styles.dropdownAnchor, showFilterDropdown && styles.dropdownAnchorRaised]}>
                 <TouchableOpacity
                   style={[styles.filterDropdownButton, { borderWidth: 0, backgroundColor: 'transparent', paddingHorizontal: Spacing.xs }]}
                   onPress={() => setShowFilterDropdown(!showFilterDropdown)}
@@ -654,5 +654,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   colorDangerFill: { color: colors.danger, flex: 1 },
   aboveOverlay: { zIndex: 1100, position: 'relative' },
   maxHeight250: { maxHeight: 250 },
-  bodySmPrimary: { ...Typography.bodySm, color: colors.text.primary }
+  bodySmPrimary: { ...Typography.bodySm, color: colors.text.primary },
+
+  dropdownAnchor: { position: 'relative', zIndex: 1 },
+  dropdownAnchorRaised: { position: 'relative', zIndex: 1000 },
 });

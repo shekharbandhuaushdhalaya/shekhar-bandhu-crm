@@ -113,5 +113,10 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   fillEndCenter: { flex: 1, alignItems: 'flex-end', justifyContent: 'center' },
   totalsDivider: { borderTopWidth: 2, borderTopColor: colors.border, paddingTop: Spacing.md, marginTop: Spacing.xs, gap: Spacing.sm, paddingBottom: Spacing.md },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between' },
-  totalsRow: { flexDirection: 'row', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.sm, marginTop: Spacing.xs }
+  totalsRow: { flexDirection: 'row', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.sm, marginTop: Spacing.xs },
+
+  dropdownAnchor: { position: 'relative', zIndex: 1 },
+  dropdownAnchorInline: { position: 'relative', zIndex: 10 },
+  fieldEyebrow: { ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600' },
+  fieldEyebrowError: { color: colors.danger },
 });

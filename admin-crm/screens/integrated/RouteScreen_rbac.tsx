@@ -464,8 +464,8 @@ export default function RbacScreen() {
                       return (
                         <View style={styles.marginTopTight}>
                           <View style={styles.rowCenterGapTightMarginBottomXxs}>
-                            <View style={{ width: 6, height: 6, borderRadius: Radius.xs, backgroundColor: isOnline ? colors.success : colors.text.muted }} />
-                            <Text style={{ ...Typography.caption, color: isOnline ? colors.success : colors.text.muted, fontWeight: isOnline ? '600' : '400' }}>
+                            <View style={[styles.onlineDot, isOnline && styles.onlineDotOn]} />
+                            <Text style={[styles.onlineLabel, isOnline && styles.onlineLabelOn]}>
                               {isOnline ? 'Online' : 'Offline'}
                             </Text>
                             {item.lastActive && (
@@ -637,7 +637,7 @@ export default function RbacScreen() {
                           const enabled = editPermissions.has(perm);
                           const mfaEnabled = editMfaPermissions.has(perm);
                           return (
-                            <View key={perm} style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: enabled ? withAlpha(colors.primary, 0.063) : 'transparent', borderRadius: Radius.sm, paddingRight: Spacing.xs }}>
+                            <View key={perm} style={[styles.permRow, enabled && styles.permRowEnabled]}>
                               <TouchableOpacity
                                 style={[styles.tdCheckboxBtn, { paddingHorizontal: Spacing.sm }]}
                                 onPress={() => handleTogglePermission(perm)}
@@ -892,5 +892,12 @@ const createStyles = (colors: typeof LightColors) =>
   rowGapCompactMarginTopComfortableMarginBottomXl: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.xl, marginBottom: Spacing.xxxl },
   bodySmColorDangerFontWeight600: { ...Typography.bodySm, color: colors.danger, fontWeight: '600' },
   bodySmColorOnPrimaryFontWeight600: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
-  fillPaddingRightSnug: { flex: 1, paddingRight: Spacing.md }
+  fillPaddingRightSnug: { flex: 1, paddingRight: Spacing.md },
+
+  onlineDot: { width: 6, height: 6, borderRadius: Radius.xs, backgroundColor: colors.text.muted },
+  onlineDotOn: { backgroundColor: colors.success },
+  onlineLabel: { ...Typography.caption, color: colors.text.muted, fontWeight: '400' },
+  onlineLabelOn: { color: colors.success, fontWeight: '600' },
+  permRow: { flexDirection: 'row', alignItems: 'center', borderRadius: Radius.sm, paddingRight: Spacing.xs },
+  permRowEnabled: { backgroundColor: withAlpha(colors.primary, 0.063) },
 });

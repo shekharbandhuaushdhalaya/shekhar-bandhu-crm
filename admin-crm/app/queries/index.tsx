@@ -161,7 +161,7 @@ export default function QueriesScreen() {
             <select
               value={activeTab}
               onChange={(e: any) => setActiveTab(e.target.value)}
-              style={{ ...Typography.bodySm, padding: '6px 12px', borderRadius: Radius.sm, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.secondary, color: colors.text.primary, fontWeight: '600', outline: 'none', height: 34, cursor: 'pointer' } as any}
+              style={styles.statusSelect}
             >
               <option value="all">All Statuses ({statusCounts.all || 0})</option>
               <option value="pending">Pending ({statusCounts.pending || 0})</option>
@@ -378,5 +378,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   marginRightTight: { marginRight: Spacing.sm },
   marginVerticalSm: { marginVertical: Spacing.sm },
   paddingAiryCenter: { padding: Spacing.lg, alignItems: 'center' },
-  captionColorMutedMarginTopTight: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.sm }
+  captionColorMutedMarginTopTight: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.sm },
+
+  statusSelect: ({ ...Typography.bodySm, padding: '6px 12px', borderRadius: Radius.sm, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.secondary, color: colors.text.primary, fontWeight: '600', outline: 'none', height: 34, cursor: 'pointer' } as any),
 });

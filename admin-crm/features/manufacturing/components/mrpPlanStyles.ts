@@ -118,5 +118,13 @@ export const createMrpPlanStyles = (colors: typeof LightColors) =>
   actionRow: { flexDirection: 'row', gap: Spacing.lg },
   secondaryCaption: { ...Typography.caption, color: colors.text.secondary },
   warningInline: { fontWeight: '600', color: colors.warning },
-  primaryInline: { fontWeight: '600', color: colors.primary }
+  primaryInline: { fontWeight: '600', color: colors.primary },
+  headerRow: { flexDirection: 'column', justifyContent: 'space-between', alignItems: 'flex-start', gap: Spacing.md },
+  headerRowDesktop: { flexDirection: 'row', alignItems: 'center' },
+  actionsRow: { flexDirection: 'row', gap: Spacing.md, alignSelf: 'stretch' },
+  actionsRowDesktop: { alignSelf: 'auto' },
+  cards: { flexDirection: 'column', gap: Spacing.md },
+  cardsDesktop: { flexDirection: 'row' },
+  stockValue: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+  stockValueLow: { color: colors.danger },
 });

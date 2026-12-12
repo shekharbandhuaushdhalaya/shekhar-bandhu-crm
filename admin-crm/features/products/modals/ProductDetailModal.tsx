@@ -3,7 +3,7 @@ import { AppText as Text } from './../../../components/AppText';
 import React from 'react';
 import { View, ScrollView, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Typography, withAlpha } from '../../../constants/theme';
+import { Spacing, withAlpha } from '../../../constants/theme';
 import { api, Product, getImageUrl } from '../../../utils/api';
 import { useAuth } from '../../../utils/auth';
 import { usePermission } from '../../../utils/permissions';
@@ -246,7 +246,7 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
                   <Text style={styles.cellWideStrong}>{v.size || 'N/A'}</Text>
                   <Text style={styles.cellMedium}>₹{v.price}</Text>
                   <Text style={styles.cellMedium}>{v.mrp ? `₹${v.mrp}` : '—'}</Text>
-                  <Text style={{ ...Typography.bodySm, flex: 1, color: v.stockLevel <= v.minReorder ? colors.danger : colors.text.primary, fontWeight: v.stockLevel <= v.minReorder ? '700' : 'normal' }}>
+                  <Text style={[styles.variantStock, v.stockLevel <= v.minReorder && styles.variantStockLow]}>
                     {v.stockLevel} units
                   </Text>
                 </View>

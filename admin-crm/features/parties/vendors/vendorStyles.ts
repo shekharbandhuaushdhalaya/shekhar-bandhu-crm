@@ -130,5 +130,8 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   chipControl: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md },
   bodySmFillHeight36ColorPrimaryPaddingLeftSm: { ...Typography.bodySm, flex: 1, height: 36, color: colors.text.primary, paddingLeft: Spacing.sm },
   paddingWideCenterWidth670: { padding: Spacing.xxl, alignItems: 'center', width: 670 },
-  bodySmColorMutedMarginTopSm: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.sm }
+  bodySmColorMutedMarginTopSm: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.sm },
+
+  dropdownValue: { ...Typography.body, color: colors.text.muted },
+  dropdownValueFilled: { color: colors.text.primary },
 });

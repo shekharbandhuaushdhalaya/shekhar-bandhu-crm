@@ -5,7 +5,7 @@ import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { View, ScrollView, StyleSheet, Platform, Image, Pressable, DeviceEventEmitter } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
-import { Spacing, Radius, Typography } from '../../constants/theme';
+import { Spacing, Radius } from '../../constants/theme';
 import { api, Product, getImageUrl } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
@@ -254,7 +254,7 @@ export default function ProductsScreen() {
           onPress={() => setTopTab('products')}
         >
           <Ionicons name="cube-outline" size={16} color={topTab === 'products' ? colors.primary : colors.text.secondary} />
-          <Text style={{ ...Typography.bodySm, fontWeight: '600', color: topTab === 'products' ? colors.primary : colors.text.secondary }}>
+          <Text style={[styles.tabLabel, topTab === 'products' && styles.tabLabelActive]}>
             Product Catalog
           </Text>
         </TouchableOpacity>
@@ -263,7 +263,7 @@ export default function ProductsScreen() {
           onPress={() => setTopTab('pricing')}
         >
           <Ionicons name="pricetag-outline" size={16} color={topTab === 'pricing' ? colors.primary : colors.text.secondary} />
-          <Text style={{ ...Typography.bodySm, fontWeight: '600', color: topTab === 'pricing' ? colors.primary : colors.text.secondary }}>
+          <Text style={[styles.tabLabel, topTab === 'pricing' && styles.tabLabelActive]}>
             Pricing &amp; Discounts
           </Text>
         </TouchableOpacity>

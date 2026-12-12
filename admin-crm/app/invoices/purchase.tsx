@@ -6,7 +6,6 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { View, DeviceEventEmitter } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
-import { Spacing, Typography, withAlpha } from '../../constants/theme';
 import { unwrapList, unwrapPage } from '../../utils/api/core';
 import { api, Invoice, RawMaterial, Vendor } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
@@ -205,7 +204,7 @@ export default function PurchaseInvoicesScreen() {
       render: (item) => {
         const overdueInfo = getOverdueText(item, vendors, colors);
         return (
-          <Text style={{ ...Typography.bodySm, fontWeight: '600', color: overdueInfo.color }}>
+          <Text style={[styles.overdueLabel, { color: overdueInfo.color }]}>
             {overdueInfo.text}
           </Text>
         );
@@ -267,19 +266,13 @@ export default function PurchaseInvoicesScreen() {
                     ].map(f => (
                       <TouchableOpacity
                         key={f.id}
-                        style={{
-                          paddingVertical: Spacing.md,
-                          paddingHorizontal: Spacing.md,
-                          borderBottomWidth: f.id === 'cash' ? 0 : 1,
-                          borderBottomColor: withAlpha(colors.border, 0.376),
-                          backgroundColor: modeFilter === f.id ? withAlpha(colors.primary, 0.082) : 'transparent'
-                        }}
+                        style={[styles.modeFilterRow, f.id === 'cash' && styles.modeFilterRowLast, modeFilter === f.id && styles.modeFilterRowActive]}
                         onPress={() => {
                           setModeFilter(f.id as any);
                           setShowFilterDropdown(false);
                         }}
                       >
-                        <Text style={{ ...Typography.bodySm, fontWeight: modeFilter === f.id ? '700' : '500', color: modeFilter === f.id ? colors.primary : colors.text.primary }}>
+                        <Text style={[styles.modeFilterLabel, modeFilter === f.id && styles.modeFilterLabelActive]}>
                           {f.label}
                         </Text>
                       </TouchableOpacity>

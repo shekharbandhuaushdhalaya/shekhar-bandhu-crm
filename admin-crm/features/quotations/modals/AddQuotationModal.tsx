@@ -588,7 +588,7 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
             return (
               <View key={idx} style={[styles.itemCardForm, { zIndex: isDropdownOpen ? 1000 : 100 - idx, position: 'relative' }]}>
                 {/* Row Header/Top line: Product Selection */}
-                <View style={{ position: 'relative', zIndex: isDropdownOpen ? 10 : 1 }}>
+                <View style={[styles.dropdownAnchor, isDropdownOpen && styles.dropdownAnchorInline]}>
                   <Text style={styles.itemSublabel}>Select Product (From Warehouse Stock) *</Text>
                   <View style={styles.formInput}>
                     <Ionicons name="cube-outline" size={14} color={colors.text.muted} />
@@ -750,7 +750,7 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
 
                 {it.productId ? (
                   <View style={styles.stockRow}>
-                    <Text style={{ ...Typography.eyebrow, color: hasError ? colors.danger : colors.text.muted, fontWeight: '600' }}>
+                    <Text style={[styles.fieldEyebrow, hasError && styles.fieldEyebrowError]}>
                       {hasError ? ` Exceeds stock: ${maxQty} boxes` : `Stock: ${maxQty} boxes (Pack: ${it.packing || 1})`}
                     </Text>
                     <View style={styles.inlineRow}>

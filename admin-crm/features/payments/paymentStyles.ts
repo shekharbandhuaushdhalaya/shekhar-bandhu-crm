@@ -104,6 +104,23 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   primaryCaptionStrong: { ...Typography.caption, color: colors.primary, fontWeight: '600' },
   showMoreButton: { paddingTop: Spacing.md },
   statsRow: { flexDirection: 'row', gap: Spacing.md, paddingHorizontal: Spacing.lg, marginTop: Spacing.xs, marginBottom: Spacing.sm, flexWrap: 'wrap' },
-  tableSection: { flex: 1, marginHorizontal: Spacing.xxl, marginBottom: Spacing.lg }
+  tableSection: { flex: 1, marginHorizontal: Spacing.xxl, marginBottom: Spacing.lg },
+
+  sheetHeader: { paddingHorizontal: Spacing.xxl, paddingTop: Spacing.lg, paddingBottom: Spacing.sm, zIndex: 100 },
+  sheetAmount: { ...Typography.h3, fontWeight: '600' },
+  sheetAmountIn: { color: colors.success },
+  sheetAmountOut: { color: colors.danger },
+  gatewayOption: { padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.primary, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  gatewayOptionSelected: { borderColor: colors.primary, backgroundColor: withAlpha(colors.primary, 0.063) },
+  gatewayLabel: { ...Typography.bodySm, fontWeight: '500', color: colors.text.primary },
+  gatewayLabelSelected: { fontWeight: '700', color: colors.primary },
+
+  dropdownAnchor: { position: 'relative', zIndex: 1 },
+  dropdownAnchorRaised: { position: 'relative', zIndex: 1000 },
+  rowAmount: { ...Typography.bodySm, fontWeight: '600' },
+  rowAmountIn: { color: colors.success },
+  rowAmountOut: { color: colors.danger },
+  reviewCaption: { ...Typography.caption, color: colors.text.muted },
+  reviewCaptionException: { color: colors.warning },
 });
 

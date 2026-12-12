@@ -46,7 +46,7 @@ export default function MRPPlanTab({
     <View style={styles.screenStack}>
       {/* Header Banner */}
       <View style={[styles.card, { backgroundColor: colors.bg.card, borderColor: colors.border }]}>
-        <View style={{ flexDirection: isDesktop ? 'row' : 'column', justifyContent: 'space-between', alignItems: isDesktop ? 'center' : 'flex-start', gap: Spacing.md }}>
+        <View style={[styles.headerRow, isDesktop && styles.headerRowDesktop]}>
           <View style={styles.headerTitleRow}>
             <View style={[styles.iconBadge, { backgroundColor: withAlpha(colors.primary, 0.094) }]}>
               <Ionicons name="cart-outline" size={24} color={colors.primary} />
@@ -59,7 +59,7 @@ export default function MRPPlanTab({
             </View>
           </View>
 
-          <View style={{ flexDirection: 'row', gap: Spacing.md, alignSelf: isDesktop ? 'auto' : 'stretch' }}>
+          <View style={[styles.actionsRow, isDesktop && styles.actionsRowDesktop]}>
             <TouchableOpacity
               style={[styles.btnOutline, { borderColor: colors.primary }]}
               onPress={onRefresh}
@@ -88,7 +88,7 @@ export default function MRPPlanTab({
       </View>
 
       {/* Metric Cards */}
-      <View style={{ flexDirection: isDesktop ? 'row' : 'column', gap: Spacing.md }}>
+      <View style={[styles.cards, isDesktop && styles.cardsDesktop]}>
         <View style={[styles.metricCard, { flex: 1, backgroundColor: colors.bg.card, borderColor: colors.border }]}>
           <Text style={[styles.metricLabel, { color: colors.text.muted }]}>Items Needing Reorder</Text>
           <Text style={[styles.metricValue, { color: colors.primary }]}>{totalItemsNeedingPurchase}</Text>
@@ -162,7 +162,7 @@ export default function MRPPlanTab({
 
                       {/* Current Available Stock */}
                       <View style={styles.colNarrowRight}>
-                        <Text style={{ ...Typography.bodySm, fontWeight: '600', color: item.currentAvailableStock > 0 ? colors.text.primary : colors.danger }}>
+                        <Text style={[styles.stockValue, item.currentAvailableStock <= 0 && styles.stockValueLow]}>
                           {formatNumber(item.currentAvailableStock, { minDecimals: 2, maxDecimals: 2 })} {item.unit}
                         </Text>
                       </View>

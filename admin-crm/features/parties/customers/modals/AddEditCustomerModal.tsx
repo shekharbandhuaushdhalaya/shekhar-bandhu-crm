@@ -4,7 +4,7 @@ import { AppText as Text } from '../../../../components/AppText';
 import React, { useEffect, useState } from 'react';
 import { View, ScrollView, Platform, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, Typography, withAlpha } from '../../../../constants/theme';
+import { Spacing, Typography, withAlpha } from '../../../../constants/theme';
 import { api, Customer } from '../../../../utils/api';
 import { useAuth } from '../../../../utils/auth';
 import { useTheme, useStyles } from '../../../../utils/themeContext';
@@ -358,8 +358,8 @@ export default function AddEditCustomerModal({
                   ['retailer', 'Retailer'], ['pharmacy', 'Pharmacy'], ['hospital', 'Hospital'],
                   ['clinic', 'Clinic'], ['institution', 'Institution'], ['other', 'Other']
                 ] as const).map(([value, label]) => (
-                  <TouchableOpacity key={value} onPress={() => setPartySubType(value)} style={{ paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: partySubType === value ? colors.primary : colors.border, backgroundColor: partySubType === value ? withAlpha(colors.primary, 0.078) : colors.bg.card }}>
-                    <Text style={{ ...Typography.caption, color: partySubType === value ? colors.primary : colors.text.secondary }}>{label}</Text>
+                  <TouchableOpacity key={value} onPress={() => setPartySubType(value)} style={[styles.typeChip, partySubType === value && styles.typeChipActive]}>
+                    <Text style={[styles.typeChipLabel, partySubType === value && styles.typeChipLabelActive]}>{label}</Text>
                   </TouchableOpacity>
                 ))}
               </View>
@@ -491,7 +491,7 @@ export default function AddEditCustomerModal({
               ]) : (
                 <>
                   <TouchableOpacity style={styles.fillHeight100Center} onPress={() => setShowTermsDropdown(!showTermsDropdown)}>
-                    <Text style={{ ...Typography.body, color: selectedDropdownTerm ? colors.text.primary : colors.text.muted }}>
+                    <Text style={[styles.dropdownValue, selectedDropdownTerm && styles.dropdownValueFilled]}>
                       {selectedDropdownTerm === 'Custom' ? 'Custom...' : (selectedDropdownTerm || 'Select Terms...')}
                     </Text>
                   </TouchableOpacity>

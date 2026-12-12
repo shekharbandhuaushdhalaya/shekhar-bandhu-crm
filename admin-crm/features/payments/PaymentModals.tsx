@@ -1,11 +1,11 @@
-import React, { useEffect, useState, useRef, useCallback } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { AppModal } from '../../components/AppModal';
 import { AppText as Text } from '../../components/AppText';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { FormField } from '../../components/FormField';
 import { Ionicons } from '@expo/vector-icons';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
-import { Spacing, Radius, Typography, withAlpha } from '../../constants/theme';
+import { Spacing, Typography } from '../../constants/theme';
 import { View, ScrollView, Platform } from 'react-native';
 import { api, Payment } from '../../utils/api';
 import { formatDate, formatNumber, formatMoneyAuto } from '../../utils/format';
@@ -43,12 +43,11 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
   const [partyName, setPartyName] = useState('');
   const [showPartyDropdown, setShowPartyDropdown] = useState(false);
   const partyInputRef = useRef<any>(null);
-  const [dropdownLayout, setDropdownLayout] = useState<{ x: number; y: number; width: number } | null>(null);
+  const [, setDropdownLayout] = useState<{ x: number; y: number; width: number } | null>(null);
   const [amount, setAmount] = useState('');
   const [date, setDate] = useState(getLocalDateString());
   const [mode, setMode] = useState<'regular' | 'cash'>('regular');
   const [method, setMethod] = useState<'Cash' | 'Bank Transfer' | 'Cheque' | 'UPI'>('Cash');
-  const [showMethodDropdown, setShowMethodDropdown] = useState(false);
   const [referenceNo, setReferenceNo] = useState('');
   const [notes, setNotes] = useState('');
 
@@ -108,14 +107,6 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
     setDropdownLayout(null);
   };
 
-  const measureInput = useCallback(() => {
-    if (partyInputRef.current && !fixedPartyId) {
-      partyInputRef.current.measureInWindow((x: number, y: number, width: number, height: number) => {
-        setDropdownLayout({ x, y: y + height + 4, width });
-      });
-    }
-  }, [fixedPartyId]);
-
   const handleSave = async () => {
     if (!partyId || !amount || isNaN(Number(amount)) || Number(amount) <= 0) {
       showToast('Please select a party and enter a valid amount.', 'error');
@@ -163,7 +154,7 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
       ]}
     >
       {/* Party Selection — outside ScrollView so dropdown can render below without being clipped by ScrollView */}
-      <View style={{ paddingHorizontal: Spacing.xxl, paddingTop: Spacing.lg, paddingBottom: Spacing.sm, zIndex: 100 } as any}>
+      <View style={styles.sheetHeader}>
         <Text style={styles.label}>{partyType} *</Text>
         {/* Inner wrapper is the positioning anchor — dropdown left:0/right:0 matches input width */}
         <View style={styles.fieldShell}>
@@ -341,7 +332,6 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
 }
 
 export function PaymentDetailModal({ visible, payment, onClose }: { visible: boolean, payment: Payment | null, onClose: () => void }) {
-  const { colors } = useTheme();
   const styles = useStyles(createStyles);
 
   if (!payment) return null;
@@ -366,7 +356,7 @@ export function PaymentDetailModal({ visible, payment, onClose }: { visible: boo
               </View>
               <View style={styles.alignEnd}>
                 <Text style={styles.detailLabel}>Amount</Text>
-                <Text style={{ ...Typography.h3, fontWeight: '600', color: payment.type === 'receive' ? colors.success : colors.danger }}>
+                <Text style={[styles.sheetAmount, payment.type === 'receive' ? styles.sheetAmountIn : styles.sheetAmountOut]}>
                   {payment.type === 'receive' ? '+ ' : '- '}₹{formatNumber(payment.amount, { minDecimals: 2 })}
                 </Text>
               </View>
@@ -404,7 +394,7 @@ export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boo
   const [feeAmount, setFeeAmount] = useState('');
   const [referenceNo, setReferenceNo] = useState('');
   const [date, setDate] = useState(new Date().toISOString().substring(0, 10));
-  const [notes, setNotes] = useState('');
+  const [notes] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   const gatewayAccount = GATEWAY_CLEARING_ACCOUNTS.find(g => g._id === selectedGateway) || GATEWAY_CLEARING_ACCOUNTS[0];
@@ -476,19 +466,10 @@ export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boo
           {GATEWAY_CLEARING_ACCOUNTS.map(g => (
             <TouchableOpacity
               key={g._id}
-              style={{
-                padding: Spacing.md,
-                borderRadius: Radius.md,
-                borderWidth: 1,
-                borderColor: selectedGateway === g._id ? colors.primary : colors.border,
-                backgroundColor: selectedGateway === g._id ? withAlpha(colors.primary, 0.063) : colors.bg.primary,
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'space-between'
-              }}
+              style={[styles.gatewayOption, selectedGateway === g._id && styles.gatewayOptionSelected]}
               onPress={() => setSelectedGateway(g._id)}
             >
-              <Text style={{ ...Typography.bodySm, fontWeight: selectedGateway === g._id ? '700' : '500', color: selectedGateway === g._id ? colors.primary : colors.text.primary }}>
+              <Text style={[styles.gatewayLabel, selectedGateway === g._id && styles.gatewayLabelSelected]}>
                 {g.name}
               </Text>
               {selectedGateway === g._id && <Ionicons name="checkmark-circle" size={16} color={colors.primary} />}

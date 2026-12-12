@@ -7,7 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { ListToolbar } from '../../components/ListToolbar';
 import { PLATFORM_LABELS } from '../../features/campaigns/campaignHelpers';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
-import { Spacing, Radius, Typography, withAlpha } from '../../constants/theme';
+import { Spacing, withAlpha } from '../../constants/theme';
 import { View, ScrollView, ActivityIndicator, RefreshControl, Pressable, Platform, Switch, Image } from 'react-native';
 import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from '../../components/WorkspacePrimitives';
 import { useStyles } from '../../utils/themeContext';
@@ -148,7 +148,7 @@ export default function CampaignsScreen() {
                         borderBottomColor: withAlpha(colors.border, 0.251),
                       })}
                     >
-                      <Text style={{ ...Typography.caption, fontWeight: statusFilter === item.val ? '700' : '600', color: statusFilter === item.val ? colors.primary : colors.text.secondary }}>
+                      <Text style={[styles.filterLabel, statusFilter === item.val && styles.filterLabelActive]}>
                         {item.label}
                       </Text>
                     </Pressable>
@@ -270,7 +270,7 @@ export default function CampaignsScreen() {
                   return (
                     <View key={p} style={[styles.feedPlatformBadge, { backgroundColor: withAlpha(details.color, 0.082) }]}>
                       <Ionicons name={details.icon} size={12} color={details.color} />
-                      <Text style={{ ...Typography.eyebrow, color: details.color }}>{details.name}</Text>
+                      <Text style={[styles.platformEyebrow, { color: details.color }]}>{details.name}</Text>
                     </View>
                   );
                 })}
@@ -473,7 +473,7 @@ export default function CampaignsScreen() {
                 </Text>
                 {campaignSocialImage ? (
                   imageLoadError ? (
-                    <View style={{ padding: Spacing.md, backgroundColor: PLATFORM_PREVIEW.facebook.canvas, borderRadius: Radius.xs, alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.sm, gap: Spacing.xs }}>
+                    <View style={[styles.previewCanvas, { backgroundColor: PLATFORM_PREVIEW.facebook.canvas }]}>
                       <Ionicons name="warning-outline" size={20} color={colors.warning} />
                       <Text style={styles.centeredCaption}>Not a direct image URL</Text>
                     </View>
@@ -483,7 +483,7 @@ export default function CampaignsScreen() {
                 ) : null}
                 <View style={styles.mockStatsRow}>
                   <View style={styles.inlineRow}>
-                    <View style={{ backgroundColor: SOCIAL_PLATFORMS.facebook.color, borderRadius: Radius.sm, width: 16, height: 16, alignItems: 'center', justifyContent: 'center' }}>
+                    <View style={[styles.platformDot, { backgroundColor: SOCIAL_PLATFORMS.facebook.color }]}>
                       <Ionicons name="thumbs-up" size={10} color={colors.onPrimary} />
                     </View>
                     <Text style={styles.mockStatsText}>1</Text>

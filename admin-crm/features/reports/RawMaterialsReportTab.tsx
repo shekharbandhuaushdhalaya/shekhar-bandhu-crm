@@ -340,7 +340,7 @@ export default function RawMaterialsReportTab({
                                       {formatDate(expDate, 'dayShortYear')}
                                     </Text>
                                     {daysLeft !== null && isNearExpiry && (
-                                      <Text style={{ ...Typography.eyebrow, color: isCritical ? colors.danger : colors.warning }}>
+                                      <Text style={[styles.criticalEyebrow, isCritical ? styles.criticalEyebrowHigh : styles.criticalEyebrowLow]}>
                                         {daysLeft <= 0 ? 'EXPIRED' : `${daysLeft}d left`}
                                       </Text>
                                     )}

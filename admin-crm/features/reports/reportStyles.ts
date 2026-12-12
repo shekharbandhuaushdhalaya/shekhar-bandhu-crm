@@ -412,5 +412,15 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   width56: { width: 56 },
   flex2: { flex: 2 },
   rowCenterGapTightMarginTopXxs: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginTop: Spacing.xs },
-  height38BorderColorPrimary: { height: 38, borderColor: colors.primary }
+  height38BorderColorPrimary: { height: 38, borderColor: colors.primary },
+
+  dropdownAnchor: { position: 'relative', zIndex: 1 },
+  dropdownAnchorTop: { position: 'relative', zIndex: 2000 },
+  barFill: { height: '100%', borderRadius: Radius.xs },
+  filterPanel: { width: '100%', minWidth: 190 },
+  filterPanelDesktop: { width: 260 },
+
+  criticalEyebrow: { ...Typography.eyebrow },
+  criticalEyebrowHigh: { color: colors.danger },
+  criticalEyebrowLow: { color: colors.warning },
 });

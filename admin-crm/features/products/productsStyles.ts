@@ -198,4 +198,12 @@ borderColor: withAlpha(colors.primary, 0.251)
   },
   bomToggleText: { ...Typography.caption },
   ingredientNameCell: { flex: 2, minWidth: 180 },
+
+  tabLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
+  tabLabelActive: { color: colors.primary },
+
+  footerPrimary: { flex: 1, minHeight: 44, justifyContent: 'center', paddingVertical: Spacing.md, borderRadius: Radius.sm, backgroundColor: colors.primary, alignItems: 'center' },
+  footerPrimaryBusy: { opacity: 0.7 },
+  variantStock: { ...Typography.bodySm, flex: 1, color: colors.text.primary, fontWeight: 'normal' },
+  variantStockLow: { color: colors.danger, fontWeight: '700' },
 });

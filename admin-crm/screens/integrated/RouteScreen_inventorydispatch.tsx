@@ -437,7 +437,7 @@ export default function InventoryDispatchScreen() {
                 <TouchableOpacity
                   key={challan._id}
                   onPress={() => setSelectedChallan(challan)}
-                  style={{ paddingVertical: Spacing.md, paddingHorizontal: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: selectedChallan?._id === challan._id ? withAlpha(colors.primary, 0.071) : 'transparent' }}
+                  style={[styles.challanRow, selectedChallan?._id === challan._id && styles.challanRowSelected]}
                 >
                   <Text style={styles.bodyStrongText}>{challan.challanNo}</Text>
                   <Text style={styles.mutedCaption}>{challan.partyName}</Text>
@@ -452,7 +452,7 @@ export default function InventoryDispatchScreen() {
           </View>
           {challanLoading ? <Text style={styles.challanFooterNote}>Loading Challans…</Text> : null}
           {challanHasMore ? (
-            <TouchableOpacity disabled={challanLoading} onPress={() => loadEligibleChallans(false)} style={{ alignSelf: 'flex-start', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.md, marginBottom: Spacing.md, borderRadius: Radius.sm, backgroundColor: colors.bg.secondary, opacity: challanLoading ? 0.5 : 1 }}>
+            <TouchableOpacity disabled={challanLoading} onPress={() => loadEligibleChallans(false)} style={[styles.reloadButton, challanLoading && styles.reloadButtonBusy]}>
               <Text style={styles.primaryStrongText}>Load more Challans</Text>
             </TouchableOpacity>
           ) : null}
@@ -595,4 +595,9 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   challanFooterNote: { ...Typography.caption, color: colors.text.secondary, paddingBottom: Spacing.sm },
   modalFooter: { flexDirection: 'row', gap: Spacing.md },
   notesInput: { height: 60, textAlignVertical: 'top' },
+
+  challanRow: { paddingVertical: Spacing.md, paddingHorizontal: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
+  challanRowSelected: { backgroundColor: withAlpha(colors.primary, 0.071) },
+  reloadButton: { alignSelf: 'flex-start', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.md, marginBottom: Spacing.md, borderRadius: Radius.sm, backgroundColor: colors.bg.secondary },
+  reloadButtonBusy: { opacity: 0.5 },
 });

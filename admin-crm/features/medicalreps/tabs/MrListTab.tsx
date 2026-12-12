@@ -3,7 +3,7 @@ import { View, ScrollView, RefreshControl, FlatList } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
-import { Spacing, Typography, withAlpha } from '../../../constants/theme';
+import { Spacing, withAlpha } from '../../../constants/theme';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../medicalRepStyles';
 import { AppModal } from '../../../components/AppModal';
@@ -108,7 +108,7 @@ editMr, handleDeleteMr, handleLoadMoreMrs, handleOpenNewMrModal, handleSaveMr, h
                   </View>
                   <View style={styles.rowCenterGapTightMarginTopXxs}>
                     <View style={[styles.statusDot, { backgroundColor: m.isActive ? colors.success : colors.danger }]} />
-                    <Text style={{ ...Typography.caption, color: m.isActive ? colors.success : colors.danger }}>
+                    <Text style={[styles.statusCaption, m.isActive ? styles.statusActive : styles.statusInactive]}>
                       {m.isActive ? 'Active' : 'Inactive'}
                     </Text>
                   </View>

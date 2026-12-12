@@ -141,7 +141,7 @@ export default function AddStockModal({ visible, initialProductId, onClose, onSa
         <View style={[styles.formGroup, { zIndex: 1010 }]}>
           <Text style={styles.formLabel}>Destination Warehouse *</Text>
           <TouchableOpacity style={styles.customSelectTrigger} onPress={() => { setShowWarehouseDropdown(!showWarehouseDropdown); setShowProductDropdown(false); setShowVendorDropdown(false); }}>
-            <Text style={{ color: selectedWarehouseObj ? colors.text.primary : colors.text.muted }}>
+            <Text style={[styles.warehouseValue, selectedWarehouseObj && styles.warehouseValueFilled]}>
               {selectedWarehouseObj ? selectedWarehouseObj.name : 'Select Warehouse'}
             </Text>
             <Ionicons name={showWarehouseDropdown ? 'chevron-up' : 'chevron-down'} size={16} color={colors.text.muted} />

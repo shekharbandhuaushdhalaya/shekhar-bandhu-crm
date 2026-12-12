@@ -530,7 +530,7 @@ export function useReportsWorkspace() {
   ];
 
   const renderReportSelector = () => (
-    <View style={{ width: isDesktop ? 260 : '100%', minWidth: 190 }}>
+    <View style={[styles.filterPanel, isDesktop && styles.filterPanelDesktop]}>
       <ResponsiveSelect
         options={[
           { label: 'Monthly Accounting Register', value: 'accounting' },

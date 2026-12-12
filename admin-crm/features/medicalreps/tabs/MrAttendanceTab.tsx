@@ -3,7 +3,7 @@ import { View, ScrollView, RefreshControl, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
-import { Spacing, Radius, Typography, withAlpha } from '../../../constants/theme';
+import { Spacing } from '../../../constants/theme';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../medicalRepStyles';
 import { AppModal } from '../../../components/AppModal';
@@ -227,10 +227,10 @@ activityErrors, activityLoadingMore, attendanceLogs, checkInForm, checkInModal, 
         ]}
       >
           {/* Auto GPS Status Badge */}
-          <View style={{ backgroundColor: (checkInForm.latitude && checkInForm.longitude) ? withAlpha(colors.success, 0.082) : withAlpha(colors.primary, 0.082), padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: (checkInForm.latitude && checkInForm.longitude) ? withAlpha(colors.success, 0.188) : withAlpha(colors.primary, 0.188), marginBottom: Spacing.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <View style={[styles.gpsBanner, (checkInForm.latitude && checkInForm.longitude) ? styles.gpsBannerReady : styles.gpsBannerPending]}>
             <View style={styles.metaRow2}>
               <Ionicons name="location" size={16} color={(checkInForm.latitude && checkInForm.longitude) ? colors.success : colors.primary} />
-              <Text style={{ ...Typography.caption, color: (checkInForm.latitude && checkInForm.longitude) ? colors.success : colors.primary }}>
+              <Text style={[styles.gpsCaption, (checkInForm.latitude && checkInForm.longitude) ? styles.gpsCaptionReady : styles.gpsCaptionPending]}>
                 {(checkInForm.latitude && checkInForm.longitude)
                   ? `GPS acquired: ${formatCoordinate(checkInForm.latitude)}, ${formatCoordinate(checkInForm.longitude)}`
                   : 'Acquiring device GPS location...'}
@@ -270,10 +270,10 @@ activityErrors, activityLoadingMore, attendanceLogs, checkInForm, checkInModal, 
         ]}
       >
           {/* Auto GPS Status Badge */}
-          <View style={{ backgroundColor: (checkOutForm.latitude && checkOutForm.longitude) ? withAlpha(colors.success, 0.082) : withAlpha(colors.warning, 0.082), padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: (checkOutForm.latitude && checkOutForm.longitude) ? withAlpha(colors.success, 0.188) : withAlpha(colors.warning, 0.188), marginBottom: Spacing.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <View style={[styles.gpsBanner, (checkOutForm.latitude && checkOutForm.longitude) ? styles.gpsBannerReady : styles.gpsBannerPendingWarning]}>
             <View style={styles.metaRow2}>
               <Ionicons name="location" size={16} color={(checkOutForm.latitude && checkOutForm.longitude) ? colors.success : colors.warning} />
-              <Text style={{ ...Typography.caption, color: (checkOutForm.latitude && checkOutForm.longitude) ? colors.success : colors.warning }}>
+              <Text style={[styles.gpsCaption, (checkOutForm.latitude && checkOutForm.longitude) ? styles.gpsCaptionReady : styles.gpsCaptionPendingWarning]}>
                 {(checkOutForm.latitude && checkOutForm.longitude)
                   ? `GPS acquired: ${formatCoordinate(checkOutForm.latitude)}, ${formatCoordinate(checkOutForm.longitude)}`
                   : 'Acquiring device GPS location...'}

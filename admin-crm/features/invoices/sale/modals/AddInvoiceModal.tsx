@@ -197,7 +197,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
               ]) : (
                 <>
                   <TouchableOpacity style={styles.dropdownTrigger} onPress={() => setShowTermsDropdown(!showTermsDropdown)}>
-                    <Text style={{ ...Typography.body, color: paymentTermsDays ? colors.text.primary : colors.text.muted }}>
+                    <Text style={[styles.hintText, paymentTermsDays && styles.hintTextFilled]}>
                       {paymentTermsDays ? (paymentTermsDays === '0' ? 'Due on Receipt' : `${paymentTermsDays} Days`) : 'Select Terms...'}
                     </Text>
                   </TouchableOpacity>
@@ -448,7 +448,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
         return (
           <View key={idx} style={[styles.itemCardForm, { zIndex: isDropdownOpen ? 1000 : 100 - idx, position: 'relative' }]}>
             {/* Row Header/Top line: Product Selection */}
-            <View style={{ position: 'relative', zIndex: isDropdownOpen ? 10 : 1 }}>
+            <View style={[styles.dropdownAnchor, isDropdownOpen && styles.dropdownAnchorInline]}>
               <Text style={styles.itemSublabel}>Select Product (From Warehouse Stock) *</Text>
               <View style={styles.formInput}>
                 <Ionicons name="cube-outline" size={14} color={colors.text.muted} />
@@ -596,7 +596,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
             {it.productId ? (
               <View style={styles.stockInfoBlock}>
                 <View style={styles.stockRow}>
-                  <Text style={{ ...Typography.eyebrow, color: hasError ? colors.danger : colors.text.muted, fontWeight: '600' }}>
+                  <Text style={[styles.fieldEyebrow, hasError && styles.fieldEyebrowError]}>
                     {hasError ? ` Exceeds stock: ${maxQty} boxes` : `Stock: ${maxQty} boxes (Pack: ${it.packing || 1})`}
                   </Text>
                   <View style={styles.metaInputRow}>

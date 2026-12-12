@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import { Spacing, LightColors } from '../../constants/theme';
 
 export const createPackSerialisationStyles = (colors: typeof LightColors) =>
@@ -26,5 +26,11 @@ export const createPackSerialisationStyles = (colors: typeof LightColors) =>
     smallMutedText: { color: colors.text.secondary, fontSize: 12 },
     tinyMutedText: { color: colors.text.secondary, fontSize: 11 },
     revokeButton: { marginTop: Spacing.sm },
-    pager: { flexDirection: 'row', justifyContent: 'space-between', marginVertical: Spacing.lg }
+    pager: { flexDirection: 'row', justifyContent: 'space-between', marginVertical: Spacing.lg },
+
+  cardWidth: { width: Platform.OS === 'web' ? '31%' : '47%' },
+  cardCentered: { alignItems: 'center' },
+  cardStatus: { fontWeight: '600', marginTop: Spacing.xs },
+  cardStatusActive: { color: colors.success },
+  cardStatusInactive: { color: colors.danger },
 });
