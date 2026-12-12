@@ -69,8 +69,7 @@ router.get('/', authorize('mr:view'), async (req, res) => {
       return res.status(400).json({ error: 'active must be true or false', code: 'INVALID_MR_ACTIVE_FILTER' });
     }
     const hasPagination = req.query.page !== undefined || req.query.limit !== undefined;
-    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
-    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 25));
+    const pagination = parsePagination(req.query, { defaultLimit: 1000, maxLimit: 1000 });
     const filter = {};
     if (active === 'true') filter.isActive = true;
     if (active === 'false') filter.isActive = false;
@@ -82,17 +81,30 @@ router.get('/', authorize('mr:view'), async (req, res) => {
         { territory: { $regex: escapeRegex(search), $options: 'i' } },
       ];
     }
-    const query = MedicalRepresentative.find(filter)
-      .populate('reportingTo', 'name email')
-      .sort({ createdAt: -1 });
-    if (!hasPagination) return res.json(await query.lean());
-
     const [items, total] = await Promise.all([
-      query.skip((page - 1) * limit).limit(limit).lean(),
+      MedicalRepresentative.find(filter)
+        .populate('reportingTo', 'name email')
+        .sort({ createdAt: -1, _id: -1 })
+        .skip(pagination.skip)
+        .limit(pagination.limit)
+        .lean(),
       MedicalRepresentative.countDocuments(filter),
     ]);
-    res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
+    res.set('X-Total-Count', String(total));
+    if (!hasPagination && total > pagination.limit) {
+      res.set('X-Results-Truncated', 'true');
+      console.warn(JSON.stringify({
+        level: 'warn', event: 'mr_master_list_ceiling_reached',
+        requestId: req.requestId, path: req.path, total, limit: pagination.limit
+      }));
+    }
+    res.json(hasPagination
+      ? { items, total, page: pagination.page, limit: pagination.limit, totalPages: Math.ceil(total / pagination.limit) }
+      : items);
   } catch (err) {
+    if (err?.code === 'INVALID_PAGINATION') {
+      return res.status(400).json({ error: err.message, code: err.code });
+    }
     sendInternalError(err, req, res);
   }
 });
