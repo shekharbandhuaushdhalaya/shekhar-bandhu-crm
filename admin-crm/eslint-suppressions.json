@@ -774,11 +774,6 @@
       "count": 2
     }
   },
-  "screens/CampaignsScreen.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 4
-    }
-  },
   "screens/ComplianceScreen.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 12

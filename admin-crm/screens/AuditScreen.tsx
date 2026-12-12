@@ -3,7 +3,8 @@ import { DataTable, Column } from '../components/DataTable';
 import { useLocalSearchParams } from 'expo-router';
 import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
 import { ListToolbar } from '../components/ListToolbar';
-import { StatusPill, WorkspaceLoading, EmptyState } from '../components/WorkspacePrimitives';
+import { StatusPill, EmptyState } from '../components/WorkspacePrimitives';
+import { TableSkeleton } from '../components/TableSkeleton';
 import { AppTextInput as TextInput } from '../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../components/PressableOpacity';
 import { AppText as Text } from '../components/AppText';
@@ -272,7 +273,7 @@ export default function AuditLogsScreen() {
       {loadError ? <View style={styles.paddingMd}><Text accessibilityRole="alert" style={styles.colorDanger}>{loadError}</Text><TouchableOpacity onPress={() => fetchLogs(page, activeSearch)}><Text style={styles.colorPrimaryFontWeight600MarginTopTight}>Retry</Text></TouchableOpacity></View> : null}
       {loading && !refreshing ? (
         <View style={styles.loadingContainer}>
-          <WorkspaceLoading title="Loading audit records…" message="Fetching the latest activity log." />
+          <TableSkeleton rows={8} columns={5} />
         </View>
       ) : (
         <ScrollView

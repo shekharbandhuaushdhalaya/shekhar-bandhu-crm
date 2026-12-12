@@ -106,7 +106,6 @@
   "features/reports/RawMaterialsReportTab.tsx": 3,
   "features/reports/useReportsWorkspace.tsx": 5,
   "screens/AuditScreen.tsx": 3,
-  "screens/CampaignsScreen.tsx": 2,
   "screens/ComplianceScreen.tsx": 7,
   "screens/CreditNotesScreen.tsx": 4,
   "screens/DoctorsScreen.tsx": 3,

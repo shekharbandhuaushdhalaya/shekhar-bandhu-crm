@@ -81,7 +81,7 @@
     "features/quotations/modals/AddQuotationModal.tsx": 2,
     "features/reports/RawMaterialsReportTab.tsx": 1,
     "features/reports/useReportsWorkspace.tsx": 1,
-    "screens/CampaignsScreen.tsx": 9,
+    "screens/CampaignsScreen.tsx": 4,
     "screens/InventoryDispatchScreen.tsx": 2,
     "screens/ManufacturingScreen.tsx": 6,
     "screens/PaymentsScreen.tsx": 3,
