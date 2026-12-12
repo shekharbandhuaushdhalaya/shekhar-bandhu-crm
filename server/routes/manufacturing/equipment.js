@@ -7,6 +7,7 @@ const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const { hasCurrentVerifiedCalibration } = require('../../services/equipmentCalibrationEvidence');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { respondWithError } = require('../../utils/httpErrors');
 
 const numeric = z.union([z.number(), z.string()]);
 const equipmentSchemas = {
@@ -87,7 +88,7 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.equipmentSc
     const item = await Equipment.create({ ...req.body, status: 'calibration_due', calibrationDueDate: null, calibrationLogs: [] });
     if (req.io) req.io.emit('equipment_updated', { type: 'created', id: item._id });
     res.status(201).json(item);
-  } catch (err) { res.status(400).json({ error: err.message }); }
+  } catch (err) { respondWithError(res, err, req, { message: 'Unable to complete the equipment request' }); }
 });
 
 router.put('/:id', authorize('manufacturing:edit'), idempotency, validate(equipmentSchemas.update), async (req, res) => {
@@ -101,7 +102,7 @@ router.put('/:id', authorize('manufacturing:edit'), idempotency, validate(equipm
     await item.save();
     if (req.io) req.io.emit('equipment_updated', { type: 'updated', id: item._id });
     res.json(item);
-  } catch (err) { res.status(400).json({ error: err.message }); }
+  } catch (err) { respondWithError(res, err, req, { message: 'Unable to complete the equipment request' }); }
 });
 
 // Record calibration evidence; equipment remains unavailable pending independent verification.
@@ -135,7 +136,7 @@ router.post('/:id/calibrate', authorize('manufacturing:edit'), idempotency, vali
     res.status(201).json(item);
   } catch (err) {
     if (err && err.name === 'VersionError') return res.status(409).json({ error: 'Equipment changed during calibration submission; reload and retry', code: 'EQUIPMENT_CONCURRENT_UPDATE' });
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the equipment request' });
   }
 });
 
@@ -174,7 +175,7 @@ router.patch('/:id/calibrations/:index/verify', authorize('manufacturing:edit'),
     res.json(item);
   } catch (err) {
     if (err && err.name === 'VersionError') return res.status(409).json({ error: 'Equipment changed during calibration review; reload and retry', code: 'EQUIPMENT_CONCURRENT_UPDATE' });
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the equipment request' });
   }
 });
 
@@ -194,7 +195,7 @@ router.post('/:id/maintenance', authorize('manufacturing:edit'), idempotency, va
     await item.save();
     if (req.io) req.io.emit('equipment_updated', { type: 'maintained', id: item._id });
     res.json(item);
-  } catch (err) { res.status(400).json({ error: err.message }); }
+  } catch (err) { respondWithError(res, err, req, { message: 'Unable to complete the equipment request' }); }
 });
 
 
@@ -232,7 +233,7 @@ router.patch('/:id/maintenance/:index/complete', authorize('manufacturing:edit')
     res.json(item);
   } catch (err) {
     if (err && err.name === 'VersionError') return res.status(409).json({ error: 'Equipment changed during maintenance review; reload and retry', code: 'EQUIPMENT_CONCURRENT_UPDATE' });
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the equipment request' });
   }
 });
 

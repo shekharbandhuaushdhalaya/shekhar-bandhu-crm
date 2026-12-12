@@ -93,6 +93,8 @@ const { loadRawMaterialEntriesById, loadBmrTraceabilityReadData } = require('../
 const { loadEquipmentCalibrationById } = require('../../services/batchReleaseReadService');
 const { loadRawMaterialEntryDocumentsById } = require('../../services/batchCancellationReadService');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const logger = require('../../utils/logger');
+const { BusinessError, respondWithError } = require('../../utils/httpErrors');
 
 function getRetentionSampleIssues(batch, retentionSamples = [], now = new Date()) {
   const productId = batch.productId && batch.productId._id ? batch.productId._id : batch.productId;
@@ -541,7 +543,7 @@ router.get('/preview', authorize('manufacturing:view'), async (req, res) => {
         productSize: prod.size
       });
     } catch (error) {
-      return res.status(400).json({ error: error.message });
+      return respondWithError(res, error, req, { message: 'Unable to complete the production batch request' });
     }
 
     const projectedConsumption = [];
@@ -650,36 +652,36 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
       }
       const ManufacturingUnit = require('../../models/ManufacturingUnit');
       const mfgUnit = await ManufacturingUnit.findById(manufacturingUnitId).session(session);
-      if (!mfgUnit) throw new Error('Manufacturing unit not found');
+      if (!mfgUnit) throw new BusinessError('Manufacturing unit not found');
       const manufacturingWarehouse = await resolveManufacturingWarehouse(manufacturingUnitId, session);
 
       const existingBatch = await BatchProduction.findOne({ batchNo: batchNo.trim().toUpperCase() }).session(session);
       if (existingBatch) {
-        throw new Error(`Production batch number ${batchNo} already exists`);
+        throw new BusinessError(`Production batch number ${batchNo} already exists`);
       }
 
       const prod = await Product.findById(productId).session(session);
-      if (!prod) throw new Error('Finished product not found');
+      if (!prod) throw new BusinessError('Finished product not found');
 
       let linkedPlan = null;
       let linkedPlannedBatch = null;
-      if (productionPlanId && jobWorkMode === 'direct_purchase') throw new Error('A reserved production-plan batch cannot use direct-purchase job-work mode');
+      if (productionPlanId && jobWorkMode === 'direct_purchase') throw new BusinessError('A reserved production-plan batch cannot use direct-purchase job-work mode');
       if (productionPlanId) {
         linkedPlan = await ProductionPlan.findById(new mongoose.Types.ObjectId(productionPlanId)).session(session);
-        if (!linkedPlan) throw new Error('Production plan not found');
-        if (!['approved', 'in_production'].includes(linkedPlan.status)) throw new Error('Only an approved production plan can create its planned batches');
+        if (!linkedPlan) throw new BusinessError('Production plan not found');
+        if (!['approved', 'in_production'].includes(linkedPlan.status)) throw new BusinessError('Only an approved production plan can create its planned batches');
         linkedPlannedBatch = (linkedPlan.plannedBatches || [])[plannedBatchIndex];
-        if (!linkedPlannedBatch) throw new Error('plannedBatchIndex does not exist on this production plan');
+        if (!linkedPlannedBatch) throw new BusinessError('plannedBatchIndex does not exist on this production plan');
         if (String(linkedPlannedBatch.productId) !== String(productId) || Number(linkedPlannedBatch.plannedQty) !== valPlanned ||
           String(linkedPlan.manufacturingUnitId) !== String(manufacturingUnitId)) {
-          throw new Error('Batch product, quantity or manufacturing unit does not match the approved production plan');
+          throw new BusinessError('Batch product, quantity or manufacturing unit does not match the approved production plan');
         }
-        if (linkedPlan.batchIds?.length >= linkedPlan.plannedBatches.length) throw new Error('All planned batches have already been created');
-        if (!Number.isInteger(Number(plannedBatchIndex)) || Number(plannedBatchIndex) < 0 || Number(plannedBatchIndex) > 1000) throw new Error('Invalid planned batch index');
+        if (linkedPlan.batchIds?.length >= linkedPlan.plannedBatches.length) throw new BusinessError('All planned batches have already been created');
+        if (!Number.isInteger(Number(plannedBatchIndex)) || Number(plannedBatchIndex) < 0 || Number(plannedBatchIndex) > 1000) throw new BusinessError('Invalid planned batch index');
         const existingPlannedBatch = await BatchProduction.findOne({
           productionPlanId: { $eq: linkedPlan._id }, plannedBatchIndex: { $eq: Number(plannedBatchIndex) }
         }).session(session);
-        if (existingPlannedBatch) throw new Error('This planned batch has already been created');
+        if (existingPlannedBatch) throw new BusinessError('This planned batch has already been created');
       }
 
       // If multi-size yields specified, validate each product belongs to this product family
@@ -689,7 +691,7 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
         const foundIds = familyProducts.map(c => c._id.toString());
         for (const y of effectiveYields) {
           if (!foundIds.includes(y.productId.toString())) {
-            throw new Error(`Product ${y.productId} is not a valid size variant of ${prod.name}`);
+            throw new BusinessError(`Product ${y.productId} is not a valid size variant of ${prod.name}`);
           }
           // Copy size from product
           const match = familyProducts.find(c => c._id.toString() === y.productId.toString());
@@ -701,7 +703,7 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
       if (linkedPlan) {
         const snapshot = linkedPlannedBatch.bomSnapshot;
         if (!linkedPlannedBatch.bomId || !snapshot || !Array.isArray(snapshot.ingredients) || !snapshot.ingredients.length) {
-          throw new Error('The planned batch has no valid pinned recipe snapshot');
+          throw new BusinessError('The planned batch has no valid pinned recipe snapshot');
         }
         bom = {
           _id: linkedPlannedBatch.bomId,
@@ -718,14 +720,14 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
       } else {
         if (req.body.bomId) {
           bom = await BillOfMaterials.findById(new mongoose.Types.ObjectId(req.body.bomId)).session(session);
-          if (!bom) throw new Error('Selected recipe formulation was not found');
+          if (!bom) throw new BusinessError('Selected recipe formulation was not found');
         } else {
           bom = await BillOfMaterials.findOne({ productId, isDefault: true }).session(session);
           if (!bom) bom = await BillOfMaterials.findOne({ productId }).session(session);
         }
-        if (!bom) throw new Error(`No Bill of Materials configured for product: ${prod.name}`);
-        if (String(bom.productId) !== String(productId)) throw new Error('Selected recipe does not belong to the selected product');
-        if (bom.isActive === false) throw new Error(`The Bill of Materials recipe "${bom.recipeName}" for "${prod.name}" is currently inactive.`);
+        if (!bom) throw new BusinessError(`No Bill of Materials configured for product: ${prod.name}`);
+        if (String(bom.productId) !== String(productId)) throw new BusinessError('Selected recipe does not belong to the selected product');
+        if (bom.isActive === false) throw new BusinessError(`The Bill of Materials recipe "${bom.recipeName}" for "${prod.name}" is currently inactive.`);
       }
 
       const isDirectPurchase = jobWorkMode === 'direct_purchase';
@@ -760,7 +762,7 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
         });
       }
       if (!Number.isFinite(formulationOutput.scale) || formulationOutput.scale <= 0) {
-        throw new Error('The converted production output does not match the selected BOM formulation basis');
+        throw new BusinessError('The converted production output does not match the selected BOM formulation basis');
       }
       const defaultStages = [
         { name: 'Raw Material Verification & Weighing', targetDurationHours: 2 },
@@ -789,9 +791,9 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
       });
 
       for (const ing of (bom.ingredients || [])) {
-        if (!ing.rawMaterialId) throw new Error('Every BOM ingredient must reference a raw material');
+        if (!ing.rawMaterialId) throw new BusinessError('Every BOM ingredient must reference a raw material');
         const rm = reservationReadData.materialsById.get(String(ing.rawMaterialId).toLowerCase());
-        if (!rm) throw new Error('Raw material referenced by BOM was not found: ' + String(ing.rawMaterialId));
+        if (!rm) throw new BusinessError('Raw material referenced by BOM was not found: ' + String(ing.rawMaterialId));
 
         const isPackaging = linkedPlan
           ? (ing.itemType === 'packaging' || ing.isPrintedMaterial === true)
@@ -849,7 +851,7 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
               entry.qcStatus !== 'approved' || Number(entry.qty || 0) < reservation.qtyReserved ||
               Number(entry.reservedQty || 0) < reservation.qtyReserved ||
               (!entry.expiryDate || new Date(entry.expiryDate) <= new Date())) {
-              throw new Error('A plan-reserved stock lot is no longer eligible or has an inconsistent reserved balance; no batch was created');
+              throw new BusinessError('A plan-reserved stock lot is no longer eligible or has an inconsistent reserved balance; no batch was created');
             }
             ingredientsReserved.push(reservation);
           }
@@ -1014,7 +1016,7 @@ router.post('/:id/line-clearance', authorize('manufacturing:edit'), idempotency,
       message: 'Line-clearance checklist submitted. Production cannot start until an independent verifier signs it.'
     });
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the production batch request' });
   }
 });
 
@@ -1053,7 +1055,7 @@ router.patch('/:id/line-clearance/:clearanceId/verify', authorize('manufacturing
     if (req.io) req.io.emit('line_clearance_updated', record);
     res.json({ success: true, record, status: 'VERIFIED' });
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the production batch request' });
   }
 });
 
@@ -1127,7 +1129,7 @@ router.patch('/:id/approve-bmr', authorize('manufacturing:approveBmr'), idempote
     }
     res.json(batch);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the production batch request' });
   }
 });
 
@@ -2389,7 +2391,7 @@ router.patch('/:id/release', authorize('manufacturing:release'), idempotency, as
     try {
       await createBatchVerificationQr(batch);
     } catch (qrError) {
-      console.error('Batch QR issuance deferred until BMR retrieval:', qrError.message);
+      logger.error('Batch QR issuance deferred until BMR retrieval:', qrError.message);
     }
 
     if (req.io) {
@@ -2845,7 +2847,7 @@ router.get('/:id/bmr-report', authorize('manufacturing:view'), async (req, res) 
       batchVerificationQr = await createBatchVerificationQr(batch);
     } catch (qrError) {
       // QR rendering is a retryable label concern; it must never make the signed BMR unavailable.
-      console.error('Batch QR issuance deferred until the next BMR retrieval:', qrError.code || qrError.name || 'QR_ISSUANCE_FAILED');
+      logger.error('Batch QR issuance deferred until the next BMR retrieval:', qrError.code || qrError.name || 'QR_ISSUANCE_FAILED');
     }
 
     const RawMaterialEntry = require('../../models/RawMaterialEntry');
@@ -3712,7 +3714,7 @@ router.post('/:id/stages/:stageIndex/dual-esign', authorize('manufacturing:edit'
     } catch (auditError) {
       // The signature and its hash are already stored on the stage; surface the audit failure instead of hiding it.
       auditRecorded = false;
-      console.error('BMR e-signature audit record failed:', auditError);
+      logger.error('BMR e-signature audit record failed:', auditError);
     }
     res.json({ success: true, auditRecorded, stage: signedStage, message: role === 'chemist' ? 'Manufacturing Chemist signature recorded. QA signature is still required.' : `QA signature recorded. Stage '${signedStage.name}' is now dual-signed.` });
   } catch (e) { sendInternalError(e, req, res, { code: e.code || 'BMR_SIGNATURE_FAILED' }); }

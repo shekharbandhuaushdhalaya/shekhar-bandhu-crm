@@ -12,6 +12,7 @@ const { finalizeSaleInvoice, finalizePurchaseInvoice } = require('../../services
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { normalizeInvoicePagination } = require('../../utils/invoicePagination');
 const { applyInvoiceModeFilter } = require('../../utils/invoiceModeFilter');
+const { BusinessError, respondWithError } = require('../../utils/httpErrors');
 
 
 async function validateSaleInvoiceDate(dateToCheck) {
@@ -24,7 +25,7 @@ async function validateSaleInvoiceDate(dateToCheck) {
     const latestDate = new Date(latestFinalized.date);
     latestDate.setHours(0,0,0,0);
     if (d < latestDate) {
-      throw new Error(`Cannot use this date. A finalized sale invoice already exists for a later date (${latestDate.toLocaleDateString('en-IN')}).`);
+      throw new BusinessError(`Cannot use this date. A finalized sale invoice already exists for a later date (${latestDate.toLocaleDateString('en-IN')}).`);
     }
   }
 }
@@ -169,21 +170,24 @@ router.post('/purchases', authorize('invoice:create'), validate(schemas.invoiceS
     const SystemSettings = require('../../models/SystemSettings');
     const settings = await SystemSettings.findOne({ key: 'company_config' }) || {};
 
-    const invoiceNo = req.body.invoiceNo ? req.body.invoiceNo.trim() : await generateAtomicDocumentNumber('purchaseInvoiceNo', 'INV-PURCH-', 6);
-    const supplierName = req.body.supplierName ? req.body.supplierName.trim() : '';
+    const { sanitizeInvoiceDraftCreate } = require('../../utils/sanitizeInvoiceDraftUpdate');
+    const submitted = sanitizeInvoiceDraftCreate(req.body);
+
+    const invoiceNo = submitted.invoiceNo ? submitted.invoiceNo.trim() : await generateAtomicDocumentNumber('purchaseInvoiceNo', 'INV-PURCH-', 6);
+    const supplierName = submitted.supplierName ? submitted.supplierName.trim() : '';
     const existing = await Invoice.findOne({ type: 'purchase', invoiceNo, supplierName });
     if (existing) {
       return res.status(400).json({ error: `Purchase invoice number "${invoiceNo}" already exists for supplier "${supplierName || 'this supplier'}".` });
     }
 
-    let vendorId = req.body.vendorId || null;
+    let vendorId = submitted.vendorId || null;
     if (!vendorId && supplierName) {
       const matches = await Vendor.find({ $or: [{ name: supplierName }, { company: supplierName }] }).limit(2);
       if (matches.length === 1) vendorId = matches[0]._id;
     }
 
     const data = {
-      ...req.body,
+      ...submitted,
       vendorId,
       type: 'purchase',
       invoiceNo,
@@ -218,7 +222,7 @@ router.post('/purchases', authorize('invoice:create'), validate(schemas.invoiceS
       const dupField = err.keyValue ? (err.keyValue.invoiceNo || Object.values(err.keyValue)[0]) : '';
       return res.status(400).json({ error: `Purchase invoice number "${dupField}" already exists for this supplier.` });
     }
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the invoice request' });
   }
 });
 
@@ -278,7 +282,7 @@ router.put('/:id', authorize('invoice:edit'), validate(schemas.invoiceSchema.par
       req
     });
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the invoice request' });
   }
 });
 

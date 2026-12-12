@@ -1,6 +1,8 @@
 require('dotenv').config();
 const REQUIRED_ENV = ['MONGODB_URI', 'JWT_SECRET', 'ALLOWED_ORIGINS', 'PUBLIC_FIRM_ID'];
 
+const { findPartialIntegrations } = require('../src/integrationKeys');
+
 function validateEnvironment(env = process.env) {
   const failures = [];
   const isProduction = env.NODE_ENV === 'production';
@@ -56,6 +58,10 @@ function validateEnvironment(env = process.env) {
     if (String(env.ALLOW_MOCK_OTP || '').trim().toLowerCase() === 'true') {
       failures.push('ALLOW_MOCK_OTP must be false in production');
     }
+  }
+
+  for (const { name, missing } of findPartialIntegrations(env)) {
+    failures.push(`${name} is partially configured; missing ${missing.join(', ')}`);
   }
 
   return { isProduction, failures };

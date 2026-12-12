@@ -3,6 +3,7 @@ const DebitNote = require('../../models/DebitNote');
 const { authorize } = require('../../middleware/authorize');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const { parsePagination } = require('../../utils/pagination');
+const { respondWithError } = require('../../utils/httpErrors');
 
 const router = express.Router();
 
@@ -33,7 +34,10 @@ router.get('/', authorize('invoice:view'), async (req, res) => {
         pagination = parsePagination(req.query, { defaultLimit: 50, maxLimit: 500 });
       } catch (error) {
         if (error && error.code === 'INVALID_PAGINATION') {
-          return res.status(400).json({ error: error.message, code: error.code, field: error.field });
+          return respondWithError(res, error, req, {
+            message: 'Unable to complete the debit note request',
+            extra: error.field ? { field: error.field } : undefined,
+          });
         }
         throw error;
       }

@@ -20,6 +20,7 @@ const idempotency = require('../../middleware/requiredIdempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const { validate } = require('../../middleware/validate');
 const { z } = require('zod');
+const { respondWithError } = require('../../utils/httpErrors');
 
 // Shape-only schemas: the sales services own the business rules and their codes
 // (TENDERS_REQUIRED, RETURN_ITEMS_REQUIRED, ORDER_CREATE_FAILED, ...).
@@ -103,7 +104,7 @@ router.post('/orders', authorize('order:create'), idempotency, validate(flexSche
       createdByName: req.user?.name || req.user?.email || ''
     });
     res.status(201).json(result);
-  } catch (error) { res.status(error.status || 400).json({ error: error.message, code: error.code || 'ORDER_CREATE_FAILED' }); }
+  } catch (error) { respondWithError(res, error, req, { message: 'Unable to complete the sales request', code: 'ORDER_CREATE_FAILED' }); }
 });
 
 router.post('/orders/:id/fulfill', authorize('order:fulfill'), idempotency, validate(flexSchemas.fulfill), async (req, res) => {
@@ -112,7 +113,7 @@ router.post('/orders/:id/fulfill', authorize('order:fulfill'), idempotency, vali
     if (!order) return res.status(404).json({ error: 'Order not found', code: 'ORDER_NOT_FOUND' });
     const challan = await createDraftFulfillment(order, req.body);
     res.status(201).json({ challan, message: 'Draft Challan prepared. Finalize it to move physical stock.' });
-  } catch (error) { res.status(error.status || 400).json({ error: error.message, code: error.code || 'FULFILLMENT_CREATE_FAILED' }); }
+  } catch (error) { respondWithError(res, error, req, { message: 'Unable to complete the sales request', code: 'FULFILLMENT_CREATE_FAILED' }); }
 });
 
 router.post('/orders/:id/reconcile-fulfillment', authorize('order:fulfill'), idempotency, async (req, res) => {
@@ -129,7 +130,7 @@ router.post('/orders/:id/reconcile-fulfillment', authorize('order:fulfill'), ide
     order.status = done ? 'fulfilled' : any ? 'partially_fulfilled' : 'processing';
     await order.save();
     res.json(order);
-  } catch (error) { res.status(400).json({ error: error.message }); }
+  } catch (error) { respondWithError(res, error, req, { message: 'Unable to complete the sales request' }); }
 });
 
 router.post('/invoices/:id/split-payment', authorize('payment:create'), idempotency, validate(flexSchemas.splitPayment), async (req, res) => {
@@ -144,7 +145,7 @@ router.post('/invoices/:id/split-payment', authorize('payment:create'), idempote
     const result = await createSplitPayments({ invoiceId: invoice._id, tenders, actorName: req.user?.name || 'System' });
     if (req.io) req.io.emit('payment_updated', { type: 'split_payment', invoiceId: invoice._id });
     res.json(result);
-  } catch (error) { res.status(400).json({ error: error.message, code: error.code || 'SPLIT_PAYMENT_FAILED' }); }
+  } catch (error) { respondWithError(res, error, req, { message: 'Unable to complete the sales request', code: 'SPLIT_PAYMENT_FAILED' }); }
 });
 
 router.post('/returns', authorize('salesreturn:create'), idempotency, validate(flexSchemas.salesReturn), async (req, res) => {
@@ -156,14 +157,14 @@ router.post('/returns/:id/post', authorize('salesreturn:post'), idempotency, asy
     const result = await postSalesReturn(req.params.id, { id: req.user?.id, name: req.user?.name || 'System' });
     if (req.io) { req.io.emit('inventory_updated', { type: 'sales_return_posted', returnId: req.params.id }); req.io.emit('invoice_updated', { type: 'sales_return_credit', returnId: req.params.id }); }
     res.json(result);
-  } catch (error) { res.status(400).json({ error: error.message, code: error.code || 'RETURN_POST_FAILED' }); }
+  } catch (error) { respondWithError(res, error, req, { message: 'Unable to complete the sales request', code: 'RETURN_POST_FAILED' }); }
 });
 router.post('/returns/:id/reverse', authorize('salesreturn:reverse'), idempotency, validate(flexSchemas.returnReverse), async (req, res) => {
   try {
     const result = await reverseSalesReturn(req.params.id, { id: req.user?.id, name: req.user?.name || 'System' }, req.body.reason || '');
     if (req.io) req.io.emit('inventory_updated', { type: 'sales_return_reversed', returnId: req.params.id });
     res.json(result);
-  } catch (error) { res.status(400).json({ error: error.message, code: error.code || 'RETURN_REVERSE_FAILED' }); }
+  } catch (error) { respondWithError(res, error, req, { message: 'Unable to complete the sales request', code: 'RETURN_REVERSE_FAILED' }); }
 });
 router.get('/returns', authorize('salesreturn:view'), async (req, res) => {
   try {
@@ -241,7 +242,7 @@ router.post('/schemes', authorize('pricing:edit'), idempotency, validate(flexSch
     };
     res.status(201).json(await SalesScheme.create(input));
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    respondWithError(res, error, req, { message: 'Unable to complete the sales request' });
   }
 });
 router.put('/schemes/:id', authorize('pricing:edit'), idempotency, validate(flexSchemas.scheme), async (req, res) => {
@@ -328,12 +329,12 @@ router.put('/schemes/:id', authorize('pricing:edit'), idempotency, validate(flex
     if (!scheme) return res.status(404).json({ error: 'Sales scheme not found' });
     res.json(scheme);
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    respondWithError(res, error, req, { message: 'Unable to complete the sales request' });
   }
 });
 
 router.get('/commission-rules', authorize('report:view'), async (req, res) => res.json(await CommissionRule.find({}).sort({ createdAt: -1 }).lean()));
-router.post('/commission-rules', authorize('settings:edit'), idempotency, validate(flexSchemas.commissionRule), async (req, res) => { try { res.status(201).json(await CommissionRule.create(req.body)); } catch (error) { res.status(400).json({ error: error.message }); } });
+router.post('/commission-rules', authorize('settings:edit'), idempotency, validate(flexSchemas.commissionRule), async (req, res) => { try { res.status(201).json(await CommissionRule.create(req.body)); } catch (error) { respondWithError(res, error, req, { message: 'Unable to complete the sales request' }); } });
 router.get('/commissions', authorize('report:view'), async (req, res) => {
   try {
     const from = req.query.from ? new Date(req.query.from) : new Date(new Date().getFullYear(), new Date().getMonth(), 1);
@@ -361,7 +362,7 @@ router.put('/policy', authorize('pricing:edit'), idempotency, validate(flexSchem
     const policy = { autoApproveBelow: Number(req.body.autoApproveBelow ?? 50000), maxAutoDiscountPercent: Number(req.body.maxAutoDiscountPercent ?? 10), blockCreditLimit: req.body.blockCreditLimit !== false, allowBackorder: req.body.allowBackorder !== false };
     const settings = current || new SystemSettings({ key: 'company_config' });
     settings.salesPolicy = policy; settings.markModified('salesPolicy'); await settings.save(); res.json(policy);
-  } catch (error) { res.status(400).json({ error: error.message }); }
+  } catch (error) { respondWithError(res, error, req, { message: 'Unable to complete the sales request' }); }
 });
 
 router.get('/availability/:productId', authorize('inventory:view'), async (req, res) => {
@@ -389,7 +390,7 @@ router.post('/quick-sale', authorize('order:create'), idempotency, validate(flex
     const fulfillmentItems = order.items.map((item) => ({ productId: item.productId, qty: Number(item.qty || 0) + Number(item.freeQty || 0), packing: Number((req.body.items || []).find(r => String(r.productId) === String(item.productId))?.packing || 1), batchNo: (req.body.items || []).find(r => String(r.productId) === String(item.productId))?.batchNo, vendorId: (req.body.items || []).find(r => String(r.productId) === String(item.productId))?.vendorId, inventoryEntryId: (req.body.items || []).find(r => String(r.productId) === String(item.productId))?.inventoryEntryId }));
     const challan = await createDraftFulfillment(order, { warehouseId: req.body.warehouseId, items: fulfillmentItems });
     res.status(201).json({ order, challan, credit, policy, message: 'Quick Sale prepared. Review and finalize the Challan to move stock.' });
-  } catch (error) { res.status(error.status || 400).json({ error: error.message, code: error.code || 'QUICK_SALE_FAILED' }); }
+  } catch (error) { respondWithError(res, error, req, { message: 'Unable to complete the sales request', code: 'QUICK_SALE_FAILED' }); }
 });
 
 router.get('/search', authorize('report:view'), async (req, res) => {

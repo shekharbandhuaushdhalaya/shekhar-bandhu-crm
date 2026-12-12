@@ -1229,7 +1229,12 @@ const batchDocumentRemoveSchema = z.object({
 });
 
 // ── Exports ──────────────────────────────────────────────────
+const databaseResetSchema = z.object({
+  confirm: z.literal('RESET-DATABASE'),
+});
+
 module.exports = {
+  databaseResetSchema,
   productSchema,
   customerSchema,
   invoiceSchema,

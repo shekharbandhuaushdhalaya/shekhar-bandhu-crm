@@ -13,7 +13,7 @@ import { ListToolbar } from '../../../components/ListToolbar';
 import { ResponsiveSelect } from '../../../components/ResponsiveSelect';
 import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
-import { formatNumber } from '../../../utils/format';
+import { formatMoneyAuto } from '../../../utils/format';
 import { MedicalRepresentative, Doctor } from '../../../utils/api';
 interface Props {
 
@@ -151,7 +151,7 @@ editMr, handleDeleteMr, handleLoadMoreMrs, handleOpenNewMrModal, handleSaveMr, h
                 <View style={styles.directoryInfoRow}>
                   <Ionicons name="trophy-outline" size={14} color={colors.warning} />
                   <Text style={styles.directoryInfoText}>
-                    Target: <Text style={styles.fontWeight600ColorPrimary2}>₹{formatNumber((m.monthlyTarget || 0))}</Text>
+                    Target: <Text style={styles.fontWeight600ColorPrimary2}>{formatMoneyAuto((m.monthlyTarget || 0))}</Text>
                   </Text>
                 </View>
               </View>

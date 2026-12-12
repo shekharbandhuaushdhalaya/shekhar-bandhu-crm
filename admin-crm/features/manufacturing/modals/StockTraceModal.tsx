@@ -1,4 +1,4 @@
-import { formatDate, formatNumber } from '../../../utils/format';
+import { formatDate, formatNumber, formatMoneyAuto } from '../../../utils/format';
 import { AppModal } from './../../../components/AppModal';
 import { WorkspaceLoading, StatusPill, WorkspaceTabs } from './../../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../../../components/PressableOpacity';
@@ -330,7 +330,7 @@ export default function StockTraceModal({
                       />
                     );
                   default:
-                    return <Text style={[cell.caption, cell.emphasis, cell.right]}>₹{formatNumber(row.amount)}</Text>;
+                    return <Text style={[cell.caption, cell.emphasis, cell.right]}>{formatMoneyAuto(row.amount)}</Text>;
                 }
               }}
             />

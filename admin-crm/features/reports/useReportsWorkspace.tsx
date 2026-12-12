@@ -13,6 +13,7 @@ import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useToast } from '../../utils/ToastContext';
 import { money, type ReportTab } from './reportHelpers';
+import { withPrintContentSecurityPolicy } from '../../utils/printHtmlSecurity';
 
 export function useReportsWorkspace() {
   const { showToast } = useToast();
@@ -348,7 +349,7 @@ export function useReportsWorkspace() {
       if (Platform.OS === 'web') {
         const w = window.open('', '', 'width=1000,height=800');
         if (w) {
-          w.document.write(html);
+          w.document.write(withPrintContentSecurityPolicy(html));
           w.document.close();
           w.focus();
           setTimeout(() => { w.print(); w.close(); }, 250);
@@ -497,7 +498,7 @@ export function useReportsWorkspace() {
       if (Platform.OS === 'web') {
         const w = window.open('', '', 'width=900,height=800');
         if (w) {
-          w.document.write(html);
+          w.document.write(withPrintContentSecurityPolicy(html));
           w.document.close();
           w.focus();
           setTimeout(() => { w.print(); w.close(); }, 250);

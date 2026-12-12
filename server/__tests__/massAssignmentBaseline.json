@@ -1,0 +1,20 @@
+{
+  "routes/crm/contacts.js": 2,
+  "routes/crm/doctors.js": 1,
+  "routes/crm/medicalReps.js": 6,
+  "routes/crm/mrFieldIntelligence.js": 2,
+  "routes/finance/creditNotes.js": 2,
+  "routes/finance/payments.js": 1,
+  "routes/inventory/products.js": 1,
+  "routes/manufacturing/equipment.js": 1,
+  "routes/manufacturing/pharmacopoeia.js": 1,
+  "routes/manufacturing/rawMaterials.js": 2,
+  "routes/operations/complaints.js": 1,
+  "routes/operations/samples.js": 1,
+  "routes/portal/portal.js": 2,
+  "routes/sales/challans.js": 2,
+  "routes/sales/customers.js": 2,
+  "routes/sales/quotations.js": 1,
+  "routes/sales/salesFlex.js": 3,
+  "routes/sales/vendors.js": 2
+}

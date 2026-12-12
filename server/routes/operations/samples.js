@@ -23,6 +23,7 @@ const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { withTransaction } = require('../../utils/withTransaction');
 const idempotency = require('../../middleware/requiredIdempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { respondWithError } = require('../../utils/httpErrors');
 
 async function nextSampleNo() { return generateAtomicDocumentNumber('sampleNo', 'SMP', 5); }
 function fail(code, message) { const e = new Error(message); e.code = code; return e; }
@@ -136,7 +137,7 @@ router.post('/', authorize('inventory:create'), validate(schemas.sampleSchema), 
     });
     if (req.io) req.io.emit('sample_updated', { type: 'created', id: result._id });
     res.status(201).json(result);
-  } catch (e) { res.status(400).json({ error: e.message, code: e.code || 'SAMPLE_CREATE_FAILED' }); }
+  } catch (e) { respondWithError(res, e, req, { message: 'Unable to complete the sample request', code: 'SAMPLE_CREATE_FAILED' }); }
 });
 
 router.patch('/:id', authorize('inventory:edit'), idempotency, validate(sampleUpdateSchemas.update), async (req, res) => {
@@ -153,7 +154,7 @@ router.patch('/:id', authorize('inventory:edit'), idempotency, validate(sampleUp
     await sample.save();
     if (req.io) req.io.emit('sample_updated', { type: 'updated', id: sample._id });
     res.json(sample);
-  } catch (e) { res.status(400).json({ error: e.message }); }
+  } catch (e) { respondWithError(res, e, req, { message: 'Unable to complete the sample request' }); }
 });
 
 router.delete('/:id', authorize('inventory:delete'), async (_req, res) => {

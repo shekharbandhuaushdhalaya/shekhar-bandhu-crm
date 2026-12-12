@@ -557,7 +557,7 @@ router.post('/forgot-password', passwordResetLimiter, validate(authSchemas.forgo
 
     const emailConfigured = Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
     if (config.isProduction && !emailConfigured) {
-      console.error('Password reset email provider is not configured');
+      logger.error('Password reset email provider is not configured');
       return res.json({ message: genericMessage });
     }
 
@@ -578,8 +578,8 @@ router.post('/forgot-password', passwordResetLimiter, validate(authSchemas.forgo
         text: `Your Shekhar Bandhu password reset code is ${code}. It expires in 15 minutes. If you did not request this, ignore this email.`,
         html: `<p>Your Shekhar Bandhu password reset code is <strong>${code}</strong>.</p><p>It expires in 15 minutes. If you did not request this, ignore this email.</p>`
       });
-    } else {
-      console.log(`[PASSWORD RESET OTP DEV] ${cleanEmail}: ${code}`);
+    } else if (!config.isProduction) {
+      logger.warn('[password-reset] email provider is not configured; dev OTP for', cleanEmail, code);
     }
 
     return res.json({ message: genericMessage, ...(!config.isProduction ? { devOtp: code } : {}) });
@@ -683,6 +683,7 @@ router.delete('/sessions/:sessionId', authenticateToken, async (req, res) => {
 
 const { registerJobHandler } = require('../../services/jobQueue');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const logger = require('../../utils/logger');
 registerJobHandler('email.send', async payload => { const { sendEmail } = require('../../services/emailService'); return sendEmail(payload); });
 
 module.exports = { router, authenticateToken };

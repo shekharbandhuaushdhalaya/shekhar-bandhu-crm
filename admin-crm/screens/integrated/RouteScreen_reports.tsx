@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { Spacing, Radius, Typography } from '../../constants/theme';
 import { View, ScrollView, StyleSheet, RefreshControl, Pressable, Platform } from 'react-native';
-import { formatDate, formatNumber } from '../../utils/format';
+import { formatDate, formatNumber, formatMoneyAuto } from '../../utils/format';
 import UnauthorizedScreen from '../../components/UnauthorizedScreen';
 import { useReportsWorkspace } from '../../features/reports/useReportsWorkspace';
 
@@ -215,11 +215,11 @@ export default function ReportsScreen() {
                     </View>
                     <View style={styles.previewCell}>
                       <Text style={styles.previewCellLabel}>Total Value</Text>
-                      <Text style={[styles.previewCellValue, { color: colors.text.primary }]}>₹{formatNumber(total)}</Text>
+                      <Text style={[styles.previewCellValue, { color: colors.text.primary }]}>{formatMoneyAuto(total)}</Text>
                     </View>
                     <View style={styles.previewCell}>
                       <Text style={styles.previewCellLabel}>GST in Period</Text>
-                      <Text style={[styles.previewCellValue, { color: colors.warning }]}>₹{formatNumber(totalTax)}</Text>
+                      <Text style={[styles.previewCellValue, { color: colors.warning }]}>{formatMoneyAuto(totalTax)}</Text>
                     </View>
                     <View style={styles.previewCell}>
                       <Text style={styles.previewCellLabel}>Report Period</Text>
@@ -253,12 +253,12 @@ export default function ReportsScreen() {
               <View style={[styles.gstGrid, { flexDirection: isDesktop ? 'row' : 'column' }]}>
                 <View style={[styles.gstGridItem, isDesktop && { borderRightWidth: 1, borderRightColor: colors.border }]}>
                   <Text style={styles.gstLabel}>GST Collected (Outward)</Text>
-                  <Text style={[styles.gstValue, { color: colors.primary }]}>₹{formatNumber(gstCollected)}</Text>
+                  <Text style={[styles.gstValue, { color: colors.primary }]}>{formatMoneyAuto(gstCollected)}</Text>
                   <Text style={styles.gstSubtext}>From sale invoices (CGST + SGST / IGST)</Text>
                 </View>
                 <View style={[styles.gstGridItem, isDesktop && { borderRightWidth: 1, borderRightColor: colors.border }]}>
                   <Text style={styles.gstLabel}>GST Paid / ITC (Inward)</Text>
-                  <Text style={[styles.gstValue, { color: colors.success }]}>₹{formatNumber(gstPaid)}</Text>
+                  <Text style={[styles.gstValue, { color: colors.success }]}>{formatMoneyAuto(gstPaid)}</Text>
                   <Text style={styles.gstSubtext}>From purchase invoices / input credit</Text>
                 </View>
                 <View style={styles.gstGridItem}>
@@ -267,7 +267,7 @@ export default function ReportsScreen() {
                       <Ionicons name="checkmark-circle" size={22} color={colors.success} />
                       <View>
                         <Text style={[styles.itcBannerTitle, { color: colors.success }]}>Accumulated ITC</Text>
-                        <Text style={styles.itcBannerValue}>₹{formatNumber(Math.abs(netPayable))}</Text>
+                        <Text style={styles.itcBannerValue}>{formatMoneyAuto(Math.abs(netPayable))}</Text>
                         <Text style={styles.itcBannerDesc}>Excess credits to offset liability.</Text>
                       </View>
                     </View>
@@ -276,7 +276,7 @@ export default function ReportsScreen() {
                       <Ionicons name="alert-circle" size={22} color={colors.warning} />
                       <View>
                         <Text style={[styles.itcBannerTitle, { color: colors.warning }]}>Net GST Payable</Text>
-                        <Text style={styles.itcBannerValue}>₹{formatNumber(netPayable)}</Text>
+                        <Text style={styles.itcBannerValue}>{formatMoneyAuto(netPayable)}</Text>
                         <Text style={styles.itcBannerDesc}>Tax exceeds inward credits.</Text>
                       </View>
                     </View>
@@ -332,7 +332,7 @@ export default function ReportsScreen() {
                   <View key={item.label} style={[styles.agingCard, { borderTopColor: item.color, borderTopWidth: 3 }]}>
                     <Text style={[styles.agingCardLabel, { color: item.color }]}>{item.label}</Text>
                     <Text style={[styles.agingCardValue, { color: item.color }]}>
-                      ₹{formatNumber(item.value)}
+                      {formatMoneyAuto(item.value)}
                     </Text>
                   </View>
                 ))}
@@ -342,7 +342,7 @@ export default function ReportsScreen() {
                 <Ionicons name="alert-circle" size={20} color={colors.danger} />
                 <View style={styles.flexFill}>
                   <Text style={[styles.overdueAlertTitle, { color: colors.danger }]}>Total Overdue Receivables</Text>
-                  <Text style={[styles.overdueAlertValue, { color: colors.danger }]}>₹{formatNumber(agingData.totalOverdue)}</Text>
+                  <Text style={[styles.overdueAlertValue, { color: colors.danger }]}>{formatMoneyAuto(agingData.totalOverdue)}</Text>
                   <Text style={styles.overdueAlertDesc}>Total outstanding cash flow tied up in overdue invoices.</Text>
                 </View>
               </View>
@@ -374,7 +374,7 @@ export default function ReportsScreen() {
                     </View>
                     <View style={styles.alignEnd}>
                       <Text style={[styles.overdueRowAmt, { color: isHighRisk ? colors.danger : colors.warning }]}>
-                        ₹{formatNumber((inv.amount || 0))}
+                        {formatMoneyAuto((inv.amount || 0))}
                       </Text>
                       <Text style={[styles.overdueRowDays, { color: isHighRisk ? colors.danger : colors.warning }]}>
                         {diffDays}d overdue

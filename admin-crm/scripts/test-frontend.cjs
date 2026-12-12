@@ -27,6 +27,7 @@ try {
     'utils/gst.ts',
     'utils/string.ts',
     'utils/printHtmlSecurity.ts',
+    'utils/webPrint.ts',
     'utils/ayurvedicHerbs.ts',
     'utils/status.ts',
     'utils/dashboardDateRanges.ts',

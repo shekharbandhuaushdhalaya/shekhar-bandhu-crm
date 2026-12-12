@@ -119,7 +119,7 @@ router.put('/settings', authenticateToken, authorize('settings:edit'), validate(
       req
     });
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the system request' });
   }
 });
 
@@ -179,8 +179,11 @@ router.get('/audit-logs', authenticateToken, authorize('audit:view'), async (req
 
 
 // POST /api/system/reset-db — Reset entire database (keeps User collection untouched)
-router.post('/reset-db', authenticateToken, authorize('settings:edit'), async (req, res) => {
+router.post('/reset-db', authenticateToken, authorize('settings:edit'), validate(schemas.databaseResetSchema), async (req, res) => {
   if (process.env.NODE_ENV === 'production' || process.env.ALLOW_DB_RESET !== 'true') return res.status(403).json({ error: 'Database reset is disabled. Set ALLOW_DB_RESET=true only in a controlled non-production environment.' });
+  // A role is not consent: the body must repeat the phrase, which validate()
+  // enforces before this handler runs.
+  logger.warn('[system] database reset requested by', req.user?.id || req.user?._id, req.user?.username || '');
   try {
     const models = [
       'Account', 'Activity', 'AuditLog', 'BankStatement', 'BatchProduction',
@@ -194,15 +197,17 @@ router.post('/reset-db', authenticateToken, authorize('settings:edit'), async (r
       'Task', 'Vendor', 'Warehouse'
     ];
 
+    let deleted = 0;
     for (const m of models) {
       const ModelClass = require(`../../models/${m}`);
-      await ModelClass.deleteMany({});
+      const result = await ModelClass.deleteMany({});
+      deleted += result.deletedCount || 0;
     }
 
     if (req.io) {
       req.io.emit('settings_updated', { type: 'database_reset' });
     }
-    res.json({ message: 'Database reset successfully. Only users are retained.' });
+    res.json({ message: 'Database reset successfully. Only users are retained.', deleted });
   } catch (err) {
     sendInternalError(err, req, res, { message: 'Unable to reset database' });
   }
@@ -213,6 +218,8 @@ const path = require('path');
 const { Readable } = require('stream');
 const cloudinary = require('cloudinary').v2;
 const { sendInternalError } = require('../../utils/sendInternalError');
+const logger = require('../../utils/logger');
+const { respondWithError } = require('../../utils/httpErrors');
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -247,7 +254,7 @@ router.post('/upload', authenticateToken, authorize('settings:edit'), upload.sin
       url: secureUrl
     });
   } catch (err) {
-    console.error('File Upload Error:', err);
+    logger.error('File Upload Error:', err);
     sendInternalError(err, req, res, { message: 'Unable to upload supporting document' });
   }
 });

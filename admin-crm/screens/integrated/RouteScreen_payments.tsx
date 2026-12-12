@@ -8,7 +8,7 @@ import { StatusPill, EmptyState } from '../../components/WorkspacePrimitives';
 import { View, ScrollView, DeviceEventEmitter } from 'react-native';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { api, Payment } from '../../utils/api';
-import { formatDate, formatNumber } from '../../utils/format';
+import { formatDate, formatNumber, formatMoneyAuto } from '../../utils/format';
 import { useAuth } from '../../utils/auth';
 import { useConfirm } from '../../utils/ConfirmContext';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
@@ -426,15 +426,15 @@ export default function PaymentsScreen() {
             <View style={styles.statsRow}>
               <View style={[styles.statCard, { backgroundColor: colors.success + '10', borderColor: colors.success + '30' }]}>
                 <Text style={[styles.statLabel, { color: colors.success }]}>Total received</Text>
-                <Text style={[styles.statValue, { color: colors.success }]}>₹{formatNumber(totalReceived)}</Text>
+                <Text style={[styles.statValue, { color: colors.success }]}>{formatMoneyAuto(totalReceived)}</Text>
               </View>
               <View style={[styles.statCard, { backgroundColor: colors.danger + '10', borderColor: colors.danger + '30' }]}>
                 <Text style={[styles.statLabel, { color: colors.danger }]}>Total paid out</Text>
-                <Text style={[styles.statValue, { color: colors.danger }]}>₹{formatNumber(totalPaid)}</Text>
+                <Text style={[styles.statValue, { color: colors.danger }]}>{formatMoneyAuto(totalPaid)}</Text>
               </View>
               <View style={[styles.statCard, { backgroundColor: colors.primary + '10', borderColor: colors.primary + '30' }]}>
                 <Text style={[styles.statLabel, { color: colors.primary }]}>Net inflow</Text>
-                <Text style={[styles.statValue, { color: colors.primary }]}>₹{formatNumber(netFlow)}</Text>
+                <Text style={[styles.statValue, { color: colors.primary }]}>{formatMoneyAuto(netFlow)}</Text>
               </View>
             </View>
           );

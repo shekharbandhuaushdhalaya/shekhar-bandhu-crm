@@ -9,6 +9,7 @@ const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const idempotency = require('../../middleware/idempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { respondWithError } = require('../../utils/httpErrors');
 
 const pricingMatrixSchemas = {
   tradeMatrix: z.object({}).passthrough(),
@@ -266,7 +267,7 @@ router.put('/:customerId', authorize('pricing:edit'), validate(schemas.customerP
     }
     res.json(pricing);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the customer pricing request' });
   }
 });
 

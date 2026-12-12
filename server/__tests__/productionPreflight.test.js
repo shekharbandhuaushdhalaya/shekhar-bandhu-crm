@@ -10,6 +10,21 @@ const validProduction = {
 };
 
 describe('production preflight validation', () => {
+  test('rejects a partially configured integration', () => {
+    const result = validateEnvironment({ ...validProduction, CLOUDINARY_CLOUD_NAME: 'demo' });
+    expect(result.failures).toContain('Cloudinary is partially configured; missing CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET');
+  });
+
+  test('accepts a fully configured integration and ignores an unused one', () => {
+    const result = validateEnvironment({
+      ...validProduction,
+      CLOUDINARY_CLOUD_NAME: 'demo',
+      CLOUDINARY_API_KEY: 'key',
+      CLOUDINARY_API_SECRET: 'secret',
+    });
+    expect(result.failures).toEqual([]);
+  });
+
   test('accepts a valid production configuration', () => {
     expect(validateEnvironment(validProduction).failures).toEqual([]);
   });

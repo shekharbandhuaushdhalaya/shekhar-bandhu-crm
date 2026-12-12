@@ -9,6 +9,7 @@ const schemas = require('../../validation/schemas');
 const { logAction } = require('../../utils/auditLogger');
 const idempotency = require('../../middleware/idempotency');
 const { getCustomerReferenceCounts, hasReferences } = require('../../utils/partyReferenceCounts');
+const { respondWithError } = require('../../utils/httpErrors');
 
 const customerExtraSchemas = {
   importCsv: z.object({
@@ -113,7 +114,7 @@ router.post('/', authorize('customer:create'), validate(schemas.customerSchema),
       req
     });
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to save customer' });
   }
 });
 
@@ -153,7 +154,7 @@ router.put('/:id', authorize('customer:edit'), validate(schemas.customerSchema.p
       req
     });
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to save customer' });
   }
 });
 
@@ -267,7 +268,7 @@ router.put('/:id/portal-access', authorize('customer:edit'), validate(customerEx
     await customer.save();
     await logAction({ action:'CUSTOMER_PORTAL_ACCESS', description:`${customer.portalEnabled?'Enabled':'Disabled'} portal access for ${customer.name}`, details:{customerId:customer._id,enabled:customer.portalEnabled}, req });
     res.json({ id:customer._id, email:customer.email, portalEnabled:customer.portalEnabled, hasPassword:!!customer.passwordHash });
-  } catch (err) { res.status(400).json({ error: err.message }); }
+  } catch (err) { respondWithError(res, err, req, { message: 'Unable to save customer' }); }
 });
 
 module.exports = router;

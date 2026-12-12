@@ -32,6 +32,7 @@ const { withTransaction } = require('../../utils/withTransaction');
 const idempotency = require('../../middleware/requiredIdempotency');
 const { logAction } = require('../../utils/auditLogger');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { respondWithError } = require('../../utils/httpErrors');
 
 const numeric = z.union([z.number(), z.string()]);
 
@@ -674,7 +675,7 @@ router.patch('/supplier-returns/:id/approve', authorize('vendor:approve'), idemp
     if (!reviewed) return res.status(409).json({ error: 'Supplier return was changed by another reviewer', code: 'SUPPLIER_RETURN_REVIEW_CONFLICT' });
     await logAction({ action: 'SUPPLIER_RETURN_REVIEWED', description: 'Supplier return ' + reviewed.returnNo + ' ' + decision, details: { supplierReturnId: reviewed._id, decision }, req });
     return res.json(reviewed);
-  } catch (err) { return res.status(400).json({ error: err.message, code: err.code }); }
+  } catch (err) { return respondWithError(res, err, req, { message: 'Unable to complete the purchase order request' }); }
 });
 router.patch('/supplier-returns/:id/dispatch', authorize('vendor:edit'), idempotency, validate(poSchemas.supplierReturnDispatch), async (req, res) => {
   try {

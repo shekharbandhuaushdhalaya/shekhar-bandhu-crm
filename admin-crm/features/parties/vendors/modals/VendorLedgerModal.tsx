@@ -16,6 +16,7 @@ import { AddPaymentModal } from '../../../payments/PaymentModals';
 import { useToast } from '../../../../utils/ToastContext';
 import { AppModal } from '../../../../components/AppModal';
 import { createStyles } from '../vendorStyles';
+import { withPrintContentSecurityPolicy } from '../../../../utils/printHtmlSecurity';
 
 export default function VendorLedgerModal({
   vendor, visible, onClose
@@ -274,7 +275,7 @@ export default function VendorLedgerModal({
 
     const win = window.open('', '_blank', 'width=800,height=900');
     if (win) {
-      win.document.write(html);
+      win.document.write(withPrintContentSecurityPolicy(html));
       win.document.close();
     }
   };

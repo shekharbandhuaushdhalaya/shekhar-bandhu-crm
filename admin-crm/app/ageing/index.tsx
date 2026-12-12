@@ -364,7 +364,7 @@ export default function AgeingScreen() {
             columns={[
               { key: 'invoiceNo', title: 'Invoice', flex: 2, render: (inv: any) => <View><Text style={styles.invoiceNo}>{inv.invoiceNo || 'Draft Invoice'}</Text><Text style={styles.mutedCaption}>Date: {formatDate(inv.date)}</Text></View> },
               { key: 'age', title: 'Age', flex: 1.5, render: (inv: any) => <StatusPill label={`${inv.daysOld} days old`} color={inv.bracket.includes('90+') ? colors.danger : inv.bracket.includes('61-90') ? colors.warning : colors.success} /> },
-              { key: 'outstanding', title: 'Outstanding', flex: 1.5, align: 'right', render: (inv: any) => <View><Text style={styles.invoiceOut}>₹{formatNumber(Math.round(inv.outstanding))}</Text><Text style={styles.mutedCaption}>of ₹{formatNumber(Math.round(inv.amount))}</Text></View> }
+              { key: 'outstanding', title: 'Outstanding', flex: 1.5, align: 'right', render: (inv: any) => <View><Text style={styles.invoiceOut}>{formatMoneyAuto(Math.round(inv.outstanding))}</Text><Text style={styles.mutedCaption}>of {formatMoneyAuto(Math.round(inv.amount))}</Text></View> }
             ]} />
         </View>
       ))}
@@ -408,7 +408,7 @@ export default function AgeingScreen() {
                   >
                     <View style={styles.paymentRow}>
                       <Text style={styles.strongBodySm}>Receipt No: {p.referenceNo || p._id.slice(-6).toUpperCase()}</Text>
-                      <Text style={styles.successAmount}>₹{formatNumber(p.amount)}</Text>
+                      <Text style={styles.successAmount}>{formatMoneyAuto(p.amount)}</Text>
                     </View>
                     <Text style={styles.paymentMeta}>Received Date: {formatDate(p.date)}</Text>
                   </TouchableOpacity>
@@ -434,7 +434,7 @@ export default function AgeingScreen() {
                     <View key={inv._id} style={styles.allocRow}>
                       <View style={styles.flexTwo}>
                         <Text style={styles.strongBodySm}>{inv.invoiceNo}</Text>
-                        <Text style={styles.mutedEyebrow}>Outstanding: ₹{formatNumber(Math.round(inv.outstanding))}</Text>
+                        <Text style={styles.mutedEyebrow}>Outstanding: {formatMoneyAuto(Math.round(inv.outstanding))}</Text>
                       </View>
                       <View style={styles.flexFill}>
                         <TouchableOpacity 

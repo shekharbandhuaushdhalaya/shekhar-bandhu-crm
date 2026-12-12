@@ -10,6 +10,7 @@ const SalesHierarchyNode = require('../../models/SalesHierarchyNode');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { respondWithError } = require('../../utils/httpErrors');
 
 
 function parseDoctorUpdate(body) {
@@ -437,7 +438,7 @@ router.post('/', authorize('mr:create'), idempotency, validate(doctorSchemas.cre
     await doctor.save();
     res.status(201).json(doctor);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the doctor request' });
   }
 });
 
@@ -462,7 +463,7 @@ router.put('/:id', authorize('mr:edit'), idempotency, validate(doctorSchemas.upd
     }
     res.json(doctor);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the doctor request' });
   }
 });
 

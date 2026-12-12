@@ -5,6 +5,7 @@ const DripCampaign = require('../../models/DripCampaign');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { respondWithError } = require('../../utils/httpErrors');
 
 const dripSchemas = {
   create: z.object({
@@ -48,7 +49,7 @@ router.post('/', authorize('contact:create'), idempotency, validate(dripSchemas.
 
     res.status(201).json(campaign);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the campaign request' });
   }
 });
 

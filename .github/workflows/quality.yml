@@ -53,6 +53,8 @@ jobs:
         run: npm run build -- --source-maps
       - name: Web bundle metrics
         run: node scripts/performance-bundle-metrics.cjs
+      - name: Enforce the bundle budget
+        run: node scripts/performance-bundle-metrics.cjs --check
 
   backend:
     timeout-minutes: 30
@@ -84,3 +86,29 @@ jobs:
         run: npm run test:ci -- --shard=2/3
       - name: Jest (shard 3 of 3)
         run: npm run test:ci -- --shard=3/3
+
+  # Sharded runs cannot enforce a coverage threshold: each shard only sees its
+  # own third of the tree. This job runs the whole suite once and compares the
+  # total against the floor in server/package.json.
+  coverage:
+    timeout-minutes: 40
+    name: Backend coverage floor
+    runs-on: ubuntu-latest
+    env:
+      NODE_OPTIONS: --max-old-space-size=5120 --experimental-vm-modules
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Jest with coverage
+        run: npm run test:coverage

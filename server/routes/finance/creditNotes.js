@@ -103,6 +103,7 @@ const router = express.Router();
 
 const { reconcileCreditNotes } = require('../../services/creditNoteReconciliation');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { respondWithError } = require('../../utils/httpErrors');
 
 
 
@@ -191,7 +192,7 @@ router.post('/', authorize('invoice:create'), validate(schemas.creditNoteSchema)
     const note = await CreditNote.create(data);
     if (req.io) req.io.emit('credit_note_updated', { type: 'created', id: note._id });
     res.status(201).json(note);
-  } catch (err) { res.status(400).json({ error: err.message, code: err.code }); }
+  } catch (err) { respondWithError(res, err, req, { message: 'Unable to complete the credit note request' }); }
 });
 
 router.put('/:id', authorize('invoice:edit'), idempotency, validate(creditNoteSchemas.update), async (req, res) => {
@@ -205,7 +206,7 @@ router.put('/:id', authorize('invoice:edit'), idempotency, validate(creditNoteSc
     await note.save();
     if (req.io) req.io.emit('credit_note_updated', { type: 'updated', id: note._id });
     res.json(note);
-  } catch (err) { res.status(400).json({ error: err.message, code: err.code }); }
+  } catch (err) { respondWithError(res, err, req, { message: 'Unable to complete the credit note request' }); }
 });
 
 router.patch('/:id/finalize', authorize('invoice:finalize'), idempotency, async (req, res) => {

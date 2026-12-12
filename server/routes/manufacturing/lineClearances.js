@@ -7,6 +7,7 @@ const BatchProduction = require('../../models/BatchProduction');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { respondWithError } = require('../../utils/httpErrors');
 
 const lineClearanceSchemas = {
   create: z.object({
@@ -74,7 +75,7 @@ router.post('/', authorize('quality:create'), idempotency, validate(lineClearanc
     res.status(201).json(record);
   } catch (error) {
     if (error.code === 11000) return res.status(409).json({ error: 'A line clearance record already exists for this batch and phase', code: 'LINE_CLEARANCE_CONFLICT' });
-    res.status(400).json({ error: error.message });
+    respondWithError(res, error, req, { message: 'Unable to complete the line clearance request' });
   }
 });
 
@@ -97,7 +98,7 @@ router.patch('/:id/verify', authorize('quality:approve'), idempotency, async (re
     await record.save();
     if (req.io) req.io.emit('line_clearance_updated', { batchId: record.batchId, phase: record.phase, cleared: true });
     res.json(record);
-  } catch (error) { res.status(400).json({ error: error.message }); }
+  } catch (error) { respondWithError(res, error, req, { message: 'Unable to complete the line clearance request' }); }
 });
 
 module.exports = router;

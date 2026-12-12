@@ -12,6 +12,7 @@ const idempotency = require('../../middleware/idempotency');
 
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { respondWithError } = require('../../utils/httpErrors');
 
 // Auto-generate complaint number atomically
 async function nextComplaintNo() {
@@ -142,7 +143,7 @@ router.post('/', authorize('quality:create'), validate(schemas.complaintSchema),
     if (req.io) req.io.emit('complaint_updated', { type: 'created', id: complaint._id });
     res.status(201).json(complaint);
   } catch (e) {
-    res.status(400).json({ error: e.message });
+    respondWithError(res, e, req, { message: 'Unable to complete the complaint request' });
   }
 });
 
@@ -165,7 +166,7 @@ router.patch('/:id', authorize('quality:approve'), validate(schemas.complaintSch
     }
     res.json(complaint);
   } catch (e) {
-    res.status(400).json({ error: e.message });
+    respondWithError(res, e, req, { message: 'Unable to complete the complaint request' });
   }
 });
 
