@@ -1,6 +1,7 @@
 import { formatDate, formatMoney, formatMoneyAuto, formatNumber } from '../../utils/format';
 import { DataTable } from '../../components/DataTable';
-import { EmptyState, WorkspaceLoading, WorkspaceError, StatusPill } from '../../components/WorkspacePrimitives';
+import { EmptyState, WorkspaceError, StatusPill } from '../../components/WorkspacePrimitives';
+import { TableSkeleton } from '../../components/TableSkeleton';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
 import React, { useEffect, useState, useCallback, useRef } from 'react';
@@ -223,7 +224,7 @@ export default function AgeingScreen() {
   if (loading && data.customers.length === 0) {
     return (
       <View style={styles.loadingBox}>
-        <WorkspaceLoading />
+        <TableSkeleton rows={6} columns={7} />
         <Text style={styles.calculatingNote}>Calculating Brackets...</Text>
       </View>
     );
