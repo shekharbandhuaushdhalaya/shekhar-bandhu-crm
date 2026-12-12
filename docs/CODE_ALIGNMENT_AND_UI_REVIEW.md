@@ -111,9 +111,8 @@ Two structural items belong to the same push:
 - Loading states are skeletons already: 37 screens render `WorkspaceLoading`,
   which draws a card of `Skeleton` bars. What was missing is the *shape*: a card
   of bars does not match a five-column table, so the table still appeared in one
-  jump. `TableSkeleton` takes a row and column count; the audit log and GST
-  returns now use it, the other `DataTable` screens (`ageing`) still show the
-  generic card.
+  jump. `TableSkeleton` takes a row and column count and is now used by every
+  screen that renders a `DataTable` (audit log, GST returns, ageing).
 
 ## UI: modern and minimal
 
@@ -212,8 +211,8 @@ Ordered by how much of the product they touch per unit of risk. Counts are from
    is one file per change, largest first.
 3. **Skeletons shaped like the content.** `WorkspaceLoading` covers the card
    shape on 37 screens; `TableSkeleton` now covers the table shape on four.
-   The remaining work is `ageing` plus the card lists, where the row height is
-   known and the generic card still jumps.
+   The remaining work is the card lists, where the row height is known and the
+   generic card still jumps.
 4. **One shared invoice line editor.** The two invoice modals are 703 and 666
    lines with ~220 identical lines of row layout; the maths is already shared.
 5. **Type the API domains family by family** (see above), which is what lets
