@@ -448,3 +448,12 @@ The successful Project Quality run generated the tracked source inventory from 1
 - This keeps the router entry points small and defers each large workspace module until its route is visited, reducing eager route-module loading on initial navigation.
 - Screen implementations and their existing relative imports were moved without changing component logic, API calls, permissions, tenant scoping, list behavior or business workflows.
 - The existing font and workspace accessibility conventions remain in force; exact-head typecheck, frontend tests, UI conformance and export bundle measurements remain required.
+
+
+## Premium performance and efficiency — MR portfolio and journey-plan history bounds — 2026-12-12
+
+- Bounded the medical representative assigned-doctor portfolio and undated journey-plan history to a maximum default of 1,000 records per response, with deterministic sorting, opt-in page metadata, total-count headers and an explicit truncation header/log when legacy array responses reach the ceiling.
+- Preserved existing array response shapes for clients that do not request pagination. Explicit page/limit requests receive the standard `{ items, total, page, limit, totalPages }` response.
+- The date-specific journey-plan endpoint remains a single-record lookup and does not fetch the full history.
+- Existing MR scope and access checks remain before portfolio queries; tenant-aware model middleware continues to scope the database reads.
+- Added regression guards for the bounds, page metadata, legacy shape and daily single-record behavior.
