@@ -34,3 +34,14 @@ test('MR journey-plan history is bounded while daily lookup remains a single-rec
   expect(route).toContain('PermanentJourneyPlan.countDocuments(filter)');
   expect(route).toContain("res.set('X-Results-Truncated', 'true')");
 });
+
+test('MR master list is bounded and retains the legacy array response', () => {
+  const route = routeBody("router.get('/', authorize('mr:view')", "router.post('/', authorize('mr:create')");
+  expect(route).toContain("parsePagination(req.query, { defaultLimit: 1000, maxLimit: 1000 })");
+  expect(route).toContain('.sort({ createdAt: -1, _id: -1 })');
+  expect(route).toContain('.skip(pagination.skip)');
+  expect(route).toContain('.limit(pagination.limit)');
+  expect(route).toContain('MedicalRepresentative.countDocuments(filter)');
+  expect(route).toContain("res.set('X-Results-Truncated', 'true')");
+  expect(route).toContain(': items);');
+});
