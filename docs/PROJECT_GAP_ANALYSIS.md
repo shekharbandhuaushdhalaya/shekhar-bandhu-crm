@@ -182,18 +182,44 @@ the command in the Evidence column before starting an item.
 
 | # | Item | Evidence | Size | Priority |
 | --- | --- | --- | --- | --- |
-| 1 | ~~Frontend lint gate~~ done | `npm run lint`, `tests/lintGate.test.cjs`, 0 errors / 78 warnings | — | — |
-| 2 | Inline style objects | 794 `style={{` in `app/`, `features/`, 92 files (ratcheted per file; removed so far by the trace-table, material-form, analytics, batch-card, settings, inventory, GST-returns, raw-material, marketing-analytics, CoA, pharmacopoeia, customer-detail, stage-dialog, ageing, dispatch, reports and sale-invoice-detail work) | mechanical, ~40 screens | P0 |
+| 1 | ~~Frontend lint gate~~ done | `npm run lint`, `tests/lintGate.test.cjs`, 0 errors / 80 warnings (cap raised from 78 by the perf merge, which added two `exhaustive-deps` warnings in the merged screens) | — | — |
+| 2 | Inline style objects | 794 `style={{` in `app/`, `features/`, `screens/`, 90 files (ratcheted per file; removed so far by the trace-table, material-form, analytics, batch-card, settings, inventory, GST-returns, raw-material, marketing-analytics, CoA, pharmacopoeia, customer-detail, stage-dialog, ageing, dispatch, reports and sale-invoice-detail work) | mechanical, ~40 screens | P0 |
 | 3 | ~~Hex literals outside the theme~~ done | 0 in themed style objects; brand colours in `constants/socialBrand.ts`, print templates exempt | — | — |
 | 4 | ~~Root-level domain screens~~ done | `root-level-domain-screen` 0 files | — | — |
-| 5 | `any` in screen code | 928 occurrences (`grep -rc ": any" app features utils components`); `ManufacturingModals` 41, `inventories` 28, `sales-workspace` 27. Fix the response type first where the `any` reads API fields | per screen | P1 |
+| 5 | `any` in screen code | 947 `: any` and 280 `as any` (`grep -r ": any\|as any" app features screens utils components`); the ratchet tracks 849 in 124 files, led by `ManufacturingModals` 38, `InventoriesScreen` 28, `SalesWorkspaceScreen` 28, `useBatchStageActions` 25. Fix the response type first where the `any` reads API fields | per screen | P1 |
 | 6 | ~~Shared invoice line editor~~ not worth it | 43 identical lines of 1,369; grids diverged by design | — | — |
-| 7 | Unbounded `ScrollView` lists | 68 screens use `ScrollView`, 4 use `FlatList`, 17 use `DataTable` | per screen, only where rows are unbounded | P2 |
+| 7 | Unbounded `ScrollView` lists | 68 screens use `ScrollView`, 5 use `FlatList`, 17 use `DataTable` | per screen, only where rows are unbounded | P2 |
 | 8 | ~~MR field evidence~~ closed on review | check-in/out with GPS (`POST /medical-reps/:id/checkin|checkout`, `MrAttendanceTab`), visit `photo` capture, sample issue/return with OTP acknowledgement (`/sample-stock/issue|return`, `MrSampleIssuance`/`MrSampleReturn`) | — | — |
 | 9 | ~~Factory write path~~ closed on review | stage completion accepts `inputQty`/`outputQty` and derives `lossQty` (`batchProductions.js:1357`), batch QC hand-off is `qcStatus: pending_qa_review`, material consumption is FEFO reservation against QC-approved entries | — | — |
 | 10 | ~~Accountant cockpit~~ screens exist | ageing drilldown, GST filing queue, `CustomerLedgerModal`/`VendorLedgerModal` all present; the ledger is assembled client-side from three list calls and the framing is office-shaped | server statement endpoint + framing | P2 |
 | 11 | ~~Web session refresh~~ fixed | refresh token moved to an httpOnly `sb_rt` cookie, rotated on use; boot trades it for an access token | done | — |
 | 12 | End-to-end tests | no Playwright/Maestro project | harness + 3 flows | P2 |
+| 13 | Ad-hoc `toFixed` money formatting | 64 `toFixed(` calls in `app/`, `features/`, `screens/` (`StageActionModal` 6, `MrAttendanceTab` 5, `RawMaterialsReportTab` 4, `LaunchBatchModal` 4, `MRPPlanTab` 4, `app/ageing` 4). `formatMoney`/`formatNumber` already exist, so each call is a screen/paper grouping mismatch waiting to happen | mechanical, ~20 files | P1 |
+| 14 | Screens over the 600-line ceiling | 21 files: `useMrWorkspace` 922, `InventoriesScreen` 910, `useProductForm` 890, `app/_layout` 879, `RbacScreen` 878, `useProfileWorkspace` 877, `CreditNotesScreen` 855, `SalesCrmScreen` 839, `AddQuotationModal` 818, `CompanySettingsTab` 757, `OrdersScreen` 731, `SalesWorkspaceScreen` 719, `AddEditCustomerModal` 709, `ManufacturingScreen` 706, sale `AddInvoiceModal` 704, `CampaignsScreen` 698, `ComplianceScreen` 679, purchase `AddInvoiceModal` 656, `app/ageing` 653, `app/contacts` 648, `GstReturnsScreen` 645 | per file | P1 |
+| 15 | Hand-built tab row | `hand-tabs` 1 file (`SalesCrmScreen`); `WorkspaceTabs` is the shared idiom | small | P2 |
+| 16 | Domains whose UI still lives in `app/` | `invoices` 821 lines, `factory` 720, `parties` 672, `ageing` 652, `contacts` 647, `pricing` 518, `products` 408, `sales-returns` 400, `queries` 376 hold their screen bodies in the route tree while `features/invoices`, `features/parties`, `features/products` hold only modals and styles | per domain | P2 |
+
+## Post-merge state (2026-12-10)
+
+`perf/premium-efficiency` is merged into the production-readiness branch, so the
+route tree now has three tiers and the measurements above were re-taken on the
+merged tree:
+
+- `app/<route>.tsx` is a lazy `Suspense` wrapper, `screens/<Name>Screen.tsx`
+  holds the screen body, and `features/<domain>/` holds sections, hooks and
+  modals. `medicalreps` moved to this shape in the merge.
+- `scripts/ui-conformance.cjs` and `scripts/any-baseline.cjs` now scan
+  `screens/` too. Those screens had never been measured, which is why the
+  baseline gained `screen-too-long` and `inline-style-object` entries instead of
+  the rules scoring zero. Lazy route wrappers are exempt from
+  `root-level-domain-screen` because they are loading boundaries, not screens.
+- Ratchets after the merge: frontend ESLint 0 errors / 80 warnings (cap raised
+  from 78), server ESLint 111 warnings (budget lowered from 113 after removing
+  the unused bindings the merge introduced), UI conformance and `any` baselines
+  regenerated to the merged tree.
+- Verification on the merged tree: `tsc --noEmit` clean, frontend `npm test`
+  261/261, server Jest 1559/1559, web export builds. Manual responsive,
+  keyboard, screen-reader and role-based workflow review are still open.
 
 ## Making the UI more modern and minimalistic
 
