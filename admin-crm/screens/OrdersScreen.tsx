@@ -15,6 +15,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Spacing, Radius, LightColors, Shadows, Typography, getStatusTone } from '../constants/theme';
 import { api, Order } from '../utils/api';
+import { unwrapPage } from '../utils/api/core';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { useToast } from '../utils/ToastContext';
 import { useDebouncedValue } from '../utils/useDebouncedValue';
@@ -84,20 +85,21 @@ export default function OrdersScreen() {
     if (page === 1) setLoading(true);
     else setLoadingMore(true);
     try {
-      const res = await api.getOrders(page, limit);
+      const res = unwrapPage(await api.getOrders(page, limit), page, limit);
       if (requestId !== loadRequestRef.current) return;
-      if (res && res.data) {
+      {
         if (page === 1) {
           setOrders(res.data);
         } else {
           setOrders(prev => {
             const existingIds = new Set(prev.map(o => o._id));
-            const newOrders = res.data.filter((o: any) => !existingIds.has(o._id));
+            const newOrders = res.data.filter((o: Order) => !existingIds.has(o._id));
             return [...prev, ...newOrders];
           });
         }
         setTotalPages(res.totalPages || 1);
-      } else {
+      }
+      {
         setOrders(Array.isArray(res) ? res : []);
         setTotalPages(1);
       }

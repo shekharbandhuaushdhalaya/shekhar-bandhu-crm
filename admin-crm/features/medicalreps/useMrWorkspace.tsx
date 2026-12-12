@@ -12,6 +12,7 @@ import { api, MedicalRepresentative, MrDailyLog, MrVisit, MrAssignment, Doctor, 
 import { useListState } from '../../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
 import { formatCoordinate } from '../../utils/format';
+import { unwrapList } from '../../utils/api/core';
 
 
 type Tab = 'dashboard' | 'mrs' | 'portfolio' | 'attendance' | 'visits' | 'expenses' | 'hierarchy';
@@ -162,7 +163,7 @@ export function useMrWorkspace() {
   const loadProducts = useCallback(async () => {
     const requestId = ++productsRequestRef.current;
     try {
-      const result = await api.getProducts();
+      const result = unwrapList(await api.getProducts());
       if (mountedRef.current && requestId === productsRequestRef.current) setProducts(result);
     } catch (err: any) {
       if (mountedRef.current && requestId === productsRequestRef.current) showToast(err?.message || 'Unable to load products', 'error');

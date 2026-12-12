@@ -17,6 +17,7 @@ import { AppModal } from '../components/AppModal';
 import { FormField } from '../components/FormField';
 import { WorkspaceButton } from '../components/WorkspaceButton';
 import { webFieldStyle } from '../utils/webStyles';
+import { unwrapList } from '../utils/api/core';
 
 type CRMTab = 'complaints' | 'samples' | 'targets';
 
@@ -686,7 +687,7 @@ export default function SalesCRMScreen() {
                     n[idx].size = undefined;
                     setSmpItems(n);
                     if (v.length >= 2) {
-                      api.getProducts(v).then(res => { setSmpProductResults(res); setSmpProductDropdownIdx(idx); }).catch(() => {});
+                      api.getProducts(v).then(res => { setSmpProductResults(unwrapList(res)); setSmpProductDropdownIdx(idx); }).catch(() => {});
                     } else { setSmpProductResults([]); setSmpProductDropdownIdx(null); }
                   }} placeholder="Search product..." placeholderTextColor={colors.text.muted} />
                   {smpProductDropdownIdx === idx && smpProductResults.length > 0 && (

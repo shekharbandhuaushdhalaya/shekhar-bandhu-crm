@@ -12,6 +12,7 @@ import { useTheme, useStyles } from '../utils/themeContext';
 import { useToast } from '../utils/ToastContext';
 import { AppModal } from './AppModal';
 import { FormField } from './FormField';
+import { unwrapList } from '../utils/api/core';
 
 export const GATEWAY_CLEARING_ACCOUNTS = [
   { _id: 'clearing_razorpay', name: 'Razorpay Online Gateway Clearing Account', code: 'RAZORPAY', type: 'online_gateway' },
@@ -74,9 +75,9 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
         try {
           let res: any[] = [];
           if (partyType === 'Customer') {
-            res = await api.getCustomers();
+            res = unwrapList(await api.getCustomers());
           } else if (partyType === 'Vendor') {
-            res = await api.getVendors();
+            res = unwrapList(await api.getVendors());
           } else {
             res = GATEWAY_CLEARING_ACCOUNTS;
           }

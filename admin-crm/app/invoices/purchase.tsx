@@ -7,7 +7,7 @@ import { View, DeviceEventEmitter } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
 import { Spacing, Typography } from '../../constants/theme';
-import { unwrapPage } from '../../utils/api/core';
+import { unwrapList, unwrapPage } from '../../utils/api/core';
 import { api, Invoice, RawMaterial, Vendor } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
@@ -113,8 +113,8 @@ export default function PurchaseInvoicesScreen() {
       });
       setTotalPages(invoicePage.totalPages || 1);
       if (page === 1) {
-        setVendors(vends);
-        setRawMaterials(rms);
+        setVendors(unwrapList(vends));
+        setRawMaterials(unwrapList(rms));
       }
     } catch (err: any) {
       showToast(err.message || 'Failed to load purchase invoices. Please retry.', 'error');

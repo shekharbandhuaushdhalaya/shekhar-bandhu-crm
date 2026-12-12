@@ -23,6 +23,7 @@ import { DataTable, Column } from '../../components/DataTable';
 import { ListToolbar } from '../../components/ListToolbar';
 import { useListState } from '../../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
+import { unwrapPage } from '../../utils/api/core';
 
 export default function VendorsScreen() {
 
@@ -65,18 +66,13 @@ export default function VendorsScreen() {
     if (page === 1) setListLoading(true);
     else setLoadingMore(true);
     try {
-      const res = await api.getVendors(debouncedSearch, page, limit);
-      if (res && res.data) {
-        if (page === 1) setVendors(res.data);
-        else setVendors(prev => {
-          const existingIds = new Set(prev.map(v => v._id));
-          return [...prev, ...res.data.filter((v: any) => !existingIds.has(v._id))];
-        });
-        setTotalPages(res.totalPages || 1);
-      } else {
-        setVendors(Array.isArray(res) ? res : []);
-        setTotalPages(1);
-      }
+      const res = unwrapPage(await api.getVendors(debouncedSearch, page, limit), page, limit);
+      if (page === 1) setVendors(res.data);
+      else setVendors(prev => {
+        const existingIds = new Set(prev.map(v => v._id));
+        return [...prev, ...res.data.filter(v => !existingIds.has(v._id))];
+      });
+      setTotalPages(res.totalPages || 1);
     } catch (err: any) {
       showToast(err.message || 'Failed to load vendors. Please retry.', 'error');
     } finally {

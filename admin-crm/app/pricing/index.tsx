@@ -15,6 +15,7 @@ import { DataTable, Column } from '../../components/DataTable';
 import { ListToolbar } from '../../components/ListToolbar';
 import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
+import { unwrapPage } from '../../utils/api/core';
 
 type PricingRow = {
   _id: string;
@@ -66,9 +67,9 @@ export default function PricingScreen() {
     const requestId = ++loadRequestSequence.current;
     setLoading(true); setLoadingMore(false); setHasMore(true); setPage(1);
     try {
-      const result = await api.getProducts(debouncedSearch, '', 1, 50);
+      const result = unwrapPage(await api.getProducts(debouncedSearch, '', 1, 50), 1, 50);
       if (requestId !== loadRequestSequence.current) return;
-      const firstPage = (result.data || []).map(toPricingRow);
+      const firstPage = result.data.map(toPricingRow);
       setRows(previous => {
         const merged = new Map<string, PricingRow>(firstPage.map((row: PricingRow) => [row._id, row] as [string, PricingRow]));
         previous.filter(row => row.dirty).forEach(row => merged.set(row._id, row));
@@ -97,11 +98,11 @@ export default function PricingScreen() {
     const nextPage = page + 1;
     setLoadingMore(true);
     try {
-      const result = await api.getProducts(debouncedSearch, '', nextPage, 50);
+      const result = unwrapPage(await api.getProducts(debouncedSearch, '', nextPage, 50), nextPage, 50);
       if (requestId !== loadRequestSequence.current) return;
       setRows(previous => {
         const merged = new Map<string, PricingRow>(previous.map(row => [row._id, row] as [string, PricingRow]));
-        (result.data || []).map(toPricingRow).forEach((row: PricingRow) => { if (!merged.get(row._id)?.dirty) merged.set(row._id, row); });
+        result.data.map(toPricingRow).forEach((row: PricingRow) => { if (!merged.get(row._id)?.dirty) merged.set(row._id, row); });
         return Array.from(merged.values());
       });
       setPage(nextPage);

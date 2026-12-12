@@ -13,6 +13,7 @@ import { useTheme, useStyles } from '../../../utils/themeContext';
 import { FIRM_DETAILS } from '../../../constants/firm';
 import { useToast } from '../../../utils/ToastContext';
 import { createStyles } from '../quotationStyles';
+import { unwrapList } from '../../../utils/api/core';
 
 interface ExtendedQuotationItem extends QuotationItem {
   maxQty?: number;
@@ -105,8 +106,8 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
             api.getCustomers(),
             api.getWarehouses()
           ]);
-          setProducts(p);
-          setCustomers(c);
+          setProducts(unwrapList(p));
+          setCustomers(unwrapList(c));
           setWarehouses(w);
           if (w.length > 0 && !invoiceToEdit) {
             setWarehouseId(w[0]._id);

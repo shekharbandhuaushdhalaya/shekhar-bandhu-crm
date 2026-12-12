@@ -103,12 +103,13 @@ export default function DashboardScreen() {
       ]);
 
       if (requestId !== dashboardLoadSequence.current) return;
+      const productList = unwrapList(prods);
       setStats(s);
       setContacts(unwrapList(c));
-      setProducts(prods);
+      setProducts(productList);
       setHasLoadedInitialData(true);
       setDashboardLoadError(null);
-      setLowStockProds(canViewProducts ? prods.filter((p: any) => typeof p.minReorder === 'number' && p.stockLevel <= p.minReorder) : []);
+      setLowStockProds(canViewProducts ? productList.filter(p => typeof p.minReorder === 'number' && (p.stockLevel ?? 0) <= p.minReorder) : []);
     } catch (error) {
       if (requestId === dashboardLoadSequence.current) {
         console.error('Error loading dashboard overview:', error);

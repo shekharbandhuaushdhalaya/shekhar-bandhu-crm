@@ -8,6 +8,7 @@ import { useConfirm } from '../../../utils/ConfirmContext';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { useToast } from '../../../utils/ToastContext';
 import { formatPercent } from '../../../utils/format';
+import { unwrapList } from '../../../utils/api/core';
 
 export function useProductForm({ visible, onClose, onSaved, product, products }: {
   visible: boolean;
@@ -226,8 +227,8 @@ export function useProductForm({ visible, onClose, onSaved, product, products }:
           api.getRawMaterials(),
           api.getVendors()
         ]);
-        setMaterials(rms);
-        setVendors(vends);
+        setMaterials(unwrapList(rms));
+        setVendors(unwrapList(vends));
 
         if (product) {
           setName(product.name || '');

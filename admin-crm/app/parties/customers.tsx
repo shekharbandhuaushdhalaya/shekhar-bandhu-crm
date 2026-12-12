@@ -22,6 +22,7 @@ import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { DataTable, Column } from '../../components/DataTable';
 import { ListToolbar } from '../../components/ListToolbar';
 import { useLocalSearchParams } from 'expo-router';
+import { unwrapPage } from '../../utils/api/core';
 
 export default function CustomersScreen() {
   const perm = usePermission();
@@ -66,18 +67,13 @@ export default function CustomersScreen() {
     else setLoadingMore(true);
     setLoadError('');
     try {
-      const res = await api.getCustomers(debouncedSearch, customerSegmentFilter === 'doctor' ? 'all' : customerSegmentFilter === 'b2c' ? 'cash' : activeTab, page, limit, customerSegmentFilter);
-      if (res && res.data) {
-        if (page === 1) setCustomers(res.data);
-        else setCustomers(prev => {
-          const existingIds = new Set(prev.map(c => c._id));
-          return [...prev, ...res.data.filter((c: any) => !existingIds.has(c._id))];
-        });
-        setTotalPages(res.totalPages || 1);
-      } else {
-        setCustomers(Array.isArray(res) ? res : []);
-        setTotalPages(1);
-      }
+      const res = unwrapPage(await api.getCustomers(debouncedSearch, customerSegmentFilter === 'doctor' ? 'all' : customerSegmentFilter === 'b2c' ? 'cash' : activeTab, page, limit, customerSegmentFilter), page, limit);
+      if (page === 1) setCustomers(res.data);
+      else setCustomers(prev => {
+        const existingIds = new Set(prev.map(c => c._id));
+        return [...prev, ...res.data.filter(c => !existingIds.has(c._id))];
+      });
+      setTotalPages(res.totalPages || 1);
     } catch (err: any) {
       setLoadError(err?.message || 'Failed to load customers. Please retry.');
     } finally {

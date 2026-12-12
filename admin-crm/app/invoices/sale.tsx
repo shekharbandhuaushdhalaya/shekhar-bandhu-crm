@@ -8,7 +8,7 @@ import { View, ScrollView, StyleSheet, Platform, Linking, Pressable, DeviceEvent
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { Spacing, Radius, Typography } from '../../constants/theme';
-import { unwrapPage } from '../../utils/api/core';
+import { unwrapList, unwrapPage } from '../../utils/api/core';
 import { api, Invoice, Customer } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
@@ -194,7 +194,7 @@ export default function SaleInvoicesScreen() {
         return [...prev, ...invoicePage.data.filter((inv) => !existingIds.has(inv._id))];
       });
       setTotalPages(invoicePage.totalPages || 1);
-      if (page === 1) setCustomers(resCustomers);
+      if (page === 1) setCustomers(unwrapList(resCustomers));
     } catch (err: any) {
       showToast(err.message || 'Failed to load sale invoices. Please retry.', 'error');
     } finally {

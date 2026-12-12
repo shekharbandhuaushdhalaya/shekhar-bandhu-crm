@@ -48,7 +48,7 @@
   },
   "app/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 15
+      "count": 14
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 2
@@ -134,7 +134,7 @@
   },
   "app/parties/customers.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 2
+      "count": 1
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 2
@@ -142,7 +142,7 @@
   },
   "app/parties/vendors.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 3
+      "count": 2
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 6
@@ -843,7 +843,7 @@
   },
   "screens/OrdersScreen.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 31
+      "count": 30
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 4
@@ -906,7 +906,7 @@
   },
   "utils/api/domains/crm.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 33
+      "count": 21
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 3

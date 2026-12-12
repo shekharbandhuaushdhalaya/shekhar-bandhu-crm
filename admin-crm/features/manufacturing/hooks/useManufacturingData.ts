@@ -5,6 +5,7 @@ import { useCallback } from 'react';
 
 import { useInfiniteScrollTrigger } from '../../../utils/useInfiniteScrollTrigger';
 import { api, RawMaterial, RawMaterialEntry, BillOfMaterials, BatchProduction, Product, Vendor, Warehouse, ManufacturingUnit, MrpResponse } from '../../../utils/api';
+import { unwrapList } from '../../../utils/api/core';
 
 interface Deps {
   batchSearchParam: any;
@@ -112,7 +113,7 @@ export function useManufacturingData({ batchSearchParam, batches, batchesPage, b
           break;
         }
         case 'products': {
-          const data = await api.getProducts();
+          const data = unwrapList(await api.getProducts());
           setProducts(data);
           break;
         }
@@ -127,7 +128,7 @@ export function useManufacturingData({ batchSearchParam, batches, batchesPage, b
           break;
         }
         case 'vendors': {
-          const data = await api.getVendors();
+          const data = unwrapList(await api.getVendors());
           setVendors(data);
           break;
         }
