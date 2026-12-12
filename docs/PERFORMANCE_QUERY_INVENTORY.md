@@ -9,13 +9,13 @@ Manual review remains necessary for helper-wrapped queries, query-builder variab
 
 | Measure | Count |
 |---|---:|
-| Server source files scanned | 139 |
-| Awaited Model.find calls | 259 |
-| With limit() | 33 |
-| Without limit() | 226 |
-| With lean() | 234 |
-| With select() | 57 |
-| Inside detected loop bodies | 9 |
+| Server source files scanned | 149 |
+| Awaited Model.find calls | 231 |
+| With limit() | 32 |
+| Without limit() | 199 |
+| With lean() | 205 |
+| With select() | 51 |
+| Inside detected loop bodies | 0 |
 
 ## Query-level inventory
 
@@ -26,22 +26,13 @@ Manual review remains necessary for helper-wrapped queries, query-builder variab
 | routes/analytics/analytics.js | 239 | Customer | yes | yes | yes | no |
 | routes/analytics/analytics.js | 259 | BatchProduction | yes | yes | yes | no |
 | routes/analytics/analytics.js | 290 | InventoryEntry | yes | yes | no | no |
-| routes/analytics/analytics.js | 388 | RawMaterialEntry | no | yes | no | no |
-| routes/analytics/analytics.js | 392 | InventoryEntry | no | yes | no | no |
-| routes/analytics/analytics.js | 413 | InventorySnapshot | yes | yes | yes | no |
-| routes/analytics/analytics.js | 433 | BatchProduction | yes | yes | no | no |
-| routes/analytics/analytics.js | 522 | BatchProduction | yes | yes | no | no |
-| routes/analytics/analytics.js | 577 | Invoice | no | yes | no | no |
-| routes/analytics/analytics.js | 725 | Product | no | yes | yes | no |
-| routes/analytics/analytics.js | 733 | BatchProduction | no | yes | no | no |
-| routes/analytics/analytics.js | 780 | Order | no | yes | no | no |
+| routes/analytics/analytics.js | 422 | InventorySnapshot | yes | yes | yes | no |
+| routes/analytics/analytics.js | 442 | BatchProduction | yes | yes | no | no |
+| routes/analytics/analytics.js | 531 | BatchProduction | yes | yes | no | no |
+| routes/analytics/analytics.js | 586 | Invoice | no | yes | no | no |
 | routes/analytics/customReports.js | 23 | Invoice | no | yes | no | no |
 | routes/analytics/customReports.js | 46 | Product | no | yes | no | no |
 | routes/analytics/dashboard.js | 88 | Activity | yes | yes | no | no |
-| routes/analytics/demandForecasting.js | 9 | Product | no | yes | yes | no |
-| routes/analytics/demandForecasting.js | 17 | Invoice | no | yes | yes | no |
-| routes/analytics/demandForecasting.js | 98 | Product | no | yes | yes | no |
-| routes/analytics/demandForecasting.js | 102 | Invoice | no | yes | yes | no |
 | routes/analytics/materialRequirementsPlan.js | 78 | RawMaterial | no | yes | no | no |
 | routes/analytics/materialRequirementsPlan.js | 82 | RawMaterialEntry | no | yes | no | no |
 | routes/auth/auth.js | 280 | UserFirm | no | yes | no | no |
@@ -50,45 +41,30 @@ Manual review remains necessary for helper-wrapped queries, query-builder variab
 | routes/auth/auth.js | 620 | RefreshSession | no | yes | yes | no |
 | routes/crm/contacts.js | 169 | Contact | no | yes | no | no |
 | routes/crm/doctors.js | 58 | SalesHierarchyNode | no | yes | yes | no |
-| routes/crm/doctors.js | 75 | MedicalRepresentative | no | yes | yes | no |
-| routes/crm/doctors.js | 105 | Doctor | no | yes | no | no |
-| routes/crm/doctors.js | 147 | Doctor | no | yes | no | no |
-| routes/crm/doctors.js | 158 | MrVisit | no | yes | no | no |
-| routes/crm/doctors.js | 290 | Invoice | no | yes | no | no |
-| routes/crm/medicalReps.js | 334 | MrAssignment | no | yes | no | no |
-| routes/crm/medicalReps.js | 936 | MrTourPlan | no | yes | no | no |
-| routes/crm/medicalReps.js | 1049 | Doctor | no | yes | no | no |
-| routes/crm/medicalReps.js | 1110 | Doctor | no | yes | no | no |
-| routes/crm/medicalReps.js | 1118 | MrVisit | no | yes | no | no |
-| routes/crm/medicalReps.js | 1168 | Doctor | no | yes | no | no |
-| routes/crm/medicalReps.js | 1212 | MrSampleBag | no | yes | no | no |
-| routes/crm/medicalReps.js | 1322 | MrSampleBag | no | yes | no | no |
-| routes/crm/medicalReps.js | 1505 | MedicalRepresentative | no | yes | no | no |
-| routes/crm/medicalReps.js | 1606 | MrExpense | yes | yes | no | no |
-| routes/crm/medicalReps.js | 1637 | MrVisit | yes | yes | no | no |
-| routes/crm/medicalReps.js | 1698 | MedicalRepresentative | no | yes | no | no |
-| routes/crm/medicalReps.js | 1855 | Doctor | no | yes | no | no |
-| routes/crm/medicalReps.js | 1885 | CreditNote | no | yes | yes | no |
-| routes/crm/medicalReps.js | 1968 | MrVisit | no | yes | no | no |
-| routes/crm/medicalReps.js | 2049 | PermanentJourneyPlan | no | yes | no | no |
-| routes/crm/medicalReps.js | 2082 | PermanentJourneyPlan | no | yes | no | no |
-| routes/crm/medicalReps.js | 2108 | SampleConversion | no | yes | no | no |
-| routes/crm/medicalReps.js | 2169 | Doctor | no | yes | yes | no |
-| routes/crm/medicalReps.js | 2196 | Doctor | no | yes | no | no |
-| routes/crm/medicalReps.js | 2261 | Doctor | no | yes | no | no |
-| routes/crm/medicalReps.js | 2351 | MrVisit | no | yes | no | no |
-| routes/crm/medicalReps.js | 2356 | Doctor | no | yes | no | no |
-| routes/crm/medicalReps.js | 2404 | Doctor | no | yes | no | no |
+| routes/crm/doctors.js | 115 | Doctor | no | yes | no | no |
+| routes/crm/doctors.js | 308 | Invoice | no | yes | no | no |
+| routes/crm/medicalReps.js | 346 | MrAssignment | no | yes | no | no |
+| routes/crm/medicalReps.js | 948 | MrTourPlan | no | yes | no | no |
+| routes/crm/medicalReps.js | 1061 | Doctor | no | yes | no | no |
+| routes/crm/medicalReps.js | 1122 | Doctor | no | yes | no | no |
+| routes/crm/medicalReps.js | 1130 | MrVisit | no | yes | no | no |
+| routes/crm/medicalReps.js | 1180 | Doctor | no | yes | no | no |
+| routes/crm/medicalReps.js | 1224 | MrSampleBag | no | yes | no | no |
+| routes/crm/medicalReps.js | 1334 | MrSampleBag | no | yes | no | no |
+| routes/crm/medicalReps.js | 1517 | MedicalRepresentative | no | yes | no | no |
+| routes/crm/medicalReps.js | 1618 | MrExpense | yes | yes | no | no |
+| routes/crm/medicalReps.js | 1649 | MrVisit | yes | yes | no | no |
+| routes/crm/medicalReps.js | 1710 | MedicalRepresentative | no | yes | no | no |
+| routes/crm/medicalReps.js | 1899 | CreditNote | no | yes | yes | no |
+| routes/crm/medicalReps.js | 1982 | MrVisit | no | yes | no | no |
+| routes/crm/medicalReps.js | 2213 | Doctor | no | yes | yes | no |
+| routes/crm/medicalReps.js | 2240 | Doctor | no | yes | no | no |
+| routes/crm/medicalReps.js | 2473 | Doctor | no | yes | no | no |
 | routes/crm/mrFieldIntelligence.js | 41 | Doctor | no | yes | yes | no |
 | routes/crm/mrFieldIntelligence.js | 47 | Customer | no | yes | yes | no |
 | routes/crm/mrFieldIntelligence.js | 59 | Payment | yes | yes | yes | no |
 | routes/crm/mrFieldIntelligence.js | 62 | MrVisit | no | yes | no | no |
-| routes/crm/mrFieldIntelligence.js | 72 | MrAssignment | no | yes | no | no |
-| routes/crm/mrFieldIntelligence.js | 72 | MrVisit | no | yes | no | no |
-| routes/crm/mrFieldIntelligence.js | 83 | FocusProduct | no | yes | no | no |
-| routes/crm/mrFieldIntelligence.js | 83 | MrVisit | no | yes | no | no |
-| routes/crm/mrFieldIntelligence.js | 83 | Order | no | yes | no | no |
-| routes/crm/mrFieldIntelligence.js | 86 | CompetitorObservation | yes | yes | no | no |
+| routes/crm/mrFieldIntelligence.js | 93 | CompetitorObservation | yes | yes | no | no |
 | routes/crm/mrGovernance.js | 156 | SalesHierarchyNode | no | yes | no | no |
 | routes/crm/mrGovernance.js | 234 | DoctorApprovalRequest | no | yes | no | no |
 | routes/crm/mrGovernance.js | 246 | DoctorApprovalRequest | no | yes | no | no |
@@ -97,7 +73,6 @@ Manual review remains necessary for helper-wrapped queries, query-builder variab
 | routes/crm/mrIncentives.js | 261 | CommissionRule | no | yes | no | no |
 | routes/crm/sampleConversions.js | 18 | SampleConversion | no | yes | no | no |
 | routes/finance/creditNotes.js | 146 | CreditNote | no | yes | yes | no |
-| routes/finance/debitNotes.js | 28 | DebitNote | no | yes | no | no |
 | routes/finance/financialReports.js | 242 | Challan | no | yes | yes | no |
 | routes/finance/generalExpenses.js | 34 | GeneralExpense | no | yes | no | no |
 | routes/finance/gstReturns.js | 70 | Invoice | no | yes | no | no |
@@ -126,33 +101,24 @@ Manual review remains necessary for helper-wrapped queries, query-builder variab
 | routes/inventory/products.js | 233 | Product | no | no | no | no |
 | routes/inventory/reconciliation.js | 47 | InventoryEntry | yes | yes | yes | no |
 | routes/inventory/reconciliation.js | 55 | BatchProduction | no | yes | yes | no |
-| routes/inventory/stocktakes.js | 80 | Product | no | yes | yes | no |
-| routes/inventory/stocktakes.js | 128 | InventoryEntry | no | no | no | for |
 | routes/inventory/warehouses.js | 31 | Warehouse | no | yes | no | no |
-| routes/manufacturing/batchProductions.js | 349 | BatchProduction | yes | yes | no | no |
-| routes/manufacturing/batchProductions.js | 351 | MaterialDispensing | no | yes | no | no |
-| routes/manufacturing/batchProductions.js | 515 | RawMaterialEntry | no | no | no | for |
-| routes/manufacturing/batchProductions.js | 518 | RawMaterialEntry | no | no | no | for |
-| routes/manufacturing/batchProductions.js | 638 | Product | no | no | no | no |
-| routes/manufacturing/batchProductions.js | 804 | RawMaterialEntry | no | no | no | for |
-| routes/manufacturing/batchProductions.js | 1045 | RawMaterial | no | yes | no | no |
-| routes/manufacturing/batchProductions.js | 1484 | Product | no | no | no | no |
-| routes/manufacturing/batchProductions.js | 2167 | LineClearance | no | yes | no | no |
-| routes/manufacturing/batchProductions.js | 2169 | MaterialDispensing | no | yes | no | no |
-| routes/manufacturing/batchProductions.js | 2177 | RetentionSample | no | yes | no | no |
-| routes/manufacturing/batchProductions.js | 2191 | DeviationCapa | no | yes | no | no |
-| routes/manufacturing/batchProductions.js | 2249 | LineClearance | no | yes | no | no |
-| routes/manufacturing/batchProductions.js | 2260 | MaterialDispensing | no | yes | no | no |
-| routes/manufacturing/batchProductions.js | 2269 | RetentionSample | no | yes | no | no |
-| routes/manufacturing/batchProductions.js | 2287 | DeviationCapa | no | yes | no | no |
-| routes/manufacturing/batchProductions.js | 2497 | BatchProduction | no | yes | no | no |
-| routes/manufacturing/batchProductions.js | 2839 | Product | no | yes | yes | no |
-| routes/manufacturing/batchProductions.js | 3148 | BatchProduction | no | yes | no | no |
-| routes/manufacturing/batchProductions.js | 3375 | BatchProduction | no | yes | no | no |
-| routes/manufacturing/batchTrace.js | 69 | RawMaterialEntry | yes | yes | no | for |
-| routes/manufacturing/batchTrace.js | 119 | Invoice | no | yes | no | no |
-| routes/manufacturing/batchTrace.js | 142 | Dispatch | no | yes | no | no |
-| routes/manufacturing/batchTrace.js | 167 | StockLedger | no | yes | no | no |
+| routes/manufacturing/batchProductions.js | 355 | BatchProduction | yes | yes | no | no |
+| routes/manufacturing/batchProductions.js | 357 | MaterialDispensing | no | yes | no | no |
+| routes/manufacturing/batchProductions.js | 642 | Product | no | no | no | no |
+| routes/manufacturing/batchProductions.js | 805 | RawMaterialEntry | no | no | no | no |
+| routes/manufacturing/batchProductions.js | 1050 | RawMaterial | no | yes | no | no |
+| routes/manufacturing/batchProductions.js | 1483 | Product | no | no | no | no |
+| routes/manufacturing/batchProductions.js | 2260 | LineClearance | no | yes | no | no |
+| routes/manufacturing/batchProductions.js | 2271 | MaterialDispensing | no | yes | no | no |
+| routes/manufacturing/batchProductions.js | 2280 | RetentionSample | no | yes | no | no |
+| routes/manufacturing/batchProductions.js | 2303 | DeviationCapa | no | yes | no | no |
+| routes/manufacturing/batchProductions.js | 2521 | BatchProduction | no | yes | no | no |
+| routes/manufacturing/batchProductions.js | 2865 | Product | no | yes | yes | no |
+| routes/manufacturing/batchProductions.js | 3174 | BatchProduction | no | yes | no | no |
+| routes/manufacturing/batchProductions.js | 3401 | BatchProduction | no | yes | no | no |
+| routes/manufacturing/batchTrace.js | 123 | Invoice | no | yes | no | no |
+| routes/manufacturing/batchTrace.js | 146 | Dispatch | no | yes | no | no |
+| routes/manufacturing/batchTrace.js | 171 | StockLedger | no | yes | no | no |
 | routes/manufacturing/bom.js | 47 | BillOfMaterials | no | yes | no | no |
 | routes/manufacturing/bom.js | 106 | RawMaterial | no | yes | yes | no |
 | routes/manufacturing/drugLicenses.js | 12 | DrugLicense | no | yes | no | no |
@@ -165,19 +131,18 @@ Manual review remains necessary for helper-wrapped queries, query-builder variab
 | routes/manufacturing/pharmacopoeia.js | 180 | PharmacopoeiaEntry | no | yes | no | no |
 | routes/manufacturing/pharmacopoeia.js | 196 | PharmacopoeiaEntry | yes | yes | no | no |
 | routes/manufacturing/pharmacopoeia.js | 272 | PharmacopoeiaEntry | no | yes | no | no |
-| routes/manufacturing/productionPlans.js | 272 | BatchProduction | no | yes | yes | no |
-| routes/manufacturing/productionPlans.js | 313 | RawMaterialEntry | no | yes | no | for |
-| routes/manufacturing/productionPlans.js | 355 | BatchProduction | no | yes | yes | no |
+| routes/manufacturing/productionPlans.js | 273 | BatchProduction | no | yes | yes | no |
+| routes/manufacturing/productionPlans.js | 362 | BatchProduction | no | yes | yes | no |
 | routes/manufacturing/qualitySpecifications.js | 29 | ProductQualitySpecification | no | yes | no | no |
 | routes/manufacturing/quarantine.js | 58 | RawMaterialQuarantine | no | yes | no | no |
 | routes/manufacturing/rawMaterialQualitySpecifications.js | 28 | RawMaterialQualitySpecification | no | yes | no | no |
 | routes/manufacturing/rawMaterials.js | 74 | Warehouse | yes | no | no | no |
 | routes/manufacturing/rawMaterials.js | 76 | Warehouse | yes | no | no | no |
-| routes/manufacturing/rawMaterials.js | 448 | RawMaterialQuarantine | no | yes | yes | no |
-| routes/manufacturing/rawMaterials.js | 474 | RawMaterialEntry | no | yes | no | no |
-| routes/manufacturing/rawMaterials.js | 660 | BatchProduction | no | yes | no | no |
-| routes/manufacturing/rawMaterials.js | 708 | RawMaterialEntry | no | yes | no | no |
-| routes/manufacturing/rawMaterials.js | 818 | RawMaterialEntry | no | no | no | no |
+| routes/manufacturing/rawMaterials.js | 454 | RawMaterialQuarantine | no | yes | yes | no |
+| routes/manufacturing/rawMaterials.js | 480 | RawMaterialEntry | no | yes | no | no |
+| routes/manufacturing/rawMaterials.js | 666 | BatchProduction | no | yes | no | no |
+| routes/manufacturing/rawMaterials.js | 714 | RawMaterialEntry | no | yes | no | no |
+| routes/manufacturing/rawMaterials.js | 824 | RawMaterialEntry | no | no | no | no |
 | routes/manufacturing/recalls.js | 31 | Recall | no | yes | no | no |
 | routes/manufacturing/recalls.js | 72 | Invoice | no | yes | no | no |
 | routes/manufacturing/recalls.js | 104 | Challan | no | yes | no | no |
@@ -253,9 +218,13 @@ Manual review remains necessary for helper-wrapped queries, query-builder variab
 | routes/system/trace.js | 225 | Challan | no | yes | no | no |
 | routes/system/trace.js | 242 | Invoice | no | yes | no | no |
 | routes/system/trace.js | 263 | Dispatch | no | yes | no | no |
+| services/batchProductionPreviewReadService.js | 26 | RawMaterial | no | yes | no | no |
+| services/batchProductionPreviewReadService.js | 46 | RawMaterialEntry | no | yes | no | no |
 | services/batchProductionService.js | 95 | BatchProduction | no | yes | no | no |
 | services/batchProductionService.js | 149 | RawMaterial | no | yes | no | no |
 | services/batchProductionService.js | 150 | RawMaterialEntry | no | yes | no | no |
+| services/bmrPharmacopoeiaReadService.js | 33 | PharmacopoeiaEntry | no | yes | no | no |
+| services/bmrTraceabilityReadService.js | 11 | RawMaterialEntry | no | yes | yes | no |
 | services/challanInventoryService.js | 123 | Challan | no | yes | no | no |
 | services/challanInventoryService.js | 417 | Challan | no | yes | no | no |
 | services/challanInventoryService.js | 472 | Product | no | no | no | no |
@@ -272,11 +241,15 @@ Manual review remains necessary for helper-wrapped queries, query-builder variab
 | services/medicalRepService.js | 417 | MedicalRepresentative | no | yes | no | no |
 | services/mrSampleInventoryService.js | 136 | MrVisit | no | yes | yes | no |
 | services/mrSampleInventoryService.js | 181 | Warehouse | yes | no | no | no |
-| services/mrSampleInventoryService.js | 218 | InventoryEntry | no | no | no | for |
-| services/mrSampleInventoryService.js | 327 | MrSampleBag | no | no | no | for |
-| services/mrSampleInventoryService.js | 330 | Recall | no | yes | yes | for |
-| services/salesOrderService.js | 193 | Challan | no | yes | yes | no |
-| services/salesOrderService.js | 275 | InventoryEntry | yes | yes | no | no |
-| services/salesOrderService.js | 287 | InventoryEntry | no | yes | no | no |
+| services/mrSampleInventoryService.js | 206 | Product | no | no | no | no |
+| services/mrSampleInventoryService.js | 229 | InventoryEntry | no | no | no | no |
+| services/mrSampleInventoryService.js | 268 | MrSampleBag | no | no | no | no |
+| services/mrSampleInventoryService.js | 423 | MrSampleBag | no | no | no | no |
+| services/mrSampleInventoryService.js | 441 | Recall | no | yes | yes | no |
+| services/mrSampleInventoryService.js | 528 | MrSampleBag | no | no | no | no |
+| services/mrSampleInventoryService.js | 731 | BatchProduction | no | no | yes | no |
+| services/salesOrderService.js | 267 | InventoryEntry | yes | yes | no | no |
+| services/salesOrderService.js | 279 | InventoryEntry | no | yes | no | no |
 | services/salesPricingService.js | 31 | SalesScheme | no | yes | no | no |
 | services/salesPricingService.js | 58 | Invoice | no | yes | yes | no |
+\n
