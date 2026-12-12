@@ -5,6 +5,7 @@ import { TableSkeleton } from '../../components/TableSkeleton';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
 import React, { useEffect, useState, useCallback, useRef } from 'react';
+import { FilterChip } from '../../components/FilterChip';
 import { View, ScrollView, StyleSheet, RefreshControl, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Typography } from '../../constants/theme';
@@ -252,19 +253,16 @@ export default function AgeingScreen() {
             { id: 'lastMonth', label: 'Last Month' },
             { id: 'thisQuarter', label: 'This Quarter' },
           ] as { id: DashboardDateRange; label: string }[]).map((option) => (
-            <TouchableOpacity
+            <FilterChip
               key={option.id}
+              label={option.label}
+              selected={dateRange === option.id}
               onPress={() => {
                 if (option.id === dateRange) return;
                 setDateRange(option.id);
               }}
-              accessibilityRole="button"
               accessibilityLabel={`${option.label} receivable invoice date window`}
-              accessibilityState={{ selected: dateRange === option.id }}
-              style={{ minHeight: 44, minWidth: 44, justifyContent: 'center', paddingHorizontal: Spacing.compact, borderWidth: 1, borderColor: dateRange === option.id ? colors.primary : colors.border, backgroundColor: dateRange === option.id ? colors.primary : colors.bg.card, borderRadius: Radius.md }}
-            >
-              <Text style={{ ...Typography.caption, color: dateRange === option.id ? colors.onPrimary : colors.text.primary, fontWeight: '600' }}>{option.label}</Text>
-            </TouchableOpacity>
+            />
           ))}
           <View style={styles.flexFill} />
           <TouchableOpacity

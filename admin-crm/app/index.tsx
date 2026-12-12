@@ -1,10 +1,10 @@
 import { formatDate, formatMoneyAuto, formatNumber } from '../utils/format';
-import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
 import { lazy, Suspense, useEffect, useState, useCallback, useRef, useMemo } from 'react';
-import { View, ScrollView, RefreshControl, useWindowDimensions, Pressable, ActivityIndicator, DeviceEventEmitter } from 'react-native';
+import { FilterChip } from '../components/FilterChip';
+import { View, ScrollView, RefreshControl, useWindowDimensions, ActivityIndicator, DeviceEventEmitter } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Spacing, Radius, Typography } from '../constants/theme';
+
 import { unwrapList } from '../utils/api/core';
 import { api, DashboardStats, Contact, Product, Invoice, Challan, ConsolidatedInventory, ExpiryAlert, Campaign, Customer, Vendor } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
@@ -405,16 +405,13 @@ export default function DashboardScreen() {
                   { id: 'lastMonth', label: 'Last Month' },
                   { id: 'thisQuarter', label: 'This Quarter' },
                 ] as { id: DashboardDateRange; label: string }[]).map((option) => (
-                  <Pressable
+                  <FilterChip
                     key={option.id}
+                    label={option.label}
+                    selected={salesDateRange === option.id}
                     onPress={() => setSalesDateRange(option.id)}
-                    accessibilityRole="button"
                     accessibilityLabel={`${option.label} sales performance window`}
-                    accessibilityState={{ selected: salesDateRange === option.id }}
-                    style={{ minHeight: 44, minWidth: 44, justifyContent: 'center', paddingHorizontal: Spacing.compact, borderRadius: Radius.sm, backgroundColor: salesDateRange === option.id ? colors.primary : colors.bg.card, borderWidth: 1, borderColor: salesDateRange === option.id ? colors.primary : colors.border }}
-                  >
-                    <Text style={{ ...Typography.caption, color: salesDateRange === option.id ? colors.onPrimary : colors.text.secondary, fontWeight: '600' }}>{option.label}</Text>
-                  </Pressable>
+                  />
                 ))}
               </View>
             ) : null}
@@ -475,20 +472,17 @@ export default function DashboardScreen() {
                         <View style={styles.toolbar}>
                           <Text style={styles.captionColorSecondaryFontWeight600}>Expiry window</Text>
                           {([30, 60, 90] as const).map((days) => (
-                            <TouchableOpacity
+                            <FilterChip
                               key={days}
+                              label={`${days} days`}
+                              selected={expiryAlertDays === days}
                               onPress={() => {
                                 if (days === expiryAlertDays) return;
                                 setExpiryAlertDays(days);
                                 retryDeferredLoad('expiry');
                               }}
-                              accessibilityRole="button"
                               accessibilityLabel={`Show expiry alerts for the next ${days} days`}
-                              accessibilityState={{ selected: expiryAlertDays === days }}
-                              style={{ minHeight: 44, minWidth: 44, justifyContent: 'center', paddingHorizontal: Spacing.compact, borderRadius: Radius.sm, borderWidth: 1, borderColor: expiryAlertDays === days ? colors.primary : colors.border, backgroundColor: expiryAlertDays === days ? colors.primary : colors.bg.card }}
-                            >
-                              <Text style={{ ...Typography.caption, color: expiryAlertDays === days ? colors.onPrimary : colors.text.secondary }}>{days} days</Text>
-                            </TouchableOpacity>
+                            />
                           ))}
                         </View>
                         <ExpiryAlerts alerts={expiryAlerts} loading={expiryAlertsLoading} error={deferredErrors.expiry} onRetry={() => retryDeferredLoad('expiry')} />

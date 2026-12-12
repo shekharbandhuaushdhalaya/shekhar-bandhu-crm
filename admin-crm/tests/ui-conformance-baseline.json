@@ -39,13 +39,10 @@
   "heavy-weight": {},
   "radius-literal": {},
   "inline-style-object": {
-    "app/ageing/index.tsx": 2,
     "app/contacts/index.tsx": 1,
-    "app/index.tsx": 4,
     "app/invoices/purchase.tsx": 3,
     "app/invoices/sale.tsx": 3,
     "app/pack-serialisation/index.tsx": 2,
-    "app/parties/customers.tsx": 2,
     "app/products/index.tsx": 2,
     "app/queries/index.tsx": 1,
     "features/inventories/modals/AddStockModal.tsx": 1,

@@ -3,9 +3,10 @@ import { StatusPill, EmptyState, WorkspaceError, WorkspaceButton } from './../..
 import { PressableOpacity as TouchableOpacity } from './../../components/PressableOpacity';
 import { AppText as Text } from './../../components/AppText';
 import React, { useEffect, useState, useCallback } from 'react';
+import { FilterChip } from '../../components/FilterChip';
 import { View, ScrollView, Pressable, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, Typography } from '../../constants/theme';
+import { Spacing, Typography } from '../../constants/theme';
 import { api, Customer } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
@@ -207,8 +208,6 @@ export default function CustomersScreen() {
         const isCash = c.recordTracking === 'cash_ledger';
         const amount = isCash ? (c.cashBalance || 0) : (c.regularBalance || 0);
         const label = amount > 0 ? 'DR.' : amount < 0 ? 'CR.' : '';
-        const color = amount > 0 ? (isCash ? colors.warning : colors.success) : amount < 0 ? colors.danger : colors.text.muted;
-        const bg = amount > 0 ? (isCash ? colors.warning + '12' : colors.success + '12') : amount < 0 ? colors.danger + '12' : colors.bg.secondary;
         return (
           <StatusPill label={<>
             {label} {formatNumber(Math.abs(amount))}
@@ -236,9 +235,14 @@ export default function CustomersScreen() {
 
         <View style={styles.rowGapSmPaddingHorizontalLgPaddingTopSm}>
           {([{ value: 'b2c', label: 'B2C' }, { value: 'b2b', label: 'B2B' }, { value: 'doctor', label: 'Doctors / HCPs' }] as const).map(item => (
-            <TouchableOpacity key={item.value} onPress={() => { setCustomerSegmentFilter(item.value); setPage(1); }} style={{ paddingHorizontal: Spacing.airy, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: customerSegmentFilter === item.value ? colors.primary : colors.border, backgroundColor: customerSegmentFilter === item.value ? colors.primary + '14' : colors.bg.card }}>
-              <Text style={{ ...Typography.caption, color: customerSegmentFilter === item.value ? colors.primary : colors.text.secondary }}>{item.label}</Text>
-            </TouchableOpacity>
+            <FilterChip
+              key={item.value}
+              label={item.label}
+              selected={customerSegmentFilter === item.value}
+              onPress={() => { setCustomerSegmentFilter(item.value); setPage(1); }}
+              accessibilityLabel={`Filter customers by ${item.label}`}
+              tone="tint"
+            />
           ))}
         </View>
         <View style={styles.aboveOverlay}>
