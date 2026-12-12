@@ -146,12 +146,12 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                       <View style={styles.rowBetween}>
                         <Text style={styles.customSelectItemText}>{vName}</Text>
                         {isNonGst ? (
-                          <View style={{ backgroundColor: colors.warning + '18', paddingHorizontal: Spacing.tight, paddingVertical: Spacing.xxs, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.warning }}>
-                            <Text style={{ ...Typography.eyebrow, color: colors.warning }}> Non-GST</Text>
+                          <View style={styles.warningChip}>
+                            <Text style={styles.warningChipText}> Non-GST</Text>
                           </View>
                         ) : (
-                          <View style={{ backgroundColor: colors.success + '18', paddingHorizontal: Spacing.tight, paddingVertical: Spacing.xxs, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.success }}>
-                            <Text style={{ ...Typography.eyebrow, color: colors.success }}> GST Vendor</Text>
+                          <View style={styles.successChip}>
+                            <Text style={styles.successChipText}> GST Vendor</Text>
                           </View>
                         )}
                       </View>
@@ -163,8 +163,8 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                   );
                 })}
                 {filteredVendors.length === 0 && (
-                  <View style={{ padding: Spacing.compact }}>
-                    <Text style={{ ...Typography.bodySm, color: colors.text.muted, textAlign: 'center' }}>
+                  <View style={styles.emptyOptionBox}>
+                    <Text style={styles.emptyOptionText}>
                       No suppliers found (typing custom name)
                     </Text>
                   </View>
@@ -229,8 +229,8 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                   </TouchableOpacity>
                 ))}
                 {filteredUnits.length === 0 && (
-                  <View style={{ padding: Spacing.compact }}>
-                    <Text style={{ ...Typography.bodySm, color: colors.text.muted, textAlign: 'center' }}>
+                  <View style={styles.emptyOptionBox}>
+                    <Text style={styles.emptyOptionText}>
                       No matching manufacturing units found
                     </Text>
                   </View>
@@ -318,13 +318,13 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
         ...Shadows.floating,
         zIndex: rows.some(r => r.showProductDropdown || r.showGstDropdown) ? 2500 : 50
       }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.compact, paddingBottom: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight }}>
+        <View style={styles.tableCardHeader}>
+          <View style={styles.tableCardTitleRow}>
             <Ionicons name="cube-outline" size={18} color={colors.primary} />
-            <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary }}>Items Breakdown *</Text>
+            <Text style={styles.tableCardTitle}>Items Breakdown *</Text>
           </View>
-          <View style={{ backgroundColor: colors.primary + '12', paddingHorizontal: Spacing.snug, paddingVertical: Spacing.xs, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.primary + '25' }}>
-            <Text style={{ ...Typography.caption, color: colors.primary }}>{rows.length} {rows.length === 1 ? 'Line Item' : 'Line Items'}</Text>
+          <View style={styles.lineCountChip}>
+            <Text style={styles.primaryCaption}>{rows.length} {rows.length === 1 ? 'Line Item' : 'Line Items'}</Text>
           </View>
         </View>
 
@@ -339,27 +339,16 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
         >
           <View style={styles.printTable}>
             {/* Header Row */}
-            <View style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: Spacing.snug,
-              borderBottomWidth: 1,
-              borderBottomColor: colors.border,
-              paddingVertical: Spacing.snug,
-              paddingHorizontal: Spacing.sm,
-              backgroundColor: colors.bg.secondary,
-              borderRadius: Radius.md,
-              marginBottom: Spacing.sm
-            }}>
-              <Text style={{ ...Typography.caption, flex: 1, fontWeight: '600', color: colors.text.muted }}>Material / Packaging *</Text>
-              <Text style={{ ...Typography.caption, width: 110, fontWeight: '600', color: colors.text.muted, textAlign: 'center' }}>Qty / Unit *</Text>
-              <Text style={{ ...Typography.caption, width: 95, fontWeight: '600', color: colors.text.muted, textAlign: 'right' }}>Rate (₹)</Text>
-              <Text style={{ ...Typography.caption, width: 100, fontWeight: '600', color: colors.text.muted }}>Batch No</Text>
-              <Text style={{ ...Typography.caption, width: 44, fontWeight: '600', color: colors.text.muted, textAlign: 'center' }}>Exp</Text>
+            <View style={styles.printHeaderRow}>
+              <Text style={styles.colProduct}>Material / Packaging *</Text>
+              <Text style={styles.colWide110Center}>Qty / Unit *</Text>
+              <Text style={styles.colWide95Right}>Rate (₹)</Text>
+              <Text style={styles.colWide100}>Batch No</Text>
+              <Text style={styles.colNarrow44Center}>Exp</Text>
               {mode === 'regular' && (
-                <Text style={{ ...Typography.caption, width: 75, fontWeight: '600', color: colors.text.muted, textAlign: 'center' }}>GST Rate</Text>
+                <Text style={styles.colWide75Center}>GST Rate</Text>
               )}
-              <Text style={{ ...Typography.caption, width: 120, fontWeight: '600', color: colors.text.muted, textAlign: 'right' }}>Line Total (₹)</Text>
+              <Text style={styles.colWide120Right}>Line Total (₹)</Text>
               <View style={styles.colNarrow} />
             </View>
 
@@ -427,15 +416,15 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                             </TouchableOpacity>
                           ))}
                           {rowFilteredItems.length === 0 && (
-                            <View style={{ padding: Spacing.snug }}>
-                              <Text style={{ ...Typography.caption, color: colors.text.muted, textAlign: 'center' }}>No materials or packaging found in Manufacturing Material Master</Text>
+                            <View style={styles.suggestionEmptyBox}>
+                              <Text style={styles.suggestionEmptyText}>No materials or packaging found in Manufacturing Material Master</Text>
                             </View>
                           )}
                           <TouchableOpacity
                             style={[styles.rowDropdownItem, { borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.bg.secondary }]}
                             onPress={() => setRows(prev => prev.map(r => r.id === row.id ? { ...r, showProductDropdown: false } : r))}
                           >
-                            <Text style={{ ...Typography.caption, color: colors.primary, textAlign: 'center', fontWeight: 'bold' }}>Close</Text>
+                            <Text style={styles.suggestionAddText}>Close</Text>
                           </TouchableOpacity>
                         </ScrollView>
                       </View>
@@ -466,8 +455,8 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                       }}
                     />
                     {row.unit ? (
-                      <View style={{ position: 'absolute', right: 5, backgroundColor: colors.primary + '18', paddingHorizontal: Spacing.tight, paddingVertical: Spacing.xxs, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.primary + '30' }}>
-                        <Text style={{ ...Typography.eyebrow, color: colors.primary }}>{row.unit}</Text>
+                      <View style={styles.unitBadge}>
+                        <Text style={styles.primaryEyebrow}>{row.unit}</Text>
                       </View>
                     ) : null}
                   </View>
@@ -544,7 +533,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                   )}
 
                   {/* Row Subtotal */}
-                  <View style={{ width: 120, justifyContent: 'center', alignItems: 'flex-end', paddingRight: Spacing.xs }}>
+                  <View style={styles.lineTotalCell}>
                      <Text style={[styles.tableRowSubtotal, { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }]} numberOfLines={1}>
                        ₹{formatNumber(totals.total, { minDecimals: 2, maxDecimals: 2 })}
                      </Text>
@@ -552,7 +541,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
 
                   {/* Delete button */}
                   <TouchableOpacity
-                    style={{ width: 36, height: 36, borderRadius: Radius.xl, backgroundColor: colors.danger + '12', alignItems: 'center', justifyContent: 'center' }}
+                    style={styles.removeLineButton}
                     onPress={() => removeRow(row.id)}
                   >
                     <Ionicons name="trash-outline" size={16} color={colors.danger} />
@@ -563,19 +552,19 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
           </View>
         </ScrollView>
 
-        <WorkspaceButton label="Add Raw Material Line" icon="add-circle" onPress={addRow} variant="secondary" style={{ marginTop: Spacing.airy, marginBottom: Spacing.snug }} />
+        <WorkspaceButton label="Add Raw Material Line" icon="add-circle" onPress={addRow} variant="secondary" style={styles.sectionSpacer} />
       </View>
 
       {/* Freight & Logistics Details */}
-      <View style={{ backgroundColor: colors.bg.secondary, padding: Spacing.airy, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, marginTop: Spacing.snug, marginBottom: Spacing.snug }}>
-        <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.compact }}>
+      <View style={styles.freightPanel}>
+        <Text style={styles.panelTitle}>
           Freight & Logistics Notes
         </Text>
 
-        <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginBottom: Spacing.sm }}>
+        <Text style={styles.fieldLabelStrong}>
           Charges Added in Vendor's Bill (Taxable)
         </Text>
-        <View style={{ flexDirection: 'row', gap: Spacing.compact, marginBottom: Spacing.airy }}>
+        <View style={styles.fieldRowWide}>
           <View style={styles.fill}>
             <Text style={styles.formLabel}>Freight / Forwarding</Text>
             <View style={styles.formInput}>
@@ -590,10 +579,10 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
           </View>
         </View>
 
-        <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginBottom: Spacing.sm, marginTop: Spacing.xs }}>
+        <Text style={styles.fieldLabelSpaced}>
           External Transport Details
         </Text>
-        <View style={{ flexDirection: 'row', gap: Spacing.compact, marginBottom: Spacing.compact }}>
+        <View style={styles.fieldRow}>
           <View style={styles.fillWide}>
             <Text style={styles.formLabel}>Transporter Name</Text>
             <View style={styles.formInput}>
@@ -608,7 +597,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
           </View>
         </View>
 
-        <View style={{ flexDirection: 'row', gap: Spacing.compact }}>
+        <View style={styles.formRow}>
           <View style={styles.fill}>
             <Text style={styles.formLabel}>E-way Bill / GR No.</Text>
             <View style={styles.formInput}>

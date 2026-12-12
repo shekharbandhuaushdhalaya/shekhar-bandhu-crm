@@ -92,10 +92,10 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
         size="sm"
         footer={[{ label: 'Open Sales Workspace', primary: true, onPress: () => { onClose(); router.push('/sales-workspace?tab=challans'); } }]}
       >
-        <View style={{ alignItems: 'center', gap: Spacing.compact }}>
+        <View style={styles.emptyState}>
           <Ionicons name="document-text-outline" size={48} color={colors.primary} />
-          <Text style={{ ...Typography.h2, color: colors.text.primary, textAlign: 'center' }}>Create from a posted Sale Challan</Text>
-          <Text style={{ ...Typography.body, color: colors.text.secondary, textAlign: 'center' }}>
+          <Text style={styles.emptyTitle}>Create from a posted Sale Challan</Text>
+          <Text style={styles.emptyBody}>
             Stock and billing must stay linked. Prepare and finalize the Sale Challan in Sales Workspace, then convert it to an invoice.
           </Text>
         </View>
@@ -130,7 +130,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
           }}
         />
       )}
-      <View style={{ flexDirection: 'row', gap: Spacing.compact }}>
+      <View style={styles.formRow}>
         <View style={[styles.formGroup, { flex: 1 }]}>
           <Text style={styles.formLabel}>Invoice Number</Text>
           <View style={[styles.formInput, { backgroundColor: colors.bg.secondary, borderColor: colors.border }]}>
@@ -163,7 +163,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
 
       {/* Option to override default customer payment terms */}
       <TouchableOpacity
-        style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginBottom: Spacing.md, marginTop: Spacing.xs }}
+        style={styles.overrideTermsRow}
         onPress={() => setOverridePaymentTerms(!overridePaymentTerms)}
       >
         <Ionicons
@@ -171,13 +171,13 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
           size={18}
           color={overridePaymentTerms ? colors.primary : colors.text.muted}
         />
-        <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary }}>
+        <Text style={styles.overrideTermsLabel}>
           Override default customer payment terms
         </Text>
       </TouchableOpacity>
 
       {overridePaymentTerms && (
-        <View style={{ flexDirection: 'row', gap: Spacing.compact, marginTop: -8, marginBottom: Spacing.compact }}>
+        <View style={styles.overrideTermsFields}>
           <View style={[styles.formGroup, { flex: 1, zIndex: 1015 }]}>
             <Text style={styles.formLabel}>Payment Terms</Text>
             <View style={styles.formInput}>
@@ -196,7 +196,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                 React.createElement('option', { value: '90', key: '90' }, '90 Days')
               ]) : (
                 <>
-                  <TouchableOpacity style={{ flex: 1, height: '100%', justifyContent: 'center' }} onPress={() => setShowTermsDropdown(!showTermsDropdown)}>
+                  <TouchableOpacity style={styles.fillHeight100Center} onPress={() => setShowTermsDropdown(!showTermsDropdown)}>
                     <Text style={{ ...Typography.body, color: paymentTermsDays ? colors.text.primary : colors.text.muted }}>
                       {paymentTermsDays ? (paymentTermsDays === '0' ? 'Due on Receipt' : `${paymentTermsDays} Days`) : 'Select Terms...'}
                     </Text>
@@ -210,7 +210,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
 
             {showTermsDropdown && Platform.OS !== 'web' && (
               <View style={[styles.customSelectPanel, { top: 75 }]}>
-                <ScrollView nestedScrollEnabled style={{ maxHeight: 150 }} keyboardShouldPersistTaps="handled">
+                <ScrollView nestedScrollEnabled style={styles.dropdownScrollShort} keyboardShouldPersistTaps="handled">
                   {[
                     { val: '', label: 'Custom / Select...' },
                     { val: '0', label: 'Due on Receipt' },
@@ -263,7 +263,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
 
           {showWarehouseDropdown && (
             <View style={styles.customSelectPanel}>
-              <ScrollView nestedScrollEnabled style={{ maxHeight: 150 }} keyboardShouldPersistTaps="handled">
+              <ScrollView nestedScrollEnabled style={styles.dropdownScrollShort} keyboardShouldPersistTaps="handled">
                 {warehouses.map(w => (
                   <TouchableOpacity
                     key={w._id}
@@ -303,7 +303,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
             />
             {customerName ? (
               <TouchableOpacity onPress={() => { setPartyName(''); setShowCustomerDropdown(true); }}>
-                <Ionicons name="close-circle" size={18} color={colors.text.muted} style={{ paddingLeft: Spacing.tight }} />
+                <Ionicons name="close-circle" size={18} color={colors.text.muted} style={styles.clearIcon} />
               </TouchableOpacity>
             ) : null}
           </View>
@@ -311,7 +311,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
 
         {showCustomerDropdown && (
           <View style={styles.customSelectPanel}>
-            <ScrollView nestedScrollEnabled style={{ maxHeight: 180 }} keyboardShouldPersistTaps="handled">
+            <ScrollView nestedScrollEnabled style={styles.dropdownScrollTall} keyboardShouldPersistTaps="handled">
               {filteredCustomers.map(c => {
                 const cName = c.company || c.name;
                 return (
@@ -329,8 +329,8 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                 );
               })}
               {filteredCustomers.length === 0 && (
-                <View style={{ padding: Spacing.compact }}>
-                  <Text style={{ ...Typography.bodySm, color: colors.text.muted, textAlign: 'center' }}>
+                <View style={styles.emptyOptionBox}>
+                  <Text style={styles.emptyOptionText}>
                     No customers found (typing custom name)
                   </Text>
                 </View>
@@ -383,7 +383,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
       </View>
 
       {/* Transport Details Row */}
-      <View style={{ flexDirection: 'row', gap: Spacing.compact, marginTop: Spacing.compact }}>
+      <View style={styles.transportRow}>
         <View style={[styles.formGroup, { flex: 1 }]}>
           <Text style={styles.formLabel}>Transport</Text>
           <View style={styles.formInput}>
@@ -399,7 +399,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
           </View>
         </View>
       </View>
-      <View style={{ flexDirection: 'row', gap: Spacing.compact, marginTop: Spacing.compact }}>
+      <View style={styles.transportRow}>
         <View style={[styles.formGroup, { flex: 1 }]}>
           <Text style={styles.formLabel}>E-Way Bill No.</Text>
           <View style={styles.formInput}>
@@ -415,7 +415,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
           </View>
         </View>
       </View>
-      <View style={{ flexDirection: 'row', gap: Spacing.compact, marginTop: Spacing.compact }}>
+      <View style={styles.transportRow}>
         <View style={[styles.formGroup, { flex: 1 }]}>
           <Text style={styles.formLabel}>Internal Freight Exp.</Text>
           <View style={styles.formInput}>
@@ -426,7 +426,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
         <View style={[styles.formGroup, { flex: 1 }]} />
       </View>
 
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: Spacing.compact, marginBottom: Spacing.sm }}>
+      <View style={styles.sectionHeaderRow}>
         <Text style={styles.sectionTitle}>Invoice Items</Text>
         <WorkspaceButton label="Add Item" icon="add" onPress={addItemRow} variant="secondary" />
       </View>
@@ -476,7 +476,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
 
               {isDropdownOpen && (
                 <View style={styles.customSelectPanel}>
-                  <ScrollView nestedScrollEnabled style={{ maxHeight: 150 }} keyboardShouldPersistTaps="handled">
+                  <ScrollView nestedScrollEnabled style={styles.dropdownScrollShort} keyboardShouldPersistTaps="handled">
                     {filtered.map(entry => (
                       <TouchableOpacity
                         key={entry._id}
@@ -490,8 +490,8 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                       </TouchableOpacity>
                     ))}
                     {filtered.length === 0 && (
-                      <View style={{ padding: Spacing.compact }}>
-                        <Text style={{ ...Typography.bodySm, color: colors.text.muted, textAlign: 'center' }}>No available stock entries in this warehouse</Text>
+                      <View style={styles.emptyOptionBox}>
+                        <Text style={styles.emptyOptionText}>No available stock entries in this warehouse</Text>
                       </View>
                     )}
                     <TouchableOpacity
@@ -508,8 +508,8 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
             </View>
 
             {/* Bottom line: Qty, MRP, Disc %, Net Rate, Subtotal, Remove */}
-            <View style={{ flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.sm, alignItems: 'center', flexWrap: 'wrap' }}>
-              <View style={{ flex: 1, minWidth: 70 }}>
+            <View style={styles.itemMetaRow}>
+              <View style={styles.metaFieldNarrow}>
                 <Text style={styles.itemSublabel}>Boxes</Text>
                 <TextInput
                   style={[styles.itemInput, hasError && { borderColor: colors.danger, borderWidth: 1 }]}
@@ -528,7 +528,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                 />
               </View>
 
-              <View style={{ flex: 1.2, minWidth: 80 }}>
+              <View style={styles.metaFieldMedium}>
                 <Text style={styles.itemSublabel}>MRP (₹)</Text>
                 <TextInput
                   style={styles.itemInput}
@@ -545,7 +545,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                 />
               </View>
 
-              <View style={{ flex: 1, minWidth: 70 }}>
+              <View style={styles.metaFieldNarrow}>
                 <Text style={styles.itemSublabel}>Disc (%)</Text>
                 <TextInput
                   style={styles.itemInput}
@@ -562,7 +562,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                 />
               </View>
 
-              <View style={{ flex: 1.2, minWidth: 80 }}>
+              <View style={styles.metaFieldMedium}>
                 <Text style={styles.itemSublabel}>Net Rate (₹)</Text>
                 <TextInput
                   style={styles.itemInput}
@@ -579,9 +579,9 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                 />
               </View>
 
-              <View style={{ flex: 1.5, minWidth: 90, alignItems: 'flex-end', justifyContent: 'center', minHeight: 40, marginTop: Spacing.compact }}>
-                <Text style={{ ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600' }}>Amount</Text>
-                <Text style={{ ...Typography.bodySm, color: colors.success, fontWeight: '600' }}>
+              <View style={styles.amountCell}>
+                <Text style={styles.amountLabel}>Amount</Text>
+                <Text style={styles.amountValue}>
                   ₹{formatNumber(subtotal, { minDecimals: 2, maxDecimals: 2 })}
                 </Text>
               </View>
@@ -594,16 +594,16 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
             </View>
 
             {it.productId ? (
-              <View style={{ marginTop: Spacing.xs }}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <View style={styles.stockInfoBlock}>
+                <View style={styles.stockRow}>
                   <Text style={{ ...Typography.eyebrow, color: hasError ? colors.danger : colors.text.muted, fontWeight: '600' }}>
                     {hasError ? ` Exceeds stock: ${maxQty} boxes` : `Stock: ${maxQty} boxes (Pack: ${it.packing || 1})`}
                   </Text>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight }}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+                  <View style={styles.metaInputRow}>
+                    <View style={styles.inlineIconField}>
                       <Ionicons name="pricetag-outline" size={11} color={colors.text.muted} />
                       <TextInput
-                        style={{ ...Typography.eyebrow, color: colors.text.secondary, borderBottomWidth: 1, borderBottomColor: colors.border, minWidth: 55, paddingVertical: 1, paddingHorizontal: Spacing.xxs }}
+                        style={styles.hsnInput}
                         placeholder="HSN"
                         placeholderTextColor={colors.text.muted}
                         accessibilityLabel={`HSN for ${lineLabel}`}
@@ -615,10 +615,10 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                         }}
                       />
                     </View>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+                    <View style={styles.inlineIconField}>
                       <Ionicons name="barcode-outline" size={11} color={colors.primary} />
                       <TextInput
-                        style={{ ...Typography.eyebrow, color: colors.primary, borderBottomWidth: 1, borderBottomColor: colors.primary + '50', minWidth: 65, paddingVertical: 1, paddingHorizontal: Spacing.xxs }}
+                        style={styles.batchInput}
                         placeholder="Batch"
                         placeholderTextColor={colors.text.muted}
                         accessibilityLabel={`Batch for ${lineLabel}`}
@@ -632,11 +632,11 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                     </View>
                   </View>
                 </View>
-                <View style={{ flexDirection: 'row', gap: Spacing.compact, marginTop: Spacing.xs, alignItems: 'center' }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+                <View style={styles.dateRow}>
+                  <View style={styles.inlineIconField}>
                     <Ionicons name="calendar-outline" size={11} color={colors.text.muted} />
                     <TextInput
-                      style={{ ...Typography.eyebrow, color: colors.text.secondary, borderBottomWidth: 1, borderBottomColor: colors.border, minWidth: 85, paddingVertical: 1, paddingHorizontal: Spacing.xxs }}
+                      style={styles.dateInput}
                       placeholder="MFG (YYYY-MM-DD)"
                       placeholderTextColor={colors.text.muted}
                       accessibilityLabel={`Manufacturing date for ${lineLabel}`}
@@ -648,10 +648,10 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                       }}
                     />
                   </View>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+                  <View style={styles.inlineIconField}>
                     <Ionicons name="calendar-outline" size={11} color={colors.danger} />
                     <TextInput
-                      style={{ ...Typography.eyebrow, color: colors.danger, borderBottomWidth: 1, borderBottomColor: colors.danger + '50', minWidth: 85, paddingVertical: 1, paddingHorizontal: Spacing.xxs }}
+                      style={styles.expiryInput}
                       placeholder="Expiry (YYYY-MM-DD)"
                       placeholderTextColor={colors.text.muted}
                       accessibilityLabel={`Expiry date for ${lineLabel}`}
