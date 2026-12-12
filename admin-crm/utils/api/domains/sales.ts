@@ -1,6 +1,7 @@
 import type { ApiClient } from '../client';
 import { API_BASE, createMutationKey, normalizePaginatedArray } from '../core';
 import type {
+  Paginated,
   Challan,
   Invoice,
   Quotation,
@@ -80,7 +81,7 @@ export async function deleteChallan(this: ApiClient, id: string): Promise<boolea
 
 
 // --- Invoices ---
-export async function getSaleInvoices(this: ApiClient, search = '', mode = 'all', page?: number, limit?: number): Promise<any> {
+export async function getSaleInvoices(this: ApiClient, search = '', mode = 'all', page?: number, limit?: number): Promise<Invoice[] | Paginated<Invoice>> {
   let url = `${API_BASE}/invoices/sales?search=${encodeURIComponent(search)}`;
   if (mode && mode !== 'all') url += `&mode=${encodeURIComponent(mode)}`;
   if (page !== undefined) url += `&page=${page}`;
@@ -89,7 +90,7 @@ export async function getSaleInvoices(this: ApiClient, search = '', mode = 'all'
   return res.json();
 }
 
-export async function getPurchaseInvoices(this: ApiClient, search = '', mode = 'all', page?: number, limit?: number): Promise<any> {
+export async function getPurchaseInvoices(this: ApiClient, search = '', mode = 'all', page?: number, limit?: number): Promise<Invoice[] | Paginated<Invoice>> {
   let url = `${API_BASE}/invoices/purchases?search=${encodeURIComponent(search)}`;
   if (mode && mode !== 'all') url += `&mode=${encodeURIComponent(mode)}`;
   if (page !== undefined) url += `&page=${page}`;
@@ -304,8 +305,8 @@ declare module '../client' {
     reverseChallan(id: string): Promise<Challan>;
     convertChallanToInvoice(id: string, idempotencyKey?: string): Promise<{ message: string; invoice: Invoice; challan: Challan }>;
     deleteChallan(id: string): Promise<boolean>;
-    getSaleInvoices(search?: string, mode?: string, page?: number, limit?: number): Promise<any>;
-    getPurchaseInvoices(search?: string, mode?: string, page?: number, limit?: number): Promise<any>;
+    getSaleInvoices(search?: string, mode?: string, page?: number, limit?: number): Promise<Invoice[] | Paginated<Invoice>>;
+    getPurchaseInvoices(search?: string, mode?: string, page?: number, limit?: number): Promise<Invoice[] | Paginated<Invoice>>;
     getQuotations(search?: string, filter?: string, page?: number, limit?: number): Promise<Quotation[] | { items: Quotation[]; total: number; page: number; limit: number; totalPages: number }>;
     getQuotation(id: string): Promise<Quotation | null>;
     createQuotation(data: Partial<Quotation>): Promise<Quotation>;

@@ -8,6 +8,7 @@ import { View, ScrollView, Platform, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Typography } from '../../../../constants/theme';
 import { api, Vendor } from '../../../../utils/api';
+import { unwrapList } from '../../../../utils/api/core';
 import { useAuth } from '../../../../utils/auth';
 import { useTheme, useStyles } from '../../../../utils/themeContext';
 import { FIRM_DETAILS } from '../../../../constants/firm';
@@ -50,7 +51,7 @@ export default function VendorLedgerModal({
         api.getPayments(vendor._id, 'all', 'Vendor')
       ]);
 
-      const filteredInvoices = allInvoices.filter((i: any) =>
+      const filteredInvoices = unwrapList(allInvoices).filter((i) =>
         i.isFinalized && (i.supplierName || '').toLowerCase().includes(name.toLowerCase()) && i.mode === activeLedgerMode
       );
       const filteredPayments = allPayments.filter(p =>

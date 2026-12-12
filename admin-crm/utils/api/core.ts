@@ -1,5 +1,6 @@
 // Transport primitives shared by every API domain module.
 import { Platform, DeviceEventEmitter } from 'react-native';
+import type { Paginated } from './types';
 import Constants from 'expo-constants';
 
 // Runtime override lets an operator repoint a build without rebuilding: the host page
@@ -120,6 +121,19 @@ export function normalizePaginatedArray<T>(value: any, page: number, limit: numb
   const total = value.length;
   const start = (safePage - 1) * safeLimit;
   return { items: value.slice(start, start + safeLimit), total, page: safePage, limit: safeLimit, totalPages: Math.max(1, Math.ceil(total / safeLimit)) };
+}
+
+// List endpoints answer with a bare array when no page is requested and with a
+// `{ data, total, page, limit, totalPages }` envelope when one is, so callers
+// narrow through these instead of guessing which shape came back.
+export function unwrapList<T>(value: T[] | Paginated<T>): T[] {
+  if (Array.isArray(value)) return value;
+  return value?.data ?? [];
+}
+
+export function unwrapPage<T>(value: T[] | Paginated<T>, page = 1, limit = 50): Paginated<T> {
+  if (!Array.isArray(value)) return value;
+  return { data: value, total: value.length, page, limit, totalPages: 1 };
 }
 
 export const getImageUrl = (imagePath: string | undefined): string => {

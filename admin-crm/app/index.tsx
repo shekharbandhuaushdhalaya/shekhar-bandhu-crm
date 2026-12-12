@@ -5,7 +5,8 @@ import { lazy, Suspense, useEffect, useState, useCallback, useRef, useMemo } fro
 import { View, ScrollView, RefreshControl, useWindowDimensions, Pressable, ActivityIndicator, DeviceEventEmitter } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Spacing, Radius, Typography } from '../constants/theme';
-import { api, DashboardStats, Contact, Product, Invoice, Challan, ConsolidatedInventory, ExpiryAlert, Campaign } from '../utils/api';
+import { unwrapList } from '../utils/api/core';
+import { api, DashboardStats, Contact, Product, Invoice, Challan, ConsolidatedInventory, ExpiryAlert, Campaign, Customer, Vendor } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { useAuth } from '../utils/auth';
 import { usePermission } from '../utils/permissions';
@@ -122,7 +123,7 @@ export default function DashboardScreen() {
     deferredLoadTimer.current = setTimeout(async () => {
       deferredLoadTimer.current = null;
       try {
-        const [custs, vends, invs, purchs, sales, challans, creditNotes] = await Promise.all([
+        const [custsRaw, vendsRaw, invs, purchsRaw, salesRaw, challans, creditNotes] = await Promise.all([
           canViewCustomers ? api.getCustomers() : Promise.resolve([] as any[]),
           canViewVendors ? api.getVendors() : Promise.resolve([] as any[]),
           canViewInventory ? api.getConsolidatedInventory() : Promise.resolve([] as ConsolidatedInventory[]),
@@ -133,6 +134,11 @@ export default function DashboardScreen() {
         ]);
 
         if (requestId !== dashboardLoadSequence.current) return;
+        // These endpoints answer with a bare array when no page is requested.
+        const custs = unwrapList<Customer>(custsRaw);
+        const vends = unwrapList<Vendor>(vendsRaw);
+        const purchs = unwrapList<Invoice>(purchsRaw);
+        const sales = unwrapList<Invoice>(salesRaw);
         const recInvoiceSum = sumPartyBalances(custs);
         const payInvoiceSum = sumPartyBalances(vends);
         

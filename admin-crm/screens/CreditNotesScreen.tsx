@@ -4,10 +4,9 @@ import { TableSkeleton } from '../components/TableSkeleton';
 import { StatusPill, EmptyState } from '../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../components/WorkspaceButton';
 import { PressableOpacity as TouchableOpacity } from '../components/PressableOpacity';
-import { AppTextInput as TextInput } from '../components/AppTextInput';
 import { AppText as Text } from '../components/AppText';
 import React, { useEffect, useState, useCallback, useRef } from 'react';
-import { View, StyleSheet, RefreshControl, ActivityIndicator, Platform } from 'react-native';
+import { View, StyleSheet, RefreshControl, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Typography, Shadows} from '../constants/theme';
 import { api, CreditNote } from '../utils/api';
@@ -18,13 +17,11 @@ import { useDebouncedValue } from '../utils/useDebouncedValue';
 import { ListToolbar } from '../components/ListToolbar';
 import { useConfirm } from '../utils/ConfirmContext';
 import { usePermission } from '../utils/permissions';
-import { AppModal } from '../components/AppModal';
 import { InfiniteScrollList } from '../components/InfiniteScrollList';
-import { FormField } from '../components/FormField';
 import { escapePrintHtml, getSafePrintImageUrl } from '../utils/printHtmlSecurity';
 import { useLocalSearchParams } from 'expo-router';
 import { InlineAlert } from '../components/InlineAlert'
-import { webFieldStyle } from '../utils/webStyles';
+import { CreateCreditNoteModal } from '../features/finance/creditNotes/CreateCreditNoteModal';
 
 // ── Print CGST Rule 53 Compliant Credit / Debit Note ──────────────────────────
 const printCreditNote = (note: CreditNote, notify?: (message: string) => void) => {
@@ -408,427 +405,16 @@ export default function CreditNotesPage() {
   );
 }
 
-function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; onClose: () => void }) {
-  const { colors } = useTheme();
-  const styles = useStyles(createStyles);
-
-  const [type, setType] = useState<'credit_note' | 'debit_note'>('credit_note');
-  const [partyType, setPartyType] = useState<'Customer' | 'Vendor'>('Customer');
-  const [parties, setParties] = useState<any[]>([]);
-  const [partyId, setPartyId] = useState('');
-  const [partyName, setPartyName] = useState('');
-  const [showPartyDropdown, setShowPartyDropdown] = useState(false);
-  const [customerInvoices, setCustomerInvoices] = useState<any[]>([]);
-  const [loadingInvoices, setLoadingInvoices] = useState(false);
-  const invoiceRequestRef = useRef(0);
-  const partyRequestRef = useRef(0);
-  const [invoiceNo, setInvoiceNo] = useState('');
-  const [reason, setReason] = useState('01 - Sales Return / Goods Rejection');
-  const [totalAmount, setTotalAmount] = useState('');
-  const [gstRate, setGstRate] = useState('18');
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    if (visible) {
-      invoiceRequestRef.current += 1;
-      setLoadingInvoices(false);
-      setType('credit_note');
-      setPartyType('Customer');
-      setPartyId('');
-      setPartyName('');
-      setInvoiceNo('');
-      setCustomerInvoices([]);
-      setReason('01 - Sales Return / Goods Rejection');
-      setTotalAmount('');
-      setGstRate('18');
-      setError('');
-      setShowPartyDropdown(false);
-    }
-  }, [visible]);
-
-  useEffect(() => {
-    const requestId = ++partyRequestRef.current;
-    if (!visible) return () => { partyRequestRef.current += 1; };
-    const loadParties = async () => {
-      try {
-        const res = partyType === 'Customer' ? await api.getCustomers() : await api.getVendors();
-        if (requestId === partyRequestRef.current) setParties(res || []);
-      } catch (err) {
-        if (requestId === partyRequestRef.current) console.error(err);
-      }
-    };
-    loadParties();
-    return () => { partyRequestRef.current += 1; };
-  }, [visible, partyType]);
-
-  const filteredParties = partyName
-    ? parties.filter(p =>
-        (p.company || '').toLowerCase().includes(partyName.toLowerCase()) ||
-        (p.name || '').toLowerCase().includes(partyName.toLowerCase()) ||
-        (p.displayName || '').toLowerCase().includes(partyName.toLowerCase())
-      )
-    : parties;
-
-  const handleSelectParty = async (p: any) => {
-    const selectedName = p.company || p.displayName || p.name;
-    const requestId = ++invoiceRequestRef.current;
-    setPartyId(p._id);
-    setPartyName(selectedName);
-    setShowPartyDropdown(false);
-    setCustomerInvoices([]);
-    setInvoiceNo('');
-    setTotalAmount('');
-
-    if (partyType === 'Customer') {
-      setLoadingInvoices(true);
-      try {
-        const invs = await api.getSaleInvoices(selectedName);
-        if (requestId !== invoiceRequestRef.current) return;
-        const matched = (invs || []).filter((inv: any) =>
-          (inv.customerName || '').toLowerCase().includes(selectedName.toLowerCase()) ||
-          (p.company && (inv.customerName || '').toLowerCase().includes(p.company.toLowerCase())) ||
-          (p.name && (inv.customerName || '').toLowerCase().includes(p.name.toLowerCase()))
-        );
-        setCustomerInvoices(matched);
-        if (matched.length > 0) {
-          setInvoiceNo(matched[0].invoiceNo);
-          setTotalAmount((matched[0].baseAmount || matched[0].amount || 0).toString());
-        }
-      } catch (err) {
-        if (requestId === invoiceRequestRef.current) console.error('Failed to load customer invoices:', err);
-      } finally {
-        if (requestId === invoiceRequestRef.current) setLoadingInvoices(false);
-      }
-    }
-  };
-
-  const handleSave = async () => {
-    if (saving) return;
-    const base = Number(totalAmount);
-    const rate = Number(gstRate);
-    if (!partyName.trim() || !Number.isFinite(base) || base <= 0) {
-      setError('Please select a party and enter a valid base amount.');
-      return;
-    }
-    if (!Number.isFinite(rate) || rate < 0 || rate > 100) {
-      setError('Enter a valid GST rate between 0 and 100%.');
-      return;
-    }
-    if (!reason.trim()) {
-      setError('Please provide a reason for this note.');
-      return;
-    }
-
-    try {
-      setSaving(true);
-      setError('');
-      const tax = (base * rate) / 100;
-      const total = Math.round(base + tax);
-
-      const targetParty = parties.find(p => p._id === partyId || (p.company || p.name).toLowerCase() === partyName.trim().toLowerCase());
-      const gstin = targetParty?.gstin || '';
-      const isIntraState = gstin ? gstin.startsWith('09') : true;
-
-      const cgst = rate > 0 && isIntraState ? tax / 2 : 0;
-      const sgst = rate > 0 && isIntraState ? tax / 2 : 0;
-      const igst = rate > 0 && !isIntraState ? tax : 0;
-
-      await api.createCreditNote({
-        type,
-        partyType,
-        partyId: partyId || undefined,
-        partyName: partyName.trim(),
-        invoiceNo: invoiceNo.trim(),
-        baseAmount: base,
-        gstRate: rate,
-        cgst,
-        sgst,
-        igst,
-        totalAmount: total,
-        reason: reason.trim(),
-      });
-      onClose();
-    } catch (err: any) {
-      setError(err.message || 'Failed to create note');
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  return (
-    <AppModal
-      visible={visible}
-      onClose={onClose}
-      title="New Credit / Debit Note"
-      size="md"
-      loading={saving}
-      footer={[
-        { label: 'Cancel', variant: 'secondary', onPress: onClose },
-        { label: 'Save Note', variant: 'primary', onPress: handleSave, loading: saving, disabled: !partyName || !totalAmount },
-      ]}
-    >
-      <View style={styles.modalBody}>
-            {error ? <Text style={styles.modalError}>{error}</Text> : null}
-
-            {/* Note Type Selector */}
-            <Text style={styles.label}>Note Type *</Text>
-            <View style={styles.summaryRow2}>
-              <TouchableOpacity
-                style={[
-                  styles.toggleBtn,
-                  type === 'credit_note' && { backgroundColor: colors.success, borderColor: colors.success }
-                ]}
-                onPress={() => setType('credit_note')}
-              >
-                <Text style={[styles.toggleText, type === 'credit_note' && { color: colors.onPrimary }]}>Credit Note (Return/Discount)</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[
-                  styles.toggleBtn,
-                  type === 'debit_note' && { backgroundColor: colors.danger, borderColor: colors.danger }
-                ]}
-                onPress={() => setType('debit_note')}
-              >
-                <Text style={[styles.toggleText, type === 'debit_note' && { color: colors.onPrimary }]}>Debit Note (Price Adjustment)</Text>
-              </TouchableOpacity>
-            </View>
-
-            {/* Party Type Selector */}
-            <Text style={styles.label}>Party Type *</Text>
-            <View style={styles.summaryRow2}>
-              <TouchableOpacity
-                style={[
-                  styles.toggleBtn,
-                  partyType === 'Customer' && { backgroundColor: colors.primary, borderColor: colors.primary }
-                ]}
-                onPress={() => { invoiceRequestRef.current += 1; setLoadingInvoices(false); setCustomerInvoices([]); setInvoiceNo(''); setTotalAmount(''); setPartyType('Customer'); setPartyId(''); setPartyName(''); }}
-              >
-                <Text style={[styles.toggleText, partyType === 'Customer' && { color: colors.onPrimary }]}>Customer</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[
-                  styles.toggleBtn,
-                  partyType === 'Vendor' && { backgroundColor: colors.primary, borderColor: colors.primary }
-                ]}
-                onPress={() => { invoiceRequestRef.current += 1; setLoadingInvoices(false); setCustomerInvoices([]); setInvoiceNo(''); setTotalAmount(''); setPartyType('Vendor'); setPartyId(''); setPartyName(''); }}
-              >
-                <Text style={[styles.toggleText, partyType === 'Vendor' && { color: colors.onPrimary }]}>Vendor</Text>
-              </TouchableOpacity>
-            </View>
-
-            {/* Party Selection Autocomplete */}
-            <View style={styles.filterBarTop}>
-              <FormField label={`${partyType} Name`} required>
-                <TextInput
-                  placeholder={`Search ${partyType.toLowerCase()}...`}
-                  placeholderTextColor={colors.text.muted}
-                  value={partyName}
-                  onChangeText={(txt) => {
-                    setPartyName(txt);
-                    const exact = parties.find(p => (p.company || p.name).toLowerCase() === txt.trim().toLowerCase());
-                    if (exact) setPartyId(exact._id); else setPartyId('');
-                    setShowPartyDropdown(true);
-                  }}
-                  onFocus={() => setShowPartyDropdown(true)}
-                />
-              </FormField>
-              {showPartyDropdown && filteredParties.length > 0 && (
-                <View style={styles.dropdownList}>
-                  {filteredParties.slice(0, 5).map((p) => (
-                    <TouchableOpacity key={p._id} style={styles.dropdownItem} onPress={() => handleSelectParty(p)}>
-                      <Text style={styles.dropdownItemText}>{p.company || p.name}</Text>
-                      <Text style={styles.dropdownItemSub}>
-                        Outstanding Balance: ₹{formatNumber((p.regularBalance || 0))}
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              )}
-            </View>
-
-            {/* GST Statutory Reason Selector */}
-            <View style={styles.blockSpacing}>
-              <Text style={styles.label}>GST Statutory Reason *</Text>
-              {Platform.OS === 'web' ? (
-                <select
-                  value={reason}
-                  onChange={(e: any) => setReason(e.target.value)}
-                  style={webFieldStyle(colors, { background: colors.bg.primary }, { padding: '10px 12px' })}
-                >
-                  <option value="01 - Sales Return / Goods Rejection">01 - Sales Return / Goods Rejection</option>
-                  <option value="02 - Post Sale Discount / Rate Difference">02 - Post Sale Discount / Rate Difference</option>
-                  <option value="03 - Deficiency in Services / Shortage">03 - Deficiency in Services / Shortage</option>
-                  <option value="04 - Correction in Invoice / Tax Rate Adjustment">04 - Correction in Invoice / Tax Rate Adjustment</option>
-                  <option value="05 - Other Adjustment">05 - Other Adjustment</option>
-                </select>
-              ) : (
-                <TextInput
-                  style={styles.input}
-                  placeholder="Reason for issuance..."
-                  placeholderTextColor={colors.text.muted}
-                  value={reason}
-                  onChangeText={setReason}
-                />
-              )}
-            </View>
-
-            {/* Linked Invoice Reference */}
-            <View style={styles.blockSpacing}>
-              <Text style={styles.label}>Linked Original Invoice No. (Rule 53 Mandate)</Text>
-              {loadingInvoices ? (
-                <View style={styles.fieldRow}>
-                  <ActivityIndicator size="small" color={colors.primary} />
-                  <Text style={styles.mutedBody}>Fetching customer invoices...</Text>
-                </View>
-              ) : (customerInvoices.length > 0 && Platform.OS === 'web') ? (
-                <select
-                  value={invoiceNo}
-                  onChange={(e: any) => {
-                    const selInvNo = e.target.value;
-                    setInvoiceNo(selInvNo);
-                    const selected = customerInvoices.find(inv => inv.invoiceNo === selInvNo);
-                    if (selected) {
-                      setTotalAmount((selected.baseAmount || selected.amount || 0).toString());
-                    }
-                  }}
-                  style={webFieldStyle(colors, { background: colors.bg.primary, height: 44 }, { padding: '10px 12px' })}
-                >
-                  <option value="">-- Select Linked Invoice --</option>
-                  {customerInvoices.map((inv) => (
-                    <option key={inv._id} value={inv.invoiceNo}>
-                      {inv.invoiceNo} | {formatDate((inv.date || Date.now()))} | ₹{formatNumber((inv.amount || 0))}
-                    </option>
-                  ))}
-                </select>
-              ) : (
-                <TextInput
-                  style={styles.input}
-                  placeholder="e.g. SB-2026-001"
-                  placeholderTextColor={colors.text.muted}
-                  value={invoiceNo}
-                  onChangeText={setInvoiceNo}
-                />
-              )}
-            </View>
-
-            {/* Amount & Tax Breakdown */}
-            <View style={styles.panel}>
-              <Text style={styles.panelTitle}>
-                 GST Tax & Value Adjustment (Rule 53)
-              </Text>
-              
-              <View style={styles.chipRow}>
-                <View style={styles.flexFill}>
-                  <FormField label="Taxable Base Amount (₹)" required>
-                    <TextInput
-                      style={styles.cardSurface}                    placeholder="0.00"
-                      placeholderTextColor={colors.text.muted}
-                      value={totalAmount}
-                      onChangeText={setTotalAmount}
-                      keyboardType="numeric"
-                    />
-                  </FormField>
-                </View>
-
-                <View style={styles.flexFill}>
-                  <Text style={styles.label}>GST Rate (%)</Text>
-                  {Platform.OS === 'web' ? (
-                    <select
-                      value={gstRate}
-                      onChange={(e: any) => setGstRate(e.target.value)}
-                      style={webFieldStyle(colors, { background: colors.bg.card, height: 44 }, { padding: '10px 12px' })}
-                    >
-                      <option value="0">0% (Nil / Exempt)</option>
-                      <option value="5">5% GST</option>
-                      <option value="12">12% GST</option>
-                      <option value="18">18% GST (Standard)</option>
-                      <option value="28">28% GST</option>
-                    </select>
-                  ) : (
-                    <TextInput
-                      style={[styles.input, { backgroundColor: colors.bg.card }]}
-                      placeholder="18"
-                      value={gstRate}
-                      onChangeText={setGstRate}
-                      keyboardType="numeric"
-                    />
-                  )}
-                </View>
-              </View>
-
-              {/* Calculated Tax Preview */}
-              {(() => {
-                const base = parseFloat(totalAmount) || 0;
-                const rate = parseFloat(gstRate) || 0;
-                const tax = (base * rate) / 100;
-                const total = base + tax;
-                return (
-                  <View style={styles.panelFooter}>
-                    <Text style={styles.mutedCaption}>
-                      Tax: ₹{formatMoney(tax)} ({rate > 0 ? `CGST: ₹${formatMoney(tax / 2)} | SGST: ₹${formatMoney(tax / 2)}` : 'Nil'})
-                    </Text>
-                    <Text style={{ ...Typography.bodySm, fontWeight: '600', color: type === 'credit_note' ? colors.success : colors.danger }}>
-                      Total: ₹{formatMoney(total)}
-                    </Text>
-                  </View>
-                );
-              })()}
-            </View>
-      </View>
-    </AppModal>
-  );
-}
-
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  skeletonPad: { paddingVertical: Spacing.md },
-  screen: { flex: 1, backgroundColor: colors.bg.primary },
-  innerContainer: { flex: 1, width: '100%' },
-  header: { marginBottom: Spacing.md, gap: Spacing.snug },
-  searchRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, borderRadius: Radius.md, paddingHorizontal: Spacing.compact, borderWidth: 1, borderColor: colors.border, height: 44, gap: Spacing.sm },
-  searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.body, flex: 1, height: '100%', color: colors.text.primary },
-  filterRow: { flexDirection: 'row', gap: Spacing.sm },
-  filterChip: { paddingHorizontal: Spacing.airy, paddingVertical: Spacing.tight, borderRadius: Radius.lg, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border },
-  filterChipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  filterChipText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
-
-  summaryRow: { flexDirection: 'row', gap: Spacing.md, paddingHorizontal: Spacing.lg, marginTop: Spacing.xs, marginBottom: Spacing.md },
-  statCard: { flex: 1, backgroundColor: colors.bg.card, borderRadius: Radius.lg, paddingVertical: Spacing.compact, paddingHorizontal: Spacing.md, borderWidth: 1, borderColor: colors.border },
-  statLabel: { ...Typography.eyebrow },
-  statValue: { ...Typography.h2, fontWeight: '600', marginTop: Spacing.xxs },
-
-  card: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.md, marginBottom: Spacing.sm, borderWidth: 1, borderColor: colors.border },
-  cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.tight },
-  cardTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
-  cardSub: { ...Typography.bodySm, color: colors.text.secondary, marginBottom: Spacing.xs },
-  metaText: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.xs },
-  cardAmount: { ...Typography.h2, fontWeight: '600', marginBottom: Spacing.xs },
-  cardReason: { ...Typography.bodySm, color: colors.text.muted, fontStyle: 'italic', marginBottom: Spacing.tight },
-  cardActions: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.sm },
   actionBtn: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: Spacing.tight, paddingHorizontal: Spacing.airy, paddingVertical: Spacing.tight, borderRadius: Radius.sm },
   actionBtnText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
-  badge: { paddingHorizontal: Spacing.sm, paddingVertical: 3, borderRadius: Radius.md },
-  badgeText: { ...Typography.eyebrow },
-  emptyContainer: { padding: Spacing.xl, alignItems: 'center', justifyContent: 'center' },
-  emptyText: { ...Typography.body, marginTop: Spacing.snug, color: colors.text.muted },
-
-  fab: { position: 'absolute', bottom: 24, right: 24, width: 56, height: 56, borderRadius: 28, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', ...Shadows.floating },
-
-  modalBody: { padding: Spacing.lg },
-  modalError: { ...Typography.bodySm, padding: Spacing.snug, backgroundColor: colors.danger + '15', borderRadius: Radius.sm, color: colors.danger, fontWeight: '600', marginBottom: Spacing.md },
-  label: { ...Typography.caption, color: colors.text.secondary, marginBottom: Spacing.tight },
-  input: { ...Typography.body, height: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.compact, backgroundColor: colors.bg.primary, color: colors.text.primary },
-  
-  toggleBtn: { flex: 1, height: 40, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.primary, justifyContent: 'center', alignItems: 'center', paddingHorizontal: Spacing.sm },
-  toggleText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, textAlign: 'center' },
-  
-  dropdownList: { position: 'absolute', top: '100%', left: 0, right: 0, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, marginTop: Spacing.xs, maxHeight: 150, zIndex: 9999, ...Shadows.floating },
-  dropdownItem: { padding: Spacing.snug, borderBottomWidth: 1, borderBottomColor: colors.border },
-  dropdownItemText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
-  dropdownItemSub: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xxs },
-
-  saveBtnText: { ...Typography.body, fontWeight: '600', color: colors.onPrimary },
-  filterBar: { zIndex: 1100, position: 'relative', marginBottom: Spacing.xs },
+  card: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.md, marginBottom: Spacing.sm, borderWidth: 1, borderColor: colors.border },
+  cardActions: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.sm },
+  cardAmount: { ...Typography.h2, fontWeight: '600', marginBottom: Spacing.xs },
+  cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.tight },
+  cardReason: { ...Typography.bodySm, color: colors.text.muted, fontStyle: 'italic', marginBottom: Spacing.tight },
+  cardSub: { ...Typography.bodySm, color: colors.text.secondary, marginBottom: Spacing.xs },
+  cardTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
   dateField: { width: 140 },
   dateInput: {
                     backgroundColor: colors.bg.secondary,
@@ -837,19 +423,17 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
                     height: 34,
                     paddingHorizontal: Spacing.snug,
                   },
-  pageInset: { marginHorizontal: Spacing.lg },
+  fab: { position: 'absolute', bottom: 24, right: 24, width: 56, height: 56, borderRadius: 28, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', ...Shadows.floating },
+  filterBar: { zIndex: 1100, position: 'relative', marginBottom: Spacing.xs },
   inlineRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
+  innerContainer: { flex: 1, width: '100%' },
+  metaText: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.xs },
+  pageInset: { marginHorizontal: Spacing.lg },
+  screen: { flex: 1, backgroundColor: colors.bg.primary },
+  skeletonPad: { paddingVertical: Spacing.md },
+  statCard: { flex: 1, backgroundColor: colors.bg.card, borderRadius: Radius.lg, paddingVertical: Spacing.compact, paddingHorizontal: Spacing.md, borderWidth: 1, borderColor: colors.border },
+  statLabel: { ...Typography.eyebrow },
+  statValue: { ...Typography.h2, fontWeight: '600', marginTop: Spacing.xxs },
   strongPrimary: { fontWeight: '600', color: colors.text.primary },
-  summaryRow2: { flexDirection: 'row', gap: Spacing.snug, marginBottom: Spacing.md },
-  filterBarTop: { zIndex: 2000, position: 'relative', marginBottom: Spacing.md },
-  blockSpacing: { marginBottom: Spacing.md },
-  fieldRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, height: 44 },
-  mutedBody: { ...Typography.bodySm, color: colors.text.muted },
-  panel: { backgroundColor: colors.bg.secondary, borderRadius: Radius.md, padding: Spacing.compact, marginBottom: Spacing.md, borderWidth: 1, borderColor: colors.border },
-  panelTitle: { ...Typography.caption, color: colors.primary, marginBottom: Spacing.sm },
-  chipRow: { flexDirection: 'row', gap: Spacing.snug, marginBottom: Spacing.sm },
-  flexFill: { flex: 1 },
-  cardSurface: { backgroundColor: colors.bg.card },
-  panelFooter: { marginTop: Spacing.xs, paddingTop: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  mutedCaption: { ...Typography.caption, color: colors.text.muted },
+  summaryRow: { flexDirection: 'row', gap: Spacing.md, paddingHorizontal: Spacing.lg, marginTop: Spacing.xs, marginBottom: Spacing.md },
 });

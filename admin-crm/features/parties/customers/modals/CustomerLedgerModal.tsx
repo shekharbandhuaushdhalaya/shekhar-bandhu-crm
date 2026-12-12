@@ -8,6 +8,7 @@ import { View, ScrollView, Platform, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Typography } from '../../../../constants/theme';
 import { api, Customer } from '../../../../utils/api';
+import { unwrapList } from '../../../../utils/api/core';
 import { useAuth } from '../../../../utils/auth';
 import { useTheme, useStyles } from '../../../../utils/themeContext';
 import { FIRM_DETAILS } from '../../../../constants/firm';
@@ -52,7 +53,7 @@ export default function CustomerLedgerModal({
       ]);
 
       const filteredInvoices = activeLedgerMode === 'regular'
-        ? allInvoices.filter((i: any) => {
+        ? unwrapList(allInvoices).filter((i) => {
           if (!i.isFinalized) return false;
           const matchesName = (i.customerName || '').toLowerCase().includes(name.toLowerCase());
           return ['regular', 'pakka'].includes(i.mode) && matchesName;

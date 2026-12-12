@@ -7,6 +7,7 @@ import { View, DeviceEventEmitter } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
 import { Spacing, Typography } from '../../constants/theme';
+import { unwrapPage } from '../../utils/api/core';
 import { api, Invoice, RawMaterial, Vendor } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
@@ -104,17 +105,13 @@ export default function PurchaseInvoicesScreen() {
         api.getVendors(),
         api.getRawMaterials().catch(() => [])
       ]);
-      if (res && res.data) {
-        if (page === 1) setInvoices(res.data);
-        else setInvoices(prev => {
-          const existingIds = new Set(prev.map(inv => inv._id));
-          return [...prev, ...res.data.filter((inv: any) => !existingIds.has(inv._id))];
-        });
-        setTotalPages(res.totalPages || 1);
-      } else {
-        setInvoices(Array.isArray(res) ? res : []);
-        setTotalPages(1);
-      }
+      const invoicePage = unwrapPage(res, page, limit);
+      if (page === 1) setInvoices(invoicePage.data);
+      else setInvoices(prev => {
+        const existingIds = new Set(prev.map(inv => inv._id));
+        return [...prev, ...invoicePage.data.filter((inv) => !existingIds.has(inv._id))];
+      });
+      setTotalPages(invoicePage.totalPages || 1);
       if (page === 1) {
         setVendors(vends);
         setRawMaterials(rms);

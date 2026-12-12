@@ -61,7 +61,7 @@
   },
   "app/invoices/purchase.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 4
+      "count": 3
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 2
@@ -69,7 +69,7 @@
   },
   "app/invoices/sale.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 4
+      "count": 3
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 4
@@ -641,7 +641,7 @@
   },
   "features/parties/customers/modals/CustomerLedgerModal.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 8
+      "count": 7
     }
   },
   "features/parties/vendors/modals/AddEditVendorModal.tsx": {
@@ -659,7 +659,7 @@
   },
   "features/parties/vendors/modals/VendorLedgerModal.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 7
+      "count": 6
     }
   },
   "features/payments/PaymentModals.tsx": {
@@ -786,7 +786,7 @@
   },
   "screens/CreditNotesScreen.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 12
+      "count": 4
     }
   },
   "screens/DoctorsScreen.tsx": {
@@ -934,7 +934,7 @@
   },
   "utils/api/domains/sales.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 27
+      "count": 23
     }
   },
   "utils/api/domains/session.ts": {
