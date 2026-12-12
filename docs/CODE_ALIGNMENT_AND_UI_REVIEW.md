@@ -108,9 +108,12 @@ Two structural items belong to the same push:
   (`utils/invoiceMath.ts`, `components/InvoiceTotals.tsx`); the rows are not.
   A shared line editor is the last duplication that a reviewer has to read
   twice.
-- Nothing renders a skeleton while a list loads: screens show a spinner or an
-  empty sentence. A shared `Skeleton` for the three row shapes (table row,
-  card, ledger line) would remove the layout jump on every tab switch.
+- Loading states are skeletons already: 37 screens render `WorkspaceLoading`,
+  which draws a card of `Skeleton` bars. What was missing is the *shape*: a card
+  of bars does not match a five-column table, so the table still appeared in one
+  jump. `TableSkeleton` takes a row and column count; the audit log and GST
+  returns now use it, the other `DataTable` screens (`ageing`) still show the
+  generic card.
 
 ## UI: modern and minimal
 
@@ -207,10 +210,10 @@ Ordered by how much of the product they touch per unit of risk. Counts are from
 2. **Inline style objects: 210 in 50 files.** Each one is a style that cannot be
    themed, memoised or diffed. The ratchet already fails on increases; the work
    is one file per change, largest first.
-3. **Skeletons for the three row shapes** (table row, card, ledger line). Every
-   tab switch currently shows a spinner or a sentence and then jumps when rows
-   land. This is the single change that most affects how current the product
-   feels.
+3. **Skeletons shaped like the content.** `WorkspaceLoading` covers the card
+   shape on 37 screens; `TableSkeleton` now covers the table shape on four.
+   The remaining work is `ageing` plus the card lists, where the row height is
+   known and the generic card still jumps.
 4. **One shared invoice line editor.** The two invoice modals are 703 and 666
    lines with ~220 identical lines of row layout; the maths is already shared.
 5. **Type the API domains family by family** (see above), which is what lets
@@ -218,3 +221,61 @@ Ordered by how much of the product they touch per unit of risk. Counts are from
 
 The rule stays: prefer deleting a control to restyling it. Every addition has to
 pay for itself in fewer screens, fewer states or fewer tokens.
+
+## 2026-12-10 (later) — list envelopes, route coverage, table skeletons
+
+Measured on `integration/prod-readiness-plus-perf`: frontend `tsc` clean, 274
+tests pass, 0 lint errors / 80 warnings, `inline-style-object` 205 in 50 files;
+server 309 suites / 1,623 tests pass.
+
+### Three envelope shapes, one reader
+
+List endpoints do not share a response shape. Unpaged they return a bare array;
+paged they return `{data,total,page,limit,totalPages}` (invoices, contacts),
+`{items,total,page,limit,totalPages}` (campaigns, stock movements, manufacturing)
+or `{data,pagination:{…}}`. `unwrapList` and `unwrapPage` understood only the
+first, so four screens branched on the shape inline and two assumed an array.
+`admin-crm/utils/listEnvelope.ts` now reads all three and `core.ts` delegates to
+it, so a caller narrows once. `tests/listEnvelope.test.cjs` pins each shape,
+including the nested `pagination` one.
+
+### Misalignments found while writing route tests
+
+These are small, each one a place where two layers disagree about the contract.
+
+| # | Finding | Where | Fix |
+|---|---|---|---|
+| 1 | `POST /api/general-expenses` accepts any `category` string in its zod schema, then the model enum rejects it, so a client typo returns a raw mongoose message (`… is not a valid enum value`) instead of a field error. | `server/routes/finance/generalExpenses.js:14` vs `models/GeneralExpense.js` | Move the enum into the schema (`z.enum([...])`), which also lets the client show the allowed list. |
+| 2 | `POST /api/parties/verify-gstin` trims the GSTIN, but the schema requires exactly 15 characters first, so a padded value is rejected before the trim runs. The trim is unreachable code. | `server/routes/sales/parties.js:48`, `validation/schemas.js:1187` | Either `.trim().length(15)` in the schema or drop the trim; the first is what the handler means. |
+| 3 | Campaign launch/pause/complete set the status unconditionally. Completing a draft, or launching an already-completed campaign, succeeds and overwrites the timestamps. | `server/routes/marketing/campaigns.js:100-140` | Guard the transition (`status: { $in: ['draft','scheduled','paused'] }`) and answer 409 when the filter misses. |
+| 4 | `DetailRow` and two `<input type="date">` in `CampaignsScreen` were the last hand-rolled web controls; every other form uses `CustomDatePicker` and the token scale. | `admin-crm/screens/CampaignsScreen.tsx` | Fixed: both now use `CustomDatePicker`; the row styles moved to `campaignStyles`. |
+
+### Route test coverage
+
+`node server/scripts/route-coverage-audit.js` listed 24 modules with no test
+reference. Six gained one — `sales/parties`, `finance/generalExpenses`,
+`manufacturing/manufacturingUnits`, `crm/contacts`, `operations/stockMovements`,
+`marketing/campaigns` — and the ratchet in `routeCoverageRatchet.test.js` fell to
+18, pinned there.
+
+Two of those tests are contract tests rather than smoke tests, and they are the
+ones worth keeping: `contactsApiContract` asserts the bare-array/envelope split
+plus the pipeline summary maths (`totalPipeline` excludes `won` and `lost`), and
+`stockMovementsRetired` asserts all seven write endpoints answer 410 with
+`LEGACY_STOCK_MOVEMENT_RETIRED` and write nothing.
+
+### API typing
+
+`Promise<any>` returns went 198 → 188: the CRM list family (customers, vendors,
+contacts, products, orders, activities) now declares `T[] | Paginated<T>`. The
+remaining concentration is `manufacturing.ts` (66), `purchasing.ts` (38),
+`session.ts` (28), `fieldforce.ts` (18), `sales.ts` (16), `finance.ts` (14).
+Each family pulls its screens with it — the invoice family alone surfaced 73
+errors — so they go one at a time, with `unwrapList`/`unwrapPage` doing the
+narrowing.
+
+### Server test memory
+
+Plain `npm test` ran Jest across all cores and exhausted the heap on a 4 GB box.
+`jest.config.js` now caps workers at 2 and sets `workerIdleMemoryLimit`; the
+suite finishes in the same time with no heap flag.
