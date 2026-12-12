@@ -132,7 +132,7 @@ export default function IncomingQcScreen() {
       setLotsPage(nextPage); setLotsTotal(result.total || lotsTotal); setLotsHasMore(nextPage < (result.totalPages || nextPage));
     } catch (err: any) { if (requestId === loadRequestRef.current) setLotsPageError(err?.message || 'Unable to load more quarantine lots. Please retry.'); }
     finally { if (requestId === loadRequestRef.current) setLotsLoadingMore(false); }
-  }, [lotsHasMore, lotsLoadingMore, loading, lotsPage, lotsTotal, showToast]);
+  }, [lotsHasMore, lotsLoadingMore, loading, lotsPage, lotsTotal]);
 
   const loadMoreEntries = useCallback(async () => {
     if (!entriesHasMore || entriesLoadingMore || loading) return;
@@ -147,7 +147,7 @@ export default function IncomingQcScreen() {
       setEntriesPage(nextPage); setEntriesTotal(result.total || entriesTotal); setEntriesHasMore(nextPage < (result.totalPages || nextPage));
     } catch (err: any) { if (requestId === loadRequestRef.current) setEntriesPageError(err?.message || 'Unable to load more eligible entries. Please retry.'); }
     finally { if (requestId === loadRequestRef.current) setEntriesLoadingMore(false); }
-  }, [entriesHasMore, entriesLoadingMore, loading, entriesPage, entriesTotal, showToast]);
+  }, [entriesHasMore, entriesLoadingMore, loading, entriesPage, entriesTotal]);
 
   const handleLoadMoreLots = useInfiniteScrollTrigger(loadMoreLots, loading || lotsLoadingMore, lotsHasMore);
   const handleLoadMoreEntries = useInfiniteScrollTrigger(loadMoreEntries, loading || entriesLoadingMore, entriesHasMore);
