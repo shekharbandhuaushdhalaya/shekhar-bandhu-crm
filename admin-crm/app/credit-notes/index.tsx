@@ -290,7 +290,7 @@ export default function CreditNotesPage() {
     <View style={styles.screen}>
       <View style={styles.innerContainer}>
         {/* Standardized Search Bar */}
-        <View style={{ zIndex: 1100, position: 'relative', marginBottom: Spacing.xs }}>
+        <View style={styles.filterBar}>
           <ListToolbar
             searchValue={search}
             onSearchChange={setSearch}
@@ -302,7 +302,7 @@ export default function CreditNotesPage() {
               onPress: () => setShowModal(true)
             } : undefined}
             renderFilters={() => (
-              <View style={{ width: 140 }}>
+              <View style={styles.dateField}>
                 <ResponsiveSelect
                   value={filterType}
                   onChange={(val) => setFilterType(val)}
@@ -311,13 +311,7 @@ export default function CreditNotesPage() {
                     { label: 'Credit Notes', value: 'credit_note' },
                     { label: 'Debit Notes', value: 'debit_note' }
                   ]}
-                  style={{
-                    backgroundColor: colors.bg.secondary,
-                    borderColor: colors.border,
-                    borderRadius: Radius.sm,
-                    height: 34,
-                    paddingHorizontal: Spacing.snug,
-                  }}
+                  style={styles.dateInput}
                 />
               </View>
             )}
@@ -337,7 +331,7 @@ export default function CreditNotesPage() {
         </View>
 
         {loadError ? (
-          <InlineAlert message={loadError} onRetry={() => fetchNotes(1)} style={{ marginHorizontal: Spacing.lg }} />
+          <InlineAlert message={loadError} onRetry={() => fetchNotes(1)} style={styles.pageInset} />
         ) : null}
 
         {/* Notes List */}
@@ -349,14 +343,14 @@ export default function CreditNotesPage() {
             return (
               <View style={[styles.card, { borderLeftColor: isCredit ? colors.success : colors.danger, ...(String(note._id) === focusedNoteId ? { borderWidth: 2, borderColor: colors.primary } : {}) }]}>
                 <View style={styles.cardHeader}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
+                  <View style={styles.inlineRow}>
                     <Text style={styles.cardTitle}>{note.noteNo}</Text>
                     <StatusPill label={isCredit ? 'CREDIT NOTE' : 'DEBIT NOTE'} tone={isCredit ? 'success' : 'danger'} />
                   </View>
                   <StatusPill label={note.status.toUpperCase()} status={note.status} />
                 </View>
                 <Text style={styles.cardSub}>
-                  Party: <Text style={{ fontWeight: '600', color: colors.text.primary }}>{note.partyName}</Text> ({note.partyType})
+                  Party: <Text style={styles.strongPrimary}>{note.partyName}</Text> ({note.partyType})
                 </Text>
                 {!!note.invoiceNo && <Text style={styles.metaText}>Linked Invoice: {note.invoiceNo}</Text>}
                 <Text style={[styles.cardAmount, { color: isCredit ? colors.success : colors.danger }]}>
@@ -578,7 +572,7 @@ function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; onClose
 
             {/* Note Type Selector */}
             <Text style={styles.label}>Note Type *</Text>
-            <View style={{ flexDirection: 'row', gap: Spacing.snug, marginBottom: Spacing.md }}>
+            <View style={styles.summaryRow2}>
               <TouchableOpacity
                 style={[
                   styles.toggleBtn,
@@ -601,7 +595,7 @@ function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; onClose
 
             {/* Party Type Selector */}
             <Text style={styles.label}>Party Type *</Text>
-            <View style={{ flexDirection: 'row', gap: Spacing.snug, marginBottom: Spacing.md }}>
+            <View style={styles.summaryRow2}>
               <TouchableOpacity
                 style={[
                   styles.toggleBtn,
@@ -623,7 +617,7 @@ function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; onClose
             </View>
 
             {/* Party Selection Autocomplete */}
-            <View style={{ zIndex: 2000, position: 'relative', marginBottom: Spacing.md }}>
+            <View style={styles.filterBarTop}>
               <FormField label={`${partyType} Name`} required>
                 <TextInput
                   placeholder={`Search ${partyType.toLowerCase()}...`}
@@ -653,7 +647,7 @@ function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; onClose
             </View>
 
             {/* GST Statutory Reason Selector */}
-            <View style={{ marginBottom: Spacing.md }}>
+            <View style={styles.blockSpacing}>
               <Text style={styles.label}>GST Statutory Reason *</Text>
               {Platform.OS === 'web' ? (
                 <select
@@ -679,12 +673,12 @@ function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; onClose
             </View>
 
             {/* Linked Invoice Reference */}
-            <View style={{ marginBottom: Spacing.md }}>
+            <View style={styles.blockSpacing}>
               <Text style={styles.label}>Linked Original Invoice No. (Rule 53 Mandate)</Text>
               {loadingInvoices ? (
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, height: 44 }}>
+                <View style={styles.fieldRow}>
                   <ActivityIndicator size="small" color={colors.primary} />
-                  <Text style={{ ...Typography.bodySm, color: colors.text.muted }}>Fetching customer invoices...</Text>
+                  <Text style={styles.mutedBody}>Fetching customer invoices...</Text>
                 </View>
               ) : (customerInvoices.length > 0 && Platform.OS === 'web') ? (
                 <select
@@ -718,16 +712,16 @@ function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; onClose
             </View>
 
             {/* Amount & Tax Breakdown */}
-            <View style={{ backgroundColor: colors.bg.secondary, borderRadius: Radius.md, padding: Spacing.compact, marginBottom: Spacing.md, borderWidth: 1, borderColor: colors.border }}>
-              <Text style={{ ...Typography.caption, color: colors.primary, marginBottom: Spacing.sm }}>
+            <View style={styles.panel}>
+              <Text style={styles.panelTitle}>
                  GST Tax & Value Adjustment (Rule 53)
               </Text>
               
-              <View style={{ flexDirection: 'row', gap: Spacing.snug, marginBottom: Spacing.sm }}>
-                <View style={{ flex: 1 }}>
+              <View style={styles.chipRow}>
+                <View style={styles.flexFill}>
                   <FormField label="Taxable Base Amount (₹)" required>
                     <TextInput
-                      style={{ backgroundColor: colors.bg.card }}                    placeholder="0.00"
+                      style={styles.cardSurface}                    placeholder="0.00"
                       placeholderTextColor={colors.text.muted}
                       value={totalAmount}
                       onChangeText={setTotalAmount}
@@ -736,7 +730,7 @@ function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; onClose
                   </FormField>
                 </View>
 
-                <View style={{ flex: 1 }}>
+                <View style={styles.flexFill}>
                   <Text style={styles.label}>GST Rate (%)</Text>
                   {Platform.OS === 'web' ? (
                     <select
@@ -769,8 +763,8 @@ function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; onClose
                 const tax = (base * rate) / 100;
                 const total = base + tax;
                 return (
-                  <View style={{ marginTop: Spacing.xs, paddingTop: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <Text style={{ ...Typography.caption, color: colors.text.muted }}>
+                  <View style={styles.panelFooter}>
+                    <Text style={styles.mutedCaption}>
                       Tax: ₹{formatMoney(tax)} ({rate > 0 ? `CGST: ₹${formatMoney(tax / 2)} | SGST: ₹${formatMoney(tax / 2)}` : 'Nil'})
                     </Text>
                     <Text style={{ ...Typography.bodySm, fontWeight: '600', color: type === 'credit_note' ? colors.success : colors.danger }}>
@@ -832,5 +826,29 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   dropdownItemText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   dropdownItemSub: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xxs },
 
-  saveBtnText: { ...Typography.body, fontWeight: '600', color: colors.onPrimary }
+  saveBtnText: { ...Typography.body, fontWeight: '600', color: colors.onPrimary },
+  filterBar: { zIndex: 1100, position: 'relative', marginBottom: Spacing.xs },
+  dateField: { width: 140 },
+  dateInput: {
+                    backgroundColor: colors.bg.secondary,
+                    borderColor: colors.border,
+                    borderRadius: Radius.sm,
+                    height: 34,
+                    paddingHorizontal: Spacing.snug,
+                  },
+  pageInset: { marginHorizontal: Spacing.lg },
+  inlineRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
+  strongPrimary: { fontWeight: '600', color: colors.text.primary },
+  summaryRow2: { flexDirection: 'row', gap: Spacing.snug, marginBottom: Spacing.md },
+  filterBarTop: { zIndex: 2000, position: 'relative', marginBottom: Spacing.md },
+  blockSpacing: { marginBottom: Spacing.md },
+  fieldRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, height: 44 },
+  mutedBody: { ...Typography.bodySm, color: colors.text.muted },
+  panel: { backgroundColor: colors.bg.secondary, borderRadius: Radius.md, padding: Spacing.compact, marginBottom: Spacing.md, borderWidth: 1, borderColor: colors.border },
+  panelTitle: { ...Typography.caption, color: colors.primary, marginBottom: Spacing.sm },
+  chipRow: { flexDirection: 'row', gap: Spacing.snug, marginBottom: Spacing.sm },
+  flexFill: { flex: 1 },
+  cardSurface: { backgroundColor: colors.bg.card },
+  panelFooter: { marginTop: Spacing.xs, paddingTop: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  mutedCaption: { ...Typography.caption, color: colors.text.muted }
 });

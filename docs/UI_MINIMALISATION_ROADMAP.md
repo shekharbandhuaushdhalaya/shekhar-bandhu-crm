@@ -111,7 +111,7 @@ and in which order to take it. Every number is reproducible from the repo.
 | Conformance deviations (non-baselined) | 0 | same |
 | Baselined `root-level-domain-screen` | 0 | same |
 | Baselined `off-scale-spacing` | 0 | same |
-| Inline style objects | 865 | `node scripts/ui-conformance.cjs` (`inline-style-object`) |
+| Inline style objects | 794 | `node scripts/ui-conformance.cjs` (`inline-style-object`) |
 | Hex literals outside the theme | 0 | `node scripts/ui-conformance.cjs` (`hard-coded-colour`) |
 | `any` occurrences | 934 | `grep -rc ": any" app features utils components` |
 | `ScrollView` screens / `FlatList` / `DataTable` | 68 / 4 / 17 | `grep -rl "<ScrollView"`, `<FlatList`, `DataTable` |
@@ -159,7 +159,8 @@ Also done: `app/ageing` (38 -> 2), `app/inventorydispatch` (36 -> 3),
 `LaunchBatchModal` (33 -> 4), `ProductDetailModal` (31 -> 1),
 `ProfileFormsTab` (30 -> 6), `AddQuotationModal` (29 -> 2), `app/doctors`
 (27 -> 0), `app/pack-serialisation` (27 -> 2) and `BOMModal` (27 -> 4) took the
-count from 1,598 to 865 across 91 files.
+count from 1,598 to 865, then `app/compliance` (26 -> 0), `app/credit-notes`
+(25 -> 4) and `ConfirmDeleteModal` (25 -> 1) took it to 794 across 90 files.
 
 Two mechanical notes from it, both now scripted in
 `scripts/extract-inline-styles.py`:
@@ -181,8 +182,9 @@ Two mechanical notes from it, both now scripted in
   silently falls back to a generated name, so the tool now warns when a supplied
   map matches nothing.
 
-Still open, heaviest first: `app/compliance` (26), `app/credit-notes` (25),
-`ConfirmDeleteModal` (25).
+Still open, heaviest first: `app/audit` (24), `app/rbac` (23),
+`ProductionSchedulerTab` (23), `useProfileWorkspace` (23),
+`RawMaterialsReportTab` (23).
 
 Acceptance: identical rendered output, conformance count strictly lower, file
 under 1,000 lines.

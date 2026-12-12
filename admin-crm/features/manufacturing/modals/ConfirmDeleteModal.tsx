@@ -4,9 +4,9 @@ import { Typography } from './../../../constants/theme';
 import React, { useState } from 'react';
 import { View, ActivityIndicator, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useTheme } from '../../../utils/themeContext';
+import { useTheme, useStyles } from '../../../utils/themeContext';
 import { AppModal } from '../../../components/AppModal';
-import { Radius, Spacing } from '../../../constants/theme';
+import { LightColors, Radius, Spacing } from '../../../constants/theme';
 
 interface ConfirmDeleteModalProps {
   visible: boolean;
@@ -22,6 +22,7 @@ export default function ConfirmDeleteModal({
   onConfirmDelete
 }: ConfirmDeleteModalProps) {
   const { colors } = useTheme();
+  const styles = useStyles(createStyles);
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -60,7 +61,7 @@ export default function ConfirmDeleteModal({
             disabled={submitting}
             style={[styles.btnCancel, { borderColor: colors.border, backgroundColor: colors.bg.secondary }]}
           >
-            <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>
+            <Text style={styles.strongPrimary}>
               {isBlocked ? 'Close' : 'Cancel'}
             </Text>
           </TouchableOpacity>
@@ -74,8 +75,8 @@ export default function ConfirmDeleteModal({
                 <ActivityIndicator size="small" color={colors.onPrimary} />
               ) : (
                 <>
-                  <Ionicons name="trash" size={14} color={colors.onPrimary} style={{ marginRight: Spacing.xs }} />
-                  <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.onPrimary }}>
+                  <Ionicons name="trash" size={14} color={colors.onPrimary} style={styles.iconSpacing} />
+                  <Text style={styles.onPrimaryStrong}>
                     Yes, Delete Material
                   </Text>
                 </>
@@ -85,23 +86,23 @@ export default function ConfirmDeleteModal({
         </View>
       )}
     >
-      <View style={{ padding: Spacing.md }}>
+      <View style={styles.bodyPadding}>
             {/* Raw Material Info Summary Card */}
             <View style={[styles.infoCard, { backgroundColor: colors.bg.secondary, borderColor: colors.border }]}>
-              <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary }}>
+              <Text style={styles.titleStrong}>
                  {rawMaterial.name}
               </Text>
               {rawMaterial.botanicalName ? (
-                <Text style={{ ...Typography.caption, fontStyle: 'italic', color: colors.text.secondary, marginTop: Spacing.xxs }}>
+                <Text style={styles.italicHint}>
                   {rawMaterial.botanicalName}
                 </Text>
               ) : null}
               
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.compact, marginTop: Spacing.sm }}>
-                <Text style={{ ...Typography.caption, color: colors.text.secondary }}>
-                  Category: <Text style={{ color: colors.text.primary }}>{rawMaterial.category || 'Herb'}</Text>
+              <View style={styles.inlineRowSpaced}>
+                <Text style={styles.secondaryCaption}>
+                  Category: <Text style={styles.primaryText}>{rawMaterial.category || 'Herb'}</Text>
                 </Text>
-                <Text style={{ ...Typography.caption, color: colors.text.secondary }}>
+                <Text style={styles.secondaryCaption}>
                   Stock Qty: <Text style={{ fontWeight: '600', color: isBlocked ? colors.danger : colors.success }}>
                     {stock} {rawMaterial.unit || 'kg'}
                   </Text>
@@ -113,7 +114,7 @@ export default function ConfirmDeleteModal({
             {errorMessage ? (
               <View style={[styles.errorBanner, { backgroundColor: colors.danger + '15', borderColor: colors.danger }]}>
                 <Ionicons name="alert-circle" size={16} color={colors.danger} />
-                <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.danger, flex: 1 }}>
+                <Text style={styles.dangerStrongFill}>
                   {errorMessage}
                 </Text>
               </View>
@@ -122,16 +123,16 @@ export default function ConfirmDeleteModal({
             {/* Safety Validation Rules */}
             {isBlocked ? (
               <View style={[styles.alertCard, { backgroundColor: colors.danger + '08', borderColor: colors.danger + '40' }]}>
-                <View style={{ flexDirection: 'row', gap: Spacing.sm, alignItems: 'flex-start' }}>
-                  <Ionicons name="shield-half-outline" size={20} color={colors.danger} style={{ marginTop: Spacing.xxs }} />
-                  <View style={{ flex: 1 }}>
-                    <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.danger }}>
+                <View style={styles.warnRow}>
+                  <Ionicons name="shield-half-outline" size={20} color={colors.danger} style={styles.topSpacing} />
+                  <View style={styles.flexFill}>
+                    <Text style={styles.dangerStrong}>
                       Stock Quantity &gt; 0 Blocked
                     </Text>
-                    <Text style={{ ...Typography.caption, color: colors.text.primary, marginTop: Spacing.xs }}>
-                      This raw material currently has <Text style={{ fontWeight: '600', color: colors.danger }}>{stock} {rawMaterial.unit}</Text> in inventory.
+                    <Text style={styles.bodySpaced}>
+                      This raw material currently has <Text style={styles.dangerStrongInline}>{stock} {rawMaterial.unit}</Text> in inventory.
                     </Text>
-                    <Text style={{ ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.tight, fontStyle: 'italic' }}>
+                    <Text style={styles.italicFootnote}>
                       Safety Rule: Materials with stock quantity greater than 0 cannot be deleted from the system list. Please adjust or issue remaining stock to 0 first.
                     </Text>
                   </View>
@@ -139,14 +140,14 @@ export default function ConfirmDeleteModal({
               </View>
             ) : (
               <View style={[styles.alertCard, { backgroundColor: colors.warning + '08', borderColor: colors.warning + '40' }]}>
-                <View style={{ flexDirection: 'row', gap: Spacing.sm, alignItems: 'flex-start' }}>
-                  <Ionicons name="alert-circle-outline" size={20} color={colors.warning} style={{ marginTop: Spacing.xxs }} />
-                  <View style={{ flex: 1 }}>
-                    <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.warning }}>
+                <View style={styles.warnRow}>
+                  <Ionicons name="alert-circle-outline" size={20} color={colors.warning} style={styles.topSpacing} />
+                  <View style={styles.flexFill}>
+                    <Text style={styles.warningStrong}>
                       Are you sure you want to delete this ingredient?
                     </Text>
-                    <Text style={{ ...Typography.caption, color: colors.text.primary, marginTop: Spacing.xs }}>
-                      Double Check: This will remove <Text style={{ fontWeight: '600' }}>{rawMaterial.name}</Text> from your raw material master catalog.
+                    <Text style={styles.bodySpaced}>
+                      Double Check: This will remove <Text style={styles.strongInline}>{rawMaterial.name}</Text> from your raw material master catalog.
                     </Text>
                   </View>
                 </View>
@@ -158,7 +159,7 @@ export default function ConfirmDeleteModal({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   infoCard: {
     padding: Spacing.compact,
     borderRadius: Radius.sm,
@@ -183,4 +184,23 @@ const styles = StyleSheet.create({
   footer: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', alignItems: 'center', gap: Spacing.snug },
   btnCancel: { minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.sm, borderWidth: 1 },
   btnDelete: { minHeight: 44, justifyContent: 'center', flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.xs },
+  strongPrimary: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+  iconSpacing: { marginRight: Spacing.xs },
+  onPrimaryStrong: { ...Typography.bodySm, fontWeight: '600', color: colors.onPrimary },
+  bodyPadding: { padding: Spacing.md },
+  titleStrong: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
+  italicHint: { ...Typography.caption, fontStyle: 'italic', color: colors.text.secondary, marginTop: Spacing.xxs },
+  inlineRowSpaced: { flexDirection: 'row', alignItems: 'center', gap: Spacing.compact, marginTop: Spacing.sm },
+  secondaryCaption: { ...Typography.caption, color: colors.text.secondary },
+  primaryText: { color: colors.text.primary },
+  dangerStrongFill: { ...Typography.bodySm, fontWeight: '600', color: colors.danger, flex: 1 },
+  warnRow: { flexDirection: 'row', gap: Spacing.sm, alignItems: 'flex-start' },
+  topSpacing: { marginTop: Spacing.xxs },
+  flexFill: { flex: 1 },
+  dangerStrong: { ...Typography.bodySm, fontWeight: '600', color: colors.danger },
+  bodySpaced: { ...Typography.caption, color: colors.text.primary, marginTop: Spacing.xs },
+  dangerStrongInline: { fontWeight: '600', color: colors.danger },
+  italicFootnote: { ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.tight, fontStyle: 'italic' },
+  warningStrong: { ...Typography.bodySm, fontWeight: '600', color: colors.warning },
+  strongInline: { fontWeight: '600' }
 });

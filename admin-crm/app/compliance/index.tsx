@@ -253,7 +253,7 @@ export default function ComplianceScreen() {
         size="xl"
         bodyStyle={{ padding: Spacing.md }}
         toolbar={activeCategory === 'equipment' ? (
-          <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
+          <View style={styles.headerActions}>
             <WorkspaceButton label="Machine" icon="add" onPress={() => setAddEquipmentModal(true)} variant="secondary" />
           </View>
         ) : undefined}
@@ -268,7 +268,7 @@ export default function ComplianceScreen() {
                       style={[styles.actionBtn, { backgroundColor: colors.primary, marginTop: Spacing.compact }]}
                       onPress={() => setAddEquipmentModal(true)}
                     >
-                      <Text style={{ color: colors.onPrimary, fontWeight: '600' }}>Register First Machine</Text>
+                      <Text style={styles.onPrimaryStrong}>Register First Machine</Text>
                     </TouchableOpacity>
                   )}
                 </View>
@@ -278,7 +278,7 @@ export default function ComplianceScreen() {
                     {activeCategory === 'equipment' && (
                       <View>
                         <View style={styles.detailHeader}>
-                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
+                          <View style={styles.inlineRow}>
                             <Text style={styles.codePill}>{item.code || `EQ-${idx + 1}`}</Text>
                             <Text style={[styles.itemTitle, { color: colors.text.primary }]}>{item.name}</Text>
                           </View>
@@ -288,18 +288,18 @@ export default function ComplianceScreen() {
                         </View>
 
                         <Text style={[styles.itemDetailText, { color: colors.text.secondary }]}>
-                           Category: <Text style={{ fontWeight: '600', color: colors.text.primary }}>{item.category?.toUpperCase() || 'MANUFACTURING'}</Text>
+                           Category: <Text style={styles.strongPrimary}>{item.category?.toUpperCase() || 'MANUFACTURING'}</Text>
                           {'  |  '}
-                           Unit: <Text style={{ fontWeight: '600', color: colors.text.primary }}>{item.manufacturingUnitId?.name || 'Main Plant'}</Text>
+                           Unit: <Text style={styles.strongPrimary}>{item.manufacturingUnitId?.name || 'Main Plant'}</Text>
                         </Text>
 
                         {item.calibrationDueDate && (
                           <Text style={[styles.itemDetailText, { color: colors.text.secondary, marginTop: Spacing.xs }]}>
-                             Next Calibration Due: <Text style={{ fontWeight: '600', color: colors.primary }}>{formatDate(item.calibrationDueDate)}</Text>
+                             Next Calibration Due: <Text style={styles.primaryStrong}>{formatDate(item.calibrationDueDate)}</Text>
                           </Text>
                         )}
 
-                        <View style={{ flexDirection: 'row', gap: Spacing.snug, marginTop: Spacing.snug }}>
+                        <View style={styles.actionRow}>
                           <TouchableOpacity
                             style={[styles.miniActionBtn, { backgroundColor: colors.primary }]}
                             onPress={() => {
@@ -314,7 +314,7 @@ export default function ComplianceScreen() {
                             }}
                           >
                             <Ionicons name="checkmark-done-circle-outline" size={14} color={colors.onPrimary} />
-                            <Text style={{ ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' }}>Log Calibration</Text>
+                            <Text style={styles.onPrimaryBodyStrong}>Log Calibration</Text>
                           </TouchableOpacity>
                         </View>
                       </View>
@@ -327,7 +327,7 @@ export default function ComplianceScreen() {
                           <StatusPill label={<>{String(item.status || 'open').replace('_', ' ').toUpperCase()}</>} color={item.status === 'closed' ? colors.success : item.status === 'resolved' ? colors.primary : colors.warning} />
                         </View>
                         <Text style={[styles.itemDetailText, { color: colors.text.secondary, marginTop: Spacing.xs }]}>
-                          Batch: <Text style={{ fontWeight: '600', color: colors.text.primary }}>{item.batchNo || 'Not linked'}</Text>
+                          Batch: <Text style={styles.strongPrimary}>{item.batchNo || 'Not linked'}</Text>
                           {item.stageName ? ` · Stage: ${item.stageName}` : ''}
                         </Text>
                         <Text style={[styles.itemDetailText, { color: colors.text.secondary, marginTop: Spacing.xs }]}>{item.description || 'No deviation description recorded'}</Text>
@@ -343,13 +343,13 @@ export default function ComplianceScreen() {
                             onPress={() => openDeviationAction(item, item.status === 'resolved' ? 'close' : 'resolve')}
                           >
                             <Ionicons name={item.status === 'resolved' ? 'shield-checkmark-outline' : 'clipboard-outline'} size={14} color={colors.onPrimary} />
-                            <Text style={{ ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' }}>
+                            <Text style={styles.onPrimaryBodyStrong}>
                               {item.status === 'resolved' ? 'Verify effectiveness & close' : 'Record CAPA resolution'}
                             </Text>
                           </TouchableOpacity>
                         )}
                         {item.status === 'closed' && (
-                          <Text style={{ ...Typography.caption, color: colors.success, marginTop: Spacing.sm }}>
+                          <Text style={styles.successCaption}>
                             Closed by independent verifier: {item.closureVerifiedByName || 'Identity not available'}
                           </Text>
                         )}
@@ -372,7 +372,7 @@ export default function ComplianceScreen() {
   };
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: colors.bg.primary }} contentContainerStyle={styles.container}>
+    <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
       <ScreenHeader
         title="GMP & AYUSH Compliance"
         subtitle="Connected manufacturing quality controls & machinery mechanisms"
@@ -380,7 +380,7 @@ export default function ComplianceScreen() {
 
       <View style={[styles.headerBanner, { backgroundColor: colors.primaryLight, borderColor: colors.primary + '30' }]}>
         <Ionicons name="shield-checkmark" size={24} color={colors.primary} />
-        <View style={{ flex: 1 }}>
+        <View style={styles.flexFill}>
           <Text style={[styles.bannerTitle, { color: colors.primary }]}>Manufacturing & Quality Mechanisms</Text>
           <Text style={[styles.bannerSub, { color: colors.text.secondary }]}>
             Includes Equipment/Machinery calibration tracking, Line Clearance checks, Deviations (CAPA), Stability Studies, and Vendor Qualification.
@@ -389,15 +389,15 @@ export default function ComplianceScreen() {
       </View>
 
       {loadError ? (
-        <View style={{ gap: Spacing.sm, marginBottom: Spacing.md }}>
-          <Text accessibilityRole="alert" style={{ color: colors.danger }}>{loadError}</Text>
-          <WorkspaceButton label="Retry compliance records" icon="refresh" variant="secondary" onPress={load} style={{ alignSelf: 'flex-start' }} />
+        <View style={styles.errorBlock}>
+          <Text accessibilityRole="alert" style={styles.dangerText}>{loadError}</Text>
+          <WorkspaceButton label="Retry compliance records" icon="refresh" variant="secondary" onPress={load} style={styles.alignStart} />
         </View>
       ) : null}
       {loading ? (
         <View style={styles.loadingBox}>
           <WorkspaceLoading />
-          <Text style={{ marginTop: Spacing.snug, color: colors.text.secondary }}>Loading compliance modules...</Text>
+          <Text style={styles.mutedNote}>Loading compliance modules...</Text>
         </View>
       ) : (
         cards.map(([title, items, key, iconName, desc]) => (
@@ -408,7 +408,7 @@ export default function ComplianceScreen() {
             activeOpacity={0.7}
           >
             <View style={styles.row}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.compact }}>
+              <View style={styles.inlineRowCompact}>
                 <View style={[styles.iconBadge, { backgroundColor: colors.primaryLight }]}>
                   <Ionicons name={iconName as any} size={22} color={colors.primary} />
                 </View>
@@ -419,7 +419,7 @@ export default function ComplianceScreen() {
                   </Text>
                 </View>
               </View>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
+              <View style={styles.inlineRow}>
                 <StatusPill  label={<>Connected</>} textStyle={[styles.badgeText, { color: colors.success }]} />
                 <Ionicons name="chevron-forward" size={18} color={colors.text.secondary} />
               </View>
@@ -429,16 +429,16 @@ export default function ComplianceScreen() {
         ))
       )}
 
-      <View style={{ flexDirection: 'row', gap: Spacing.compact, marginTop: Spacing.tight, marginBottom: Spacing.comfortable }}>
-        <WorkspaceButton label="Register Machine" icon="add-circle-outline" onPress={() => setAddEquipmentModal(true)} variant="secondary" style={{ flex: 1 }} />
+      <View style={styles.footerActions}>
+        <WorkspaceButton label="Register Machine" icon="add-circle-outline" onPress={() => setAddEquipmentModal(true)} variant="secondary" style={styles.flexFill} />
 
         <TouchableOpacity
           onPress={load}
           style={[styles.actionBtn, { backgroundColor: colors.bg.card, borderColor: colors.border, borderWidth: 1, flex: 1 }]}
           activeOpacity={0.8}
         >
-          <Ionicons name="refresh-outline" size={18} color={colors.text.primary} style={{ marginRight: Spacing.tight }} />
-          <Text style={{ color: colors.text.primary, fontWeight: '600' }}>Refresh Data</Text>
+          <Ionicons name="refresh-outline" size={18} color={colors.text.primary} style={styles.iconSpacing} />
+          <Text style={styles.strongPrimaryInline}>Refresh Data</Text>
         </TouchableOpacity>
       </View>
 
@@ -479,7 +479,7 @@ export default function ComplianceScreen() {
 
         <View style={styles.field}>
           <Text style={[styles.fieldLabel, { color: colors.text.primary }]}>Category</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ gap: Spacing.sm, paddingVertical: Spacing.xs }}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.fixedBox} contentContainerStyle={{ gap: Spacing.sm, paddingVertical: Spacing.xs }}>
             {['tableting', 'mixer', 'drier', 'pulverizer', 'filling', 'packaging', 'qc_instrument'].map(cat => (
               <TouchableOpacity
                 key={cat}
@@ -604,7 +604,7 @@ export default function ComplianceScreen() {
               <Text style={[styles.fieldLabel, { color: colors.text.primary }]}>Preventive Action *</Text>
               <TextInput style={[styles.input, { borderColor: colors.border, color: colors.text.primary, minHeight: 72 }]} multiline value={deviationForm.preventiveAction} onChangeText={v => setDeviationForm(prev => ({ ...prev, preventiveAction: v }))} placeholder="Describe action to prevent recurrence" placeholderTextColor={colors.text.muted} />
             </View>
-            <Text style={{ ...Typography.caption, color: colors.text.secondary }}>Resolution requires a reviewer different from the original deviation reporter. Closure remains a separate QA verification step.</Text>
+            <Text style={styles.secondaryCaption}>Resolution requires a reviewer different from the original deviation reporter. Closure remains a separate QA verification step.</Text>
           </>
         ) : (
           <>
@@ -616,7 +616,7 @@ export default function ComplianceScreen() {
               <Text style={[styles.fieldLabel, { color: colors.text.primary }]}>Supporting Evidence Reference *</Text>
               <TextInput style={[styles.input, { borderColor: colors.border, color: colors.text.primary }]} value={deviationForm.effectivenessEvidenceRef} onChangeText={v => setDeviationForm(prev => ({ ...prev, effectivenessEvidenceRef: v }))} placeholder="Document ID, attachment reference or controlled record ID" placeholderTextColor={colors.text.muted} />
             </View>
-            <Text style={{ ...Typography.caption, color: colors.text.secondary }}>The reporter and CAPA resolution signatory cannot verify closure. Enter a real evidence reference; no evidence is generated automatically.</Text>
+            <Text style={styles.secondaryCaption}>The reporter and CAPA resolution signatory cannot verify closure. Enter a real evidence reference; no evidence is generated automatically.</Text>
           </>
         )}
       </AppModal>
@@ -655,4 +655,24 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   input: { ...Typography.body, borderWidth: 1, borderRadius: Radius.sm, paddingHorizontal: Spacing.compact, paddingVertical: Spacing.sm },
   chip: { paddingHorizontal: Spacing.compact, paddingVertical: Spacing.tight, borderRadius: Radius.lg, backgroundColor: 'rgba(0,0,0,0.06)' },
   chipText: { ...Typography.caption, color: colors.text.secondary },
+  headerActions: { flexDirection: 'row', justifyContent: 'flex-end' },
+  onPrimaryStrong: { color: colors.onPrimary, fontWeight: '600' },
+  inlineRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
+  strongPrimary: { fontWeight: '600', color: colors.text.primary },
+  primaryStrong: { fontWeight: '600', color: colors.primary },
+  actionRow: { flexDirection: 'row', gap: Spacing.snug, marginTop: Spacing.snug },
+  onPrimaryBodyStrong: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
+  successCaption: { ...Typography.caption, color: colors.success, marginTop: Spacing.sm },
+  screen: { flex: 1, backgroundColor: colors.bg.primary },
+  flexFill: { flex: 1 },
+  errorBlock: { gap: Spacing.sm, marginBottom: Spacing.md },
+  dangerText: { color: colors.danger },
+  alignStart: { alignSelf: 'flex-start' },
+  mutedNote: { marginTop: Spacing.snug, color: colors.text.secondary },
+  inlineRowCompact: { flexDirection: 'row', alignItems: 'center', gap: Spacing.compact },
+  footerActions: { flexDirection: 'row', gap: Spacing.compact, marginTop: Spacing.tight, marginBottom: Spacing.comfortable },
+  iconSpacing: { marginRight: Spacing.tight },
+  strongPrimaryInline: { color: colors.text.primary, fontWeight: '600' },
+  fixedBox: { flexGrow: 0, flexShrink: 0 },
+  secondaryCaption: { ...Typography.caption, color: colors.text.secondary }
 });
