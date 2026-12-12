@@ -185,24 +185,24 @@ export default function LaunchBatchModal({
             )}
 
             {productRecipes.length === 1 && (
-              <Text style={{ ...Typography.bodySm, color: colors.text.secondary, marginBottom: Spacing.compact, marginTop: -4 }}>
-                 Recipe: <Text style={{ fontWeight: '600', color: colors.text.primary }}>{productRecipes[0].recipeName || 'Standard Recipe'}</Text>
+              <Text style={styles.hintText}>
+                 Recipe: <Text style={styles.strongPrimaryInline}>{productRecipes[0].recipeName || 'Standard Recipe'}</Text>
               </Text>
             )}
 
             {/* Size Variants — Multi-size batch planning */}
             {prodPlannedYields.length > 0 && (
-              <View style={{ marginBottom: Spacing.compact, padding: Spacing.snug, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border }}>
-                <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.sm }}>
+              <View style={styles.sectionCard}>
+                <Text style={styles.batchSectionTitle}>
                    Size Variants (Multi-Size Batch)
                 </Text>
-                <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, marginBottom: Spacing.sm }}>
+                <Text style={styles.sectionEyebrow}>
                   Enable the sizes you want to produce in this batch and enter quantities for each.
                 </Text>
                 {prodPlannedYields.map((yieldItem, idx) => {
                   const childProduct = products.find(p => p._id === yieldItem.productId);
                   return (
-                    <View key={yieldItem.productId} style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginBottom: Spacing.tight }}>
+                    <View key={yieldItem.productId} style={styles.optionRow}>
                       <TouchableOpacity
                         onPress={() => {
                           const updated = [...prodPlannedYields];
@@ -215,7 +215,7 @@ export default function LaunchBatchModal({
                       >
                         {yieldItem.enabled && <Ionicons name="checkmark" size={14} color={colors.onPrimary} />}
                       </TouchableOpacity>
-                      <Text style={{ ...Typography.bodySm, flex: 1, color: colors.text.primary }}>
+                      <Text style={styles.optionLabel}>
                         {childProduct?.size || yieldItem.size || 'Size'}
                       </Text>
                       <TextInput
@@ -234,8 +234,8 @@ export default function LaunchBatchModal({
                     </View>
                   );
                 })}
-                <View style={{ flexDirection: 'row', justifyContent: 'flex-end', paddingTop: Spacing.tight, borderTopWidth: 0.5, borderTopColor: colors.border, marginTop: Spacing.xs }}>
-                  <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.primary }}>
+                <View style={styles.sectionFooter}>
+                  <Text style={styles.primaryStrong}>
                     Total: {computedTotalQty} units{computedVolumeLabel}
                   </Text>
                 </View>
@@ -248,7 +248,7 @@ export default function LaunchBatchModal({
                 <select
                   value={prodManufacturingUnitId}
                   onChange={(e: any) => setProdManufacturingUnitId(e.target.value)}
-                  style={{ ...Typography.bodySm, flex: 1, padding: Spacing.sm, backgroundColor: 'transparent', border: 'none', color: colors.text.primary }}
+                  style={styles.transparentInput}
                 >
                   <option value="">-- Select Manufacturing Unit --</option>
                   {manufacturingUnits.map(m => <option key={m._id} value={m._id}>{m.name} ({(m as any).city || 'Default'})</option>)}
@@ -269,7 +269,7 @@ export default function LaunchBatchModal({
                     if (val === 'in_house') setProdJobWorkMode('none');
                     else setProdJobWorkMode('raw_materials_supplied');
                   }}
-                  style={{ ...Typography.bodySm, flex: 1, padding: Spacing.sm, backgroundColor: 'transparent', border: 'none', color: colors.text.primary }}
+                  style={styles.transparentInput}
                 >
                   <option value="in_house">In-House Manufacturing</option>
                   <option value="job_work">Third-Party Job Work (Outsourced)</option>
@@ -292,7 +292,7 @@ export default function LaunchBatchModal({
                         const matchingV = vendors.find(v => v._id === val);
                         setProdJobWorkerName(matchingV ? ((matchingV as any).company || matchingV.name) : '');
                       }}
-                      style={{ ...Typography.bodySm, flex: 1, padding: Spacing.sm, backgroundColor: 'transparent', border: 'none', color: colors.text.primary }}
+                      style={styles.transparentInput}
                     >
                       <option value="">-- Choose Job Worker Vendor --</option>
                       {vendors.map(v => (
@@ -310,7 +310,7 @@ export default function LaunchBatchModal({
                     <select
                       value={prodJobWorkMode}
                       onChange={(e: any) => setProdJobWorkMode(e.target.value)}
-                      style={{ ...Typography.bodySm, flex: 1, padding: Spacing.sm, backgroundColor: 'transparent', border: 'none', color: colors.text.primary }}
+                      style={styles.transparentInput}
                     >
                       <option value="raw_materials_supplied">Raw Materials Supplied (We Provide Ingredients)</option>
                       <option value="direct_purchase">Direct Purchase of Finished Bulk (Vendor Raw Materials)</option>
@@ -340,7 +340,7 @@ export default function LaunchBatchModal({
                     <select
                       value={prodPackagingMode}
                       onChange={(e: any) => setProdPackagingMode(e.target.value)}
-                      style={{ ...Typography.bodySm, flex: 1, padding: Spacing.sm, backgroundColor: 'transparent', border: 'none', color: colors.text.primary }}
+                      style={styles.transparentInput}
                     >
                       <option value="self_packed">Self-Packed (Deduct Bottles/Labels/Caps from our Stock)</option>
                       <option value="packed_by_vendor">Packed by Vendor (Finished Goods Received fully Boxed)</option>
@@ -356,7 +356,7 @@ export default function LaunchBatchModal({
               <>
                 <Text style={styles.inputLabel}>Total Planned Yield {computedVolumeLabel || '(units)'}</Text>
                 <View style={[styles.input, { justifyContent: 'center', backgroundColor: colors.bg.secondary }]}>
-                  <Text style={{ ...Typography.body, fontWeight: '600', color: colors.primary }}>{computedTotalQty}</Text>
+                  <Text style={styles.primaryTitle}>{computedTotalQty}</Text>
                 </View>
               </>
             ) : (
@@ -372,7 +372,7 @@ export default function LaunchBatchModal({
             </FormField>
 
             <Text style={styles.inputLabel}>Shelf Life / Expiry *</Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.snug, marginBottom: Spacing.xs }}>
+            <View style={styles.inlineRowSpaced}>
               <TextInput
                 style={[styles.input, { flex: 1, marginBottom: 0 }]}
                 placeholder="e.g. 36"
@@ -381,18 +381,18 @@ export default function LaunchBatchModal({
                 onChangeText={setProdExpiryMonths}
                 keyboardType="numeric"
               />
-              <Text style={{ ...Typography.bodySm, color: colors.text.secondary, minWidth: 50 }}>months</Text>
+              <Text style={styles.secondaryLabel}>months</Text>
             </View>
             {computedExpiryDate ? (
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, marginBottom: Spacing.compact, paddingHorizontal: Spacing.xxs }}>
+              <View style={styles.metaRow}>
                 <Ionicons name="calendar-outline" size={13} color={colors.success} />
-                <Text style={{ ...Typography.bodySm, color: colors.success, fontWeight: '600' }}>
+                <Text style={styles.successStrong}>
                   Expires: {formatDate(computedExpiryDate, 'day')}
-                  <Text style={{ fontWeight: '400', color: colors.text.secondary }}>  (MFG date auto-set at batch completion)</Text>
+                  <Text style={styles.secondaryInline}>  (MFG date auto-set at batch completion)</Text>
                 </Text>
               </View>
             ) : (
-              <Text style={{ ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.compact }}>Enter shelf life in months to auto-calculate expiry date</Text>
+              <Text style={styles.mutedCaption}>Enter shelf life in months to auto-calculate expiry date</Text>
             )}
 
             {!isDirectPurchaseJobWork && (
@@ -418,18 +418,18 @@ export default function LaunchBatchModal({
             ) : null}
 
             {previewIngredients.length > 0 && (
-              <View style={{ marginTop: Spacing.md, padding: Spacing.compact, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border }}>
-                <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.sm }}>
+              <View style={styles.previewCard}>
+                <Text style={styles.batchSectionTitle}>
                    Auto-Deduction Ingredients Preview:
                 </Text>
                 {previewIngredients.map((item, idx) => {
                   const isShortage = item.available < item.qtyNeeded;
                   return (
                     <View key={idx} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: Spacing.tight, borderBottomWidth: idx === previewIngredients.length - 1 ? 0 : 0.5, borderBottomColor: colors.border }}>
-                      <View style={{ flex: 1, marginRight: Spacing.sm }}>
-                        <Text style={{ ...Typography.bodySm, color: colors.text.primary }}>
+                      <View style={styles.previewName}>
+                        <Text style={styles.bodyText}>
                           {item.itemType === 'packaging' ? '' : ''} {item.name}{' '}
-                          <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>
+                          <Text style={styles.mutedEyebrow}>
                             ({item.ratioLabel})
                           </Text>
                         </Text>
@@ -437,13 +437,13 @@ export default function LaunchBatchModal({
                           Available in Unit: {item.available.toFixed(2)} {item.unit}
                         </Text>
                       </View>
-                      <View style={{ alignItems: 'flex-end', justifyContent: 'center' }}>
+                      <View style={styles.amountCell}>
                         <Text style={{ ...Typography.bodySm, fontWeight: '600', color: isShortage ? colors.danger : colors.text.primary }}>
                           {item.qtyNeeded.toFixed(2)} {item.unit}
                         </Text>
                         {isShortage && (
-                          <View style={{ backgroundColor: colors.danger + '15', paddingHorizontal: Spacing.tight, paddingVertical: Spacing.xxs, borderRadius: Radius.xs, marginTop: Spacing.xs }}>
-                            <Text style={{ ...Typography.eyebrow, color: colors.danger, fontWeight: '600' }}>Shortage</Text>
+                          <View style={styles.shortageChip}>
+                            <Text style={styles.dangerEyebrowStrong}>Shortage</Text>
                           </View>
                         )}
                       </View>

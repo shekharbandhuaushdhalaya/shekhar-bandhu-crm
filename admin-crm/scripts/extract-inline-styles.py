@@ -75,7 +75,7 @@ def body_key(body):
 
 
 def existing_names(module):
-    return set(re.findall(r"^\s{2}([A-Za-z0-9_]+):\s*\{", module, re.M))
+    return set(re.findall(r"^\s+([A-Za-z0-9_]+):\s*\{", module, re.M))
 
 
 def main():

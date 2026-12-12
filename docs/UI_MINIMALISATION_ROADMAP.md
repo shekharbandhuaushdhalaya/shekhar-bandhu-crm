@@ -111,7 +111,7 @@ and in which order to take it. Every number is reproducible from the repo.
 | Conformance deviations (non-baselined) | 0 | same |
 | Baselined `root-level-domain-screen` | 0 | same |
 | Baselined `off-scale-spacing` | 0 | same |
-| Inline style objects | 1,080 | `node scripts/ui-conformance.cjs` (`inline-style-object`) |
+| Inline style objects | 991 | `node scripts/ui-conformance.cjs` (`inline-style-object`) |
 | Hex literals outside the theme | 0 | `node scripts/ui-conformance.cjs` (`hard-coded-colour`) |
 | `any` occurrences | 934 | `grep -rc ": any" app features utils components` |
 | `ScrollView` screens / `FlatList` / `DataTable` | 68 / 4 / 17 | `grep -rl "<ScrollView"`, `<FlatList`, `DataTable` |
@@ -155,8 +155,9 @@ Also done: `app/ageing` (38 -> 2), `app/inventorydispatch` (36 -> 3),
 (43 -> 0). That pass, plus `PaymentModals` (48 -> 4), `app/salescrm` (45 -> 5) and
 `app/campaigns` (43 -> 9), `MrVisitsTab` (42 -> 5), `ProductFormulationStep`
 (54 -> 5) and both `AddInvoiceModal`s (44 -> 3 sale, 42 -> 6 purchase), `BMRReportModal` (37 -> 12),
-`MrAttendanceTab` (35 -> 4) and `app/payments` (34 -> 3) took the count from
-1,598 to 1,080 across 92 files.
+`MrAttendanceTab` (35 -> 4), `app/payments` (34 -> 3), `MRPPlanTab` (34 -> 4),
+`LaunchBatchModal` (33 -> 4) and `ProductDetailModal` (31 -> 1) took the count
+from 1,598 to 991 across 92 files - below a thousand.
 
 Two mechanical notes from it, both now scripted in
 `scripts/extract-inline-styles.py`:
@@ -170,10 +171,12 @@ Two mechanical notes from it, both now scripted in
   a union type that the DOM prop rejects.
 - A file with two sheets needs `--ref` so the new references point at the right
   one; `BMRReportModal` reads `bmrStyles`, not `styles`.
+- `existing_names()` matches keys at any indentation. It used to demand exactly
+  two spaces, so a sheet written with four re-used a name silently and
+  `tsc` reported TS1117.
 
-Still open, heaviest first: `MRPPlanTab` (34), `LaunchBatchModal` (33),
-`ProductDetailModal` (31), `ProfileFormsTab` (30), `AddQuotationModal` (29),
-`app/doctors` (27).
+Still open, heaviest first: `ProfileFormsTab` (30), `AddQuotationModal` (29),
+`app/doctors` (27), `app/pack-serialisation` (27), `BOMModal` (27).
 
 Acceptance: identical rendered output, conformance count strictly lower, file
 under 1,000 lines.

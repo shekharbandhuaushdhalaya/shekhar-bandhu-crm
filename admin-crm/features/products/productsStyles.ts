@@ -119,5 +119,22 @@ borderColor: colors.primary + '40'
   blockTitle: { ...Typography.bodySm, fontWeight: '600', color: colors.primary, marginBottom: Spacing.sm },
   stageBadge: { ...Typography.eyebrow, color: colors.primary, marginRight: Spacing.tight, fontWeight: '600' },
   removeRowButton: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  alignStart: { alignSelf: 'flex-start' }
+  alignStart: { alignSelf: 'flex-start' },
+  marginBottomLg: { marginBottom: Spacing.lg },
+  flexGrow0FlexShrink0: { flexGrow: 0, flexShrink: 0 },
+  width120Height120BorderRadiusSmBorderWidth1BorderColorBorderOverflowHiddenBackgroundColorSecondary: { width: 120, height: 120, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, overflow: 'hidden', backgroundColor: colors.bg.secondary },
+  width100Height100: { width: '100%', height: '100%' },
+  width100Height100BorderRadius50BackgroundColorSecondaryCenterCenterBorderWidth1BorderColorBorder: { width: 100, height: 100, borderRadius: 50, backgroundColor: colors.bg.secondary, justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: colors.border },
+  fill: { flex: 1 },
+  marginTopComfortable: { marginTop: Spacing.comfortable },
+  bodySmFontWeight600ColorPrimaryMarginBottomSm: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.sm },
+  borderRadiusSmBorderWidth1BorderColorBorderOverflowHidden: { borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
+  rowBackgroundColorSecondaryPaddingSm: { flexDirection: 'row', backgroundColor: colors.bg.secondary, padding: Spacing.sm },
+  captionFlex15FontWeight600ColorMuted: { ...Typography.caption, flex: 1.5, fontWeight: '600', color: colors.text.muted },
+  captionFlex12FontWeight600ColorMuted: { ...Typography.caption, flex: 1.2, fontWeight: '600', color: colors.text.muted },
+  captionFillFontWeight600ColorMuted: { ...Typography.caption, flex: 1, fontWeight: '600', color: colors.text.muted },
+  rowPaddingSmBorderTopWidth1BorderTopColorBorderCenter: { flexDirection: 'row', padding: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border, alignItems: 'center' },
+  bodySmFlex15ColorPrimaryFontWeight600: { ...Typography.bodySm, flex: 1.5, color: colors.text.primary, fontWeight: '600' },
+  bodySmFlex12ColorPrimary: { ...Typography.bodySm, flex: 1.2, color: colors.text.primary },
+  rowGapCompactMarginTopLooseMarginBottomMdFlexWrapWrap: { flexDirection: 'row', gap: Spacing.compact, marginTop: Spacing.loose, marginBottom: Spacing.md, flexWrap: 'wrap' }
 });
