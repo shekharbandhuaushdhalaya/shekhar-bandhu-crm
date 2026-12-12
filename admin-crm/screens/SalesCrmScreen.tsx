@@ -287,7 +287,7 @@ export default function SalesCRMScreen() {
   return (
     <View style={styles.screen}>
 
-      <View style={styles.tabBar}>
+      <View style={styles.tabsContainer}>
         <WorkspaceTabs
           tabs={TABS.map(tab => ({ ...tab }))}
           value={activeTab}
@@ -756,12 +756,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   pageHeader: { paddingHorizontal: Spacing.lg, paddingVertical: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
   pageTitle: { ...Typography.h2, fontWeight: '600', color: colors.text.primary },
   pageSubtitle: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.xxs },
-  tabBarScroll: { backgroundColor: colors.bg.secondary, borderBottomWidth: 1, borderBottomColor: colors.border, flexGrow: 0 },
-  tabBarContent: { paddingHorizontal: Spacing.lg, paddingVertical: Spacing.snug, gap: Spacing.sm, flexDirection: 'row' },
-  tabPill: { flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, paddingHorizontal: Spacing.airy, paddingVertical: Spacing.sm, borderRadius: Radius.xl, backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border },
-  tabPillActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  tabPillText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
-  tabPillTextActive: { color: colors.onPrimary, fontWeight: '600' },
   content: { padding: Spacing.lg, maxWidth: Layout.contentMaxWidth, alignSelf: 'center', width: '100%' },
   card: { backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: Spacing.lg, borderWidth: 0, marginBottom: Spacing.compact },
   statsRow: { flexDirection: 'row', gap: Spacing.snug, marginBottom: Spacing.compact, flexWrap: 'wrap' },
@@ -800,7 +794,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   inputHeight: { height: 40 },
   textareaTall: { height: 80, textAlignVertical: 'top' },
   textareaShort: { height: 60, textAlignVertical: 'top' },
-  tabBar: { backgroundColor: colors.bg.card, borderBottomWidth: 1, borderBottomColor: colors.border, paddingHorizontal: Spacing.md, minHeight: 46 },
+  tabsContainer: { backgroundColor: colors.bg.card, borderBottomWidth: 1, borderBottomColor: colors.border, paddingHorizontal: Spacing.md, minHeight: 46 },
   filterBar: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, alignItems: 'center', justifyContent: 'space-between' },
   filterChipsRow: { flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap' },
   cardTopRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: Spacing.sm },
