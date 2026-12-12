@@ -1,3 +1,5 @@
+import { withPrintContentSecurityPolicy } from './printHtmlSecurity';
+
 /**
  * Centralized web print helper for Shekhar Bandhu CRM.
  * Renders HTML inside a hidden background iframe to trigger the browser's native print/PDF dialog.
@@ -19,7 +21,7 @@ export function printHtmlInWeb(html: string) {
   const doc = iframe.contentWindow?.document || iframe.contentDocument;
   if (doc) {
     doc.open();
-    doc.write(html);
+    doc.write(withPrintContentSecurityPolicy(html));
     doc.close();
 
     const triggerPrint = () => {
