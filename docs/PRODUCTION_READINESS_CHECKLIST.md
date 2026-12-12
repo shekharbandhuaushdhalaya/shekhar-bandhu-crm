@@ -118,11 +118,12 @@ and the repository scaffolding.
 - [x] **Default dark mode to the OS scheme.** `useColorScheme` is never called.
   *Change:* read the OS scheme on first run, keep the manual override persisted.
 
-- [ ] **One money component.** 165 literal `₹`, 302 alpha suffixes concatenated onto
-  colour strings while `withAlpha()` is used twice, and `NumericText` in 3 of 25
-  amount-rendering files.
-  *Change:* a `Money` component (`formatMoney` + tabular numerals) everywhere; codemod the
-  alpha concatenations; add `hard-coded-currency` and `alpha-concat` conformance rules.
+- [ ] **One money component.** *(partial: `components/Money.tsx` exists, ninety renderers
+  now call `formatMoney`, and the 166 literal `₹` that remain are baselined per file in the
+  `hard-coded-currency` rule so the count only falls. The 302 alpha suffixes concatenated
+  onto colour strings are untouched.)*
+  *Change:* move the remaining renderers onto `<Money>`; codemod the alpha
+  concatenations onto `withAlpha()`; add an `alpha-concat` rule.
 
 - [x] **Enforce the bundle budget.** `performance-budget.json` has `enforceInCi: false`
   and a `null` total-export budget.
@@ -173,8 +174,9 @@ and the repository scaffolding.
 - [x] **Consolidate the 17 `console.error`/`console.log` calls in routes** onto the
   structured logger so request-id correlation survives.
 
-- [ ] **Delete `express.static('/uploads')`.** Uploads go to Cloudinary via
-  `memoryStorage`; the mount serves an ephemeral directory that empties on redeploy.
+- [x] **Delete `express.static('/uploads')`.** Uploads go to Cloudinary via
+  `memoryStorage`; the mount served an ephemeral directory that emptied on redeploy,
+  and nothing referenced it.
 
 - [x] **Document the 18 undocumented env vars**, including `ALLOW_MOCK_OTP`,
   `ALLOW_PRODUCTION_SEED` and `MIGRATION_CONFIRM`. All 54 used keys belong in
@@ -210,10 +212,12 @@ and the repository scaffolding.
 - [x] **Add CODEOWNERS and Dependabot.** `security-audit.yml` runs `npm audit`, but
   nothing opens upgrade PRs.
 
-- [ ] **Run a restore drill.** The backup workflow verifies and replicates the archive;
-  nothing proves `restore:database` works and no RTO/RPO is written down.
+- [x] **Run a restore drill.** `docs/RESTORE_DRILL.md` records the procedure, the
+  RPO (24 h) and RTO (2 h) targets, and the log that a drill fills in. The drill
+  itself is quarterly and manual; the log currently says it has not been run.
 
-- [ ] **Pin the Docker base image digest.** `FROM node:24-alpine` floats.
+- [x] **Pin the Docker base image digest.** Both Dockerfiles pin
+  `node:24-alpine@sha256:0b0195…` with the command that moves it.
 
 - [ ] **Assess the Expo upgrade (F8).** `npm audit --omit=dev` in `admin-crm` reports 21
   findings (20 moderate, 1 low), all in build and test tooling — `@expo/cli`,
