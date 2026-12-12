@@ -4,7 +4,7 @@ import { AppText as Text } from './AppText';
 import React, { useCallback, memo } from 'react';
 import { View, StyleSheet, FlatList, ScrollView, RefreshControl, ViewStyle, TextStyle, DimensionValue, useWindowDimensions } from 'react-native';
 import { useTheme } from '../utils/themeContext';
-import { Radius, Spacing, Typography } from '../constants/theme';
+import { NumericText, Radius, Spacing, Typography } from '../constants/theme';
 import { TableSkeleton } from './TableSkeleton';
 import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
 
@@ -148,7 +148,7 @@ function DataTableInner<T>({
         <View style={{ padding: 12, gap: 10 }}>
           {visibleColumns.map((col) => {
             const val = col.render ? col.render(item) : (
-              <Text style={{ ...Typography.bodySm, color: colors.text.primary, textAlign: 'right' }}>
+              <Text style={{ ...Typography.bodySm, color: colors.text.primary, textAlign: 'right', ...(col.align === 'right' ? NumericText : null) }}>
                 {String((item as any)[col.key] ?? '')}
               </Text>
             );
@@ -202,7 +202,7 @@ function DataTableInner<T>({
             {col.render ? (
               col.render(item)
             ) : (
-              <Text style={{ ...Typography.bodySm, color: colors.text.primary }} numberOfLines={1}>
+              <Text style={{ ...Typography.bodySm, color: colors.text.primary, ...(col.align === 'right' ? NumericText : null) }} numberOfLines={1}>
                 {String((item as any)[col.key] ?? '')}
               </Text>
             )}

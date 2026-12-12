@@ -183,10 +183,10 @@ the command in the Evidence column before starting an item.
 | # | Item | Evidence | Size | Priority |
 | --- | --- | --- | --- | --- |
 | 1 | ~~Frontend lint gate~~ done | `npm run lint`, `tests/lintGate.test.cjs`, 0 errors / 80 warnings (cap raised from 78 by the perf merge, which added two `exhaustive-deps` warnings in the merged screens) | — | — |
-| 2 | Inline style objects | 794 `style={{` in `app/`, `features/`, `screens/`, 90 files (ratcheted per file; removed so far by the trace-table, material-form, analytics, batch-card, settings, inventory, GST-returns, raw-material, marketing-analytics, CoA, pharmacopoeia, customer-detail, stage-dialog, ageing, dispatch, reports and sale-invoice-detail work) | mechanical, ~40 screens | P0 |
+| 2 | ~~Inline style objects~~ batch 1 closed | 794 -> 211 `style={{` in 51 files; the 211 left read props or state and cannot be a static style. Static literals now live in the `*Styles.ts` modules | remaining: per screen | P2 |
 | 3 | ~~Hex literals outside the theme~~ done | 0 in themed style objects; brand colours in `constants/socialBrand.ts`, print templates exempt | — | — |
 | 4 | ~~Root-level domain screens~~ done | `root-level-domain-screen` 0 files | — | — |
-| 5 | `any` in screen code | 947 `: any` and 280 `as any` (`grep -r ": any\|as any" app features screens utils components`); the ratchet tracks 849 in 124 files, led by `ManufacturingModals` 38, `InventoriesScreen` 28, `SalesWorkspaceScreen` 28, `useBatchStageActions` 25. Fix the response type first where the `any` reads API fields | per screen | P1 |
+| 5 | `any` in screen code | 947 `: any` and 279 `as any` across 152 files (`grep -rho ": any\b" ...` / `"as any\b"`), unchanged by batches 1-3. The concentration is the API layer, not the screens: `utils/api/domains/manufacturing.ts` 94, `purchasing.ts` 52, `useBatchStageActions` 45, `ManufacturingModals` 43, `SalesWorkspaceScreen` 40, `session.ts` 36. Typing a domain response removes `any` from every screen that reads it, so start there | per domain | P1 |
 | 6 | ~~Shared invoice line editor~~ not worth it | 43 identical lines of 1,369; grids diverged by design | — | — |
 | 7 | Unbounded `ScrollView` lists | 68 screens use `ScrollView`, 5 use `FlatList`, 17 use `DataTable` | per screen, only where rows are unbounded | P2 |
 | 8 | ~~MR field evidence~~ closed on review | check-in/out with GPS (`POST /medical-reps/:id/checkin|checkout`, `MrAttendanceTab`), visit `photo` capture, sample issue/return with OTP acknowledgement (`/sample-stock/issue|return`, `MrSampleIssuance`/`MrSampleReturn`) | — | — |
@@ -194,9 +194,9 @@ the command in the Evidence column before starting an item.
 | 10 | ~~Accountant cockpit~~ screens exist | ageing drilldown, GST filing queue, `CustomerLedgerModal`/`VendorLedgerModal` all present; the ledger is assembled client-side from three list calls and the framing is office-shaped | server statement endpoint + framing | P2 |
 | 11 | ~~Web session refresh~~ fixed | refresh token moved to an httpOnly `sb_rt` cookie, rotated on use; boot trades it for an access token | done | — |
 | 12 | End-to-end tests | no Playwright/Maestro project | harness + 3 flows | P2 |
-| 13 | Ad-hoc `toFixed` money formatting | 64 `toFixed(` calls in `app/`, `features/`, `screens/` (`StageActionModal` 6, `MrAttendanceTab` 5, `RawMaterialsReportTab` 4, `LaunchBatchModal` 4, `MRPPlanTab` 4, `app/ageing` 4). `formatMoney`/`formatNumber` already exist, so each call is a screen/paper grouping mismatch waiting to happen | mechanical, ~20 files | P1 |
+| 13 | ~~Ad-hoc `toFixed` money formatting~~ done | 66 display sites moved to `formatMoney`/`formatMoneyCompact`/`formatNumber`/`formatPercent`/`formatCoordinate`; `tests/format.test.cjs` now fails on a `₹` literal next to `toFixed`. The 13 `toFixed` calls left are numeric state and input placeholders, not labels | — | — |
 | 14 | Screens over the 600-line ceiling | 21 files: `useMrWorkspace` 922, `InventoriesScreen` 910, `useProductForm` 890, `app/_layout` 879, `RbacScreen` 878, `useProfileWorkspace` 877, `CreditNotesScreen` 855, `SalesCrmScreen` 839, `AddQuotationModal` 818, `CompanySettingsTab` 757, `OrdersScreen` 731, `SalesWorkspaceScreen` 719, `AddEditCustomerModal` 709, `ManufacturingScreen` 706, sale `AddInvoiceModal` 704, `CampaignsScreen` 698, `ComplianceScreen` 679, purchase `AddInvoiceModal` 656, `app/ageing` 653, `app/contacts` 648, `GstReturnsScreen` 645 | per file | P1 |
-| 15 | Hand-built tab row | `hand-tabs` 1 file (`SalesCrmScreen`); `WorkspaceTabs` is the shared idiom | small | P2 |
+| 15 | ~~Hand-built tab row~~ done | `hand-tabs` 0 files: the last one was a dead `tabPill` block left behind by an earlier `WorkspaceTabs` migration | — | — |
 | 16 | Domains whose UI still lives in `app/` | `invoices` 821 lines, `factory` 720, `parties` 672, `ageing` 652, `contacts` 647, `pricing` 518, `products` 408, `sales-returns` 400, `queries` 376 hold their screen bodies in the route tree while `features/invoices`, `features/parties`, `features/products` hold only modals and styles | per domain | P2 |
 
 ## Post-merge state (2026-12-10)
@@ -232,26 +232,23 @@ removing structure, not by adding decoration.
 It is not the palette, the type scale or the components. It is style code that
 never moved out of the render functions:
 
-- **794 inline style objects** inside `app/` and `features/`. The heaviest
-  remaining files are `AddInvoiceModal` (purchase, 57), `app/salescrm` (56),
-  `ProductFormulationStep` (54), `PaymentModals` (53) and `MrVisitsTab` (46);
-  the manufacturing modals are down to zero. Each
-  literal hides spacing, colour and type decisions inside JSX where they
-  cannot be reviewed, themed or reused. `BMRReportModal` (143 -> 37) and
-  `StockTraceModal` (121 -> 1) show the two ways down: extract the styles, or
-  find the primitive the markup was re-implementing.
+- **211 inline style objects** remain in 51 files, down from 794 in 90. Every
+  static literal now lives in a `*Styles.ts` module or the screen's own
+  `createStyles`; what is left reads a prop or a piece of state
+  (`style={{ width: progress }}`) and belongs inline. The extraction was
+  mechanical, so the next visual pass is a diff of numbers in one place per
+  screen.
 - **Brand colours and mockup chrome** used to be hard-coded in five places.
   They now live in `constants/socialBrand.ts`. The remaining `#rrggbb`
   literals are inside print/PDF templates, where CSS is the only option, and
   are exempt by rule.
 - **68 `ScrollView` list screens** against 4 `FlatList` and 17 `DataTable`.
 
-The extraction pattern that this branch established is the fix: markup stays in
-the component, `createStyles(colors)` moves to a co-located `*Styles.ts`, and
+The extraction pattern this branch established is the fix: markup stays in the
+component, `createStyles(colors)` moves to a co-located `*Styles.ts`, and
 `useStyles(createStyles)` memoises it per theme. `doctorStyles.ts`,
 `campaignStyles.ts`, `paymentStyles.ts` and `profileStyles.ts` are the
-reference. Applying it to the six files above removes roughly 400 style objects
-with no visual change and makes the next design pass reviewable line by line.
+reference.
 
 1. **Finish the styles extraction before restyling.** A visual change made on
    top of 794 inline objects cannot be reviewed or rolled back; the same
@@ -337,3 +334,49 @@ not a code regression.
 
 - Product catalogue tablet layout now suppresses the secondary size-variant column between 768 and 1099 px, keeping the product identity, type and action visible without horizontal density.
 - Internal audit creation validates the manufacturing-unit reference and assigned auditor membership concurrently, while preserving warehouse-first validation error precedence and the existing tenant-scoped checks.
+
+## 2026-12-10 — Batches 1-3 landed on `integration/prod-readiness-plus-perf`
+
+Three of the measured backlog items are closed, with the ratchets moved down to
+match. Re-measured on the tree after the work:
+
+| Item | Before | After | Guard |
+| --- | --- | --- | --- |
+| Hand-formatted money, quantities, percentages, coordinates | 66 display sites, 64 `toFixed` calls | 0 display sites; 13 `toFixed` calls left, all numeric state or input placeholders | `tests/format.test.cjs` fails on `₹` next to `toFixed` |
+| Static inline style objects | 794 in 90 files | 211 in 51 files (all prop/state dependent) | `ui-conformance` `inline-style-object` ratchet |
+| Hand-built tab row | 1 file | 0 | `ui-conformance` `hand-tabs` |
+
+What changed:
+
+- `utils/format.ts` gained `formatCompact`, `formatMoneyCompact` and
+  `formatCoordinate`. Compact axis labels now read `₹3.4L` / `₹1.2Cr` instead of
+  `₹3400k`, which is what the Indian number scale is for.
+- `utils/webStyles.ts` holds `webFieldStyle`, the one place that builds CSS for
+  native `<select>`/`<input>` on web. Ten near-identical CSS blobs collapsed into
+  it, and they stopped pretending to be React Native styles.
+- 666 static style literals moved into `createStyles` blocks and `*Styles.ts`
+  modules, and 45 machine-generated names were renamed to intent
+  (`noteCard`, `totalsRow`, `panelHeaderRow`, ...).
+- `DataTable` applies `NumericText` to right-aligned columns. The token existed
+  and was documented as "money and counts must align digit-to-digit", but no
+  component used it.
+
+Correction to the dead-code note above: `utils/logo.web.ts`,
+`constants/fontAssets.web.ts` and `utils/vectorIcons.ts` are **not** dead. The
+first two are `.web.ts` platform variants that Metro resolves for the web build,
+and the third is the target of the `metro.config.js` alias that replaces the
+vector-icons package. Deleting any of them breaks the web export.
+
+Still open, in the order the evidence argues for:
+
+1. `any` in `utils/api/domains/*` (216 of 947) — one typed response per domain
+   removes `any` from every screen that reads it.
+2. `contentMaxWidth` is honoured by 6 files. Every other screen is full-bleed on
+   a 1440px monitor, which is the largest visible inconsistency left.
+3. 68 screens render lists in a plain `ScrollView`; only 5 use `FlatList` and 3
+   `InfiniteScrollList`. Long ledgers (invoices, stock ledger, audit) pay for it
+   on low-end phones.
+4. 21 files over 600 lines (see item 14), each of which is a screen with two or
+   three unrelated jobs in it.
+5. No browser-level test. `npm test` is a Node test runner over compiled utils
+   and source-reading assertions; nothing renders a screen.
