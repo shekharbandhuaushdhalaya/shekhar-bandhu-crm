@@ -14,6 +14,10 @@ import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../inventoryStyles';
 import { formatStock } from '../inventoryFormat';
 
+const LEDGER_PAGE_SIZE = 100;
+// The ledger endpoint answers with at most this many of the newest rows.
+const LEDGER_FETCH_CAP = 500;
+
 export default function StockLedgerModal({ visible, productInfo, warehouseId, onClose }: { visible: boolean; productInfo: { id: string; name: string; packing?: number; vendorId?: string } | null; warehouseId?: string; onClose: () => void }) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
@@ -22,6 +26,7 @@ export default function StockLedgerModal({ visible, productInfo, warehouseId, on
   const [loading, setLoading] = useState(false);
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
+  const [showAllRows, setShowAllRows] = useState(false);
 
   const loadLedger = useCallback(async () => {
     if (!productInfo) return;
@@ -29,6 +34,7 @@ export default function StockLedgerModal({ visible, productInfo, warehouseId, on
     try {
       const history = await api.getStockLedger(productInfo.id, warehouseId === 'all' ? undefined : warehouseId, productInfo.packing, productInfo.vendorId, startDate, endDate);
       setLedger(history);
+      setShowAllRows(false);
     } catch (err: any) {
       console.error('Error fetching ledger:', err);
       showToast(err?.message || 'Unable to load stock ledger. Please retry.', 'error');
@@ -122,7 +128,7 @@ export default function StockLedgerModal({ visible, productInfo, warehouseId, on
               </View>
 
               {/* Rows */}
-              {ledger.map((log) => {
+              {(showAllRows ? ledger : ledger.slice(0, LEDGER_PAGE_SIZE)).map((log) => {
                 const txDate = formatDate(log.createdAt, 'dateTimeShort');
 
                 let badgeBg = colors.bg.secondary;
@@ -170,6 +176,27 @@ export default function StockLedgerModal({ visible, productInfo, warehouseId, on
                   </View>
                 );
               })}
+
+              {!showAllRows && ledger.length > LEDGER_PAGE_SIZE && (
+                <TouchableOpacity
+                  onPress={() => setShowAllRows(true)}
+                  style={styles.padXlCenter}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Show all ${ledger.length} ledger entries`}
+                >
+                  <Text style={styles.bodySmSecondary}>
+                    Showing the newest {LEDGER_PAGE_SIZE} of {ledger.length} entries. Show all
+                  </Text>
+                </TouchableOpacity>
+              )}
+
+              {ledger.length >= LEDGER_FETCH_CAP && (
+                <View style={styles.padXlCenter}>
+                  <Text style={styles.bodySmColorMutedMarginTopTight}>
+                    Only the newest {LEDGER_FETCH_CAP} entries are kept. Narrow the date range for older movements.
+                  </Text>
+                </View>
+              )}
 
               {ledger.length === 0 && (
                 <View style={styles.padXlCenter}>
