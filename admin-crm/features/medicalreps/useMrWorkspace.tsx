@@ -11,6 +11,7 @@ import { useMrTransfer } from './useMrTransfer';
 import { api, MedicalRepresentative, MrDailyLog, MrVisit, MrAssignment, Doctor, MrExpense, MrDashboardSummary, Product } from '../../utils/api';
 import { useListState } from '../../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
+import { formatCoordinate } from '../../utils/format';
 
 
 type Tab = 'dashboard' | 'mrs' | 'portfolio' | 'attendance' | 'visits' | 'expenses' | 'hierarchy';
@@ -465,9 +466,9 @@ export function useMrWorkspace() {
         ...prev,
         latitude: lat,
         longitude: lng,
-        location: prev.location ? prev.location : `GPS: ${lat.toFixed(4)}, ${lng.toFixed(4)}`
+        location: prev.location ? prev.location : `GPS: ${formatCoordinate(lat)}, ${formatCoordinate(lng)}`
       }));
-      showToast(`GPS acquired: ${lat.toFixed(4)}, ${lng.toFixed(4)}`, 'success');
+      showToast(`GPS acquired: ${formatCoordinate(lat)}, ${formatCoordinate(lng)}`, 'success');
     }
   };
 
@@ -482,9 +483,9 @@ export function useMrWorkspace() {
         ...prev,
         latitude: lat,
         longitude: lng,
-        location: prev.location ? prev.location : `GPS: ${lat.toFixed(4)}, ${lng.toFixed(4)}`
+        location: prev.location ? prev.location : `GPS: ${formatCoordinate(lat)}, ${formatCoordinate(lng)}`
       }));
-      showToast(`GPS acquired: ${lat.toFixed(4)}, ${lng.toFixed(4)}`, 'success');
+      showToast(`GPS acquired: ${formatCoordinate(lat)}, ${formatCoordinate(lng)}`, 'success');
     }
   };
 

@@ -1,4 +1,4 @@
-import { formatDate, formatMoneyAuto, formatNumber } from '../../utils/format';
+import { formatDate, formatMoney, formatMoneyAuto, formatNumber } from '../../utils/format';
 import { DataTable } from '../../components/DataTable';
 import { EmptyState, WorkspaceLoading, WorkspaceError, StatusPill } from '../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
@@ -186,7 +186,7 @@ export default function AgeingScreen() {
       }
       const outstanding = Number(invoice.outstanding) || 0;
       if (amount > outstanding + 0.005) {
-        showToast(`Allocation for ${invoice.invoiceNo || 'an invoice'} exceeds its outstanding balance (₹${outstanding.toFixed(2)}).`, 'error');
+        showToast(`Allocation for ${invoice.invoiceNo || 'an invoice'} exceeds its outstanding balance (${formatMoney(outstanding)}).`, 'error');
         return;
       }
       payloadAllocations.push({ invoiceId, amount: Math.round(amount * 100) / 100 });
@@ -200,7 +200,7 @@ export default function AgeingScreen() {
     const totalAllocated = payloadAllocations.reduce((sum, allocation) => sum + allocation.amount, 0);
     const paymentAmount = Number(selectedPayment.amount) || 0;
     if (!Number.isFinite(paymentAmount) || paymentAmount <= 0 || totalAllocated > paymentAmount + 0.005) {
-      showToast(`Allocated total (₹${totalAllocated.toFixed(2)}) exceeds payment receipt amount (₹${paymentAmount.toFixed(2)}).`, 'error');
+      showToast(`Allocated total (${formatMoney(totalAllocated)}) exceeds payment receipt amount (${formatMoney(paymentAmount)}).`, 'error');
       return;
     }
 
@@ -446,7 +446,7 @@ export default function AgeingScreen() {
                         </TouchableOpacity>
                       </View>
                       <View style={styles.flexOneHalfEnd}>
-                        <Text style={styles.allocatedAmount}>₹{allocatedVal.toFixed(2)}</Text>
+                        <Text style={styles.allocatedAmount}>{formatMoney(allocatedVal)}</Text>
                       </View>
                     </View>
                   );

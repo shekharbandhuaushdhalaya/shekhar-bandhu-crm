@@ -12,6 +12,7 @@ import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { ListToolbar } from '../../components/ListToolbar';
 import { LeadPipelineColumn } from '../../components/LeadPipelineColumn';
 import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
+import { formatMoneyCompact } from '../../utils/format';
 
 export default function LeadsScreen() {
   const [contacts, setContacts] = useState<Contact[]>([]);
@@ -118,12 +119,12 @@ export default function LeadsScreen() {
       <View style={styles.summaryBar}>
         <View style={styles.summaryItem}>
           <Text style={styles.summaryLabel}>Active Pipeline</Text>
-          <Text style={styles.summaryValue}>₹{(totalPipeline / 1000).toFixed(0)}k</Text>
+          <Text style={styles.summaryValue}>{formatMoneyCompact(totalPipeline)}</Text>
         </View>
         <View style={[styles.summaryDivider]} />
         <View style={styles.summaryItem}>
           <Text style={styles.summaryLabel}>Won Revenue</Text>
-          <Text style={[styles.summaryValue, { color: colors.success }]}>₹{(wonTotal / 1000).toFixed(0)}k</Text>
+          <Text style={[styles.summaryValue, { color: colors.success }]}>{formatMoneyCompact(wonTotal)}</Text>
         </View>
         <View style={[styles.summaryDivider]} />
         <View style={styles.summaryItem}>

@@ -1,4 +1,4 @@
-import { formatMoneyAuto } from '../../utils/format';
+import { formatMoneyAuto, formatPercent } from '../../utils/format';
 import { PLATFORM_ACCENT } from '../../constants/socialBrand';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
@@ -78,7 +78,7 @@ export default function DashboardMarketingAnalyticsTab({ campaigns, error, onRet
           <Ionicons name="speedometer-outline" size={24} color={colors.primary} />
           <View style={styles.mkMetricBody}>
             <Text style={styles.mkMetricLabel}>Return on Spend (ROI)</Text>
-            <Text style={[styles.mkMetricValue, styles.mkTextPrimary]}>{overallRoi.toFixed(1)}%</Text>
+            <Text style={[styles.mkMetricValue, styles.mkTextPrimary]}>{formatPercent(overallRoi)}</Text>
           </View>
         </View>
 
@@ -120,7 +120,7 @@ export default function DashboardMarketingAnalyticsTab({ campaigns, error, onRet
               <Text style={styles.mkCellMuted}>{formatCurrency(spent)}</Text>
               <Text style={styles.mkCellSuccess}>{formatCurrency(revenue)}</Text>
               <Text style={[styles.mkCellRoi, profit >= 0 ? styles.mkTextSuccess : styles.mkTextDanger]}>
-                {roi.toFixed(0)}%
+                {formatPercent(roi, 0)}
               </Text>
             </View>
           );
@@ -143,7 +143,7 @@ export default function DashboardMarketingAnalyticsTab({ campaigns, error, onRet
               <View style={styles.mkCampaignValue}>
                 <Text style={styles.mkCampaignRevenue}>+{formatCurrency(c.analytics.revenue)}</Text>
                 <Text style={[styles.mkCampaignRoi, profit >= 0 ? styles.mkTextSuccess : styles.mkTextDanger]}>
-                  ROI: {roi.toFixed(0)}%
+                  ROI: {formatPercent(roi, 0)}
                 </Text>
               </View>
             </View>

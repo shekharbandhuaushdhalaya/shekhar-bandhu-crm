@@ -7,6 +7,7 @@ import { useTheme, useStyles } from '../../utils/themeContext';
 import { Spacing, Radius, Shadows, Typography, LightColors } from '../../constants/theme';
 import { getMonthlySalesByFinancialYear } from '../../utils/dashboardFinancials';
 import type { Invoice } from '../../utils/api';
+import { formatMoneyCompact } from '../../utils/format';
 
 const createDashboardFinancialStyles = (colors: typeof LightColors) => StyleSheet.create({
   chartCard: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.md, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.md },
@@ -180,7 +181,7 @@ export function MonthlySalesWidget({ width, sales }: { width: number; sales: Inv
           return (
             <G key={i}>
               <SvgText x={padX - 8} y={y + 4} fill={colors.text.muted} fontSize={9} textAnchor="end">
-                {`₹${((ratio * maxVal) / 1000).toFixed(0)}k`}
+                {formatMoneyCompact(ratio * maxVal)}
               </SvgText>
               <Line x1={padX} y1={y} x2={chartWidth - 20} y2={y} stroke={colors.border} strokeWidth={1} strokeDasharray="4 4" />
             </G>

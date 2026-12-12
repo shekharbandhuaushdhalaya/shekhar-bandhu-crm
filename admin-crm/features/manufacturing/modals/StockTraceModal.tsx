@@ -104,7 +104,7 @@ export default function StockTraceModal({
   };
 
   const qty = (value: number, row: TraceRawMaterialEntry) =>
-    (isIntegerQty(row.unit, row.category || '') ? value.toFixed(0) : value.toFixed(1));
+    (isIntegerQty(row.unit, row.category || '') ? formatNumber(value, { maxDecimals: 0 }) : formatNumber(value, { minDecimals: 1, maxDecimals: 1 }));
 
   const inEntries: TraceRawMaterialEntry[] = traceResult?.rawMaterialEntries || [];
   const outEntries: TraceProductionBatch[] = (traceResult?.productionBatches || [])
@@ -239,7 +239,7 @@ export default function StockTraceModal({
                     case 'qty':
                       return (
                         <Text style={[cell.caption, cell.warning, cell.emphasis, cell.right]}>
-                          {(outIsInteger ? (row.qtyConsumed ?? 0).toFixed(0) : (row.qtyConsumed ?? 0).toFixed(1))} {outUnit}
+                          {(outIsInteger ? formatNumber(row.qtyConsumed ?? 0, { maxDecimals: 0 }) : formatNumber(row.qtyConsumed ?? 0, { minDecimals: 1, maxDecimals: 1 }))} {outUnit}
                         </Text>
                       );
                     default:

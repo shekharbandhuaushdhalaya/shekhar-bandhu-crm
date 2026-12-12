@@ -9,7 +9,7 @@ import { createStyles } from '../medicalRepStyles';
 import { AppModal } from '../../../components/AppModal';
 import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from '../../../components/WorkspacePrimitives';
 import { AppTextInput as TextInput } from '../../../components/AppTextInput';
-import { formatDate } from '../../../utils/format';
+import { formatCoordinate, formatDate, formatPercent } from '../../../utils/format';
 import { MrDailyLog } from '../../../utils/api';
 interface Props {
 activityErrors: Partial<Record<'portfolio' | 'attendance' | 'visits' | 'expenses' | 'dashboard' | 'hierarchy', string>>;
@@ -127,7 +127,7 @@ activityErrors, activityLoadingMore, attendanceLogs, checkInForm, checkInModal, 
                         >
                           <Ionicons name="location" size={12} color={colors.primary} />
                           <Text style={styles.primaryEyebrow}>
-                            GPS: {log.checkIn.latitude.toFixed(4)}, {log.checkIn.longitude.toFixed(4)} (Open Map)
+                            GPS: {formatCoordinate(log.checkIn.latitude)}, {formatCoordinate(log.checkIn.longitude)} (Open Map)
                           </Text>
                         </TouchableOpacity>
                       ) : null}
@@ -149,7 +149,7 @@ activityErrors, activityLoadingMore, attendanceLogs, checkInForm, checkInModal, 
                         >
                           <Ionicons name="location" size={12} color={colors.warning} />
                           <Text style={styles.warningEyebrow}>
-                            GPS: {log.checkOut.latitude.toFixed(4)}, {log.checkOut.longitude.toFixed(4)} (Open Map)
+                            GPS: {formatCoordinate(log.checkOut.latitude)}, {formatCoordinate(log.checkOut.longitude)} (Open Map)
                           </Text>
                         </TouchableOpacity>
                       ) : null}
@@ -191,7 +191,7 @@ activityErrors, activityLoadingMore, attendanceLogs, checkInForm, checkInModal, 
                             <View style={styles.warningBanner}>
                               <Ionicons name="warning-outline" size={13} color={colors.warning} />
                               <Text style={styles.warningEyebrow}>
-                                Odometer vs GPS differs by {pct.toFixed(0)}% — please verify
+                                Odometer vs GPS differs by {formatPercent(pct, 0)} — please verify
                               </Text>
                             </View>
                           );
@@ -232,7 +232,7 @@ activityErrors, activityLoadingMore, attendanceLogs, checkInForm, checkInModal, 
               <Ionicons name="location" size={16} color={(checkInForm.latitude && checkInForm.longitude) ? colors.success : colors.primary} />
               <Text style={{ ...Typography.caption, color: (checkInForm.latitude && checkInForm.longitude) ? colors.success : colors.primary }}>
                 {(checkInForm.latitude && checkInForm.longitude)
-                  ? `GPS acquired: ${checkInForm.latitude.toFixed(4)}, ${checkInForm.longitude.toFixed(4)}`
+                  ? `GPS acquired: ${formatCoordinate(checkInForm.latitude)}, ${formatCoordinate(checkInForm.longitude)}`
                   : 'Acquiring device GPS location...'}
               </Text>
             </View>
@@ -275,7 +275,7 @@ activityErrors, activityLoadingMore, attendanceLogs, checkInForm, checkInModal, 
               <Ionicons name="location" size={16} color={(checkOutForm.latitude && checkOutForm.longitude) ? colors.success : colors.warning} />
               <Text style={{ ...Typography.caption, color: (checkOutForm.latitude && checkOutForm.longitude) ? colors.success : colors.warning }}>
                 {(checkOutForm.latitude && checkOutForm.longitude)
-                  ? `GPS acquired: ${checkOutForm.latitude.toFixed(4)}, ${checkOutForm.longitude.toFixed(4)}`
+                  ? `GPS acquired: ${formatCoordinate(checkOutForm.latitude)}, ${formatCoordinate(checkOutForm.longitude)}`
                   : 'Acquiring device GPS location...'}
               </Text>
             </View>

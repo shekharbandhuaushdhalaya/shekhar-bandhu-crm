@@ -91,6 +91,34 @@ export function formatPercent(value: number | null | undefined, maxDecimals = 1)
   return `${value.toLocaleString(LOCALE, { maximumFractionDigits: maxDecimals })}%`;
 }
 
+function trimTrailingZero(text: string): string {
+  return text.replace(/\.0$/, '');
+}
+
+/** Counts for axis labels and chips: 850, 1.2k, 3.4L, 1.1Cr. */
+export function formatCompact(value: number | null | undefined): string {
+  if (!isFiniteNumber(value)) return EMPTY;
+  const abs = Math.abs(value);
+  const sign = value < 0 ? '-' : '';
+  if (abs >= 1e7) return `${sign}${trimTrailingZero((abs / 1e7).toFixed(1))}Cr`;
+  if (abs >= 1e5) return `${sign}${trimTrailingZero((abs / 1e5).toFixed(1))}L`;
+  if (abs >= 1e3) return `${sign}${trimTrailingZero((abs / 1e3).toFixed(1))}k`;
+  return `${sign}${Math.round(abs)}`;
+}
+
+/** Money for axis labels and chips, where two decimals would be noise. */
+export function formatMoneyCompact(value: number | null | undefined, symbol = CURRENCY_SYMBOL): string {
+  const text = formatCompact(value);
+  if (text === EMPTY) return EMPTY;
+  return text.startsWith('-') ? `-${symbol}${text.slice(1)}` : `${symbol}${text}`;
+}
+
+/** Latitude or longitude to four decimals, as the field app records it. */
+export function formatCoordinate(value: number | null | undefined): string {
+  if (!isFiniteNumber(value)) return EMPTY;
+  return value.toFixed(4);
+}
+
 export function formatDate(
   value: string | number | Date | null | undefined,
   style: DateStyle = 'numeric',

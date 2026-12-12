@@ -1,4 +1,4 @@
-import { formatNumber } from '../utils/format';
+import { formatMoneyCompact, formatNumber } from '../utils/format';
 import React from 'react';
 import { View, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -38,7 +38,7 @@ export function LeadPipelineColumn({
       <View style={{ flexDirection: 'row', alignItems: 'center', padding: Spacing.lg, paddingBottom: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border }}>
         <View style={{ flex: 1 }}>
           <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.text.primary }}>{stage.charAt(0).toUpperCase() + stage.slice(1)}</Text>
-          <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 2 }}>{stageCount} deals · ₹{(stageValue / 1000).toFixed(0)}k</Text>
+          <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: 2 }}>{stageCount} deals · {formatMoneyCompact(stageValue)}</Text>
         </View>
         <View style={{ width: 30, height: 30, borderRadius: Radius.lg, alignItems: 'center', justifyContent: 'center', backgroundColor: stageColor + '25' }}>
           <Text style={{ ...Typography.bodySm, fontWeight: '600', color: stageColor }}>{stageCount}</Text>

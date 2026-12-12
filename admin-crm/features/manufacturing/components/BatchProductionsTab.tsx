@@ -1,4 +1,4 @@
-import { formatDate } from '../../../utils/format';
+import { formatDate, formatMoney, formatNumber } from '../../../utils/format';
 import { StatusPill } from './../../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../../../components/PressableOpacity';
 import { AppText as Text } from './../../../components/AppText';
@@ -121,8 +121,8 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
               <View style={styles.batchMetricWide}>
                 <Text style={styles.batchMetricLabel}>Total cost</Text>
                 <Text style={styles.batchMetricValueCost}>
-                  ₹{((batch.rawMaterialCost || 0) + (batch.overheadCost || 0)).toFixed(2)}
-                  {hasUnitCost ? ` (₹${batch.unitProductionCost?.toFixed(2)}/pc)` : ''}
+                  {formatMoney((batch.rawMaterialCost || 0) + (batch.overheadCost || 0))}
+                  {hasUnitCost ? ` (${formatMoney(batch.unitProductionCost)}/pc)` : ''}
                 </Text>
               </View>
               <View style={styles.batchMetric}>
@@ -279,7 +279,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                       <Text key={idx} style={styles.logLine}>
                         • {ing.rawMaterialId && typeof ing.rawMaterialId === 'object' ? ing.rawMaterialId.name : 'Material'} (Batch: {ing.batchNo}) — {(() => {
                           const r = ing.rawMaterialId && typeof ing.rawMaterialId === 'object' ? ing.rawMaterialId : null;
-                          return r && isIntegerQty(r.unit, r.category) ? ing.qtyConsumed.toFixed(0) : ing.qtyConsumed.toFixed(2);
+                          return r && isIntegerQty(r.unit, r.category) ? formatNumber(ing.qtyConsumed, { maxDecimals: 0 }) : formatNumber(ing.qtyConsumed, { minDecimals: 2, maxDecimals: 2 });
                         })()} {ing.rawMaterialId && typeof ing.rawMaterialId === 'object' ? ing.rawMaterialId.unit : ''}
                       </Text>
                     ))}

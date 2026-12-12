@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { Spacing, Typography } from '../../constants/theme';
-import { formatDate, formatNumber } from '../../utils/format';
+import { formatDate, formatMoney, formatNumber } from '../../utils/format';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { createStyles } from './reportStyles';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
@@ -135,7 +135,7 @@ export default function RawMaterialsReportTab({
                           <Text style={styles.expiryMaterialName}> {rmName}</Text>
                           <Text style={styles.expiryBatchInfo}>
                             Batch: <Text style={{ fontWeight: '600' }}>{alert.batchNo}</Text>
-                            {'  ·  '}Stock: {alert.rawMaterialId && typeof alert.rawMaterialId === 'object' && isIntegerQty(alert.rawMaterialId.unit, alert.rawMaterialId.category) ? alert.qty.toFixed(0) : alert.qty.toFixed(2)} {rmUnit}
+                            {'  ·  '}Stock: {alert.rawMaterialId && typeof alert.rawMaterialId === 'object' && isIntegerQty(alert.rawMaterialId.unit, alert.rawMaterialId.category) ? formatNumber(alert.qty, { maxDecimals: 0 }) : formatNumber(alert.qty, { minDecimals: 2, maxDecimals: 2 })} {rmUnit}
                           </Text>
                         </View>
                         <View style={{ alignItems: 'flex-end' }}>
@@ -234,7 +234,7 @@ export default function RawMaterialsReportTab({
                               <Text style={styles.rmSkuLabel}>{rm.sku} · {batchCount} batch{batchCount !== 1 ? 'es' : ''}</Text>
                             </View>
                             <Text style={[styles.rmTd, { flex: 1, textAlign: 'right', color: isLow ? colors.danger : colors.text.primary, fontWeight: '600' }]}>
-                              {isIntegerQty(rm.unit, rm.category) ? stock.toFixed(0) : stock.toFixed(2)} {rm.unit}
+                              {isIntegerQty(rm.unit, rm.category) ? formatNumber(stock, { maxDecimals: 0 }) : formatNumber(stock, { minDecimals: 2, maxDecimals: 2 })} {rm.unit}
                             </Text>
                             <Text style={[styles.rmTd, { flex: 1, textAlign: 'right' }]}>
                               {rm.minReorder} {rm.unit}
@@ -325,10 +325,10 @@ export default function RawMaterialsReportTab({
                                 </View>
                               </View>
                               <Text style={[styles.rmTd, { flex: 1, textAlign: 'right', fontWeight: '600', color: colors.text.primary }]}>
-                                {entry.rawMaterialId && typeof entry.rawMaterialId === 'object' && isIntegerQty(entry.rawMaterialId.unit, entry.rawMaterialId.category) ? entry.qty.toFixed(0) : entry.qty.toFixed(2)} {rmUnit}
+                                {entry.rawMaterialId && typeof entry.rawMaterialId === 'object' && isIntegerQty(entry.rawMaterialId.unit, entry.rawMaterialId.category) ? formatNumber(entry.qty, { maxDecimals: 0 }) : formatNumber(entry.qty, { minDecimals: 2, maxDecimals: 2 })} {rmUnit}
                               </Text>
                               <Text style={[styles.rmTd, { flex: 1, textAlign: 'right' }]}>
-                                ₹{(entry.purchaseRate || 0).toFixed(2)}
+                                {formatMoney(entry.purchaseRate || 0)}
                               </Text>
                               <Text style={[styles.rmTd, { flex: 1.2, textAlign: 'right', color: colors.success, fontWeight: '600' }]}>
                                 ₹{formatNumber(batchValue, { maxDecimals: 0 })}

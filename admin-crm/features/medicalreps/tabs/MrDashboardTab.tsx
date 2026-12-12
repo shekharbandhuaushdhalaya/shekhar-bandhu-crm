@@ -106,7 +106,7 @@ activityErrors, dashboard, dateRange, loadDashboard, onRefresh, refreshing, setD
             </View>
             <View>
               <Text style={styles.kpiLabel}>Distance covered</Text>
-              <Text style={[styles.kpiValue, { color: colors.info }]}>{(totals.distance || 0).toFixed(0)} <Text style={{ ...Typography.body }}>km</Text></Text>
+              <Text style={[styles.kpiValue, { color: colors.info }]}>{formatNumber(totals.distance || 0, { maxDecimals: 0 })} <Text style={{ ...Typography.body }}>km</Text></Text>
             </View>
           </View>
         </View>
@@ -175,7 +175,7 @@ activityErrors, dashboard, dateRange, loadDashboard, onRefresh, refreshing, setD
                       <Text style={styles.statGridLabel}>Days Field</Text>
                     </View>
                     <View style={styles.statGridCell}>
-                      <Text style={styles.statGridValue}>{m.totalDistance.toFixed(0)} km</Text>
+                      <Text style={styles.statGridValue}>{formatNumber(m.totalDistance, { maxDecimals: 0 })} km</Text>
                       <Text style={styles.statGridLabel}>GPS Dist.</Text>
                     </View>
                   </View>

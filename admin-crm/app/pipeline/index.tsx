@@ -8,6 +8,7 @@ import { useTheme, useStyles } from '../../utils/themeContext';
 import { LeadPipelineColumn } from '../../components/LeadPipelineColumn';
 import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
 import { InlineAlert } from '../../components/InlineAlert';
+import { formatMoneyCompact } from '../../utils/format';
 
 export default function PipelineScreen() {
   const [contacts, setContacts] = useState<Contact[]>([]);
@@ -98,12 +99,12 @@ export default function PipelineScreen() {
       <View style={styles.summaryBar}>
         <View style={styles.summaryItem}>
           <Text style={styles.summaryLabel}>Active Pipeline</Text>
-          <Text style={styles.summaryValue}>₹{(totalPipeline / 1000).toFixed(0)}k</Text>
+          <Text style={styles.summaryValue}>{formatMoneyCompact(totalPipeline)}</Text>
         </View>
         <View style={[styles.summaryDivider]} />
         <View style={styles.summaryItem}>
           <Text style={styles.summaryLabel}>Won Revenue</Text>
-          <Text style={[styles.summaryValue, { color: colors.success }]}>₹{(wonTotal / 1000).toFixed(0)}k</Text>
+          <Text style={[styles.summaryValue, { color: colors.success }]}>{formatMoneyCompact(wonTotal)}</Text>
         </View>
         <View style={[styles.summaryDivider]} />
         <View style={styles.summaryItem}>

@@ -1,4 +1,4 @@
-import { formatDate, formatNumber } from '../../../utils/format';
+import { formatDate, formatMoney, formatNumber } from '../../../utils/format';
 import { AppModal } from '../../../components/AppModal';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { AppText as Text } from '../../../components/AppText';
@@ -177,7 +177,7 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
                   <View style={{ flex: 2 }}>
                     <Text style={styles.itemNameText}>{it.name}</Text>
                     <Text style={styles.itemSubTextDetail}>
-                      {it.hsnCode ? `HSN: ${it.hsnCode} | ` : ''}Rate: ₹{rate.toFixed(2)}/pc | Qty: {it.qty} boxes {it.packing !== undefined && it.packing > 1 ? `(${it.packing} pcs/box)` : ''}
+                      {it.hsnCode ? `HSN: ${it.hsnCode} | ` : ''}Rate: {formatMoney(rate)}/pc | Qty: {it.qty} boxes {it.packing !== undefined && it.packing > 1 ? `(${it.packing} pcs/box)` : ''}
                     </Text>
                     {(it as any).batchNo ? (
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, marginTop: 3 }}>

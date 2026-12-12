@@ -1,4 +1,4 @@
-import { formatDate } from '../../../utils/format';
+import { formatDate, formatMoney } from '../../../utils/format';
 import React from 'react';
 import { View } from 'react-native';
 import { AppModal } from '../../../components/AppModal';
@@ -79,7 +79,7 @@ const BatchLifecycleCockpitModal = ({ visible, loading, data, onClose }: Props) 
             {(trace.dispatchDocuments || []).map((item: any) => <Text key={item.id} style={{ ...Typography.caption, color: colors.text.secondary, marginTop: 3 }}>{item.challanNo} · {item.type} · {item.status} · {item.inventoryPostingStatus}</Text>)}
             <Line label="Physical dispatches / sale invoices" value={`${trace.physicalDispatches?.length ?? 0} / ${trace.saleInvoices?.length ?? 0}`} />
             {(trace.physicalDispatches || []).map((item: any) => <Text key={item.id} style={{ ...Typography.caption, color: colors.text.secondary, marginTop: 3 }}>{item.dispatchNo} · {item.status} · {item.customerName} · {item.invoiceNo || item.challanNo}</Text>)}
-            {(trace.saleInvoices || []).map((item: any) => <Text key={item.id} style={{ ...Typography.caption, color: colors.text.secondary, marginTop: 3 }}>{item.invoiceNo} · {item.status} · {item.customerName} · ₹{Number(item.amount || 0).toFixed(2)}</Text>)}
+            {(trace.saleInvoices || []).map((item: any) => <Text key={item.id} style={{ ...Typography.caption, color: colors.text.secondary, marginTop: 3 }}>{item.invoiceNo} · {item.status} · {item.customerName} · {formatMoney(Number(item.amount || 0))}</Text>)}
           </Section>
           <Section title="Release evidence review">
             <Text style={{ ...Typography.caption, color: colors.text.secondary, marginBottom: Spacing.sm }}>This is a read-only evidence snapshot. It does not authorise release; the controlled release workflow revalidates all requirements.</Text>

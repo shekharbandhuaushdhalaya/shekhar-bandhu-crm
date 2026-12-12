@@ -1,4 +1,4 @@
-import { formatDate } from '../../../utils/format';
+import { formatDate, formatNumber } from '../../../utils/format';
 import { WorkspaceLoading, StatusPill } from './../../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../../../components/PressableOpacity';
 import { AppText as Text } from './../../../components/AppText';
@@ -156,28 +156,28 @@ export default function MRPPlanTab({
                       {/* Required for Production */}
                       <View style={styles.colNarrowRight}>
                         <Text style={styles.warningStrong}>
-                          {item.requiredForProduction.toFixed(2)} {item.unit}
+                          {formatNumber(item.requiredForProduction, { minDecimals: 2, maxDecimals: 2 })} {item.unit}
                         </Text>
                       </View>
 
                       {/* Current Available Stock */}
                       <View style={styles.colNarrowRight}>
                         <Text style={{ ...Typography.bodySm, fontWeight: '600', color: item.currentAvailableStock > 0 ? colors.text.primary : colors.danger }}>
-                          {item.currentAvailableStock.toFixed(2)} {item.unit}
+                          {formatNumber(item.currentAvailableStock, { minDecimals: 2, maxDecimals: 2 })} {item.unit}
                         </Text>
                       </View>
 
                       {/* Min Reorder Threshold */}
                       <View style={styles.colNarrowRight}>
                         <Text style={styles.secondaryText}>
-                          {item.minReorderThreshold.toFixed(2)} {item.unit}
+                          {formatNumber(item.minReorderThreshold, { minDecimals: 2, maxDecimals: 2 })} {item.unit}
                         </Text>
                       </View>
 
                       {/* Suggested Purchase Qty */}
                       <View style={styles.colMediumRight}>
                         <StatusPill  label={<>
-                            {item.suggestedPurchaseQty.toFixed(2)} {item.unit}
+                            {formatNumber(item.suggestedPurchaseQty, { minDecimals: 2, maxDecimals: 2 })} {item.unit}
                           </>} textStyle={{ ...Typography.bodySm, fontWeight: '600', color: item.suggestedPurchaseQty > 0 ? colors.success : colors.text.muted }} />
                       </View>
 

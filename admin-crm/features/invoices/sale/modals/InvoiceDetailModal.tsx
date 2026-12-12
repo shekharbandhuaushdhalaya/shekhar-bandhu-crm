@@ -1,4 +1,4 @@
-import { formatDate, formatNumber } from '../../../../utils/format';
+import { formatDate, formatMoney, formatNumber } from '../../../../utils/format';
 import { AppModal } from '../../../../components/AppModal';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
 import { AppText as Text } from '../../../../components/AppText';
@@ -307,7 +307,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
               <View style={styles.itemMainColumn}>
                 <Text style={styles.itemNameText}>{it.name}</Text>
                 <Text style={styles.itemSubTextDetail}>
-                  {it.hsnCode ? `HSN: ${it.hsnCode} | ` : ''}{it.discountPercent && it.discountPercent > 0 ? `MRP: ₹${(it.mrp || rate).toFixed(2)} (Disc: ${it.discountPercent}%) | Net: ` : ''}Rate: ₹{rate.toFixed(2)}/pc | Qty: {it.qty} boxes {it.packing !== undefined && it.packing > 1 ? `(${it.packing} pcs/box)` : ''}
+                  {it.hsnCode ? `HSN: ${it.hsnCode} | ` : ''}{it.discountPercent && it.discountPercent > 0 ? `MRP: ${formatMoney(it.mrp || rate)} (Disc: ${it.discountPercent}%) | Net: ` : ''}Rate: {formatMoney(rate)}/pc | Qty: {it.qty} boxes {it.packing !== undefined && it.packing > 1 ? `(${it.packing} pcs/box)` : ''}
                 </Text>
                 <View style={styles.itemBadgesRow}>
                   {(it as any).batchNo ? (

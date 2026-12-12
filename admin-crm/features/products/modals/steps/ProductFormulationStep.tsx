@@ -9,6 +9,7 @@ import { Spacing, Radius, Typography } from '../../../../constants/theme';
 import { AppTextInput as TextInput } from '../../../../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
 import { WorkspaceButton } from '../../../../components/WorkspaceButton';
+import { formatNumber, formatPercent } from '../../../../utils/format';
 
 interface Props {
   bomDefaultJobWorkMode: 'raw_materials_supplied' | 'direct_purchase' | 'none';
@@ -237,7 +238,7 @@ Enter ingredient quantities for this batch size. The system scales automatically
       <Text style={styles.bodyStrongText}> Step 2: Formulation Ingredients:</Text>
       <View style={styles.totalChip}>
 <Text style={styles.primaryCaption}>
-  Total: {totalFormulaQty.toFixed(3)} {formulaStd.unit}
+  Total: {formatNumber(totalFormulaQty, { minDecimals: 3, maxDecimals: 3 })} {formulaStd.unit}
 </Text>
       </View>
     </View>
@@ -342,7 +343,7 @@ return [rm.name, rm.sku, rm.category, rm.botanicalName]
       <Text style={styles.rowIndex}>{rmUnit}</Text>
     ) : (() => {
       const val = parseFloat(item.qtyRequired) || 0;
-      const pct = (val * 100).toFixed(1);
+      const pct = formatPercent(val * 100);
       return (
         <Text style={styles.rowBadge}>
           {pct}%
