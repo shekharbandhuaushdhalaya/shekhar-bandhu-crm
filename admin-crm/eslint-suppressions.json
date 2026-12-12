@@ -760,7 +760,7 @@
       "count": 6
     }
   },
-  "screens/AuditScreen.tsx": {
+  "screens/integrated/RouteScreen_audit.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 4
     },
@@ -768,17 +768,17 @@
       "count": 2
     }
   },
-  "screens/ComplianceScreen.tsx": {
+  "screens/integrated/RouteScreen_compliance.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 12
     }
   },
-  "screens/CreditNotesScreen.tsx": {
+  "screens/integrated/RouteScreen_credit-notes.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 4
     }
   },
-  "screens/DoctorsScreen.tsx": {
+  "screens/integrated/RouteScreen_doctors.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 3
     },
@@ -786,7 +786,7 @@
       "count": 1
     }
   },
-  "screens/GrnScreen.tsx": {
+  "screens/integrated/RouteScreen_grn.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 6
     },
@@ -794,12 +794,12 @@
       "count": 1
     }
   },
-  "screens/GstReturnsScreen.tsx": {
+  "screens/integrated/RouteScreen_gst-returns.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 14
     }
   },
-  "screens/IncomingQcScreen.tsx": {
+  "screens/integrated/RouteScreen_incoming-qc.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 15
     },
@@ -807,17 +807,17 @@
       "count": 1
     }
   },
-  "screens/InventoriesScreen.tsx": {
+  "screens/integrated/RouteScreen_inventories.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 33
     }
   },
-  "screens/InventoryDispatchScreen.tsx": {
+  "screens/integrated/RouteScreen_inventorydispatch.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 10
     }
   },
-  "screens/ManufacturingScreen.tsx": {
+  "screens/integrated/RouteScreen_manufacturing.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 15
     },
@@ -825,12 +825,12 @@
       "count": 292
     }
   },
-  "screens/MedicalrepsScreen.tsx": {
+  "screens/integrated/RouteScreen_medicalreps.tsx": {
     "@typescript-eslint/no-unused-vars": {
       "count": 1
     }
   },
-  "screens/OrdersScreen.tsx": {
+  "screens/integrated/RouteScreen_orders.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 30
     },
@@ -838,7 +838,7 @@
       "count": 4
     }
   },
-  "screens/PaymentsScreen.tsx": {
+  "screens/integrated/RouteScreen_payments.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 12
     },
@@ -846,12 +846,12 @@
       "count": 2
     }
   },
-  "screens/ProfileScreen.tsx": {
+  "screens/integrated/RouteScreen_profile.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 1
     }
   },
-  "screens/RbacScreen.tsx": {
+  "screens/integrated/RouteScreen_rbac.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 11
     },
@@ -859,22 +859,22 @@
       "count": 2
     }
   },
-  "screens/ReportsScreen.tsx": {
+  "screens/integrated/RouteScreen_reports.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 4
     }
   },
-  "screens/SalesCrmScreen.tsx": {
+  "screens/integrated/RouteScreen_sales-workspace.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 42
+    }
+  },
+  "screens/integrated/RouteScreen_salescrm.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 12
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 5
-    }
-  },
-  "screens/SalesWorkspaceScreen.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 42
     }
   },
   "utils/api/client.ts": {
@@ -986,136 +986,6 @@
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 1
-    }
-  },
-  "screens/integrated/RouteScreen_audit.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 4
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 2
-    }
-  },
-  "screens/integrated/RouteScreen_campaigns.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 4
-    }
-  },
-  "screens/integrated/RouteScreen_compliance.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 12
-    }
-  },
-  "screens/integrated/RouteScreen_credit-notes.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 12
-    }
-  },
-  "screens/integrated/RouteScreen_doctors.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 3
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
-  "screens/integrated/RouteScreen_grn.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 6
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
-  "screens/integrated/RouteScreen_gst-returns.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 14
-    }
-  },
-  "screens/integrated/RouteScreen_incoming-qc.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 15
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
-  "screens/integrated/RouteScreen_inventories.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 33
-    }
-  },
-  "screens/integrated/RouteScreen_inventorydispatch.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 10
-    }
-  },
-  "screens/integrated/RouteScreen_manufacturing.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 15
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 292
-    }
-  },
-  "screens/integrated/RouteScreen_medicalreps.tsx": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
-  "screens/integrated/RouteScreen_orders.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 31
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 4
-    }
-  },
-  "screens/integrated/RouteScreen_payments.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 12
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 2
-    }
-  },
-  "screens/integrated/RouteScreen_profile.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    }
-  },
-  "screens/integrated/RouteScreen_rbac.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 11
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 2
-    }
-  },
-  "screens/integrated/RouteScreen_reports.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 4
-    }
-  },
-  "screens/integrated/RouteScreen_sales-workspace.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 43
-    }
-  },
-  "screens/integrated/RouteScreen_salescrm.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 12
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 5
-    }
-  },
-  "components/AddPaymentModal.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 10
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 4
     }
   }
 }

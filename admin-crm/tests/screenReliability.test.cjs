@@ -39,7 +39,7 @@ test('dashboard overview widgets are extracted and remain in the dashboard compo
 });
 
 test('compliance requests ignore stale responses and provide an actual retry action', () => {
-  const source = read('screens/ComplianceScreen.tsx');
+  const source = read('screens/integrated/RouteScreen_compliance.tsx');
   assert.match(source, /const loadRequestRef = useRef\(0\)/);
   assert.match(source, /requestId !== loadRequestRef\.current/);
   assert.match(source, /mountedRef\.current = false/);
@@ -77,7 +77,7 @@ test('MR dashboard distinguishes order enquiries from invoiced sales and does no
 });
 
 test('campaign list and social-account requests are invalidated when their effects clean up', () => {
-  const source = readScreen('screens/CampaignsScreen.tsx', ['features/campaigns']);
+  const source = readScreen('screens/integrated/RouteScreen_campaigns.tsx', ['features/campaigns']);
   assert.match(source, /socialAccountsRequestRef\.current \+= 1/);
   assert.match(source, /requestId === socialAccountsRequestRef\.current/);
   assert.match(source, /return \(\) => \{ requestSequence\.current \+= 1; \}/);
@@ -93,8 +93,8 @@ test('desktop sidebar keeps one row per workspace and filters by permission', ()
 });
 
 test('GRN and incoming-QC pending list/detail requests are invalidated on unmount', () => {
-  const grn = read('screens/GrnScreen.tsx');
-  const qc = read('screens/IncomingQcScreen.tsx');
+  const grn = read('screens/integrated/RouteScreen_grn.tsx');
+  const qc = read('screens/integrated/RouteScreen_incoming-qc.tsx');
   assert.match(grn, /loadRequestSequence\.current \+= 1/);
   assert.match(grn, /detailRequestSequence\.current \+= 1/);
   assert.match(qc, /loadRequestRef\.current \+= 1/);
