@@ -268,7 +268,7 @@ async function resolveHerbDetails(queryName) {
       LOOKUP_CACHE.set(cleanKey, { data: res, timestamp: Date.now() });
       return res;
     }
-  } catch (err) {
+  } catch {
     // Non-blocking DB catch
   }
 
@@ -302,7 +302,7 @@ async function resolveHerbDetails(queryName) {
         LOOKUP_CACHE.set(cleanKey, { data: res, timestamp: Date.now() });
         return res;
       }
-    } catch (err) {
+    } catch {
       // Non-blocking GBIF catch
     }
   }
@@ -418,7 +418,7 @@ function lookupGbifTaxonomy(queryTerm) {
               synonyms: [json.species, json.family].filter(Boolean)
             });
           }
-        } catch (e) {
+        } catch {
           // parse error
         }
         resolve(null);

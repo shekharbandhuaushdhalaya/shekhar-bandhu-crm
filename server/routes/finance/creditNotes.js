@@ -93,7 +93,6 @@ async function applyNoteBalance(note, direction, session) {
   await party.save({ session });
 }
 
-const numeric = z.union([z.number(), z.string()]);
 const creditNoteSchemas = {
   // The handler strips protected fields before Object.assign; the schema guards the shape.
   update: z.object({}).passthrough(),

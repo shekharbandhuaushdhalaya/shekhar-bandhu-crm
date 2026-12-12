@@ -1,4 +1,3 @@
-const DrugLicense = require('../models/DrugLicense');
 const MrVisit = require('../models/MrVisit');
 
 describe('Backlog Phase F — Regulatory Compliance, Banking, Geo-Tracking & Forecasting Suite', () => {

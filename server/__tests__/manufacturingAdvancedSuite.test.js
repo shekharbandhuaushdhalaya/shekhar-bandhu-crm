@@ -17,10 +17,8 @@ jest.mock('../models/Counter', () => ({
 
 const BatchProduction = require('../models/BatchProduction');
 const RawMaterial = require('../models/RawMaterial');
-const SystemSettings = require('../models/SystemSettings');
 const AuditLog = require('../models/AuditLog');
 const RolePermission = require('../models/RolePermission');
-const Vendor = require('../models/Vendor');
 
 RolePermission.getEffectivePermissions = jest.fn().mockResolvedValue({ permissions: ['*'], mfaPermissions: [] });
 

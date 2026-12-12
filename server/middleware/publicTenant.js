@@ -21,7 +21,7 @@ async function publicTenant(req, res, next) {
 
     req.publicFirmId = String(firm._id);
     return runWithTenant({ firmId: firm._id, public: true }, next);
-  } catch (_) {
+  } catch {
     return res.status(503).json({ error: 'Public storefront is unavailable' });
   }
 }

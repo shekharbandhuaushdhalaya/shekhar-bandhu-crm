@@ -4,7 +4,6 @@ const MedicalRepresentative = require('../models/MedicalRepresentative');
 const MrAssignment = require('../models/MrAssignment');
 const MrVisit = require('../models/MrVisit');
 const MrTourPlan = require('../models/MrTourPlan');
-const MrExpense = require('../models/MrExpense');
 const Order = require('../models/Order');
 const PaymentPromise = require('../models/PaymentPromise');
 const Doctor = require('../models/Doctor');

@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 require('dotenv').config();
-const fs = require('fs');
 const path = require('path');
 const { executeBackup } = require('../utils/backupExecution');
 const { prepareBackupDirectory } = require('../utils/backupDirectorySafety');

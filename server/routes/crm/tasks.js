@@ -13,7 +13,6 @@ const schemas = require('../../validation/schemas');
 const idempotency = require('../../middleware/idempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
 
-const numeric = z.union([z.number(), z.string()]);
 const taskSchemas = {
   reminderPolicy: z.object({ enabled: z.boolean().optional(), escalationAfterHours: z.number().optional() }).passthrough(),
   assign: z.object({ assignedTo: z.string().nullable().optional() }).passthrough().default({}),

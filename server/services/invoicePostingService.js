@@ -26,7 +26,7 @@ function normalizedStatus(invoice) {
   return 'partially_paid';
 }
 
-async function finalizeSaleInvoice(invoiceId, actor = {}) {
+async function finalizeSaleInvoice(invoiceId, _actor = {}) {
   const draft = await Invoice.findOne({ _id: invoiceId, type: 'sale' }).lean();
   if (!draft) throw businessError('INVOICE_NOT_FOUND', 'Sale invoice not found');
   if (draft.isFinalized) throw businessError('INVOICE_ALREADY_FINALIZED', 'Invoice is already finalized');

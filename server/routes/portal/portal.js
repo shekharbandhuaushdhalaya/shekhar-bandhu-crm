@@ -8,7 +8,6 @@ const Order = require('../../models/Order');
 const Challan = require('../../models/Challan');
 const Dispatch = require('../../models/Dispatch');
 const { authenticatePortalCustomer } = require('../../middleware/authenticatePortalCustomer');
-const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { resolvePrice, resolveScheme, money } = require('../../services/salesPricingService');
 const { createSalesOrder } = require('../../services/salesOrderService');
 const idempotency = require('../../middleware/idempotency');

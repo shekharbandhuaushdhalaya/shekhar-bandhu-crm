@@ -4,7 +4,6 @@ const { z } = require('zod');
 const mongoose = require('mongoose');
 const RetentionSample = require('../../models/RetentionSample');
 const BatchProduction = require('../../models/BatchProduction');
-const Product = require('../../models/Product');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');

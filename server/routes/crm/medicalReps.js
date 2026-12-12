@@ -15,8 +15,6 @@ const MrTourPlan = require('../../models/MrTourPlan');
 const MrSampleBag = require('../../models/MrSampleBag');
 const MrSampleReturn = require('../../models/MrSampleReturn');
 const Recall = require('../../models/Recall');
-const Contact = require('../../models/Contact');
-const Customer = require('../../models/Customer');
 const Doctor = require('../../models/Doctor');
 const MrLeave = require('../../models/MrLeave');
 const MrAssignment = require('../../models/MrAssignment');
@@ -603,12 +601,10 @@ router.post('/:mrId/visits', authorize('mr:visits'), requireMrScope, validate(sc
       if (!data.doctorName) data.doctorName = doctorObj.name;
     }
 
-    let doctorVerified = false;
     if (Number.isFinite(data.latitude) && Number.isFinite(data.longitude) && doctorObj) {
       if (Number.isFinite(doctorObj.latitude) && Number.isFinite(doctorObj.longitude)) {
         const dist = getHaversineDistanceInMeters(data.latitude, data.longitude, doctorObj.latitude, doctorObj.longitude);
         if (dist !== null && dist <= 200) {
-          doctorVerified = true;
           data.doctorVerified = true;
           data.doctorVerifiedAt = new Date();
         }
@@ -730,7 +726,7 @@ router.post('/:mrId/visits', authorize('mr:visits'), requireMrScope, validate(sc
           await pjp.save();
         }
       }
-    } catch (_) {
+    } catch {
       // Non-blocking PJP update catch
     }
 

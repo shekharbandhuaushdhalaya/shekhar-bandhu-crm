@@ -3,11 +3,9 @@ const { validate } = require('../../middleware/validate');
 const { z } = require('zod');
 const Invoice = require('../../models/Invoice');
 const Product = require('../../models/Product');
-const Customer = require('../../models/Customer');
 const { authorize } = require('../../middleware/authorize');
 const { sendInternalError } = require('../../utils/sendInternalError');
 
-const numeric = z.union([z.number(), z.string()]);
 const reportSchemas = {
   query: z.object({
     collection: z.string().optional(),

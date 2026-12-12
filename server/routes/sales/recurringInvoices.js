@@ -9,7 +9,6 @@ const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
 
-const numeric = z.union([z.number(), z.string()]);
 const recurringSchemas = {
   create: z.object({
     templateName: z.string().optional(),

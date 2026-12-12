@@ -104,7 +104,7 @@ router.post('/register', validate(schemas.userSchema), async (req, res) => {
       let decoded;
       try {
         decoded = jwt.verify(token, JWT_SECRET);
-      } catch (err) {
+      } catch {
         return res.status(403).json({ error: 'Invalid or expired token' });
       }
       

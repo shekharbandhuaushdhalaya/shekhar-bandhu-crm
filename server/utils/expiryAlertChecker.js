@@ -21,11 +21,6 @@ async function checkExpiriesAndReordersForCurrentFirm() {
       const daysLeft = Math.ceil((expDate - now) / (1000 * 60 * 60 * 24));
       const rmName = rm.rawMaterialId ? rm.rawMaterialId.name : 'Raw Material';
 
-      let urgency = '30_days';
-      if (daysLeft <= 30) urgency = '30_days';
-      else if (daysLeft <= 60) urgency = '60_days';
-      else urgency = '90_days';
-
       const title = `Raw Material Expiry Alert (${daysLeft <= 0 ? 'EXPIRED' : `${daysLeft} Days`})`;
       const message = `Batch ${rm.batchNo || 'N/A'} of raw material "${rmName}" (${rm.qty} remaining) ${daysLeft <= 0 ? 'has EXPIRED' : `expires on ${expDate.toLocaleDateString()}`}.`;
 

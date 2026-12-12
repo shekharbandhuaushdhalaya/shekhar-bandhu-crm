@@ -164,7 +164,7 @@ router.post('/verify', mfaAttemptLimiter, validate(mfaSchemas.verify), async (re
     let decoded;
     try {
       decoded = jwt.verify(mfaToken, JWT_SECRET);
-    } catch (e) {
+    } catch {
       return res.status(403).json({ error: 'MFA session expired. Please login again.' });
     }
 
@@ -278,7 +278,6 @@ router.post('/disable', mfaAttemptLimiter, authenticateToken, validate(mfaSchema
 router.put('/admin-disable/:userId', authenticateToken, async (req, res) => {
   try {
     // Only admins / users with user:edit can do this
-    const { authorize } = require('../../middleware/authorize');
     const { getRolePermissions } = require('../../middleware/authorize');
     const { hasPermission } = require('../../utils/permissions');
     const rolePerms = await getRolePermissions(req.user.firmRole || req.user.role, req.user.firmId || null);

@@ -103,7 +103,7 @@ router.post('/create-order', authorize('payment:create'), idempotency, validate(
     invoice.gatewayOrderId = order.id;
     await invoice.save();
     res.json({ orderId: order.id, amount: order.amount, currency: order.currency, receipt: order.receipt, keyId, invoiceNo: invoice.invoiceNo, customerName: invoice.customerName || '' });
-  } catch (_) { res.status(502).json({ error: 'Unable to create payment gateway order', code: 'GATEWAY_ORDER_CREATION_FAILED' }); }
+  } catch { res.status(502).json({ error: 'Unable to create payment gateway order', code: 'GATEWAY_ORDER_CREATION_FAILED' }); }
 });
 
 router.post('/verify', authorize('payment:create'), idempotency, validate(gatewaySchemas.verify), async (req, res) => {

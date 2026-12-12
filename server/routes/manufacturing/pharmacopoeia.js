@@ -7,7 +7,6 @@ const idempotency = require('../../middleware/idempotency');
 const PharmacopoeiaEntry = require('../../models/PharmacopoeiaEntry');
 const { PHARMACOPOEIA_SEED_DATA } = require('../../utils/pharmacopoeiaSeedData');
 const { sendInternalError } = require('../../utils/sendInternalError');
-const numeric = z.union([z.number(), z.string()]);
 const pharmaSchemas = {
   importToRawMaterials: z.object({ monographId: z.string().optional(), importAll: z.boolean().optional() }).passthrough().default({}),
   create: z.object({ ayurvedicName: z.string().optional(), botanicalName: z.string().optional() }).passthrough(),
@@ -239,7 +238,7 @@ router.get('/search', authorize('manufacturing:view'), async (req, res) => {
               description: resolved.description || `Medicinal plant entry dynamically resolved for ${queryTerm}.`
             });
             entries = [newDoc.toObject ? newDoc.toObject() : newDoc];
-          } catch (createErr) {
+          } catch {
             existing = await PharmacopoeiaEntry.findOne({ ayurvedicName: searchRegex }).lean();
             if (existing) entries = [existing];
           }

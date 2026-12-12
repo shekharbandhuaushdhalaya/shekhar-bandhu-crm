@@ -4,7 +4,7 @@ const path = require('path');
 // Errors fail the build; the 111 remaining warnings are unused bindings from
 // earlier refactors. The cap can only move down: fixing one lowers it, adding
 // one fails here.
-const WARNING_BUDGET = 111;
+const WARNING_BUDGET = 0;
 
 test('the server passes ESLint within its warning budget', () => {
   const result = spawnSync(

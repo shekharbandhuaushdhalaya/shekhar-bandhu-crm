@@ -36,7 +36,6 @@ const RawMaterialQuarantine = require('../models/RawMaterialQuarantine');
 const RawMaterialQualitySpecification = require('../models/RawMaterialQualitySpecification');
 const GoodsReceivedNote = require('../models/GoodsReceivedNote');
 const BillOfMaterials = require('../models/BillOfMaterials');
-const Product = require('../models/Product');
 const RolePermission = require('../models/RolePermission');
 
 RolePermission.getEffectivePermissions = jest.fn().mockResolvedValue({ permissions: ['*'], mfaPermissions: [] });

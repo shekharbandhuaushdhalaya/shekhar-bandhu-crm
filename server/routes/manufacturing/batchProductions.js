@@ -12,13 +12,12 @@ const RawMaterialLedger = require('../../models/RawMaterialLedger');
 const Product = require('../../models/Product');
 const Warehouse = require('../../models/Warehouse');
 const InventoryEntry = require('../../models/InventoryEntry');
-const StockLedger = require('../../models/StockLedger');
 const { authorize, authorizeAny, getRolePermissions } = require('../../middleware/authorize');
 const { hasPermission } = require('../../utils/permissions');
 const { validate } = require('../../middleware/validate');
 const { z } = require('zod');
 const schemas = require('../../validation/schemas');
-const { getSizeInMl, releaseAllReservations, deductPackagingMaterials, calculateAggregateMaterialSufficiency } = require('../../services/batchProductionService');
+const { deductPackagingMaterials, calculateAggregateMaterialSufficiency } = require('../../services/batchProductionService');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { resolveManufacturingWarehouse } = require('../../services/manufacturingWarehouseService');
 const { loadBatchPreviewReadData } = require('../../services/batchProductionPreviewReadService');
@@ -111,7 +110,7 @@ function getRetentionSampleIssues(batch, retentionSamples = [], now = new Date()
   ];
 }
 
-function getPackagingReconciliationIssues(batch, dispensingRecords = []) {
+function getPackagingReconciliationIssues(batch, _dispensingRecords = []) {
   if (batch.packagingMode !== 'self_packed') return [];
   const formula = batch.bomSnapshot && Array.isArray(batch.bomSnapshot.ingredients)
     ? batch.bomSnapshot.ingredients : [];
@@ -730,17 +729,6 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
       }
 
       const isDirectPurchase = jobWorkMode === 'direct_purchase';
-      const ingredientsRequired = [];
-
-      const getSizeInMl = (sizeStr) => {
-        const s = (sizeStr || '').toLowerCase().trim();
-        const numMatch = s.match(/([\d.]+)/);
-        if (!numMatch) return 0;
-        const numVal = parseFloat(numMatch[1]);
-        if (isNaN(numVal) || numVal <= 0) return 0;
-        if (s.includes('l') && !s.includes('ml')) return numVal * 1000;
-        return numVal;
-      };
 
       // Formulation ingredient quantities on the BOM are expressed as
       // "qty per formulationBasis output units" — e.g. per 100ml for syrups, per 10 pcs for tablets.
@@ -905,7 +893,7 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
       const overheadScale = formulationOutput.scale;
       const computedOverhead = (bom.overheadCost || 0) * overheadScale;
 
-      const batchStages = customStages.map((st, i) => {
+      const batchStages = customStages.map((st) => {
         const startedAt = null;
         const targetDurationHours = st.targetDurationHours || (st.targetDurationDays ? st.targetDurationDays * 24 : 8);
         let targetCompletionDate = null;
@@ -1694,10 +1682,6 @@ router.patch('/:id/complete', authorize('manufacturing:complete'), validate(sche
     // Completion is not a QC test event. Actual results are recorded only through
     // the specification-linked QC workflow with analyst identity and timestamp.
     batch.qcParameters = {};
-
-    // Calculate yield variance
-    const plannedQtyVal = batch.plannedQty || 1;
-    const varianceVal = Number((((valYield - plannedQtyVal) / plannedQtyVal) * 100).toFixed(2));
 
     const totalCost = batch.rawMaterialCost + (batch.overheadCost || 0) + batch.jobWorkCharges;
 

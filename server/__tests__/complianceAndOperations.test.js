@@ -1,6 +1,5 @@
 const express = require('express');
 const request = require('supertest');
-const mongoose = require('mongoose');
 
 // Mock Mongoose models
 jest.mock('../models/Customer');
@@ -58,7 +57,6 @@ const Notification = require('../models/Notification');
 const MedicalRepresentative = require('../models/MedicalRepresentative');
 const MrVisit = require('../models/MrVisit');
 const StockTransfer = require('../models/StockTransfer');
-const StockLedger = require('../models/StockLedger');
 const Contact = require('../models/Contact');
 const Doctor = require('../models/Doctor');
 const Invoice = require('../models/Invoice');
@@ -66,8 +64,6 @@ const CreditNote = require('../models/CreditNote');
 const Warehouse = require('../models/Warehouse');
 const Payment = require('../models/Payment');
 const StockMovement = require('../models/StockMovement');
-const MrDailyLog = require('../models/MrDailyLog');
-const MrExpense = require('../models/MrExpense');
 const Challan = require('../models/Challan');
 const { postChallanInventory } = require('../services/challanInventoryService');
 

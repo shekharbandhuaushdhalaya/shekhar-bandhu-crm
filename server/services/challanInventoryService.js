@@ -1,7 +1,6 @@
 const mongoose = require('mongoose');
 const Product = require('../models/Product');
 const InventoryEntry = require('../models/InventoryEntry');
-const RawMaterialEntry = require('../models/RawMaterialEntry');
 const Warehouse = require('../models/Warehouse');
 const StockLedger = require('../models/StockLedger');
 const { withTransaction } = require('../utils/withTransaction');

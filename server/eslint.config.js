@@ -3,7 +3,7 @@ const globals = require('globals');
 
 module.exports = [
   {
-    ignores: ['node_modules/**', 'coverage/**'],
+    ignores: ['node_modules/**', 'coverage/**', 'scripts/archive/**'],
   },
   {
     files: ['**/*.js'],
@@ -17,7 +17,7 @@ module.exports = [
     },
     rules: {
       ...js.configs.recommended.rules,
-      'no-unused-vars': ['warn', { argsIgnorePattern: '^_' }],
+      'no-unused-vars': ['warn', { argsIgnorePattern: '^_', ignoreRestSiblings: true }],
       'no-undef': 'error',
       semi: ['warn', 'always'],
       quotes: ['warn', 'single', { avoidEscape: true }],

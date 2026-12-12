@@ -55,7 +55,6 @@ const MrVisit = require('../models/MrVisit');
 const Notification = require('../models/Notification');
 const BatchProduction = require('../models/BatchProduction');
 const RawMaterialEntry = require('../models/RawMaterialEntry');
-const Product = require('../models/Product');
 const RolePermission = require('../models/RolePermission');
 const PharmacopoeiaEntry = require('../models/PharmacopoeiaEntry');
 const MaterialDispensing = require('../models/MaterialDispensing');
