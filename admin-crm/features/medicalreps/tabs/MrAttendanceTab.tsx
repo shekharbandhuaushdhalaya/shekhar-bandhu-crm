@@ -76,14 +76,14 @@ activityErrors, activityLoadingMore, attendanceLogs, checkInForm, checkInModal, 
               {perm.can('mr:attendance') && (
                 <>
                   <TouchableOpacity
-                    style={[styles.primaryCtaBtn, { height: 32, paddingHorizontal: Spacing.snug, backgroundColor: colors.success }]}
+                    style={[styles.primaryCtaBtn, { height: 32, paddingHorizontal: Spacing.md, backgroundColor: colors.success }]}
                     onPress={handleOpenCheckInModal}
                   >
                     <Ionicons name="enter-outline" size={15} color={colors.onPrimary} />
                     <Text style={styles.onPrimaryStrong2}>Check-In</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
-                    style={[styles.primaryCtaBtn, { height: 32, paddingHorizontal: Spacing.snug, backgroundColor: colors.warning }]}
+                    style={[styles.primaryCtaBtn, { height: 32, paddingHorizontal: Spacing.md, backgroundColor: colors.warning }]}
                     onPress={handleOpenCheckOutModal}
                   >
                     <Ionicons name="exit-outline" size={15} color={colors.onPrimary} />
@@ -220,14 +220,14 @@ activityErrors, activityLoadingMore, attendanceLogs, checkInForm, checkInModal, 
         onClose={() => setCheckInModal(false)}
         title="Record Field Check-In"
         size="md"
-        bodyStyle={{ padding: Spacing.lg }}
+        bodyStyle={{ padding: Spacing.xxl }}
         footer={[
           { label: 'Cancel', variant: 'secondary', onPress: () => setCheckInModal(false) },
           { label: 'Check in', primary: true, onPress: handleCheckInSubmit },
         ]}
       >
           {/* Auto GPS Status Badge */}
-          <View style={{ backgroundColor: (checkInForm.latitude && checkInForm.longitude) ? colors.success + '15' : colors.primary + '15', padding: Spacing.snug, borderRadius: Radius.md, borderWidth: 1, borderColor: (checkInForm.latitude && checkInForm.longitude) ? colors.success + '30' : colors.primary + '30', marginBottom: Spacing.compact, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <View style={{ backgroundColor: (checkInForm.latitude && checkInForm.longitude) ? colors.success + '15' : colors.primary + '15', padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: (checkInForm.latitude && checkInForm.longitude) ? colors.success + '30' : colors.primary + '30', marginBottom: Spacing.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <View style={styles.metaRow2}>
               <Ionicons name="location" size={16} color={(checkInForm.latitude && checkInForm.longitude) ? colors.success : colors.primary} />
               <Text style={{ ...Typography.caption, color: (checkInForm.latitude && checkInForm.longitude) ? colors.success : colors.primary }}>
@@ -263,14 +263,14 @@ activityErrors, activityLoadingMore, attendanceLogs, checkInForm, checkInModal, 
         onClose={() => setCheckOutModal(false)}
         title="Record Field Check-Out"
         size="md"
-        bodyStyle={{ padding: Spacing.lg }}
+        bodyStyle={{ padding: Spacing.xxl }}
         footer={[
           { label: 'Cancel', variant: 'secondary', onPress: () => setCheckOutModal(false) },
           { label: 'Check out', primary: true, onPress: handleCheckOutSubmit },
         ]}
       >
           {/* Auto GPS Status Badge */}
-          <View style={{ backgroundColor: (checkOutForm.latitude && checkOutForm.longitude) ? colors.success + '15' : colors.warning + '15', padding: Spacing.snug, borderRadius: Radius.md, borderWidth: 1, borderColor: (checkOutForm.latitude && checkOutForm.longitude) ? colors.success + '30' : colors.warning + '30', marginBottom: Spacing.compact, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <View style={{ backgroundColor: (checkOutForm.latitude && checkOutForm.longitude) ? colors.success + '15' : colors.warning + '15', padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: (checkOutForm.latitude && checkOutForm.longitude) ? colors.success + '30' : colors.warning + '30', marginBottom: Spacing.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <View style={styles.metaRow2}>
               <Ionicons name="location" size={16} color={(checkOutForm.latitude && checkOutForm.longitude) ? colors.success : colors.warning} />
               <Text style={{ ...Typography.caption, color: (checkOutForm.latitude && checkOutForm.longitude) ? colors.success : colors.warning }}>

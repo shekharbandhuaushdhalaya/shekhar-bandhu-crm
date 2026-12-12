@@ -77,15 +77,15 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
             const pending = expenses.filter(e => e.status === 'pending').reduce((a, b) => a + (b.amount || 0), 0);
             return (
               <View style={styles.rowGapSnugMarginBottomCompact}>
-                <View style={[styles.kpiCard, { flex: 1, padding: Spacing.compact, backgroundColor: colors.bg.card }]}>
+                <View style={[styles.kpiCard, { flex: 1, padding: Spacing.md, backgroundColor: colors.bg.card }]}>
                   <Text style={styles.kpiLabel}>Total claimed</Text>
                   <Text style={[styles.kpiValue, { ...Typography.h3, color: colors.primary }]}>{formatMoneyAuto(total)}</Text>
                 </View>
-                <View style={[styles.kpiCard, { flex: 1, padding: Spacing.compact, backgroundColor: colors.bg.card }]}>
+                <View style={[styles.kpiCard, { flex: 1, padding: Spacing.md, backgroundColor: colors.bg.card }]}>
                   <Text style={styles.kpiLabel}>Approved</Text>
                   <Text style={[styles.kpiValue, { ...Typography.h3, color: colors.success }]}>{formatMoneyAuto(approved)}</Text>
                 </View>
-                <View style={[styles.kpiCard, { flex: 1, padding: Spacing.compact, backgroundColor: colors.bg.card }]}>
+                <View style={[styles.kpiCard, { flex: 1, padding: Spacing.md, backgroundColor: colors.bg.card }]}>
                   <Text style={styles.kpiLabel}>Pending approval</Text>
                   <Text style={[styles.kpiValue, { ...Typography.h3, color: colors.warning }]}>{formatMoneyAuto(pending)}</Text>
                 </View>
@@ -276,7 +276,7 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
             placeholderTextColor={colors.text.muted}
             accessibilityLabel="Finance reversal reference"
           />
-          <Text style={[styles.fieldLabelText, { marginTop: Spacing.md }]}>Reversal reason *</Text>
+          <Text style={[styles.fieldLabelText, { marginTop: Spacing.lg }]}>Reversal reason *</Text>
           <TextInput
             style={[styles.fieldInput, { minHeight: 96, textAlignVertical: 'top', paddingTop: Spacing.sm }]}
             value={expenseReversalReason}

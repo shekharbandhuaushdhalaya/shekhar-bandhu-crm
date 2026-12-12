@@ -269,7 +269,7 @@ export default function RawMaterialModal({
       title={editingMaterialId ? 'Edit Material / Item' : 'Define New Material / Item'}
       subtitle="Raw Materials Master • Supports Herbs, Packaging (Boxes/Bottles/Labels), Excipients (Sugar/Salt), Oils & Minerals"
       size="md"
-      bodyStyle={{ paddingHorizontal: Spacing.comfortable, paddingTop: Spacing.md, paddingBottom: Spacing.md }}
+      bodyStyle={{ paddingHorizontal: Spacing.xl, paddingTop: Spacing.lg, paddingBottom: Spacing.lg }}
       footer={[
         { label: 'Cancel', onPress: onClose },
         { label: editingMaterialId ? 'Save Material Changes' : 'Define Material', onPress: onSave, primary: true },
@@ -388,7 +388,7 @@ export default function RawMaterialModal({
                 <FormField label="Grade / Specification">
                   <TextInput style={styles.input} placeholder="e.g. Amber PET, 300 GSM Duplex Board, Food Grade HDPE" placeholderTextColor={colors.text.muted} value={rmMaterialGrade} onChangeText={setRmMaterialGrade} />
                 </FormField>
-                <TextInput style={[styles.input, { marginTop: Spacing.tight }]} placeholder="Dimensions / print / pack details (optional)" placeholderTextColor={colors.text.muted} value={rmSpecification} onChangeText={setRmSpecification} />
+                <TextInput style={[styles.input, { marginTop: Spacing.sm }]} placeholder="Dimensions / print / pack details (optional)" placeholderTextColor={colors.text.muted} value={rmSpecification} onChangeText={setRmSpecification} />
               </>}
 
               <View style={styles.fieldLabelRow}>

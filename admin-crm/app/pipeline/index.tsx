@@ -28,7 +28,7 @@ export default function PipelineScreen() {
   const styles = useStyles(createStyles);
 
   // If winWidth is large (desktop), fit all columns side by side. Otherwise horizontal scroll.
-  const columnWidth = winWidth > 1100 ? (winWidth - 32 - (Spacing.md * 5)) / 6 : 280;
+  const columnWidth = winWidth > 1100 ? (winWidth - 32 - (Spacing.lg * 5)) / 6 : 280;
 
   const load = useCallback(async () => {
     const requestId = ++requestSequence.current;
@@ -117,7 +117,7 @@ export default function PipelineScreen() {
       {loadError ? <InlineAlert message={loadError} style={styles.marginHorizontalLg} /> : null}
       {/* Horizontal scrollable columns */}
       {loading && contacts.length === 0 ? <WorkspaceLoading /> : null}
-      <ScrollView horizontal pagingEnabled={false} showsHorizontalScrollIndicator={winWidth <= 1100} style={styles.flexFill} contentContainerStyle={{ paddingHorizontal: Spacing.md, gap: Spacing.md, paddingBottom: Spacing.lg }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
+      <ScrollView horizontal pagingEnabled={false} showsHorizontalScrollIndicator={winWidth <= 1100} style={styles.flexFill} contentContainerStyle={{ paddingHorizontal: Spacing.lg, gap: Spacing.lg, paddingBottom: Spacing.xxl }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
         {STAGES.map(stage => (
           <LeadPipelineColumn key={stage} stage={stage} contacts={contacts.filter(c => c.stage === stage)} onMoveContact={handleMove} width={columnWidth} totalCount={summary.byStage?.[stage]?.count} totalValue={summary.byStage?.[stage]?.dealValue} hasMore={hasMore} loadingMore={loadingMore} onLoadMore={handleLoadMore} />
         ))}
@@ -128,19 +128,19 @@ export default function PipelineScreen() {
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
-  summaryBar: { flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', backgroundColor: colors.bg.card, marginHorizontal: Spacing.lg, marginTop: Spacing.md, marginBottom: Spacing.md, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.md },
+  summaryBar: { flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', backgroundColor: colors.bg.card, marginHorizontal: Spacing.xxl, marginTop: Spacing.lg, marginBottom: Spacing.lg, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.lg },
   summaryItem: { alignItems: 'center' },
   summaryLabel: { ...Typography.eyebrow, color: colors.text.muted, marginBottom: Spacing.xs },
   summaryValue: { ...Typography.h1, fontWeight: '600', color: colors.text.primary },
   summaryDivider: { width: 1, height: 30, backgroundColor: colors.border },
-  column: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, borderTopWidth: 3, paddingBottom: Spacing.md, marginTop: Spacing.sm },
-  columnHeader: { flexDirection: 'row', alignItems: 'center', padding: Spacing.lg, paddingBottom: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
+  column: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, borderTopWidth: 3, paddingBottom: Spacing.lg, marginTop: Spacing.sm },
+  columnHeader: { flexDirection: 'row', alignItems: 'center', padding: Spacing.xxl, paddingBottom: Spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.border },
   columnTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
-  columnSub: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xxs },
+  columnSub: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
   columnCount: { width: 30, height: 30, borderRadius: Radius.lg, alignItems: 'center', justifyContent: 'center' },
   columnCountText: { ...Typography.bodySm, fontWeight: '600' },
-  dealCard: { backgroundColor: colors.bg.secondary, borderRadius: Radius.lg, marginHorizontal: Spacing.md, marginTop: Spacing.sm, padding: Spacing.md, borderWidth: 1, borderColor: colors.border },
-  dealTop: { flexDirection: 'row', alignItems: 'center', gap: Spacing.snug, marginBottom: Spacing.sm },
+  dealCard: { backgroundColor: colors.bg.secondary, borderRadius: Radius.lg, marginHorizontal: Spacing.lg, marginTop: Spacing.sm, padding: Spacing.lg, borderWidth: 1, borderColor: colors.border },
+  dealTop: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, marginBottom: Spacing.sm },
   dealAvatar: { width: 34, height: 34, borderRadius: Radius.xl, borderWidth: 2, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg.cardHover },
   dealAvatarText: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
   dealName: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
@@ -148,10 +148,10 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   dealMid: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, marginBottom: Spacing.sm },
   dealValue: { ...Typography.bodySm, color: colors.success, fontWeight: '600' },
   moveRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  moveBtn: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: Spacing.snug, paddingVertical: 5, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
+  moveBtn: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: Spacing.md, paddingVertical: 5, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
   moveBtnText: { ...Typography.eyebrow, color: colors.text.muted },
-  emptyColumn: { alignItems: 'center', paddingTop: Spacing.lg },
-  emptyColText: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.tight },
-  marginHorizontalLg: { marginHorizontal: Spacing.lg },
+  emptyColumn: { alignItems: 'center', paddingTop: Spacing.xxl },
+  emptyColText: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.sm },
+  marginHorizontalLg: { marginHorizontal: Spacing.xxl },
   flexFill: { flex: 1 }
 });

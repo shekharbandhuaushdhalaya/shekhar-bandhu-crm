@@ -105,7 +105,7 @@ export default function VendorDetailModal({ vendor, visible, onClose, onDeleted,
       title="Vendor Details"
       subtitle={vendor.displayName || vendor.name || undefined}
       size="lg"
-      bodyStyle={{ padding: Spacing.lg }}
+      bodyStyle={{ padding: Spacing.xxl }}
     >
           <View style={styles.profileHeader}>
             <View style={styles.profileAvatar}>

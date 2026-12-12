@@ -239,7 +239,7 @@ export default function AgeingScreen() {
   return (
     <ScrollView
       style={styles.container}
-      contentContainerStyle={{ padding: Spacing.lg }}
+      contentContainerStyle={{ padding: Spacing.xxl }}
       scrollEventThrottle={300}
       onScroll={({ nativeEvent }) => { const { layoutMeasurement, contentOffset, contentSize } = nativeEvent; if (layoutMeasurement.height + contentOffset.y >= contentSize.height - 220) handleLoadMore(); }}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
@@ -281,7 +281,7 @@ export default function AgeingScreen() {
       </View>
 
       {/* Summary Widget — each bracket is also the drill-down control for the list below. */}
-      <View style={[styles.grid, { flexDirection: isDesktop ? 'row' : 'column', gap: Spacing.compact, marginBottom: Spacing.comfortable }]}>
+      <View style={[styles.grid, { flexDirection: isDesktop ? 'row' : 'column', gap: Spacing.md, marginBottom: Spacing.xl }]}>
         {([
           { key: 'b0_30', label: '0 - 30 Days', color: colors.success },
           { key: 'b31_60', label: '31 - 60 Days', color: colors.info },
@@ -477,11 +477,11 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: Spacing.sm,
-    paddingHorizontal: Spacing.md,
+    paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.xs,
     borderRadius: Radius.md,
     backgroundColor: colors.bg.secondary,
-    marginBottom: Spacing.md,
+    marginBottom: Spacing.lg,
   },
   filterChipText: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
   filterChipClear: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, minHeight: 44, paddingHorizontal: Spacing.sm },
@@ -500,10 +500,10 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   refreshBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.tight,
-    paddingHorizontal: Spacing.md,
+    gap: Spacing.sm,
+    paddingHorizontal: Spacing.lg,
     minHeight: 44,
-    paddingVertical: Spacing.tight,
+    paddingVertical: Spacing.sm,
     borderRadius: Radius.md,
     borderWidth: 1,
     borderColor: colors.primary,
@@ -516,7 +516,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   card: {
     backgroundColor: colors.bg.card,
     borderRadius: Radius.lg,
-    padding: Spacing.airy,
+    padding: Spacing.lg,
     borderWidth: 1,
     borderColor: colors.border, },
   cardLabel: { ...Typography.caption, color: colors.text.muted },
@@ -531,20 +531,20 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     height: '100%',
     borderRadius: Radius.xs
   },
-  sectionTitle: { ...Typography.body, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.snug },
+  sectionTitle: { ...Typography.body, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.md },
   customerBlock: {
     backgroundColor: colors.bg.secondary,
     borderRadius: Radius.md,
     borderWidth: 1,
     borderColor: colors.border,
-    marginBottom: Spacing.compact,
+    marginBottom: Spacing.md,
     overflow: 'hidden'
   },
   customerHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: Spacing.compact,
+    padding: Spacing.md,
     backgroundColor: colors.bg.secondary,
     borderBottomWidth: 1,
     borderBottomColor: colors.border
@@ -567,8 +567,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: Spacing.snug,
-    paddingHorizontal: Spacing.compact,
+    paddingVertical: Spacing.md,
+    paddingHorizontal: Spacing.md,
     borderBottomWidth: 1,
     borderBottomColor: colors.border + '40'
   },
@@ -577,15 +577,15 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   badge: {
     borderWidth: 1,
     borderRadius: Radius.xs,
-    paddingHorizontal: Spacing.tight,
-    paddingVertical: Spacing.xxs
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing.xs
   },
   paymentSelectCard: {
     backgroundColor: colors.bg.secondary,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: Radius.sm,
-    padding: Spacing.snug
+    padding: Spacing.md
   },
   autoBtn: {
     flexDirection: 'row',
@@ -602,13 +602,13 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: Spacing.snug,
+    paddingVertical: Spacing.md,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
     backgroundColor: colors.bg.secondary,
-    paddingHorizontal: Spacing.snug,
+    paddingHorizontal: Spacing.md,
     borderRadius: Radius.sm,
-    marginBottom: Spacing.tight
+    marginBottom: Spacing.sm
   },
   fullMatchBtn: {
     alignSelf: 'center',
@@ -620,28 +620,28 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   }
 ,
   calculatingNote: { marginTop: Spacing.sm, color: colors.text.muted },
-  periodHeader: { gap: Spacing.xs, marginBottom: Spacing.md },
+  periodHeader: { gap: Spacing.xs, marginBottom: Spacing.lg },
   periodLabel: { ...Typography.caption, color: colors.text.secondary, fontWeight: '600' },
   periodChips: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.sm },
   flexFill: { flex: 1 },
-  refreshButton: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, paddingHorizontal: Spacing.compact, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md },
+  refreshButton: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingHorizontal: Spacing.md, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md },
   refreshLabel: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
   periodNoteWrap: { marginBottom: Spacing.sm },
   mutedCaption: { ...Typography.caption, color: colors.text.muted },
-  customerActions: { flexDirection: 'row', alignItems: 'center', gap: Spacing.snug },
+  customerActions: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
   strongCaption: { ...Typography.caption, color: colors.text.primary, fontWeight: '600' },
   onPrimaryCaption: { ...Typography.caption, color: colors.onPrimary, fontWeight: '600' },
-  loadMoreBox: { padding: Spacing.airy, alignItems: 'center' },
-  allocationBody: { padding: Spacing.lg },
+  loadMoreBox: { padding: Spacing.lg, alignItems: 'center' },
+  allocationBody: { padding: Spacing.xxl },
   fieldLabel: { ...Typography.caption, color: colors.text.muted, fontWeight: '600' },
-  customerHeading: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.airy },
-  stepHeading: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.tight },
-  paymentList: { gap: Spacing.tight, marginBottom: Spacing.md },
+  customerHeading: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.lg },
+  stepHeading: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.sm },
+  paymentList: { gap: Spacing.sm, marginBottom: Spacing.lg },
   paymentRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   strongBodySm: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   successAmount: { ...Typography.bodySm, fontWeight: '600', color: colors.success },
-  paymentMeta: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xxs },
-  stepHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.snug },
+  paymentMeta: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xs },
+  stepHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.md },
   primaryEyebrow: { ...Typography.eyebrow, color: colors.primary },
   flexTwo: { flex: 2 },
   mutedEyebrow: { ...Typography.eyebrow, color: colors.text.muted },

@@ -120,7 +120,7 @@ export default function LaunchBatchModal({
       onClose={onClose}
       title="Launch Production Batch"
       size="md"
-      bodyStyle={{ paddingHorizontal: Spacing.comfortable, paddingTop: Spacing.md, paddingBottom: Spacing.comfortable }}
+      bodyStyle={{ paddingHorizontal: Spacing.xl, paddingTop: Spacing.lg, paddingBottom: Spacing.xl }}
       footer={[
         { label: 'Cancel', onPress: onClose },
         { label: 'Launch Batch', onPress: onLaunch, primary: true, disabled: Boolean(formulaConversionError) },
@@ -425,7 +425,7 @@ export default function LaunchBatchModal({
                 {previewIngredients.map((item, idx) => {
                   const isShortage = item.available < item.qtyNeeded;
                   return (
-                    <View key={idx} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: Spacing.tight, borderBottomWidth: idx === previewIngredients.length - 1 ? 0 : 0.5, borderBottomColor: colors.border }}>
+                    <View key={idx} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: Spacing.sm, borderBottomWidth: idx === previewIngredients.length - 1 ? 0 : 0.5, borderBottomColor: colors.border }}>
                       <View style={styles.previewName}>
                         <Text style={styles.bodyText}>
                           {item.itemType === 'packaging' ? '' : ''} {item.name}{' '}
@@ -433,7 +433,7 @@ export default function LaunchBatchModal({
                             ({item.ratioLabel})
                           </Text>
                         </Text>
-                        <Text style={{ ...Typography.eyebrow, color: isShortage ? colors.danger : colors.text.secondary, marginTop: Spacing.xxs }}>
+                        <Text style={{ ...Typography.eyebrow, color: isShortage ? colors.danger : colors.text.secondary, marginTop: Spacing.xs }}>
                           Available in Unit: {formatNumber(item.available, { minDecimals: 2, maxDecimals: 2 })} {item.unit}
                         </Text>
                       </View>

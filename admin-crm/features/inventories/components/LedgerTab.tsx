@@ -19,7 +19,7 @@ export default function LedgerTab({ onGoToStock }: { onGoToStock: () => void }) 
                 To view the ledger for a specific item, go to the Stock tab and click the "Ledger" button next to it.
               </Text>
               <TouchableOpacity
-                style={[styles.btnCenter, { marginTop: Spacing.lg }]}
+                style={[styles.btnCenter, { marginTop: Spacing.xxl }]}
                 onPress={onGoToStock}
               >
                 <Text style={styles.bodySmColorOnPrimaryFontWeight600}>Go to Stock Tab</Text>

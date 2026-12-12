@@ -330,7 +330,7 @@ export default function AddEditCustomerModal({
       subtitle={customer ? customer.company || customer.name || undefined : undefined}
       size="lg"
       keyboardAvoiding
-      bodyStyle={{ padding: Spacing.lg }}
+      bodyStyle={{ padding: Spacing.xxl }}
       footer={[
         { label: 'Cancel', onPress: onClose },
         { label: customer ? 'Save customer' : 'Add customer', primary: true, onPress: handleSave, loading: saving },
@@ -358,7 +358,7 @@ export default function AddEditCustomerModal({
                   ['retailer', 'Retailer'], ['pharmacy', 'Pharmacy'], ['hospital', 'Hospital'],
                   ['clinic', 'Clinic'], ['institution', 'Institution'], ['other', 'Other']
                 ] as const).map(([value, label]) => (
-                  <TouchableOpacity key={value} onPress={() => setPartySubType(value)} style={{ paddingHorizontal: Spacing.snug, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: partySubType === value ? colors.primary : colors.border, backgroundColor: partySubType === value ? colors.primary + '14' : colors.bg.card }}>
+                  <TouchableOpacity key={value} onPress={() => setPartySubType(value)} style={{ paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: partySubType === value ? colors.primary : colors.border, backgroundColor: partySubType === value ? colors.primary + '14' : colors.bg.card }}>
                     <Text style={{ ...Typography.caption, color: partySubType === value ? colors.primary : colors.text.secondary }}>{label}</Text>
                   </TouchableOpacity>
                 ))}

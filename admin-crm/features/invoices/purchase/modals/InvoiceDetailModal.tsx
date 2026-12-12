@@ -124,7 +124,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
       title="Purchase Invoice"
       subtitle={invoice.invoiceNo}
       size="full"
-      bodyStyle={{ padding: Spacing.lg }}
+      bodyStyle={{ padding: Spacing.xxl }}
     >
       <View style={styles.profileHeader}>
         <View style={styles.profileAvatar}>

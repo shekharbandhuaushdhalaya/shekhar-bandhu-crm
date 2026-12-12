@@ -111,7 +111,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
       subtitle={invoiceToEdit ? invoiceNo : undefined}
       size="full"
       keyboardAvoiding
-      bodyStyle={{ padding: Spacing.lg }}
+      bodyStyle={{ padding: Spacing.xxl }}
       footer={[
         { label: 'Cancel', onPress: onClose },
         { label: 'Save invoice', primary: true, onPress: handleSave },
@@ -255,7 +255,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
             onPress={() => setShowWarehouseDropdown(!showWarehouseDropdown)}
           >
             <Ionicons name="business-outline" size={16} color={colors.text.muted} />
-            <Text style={[styles.formInputText, { paddingVertical: Spacing.compact, lineHeight: 20 }]}>
+            <Text style={[styles.formInputText, { paddingVertical: Spacing.md, lineHeight: 20 }]}>
               {warehouses.find(w => w._id === warehouseId)?.name || 'Select Source Warehouse...'}
             </Text>
             <Ionicons name={showWarehouseDropdown ? "chevron-up" : "chevron-down"} size={16} color={colors.text.muted} />
@@ -587,7 +587,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
               </View>
 
               {items.length > 1 && (
-                <TouchableOpacity style={[styles.itemRemoveBtn, { marginTop: Spacing.airy }]} onPress={() => removeItemRow(idx)}>
+                <TouchableOpacity style={[styles.itemRemoveBtn, { marginTop: Spacing.lg }]} onPress={() => removeItemRow(idx)}>
                   <Ionicons name="trash-outline" size={16} color={colors.danger} />
                 </TouchableOpacity>
               )}

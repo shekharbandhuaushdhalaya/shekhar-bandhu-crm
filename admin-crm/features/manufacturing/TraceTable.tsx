@@ -20,12 +20,12 @@ const createTraceStyles = (colors: typeof LightColors) => StyleSheet.create({
   scroll: { flexGrow: 0, flexShrink: 0 },
   scrollContent: { flexGrow: 1 },
   body: { minWidth: '100%', flex: 1 },
-  banner: { padding: Spacing.compact, borderBottomWidth: 1, borderBottomColor: colors.border },
+  banner: { padding: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
   headerRow: {
     flexDirection: 'row',
     backgroundColor: colors.bg.secondary,
     paddingVertical: Spacing.sm,
-    paddingHorizontal: Spacing.snug,
+    paddingHorizontal: Spacing.md,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
@@ -33,12 +33,12 @@ const createTraceStyles = (colors: typeof LightColors) => StyleSheet.create({
   row: {
     flexDirection: 'row',
     paddingVertical: Spacing.sm,
-    paddingHorizontal: Spacing.snug,
+    paddingHorizontal: Spacing.md,
     alignItems: 'center',
   },
   rowDivider: { borderBottomWidth: 0.5, borderBottomColor: colors.border },
   alignRight: { textAlign: 'right' },
-  empty: { padding: Spacing.md, textAlign: 'center', color: colors.text.secondary },
+  empty: { padding: Spacing.lg, textAlign: 'center', color: colors.text.secondary },
 });
 
 const createTraceCellStyles = (colors: typeof LightColors) => StyleSheet.create({

@@ -83,7 +83,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
       subtitle={invoiceToEdit ? invoiceNo : undefined}
       size="full"
       keyboardAvoiding
-      bodyStyle={{ padding: Spacing.lg }}
+      bodyStyle={{ padding: Spacing.xxl }}
       footer={[
         { label: 'Cancel', onPress: onClose },
         { label: 'Save invoice', primary: true, onPress: handleSave },
@@ -626,7 +626,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
       )}
 
       {/* Status */}
-      <Text style={[styles.formLabel, { marginTop: Spacing.md }]}>Payment Status</Text>
+      <Text style={[styles.formLabel, { marginTop: Spacing.lg }]}>Payment Status</Text>
       <View style={styles.statusSelector}>
         {['pending', 'paid'].map(s => (
           <TouchableOpacity key={s} style={[styles.statusBtn, status === s && { backgroundColor: colors.primary, borderColor: colors.primary }]} onPress={() => setStatus(s)}>

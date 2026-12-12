@@ -341,7 +341,7 @@ export default function CustomerLedgerModal({
               <TouchableOpacity
                 onPress={() => setActiveLedgerMode('regular')}
                 style={[
-                  { paddingVertical: Spacing.compact, marginRight: Spacing.loose, borderBottomWidth: 2, borderBottomColor: 'transparent', flexDirection: 'row', alignItems: 'center', gap: Spacing.tight },
+                  { paddingVertical: Spacing.md, marginRight: Spacing.xl, borderBottomWidth: 2, borderBottomColor: 'transparent', flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
                   activeLedgerMode === 'regular' && { borderColor: colors.primary, backgroundColor: colors.primary + '0a' }
                 ]}
               >
@@ -351,7 +351,7 @@ export default function CustomerLedgerModal({
               <TouchableOpacity
                 onPress={() => setActiveLedgerMode('cash')}
                 style={[
-                  { paddingVertical: Spacing.compact, borderBottomWidth: 2, borderBottomColor: 'transparent', flexDirection: 'row', alignItems: 'center', gap: Spacing.tight },
+                  { paddingVertical: Spacing.md, borderBottomWidth: 2, borderBottomColor: 'transparent', flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
                   activeLedgerMode === 'cash' && { borderColor: colors.warning, backgroundColor: colors.warning + '0a' }
                 ]}
               >

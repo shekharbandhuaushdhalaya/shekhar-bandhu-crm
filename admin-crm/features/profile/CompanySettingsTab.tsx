@@ -224,7 +224,7 @@ bankAccountNo, bankBranch, bankIfsc, bankName, bankUpi, canEdit, challanPrefix, 
                 </Field>
               </View>
 
-              <View style={[styles.divider, { marginVertical: Spacing.compact }]} />
+              <View style={[styles.divider, { marginVertical: Spacing.md }]} />
 
               {/* AYUSH Manufacturing License & GMP Section */}
               <View style={styles.subHeader}>

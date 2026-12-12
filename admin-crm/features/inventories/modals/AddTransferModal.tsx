@@ -81,7 +81,7 @@ export default function AddTransferModal({ visible, onClose, onSaved, warehouses
         title="Inter-Warehouse Transfer"
         size="lg"
         keyboardAvoiding
-          bodyStyle={{ padding: Spacing.lg }}
+          bodyStyle={{ padding: Spacing.xxl }}
         footer={[
           { label: 'Cancel', variant: 'secondary', onPress: onClose, disabled: loading },
           { label: 'Initiate transfer', primary: true, onPress: handleSave, loading, disabled: loading },

@@ -268,8 +268,8 @@ export default function PurchaseInvoicesScreen() {
                       <TouchableOpacity
                         key={f.id}
                         style={{
-                          paddingVertical: Spacing.snug,
-                          paddingHorizontal: Spacing.compact,
+                          paddingVertical: Spacing.md,
+                          paddingHorizontal: Spacing.md,
                           borderBottomWidth: f.id === 'cash' ? 0 : 1,
                           borderBottomColor: colors.border + '60',
                           backgroundColor: modeFilter === f.id ? colors.primary + '15' : 'transparent'

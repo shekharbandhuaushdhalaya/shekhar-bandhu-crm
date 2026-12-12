@@ -163,7 +163,7 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
       ]}
     >
       {/* Party Selection — outside ScrollView so dropdown can render below without being clipped by ScrollView */}
-      <View style={{ paddingHorizontal: Spacing.lg, paddingTop: Spacing.md, paddingBottom: Spacing.sm, zIndex: 100 } as any}>
+      <View style={{ paddingHorizontal: Spacing.xxl, paddingTop: Spacing.lg, paddingBottom: Spacing.sm, zIndex: 100 } as any}>
         <Text style={styles.label}>{partyType} *</Text>
         {/* Inner wrapper is the positioning anchor — dropdown left:0/right:0 matches input width */}
         <View style={styles.fieldShell}>
@@ -249,7 +249,7 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
         {/* Date */}
         <View style={styles.fieldBlock}>
           <Text style={styles.label}>Date *</Text>
-          <View style={[styles.input, { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingHorizontal: Spacing.compact }]}>
+          <View style={[styles.input, { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingHorizontal: Spacing.md }]}>
             <Ionicons name="calendar-outline" size={16} color={colors.text.muted} />
             {Platform.OS === 'web' ? React.createElement('input', {
               type: 'date',
@@ -299,7 +299,7 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
                   key={m}
                   style={[
                     styles.toggleBtn, 
-                    { marginRight: Spacing.sm, paddingHorizontal: Spacing.md, borderRadius: 9999 },
+                    { marginRight: Spacing.sm, paddingHorizontal: Spacing.lg, borderRadius: 9999 },
                     method === m && { backgroundColor: colors.primary, borderColor: colors.primary }
                   ]}
                   onPress={() => setMethod(m as any)}
@@ -352,7 +352,7 @@ export function PaymentDetailModal({ visible, payment, onClose }: { visible: boo
       onClose={onClose}
       title="Payment Details"
       size="sm"
-      bodyStyle={{ padding: Spacing.lg }}
+      bodyStyle={{ padding: Spacing.xxl }}
       footer={[{ label: 'Close', onPress: onClose }]}
     >
             <View style={styles.fieldBlock}>
@@ -460,7 +460,7 @@ export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boo
       subtitle="Reconcile bulk payouts from Razorpay or courier COD remittance"
       size="md"
       keyboardAvoiding
-      bodyStyle={{ padding: Spacing.lg }}
+      bodyStyle={{ padding: Spacing.xxl }}
       footer={[
         { label: 'Cancel', variant: 'secondary', onPress: onClose },
         { label: 'Reconcile settlement', primary: true, onPress: handleSettle, loading: submitting, disabled: submitting },
@@ -477,7 +477,7 @@ export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boo
             <TouchableOpacity
               key={g._id}
               style={{
-                padding: Spacing.snug,
+                padding: Spacing.md,
                 borderRadius: Radius.md,
                 borderWidth: 1,
                 borderColor: selectedGateway === g._id ? colors.primary : colors.border,

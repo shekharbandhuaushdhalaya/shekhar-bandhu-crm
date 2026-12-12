@@ -46,7 +46,7 @@ export default function MRPPlanTab({
     <View style={styles.screenStack}>
       {/* Header Banner */}
       <View style={[styles.card, { backgroundColor: colors.bg.card, borderColor: colors.border }]}>
-        <View style={{ flexDirection: isDesktop ? 'row' : 'column', justifyContent: 'space-between', alignItems: isDesktop ? 'center' : 'flex-start', gap: Spacing.compact }}>
+        <View style={{ flexDirection: isDesktop ? 'row' : 'column', justifyContent: 'space-between', alignItems: isDesktop ? 'center' : 'flex-start', gap: Spacing.md }}>
           <View style={styles.headerTitleRow}>
             <View style={[styles.iconBadge, { backgroundColor: colors.primary + '18' }]}>
               <Ionicons name="cart-outline" size={24} color={colors.primary} />
@@ -59,7 +59,7 @@ export default function MRPPlanTab({
             </View>
           </View>
 
-          <View style={{ flexDirection: 'row', gap: Spacing.snug, alignSelf: isDesktop ? 'auto' : 'stretch' }}>
+          <View style={{ flexDirection: 'row', gap: Spacing.md, alignSelf: isDesktop ? 'auto' : 'stretch' }}>
             <TouchableOpacity
               style={[styles.btnOutline, { borderColor: colors.primary }]}
               onPress={onRefresh}
@@ -88,7 +88,7 @@ export default function MRPPlanTab({
       </View>
 
       {/* Metric Cards */}
-      <View style={{ flexDirection: isDesktop ? 'row' : 'column', gap: Spacing.compact }}>
+      <View style={{ flexDirection: isDesktop ? 'row' : 'column', gap: Spacing.md }}>
         <View style={[styles.metricCard, { flex: 1, backgroundColor: colors.bg.card, borderColor: colors.border }]}>
           <Text style={[styles.metricLabel, { color: colors.text.muted }]}>Items Needing Reorder</Text>
           <Text style={[styles.metricValue, { color: colors.primary }]}>{totalItemsNeedingPurchase}</Text>
@@ -110,12 +110,12 @@ export default function MRPPlanTab({
 
       {/* Main Content Table */}
       {loading ? (
-        <View style={[styles.card, { padding: Spacing.xl, alignItems: 'center', backgroundColor: colors.bg.card, borderColor: colors.border }]}>
+        <View style={[styles.card, { padding: Spacing.xxxl, alignItems: 'center', backgroundColor: colors.bg.card, borderColor: colors.border }]}>
           <WorkspaceLoading />
           <Text style={styles.mutedIntro}>Calculating Material Requirements Plan...</Text>
         </View>
       ) : suggestions.length === 0 ? (
-        <View style={[styles.card, { padding: Spacing.xl, alignItems: 'center', backgroundColor: colors.bg.card, borderColor: colors.border }]}>
+        <View style={[styles.card, { padding: Spacing.xxxl, alignItems: 'center', backgroundColor: colors.bg.card, borderColor: colors.border }]}>
           <Ionicons name="checkmark-circle-outline" size={48} color={colors.success} />
           <Text style={styles.emptyTitle}>Raw Material Stock Sufficient</Text>
           <Text style={styles.emptyHint}>
@@ -133,7 +133,7 @@ export default function MRPPlanTab({
                 <Text style={[styles.th, { flex: 1.3, textAlign: 'right', paddingHorizontal: Spacing.sm }]}>Avail stock</Text>
                 <Text style={[styles.th, { flex: 1.3, textAlign: 'right', paddingHorizontal: Spacing.sm }]}>Safety stock</Text>
                 <Text style={[styles.th, { flex: 1.8, textAlign: 'right', paddingHorizontal: Spacing.sm }]}>Suggested purchase</Text>
-                <Text style={[styles.th, { flex: 1.5, paddingLeft: Spacing.comfortable, paddingRight: Spacing.sm }]}>Preferred vendor</Text>
+                <Text style={[styles.th, { flex: 1.5, paddingLeft: Spacing.xl, paddingRight: Spacing.sm }]}>Preferred vendor</Text>
                 <Text style={[styles.th, { flex: 2.3, textAlign: 'center' }]}>Actions</Text>
               </View>
 

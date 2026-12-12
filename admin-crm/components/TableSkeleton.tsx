@@ -54,26 +54,26 @@ export function TableSkeleton({ rows = 6, columns = 4 }: TableSkeletonProps) {
 
 const styles = StyleSheet.create({
   bodyScroll: { flex: 1 },
-  sublineSkeleton: { marginTop: Spacing.tight },
+  sublineSkeleton: { marginTop: Spacing.sm },
   container: {
     flex: 1,
     borderRadius: Radius.lg,
     borderWidth: 1,
     overflow: 'hidden',
-    margin: Spacing.lg,
+    margin: Spacing.xxl,
   },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: 14,
-    paddingHorizontal: Spacing.md,
+    paddingHorizontal: Spacing.lg,
     borderBottomWidth: 1,
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: Spacing.md,
-    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.lg,
+    paddingHorizontal: Spacing.lg,
     borderBottomWidth: 1,
   },
   cell: {

@@ -69,7 +69,7 @@ export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { c
       onClose={onClose}
       title="Contact Profile"
       size="full"
-      bodyStyle={{ padding: Spacing.lg }}
+      bodyStyle={{ padding: Spacing.xxl }}
       toolbar={(
         <View style={styles.rowEnd}>
           <WorkspaceButton
@@ -82,7 +82,7 @@ export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { c
       )}
     >
       {logVisible && (
-        <View style={[styles.logSheet, { marginBottom: Spacing.md }]}>
+        <View style={[styles.logSheet, { marginBottom: Spacing.lg }]}>
           <Text style={styles.logTitle}>Log Interaction</Text>
           <View style={styles.logTypes}>
             {['Call', 'Email', 'Meeting', 'Note'].map(t => (
@@ -181,7 +181,7 @@ export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { c
           </View>
 
           {/* Timeline */}
-          <Text style={[styles.sectionTitle, { marginTop: Spacing.loose }]}>Activity Timeline</Text>
+          <Text style={[styles.sectionTitle, { marginTop: Spacing.xl }]}>Activity Timeline</Text>
           {currentContact.interactions.map((int, i) => (
             <View key={i} style={styles.timelineItem}>
               <View style={styles.timelineDot}>
@@ -247,7 +247,7 @@ export function AddContactModal({ visible, onClose, onSaved }: { visible: boolea
       title="New Contact"
       size="lg"
       keyboardAvoiding
-      bodyStyle={{ padding: Spacing.lg }}
+      bodyStyle={{ padding: Spacing.xxl }}
       footer={[
         { label: 'Cancel', variant: 'secondary', onPress: onClose },
         { label: 'Save Contact', variant: 'primary', onPress: handleSave },
@@ -290,8 +290,8 @@ export function AddContactModal({ visible, onClose, onSaved }: { visible: boolea
         })}
           </View>
 
-          <Text style={[styles.formLabel, { marginTop: Spacing.md }]}>Lead Source</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.noShrink} contentContainerStyle={{ gap: Spacing.sm, paddingBottom: Spacing.md }}>
+          <Text style={[styles.formLabel, { marginTop: Spacing.lg }]}>Lead Source</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.noShrink} contentContainerStyle={{ gap: Spacing.sm, paddingBottom: Spacing.lg }}>
         {leadSources.map(s => (
           <TouchableOpacity key={s} style={[styles.stageSelectorBtn, leadSource === s && { backgroundColor: colors.success + '30', borderColor: colors.success }]} onPress={() => setLeadSource(s)}>
             <Text style={[styles.stageSelectorText, leadSource === s && { color: colors.success }]}>{s}</Text>
@@ -568,70 +568,70 @@ export default function ContactsScreen() {
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
   innerContainer: { flex: 1, width: '100%', maxWidth: Layout.contentMaxWidth, alignSelf: 'center' },
-  searchBar: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, margin: Spacing.md, marginBottom: 0, paddingHorizontal: Spacing.airy, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, gap: Spacing.snug },
+  searchBar: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, margin: Spacing.lg, marginBottom: 0, paddingHorizontal: Spacing.lg, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, gap: Spacing.md },
   searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.body, flex: 1, height: 46, color: colors.text.primary },
   addBtn: { width: 36, height: 36, borderRadius: Radius.xl, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
-  emptyText: { ...Typography.bodySm, color: colors.text.muted, textAlign: 'center', marginTop: Spacing.xl },
+  emptyText: { ...Typography.bodySm, color: colors.text.muted, textAlign: 'center', marginTop: Spacing.xxxl },
 
-  filterDropdownButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.compact, height: 36, gap: Spacing.tight },
+  filterDropdownButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, height: 36, gap: Spacing.sm },
   filterDropdownButtonText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
   filterDropdownPanel: { position: 'absolute', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, width: 220, zIndex: 9999, ...Shadows.floating },
-  filterDropdownItem: { paddingVertical: Spacing.snug, paddingHorizontal: Spacing.compact, borderBottomWidth: 1, borderBottomColor: colors.border },
+  filterDropdownItem: { paddingVertical: Spacing.md, paddingHorizontal: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
   filterDropdownItemActive: { backgroundColor: colors.primary + '08' },
   filterDropdownItemText: { ...Typography.bodySm, color: colors.text.primary },
 
-  table: { flex: 1, backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, alignSelf: 'flex-start', marginVertical: Spacing.md, overflow: 'hidden' },
+  table: { flex: 1, backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, alignSelf: 'flex-start', marginVertical: Spacing.lg, overflow: 'hidden' },
   tableHeaderRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
   tableHeaderCell: { ...Typography.caption, color: colors.text.muted },
-  tableHeaderCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: Spacing.compact, paddingVertical: Spacing.compact, justifyContent: 'center' },
+  tableHeaderCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: Spacing.md, paddingVertical: Spacing.md, justifyContent: 'center' },
   tableBodyRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, alignItems: 'center' },
   tableCell: { ...Typography.bodySm, color: colors.text.primary },
-  tableCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: Spacing.compact, paddingVertical: Spacing.compact, justifyContent: 'center' },
+  tableCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: Spacing.md, paddingVertical: Spacing.md, justifyContent: 'center' },
   primaryText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   secondaryText: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 1 },
   outstandingText: { ...Typography.bodySm, fontWeight: '600' },
   actionIconButton: { width: 30, height: 30, borderRadius: Radius.lg, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
-  emptyTableContainer: { padding: Spacing.xl, alignItems: 'center', justifyContent: 'center' },
+  emptyTableContainer: { padding: Spacing.xxxl, alignItems: 'center', justifyContent: 'center' },
 
-  statusBadge: { paddingHorizontal: Spacing.snug, paddingVertical: Spacing.xs, borderRadius: Radius.md, borderWidth: 1, alignSelf: 'flex-start' },
+  statusBadge: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, borderRadius: Radius.md, borderWidth: 1, alignSelf: 'flex-start' },
   statusText: { ...Typography.eyebrow },
 
   // Modal Styles
-  profileHeader: { alignItems: 'center', marginBottom: Spacing.comfortable },
-  profileAvatar: { width: 72, height: 72, borderRadius: Radius.pill, borderWidth: 3, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.04)', marginBottom: Spacing.snug },
+  profileHeader: { alignItems: 'center', marginBottom: Spacing.xl },
+  profileAvatar: { width: 72, height: 72, borderRadius: Radius.pill, borderWidth: 3, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.04)', marginBottom: Spacing.md },
   profileAvatarText: { ...Typography.display, fontWeight: '600', color: colors.text.primary },
   profileName: { ...Typography.h1, fontWeight: '600', color: colors.text.primary },
   profileCompany: { ...Typography.body, color: colors.text.secondary },
-  infoGrid: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.lg, gap: Spacing.md },
-  infoItem: { flexDirection: 'row', alignItems: 'center', gap: Spacing.compact },
+  infoGrid: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxl, gap: Spacing.lg },
+  infoItem: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
   infoIcon: { width: 36, height: 36, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
   infoLabel: { ...Typography.caption, color: colors.text.muted, fontWeight: '600' },
   infoValue: { ...Typography.body, color: colors.text.primary, fontWeight: '500' },
-  sectionTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.compact },
-  timelineItem: { flexDirection: 'row', gap: Spacing.compact, marginBottom: Spacing.md, paddingLeft: Spacing.xs },
-  timelineDot: { width: 28, height: 28, borderRadius: Radius.lg, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center', marginTop: Spacing.xxs },
-  timelineType: { ...Typography.bodySm, fontWeight: '600', color: colors.primary, marginBottom: Spacing.xxs },
+  sectionTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.md },
+  timelineItem: { flexDirection: 'row', gap: Spacing.md, marginBottom: Spacing.lg, paddingLeft: Spacing.xs },
+  timelineDot: { width: 28, height: 28, borderRadius: Radius.lg, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center', marginTop: Spacing.xs },
+  timelineType: { ...Typography.bodySm, fontWeight: '600', color: colors.primary, marginBottom: Spacing.xs },
   timelineNote: { ...Typography.bodySm, color: colors.text.secondary },
-  timelineTime: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xxs },
+  timelineTime: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
 
   // Log interaction
-  logSheet: { backgroundColor: colors.bg.secondary, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: Spacing.lg, paddingBottom: Spacing.wide },
-  logTitle: { ...Typography.h2, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.airy },
-  logTypes: { flexDirection: 'row', gap: Spacing.sm, marginBottom: Spacing.airy },
-  logTypeBtn: { paddingHorizontal: Spacing.airy, paddingVertical: Spacing.tight, borderRadius: Radius.xl, borderWidth: 1, borderColor: colors.border },
+  logSheet: { backgroundColor: colors.bg.secondary, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: Spacing.xxl, paddingBottom: Spacing.xxl },
+  logTitle: { ...Typography.h2, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.lg },
+  logTypes: { flexDirection: 'row', gap: Spacing.sm, marginBottom: Spacing.lg },
+  logTypeBtn: { paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderRadius: Radius.xl, borderWidth: 1, borderColor: colors.border },
   logTypeBtnText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
-  logInput: { ...Typography.body, backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: Spacing.airy, color: colors.text.primary, minHeight: 80, textAlignVertical: 'top' },
-  logActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: Spacing.compact, marginTop: Spacing.airy },
-  logCancel: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.snug, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border },
-  logSave: { paddingHorizontal: Spacing.comfortable, paddingVertical: Spacing.snug, borderRadius: Radius.md, backgroundColor: colors.primary },
+  logInput: { ...Typography.body, backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: Spacing.lg, color: colors.text.primary, minHeight: 80, textAlignVertical: 'top' },
+  logActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: Spacing.md, marginTop: Spacing.lg },
+  logCancel: { paddingHorizontal: Spacing.lg, paddingVertical: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border },
+  logSave: { paddingHorizontal: Spacing.xl, paddingVertical: Spacing.md, borderRadius: Radius.md, backgroundColor: colors.primary },
 
   // Add Contact Form
-  formGroup: { marginBottom: Spacing.md },
-  formLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginBottom: Spacing.tight },
-  formInput: { flexDirection: 'row', alignItems: 'center', gap: Spacing.snug, backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.airy },
+  formGroup: { marginBottom: Spacing.lg },
+  formLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginBottom: Spacing.sm },
+  formInput: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.lg },
   formInputText: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.body, flex: 1, height: 46, color: colors.text.primary },
   stageSelector: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, marginTop: Spacing.sm },
-  stageSelectorBtn: { paddingHorizontal: Spacing.airy, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border },
+  stageSelectorBtn: { paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border },
   stageSelectorText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
   deleteContactBtn: {
     flexDirection: 'row',
@@ -640,9 +640,9 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     gap: Spacing.sm,
     backgroundColor: colors.danger,
     borderRadius: Radius.md,
-    paddingVertical: Spacing.compact,
-    marginTop: Spacing.loose,
-    marginBottom: Spacing.md,
+    paddingVertical: Spacing.md,
+    marginTop: Spacing.xl,
+    marginBottom: Spacing.lg,
   },
   deleteContactBtnText: { ...Typography.body, color: colors.onPrimary, fontWeight: '600' },
   rowEnd: { flexDirection: 'row', justifyContent: 'flex-end' },
@@ -650,7 +650,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   colorOnPrimaryFontWeight600: { color: colors.onPrimary, fontWeight: '600' },
   flexFill: { flex: 1 },
   noShrink: { flexGrow: 0, flexShrink: 0 },
-  alertRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: Spacing.compact, marginBottom: Spacing.snug, borderRadius: Radius.md, backgroundColor: colors.dangerLight },
+  alertRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: Spacing.md, marginBottom: Spacing.md, borderRadius: Radius.md, backgroundColor: colors.dangerLight },
   colorDangerFill: { color: colors.danger, flex: 1 },
   aboveOverlay: { zIndex: 1100, position: 'relative' },
   maxHeight250: { maxHeight: 250 },

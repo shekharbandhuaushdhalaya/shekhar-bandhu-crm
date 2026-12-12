@@ -10,8 +10,8 @@ import type { Invoice } from '../../utils/api';
 import { formatMoneyCompact } from '../../utils/format';
 
 const createDashboardFinancialStyles = (colors: typeof LightColors) => StyleSheet.create({
-  chartCard: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.md, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.md },
-  chartTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.md },
+  chartCard: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.lg, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.lg },
+  chartTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.lg },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   legendDot: { width: 10, height: 10, borderRadius: Radius.xs },
   legendText: { ...Typography.caption, color: colors.text.secondary, fontWeight: '600' },
@@ -100,7 +100,7 @@ export function MonthlySalesWidget({ width, sales }: { width: number; sales: Inv
 
   return (
     <View style={[styles.chartCard, { zIndex: 10 }]}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.md, flexWrap: 'wrap', gap: Spacing.sm, zIndex: 100 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.lg, flexWrap: 'wrap', gap: Spacing.sm, zIndex: 100 }}>
         <Text style={styles.chartTitle}>Monthly Sales Breakdown</Text>
         
         {/* Dropdown Selector for Financial Year */}

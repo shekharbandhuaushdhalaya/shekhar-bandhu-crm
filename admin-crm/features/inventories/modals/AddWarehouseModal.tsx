@@ -161,7 +161,7 @@ export default function AddWarehouseModal({ visible, onClose, onSaved, warehouse
                   <Text style={styles.formLabel}>City *</Text>
                   <TextInput style={styles.formInput} placeholder="City" placeholderTextColor={colors.text.muted} value={city} onChangeText={setCity} />
                 </View>
-                <View style={[styles.formGroup, { flex: 1, marginLeft: Spacing.snug }]}>
+                <View style={[styles.formGroup, { flex: 1, marginLeft: Spacing.md }]}>
                   <Text style={styles.formLabel}>State *</Text>
                   <TextInput style={styles.formInput} placeholder="State" placeholderTextColor={colors.text.muted} value={state} onChangeText={setState} />
                 </View>
@@ -172,7 +172,7 @@ export default function AddWarehouseModal({ visible, onClose, onSaved, warehouse
                   <Text style={styles.formLabel}>Pincode *</Text>
                   <TextInput style={styles.formInput} placeholder="Pincode" placeholderTextColor={colors.text.muted} keyboardType="numeric" value={pincode} onChangeText={handlePinChange} />
                 </View>
-                <View style={[styles.formGroup, { flex: 1, marginLeft: Spacing.snug }]}>
+                <View style={[styles.formGroup, { flex: 1, marginLeft: Spacing.md }]}>
                   <Text style={styles.formLabel}>Contact Person</Text>
                   <TextInput style={styles.formInput} placeholder="Name" placeholderTextColor={colors.text.muted} value={contactPerson} onChangeText={setContactPerson} />
                 </View>

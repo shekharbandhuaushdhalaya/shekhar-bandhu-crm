@@ -71,10 +71,12 @@ Never invent a fifth style, and never show several toasts for one action.
   dialogs (`grn` four, `incoming-qc` three), the purchase-requisition dialogs, the compliance dialogs (category
   panel, machine registration, calibration certificate, deviation CAPA) and both invoice screens (sale: detail,
   challan notice, edit; purchase: detail, edit).
-- Every padding, margin and gap value comes from `Spacing`. The scale is 2px-stepped below `md` because dense
-  tables need 6, 10 and 12 far more often than the coarse layout rhythm does, and 60/80 for page breathing room.
-  `off-scale-spacing` counts literals that fall between the steps; it is at zero and must stay there. Print CSS
-  lengths (`gap: 12px` inside a template) are not spacing and are not counted.
+- Every padding, margin and gap value comes from `Spacing`, which is eight steps on a 4-point grid:
+  `xs` 4, `sm` 8, `md` 12, `lg` 16, `xl` 24, `xxl` 32, `xxxl` 48, `huge` 64. Fifteen steps named by feel
+  (`tight`, `snug`, `airy`, `comfortable`, `wide`) made every screen a fresh decision; eight sizes end that.
+  `off-scale-spacing` counts literals above 6px that fall outside the scale, and it is at zero: pick a step, or
+  change the scale, but do not type a number. Print CSS lengths (`gap: 12px`, `margin: 10mm` in a template) are
+  not spacing and are not counted.
 - No screen may grow past 1000 lines; `screen-too-long` records the screens already over it so the number cannot
   grow. Split one screen per change, starting with the largest (`medicalreps`, `inventories`, `doctors`), rather
   than editing the monolith in place.

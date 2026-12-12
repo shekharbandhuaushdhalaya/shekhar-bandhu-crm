@@ -59,7 +59,7 @@ bomDefaultJobWorkMode, bomDefaultJobWorkerId, bomDefaultPackagingMode, bomDefaul
 }: Props) {
   return (
   <>
-    <View style={[styles.formSectionHeader, { marginTop: Spacing.loose }]}><Text style={styles.formSectionTitle}>Recipe Formulation & Process Stages</Text></View>
+    <View style={[styles.formSectionHeader, { marginTop: Spacing.xl }]}><Text style={styles.formSectionTitle}>Recipe Formulation & Process Stages</Text></View>
 
     <View style={styles.formGroup}>
       <Text style={styles.formLabel}>Overhead Cost per Batch Run (₹)</Text>
@@ -470,7 +470,7 @@ return [rm.name, rm.sku, rm.category, rm.botanicalName]
       );
     })}
 
-    <View style={[styles.formGroup, { marginTop: Spacing.compact }]}>
+    <View style={[styles.formGroup, { marginTop: Spacing.md }]}>
       <Text style={styles.formLabel}>Manufacturing SOP & Operational Notes</Text>
       <View style={[styles.formInput, { height: 90, alignItems: 'flex-start', paddingTop: Spacing.sm }]}>
 <TextInput

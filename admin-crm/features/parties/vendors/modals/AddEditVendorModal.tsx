@@ -269,7 +269,7 @@ export default function AddEditVendorModal({ visible, onClose, onSaved, vendor }
       size="lg"
       keyboardAvoiding
       loading={saving}
-      bodyStyle={{ padding: Spacing.lg }}
+      bodyStyle={{ padding: Spacing.xxl }}
       footer={[
         { label: 'Cancel', onPress: onClose },
         { label: vendor ? 'Save vendor' : 'Add vendor', primary: true, onPress: handleSave, loading: saving },
@@ -423,7 +423,7 @@ export default function AddEditVendorModal({ visible, onClose, onSaved, vendor }
           {canAccessCash && (
             <>
               <View style={styles.formLabel}><Text style={styles.formLabel}>Ledger Tracking Style</Text></View>
-              <View style={[styles.formGroup, { flexDirection: 'row', gap: Spacing.compact, marginTop: Spacing.xs, marginBottom: Spacing.md }]}>
+              <View style={[styles.formGroup, { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.xs, marginBottom: Spacing.lg }]}>
                 <TouchableOpacity
                   style={[
                     styles.typeSelectorBtn,

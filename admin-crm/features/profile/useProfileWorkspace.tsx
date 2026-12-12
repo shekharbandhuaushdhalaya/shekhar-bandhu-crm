@@ -748,7 +748,7 @@ export function useProfileWorkspace() {
 
   const renderManufacturingUnits = () => (
     <View style={styles.formContainer}>
-      <View style={[styles.card, { padding: Spacing.md }]}>
+      <View style={[styles.card, { padding: Spacing.lg }]}>
         <View style={styles.rowBetweenCenterMarginBottomMd}>
           <View style={styles.rowCenterSm}>
             <Ionicons name="business-outline" size={20} color={colors.primary} />

@@ -140,8 +140,8 @@ export default function PurchaseOrdersScreen() {
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
-  list: { padding: Spacing.md, gap: Spacing.md, flexGrow: 1 },
-  card: { padding: Spacing.md, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card, gap: Spacing.sm },
+  list: { padding: Spacing.lg, gap: Spacing.lg, flexGrow: 1 },
+  card: { padding: Spacing.lg, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card, gap: Spacing.sm },
   cardTop: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   cardTitle: { flex: 1 },
   poNo: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
@@ -151,15 +151,15 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   amount: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
   cardFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.xs },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  error: { ...Typography.bodySm, color: colors.danger, paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm },
+  error: { ...Typography.bodySm, color: colors.danger, paddingHorizontal: Spacing.xxl, paddingTop: Spacing.sm },
   detailTitle: { ...Typography.h3, color: colors.text.primary, fontWeight: '600' },
-  detailBody: { paddingTop: Spacing.md, gap: Spacing.md },
-  detailMeta: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.lg },
+  detailBody: { paddingTop: Spacing.lg, gap: Spacing.lg },
+  detailMeta: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.xxl },
   metaLabel: { ...Typography.eyebrow, color: colors.text.muted, marginBottom: Spacing.xs },
   metaValue: { ...Typography.bodySm, color: colors.text.primary },
   sectionTitle: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600', marginTop: Spacing.sm },
-  lineItem: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, paddingVertical: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },
+  lineItem: { flexDirection: 'row', alignItems: 'center', gap: Spacing.lg, paddingVertical: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },
   lineName: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
-  marginVerticalLg: { marginVertical: Spacing.lg },
+  marginVerticalLg: { marginVertical: Spacing.xxl },
   flexFill: { flex: 1 }
 });

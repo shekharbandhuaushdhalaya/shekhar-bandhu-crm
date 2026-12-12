@@ -39,7 +39,7 @@ export function MrSelector({ mrs, selectedId, onSelect, onAdd }: MrSelectorProps
   const groups = Object.keys(groupedMRs).sort().map(title => ({ title, options: groupedMRs[title] }));
 
   return (
-    <View style={[styles.selectorWrapper, { marginBottom: Spacing.md, zIndex: 1000 }]}>
+    <View style={[styles.selectorWrapper, { marginBottom: Spacing.lg, zIndex: 1000 }]}>
       <ResponsiveSelect
         label="Select medical representative"
         groups={groups}

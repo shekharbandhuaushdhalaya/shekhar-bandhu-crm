@@ -376,7 +376,7 @@ export default function CreditNotesPage() {
               </View>
             );
           }}
-          contentContainerStyle={{ paddingHorizontal: Spacing.lg, paddingBottom: Spacing.xxxl, flexGrow: 1 }}
+          contentContainerStyle={{ paddingHorizontal: Spacing.xxl, paddingBottom: Spacing.huge, flexGrow: 1 }}
           refreshControl={<RefreshControl refreshing={loading && !loadingMore} onRefresh={() => fetchNotes(1)} tintColor={colors.primary} />}
           onLoadMore={loadMoreNotes}
             hasMore={hasMore}
@@ -396,7 +396,7 @@ export default function CreditNotesPage() {
           label="Add credit or debit note"
           icon="add"
           onPress={() => setShowModal(true)}
-          style={[styles.fab, { width: 'auto', height: 48, borderRadius: Radius.md, paddingHorizontal: Spacing.md }]}
+          style={[styles.fab, { width: 'auto', height: 48, borderRadius: Radius.md, paddingHorizontal: Spacing.lg }]}
         />
       </View>
 
@@ -406,13 +406,13 @@ export default function CreditNotesPage() {
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  actionBtn: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: Spacing.tight, paddingHorizontal: Spacing.airy, paddingVertical: Spacing.tight, borderRadius: Radius.sm },
+  actionBtn: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: Spacing.sm, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderRadius: Radius.sm },
   actionBtnText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
-  card: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.md, marginBottom: Spacing.sm, borderWidth: 1, borderColor: colors.border },
+  card: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.lg, marginBottom: Spacing.sm, borderWidth: 1, borderColor: colors.border },
   cardActions: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.sm },
   cardAmount: { ...Typography.h2, fontWeight: '600', marginBottom: Spacing.xs },
-  cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.tight },
-  cardReason: { ...Typography.bodySm, color: colors.text.muted, fontStyle: 'italic', marginBottom: Spacing.tight },
+  cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.sm },
+  cardReason: { ...Typography.bodySm, color: colors.text.muted, fontStyle: 'italic', marginBottom: Spacing.sm },
   cardSub: { ...Typography.bodySm, color: colors.text.secondary, marginBottom: Spacing.xs },
   cardTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
   dateField: { width: 140 },
@@ -421,19 +421,19 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
                     borderColor: colors.border,
                     borderRadius: Radius.sm,
                     height: 34,
-                    paddingHorizontal: Spacing.snug,
+                    paddingHorizontal: Spacing.md,
                   },
   fab: { position: 'absolute', bottom: 24, right: 24, width: 56, height: 56, borderRadius: 28, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', ...Shadows.floating },
   filterBar: { zIndex: 1100, position: 'relative', marginBottom: Spacing.xs },
   inlineRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   innerContainer: { flex: 1, width: '100%' },
   metaText: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.xs },
-  pageInset: { marginHorizontal: Spacing.lg },
+  pageInset: { marginHorizontal: Spacing.xxl },
   screen: { flex: 1, backgroundColor: colors.bg.primary },
-  skeletonPad: { paddingVertical: Spacing.md },
-  statCard: { flex: 1, backgroundColor: colors.bg.card, borderRadius: Radius.lg, paddingVertical: Spacing.compact, paddingHorizontal: Spacing.md, borderWidth: 1, borderColor: colors.border },
+  skeletonPad: { paddingVertical: Spacing.lg },
+  statCard: { flex: 1, backgroundColor: colors.bg.card, borderRadius: Radius.lg, paddingVertical: Spacing.md, paddingHorizontal: Spacing.lg, borderWidth: 1, borderColor: colors.border },
   statLabel: { ...Typography.eyebrow },
-  statValue: { ...Typography.h2, fontWeight: '600', marginTop: Spacing.xxs },
+  statValue: { ...Typography.h2, fontWeight: '600', marginTop: Spacing.xs },
   strongPrimary: { fontWeight: '600', color: colors.text.primary },
-  summaryRow: { flexDirection: 'row', gap: Spacing.md, paddingHorizontal: Spacing.lg, marginTop: Spacing.xs, marginBottom: Spacing.md },
+  summaryRow: { flexDirection: 'row', gap: Spacing.lg, paddingHorizontal: Spacing.xxl, marginTop: Spacing.xs, marginBottom: Spacing.lg },
 });

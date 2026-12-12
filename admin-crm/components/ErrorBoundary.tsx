@@ -68,16 +68,16 @@ export class ErrorBoundary extends Component<Props, State> {
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  buttonIcon: { marginRight: Spacing.tight },
+  buttonIcon: { marginRight: Spacing.sm },
   container: {
     flex: 1, justifyContent: 'center', alignItems: 'center',
-    padding: Spacing.lg, backgroundColor: colors.bg.primary, gap: Spacing.compact
+    padding: Spacing.xxl, backgroundColor: colors.bg.primary, gap: Spacing.md
   },
   title: { ...Typography.h2, fontWeight: '600', color: colors.text.primary },
   message: { ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center', maxWidth: 300 },
   button: {
     flexDirection: 'row', alignItems: 'center',
-    backgroundColor: colors.primary, paddingHorizontal: Spacing.comfortable, paddingVertical: Spacing.snug,
+    backgroundColor: colors.primary, paddingHorizontal: Spacing.xl, paddingVertical: Spacing.md,
     borderRadius: Radius.sm, marginTop: Spacing.sm
   },
   buttonText: { ...Typography.body, color: colors.onPrimary, fontWeight: '600' }

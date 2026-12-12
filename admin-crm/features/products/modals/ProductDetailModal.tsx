@@ -66,10 +66,10 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
       scrollable={false}
       dismissOnBackdrop={false}
     >
-      <ScrollView contentContainerStyle={{ padding: Spacing.lg }}>
+      <ScrollView contentContainerStyle={{ padding: Spacing.xxl }}>
           {/* Image Gallery */}
           <View style={styles.headerSpacing}>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.imageWrap} contentContainerStyle={{ flexDirection: 'row', gap: Spacing.snug, alignSelf: 'center', paddingVertical: 5 }}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.imageWrap} contentContainerStyle={{ flexDirection: 'row', gap: Spacing.md, alignSelf: 'center', paddingVertical: 5 }}>
               {product.image ? (
                 product.image.split(',').map((img, idx) => (
                   <View key={idx} style={styles.imageFrame}>

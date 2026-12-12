@@ -75,7 +75,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
         const hasUnitCost = isFinished && batch.unitProductionCost !== undefined && batch.unitProductionCost > 0;
 
         return (
-          <View key={batch._id} style={[styles.card, { marginBottom: Spacing.compact }]}>
+          <View key={batch._id} style={[styles.card, { marginBottom: Spacing.md }]}>
             <View style={styles.batchCardHeader}>
               <View>
                 <Text style={styles.batchTitle}>
@@ -329,7 +329,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
             )}
 
             {isFinished && !!batch.qcNotes && (
-              <View style={[styles.qcBox, { marginTop: Spacing.tight, marginBottom: Spacing.xs }]}>
+              <View style={[styles.qcBox, { marginTop: Spacing.sm, marginBottom: Spacing.xs }]}>
                 <Text style={styles.qcBoxText}>QC Note: {batch.qcNotes}</Text>
               </View>
             )}

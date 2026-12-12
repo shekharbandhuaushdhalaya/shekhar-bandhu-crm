@@ -370,7 +370,7 @@ export default function IncomingQcScreen() {
           );
         }) : !loading && !error ? <Text style={styles.muted}>No eligible raw-material entries are waiting for quarantine registration.</Text> : null}
 
-        <View style={[styles.sectionHeader, { marginTop: Spacing.lg }]}>
+        <View style={[styles.sectionHeader, { marginTop: Spacing.xxl }]}>
           <Text style={styles.sectionTitle}>Quarantine lots ({lotsTotal})</Text>
           <Text style={styles.muted}>Each lot is tied to its approved incoming specification version.</Text>
         </View>
@@ -420,7 +420,7 @@ export default function IncomingQcScreen() {
             <TouchableOpacity disabled={busy || !materials.length} onPress={createSpecification} style={styles.primaryButton}>{busy ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.buttonText}>Save draft</Text>}</TouchableOpacity>
           </>
         }
-        bodyStyle={{ gap: Spacing.md }}
+        bodyStyle={{ gap: Spacing.lg }}
       >
         <Text style={styles.fieldLabel}>Raw material</Text>
         <View style={styles.row}>
@@ -475,7 +475,7 @@ export default function IncomingQcScreen() {
             <TouchableOpacity disabled={busy} onPress={submitInspection} style={styles.primaryButton}>{busy ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.buttonText}>Save results</Text>}</TouchableOpacity>
           </>
         }
-        bodyStyle={{ gap: Spacing.md }}
+        bodyStyle={{ gap: Spacing.lg }}
       >
         {(inspectionLot?.qcSpecificationTests || []).map(test => {
           const value = inspection[test.code] || { result: '', outcome: 'pass' as const, evidenceRef: '' };
@@ -504,7 +504,7 @@ export default function IncomingQcScreen() {
             <TouchableOpacity disabled={busy || !reportNo.trim() || !remarks.trim()} onPress={submitDisposition} style={styles.primaryButton}>{busy ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.buttonText}>Confirm disposition</Text>}</TouchableOpacity>
           </>
         }
-        bodyStyle={{ gap: Spacing.md }}
+        bodyStyle={{ gap: Spacing.lg }}
       >
         <FormField label="Laboratory test report number *"><TextInput value={reportNo} onChangeText={setReportNo} placeholder="Laboratory test report number" placeholderTextColor={colors.text.muted} style={styles.input} /></FormField>
         <FormField label="QA review remarks *"><TextInput value={remarks} onChangeText={setRemarks} placeholder="QA review remarks" placeholderTextColor={colors.text.muted} style={[styles.input, { minHeight: 90, textAlignVertical: 'top' }]} multiline /></FormField>
@@ -515,26 +515,26 @@ export default function IncomingQcScreen() {
 
 const createStyles = (colors: any) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
-  content: { padding: Spacing.lg, gap: Spacing.sm, paddingBottom: Spacing.xxl },
+  content: { padding: Spacing.xxl, gap: Spacing.sm, paddingBottom: Spacing.huge },
   sectionHeader: { gap: Spacing.xs, marginBottom: Spacing.sm },
   sectionTitle: { ...Typography.h3, color: colors.text.primary },
-  card: { backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.lg, padding: Spacing.md, marginBottom: Spacing.sm },
+  card: { backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.lg, padding: Spacing.lg, marginBottom: Spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm, flexWrap: 'wrap' },
   cardTitle: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
   muted: { ...Typography.caption, color: colors.text.secondary, marginTop: 3 },
   warning: { ...Typography.caption, color: colors.warning, marginTop: Spacing.sm },
-  fieldLabel: { ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.sm, marginBottom: Spacing.xxs },
-  primaryButton: { minHeight: 38, paddingHorizontal: Spacing.airy, paddingVertical: Spacing.sm, backgroundColor: colors.primary, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
+  fieldLabel: { ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.sm, marginBottom: Spacing.xs },
+  primaryButton: { minHeight: 38, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, backgroundColor: colors.primary, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
   buttonText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
-  secondaryButton: { minHeight: 38, paddingHorizontal: Spacing.airy, paddingVertical: Spacing.sm, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, justifyContent: 'center' },
+  secondaryButton: { minHeight: 38, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, justifyContent: 'center' },
   secondaryText: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
-  testCard: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.md, marginVertical: Spacing.tight, gap: Spacing.sm },
-  input: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.compact, paddingVertical: Spacing.snug, color: colors.text.primary, backgroundColor: colors.bg.secondary, ...Typography.body },
-  choiceButton: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm },
+  testCard: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.lg, marginVertical: Spacing.sm, gap: Spacing.sm },
+  input: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, paddingVertical: Spacing.md, color: colors.text.primary, backgroundColor: colors.bg.secondary, ...Typography.body },
+  choiceButton: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm },
   choiceSelected: { borderColor: colors.success, backgroundColor: colors.success + '18' },
   choiceFailed: { borderColor: colors.danger, backgroundColor: colors.danger + '18' },
   choiceText: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
   flexFill: { flex: 1 },
-  marginTopTight: { marginTop: Spacing.tight },
-  padCompactCenter: { padding: Spacing.compact, alignItems: 'center' }
+  marginTopTight: { marginTop: Spacing.sm },
+  padCompactCenter: { padding: Spacing.md, alignItems: 'center' }
 });

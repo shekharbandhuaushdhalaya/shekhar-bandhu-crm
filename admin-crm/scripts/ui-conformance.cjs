@@ -90,12 +90,12 @@ const RULES = {
     count: t => (t.match(/(?<![.\w])fetch\(/g) || []).length,
   },
   'off-scale-spacing': {
-    message: 'Use Spacing tokens for layout spacing. A literal above 6px that is not a token value drifts from the scale; sub-6px nudges and print templates are allowed.',
+    message: 'Use Spacing tokens for layout spacing. The scale is 4, 8, 12, 16, 24, 32, 48, 64; a literal above 6px outside it drifts, and sub-6px nudges are allowed.',
     count: t => {
-      const tokens = new Set([0, 2, 4, 6, 8, 10, 12, 14, 16, 20, 24, 28, 32, 40, 60, 80]);
+      const tokens = new Set([0, 2, 4, 6, 8, 12, 16, 24, 32, 48, 64]);
       const values = [
-        ...(t.match(/(?:padding|margin)(?:Top|Bottom|Left|Right|Horizontal|Vertical)?:\s*(\d+)(?![\d.]*px)/g) || []),
-        ...(t.match(/\bgap:\s*(\d+)(?![\d.]*px)/g) || []),
+        ...(t.match(/(?:padding|margin)(?:Top|Bottom|Left|Right|Horizontal|Vertical)?:\s*(\d+)(?![\d.]*(?:px|mm|pt|em|rem|%))/g) || []),
+        ...(t.match(/\bgap:\s*(\d+)(?![\d.]*(?:px|mm|pt|em|rem|%))/g) || []),
       ].map(m => Number(m.replace(/[^0-9]/g, '')));
       return values.filter(n => n > 6 && !tokens.has(n)).length;
     },

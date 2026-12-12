@@ -63,7 +63,7 @@ colors, colour, handleAddCustomShape, handleAddCustomType, newShapeName, newType
         </View>
 
         {showTypeInput && (
-          <View style={[styles.formInput, { marginTop: Spacing.snug }]}>
+          <View style={[styles.formInput, { marginTop: Spacing.md }]}>
             <TextInput
               style={styles.formInputText}
               placeholder="Enter custom type..."
@@ -103,7 +103,7 @@ colors, colour, handleAddCustomShape, handleAddCustomType, newShapeName, newType
               </TouchableOpacity>
             </View>
             {showShapeInput && (
-              <View style={[styles.formInput, { marginTop: Spacing.snug }]}>
+              <View style={[styles.formInput, { marginTop: Spacing.md }]}>
                 <TextInput
                   style={styles.formInputText}
                   placeholder="Enter custom form..."

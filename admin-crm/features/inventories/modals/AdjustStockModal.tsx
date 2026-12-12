@@ -116,7 +116,7 @@ export default function AdjustStockModal({ visible, entry, onClose, onSaved, pro
         title="Adjust Stock Level"
         size="md"
         keyboardAvoiding
-          bodyStyle={{ padding: Spacing.lg }}
+          bodyStyle={{ padding: Spacing.xxl }}
         footer={[
           { label: 'Cancel', variant: 'secondary', onPress: onClose, disabled: loading },
           { label: 'Apply adjustment', primary: true, onPress: handleSave, loading, disabled: loading },

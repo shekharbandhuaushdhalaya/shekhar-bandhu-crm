@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   card: {
-    paddingVertical: Spacing.lg,
+    paddingVertical: Spacing.xxl,
     paddingHorizontal: 24,
     borderRadius: Radius.lg,
     alignItems: 'center',
@@ -104,5 +104,5 @@ const styles = StyleSheet.create({
 
 const createThemedStyles = (colors: typeof LightColors) => StyleSheet.create({
   message: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.sm },
-  phraseIcon: { ...Typography.display, marginBottom: Spacing.compact },
+  phraseIcon: { ...Typography.display, marginBottom: Spacing.md },
 });

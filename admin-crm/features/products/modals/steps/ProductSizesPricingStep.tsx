@@ -28,7 +28,7 @@ colors, getSizeUnit, gstRate, hsnCode, setGstRate, setHsnCode, setVariantsList, 
 }: Props) {
   return (
   <>
-    <View style={[styles.formSectionHeader, { marginTop: Spacing.compact }]}><Text style={styles.formSectionTitle}>Product Sizes & Pricing</Text></View>
+    <View style={[styles.formSectionHeader, { marginTop: Spacing.md }]}><Text style={styles.formSectionTitle}>Product Sizes & Pricing</Text></View>
     <Text style={styles.sizesIntro}>
       Define the sizes/packaging units for this formulation. At least one size is required.
     </Text>

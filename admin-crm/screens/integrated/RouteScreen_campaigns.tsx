@@ -139,7 +139,7 @@ export default function CampaignsScreen() {
                         setIsStatusDropdownOpen(false);
                       }}
                       style={({ pressed }) => ({
-                        paddingHorizontal: Spacing.compact,
+                        paddingHorizontal: Spacing.md,
                         paddingVertical: Spacing.sm,
                         backgroundColor: statusFilter === item.val
                           ? colors.primaryLight
@@ -246,7 +246,7 @@ export default function CampaignsScreen() {
         ))}
 
         {/* Active & Scheduled Social Promotions Feed */}
-        <Text style={[styles.sectionTitle, { marginTop: Spacing.loose, paddingHorizontal: Spacing.sm }]}>Active & Scheduled Social Promotions Feed</Text>
+        <Text style={[styles.sectionTitle, { marginTop: Spacing.xl, paddingHorizontal: Spacing.sm }]}>Active & Scheduled Social Promotions Feed</Text>
         {socialPosts.length === 0 ? (
           <EmptyState title={<>No social promotions published yet.</>}  />
         ) : (
@@ -312,7 +312,7 @@ export default function CampaignsScreen() {
         bodyStyle={{ flex: 1, padding: 0 }}
         loading={modalSubmitting}
         toolbar={modalError ? (
-          <View style={[styles.errorAlert, { marginHorizontal: Spacing.lg }]}>
+          <View style={[styles.errorAlert, { marginHorizontal: Spacing.xxl }]}>
             <Ionicons name="alert-circle" size={16} color={colors.danger} />
             <Text style={styles.errorAlertText}>{modalError}</Text>
           </View>
@@ -374,7 +374,7 @@ export default function CampaignsScreen() {
                 {publishSocialNow && (
                   <>
                     <Text style={styles.inputLabel}>Social Platforms</Text>
-                    <View style={[styles.platformSelectorRow, { marginBottom: Spacing.compact, flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm }]}>
+                    <View style={[styles.platformSelectorRow, { marginBottom: Spacing.md, flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm }]}>
                       {(['facebook', 'instagram', 'linkedin', 'whatsapp'] as const).map(id => {
                         const acc = { id, ...SOCIAL_PLATFORMS[id], connected: CONNECTED_SOCIAL_PLATFORMS[id] };
                         const isSelected = campaignSelectedPlatforms[acc.id];
@@ -413,7 +413,7 @@ export default function CampaignsScreen() {
           </ScrollView>
 
           {/* Live Preview Side Panel */}
-          <ScrollView style={styles.previewPane} contentContainerStyle={{ gap: Spacing.compact }}>
+          <ScrollView style={styles.previewPane} contentContainerStyle={{ gap: Spacing.md }}>
             <View style={styles.previewToggleRow}>
               <Text style={styles.previewTitle}>Live Platform Preview</Text>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.previewPillsStrip} contentContainerStyle={styles.previewPills}>
@@ -473,7 +473,7 @@ export default function CampaignsScreen() {
                 </Text>
                 {campaignSocialImage ? (
                   imageLoadError ? (
-                    <View style={{ padding: Spacing.compact, backgroundColor: PLATFORM_PREVIEW.facebook.canvas, borderRadius: Radius.xs, alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.sm, gap: Spacing.xs }}>
+                    <View style={{ padding: Spacing.md, backgroundColor: PLATFORM_PREVIEW.facebook.canvas, borderRadius: Radius.xs, alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.sm, gap: Spacing.xs }}>
                       <Ionicons name="warning-outline" size={20} color={colors.warning} />
                       <Text style={styles.centeredCaption}>Not a direct image URL</Text>
                     </View>
@@ -519,7 +519,7 @@ export default function CampaignsScreen() {
                 </View>
                 {campaignSocialImage ? (
                   imageLoadError ? (
-                    <View style={[styles.mockImagePlaceholderIg, { gap: Spacing.tight }]}>
+                    <View style={[styles.mockImagePlaceholderIg, { gap: Spacing.sm }]}>
                       <Ionicons name="warning-outline" size={24} color={colors.warning} />
                       <Text style={styles.previewNotice}>Not a direct image URL</Text>
                     </View>
@@ -572,7 +572,7 @@ export default function CampaignsScreen() {
                   <Text style={styles.emailMockLogo}>SHEKHAR BANDHU</Text>
                   {campaignSocialImage ? (
                     imageLoadError ? (
-                      <View style={[styles.emailMockImage, { backgroundColor: PLATFORM_PREVIEW.email.header, alignItems: 'center', justifyContent: 'center', gap: Spacing.tight }]}>
+                      <View style={[styles.emailMockImage, { backgroundColor: PLATFORM_PREVIEW.email.header, alignItems: 'center', justifyContent: 'center', gap: Spacing.sm }]}>
                         <Ionicons name="warning-outline" size={20} color={colors.warning} />
                         <Text style={styles.mockImageNotice}>Not a direct image URL</Text>
                       </View>

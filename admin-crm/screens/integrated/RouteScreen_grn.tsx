@@ -306,7 +306,7 @@ export default function GoodsReceivedNotesScreen() {
         title={selected?.grnNo || 'GRN details'}
         subtitle={selected?.vendorName || 'Supplier'}
         size="lg"
-        bodyStyle={{ gap: Spacing.md }}
+        bodyStyle={{ gap: Spacing.lg }}
       >
         {selected ? <View style={styles.gapMd}>
           <View style={styles.detailCard}>
@@ -387,7 +387,7 @@ export default function GoodsReceivedNotesScreen() {
             </Pressable>
           </>
         }
-        bodyStyle={{ gap: Spacing.md }}
+        bodyStyle={{ gap: Spacing.lg }}
       >
         <FormField label="Return quantity *">
           <TextInput value={returnQty} onChangeText={setReturnQty} keyboardType="decimal-pad" placeholder="Quantity" placeholderTextColor={colors.text.muted} style={styles.textArea} />
@@ -413,7 +413,7 @@ export default function GoodsReceivedNotesScreen() {
             {busy ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.actionText}>Save workflow step</Text>}
           </Pressable>
         </>}
-        bodyStyle={{ gap: Spacing.md }}
+        bodyStyle={{ gap: Spacing.lg }}
       >
         {supplierReturnAction === 'approve' || supplierReturnAction === 'reject' ? <>
           <FormField label="Independent review notes *">
@@ -441,7 +441,7 @@ export default function GoodsReceivedNotesScreen() {
               {busy ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.actionText}>{decision === 'verified' ? 'Confirm verification' : 'Confirm rejection'}</Text>}
             </Pressable>
         </>}
-        bodyStyle={{ gap: Spacing.md }}
+        bodyStyle={{ gap: Spacing.lg }}
       >
         <FormField label="Verification notes *">
           <TextInput multiline value={notes} onChangeText={setNotes} placeholder="Record checks performed and findings" placeholderTextColor={colors.text.muted} style={styles.textArea} />
@@ -458,44 +458,44 @@ export default function GoodsReceivedNotesScreen() {
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg.primary },
-  toolbar: { paddingHorizontal: Spacing.lg, paddingBottom: Spacing.sm, gap: Spacing.sm },
-  searchBox: { minHeight: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.compact, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, backgroundColor: colors.bg.card },
+  toolbar: { paddingHorizontal: Spacing.xxl, paddingBottom: Spacing.sm, gap: Spacing.sm },
+  searchBox: { minHeight: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, backgroundColor: colors.bg.card },
   searchInput: { flex: 1, color: colors.text.primary, ...Typography.bodySm, paddingVertical: Spacing.sm, outlineStyle: 'none' as any },
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
-  filterChip: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.xl, paddingHorizontal: Spacing.compact, paddingVertical: Spacing.tight },
+  filterChip: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.xl, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm },
   filterChipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   filterText: { color: colors.text.secondary, ...Typography.caption },
   filterTextActive: { color: colors.onPrimary },
   countText: { color: colors.text.muted, ...Typography.caption },
-  listContent: { paddingHorizontal: Spacing.md, paddingBottom: Spacing.wide, gap: Spacing.snug },
-  card: { backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.lg, padding: Spacing.md, gap: Spacing.sm },
-  cardTop: { flexDirection: 'row', alignItems: 'center', gap: Spacing.snug },
+  listContent: { paddingHorizontal: Spacing.lg, paddingBottom: Spacing.xxl, gap: Spacing.md },
+  card: { backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.lg, padding: Spacing.lg, gap: Spacing.sm },
+  cardTop: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
   grnNo: { color: colors.text.primary, ...Typography.body, fontWeight: '600' },
   vendor: { color: colors.text.secondary, ...Typography.bodySm, marginTop: 3 },
   metaRow: { flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: Spacing.sm },
   meta: { color: colors.text.muted, ...Typography.caption },
-  pagination: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: Spacing.airy },
-  pageButton: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, paddingHorizontal: Spacing.compact, paddingVertical: Spacing.sm },
+  pagination: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: Spacing.lg },
+  pageButton: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm },
   pageButtonText: { color: colors.text.primary, ...Typography.caption },
   disabled: { opacity: 0.45 },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  errorText: { color: colors.danger, paddingHorizontal: Spacing.lg, ...Typography.bodySm },
-  detailCard: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.md, gap: Spacing.tight, backgroundColor: colors.bg.card },
-  sectionTitle: { color: colors.text.primary, ...Typography.body, fontWeight: '600', marginBottom: Spacing.xxs },
+  errorText: { color: colors.danger, paddingHorizontal: Spacing.xxl, ...Typography.bodySm },
+  detailCard: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.lg, gap: Spacing.sm, backgroundColor: colors.bg.card },
+  sectionTitle: { color: colors.text.primary, ...Typography.body, fontWeight: '600', marginBottom: Spacing.xs },
   detailLine: { color: colors.text.secondary, ...Typography.bodySm },
-  lineCard: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.md, gap: 5 },
+  lineCard: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.lg, gap: 5 },
   lineName: { color: colors.text.primary, ...Typography.bodySm, fontWeight: '600' },
-  actionRow: { flexDirection: 'row', gap: Spacing.snug, marginTop: Spacing.sm, flexWrap: 'wrap' },
-  actionButton: { minHeight: 42, paddingHorizontal: Spacing.airy, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center', flex: 1 },
+  actionRow: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.sm, flexWrap: 'wrap' },
+  actionButton: { minHeight: 42, paddingHorizontal: Spacing.lg, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center', flex: 1 },
   approveButton: { backgroundColor: colors.success },
   rejectButton: { backgroundColor: colors.danger },
   cancelButton: { borderWidth: 1, borderColor: colors.border },
   actionText: { color: colors.onPrimary, ...Typography.bodySm, fontWeight: '600' },
   cancelText: { color: colors.text.primary, ...Typography.bodySm, fontWeight: '600' },
   warningText: { color: colors.warning, ...Typography.bodySm, fontWeight: '600' },
-  disclaimer: { color: colors.text.muted, ...Typography.caption, lineHeight: 18, marginTop: Spacing.snug },
+  disclaimer: { color: colors.text.muted, ...Typography.caption, lineHeight: 18, marginTop: Spacing.md },
   fieldLabel: { color: colors.text.primary, ...Typography.bodySm, fontWeight: '600' },
-  textArea: { minHeight: 76, maxHeight: 140, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, padding: Spacing.snug, color: colors.text.primary, ...Typography.bodySm, textAlignVertical: 'top' },
+  textArea: { minHeight: 76, maxHeight: 140, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, padding: Spacing.md, color: colors.text.primary, ...Typography.bodySm, textAlignVertical: 'top' },
   flexFill: { flex: 1 },
-  gapMd: { gap: Spacing.md }
+  gapMd: { gap: Spacing.lg }
 });

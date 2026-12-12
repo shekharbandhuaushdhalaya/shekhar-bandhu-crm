@@ -251,7 +251,7 @@ export default function ComplianceScreen() {
         title={title}
         subtitle={`${items.length} Total Records`}
         size="xl"
-        bodyStyle={{ padding: Spacing.md }}
+        bodyStyle={{ padding: Spacing.lg }}
         toolbar={activeCategory === 'equipment' ? (
           <View style={styles.headerActions}>
             <WorkspaceButton label="Machine" icon="add" onPress={() => setAddEquipmentModal(true)} variant="secondary" />
@@ -265,7 +265,7 @@ export default function ComplianceScreen() {
                   <Text style={[styles.emptyText, { color: colors.text.secondary }]}>No records found in this category.</Text>
                   {activeCategory === 'equipment' && (
                     <TouchableOpacity
-                      style={[styles.actionBtn, { backgroundColor: colors.primary, marginTop: Spacing.compact }]}
+                      style={[styles.actionBtn, { backgroundColor: colors.primary, marginTop: Spacing.md }]}
                       onPress={() => setAddEquipmentModal(true)}
                     >
                       <Text style={styles.onPrimaryStrong}>Register First Machine</Text>
@@ -339,7 +339,7 @@ export default function ComplianceScreen() {
                         {item.preventiveAction ? <Text style={[styles.itemDetailText, { color: colors.text.secondary, marginTop: Spacing.xs }]}>Preventive: {item.preventiveAction}</Text> : null}
                         {item.status !== 'closed' && (
                           <TouchableOpacity
-                            style={[styles.miniActionBtn, { backgroundColor: colors.primary, alignSelf: 'flex-start', marginTop: Spacing.snug }]}
+                            style={[styles.miniActionBtn, { backgroundColor: colors.primary, alignSelf: 'flex-start', marginTop: Spacing.md }]}
                             onPress={() => openDeviationAction(item, item.status === 'resolved' ? 'close' : 'resolve')}
                           >
                             <Ionicons name={item.status === 'resolved' ? 'shield-checkmark-outline' : 'clipboard-outline'} size={14} color={colors.onPrimary} />
@@ -449,7 +449,7 @@ export default function ComplianceScreen() {
         title="Register Manufacturing Machine"
         size="md"
         keyboardAvoiding
-        bodyStyle={{ padding: Spacing.md }}
+        bodyStyle={{ padding: Spacing.lg }}
         footer={[
           { label: 'Cancel', onPress: () => setAddEquipmentModal(false) },
           { label: 'Register Machine', primary: true, onPress: handleCreateEquipment, loading: savingEquipment, disabled: savingEquipment },
@@ -524,7 +524,7 @@ export default function ComplianceScreen() {
         title="Record Calibration Certificate"
         size="md"
         keyboardAvoiding
-        bodyStyle={{ padding: Spacing.md }}
+        bodyStyle={{ padding: Spacing.lg }}
         footer={[
           { label: 'Cancel', onPress: () => setCalibrateModal(false) },
           { label: 'Save Calibration Log', primary: true, onPress: handleCalibrateSubmit, loading: savingCalibration, disabled: savingCalibration },
@@ -578,7 +578,7 @@ export default function ComplianceScreen() {
         title={deviationAction?.mode === 'close' ? 'Verify CAPA Effectiveness' : 'Resolve Deviation CAPA'}
         size="md"
         keyboardAvoiding
-        bodyStyle={{ padding: Spacing.md }}
+        bodyStyle={{ padding: Spacing.lg }}
         footer={[
           { label: 'Cancel', onPress: () => setDeviationAction(null) },
           {
@@ -627,51 +627,51 @@ export default function ComplianceScreen() {
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  container: { padding: Spacing.md, gap: Spacing.md },
-  headerBanner: { padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, flexDirection: 'row', gap: Spacing.compact, alignItems: 'center' },
+  container: { padding: Spacing.lg, gap: Spacing.lg },
+  headerBanner: { padding: Spacing.lg, borderRadius: Radius.md, borderWidth: 1, flexDirection: 'row', gap: Spacing.md, alignItems: 'center' },
   bannerTitle: { ...Typography.h3, fontWeight: '600' },
-  bannerSub: { ...Typography.bodySm, marginTop: Spacing.xxs },
-  loadingBox: { padding: Spacing.xl, alignItems: 'center', justifyContent: 'center' },
-  card: { padding: Spacing.md, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.lg, backgroundColor: colors.bg.card },
+  bannerSub: { ...Typography.bodySm, marginTop: Spacing.xs },
+  loadingBox: { padding: Spacing.xxxl, alignItems: 'center', justifyContent: 'center' },
+  card: { padding: Spacing.lg, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.lg, backgroundColor: colors.bg.card },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   iconBadge: { width: 28, height: 28, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center' },
   title: { ...Typography.h3, fontWeight: '600' },
-  count: { ...Typography.bodySm, marginTop: Spacing.xxs },
-  badgePill: { paddingHorizontal: Spacing.snug, paddingVertical: Spacing.xs, borderRadius: Radius.xs },
+  count: { ...Typography.bodySm, marginTop: Spacing.xs },
+  badgePill: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, borderRadius: Radius.xs },
   badgeText: { ...Typography.caption },
-  note: { ...Typography.bodySm, marginTop: Spacing.compact },
-  actionBtn: { minHeight: 44, padding: Spacing.airy, borderRadius: Radius.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
-  emptyCard: { padding: Spacing.xl, alignItems: 'center', justifyContent: 'center' },
-  emptyText: { ...Typography.body, marginTop: Spacing.snug },
-  detailItemCard: { padding: Spacing.airy, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, marginBottom: Spacing.snug, backgroundColor: colors.bg.card },
-  detailHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.tight },
-  codePill: { ...Typography.caption, backgroundColor: 'rgba(0,0,0,0.06)', paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xxs, borderRadius: Radius.xs, fontWeight: '600' },
+  note: { ...Typography.bodySm, marginTop: Spacing.md },
+  actionBtn: { minHeight: 44, padding: Spacing.lg, borderRadius: Radius.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
+  emptyCard: { padding: Spacing.xxxl, alignItems: 'center', justifyContent: 'center' },
+  emptyText: { ...Typography.body, marginTop: Spacing.md },
+  detailItemCard: { padding: Spacing.lg, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, marginBottom: Spacing.md, backgroundColor: colors.bg.card },
+  detailHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.sm },
+  codePill: { ...Typography.caption, backgroundColor: 'rgba(0,0,0,0.06)', paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.xs, fontWeight: '600' },
   itemTitle: { ...Typography.h3, fontWeight: '600' },
   itemDetailText: { ...Typography.bodySm },
-  miniActionBtn: { paddingHorizontal: Spacing.snug, paddingVertical: Spacing.tight, borderRadius: Radius.sm, flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
+  miniActionBtn: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.sm, flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
   smallAddBtnText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
-  field: { marginBottom: Spacing.compact },
+  field: { marginBottom: Spacing.md },
   fieldLabel: { ...Typography.bodySm, fontWeight: '600', marginBottom: Spacing.xs },
-  input: { ...Typography.body, borderWidth: 1, borderRadius: Radius.sm, paddingHorizontal: Spacing.compact, paddingVertical: Spacing.sm },
-  chip: { paddingHorizontal: Spacing.compact, paddingVertical: Spacing.tight, borderRadius: Radius.lg, backgroundColor: 'rgba(0,0,0,0.06)' },
+  input: { ...Typography.body, borderWidth: 1, borderRadius: Radius.sm, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm },
+  chip: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.lg, backgroundColor: 'rgba(0,0,0,0.06)' },
   chipText: { ...Typography.caption, color: colors.text.secondary },
   headerActions: { flexDirection: 'row', justifyContent: 'flex-end' },
   onPrimaryStrong: { color: colors.onPrimary, fontWeight: '600' },
   inlineRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   strongPrimary: { fontWeight: '600', color: colors.text.primary },
   primaryStrong: { fontWeight: '600', color: colors.primary },
-  actionRow: { flexDirection: 'row', gap: Spacing.snug, marginTop: Spacing.snug },
+  actionRow: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.md },
   onPrimaryBodyStrong: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
   successCaption: { ...Typography.caption, color: colors.success, marginTop: Spacing.sm },
   screen: { flex: 1, backgroundColor: colors.bg.primary },
   flexFill: { flex: 1 },
-  errorBlock: { gap: Spacing.sm, marginBottom: Spacing.md },
+  errorBlock: { gap: Spacing.sm, marginBottom: Spacing.lg },
   dangerText: { color: colors.danger },
   alignStart: { alignSelf: 'flex-start' },
-  mutedNote: { marginTop: Spacing.snug, color: colors.text.secondary },
-  inlineRowCompact: { flexDirection: 'row', alignItems: 'center', gap: Spacing.compact },
-  footerActions: { flexDirection: 'row', gap: Spacing.compact, marginTop: Spacing.tight, marginBottom: Spacing.comfortable },
-  iconSpacing: { marginRight: Spacing.tight },
+  mutedNote: { marginTop: Spacing.md, color: colors.text.secondary },
+  inlineRowCompact: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
+  footerActions: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.sm, marginBottom: Spacing.xl },
+  iconSpacing: { marginRight: Spacing.sm },
   strongPrimaryInline: { color: colors.text.primary, fontWeight: '600' },
   fixedBox: { flexGrow: 0, flexShrink: 0 },
   secondaryCaption: { ...Typography.caption, color: colors.text.secondary }

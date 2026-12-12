@@ -378,7 +378,7 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
       title={invoiceToEdit ? 'Edit Sale Quotation' : 'New Sale Quotation'}
       size="full"
       keyboardAvoiding
-      bodyStyle={{ padding: Spacing.lg }}
+      bodyStyle={{ padding: Spacing.xxl }}
       footer={[
         { label: 'Cancel', variant: 'secondary', onPress: onClose, disabled: saving },
         { label: 'Save quotation', primary: true, onPress: handleSave, loading: saving, disabled: saving },
@@ -443,7 +443,7 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
                 onPress={() => setShowWarehouseDropdown(!showWarehouseDropdown)}
               >
                 <Ionicons name="business-outline" size={16} color={colors.text.muted} />
-                <Text style={[styles.formInputText, { paddingVertical: Spacing.compact, lineHeight: 20 }]}>
+                <Text style={[styles.formInputText, { paddingVertical: Spacing.md, lineHeight: 20 }]}>
                   {warehouses.find(w => w._id === warehouseId)?.name || 'Select Source Warehouse...'}
                 </Text>
                 <Ionicons name={showWarehouseDropdown ? "chevron-up" : "chevron-down"} size={16} color={colors.text.muted} />
@@ -742,7 +742,7 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
                   </View>
 
                   {items.length > 1 && (
-                    <TouchableOpacity style={[styles.itemRemoveBtn, { marginTop: Spacing.airy }]} onPress={() => removeItemRow(idx)}>
+                    <TouchableOpacity style={[styles.itemRemoveBtn, { marginTop: Spacing.lg }]} onPress={() => removeItemRow(idx)}>
                       <Ionicons name="trash-outline" size={16} color={colors.danger} />
                     </TouchableOpacity>
                   )}
@@ -774,7 +774,7 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
           })}
 
           {mode === 'pakka' ? (
-            <View style={[styles.grandTotalContainer, { flexDirection: 'column', alignItems: 'stretch', gap: Spacing.tight }]}>
+            <View style={[styles.grandTotalContainer, { flexDirection: 'column', alignItems: 'stretch', gap: Spacing.sm }]}>
               <View style={styles.previewRow}>
                 <Text style={styles.previewLabel}>Total Base Value:</Text>
                 <Text style={styles.previewValue}>₹{formatNumber(totalBase, { minDecimals: 2, maxDecimals: 2 })}</Text>

@@ -49,7 +49,7 @@ export default function RawMaterialsReportTab({
             <View>
               {/* Header card */}
               <View style={styles.sectionCard}>
-                <View style={[styles.sectionCardHeader, { flexWrap: 'wrap', gap: Spacing.compact }]}>
+                <View style={[styles.sectionCardHeader, { flexWrap: 'wrap', gap: Spacing.md }]}>
                   <View style={styles.rowCenterGapCompactFillMinWidth260}>
                     <View style={styles.iconBadge}>
                       <Ionicons name="leaf" size={20} color={colors.success} />
@@ -102,7 +102,7 @@ export default function RawMaterialsReportTab({
 
               {/* Expiry Alerts */}
               {expiryAlerts.length > 0 && (
-                <View style={[styles.sectionCard, { marginTop: Spacing.md, borderColor: colors.danger, borderWidth: 1.5 }]}>
+                <View style={[styles.sectionCard, { marginTop: Spacing.lg, borderColor: colors.danger, borderWidth: 1.5 }]}>
                   <View style={styles.sectionCardHeader}>
                     <View style={styles.iconBadge}>
                       <Ionicons name="warning" size={20} color={colors.danger} />
@@ -155,7 +155,7 @@ export default function RawMaterialsReportTab({
               )}
 
               {/* View toggle + Search */}
-              <View style={[styles.sectionCard, { marginTop: Spacing.md }]}>
+              <View style={[styles.sectionCard, { marginTop: Spacing.lg }]}>
                 <View style={styles.rowBetweenCenterMarginBottomAiryFlexWrapWrapGapSnug}>
                   {/* Toggle */}
                   <View style={styles.toggleGroup}>

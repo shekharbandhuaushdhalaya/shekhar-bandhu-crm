@@ -129,7 +129,7 @@ export default function AddStockModal({ visible, initialProductId, onClose, onSa
         title="Add Stock (IN)"
         size="lg"
         keyboardAvoiding
-          bodyStyle={{ padding: Spacing.lg }}
+          bodyStyle={{ padding: Spacing.xxl }}
         footer={[
           { label: 'Cancel', variant: 'secondary', onPress: onClose, disabled: loading },
           { label: 'Add stock', primary: true, onPress: handleSave, loading, disabled: loading },

@@ -39,7 +39,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     minHeight: 44,
     minWidth: 44,
     justifyContent: 'center',
-    paddingHorizontal: Spacing.compact,
+    paddingHorizontal: Spacing.md,
     borderRadius: Radius.md,
     borderWidth: 1,
   },

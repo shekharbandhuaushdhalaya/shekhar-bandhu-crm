@@ -168,7 +168,7 @@ const createSidebarStyles = (colors: typeof LightColors) =>
     navGroupRow: { flexDirection: 'row', alignItems: 'center', marginHorizontal: Spacing.xs },
     scrollFlex: { flex: 1 },
     userTextBlock: { flex: 1, minWidth: 0 },
-    statusRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.snug, width: '100%' },
+    statusRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, width: '100%' },
     scrollContent: {
       paddingTop: 10,
       paddingBottom: Spacing.sm,
@@ -224,7 +224,7 @@ const createSidebarStyles = (colors: typeof LightColors) =>
       borderTopWidth: 1,
       borderTopColor: colors.border,
       paddingVertical: 12,
-      paddingHorizontal: Spacing.md,
+      paddingHorizontal: Spacing.lg,
     },
     footerIconBtn: {
       flex: 1,

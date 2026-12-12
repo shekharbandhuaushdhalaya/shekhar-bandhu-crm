@@ -86,7 +86,7 @@ export default function ReportsScreen() {
         {activeTab === 'accounting' && (
           <View>
             <View style={styles.sectionCard}>
-              <View style={[styles.sectionCardHeader, { flexWrap: 'wrap', gap: Spacing.compact }]}>
+              <View style={[styles.sectionCardHeader, { flexWrap: 'wrap', gap: Spacing.md }]}>
                 <View style={styles.sectionHeaderMain}>
                   <View style={styles.iconBadge}>
                     <Ionicons name="document-text" size={20} color={colors.primary} />
@@ -208,7 +208,7 @@ export default function ReportsScreen() {
                 const total = filtered.reduce((s, i) => s + (i.amount || 0), 0);
                 const totalTax = filtered.reduce((s, i) => s + (i.cgst || 0) + (i.sgst || 0) + (i.igst || 0), 0);
                 return (
-                  <View style={[styles.previewGrid, { marginTop: Spacing.comfortable }]}>
+                  <View style={[styles.previewGrid, { marginTop: Spacing.xl }]}>
                     <View style={styles.previewCell}>
                       <Text style={styles.previewCellLabel}>Invoices Found</Text>
                       <Text style={[styles.previewCellValue, { color: colors.primary }]}>{filtered.length}</Text>
@@ -236,7 +236,7 @@ export default function ReportsScreen() {
         {activeTab === 'gst' && (
           <View>
             <View style={styles.sectionCard}>
-              <View style={[styles.sectionCardHeader, { flexWrap: 'wrap', gap: Spacing.compact }]}>
+              <View style={[styles.sectionCardHeader, { flexWrap: 'wrap', gap: Spacing.md }]}>
                 <View style={styles.sectionHeaderMain}>
                   <View style={styles.iconBadge}>
                     <Ionicons name="calculator" size={20} color={colors.success} />
@@ -286,7 +286,7 @@ export default function ReportsScreen() {
             </View>
 
             {/* Embedded Official GSTR-1 & GSTR-3B Return Generator */}
-            <View style={[styles.sectionCard, { marginTop: Spacing.md }]}>
+            <View style={[styles.sectionCard, { marginTop: Spacing.lg }]}>
               <View style={styles.sectionCardHeader}>
                 <View style={styles.iconBadge}>
                   <Ionicons name="document-attach" size={20} color={colors.primary} />
@@ -307,7 +307,7 @@ export default function ReportsScreen() {
         {activeTab === 'aging' && (
           <View>
             <View style={styles.sectionCard}>
-              <View style={[styles.sectionCardHeader, { flexWrap: 'wrap', gap: Spacing.compact }]}>
+              <View style={[styles.sectionCardHeader, { flexWrap: 'wrap', gap: Spacing.md }]}>
                 <View style={styles.sectionHeaderMain}>
                   <View style={styles.iconBadge}>
                     <Ionicons name="time" size={20} color={colors.warning} />
@@ -349,7 +349,7 @@ export default function ReportsScreen() {
             </View>
 
             {/* Overdue Invoice Detail */}
-            <View style={[styles.sectionCard, { marginTop: Spacing.md }]}>
+            <View style={[styles.sectionCard, { marginTop: Spacing.lg }]}>
               <Text style={styles.sectionCardTitle}>Overdue Invoice Breakdown</Text>
               <View style={styles.divider} />
               {saleInvs.filter(inv => {
@@ -400,7 +400,7 @@ export default function ReportsScreen() {
           <View>
             {/* Asset Valuation */}
             <View style={styles.sectionCard}>
-              <View style={[styles.sectionCardHeader, { flexWrap: 'wrap', gap: Spacing.compact }]}>
+              <View style={[styles.sectionCardHeader, { flexWrap: 'wrap', gap: Spacing.md }]}>
                 <View style={styles.sectionHeaderMain}>
                   <View style={styles.iconBadge}>
                     <Ionicons name="analytics" size={20} color={colors.purple || colors.primary} />
@@ -449,7 +449,7 @@ export default function ReportsScreen() {
             </View>
 
             {/* Yield Performance */}
-            <View style={[styles.sectionCard, { marginTop: Spacing.md }]}>
+            <View style={[styles.sectionCard, { marginTop: Spacing.lg }]}>
               <View style={styles.sectionCardHeader}>
                 <View style={styles.iconBadge}>
                   <Ionicons name="bar-chart" size={20} color={colors.success} />
@@ -492,7 +492,7 @@ export default function ReportsScreen() {
             </View>
 
             {/* Production Timeline Summary */}
-            <View style={[styles.sectionCard, { marginTop: Spacing.md }]}>
+            <View style={[styles.sectionCard, { marginTop: Spacing.lg }]}>
               <View style={styles.sectionCardHeader}>
                 <View style={styles.iconBadge}>
                   <Ionicons name="calendar" size={20} color={colors.info || colors.primary} />

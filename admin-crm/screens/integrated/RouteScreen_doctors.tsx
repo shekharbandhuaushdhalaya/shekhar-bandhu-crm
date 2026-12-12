@@ -134,7 +134,7 @@ export default function DoctorsScreen() {
                 )
               ) : (
             <ScrollView
-              contentContainerStyle={{ padding: Spacing.md, gap: Spacing.md }}
+              contentContainerStyle={{ padding: Spacing.lg, gap: Spacing.lg }}
               refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
               scrollEventThrottle={300}
               onScroll={({ nativeEvent }) => {
@@ -244,7 +244,7 @@ export default function DoctorsScreen() {
 
       {/* ── 2. CLASSIFICATION MATRIX TAB ──────────────────────────────────── */}
       {activeTab === 'matrix' && (
-        <ScrollView contentContainerStyle={{ padding: Spacing.md, gap: Spacing.md }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
+        <ScrollView contentContainerStyle={{ padding: Spacing.lg, gap: Spacing.lg }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
           <View style={styles.sectionCard}>
             <Text style={styles.sectionTitle}>Doctor Classification & Monthly Call Compliance</Text>
             <Text style={styles.sectionSub}>Required visits by tier: Category A = 4 calls/mo, B = 2 calls/mo, C = 1 call/mo</Text>
@@ -277,7 +277,7 @@ export default function DoctorsScreen() {
 
       {/* ── 3. EVENTS & REMINDERS TAB ─────────────────────────────────────── */}
       {activeTab === 'events' && (
-        <ScrollView contentContainerStyle={{ padding: Spacing.md, gap: Spacing.md }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
+        <ScrollView contentContainerStyle={{ padding: Spacing.lg, gap: Spacing.lg }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
           <View style={styles.sectionCard}>
             <Text style={styles.sectionTitle}>Upcoming Birthdays & Anniversaries</Text>
             {tabErrors.events ? <WorkspaceError message={tabErrors.events} onRetry={loadEvents} /> : null}
@@ -304,7 +304,7 @@ export default function DoctorsScreen() {
       )}
 
       {activeTab === 'approvals' && (
-        <ScrollView contentContainerStyle={{ padding: Spacing.md, gap: Spacing.md }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
+        <ScrollView contentContainerStyle={{ padding: Spacing.lg, gap: Spacing.lg }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
           <View style={styles.sectionCard}>
             <Text style={styles.sectionTitle}>Doctor Onboarding Approval Queue</Text>
             <Text style={styles.sectionSub}>Review only the requests assigned to your current hierarchy level. Approval advances to the next configured superior.</Text>
@@ -348,7 +348,7 @@ export default function DoctorsScreen() {
       )}
 
       {activeTab === 'my-requests' && (
-        <ScrollView contentContainerStyle={{ padding: Spacing.md, gap: Spacing.md }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
+        <ScrollView contentContainerStyle={{ padding: Spacing.lg, gap: Spacing.lg }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
           <View style={styles.sectionCard}>
             <Text style={styles.sectionTitle}>My Doctor Nominations</Text>
             {tabErrors['my-requests'] ? <WorkspaceError message={tabErrors['my-requests']} onRetry={loadMyDoctorRequests} /> : null}
@@ -487,7 +487,7 @@ export default function DoctorsScreen() {
                 {isOrgAdmin && (
                 <View style={[styles.formGroup, { flex: 1 }]}>
                   <Text style={styles.label}>Assigned MR</Text>
-                  <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.fixedBox} contentContainerStyle={{ gap: Spacing.tight, marginTop: Spacing.xs }}>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.fixedBox} contentContainerStyle={{ gap: Spacing.sm, marginTop: Spacing.xs }}>
                     <TouchableOpacity
                       style={[styles.mrChip, !doctorForm.assignedMrId && styles.mrChipActive]}
                       onPress={() => setDoctorForm({ ...doctorForm, assignedMrId: '' })}

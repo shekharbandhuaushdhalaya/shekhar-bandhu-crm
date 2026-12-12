@@ -68,7 +68,7 @@ export default function BOMModal({
       visible={visible}
       onClose={onClose}
       title={editingBomId ? 'Edit Recipe / BOM' : 'Configure Recipe / BOM'}
-      bodyStyle={{ paddingHorizontal: Spacing.comfortable, paddingTop: Spacing.md, paddingBottom: Spacing.comfortable }}
+      bodyStyle={{ paddingHorizontal: Spacing.xl, paddingTop: Spacing.lg, paddingBottom: Spacing.xl }}
       footer={[
         { label: 'Cancel', onPress: onClose },
         { label: editingBomId ? 'Save Changes' : 'Save Recipe', onPress: onSave, primary: true },
@@ -200,7 +200,7 @@ export default function BOMModal({
             <WorkspaceButton label="Add Process Stage" icon="add" onPress={onAddStage} variant="secondary" />
 
             {/* ── STEP 2: Ingredients mapped to stages ── */}
-            <Text style={[styles.formIngredientsTitle, { marginTop: Spacing.md }]}> Step 2: Formulation Ingredients *</Text>
+            <Text style={[styles.formIngredientsTitle, { marginTop: Spacing.lg }]}> Step 2: Formulation Ingredients *</Text>
             <Text style={styles.tableHint}>
               Enter each ingredient and the quantity per 100 output units. Then select which process stage it is added in. Unassigned ingredients are deducted at batch start.
             </Text>
@@ -297,7 +297,7 @@ export default function BOMModal({
               <Text style={styles.inputLabel}>Mark as Active Recipe</Text>
               <TouchableOpacity
                 onPress={() => setBomIsActive(!bomIsActive)}
-                style={{ minHeight: 44, justifyContent: 'center', flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, paddingVertical: Spacing.tight, paddingHorizontal: Spacing.compact, borderRadius: Radius.sm, borderWidth: 1, backgroundColor: bomIsActive ? colors.success : colors.bg.secondary, borderColor: bomIsActive ? colors.success : colors.border }}
+                style={{ minHeight: 44, justifyContent: 'center', flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.sm, paddingHorizontal: Spacing.md, borderRadius: Radius.sm, borderWidth: 1, backgroundColor: bomIsActive ? colors.success : colors.bg.secondary, borderColor: bomIsActive ? colors.success : colors.border }}
               >
                 <Ionicons name={bomIsActive ? 'checkmark-circle' : 'ellipse-outline'} size={16} color={bomIsActive ? colors.onPrimary : colors.text.muted} />
                 <Text style={{ ...Typography.bodySm, fontWeight: '600', color: bomIsActive ? colors.onPrimary : colors.text.secondary }}>{bomIsActive ? 'Active' : 'Inactive'}</Text>
@@ -308,7 +308,7 @@ export default function BOMModal({
               <Text style={styles.inputLabel}>Set as Default Recipe</Text>
               <TouchableOpacity
                 onPress={() => setBomIsDefault(!bomIsDefault)}
-                style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, paddingVertical: Spacing.tight, paddingHorizontal: Spacing.compact, borderRadius: Radius.sm, borderWidth: 1, backgroundColor: bomIsDefault ? colors.primary : colors.bg.secondary, borderColor: bomIsDefault ? colors.primary : colors.border }}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.sm, paddingHorizontal: Spacing.md, borderRadius: Radius.sm, borderWidth: 1, backgroundColor: bomIsDefault ? colors.primary : colors.bg.secondary, borderColor: bomIsDefault ? colors.primary : colors.border }}
               >
                 <Ionicons name={bomIsDefault ? 'star' : 'star-outline'} size={16} color={bomIsDefault ? colors.onPrimary : colors.text.muted} />
                 <Text style={{ ...Typography.bodySm, fontWeight: '600', color: bomIsDefault ? colors.onPrimary : colors.text.secondary }}>{bomIsDefault ? 'Default' : 'Not Default'}</Text>

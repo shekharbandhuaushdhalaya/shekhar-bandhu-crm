@@ -186,7 +186,7 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
       >
         <View style={styles.formBody}>
           {/* Mandatory GPS Location Capture Section */}
-          <View style={{ backgroundColor: (visitForm.latitude && visitForm.longitude) ? colors.success + '10' : colors.primary + '10', padding: Spacing.compact, borderRadius: Radius.md, borderWidth: 1, borderColor: (visitForm.latitude && visitForm.longitude) ? colors.success + '30' : colors.primary + '30', marginBottom: Spacing.md }}>
+          <View style={{ backgroundColor: (visitForm.latitude && visitForm.longitude) ? colors.success + '10' : colors.primary + '10', padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: (visitForm.latitude && visitForm.longitude) ? colors.success + '30' : colors.primary + '30', marginBottom: Spacing.lg }}>
             <Text style={{ ...Typography.caption, color: (visitForm.latitude && visitForm.longitude) ? colors.success : colors.primary, marginBottom: Spacing.xs }}>
               CLINIC GPS LOCATION *
             </Text>
@@ -202,7 +202,7 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
                 flexDirection: 'row',
                 alignItems: 'center',
                 justifyContent: 'center',
-                gap: Spacing.tight
+                gap: Spacing.sm
               }}
               onPress={handleLogVisitLocation}
               activeOpacity={0.8}
@@ -277,7 +277,7 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
           </View>
 
           {/* Free Samples Distribution Dropdown Selector */}
-          <View style={[styles.formField, { backgroundColor: colors.bg.secondary, padding: Spacing.compact, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border }]}>
+          <View style={[styles.formField, { backgroundColor: colors.bg.secondary, padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border }]}>
             <Text style={styles.samplesLabel}>
               Add free samples (creates sample challan & deducts inventory)
             </Text>
@@ -346,7 +346,7 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
             )}
           </View>
 
-          <View style={[styles.formField, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.bg.secondary, padding: Spacing.snug, borderRadius: Radius.md }]}>
+          <View style={[styles.formField, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.bg.secondary, padding: Spacing.md, borderRadius: Radius.md }]}>
             <Text style={styles.bodyStrongText}>Was an order booked during this call?</Text>
             <TouchableOpacity style={[styles.chipPill, visitForm.orderTaken && { backgroundColor: colors.success }]} onPress={() => setVisitForm({ ...visitForm, orderTaken: !visitForm.orderTaken })}>
               <Text style={{ ...Typography.bodySm, fontWeight: '600', color: visitForm.orderTaken ? colors.onPrimary : colors.text.primary }}>

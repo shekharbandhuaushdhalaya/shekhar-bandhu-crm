@@ -211,7 +211,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
       title="Batch Manufacturing Record (BMR)"
       subtitle="Internal batch record preview — not a statutory form or certificate"
       size="lg"
-      bodyStyle={{ padding: Spacing.md, gap: Spacing.md }}
+      bodyStyle={{ padding: Spacing.lg, gap: Spacing.lg }}
       footer={[
         { label: 'Close', variant: 'secondary', onPress: onClose },
         ...(bmrReport ? [{ label: 'Print internal BMR record', primary: true, onPress: handlePrintPdf }] : []),

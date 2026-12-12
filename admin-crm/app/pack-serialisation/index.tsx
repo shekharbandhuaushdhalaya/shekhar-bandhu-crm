@@ -110,12 +110,12 @@ export default function PackSerialisationScreen() {
     }
   };
 
-  const card: any = { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.airy, marginBottom: Spacing.compact, backgroundColor: colors.bg.card };
+  const card: any = { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.lg, marginBottom: Spacing.md, backgroundColor: colors.bg.card };
 
   if (!batchId) return <View style={styles.screenCentered}><Text style={styles.primaryText}>A batch ID is required.</Text></View>;
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={{ padding: Spacing.md, maxWidth: 1100, width: '100%', alignSelf: 'center' }}>
+    <ScrollView style={styles.screen} contentContainerStyle={{ padding: Spacing.lg, maxWidth: 1100, width: '100%', alignSelf: 'center' }}>
       <View style={styles.header}>
         <View style={styles.flexFill}>
           <Text style={styles.title}>Retail Pack QR Serialisation</Text>

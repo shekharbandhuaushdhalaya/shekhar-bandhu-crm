@@ -119,7 +119,7 @@ export default function FinishedProductQcModal({ visible, batch, onClose, onComp
       title="Finished-product QC & market release"
       subtitle={`Batch ${batch?.batchNo || '—'} · ${batch?.productId?.name || 'Product'}`}
       size="lg"
-      bodyStyle={{ padding: Spacing.lg, gap: Spacing.sm }}
+      bodyStyle={{ padding: Spacing.xxl, gap: Spacing.sm }}
       footer={[
         { label: 'Close', variant: 'secondary', onPress: onClose },
         mode === 'tests'
@@ -195,13 +195,13 @@ const createStyles = (colors: any) => StyleSheet.create({
   error: { ...Typography.bodySm, color: colors.danger },
   fieldLabel: { ...Typography.caption, color: colors.text.secondary, fontWeight: '600' },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flexWrap: 'wrap' },
-  choice: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.compact, paddingVertical: Spacing.sm },
+  choice: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm },
   choiceSelected: { borderColor: colors.primary, backgroundColor: colors.primary + '18' },
   passSelected: { borderColor: colors.success, backgroundColor: colors.success + '18' },
   failSelected: { borderColor: colors.danger, backgroundColor: colors.danger + '18' },
   choiceText: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
-  testCard: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.md, gap: Spacing.sm },
+  testCard: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.lg, gap: Spacing.sm },
   testTitle: { ...Typography.body, color: colors.text.primary, fontWeight: '600', flex: 1 },
-  input: { minHeight: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.compact, paddingVertical: Spacing.snug, color: colors.text.primary, backgroundColor: colors.bg.secondary, ...Typography.body },
+  input: { minHeight: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, paddingVertical: Spacing.md, color: colors.text.primary, backgroundColor: colors.bg.secondary, ...Typography.body },
   historyText: { ...Typography.caption, color: colors.text.primary, paddingVertical: Spacing.xs },
 });

@@ -308,8 +308,8 @@ export default function SaleInvoicesScreen() {
               alignItems: 'center',
               gap: Spacing.xs,
               backgroundColor: SOCIAL_PLATFORMS.whatsapp.color,
-              paddingHorizontal: Spacing.snug,
-              paddingVertical: Spacing.tight,
+              paddingHorizontal: Spacing.md,
+              paddingVertical: Spacing.sm,
               borderRadius: Radius.xs
             }}
             onPress={(e) => { e.stopPropagation?.(); shareInvoiceOnWhatsApp(item, customers, message => showToast(message, 'error')); }}

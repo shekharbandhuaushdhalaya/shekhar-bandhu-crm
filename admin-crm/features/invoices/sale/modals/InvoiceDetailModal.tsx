@@ -127,7 +127,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
       title="Sale Invoice"
       subtitle={invoice.invoiceNo}
       size="full"
-      bodyStyle={{ padding: Spacing.lg }}
+      bodyStyle={{ padding: Spacing.xxl }}
     >
       <View style={styles.profileHeader}>
         <View style={styles.profileAvatar}>
@@ -390,7 +390,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
             </View>
           </View>
         ) : (
-          <View style={[styles.itemRowDetail, { borderTopWidth: 2, borderTopColor: colors.border, paddingVertical: Spacing.airy, marginTop: Spacing.xs }]}>
+          <View style={[styles.itemRowDetail, { borderTopWidth: 2, borderTopColor: colors.border, paddingVertical: Spacing.lg, marginTop: Spacing.xs }]}>
             <Text style={[styles.itemNameText, { ...Typography.body, fontWeight: '600' }]}>Grand Total</Text>
             <Text style={[styles.itemQtyText, { ...Typography.h3, color: colors.success }]}>
               ₹{formatNumber((invoice.amount || invoice.baseAmount || (invoice.items || []).reduce((acc, it) => acc + (it.qty * (it.rate || 0) * (it.packing || 1)), 0)), { minDecimals: 2, maxDecimals: 2 })}

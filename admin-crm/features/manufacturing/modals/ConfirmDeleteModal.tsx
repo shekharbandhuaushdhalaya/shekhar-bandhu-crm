@@ -161,46 +161,46 @@ export default function ConfirmDeleteModal({
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   infoCard: {
-    padding: Spacing.compact,
+    padding: Spacing.md,
     borderRadius: Radius.sm,
     borderWidth: 1,
-    marginBottom: Spacing.compact
+    marginBottom: Spacing.md
   },
   errorBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.tight,
-    padding: Spacing.snug,
+    gap: Spacing.sm,
+    padding: Spacing.md,
     borderRadius: Radius.sm,
     borderWidth: 1,
-    marginBottom: Spacing.compact
+    marginBottom: Spacing.md
   },
   alertCard: {
-    padding: Spacing.compact,
+    padding: Spacing.md,
     borderRadius: Radius.sm,
     borderWidth: 1
   },
 
-  footer: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', alignItems: 'center', gap: Spacing.snug },
-  btnCancel: { minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.sm, borderWidth: 1 },
-  btnDelete: { minHeight: 44, justifyContent: 'center', flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.xs },
+  footer: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', alignItems: 'center', gap: Spacing.md },
+  btnCancel: { minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderRadius: Radius.sm, borderWidth: 1 },
+  btnDelete: { minHeight: 44, justifyContent: 'center', flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderRadius: Radius.xs },
   strongPrimary: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   iconSpacing: { marginRight: Spacing.xs },
   onPrimaryStrong: { ...Typography.bodySm, fontWeight: '600', color: colors.onPrimary },
-  bodyPadding: { padding: Spacing.md },
+  bodyPadding: { padding: Spacing.lg },
   titleStrong: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
-  italicHint: { ...Typography.caption, fontStyle: 'italic', color: colors.text.secondary, marginTop: Spacing.xxs },
-  inlineRowSpaced: { flexDirection: 'row', alignItems: 'center', gap: Spacing.compact, marginTop: Spacing.sm },
+  italicHint: { ...Typography.caption, fontStyle: 'italic', color: colors.text.secondary, marginTop: Spacing.xs },
+  inlineRowSpaced: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, marginTop: Spacing.sm },
   secondaryCaption: { ...Typography.caption, color: colors.text.secondary },
   primaryText: { color: colors.text.primary },
   dangerStrongFill: { ...Typography.bodySm, fontWeight: '600', color: colors.danger, flex: 1 },
   warnRow: { flexDirection: 'row', gap: Spacing.sm, alignItems: 'flex-start' },
-  topSpacing: { marginTop: Spacing.xxs },
+  topSpacing: { marginTop: Spacing.xs },
   flexFill: { flex: 1 },
   dangerStrong: { ...Typography.bodySm, fontWeight: '600', color: colors.danger },
   bodySpaced: { ...Typography.caption, color: colors.text.primary, marginTop: Spacing.xs },
   dangerStrongInline: { fontWeight: '600', color: colors.danger },
-  italicFootnote: { ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.tight, fontStyle: 'italic' },
+  italicFootnote: { ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.sm, fontStyle: 'italic' },
   warningStrong: { ...Typography.bodySm, fontWeight: '600', color: colors.warning },
   strongInline: { fontWeight: '600' }
 });

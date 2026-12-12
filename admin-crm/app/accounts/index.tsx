@@ -186,7 +186,7 @@ export default function AccountsHome() {
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
-  content: { padding: Spacing.lg, gap: Spacing.md, paddingBottom: Spacing.xl },
+  content: { padding: Spacing.xxl, gap: Spacing.lg, paddingBottom: Spacing.xxxl },
   metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.sm, minHeight: TOUCH_TARGET },
   rowIcon: {
@@ -202,6 +202,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   rowMeta: { ...Typography.caption, color: colors.text.secondary },
   rowValue: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, fontVariant: ['tabular-nums'] },
   link: { ...Typography.caption, fontWeight: '600', color: colors.primary },
-  action: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.md, minHeight: TOUCH_TARGET },
+  action: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.lg, minHeight: TOUCH_TARGET },
   actionDot: { width: 8, height: 8, borderRadius: Radius.xs },
 });
