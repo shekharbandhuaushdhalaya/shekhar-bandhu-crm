@@ -63,7 +63,7 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
               <Text style={[styles.label, { marginBottom: Spacing.snug, textTransform: 'none' }]}>
                 Select the active firm context for processing invoices, orders, inventory, and reports:
               </Text>
-              <View style={{ gap: Spacing.snug }}>
+              <View style={styles.gapSnug}>
                 {firmsList.map((f) => {
                   const isSelected = String(f._id) === String(user?.firmId) || (!user?.firmId && f.isDefault);
                   const isLoadingThis = switchingFirmId === String(f._id);
@@ -83,24 +83,24 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
                       onPress={() => handleSelectFirm(String(f._id))}
                       activeOpacity={0.75}
                     >
-                      <View style={{ marginRight: Spacing.compact }}>
+                      <View style={styles.marginRightCompact}>
                         <Ionicons
                           name={isSelected ? 'checkmark-circle' : 'business-outline'}
                           size={22}
                           color={isSelected ? colors.primary : colors.text.muted}
                         />
                       </View>
-                      <View style={{ flex: 1 }}>
-                        <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary }}>{f.name}</Text>
-                        <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xxs }}>
+                      <View style={styles.fill}>
+                        <Text style={styles.bodyFontWeight600ColorPrimary}>{f.name}</Text>
+                        <Text style={styles.captionColorMutedMarginTopXxs}>
                           {f.role || 'Member Entity'} {f.firmGstin ? `• GSTIN: ${f.firmGstin}` : ''}
                         </Text>
                       </View>
                       {isLoadingThis ? (
                         <ActivityIndicator size="small" color={colors.primary} />
                       ) : isSelected ? (
-                        <View style={{ paddingHorizontal: Spacing.snug, paddingVertical: Spacing.xs, borderRadius: Radius.md, backgroundColor: colors.primary }}>
-                          <Text style={{ ...Typography.eyebrow, color: colors.onPrimary }}>Active</Text>
+                        <View style={styles.paddingHorizontalSnugPaddingVerticalXsBorderRadiusMdBackgroundColorPrimary}>
+                          <Text style={styles.eyebrowColorOnPrimary}>Active</Text>
                         </View>
                       ) : null}
                     </TouchableOpacity>
@@ -119,7 +119,7 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
               <Text style={styles.cardTitle}>Personal Details & Account Security</Text>
             </View>
             <View style={[styles.cardContent, { justifyContent: 'space-between', flex: 1 }]}>
-              <View style={{ gap: Spacing.compact }}>
+              <View style={styles.gapCompact}>
                 <View>
                   <FormField label="Full Name">
                     <TextInput
@@ -133,7 +133,7 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
                 <View>
                   <FormField label="Email Address (Account Login - Read Only)">
                     <TextInput
-                      style={{ opacity: 0.7, backgroundColor: colors.bg.primary }}                    value={email}
+                      style={styles.opacity7BackgroundColorPrimary}                    value={email}
                       editable={false}
                       placeholder="Enter email address"
                       placeholderTextColor={colors.text.muted}
@@ -169,10 +169,10 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
               <Text style={styles.cardTitle}>Change Account Password</Text>
             </View>
             <View style={[styles.cardContent, { justifyContent: 'space-between', flex: 1 }]}>
-              <View style={{ gap: Spacing.compact }}>
+              <View style={styles.gapCompact}>
                 <View>
                   <Text style={styles.label}>Current Password</Text>
-                  <View style={{ position: 'relative', justifyContent: 'center' }}>
+                  <View style={styles.positionRelativeCenter}>
                     <TextInput
                       style={[styles.input, { paddingRight: Spacing.xl }]}
                       value={currentPassword}
@@ -182,7 +182,7 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
                       secureTextEntry={!showCurrentPassword}
                     />
                     <TouchableOpacity
-                      style={{ position: 'absolute', right: 12, top: 0, bottom: 12, justifyContent: 'center' }}
+                      style={styles.positionAbsoluteRight12Top0Bottom12Center}
                       onPress={() => setShowCurrentPassword(!showCurrentPassword)}
                     >
                       <Ionicons name={showCurrentPassword ? "eye-off-outline" : "eye-outline"} size={18} color={colors.text.muted} />
@@ -191,9 +191,9 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
                 </View>
 
                 <View style={{ flexDirection: isDesktop ? 'row' : 'column', gap: Spacing.compact }}>
-                  <View style={{ flex: 1 }}>
+                  <View style={styles.fill}>
                     <Text style={styles.label}>New Password</Text>
-                    <View style={{ position: 'relative', justifyContent: 'center' }}>
+                    <View style={styles.positionRelativeCenter}>
                       <TextInput
                         style={[styles.input, { paddingRight: Spacing.xl }]}
                         value={newPassword}
@@ -203,7 +203,7 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
                         secureTextEntry={!showNewPassword}
                       />
                       <TouchableOpacity
-                        style={{ position: 'absolute', right: 12, top: 0, bottom: 12, justifyContent: 'center' }}
+                        style={styles.positionAbsoluteRight12Top0Bottom12Center}
                         onPress={() => setShowNewPassword(!showNewPassword)}
                       >
                         <Ionicons name={showNewPassword ? "eye-off-outline" : "eye-outline"} size={18} color={colors.text.muted} />
@@ -211,8 +211,8 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
                     </View>
 
                     {newPassword.length > 0 && (
-                      <View style={{ marginTop: Spacing.tight, gap: Spacing.xs }}>
-                        <View style={{ height: 4, backgroundColor: colors.border, borderRadius: Radius.xs, overflow: 'hidden' }}>
+                      <View style={styles.marginTopTightGapXs}>
+                        <View style={styles.height4BackgroundColorBorderBorderRadiusXsOverflowHidden}>
                           <View style={{ width: `${passStrength.score}%`, height: '100%', backgroundColor: passStrength.color }} />
                         </View>
                         <Text style={{ ...Typography.eyebrow, color: passStrength.color }}>
@@ -222,9 +222,9 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
                     )}
                   </View>
 
-                  <View style={{ flex: 1 }}>
+                  <View style={styles.fill}>
                     <Text style={styles.label}>Confirm New Password</Text>
-                    <View style={{ position: 'relative', justifyContent: 'center' }}>
+                    <View style={styles.positionRelativeCenter}>
                       <TextInput
                         style={[styles.input, { paddingRight: Spacing.xl }]}
                         value={confirmPassword}
@@ -234,7 +234,7 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
                         secureTextEntry={!showConfirmPassword}
                       />
                       <TouchableOpacity
-                        style={{ position: 'absolute', right: 12, top: 0, bottom: 12, justifyContent: 'center' }}
+                        style={styles.positionAbsoluteRight12Top0Bottom12Center}
                         onPress={() => setShowConfirmPassword(!showConfirmPassword)}
                       >
                         <Ionicons name={showConfirmPassword ? "eye-off-outline" : "eye-outline"} size={18} color={colors.text.muted} />
@@ -242,7 +242,7 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
                     </View>
 
                     {confirmPassword.length > 0 && (
-                      <View style={{ marginTop: Spacing.tight, flexDirection: 'row', alignItems: 'center', gap: Spacing.xs }}>
+                      <View style={styles.marginTopTightRowCenterGapXs}>
                         <Ionicons
                           name={isMatching ? "checkmark-circle" : "close-circle"}
                           size={14}
@@ -283,11 +283,11 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
             <Text style={styles.cardTitle}>Two-Factor Authentication (2FA)</Text>
           </View>
           <View style={[styles.cardContent, { flexDirection: isDesktop ? 'row' : 'column', justifyContent: 'space-between', alignItems: isDesktop ? 'center' : 'flex-start', gap: Spacing.md }]}>
-            <View style={{ flex: 1 }}>
-              <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.xs }}>
+            <View style={styles.fill}>
+              <Text style={styles.bodySmFontWeight600ColorPrimaryMarginBottomXs}>
                 {user?.mfaEnabled ? '2FA is Currently Enabled' : '2FA is Not Enabled'}
               </Text>
-              <Text style={{ ...Typography.caption, color: colors.text.muted }}>
+              <Text style={styles.captionColorMuted}>
                 Add an extra layer of security to your account. When enabled, you will need to enter a time-based code from an authenticator app (like Google Authenticator) during login.
               </Text>
             </View>

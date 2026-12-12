@@ -111,7 +111,7 @@ and in which order to take it. Every number is reproducible from the repo.
 | Conformance deviations (non-baselined) | 0 | same |
 | Baselined `root-level-domain-screen` | 0 | same |
 | Baselined `off-scale-spacing` | 0 | same |
-| Inline style objects | 991 | `node scripts/ui-conformance.cjs` (`inline-style-object`) |
+| Inline style objects | 913 | `node scripts/ui-conformance.cjs` (`inline-style-object`) |
 | Hex literals outside the theme | 0 | `node scripts/ui-conformance.cjs` (`hard-coded-colour`) |
 | `any` occurrences | 934 | `grep -rc ": any" app features utils components` |
 | `ScrollView` screens / `FlatList` / `DataTable` | 68 / 4 / 17 | `grep -rl "<ScrollView"`, `<FlatList`, `DataTable` |
@@ -156,8 +156,9 @@ Also done: `app/ageing` (38 -> 2), `app/inventorydispatch` (36 -> 3),
 `app/campaigns` (43 -> 9), `MrVisitsTab` (42 -> 5), `ProductFormulationStep`
 (54 -> 5) and both `AddInvoiceModal`s (44 -> 3 sale, 42 -> 6 purchase), `BMRReportModal` (37 -> 12),
 `MrAttendanceTab` (35 -> 4), `app/payments` (34 -> 3), `MRPPlanTab` (34 -> 4),
-`LaunchBatchModal` (33 -> 4) and `ProductDetailModal` (31 -> 1) took the count
-from 1,598 to 991 across 92 files - below a thousand.
+`LaunchBatchModal` (33 -> 4), `ProductDetailModal` (31 -> 1),
+`ProfileFormsTab` (30 -> 6), `AddQuotationModal` (29 -> 2) and `app/doctors`
+(27 -> 0) took the count from 1,598 to 913 across 91 files.
 
 Two mechanical notes from it, both now scripted in
 `scripts/extract-inline-styles.py`:
@@ -175,8 +176,9 @@ Two mechanical notes from it, both now scripted in
   two spaces, so a sheet written with four re-used a name silently and
   `tsc` reported TS1117.
 
-Still open, heaviest first: `ProfileFormsTab` (30), `AddQuotationModal` (29),
-`app/doctors` (27), `app/pack-serialisation` (27), `BOMModal` (27).
+Still open, heaviest first: `app/pack-serialisation` (27), `BOMModal` (27),
+`app/compliance` (26), `app/credit-notes` (25), `ConfirmDeleteModal` (25).
+The file count fell to 91 when `app/doctors` reached zero.
 
 Acceptance: identical rendered output, conformance count strictly lower, file
 under 1,000 lines.
