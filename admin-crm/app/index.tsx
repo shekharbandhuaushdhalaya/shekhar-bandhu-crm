@@ -357,21 +357,21 @@ export default function DashboardScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
       ><WorkspaceTransition value={activeTab}>
         {activeTab === 'overview' ? (
-          <View style={{ gap: Spacing.comfortable, paddingBottom: Spacing.wide }}>
+          <View style={styles.gapComfortablePaddingBottomWide}>
             {!hasLoadedInitialData && !dashboardLoadError ? (
-              <View style={{ padding: Spacing.loose, alignItems: 'center', gap: Spacing.snug }}>
+              <View style={styles.paddingLooseCenterGapSnug}>
                 <ActivityIndicator size="small" color={colors.primary} />
-                <Text style={{ ...Typography.bodySm, color: colors.text.muted }}>Loading dashboard data...</Text>
+                <Text style={styles.bodySmColorMuted}>Loading dashboard data...</Text>
               </View>
             ) : null}
             {dashboardLoadError ? (
               <Panel title="Dashboard data unavailable" subtitle={dashboardLoadError}>
-                <WorkspaceButton label="Retry loading dashboard" variant="secondary" onPress={() => { void load(); }} style={{ alignSelf: 'flex-start' }} />
+                <WorkspaceButton label="Retry loading dashboard" variant="secondary" onPress={() => { void load(); }} style={styles.alignSelfFlexstart} />
               </Panel>
             ) : null}
             {workspaceSetupError ? (
               <Panel title="Some dashboard summaries are unavailable" subtitle={workspaceSetupError}>
-                <WorkspaceButton label="Retry summaries" variant="secondary" onPress={() => { void load(); }} style={{ alignSelf: 'flex-start' }} />
+                <WorkspaceButton label="Retry summaries" variant="secondary" onPress={() => { void load(); }} style={styles.alignSelfFlexstart} />
               </Panel>
             ) : null}
             {hasLoadedInitialData && hasLoadedWorkspaceSetupData && products.length === 0 && contacts.length === 0 && allSales.length === 0 && allChallans.length === 0 ? (
@@ -391,8 +391,8 @@ export default function DashboardScreen() {
               </Panel>
             ) : null}
             {canViewReports && canViewInvoices ? (
-              <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.sm }}>
-                <Text style={{ ...Typography.caption, color: colors.text.secondary, fontWeight: '600' }}>Financial period (sales & payments):</Text>
+              <View style={styles.rowCenterFlexWrapWrapGapSm}>
+                <Text style={styles.captionColorSecondaryFontWeight600}>Financial period (sales & payments):</Text>
                 {([
                   { id: 'thisMonth', label: 'This Month' },
                   { id: 'lastMonth', label: 'Last Month' },
@@ -411,7 +411,7 @@ export default function DashboardScreen() {
                 ))}
               </View>
             ) : null}
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md }}>
+            <View style={styles.rowFlexWrapWrapGapMd}>
               {canViewReports && canViewInvoices ? <MetricTile label="Sales revenue" value={formatMoneyAuto(financialSummary.revenue)} helper={`Finalized sales invoices · ${salesPeriodLabel}`} icon="trending-up-outline" tone="success" onPress={() => router.push('/invoices/sale')} /> : null}
               {canViewReports && canViewPayments ? <MetricTile label="Collections" value={paymentSummary ? formatMoneyAuto(paymentSummary.received) : '—'} helper={paymentSummaryError || `Active customer receipts · ${salesPeriodLabel}`} icon="wallet-outline" tone="success" onPress={() => router.push('/payments')} /> : null}
               {canViewReports && canViewPayments ? <MetricTile label="Vendor payments" value={paymentSummary ? formatMoneyAuto(paymentSummary.made) : '—'} helper={paymentSummaryError || `Active vendor payments · ${salesPeriodLabel}`} icon="cash-outline" tone="info" onPress={() => router.push('/payments')} /> : null}
@@ -461,12 +461,12 @@ export default function DashboardScreen() {
               ) : null}
               {(canViewProducts || canViewInventory) ? (
                 <View style={styles.feedWrapper}>
-                  <Panel title="Needs Attention" subtitle="Critical operational alerts requiring action." style={{ padding: 0 }}>
+                  <Panel title="Needs Attention" subtitle="Critical operational alerts requiring action." style={styles.padding0}>
                     {canViewProducts ? <LowStockAlerts products={lowStockProds} /> : null}
                     {canViewInventory ? (
                       <>
-                        <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.sm, paddingHorizontal: Spacing.md, paddingBottom: Spacing.sm }}>
-                          <Text style={{ ...Typography.caption, color: colors.text.secondary, fontWeight: '600' }}>Expiry window</Text>
+                        <View style={styles.toolbar}>
+                          <Text style={styles.captionColorSecondaryFontWeight600}>Expiry window</Text>
                           {([30, 60, 90] as const).map((days) => (
                             <TouchableOpacity
                               key={days}

@@ -4,7 +4,7 @@ import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { AppText as Text } from '../../../components/AppText';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
-import { Spacing, Radius, Typography } from '../../../constants/theme';
+import { Radius, Typography } from '../../../constants/theme';
 import { api, InventoryEntry } from '../../../utils/api';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { FormField } from '../../../components/FormField';
@@ -70,7 +70,7 @@ export default function EditInventoryCostModal({ visible, entry, onClose, onSave
         { label: 'Save cost basis', primary: true, onPress: handleSave, loading: saving, disabled: saving },
       ]}
     >
-      <View style={{ padding: Spacing.lg, gap: Spacing.sm }}>
+      <View style={styles.paddingLgGapSm}>
         {error ? <Text style={styles.errorText}>{error}</Text> : null}
         <FormField label="Purchase rate" required>
           <TextInput
@@ -83,7 +83,7 @@ export default function EditInventoryCostModal({ visible, entry, onClose, onSave
           />
         </FormField>
         <FormField label="Rate basis" required>
-          <View style={{ flexDirection: 'row', gap: Spacing.sm }}>
+          <View style={styles.rowGapSm}>
             {basisOptions.map(option => (
               <TouchableOpacity
                 key={option.value}
@@ -106,7 +106,7 @@ export default function EditInventoryCostModal({ visible, entry, onClose, onSave
             ))}
           </View>
         </FormField>
-        <Text style={{ ...Typography.caption, color: colors.text.muted }}>
+        <Text style={styles.captionMuted}>
           Per box uses the entered rate directly. Per piece multiplies the rate by packing to calculate cost per box. Unknown rates are never used for sample COGS.
         </Text>
       </View>

@@ -142,7 +142,7 @@ export default function PurchaseRequisitionsScreen() {
         loadingMessage="Loading more requisitions…"
         renderItem={({ item }) => (
           <Pressable onPress={() => setSelected(item)} style={styles.card}>
-            <View style={styles.cardTop}><View style={{ flex: 1 }}><Text style={styles.number}>{item.requisitionNo}</Text><Text style={styles.department}>{item.department}</Text></View><StatusPill label={item.status.replaceAll('_', ' ')} status={item.status} /></View>
+            <View style={styles.cardTop}><View style={styles.flexFill}><Text style={styles.number}>{item.requisitionNo}</Text><Text style={styles.department}>{item.department}</Text></View><StatusPill label={item.status.replaceAll('_', ' ')} status={item.status} /></View>
             <Text style={styles.meta}>Requested by: {item.requestedByName || '—'} · {item.items?.length || 0} line(s)</Text>
             <Text style={styles.meta}>Required by: {dateLabel(item.requiredByDate)}</Text>
             <View style={styles.actions}>
@@ -247,5 +247,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   section: { ...Typography.caption, color: colors.text.muted, fontWeight: '600', textTransform: 'uppercase' }, line: { padding: Spacing.snug, borderRadius: Radius.md, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, gap: Spacing.xs },
   primary: { backgroundColor: colors.primary, borderRadius: Radius.md, paddingHorizontal: Spacing.airy, paddingVertical: Spacing.snug, alignItems: 'center' }, primaryText: { ...Typography.caption, color: colors.onPrimary, fontWeight: '600' },
   input: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.snug, minHeight: 44, color: colors.text.primary, backgroundColor: colors.bg.primary, textAlignVertical: 'top' },
+  flexFill: { flex: 1 }
 });
 

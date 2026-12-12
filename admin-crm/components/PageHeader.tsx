@@ -104,6 +104,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     flexWrap: 'wrap',
     justifyContent: 'flex-end',
   },
+  minHeight44Center: { minHeight: 44, justifyContent: 'center' }
 });
 
 export function PageHeader({ title, showTitle = false, subtitle, eyebrow, breadcrumbs, actions, renderActions, backButton, backDisabled = false, style }: PageHeaderProps) {
@@ -135,7 +136,7 @@ export function PageHeader({ title, showTitle = false, subtitle, eyebrow, breadc
                 {breadcrumbs.map((bc, i) => (
                   <React.Fragment key={i}>
                     <TouchableOpacity
-                      style={{ minHeight: 44, justifyContent: 'center' }}
+                      style={styles.minHeight44Center}
                       disabled={!bc.onPress}
                       onPress={bc.onPress}
                       accessibilityRole={bc.onPress ? 'link' : 'text'}

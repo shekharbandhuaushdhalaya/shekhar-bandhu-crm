@@ -6,7 +6,7 @@ import { AppText as Text } from '../../../../components/AppText';
 import React, { useEffect, useState, useCallback } from 'react';
 import { View, ScrollView, Platform, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, Typography } from '../../../../constants/theme';
+import { Spacing, Typography } from '../../../../constants/theme';
 import { api, Vendor } from '../../../../utils/api';
 import { useAuth } from '../../../../utils/auth';
 import { useTheme, useStyles } from '../../../../utils/themeContext';
@@ -306,7 +306,7 @@ export default function VendorLedgerModal({
         toolbar={(
           <>
           {canAccessCash && (
-            <View style={{ flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.lg }}>
+            <View style={styles.tableHead}>
               <TouchableOpacity
                 onPress={() => setActiveLedgerMode('regular')}
                 style={[
@@ -331,10 +331,10 @@ export default function VendorLedgerModal({
           )}
 
           {/* Date Filter */}
-          <View style={{ flexDirection: 'row', paddingHorizontal: Spacing.lg, paddingVertical: Spacing.snug, gap: Spacing.snug, backgroundColor: colors.bg.primary, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-            <View style={{ flex: 1 }}>
-              <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginBottom: Spacing.xs }}>From Date</Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.snug }}>
+          <View style={styles.tableToolbar}>
+            <View style={styles.flexFill3}>
+              <Text style={styles.eyebrowMutedBottomXs}>From Date</Text>
+              <View style={styles.chipControl}>
                 <Ionicons name="calendar-outline" size={14} color={colors.text.muted} />
                 {Platform.OS === 'web' ? React.createElement('input', {
                   type: 'date',
@@ -342,13 +342,13 @@ export default function VendorLedgerModal({
                   onChange: (e: any) => setStartDate(e.target.value),
                   style: { ...Typography.bodySm, flex: 1, padding: Spacing.sm, border: 'none', outline: 'none', backgroundColor: 'transparent', color: colors.text.primary }
                 }) : (
-                  <TextInput style={{ ...Typography.bodySm, flex: 1, height: 36, color: colors.text.primary, paddingLeft: Spacing.sm }} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={startDate} onChangeText={setStartDate} />
+                  <TextInput style={styles.bodySmFillHeight36ColorPrimaryPaddingLeftSm} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={startDate} onChangeText={setStartDate} />
                 )}
               </View>
             </View>
-            <View style={{ flex: 1 }}>
-              <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginBottom: Spacing.xs }}>To Date</Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.snug }}>
+            <View style={styles.flexFill3}>
+              <Text style={styles.eyebrowMutedBottomXs}>To Date</Text>
+              <View style={styles.chipControl}>
                 <Ionicons name="calendar-outline" size={14} color={colors.text.muted} />
                 {Platform.OS === 'web' ? React.createElement('input', {
                   type: 'date',
@@ -356,7 +356,7 @@ export default function VendorLedgerModal({
                   onChange: (e: any) => setEndDate(e.target.value),
                   style: { ...Typography.bodySm, flex: 1, padding: Spacing.sm, border: 'none', outline: 'none', backgroundColor: 'transparent', color: colors.text.primary }
                 }) : (
-                  <TextInput style={{ ...Typography.bodySm, flex: 1, height: 36, color: colors.text.primary, paddingLeft: Spacing.sm }} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={endDate} onChangeText={setEndDate} />
+                  <TextInput style={styles.bodySmFillHeight36ColorPrimaryPaddingLeftSm} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={endDate} onChangeText={setEndDate} />
                 )}
               </View>
             </View>
@@ -365,7 +365,7 @@ export default function VendorLedgerModal({
           </>
         )}
       >
-            <ScrollView horizontal showsHorizontalScrollIndicator style={{ flex: 1 }}>
+            <ScrollView horizontal showsHorizontalScrollIndicator style={styles.flexFill3}>
               <View style={styles.ledgerTable}>
                 {/* Column headers */}
                 <View style={styles.ledgerHeaderRow}>
@@ -393,14 +393,14 @@ export default function VendorLedgerModal({
 
                 {/* Invoice rows */}
                 {loading ? (
-                  <View style={{ padding: Spacing.wide, alignItems: 'center', width: 670 }}>
+                  <View style={styles.paddingWideCenterWidth670}>
                     <ActivityIndicator color={colors.primary} />
-                    <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.sm }}>Loading transactions…</Text>
+                    <Text style={styles.bodySmColorMutedMarginTopSm}>Loading transactions…</Text>
                   </View>
                 ) : rows.length === 0 ? (
-                  <View style={{ padding: Spacing.wide, alignItems: 'center', width: 670 }}>
+                  <View style={styles.paddingWideCenterWidth670}>
                     <Ionicons name="receipt-outline" size={32} color={colors.text.muted} />
-                    <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.sm }}>No transactions found for this vendor</Text>
+                    <Text style={styles.bodySmColorMutedMarginTopSm}>No transactions found for this vendor</Text>
                   </View>
                 ) : rows.map((row) => {
                   const d = formatDate(row.date, 'dayShortYear');

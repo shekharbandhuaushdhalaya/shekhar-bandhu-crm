@@ -168,8 +168,8 @@ export default function AuditLogsScreen() {
         const dateStr = formatDate(dateObj, 'dayNumeric');
         const timeStr = formatDate(dateObj, 'time');
         return (
-          <View style={{ flex: 1, paddingVertical: Spacing.tight, justifyContent: 'center' }}>
-            <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>{dateStr} {timeStr}</Text>
+          <View style={styles.cellCenterTight}>
+            <Text style={styles.bodySmSecondary}>{dateStr} {timeStr}</Text>
           </View>
         );
       }
@@ -179,7 +179,7 @@ export default function AuditLogsScreen() {
       title: 'User',
       flex: 2,
       render: (item) => (
-        <View style={{ flex: 1, paddingVertical: Spacing.tight, justifyContent: 'center' }}>
+        <View style={styles.cellCenterTight}>
           <Text style={styles.logUser}>{item.userName}</Text>
           <Text style={styles.logEmail}>{item.userEmail || 'anonymous'}</Text>
         </View>
@@ -198,7 +198,7 @@ export default function AuditLogsScreen() {
         else if (a.includes('LOGIN')) actionColor = colors.primary;
 
         return (
-          <View style={{ flex: 1, paddingVertical: Spacing.tight, justifyContent: 'center', alignItems: 'flex-start' }}>
+          <View style={styles.fillPaddingVerticalTightCenterStart}>
             <StatusPill label={<>{item.action}</>} textStyle={[styles.actionBadgeText, { color: actionColor }]} />
           </View>
         );
@@ -209,8 +209,8 @@ export default function AuditLogsScreen() {
       title: 'Description',
       flex: 4,
       render: (item) => (
-        <View style={{ flex: 1, paddingVertical: Spacing.tight, justifyContent: 'center' }}>
-          <Text style={{ ...Typography.bodySm, color: colors.text.primary }}>{item.description}</Text>
+        <View style={styles.cellCenterTight}>
+          <Text style={styles.bodySmPrimary}>{item.description}</Text>
         </View>
       )
     },
@@ -221,10 +221,10 @@ export default function AuditLogsScreen() {
       flex: 1.5,
       align: 'right',
       render: (item) => (
-        <View style={{ flex: 1, paddingVertical: Spacing.tight, justifyContent: 'center', alignItems: 'flex-end' }}>
+        <View style={styles.fillPaddingVerticalTightCenterEnd}>
           <Text style={styles.logIp}>{item.ipAddress || '—'}</Text>
           {item.details && (
-            <Text style={{ ...Typography.eyebrow, color: colors.primary, fontWeight: '600', marginTop: Spacing.xxs }}>
+            <Text style={styles.eyebrowColorPrimaryFontWeight600MarginTopXxs}>
               View detail
             </Text>
           )}
@@ -244,7 +244,7 @@ export default function AuditLogsScreen() {
         onSubmitEditing={handleSearchSubmit}
         searchPlaceholder="Search email, action, details..."
         renderFilters={() => (
-          <View style={{ flexDirection: 'row', gap: Spacing.sm }}>
+          <View style={styles.rowGapSm}>
             <TextInput
               style={styles.dateInput}
               placeholder="From date"
@@ -269,14 +269,14 @@ export default function AuditLogsScreen() {
       />
 
       {/* Log Feed */}
-      {loadError ? <View style={{ padding: Spacing.md }}><Text accessibilityRole="alert" style={{ color: colors.danger }}>{loadError}</Text><TouchableOpacity onPress={() => fetchLogs(page, activeSearch)}><Text style={{ color: colors.primary, fontWeight: '600', marginTop: Spacing.tight }}>Retry</Text></TouchableOpacity></View> : null}
+      {loadError ? <View style={styles.paddingMd}><Text accessibilityRole="alert" style={styles.colorDanger}>{loadError}</Text><TouchableOpacity onPress={() => fetchLogs(page, activeSearch)}><Text style={styles.colorPrimaryFontWeight600MarginTopTight}>Retry</Text></TouchableOpacity></View> : null}
       {loading && !refreshing ? (
         <View style={styles.loadingContainer}>
           <WorkspaceLoading title="Loading audit records…" message="Fetching the latest activity log." />
         </View>
       ) : (
         <ScrollView
-          style={{ flex: 1 }}
+          style={styles.flexFill}
           contentContainerStyle={{ paddingBottom: Spacing.xl }}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
           scrollEventThrottle={300}
@@ -298,17 +298,17 @@ export default function AuditLogsScreen() {
                 onRowPress={(item: any) => setSelectedLog(item)}
                 renderTableHeader={() => (
                   <View style={styles.tableHeader}>
-                    <TouchableOpacity style={{ flex: 1.5, flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.compact }} onPress={() => { setSortField('timestamp'); setSortDir(d => d === 'asc' ? 'desc' : 'asc'); }}>
-                      <Text style={{ ...Typography.caption, color: colors.text.secondary }}>Timestamp</Text>
-                      {sortField === 'timestamp' && <Ionicons name={sortDir === 'asc' ? 'arrow-up' : 'arrow-down'} size={10} color={colors.primary} style={{ marginLeft: Spacing.xs }} />}
+                    <TouchableOpacity style={styles.flex15RowCenterPaddingHorizontalCompact} onPress={() => { setSortField('timestamp'); setSortDir(d => d === 'asc' ? 'desc' : 'asc'); }}>
+                      <Text style={styles.captionSecondary}>Timestamp</Text>
+                      {sortField === 'timestamp' && <Ionicons name={sortDir === 'asc' ? 'arrow-up' : 'arrow-down'} size={10} color={colors.primary} style={styles.marginLeftXs} />}
                     </TouchableOpacity>
-                    <TouchableOpacity style={{ flex: 2, flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.compact }} onPress={() => { setSortField('user'); setSortDir(d => d === 'asc' ? 'desc' : 'asc'); }}>
-                      <Text style={{ ...Typography.caption, color: colors.text.secondary }}>User</Text>
-                      {sortField === 'user' && <Ionicons name={sortDir === 'asc' ? 'arrow-up' : 'arrow-down'} size={10} color={colors.primary} style={{ marginLeft: Spacing.xs }} />}
+                    <TouchableOpacity style={styles.flex2RowCenterPaddingHorizontalCompact} onPress={() => { setSortField('user'); setSortDir(d => d === 'asc' ? 'desc' : 'asc'); }}>
+                      <Text style={styles.captionSecondary}>User</Text>
+                      {sortField === 'user' && <Ionicons name={sortDir === 'asc' ? 'arrow-up' : 'arrow-down'} size={10} color={colors.primary} style={styles.marginLeftXs} />}
                     </TouchableOpacity>
-                    <TouchableOpacity style={{ flex: 2, flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.compact }} onPress={() => { setSortField('action'); setSortDir(d => d === 'asc' ? 'desc' : 'asc'); }}>
-                      <Text style={{ ...Typography.caption, color: colors.text.secondary }}>Action</Text>
-                      {sortField === 'action' && <Ionicons name={sortDir === 'asc' ? 'arrow-up' : 'arrow-down'} size={10} color={colors.primary} style={{ marginLeft: Spacing.xs }} />}
+                    <TouchableOpacity style={styles.flex2RowCenterPaddingHorizontalCompact} onPress={() => { setSortField('action'); setSortDir(d => d === 'asc' ? 'desc' : 'asc'); }}>
+                      <Text style={styles.captionSecondary}>Action</Text>
+                      {sortField === 'action' && <Ionicons name={sortDir === 'asc' ? 'arrow-up' : 'arrow-down'} size={10} color={colors.primary} style={styles.marginLeftXs} />}
                     </TouchableOpacity>
                     <Text style={[styles.headerCell, { flex: 4, paddingHorizontal: Spacing.compact }]}>Description</Text>
                     <Text style={[styles.headerCell, { flex: 1.5, textAlign: 'right', paddingHorizontal: Spacing.compact }]}>IP & Detail</Text>
@@ -318,7 +318,7 @@ export default function AuditLogsScreen() {
             </View>
           )}
 
-          {loadingMore ? <View style={{ padding: Spacing.compact, alignItems: 'center' }}><Text style={{ ...Typography.caption, color: colors.text.muted }}>Loading more audit records…</Text></View> : null}
+          {loadingMore ? <View style={styles.padCompactCenter}><Text style={styles.captionMuted}>Loading more audit records…</Text></View> : null}
         </ScrollView>
       )}
 
@@ -557,4 +557,21 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     padding: Spacing.md,
   },
   jsonText: { ...Typography.bodySm, color: colors.text.primary },
+  cellCenterTight: { flex: 1, paddingVertical: Spacing.tight, justifyContent: 'center' },
+  bodySmSecondary: { ...Typography.bodySm, color: colors.text.secondary },
+  fillPaddingVerticalTightCenterStart: { flex: 1, paddingVertical: Spacing.tight, justifyContent: 'center', alignItems: 'flex-start' },
+  bodySmPrimary: { ...Typography.bodySm, color: colors.text.primary },
+  fillPaddingVerticalTightCenterEnd: { flex: 1, paddingVertical: Spacing.tight, justifyContent: 'center', alignItems: 'flex-end' },
+  eyebrowColorPrimaryFontWeight600MarginTopXxs: { ...Typography.eyebrow, color: colors.primary, fontWeight: '600', marginTop: Spacing.xxs },
+  rowGapSm: { flexDirection: 'row', gap: Spacing.sm },
+  paddingMd: { padding: Spacing.md },
+  colorDanger: { color: colors.danger },
+  colorPrimaryFontWeight600MarginTopTight: { color: colors.primary, fontWeight: '600', marginTop: Spacing.tight },
+  flexFill: { flex: 1 },
+  flex15RowCenterPaddingHorizontalCompact: { flex: 1.5, flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.compact },
+  captionSecondary: { ...Typography.caption, color: colors.text.secondary },
+  marginLeftXs: { marginLeft: Spacing.xs },
+  flex2RowCenterPaddingHorizontalCompact: { flex: 2, flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.compact },
+  padCompactCenter: { padding: Spacing.compact, alignItems: 'center' },
+  captionMuted: { ...Typography.caption, color: colors.text.muted }
 });

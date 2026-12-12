@@ -1,5 +1,4 @@
 import { useStyles } from '../utils/themeContext';
-import { Spacing } from '../constants/theme';
 import { View } from 'react-native';
 import { WorkspaceButton } from '../components/WorkspaceButton';
 import { WorkspaceTabs, WorkspaceTransition } from '../components/WorkspacePrimitives';
@@ -15,7 +14,7 @@ export default function MedicalRepsScreen() {
   return (
     <View style={styles.screen}>
       {(activeTab === 'mrs' && perm.can('mr:create')) || (activeTab === 'visits' && selectedMrId && perm.can('mr:visits')) || (activeTab === 'expenses' && selectedMrId && perm.can('mr:expenses')) ? (
-        <View style={{ paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm, flexDirection: 'row', justifyContent: 'flex-end', gap: Spacing.sm, flexWrap: 'wrap' }}>
+        <View style={styles.paddingHorizontalLgPaddingTopSmRowEndGapSmFlexWrapWrap}>
           {activeTab === 'mrs' && perm.can('mr:create') ? <WorkspaceButton label="New MR" icon="add" onPress={handleOpenNewMrModal} /> : null}
           {activeTab === 'visits' && selectedMrId && perm.can('mr:visits') ? <WorkspaceButton label="Record visit" icon="add" onPress={() => setVisitModal(true)} /> : null}
           {activeTab === 'expenses' && selectedMrId && perm.can('mr:expenses') ? <WorkspaceButton label="Claim expense" icon="add" onPress={() => setExpenseModal(true)} /> : null}

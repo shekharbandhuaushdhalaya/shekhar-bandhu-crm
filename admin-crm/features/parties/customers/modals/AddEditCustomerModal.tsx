@@ -338,9 +338,9 @@ export default function AddEditCustomerModal({
     >
           <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Business Segment</Text></View>
           {customer?.customerSegment === 'doctor' ? (
-            <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: Spacing.compact }}>Doctor / Healthcare Professional records are managed through the MR approval workflow and are read-only in this customer form.</Text>
+            <Text style={styles.bodySmColorMutedMarginBottomCompact}>Doctor / Healthcare Professional records are managed through the MR approval workflow and are read-only in this customer form.</Text>
           ) : (
-            <View style={{ flexDirection: 'row', gap: Spacing.snug, marginBottom: Spacing.airy }}>
+            <View style={styles.rowGapSnugMarginBottomAiry}>
               {([{ value: 'b2c', label: 'B2C · Individual', icon: 'person-outline' }, { value: 'b2b', label: 'B2B · Business', icon: 'business-outline' }] as const).map(option => (
                 <TouchableOpacity key={option.value} onPress={() => { setCustomerSegment(option.value); if (option.value === 'b2c') { setCustomerType('cash'); setRecordTracking('cash_ledger'); } else { setCustomerType('gst'); setRecordTracking('invoice_ledger'); } }} style={[styles.typeSelectorBtn, { borderColor: customerSegment === option.value ? colors.primary : colors.border, backgroundColor: customerSegment === option.value ? colors.primary + '14' : colors.bg.card }]}>
                   <Ionicons name={option.icon as any} size={16} color={customerSegment === option.value ? colors.primary : colors.text.muted} />
@@ -352,7 +352,7 @@ export default function AddEditCustomerModal({
 
           {customerSegment === 'b2b' && (
             <FormField label="Business account subtype">
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm }}>
+              <View style={styles.rowFlexWrapWrapGapSm}>
                 {([
                   ['distributor', 'Distributor'], ['super_stockist', 'Super stockist'], ['wholesaler', 'Wholesaler'],
                   ['retailer', 'Retailer'], ['pharmacy', 'Pharmacy'], ['hospital', 'Hospital'],
@@ -371,7 +371,7 @@ export default function AddEditCustomerModal({
               <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Tax / Billing Registration</Text></View>
 
               <View style={styles.formGroup}>
-                <View style={{ flexDirection: 'row', gap: Spacing.compact, marginTop: Spacing.xs }}>
+                <View style={styles.rowGapCompactMarginTopXs}>
                   <TouchableOpacity
                     style={[
                       styles.typeSelectorBtn,
@@ -408,7 +408,7 @@ export default function AddEditCustomerModal({
               <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Ledger / Record Tracking style</Text></View>
 
               <View style={styles.formGroup}>
-                <View style={{ flexDirection: 'row', gap: Spacing.compact, marginTop: Spacing.xs }}>
+                <View style={styles.rowGapCompactMarginTopXs}>
                   <TouchableOpacity
                     style={[
                       styles.typeSelectorBtn,
@@ -490,7 +490,7 @@ export default function AddEditCustomerModal({
                 React.createElement('option', { value: 'Custom', key: 'custom' }, 'Custom...')
               ]) : (
                 <>
-                  <TouchableOpacity style={{ flex: 1, height: '100%', justifyContent: 'center' }} onPress={() => setShowTermsDropdown(!showTermsDropdown)}>
+                  <TouchableOpacity style={styles.fillHeight100Center} onPress={() => setShowTermsDropdown(!showTermsDropdown)}>
                     <Text style={{ ...Typography.body, color: selectedDropdownTerm ? colors.text.primary : colors.text.muted }}>
                       {selectedDropdownTerm === 'Custom' ? 'Custom...' : (selectedDropdownTerm || 'Select Terms...')}
                     </Text>
@@ -504,7 +504,7 @@ export default function AddEditCustomerModal({
 
             {showTermsDropdown && Platform.OS !== 'web' && (
               <View style={[styles.customSelectPanel, { top: 75 }]}>
-                <ScrollView nestedScrollEnabled style={{ maxHeight: 150 }} keyboardShouldPersistTaps="handled">
+                <ScrollView nestedScrollEnabled style={styles.maxHeight150} keyboardShouldPersistTaps="handled">
                   {[
                     { val: 'Due on Receipt', label: 'Due on Receipt' },
                     { val: 'Net 15', label: 'Net 15 (15 Days)' },
@@ -584,7 +584,7 @@ export default function AddEditCustomerModal({
           <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Shipping Address</Text></View>
 
           <TouchableOpacity
-            style={{ flexDirection: 'row', alignItems: 'center', marginVertical: Spacing.compact, gap: Spacing.sm }}
+            style={styles.rowCenterMarginVerticalCompactGapSm}
             onPress={() => handleCheckboxChange(!shippingSameAsBilling)}
           >
             <Ionicons
@@ -592,7 +592,7 @@ export default function AddEditCustomerModal({
               size={24}
               color={shippingSameAsBilling ? colors.primary : colors.text.muted}
             />
-            <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary }}>
+            <Text style={styles.bodyStrong}>
               Shipping Address is same as Billing Address
             </Text>
           </TouchableOpacity>
@@ -644,13 +644,13 @@ export default function AddEditCustomerModal({
                   <Ionicons name="finger-print" size={16} color={colors.text.muted} />
                   <TextInput style={[styles.formInputText, { flex: 1 }]} placeholder="e.g. 27AAAAA1111A1Z1" placeholderTextColor={colors.text.muted} value={gstin} onChangeText={handleGstinChange} autoCapitalize="characters" />
                   {loadingGst ? (
-                    <ActivityIndicator size="small" color={colors.primary} style={{ marginLeft: Spacing.sm }} />
+                    <ActivityIndicator size="small" color={colors.primary} style={styles.marginLeftSm} />
                   ) : (
                     <TouchableOpacity
                       onPress={handleAutoFillGst}
-                      style={{ paddingHorizontal: Spacing.snug, paddingVertical: Spacing.xs, backgroundColor: colors.primary + '15', borderRadius: Radius.xs, marginLeft: Spacing.sm }}
+                      style={styles.countBadge}
                     >
-                      <Text style={{ ...Typography.caption, color: colors.primary }}>Auto-Fill</Text>
+                      <Text style={styles.captionPrimary}>Auto-Fill</Text>
                     </TouchableOpacity>
                   )}
                 </View>

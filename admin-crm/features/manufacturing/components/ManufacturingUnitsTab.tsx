@@ -3,7 +3,7 @@ import React from 'react';
 import { View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../../utils/themeContext';
-import { Radius, Typography, Spacing } from '../../../constants/theme';
+import { Spacing } from '../../../constants/theme';
 import { createStyles } from '../manufacturingStyles';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 
@@ -20,10 +20,10 @@ const ManufacturingUnitsTab = React.memo(function ManufacturingUnitsTab({
 
   return (
     <View style={styles.tabContent}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.compact }}>
+      <View style={styles.rowBetweenCenterMarginBottomCompact}>
         <View>
-          <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.text.primary }}>Manufacturing Facilities & Units</Text>
-          <Text style={{ ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.xxs }}>
+          <Text style={styles.h3Strong}>Manufacturing Facilities & Units</Text>
+          <Text style={styles.captionColorSecondaryMarginTopXxs}>
             Directory of manufacturing factories, units, and plant facilities ({manufacturingUnits.length} configured)
           </Text>
         </View>
@@ -32,39 +32,39 @@ const ManufacturingUnitsTab = React.memo(function ManufacturingUnitsTab({
       </View>
 
       {manufacturingUnits.length > 0 ? (
-        <View style={{ gap: Spacing.compact }}>
+        <View style={styles.gapCompact}>
           {manufacturingUnits.map(unit => (
             <View key={unit._id} style={[styles.card, { padding: Spacing.md }]}>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.sm }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.snug }}>
-                  <View style={{ width: 36, height: 36, borderRadius: Radius.xl, backgroundColor: colors.primary + '15', alignItems: 'center', justifyContent: 'center' }}>
+              <View style={styles.rowBetweenCenterMarginBottomSm}>
+                <View style={styles.rowCenterGapSnug}>
+                  <View style={styles.iconCircleAccent}>
                     <Ionicons name="business" size={18} color={colors.primary} />
                   </View>
                   <View>
-                    <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.text.primary }}>{unit.name}</Text>
-                    <Text style={{ ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.xxs }}>
-                      Code: <Text style={{ fontWeight: '600', color: colors.primary }}>{unit.code || 'N/A'}</Text>
+                    <Text style={styles.h3Strong}>{unit.name}</Text>
+                    <Text style={styles.captionColorSecondaryMarginTopXxs}>
+                      Code: <Text style={styles.fontWeight600ColorPrimary}>{unit.code || 'N/A'}</Text>
                     </Text>
                   </View>
                 </View>
 
-                <View style={{ backgroundColor: colors.success + '15', paddingHorizontal: Spacing.snug, paddingVertical: Spacing.xs, borderRadius: Radius.sm }}>
-                  <Text style={{ ...Typography.eyebrow, color: colors.success }}>Operational</Text>
+                <View style={styles.successTag}>
+                  <Text style={styles.eyebrowColorSuccess}>Operational</Text>
                 </View>
               </View>
 
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md, backgroundColor: colors.bg.secondary, padding: Spacing.compact, borderRadius: Radius.md, marginTop: Spacing.sm }}>
-                <View style={{ flex: 1, minWidth: 140 }}>
-                  <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Location / address</Text>
-                  <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginTop: Spacing.xxs }}>
+              <View style={styles.noteRow}>
+                <View style={styles.fillMinWidth140}>
+                  <Text style={styles.eyebrowMuted}>Location / address</Text>
+                  <Text style={styles.bodySmFontWeight600ColorPrimaryMarginTopXxs}>
                     {[unit.addressLine1, unit.city, unit.state, unit.pincode].filter(Boolean).join(', ') || 'No address specified'}
                   </Text>
                 </View>
 
                 {unit.contactPerson ? (
-                  <View style={{ flex: 1, minWidth: 120 }}>
-                    <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>Facility contact</Text>
-                    <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginTop: Spacing.xxs }}>
+                  <View style={styles.fillMinWidth120}>
+                    <Text style={styles.eyebrowMuted}>Facility contact</Text>
+                    <Text style={styles.bodySmFontWeight600ColorPrimaryMarginTopXxs}>
                        {unit.contactPerson} {unit.phone ? `(${unit.phone})` : ''}
                     </Text>
                   </View>
@@ -77,7 +77,7 @@ const ManufacturingUnitsTab = React.memo(function ManufacturingUnitsTab({
         <View style={styles.emptyContainer}>
           <Ionicons name="business-outline" size={48} color={colors.text.secondary} />
           <Text style={styles.emptyText}>No manufacturing units defined yet.</Text>
-          <WorkspaceButton label="Define First Unit" icon="add" onPress={onAddUnit} style={{ marginTop: Spacing.compact }} />
+          <WorkspaceButton label="Define First Unit" icon="add" onPress={onAddUnit} style={styles.marginTopCompact} />
         </View>
       )}
     </View>

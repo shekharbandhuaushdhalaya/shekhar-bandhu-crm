@@ -10,8 +10,9 @@ const loader = read('components/AyurvedicLoader.tsx');
 test('the global loading overlay wrapper fills the modal so the loader card is not squeezed to one word wide', () => {
   assert.match(
     layout,
-    /<View style=\{\{ flex: 1 \}\} accessibilityRole="progressbar" accessibilityLabel="Loading workspace"[^>]*>\s*<AyurvedicLoader \/>\s*<\/View>/,
+    /<View style=\{styles\.flexFill\} accessibilityRole="progressbar" accessibilityLabel="Loading workspace"[^>]*>\s*<AyurvedicLoader \/>\s*<\/View>/,
   );
+  assert.match(layout, /flexFill: \{ flex: 1 \}/);
 });
 
 test('the layout does not add a second dimming layer on top of the loader backdrop', () => {

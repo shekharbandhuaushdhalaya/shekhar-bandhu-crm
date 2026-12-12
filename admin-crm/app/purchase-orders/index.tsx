@@ -114,7 +114,7 @@ export default function PurchaseOrdersScreen() {
       )}
       <AppModal visible={Boolean(selected)} onClose={() => setSelected(null)} title={selected?.poNo || 'Purchase order'} subtitle={selected?.vendorName || 'Supplier not recorded'} size="lg" scrollable={false}>
             {detailError ? <WorkspaceError message={detailError} onRetry={() => selected && openDetail(selected)} /> : null}
-            {detailLoading ? <ActivityIndicator color={colors.primary} style={{ marginVertical: Spacing.lg }} /> : !detailError ? (
+            {detailLoading ? <ActivityIndicator color={colors.primary} style={styles.marginVerticalLg} /> : !detailError ? (
               <ScrollView contentContainerStyle={styles.detailBody}>
                 <View style={styles.detailMeta}>
                   <View><Text style={styles.metaLabel}>Status</Text><StatusPill label={selected?.status || '—'} /></View>
@@ -126,7 +126,7 @@ export default function PurchaseOrdersScreen() {
                 <Text style={styles.sectionTitle}>Items</Text>
                 {(selected?.items || []).map((line, index) => (
                   <View key={index} style={styles.lineItem}>
-                    <View style={{ flex: 1 }}><Text style={styles.lineName}>{line.name}</Text><Text style={styles.meta}>{line.qtyReceived || 0} received of {line.qtyOrdered} {line.unit || ''}</Text></View>
+                    <View style={styles.flexFill}><Text style={styles.lineName}>{line.name}</Text><Text style={styles.meta}>{line.qtyReceived || 0} received of {line.qtyOrdered} {line.unit || ''}</Text></View>
                     <Text style={styles.metaValue}>₹{amountLabel((line.qtyOrdered || 0) * (line.unitPrice || 0))}</Text>
                   </View>
                 ))}
@@ -160,4 +160,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   sectionTitle: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600', marginTop: Spacing.sm },
   lineItem: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, paddingVertical: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },
   lineName: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
+  marginVerticalLg: { marginVertical: Spacing.lg },
+  flexFill: { flex: 1 }
 });

@@ -451,7 +451,7 @@ export default function RbacScreen() {
                       {item.name.charAt(0).toUpperCase()}
                     </Text>
                   </View>
-                  <View style={{ flex: 1 }}>
+                  <View style={styles.flexFill}>
                     <View style={styles.nameRow}>
                       <Text style={styles.userName}>{item.name}</Text>
                       <StatusPill  label={<>{item.role.toUpperCase()}</>} textStyle={[styles.roleBadgeText, { color: getRoleColor(item.role, colors) }]} />
@@ -462,14 +462,14 @@ export default function RbacScreen() {
                         ? new Date().getTime() - new Date(item.lastActive).getTime() < 5 * 60 * 1000
                         : false;
                       return (
-                        <View style={{ marginTop: Spacing.tight }}>
-                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, marginBottom: Spacing.xxs }}>
+                        <View style={styles.marginTopTight}>
+                          <View style={styles.rowCenterGapTightMarginBottomXxs}>
                             <View style={{ width: 6, height: 6, borderRadius: Radius.xs, backgroundColor: isOnline ? colors.success : colors.text.muted }} />
                             <Text style={{ ...Typography.caption, color: isOnline ? colors.success : colors.text.muted, fontWeight: isOnline ? '600' : '400' }}>
                               {isOnline ? 'Online' : 'Offline'}
                             </Text>
                             {item.lastActive && (
-                              <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}> • Active {formatTimeAgo(item.lastActive)}</Text>
+                              <Text style={styles.eyebrowMuted}> • Active {formatTimeAgo(item.lastActive)}</Text>
                             )}
                           </View>
                         </View>
@@ -541,7 +541,7 @@ export default function RbacScreen() {
             <View style={styles.card}>
               <View style={styles.cardHeader}>
                 <Text style={styles.cardTitleText}>Granular Role Permissions</Text>
-                <View style={{ flexDirection: 'row', gap: Spacing.sm }}>
+                <View style={styles.rowGapSm}>
                   <TouchableOpacity
                     style={[styles.addButton, !isDesktop && { width: 32, height: 32, borderRadius: Radius.lg }]}
                     onPress={() => { setRoleModalError(''); setIsRoleModalOpen(true); }}
@@ -552,7 +552,7 @@ export default function RbacScreen() {
                   </TouchableOpacity>
                 </View>
               </View>
-              <Text style={{ ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.compact }}>
+              <Text style={styles.captionColorMutedMarginBottomCompact}>
                 Configure exactly what each role can access. Changes take effect immediately for all users with that role.
               </Text>
               <View style={styles.roleSelectorRow}>
@@ -567,7 +567,7 @@ export default function RbacScreen() {
                       ]}
                       onPress={() => handleRoleSelect(role)}
                     >
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs }}>
+                      <View style={styles.rowCenterGapXs}>
                         <Text style={[
                           styles.roleSelectorText,
                           { color: selectedRole === role ? getRoleColor(role, colors) : colors.text.secondary },
@@ -579,7 +579,7 @@ export default function RbacScreen() {
                           <TouchableOpacity
                             onPress={() => handleDeleteRole(role)}
                             disabled={deletingRole}
-                            style={{ padding: Spacing.xxs }}
+                            style={styles.paddingXxs}
                           >
                             <Ionicons name="close-circle-outline" size={14} color={colors.text.muted} />
                           </TouchableOpacity>
@@ -595,27 +595,23 @@ export default function RbacScreen() {
             </View>
 
             {/* Search */}
-            <View style={{
-              flexDirection: 'row', alignItems: 'center', gap: Spacing.compact, backgroundColor: colors.bg.card, 
-              borderRadius: Radius.pill, borderWidth: 1, borderColor: colors.border, 
-              paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, marginTop: Spacing.comfortable, marginBottom: Spacing.md,
-              ...Shadows.card, }}>
+            <View style={styles.cardRowCenterGapCompactBackgroundColorCardBorderRadiusPillBorderWidth1BorderColorBorderPaddingHorizontalMdPaddingVerticalXsMarginTopComfortableMarginBottomMd}>
               <Ionicons name="search-outline" size={18} color={colors.text.muted} />
               <TextInput
-                style={{ ...Typography.body, flex: 1, color: colors.text.primary, paddingVertical: Spacing.snug }}
+                style={styles.bodyFillColorPrimaryPaddingVerticalSnug}
                   placeholder="Search permissions..."
                   placeholderTextColor={colors.text.muted}
                   value={searchPerm}
                   onChangeText={setSearchPerm}
                 />
-                <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>
+                <Text style={styles.eyebrowMuted}>
                   {editPermissions.size} / {allPermissions.length} selected
                 </Text>
               </View>
 
             {/* Permission Matrix */}
             {permLoading ? (
-              <View style={{ alignItems: 'center', padding: Spacing.xl }}>
+              <View style={styles.centerPaddingXl}>
                 <WorkspaceLoading />
               </View>
             ) : (
@@ -630,12 +626,12 @@ export default function RbacScreen() {
                   const allEnabled = permissionList.every(p => editPermissions.has(p));
                   return (
                     <View key={resource} style={styles.tableRow}>
-                      <View style={{ flex: 1.2, justifyContent: 'center', paddingRight: Spacing.snug }}>
+                      <View style={styles.flex12CenterPaddingRightSnug}>
                         <Text style={styles.tdResourceLabel}>{resource}</Text>
                         <Text style={styles.tdCount}>{permissionList.filter(p => editPermissions.has(p)).length} / {permissionList.length} selected</Text>
                       </View>
                       
-                      <View style={{ flex: 2.5, flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.compact, alignItems: 'center' }}>
+                      <View style={styles.flex25RowFlexWrapWrapGapCompactCenter}>
                         {permissionList.map(perm => {
                           const action = perm.split(':')[1];
                           const enabled = editPermissions.has(perm);
@@ -651,7 +647,7 @@ export default function RbacScreen() {
                               </TouchableOpacity>
                               
                               <TouchableOpacity 
-                                style={{ padding: Spacing.xs }} 
+                                style={styles.paddingXs} 
                                 onPress={() => handleToggleMfaPermission(perm)}
                               >
                                 <Ionicons 
@@ -665,7 +661,7 @@ export default function RbacScreen() {
                         })}
                       </View>
                       
-                      <View style={{ width: 60, alignItems: 'center', justifyContent: 'center' }}>
+                      <View style={styles.width60CenterCenter}>
                         <Switch 
                           value={allEnabled}
                           onValueChange={(val) => handleSelectAllGroup(permissionList, val)}
@@ -680,14 +676,14 @@ export default function RbacScreen() {
             )}
 
             {/* Action Buttons */}
-            <View style={{ flexDirection: 'row', gap: Spacing.compact, marginTop: Spacing.comfortable, marginBottom: Spacing.xl }}>
+            <View style={styles.rowGapCompactMarginTopComfortableMarginBottomXl}>
               <TouchableOpacity
                 style={[styles.savePermBtn, { backgroundColor: colors.danger + '15', borderColor: colors.danger }]}
                 onPress={handleResetPermissions}
                 disabled={permSaving || BUILTIN_ROLES.includes(selectedRole) === false}
               >
                 <Ionicons name="refresh-outline" size={16} color={colors.danger} />
-                <Text style={{ ...Typography.bodySm, color: colors.danger, fontWeight: '600' }}>Reset to Defaults</Text>
+                <Text style={styles.bodySmColorDangerFontWeight600}>Reset to Defaults</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.savePermBtn, { backgroundColor: colors.primary, borderColor: colors.primary, flex: 1 }]}
@@ -699,7 +695,7 @@ export default function RbacScreen() {
                 ) : (
                   <>
                     <Ionicons name="cloud-upload-outline" size={16} color={colors.onPrimary} />
-                    <Text style={{ ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' }}>Save Permissions for {selectedRole.toUpperCase()}</Text>
+                    <Text style={styles.bodySmColorOnPrimaryFontWeight600}>Save Permissions for {selectedRole.toUpperCase()}</Text>
                   </>
                 )}
               </TouchableOpacity>
@@ -758,7 +754,7 @@ export default function RbacScreen() {
               </FormField>
               
               <View style={styles.modalCashAccessRow}>
-                <View style={{ flex: 1, paddingRight: Spacing.snug }}>
+                <View style={styles.fillPaddingRightSnug}>
                   <Text style={styles.modalCashLabel}>Grant Cash Access</Text>
                   <Text style={styles.modalCashDesc}>Allows view/edit actions for cash transactions and ledger tabs.</Text>
                 </View>
@@ -874,4 +870,27 @@ const createStyles = (colors: typeof LightColors) =>
     modalCashDesc: { ...Typography.caption, color: colors.text.muted },
     errorAlert: { flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, backgroundColor: colors.danger + '10', borderWidth: 1, borderColor: colors.danger + '30', borderRadius: Radius.md, marginHorizontal: Spacing.lg, marginTop: Spacing.md, padding: Spacing.snug },
     errorAlertText: { ...Typography.bodySm, color: colors.danger, fontWeight: '600', flex: 1 },
-  });
+  flexFill: { flex: 1 },
+  marginTopTight: { marginTop: Spacing.tight },
+  rowCenterGapTightMarginBottomXxs: { flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, marginBottom: Spacing.xxs },
+  eyebrowMuted: { ...Typography.eyebrow, color: colors.text.muted },
+  rowGapSm: { flexDirection: 'row', gap: Spacing.sm },
+  captionColorMutedMarginBottomCompact: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.compact },
+  rowCenterGapXs: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
+  paddingXxs: { padding: Spacing.xxs },
+  cardRowCenterGapCompactBackgroundColorCardBorderRadiusPillBorderWidth1BorderColorBorderPaddingHorizontalMdPaddingVerticalXsMarginTopComfortableMarginBottomMd: {
+              flexDirection: 'row', alignItems: 'center', gap: Spacing.compact, backgroundColor: colors.bg.card, 
+              borderRadius: Radius.pill, borderWidth: 1, borderColor: colors.border, 
+              paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, marginTop: Spacing.comfortable, marginBottom: Spacing.md,
+              ...Shadows.card, },
+  bodyFillColorPrimaryPaddingVerticalSnug: { ...Typography.body, flex: 1, color: colors.text.primary, paddingVertical: Spacing.snug },
+  centerPaddingXl: { alignItems: 'center', padding: Spacing.xl },
+  flex12CenterPaddingRightSnug: { flex: 1.2, justifyContent: 'center', paddingRight: Spacing.snug },
+  flex25RowFlexWrapWrapGapCompactCenter: { flex: 2.5, flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.compact, alignItems: 'center' },
+  paddingXs: { padding: Spacing.xs },
+  width60CenterCenter: { width: 60, alignItems: 'center', justifyContent: 'center' },
+  rowGapCompactMarginTopComfortableMarginBottomXl: { flexDirection: 'row', gap: Spacing.compact, marginTop: Spacing.comfortable, marginBottom: Spacing.xl },
+  bodySmColorDangerFontWeight600: { ...Typography.bodySm, color: colors.danger, fontWeight: '600' },
+  bodySmColorOnPrimaryFontWeight600: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
+  fillPaddingRightSnug: { flex: 1, paddingRight: Spacing.snug }
+});

@@ -284,7 +284,7 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
             <View style={styles.samplePickerRow}>
               {Platform.OS === 'web' ? (
                 <select
-                  style={{ ...Typography.bodySm, flex: 1, minWidth: 180, height: 38, borderRadius: Radius.md, borderColor: colors.border, borderWidth: 1, backgroundColor: colors.bg.card, color: colors.text.primary, paddingLeft: Spacing.snug, outline: 'none' }}
+                  style={styles.sampleSelectField}
                   value={sampleProdId}
                   onChange={(e) => setSampleProdId(e.target.value)}
                 >

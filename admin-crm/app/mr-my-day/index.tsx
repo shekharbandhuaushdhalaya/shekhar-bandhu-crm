@@ -102,7 +102,7 @@ export default function MrMyDay() {
           searchable
           searchPlaceholder="Search representatives or territory"
           disabled={loading || representativeOptions.length === 0}
-          style={{ minWidth: 220, flex: 1, maxWidth: 380 }}
+          style={styles.minWidth220FillMaxWidth380}
         />
       </View>
 
@@ -120,7 +120,7 @@ export default function MrMyDay() {
           <Panel title="Next visit" subtitle="The most immediate field action.">
             <View style={styles.nextVisit}>
               <View style={styles.nextIcon}><Ionicons name="navigate-outline" size={22} color={colors.primary} /></View>
-              <View style={{ flex: 1 }}>
+              <View style={styles.flexFill}>
                 <Text style={styles.main}>{day.nextVisit.doctorName}</Text>
                 <Text style={styles.muted}>{day.nextVisit.clinicName || day.nextVisit.city || 'Planned visit'}</Text>
               </View>
@@ -133,7 +133,7 @@ export default function MrMyDay() {
           {recentActivity.length ? recentActivity.map((event: any) => (
             <Pressable key={event.id} accessibilityRole={event.route ? 'button' : undefined} accessibilityLabel={event.route ? `Open ${event.title} for ${event.reference}` : undefined} onPress={event.route ? () => router.push(event.route as any) : undefined} style={styles.line}>
               <View style={styles.lineIcon}><Ionicons name={event.kind === 'Visit' ? 'medkit-outline' : event.kind === 'Commitment' || event.kind === 'Collection' ? 'wallet-outline' : 'cart-outline'} size={15} color={colors.text.muted} /></View>
-              <View style={{ flex: 1 }}>
+              <View style={styles.flexFill}>
                 <Text style={styles.lineA}>{event.title} · {event.reference}</Text>
                 <Text style={styles.muted}>{event.detail} · {formatDate(event.date, 'dateTimeShort')}</Text>
               </View>
@@ -181,7 +181,7 @@ export default function MrMyDay() {
     return (
       <View style={styles.line}>
         <View style={styles.lineIcon}><Ionicons name={icon} size={15} color={colors.text.muted} /></View>
-        <View style={{ flex: 1 }}><Text style={styles.lineA}>{a}</Text><Text style={styles.muted}>{b}</Text></View>
+        <View style={styles.flexFill}><Text style={styles.lineA}>{a}</Text><Text style={styles.muted}>{b}</Text></View>
         {badge ? <StatusPill label={badge} tone="warning" /> : null}
       </View>
     );
@@ -209,4 +209,6 @@ const createStyles = (c: typeof LightColors) => StyleSheet.create({
   coverageLabel: { ...Typography.caption, color: c.text.secondary },
   progressTrack: { height: 6, borderRadius: Radius.pill, backgroundColor: c.bg.secondary, overflow: 'hidden', marginTop: Spacing.sm, marginBottom: Spacing.tight },
   progressFill: { height: '100%', backgroundColor: c.primary, borderRadius: Radius.pill },
+  minWidth220FillMaxWidth380: { minWidth: 220, flex: 1, maxWidth: 380 },
+  flexFill: { flex: 1 }
 });

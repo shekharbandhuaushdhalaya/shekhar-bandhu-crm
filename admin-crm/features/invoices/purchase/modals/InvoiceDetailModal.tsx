@@ -3,7 +3,7 @@ import { PressableOpacity as TouchableOpacity } from '../../../../components/Pre
 import { AppText as Text } from '../../../../components/AppText';
 import { View, Platform, Linking, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, Typography } from '../../../../constants/theme';
+import { Spacing, Typography } from '../../../../constants/theme';
 import { api, Invoice, RawMaterial } from '../../../../utils/api';
 import { useAuth } from '../../../../utils/auth';
 import { usePermission } from '../../../../utils/permissions';
@@ -130,24 +130,14 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
         <View style={styles.profileAvatar}>
           <Ionicons name="receipt" size={36} color={colors.purple} />
         </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, justifyContent: 'center', marginVertical: Spacing.xs }}>
+        <View style={styles.rowCenterGapSmCenterMarginVerticalXs}>
           <Text style={styles.profileName}>{invoice.invoiceNo}</Text>
           <TouchableOpacity
-            style={{
-              backgroundColor: colors.success + '15',
-              paddingHorizontal: Spacing.sm,
-              paddingVertical: Spacing.xs,
-              borderRadius: Radius.sm,
-              borderWidth: 1,
-              borderColor: colors.success,
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: Spacing.xs
-            }}
+            style={styles.backgroundColorSuccess15PaddingHorizontalSmPaddingVerticalXsBorderRadiusSmBorderWidth1BorderColorSuccessRowCenterGapXs}
             onPress={handleUploadInvoiceDoc}
           >
             <Ionicons name="cloud-upload-outline" size={13} color={colors.success} />
-            <Text style={{ ...Typography.eyebrow, color: colors.success, fontWeight: '600' }}>Upload Receipt</Text>
+            <Text style={styles.eyebrowColorSuccessFontWeight600}>Upload Receipt</Text>
           </TouchableOpacity>
         </View>
         <Text style={styles.profileSupplier}>{invoice.supplierName}</Text>
@@ -187,11 +177,11 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
                   Base: ₹{formatNumber(invoice.baseAmount, { minDecimals: 2, maxDecimals: 2 }) || '0.00'} | Rate: {invoice.gstRate || 0}%
                 </Text>
                 {invoice.igst && invoice.igst > 0 ? (
-                  <Text style={{ ...Typography.caption, color: colors.text.secondary }}>
+                  <Text style={styles.captionSecondary}>
                     IGST: ₹{formatNumber(invoice.igst, { minDecimals: 2, maxDecimals: 2 })} (Inter-state)
                   </Text>
                 ) : (
-                  <Text style={{ ...Typography.caption, color: colors.text.secondary }}>
+                  <Text style={styles.captionSecondary}>
                     CGST: ₹{formatNumber((invoice.cgst || 0), { minDecimals: 2, maxDecimals: 2 })} | SGST: ₹{formatNumber((invoice.sgst || 0), { minDecimals: 2, maxDecimals: 2 })} (Intra-state)
                   </Text>
                 )}
@@ -305,7 +295,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
       </View>
 
       {invoice.items && invoice.items.length > 0 && (
-        <View style={{ marginTop: Spacing.comfortable }}>
+        <View style={styles.mtComfortable}>
           <Text style={[styles.formLabel, { ...Typography.body, marginBottom: Spacing.sm, color: colors.text.primary }]}>Invoice Items</Text>
           <View style={styles.detailTable}>
             {/* Table Header */}
@@ -331,10 +321,10 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
 
               return (
                 <View key={idx} style={[styles.detailTableRow, { flexDirection: 'row', alignItems: 'center' }]}>
-                  <View style={{ flex: 3.5 }}>
+                  <View style={styles.flex35}>
                     <Text style={[styles.detailTableCell, { fontWeight: '600', paddingRight: Spacing.xs }]} numberOfLines={2}>{item.name}</Text>
                     {(item.batchNo || item.expiryDate) ? (
-                      <Text style={{ ...Typography.eyebrow, color: colors.text.secondary, marginTop: Spacing.xxs }}>
+                      <Text style={styles.eyebrowColorSecondaryMarginTopXxs}>
                         {item.batchNo ? `Batch: ${item.batchNo}` : ''}
                         {item.batchNo && item.expiryDate ? ' | ' : ''}
                         {item.expiryDate ? `Exp: ${formatDate(item.expiryDate)}` : ''}
@@ -353,30 +343,30 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
       )}
 
       {/* Supporting Documents Vault */}
-      <View style={{ gap: Spacing.tight, marginVertical: Spacing.airy, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.airy }}>
-        <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}> Supporting Documents & Scanned Receipts:</Text>
+      <View style={styles.sectionDivider}>
+        <Text style={styles.bodySmStrong2}> Supporting Documents & Scanned Receipts:</Text>
 
         {invoice.supportingDocuments && invoice.supportingDocuments.length > 0 ? (
-          <View style={{ gap: Spacing.tight, marginTop: Spacing.xs }}>
+          <View style={styles.gapTightMarginTopXs}>
             {invoice.supportingDocuments.map((doc: any, docIdx: number) => (
-              <View key={docIdx} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.snug, paddingVertical: Spacing.sm, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border }}>
-                <TouchableOpacity onPress={() => Platform.OS === 'web' ? window.open(doc.url, '_blank') : Linking.openURL(doc.url).catch(() => showToast('Unable to open the supporting document.', 'error'))} style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, flex: 1, marginRight: Spacing.sm }}>
+              <View key={docIdx} style={styles.metaBar}>
+                <TouchableOpacity onPress={() => Platform.OS === 'web' ? window.open(doc.url, '_blank') : Linking.openURL(doc.url).catch(() => showToast('Unable to open the supporting document.', 'error'))} style={styles.rowCenterGapTightFillMarginRightSm}>
                   <Ionicons name="document-attach" size={15} color={colors.primary} />
-                  <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }} numberOfLines={1}>{doc.name}</Text>
+                  <Text style={styles.bodySmPrimaryStrong} numberOfLines={1}>{doc.name}</Text>
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => handleDeleteInvoiceDoc(doc.url)} style={{ padding: Spacing.xs }}>
+                <TouchableOpacity onPress={() => handleDeleteInvoiceDoc(doc.url)} style={styles.paddingXs}>
                   <Ionicons name="trash-outline" size={14} color={colors.danger} />
                 </TouchableOpacity>
               </View>
             ))}
           </View>
         ) : (
-          <Text style={{ ...Typography.caption, color: colors.text.muted, fontStyle: 'italic', marginTop: Spacing.xxs }}>No supporting documents uploaded.</Text>
+          <Text style={styles.captionColorMutedFontStyleItalicMarginTopXxs}>No supporting documents uploaded.</Text>
         )}
       </View>
 
       {/* Action Buttons Row (Single row layout for Desktop) */}
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.snug, marginTop: Spacing.loose, marginBottom: Spacing.md }}>
+      <View style={styles.rowFlexWrapWrapGapSnugMarginTopLooseMarginBottomMd}>
         {/* Finalize Button */}
         {!invoice.isFinalized && (
           <TouchableOpacity
@@ -412,7 +402,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
 
         {/* Payment status is driven by recorded payment allocations, not manual invoice edits. */}
         {invoice.isFinalized && invoice.status?.toLowerCase() !== 'paid' && (
-          <Text style={{ ...Typography.caption, color: colors.text.secondary, alignSelf: 'center', paddingHorizontal: Spacing.sm }}>
+          <Text style={styles.captionColorSecondaryAlignSelfCenterPaddingHorizontalSm}>
             Record supplier payments in the Payments module; the invoice balance updates from payment allocations.
           </Text>
         )}

@@ -149,7 +149,7 @@ export default function AddStockModal({ visible, initialProductId, onClose, onSa
 
           {showWarehouseDropdown && (
             <View style={styles.customSelectPanel}>
-              <ScrollView nestedScrollEnabled style={{ maxHeight: 150 }}>
+              <ScrollView nestedScrollEnabled style={styles.maxHeight150}>
                 {warehouses.map(w => (
                   <TouchableOpacity
                     key={w._id}
@@ -198,7 +198,7 @@ export default function AddStockModal({ visible, initialProductId, onClose, onSa
 
           {showProductDropdown && (
             <View style={styles.customSelectPanel}>
-              <ScrollView nestedScrollEnabled style={{ maxHeight: 180 }}>
+              <ScrollView nestedScrollEnabled style={styles.maxHeight180}>
                 {filteredProducts.map(p => (
                   <TouchableOpacity
                     key={p._id}
@@ -256,7 +256,7 @@ export default function AddStockModal({ visible, initialProductId, onClose, onSa
 
           {showVendorDropdown && (
             <View style={styles.customSelectPanel}>
-              <ScrollView nestedScrollEnabled style={{ maxHeight: 150 }}>
+              <ScrollView nestedScrollEnabled style={styles.maxHeight150}>
                 {filteredVendors.map(v => (
                   <TouchableOpacity
                     key={v._id}
@@ -304,7 +304,7 @@ export default function AddStockModal({ visible, initialProductId, onClose, onSa
           />
         </View>
 
-        <View style={{ flexDirection: 'row', gap: Spacing.compact }}>
+        <View style={styles.rowGapCompact}>
           <View style={[styles.formGroup, { flex: 1 }]}>
             <Text style={styles.formLabel}>Mfg Date (Optional)</Text>
             {Platform.OS === 'web' ? (

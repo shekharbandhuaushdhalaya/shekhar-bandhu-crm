@@ -43,6 +43,7 @@ export interface AppModalProps {
 const MAX_WIDTH: Record<AppModalSize, number | '100%'> = { sm: 440, md: 600, lg: 840, xl: 1120, full: '100%' };
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
+  width100Center: { width: '100%', alignItems: 'center' },
   overlay: {
     flex: 1, justifyContent: 'center', alignItems: 'center', padding: Spacing.lg,
     backgroundColor: 'rgba(0, 0, 0, 0.48)',
@@ -123,11 +124,12 @@ function useModalFocus(visible: boolean) {
 }
 
 function PanelWrapper({ enabled, panelStyle, children, visible }: { enabled: boolean; panelStyle: ViewStyle; children: ReactNode; visible: boolean }) {
+  const styles = useStyles(createStyles);
   const panelRef = useModalFocus(visible);
   const panel = <View ref={panelRef as never} style={panelStyle} accessibilityViewIsModal={true}>{children}</View>;
   if (!enabled) return panel;
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ width: '100%', alignItems: 'center' }}>
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.width100Center}>
       {panel}
     </KeyboardAvoidingView>
   );

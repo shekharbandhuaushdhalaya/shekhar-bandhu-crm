@@ -113,10 +113,10 @@ export default function PipelineScreen() {
         </View>
       </View>
 
-      {loadError ? <InlineAlert message={loadError} style={{ marginHorizontal: Spacing.lg }} /> : null}
+      {loadError ? <InlineAlert message={loadError} style={styles.marginHorizontalLg} /> : null}
       {/* Horizontal scrollable columns */}
       {loading && contacts.length === 0 ? <WorkspaceLoading /> : null}
-      <ScrollView horizontal pagingEnabled={false} showsHorizontalScrollIndicator={winWidth <= 1100} style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: Spacing.md, gap: Spacing.md, paddingBottom: Spacing.lg }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
+      <ScrollView horizontal pagingEnabled={false} showsHorizontalScrollIndicator={winWidth <= 1100} style={styles.flexFill} contentContainerStyle={{ paddingHorizontal: Spacing.md, gap: Spacing.md, paddingBottom: Spacing.lg }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
         {STAGES.map(stage => (
           <LeadPipelineColumn key={stage} stage={stage} contacts={contacts.filter(c => c.stage === stage)} onMoveContact={handleMove} width={columnWidth} totalCount={summary.byStage?.[stage]?.count} totalValue={summary.byStage?.[stage]?.dealValue} hasMore={hasMore} loadingMore={loadingMore} onLoadMore={handleLoadMore} />
         ))}
@@ -151,4 +151,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   moveBtnText: { ...Typography.eyebrow, color: colors.text.muted },
   emptyColumn: { alignItems: 'center', paddingTop: Spacing.lg },
   emptyColText: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.tight },
+  marginHorizontalLg: { marginHorizontal: Spacing.lg },
+  flexFill: { flex: 1 }
 });

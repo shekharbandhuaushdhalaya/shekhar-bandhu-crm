@@ -157,5 +157,19 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   batchInput: { ...Typography.eyebrow, color: colors.primary, borderBottomWidth: 1, borderBottomColor: colors.primary + '50', minWidth: 65, paddingVertical: 1, paddingHorizontal: Spacing.xxs },
   dateRow: { flexDirection: 'row', gap: Spacing.compact, marginTop: Spacing.xs, alignItems: 'center' },
   dateInput: { ...Typography.eyebrow, color: colors.text.secondary, borderBottomWidth: 1, borderBottomColor: colors.border, minWidth: 85, paddingVertical: 1, paddingHorizontal: Spacing.xxs },
-  expiryInput: { ...Typography.eyebrow, color: colors.danger, borderBottomWidth: 1, borderBottomColor: colors.danger + '50', minWidth: 85, paddingVertical: 1, paddingHorizontal: Spacing.xxs }
+  expiryInput: { ...Typography.eyebrow, color: colors.danger, borderBottomWidth: 1, borderBottomColor: colors.danger + '50', minWidth: 85, paddingVertical: 1, paddingHorizontal: Spacing.xxs },
+  rowGapTightCenterCenter: { flexDirection: 'row', gap: Spacing.tight, alignItems: 'center', justifyContent: 'center' },
+  rowCenterGapXsBackgroundColorPrimaryPaddingHorizontalSnugPaddingVerticalTightBorderRadiusXs: {
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: Spacing.xs,
+              backgroundColor: colors.primary,
+              paddingHorizontal: Spacing.snug,
+              paddingVertical: Spacing.tight,
+              borderRadius: Radius.xs
+            },
+  bodySmColorOnPrimaryFontWeightBold: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: 'bold' },
+  aboveOverlay: { zIndex: 1100, position: 'relative' },
+  maxHeight200: { maxHeight: 200 },
+  flexFillGutter: { flex: 1, marginHorizontal: Spacing.lg, marginBottom: Spacing.md }
 });

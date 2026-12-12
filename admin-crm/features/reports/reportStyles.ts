@@ -396,5 +396,21 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   bodyMutedSpaced: { ...Typography.bodySm, color: colors.text.secondary, marginTop: Spacing.xxs },
   captionMutedSpaced: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xxs },
   mutedEyebrow: { ...Typography.eyebrow, color: colors.text.muted },
-  scrollTail: { height: 40 }
+  scrollTail: { height: 40 },
+  rowCenterGapCompactFillMinWidth260: { flexDirection: 'row', alignItems: 'center', gap: Spacing.compact, flex: 1, minWidth: 260 },
+  flexFill2: { flex: 1 },
+  rowCenterGapSmFlexWrapWrap: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flexWrap: 'wrap' },
+  fontWeight600: { fontWeight: '600' },
+  alignEnd2: { alignItems: 'flex-end' },
+  rowBetweenCenterMarginBottomAiryFlexWrapWrapGapSnug: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.airy, flexWrap: 'wrap', gap: Spacing.snug },
+  bodySmColorPrimaryFillPaddingVerticalXxs: { ...Typography.bodySm, color: colors.text.primary, flex: 1, paddingVertical: Spacing.xxs },
+  centerPaddingLoose: { alignItems: 'center', padding: Spacing.loose },
+  colorMutedMarginTopSm: { color: colors.text.muted, marginTop: Spacing.sm },
+  flex25: { flex: 2.5 },
+  width56Center: { width: 56, alignItems: 'center' },
+  bodySmFlex25FontWeight600ColorPrimary: { ...Typography.bodySm, flex: 2.5, fontWeight: '600', color: colors.primary },
+  width56: { width: 56 },
+  flex2: { flex: 2 },
+  rowCenterGapTightMarginTopXxs: { flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, marginTop: Spacing.xxs },
+  height38BorderColorPrimary: { height: 38, borderColor: colors.primary }
 });

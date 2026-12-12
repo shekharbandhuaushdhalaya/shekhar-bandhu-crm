@@ -157,9 +157,10 @@ test('global header dashboard and profile actions expose accessible names', () =
 
 test('workspace tabs, breadcrumbs and empty-state actions provide 44-point touch targets', () => {
   assert.match(source, /tab: \{ minHeight: 44, minWidth: 44,/);
-  assert.match(source, /WorkspaceButton label={actionLabel} onPress={onAction} style=\{\{ marginTop: Spacing\.md, minHeight: 44 \}\}/);
+  assert.match(source, /WorkspaceButton label={actionLabel} onPress={onAction} style=\{styles\.marginTopMdMinHeight44\}/);
+  assert.match(source, /marginTopMdMinHeight44: \{ marginTop: Spacing\.md, minHeight: 44 \}/);
   assert.match(buttonSource, /minHeight: 44/);
-  assert.match(source, /style=\{\{ minHeight: 44, justifyContent: 'center' \}\} onPress=\{item\.onPress\}/);
+  assert.match(source, /style=\{styles\.minHeight44Center\} onPress=\{item\.onPress\}/);
 });
 
 test('dispatch date controls expose selected state and minimum touch targets', () => {

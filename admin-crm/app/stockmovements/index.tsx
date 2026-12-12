@@ -90,7 +90,7 @@ export default function StockMovementsArchive() {
     <View style={styles.screen}>
 
       <WorkspaceTabs tabs={[{ id: 'archive', label: 'Movement Archive', icon: 'archive-outline' }, { id: 'dispatches', label: 'Dispatches', icon: 'car-outline' }]} value={tab} onChange={(v: string) => setTab(v as 'archive' | 'dispatches')} />
-      <WorkspaceTransition value={tab} style={{ flex: 1 }}><InventoryDispatchScreen /></WorkspaceTransition>
+      <WorkspaceTransition value={tab} style={styles.flexFill}><InventoryDispatchScreen /></WorkspaceTransition>
     </View>
   );
 
@@ -146,4 +146,5 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   strong: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   status: { alignSelf: 'flex-start', paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.pill, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border },
   statusText: { ...Typography.eyebrow, color: colors.text.secondary, textTransform: 'capitalize' },
+  flexFill: { flex: 1 }
 });

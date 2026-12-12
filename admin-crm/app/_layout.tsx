@@ -61,7 +61,7 @@ const TopHeader = memo(function TopHeader({ user, isOnline, logout, toggleSideba
       }
     ]}>
       {/* Left section: Logo & Page Name */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', height: '100%', flex: 1 }}>
+      <View style={styles.rowCenterHeight100Fill}>
         {!isDesktop && (
         <View style={[
           styles.headerBrand,
@@ -82,16 +82,16 @@ const TopHeader = memo(function TopHeader({ user, isOnline, logout, toggleSideba
             activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel="Go to dashboard"
-            style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}
+            style={styles.rowCenterSm}
           >
             <Image 
               source={require('../assets/logo.png')} 
-              style={{ width: 36, height: 36, borderRadius: Radius.xs }}
+              style={styles.width36Height36BorderRadiusXs}
               resizeMode="contain"
             />
           </TouchableOpacity>
           {!isDesktop && pageName ? (
-            <View style={{ maxWidth: 190 }}>
+            <View style={styles.maxWidth190}>
               <WorkspaceSwitcher />
             </View>
           ) : null}
@@ -99,7 +99,7 @@ const TopHeader = memo(function TopHeader({ user, isOnline, logout, toggleSideba
         )}
 
         {isDesktop && pageName ? (
-          <View style={{ paddingHorizontal: Spacing.comfortable }}>
+          <View style={styles.paddingHorizontalComfortable}>
             <WorkspaceSwitcher />
           </View>
         ) : null}
@@ -440,7 +440,7 @@ function MainLayout() {
         <Modal transparent visible={globalLoading} animationType="none" onRequestClose={() => undefined}>
           {/* The loader paints its own dimmed full-screen backdrop and centres its card, so this wrapper must
               fill the modal. A size-less wrapper collapses the card to the width of one word. */}
-          <View style={{ flex: 1 }} accessibilityRole="progressbar" accessibilityLabel="Loading workspace" accessibilityState={{ busy: true }}>
+          <View style={styles.flexFill} accessibilityRole="progressbar" accessibilityLabel="Loading workspace" accessibilityState={{ busy: true }}>
             <AyurvedicLoader />
           </View>
         </Modal>
@@ -460,13 +460,13 @@ function MainLayout() {
             accessibilityLabel="Go to dashboard"
             style={styles.sidebarBrand}
           >
-            <Image source={require('../assets/logo.png')} style={{ width: 36, height: 36, borderRadius: Radius.xs }} resizeMode="contain" />
-            <View style={{ flexDirection: 'column', justifyContent: 'center' }}>
-              <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>SHEKHAR BANDHU</Text>
-              <Text style={{ ...Typography.eyebrow, color: colors.primary, marginTop: 1 }}>AUSHADHALAYA</Text>
+            <Image source={require('../assets/logo.png')} style={styles.width36Height36BorderRadiusXs} resizeMode="contain" />
+            <View style={styles.colCenter}>
+              <Text style={styles.bodySmStrong}>SHEKHAR BANDHU</Text>
+              <Text style={styles.eyebrowColorPrimaryMarginTop1}>AUSHADHALAYA</Text>
             </View>
           </TouchableOpacity>
-          <View style={{ flex: 1, minHeight: 0 }}>
+          <View style={styles.fillMinHeight0}>
             <Sidebar isOnline={isOnline} logout={logout} />
           </View>
         </View>
@@ -498,7 +498,7 @@ function MainLayout() {
                     <Ionicons name="close" size={24} color={colors.text.primary} />
                   </TouchableOpacity>
                 </View>
-                <View style={{ flex: 1 }}>
+                <View style={styles.flexFill}>
                   <Sidebar onNavigate={closeSidebar} isOnline={isOnline} logout={logout} />
                 </View>
               </Animated.View>
@@ -506,7 +506,7 @@ function MainLayout() {
           </Modal>
         )}
 
-        <View style={{ flex: 1 }}>
+        <View style={styles.flexFill}>
           <ErrorBoundary>
           <Tabs
             tabBar={(props) => (isDesktop || isWorkspaceShell) ? null : <MobileTabBar {...props} permissions={permissions} onMore={openSidebar} />}
@@ -875,4 +875,14 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  rowCenterHeight100Fill: { flexDirection: 'row', alignItems: 'center', height: '100%', flex: 1 },
+  rowCenterSm: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
+  width36Height36BorderRadiusXs: { width: 36, height: 36, borderRadius: Radius.xs },
+  maxWidth190: { maxWidth: 190 },
+  paddingHorizontalComfortable: { paddingHorizontal: Spacing.comfortable },
+  flexFill: { flex: 1 },
+  colCenter: { flexDirection: 'column', justifyContent: 'center' },
+  bodySmStrong: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+  eyebrowColorPrimaryMarginTop1: { ...Typography.eyebrow, color: colors.primary, marginTop: 1 },
+  fillMinHeight0: { flex: 1, minHeight: 0 }
 });

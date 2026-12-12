@@ -7,7 +7,7 @@ import { AppText as Text } from '../../../components/AppText';
 import React, { useEffect, useState, useCallback } from 'react';
 import { View, ScrollView, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, Typography } from '../../../constants/theme';
+import { Typography } from '../../../constants/theme';
 import { useToast } from '../../../utils/ToastContext';
 import { api, StockLedger } from '../../../utils/api';
 import { useTheme, useStyles } from '../../../utils/themeContext';
@@ -57,9 +57,9 @@ export default function StockLedgerModal({ visible, productInfo, warehouseId, on
           { label: 'Close', onPress: onClose },
         ]}
       >
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.snug, paddingHorizontal: Spacing.lg, paddingBottom: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.primary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.snug, height: 32 }}>
-            <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginRight: Spacing.tight }}>From:</Text>
+        <View style={styles.panelHeaderRow}>
+          <View style={styles.filterControl}>
+            <Text style={styles.bodySmColorMutedMarginRightTight}>From:</Text>
             {Platform.OS === 'web' ? (
               React.createElement('input', {
                 type: 'date',
@@ -69,15 +69,15 @@ export default function StockLedgerModal({ visible, productInfo, warehouseId, on
               })
             ) : (
               <TextInput
-                style={{ ...Typography.bodySm, color: colors.text.primary, minWidth: 90 }}
+                style={styles.bodySmColorPrimaryMinWidth90}
                 placeholder="YYYY-MM-DD"
                 value={startDate}
                 onChangeText={setStartDate}
               />
             )}
           </View>
-          <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.primary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.snug, height: 32 }}>
-            <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginRight: Spacing.tight }}>To:</Text>
+          <View style={styles.filterControl}>
+            <Text style={styles.bodySmColorMutedMarginRightTight}>To:</Text>
             {Platform.OS === 'web' ? (
               React.createElement('input', {
                 type: 'date',
@@ -87,7 +87,7 @@ export default function StockLedgerModal({ visible, productInfo, warehouseId, on
               })
             ) : (
               <TextInput
-                style={{ ...Typography.bodySm, color: colors.text.primary, minWidth: 90 }}
+                style={styles.bodySmColorPrimaryMinWidth90}
                 placeholder="YYYY-MM-DD"
                 value={endDate}
                 onChangeText={setEndDate}
@@ -95,19 +95,19 @@ export default function StockLedgerModal({ visible, productInfo, warehouseId, on
             )}
           </View>
           {(startDate || endDate) && (
-            <TouchableOpacity onPress={() => { setStartDate(''); setEndDate(''); }} style={{ paddingHorizontal: Spacing.snug, paddingVertical: Spacing.xs, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border }}>
-              <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>Clear</Text>
+            <TouchableOpacity onPress={() => { setStartDate(''); setEndDate(''); }} style={styles.metricChip}>
+              <Text style={styles.bodySmSecondary}>Clear</Text>
             </TouchableOpacity>
           )}
         </View>
 
-        <ScrollView style={{ flex: 1, marginVertical: Spacing.md }} showsVerticalScrollIndicator={true}>
+        <ScrollView style={styles.fillMarginVerticalMd} showsVerticalScrollIndicator={true}>
           {loading ? (
-            <View style={{ padding: Spacing.xl, alignItems: 'center' }}>
-              <Text style={{ color: colors.text.muted }}>खाता बही लोड हो रहा है...</Text>
+            <View style={styles.padXlCenter}>
+              <Text style={styles.colorMuted}>खाता बही लोड हो रहा है...</Text>
             </View>
           ) : (
-            <ScrollView horizontal showsHorizontalScrollIndicator={true} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ flexGrow: 1 }}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={true} style={styles.noShrink} contentContainerStyle={{ flexGrow: 1 }}>
               <View style={[styles.ledgerTable, { width: '100%', minWidth: '100%' }]}>
               {/* Headers */}
               <View style={styles.ledgerHeaderRow}>
@@ -160,11 +160,11 @@ export default function StockLedgerModal({ visible, productInfo, warehouseId, on
                       {log.reference ? <Text style={styles.ledgerRefText}>Ref: {log.reference}</Text> : null}
                       {log.note ? <Text style={styles.ledgerNoteText}>{log.note}</Text> : null}
                       {log.manufacturingUnitName ? (
-                        <Text style={{ ...Typography.eyebrow, color: colors.primary, marginTop: 1 }}>
+                        <Text style={styles.eyebrowColorPrimaryMarginTop1}>
                            {log.manufacturingUnitName}
                         </Text>
                       ) : null}
-                      {!log.reference && !log.note && !log.manufacturingUnitName ? <Text style={{ ...Typography.caption, color: colors.text.muted }}>—</Text> : null}
+                      {!log.reference && !log.note && !log.manufacturingUnitName ? <Text style={styles.captionMuted2}>—</Text> : null}
                     </View>
                     <Text style={[styles.ledgerCell, { flex: 1 }]} numberOfLines={1}>{log.createdBy || 'System'}</Text>
                   </View>
@@ -172,9 +172,9 @@ export default function StockLedgerModal({ visible, productInfo, warehouseId, on
               })}
 
               {ledger.length === 0 && (
-                <View style={{ padding: Spacing.xl, alignItems: 'center' }}>
+                <View style={styles.padXlCenter}>
                   <Ionicons name="clipboard-outline" size={24} color={colors.text.muted} />
-                  <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.tight }}>No ledger actions recorded yet</Text>
+                  <Text style={styles.bodySmColorMutedMarginTopTight}>No ledger actions recorded yet</Text>
                 </View>
               )}
             </View>

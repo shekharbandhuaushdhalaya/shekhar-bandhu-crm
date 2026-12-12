@@ -104,5 +104,14 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   inlineRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
   batchInput: { ...Typography.eyebrow, color: colors.primary, borderBottomWidth: 1, borderBottomColor: colors.primary + '50', minWidth: 80, paddingVertical: 1 },
   summaryRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: Spacing.xxs },
-  summaryTotalRow: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.tight, marginTop: Spacing.xs, flexDirection: 'row', justifyContent: 'space-between' }
+  summaryTotalRow: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.tight, marginTop: Spacing.xs, flexDirection: 'row', justifyContent: 'space-between' },
+  flexFillGutter: { flex: 1, marginHorizontal: Spacing.lg, marginBottom: Spacing.md },
+  captionSecondary: { ...Typography.caption, color: colors.text.secondary },
+  flex2: { flex: 2 },
+  rowCenterGapXsMarginTop3: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, marginTop: 3 },
+  eyebrowColorPrimary: { ...Typography.eyebrow, color: colors.primary },
+  fillEndCenter: { flex: 1, alignItems: 'flex-end', justifyContent: 'center' },
+  totalsDivider: { borderTopWidth: 2, borderTopColor: colors.border, paddingTop: Spacing.snug, marginTop: Spacing.xs, gap: Spacing.tight, paddingBottom: Spacing.snug },
+  rowBetween: { flexDirection: 'row', justifyContent: 'space-between' },
+  totalsRow: { flexDirection: 'row', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.sm, marginTop: Spacing.xs }
 });

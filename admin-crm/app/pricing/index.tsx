@@ -204,7 +204,7 @@ export default function PricingScreen() {
       render: (row) => (
         <View>
           <Text style={styles.productName} numberOfLines={1}>{row.name}</Text>
-          <View style={{ flexDirection: 'row', gap: Spacing.tight, marginTop: Spacing.xxs }}>
+          <View style={styles.rowGapTightMarginTopXxs}>
             <StatusPill  label={<>{row.category}</>} textStyle={[styles.catBadgeText, { color: colors.primary }]} />
             {row.size ? (
               <StatusPill  label={<>{row.size}</>} textStyle={[styles.catBadgeText, { color: colors.info }]} />
@@ -342,7 +342,7 @@ export default function PricingScreen() {
       </View>
 
       {/* Search */}
-      <View style={{ zIndex: 1100, position: 'relative', marginBottom: Spacing.xs, marginHorizontal: Spacing.lg }}>
+      <View style={styles.stickyHeader}>
         <ListToolbar
           searchValue={search}
           onSearchChange={setSearch}
@@ -352,7 +352,7 @@ export default function PricingScreen() {
         />
       </View>
 
-      <View style={{ flex: 1, marginHorizontal: Spacing.lg, marginBottom: Spacing.md }}>
+      <View style={styles.flexFillGutter}>
         <DataTable 
           data={filteredRows}
           columns={columns}
@@ -515,4 +515,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderTopColor: colors.warning + '40',
   },
   readOnlyText: { ...Typography.bodySm, color: colors.warning, fontWeight: '600' },
+  rowGapTightMarginTopXxs: { flexDirection: 'row', gap: Spacing.tight, marginTop: Spacing.xxs },
+  stickyHeader: { zIndex: 1100, position: 'relative', marginBottom: Spacing.xs, marginHorizontal: Spacing.lg },
+  flexFillGutter: { flex: 1, marginHorizontal: Spacing.lg, marginBottom: Spacing.md }
 });

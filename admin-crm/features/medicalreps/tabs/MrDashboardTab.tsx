@@ -4,7 +4,6 @@ import { formatMoneyAuto, formatNumber } from '../../../utils/format';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
-import { Spacing, Typography } from '../../../constants/theme';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../medicalRepStyles';
 import { MrDashboardSummary } from '../../../utils/api';
@@ -36,9 +35,9 @@ activityErrors, dashboard, dateRange, loadDashboard, onRefresh, refreshing, setD
         {activityErrors.dashboard ? <WorkspaceError message={activityErrors.dashboard} onRetry={loadDashboard} /> : null}
         {/* Hero Filter Controls */}
         <View style={styles.heroFilterBar}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight }}>
+          <View style={styles.rowCenterTight}>
             <Ionicons name="calendar-outline" size={16} color={colors.primary} />
-            <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>Performance Window:</Text>
+            <Text style={styles.bodySmStrong}>Performance Window:</Text>
           </View>
           <View style={styles.segmentedControl}>
             {[
@@ -106,7 +105,7 @@ activityErrors, dashboard, dateRange, loadDashboard, onRefresh, refreshing, setD
             </View>
             <View>
               <Text style={styles.kpiLabel}>Distance covered</Text>
-              <Text style={[styles.kpiValue, { color: colors.info }]}>{formatNumber(totals.distance || 0, { maxDecimals: 0 })} <Text style={{ ...Typography.body }}>km</Text></Text>
+              <Text style={[styles.kpiValue, { color: colors.info }]}>{formatNumber(totals.distance || 0, { maxDecimals: 0 })} <Text style={styles.body}>km</Text></Text>
             </View>
           </View>
         </View>
@@ -115,7 +114,7 @@ activityErrors, dashboard, dateRange, loadDashboard, onRefresh, refreshing, setD
         {mrData.length === 0 ? (
           <EmptyState title={<>No Activity Records</>} message={<>No doctor visits or field logs recorded for the selected window.</>} />
         ) : (
-          <View style={{ marginTop: Spacing.md }}>
+          <View style={styles.marginTopMd}>
             <View style={styles.sectionHeaderRow}>
               <Text style={styles.sectionTitle}>Field performance</Text>
               <Text style={styles.sectionSubtitle}>{mrData.length} Representatives Active</Text>
@@ -130,22 +129,22 @@ activityErrors, dashboard, dateRange, loadDashboard, onRefresh, refreshing, setD
                       <Text style={[styles.avatarLargeText, { color: colors.primary }]}>{m.name.charAt(0)}</Text>
                     </View>
 
-                    <View style={{ flex: 1 }}>
-                      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <View style={styles.flexFill2}>
+                      <View style={styles.rowCenterBetween}>
                         <Text style={styles.mrNameText}>{m.name}</Text>
                         <StatusPill label="ROI unavailable — cost policy incomplete" textStyle={[styles.roiBadgeText, { color: colors.warning }]} />
                       </View>
                       <Text style={styles.mrSubText}>
-                        {m.territory || 'Headquarters'}  •  Target: <Text style={{ fontWeight: '600', color: colors.text.primary }}>{m.monthlyTarget > 0 ? formatMoneyAuto(m.monthlyTarget) : 'Not configured'}</Text>
+                        {m.territory || 'Headquarters'}  •  Target: <Text style={styles.fontWeight600ColorPrimary}>{m.monthlyTarget > 0 ? formatMoneyAuto(m.monthlyTarget) : 'Not configured'}</Text>
                       </Text>
                     </View>
                   </View>
 
                   {/* Target Achievement Progress Bar */}
-                  <View style={{ marginTop: Spacing.compact, marginBottom: Spacing.compact }}>
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: Spacing.xs }}>
-                      <Text style={{ ...Typography.caption, color: colors.text.muted }}>Monthly target progress</Text>
-                      <Text style={{ ...Typography.caption, color: colors.primary }}>{targetAchievement === null ? 'Not configured' : `${targetAchievement}% Achieved`}</Text>
+                  <View style={styles.marginTopCompactMarginBottomCompact}>
+                    <View style={styles.rowBetweenMarginBottomXs}>
+                      <Text style={styles.captionMuted}>Monthly target progress</Text>
+                      <Text style={styles.captionPrimary}>{targetAchievement === null ? 'Not configured' : `${targetAchievement}% Achieved`}</Text>
                     </View>
                     <View style={styles.progressBarTrack}>
                       <View style={[styles.progressBarFill, { width: `${targetAchievement ?? 0}%`, backgroundColor: targetAchievement !== null && targetAchievement >= 100 ? colors.success : colors.primary }]} />

@@ -21,12 +21,13 @@ export function selectedIcon(icon: keyof typeof Ionicons.glyphMap, active: boole
 
 export function WorkspaceBreadcrumbs({ items }: { items: { label: string; onPress?: () => void }[] }) {
   const { colors } = useTheme();
+  const styles = useStyles(createStyles);
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', marginBottom: Spacing.md }}>
+    <View style={styles.rowCenterFlexWrapWrapMarginBottomMd}>
       {items.map((item, index) => (
         <React.Fragment key={index}>
-          {index > 0 && <Ionicons name="chevron-forward" size={14} color={colors.text.muted} style={{ marginHorizontal: 6 }} />}
-          <TouchableOpacity style={{ minHeight: 44, justifyContent: 'center' }} onPress={item.onPress} disabled={!item.onPress} accessibilityRole={item.onPress ? 'link' : 'text'} accessibilityLabel={item.label}>
+          {index > 0 && <Ionicons name="chevron-forward" size={14} color={colors.text.muted} style={styles.marginHorizontal6} />}
+          <TouchableOpacity style={styles.minHeight44Center} onPress={item.onPress} disabled={!item.onPress} accessibilityRole={item.onPress ? 'link' : 'text'} accessibilityLabel={item.label}>
             <Text style={{ ...Typography.bodySm, fontWeight: item.onPress ? '500' : '600', color: item.onPress ? colors.text.secondary : colors.text.primary }}>
               {item.label}
             </Text>
@@ -58,11 +59,11 @@ export function WorkspaceTabs<T extends string>({ tabs, value, onChange, accessi
   };
 
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', width: '100%' }}>
+    <View style={styles.rowCenterWidth100}>
       {canScrollLeft ? (
         <TouchableOpacity
           onPress={() => scrollByPage(-1)}
-          style={{ width: 36, minWidth: 36, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRightWidth: 1, borderRightColor: colors.border, backgroundColor: colors.bg.secondary }}
+          style={styles.scrollButtonRight}
           accessibilityRole="button"
           accessibilityLabel="Scroll navigation tabs left"
         >
@@ -98,7 +99,7 @@ export function WorkspaceTabs<T extends string>({ tabs, value, onChange, accessi
       {canScrollRight ? (
         <TouchableOpacity
           onPress={() => scrollByPage(1)}
-          style={{ width: 36, minWidth: 36, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderLeftWidth: 1, borderLeftColor: colors.border, backgroundColor: colors.bg.secondary }}
+          style={styles.scrollButtonLeft}
           accessibilityRole="button"
           accessibilityLabel="Scroll navigation tabs right"
         >
@@ -135,7 +136,7 @@ export function MetricTile({ label, value, icon, tone = 'primary', helper, loadi
         <Text style={styles.metricLabel}>{label}</Text>
         {icon ? <View style={[styles.metricIcon, { backgroundColor: withAlpha(toneColor, 0.09) }]}><Ionicons name={icon} size={15} color={toneColor} /></View> : null}
       </View>
-      <View style={{ marginTop: Spacing.sm }}>{loading ? <Skeleton width="65%" height={30} /> : <Text style={styles.metricValue} numberOfLines={1}>{value}</Text>}</View>
+      <View style={styles.mtSm}>{loading ? <Skeleton width="65%" height={30} /> : <Text style={styles.metricValue} numberOfLines={1}>{value}</Text>}</View>
       {helper ? <Text style={styles.metricHelper}>{helper}</Text> : null}
     </>
   );
@@ -154,7 +155,7 @@ export function Panel({ title, subtitle, action, children, style }: { title?: st
     <View style={[styles.panel, style]}>
       {(title || subtitle || action) ? (
         <View style={styles.panelHeader}>
-          <View style={{ flex: 1 }}>
+          <View style={styles.flexFill}>
             {title ? <Text style={styles.panelTitle}>{title}</Text> : null}
             {subtitle ? <Text style={styles.panelSubtitle}>{subtitle}</Text> : null}
           </View>
@@ -183,7 +184,7 @@ export function EmptyState({ icon = 'file-tray-outline', title, message, actionL
       <Text style={styles.emptyTitle}>{title}</Text>
       {message ? <Text style={styles.emptyMessage}>{message}</Text> : null}
       {actionLabel && onAction ? (
-        <WorkspaceButton label={actionLabel} onPress={onAction} style={{ marginTop: Spacing.md, minHeight: 44 }} />
+        <WorkspaceButton label={actionLabel} onPress={onAction} style={styles.marginTopMdMinHeight44} />
       ) : null}
     </View>
   );
@@ -192,9 +193,9 @@ export function EmptyState({ icon = 'file-tray-outline', title, message, actionL
 export function WorkspaceLoading({ title = 'Loading workspace…', message = 'Fetching the latest business data.' }: { title?: string; message?: string }) {
   const styles = useStyles(createStyles);
   return <View style={styles.stateCard} accessibilityRole="progressbar" accessibilityLabel={title} accessibilityState={{ busy: true }}>
-    <View style={{ width: '100%', maxWidth: 680, gap: Spacing.md }}>
-      <View style={{ flexDirection: 'row', gap: Spacing.md }}>
-        {[0, 1, 2].map(i => <View key={i} style={{ flex: 1, gap: Spacing.sm }}><Skeleton width="65%" height={12} /><Skeleton width="85%" height={28} /></View>)}
+    <View style={styles.width100MaxWidth680GapMd}>
+      <View style={styles.rowGapMd}>
+        {[0, 1, 2].map(i => <View key={i} style={styles.fillGapSm}><Skeleton width="65%" height={12} /><Skeleton width="85%" height={28} /></View>)}
       </View>
       {[0, 1, 2].map(i => <Skeleton key={i} width={i === 2 ? '70%' : '100%'} height={14} />)}
     </View>
@@ -211,7 +212,7 @@ export function WorkspaceError({ message, onRetry }: { message: string; onRetry?
       <View style={styles.emptyIcon}><Ionicons name="alert-circle-outline" size={22} color={colors.danger} /></View>
       <Text style={styles.stateTitle}>Unable to load this workspace</Text>
       <Text style={styles.stateMessage}>{message}</Text>
-      {onRetry ? <WorkspaceButton label="Try again" onPress={onRetry} style={{ marginTop: Spacing.md }} /> : null}
+      {onRetry ? <WorkspaceButton label="Try again" onPress={onRetry} style={styles.marginTopMd} /> : null}
     </View>
   );
 }
@@ -226,8 +227,9 @@ export function QuickActionGrid({ items, accessibilityLabel = 'Quick actions' }:
   items: QuickActionItem[];
   accessibilityLabel?: string;
 }) {
+  const styles = useStyles(createStyles);
   return (
-    <View accessibilityLabel={accessibilityLabel} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm }}>
+    <View accessibilityLabel={accessibilityLabel} style={styles.rowFlexWrapWrapGapSm}>
       {items.map((item) => (
         <WorkspaceButton
           key={item.label}
@@ -307,4 +309,18 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   retryText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
   statusPill: { paddingHorizontal: 9, paddingVertical: 5, borderRadius: Radius.md, alignSelf: 'flex-start' },
   statusText: { ...Typography.caption },
+  rowCenterFlexWrapWrapMarginBottomMd: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', marginBottom: Spacing.md },
+  marginHorizontal6: { marginHorizontal: 6 },
+  minHeight44Center: { minHeight: 44, justifyContent: 'center' },
+  rowCenterWidth100: { flexDirection: 'row', alignItems: 'center', width: '100%' },
+  scrollButtonRight: { width: 36, minWidth: 36, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRightWidth: 1, borderRightColor: colors.border, backgroundColor: colors.bg.secondary },
+  scrollButtonLeft: { width: 36, minWidth: 36, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderLeftWidth: 1, borderLeftColor: colors.border, backgroundColor: colors.bg.secondary },
+  mtSm: { marginTop: Spacing.sm },
+  flexFill: { flex: 1 },
+  marginTopMdMinHeight44: { marginTop: Spacing.md, minHeight: 44 },
+  width100MaxWidth680GapMd: { width: '100%', maxWidth: 680, gap: Spacing.md },
+  rowGapMd: { flexDirection: 'row', gap: Spacing.md },
+  fillGapSm: { flex: 1, gap: Spacing.sm },
+  marginTopMd: { marginTop: Spacing.md },
+  rowFlexWrapWrapGapSm: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm }
 });

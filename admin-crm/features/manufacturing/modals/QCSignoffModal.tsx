@@ -12,6 +12,7 @@ import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../manufacturingStyles';
 import { BatchProduction, Warehouse } from '../../../utils/api';
 import { Radius, Spacing } from '../../../constants/theme';
+import { webFieldStyle } from '../../../utils/webStyles';
 
 interface QcYield { productId: string; actualYieldQty: string; packing: string; }
 
@@ -84,16 +85,16 @@ export default function QCSignoffModal({
 
             {/* Planned Sizes summary (multi-size batches) */}
             {selectedBatchRun && (selectedBatchRun as any).plannedYields?.length > 0 && (
-              <View style={{ backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, padding: Spacing.snug, marginBottom: Spacing.snug }}>
-                <Text style={{ ...Typography.caption, color: colors.text.primary, marginBottom: Spacing.tight }}>Planned Sizes at Launch:</Text>
-                <View style={{ gap: Spacing.xs }}>
+              <View style={styles.subCard}>
+                <Text style={styles.captionColorPrimaryMarginBottomTight}>Planned Sizes at Launch:</Text>
+                <View style={styles.gapXs}>
                   {((selectedBatchRun as any).plannedYields as any[]).map((py: any, idx: number) => {
                     const prodId = typeof py.productId === 'object' ? (py.productId as any)._id : py.productId;
                     const prod = products.find(p => p._id === prodId);
                     return (
-                      <View key={idx} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: Spacing.xs }}>
-                        <Text style={{ ...Typography.caption, color: colors.text.secondary }}>{prod ? `${prod.name} (${prod.size || 'Std'})` : prodId}</Text>
-                        <Text style={{ ...Typography.caption, color: colors.text.primary }}>{py.plannedQty} units</Text>
+                      <View key={idx} style={styles.rowBetweenPaddingHorizontalXs}>
+                        <Text style={styles.captionSecondary2}>{prod ? `${prod.name} (${prod.size || 'Std'})` : prodId}</Text>
+                        <Text style={styles.captionColorPrimary}>{py.plannedQty} units</Text>
                       </View>
                     );
                   })}
@@ -104,9 +105,9 @@ export default function QCSignoffModal({
             {/* Split Yield Toggle (Only for multi-size variant batches) */}
             {selectedBatchRun && (selectedBatchRun as any).plannedYields?.length > 1 && (
               <>
-                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginVertical: Spacing.compact }}>
+                <View style={styles.rowCenterBetweenMarginVerticalCompact}>
                   <Text style={[styles.inputLabel, { marginBottom: 0 }]}>Split Yield into Multiple Sizes / Packages?</Text>
-                  <View style={{ flexDirection: 'row', gap: Spacing.tight }}>
+                  <View style={styles.rowGapTight}>
                     {[{ val: true, label: 'Yes' }, { val: false, label: 'No' }].map(({ val, label }) => (
                       <TouchableOpacity
                         key={label}
@@ -124,13 +125,13 @@ export default function QCSignoffModal({
                 </View>
 
                 {qcEnableSplit && (
-                  <View style={{ marginBottom: Spacing.md }}>
+                  <View style={styles.mbMd}>
                     <Text style={[styles.formIngredientsTitle, { ...Typography.bodySm, marginBottom: Spacing.sm }]}>Split Quantities across Products:</Text>
                     {qcYields.map((item, idx) => (
                       <View key={idx} style={[styles.bomIngredientInputRow, { gap: Spacing.tight }]}>
                         <View style={[styles.pickerWrapper, { flex: 2, marginBottom: 0 }]}>
                           {Platform.OS === 'web' ? (
-                            <select value={item.productId} onChange={(e: any) => onQcYieldChange(idx, 'productId', e.target.value)} style={{ ...Typography.caption, flex: 1, padding: Spacing.sm, backgroundColor: 'transparent', border: 'none', color: colors.text.primary }}>
+                            <select value={item.productId} onChange={(e: any) => onQcYieldChange(idx, 'productId', e.target.value)} style={webFieldStyle(colors, { flex: 1, padding: Spacing.sm, background: 'transparent', border: 'none', width: 'auto' }, { variant: 'caption' })}>
                               <option value="">-- Choose Product/Size --</option>
                               {splitProducts.map(p => <option key={p._id} value={p._id}>{p.name} ({p.size || 'Std'})</option>)}
                             </select>
@@ -144,7 +145,7 @@ export default function QCSignoffModal({
                         </TouchableOpacity>
                       </View>
                     ))}
-                    <WorkspaceButton label="Add Split Package" icon="add" variant="secondary" onPress={onAddQcYieldRow} style={{ marginTop: Spacing.sm, alignSelf: 'flex-start' }} />
+                    <WorkspaceButton label="Add Split Package" icon="add" variant="secondary" onPress={onAddQcYieldRow} style={styles.marginTopSmAlignSelfFlexstart} />
                   </View>
                 )}
               </>
@@ -153,7 +154,7 @@ export default function QCSignoffModal({
             <FormField label="Target Storage Warehouse (Finished Goods) *">
             <View style={styles.pickerWrapper}>
               {Platform.OS === 'web' ? (
-                <select value={qcWarehouseId} onChange={(e: any) => setQcWarehouseId(e.target.value)} style={{ ...Typography.bodySm, flex: 1, padding: Spacing.sm, backgroundColor: 'transparent', border: 'none', color: colors.text.primary }}>
+                <select value={qcWarehouseId} onChange={(e: any) => setQcWarehouseId(e.target.value)} style={webFieldStyle(colors, { flex: 1, padding: Spacing.sm, background: 'transparent', border: 'none', width: 'auto' })}>
                   <option value="">-- Choose Warehouse --</option>
                   {warehouses.map(w => <option key={w._id} value={w._id}>{w.name} ({(w as any).city || 'Default'})</option>)}
                 </select>
@@ -172,8 +173,8 @@ export default function QCSignoffModal({
             </FormField>
 
             {selectedBatchRun && selectedBatchRun.productionType === 'job_work' && (
-              <View style={{ backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, padding: Spacing.compact, marginVertical: Spacing.airy }}>
-                <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.sm }}>Job-work completion references</Text>
+              <View style={styles.noteCard}>
+                <Text style={styles.bodySmFontWeight600ColorPrimaryMarginBottomSm}>Job-work completion references</Text>
                 <FormField label="Job Worker Batch Certificate No. *">
                   <TextInput style={styles.input} placeholder="e.g. JW-CERT-88762" placeholderTextColor={colors.text.muted} value={qcJobWorkerCertificateRef} onChangeText={setQcJobWorkerCertificateRef} />
                 </FormField>

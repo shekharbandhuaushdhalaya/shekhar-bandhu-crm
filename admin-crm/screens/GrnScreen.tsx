@@ -284,7 +284,7 @@ export default function GoodsReceivedNotesScreen() {
           
             <Pressable key={item._id} onPress={() => openDetail(item)} style={styles.card}>
               <View style={styles.cardTop}>
-                <View style={{ flex: 1 }}>
+                <View style={styles.flexFill}>
                   <Text style={styles.grnNo}>{item.grnNo || 'GRN'}</Text>
                   <Text style={styles.vendor}>{item.vendorName || 'Supplier not recorded'}</Text>
                 </View>
@@ -308,7 +308,7 @@ export default function GoodsReceivedNotesScreen() {
         size="lg"
         bodyStyle={{ gap: Spacing.md }}
       >
-        {selected ? <View style={{ gap: Spacing.md }}>
+        {selected ? <View style={styles.gapMd}>
           <View style={styles.detailCard}>
             <Text style={styles.sectionTitle}>Receipt and verification</Text>
             <Text style={styles.detailLine}>Status: {selected.status.replace('_', ' ')}</Text>
@@ -496,4 +496,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   disclaimer: { color: colors.text.muted, ...Typography.caption, lineHeight: 18, marginTop: Spacing.snug },
   fieldLabel: { color: colors.text.primary, ...Typography.bodySm, fontWeight: '600' },
   textArea: { minHeight: 76, maxHeight: 140, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, padding: Spacing.snug, color: colors.text.primary, ...Typography.bodySm, textAlignVertical: 'top' },
+  flexFill: { flex: 1 },
+  gapMd: { gap: Spacing.md }
 });

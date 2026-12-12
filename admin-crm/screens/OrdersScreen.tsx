@@ -20,6 +20,7 @@ import { useToast } from '../utils/ToastContext';
 import { useDebouncedValue } from '../utils/useDebouncedValue';
 import { FormField } from '../components/FormField';
 import { InlineAlert } from '../components/InlineAlert'
+import { webFieldStyle } from '../utils/webStyles';
 
 export default function OrdersScreen() {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -230,7 +231,7 @@ export default function OrdersScreen() {
       title: 'Order & Date',
       width: 140,
       render: (o) => (
-        <View style={{ flex: 1, paddingVertical: Spacing.tight, justifyContent: 'center' }}>
+        <View style={styles.cellCenterTight}>
           <Text style={styles.orderIdText} numberOfLines={1}>#{o._id.slice(-6)}</Text>
           <Text style={styles.orderDate}>{formatDate(o.createdAt)}</Text>
         </View>
@@ -241,7 +242,7 @@ export default function OrdersScreen() {
       title: 'Customer',
       flex: 2,
       render: (o) => (
-        <View style={{ flex: 1, paddingVertical: Spacing.tight, justifyContent: 'center' }}>
+        <View style={styles.cellCenterTight}>
           <Text style={styles.primaryText} numberOfLines={1}>{o.name}</Text>
           <Text style={styles.subText} numberOfLines={1}>Phone: {o.phone}</Text>
         </View>
@@ -254,7 +255,7 @@ export default function OrdersScreen() {
       flex: 1.2,
       hideOnMobile: true,
       render: (o) => (
-        <View style={{ flex: 1, paddingVertical: Spacing.tight, justifyContent: 'center' }}>
+        <View style={styles.cellCenterTight}>
           <Text style={styles.primaryText}>{o.items.length} {o.items.length === 1 ? 'Item' : 'Items'}</Text>
           <Text style={styles.subText} numberOfLines={1}>{o.items.map(i => i.name).join(', ')}</Text>
         </View>
@@ -265,7 +266,7 @@ export default function OrdersScreen() {
       title: 'Amount',
       width: 120,
       render: (o) => (
-        <View style={{ flex: 1, paddingVertical: Spacing.tight, justifyContent: 'center' }}>
+        <View style={styles.cellCenterTight}>
           <Text style={[styles.primaryText, { color: colors.success, fontWeight: '600' }]}>₹{formatNumber((o.totalAmount || 0))}</Text>
         </View>
       )
@@ -275,7 +276,7 @@ export default function OrdersScreen() {
       title: 'Status',
       width: 130,
       render: (o) => (
-        <View style={{ flex: 1, paddingVertical: Spacing.tight, justifyContent: 'center', alignItems: 'flex-start' }}>
+        <View style={styles.fillPaddingVerticalTightCenterStart}>
           <StatusPill label={<>{o.status.charAt(0).toUpperCase() + o.status.slice(1)}</>} status={o.status} />
         </View>
       )
@@ -285,7 +286,7 @@ export default function OrdersScreen() {
       title: 'Action',
       width: 200,
       render: (o) => (
-        <View style={{ flex: 1, paddingVertical: Spacing.tight, flexDirection: 'row', gap: Spacing.tight, alignItems: 'center', justifyContent: 'flex-start' }}>
+        <View style={styles.fillPaddingVerticalTightRowGapTightCenterStart}>
           <TouchableOpacity
             style={[styles.actionPillBtn, { backgroundColor: colors.primary + '15', borderColor: colors.primary }]}
             onPress={() => setSelectedOrder(o)}
@@ -339,7 +340,7 @@ export default function OrdersScreen() {
               <select
                 value={activeTab}
                 onChange={(e: any) => setActiveTab(e.target.value)}
-                style={{ ...Typography.bodySm, padding: '6px 12px', borderRadius: Radius.sm, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.secondary, color: colors.text.primary, fontWeight: '600', outline: 'none', minHeight: 38, height: 38, cursor: 'pointer' }}
+                style={webFieldStyle(colors, { background: colors.bg.secondary, fontWeight: 600, minHeight: 38, height: 38, cursor: 'pointer' }, { padding: '6px 12px' })}
               >
                 <option value="all">All Statuses ({orders.length})</option>
                 <option value="pending">Pending ({orders.filter(o => o.status === 'pending').length})</option>
@@ -348,7 +349,7 @@ export default function OrdersScreen() {
                 <option value="delivered">Delivered ({orders.filter(o => o.status === 'delivered').length})</option>
               </select>
             ) : (
-              <View style={{ width: 160 }}>
+              <View style={styles.width160}>
                 <ResponsiveSelect
                   value={activeTab}
                   onChange={(val) => setActiveTab(val as any)}
@@ -359,13 +360,7 @@ export default function OrdersScreen() {
                     { label: `Shipped (${orders.filter(o => o.status === 'shipped').length})`, value: 'shipped' },
                     { label: `Delivered (${orders.filter(o => o.status === 'delivered').length})`, value: 'delivered' },
                   ]}
-                  style={{
-                    backgroundColor: colors.bg.secondary,
-                    borderColor: colors.border,
-                    borderRadius: Radius.sm,
-                    height: 38,
-                    paddingHorizontal: Spacing.snug,
-                  }}
+                  style={styles.backgroundColorSecondaryBorderColorBorderBorderRadiusSmHeight38PaddingHorizontalSnug}
                 />
               </View>
             )}
@@ -373,7 +368,7 @@ export default function OrdersScreen() {
         )}
       />
 
-      <View style={{ flex: 1, padding: Spacing.lg, paddingBottom: Spacing.xl }}>
+      <View style={styles.fillPaddingLgPaddingBottomXl}>
         {loadError ? <InlineAlert message={loadError} onRetry={load} /> : null}
         <DataTable
           data={filteredOrders || []}
@@ -419,14 +414,14 @@ export default function OrdersScreen() {
           subtitle={`Placed on ${formatDate(selectedOrder.createdAt, 'dateTime')}`}
           size="md"
         >
-          <View style={{ gap: Spacing.compact }}>
+          <View style={styles.gapCompact}>
               {/* Status Bar */}
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.bg.primary, padding: Spacing.compact, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border }}>
+              <View style={styles.summaryBar}>
                 <View>
-                  <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary }}>Order status</Text>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: Spacing.xxs }}>
+                  <Text style={styles.bodySmFontWeight600ColorSecondary}>Order status</Text>
+                  <View style={styles.rowCenterGap5MarginTopXxs}>
                     <Ionicons name="business-outline" size={13} color={colors.primary} />
-                    <Text style={{ ...Typography.eyebrow, color: colors.primary, fontWeight: '600' }}>
+                    <Text style={styles.eyebrowColorPrimaryFontWeight600}>
                       Routed to: {(selectedOrder as any).paymentMethod === 'COD' ? 'Courier COD Clearing' : 'Razorpay Online Clearing'}
                     </Text>
                   </View>
@@ -438,7 +433,7 @@ export default function OrdersScreen() {
 
               {/* Customer Details Card */}
               <View style={styles.customerBox}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.tight }}>
+                <View style={styles.rowBetweenCenterMarginBottomTight}>
                   <Text style={styles.boxTitle}>Customer Contact Details</Text>
                   <TouchableOpacity style={styles.editBtn} onPress={() => { handleOpenEdit(selectedOrder); }}>
                     <Ionicons name="pencil-outline" size={13} color={colors.primary} />
@@ -454,8 +449,8 @@ export default function OrdersScreen() {
               {((selectedOrder as any).courierName || (selectedOrder as any).trackingId || (selectedOrder as any).adminNotes) ? (
                 <View style={styles.courierBox}>
                   <Text style={styles.boxTitle}>Courier &amp; Delivery Tracking Details</Text>
-                  {(selectedOrder as any).courierName ? <Text style={styles.courierInfoText}>Courier Service: <Text style={{ fontWeight: '600' }}>{(selectedOrder as any).courierName}</Text></Text> : null}
-                  {(selectedOrder as any).trackingId ? <Text style={styles.courierInfoText}>Tracking / AWB No: <Text style={{ fontWeight: '600', fontFamily: 'monospace' }}>{(selectedOrder as any).trackingId}</Text></Text> : null}
+                  {(selectedOrder as any).courierName ? <Text style={styles.courierInfoText}>Courier Service: <Text style={styles.fontWeight600}>{(selectedOrder as any).courierName}</Text></Text> : null}
+                  {(selectedOrder as any).trackingId ? <Text style={styles.courierInfoText}>Tracking / AWB No: <Text style={styles.fontWeight600FontFamilyMonospace}>{(selectedOrder as any).trackingId}</Text></Text> : null}
                   {(selectedOrder as any).courierLink ? <Text style={[styles.courierInfoText, { color: colors.primary }]} numberOfLines={1}>Link: {(selectedOrder as any).courierLink}</Text> : null}
                   {(selectedOrder as any).adminNotes ? <Text style={[styles.courierInfoText, { fontStyle: 'italic', color: colors.text.secondary, marginTop: Spacing.xs }]}>Notes: {(selectedOrder as any).adminNotes}</Text> : null}
                 </View>
@@ -477,7 +472,7 @@ export default function OrdersScreen() {
               </View>
 
               {/* Quick Process Actions */}
-              <View style={{ flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap', marginTop: Spacing.tight }}>
+              <View style={styles.rowGapSmFlexWrapWrapMarginTopTight}>
                 {selectedOrder.hasChallan ? (
                   <View style={[styles.primaryActionBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, flex: 1 }]}>
                     <Ionicons name="checkmark-done" size={14} color={colors.text.muted} />
@@ -600,7 +595,7 @@ export default function OrdersScreen() {
             <View style={styles.formGroup}>
               <FormField label="Shipping Address">
                 <TextInput
-                  style={{ height: 60, textAlignVertical: 'top', paddingTop: Spacing.snug }}                  value={editAddress}
+                  style={styles.height60TextAlignVerticalTopPaddingTopSnug}                  value={editAddress}
                   onChangeText={setEditAddress}
                   placeholder="Shipping Address"
                   placeholderTextColor={colors.text.muted}
@@ -649,7 +644,7 @@ export default function OrdersScreen() {
             <View style={styles.formGroup}>
               <FormField label="Internal Admin Notes">
                 <TextInput
-                  style={{ height: 60, textAlignVertical: 'top', paddingTop: Spacing.snug }}                  value={editAdminNotes}
+                  style={styles.height60TextAlignVerticalTopPaddingTopSnug}                  value={editAdminNotes}
                   onChangeText={setEditAdminNotes}
                   placeholder="Admin comments/delivery details..."
                   placeholderTextColor={colors.text.muted}
@@ -727,4 +722,26 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   cancelBtnText: { ...Typography.bodySm, color: colors.text.secondary, fontWeight: '600' },
   saveBtn: { backgroundColor: colors.primary },
   saveBtnText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
+  cellCenterTight: { flex: 1, paddingVertical: Spacing.tight, justifyContent: 'center' },
+  fillPaddingVerticalTightCenterStart: { flex: 1, paddingVertical: Spacing.tight, justifyContent: 'center', alignItems: 'flex-start' },
+  fillPaddingVerticalTightRowGapTightCenterStart: { flex: 1, paddingVertical: Spacing.tight, flexDirection: 'row', gap: Spacing.tight, alignItems: 'center', justifyContent: 'flex-start' },
+  width160: { width: 160 },
+  backgroundColorSecondaryBorderColorBorderBorderRadiusSmHeight38PaddingHorizontalSnug: {
+                    backgroundColor: colors.bg.secondary,
+                    borderColor: colors.border,
+                    borderRadius: Radius.sm,
+                    height: 38,
+                    paddingHorizontal: Spacing.snug,
+                  },
+  fillPaddingLgPaddingBottomXl: { flex: 1, padding: Spacing.lg, paddingBottom: Spacing.xl },
+  gapCompact: { gap: Spacing.compact },
+  summaryBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.bg.primary, padding: Spacing.compact, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border },
+  bodySmFontWeight600ColorSecondary: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
+  rowCenterGap5MarginTopXxs: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: Spacing.xxs },
+  eyebrowColorPrimaryFontWeight600: { ...Typography.eyebrow, color: colors.primary, fontWeight: '600' },
+  rowBetweenCenterMarginBottomTight: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.tight },
+  fontWeight600: { fontWeight: '600' },
+  fontWeight600FontFamilyMonospace: { fontWeight: '600', fontFamily: 'monospace' },
+  rowGapSmFlexWrapWrapMarginTopTight: { flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap', marginTop: Spacing.tight },
+  height60TextAlignVerticalTopPaddingTopSnug: { height: 60, textAlignVertical: 'top', paddingTop: Spacing.snug }
 });

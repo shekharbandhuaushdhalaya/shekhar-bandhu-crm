@@ -114,7 +114,7 @@ export default function LeadsScreen() {
   return (
     <View style={styles.screen}>
 
-      {loadError && contacts.length > 0 ? <View style={{ paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, gap: Spacing.xs }}><Text accessibilityRole="alert" style={{ color: colors.danger }}>{loadError}</Text><WorkspaceButton label="Retry" onPress={load} variant="ghost" style={{ alignSelf: 'flex-start', paddingHorizontal: 0 }} /></View> : null}
+      {loadError && contacts.length > 0 ? <View style={styles.paddingHorizontalLgPaddingVerticalSmGapXs}><Text accessibilityRole="alert" style={styles.colorDanger}>{loadError}</Text><WorkspaceButton label="Retry" onPress={load} variant="ghost" style={styles.alignSelfFlexstartPaddingHorizontal0} /></View> : null}
       {/* Summary Bar */}
       <View style={styles.summaryBar}>
         <View style={styles.summaryItem}>
@@ -161,7 +161,7 @@ export default function LeadsScreen() {
           onAction={!debouncedSearch && perm.can('contact:create') ? () => setAddVisible(true) : undefined}
         />
       ) : (
-        <ScrollView horizontal pagingEnabled={false} showsHorizontalScrollIndicator={winWidth <= 1100} style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: Spacing.md, gap: Spacing.md, paddingBottom: Spacing.lg }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
+        <ScrollView horizontal pagingEnabled={false} showsHorizontalScrollIndicator={winWidth <= 1100} style={styles.flexFill} contentContainerStyle={{ paddingHorizontal: Spacing.md, gap: Spacing.md, paddingBottom: Spacing.lg }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
           {STAGES.map(stage => (
             <LeadPipelineColumn key={stage} stage={stage} contacts={filteredContacts.filter(c => c.stage === stage)} onMoveContact={handleMove} onClickContact={(c) => { setSelectedContact(c); setDetailVisible(true); }} width={columnWidth} totalCount={summary.byStage?.[stage]?.count} totalValue={summary.byStage?.[stage]?.dealValue} hasMore={hasMore} loadingMore={loadingMore} onLoadMore={handleLoadMore} />
           ))}
@@ -205,5 +205,9 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   searchBar: { flex: 1, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.compact, marginRight: Spacing.md },
   searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.body, flex: 1, height: 40, color: colors.text.primary, marginLeft: Spacing.sm },
   addBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.primary, paddingHorizontal: Spacing.md, height: 40, borderRadius: Radius.md },
-  addBtnText: { ...Typography.body, color: colors.onPrimary, fontWeight: '600', marginLeft: Spacing.tight }
+  addBtnText: { ...Typography.body, color: colors.onPrimary, fontWeight: '600', marginLeft: Spacing.tight },
+  paddingHorizontalLgPaddingVerticalSmGapXs: { paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, gap: Spacing.xs },
+  colorDanger: { color: colors.danger },
+  alignSelfFlexstartPaddingHorizontal0: { alignSelf: 'flex-start', paddingHorizontal: 0 },
+  flexFill: { flex: 1 }
 });

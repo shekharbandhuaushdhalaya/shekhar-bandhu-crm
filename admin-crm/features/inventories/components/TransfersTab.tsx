@@ -6,7 +6,7 @@ import { PressableOpacity as TouchableOpacity } from '../../../components/Pressa
 import { DataTable } from '../../../components/DataTable';
 import { EmptyState, StatusPill, WorkspaceError } from '../../../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
-import { Spacing, Radius, Typography } from '../../../constants/theme';
+import { Typography } from '../../../constants/theme';
 import { formatDate } from '../../../utils/format';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../inventoryStyles';
@@ -39,7 +39,7 @@ export default function TransfersTab({
 
   return (
             // --- STOCK TRANSFERS VIEW ---
-            <View style={{ flex: 1, marginTop: Spacing.md }}>
+            <View style={styles.fillMarginTopMd}>
               {transferError ? <WorkspaceError message={transferError} onRetry={loadData} /> : null}
               <DataTable 
                 data={transfers} 
@@ -59,7 +59,7 @@ export default function TransfersTab({
                     render: (item: any) => (
                       <View>
                         <Text style={[styles.tableCell, { fontWeight: '600' }]}>{item.transferNo}</Text>
-                        <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>
+                        <Text style={styles.eyebrowMuted}>
                           {item.createdAt ? formatDate(item.createdAt) : ''}
                         </Text>
                       </View>
@@ -72,7 +72,7 @@ export default function TransfersTab({
                     render: (item: any) => (
                       <View>
                         <Text style={[styles.tableCell, { ...Typography.caption }]}>{item.fromWarehouseName}</Text>
-                        <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}> {item.toWarehouseName}</Text>
+                        <Text style={styles.eyebrowMuted}> {item.toWarehouseName}</Text>
                       </View>
                     )
                   },
@@ -83,7 +83,7 @@ export default function TransfersTab({
                     render: (item: any) => (
                       <View>
                         {(item.items || []).map((it: any, i: number) => (
-                          <Text key={i} style={{ ...Typography.eyebrow, color: colors.text.primary }} numberOfLines={1}>
+                          <Text key={i} style={styles.eyebrowColorPrimary} numberOfLines={1}>
                             • {it.productName} ({it.qtyBoxes} Box{it.qtyBoxes !== 1 ? 'es' : ''})
                           </Text>
                         ))}
@@ -112,7 +112,7 @@ export default function TransfersTab({
                             style={[styles.btnSmall, { backgroundColor: colors.primary }]}
                             onPress={() => handleShipTransfer(item._id)}
                           >
-                            <Text style={{ ...Typography.eyebrow, color: colors.onPrimary, fontWeight: '600' }}>Ship</Text>
+                            <Text style={styles.eyebrowOnPrimary}>Ship</Text>
                           </TouchableOpacity>
                         )}
                         {item.status === 'in_transit' && perm.can('inventory:edit') && (
@@ -120,7 +120,7 @@ export default function TransfersTab({
                             style={[styles.btnSmall, { backgroundColor: colors.success }]}
                             onPress={() => handleReceiveTransfer(item._id)}
                           >
-                            <Text style={{ ...Typography.eyebrow, color: colors.onPrimary, fontWeight: '600' }}>Receive</Text>
+                            <Text style={styles.eyebrowOnPrimary}>Receive</Text>
                           </TouchableOpacity>
                         )}
                         {(item.status === 'in_transit' || item.status === 'completed') && Platform.OS === 'web' && (
@@ -130,7 +130,7 @@ export default function TransfersTab({
                               printTransferChallan(item);
                             }}
                           >
-                            <Text style={{ ...Typography.eyebrow, color: colors.onPrimary, fontWeight: '600' }}>Print Challan</Text>
+                            <Text style={styles.eyebrowOnPrimary}>Print Challan</Text>
                           </TouchableOpacity>
                         )}
                         {['pending', 'in_transit'].includes(item.status) && perm.can('inventory:edit') && (
@@ -138,7 +138,7 @@ export default function TransfersTab({
                             style={[styles.btnSmall, { backgroundColor: colors.danger }]}
                             onPress={() => handleCancelTransfer(item._id)}
                           >
-                            <Text style={{ ...Typography.eyebrow, color: colors.onPrimary, fontWeight: '600' }}>Cancel</Text>
+                            <Text style={styles.eyebrowOnPrimary}>Cancel</Text>
                           </TouchableOpacity>
                         )}
                       </View>
@@ -146,34 +146,34 @@ export default function TransfersTab({
                   }
                 ]}
                 renderMobileCard={(item: any) => (
-                  <View style={{ gap: Spacing.sm }}>
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                      <View style={{ flex: 1 }}>
+                  <View style={styles.gapSm}>
+                    <View style={styles.rowBetweenStart}>
+                      <View style={styles.flexFill2}>
                         <Text style={[styles.tableCell, { fontWeight: '600', paddingLeft: 0 }]}>{item.transferNo}</Text>
-                        <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>
+                        <Text style={styles.eyebrowMuted}>
                           {item.createdAt ? formatDate(item.createdAt) : ''}
                         </Text>
                       </View>
                       <StatusPill  label={<>{item.status.toUpperCase()}</>} status={item.status} />
                     </View>
-                    <View style={{ backgroundColor: colors.bg.secondary, padding: Spacing.sm, borderRadius: Radius.sm, gap: Spacing.xs }}>
+                    <View style={styles.backgroundColorSecondaryPaddingSmBorderRadiusSmGapXs}>
                       <Text style={[styles.tableCell, { ...Typography.caption, paddingLeft: 0 }]}>{item.fromWarehouseName} → {item.toWarehouseName}</Text>
                       <View>
                         {(item.items || []).map((it: any, i: number) => (
-                          <Text key={i} style={{ ...Typography.eyebrow, color: colors.text.primary }} numberOfLines={1}>
+                          <Text key={i} style={styles.eyebrowColorPrimary} numberOfLines={1}>
                             • {it.productName} ({it.qtyBoxes} Box{it.qtyBoxes !== 1 ? 'es' : ''})
                           </Text>
                         ))}
                       </View>
                     </View>
                     {['pending', 'in_transit'].includes(item.status) && perm.can('inventory:edit') && (
-                      <View style={{ flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.xs, justifyContent: 'flex-end' }}>
+                      <View style={styles.rowGapSmMarginTopXsEnd}>
                         {item.status === 'pending' && (
                           <TouchableOpacity
                             style={[styles.btnSmall, { backgroundColor: colors.primary }]}
                             onPress={() => handleShipTransfer(item._id)}
                           >
-                            <Text style={{ ...Typography.eyebrow, color: colors.onPrimary, fontWeight: '600' }}>Dispatch</Text>
+                            <Text style={styles.eyebrowOnPrimary}>Dispatch</Text>
                           </TouchableOpacity>
                         )}
                         {item.status === 'in_transit' && (
@@ -181,14 +181,14 @@ export default function TransfersTab({
                             style={[styles.btnSmall, { backgroundColor: colors.success }]}
                             onPress={() => handleReceiveTransfer(item._id)}
                           >
-                            <Text style={{ ...Typography.eyebrow, color: colors.onPrimary, fontWeight: '600' }}>Receive</Text>
+                            <Text style={styles.eyebrowOnPrimary}>Receive</Text>
                           </TouchableOpacity>
                         )}
                         <TouchableOpacity
                           style={[styles.btnSmall, { backgroundColor: colors.danger }]}
                           onPress={() => handleCancelTransfer(item._id)}
                         >
-                          <Text style={{ ...Typography.eyebrow, color: colors.onPrimary, fontWeight: '600' }}>Cancel</Text>
+                          <Text style={styles.eyebrowOnPrimary}>Cancel</Text>
                         </TouchableOpacity>
                       </View>
                     )}
@@ -201,7 +201,7 @@ export default function TransfersTab({
                   )}
 
                   {perm.can('inventory:edit') && (
-                    <WorkspaceButton label="Request Stock Transfer" icon="add-circle" onPress={() => setAddTransferVisible(true)} style={{ alignSelf: 'center', marginVertical: Spacing.md, width: 200, marginTop: Spacing.md }} />
+                    <WorkspaceButton label="Request Stock Transfer" icon="add-circle" onPress={() => setAddTransferVisible(true)} style={styles.alignSelfCenterMarginVerticalMdWidth200MarginTopMd} />
                   )}
             </View>
   );

@@ -16,6 +16,7 @@ import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
 import { AppModal } from '../components/AppModal';
 import { FormField } from '../components/FormField';
 import { WorkspaceButton } from '../components/WorkspaceButton';
+import { webFieldStyle } from '../utils/webStyles';
 
 type CRMTab = 'complaints' | 'samples' | 'targets';
 
@@ -475,10 +476,10 @@ export default function SalesCRMScreen() {
                   <Text style={styles.periodLabel}>Period:</Text>
                   {Platform.OS === 'web' ? (
                     <>
-                      <select value={targetMonth} onChange={(e: any) => setTargetMonth(parseInt(e.target.value))} style={{ ...Typography.bodySm, padding: '6px 10px', borderRadius: Radius.sm, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.secondary, color: colors.text.primary }}>
+                      <select value={targetMonth} onChange={(e: any) => setTargetMonth(parseInt(e.target.value))} style={webFieldStyle(colors, { background: colors.bg.secondary }, { padding: '6px 10px' })}>
                         {MONTHS_FULL.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
                       </select>
-                      <select value={targetYear} onChange={(e: any) => setTargetYear(parseInt(e.target.value))} style={{ ...Typography.bodySm, padding: '6px 10px', borderRadius: Radius.sm, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.secondary, color: colors.text.primary }}>
+                      <select value={targetYear} onChange={(e: any) => setTargetYear(parseInt(e.target.value))} style={webFieldStyle(colors, { background: colors.bg.secondary }, { padding: '6px 10px' })}>
                         {[2024, 2025, 2026, 2027].map(y => <option key={y} value={y}>{y}</option>)}
                       </select>
                     </>
@@ -734,7 +735,7 @@ export default function SalesCRMScreen() {
         <View style={styles.modalForm}>
           <Text style={styles.inputLabel}>Select Agent *</Text>
           {Platform.OS === 'web' ? (
-            <select value={tgtAgentId} onChange={(e: any) => { setTgtAgentId(e.target.value); setTgtAgentName(users.find(u => u._id === e.target.value)?.name || ''); }} style={{ ...Typography.bodySm, padding: '8px 10px', borderRadius: Radius.sm, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.secondary, color: colors.text.primary, marginBottom: Spacing.compact, width: '100%' }}>
+            <select value={tgtAgentId} onChange={(e: any) => { setTgtAgentId(e.target.value); setTgtAgentName(users.find(u => u._id === e.target.value)?.name || ''); }} style={webFieldStyle(colors, { background: colors.bg.secondary, marginBottom: Spacing.compact })}>
               <option value="">-- Select Agent --</option>
               {users.map(u => <option key={u._id} value={u._id}>{u.name} ({u.role})</option>)}
             </select>
@@ -828,5 +829,5 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   primaryText: { ...Typography.bodySm, color: colors.text.primary },
   mutedEyebrow: { ...Typography.eyebrow, color: colors.text.muted },
   addProductButton: { marginTop: Spacing.xs },
-  periodNote: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs }
+  periodNote: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
 });

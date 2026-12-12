@@ -136,5 +136,16 @@ borderColor: colors.primary + '40'
   variantRow: { flexDirection: 'row', padding: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border, alignItems: 'center' },
   cellWideStrong: { ...Typography.bodySm, flex: 1.5, color: colors.text.primary, fontWeight: '600' },
   cellMedium: { ...Typography.bodySm, flex: 1.2, color: colors.text.primary },
-  footerActions: { flexDirection: 'row', gap: Spacing.compact, marginTop: Spacing.loose, marginBottom: Spacing.md, flexWrap: 'wrap' }
+  footerActions: { flexDirection: 'row', gap: Spacing.compact, marginTop: Spacing.loose, marginBottom: Spacing.md, flexWrap: 'wrap' },
+  width36Height36BorderRadiusPill: { width: 36, height: 36, borderRadius: Radius.pill },
+  iconCircle: { width: 36, height: 36, borderRadius: Radius.xl, backgroundColor: colors.bg.secondary, alignItems: 'center', justifyContent: 'center' },
+  rowCenterFill: { flexDirection: 'row', alignItems: 'center', flex: 1 },
+  marginRightTight: { marginRight: Spacing.tight },
+  rowFlexWrapWrapGapTightCenter: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.tight, alignItems: 'center' },
+  smallChip: { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.xs, paddingHorizontal: Spacing.tight, paddingVertical: Spacing.xxs },
+  eyebrowColorPrimary: { ...Typography.eyebrow, color: colors.text.primary },
+  listCard: { flexDirection: 'row', backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.xs, marginHorizontal: Spacing.lg, marginTop: Spacing.md },
+  aboveOverlay: { zIndex: 1100, position: 'relative' },
+  maxHeight200: { maxHeight: 200 },
+  flexFillGutter: { flex: 1, marginHorizontal: Spacing.lg, marginBottom: Spacing.md }
 });

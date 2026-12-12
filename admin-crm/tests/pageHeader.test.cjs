@@ -34,5 +34,6 @@ test('PageHeader stacks content and wraps breadcrumb/action rows on narrow scree
 
 test('PageHeader back and breadcrumb controls provide 44-point touch targets', () => {
   assert.match(source, /backButton: \{[^}]*width: 44,[^}]*height: 44,[^}]*minWidth: 44,[^}]*minHeight: 44/s);
-  assert.match(source, /style=\{\{ minHeight: 44, justifyContent: 'center' \}\}/);
+  assert.match(source, /style=\{styles\.minHeight44Center\}/);
+  assert.match(source, /minHeight44Center: \{ minHeight: 44, justifyContent: 'center' \}/);
 });

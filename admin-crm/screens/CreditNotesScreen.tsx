@@ -24,6 +24,7 @@ import { FormField } from '../components/FormField';
 import { escapePrintHtml, getSafePrintImageUrl } from '../utils/printHtmlSecurity';
 import { useLocalSearchParams } from 'expo-router';
 import { InlineAlert } from '../components/InlineAlert'
+import { webFieldStyle } from '../utils/webStyles';
 
 // ── Print CGST Rule 53 Compliant Credit / Debit Note ──────────────────────────
 const printCreditNote = (note: CreditNote, notify?: (message: string) => void) => {
@@ -653,7 +654,7 @@ function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; onClose
                 <select
                   value={reason}
                   onChange={(e: any) => setReason(e.target.value)}
-                  style={{ ...Typography.bodySm, width: '100%', padding: '10px 12px', borderRadius: Radius.sm, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.primary, color: colors.text.primary, outline: 'none' }}
+                  style={webFieldStyle(colors, { background: colors.bg.primary }, { padding: '10px 12px' })}
                 >
                   <option value="01 - Sales Return / Goods Rejection">01 - Sales Return / Goods Rejection</option>
                   <option value="02 - Post Sale Discount / Rate Difference">02 - Post Sale Discount / Rate Difference</option>
@@ -691,7 +692,7 @@ function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; onClose
                       setTotalAmount((selected.baseAmount || selected.amount || 0).toString());
                     }
                   }}
-                  style={{ ...Typography.bodySm, width: '100%', padding: '10px 12px', borderRadius: Radius.sm, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.primary, color: colors.text.primary, outline: 'none', height: 44 }}
+                  style={webFieldStyle(colors, { background: colors.bg.primary, height: 44 }, { padding: '10px 12px' })}
                 >
                   <option value="">-- Select Linked Invoice --</option>
                   {customerInvoices.map((inv) => (
@@ -736,7 +737,7 @@ function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; onClose
                     <select
                       value={gstRate}
                       onChange={(e: any) => setGstRate(e.target.value)}
-                      style={{ ...Typography.bodySm, width: '100%', padding: '10px 12px', borderRadius: Radius.sm, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.card, color: colors.text.primary, outline: 'none', height: 44 }}
+                      style={webFieldStyle(colors, { background: colors.bg.card, height: 44 }, { padding: '10px 12px' })}
                     >
                       <option value="0">0% (Nil / Exempt)</option>
                       <option value="5">5% GST</option>
@@ -850,5 +851,5 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   flexFill: { flex: 1 },
   cardSurface: { backgroundColor: colors.bg.card },
   panelFooter: { marginTop: Spacing.xs, paddingTop: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  mutedCaption: { ...Typography.caption, color: colors.text.muted }
+  mutedCaption: { ...Typography.caption, color: colors.text.muted },
 });
