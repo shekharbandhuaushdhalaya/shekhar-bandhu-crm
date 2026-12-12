@@ -1,5 +1,5 @@
 import { Platform } from 'react-native';
-import { Spacing, Radius, Shadows, LightColors, Typography } from '../../constants/theme';
+import { Spacing, Radius, Shadows, LightColors, Typography, withAlpha } from '../../constants/theme';
 import { PLATFORM_PREVIEW } from '../../constants/socialBrand';
 import { StyleSheet } from 'react-native';
 
@@ -30,7 +30,7 @@ export const createStyles = (colors: typeof LightColors) =>
     cardMeta: { flexDirection: 'row', gap: Spacing.lg, marginBottom: Spacing.sm },
     metaItem: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
     metaText: { ...Typography.caption, color: colors.text.secondary },
-    cardAnalytics: { flexDirection: 'row', gap: Spacing.md, paddingVertical: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border + '50', borderBottomWidth: 1, borderBottomColor: colors.border + '50' },
+    cardAnalytics: { flexDirection: 'row', gap: Spacing.md, paddingVertical: Spacing.sm, borderTopWidth: 1, borderTopColor: withAlpha(colors.border, 0.314), borderBottomWidth: 1, borderBottomColor: withAlpha(colors.border, 0.314) },
     analyticsItem: { flex: 1, alignItems: 'center' },
     analyticsValue: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
     analyticsLabel: { ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600' },
@@ -49,7 +49,7 @@ export const createStyles = (colors: typeof LightColors) =>
     modalForm: { padding: Spacing.xxl },
     inputLabel: { ...Typography.caption, color: colors.text.secondary, marginBottom: Spacing.sm },
     input: { ...Typography.bodySm, backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, paddingVertical: Spacing.md, color: colors.text.primary, marginBottom: Spacing.lg },
-    detailRow: { flexDirection: 'row', paddingVertical: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border + '50' },
+    detailRow: { flexDirection: 'row', paddingVertical: Spacing.sm, borderBottomWidth: 1, borderBottomColor: withAlpha(colors.border, 0.314) },
     detailRowLabel: { ...Typography.bodySm, flex: 0.35, fontWeight: '600', color: colors.text.secondary },
     detailRowValue: { ...Typography.bodySm, flex: 0.65, color: colors.text.primary },
     platformRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, marginBottom: Spacing.lg },
@@ -60,7 +60,7 @@ export const createStyles = (colors: typeof LightColors) =>
     cancelBtnText: { ...Typography.bodySm, color: colors.text.secondary, fontWeight: '600' },
     submitBtn: { backgroundColor: colors.primary, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.md, borderRadius: Radius.md, justifyContent: 'center', alignItems: 'center', minWidth: 100 },
     submitBtnText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
-    errorAlert: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, backgroundColor: colors.danger + '10', borderWidth: 1, borderColor: colors.danger + '30', borderRadius: Radius.md, marginHorizontal: Spacing.xxl, marginTop: Spacing.lg, padding: Spacing.md },
+    errorAlert: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, backgroundColor: withAlpha(colors.danger, 0.063), borderWidth: 1, borderColor: withAlpha(colors.danger, 0.188), borderRadius: Radius.md, marginHorizontal: Spacing.xxl, marginTop: Spacing.lg, padding: Spacing.md },
     errorAlertText: { ...Typography.bodySm, color: colors.danger, fontWeight: '600', flex: 1 },
 
     // Social feed card styles
@@ -72,7 +72,7 @@ export const createStyles = (colors: typeof LightColors) =>
     feedCardTime: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xs },
     feedCardPlatforms: { flexDirection: 'row', gap: Spacing.sm },
     feedPlatformBadge: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm },
-    feedCardMetrics: { flexDirection: 'row', borderTopWidth: 1, borderTopColor: colors.border + '50', paddingTop: Spacing.sm, gap: Spacing.md },
+    feedCardMetrics: { flexDirection: 'row', borderTopWidth: 1, borderTopColor: withAlpha(colors.border, 0.314), paddingTop: Spacing.sm, gap: Spacing.md },
     feedMetricItem: { flex: 1, alignItems: 'center' },
     feedMetricValue: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
     feedMetricLabel: { ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600' },

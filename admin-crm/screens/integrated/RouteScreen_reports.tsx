@@ -4,7 +4,7 @@ import { AppText as Text } from '../../components/AppText';
 import { EmptyState, StatusPill } from '../../components/WorkspacePrimitives';
 import { Ionicons } from '@expo/vector-icons';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
-import { Spacing, Radius, Typography } from '../../constants/theme';
+import { Spacing, Radius, Typography, withAlpha } from '../../constants/theme';
 import { View, ScrollView, StyleSheet, RefreshControl, Pressable, Platform } from 'react-native';
 import { formatDate, formatNumber, formatMoneyAuto } from '../../utils/format';
 import UnauthorizedScreen from '../../components/UnauthorizedScreen';
@@ -263,7 +263,7 @@ export default function ReportsScreen() {
                 </View>
                 <View style={styles.gstGridItem}>
                   {isItc ? (
-                    <View style={[styles.itcBanner, { backgroundColor: colors.success + '15', borderColor: colors.success }]}>
+                    <View style={[styles.itcBanner, { backgroundColor: withAlpha(colors.success, 0.082), borderColor: colors.success }]}>
                       <Ionicons name="checkmark-circle" size={22} color={colors.success} />
                       <View>
                         <Text style={[styles.itcBannerTitle, { color: colors.success }]}>Accumulated ITC</Text>
@@ -272,7 +272,7 @@ export default function ReportsScreen() {
                       </View>
                     </View>
                   ) : (
-                    <View style={[styles.itcBanner, { backgroundColor: colors.warning + '15', borderColor: colors.warning }]}>
+                    <View style={[styles.itcBanner, { backgroundColor: withAlpha(colors.warning, 0.082), borderColor: colors.warning }]}>
                       <Ionicons name="alert-circle" size={22} color={colors.warning} />
                       <View>
                         <Text style={[styles.itcBannerTitle, { color: colors.warning }]}>Net GST Payable</Text>
@@ -338,7 +338,7 @@ export default function ReportsScreen() {
                 ))}
               </View>
 
-              <View style={[styles.overdueAlert, { borderColor: colors.danger, backgroundColor: colors.danger + '10' }]}>
+              <View style={[styles.overdueAlert, { borderColor: colors.danger, backgroundColor: withAlpha(colors.danger, 0.063) }]}>
                 <Ionicons name="alert-circle" size={20} color={colors.danger} />
                 <View style={styles.flexFill}>
                   <Text style={[styles.overdueAlertTitle, { color: colors.danger }]}>Total Overdue Receivables</Text>
@@ -435,7 +435,7 @@ export default function ReportsScreen() {
                   </Text>
                   <Text style={styles.mfgValSub}>Inventory boxes × product MRP</Text>
                 </View>
-                <View style={[styles.mfgValCard, { borderColor: colors.warning, backgroundColor: colors.primary + '03' }]}>
+                <View style={[styles.mfgValCard, { borderColor: colors.warning, backgroundColor: withAlpha(colors.primary, 0.012) }]}>
                   <View style={styles.mfgValIcon}>
                     <Ionicons name="wallet-outline" size={22} color={colors.warning} />
                   </View>

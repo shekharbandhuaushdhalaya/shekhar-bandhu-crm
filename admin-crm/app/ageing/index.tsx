@@ -8,7 +8,7 @@ import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { FilterChip } from '../../components/FilterChip';
 import { View, ScrollView, StyleSheet, RefreshControl, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, LightColors, Typography } from '../../constants/theme';
+import { Spacing, Radius, LightColors, Typography, withAlpha } from '../../constants/theme';
 import { api, AgeingBucket, Customer } from '../../utils/api';
 import { getDashboardDateBounds } from '../../utils/dashboardDateRanges';
 import type { DashboardDateRange } from '../../utils/dashboardDateRanges';
@@ -403,7 +403,7 @@ export default function AgeingScreen() {
                 {availablePayments.map((p) => (
                   <TouchableOpacity 
                     key={p._id} 
-                    style={[styles.paymentSelectCard, selectedPayment?._id === p._id && { borderColor: colors.primary, backgroundColor: colors.primary + '08' }]}
+                    style={[styles.paymentSelectCard, selectedPayment?._id === p._id && { borderColor: colors.primary, backgroundColor: withAlpha(colors.primary, 0.031) }]}
                     onPress={() => setSelectedPayment(p)}
                   >
                     <View style={styles.paymentRow}>
@@ -507,7 +507,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderRadius: Radius.md,
     borderWidth: 1,
     borderColor: colors.primary,
-    backgroundColor: colors.primary + '08'
+    backgroundColor: withAlpha(colors.primary, 0.031)
   },
   grid: {
     flexDirection: 'row',
@@ -561,7 +561,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderRadius: Radius.xs
   },
   invoiceTable: {
-    backgroundColor: colors.bg.primary + '40'
+    backgroundColor: withAlpha(colors.bg.primary, 0.251)
   },
   invoiceRow: {
     flexDirection: 'row',
@@ -570,7 +570,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.md,
     borderBottomWidth: 1,
-    borderBottomColor: colors.border + '40'
+    borderBottomColor: withAlpha(colors.border, 0.251)
   },
   invoiceNo: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   invoiceOut: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
@@ -593,7 +593,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     gap: Spacing.xs,
     borderWidth: 1,
     borderColor: colors.primary,
-    backgroundColor: colors.primary + '10',
+    backgroundColor: withAlpha(colors.primary, 0.063),
     paddingHorizontal: Spacing.sm,
     paddingVertical: Spacing.xs,
     borderRadius: Radius.sm

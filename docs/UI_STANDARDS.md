@@ -71,6 +71,9 @@ Never invent a fifth style, and never show several toasts for one action.
   dialogs (`grn` four, `incoming-qc` three), the purchase-requisition dialogs, the compliance dialogs (category
   panel, machine registration, calibration certificate, deviation CAPA) and both invoice screens (sale: detail,
   challan notice, edit; purchase: detail, edit).
+- Colour with transparency goes through `withAlpha(colour, alpha)`, never `colour + '20'`. The suffix trick
+  works only while every token is six-digit hex; one `rgba()` token turns it into an invalid colour that fails
+  silently at runtime. `alpha-concat` is at zero.
 - Every padding, margin and gap value comes from `Spacing`, which is eight steps on a 4-point grid:
   `xs` 4, `sm` 8, `md` 12, `lg` 16, `xl` 24, `xxl` 32, `xxxl` 48, `huge` 64. Fifteen steps named by feel
   (`tight`, `snug`, `airy`, `comfortable`, `wide`) made every screen a fresh decision; eight sizes end that.

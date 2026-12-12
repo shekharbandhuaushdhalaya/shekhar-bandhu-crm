@@ -8,7 +8,7 @@ import * as Print from 'expo-print';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createBmrReportStyles } from './bmrReportStyles';
 import { FIRM_DETAILS } from '../../../constants/firm';
-import { Spacing } from '../../../constants/theme';
+import { Spacing, withAlpha } from '../../../constants/theme';
 import { escapePrintHtml, getSafePrintImageUrl, withPrintContentSecurityPolicy } from '../../../utils/printHtmlSecurity';
 
 interface Props {
@@ -379,7 +379,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                         {s.notes ? <Text style={bmrStyles.eyebrowMutedSpaced}>{s.notes}</Text> : null}
                       </View>
                       <View style={bmrStyles.flexFill}>
-                        <View style={[bmrStyles.stagePill, { backgroundColor: isDone ? colors.success + '15' : colors.warning + '15' }]}>
+                        <View style={[bmrStyles.stagePill, { backgroundColor: isDone ? withAlpha(colors.success, 0.082) : withAlpha(colors.warning, 0.082) }]}>
                           <Text style={[bmrStyles.stagePillText, { color: isDone ? colors.success : colors.warning }]}>
                             {(s.status || 'pending').toUpperCase()}
                           </Text>

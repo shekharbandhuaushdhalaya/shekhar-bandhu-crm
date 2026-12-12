@@ -10,7 +10,7 @@ import { AppText as Text } from '../../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { View, ScrollView, StyleSheet, Platform, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, Shadows, STAGES, Stage, getStageColors, LightColors, Typography, Layout } from '../../constants/theme';
+import { Spacing, Radius, Shadows, STAGES, Stage, getStageColors, LightColors, Typography, Layout, withAlpha } from '../../constants/theme';
 import { api, Contact } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
@@ -143,7 +143,7 @@ export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { c
               </View>
             </View>
             <View style={styles.infoItem}>
-              <View style={[styles.infoIcon, { backgroundColor: colors.purple + '20' }]}>
+              <View style={[styles.infoIcon, { backgroundColor: withAlpha(colors.purple, 0.125) }]}>
                 <Ionicons name="cube" size={16} color={colors.purple} />
               </View>
               <View>
@@ -170,7 +170,7 @@ export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { c
               </View>
             </View>
             <View style={styles.infoItem}>
-              <View style={[styles.infoIcon, { backgroundColor: colors.text.muted + '20' }]}>
+              <View style={[styles.infoIcon, { backgroundColor: withAlpha(colors.text.muted, 0.125) }]}>
                 <Ionicons name="megaphone" size={16} color={colors.text.secondary} />
               </View>
               <View>
@@ -278,7 +278,7 @@ export function AddContactModal({ visible, onClose, onSaved }: { visible: boolea
           return (
             <TouchableOpacity
               key={int}
-              style={[styles.stageSelectorBtn, isSelected && { backgroundColor: colors.primary + '30', borderColor: colors.primary }]}
+              style={[styles.stageSelectorBtn, isSelected && { backgroundColor: withAlpha(colors.primary, 0.188), borderColor: colors.primary }]}
               onPress={() => {
                 if (isSelected) setProductInterests(productInterests.filter(i => i !== int));
                 else setProductInterests([...productInterests, int]);
@@ -293,7 +293,7 @@ export function AddContactModal({ visible, onClose, onSaved }: { visible: boolea
           <Text style={[styles.formLabel, { marginTop: Spacing.lg }]}>Lead Source</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.noShrink} contentContainerStyle={{ gap: Spacing.sm, paddingBottom: Spacing.lg }}>
         {leadSources.map(s => (
-          <TouchableOpacity key={s} style={[styles.stageSelectorBtn, leadSource === s && { backgroundColor: colors.success + '30', borderColor: colors.success }]} onPress={() => setLeadSource(s)}>
+          <TouchableOpacity key={s} style={[styles.stageSelectorBtn, leadSource === s && { backgroundColor: withAlpha(colors.success, 0.188), borderColor: colors.success }]} onPress={() => setLeadSource(s)}>
             <Text style={[styles.stageSelectorText, leadSource === s && { color: colors.success }]}>{s}</Text>
           </TouchableOpacity>
         ))}
@@ -302,7 +302,7 @@ export function AddContactModal({ visible, onClose, onSaved }: { visible: boolea
           <Text style={[styles.formLabel, { marginTop: Spacing.sm }]}>Stage</Text>
           <View style={styles.stageSelector}>
         {STAGES.filter(s => s !== 'won' && s !== 'lost').map(s => (
-          <TouchableOpacity key={s} style={[styles.stageSelectorBtn, stage === s && { backgroundColor: stageColors[s] + '30', borderColor: stageColors[s] }]} onPress={() => setStage(s)}>
+          <TouchableOpacity key={s} style={[styles.stageSelectorBtn, stage === s && { backgroundColor: withAlpha(stageColors[s], 0.188), borderColor: stageColors[s] }]} onPress={() => setStage(s)}>
             <Text style={[styles.stageSelectorText, stage === s && { color: stageColors[s] }]}>{s.charAt(0).toUpperCase() + s.slice(1)}</Text>
           </TouchableOpacity>
         ))}
@@ -577,7 +577,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   filterDropdownButtonText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
   filterDropdownPanel: { position: 'absolute', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, width: 220, zIndex: 9999, ...Shadows.floating },
   filterDropdownItem: { paddingVertical: Spacing.md, paddingHorizontal: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
-  filterDropdownItemActive: { backgroundColor: colors.primary + '08' },
+  filterDropdownItemActive: { backgroundColor: withAlpha(colors.primary, 0.031) },
   filterDropdownItemText: { ...Typography.bodySm, color: colors.text.primary },
 
   table: { flex: 1, backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, alignSelf: 'flex-start', marginVertical: Spacing.lg, overflow: 'hidden' },

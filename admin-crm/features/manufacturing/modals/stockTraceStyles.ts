@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { Spacing, Typography, Radius, LightColors, ControlHeight } from '../../../constants/theme';
+import { Spacing, Typography, Radius, LightColors, ControlHeight, withAlpha } from '../../../constants/theme';
 
 export const createStockTraceStyles = (colors: typeof LightColors) => StyleSheet.create({
   body: { padding: Spacing.lg, gap: Spacing.lg },
@@ -8,7 +8,7 @@ export const createStockTraceStyles = (colors: typeof LightColors) => StyleSheet
 
   frame: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, overflow: 'hidden', backgroundColor: colors.bg.card },
   frameBanner: {
-    backgroundColor: colors.primary + '10',
+    backgroundColor: withAlpha(colors.primary, 0.063),
     padding: Spacing.md,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
@@ -21,12 +21,12 @@ export const createStockTraceStyles = (colors: typeof LightColors) => StyleSheet
   frameTitleRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   frameTitle: { ...Typography.body, fontWeight: '600', color: colors.primary },
   skuBadge: {
-    backgroundColor: colors.primary + '20',
+    backgroundColor: withAlpha(colors.primary, 0.125),
     paddingHorizontal: Spacing.sm,
     paddingVertical: Spacing.xs,
     borderRadius: Radius.xs,
     borderWidth: 1,
-    borderColor: colors.primary + '40',
+    borderColor: withAlpha(colors.primary, 0.251),
   },
   skuText: { ...Typography.caption, color: colors.primary },
 

@@ -4,7 +4,7 @@ import React, { useEffect, useRef } from 'react';
 import { Animated, StyleSheet, View, Platform, useWindowDimensions, Modal } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../utils/themeContext';
-import { Radius, Spacing, Shadows, Typography, Motion } from '../constants/theme';
+import { Radius, Spacing, Shadows, Typography, Motion, withAlpha } from '../constants/theme';
 
 export type ToastType = 'success' | 'error' | 'info' | 'warning';
 
@@ -90,7 +90,7 @@ export function Toast({ message, type = 'info', visible, onDismiss }: ToastProps
         }
       ]}
     >
-      <View style={[styles.content, { backgroundColor: themeColors.bg, borderColor: themeColors.text + '30' }]}>
+      <View style={[styles.content, { backgroundColor: themeColors.bg, borderColor: withAlpha(themeColors.text, 0.188) }]}>
         <Ionicons name={themeColors.icon as any} size={20} color={themeColors.text} style={styles.icon} />
         <Text style={[styles.message, { color: themeColors.text }]}>{message}</Text>
         <TouchableOpacity onPress={handleDismiss} style={styles.closeBtn} accessibilityRole="button" accessibilityLabel="Close">

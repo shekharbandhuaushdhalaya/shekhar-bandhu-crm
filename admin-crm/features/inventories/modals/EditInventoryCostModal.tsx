@@ -4,7 +4,7 @@ import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { AppText as Text } from '../../../components/AppText';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
-import { Radius, Typography } from '../../../constants/theme';
+import { Radius, Typography, withAlpha } from '../../../constants/theme';
 import { api, InventoryEntry } from '../../../utils/api';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { FormField } from '../../../components/FormField';
@@ -96,7 +96,7 @@ export default function EditInventoryCostModal({ visible, entry, onClose, onSave
                   borderRadius: Radius.sm,
                   borderWidth: 1,
                   borderColor: basis === option.value ? colors.primary : colors.border,
-                  backgroundColor: basis === option.value ? colors.primary + '12' : colors.bg.card
+                  backgroundColor: basis === option.value ? withAlpha(colors.primary, 0.071) : colors.bg.card
                 }}
               >
                 <Text style={{ ...Typography.caption, color: basis === option.value ? colors.primary : colors.text.secondary }}>

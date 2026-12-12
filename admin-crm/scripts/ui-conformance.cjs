@@ -118,6 +118,10 @@ const RULES = {
     message: 'Move the object into createStyles(colors) and reference it by name; a style literal in JSX cannot be themed, reviewed or reused.',
     count: t => (t.match(/style=\{\{/g) || []).length,
   },
+  'alpha-concat': {
+    message: 'Use withAlpha(colour, alpha) instead of concatenating a hex suffix; a suffix only works on 6-digit hex and silently breaks the moment a token is rgba.',
+    count: t => (t.match(/\+ '[0-9A-Fa-f]{2}'/g) || []).length,
+  },
   'hard-coded-currency': {
     message: 'Render money through <Money> or formatMoney; a literal ₹ re-implements the symbol, grouping and decimals.',
     count: t => (t.match(/₹/g) || []).length,

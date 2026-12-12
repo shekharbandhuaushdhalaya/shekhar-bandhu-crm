@@ -3,7 +3,7 @@ import { AppText as Text } from './../../../components/AppText';
 import React from 'react';
 import { View, ScrollView, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Typography } from '../../../constants/theme';
+import { Spacing, Typography, withAlpha } from '../../../constants/theme';
 import { api, Product, getImageUrl } from '../../../utils/api';
 import { useAuth } from '../../../utils/auth';
 import { usePermission } from '../../../utils/permissions';
@@ -151,7 +151,7 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
 
             {product.shape ? (
               <View style={styles.infoItem}>
-                <View style={[styles.infoIcon, { backgroundColor: colors.purple ? colors.purple + '15' : '#8a2be215' }]}>
+                <View style={[styles.infoIcon, { backgroundColor: colors.purple ? withAlpha(colors.purple, 0.082) : '#8a2be215' }]}>
                   <Ionicons name="shapes" size={16} color={colors.purple} />
                 </View>
                 <View style={styles.flexFill}>

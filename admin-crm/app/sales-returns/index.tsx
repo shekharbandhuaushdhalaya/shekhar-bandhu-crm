@@ -8,7 +8,7 @@ import { ListToolbar } from '../../components/ListToolbar';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
-import { Radius, Spacing, Typography } from '../../constants/theme';
+import { Radius, Spacing, Typography, withAlpha } from '../../constants/theme';
 import { api, createMutationKey } from '../../utils/api';
 import { submitOrQueue } from '../../utils/offlineQueue';
 import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
@@ -213,7 +213,7 @@ export default function SalesReturnsPage() {
         onEndReachedThreshold={0.4}
         ListHeaderComponent={error ? <Text style={styles.error}>{error}</Text> : null}
         renderItem={({ item: row }) => (
-          <View style={[styles.card, String(params.returnId || '') === String(row._id) ? { borderColor: colors.primary, borderWidth: 2, backgroundColor: colors.primary + '08' } : null]}>
+          <View style={[styles.card, String(params.returnId || '') === String(row._id) ? { borderColor: colors.primary, borderWidth: 2, backgroundColor: withAlpha(colors.primary, 0.031) } : null]}>
             <View style={styles.row}>
               <View style={styles.flexFill}>
                 <Text style={styles.cardTitle}>{row.returnNo}</Text>

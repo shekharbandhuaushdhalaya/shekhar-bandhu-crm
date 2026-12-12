@@ -3,7 +3,7 @@ import { View, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from './AppText';
 import { PressableOpacity as TouchableOpacity } from './PressableOpacity';
-import { Spacing, Radius, Typography } from '../constants/theme';
+import { Spacing, Radius, Typography, withAlpha } from '../constants/theme';
 import { useTheme } from '../utils/themeContext';
 import { useOfflineWrites } from '../utils/useOfflineWrites';
 import { useToast } from '../utils/ToastContext';
@@ -33,7 +33,7 @@ export function PendingWritesBanner() {
   };
 
   return (
-    <View style={[styles.banner, { borderColor: colors.warning, backgroundColor: colors.warning + '10' }]}>
+    <View style={[styles.banner, { borderColor: colors.warning, backgroundColor: withAlpha(colors.warning, 0.063) }]}>
       <Ionicons name="cloud-offline-outline" size={18} color={colors.warning} />
       <Text style={[styles.message, { color: colors.text.primary }]}>
         {pending.length} write{pending.length === 1 ? '' : 's'} waiting to sync

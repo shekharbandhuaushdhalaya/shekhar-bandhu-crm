@@ -3,7 +3,7 @@ import { View, ScrollView, RefreshControl } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
-import { Spacing, Typography } from '../../../constants/theme';
+import { Spacing, Typography, withAlpha } from '../../../constants/theme';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import type { MedicalRepresentative, MrExpense } from '../../../utils/api';
 import { createStyles } from '../medicalRepStyles';
@@ -121,7 +121,7 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
               return (
                 <View key={e._id} style={styles.expenseCard}>
                   <View style={styles.expenseCardHeader}>
-                    <View style={[styles.avatarLarge, { backgroundColor: colors.primary + '15', borderColor: colors.primary }]}>
+                    <View style={[styles.avatarLarge, { backgroundColor: withAlpha(colors.primary, 0.082), borderColor: colors.primary }]}>
                       <Ionicons name={iconName} size={18} color={colors.primary} />
                     </View>
 

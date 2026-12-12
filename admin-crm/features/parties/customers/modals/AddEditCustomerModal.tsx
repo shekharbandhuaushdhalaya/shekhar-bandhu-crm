@@ -4,7 +4,7 @@ import { AppText as Text } from '../../../../components/AppText';
 import React, { useEffect, useState } from 'react';
 import { View, ScrollView, Platform, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, Typography } from '../../../../constants/theme';
+import { Spacing, Radius, Typography, withAlpha } from '../../../../constants/theme';
 import { api, Customer } from '../../../../utils/api';
 import { useAuth } from '../../../../utils/auth';
 import { useTheme, useStyles } from '../../../../utils/themeContext';
@@ -342,7 +342,7 @@ export default function AddEditCustomerModal({
           ) : (
             <View style={styles.rowGapSnugMarginBottomAiry}>
               {([{ value: 'b2c', label: 'B2C · Individual', icon: 'person-outline' }, { value: 'b2b', label: 'B2B · Business', icon: 'business-outline' }] as const).map(option => (
-                <TouchableOpacity key={option.value} onPress={() => { setCustomerSegment(option.value); if (option.value === 'b2c') { setCustomerType('cash'); setRecordTracking('cash_ledger'); } else { setCustomerType('gst'); setRecordTracking('invoice_ledger'); } }} style={[styles.typeSelectorBtn, { borderColor: customerSegment === option.value ? colors.primary : colors.border, backgroundColor: customerSegment === option.value ? colors.primary + '14' : colors.bg.card }]}>
+                <TouchableOpacity key={option.value} onPress={() => { setCustomerSegment(option.value); if (option.value === 'b2c') { setCustomerType('cash'); setRecordTracking('cash_ledger'); } else { setCustomerType('gst'); setRecordTracking('invoice_ledger'); } }} style={[styles.typeSelectorBtn, { borderColor: customerSegment === option.value ? colors.primary : colors.border, backgroundColor: customerSegment === option.value ? withAlpha(colors.primary, 0.078) : colors.bg.card }]}>
                   <Ionicons name={option.icon as any} size={16} color={customerSegment === option.value ? colors.primary : colors.text.muted} />
                   <Text style={[styles.typeSelectorText, { color: customerSegment === option.value ? colors.primary : colors.text.secondary }]}>{option.label}</Text>
                 </TouchableOpacity>
@@ -358,7 +358,7 @@ export default function AddEditCustomerModal({
                   ['retailer', 'Retailer'], ['pharmacy', 'Pharmacy'], ['hospital', 'Hospital'],
                   ['clinic', 'Clinic'], ['institution', 'Institution'], ['other', 'Other']
                 ] as const).map(([value, label]) => (
-                  <TouchableOpacity key={value} onPress={() => setPartySubType(value)} style={{ paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: partySubType === value ? colors.primary : colors.border, backgroundColor: partySubType === value ? colors.primary + '14' : colors.bg.card }}>
+                  <TouchableOpacity key={value} onPress={() => setPartySubType(value)} style={{ paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: partySubType === value ? colors.primary : colors.border, backgroundColor: partySubType === value ? withAlpha(colors.primary, 0.078) : colors.bg.card }}>
                     <Text style={{ ...Typography.caption, color: partySubType === value ? colors.primary : colors.text.secondary }}>{label}</Text>
                   </TouchableOpacity>
                 ))}
@@ -375,7 +375,7 @@ export default function AddEditCustomerModal({
                   <TouchableOpacity
                     style={[
                       styles.typeSelectorBtn,
-                      customerType === 'gst' && { backgroundColor: colors.primary + '18', borderColor: colors.primary }
+                      customerType === 'gst' && { backgroundColor: withAlpha(colors.primary, 0.094), borderColor: colors.primary }
                     ]}
                     onPress={() => {
                       setCustomerType('gst');
@@ -390,7 +390,7 @@ export default function AddEditCustomerModal({
                   <TouchableOpacity
                     style={[
                       styles.typeSelectorBtn,
-                      customerType === 'cash' && { backgroundColor: colors.warning + '18', borderColor: colors.warning }
+                      customerType === 'cash' && { backgroundColor: withAlpha(colors.warning, 0.094), borderColor: colors.warning }
                     ]}
                     onPress={() => {
                       setCustomerType('cash');
@@ -412,7 +412,7 @@ export default function AddEditCustomerModal({
                   <TouchableOpacity
                     style={[
                       styles.typeSelectorBtn,
-                      recordTracking === 'invoice_ledger' && { backgroundColor: colors.primary + '18', borderColor: colors.primary },
+                      recordTracking === 'invoice_ledger' && { backgroundColor: withAlpha(colors.primary, 0.094), borderColor: colors.primary },
                       customerType === 'cash' && { opacity: 0.4 }
                     ]}
                     disabled={customerType === 'cash'}
@@ -426,7 +426,7 @@ export default function AddEditCustomerModal({
                   <TouchableOpacity
                     style={[
                       styles.typeSelectorBtn,
-                      recordTracking === 'cash_ledger' && { backgroundColor: colors.warning + '18', borderColor: colors.warning }
+                      recordTracking === 'cash_ledger' && { backgroundColor: withAlpha(colors.warning, 0.094), borderColor: colors.warning }
                     ]}
                     onPress={() => setRecordTracking('cash_ledger')}
                   >

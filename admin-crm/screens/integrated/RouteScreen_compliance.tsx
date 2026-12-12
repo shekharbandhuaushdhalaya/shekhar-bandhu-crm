@@ -3,7 +3,7 @@ import { StatusPill, WorkspaceLoading } from '../../components/WorkspacePrimitiv
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
-import { Typography, Spacing, Radius, LightColors } from '../../constants/theme';
+import { Typography, Spacing, Radius, LightColors, withAlpha } from '../../constants/theme';
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { ScrollView, View, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -378,7 +378,7 @@ export default function ComplianceScreen() {
         subtitle="Connected manufacturing quality controls & machinery mechanisms"
       />
 
-      <View style={[styles.headerBanner, { backgroundColor: colors.primaryLight, borderColor: colors.primary + '30' }]}>
+      <View style={[styles.headerBanner, { backgroundColor: colors.primaryLight, borderColor: withAlpha(colors.primary, 0.188) }]}>
         <Ionicons name="shield-checkmark" size={24} color={colors.primary} />
         <View style={styles.flexFill}>
           <Text style={[styles.bannerTitle, { color: colors.primary }]}>Manufacturing & Quality Mechanisms</Text>

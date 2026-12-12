@@ -3,7 +3,7 @@ import { View, StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from './AppText';
 import { PressableOpacity as TouchableOpacity } from './PressableOpacity';
-import { Spacing, Radius, Typography } from '../constants/theme';
+import { Spacing, Radius, Typography, withAlpha } from '../constants/theme';
 import { useTheme } from '../utils/themeContext';
 
 type Props = {
@@ -27,7 +27,7 @@ export function InlineAlert({ message, onRetry, retryLabel = 'Retry', tone = 'da
   return (
     <View
       accessibilityRole="alert"
-      style={[styles.banner, { borderColor: accent, backgroundColor: accent + '10' }, style]}
+      style={[styles.banner, { borderColor: accent, backgroundColor: withAlpha(accent, 0.063) }, style]}
     >
       <Ionicons name="alert-circle-outline" size={18} color={accent} />
       <Text style={[styles.message, { color: accent }]}>{message}</Text>

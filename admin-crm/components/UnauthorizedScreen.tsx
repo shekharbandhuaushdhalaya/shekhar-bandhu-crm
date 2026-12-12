@@ -6,7 +6,7 @@ import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import Svg, { Circle, Path, Rect, Defs, LinearGradient, Stop } from 'react-native-svg';
 import { useTheme, useStyles } from '../utils/themeContext';
-import { Radius, Shadows, Spacing, Typography, LightColors } from '../constants/theme';
+import { Radius, Shadows, Spacing, Typography, LightColors, withAlpha } from '../constants/theme';
 
 interface Props {
   title?: string;
@@ -34,15 +34,15 @@ export default function UnauthorizedScreen({
           <Defs>
             <LinearGradient id="shieldGrad" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
               <Stop offset="0%" stopColor={colors.danger} />
-              <Stop offset="100%" stopColor={colors.danger + 'B3'} />
+              <Stop offset="100%" stopColor={withAlpha(colors.danger, 0.702)} />
             </LinearGradient>
             <LinearGradient id="goldLockGrad" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
               <Stop offset="0%" stopColor={colors.warning} />
-              <Stop offset="100%" stopColor={colors.warning + 'B3'} />
+              <Stop offset="100%" stopColor={withAlpha(colors.warning, 0.702)} />
             </LinearGradient>
           </Defs>
 
-          <Circle cx="50" cy="50" r="46" fill={colors.danger + '12'} />
+          <Circle cx="50" cy="50" r="46" fill={withAlpha(colors.danger, 0.071)} />
           <Path d="M50 20L75 30V50C75 66.5 64.3 81.3 50 86C35.7 81.3 25 66.5 25 50V30L50 20Z" fill="url(#shieldGrad)" />
           
           {/* Gold Lock Icon */}
@@ -52,7 +52,7 @@ export default function UnauthorizedScreen({
         </Svg>
 
         {/* Status Badge */}
-        <View style={[styles.badge, { backgroundColor: colors.danger + '15', borderColor: colors.danger + '40' }]}>
+        <View style={[styles.badge, { backgroundColor: withAlpha(colors.danger, 0.082), borderColor: withAlpha(colors.danger, 0.251) }]}>
           <Ionicons name="shield-outline" size={14} color={colors.danger} />
           <Text style={[styles.badgeText, { color: colors.danger }]}>401 — ELEVATED ACCESS REQUIRED</Text>
         </View>

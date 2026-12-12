@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
-import { Spacing, Typography } from '../../constants/theme';
+import { Spacing, Typography, withAlpha } from '../../constants/theme';
 import { formatDate, formatMoney, formatNumber } from '../../utils/format';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { createStyles } from './reportStyles';
@@ -127,7 +127,7 @@ export default function RawMaterialsReportTab({
                         style={[
                           styles.expiryRow,
                           i < expiryAlerts.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.border },
-                          isCritical && { backgroundColor: colors.danger + '08' }
+                          isCritical && { backgroundColor: withAlpha(colors.danger, 0.031) }
                         ]}
                       >
                         <View style={[styles.expiryDot, { backgroundColor: isCritical ? colors.danger : colors.warning }]} />
@@ -225,7 +225,7 @@ export default function RawMaterialsReportTab({
                             style={[
                               styles.rmSummaryRow,
                               i % 2 === 1 && { backgroundColor: colors.bg.secondary },
-                              isLow && { backgroundColor: colors.danger + '08' },
+                              isLow && { backgroundColor: withAlpha(colors.danger, 0.031) },
                               i < filteredMaterials.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.border }
                             ]}
                           >
@@ -256,7 +256,7 @@ export default function RawMaterialsReportTab({
 
                     {/* Total row */}
                     {filteredMaterials.length > 0 && (
-                      <View style={[styles.rmSummaryRow, { backgroundColor: colors.primary + '08', borderTopWidth: 2, borderTopColor: colors.primary }]}>
+                      <View style={[styles.rmSummaryRow, { backgroundColor: withAlpha(colors.primary, 0.031), borderTopWidth: 2, borderTopColor: colors.primary }]}>
                         <Text style={styles.bodySmFlex25FontWeight600ColorPrimary}>TOTAL</Text>
                         <Text style={styles.flexFill2} />
                         <Text style={styles.flexFill2} />
@@ -311,7 +311,7 @@ export default function RawMaterialsReportTab({
                               style={[
                                 styles.rmBatchRow,
                                 i % 2 === 1 && { backgroundColor: colors.bg.secondary },
-                                isNearExpiry && { backgroundColor: isCritical ? colors.danger + '08' : colors.warning + '08' },
+                                isNearExpiry && { backgroundColor: isCritical ? withAlpha(colors.danger, 0.031) : withAlpha(colors.warning, 0.031) },
                                 i < activeBatches.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.border }
                               ]}
                             >

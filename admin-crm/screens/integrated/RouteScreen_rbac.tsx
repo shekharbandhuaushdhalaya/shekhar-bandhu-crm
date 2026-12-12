@@ -12,7 +12,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { api, RolePermissionConfig } from '../../utils/api';
 import { useConfirm } from '../../utils/ConfirmContext';
-import { Spacing, Radius, Shadows, LightColors, Typography } from '../../constants/theme';
+import { Spacing, Radius, Shadows, LightColors, Typography, withAlpha } from '../../constants/theme';
 import { AppModal } from '../../components/AppModal';
 import { WorkspaceTabs } from '../../components/WorkspacePrimitives';
 
@@ -485,7 +485,7 @@ export default function RbacScreen() {
                       return (
                         <TouchableOpacity
                           key={roleOption}
-                          style={[styles.roleOptionBtn, isSelected && { backgroundColor: getRoleColor(roleOption, colors) + '20', borderColor: getRoleColor(roleOption, colors) }]}
+                          style={[styles.roleOptionBtn, isSelected && { backgroundColor: withAlpha(getRoleColor(roleOption, colors), 0.125), borderColor: getRoleColor(roleOption, colors) }]}
                           onPress={() => handleRoleChange(item._id, item.role, roleOption)}
                           disabled={actionLoading === item._id}
                         >
@@ -504,7 +504,7 @@ export default function RbacScreen() {
                       value={item.canAccessCash}
                       onValueChange={(val) => handleCashToggle(item._id, val)}
                       disabled={actionLoading === item._id || item.role === 'admin'}
-                      trackColor={{ false: colors.border, true: colors.success + '40' }}
+                      trackColor={{ false: colors.border, true: withAlpha(colors.success, 0.251) }}
                       thumbColor={item.canAccessCash ? colors.success : colors.text.muted}
                     />
                   </View>
@@ -563,7 +563,7 @@ export default function RbacScreen() {
                       key={role}
                       style={[
                         styles.roleSelectorBtn,
-                        selectedRole === role && { backgroundColor: getRoleColor(role, colors) + '15', borderColor: getRoleColor(role, colors), borderWidth: 2 }
+                        selectedRole === role && { backgroundColor: withAlpha(getRoleColor(role, colors), 0.082), borderColor: getRoleColor(role, colors), borderWidth: 2 }
                       ]}
                       onPress={() => handleRoleSelect(role)}
                     >
@@ -637,7 +637,7 @@ export default function RbacScreen() {
                           const enabled = editPermissions.has(perm);
                           const mfaEnabled = editMfaPermissions.has(perm);
                           return (
-                            <View key={perm} style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: enabled ? colors.primary + '10' : 'transparent', borderRadius: Radius.sm, paddingRight: Spacing.xs }}>
+                            <View key={perm} style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: enabled ? withAlpha(colors.primary, 0.063) : 'transparent', borderRadius: Radius.sm, paddingRight: Spacing.xs }}>
                               <TouchableOpacity
                                 style={[styles.tdCheckboxBtn, { paddingHorizontal: Spacing.sm }]}
                                 onPress={() => handleTogglePermission(perm)}
@@ -665,7 +665,7 @@ export default function RbacScreen() {
                         <Switch 
                           value={allEnabled}
                           onValueChange={(val) => handleSelectAllGroup(permissionList, val)}
-                          trackColor={{ false: colors.border, true: colors.primary + '50' }}
+                          trackColor={{ false: colors.border, true: withAlpha(colors.primary, 0.314) }}
                           thumbColor={allEnabled ? colors.primary : colors.text.muted}
                         />
                       </View>
@@ -678,7 +678,7 @@ export default function RbacScreen() {
             {/* Action Buttons */}
             <View style={styles.rowGapCompactMarginTopComfortableMarginBottomXl}>
               <TouchableOpacity
-                style={[styles.savePermBtn, { backgroundColor: colors.danger + '15', borderColor: colors.danger }]}
+                style={[styles.savePermBtn, { backgroundColor: withAlpha(colors.danger, 0.082), borderColor: colors.danger }]}
                 onPress={handleResetPermissions}
                 disabled={permSaving || BUILTIN_ROLES.includes(selectedRole) === false}
               >
@@ -742,7 +742,7 @@ export default function RbacScreen() {
                   return (
                     <TouchableOpacity
                       key={role}
-                      style={[styles.modalRoleBtn, isSel && { borderColor: getRoleColor(role, colors), backgroundColor: getRoleColor(role, colors) + '10' }]}
+                      style={[styles.modalRoleBtn, isSel && { borderColor: getRoleColor(role, colors), backgroundColor: withAlpha(getRoleColor(role, colors), 0.063) }]}
                       onPress={() => { setNewUserRole(role); if (role === 'admin') setNewCanAccessCash(true); }}
                     >
                       <View style={[styles.radioDot, isSel && { backgroundColor: getRoleColor(role, colors) }]} />
@@ -759,7 +759,7 @@ export default function RbacScreen() {
                   <Text style={styles.modalCashDesc}>Allows view/edit actions for cash transactions and ledger tabs.</Text>
                 </View>
                 <Switch value={newCanAccessCash} onValueChange={setNewCanAccessCash} disabled={newUserRole === 'admin'}
-                  trackColor={{ false: colors.border, true: colors.success + '40' }} thumbColor={newCanAccessCash ? colors.success : colors.text.muted} />
+                  trackColor={{ false: colors.border, true: withAlpha(colors.success, 0.251) }} thumbColor={newCanAccessCash ? colors.success : colors.text.muted} />
               </View>
         </View>
       </AppModal>
@@ -830,7 +830,7 @@ const createStyles = (colors: typeof LightColors) =>
     roleOptionText: { ...Typography.eyebrow, color: colors.text.muted },
     cashToggleGroup: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
     cashToggleLabel: { ...Typography.caption, color: colors.text.secondary },
-    deleteBtn: { padding: Spacing.sm, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.danger + '20', backgroundColor: colors.danger + '08' },
+    deleteBtn: { padding: Spacing.sm, borderRadius: Radius.sm, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.125), backgroundColor: withAlpha(colors.danger, 0.031) },
     rowOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(255,255,255,0.6)', justifyContent: 'center', alignItems: 'center', borderRadius: Radius.md },
     emptyContainer: { alignItems: 'center', justifyContent: 'center', paddingVertical: Spacing.xxxl, gap: Spacing.md },
     emptyText: { ...Typography.bodySm, color: colors.text.muted, fontWeight: '600' },
@@ -868,7 +868,7 @@ const createStyles = (colors: typeof LightColors) =>
     modalCashAccessRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderRadius: Radius.md, padding: Spacing.md, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.md },
     modalCashLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.xs },
     modalCashDesc: { ...Typography.caption, color: colors.text.muted },
-    errorAlert: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, backgroundColor: colors.danger + '10', borderWidth: 1, borderColor: colors.danger + '30', borderRadius: Radius.md, marginHorizontal: Spacing.xxl, marginTop: Spacing.lg, padding: Spacing.md },
+    errorAlert: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, backgroundColor: withAlpha(colors.danger, 0.063), borderWidth: 1, borderColor: withAlpha(colors.danger, 0.188), borderRadius: Radius.md, marginHorizontal: Spacing.xxl, marginTop: Spacing.lg, padding: Spacing.md },
     errorAlertText: { ...Typography.bodySm, color: colors.danger, fontWeight: '600', flex: 1 },
   flexFill: { flex: 1 },
   marginTopTight: { marginTop: Spacing.sm },

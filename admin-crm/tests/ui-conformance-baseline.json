@@ -74,6 +74,7 @@
     "screens/integrated/RouteScreen_reports.tsx": 4,
     "screens/integrated/RouteScreen_salescrm.tsx": 2
   },
+  "alpha-concat": {},
   "hard-coded-currency": {
     "app/contacts/index.tsx": 1,
     "app/index.tsx": 3,

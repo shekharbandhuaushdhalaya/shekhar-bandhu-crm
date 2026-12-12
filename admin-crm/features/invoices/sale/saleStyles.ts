@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { Spacing, Radius, Shadows, LightColors, Typography } from '../../../constants/theme';
+import { Spacing, Radius, Shadows, LightColors, Typography, withAlpha } from '../../../constants/theme';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
@@ -12,7 +12,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   filterDropdownButtonText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
   filterDropdownPanel: { position: 'absolute', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, width: 200, zIndex: 9999, ...Shadows.floating },
   filterDropdownItem: { paddingVertical: Spacing.md, paddingHorizontal: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
-  filterDropdownItemActive: { backgroundColor: colors.primary + '08' },
+  filterDropdownItemActive: { backgroundColor: withAlpha(colors.primary, 0.031) },
   filterDropdownItemText: { ...Typography.bodySm, color: colors.text.primary },
 
   emptyText: { ...Typography.bodySm, color: colors.text.muted, textAlign: 'center', marginTop: Spacing.xxxl },
@@ -90,13 +90,13 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   itemQtyText: { ...Typography.bodySm, color: colors.primary, fontWeight: '600' },
   printBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, backgroundColor: colors.primary, borderRadius: Radius.md, paddingVertical: Spacing.md, marginTop: Spacing.xl, marginBottom: Spacing.sm },
   printBtnText: { ...Typography.body, color: colors.onPrimary, fontWeight: '600' },
-  actionBtn: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: Spacing.sm, paddingVertical: 5, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.primary + '40', backgroundColor: colors.primary + '10' },
+  actionBtn: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: Spacing.sm, paddingVertical: 5, borderRadius: Radius.sm, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.251), backgroundColor: withAlpha(colors.primary, 0.063) },
   actionBtnText: { ...Typography.caption },
   itemInput: { ...Typography.bodySm, backgroundColor: colors.bg.card, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md, minHeight: 44, color: colors.text.primary },
-  itemRemoveBtn: { width: 44, height: 44, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.danger + '30', backgroundColor: colors.danger + '08', alignItems: 'center', justifyContent: 'center' },
+  itemRemoveBtn: { width: 44, height: 44, borderRadius: Radius.sm, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.188), backgroundColor: withAlpha(colors.danger, 0.031), alignItems: 'center', justifyContent: 'center' },
   invoiceNoRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, justifyContent: 'center', marginVertical: Spacing.xs },
   uploadButton: {
-              backgroundColor: colors.success + '15',
+              backgroundColor: withAlpha(colors.success, 0.082),
               paddingHorizontal: Spacing.sm,
               paddingVertical: Spacing.xs,
               borderRadius: Radius.sm,
@@ -154,10 +154,10 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   metaInputRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   inlineIconField: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   hsnInput: { ...Typography.eyebrow, color: colors.text.secondary, borderBottomWidth: 1, borderBottomColor: colors.border, minWidth: 55, paddingVertical: 1, paddingHorizontal: Spacing.xs },
-  batchInput: { ...Typography.eyebrow, color: colors.primary, borderBottomWidth: 1, borderBottomColor: colors.primary + '50', minWidth: 65, paddingVertical: 1, paddingHorizontal: Spacing.xs },
+  batchInput: { ...Typography.eyebrow, color: colors.primary, borderBottomWidth: 1, borderBottomColor: withAlpha(colors.primary, 0.314), minWidth: 65, paddingVertical: 1, paddingHorizontal: Spacing.xs },
   dateRow: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.xs, alignItems: 'center' },
   dateInput: { ...Typography.eyebrow, color: colors.text.secondary, borderBottomWidth: 1, borderBottomColor: colors.border, minWidth: 85, paddingVertical: 1, paddingHorizontal: Spacing.xs },
-  expiryInput: { ...Typography.eyebrow, color: colors.danger, borderBottomWidth: 1, borderBottomColor: colors.danger + '50', minWidth: 85, paddingVertical: 1, paddingHorizontal: Spacing.xs },
+  expiryInput: { ...Typography.eyebrow, color: colors.danger, borderBottomWidth: 1, borderBottomColor: withAlpha(colors.danger, 0.314), minWidth: 85, paddingVertical: 1, paddingHorizontal: Spacing.xs },
   rowGapTightCenterCenter: { flexDirection: 'row', gap: Spacing.sm, alignItems: 'center', justifyContent: 'center' },
   rowCenterGapXsBackgroundColorPrimaryPaddingHorizontalSnugPaddingVerticalTightBorderRadiusXs: {
               flexDirection: 'row',

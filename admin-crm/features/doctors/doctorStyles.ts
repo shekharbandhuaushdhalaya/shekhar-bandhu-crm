@@ -1,4 +1,4 @@
-import { LightColors, Spacing, Radius, Typography } from '../../constants/theme';
+import { LightColors, Spacing, Radius, Typography, withAlpha } from '../../constants/theme';
 import { StyleSheet } from 'react-native';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
@@ -62,7 +62,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderColor: colors.border,
   },
   chipActive: {
-    backgroundColor: colors.primary + '15',
+    backgroundColor: withAlpha(colors.primary, 0.082),
     borderColor: colors.primary,
   },
   chipText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.muted },
@@ -107,7 +107,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: Radius.xl,
-    backgroundColor: colors.primary + '15',
+    backgroundColor: withAlpha(colors.primary, 0.082),
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -213,7 +213,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: colors.bg.primary,
   },
   catSelectBtnActive: {
-    backgroundColor: colors.primary + '15',
+    backgroundColor: withAlpha(colors.primary, 0.082),
     borderColor: colors.primary,
   },
   catSelectText: { ...Typography.caption, color: colors.text.muted },
@@ -229,7 +229,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: colors.bg.primary,
   },
   mrChipActive: {
-    backgroundColor: colors.primary + '15',
+    backgroundColor: withAlpha(colors.primary, 0.082),
     borderColor: colors.primary,
   },
   mrChipText: { ...Typography.caption, color: colors.text.muted },
@@ -242,7 +242,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   inlineRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   actionGroup: { flexDirection: 'row', gap: Spacing.xs },
   tagsRow: { marginTop: Spacing.sm, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-  tagChip: { backgroundColor: colors.primary + '15', paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.xs, flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
+  tagChip: { backgroundColor: withAlpha(colors.primary, 0.082), paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.xs, flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
   primaryCaption: { ...Typography.caption, color: colors.primary },
   centeredBox: { padding: Spacing.md, alignItems: 'center' },
   amountColumn: { alignItems: 'flex-end', width: 140 },
@@ -250,7 +250,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   primaryStrong: { ...Typography.bodySm, fontWeight: '600', color: colors.primary },
   doctorSummaryCard: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.lg, gap: Spacing.sm },
   doctorCardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm },
-  warningNote: { padding: Spacing.md, borderRadius: Radius.sm, backgroundColor: colors.warning + '12' },
+  warningNote: { padding: Spacing.md, borderRadius: Radius.sm, backgroundColor: withAlpha(colors.warning, 0.071) },
   warningStrong: { ...Typography.bodySm, color: colors.warning, fontWeight: '600' },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   listRow: { borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: Spacing.md, gap: 5 },

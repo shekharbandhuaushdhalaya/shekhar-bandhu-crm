@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { Spacing, Radius, Shadows, LightColors, Typography, Layout } from '../../constants/theme';
+import { Spacing, Radius, Shadows, LightColors, Typography, Layout, withAlpha } from '../../constants/theme';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
@@ -24,7 +24,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   filterDropdownButtonText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
   filterDropdownPanel: { position: 'absolute', top: 52, right: Spacing.xxl, backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, width: 280, zIndex: 9999, ...Shadows.floating },
   filterDropdownItem: { paddingVertical: Spacing.md, paddingHorizontal: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
-  filterDropdownItemActive: { backgroundColor: colors.primary + '08' },
+  filterDropdownItemActive: { backgroundColor: withAlpha(colors.primary, 0.031) },
   filterDropdownItemText: { ...Typography.bodySm, color: colors.text.primary },
 
   // Control sub bar & vendor filter
@@ -45,7 +45,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   warehouseBadge: { paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border },
   warehouseBadgeText: { ...Typography.caption, color: colors.text.secondary, fontWeight: '600' },
 
-  actionBtnSecondary: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: colors.primary, borderRadius: Radius.sm, paddingHorizontal: Spacing.md, paddingVertical: 5, gap: Spacing.xs, backgroundColor: colors.primary + '08' },
+  actionBtnSecondary: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: colors.primary, borderRadius: Radius.sm, paddingHorizontal: Spacing.md, paddingVertical: 5, gap: Spacing.xs, backgroundColor: withAlpha(colors.primary, 0.031) },
   actionBtnSecondaryText: { ...Typography.bodySm, color: colors.primary, fontWeight: '600' },
 
   // Grouped and Expandable sub-rows
@@ -63,7 +63,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   formRow: { flexDirection: 'row' },
   formLabel: { ...Typography.caption, color: colors.text.secondary, marginBottom: Spacing.xs },
   formInput: { ...Typography.body, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md, height: 42, color: colors.text.primary },
-  errorText: { ...Typography.bodySm, color: colors.danger, fontWeight: '600', marginBottom: Spacing.md, backgroundColor: colors.danger + '10', padding: Spacing.sm, borderRadius: Radius.sm },
+  errorText: { ...Typography.bodySm, color: colors.danger, fontWeight: '600', marginBottom: Spacing.md, backgroundColor: withAlpha(colors.danger, 0.063), padding: Spacing.sm, borderRadius: Radius.sm },
 
   dialogSave: { paddingHorizontal: Spacing.xl, paddingVertical: Spacing.sm, borderRadius: Radius.sm, backgroundColor: colors.primary, justifyContent: 'center', alignItems: 'center' },
 
@@ -111,7 +111,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   rowCardMobile: { marginHorizontal: Spacing.lg, marginTop: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, overflow: 'hidden', backgroundColor: colors.bg.card },
   rowPressable: { padding: Spacing.lg },
   rowPressed: { backgroundColor: colors.bg.secondary },
-  rowLowStock: { backgroundColor: colors.warning + '12' },
+  rowLowStock: { backgroundColor: withAlpha(colors.warning, 0.071) },
   rowMobileTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   rowMobileName: { flex: 1, paddingRight: Spacing.sm },
   rowMobileStats: { flexDirection: 'row', justifyContent: 'space-between', marginTop: Spacing.sm, flexWrap: 'wrap', gap: Spacing.sm },
@@ -120,8 +120,8 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   rowStatValue: { ...Typography.bodySm, textAlign: 'right' },
   rowHsn: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xs },
   rowHsnInline: { ...Typography.eyebrow, color: colors.text.muted },
-  lowStockPill: { backgroundColor: colors.warning + '20', borderColor: colors.warning + '60', borderWidth: 1, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.xs, marginTop: Spacing.sm, alignSelf: 'flex-start' },
-  lowStockPillInline: { backgroundColor: colors.warning + '20', borderColor: colors.warning + '60', borderWidth: 1, paddingHorizontal: Spacing.sm, paddingVertical: 1, borderRadius: Radius.xs },
+  lowStockPill: { backgroundColor: withAlpha(colors.warning, 0.125), borderColor: withAlpha(colors.warning, 0.376), borderWidth: 1, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.xs, marginTop: Spacing.sm, alignSelf: 'flex-start' },
+  lowStockPillInline: { backgroundColor: withAlpha(colors.warning, 0.125), borderColor: withAlpha(colors.warning, 0.376), borderWidth: 1, paddingHorizontal: Spacing.sm, paddingVertical: 1, borderRadius: Radius.xs },
   lowStockPillText: { ...Typography.eyebrow, color: colors.warning },
   rowMobileExpanded: { borderTopWidth: 1, borderTopColor: colors.border, padding: Spacing.lg },
   vendorBlock: { marginBottom: Spacing.lg, paddingBottom: Spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.border },
@@ -154,11 +154,11 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   breakdownQtyText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   breakdownBatchRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flexWrap: 'wrap', marginTop: Spacing.xs },
   breakdownBatchText: { ...Typography.eyebrow, color: colors.warning, fontWeight: '600' },
-  breakdownUnitPill: { backgroundColor: colors.primary + '15', paddingHorizontal: Spacing.sm, paddingVertical: 1, borderRadius: Radius.xs },
+  breakdownUnitPill: { backgroundColor: withAlpha(colors.primary, 0.082), paddingHorizontal: Spacing.sm, paddingVertical: 1, borderRadius: Radius.xs },
   breakdownUnitText: { ...Typography.eyebrow, color: colors.primary },
   breakdownExpiryText: { ...Typography.eyebrow, marginTop: Spacing.xs },
   breakdownWarehousesCell: { flex: 2.2, flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, justifyContent: 'flex-start', alignItems: 'center' },
-  warehouseBadgeAccent: { backgroundColor: colors.primary + '08', borderColor: colors.primary + '20', flexDirection: 'row', alignItems: 'center', paddingVertical: Spacing.xs },
+  warehouseBadgeAccent: { backgroundColor: withAlpha(colors.primary, 0.031), borderColor: withAlpha(colors.primary, 0.125), flexDirection: 'row', alignItems: 'center', paddingVertical: Spacing.xs },
   warehouseBadgeAccentText: { ...Typography.caption, color: colors.primary, fontWeight: '600' },
 
   // Inventory screen chrome
@@ -172,7 +172,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   toolbarInset: { paddingHorizontal: 0 },
   listContainer: { flex: 1, paddingHorizontal: Spacing.xxl, paddingBottom: Spacing.xxl },
   tableSection: { flex: 1, marginTop: Spacing.lg },
-  deadStockSummaryRow: { backgroundColor: colors.danger + '0d', borderTopWidth: 1, borderTopColor: colors.danger },
+  deadStockSummaryRow: { backgroundColor: withAlpha(colors.danger, 0.051), borderTopWidth: 1, borderTopColor: colors.danger },
   deadStockSummaryText: { ...Typography.bodySm, fontWeight: '600', color: colors.danger },
   deadStockSummaryValue: { ...Typography.bodySm, textAlign: 'right', fontWeight: '600', color: colors.danger },
   deadStockValueCell: { flex: 1.5 },
@@ -183,7 +183,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   mobileCardMetaRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   mobileCardMeta: { ...Typography.caption, color: colors.text.muted },
   mobileCardActions: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.xs },
-  mobileActionPrimary: { backgroundColor: colors.primary + '10', padding: Spacing.sm, borderRadius: Radius.sm },
+  mobileActionPrimary: { backgroundColor: withAlpha(colors.primary, 0.063), padding: Spacing.sm, borderRadius: Radius.sm },
   mobileActionPrimaryText: { ...Typography.eyebrow, color: colors.primary, fontWeight: '600' },
   mobileActionSecondary: { backgroundColor: colors.bg.secondary, padding: Spacing.sm, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border },
   mobileActionSecondaryText: { ...Typography.eyebrow, color: colors.text.secondary, fontWeight: '600' },

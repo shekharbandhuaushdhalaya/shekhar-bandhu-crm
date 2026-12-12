@@ -5,7 +5,7 @@ import { AppText as Text } from '../../../components/AppText';
 import React, { useEffect, useState } from 'react';
 import { View, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, Typography } from '../../../constants/theme';
+import { Spacing, Radius, Typography, withAlpha } from '../../../constants/theme';
 import { api, createMutationKey, InventoryEntry, Product } from '../../../utils/api';
 import { useAuth } from '../../../utils/auth';
 import { useTheme, useStyles } from '../../../utils/themeContext';
@@ -130,21 +130,21 @@ export default function AdjustStockModal({ visible, entry, onClose, onSaved, pro
             <Text style={styles.formLabel}>Adjustment Type</Text>
             <View style={styles.adjustmentTypeContainer}>
               <TouchableOpacity
-                style={[styles.adjustmentTypeBtn, type === 'IN' && { backgroundColor: colors.success + '20', borderColor: colors.success }]}
+                style={[styles.adjustmentTypeBtn, type === 'IN' && { backgroundColor: withAlpha(colors.success, 0.125), borderColor: colors.success }]}
                 onPress={() => { setType('IN'); setQtyBoxes(''); setQtyPieces(''); }}
               >
                 <Ionicons name="add-circle" size={16} color={type === 'IN' ? colors.success : colors.text.muted} />
                 <Text style={[styles.adjustmentTypeBtnText, type === 'IN' && { color: colors.success }]}>Add (IN)</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={[styles.adjustmentTypeBtn, type === 'OUT' && { backgroundColor: colors.danger + '20', borderColor: colors.danger }]}
+                style={[styles.adjustmentTypeBtn, type === 'OUT' && { backgroundColor: withAlpha(colors.danger, 0.125), borderColor: colors.danger }]}
                 onPress={() => { setType('OUT'); setQtyBoxes(''); setQtyPieces(''); }}
               >
                 <Ionicons name="remove-circle" size={16} color={type === 'OUT' ? colors.danger : colors.text.muted} />
                 <Text style={[styles.adjustmentTypeBtnText, type === 'OUT' && { color: colors.danger }]}>Deduct (OUT)</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={[styles.adjustmentTypeBtn, type === 'ADJUSTMENT' && { backgroundColor: colors.primary + '20', borderColor: colors.primary }]}
+                style={[styles.adjustmentTypeBtn, type === 'ADJUSTMENT' && { backgroundColor: withAlpha(colors.primary, 0.125), borderColor: colors.primary }]}
                 onPress={() => {
                   setType('ADJUSTMENT');
                   setQtyBoxes(entry.qtyBoxes.toString());

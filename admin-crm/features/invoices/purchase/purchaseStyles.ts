@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { Spacing, Radius, LightColors, Typography, Shadows } from '../../../constants/theme';
+import { Spacing, Radius, LightColors, Typography, Shadows, withAlpha } from '../../../constants/theme';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
@@ -26,7 +26,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   statusText: { ...Typography.eyebrow },
 
   profileHeader: { alignItems: 'center', marginBottom: Spacing.xl, marginTop: Spacing.md },
-  profileAvatar: { width: 72, height: 72, borderRadius: Radius.xl, backgroundColor: colors.purple + '15', alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.md },
+  profileAvatar: { width: 72, height: 72, borderRadius: Radius.xl, backgroundColor: withAlpha(colors.purple, 0.082), alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.md },
   profileName: { ...Typography.h1, fontWeight: '600', color: colors.text.primary },
   profileSupplier: { ...Typography.body, color: colors.text.secondary },
   infoGrid: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxl, gap: Spacing.lg },
@@ -74,7 +74,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   
   tableHeader: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: Spacing.sm, paddingHorizontal: Spacing.xs, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, marginBottom: Spacing.sm },
   tableHeaderLabel: { ...Typography.caption, color: colors.text.muted },
-  tableRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border + '50', paddingHorizontal: Spacing.xs },
+  tableRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.sm, borderBottomWidth: 1, borderBottomColor: withAlpha(colors.border, 0.314), paddingHorizontal: Spacing.xs },
   tableInput: { ...Typography.bodySm, minHeight: 44, backgroundColor: colors.bg.card, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.sm, color: colors.text.primary },
   tableInputLocked: { height: 36, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, justifyContent: 'center' },
   tableInputLockedText: { ...Typography.bodySm, color: colors.text.muted, fontWeight: '600' },
@@ -94,7 +94,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   detailTable: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
   detailTableHeader: { flexDirection: 'row', backgroundColor: colors.bg.secondary, borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: Spacing.md, paddingHorizontal: Spacing.md },
   detailTableHeaderCell: { ...Typography.caption, color: colors.text.muted },
-  detailTableRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border + '50', paddingVertical: Spacing.md, paddingHorizontal: Spacing.md, alignItems: 'center' },
+  detailTableRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: withAlpha(colors.border, 0.314), paddingVertical: Spacing.md, paddingHorizontal: Spacing.md, alignItems: 'center' },
   detailTableCell: { ...Typography.bodySm, color: colors.text.primary },
   printBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, backgroundColor: colors.primary, borderRadius: Radius.md, paddingVertical: Spacing.md, marginTop: Spacing.xl, marginBottom: Spacing.sm },
   printBtnText: { ...Typography.body, color: colors.onPrimary, fontWeight: '600' },
@@ -107,16 +107,16 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   colTax: { width: 75, position: 'relative' },
   fill: { flex: 1 },
   cellWide: { flex: 1.5 },
-  warningChip: { backgroundColor: colors.warning + '18', paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.warning },
+  warningChip: { backgroundColor: withAlpha(colors.warning, 0.094), paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.warning },
   warningChipText: { ...Typography.eyebrow, color: colors.warning },
-  successChip: { backgroundColor: colors.success + '18', paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.success },
+  successChip: { backgroundColor: withAlpha(colors.success, 0.094), paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.success },
   successChipText: { ...Typography.eyebrow, color: colors.success },
   emptyOptionBox: { padding: Spacing.md },
   emptyOptionText: { ...Typography.bodySm, color: colors.text.muted, textAlign: 'center' },
   tableCardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.md, paddingBottom: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },
   tableCardTitleRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   tableCardTitle: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
-  lineCountChip: { backgroundColor: colors.primary + '12', paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.primary + '25' },
+  lineCountChip: { backgroundColor: withAlpha(colors.primary, 0.071), paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, borderRadius: Radius.sm, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.145) },
   primaryCaption: { ...Typography.caption, color: colors.primary },
   printHeaderRow: {
               flexDirection: 'row',
@@ -140,10 +140,10 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   suggestionEmptyBox: { padding: Spacing.md },
   suggestionEmptyText: { ...Typography.caption, color: colors.text.muted, textAlign: 'center' },
   suggestionAddText: { ...Typography.caption, color: colors.primary, textAlign: 'center', fontWeight: 'bold' },
-  unitBadge: { position: 'absolute', right: 5, backgroundColor: colors.primary + '18', paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.primary + '30' },
+  unitBadge: { position: 'absolute', right: 5, backgroundColor: withAlpha(colors.primary, 0.094), paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: withAlpha(colors.primary, 0.188) },
   primaryEyebrow: { ...Typography.eyebrow, color: colors.primary },
   lineTotalCell: { width: 120, justifyContent: 'center', alignItems: 'flex-end', paddingRight: Spacing.xs },
-  removeLineButton: { width: 36, height: 36, borderRadius: Radius.xl, backgroundColor: colors.danger + '12', alignItems: 'center', justifyContent: 'center' },
+  removeLineButton: { width: 36, height: 36, borderRadius: Radius.xl, backgroundColor: withAlpha(colors.danger, 0.071), alignItems: 'center', justifyContent: 'center' },
   sectionSpacer: { marginTop: Spacing.lg, marginBottom: Spacing.md },
   freightPanel: { backgroundColor: colors.bg.secondary, padding: Spacing.lg, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, marginTop: Spacing.md, marginBottom: Spacing.md },
   panelTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.md },
@@ -186,7 +186,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   flexFillGutter: { flex: 1, marginHorizontal: Spacing.xxl, marginBottom: Spacing.lg },
   rowCenterGapSmCenterMarginVerticalXs: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, justifyContent: 'center', marginVertical: Spacing.xs },
   backgroundColorSuccess15PaddingHorizontalSmPaddingVerticalXsBorderRadiusSmBorderWidth1BorderColorSuccessRowCenterGapXs: {
-              backgroundColor: colors.success + '15',
+              backgroundColor: withAlpha(colors.success, 0.082),
               paddingHorizontal: Spacing.sm,
               paddingVertical: Spacing.xs,
               borderRadius: Radius.sm,
@@ -229,10 +229,10 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     paddingVertical: Spacing.sm,
     paddingHorizontal: Spacing.sm,
     borderBottomWidth: 1,
-    borderBottomColor: colors.border + '60',
+    borderBottomColor: withAlpha(colors.border, 0.376),
     borderRadius: Radius.sm,
   },
   itemRowEven: { backgroundColor: 'transparent' },
-  itemRowOdd: { backgroundColor: colors.bg.secondary + '40' },
+  itemRowOdd: { backgroundColor: withAlpha(colors.bg.secondary, 0.251) },
   itemNameCell: { flex: 1, position: 'relative' },
 });

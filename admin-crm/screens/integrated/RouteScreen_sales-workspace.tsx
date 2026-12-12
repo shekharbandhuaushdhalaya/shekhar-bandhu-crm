@@ -8,7 +8,7 @@ import { View, ScrollView, StyleSheet, RefreshControl, Platform, FlatList } from
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { api } from '../../utils/api';
-import { LightColors, Radius, Shadows, Spacing, Typography, getStatusTone, Layout } from '../../constants/theme';
+import { LightColors, Radius, Shadows, Spacing, Typography, getStatusTone, Layout, withAlpha } from '../../constants/theme';
 import { EmptyState, MetricTile, Panel, StatusPill, WorkspaceTransition, WorkspaceTabs, WorkspaceLoading, WorkspaceError } from '../../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { ListToolbar } from '../../components/ListToolbar';
@@ -319,7 +319,7 @@ export default function SalesWorkspace() {
     const ordered = (order.items || []).reduce((sum: number, item: any) => sum + Number(item.qty || 0) + Number(item.freeQty || 0), 0);
     const pendingApproval = order.approvalStatus === 'pending_approval';
     return (
-      <View style={[styles.orderCard, String(params.viewOrderId || '') === String(order._id) ? { borderColor: colors.primary, borderWidth: 2, backgroundColor: colors.primary + '08' } : null]}>
+      <View style={[styles.orderCard, String(params.viewOrderId || '') === String(order._id) ? { borderColor: colors.primary, borderWidth: 2, backgroundColor: withAlpha(colors.primary, 0.031) } : null]}>
         <View style={styles.orderTop}>
           <View style={styles.fillMinWidth220}>
             <View style={styles.orderTitleRow}>
@@ -561,7 +561,7 @@ export default function SalesWorkspace() {
               const posted = ch.status === 'finalized' && ch.inventoryPostingStatus === 'posted';
               const sale = (ch.challanType || 'sale') === 'sale';
               return (
-                <View style={[styles.orderCard, String(params.viewChallanId || '') === String(ch._id) ? { borderColor: colors.primary, borderWidth: 2, backgroundColor: colors.primary + '08' } : null]} key={ch._id}>
+                <View style={[styles.orderCard, String(params.viewChallanId || '') === String(ch._id) ? { borderColor: colors.primary, borderWidth: 2, backgroundColor: withAlpha(colors.primary, 0.031) } : null]} key={ch._id}>
                   <View style={styles.orderTop}>
                     <View style={styles.fillMinWidth220}>
                       <View style={styles.orderTitleRow}>

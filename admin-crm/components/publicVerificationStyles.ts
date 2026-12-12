@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { Spacing, Radius, Typography, LightColors } from '../constants/theme';
+import { Spacing, Radius, Typography, LightColors, withAlpha } from '../constants/theme';
 
 // Both public verification pages render the same document for a person holding a
 // phone next to a medicine box, so they share one sheet: a single column, one
@@ -30,7 +30,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderRadius: Radius.md,
     borderWidth: 1,
     borderColor: colors.danger,
-    backgroundColor: colors.danger + '10',
+    backgroundColor: withAlpha(colors.danger, 0.063),
   },
   alertText: { ...Typography.bodySm, color: colors.danger, fontWeight: '600' },
   section: {

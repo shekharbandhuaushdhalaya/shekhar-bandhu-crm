@@ -6,7 +6,7 @@ import { AppText as Text } from '../../../../components/AppText';
 import React, { useEffect, useState, useCallback } from 'react';
 import { View, ScrollView, Platform, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Typography } from '../../../../constants/theme';
+import { Spacing, Typography, withAlpha } from '../../../../constants/theme';
 import { api, Customer } from '../../../../utils/api';
 import { unwrapList } from '../../../../utils/api/core';
 import { useAuth } from '../../../../utils/auth';
@@ -342,7 +342,7 @@ export default function CustomerLedgerModal({
                 onPress={() => setActiveLedgerMode('regular')}
                 style={[
                   { paddingVertical: Spacing.md, marginRight: Spacing.xl, borderBottomWidth: 2, borderBottomColor: 'transparent', flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-                  activeLedgerMode === 'regular' && { borderColor: colors.primary, backgroundColor: colors.primary + '0a' }
+                  activeLedgerMode === 'regular' && { borderColor: colors.primary, backgroundColor: withAlpha(colors.primary, 0.039) }
                 ]}
               >
                 <Ionicons name="business" size={16} color={activeLedgerMode === 'regular' ? colors.primary : colors.text.muted} />
@@ -352,7 +352,7 @@ export default function CustomerLedgerModal({
                 onPress={() => setActiveLedgerMode('cash')}
                 style={[
                   { paddingVertical: Spacing.md, borderBottomWidth: 2, borderBottomColor: 'transparent', flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-                  activeLedgerMode === 'cash' && { borderColor: colors.warning, backgroundColor: colors.warning + '0a' }
+                  activeLedgerMode === 'cash' && { borderColor: colors.warning, backgroundColor: withAlpha(colors.warning, 0.039) }
                 ]}
               >
                 <Ionicons name="cash" size={16} color={activeLedgerMode === 'cash' ? colors.warning : colors.text.muted} />

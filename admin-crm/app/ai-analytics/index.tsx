@@ -4,7 +4,7 @@ import { AppText as Text } from '../../components/AppText';
 import React, { useState, useEffect, useRef } from 'react';
 import { View, ScrollView, StyleSheet, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, LightColors, Typography } from '../../constants/theme';
+import { Spacing, Radius, LightColors, Typography, withAlpha } from '../../constants/theme';
 import { api } from '../../utils/api';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useToast } from '../../utils/ToastContext';
@@ -293,7 +293,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   aiIconBadge: { width: 40, height: 40, borderRadius: Radius.xl, alignItems: 'center', justifyContent: 'center' },
   headerTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
   headerSubtitle: { ...Typography.caption, color: colors.text.muted, marginTop: 1 },
-  keyConfigBtn: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: Spacing.sm, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.sm, backgroundColor: colors.primary + '12', borderWidth: 1, borderColor: colors.primary + '30' },
+  keyConfigBtn: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: Spacing.sm, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.sm, backgroundColor: withAlpha(colors.primary, 0.071), borderWidth: 1, borderColor: withAlpha(colors.primary, 0.188) },
   keyConfigBtnText: { ...Typography.bodySm, fontWeight: '600', color: colors.primary },
 
   keyCard: { margin: Spacing.xxl, padding: Spacing.lg, backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border },
@@ -320,7 +320,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   msgSender: { ...Typography.caption },
   msgText: { ...Typography.bodySm },
   
-  dataContainer: { marginTop: Spacing.md, paddingTop: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border + '60' },
+  dataContainer: { marginTop: Spacing.md, paddingTop: Spacing.sm, borderTopWidth: 1, borderTopColor: withAlpha(colors.border, 0.376) },
   dataTitle: { ...Typography.caption, color: colors.primary, marginBottom: Spacing.xs },
   dataRow: { paddingVertical: Spacing.xs },
   dataRowText: { ...Typography.caption, color: colors.text.muted },

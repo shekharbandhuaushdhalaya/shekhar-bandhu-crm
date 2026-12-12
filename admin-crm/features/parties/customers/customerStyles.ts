@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { Spacing, Radius, Shadows, LightColors, Typography, Layout } from '../../../constants/theme';
+import { Spacing, Radius, Shadows, LightColors, Typography, Layout, withAlpha } from '../../../constants/theme';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
@@ -22,7 +22,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   avatarCircleText: { ...Typography.bodySm, fontWeight: '600' },
 
   // GSTIN Pill Badge
-  gstinBadge: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, backgroundColor: colors.primary + '0a', paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.primary + '20', alignSelf: 'flex-start' },
+  gstinBadge: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, backgroundColor: withAlpha(colors.primary, 0.039), paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.125), alignSelf: 'flex-start' },
   gstinText: { ...Typography.caption, color: colors.primary, fontWeight: '600' },
 
   // Balance Pill Badge
@@ -46,7 +46,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
   modalTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
   profileHeader: { alignItems: 'center', marginBottom: Spacing.xl, marginTop: Spacing.md },
-  profileAvatar: { width: 72, height: 72, borderRadius: Radius.pill, backgroundColor: colors.purple + '15', alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.md },
+  profileAvatar: { width: 72, height: 72, borderRadius: Radius.pill, backgroundColor: withAlpha(colors.purple, 0.082), alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.md },
   profileAvatarText: { ...Typography.display, fontWeight: '600', color: colors.purple },
   profileName: { ...Typography.h1, fontWeight: '600', color: colors.text.primary },
   profileCompany: { ...Typography.body, color: colors.text.secondary },
@@ -84,7 +84,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   filterDropdownButtonText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
   filterDropdownPanel: { position: 'absolute', top: 52, right: 50, backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, width: 250, zIndex: 9999, ...Shadows.floating },
   filterDropdownItem: { paddingVertical: Spacing.md, paddingHorizontal: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
-  filterDropdownItemActive: { backgroundColor: colors.primary + '08' },
+  filterDropdownItemActive: { backgroundColor: withAlpha(colors.primary, 0.031) },
   filterDropdownItemText: { ...Typography.bodySm, color: colors.text.primary },
 
   // Ledger modal
@@ -93,7 +93,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   ledgerTable: { paddingHorizontal: Spacing.xxl, paddingBottom: Spacing.xxl },
   ledgerHeaderRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: Spacing.md, marginTop: Spacing.md },
   ledgerHeaderCell: { ...Typography.caption, color: colors.text.muted, paddingRight: Spacing.sm },
-  ledgerRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border + '80', paddingVertical: Spacing.md, alignItems: 'center' },
+  ledgerRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: withAlpha(colors.border, 0.502), paddingVertical: Spacing.md, alignItems: 'center' },
   ledgerCell: { ...Typography.bodySm, color: colors.text.primary, paddingRight: Spacing.sm },
 
   customSelectPanel: {
@@ -124,8 +124,8 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   cdStack: { gap: Spacing.sm, marginTop: Spacing.sm },
 
   cdBadge: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm, borderWidth: 1, marginTop: Spacing.sm, alignSelf: 'center' },
-  cdBadgePrimary: { backgroundColor: colors.primary + '15', borderColor: colors.primary + '40' },
-  cdBadgeWarning: { backgroundColor: colors.warning + '15', borderColor: colors.warning + '40' },
+  cdBadgePrimary: { backgroundColor: withAlpha(colors.primary, 0.082), borderColor: withAlpha(colors.primary, 0.251) },
+  cdBadgeWarning: { backgroundColor: withAlpha(colors.warning, 0.082), borderColor: withAlpha(colors.warning, 0.251) },
   cdBadgeText: { ...Typography.caption },
   cdBadgeTextPrimary: { color: colors.primary },
   cdBadgeTextWarning: { color: colors.warning },
@@ -199,7 +199,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   rowCenterMarginVerticalCompactGapSm: { flexDirection: 'row', alignItems: 'center', marginVertical: Spacing.md, gap: Spacing.sm },
   bodyStrong: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
   marginLeftSm: { marginLeft: Spacing.sm },
-  countBadge: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, backgroundColor: colors.primary + '15', borderRadius: Radius.xs, marginLeft: Spacing.sm },
+  countBadge: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, backgroundColor: withAlpha(colors.primary, 0.082), borderRadius: Radius.xs, marginLeft: Spacing.sm },
   captionPrimary: { ...Typography.caption, color: colors.primary },
   tableHead: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.xxl },
   tableToolbar: { flexDirection: 'row', paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.md, gap: Spacing.md, backgroundColor: colors.bg.primary, borderBottomWidth: 1, borderBottomColor: colors.border },

@@ -1,4 +1,4 @@
-import { Spacing, Radius, LightColors, Typography, Shadows } from '../../constants/theme';
+import { Spacing, Radius, LightColors, Typography, Shadows, withAlpha } from '../../constants/theme';
 import { StyleSheet } from 'react-native';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
@@ -12,7 +12,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   filterDropdownButtonText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
   filterDropdownPanel: { position: 'absolute', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, width: 160, zIndex: 9999, ...Shadows.floating },
   filterDropdownItem: { paddingVertical: Spacing.md, paddingHorizontal: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
-  filterDropdownItemActive: { backgroundColor: colors.primary + '08' },
+  filterDropdownItemActive: { backgroundColor: withAlpha(colors.primary, 0.031) },
   filterDropdownItemText: { ...Typography.bodySm, color: colors.text.primary },
 
   tableCard: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
@@ -27,7 +27,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   statCard: { flex: 1, minWidth: 130, backgroundColor: colors.bg.card, borderRadius: Radius.lg, paddingVertical: Spacing.md, paddingHorizontal: Spacing.lg, borderWidth: 1, borderColor: colors.border },
   statLabel: { ...Typography.eyebrow },
   statValue: { ...Typography.h3, fontWeight: '600', marginTop: Spacing.xs },
-  actionPillBtn: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, minHeight: 44, borderRadius: Radius.md, borderWidth: 1, backgroundColor: colors.primary + '15', borderColor: colors.primary + '40' },
+  actionPillBtn: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, minHeight: 44, borderRadius: Radius.md, borderWidth: 1, backgroundColor: withAlpha(colors.primary, 0.082), borderColor: withAlpha(colors.primary, 0.251) },
   actionPillText: { ...Typography.caption },
   iconBtn: { padding: Spacing.sm },
   emptyContainer: { padding: Spacing.xxxl, alignItems: 'center', justifyContent: 'center' },
@@ -54,7 +54,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   balancePreview: { backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, padding: Spacing.md, marginBottom: Spacing.lg, borderWidth: 1, borderColor: colors.border, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   balanceLabel: { ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600' },
   balanceValue: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginTop: Spacing.xs },
-  fillBalanceButton: { backgroundColor: colors.primary + '15', borderColor: colors.primary + '40', borderWidth: 1, paddingHorizontal: Spacing.md, paddingVertical: 5, borderRadius: Radius.xs },
+  fillBalanceButton: { backgroundColor: withAlpha(colors.primary, 0.082), borderColor: withAlpha(colors.primary, 0.251), borderWidth: 1, paddingHorizontal: Spacing.md, paddingVertical: 5, borderRadius: Radius.xs },
   fillBalanceText: { ...Typography.caption, color: colors.primary },
   fieldBlock: { marginBottom: Spacing.lg },
   currencyPrefix: { paddingLeft: Spacing.md, paddingRight: Spacing.xs, color: colors.text.secondary, fontWeight: '600' },
@@ -72,7 +72,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   settleIntro: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.lg },
   accountList: { gap: Spacing.sm, marginBottom: Spacing.lg },
   amountPair: { flexDirection: 'row', gap: Spacing.md, marginBottom: Spacing.md },
-  netDepositCard: { backgroundColor: colors.success + '12', borderRadius: Radius.md, padding: Spacing.md, marginBottom: Spacing.lg, borderWidth: 1, borderColor: colors.success + '30' },
+  netDepositCard: { backgroundColor: withAlpha(colors.success, 0.071), borderRadius: Radius.md, padding: Spacing.md, marginBottom: Spacing.lg, borderWidth: 1, borderColor: withAlpha(colors.success, 0.188) },
   netDepositLabel: { ...Typography.eyebrow, color: colors.success },
   netDepositValue: { ...Typography.h2, fontWeight: '600', color: colors.success, marginTop: Spacing.xs },
   netDepositMeta: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xs },
@@ -100,7 +100,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   reviewScroll: { maxHeight: 230 },
   reviewRow: { paddingVertical: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border, flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
   reviewDescription: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
-  reviewAction: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.sm, backgroundColor: colors.primary + '14', borderWidth: 1, borderColor: colors.primary + '35' },
+  reviewAction: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.sm, backgroundColor: withAlpha(colors.primary, 0.078), borderWidth: 1, borderColor: withAlpha(colors.primary, 0.208) },
   primaryCaptionStrong: { ...Typography.caption, color: colors.primary, fontWeight: '600' },
   showMoreButton: { paddingTop: Spacing.md },
   statsRow: { flexDirection: 'row', gap: Spacing.md, paddingHorizontal: Spacing.lg, marginTop: Spacing.xs, marginBottom: Spacing.sm, flexWrap: 'wrap' },

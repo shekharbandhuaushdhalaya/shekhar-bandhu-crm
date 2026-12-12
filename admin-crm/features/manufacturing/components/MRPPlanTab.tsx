@@ -6,7 +6,7 @@ import React, { useState } from 'react';
 import { View, ScrollView, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../../utils/themeContext';
-import { Spacing, Typography } from '../../../constants/theme';
+import { Spacing, Typography, withAlpha } from '../../../constants/theme';
 import { MrpResponse, MrpSuggestion } from '../../../utils/api/types';
 import { createMrpPlanStyles } from './mrpPlanStyles';
 
@@ -48,7 +48,7 @@ export default function MRPPlanTab({
       <View style={[styles.card, { backgroundColor: colors.bg.card, borderColor: colors.border }]}>
         <View style={{ flexDirection: isDesktop ? 'row' : 'column', justifyContent: 'space-between', alignItems: isDesktop ? 'center' : 'flex-start', gap: Spacing.md }}>
           <View style={styles.headerTitleRow}>
-            <View style={[styles.iconBadge, { backgroundColor: colors.primary + '18' }]}>
+            <View style={[styles.iconBadge, { backgroundColor: withAlpha(colors.primary, 0.094) }]}>
               <Ionicons name="cart-outline" size={24} color={colors.primary} />
             </View>
             <View>
@@ -144,7 +144,7 @@ export default function MRPPlanTab({
 
                 return (
                   <View key={item.rawMaterialId} style={styles.divider}>
-                    <View style={[styles.tableRow, idx % 2 === 1 && { backgroundColor: colors.bg.primary + '40' }]}>
+                    <View style={[styles.tableRow, idx % 2 === 1 && { backgroundColor: withAlpha(colors.bg.primary, 0.251) }]}>
                       {/* Raw Material Name & Details */}
                       <View style={styles.colWide}>
                         <Text style={styles.bodyStrongText}>{item.rawMaterialName}</Text>
@@ -216,7 +216,7 @@ export default function MRPPlanTab({
 
                     {/* Expandable Accordion: Driven-By Products */}
                     {isExpanded && item.drivenByProducts.length > 0 && (
-                      <View style={[styles.expandPanel, { backgroundColor: colors.bg.primary + '80', borderColor: colors.border }]}>
+                      <View style={[styles.expandPanel, { backgroundColor: withAlpha(colors.bg.primary, 0.502), borderColor: colors.border }]}>
                         <Text style={styles.secondaryCaptionSpaced}>
                           PRODUCTS DRIVING THIS RAW MATERIAL SHORTFALL:
                         </Text>

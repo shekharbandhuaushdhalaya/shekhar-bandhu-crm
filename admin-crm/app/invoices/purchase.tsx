@@ -6,7 +6,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { View, DeviceEventEmitter } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
-import { Spacing, Typography } from '../../constants/theme';
+import { Spacing, Typography, withAlpha } from '../../constants/theme';
 import { unwrapList, unwrapPage } from '../../utils/api/core';
 import { api, Invoice, RawMaterial, Vendor } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
@@ -271,8 +271,8 @@ export default function PurchaseInvoicesScreen() {
                           paddingVertical: Spacing.md,
                           paddingHorizontal: Spacing.md,
                           borderBottomWidth: f.id === 'cash' ? 0 : 1,
-                          borderBottomColor: colors.border + '60',
-                          backgroundColor: modeFilter === f.id ? colors.primary + '15' : 'transparent'
+                          borderBottomColor: withAlpha(colors.border, 0.376),
+                          backgroundColor: modeFilter === f.id ? withAlpha(colors.primary, 0.082) : 'transparent'
                         }}
                         onPress={() => {
                           setModeFilter(f.id as any);

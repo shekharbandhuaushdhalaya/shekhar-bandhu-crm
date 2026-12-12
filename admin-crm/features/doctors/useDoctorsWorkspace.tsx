@@ -8,6 +8,7 @@ import { usePermission } from '../../utils/permissions';
 import { useTheme } from '../../utils/themeContext';
 import { useToast } from '../../utils/ToastContext';
 import { useConfirm } from '../../utils/ConfirmContext';
+import { withAlpha } from '../../constants/theme';
 
 type ViewTab = 'directory' | 'matrix' | 'events' | 'approvals' | 'my-requests';
 
@@ -367,9 +368,9 @@ export function useDoctorsWorkspace() {
   };
 
   const categoryBadgeColors: Record<string, { bg: string; text: string }> = {
-    A: { bg: colors.danger + '15', text: colors.danger },
-    B: { bg: colors.info + '15', text: colors.info },
-    C: { bg: colors.text.muted + '15', text: colors.text.secondary },
+    A: { bg: withAlpha(colors.danger, 0.082), text: colors.danger },
+    B: { bg: withAlpha(colors.info, 0.082), text: colors.info },
+    C: { bg: withAlpha(colors.text.muted, 0.082), text: colors.text.secondary },
   };
 
 

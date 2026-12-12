@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import { AppText as Text } from './AppText';
-import { Radius, Spacing, Typography, LightColors } from '../constants/theme';
+import { Radius, Spacing, Typography, LightColors, withAlpha } from '../constants/theme';
 import { useStyles } from '../utils/themeContext';
 
 interface FilterChipProps {
@@ -46,7 +46,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   chipSolid: { backgroundColor: colors.bg.card, borderColor: colors.border },
   chipSolidSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
   chipTint: { backgroundColor: colors.bg.card, borderColor: colors.border },
-  chipTintSelected: { backgroundColor: colors.primary + '14', borderColor: colors.primary },
+  chipTintSelected: { backgroundColor: withAlpha(colors.primary, 0.078), borderColor: colors.primary },
   label: { ...Typography.caption, color: colors.text.secondary, fontWeight: '600' },
   labelSolidSelected: { color: colors.onPrimary },
   labelTintSelected: { color: colors.primary },

@@ -2,7 +2,7 @@ import { View, ScrollView, RefreshControl, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
-import { Spacing, Radius, Typography } from '../../../constants/theme';
+import { Spacing, Radius, Typography, withAlpha } from '../../../constants/theme';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../medicalRepStyles';
 import { AppModal } from '../../../components/AppModal';
@@ -100,7 +100,7 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
             {visits.map(v => (
               <View key={v._id} style={styles.visitCard}>
                 <View style={styles.visitCardHeader}>
-                  <View style={[styles.avatarLarge, { backgroundColor: colors.success + '15', borderColor: colors.success }]}>
+                  <View style={[styles.avatarLarge, { backgroundColor: withAlpha(colors.success, 0.082), borderColor: colors.success }]}>
                     <Ionicons name="person-outline" size={18} color={colors.success} />
                   </View>
                   <View style={styles.fill}>
@@ -186,7 +186,7 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
       >
         <View style={styles.formBody}>
           {/* Mandatory GPS Location Capture Section */}
-          <View style={{ backgroundColor: (visitForm.latitude && visitForm.longitude) ? colors.success + '10' : colors.primary + '10', padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: (visitForm.latitude && visitForm.longitude) ? colors.success + '30' : colors.primary + '30', marginBottom: Spacing.lg }}>
+          <View style={{ backgroundColor: (visitForm.latitude && visitForm.longitude) ? withAlpha(colors.success, 0.063) : withAlpha(colors.primary, 0.063), padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: (visitForm.latitude && visitForm.longitude) ? withAlpha(colors.success, 0.188) : withAlpha(colors.primary, 0.188), marginBottom: Spacing.lg }}>
             <Text style={{ ...Typography.caption, color: (visitForm.latitude && visitForm.longitude) ? colors.success : colors.primary, marginBottom: Spacing.xs }}>
               CLINIC GPS LOCATION *
             </Text>

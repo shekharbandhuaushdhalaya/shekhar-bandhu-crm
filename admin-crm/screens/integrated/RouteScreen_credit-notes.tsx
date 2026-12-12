@@ -8,7 +8,7 @@ import { AppText as Text } from '../../components/AppText';
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { View, StyleSheet, RefreshControl, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, LightColors, Typography, Shadows} from '../../constants/theme';
+import { Spacing, Radius, LightColors, Typography, Shadows, withAlpha } from '../../constants/theme';
 import { api, CreditNote } from '../../utils/api';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { ResponsiveSelect } from '../../components/ResponsiveSelect';
@@ -318,11 +318,11 @@ export default function CreditNotesPage() {
 
         {/* Summary Stats */}
         <View style={styles.summaryRow}>
-          <View style={[styles.statCard, { backgroundColor: colors.success + '10', borderColor: colors.success + '30' }]}>
+          <View style={[styles.statCard, { backgroundColor: withAlpha(colors.success, 0.063), borderColor: withAlpha(colors.success, 0.188) }]}>
             <Text style={[styles.statLabel, { color: colors.success }]}>Loaded credit notes</Text>
             <Text style={[styles.statValue, { color: colors.success }]}>{formatMoneyAuto(totalCreditAmt)}</Text>
           </View>
-          <View style={[styles.statCard, { backgroundColor: colors.danger + '10', borderColor: colors.danger + '30' }]}>
+          <View style={[styles.statCard, { backgroundColor: withAlpha(colors.danger, 0.063), borderColor: withAlpha(colors.danger, 0.188) }]}>
             <Text style={[styles.statLabel, { color: colors.danger }]}>Loaded debit notes</Text>
             <Text style={[styles.statValue, { color: colors.danger }]}>{formatMoneyAuto(totalDebitAmt)}</Text>
           </View>

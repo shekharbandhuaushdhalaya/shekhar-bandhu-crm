@@ -7,7 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { ListToolbar } from '../../components/ListToolbar';
 import { PLATFORM_LABELS } from '../../features/campaigns/campaignHelpers';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
-import { Spacing, Radius, Typography } from '../../constants/theme';
+import { Spacing, Radius, Typography, withAlpha } from '../../constants/theme';
 import { View, ScrollView, ActivityIndicator, RefreshControl, Pressable, Platform, Switch, Image } from 'react-native';
 import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from '../../components/WorkspacePrimitives';
 import { useStyles } from '../../utils/themeContext';
@@ -145,7 +145,7 @@ export default function CampaignsScreen() {
                           ? colors.primaryLight
                           : (pressed ? colors.bg.secondary : colors.bg.card),
                         borderBottomWidth: 1,
-                        borderBottomColor: colors.border + '40',
+                        borderBottomColor: withAlpha(colors.border, 0.251),
                       })}
                     >
                       <Text style={{ ...Typography.caption, fontWeight: statusFilter === item.val ? '700' : '600', color: statusFilter === item.val ? colors.primary : colors.text.secondary }}>
@@ -268,7 +268,7 @@ export default function CampaignsScreen() {
                   const details = SOCIAL_PLATFORMS[p as SocialPlatformId] || { name: p, icon: 'globe-outline' as const, color: colors.primary };
 
                   return (
-                    <View key={p} style={[styles.feedPlatformBadge, { backgroundColor: details.color + '15' }]}>
+                    <View key={p} style={[styles.feedPlatformBadge, { backgroundColor: withAlpha(details.color, 0.082) }]}>
                       <Ionicons name={details.icon} size={12} color={details.color} />
                       <Text style={{ ...Typography.eyebrow, color: details.color }}>{details.name}</Text>
                     </View>
@@ -331,7 +331,7 @@ export default function CampaignsScreen() {
             <Text style={styles.inputLabel}>Platform</Text>
             <View style={styles.platformRow}>
               {Object.entries(PLATFORM_LABELS).map(([key, label]) => (
-                <TouchableOpacity key={key} style={[styles.platformChip, form.platform === key && { backgroundColor: colors.primary + '15', borderColor: colors.primary }]} onPress={() => setForm(p => ({ ...p, platform: key }))}>
+                <TouchableOpacity key={key} style={[styles.platformChip, form.platform === key && { backgroundColor: withAlpha(colors.primary, 0.082), borderColor: colors.primary }]} onPress={() => setForm(p => ({ ...p, platform: key }))}>
                   <Text style={[styles.platformChipText, form.platform === key && { color: colors.primary, fontWeight: '600' }]}>{label}</Text>
                 </TouchableOpacity>
               ))}
@@ -366,7 +366,7 @@ export default function CampaignsScreen() {
                   <Switch
                     value={publishSocialNow}
                     onValueChange={setPublishSocialNow}
-                    trackColor={{ false: colors.border, true: colors.primary + '80' }}
+                    trackColor={{ false: colors.border, true: withAlpha(colors.primary, 0.502) }}
                     thumbColor={publishSocialNow ? colors.primary : colors.bg.cardHover}
                   />
                 </View>
@@ -385,7 +385,7 @@ export default function CampaignsScreen() {
                             disabled={isDisabled}
                             style={[
                               styles.platformSelectorChip,
-                              isSelected && { borderColor: acc.color, backgroundColor: acc.color + '10' },
+                              isSelected && { borderColor: acc.color, backgroundColor: withAlpha(acc.color, 0.063) },
                               isDisabled && { opacity: 0.4 }
                             ]}
                             onPress={() => setCampaignSelectedPlatforms(prev => ({ ...prev, [acc.id]: !prev[acc.id] }))}

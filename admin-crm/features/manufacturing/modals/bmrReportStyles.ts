@@ -1,12 +1,12 @@
 import { StyleSheet } from 'react-native';
-import { Spacing, Radius, LightColors, Typography } from '../../../constants/theme';
+import { Spacing, Radius, LightColors, Typography, withAlpha } from '../../../constants/theme';
 
 export const createBmrReportStyles = (colors: typeof LightColors) =>
   StyleSheet.create({
-    badgeDanger: { backgroundColor: colors.danger + '15', paddingHorizontal: Spacing.xs, paddingVertical: 1, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.danger },
+    badgeDanger: { backgroundColor: withAlpha(colors.danger, 0.082), paddingHorizontal: Spacing.xs, paddingVertical: 1, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.danger },
     badgeNeutral: { backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.sm, paddingVertical: 3, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.border },
-    badgePrimary: { backgroundColor: colors.primary + '15', paddingHorizontal: Spacing.sm, paddingVertical: 3, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.primary + '40' },
-    badgeSuccess: { backgroundColor: colors.success + '15', paddingHorizontal: Spacing.sm, paddingVertical: 3, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.success + '40' },
+    badgePrimary: { backgroundColor: withAlpha(colors.primary, 0.082), paddingHorizontal: Spacing.sm, paddingVertical: 3, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: withAlpha(colors.primary, 0.251) },
+    badgeSuccess: { backgroundColor: withAlpha(colors.success, 0.082), paddingHorizontal: Spacing.sm, paddingVertical: 3, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: withAlpha(colors.success, 0.251) },
     bodySecondary: { ...Typography.bodySm, color: colors.text.secondary },
     bodyStrongAccent: { ...Typography.bodySm, fontWeight: '600', color: colors.primary },
     bodyStrongPrimary: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
@@ -52,7 +52,7 @@ export const createBmrReportStyles = (colors: typeof LightColors) =>
     tableRowBetween: { flexDirection: 'row', justifyContent: 'space-between', paddingBottom: Spacing.sm, borderBottomWidth: 0.5, borderBottomColor: colors.border },
     tableRowCompact: { flexDirection: 'row', paddingVertical: Spacing.xs },
     tableRowSpaced: { flexDirection: 'row', paddingBottom: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border, marginBottom: Spacing.sm },
-    tableRowTinted: { flexDirection: 'row', paddingBottom: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border, marginBottom: Spacing.sm, backgroundColor: colors.bg.secondary + '60', paddingHorizontal: Spacing.xs },
+    tableRowTinted: { flexDirection: 'row', paddingBottom: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border, marginBottom: Spacing.sm, backgroundColor: withAlpha(colors.bg.secondary, 0.376), paddingHorizontal: Spacing.xs },
     tableWrap: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, overflow: 'hidden' },
   colHeaderWide: { ...Typography.eyebrow, flex: 2, fontWeight: '600', color: colors.text.secondary },
   colHeaderNarrow: { ...Typography.eyebrow, flex: 1.2, fontWeight: '600', color: colors.text.secondary },

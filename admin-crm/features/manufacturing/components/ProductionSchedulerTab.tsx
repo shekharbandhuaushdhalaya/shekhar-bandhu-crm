@@ -8,7 +8,7 @@ import { View, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../manufacturingStyles';
-import { Radius, Spacing } from '../../../constants/theme';
+import { Radius, Spacing, withAlpha } from '../../../constants/theme';
 
 interface Props {
   mfgAnalytics: any;
@@ -71,7 +71,7 @@ const ProductionSchedulerTab = React.memo(function ProductionSchedulerTab({
                     daysDiff = Math.ceil(timeDiff / (1000 * 60 * 60 * 24));
                   }
                   return (
-                    <View style={{ padding: Spacing.md, backgroundColor: isOverdue ? colors.danger + '08' : colors.primary + '08', borderRadius: Radius.sm, borderWidth: 1, borderColor: isOverdue ? colors.danger : colors.primary + '20', marginBottom: Spacing.sm, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <View style={{ padding: Spacing.md, backgroundColor: isOverdue ? withAlpha(colors.danger, 0.031) : withAlpha(colors.primary, 0.031), borderRadius: Radius.sm, borderWidth: 1, borderColor: isOverdue ? colors.danger : withAlpha(colors.primary, 0.125), marginBottom: Spacing.sm, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                       <View style={styles.fillMarginRightSm}>
                         <Text style={styles.captionSecondary}>
                           Active Stage: <Text style={styles.colorPrimary}>{activeStage.name}</Text>

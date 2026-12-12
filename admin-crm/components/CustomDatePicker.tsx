@@ -5,7 +5,7 @@ import React, { useState, useRef } from 'react';
 import { View, Pressable, Modal, Platform, Dimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../utils/themeContext';
-import { Radius, Typography, Shadows, Spacing, LightColors } from '../constants/theme';
+import { Radius, Typography, Shadows, Spacing, LightColors, withAlpha } from '../constants/theme';
 import { StyleSheet } from 'react-native';
 
 interface CustomDatePickerProps {
@@ -257,7 +257,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   triggerPaddingCompact: { paddingHorizontal: Spacing.sm },
   triggerPaddingFull: { paddingHorizontal: Spacing.md },
-  triggerFilled: { backgroundColor: colors.primary + '0d', borderColor: colors.primary + '40' },
+  triggerFilled: { backgroundColor: withAlpha(colors.primary, 0.051), borderColor: withAlpha(colors.primary, 0.251) },
   triggerEmpty: { backgroundColor: colors.bg.primary, borderColor: colors.border },
   triggerLabel: { flex: 1 },
   triggerLabelCompact: { fontSize: Typography.bodySm.fontSize },

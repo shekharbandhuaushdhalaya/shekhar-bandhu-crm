@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { Spacing, Radius, LightColors, Typography, Shadows, Layout } from '../../constants/theme';
+import { Spacing, Radius, LightColors, Typography, Shadows, Layout, withAlpha } from '../../constants/theme';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: {
@@ -126,7 +126,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderBottomColor: colors.border,
   },
   dropdownItemActive: {
-    backgroundColor: colors.primary + '10',
+    backgroundColor: withAlpha(colors.primary, 0.063),
   },
   dropdownItemText: { ...Typography.bodySm, color: colors.text.primary },
   generateBtn: {
@@ -376,7 +376,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderRadius: Radius.sm,
   },
   flexFill: { flex: 1 },
-  dataErrorBox: { padding: Spacing.md, borderRadius: Radius.sm, backgroundColor: colors.danger + '12', marginBottom: Spacing.md },
+  dataErrorBox: { padding: Spacing.md, borderRadius: Radius.sm, backgroundColor: withAlpha(colors.danger, 0.071), marginBottom: Spacing.md },
   dangerText: { color: colors.danger },
   retryButton: { marginTop: Spacing.sm },
   primaryActionText: { color: colors.primary, fontWeight: '600' },

@@ -5,7 +5,7 @@ import { formatNumber } from '../utils/format';
 import { PressableOpacity as TouchableOpacity } from './PressableOpacity';
 import { AppTextInput as TextInput } from './AppTextInput';
 import { AppText as Text } from './AppText';
-import { Spacing, Radius, LightColors, Typography, Shadows } from '../constants/theme';
+import { Spacing, Radius, LightColors, Typography, Shadows, withAlpha } from '../constants/theme';
 import { api } from '../utils/api';
 import { useAuth } from '../utils/auth';
 import { useTheme, useStyles } from '../utils/themeContext';
@@ -350,7 +350,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   filterDropdownButtonText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
   filterDropdownPanel: { position: 'absolute', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, width: 160, zIndex: 9999, ...Shadows.floating },
   filterDropdownItem: { paddingVertical: 10, paddingHorizontal: 12, borderBottomWidth: 1, borderBottomColor: colors.border },
-  filterDropdownItemActive: { backgroundColor: colors.primary + '08' },
+  filterDropdownItemActive: { backgroundColor: withAlpha(colors.primary, 0.031) },
   filterDropdownItemText: { ...Typography.bodySm, color: colors.text.primary },
 
   tableCard: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
@@ -365,7 +365,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   statCard: { flex: 1, minWidth: 130, backgroundColor: colors.bg.card, borderRadius: Radius.lg, paddingVertical: 12, paddingHorizontal: 14, borderWidth: 1, borderColor: colors.border },
   statLabel: { ...Typography.eyebrow },
   statValue: { ...Typography.h3, fontWeight: '600', marginTop: 2 },
-  actionPillBtn: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, minHeight: 44, borderRadius: Radius.md, borderWidth: 1, backgroundColor: colors.primary + '15', borderColor: colors.primary + '40' },
+  actionPillBtn: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, minHeight: 44, borderRadius: Radius.md, borderWidth: 1, backgroundColor: withAlpha(colors.primary, 0.082), borderColor: withAlpha(colors.primary, 0.251) },
   actionPillText: { ...Typography.caption },
   iconBtn: { padding: 6 },
   emptyContainer: { padding: Spacing.xxxl, alignItems: 'center', justifyContent: 'center' },
@@ -389,7 +389,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   summaryRow: { backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, padding: 10, marginBottom: Spacing.lg, borderWidth: 1, borderColor: colors.border, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   eyebrowColorMutedFontWeight600: { ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600' },
   bodySmFontWeight600ColorPrimaryMarginTop2: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginTop: 2 },
-  accentChip: { backgroundColor: colors.primary + '15', borderColor: colors.primary + '40', borderWidth: 1, paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radius.xs },
+  accentChip: { backgroundColor: withAlpha(colors.primary, 0.082), borderColor: withAlpha(colors.primary, 0.251), borderWidth: 1, paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radius.xs },
   captionPrimary: { ...Typography.caption, color: colors.primary },
   mbMd: { marginBottom: Spacing.lg },
   paddingLeft12PaddingRightXsColorSecondaryFontWeight600: { paddingLeft: 12, paddingRight: Spacing.xs, color: colors.text.secondary, fontWeight: '600' },

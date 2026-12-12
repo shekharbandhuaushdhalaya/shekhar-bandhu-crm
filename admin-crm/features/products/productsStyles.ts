@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { Spacing, Radius, Shadows, Typography } from '../../constants/theme';
+import { Spacing, Radius, Shadows, Typography, withAlpha } from '../../constants/theme';
 import { LightColors } from '../../constants/theme';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
@@ -20,7 +20,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   primaryText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   secondaryText: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 1 },
   outstandingText: { ...Typography.bodySm, fontWeight: '600' },
-  actionIconButton: { width: 44, height: 44, borderRadius: 20, backgroundColor: colors.primary + '15', alignItems: 'center', justifyContent: 'center' },
+  actionIconButton: { width: 44, height: 44, borderRadius: 20, backgroundColor: withAlpha(colors.primary, 0.082), alignItems: 'center', justifyContent: 'center' },
   viewBtn: { minHeight: 44, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderRadius: Radius.sm, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   viewBtnText: { ...Typography.bodySm, fontWeight: '600', color: colors.onPrimary },
   emptyTableContainer: { padding: Spacing.xxxl, alignItems: 'center', justifyContent: 'center' },
@@ -32,7 +32,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
   modalTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
   profileHeader: { alignItems: 'center', marginBottom: Spacing.xl, marginTop: Spacing.md },
-  profileAvatar: { width: 72, height: 72, borderRadius: 20, backgroundColor: colors.primary + '15', alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.md },
+  profileAvatar: { width: 72, height: 72, borderRadius: 20, backgroundColor: withAlpha(colors.primary, 0.082), alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.md },
   profileName: { ...Typography.h1, fontWeight: '600', color: colors.text.primary },
   profileSku: { ...Typography.body, color: colors.text.secondary },
   infoGrid: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxl, gap: Spacing.lg },
@@ -77,7 +77,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   sectionHint: { ...Typography.eyebrow, color: colors.text.secondary, marginBottom: Spacing.md },
   inlineRow: { flexDirection: 'row', gap: Spacing.sm, alignItems: 'center', marginBottom: Spacing.sm },
   addStageButton: { alignSelf: 'flex-start', marginBottom: Spacing.xl },
-  formulaBasisPanel: { backgroundColor: colors.primary + '10', borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.primary + '30', padding: Spacing.md, marginBottom: Spacing.md },
+  formulaBasisPanel: { backgroundColor: withAlpha(colors.primary, 0.063), borderRadius: Radius.sm, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.188), padding: Spacing.md, marginBottom: Spacing.md },
   panelTitle: { ...Typography.bodySm, fontWeight: '600', color: colors.primary, marginBottom: Spacing.xs },
   panelHint: { ...Typography.caption, color: colors.text.secondary, marginBottom: Spacing.md },
   basisChips: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, flexWrap: 'wrap' },
@@ -88,16 +88,16 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   rowHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: Spacing.xs, marginBottom: Spacing.sm },
   bodyStrongText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   totalChip: {
-backgroundColor: colors.primary + '15',
+backgroundColor: withAlpha(colors.primary, 0.082),
 paddingHorizontal: Spacing.sm,
 paddingVertical: 3,
 borderRadius: Radius.sm,
 borderWidth: 1,
-borderColor: colors.primary + '40'
+borderColor: withAlpha(colors.primary, 0.251)
       },
   primaryCaption: { ...Typography.caption, color: colors.primary },
   tableHint: { ...Typography.eyebrow, color: colors.text.secondary, marginTop: -4, marginBottom: Spacing.sm },
-  warningNote: { backgroundColor: colors.warning + '18', borderWidth: 1, borderColor: colors.warning + '40', borderRadius: Radius.sm, padding: Spacing.md, marginBottom: Spacing.md, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
+  warningNote: { backgroundColor: withAlpha(colors.warning, 0.094), borderWidth: 1, borderColor: withAlpha(colors.warning, 0.251), borderRadius: Radius.sm, padding: Spacing.md, marginBottom: Spacing.md, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   warningText: { ...Typography.caption, color: colors.warning, flex: 1 },
   tableHeaderRow2: { flexDirection: 'row', gap: Spacing.sm, paddingHorizontal: Spacing.xs, marginBottom: Spacing.xs },
   colHeaderWide: { ...Typography.eyebrow, flex: 2, fontWeight: '600', color: colors.text.muted },
@@ -169,7 +169,7 @@ borderColor: colors.primary + '40'
   affixSuffix: { ...Typography.caption, color: colors.text.muted, marginLeft: Spacing.xs },
   mrpLabelRow: { flexDirection: 'row', alignItems: 'center', marginBottom: Spacing.xs },
   mrpLabel: { ...Typography.caption, color: colors.text.muted },
-  removeVariant: { width: 34, height: 34, borderRadius: Radius.sm, backgroundColor: colors.danger + '15', justifyContent: 'center', alignItems: 'center' },
+  removeVariant: { width: 34, height: 34, borderRadius: Radius.sm, backgroundColor: withAlpha(colors.danger, 0.082), justifyContent: 'center', alignItems: 'center' },
   addVariantButton: { alignSelf: 'flex-start', marginTop: Spacing.sm, marginBottom: Spacing.lg },
   gstSelect: { ...Typography.body, flex: 1, padding: Spacing.sm, borderWidth: 0, backgroundColor: 'transparent', color: colors.text.primary },
   stepFieldNote: { color: colors.primary, fontWeight: '600' },

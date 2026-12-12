@@ -9,7 +9,7 @@ import { api } from '../../../utils/api';
 import { useAuth } from '../../../utils/auth';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { useToast } from '../../../utils/ToastContext';
-import { Radius, Spacing, Typography } from '../../../constants/theme';
+import { Radius, Spacing, Typography, withAlpha } from '../../../constants/theme';
 
 type TestValue = { result: string; status: 'pass' | 'fail'; remarks: string };
 interface Props { visible: boolean; batch: any | null; onClose: () => void; onCompleted: () => void; }
@@ -196,9 +196,9 @@ const createStyles = (colors: any) => StyleSheet.create({
   fieldLabel: { ...Typography.caption, color: colors.text.secondary, fontWeight: '600' },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flexWrap: 'wrap' },
   choice: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm },
-  choiceSelected: { borderColor: colors.primary, backgroundColor: colors.primary + '18' },
-  passSelected: { borderColor: colors.success, backgroundColor: colors.success + '18' },
-  failSelected: { borderColor: colors.danger, backgroundColor: colors.danger + '18' },
+  choiceSelected: { borderColor: colors.primary, backgroundColor: withAlpha(colors.primary, 0.094) },
+  passSelected: { borderColor: colors.success, backgroundColor: withAlpha(colors.success, 0.094) },
+  failSelected: { borderColor: colors.danger, backgroundColor: withAlpha(colors.danger, 0.094) },
   choiceText: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
   testCard: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.lg, gap: Spacing.sm },
   testTitle: { ...Typography.body, color: colors.text.primary, fontWeight: '600', flex: 1 },

@@ -2,7 +2,7 @@ import { AppText as Text } from './AppText';
 import { useEffect, useState } from 'react';
 import { View, StyleSheet, Animated } from 'react-native';
 import { useTheme, useStyles } from '../utils/themeContext';
-import { Radius, Shadows, Typography, Motion, Spacing, LightColors } from '../constants/theme';
+import { Radius, Shadows, Typography, Motion, Spacing, LightColors, withAlpha } from '../constants/theme';
 
 const AYURVEDIC_PHRASES = [
   { text: 'सर्वे भवन्तु सुखिनः सर्वे सन्तु निरामयाः', subtext: 'सभी जीव स्वस्थ एवं रोगमुक्त रहें...', icon: '•' },
@@ -45,7 +45,7 @@ export default function AyurvedicLoader({ message, inline = false }: { message?:
 
   return (
     <View style={[styles.fullContainer, { backgroundColor: 'rgba(0, 0, 0, 0.45)' }]}>
-      <View style={[styles.card, { backgroundColor: colors.bg.card, borderColor: colors.primary + '40' }]}>
+      <View style={[styles.card, { backgroundColor: colors.bg.card, borderColor: withAlpha(colors.primary, 0.251) }]}>
         {message ? (
           <Text style={themed.message}>
             {message}

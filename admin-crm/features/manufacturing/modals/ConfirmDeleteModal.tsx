@@ -6,7 +6,7 @@ import { View, ActivityIndicator, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { AppModal } from '../../../components/AppModal';
-import { LightColors, Radius, Spacing } from '../../../constants/theme';
+import { LightColors, Radius, Spacing, withAlpha } from '../../../constants/theme';
 
 interface ConfirmDeleteModalProps {
   visible: boolean;
@@ -112,7 +112,7 @@ export default function ConfirmDeleteModal({
 
             {/* Error banner if delete API call fails */}
             {errorMessage ? (
-              <View style={[styles.errorBanner, { backgroundColor: colors.danger + '15', borderColor: colors.danger }]}>
+              <View style={[styles.errorBanner, { backgroundColor: withAlpha(colors.danger, 0.082), borderColor: colors.danger }]}>
                 <Ionicons name="alert-circle" size={16} color={colors.danger} />
                 <Text style={styles.dangerStrongFill}>
                   {errorMessage}
@@ -122,7 +122,7 @@ export default function ConfirmDeleteModal({
 
             {/* Safety Validation Rules */}
             {isBlocked ? (
-              <View style={[styles.alertCard, { backgroundColor: colors.danger + '08', borderColor: colors.danger + '40' }]}>
+              <View style={[styles.alertCard, { backgroundColor: withAlpha(colors.danger, 0.031), borderColor: withAlpha(colors.danger, 0.251) }]}>
                 <View style={styles.warnRow}>
                   <Ionicons name="shield-half-outline" size={20} color={colors.danger} style={styles.topSpacing} />
                   <View style={styles.flexFill}>
@@ -139,7 +139,7 @@ export default function ConfirmDeleteModal({
                 </View>
               </View>
             ) : (
-              <View style={[styles.alertCard, { backgroundColor: colors.warning + '08', borderColor: colors.warning + '40' }]}>
+              <View style={[styles.alertCard, { backgroundColor: withAlpha(colors.warning, 0.031), borderColor: withAlpha(colors.warning, 0.251) }]}>
                 <View style={styles.warnRow}>
                   <Ionicons name="alert-circle-outline" size={20} color={colors.warning} style={styles.topSpacing} />
                   <View style={styles.flexFill}>

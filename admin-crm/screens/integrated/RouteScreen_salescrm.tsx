@@ -6,7 +6,7 @@ import { AppText as Text } from '../../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { View, ScrollView, StyleSheet, RefreshControl, useWindowDimensions, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, LightColors, Typography, Layout } from '../../constants/theme';
+import { Spacing, Radius, LightColors, Typography, Layout, withAlpha } from '../../constants/theme';
 import { api, Complaint, Sample, SampleItem, SalesTarget, CommissionReport, Product } from '../../utils/api';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useAuth } from '../../utils/auth';
@@ -357,18 +357,18 @@ export default function SalesCRMScreen() {
                   </View>
                   <View style={styles.cardActions}>
                     {(cmp.status === 'open' || cmp.status === 'in_progress') && (
-                      <TouchableOpacity style={[styles.iconBtn, { backgroundColor: colors.success + '15' }]} onPress={() => { setResolvingCmp(cmp); setResolutionText(''); setResolvedBy(''); setShowResolveModal(true); }}>
+                      <TouchableOpacity style={[styles.iconBtn, { backgroundColor: withAlpha(colors.success, 0.082) }]} onPress={() => { setResolvingCmp(cmp); setResolutionText(''); setResolvedBy(''); setShowResolveModal(true); }}>
                         <Ionicons name="checkmark-circle-outline" size={16} color={colors.success} />
                       </TouchableOpacity>
                     )}
-                    <TouchableOpacity style={[styles.iconBtn, { backgroundColor: colors.danger + '15' }]} onPress={() => handleDeleteComplaint(cmp._id)}>
+                    <TouchableOpacity style={[styles.iconBtn, { backgroundColor: withAlpha(colors.danger, 0.082) }]} onPress={() => handleDeleteComplaint(cmp._id)}>
                       <Ionicons name="trash-outline" size={16} color={colors.danger} />
                     </TouchableOpacity>
                   </View>
                 </View>
                 <Text style={styles.descriptionText}>{cmp.description}</Text>
                 {cmp.resolution ? (
-                  <View style={[styles.resolutionBox, { backgroundColor: colors.success + '10', borderColor: colors.success }]}>
+                  <View style={[styles.resolutionBox, { backgroundColor: withAlpha(colors.success, 0.063), borderColor: colors.success }]}>
                     <Text style={styles.resolutionLabel}>Resolution</Text>
                     <Text style={styles.resolutionBody}>{cmp.resolution}</Text>
                     {cmp.resolvedBy ? <Text style={styles.metaSpaced}>By: {cmp.resolvedBy}</Text> : null}
@@ -425,7 +425,7 @@ export default function SalesCRMScreen() {
                   <View style={styles.amountColumn}>
                     <Text style={[styles.cardTitle, { color: colors.success }]}>{formatMoneyAuto(smp.totalMrpValue)}</Text>
                     <TouchableOpacity 
-                      style={[styles.iconBtn, { backgroundColor: colors.danger + '15' }]} 
+                      style={[styles.iconBtn, { backgroundColor: withAlpha(colors.danger, 0.082) }]} 
                       onPress={() => {
                         confirm({
                           title: 'Delete Sample Record?',
@@ -530,7 +530,7 @@ export default function SalesCRMScreen() {
                     </View>
                   );
                 })}
-                <View style={[styles.tableRow, { backgroundColor: colors.primary + '08', borderTopWidth: 2, borderTopColor: colors.primary }]}>
+                <View style={[styles.tableRow, { backgroundColor: withAlpha(colors.primary, 0.031), borderTopWidth: 2, borderTopColor: colors.primary }]}>
                   <Text style={styles.totalLabel}>TOTAL</Text>
                   <Text style={[styles.td, { flex: 1, textAlign: 'right', fontWeight: '600', color: colors.primary }]}>{commission.agents.reduce((s, a) => s + a.invoiceCount, 0)}</Text>
                   <Text style={[styles.td, { flex: 1.2, textAlign: 'right', fontWeight: '600', color: colors.primary }]}>{formatMoneyAuto(commission.agents.reduce((s, a) => s + a.totalSales, 0))}</Text>
@@ -786,7 +786,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   smallInput: { ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, color: colors.text.primary, width: 100 },
   // Modal styles
   modalForm: { padding: Spacing.lg, maxHeight: 420 },
-  modalError: { ...Typography.bodySm, margin: Spacing.md, padding: Spacing.md, backgroundColor: colors.danger + '15', borderRadius: Radius.sm, color: colors.danger, fontWeight: '600' },
+  modalError: { ...Typography.bodySm, margin: Spacing.md, padding: Spacing.md, backgroundColor: withAlpha(colors.danger, 0.082), borderRadius: Radius.sm, color: colors.danger, fontWeight: '600' },
   inputLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginBottom: Spacing.sm },
   input: { ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md, paddingVertical: Spacing.md, color: colors.text.primary, marginBottom: Spacing.md },
   fill: { flex: 1 },

@@ -11,8 +11,9 @@ import { useToast } from '../../../../utils/ToastContext';
 import { AppModal } from '../../../../components/AppModal';
 import { useRouter } from 'expo-router';
 import { createStyles } from '../customerStyles';
+import { withAlpha } from '../../../../constants/theme';
 
-const statusPillStyle = (tone: string) => ({ borderColor: tone, backgroundColor: tone + '15' });
+const statusPillStyle = (tone: string) => ({ borderColor: tone, backgroundColor: withAlpha(tone, 0.082) });
 const statusTextStyle = (tone: string) => ({ color: tone });
 
 function DetailSection({ title, children }: { title: string; children: React.ReactNode }) {

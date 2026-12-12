@@ -12,7 +12,7 @@ import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../manufacturingStyles';
 import { RawMaterial, BillOfMaterials, Vendor, ManufacturingUnit } from '../../../utils/api';
 import { FormField } from '../../../components/FormField';
-import { Radius, Spacing } from '../../../constants/theme';
+import { Radius, Spacing, withAlpha } from '../../../constants/theme';
 
 interface PlannedYield { productId: string; plannedQty: string; size: string; enabled: boolean; }
 
@@ -401,7 +401,7 @@ export default function LaunchBatchModal({
               </Text>
             )}
             {isDirectPurchaseJobWork && prodPackagingMode === 'packed_by_vendor' && (
-              <Text style={[styles.warningDisclaimer, { color: colors.primary, borderColor: colors.primary + '30', backgroundColor: colors.primary + '08' }]}>
+              <Text style={[styles.warningDisclaimer, { color: colors.primary, borderColor: withAlpha(colors.primary, 0.188), backgroundColor: withAlpha(colors.primary, 0.031) }]}>
                 ℹ Under Direct Purchase Job Work, raw material stock deductions are skipped since ingredients are provided and processed by the third-party vendor.
               </Text>
             )}
@@ -412,7 +412,7 @@ export default function LaunchBatchModal({
             )}
 
             {formulaConversionError ? (
-              <Text style={[styles.warningDisclaimer, { color: colors.danger, borderColor: colors.danger + '40' }]}>
+              <Text style={[styles.warningDisclaimer, { color: colors.danger, borderColor: withAlpha(colors.danger, 0.251) }]}>
                 {formulaConversionError} Batch launch is blocked until the product size and BOM basis are compatible.
               </Text>
             ) : null}

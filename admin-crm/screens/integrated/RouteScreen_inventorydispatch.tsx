@@ -5,7 +5,7 @@ import { AppText as Text } from '../../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { View, ScrollView, StyleSheet, RefreshControl, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, LightColors, Typography, Layout } from '../../constants/theme';
+import { Spacing, Radius, LightColors, Typography, Layout, withAlpha } from '../../constants/theme';
 import { api, createMutationKey, Dispatch, Challan } from '../../utils/api';
 import { submitOrQueue } from '../../utils/offlineQueue';
 import { useTheme, useStyles } from '../../utils/themeContext';
@@ -342,7 +342,7 @@ export default function InventoryDispatchScreen() {
             {!loadError && dispatches.length === 0 ? (
               <EmptyState title={<>No dispatch records found.</>}  />
             ) : dispatches.map(disp => (
-              <View key={disp._id} style={[styles.card, String(params.viewDispatchId || '') === String(disp._id) ? { borderWidth: 2, borderColor: colors.primary, backgroundColor: colors.primary + '08' } : null]}>
+              <View key={disp._id} style={[styles.card, String(params.viewDispatchId || '') === String(disp._id) ? { borderWidth: 2, borderColor: colors.primary, backgroundColor: withAlpha(colors.primary, 0.031) } : null]}>
                 <View style={styles.cardHeader}>
                   <View style={styles.flexFill}>
                     <View style={styles.cardMetaRow}>
@@ -372,10 +372,10 @@ export default function InventoryDispatchScreen() {
 
                   {/* Actions */}
                   <View style={styles.actionRow}>
-                    <TouchableOpacity style={[styles.iconBtn, { backgroundColor: colors.primary + '15' }]} onPress={() => { setUpdatingDisp(disp); setStatusVal(disp.status); setShowStatusModal(true); }}>
+                    <TouchableOpacity style={[styles.iconBtn, { backgroundColor: withAlpha(colors.primary, 0.082) }]} onPress={() => { setUpdatingDisp(disp); setStatusVal(disp.status); setShowStatusModal(true); }}>
                       <Ionicons name="create-outline" size={16} color={colors.primary} />
                     </TouchableOpacity>
-                    <TouchableOpacity style={[styles.iconBtn, { backgroundColor: colors.danger + '15' }]} onPress={() => handleDeleteDispatch(disp._id)}>
+                    <TouchableOpacity style={[styles.iconBtn, { backgroundColor: withAlpha(colors.danger, 0.082) }]} onPress={() => handleDeleteDispatch(disp._id)}>
                       <Ionicons name="trash-outline" size={16} color={colors.danger} />
                     </TouchableOpacity>
                   </View>
@@ -437,7 +437,7 @@ export default function InventoryDispatchScreen() {
                 <TouchableOpacity
                   key={challan._id}
                   onPress={() => setSelectedChallan(challan)}
-                  style={{ paddingVertical: Spacing.md, paddingHorizontal: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: selectedChallan?._id === challan._id ? colors.primary + '12' : 'transparent' }}
+                  style={{ paddingVertical: Spacing.md, paddingHorizontal: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: selectedChallan?._id === challan._id ? withAlpha(colors.primary, 0.071) : 'transparent' }}
                 >
                   <Text style={styles.bodyStrongText}>{challan.challanNo}</Text>
                   <Text style={styles.mutedCaption}>{challan.partyName}</Text>
@@ -569,7 +569,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   tableRow: { flexDirection: 'row', paddingVertical: Spacing.md, paddingHorizontal: Spacing.xs, alignItems: 'center', borderRadius: Radius.sm },
   td: { ...Typography.bodySm, color: colors.text.secondary },
   modalForm: { padding: Spacing.lg, maxHeight: 420 },
-  modalError: { ...Typography.bodySm, margin: Spacing.md, padding: Spacing.md, backgroundColor: colors.danger + '15', borderRadius: Radius.sm, color: colors.danger, fontWeight: '600' },
+  modalError: { ...Typography.bodySm, margin: Spacing.md, padding: Spacing.md, backgroundColor: withAlpha(colors.danger, 0.082), borderRadius: Radius.sm, color: colors.danger, fontWeight: '600' },
   inputLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginBottom: Spacing.sm },
   input: { ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md, paddingVertical: Spacing.md, color: colors.text.primary, marginBottom: Spacing.md },
   badge: { paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.md, borderWidth: 1 },
@@ -585,7 +585,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   actionRow: { flexDirection: 'row', gap: Spacing.sm },
   loadingMoreText: { ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center', padding: Spacing.lg },
   scrollTail: { height: 40 },
-  selectedChallanBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: Spacing.md, marginBottom: Spacing.sm, borderRadius: Radius.sm, backgroundColor: colors.primary + '12' },
+  selectedChallanBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: Spacing.md, marginBottom: Spacing.sm, borderRadius: Radius.sm, backgroundColor: withAlpha(colors.primary, 0.071) },
   selectedChallanText: { ...Typography.bodySm, color: colors.text.primary, flex: 1 },
   primaryStrongText: { ...Typography.bodySm, color: colors.primary, fontWeight: '600' },
   challanListBox: { maxHeight: 220, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, marginBottom: Spacing.md },

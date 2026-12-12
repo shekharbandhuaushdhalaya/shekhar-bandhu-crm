@@ -4,7 +4,7 @@ import { AppText as Text } from '../../../../components/AppText';
 import React, { useEffect, useState } from 'react';
 import { View, ScrollView, Platform, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Typography } from '../../../../constants/theme';
+import { Spacing, Typography, withAlpha } from '../../../../constants/theme';
 import { api, Vendor } from '../../../../utils/api';
 import { useAuth } from '../../../../utils/auth';
 import { useTheme, useStyles } from '../../../../utils/themeContext';
@@ -427,7 +427,7 @@ export default function AddEditVendorModal({ visible, onClose, onSaved, vendor }
                 <TouchableOpacity
                   style={[
                     styles.typeSelectorBtn,
-                    recordTracking === 'invoice_ledger' && { backgroundColor: colors.primary + '18', borderColor: colors.primary }
+                    recordTracking === 'invoice_ledger' && { backgroundColor: withAlpha(colors.primary, 0.094), borderColor: colors.primary }
                   ]}
                   onPress={() => setRecordTracking('invoice_ledger')}
                 >
@@ -439,7 +439,7 @@ export default function AddEditVendorModal({ visible, onClose, onSaved, vendor }
                 <TouchableOpacity
                   style={[
                     styles.typeSelectorBtn,
-                    recordTracking === 'cash_ledger' && { backgroundColor: colors.warning + '18', borderColor: colors.warning }
+                    recordTracking === 'cash_ledger' && { backgroundColor: withAlpha(colors.warning, 0.094), borderColor: colors.warning }
                   ]}
                   onPress={() => setRecordTracking('cash_ledger')}
                 >

@@ -5,7 +5,7 @@ import { PressableOpacity as TouchableOpacity } from '../../../components/Pressa
 import { AppText as Text } from '../../../components/AppText';
 import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { FormField } from '../../../components/FormField';
-import { LightColors, Radius, Shadows, Spacing, Typography } from '../../../constants/theme';
+import { LightColors, Radius, Shadows, Spacing, Typography, withAlpha } from '../../../constants/theme';
 import { api } from '../../../utils/api';
 import { formatDate, formatMoney, formatMoneyAuto } from '../../../utils/format';
 import { useStyles, useTheme } from '../../../utils/themeContext';
@@ -414,7 +414,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   input: { ...Typography.body, height: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, backgroundColor: colors.bg.primary, color: colors.text.primary },
   label: { ...Typography.caption, color: colors.text.secondary, marginBottom: Spacing.sm },
   modalBody: { padding: Spacing.xxl },
-  modalError: { ...Typography.bodySm, padding: Spacing.md, backgroundColor: colors.danger + '15', borderRadius: Radius.sm, color: colors.danger, fontWeight: '600', marginBottom: Spacing.lg },
+  modalError: { ...Typography.bodySm, padding: Spacing.md, backgroundColor: withAlpha(colors.danger, 0.082), borderRadius: Radius.sm, color: colors.danger, fontWeight: '600', marginBottom: Spacing.lg },
   mutedBody: { ...Typography.bodySm, color: colors.text.muted },
   mutedCaption: { ...Typography.caption, color: colors.text.muted },
   panel: { backgroundColor: colors.bg.secondary, borderRadius: Radius.md, padding: Spacing.md, marginBottom: Spacing.lg, borderWidth: 1, borderColor: colors.border },

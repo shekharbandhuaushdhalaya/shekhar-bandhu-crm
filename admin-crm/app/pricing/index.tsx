@@ -7,7 +7,7 @@ import { View, StyleSheet, Switch, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { api } from '../../utils/api';
-import { LightColors, Spacing, Radius, Shadows, Typography } from '../../constants/theme';
+import { LightColors, Spacing, Radius, Shadows, Typography, withAlpha } from '../../constants/theme';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
 import { useToast } from '../../utils/ToastContext';
@@ -273,7 +273,7 @@ export default function PricingScreen() {
         <Switch
           value={row.editPromo}
           onValueChange={v => { if (canEdit) updateRow(row._id, { editPromo: v }); }}
-          trackColor={{ false: colors.border, true: colors.success + '80' }}
+          trackColor={{ false: colors.border, true: withAlpha(colors.success, 0.502) }}
           thumbColor={row.editPromo ? colors.success : colors.text.muted}
           disabled={!canEdit}
         />
@@ -364,7 +364,7 @@ export default function PricingScreen() {
           onLoadMore={handleLoadMoreProducts}
           hasMore={hasMore}
           isLoadingMore={loadingMore}
-          rowStyle={(item) => item.dirty ? { backgroundColor: colors.warning + '0D' } : {}}
+          rowStyle={(item) => item.dirty ? { backgroundColor: withAlpha(colors.warning, 0.051) } : {}}
           ListEmptyComponent={
             <EmptyState title={<>No products match your search.</>}  />
           }
@@ -472,7 +472,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     gap: Spacing.sm,
   },
   tableRowDirty: {
-    backgroundColor: colors.warning + '0D',
+    backgroundColor: withAlpha(colors.warning, 0.051),
   },
 
   productName: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
@@ -487,7 +487,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   numInput: { ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.sm, fontWeight: '600', color: colors.text.primary, textAlign: 'center' },
   discountActive: {
     borderColor: colors.warning,
-    backgroundColor: colors.warning + '10',
+    backgroundColor: withAlpha(colors.warning, 0.063),
     color: colors.warning,
   },
   labelInput: { ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.sm, color: colors.text.primary },
@@ -511,9 +511,9 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.sm,
     padding: Spacing.md,
-    backgroundColor: colors.warning + '15',
+    backgroundColor: withAlpha(colors.warning, 0.082),
     borderTopWidth: 1,
-    borderTopColor: colors.warning + '40',
+    borderTopColor: withAlpha(colors.warning, 0.251),
   },
   readOnlyText: { ...Typography.bodySm, color: colors.warning, fontWeight: '600' },
   rowGapTightMarginTopXxs: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.xs },

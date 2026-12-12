@@ -7,7 +7,7 @@ import { View, StyleSheet, ActivityIndicator, KeyboardAvoidingView, Platform, Sc
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../utils/auth';
 import { api } from '../utils/api';
-import { Spacing, Radius, Shadows, LightColors, Typography } from '../constants/theme';
+import { Spacing, Radius, Shadows, LightColors, Typography, withAlpha } from '../constants/theme';
 import { useTheme, useStyles } from '../utils/themeContext';
 
 // Ayurvedic Heritage Themes for the Left Pane
@@ -565,7 +565,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   marginLeftTight: { marginLeft: Spacing.sm },
   bodySmPrimaryAccent: { ...Typography.bodySm, color: colors.primary, fontWeight: '600' },
   centerMarginBottomComfortable: { alignItems: 'center', marginBottom: Spacing.xl },
-  brandBadge: { width: 60, height: 60, borderRadius: 30, backgroundColor: colors.primary + '18', alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.md },
+  brandBadge: { width: 60, height: 60, borderRadius: 30, backgroundColor: withAlpha(colors.primary, 0.094), alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.md },
   h3FontWeight600ColorPrimaryMarginBottomXs: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.xs },
   bodySmColorSecondaryTextAlignCenter: { ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center' },
   bodySmColorSecondaryFontWeight600: { ...Typography.bodySm, color: colors.text.secondary, fontWeight: '600' },

@@ -3,7 +3,7 @@ import { View, ScrollView, RefreshControl, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
-import { Spacing, Radius, Typography } from '../../../constants/theme';
+import { Spacing, Radius, Typography, withAlpha } from '../../../constants/theme';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../medicalRepStyles';
 import { AppModal } from '../../../components/AppModal';
@@ -227,7 +227,7 @@ activityErrors, activityLoadingMore, attendanceLogs, checkInForm, checkInModal, 
         ]}
       >
           {/* Auto GPS Status Badge */}
-          <View style={{ backgroundColor: (checkInForm.latitude && checkInForm.longitude) ? colors.success + '15' : colors.primary + '15', padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: (checkInForm.latitude && checkInForm.longitude) ? colors.success + '30' : colors.primary + '30', marginBottom: Spacing.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <View style={{ backgroundColor: (checkInForm.latitude && checkInForm.longitude) ? withAlpha(colors.success, 0.082) : withAlpha(colors.primary, 0.082), padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: (checkInForm.latitude && checkInForm.longitude) ? withAlpha(colors.success, 0.188) : withAlpha(colors.primary, 0.188), marginBottom: Spacing.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <View style={styles.metaRow2}>
               <Ionicons name="location" size={16} color={(checkInForm.latitude && checkInForm.longitude) ? colors.success : colors.primary} />
               <Text style={{ ...Typography.caption, color: (checkInForm.latitude && checkInForm.longitude) ? colors.success : colors.primary }}>
@@ -270,7 +270,7 @@ activityErrors, activityLoadingMore, attendanceLogs, checkInForm, checkInModal, 
         ]}
       >
           {/* Auto GPS Status Badge */}
-          <View style={{ backgroundColor: (checkOutForm.latitude && checkOutForm.longitude) ? colors.success + '15' : colors.warning + '15', padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: (checkOutForm.latitude && checkOutForm.longitude) ? colors.success + '30' : colors.warning + '30', marginBottom: Spacing.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <View style={{ backgroundColor: (checkOutForm.latitude && checkOutForm.longitude) ? withAlpha(colors.success, 0.082) : withAlpha(colors.warning, 0.082), padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: (checkOutForm.latitude && checkOutForm.longitude) ? withAlpha(colors.success, 0.188) : withAlpha(colors.warning, 0.188), marginBottom: Spacing.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <View style={styles.metaRow2}>
               <Ionicons name="location" size={16} color={(checkOutForm.latitude && checkOutForm.longitude) ? colors.success : colors.warning} />
               <Text style={{ ...Typography.caption, color: (checkOutForm.latitude && checkOutForm.longitude) ? colors.success : colors.warning }}>

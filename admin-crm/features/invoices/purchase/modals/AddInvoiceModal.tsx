@@ -6,7 +6,7 @@ import { Invoice } from '../../../../utils/api';
 import { InvoiceTotals } from '../../../../components/InvoiceTotals';
 import { Ionicons } from '@expo/vector-icons';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
-import { Spacing, Typography } from '../../../../constants/theme';
+import { Spacing, Typography, withAlpha } from '../../../../constants/theme';
 import { View, ScrollView, StyleSheet, Pressable } from 'react-native';
 import { WorkspaceButton } from '../../../../components/WorkspaceButton';
 import { formatNumber } from '../../../../utils/format';
@@ -255,7 +255,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                 <TouchableOpacity
                   style={[
                     styles.modeBtn,
-                    mode === 'regular' && { backgroundColor: colors.primary + '18', borderColor: colors.primary },
+                    mode === 'regular' && { backgroundColor: withAlpha(colors.primary, 0.094), borderColor: colors.primary },
                     isNonGstVendor && { opacity: 0.5, backgroundColor: colors.bg.secondary }
                   ]}
                   onPress={() => {
@@ -274,7 +274,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                 <TouchableOpacity
                   style={[
                     styles.modeBtn,
-                    mode === 'cash' && { backgroundColor: colors.warning + '18', borderColor: colors.warning }
+                    mode === 'cash' && { backgroundColor: withAlpha(colors.warning, 0.094), borderColor: colors.warning }
                   ]}
                   onPress={() => setMode('cash')}
                 >
@@ -487,7 +487,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                   {mode === 'regular' && (
                     <View style={styles.colTax}>
                       <TouchableOpacity
-                        style={[styles.tableInputBtn, { width: '100%', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: Spacing.xs, backgroundColor: colors.primary + '0a', borderColor: colors.primary + '30' }]}
+                        style={[styles.tableInputBtn, { width: '100%', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: Spacing.xs, backgroundColor: withAlpha(colors.primary, 0.039), borderColor: withAlpha(colors.primary, 0.188) }]}
                         onPress={() => {
                           setRows(prev => prev.map(r => r.id === row.id ? { ...r, showGstDropdown: !r.showGstDropdown, showProductDropdown: false } : { ...r, showGstDropdown: false }));
                         }}
@@ -501,7 +501,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                           {[0, 5, 12, 18, 28].map(rateVal => (
                             <TouchableOpacity
                               key={rateVal}
-                              style={[styles.rowGstDropdownItem, row.gstRate === rateVal && { backgroundColor: colors.primary + '18' }]}
+                              style={[styles.rowGstDropdownItem, row.gstRate === rateVal && { backgroundColor: withAlpha(colors.primary, 0.094) }]}
                               onPress={() => {
                                 setRows(prev => prev.map(r => r.id === row.id ? { ...r, gstRate: rateVal, showGstDropdown: false } : r));
                               }}

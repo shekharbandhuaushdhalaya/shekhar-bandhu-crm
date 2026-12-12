@@ -7,6 +7,7 @@ import { PressableOpacity as TouchableOpacity } from '../../../components/Pressa
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../medicalRepStyles';
 import { MrDashboardSummary } from '../../../utils/api';
+import { withAlpha } from '../../../constants/theme';
 interface Props {
   activityErrors: Partial<Record<'portfolio' | 'attendance' | 'visits' | 'expenses' | 'dashboard' | 'hierarchy', string>>;
   dashboard: MrDashboardSummary | null;
@@ -125,7 +126,7 @@ activityErrors, dashboard, dateRange, loadDashboard, onRefresh, refreshing, setD
               return (
                 <View key={m._id} style={styles.performanceCard}>
                   <View style={styles.performanceCardHeader}>
-                    <View style={[styles.avatarLarge, { backgroundColor: colors.primary + '15', borderColor: colors.primary }]}>
+                    <View style={[styles.avatarLarge, { backgroundColor: withAlpha(colors.primary, 0.082), borderColor: colors.primary }]}>
                       <Text style={[styles.avatarLargeText, { color: colors.primary }]}>{m.name.charAt(0)}</Text>
                     </View>
 

@@ -13,7 +13,7 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import { View, StyleSheet, ActivityIndicator, DeviceEventEmitter, Platform, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { Spacing, Radius, LightColors, Shadows, Typography, getStatusTone } from '../../constants/theme';
+import { Spacing, Radius, LightColors, Shadows, Typography, getStatusTone, withAlpha } from '../../constants/theme';
 import { api, Order } from '../../utils/api';
 import { unwrapPage } from '../../utils/api/core';
 import { useTheme, useStyles } from '../../utils/themeContext';
@@ -290,7 +290,7 @@ export default function OrdersScreen() {
       render: (o) => (
         <View style={styles.fillPaddingVerticalTightRowGapTightCenterStart}>
           <TouchableOpacity
-            style={[styles.actionPillBtn, { backgroundColor: colors.primary + '15', borderColor: colors.primary }]}
+            style={[styles.actionPillBtn, { backgroundColor: withAlpha(colors.primary, 0.082), borderColor: colors.primary }]}
             onPress={() => setSelectedOrder(o)}
           >
             <Ionicons name="eye-outline" size={13} color={colors.primary} />
@@ -299,7 +299,7 @@ export default function OrdersScreen() {
 
           {o.status === 'pending' && (
             <TouchableOpacity
-              style={[styles.actionPillBtn, { backgroundColor: colors.warning + '15', borderColor: colors.warning }]}
+              style={[styles.actionPillBtn, { backgroundColor: withAlpha(colors.warning, 0.082), borderColor: colors.warning }]}
               onPress={() => handleUpdateStatus(o._id, 'processing')}
             >
               <Ionicons name="cog-outline" size={13} color={colors.warning} />
@@ -384,7 +384,7 @@ export default function OrdersScreen() {
             const tone = getStatusTone(o.status);
             const color = tone === 'neutral' ? colors.text.secondary : colors[tone];
             return {
-              backgroundColor: color + '0A',
+              backgroundColor: withAlpha(color, 0.039),
               borderColor: color,
             };
           }}
@@ -690,7 +690,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   customerContact: { ...Typography.bodySm, color: colors.text.secondary, marginVertical: 3 },
   customerAddress: { ...Typography.bodySm, color: colors.text.secondary },
 
-  courierBox: { backgroundColor: colors.bg.primary, padding: Spacing.md, borderRadius: Radius.sm, marginBottom: Spacing.xs, borderWidth: 1, borderColor: colors.warning + '33' },
+  courierBox: { backgroundColor: colors.bg.primary, padding: Spacing.md, borderRadius: Radius.sm, marginBottom: Spacing.xs, borderWidth: 1, borderColor: withAlpha(colors.warning, 0.2) },
   courierInfoText: { ...Typography.bodySm, color: colors.text.primary, marginVertical: Spacing.xs },
 
   itemsBox: { backgroundColor: colors.bg.primary, padding: Spacing.md, borderRadius: Radius.sm, marginBottom: Spacing.xs },

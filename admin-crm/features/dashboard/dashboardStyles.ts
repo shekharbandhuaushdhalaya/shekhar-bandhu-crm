@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { Spacing, Radius, LightColors, Typography } from '../../constants/theme';
+import { Spacing, Radius, LightColors, Typography, withAlpha } from '../../constants/theme';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg.primary },
@@ -62,7 +62,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   splitRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.lg },
   splitCol: { flexGrow: 1, flexShrink: 1, flexBasis: 340 },
   kpiRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md },
-  banner: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.primary + '10', padding: Spacing.lg, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.primary + '30', flexWrap: 'wrap', gap: Spacing.md },
+  banner: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: withAlpha(colors.primary, 0.063), padding: Spacing.lg, borderRadius: Radius.md, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.188), flexWrap: 'wrap', gap: Spacing.md },
   bannerCopy: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, flex: 1, minWidth: 240 },
   bannerIcon: { width: 36, height: 36, borderRadius: Radius.xl, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   bannerTitle: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
@@ -77,12 +77,12 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   repCard: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.lg, borderWidth: 1, borderColor: colors.border },
   repHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: Spacing.md },
   repIdentity: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
-  repAvatar: { width: 36, height: 36, borderRadius: Radius.xl, backgroundColor: colors.primary + '18', alignItems: 'center', justifyContent: 'center' },
+  repAvatar: { width: 36, height: 36, borderRadius: Radius.xl, backgroundColor: withAlpha(colors.primary, 0.094), alignItems: 'center', justifyContent: 'center' },
   repAvatarText: { ...Typography.body, fontWeight: '600', color: colors.primary },
   repName: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
   repMeta: { ...Typography.caption, color: colors.text.secondary },
-  roiPill: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, borderRadius: 12, backgroundColor: colors.warning + '18' },
-  roiPillPositive: { backgroundColor: colors.success + '18' },
+  roiPill: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, borderRadius: 12, backgroundColor: withAlpha(colors.warning, 0.094) },
+  roiPillPositive: { backgroundColor: withAlpha(colors.success, 0.094) },
   roiText: { ...Typography.caption, color: colors.warning },
   roiTextPositive: { color: colors.success },
   progressBlock: { marginBottom: Spacing.md },
@@ -112,7 +112,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   mkRetryBtn: { alignSelf: 'flex-start', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.md },
   mkRetryText: { ...Typography.bodySm, color: colors.primary, fontWeight: '600' },
 
-  mkHero: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.primary + '10', padding: Spacing.lg, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.primary + '30' },
+  mkHero: { flexDirection: 'row', alignItems: 'center', backgroundColor: withAlpha(colors.primary, 0.063), padding: Spacing.lg, borderRadius: Radius.md, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.188) },
   mkHeroMain: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, flex: 1 },
   mkHeroIcon: { width: 36, height: 36, borderRadius: Radius.xl, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   mkHeroBody: { flex: 1 },

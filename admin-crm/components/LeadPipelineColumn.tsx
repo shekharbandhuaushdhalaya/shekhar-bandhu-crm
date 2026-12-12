@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { EmptyState } from './WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './PressableOpacity';
 import { AppText as Text } from './AppText';
-import { Spacing, Radius, STAGES, Stage, getStageColors, Typography, LightColors } from '../constants/theme';
+import { Spacing, Radius, STAGES, Stage, getStageColors, Typography, LightColors, withAlpha } from '../constants/theme';
 import { Contact } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
 
@@ -41,7 +41,7 @@ export function LeadPipelineColumn({
           <Text style={styles.columnTitle}>{stage.charAt(0).toUpperCase() + stage.slice(1)}</Text>
           <Text style={styles.columnMeta}>{stageCount} deals · {formatMoneyCompact(stageValue)}</Text>
         </View>
-        <View style={[styles.countBadge, { backgroundColor: stageColor + '25' }]}>
+        <View style={[styles.countBadge, { backgroundColor: withAlpha(stageColor, 0.145) }]}>
           <Text style={[styles.countText, { color: stageColor }]}>{stageCount}</Text>
         </View>
       </View>

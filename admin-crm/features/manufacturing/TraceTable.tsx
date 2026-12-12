@@ -2,7 +2,7 @@ import React from 'react';
 import { View, ScrollView, StyleSheet } from 'react-native';
 import { AppText as Text } from '../../components/AppText';
 import { useTheme, useStyles } from '../../utils/themeContext';
-import { Spacing, Typography, Radius, LightColors } from '../../constants/theme';
+import { Spacing, Typography, Radius, LightColors, withAlpha } from '../../constants/theme';
 
 export type TraceColumn = {
   key: string;
@@ -127,7 +127,7 @@ export function TraceTable<T>({
   return (
     <View style={styles.frame}>
       {title ? (
-        <View style={[styles.banner, { backgroundColor: tint + '10' }]}>
+        <View style={[styles.banner, { backgroundColor: withAlpha(tint, 0.063) }]}>
           <Text style={{ ...Typography.bodySm, fontWeight: '600', color: tint }}>{title}</Text>
         </View>
       ) : null}

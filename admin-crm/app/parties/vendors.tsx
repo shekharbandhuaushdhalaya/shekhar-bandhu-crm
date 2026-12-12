@@ -5,7 +5,7 @@ import { AppText as Text } from './../../components/AppText';
 import React, { useEffect, useState, useCallback } from 'react';
 import { View, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Typography } from '../../constants/theme';
+import { Typography, withAlpha } from '../../constants/theme';
 import { api, Vendor } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
@@ -135,7 +135,7 @@ export default function VendorsScreen() {
       render: (v) => {
         const isUnregistered = !v.gstin || !v.gstin.trim();
         return isUnregistered ? (
-          <View style={[styles.gstinBadge, { backgroundColor: colors.warning + '0c', borderColor: colors.warning + '20' }]}>
+          <View style={[styles.gstinBadge, { backgroundColor: withAlpha(colors.warning, 0.047), borderColor: withAlpha(colors.warning, 0.125) }]}>
             <Ionicons name="cash" size={10} color={colors.warning} />
             <Text style={[styles.gstinText, { color: colors.warning }]}>Unregistered</Text>
           </View>
@@ -200,7 +200,7 @@ export default function VendorsScreen() {
         const amount = isCash ? (v.cashBalance || 0) : (v.regularBalance || 0);
         const label = amount > 0 ? 'CR.' : amount < 0 ? 'DR.' : '';
         const color = amount > 0 ? colors.danger : amount < 0 ? colors.success : colors.text.muted;
-        const bg = amount > 0 ? colors.danger + '12' : amount < 0 ? colors.success + '12' : colors.bg.secondary;
+        const bg = amount > 0 ? withAlpha(colors.danger, 0.071) : amount < 0 ? withAlpha(colors.success, 0.071) : colors.bg.secondary;
 
         return (
           <StatusPill label={<>

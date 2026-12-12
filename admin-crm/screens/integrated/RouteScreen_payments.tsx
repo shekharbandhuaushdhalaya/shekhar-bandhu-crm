@@ -3,7 +3,7 @@ import { DataTable, Column } from '../../components/DataTable';
 import { Ionicons } from '@expo/vector-icons';
 import { ListToolbar } from '../../components/ListToolbar';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
-import { Spacing, Typography } from '../../constants/theme';
+import { Spacing, Typography, withAlpha } from '../../constants/theme';
 import { StatusPill, EmptyState } from '../../components/WorkspacePrimitives';
 import { View, ScrollView, DeviceEventEmitter } from 'react-native';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
@@ -424,15 +424,15 @@ export default function PaymentsScreen() {
           const netFlow = totalReceived - totalPaid;
           return (
             <View style={styles.statsRow}>
-              <View style={[styles.statCard, { backgroundColor: colors.success + '10', borderColor: colors.success + '30' }]}>
+              <View style={[styles.statCard, { backgroundColor: withAlpha(colors.success, 0.063), borderColor: withAlpha(colors.success, 0.188) }]}>
                 <Text style={[styles.statLabel, { color: colors.success }]}>Total received</Text>
                 <Text style={[styles.statValue, { color: colors.success }]}>{formatMoneyAuto(totalReceived)}</Text>
               </View>
-              <View style={[styles.statCard, { backgroundColor: colors.danger + '10', borderColor: colors.danger + '30' }]}>
+              <View style={[styles.statCard, { backgroundColor: withAlpha(colors.danger, 0.063), borderColor: withAlpha(colors.danger, 0.188) }]}>
                 <Text style={[styles.statLabel, { color: colors.danger }]}>Total paid out</Text>
                 <Text style={[styles.statValue, { color: colors.danger }]}>{formatMoneyAuto(totalPaid)}</Text>
               </View>
-              <View style={[styles.statCard, { backgroundColor: colors.primary + '10', borderColor: colors.primary + '30' }]}>
+              <View style={[styles.statCard, { backgroundColor: withAlpha(colors.primary, 0.063), borderColor: withAlpha(colors.primary, 0.188) }]}>
                 <Text style={[styles.statLabel, { color: colors.primary }]}>Net inflow</Text>
                 <Text style={[styles.statValue, { color: colors.primary }]}>{formatMoneyAuto(netFlow)}</Text>
               </View>

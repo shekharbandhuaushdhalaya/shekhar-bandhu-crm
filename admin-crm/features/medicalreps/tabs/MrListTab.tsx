@@ -3,7 +3,7 @@ import { View, ScrollView, RefreshControl, FlatList } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
-import { Spacing, Typography } from '../../../constants/theme';
+import { Spacing, Typography, withAlpha } from '../../../constants/theme';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../medicalRepStyles';
 import { AppModal } from '../../../components/AppModal';
@@ -98,7 +98,7 @@ editMr, handleDeleteMr, handleLoadMoreMrs, handleOpenNewMrModal, handleSaveMr, h
         renderItem={({ item: m }) => (
             <View key={m._id} style={[styles.mrDirectoryCard, !m.isActive && { opacity: 0.7 }]}> 
               <View style={styles.directoryCardHeader}>
-                <View style={[styles.avatarLarge, { backgroundColor: m.isActive ? colors.primary + '15' : colors.text.muted + '15', borderColor: m.isActive ? colors.primary : colors.text.muted }]}>
+                <View style={[styles.avatarLarge, { backgroundColor: m.isActive ? withAlpha(colors.primary, 0.082) : withAlpha(colors.text.muted, 0.082), borderColor: m.isActive ? colors.primary : colors.text.muted }]}>
                   <Text style={[styles.avatarLargeText, { color: m.isActive ? colors.primary : colors.text.muted }]}>{m.name.charAt(0)}</Text>
                 </View>
                 <View style={styles.flexFill5}>
@@ -126,7 +126,7 @@ editMr, handleDeleteMr, handleLoadMoreMrs, handleOpenNewMrModal, handleSaveMr, h
                     </TouchableOpacity>
                   )}
                   {perm.can('mr:delete') && (
-                    <TouchableOpacity style={[styles.circleActionBtn, { backgroundColor: colors.danger + '10' }]} onPress={() => handleDeleteMr(m._id)}>
+                    <TouchableOpacity style={[styles.circleActionBtn, { backgroundColor: withAlpha(colors.danger, 0.063) }]} onPress={() => handleDeleteMr(m._id)}>
                       <Ionicons name="trash-outline" size={15} color={colors.danger} />
                     </TouchableOpacity>
                   )}

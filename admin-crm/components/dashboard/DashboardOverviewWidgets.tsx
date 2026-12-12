@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../AppText';
 import { PressableOpacity as TouchableOpacity } from '../PressableOpacity';
 import { EmptyState } from '../WorkspacePrimitives';
-import { Spacing, Radius, Typography, LightColors } from '../../constants/theme';
+import { Spacing, Radius, Typography, LightColors, withAlpha } from '../../constants/theme';
 import type { Product, ExpiryAlert } from '../../utils/api';
 
 const createDashboardWidgetStyles = (colors: typeof LightColors) => StyleSheet.create({
@@ -113,7 +113,7 @@ export function ExpiryAlerts({ alerts, loading, error, onRetry }: { alerts: Expi
                   <Text style={styles.rowMeta}>Batch: {a.batchNo} • {a.warehouseName}</Text>
                   <Text style={styles.rowMeta}>Exp: {expDate} • {a.qtyBoxes} boxes</Text>
                 </View>
-                <View style={[styles.statusPill, { backgroundColor: isExpired ? colors.danger + '20' : colors.warning + '20' }]}>
+                <View style={[styles.statusPill, { backgroundColor: isExpired ? withAlpha(colors.danger, 0.125) : withAlpha(colors.warning, 0.125) }]}>
                   <Text style={{ ...Typography.caption, color: isExpired ? colors.danger : colors.warning }}>
                     {isExpired ? 'EXPIRED' : `${a.daysToExpiry}d left`}
                   </Text>

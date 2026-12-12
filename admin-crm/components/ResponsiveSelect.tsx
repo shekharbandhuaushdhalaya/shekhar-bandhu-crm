@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, Modal, TouchableOpacity, FlatList, Platform, Pressable, TextInput } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../utils/themeContext';
-import { Typography, Spacing, Radius, Shadows, ControlHeight, LightColors } from '../constants/theme';
+import { Typography, Spacing, Radius, Shadows, ControlHeight, LightColors, withAlpha } from '../constants/theme';
 
 export interface SelectOption {
   value: string;
@@ -177,7 +177,7 @@ export const ResponsiveSelect: React.FC<ResponsiveSelectProps> = ({
                     <TouchableOpacity
                       style={[
                         styles.optionItem,
-                        isSelected && { backgroundColor: colors.primary + '15' }
+                        isSelected && { backgroundColor: withAlpha(colors.primary, 0.082) }
                       ]}
                       onPress={() => {
                         onChange(opt.value);
@@ -214,7 +214,7 @@ export const ResponsiveSelect: React.FC<ResponsiveSelectProps> = ({
                     <TouchableOpacity
                       style={[
                         styles.optionItem,
-                        isSelected && { backgroundColor: colors.primary + '15' }
+                        isSelected && { backgroundColor: withAlpha(colors.primary, 0.082) }
                       ]}
                       onPress={() => {
                         onChange(item.value);

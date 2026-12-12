@@ -5,7 +5,7 @@ import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { FormField } from '../../components/FormField';
 import { Ionicons } from '@expo/vector-icons';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
-import { Spacing, Radius, Typography } from '../../constants/theme';
+import { Spacing, Radius, Typography, withAlpha } from '../../constants/theme';
 import { View, ScrollView, Platform } from 'react-native';
 import { api, Payment } from '../../utils/api';
 import { formatDate, formatNumber, formatMoneyAuto } from '../../utils/format';
@@ -481,7 +481,7 @@ export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boo
                 borderRadius: Radius.md,
                 borderWidth: 1,
                 borderColor: selectedGateway === g._id ? colors.primary : colors.border,
-                backgroundColor: selectedGateway === g._id ? colors.primary + '10' : colors.bg.primary,
+                backgroundColor: selectedGateway === g._id ? withAlpha(colors.primary, 0.063) : colors.bg.primary,
                 flexDirection: 'row',
                 alignItems: 'center',
                 justifyContent: 'space-between'

@@ -5,7 +5,7 @@ import { FormField } from '../../components/FormField';
 import { Ionicons } from '@expo/vector-icons';
 import { ListToolbar } from '../../components/ListToolbar';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
-import { Spacing } from '../../constants/theme';
+import { Spacing, withAlpha } from '../../constants/theme';
 import { View, ScrollView, ActivityIndicator, RefreshControl } from 'react-native';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from '../../components/WorkspacePrimitives';
@@ -172,7 +172,7 @@ export default function DoctorsScreen() {
                             </TouchableOpacity>
                           )}
                           {perm.can('mr:delete') && (
-                            <TouchableOpacity style={[styles.iconBtn, { backgroundColor: colors.danger + '10' }]} onPress={() => handleDeleteDoctor(doc._id)}>
+                            <TouchableOpacity style={[styles.iconBtn, { backgroundColor: withAlpha(colors.danger, 0.063) }]} onPress={() => handleDeleteDoctor(doc._id)}>
                               <Ionicons name="trash-outline" size={15} color={colors.danger} />
                             </TouchableOpacity>
                           )}
@@ -286,7 +286,7 @@ export default function DoctorsScreen() {
             ) : (
               eventsList.map((evt, idx) => (
                 <View key={idx} style={styles.eventRow}>
-                  <View style={[styles.eventBadge, { backgroundColor: evt.eventType === 'Birthday' ? colors.primary + '15' : colors.warning + '15' }]}>
+                  <View style={[styles.eventBadge, { backgroundColor: evt.eventType === 'Birthday' ? withAlpha(colors.primary, 0.082) : withAlpha(colors.warning, 0.082) }]}>
                     <Ionicons name={evt.eventType === 'Birthday' ? 'gift-outline' : 'heart-outline'} size={18} color={evt.eventType === 'Birthday' ? colors.primary : colors.warning} />
                   </View>
                   <View style={styles.flexFill}>

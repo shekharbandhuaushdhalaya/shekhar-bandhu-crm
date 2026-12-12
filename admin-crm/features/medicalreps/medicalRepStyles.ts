@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { LightColors, Spacing, Radius, Typography, Layout, Shadows } from '../../constants/theme';
+import { LightColors, Spacing, Radius, Typography, Layout, Shadows, withAlpha } from '../../constants/theme';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
@@ -116,7 +116,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     width: 26,
     height: 26,
     borderRadius: Radius.lg,
-    backgroundColor: colors.primary + '20',
+    backgroundColor: withAlpha(colors.primary, 0.125),
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -364,7 +364,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderTopColor: colors.border,
   },
   feedbackBox: {
-    backgroundColor: colors.primary + '08',
+    backgroundColor: withAlpha(colors.primary, 0.031),
     borderRadius: Radius.sm,
     padding: Spacing.sm,
     marginTop: Spacing.sm,
@@ -480,7 +480,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderRadius: Radius.md,
     backgroundColor: colors.primaryLight,
     borderWidth: 1,
-    borderColor: colors.primary + '30',
+    borderColor: withAlpha(colors.primary, 0.188),
   },
   infoBannerText: { ...Typography.bodySm, flex: 1, color: colors.text.secondary },
   sectionCard: {
