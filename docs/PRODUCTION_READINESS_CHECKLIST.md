@@ -5,11 +5,11 @@ commit. Counts are reproducible with the grep or script named in the evidence.
 
 Tick an item only when the change is merged and the gate that proves it is green.
 
-Landed on `fix/audit-hardening` (this PR): migrations gate the deploy, F1, the print
-escaping helper and CSP, F4, the integration-key check, the instance pin, and the
-mass-assignment and print guards. F2's remaining work is migrating the 9 builders the
-new rule lists; the CSP already covers every document that goes through
-`printHtmlInWeb`, including `printInvoiceTemplate.ts`.
+Landed on `fix/audit-hardening` (this PR): the migrations and index gate, F1, F2
+through all nine remaining print builders, F3, F4, F5's responder and ratchet,
+F6's confirmation, the integration-key check, the instance pin, the logging seam,
+the environment guard, the read ratchet, the coverage floor, the bundle budget,
+and the repository scaffolding.
 
 ## Blockers
 
@@ -81,7 +81,8 @@ new rule lists; the CSP already covers every document that goes through
 
 ## High
 
-- [ ] **Bound collection reads.** 179 `await Model.find(` calls in `routes/` have no
+- [ ] **Bound collection reads.** *(partial: the portal lists are paged and 92 sites
+  are ratcheted; the rest need a window or an `unbounded-ok:` reason.)* 179 `await Model.find(` calls in `routes/` have no
   `limit()`.
   *Evidence:* `docs/PERFORMANCE_QUERY_INVENTORY.md`.
   *Change:* a default `.limit()` in the query helpers, then pay the rest down per route.
@@ -108,13 +109,13 @@ new rule lists; the CSP already covers every document that goes through
   sites as business or technical; set `TZ=Asia/Kolkata` in `Dockerfile` and `render.yaml`
   as a secondary safeguard. The helper must be correct regardless of `TZ`.
 
-- [ ] **Ratchet screen-level `any`.** 930 `: any` and 277 `as any` in the client; only API
+- [x] **Ratchet screen-level `any`.** 930 `: any` and 277 `as any` in the client; only API
   returns are guarded (188 `Promise<any>`), so a screen reading a renamed field is
   invisible to the compiler.
   *Change:* a per-file ratchet shaped like `apiTypingRatchet.test.cjs`, starting with the
   manufacturing and inventory modals.
 
-- [ ] **Default dark mode to the OS scheme.** `useColorScheme` is never called.
+- [x] **Default dark mode to the OS scheme.** `useColorScheme` is never called.
   *Change:* read the OS scheme on first run, keep the manual override persisted.
 
 - [ ] **One money component.** 165 literal `₹`, 302 alpha suffixes concatenated onto
@@ -123,11 +124,11 @@ new rule lists; the CSP already covers every document that goes through
   *Change:* a `Money` component (`formatMoney` + tabular numerals) everywhere; codemod the
   alpha concatenations; add `hard-coded-currency` and `alpha-concat` conformance rules.
 
-- [ ] **Enforce the bundle budget.** `performance-budget.json` has `enforceInCi: false`
+- [x] **Enforce the bundle budget.** `performance-budget.json` has `enforceInCi: false`
   and a `null` total-export budget.
   *Change:* measure the current export, set `totalExportBytes`, flip `enforceInCi`.
 
-- [ ] **Gate coverage.** 1900 tests run with nothing measuring what they reach.
+- [x] **Gate coverage.** 1900 tests run with nothing measuring what they reach.
   *Change:* emit coverage in CI and ratchet a floor.
 
 ## Medium
@@ -169,13 +170,13 @@ new rule lists; the CSP already covers every document that goes through
 - [ ] **Rename the 284 machine-generated style keys** (`rowFlexWrapWrapGapMd`) to intent
   (`chipRow`, `formGrid`), and forbid three-plus token concatenations.
 
-- [ ] **Consolidate the 17 `console.error`/`console.log` calls in routes** onto the
+- [x] **Consolidate the 17 `console.error`/`console.log` calls in routes** onto the
   structured logger so request-id correlation survives.
 
 - [ ] **Delete `express.static('/uploads')`.** Uploads go to Cloudinary via
   `memoryStorage`; the mount serves an ephemeral directory that empties on redeploy.
 
-- [ ] **Document the 18 undocumented env vars**, including `ALLOW_MOCK_OTP`,
+- [x] **Document the 18 undocumented env vars**, including `ALLOW_MOCK_OTP`,
   `ALLOW_PRODUCTION_SEED` and `MIGRATION_CONFIRM`. All 54 used keys belong in
   `server/.env.example`, with the destructive ones marked.
 
@@ -191,12 +192,21 @@ new rule lists; the CSP already covers every document that goes through
   technical uses.
 - [x] **Error guard.** Fails when a new `res.status(...).json({ error: <caught>.message })`
   appears outside the compat allow-list, so the count only goes down.
+- [x] **Environment guard.** Fails when the server reads a variable `.env.example`
+  does not list, which is how `ALLOW_MOCK_OTP` and the destructive-script
+  confirmations were found.
+- [x] **Logging seam guard.** Fails when a route calls `console` instead of
+  `utils/logger.js`.
+- [x] **Read ratchet.** Records every `find()` on a growing collection that has no
+  window; a new one fails unless it carries an `unbounded-ok:` reason.
+- [x] **Coverage floor.** 65% statements, 44% branches, measured at 66.22/45.02.
+- [x] **Bundle budget.** `--check` in CI against 719114 B entry gzip.
 
 ## Process
 
-- [ ] **Write a README.** What the project is, how to run it, how to deploy it.
+- [x] **Write a README.** What the project is, how to run it, how to deploy it.
 
-- [ ] **Add CODEOWNERS and Dependabot.** `security-audit.yml` runs `npm audit`, but
+- [x] **Add CODEOWNERS and Dependabot.** `security-audit.yml` runs `npm audit`, but
   nothing opens upgrade PRs.
 
 - [ ] **Run a restore drill.** The backup workflow verifies and replicates the archive;
