@@ -316,11 +316,11 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
               </View>
               <View style={bmrStyles.padSm}>
                 <View style={bmrStyles.tableRowTinted}>
-                  <Text style={{ ...Typography.eyebrow, flex: 2, fontWeight: '600', color: colors.text.secondary }}>Ingredient & Botanical Name</Text>
-                  <Text style={{ ...Typography.eyebrow, flex: 1.2, fontWeight: '600', color: colors.text.secondary }}>Part Used</Text>
-                  <Text style={{ ...Typography.eyebrow, flex: 1.2, fontWeight: '600', color: colors.text.secondary }}>Inward Batch</Text>
-                  <Text style={{ ...Typography.eyebrow, flex: 1.2, fontWeight: '600', color: colors.text.secondary, textAlign: 'right' }}>Qty Consumed</Text>
-                  <Text style={{ ...Typography.eyebrow, flex: 1.2, fontWeight: '600', color: colors.text.secondary, textAlign: 'right' }}>Pharmacopoeia</Text>
+                  <Text style={bmrStyles.colHeaderWide}>Ingredient & Botanical Name</Text>
+                  <Text style={bmrStyles.colHeaderNarrow}>Part Used</Text>
+                  <Text style={bmrStyles.colHeaderNarrow}>Inward Batch</Text>
+                  <Text style={bmrStyles.colHeaderNarrowRight}>Qty Consumed</Text>
+                  <Text style={bmrStyles.colHeaderNarrowRight}>Pharmacopoeia</Text>
                 </View>
                 {bmrReport.ingredients && bmrReport.ingredients.map((ing: any, idx: number) => (
                   <View key={idx} style={bmrStyles.tableRow}>
@@ -339,9 +339,9 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                         </Text>
                       ) : null}
                     </View>
-                    <Text style={{ ...Typography.caption, flex: 1.2, color: colors.text.primary }}>{ing.partUsed || '—'}</Text>
-                    <Text style={{ ...Typography.caption, flex: 1.2, fontWeight: '600', color: colors.text.primary }}>{ing.batchNo}</Text>
-                    <Text style={{ ...Typography.caption, flex: 1.2, fontWeight: '600', color: colors.text.primary, textAlign: 'right' }}>
+                    <Text style={bmrStyles.cellNarrow}>{ing.partUsed || '—'}</Text>
+                    <Text style={bmrStyles.cellNarrowStrong}>{ing.batchNo}</Text>
+                    <Text style={bmrStyles.cellNarrowStrongRight}>
                       {ing.qtyConsumed} {ing.unit}
                     </Text>
                     <View style={bmrStyles.flex12End}>
@@ -366,17 +366,17 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
               </View>
               <View style={bmrStyles.padSm}>
                 <View style={bmrStyles.tableRowTinted}>
-                  <Text style={{ ...Typography.eyebrow, width: 28, fontWeight: '600', color: colors.text.secondary }}>#</Text>
-                  <Text style={{ ...Typography.eyebrow, flex: 2, fontWeight: '600', color: colors.text.secondary }}>Stage Operation Name</Text>
-                  <Text style={{ ...Typography.eyebrow, flex: 1, fontWeight: '600', color: colors.text.secondary }}>Status</Text>
-                  <Text style={{ ...Typography.eyebrow, flex: 1.5, fontWeight: '600', color: colors.text.secondary }}>Completed At</Text>
-                  <Text style={{ ...Typography.eyebrow, flex: 1.5, fontWeight: '600', color: colors.text.secondary }}>Operator / Chemist</Text>
+                  <Text style={bmrStyles.colHeaderIndex}>#</Text>
+                  <Text style={bmrStyles.colHeaderWide}>Stage Operation Name</Text>
+                  <Text style={bmrStyles.colHeaderUnit}>Status</Text>
+                  <Text style={bmrStyles.colHeaderMedium}>Completed At</Text>
+                  <Text style={bmrStyles.colHeaderMedium}>Operator / Chemist</Text>
                 </View>
                 {(bmrReport.stages || []).map((s: any, idx: number) => {
                   const isDone = s.status === 'completed';
                   return (
                     <View key={idx} style={bmrStyles.tableRow}>
-                      <Text style={{ ...Typography.caption, width: 28, fontWeight: '600', color: colors.text.muted }}>{idx + 1}</Text>
+                      <Text style={bmrStyles.cellIndex}>{idx + 1}</Text>
                       <View style={bmrStyles.flex2}>
                         <Text style={bmrStyles.captionPrimary}>{s.name}</Text>
                         {s.notes ? <Text style={bmrStyles.eyebrowMutedSpaced}>{s.notes}</Text> : null}
@@ -391,8 +391,8 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                           </Text>
                         </View>
                       </View>
-                      <Text style={{ ...Typography.eyebrow, flex: 1.5, color: colors.text.primary }}>{fmtDateTime(s.completedAt)}</Text>
-                      <Text style={{ ...Typography.eyebrow, flex: 1.5, fontWeight: '600', color: colors.text.primary }}>{s.completedBy || '—'}</Text>
+                      <Text style={bmrStyles.cellMediumPlain}>{fmtDateTime(s.completedAt)}</Text>
+                      <Text style={bmrStyles.cellMediumStrong}>{s.completedBy || '—'}</Text>
                     </View>
                   );
                 })}
@@ -449,11 +449,11 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                   </View>
                   {bmrReport.labelReconciliation.map((rec: any, idx: number) => (
                     <View key={idx} style={bmrStyles.tableRowCompact}>
-                      <Text style={{ ...Typography.caption, flex: 2, color: colors.text.primary }}>{rec.name}</Text>
-                      <Text style={{ ...Typography.caption, flex: 1, color: colors.text.primary, textAlign: 'right' }}>{rec.qtyIssued}</Text>
-                      <Text style={{ ...Typography.caption, flex: 1, color: colors.text.primary, textAlign: 'right' }}>{rec.qtyUsed}</Text>
-                      <Text style={{ ...Typography.caption, flex: 1, color: colors.danger, textAlign: 'right' }}>{rec.qtyDamaged}</Text>
-                      <Text style={{ ...Typography.caption, flex: 1, color: colors.success, textAlign: 'right' }}>{rec.qtyReturnedToStore}</Text>
+                      <Text style={bmrStyles.cellWide}>{rec.name}</Text>
+                      <Text style={bmrStyles.cellRight}>{rec.qtyIssued}</Text>
+                      <Text style={bmrStyles.cellRight}>{rec.qtyUsed}</Text>
+                      <Text style={bmrStyles.cellRightDanger}>{rec.qtyDamaged}</Text>
+                      <Text style={bmrStyles.cellRightSuccess}>{rec.qtyReturnedToStore}</Text>
                       <Text style={{ ...Typography.caption, flex: 1, fontWeight: '600', color: rec.reconciled ? colors.success : colors.warning }}>
                         {rec.reconciled ? 'RECONCILED' : 'DISCREPANCY'}
                       </Text>
@@ -479,10 +479,10 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                   </View>
                   {bmrReport.retentionSamples.map((rs: any, idx: number) => (
                     <View key={idx} style={bmrStyles.tableRowCompact}>
-                      <Text style={{ ...Typography.caption, flex: 1.5, color: colors.text.primary }}>{rs.productName}</Text>
-                      <Text style={{ ...Typography.caption, flex: 1, color: colors.text.primary }}>{rs.qtyRetained} {rs.unit || 'units'}</Text>
-                      <Text style={{ ...Typography.caption, flex: 1.5, color: colors.text.primary }}>{rs.storageLocation || 'QC Shelf'}</Text>
-                      <Text style={{ ...Typography.caption, flex: 1, fontWeight: '600', color: colors.primary }}>{fmtDate(rs.retentionUntil)}</Text>
+                      <Text style={bmrStyles.cellMedium}>{rs.productName}</Text>
+                      <Text style={bmrStyles.cellUnit}>{rs.qtyRetained} {rs.unit || 'units'}</Text>
+                      <Text style={bmrStyles.cellMedium}>{rs.storageLocation || 'QC Shelf'}</Text>
+                      <Text style={bmrStyles.cellUnitPrimary}>{fmtDate(rs.retentionUntil)}</Text>
                       <Text style={{ ...Typography.caption, flex: 1, fontWeight: '600', color: rs.status === 'stored' ? colors.success : colors.text.muted }}>
                         {rs.status.toUpperCase()}
                       </Text>

@@ -3,7 +3,7 @@ import { DataTable, Column } from '../../components/DataTable';
 import { Ionicons } from '@expo/vector-icons';
 import { ListToolbar } from '../../components/ListToolbar';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
-import { Spacing, Radius, Typography } from '../../constants/theme';
+import { Spacing, Typography } from '../../constants/theme';
 import { StatusPill, EmptyState } from '../../components/WorkspacePrimitives';
 import { View, ScrollView, DeviceEventEmitter } from 'react-native';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
@@ -234,7 +234,7 @@ export default function PaymentsScreen() {
       title: 'Date',
       width: 120,
       hideOnMobile: true,
-      render: (p) => <Text style={{ ...Typography.bodySm, color: colors.text.primary }}>{formatDate(p.date)}</Text>
+      render: (p) => <Text style={styles.bodyText}>{formatDate(p.date)}</Text>
     },
     {
       key: 'partyName',
@@ -243,8 +243,8 @@ export default function PaymentsScreen() {
       width: 200,
       render: (p) => (
         <View>
-          <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }} numberOfLines={1}>{p.partyName}</Text>
-          <Text style={{ ...Typography.eyebrow, color: colors.text.muted }}>{p.partyType}</Text>
+          <Text style={styles.bodyStrongText} numberOfLines={1}>{p.partyName}</Text>
+          <Text style={styles.mutedEyebrow}>{p.partyType}</Text>
         </View>
       )
     },
@@ -265,7 +265,7 @@ export default function PaymentsScreen() {
       width: 100,
       hideOnMobile: true,
       render: (p) => (
-        <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>{p.mode === 'regular' ? 'GST' : 'Cash'} ({p.paymentMethod})</Text>
+        <Text style={styles.secondaryText}>{p.mode === 'regular' ? 'GST' : 'Cash'} ({p.paymentMethod})</Text>
       )
     },
     {
@@ -297,7 +297,7 @@ export default function PaymentsScreen() {
 
       <View style={styles.innerContainer}>
         {/* Header Actions & Filters */}
-        <View style={{ zIndex: 1100, position: 'relative', marginBottom: Spacing.xs }}>
+        <View style={styles.toolbarWrap}>
           <ListToolbar
             searchValue={search}
             onSearchChange={setSearch}
@@ -317,7 +317,7 @@ export default function PaymentsScreen() {
 
                 {showFilterDropdown && (
                   <View style={[styles.filterDropdownPanel, { top: 40, right: 0 }]}>
-                    <ScrollView nestedScrollEnabled style={{ maxHeight: 200 }}>
+                    <ScrollView nestedScrollEnabled style={styles.filterScroll}>
                       {[
                         { id: 'all', label: 'All Types' },
                         { id: 'receive', label: 'Received' },
@@ -342,7 +342,7 @@ export default function PaymentsScreen() {
               </View>
             )}
             renderActions={() => (
-              <View style={{ flexDirection: 'row', gap: Spacing.sm, alignItems: 'center' }}>
+              <View style={styles.headerActions}>
                 <WorkspaceButton
                   label="Settle gateway payout"
                   icon="card-outline"
@@ -367,36 +367,36 @@ export default function PaymentsScreen() {
         </View>
 
         {/* Mandatory bank statement authority verification */}
-        <View style={{ marginHorizontal: Spacing.lg, marginTop: Spacing.sm, marginBottom: Spacing.sm, padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card }}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.sm }}>
-            <View style={{ flex: 1 }}>
-              <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary }}>Bank Statement Verification</Text>
-              <Text style={{ ...Typography.caption, color: colors.text.muted }}>Every statement line requires finance-authority review before it is considered reconciled.</Text>
+        <View style={styles.bankReviewCard}>
+          <View style={styles.bankReviewHeader}>
+            <View style={styles.flexFill}>
+              <Text style={styles.cardTitle}>Bank Statement Verification</Text>
+              <Text style={styles.mutedCaption}>Every statement line requires finance-authority review before it is considered reconciled.</Text>
             </View>
             <TouchableOpacity onPress={loadBankReview} disabled={bankReviewLoading}>
-              <Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '600' }}>{bankReviewLoading ? 'Refreshing…' : 'Refresh'}</Text>
+              <Text style={styles.primaryStrong}>{bankReviewLoading ? 'Refreshing…' : 'Refresh'}</Text>
             </TouchableOpacity>
           </View>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.airy, marginTop: Spacing.sm, marginBottom: Spacing.sm }}>
-            <Text style={{ ...Typography.caption, color: colors.text.secondary }}>Pending: {bankReviewStats.pending}</Text>
-            <Text style={{ ...Typography.caption, color: colors.warning }}>Exceptions: {bankReviewStats.exceptions}</Text>
-            <Text style={{ ...Typography.caption, color: colors.success }}>Verified posted: {bankReviewStats.verified}</Text>
-            {!bankReviewStats.complete && <Text style={{ ...Typography.caption, color: colors.danger }}>Partial scan — more entries remain</Text>}
+          <View style={styles.reviewStatsRow}>
+            <Text style={styles.secondaryCaption}>Pending: {bankReviewStats.pending}</Text>
+            <Text style={styles.warningCaption}>Exceptions: {bankReviewStats.exceptions}</Text>
+            <Text style={styles.successCaption}>Verified posted: {bankReviewStats.verified}</Text>
+            {!bankReviewStats.complete && <Text style={styles.dangerCaption}>Partial scan — more entries remain</Text>}
           </View>
           {bankReviewLoading && bankReviewEntries.length === 0 ? (
-            <Text style={{ ...Typography.bodySm, color: colors.text.muted }}>Loading statement review queue…</Text>
+            <Text style={styles.mutedText}>Loading statement review queue…</Text>
           ) : bankReviewEntries.length === 0 ? (
-            <Text style={{ ...Typography.bodySm, color: colors.success }}>No statement entries are awaiting verification.</Text>
+            <Text style={styles.successText}>No statement entries are awaiting verification.</Text>
           ) : (
-            <ScrollView style={{ maxHeight: 230 }} nestedScrollEnabled>
+            <ScrollView style={styles.reviewScroll} nestedScrollEnabled>
               {bankReviewEntries.slice(0, bankReviewVisibleCount).map((entry: any) => {
                 const suggestion = bankReviewMatches.find(match => String(match.bankStatementId) === String(entry.bankStatementId));
                 const amount = Number(entry.credit || 0) > 0 ? Number(entry.credit) : Number(entry.debit || 0);
                 return (
-                  <View key={String(entry.bankStatementId)} style={{ paddingVertical: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border, flexDirection: 'row', alignItems: 'center', gap: Spacing.snug }}>
-                    <View style={{ flex: 1 }}>
-                      <Text style={{ ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }} numberOfLines={1}>{entry.description || entry.reference || 'Bank statement entry'}</Text>
-                      <Text style={{ ...Typography.caption, color: colors.text.muted }}>
+                  <View key={String(entry.bankStatementId)} style={styles.reviewRow}>
+                    <View style={styles.flexFill}>
+                      <Text style={styles.reviewDescription} numberOfLines={1}>{entry.description || entry.reference || 'Bank statement entry'}</Text>
+                      <Text style={styles.mutedCaption}>
                         {entry.transactionDate ? formatDate(entry.transactionDate) : 'Date unavailable'} · ₹{formatNumber(amount, { minDecimals: 2 })} · {entry.credit > 0 ? 'Credit' : 'Debit'}
                       </Text>
                       <Text style={{ ...Typography.caption, color: entry.reviewStatus === 'exception' ? colors.warning : colors.text.muted }}>
@@ -405,14 +405,14 @@ export default function PaymentsScreen() {
                     </View>
                     <TouchableOpacity
                       onPress={() => reviewBankLine(entry)}
-                      style={{ paddingHorizontal: Spacing.snug, paddingVertical: Spacing.tight, borderRadius: Radius.sm, backgroundColor: colors.primary + '14', borderWidth: 1, borderColor: colors.primary + '35' }}
+                      style={styles.reviewAction}
                     >
-                      <Text style={{ ...Typography.caption, color: colors.primary, fontWeight: '600' }}>{suggestion || entry.matchedPaymentId ? 'Verify' : 'Mark exception'}</Text>
+                      <Text style={styles.primaryCaptionStrong}>{suggestion || entry.matchedPaymentId ? 'Verify' : 'Mark exception'}</Text>
                     </TouchableOpacity>
                   </View>
                 );
               })}
-              {bankReviewEntries.length > bankReviewVisibleCount && <TouchableOpacity onPress={() => setBankReviewVisibleCount(count => Math.min(count + 30, bankReviewEntries.length))} style={{ paddingTop: Spacing.snug }}><Text style={{ ...Typography.bodySm, color: colors.primary, fontWeight: '600' }}>Show next entries ({bankReviewVisibleCount} of {bankReviewEntries.length})</Text></TouchableOpacity>}
+              {bankReviewEntries.length > bankReviewVisibleCount && <TouchableOpacity onPress={() => setBankReviewVisibleCount(count => Math.min(count + 30, bankReviewEntries.length))} style={styles.showMoreButton}><Text style={styles.primaryStrong}>Show next entries ({bankReviewVisibleCount} of {bankReviewEntries.length})</Text></TouchableOpacity>}
             </ScrollView>
           )}
         </View>
@@ -423,7 +423,7 @@ export default function PaymentsScreen() {
           const totalPaid = paymentSummary.make;
           const netFlow = totalReceived - totalPaid;
           return (
-            <View style={{ flexDirection: 'row', gap: Spacing.snug, paddingHorizontal: Spacing.md, marginTop: Spacing.xs, marginBottom: Spacing.sm, flexWrap: 'wrap' }}>
+            <View style={styles.statsRow}>
               <View style={[styles.statCard, { backgroundColor: colors.success + '10', borderColor: colors.success + '30' }]}>
                 <Text style={[styles.statLabel, { color: colors.success }]}>Total received</Text>
                 <Text style={[styles.statValue, { color: colors.success }]}>₹{formatNumber(totalReceived)}</Text>
@@ -441,7 +441,7 @@ export default function PaymentsScreen() {
         })()}
 
         {/* DataTable */}
-        <View style={{ flex: 1, marginHorizontal: Spacing.lg, marginBottom: Spacing.md }}>
+        <View style={styles.tableSection}>
           {loadError ? <InlineAlert message={loadError} onRetry={load} /> : null}
           <DataTable
             data={sortedPayments}

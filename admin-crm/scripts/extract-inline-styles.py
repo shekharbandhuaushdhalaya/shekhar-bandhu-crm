@@ -7,6 +7,7 @@ entry is appended to the module's StyleSheet.create object and the call site
 becomes `style={styles.<name>}`.
 
 Usage: python3 scripts/extract-inline-styles.py <component> <style-module> [--dry-run]
+       [--list] [--names map.json] [--ref styles]
 """
 import re
 import sys
@@ -82,9 +83,12 @@ def main():
     dry = "--dry-run" in sys.argv
     listing = "--list" in sys.argv
     names_path = None
+    ref = "styles"
     for i, arg in enumerate(sys.argv):
         if arg == "--names":
             names_path = sys.argv[i + 1]
+        if arg == "--ref":
+            ref = sys.argv[i + 1]
     component = open(component_path).read()
     module = open(module_path).read()
 
@@ -130,7 +134,7 @@ def main():
             seen[key] = name
             entries.append((name, body[len("style={"):-1].strip()))
         pieces.append(component[last:start])
-        pieces.append(f"style={{styles.{name}}}")
+        pieces.append(f"style={{{ref}.{name}}}")
         last = end
     pieces.append(component[last:])
     updated = "".join(pieces)

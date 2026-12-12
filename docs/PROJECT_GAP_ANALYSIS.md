@@ -183,7 +183,7 @@ the command in the Evidence column before starting an item.
 | # | Item | Evidence | Size | Priority |
 | --- | --- | --- | --- | --- |
 | 1 | ~~Frontend lint gate~~ done | `npm run lint`, `tests/lintGate.test.cjs`, 0 errors / 78 warnings | — | — |
-| 2 | Inline style objects | 1,167 `style={{` in `app/`, `features/`, 92 files (ratcheted per file; removed so far by the trace-table, material-form, analytics, batch-card, settings, inventory, GST-returns, raw-material, marketing-analytics, CoA, pharmacopoeia, customer-detail, stage-dialog, ageing, dispatch, reports and sale-invoice-detail work) | mechanical, ~40 screens | P0 |
+| 2 | Inline style objects | 1,080 `style={{` in `app/`, `features/`, 92 files (ratcheted per file; removed so far by the trace-table, material-form, analytics, batch-card, settings, inventory, GST-returns, raw-material, marketing-analytics, CoA, pharmacopoeia, customer-detail, stage-dialog, ageing, dispatch, reports and sale-invoice-detail work) | mechanical, ~40 screens | P0 |
 | 3 | ~~Hex literals outside the theme~~ done | 0 in themed style objects; brand colours in `constants/socialBrand.ts`, print templates exempt | — | — |
 | 4 | ~~Root-level domain screens~~ done | `root-level-domain-screen` 0 files | — | — |
 | 5 | `any` in screen code | 928 occurrences (`grep -rc ": any" app features utils components`); `ManufacturingModals` 41, `inventories` 28, `sales-workspace` 27. Fix the response type first where the `any` reads API fields | per screen | P1 |
@@ -206,7 +206,7 @@ removing structure, not by adding decoration.
 It is not the palette, the type scale or the components. It is style code that
 never moved out of the render functions:
 
-- **1,167 inline style objects** inside `app/` and `features/`. The heaviest
+- **1,080 inline style objects** inside `app/` and `features/`. The heaviest
   remaining files are `AddInvoiceModal` (purchase, 57), `app/salescrm` (56),
   `ProductFormulationStep` (54), `PaymentModals` (53) and `MrVisitsTab` (46);
   the manufacturing modals are down to zero. Each
@@ -228,7 +228,7 @@ reference. Applying it to the six files above removes roughly 400 style objects
 with no visual change and makes the next design pass reviewable line by line.
 
 1. **Finish the styles extraction before restyling.** A visual change made on
-   top of 1,167 inline objects cannot be reviewed or rolled back; the same
+   top of 1,080 inline objects cannot be reviewed or rolled back; the same
    change made in `*Styles.ts` is a diff of numbers.
 2. **One action per region.** Each screen gets a single primary action in the
    header (`PageHeader`), secondary actions in an overflow menu, destructive

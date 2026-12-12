@@ -57,7 +57,7 @@ activityErrors, activityLoadingMore, attendanceLogs, checkInForm, checkInModal, 
 
   return (
 
-    <View style={{ flex: 1 }}>
+    <View style={styles.flexFill}>
       {mrSelector(setSelectedMrId, selectedMrId)}
       {selectedMrId ? (
         <ScrollView showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
@@ -67,12 +67,12 @@ activityErrors, activityLoadingMore, attendanceLogs, checkInForm, checkInModal, 
           }}
           scrollEventThrottle={300}>
           {/* Action Header for Field Attendance */}
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.compact, backgroundColor: colors.bg.card, padding: Spacing.compact, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border }}>
+          <View style={styles.attendanceHeaderCard}>
             <View>
-              <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>Field attendance & odometer</Text>
-              <Text style={{ ...Typography.caption, color: colors.text.secondary }}>Track daily check-in, check-out times & travel KM</Text>
+              <Text style={styles.bodyStrongText2}>Field attendance & odometer</Text>
+              <Text style={styles.mutedCaption2}>Track daily check-in, check-out times & travel KM</Text>
             </View>
-            <View style={{ flexDirection: 'row', gap: Spacing.sm }}>
+            <View style={styles.actionRow}>
               {perm.can('mr:attendance') && (
                 <>
                   <TouchableOpacity
@@ -80,30 +80,30 @@ activityErrors, activityLoadingMore, attendanceLogs, checkInForm, checkInModal, 
                     onPress={handleOpenCheckInModal}
                   >
                     <Ionicons name="enter-outline" size={15} color={colors.onPrimary} />
-                    <Text style={{ ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' }}>Check-In</Text>
+                    <Text style={styles.onPrimaryStrong2}>Check-In</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     style={[styles.primaryCtaBtn, { height: 32, paddingHorizontal: Spacing.snug, backgroundColor: colors.warning }]}
                     onPress={handleOpenCheckOutModal}
                   >
                     <Ionicons name="exit-outline" size={15} color={colors.onPrimary} />
-                    <Text style={{ ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' }}>Check-Out</Text>
+                    <Text style={styles.onPrimaryStrong2}>Check-Out</Text>
                   </TouchableOpacity>
                 </>
               )}
             </View>
           </View>
 
-          <View style={{ gap: Spacing.snug }}>
+          <View style={styles.logList}>
             {activityErrors.attendance ? <WorkspaceError message={activityErrors.attendance} onRetry={() => loadAttendance(selectedMrId)} /> : null}
             {attendanceLogs.map(log => {
               const isCheckedIn = log.status === 'checked_in';
               return (
                 <View key={log._id} style={styles.attendanceCard}>
                   <View style={styles.attendanceCardHeader}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
+                    <View style={styles.inlineRow}>
                       <Ionicons name="calendar-outline" size={16} color={colors.primary} />
-                      <Text style={{ ...Typography.body, fontWeight: '600', color: colors.text.primary }}>
+                      <Text style={styles.dateText}>
                         {formatDate(log.date, 'weekday')}
                       </Text>
                     </View>
@@ -112,7 +112,7 @@ activityErrors, activityLoadingMore, attendanceLogs, checkInForm, checkInModal, 
 
                   <View style={styles.timeTimelineGrid}>
                     <View style={styles.timeTimelineBox}>
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight }}>
+                      <View style={styles.metaRow2}>
                         <Ionicons name="enter-outline" size={14} color={colors.success} />
                         <Text style={styles.timeBoxLabel}>Check-in time</Text>
                       </View>
@@ -122,11 +122,11 @@ activityErrors, activityLoadingMore, attendanceLogs, checkInForm, checkInModal, 
                       {log.checkIn?.location ? <Text style={styles.timeBoxSub}>{log.checkIn.location}</Text> : null}
                       {log.checkIn?.latitude && log.checkIn?.longitude ? (
                         <TouchableOpacity
-                          style={{ marginTop: Spacing.xs, flexDirection: 'row', alignItems: 'center', gap: Spacing.xs }}
+                          style={styles.gpsRow}
                           onPress={() => Platform.OS === 'web' && window.open(`https://www.google.com/maps?q=${log.checkIn?.latitude},${log.checkIn?.longitude}`, '_blank')}
                         >
                           <Ionicons name="location" size={12} color={colors.primary} />
-                          <Text style={{ ...Typography.eyebrow, color: colors.primary }}>
+                          <Text style={styles.primaryEyebrow}>
                             GPS: {log.checkIn.latitude.toFixed(4)}, {log.checkIn.longitude.toFixed(4)} (Open Map)
                           </Text>
                         </TouchableOpacity>
@@ -134,7 +134,7 @@ activityErrors, activityLoadingMore, attendanceLogs, checkInForm, checkInModal, 
                     </View>
 
                     <View style={styles.timeTimelineBox}>
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight }}>
+                      <View style={styles.metaRow2}>
                         <Ionicons name="exit-outline" size={14} color={colors.warning} />
                         <Text style={styles.timeBoxLabel}>Check-out time</Text>
                       </View>
@@ -144,11 +144,11 @@ activityErrors, activityLoadingMore, attendanceLogs, checkInForm, checkInModal, 
                       {log.checkOut?.location ? <Text style={styles.timeBoxSub}>{log.checkOut.location}</Text> : null}
                       {log.checkOut?.latitude && log.checkOut?.longitude ? (
                         <TouchableOpacity
-                          style={{ marginTop: Spacing.xs, flexDirection: 'row', alignItems: 'center', gap: Spacing.xs }}
+                          style={styles.gpsRow}
                           onPress={() => Platform.OS === 'web' && window.open(`https://www.google.com/maps?q=${log.checkOut?.latitude},${log.checkOut?.longitude}`, '_blank')}
                         >
                           <Ionicons name="location" size={12} color={colors.warning} />
-                          <Text style={{ ...Typography.eyebrow, color: colors.warning }}>
+                          <Text style={styles.warningEyebrow}>
                             GPS: {log.checkOut.latitude.toFixed(4)}, {log.checkOut.longitude.toFixed(4)} (Open Map)
                           </Text>
                         </TouchableOpacity>
@@ -158,27 +158,27 @@ activityErrors, activityLoadingMore, attendanceLogs, checkInForm, checkInModal, 
 
                   {/* Odometer & GPS Distance Panel */}
                   {(log.startKmReading || log.endKmReading || log.totalDistance || log.gpsDistance) ? (
-                    <View style={{ marginTop: Spacing.snug, paddingTop: Spacing.snug, borderTopWidth: 1, borderTopColor: colors.border }}>
+                    <View style={styles.odometerPanel}>
                       {/* Odometer Row */}
                       {(log.startKmReading || log.endKmReading) ? (
-                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, marginBottom: Spacing.tight }}>
+                        <View style={styles.odometerRow}>
                           <Ionicons name="speedometer-outline" size={14} color={colors.text.primary} />
-                          <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>
-                            Odometer: <Text style={{ color: colors.text.muted }}>{log.startKmReading || 0} km</Text>
-                            <Text style={{ color: colors.text.muted }}> → </Text>
-                            <Text style={{ color: colors.text.muted }}>{log.endKmReading || '—'} km</Text>
+                          <Text style={styles.bodyStrongText2}>
+                            Odometer: <Text style={styles.mutedInline}>{log.startKmReading || 0} km</Text>
+                            <Text style={styles.mutedInline}> → </Text>
+                            <Text style={styles.mutedInline}>{log.endKmReading || '—'} km</Text>
                             {log.totalDistance ? (
-                              <Text style={{ color: colors.info, fontWeight: '600' }}> = {log.totalDistance} km</Text>
+                              <Text style={styles.infoInline}> = {log.totalDistance} km</Text>
                             ) : null}
                           </Text>
                         </View>
                       ) : null}
                       {/* GPS Distance Row */}
                       {log.gpsDistance ? (
-                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, marginBottom: Spacing.tight }}>
+                        <View style={styles.odometerRow}>
                           <Ionicons name="navigate-outline" size={14} color={colors.success} />
-                          <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>
-                            GPS Distance (straight line): <Text style={{ color: colors.success, fontWeight: '600' }}>{log.gpsDistance} km</Text>
+                          <Text style={styles.bodyStrongText2}>
+                            GPS Distance (straight line): <Text style={styles.successInline}>{log.gpsDistance} km</Text>
                           </Text>
                         </View>
                       ) : null}
@@ -188,9 +188,9 @@ activityErrors, activityLoadingMore, attendanceLogs, checkInForm, checkInModal, 
                         const pct = (diff / Math.max(log.totalDistance, log.gpsDistance)) * 100;
                         if (pct > 30) {
                           return (
-                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, backgroundColor: colors.warningLight, paddingVertical: Spacing.xs, paddingHorizontal: Spacing.sm, borderRadius: Radius.sm }}>
+                            <View style={styles.warningBanner}>
                               <Ionicons name="warning-outline" size={13} color={colors.warning} />
-                              <Text style={{ ...Typography.eyebrow, color: colors.warning }}>
+                              <Text style={styles.warningEyebrow}>
                                 Odometer vs GPS differs by {pct.toFixed(0)}% — please verify
                               </Text>
                             </View>
@@ -228,7 +228,7 @@ activityErrors, activityLoadingMore, attendanceLogs, checkInForm, checkInModal, 
       >
           {/* Auto GPS Status Badge */}
           <View style={{ backgroundColor: (checkInForm.latitude && checkInForm.longitude) ? colors.success + '15' : colors.primary + '15', padding: Spacing.snug, borderRadius: Radius.md, borderWidth: 1, borderColor: (checkInForm.latitude && checkInForm.longitude) ? colors.success + '30' : colors.primary + '30', marginBottom: Spacing.compact, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight }}>
+            <View style={styles.metaRow2}>
               <Ionicons name="location" size={16} color={(checkInForm.latitude && checkInForm.longitude) ? colors.success : colors.primary} />
               <Text style={{ ...Typography.caption, color: (checkInForm.latitude && checkInForm.longitude) ? colors.success : colors.primary }}>
                 {(checkInForm.latitude && checkInForm.longitude)
@@ -271,7 +271,7 @@ activityErrors, activityLoadingMore, attendanceLogs, checkInForm, checkInModal, 
       >
           {/* Auto GPS Status Badge */}
           <View style={{ backgroundColor: (checkOutForm.latitude && checkOutForm.longitude) ? colors.success + '15' : colors.warning + '15', padding: Spacing.snug, borderRadius: Radius.md, borderWidth: 1, borderColor: (checkOutForm.latitude && checkOutForm.longitude) ? colors.success + '30' : colors.warning + '30', marginBottom: Spacing.compact, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight }}>
+            <View style={styles.metaRow2}>
               <Ionicons name="location" size={16} color={(checkOutForm.latitude && checkOutForm.longitude) ? colors.success : colors.warning} />
               <Text style={{ ...Typography.caption, color: (checkOutForm.latitude && checkOutForm.longitude) ? colors.success : colors.warning }}>
                 {(checkOutForm.latitude && checkOutForm.longitude)
@@ -309,7 +309,7 @@ activityErrors, activityLoadingMore, attendanceLogs, checkInForm, checkInModal, 
                 if (gpsDist > 0) {
                   const suggestedEnd = todayLog.startKmReading + gpsDist;
                   return (
-                    <Text style={{ ...Typography.eyebrow, color: colors.info, marginTop: Spacing.xs }}>
+                    <Text style={styles.infoEyebrow}>
                        GPS suggests ~{gpsDist} km travelled. Estimated end: {suggestedEnd} km
                     </Text>
                   );
