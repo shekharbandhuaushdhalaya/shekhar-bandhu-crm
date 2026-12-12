@@ -206,16 +206,16 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
       <ScrollView style={styles.modalBody} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         {/* Selected Party Balance Preview & Quick Fill */}
         {partyId && (
-          <View style={{ backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, padding: Spacing.snug, marginBottom: Spacing.md, borderWidth: 1, borderColor: colors.border, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          <View style={styles.balancePreview}>
             <View>
-              <Text style={{ ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600' }}>Current due balance</Text>
-              <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginTop: Spacing.xxs }}>
+              <Text style={styles.balanceLabel}>Current due balance</Text>
+              <Text style={styles.balanceValue}>
                 GST: ₹{formatNumber(((parties.find(p => p._id === partyId)?.regularBalance) || 0))}
                 {canAccessCash && ` | Cash: ₹${formatNumber((parties.find(p => p._id === partyId)?.cashBalance) || 0)}`}
               </Text>
             </View>
             <TouchableOpacity
-              style={{ backgroundColor: colors.primary + '15', borderColor: colors.primary + '40', borderWidth: 1, paddingHorizontal: Spacing.snug, paddingVertical: 5, borderRadius: Radius.xs }}
+              style={styles.fillBalanceButton}
               onPress={() => {
                 const selParty = parties.find(p => p._id === partyId);
                 if (selParty) {
@@ -224,18 +224,18 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
                 }
               }}
             >
-              <Text style={{ ...Typography.caption, color: colors.primary }}>Fill Due</Text>
+              <Text style={styles.fillBalanceText}>Fill Due</Text>
             </TouchableOpacity>
           </View>
         )}
 
         {/* Amount */}
-        <View style={{ marginBottom: Spacing.md }}>
+        <View style={styles.fieldBlock}>
           <Text style={styles.label}>Amount *</Text>
           <View style={[styles.input, { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 0 }]}>
-            <Text style={{ paddingLeft: Spacing.compact, paddingRight: Spacing.xs, color: colors.text.secondary, fontWeight: '600' }}>₹</Text>
+            <Text style={styles.currencyPrefix}>₹</Text>
             <TextInput
-              style={{ ...Typography.body, flex: 1, height: '100%', color: colors.text.primary }}
+              style={styles.amountInput}
               placeholder="0.00"
               placeholderTextColor={colors.text.muted}
               value={amount}
@@ -246,7 +246,7 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
         </View>
 
         {/* Date */}
-        <View style={{ marginBottom: Spacing.md }}>
+        <View style={styles.fieldBlock}>
           <Text style={styles.label}>Date *</Text>
           <View style={[styles.input, { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingHorizontal: Spacing.compact }]}>
             <Ionicons name="calendar-outline" size={16} color={colors.text.muted} />
@@ -257,7 +257,7 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
               style: { ...Typography.body, flex: 1, height: '100%', border: 'none', outline: 'none', backgroundColor: 'transparent', color: colors.text.primary }
             }) : (
               <TextInput
-                style={{ ...Typography.body, flex: 1, height: '100%', color: colors.text.primary }}
+                style={styles.amountInput}
                 placeholder="YYYY-MM-DD"
                 placeholderTextColor={colors.text.muted}
                 value={date}
@@ -290,9 +290,9 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
           </View>
         )}
           
-          <View style={{ marginBottom: Spacing.md }}>
+          <View style={styles.fieldBlock}>
             <Text style={styles.label}>Payment Method</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: Spacing.xs }}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.methodStrip}>
               {methods.map(m => (
                 <TouchableOpacity
                   key={m}
@@ -310,7 +310,7 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
           </View>
 
         {/* Reference */}
-        <View style={{ marginBottom: Spacing.md, zIndex: 500, position: 'relative' }}>
+        <View style={styles.referenceField}>
           <FormField label="Reference No. (Cheque / UTR)">
             <TextInput
               placeholder="Optional"
@@ -322,10 +322,10 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
         </View>
 
         {/* Notes */}
-        <View style={{ marginBottom: Spacing.md, zIndex: 100, position: 'relative' }}>
+        <View style={styles.notesField}>
           <FormField label="Notes">
             <TextInput
-              style={{ height: 80, paddingTop: Spacing.snug }}                placeholder="Remarks..."
+              style={styles.notesInput}                placeholder="Remarks..."
               placeholderTextColor={colors.text.muted}
               value={notes}
               onChangeText={setNotes}
@@ -354,40 +354,40 @@ export function PaymentDetailModal({ visible, payment, onClose }: { visible: boo
       bodyStyle={{ padding: Spacing.lg }}
       footer={[{ label: 'Close', onPress: onClose }]}
     >
-            <View style={{ marginBottom: Spacing.md }}>
-              <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: Spacing.xs, fontWeight: '600' }}>Party</Text>
-              <Text style={{ ...Typography.h3, color: colors.text.primary, fontWeight: '600' }}>{payment.partyName} <Text style={{ ...Typography.bodySm, fontWeight: '400', color: colors.text.muted }}>({payment.partyType})</Text></Text>
+            <View style={styles.fieldBlock}>
+              <Text style={styles.detailLabel}>Party</Text>
+              <Text style={styles.detailParty}>{payment.partyName} <Text style={styles.detailPartyType}>({payment.partyType})</Text></Text>
             </View>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: Spacing.md }}>
+            <View style={styles.detailRow}>
               <View>
-                <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: Spacing.xs, fontWeight: '600' }}>Date</Text>
-                <Text style={{ ...Typography.body, color: colors.text.primary }}>{formatDate(payment.date)}</Text>
+                <Text style={styles.detailLabel}>Date</Text>
+                <Text style={styles.detailValue}>{formatDate(payment.date)}</Text>
               </View>
               <View style={styles.alignEnd}>
-                <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: Spacing.xs, fontWeight: '600' }}>Amount</Text>
+                <Text style={styles.detailLabel}>Amount</Text>
                 <Text style={{ ...Typography.h3, fontWeight: '600', color: payment.type === 'receive' ? colors.success : colors.danger }}>
                   {payment.type === 'receive' ? '+ ' : '- '}₹{formatNumber(payment.amount, { minDecimals: 2 })}
                 </Text>
               </View>
             </View>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: Spacing.md }}>
+            <View style={styles.detailRow}>
               <View>
-                <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: Spacing.xs, fontWeight: '600' }}>Mode & Method</Text>
-                <Text style={{ ...Typography.body, color: colors.text.primary }}>{payment.mode === 'regular' ? 'GST (Regular)' : 'Cash'} - {payment.paymentMethod}</Text>
+                <Text style={styles.detailLabel}>Mode & Method</Text>
+                <Text style={styles.detailValue}>{payment.mode === 'regular' ? 'GST (Regular)' : 'Cash'} - {payment.paymentMethod}</Text>
               </View>
               <View style={styles.alignEnd}>
-                <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: Spacing.xs, fontWeight: '600' }}>Reference No</Text>
-                <Text style={{ ...Typography.body, color: colors.text.primary }}>{payment.referenceNo || 'N/A'}</Text>
+                <Text style={styles.detailLabel}>Reference No</Text>
+                <Text style={styles.detailValue}>{payment.referenceNo || 'N/A'}</Text>
               </View>
             </View>
-            <View style={{ marginBottom: Spacing.md }}>
-              <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: Spacing.xs, fontWeight: '600' }}>Approving Authority</Text>
-              <Text style={{ ...Typography.body, color: colors.text.primary }}>{payment.approvedByName || payment.createdByName || 'Not recorded (legacy payment)'}</Text>
-              {payment.approvedAt ? <Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xxs }}>Recorded {formatDate(payment.approvedAt, 'dateTime')}</Text> : null}
+            <View style={styles.fieldBlock}>
+              <Text style={styles.detailLabel}>Approving Authority</Text>
+              <Text style={styles.detailValue}>{payment.approvedByName || payment.createdByName || 'Not recorded (legacy payment)'}</Text>
+              {payment.approvedAt ? <Text style={styles.detailMeta}>Recorded {formatDate(payment.approvedAt, 'dateTime')}</Text> : null}
             </View>
-            <View style={{ marginBottom: Spacing.md }}>
-        <Text style={{ ...Typography.bodySm, color: colors.text.muted, marginBottom: Spacing.xs, fontWeight: '600' }}>Notes</Text>
-        <Text style={{ ...Typography.body, color: colors.text.primary }}>{payment.notes || 'None'}</Text>
+            <View style={styles.fieldBlock}>
+        <Text style={styles.detailLabel}>Notes</Text>
+        <Text style={styles.detailValue}>{payment.notes || 'None'}</Text>
       </View>
     </AppModal>
   );
@@ -466,12 +466,12 @@ export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boo
       ]}
     >
       <ScrollView style={styles.modalBody} showsVerticalScrollIndicator={false}>
-        <Text style={{ ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.airy }}>
+        <Text style={styles.settleIntro}>
           Reconcile bulk payouts received from Razorpay online gateway or Courier COD remittance directly into your Bank Account.
         </Text>
 
         <Text style={styles.label}>Select Gateway / Clearing Account *</Text>
-        <View style={{ gap: Spacing.sm, marginBottom: Spacing.airy }}>
+        <View style={styles.accountList}>
           {GATEWAY_CLEARING_ACCOUNTS.map(g => (
             <TouchableOpacity
               key={g._id}
@@ -495,7 +495,7 @@ export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boo
           ))}
         </View>
 
-        <View style={{ flexDirection: 'row', gap: Spacing.compact, marginBottom: Spacing.compact }}>
+        <View style={styles.amountPair}>
           <View style={styles.fill2}>
             <FormField label="Gross Payout Amount" required>
               <TextInput
@@ -521,17 +521,17 @@ export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boo
           </View>
         </View>
 
-        <View style={{ backgroundColor: colors.success + '12', borderRadius: Radius.md, padding: Spacing.compact, marginBottom: Spacing.airy, borderWidth: 1, borderColor: colors.success + '30' }}>
-          <Text style={{ ...Typography.eyebrow, color: colors.success }}>Net Bank Deposit</Text>
-          <Text style={{ ...Typography.h2, fontWeight: '600', color: colors.success, marginTop: Spacing.xxs }}>
+        <View style={styles.netDepositCard}>
+          <Text style={styles.netDepositLabel}>Net Bank Deposit</Text>
+          <Text style={styles.netDepositValue}>
             ₹{formatNumber(netDeposited)}
           </Text>
-          <Text style={{ ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xxs }}>
+          <Text style={styles.netDepositMeta}>
             (Gross ₹{formatNumber(Number(grossAmount || 0))} − Fee ₹{formatNumber(Number(feeAmount || 0))})
           </Text>
         </View>
 
-        <View style={{ marginBottom: Spacing.compact }}>
+        <View style={styles.fieldBlockTight}>
           <FormField label="Settlement Reference / UTR No.">
             <TextInput
               placeholder="e.g. UTR123456789 or Razorpay Payout ID"
@@ -542,7 +542,7 @@ export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boo
           </FormField>
         </View>
 
-        <View style={{ marginBottom: Spacing.compact }}>
+        <View style={styles.fieldBlockTight}>
           <FormField label="Settlement Date">
             <TextInput
               placeholder="YYYY-MM-DD"

@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { ListToolbar } from '../../components/ListToolbar';
 import { PLATFORM_LABELS } from '../../features/campaigns/campaignHelpers';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
-import { Spacing, Radius, Shadows, Typography } from '../../constants/theme';
+import { Spacing, Radius, Typography } from '../../constants/theme';
 import { View, ScrollView, ActivityIndicator, RefreshControl, Pressable, Platform, Switch, Image } from 'react-native';
 import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from '../../components/WorkspacePrimitives';
 import { useTheme } from '../../utils/themeContext';
@@ -79,7 +79,7 @@ export default function CampaignsScreen() {
   return (
     <View style={styles.screen}>
 
-      {loadError && campaigns.length === 0 ? <WorkspaceError message={loadError} onRetry={fetchCampaigns} /> : loadError ? <View style={{ padding: Spacing.md }}><Text accessibilityRole="alert" style={{ color: colors.danger }}>{loadError}</Text><TouchableOpacity accessibilityRole="button" accessibilityLabel="Retry loading campaigns" onPress={fetchCampaigns}><Text style={{ color: colors.primary, fontWeight: '600', marginTop: Spacing.xs }}>Retry</Text></TouchableOpacity></View> : null}
+      {loadError && campaigns.length === 0 ? <WorkspaceError message={loadError} onRetry={fetchCampaigns} /> : loadError ? <View style={styles.loadErrorBox}><Text accessibilityRole="alert" style={styles.dangerText}>{loadError}</Text><TouchableOpacity accessibilityRole="button" accessibilityLabel="Retry loading campaigns" onPress={fetchCampaigns}><Text style={styles.retryText}>Retry</Text></TouchableOpacity></View> : null}
       {/* Stats Bar */}
       <View style={styles.statsRow}>
         {[
@@ -96,7 +96,7 @@ export default function CampaignsScreen() {
       </View>
 
       {/* Standardized Search & Title Topbar */}
-      <View style={{ zIndex: 1100, position: 'relative', marginBottom: Spacing.xs }}>
+      <View style={styles.statusFilterWrap}>
         <ListToolbar
           searchValue={search}
           onSearchChange={setSearch}
@@ -109,41 +109,19 @@ export default function CampaignsScreen() {
             onPress: openCreateModal
           } : undefined}
           renderFilters={() => (
-            <View style={{ position: 'relative', zIndex: 100 }}>
+            <View style={styles.statusDropdownAnchor}>
               <Pressable
                 onPress={() => setIsStatusDropdownOpen(!isStatusDropdownOpen)}
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  paddingHorizontal: Spacing.compact,
-                  paddingVertical: Spacing.tight,
-                  borderRadius: Radius.sm,
-                  backgroundColor: colors.bg.secondary,
-                  borderWidth: 1,
-                  borderColor: colors.border,
-                  gap: Spacing.tight,
-                }}
+                style={styles.statusDropdownTrigger}
               >
-                <Text style={{ ...Typography.caption, color: colors.text.secondary }}>
+                <Text style={styles.mutedCaption}>
                   {statusFilter ? statusFilter.charAt(0).toUpperCase() + statusFilter.slice(1) : 'All Statuses'}
                 </Text>
                 <Ionicons name={isStatusDropdownOpen ? 'chevron-up' : 'chevron-down'} size={14} color={colors.text.secondary} />
               </Pressable>
 
               {isStatusDropdownOpen && (
-                <View style={{
-                  position: 'absolute',
-                  top: 38,
-                  right: 0,
-                  backgroundColor: colors.bg.card,
-                  borderWidth: 1,
-                  borderColor: colors.border,
-                  borderRadius: Radius.md,
-                  width: 130,
-                  zIndex: 9999,
-                  ...Shadows.floating,
-                  overflow: 'hidden',
-                }}>
+                <View style={styles.statusDropdownPanel}>
                   {[
                     { label: 'All Statuses', val: '' },
                     { label: 'Draft', val: 'draft' },
@@ -273,7 +251,7 @@ export default function CampaignsScreen() {
           socialPosts.map(post => (
             <View key={post.id} style={styles.socialFeedCard}>
               <View style={styles.feedCardHeader}>
-                <View style={{ flexDirection: 'row', gap: Spacing.snug, alignItems: 'center', flex: 1 }}>
+                <View style={styles.feedCardHeaderMain}>
                   <Image source={{ uri: post.image }} style={styles.feedCardImageThumb} />
                   <View style={styles.feedCardContentTextCol}>
                     <Text style={styles.feedCardText} numberOfLines={1}>{post.text}</Text>
@@ -318,8 +296,8 @@ export default function CampaignsScreen() {
           ))
         )}
 
-        {loadingMore ? <View style={{ padding: Spacing.airy, alignItems: 'center' }}><ActivityIndicator size="small" color={colors.primary} /><Text style={{ ...Typography.caption, color: colors.text.muted, marginTop: Spacing.tight }}>Loading more campaigns…</Text></View> : null}
-        <View style={{ height: 40 }} />
+        {loadingMore ? <View style={styles.loadMoreBox}><ActivityIndicator size="small" color={colors.primary} /><Text style={styles.loadMoreText}>Loading more campaigns…</Text></View> : null}
+        <View style={styles.scrollTail} />
       </ScrollView>
 
       {/* Create/Edit Modal */}
@@ -343,7 +321,7 @@ export default function CampaignsScreen() {
         ]}
       >
       
-        <View style={{ flexDirection: Platform.OS === 'web' ? 'row' : 'column', flex: 1, maxHeight: 600 }}>
+        <View style={styles.modalSplit}>
           <ScrollView style={[styles.modalForm, { flex: 1, borderRightWidth: Platform.OS === 'web' ? 1 : 0, borderRightColor: colors.border }]}>
             <FormField label="Campaign Name" required>
               <TextInput placeholder="e.g. Monsoon Offer 2026" placeholderTextColor={colors.text.muted} value={form.name} onChangeText={v => setForm(p => ({ ...p, name: v }))} />
@@ -356,8 +334,8 @@ export default function CampaignsScreen() {
                 </TouchableOpacity>
               ))}
             </View>
-            <View style={{ flexDirection: 'row', gap: Spacing.compact }}>
-              <View style={{ flex: 1 }}>
+            <View style={styles.formRow}>
+              <View style={styles.flexFill}>
                 <Text style={styles.inputLabel}>Start Date</Text>
                 {Platform.OS === 'web' ? (
                   <input
@@ -370,7 +348,7 @@ export default function CampaignsScreen() {
                   <TextInput style={styles.input} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={form.startDate} onChangeText={v => setForm(p => ({ ...p, startDate: v }))} />
                 )}
               </View>
-              <View style={{ flex: 1 }}>
+              <View style={styles.flexFill}>
                 <Text style={styles.inputLabel}>End Date</Text>
                 {Platform.OS === 'web' ? (
                   <input
@@ -391,16 +369,16 @@ export default function CampaignsScreen() {
               <TextInput placeholder="e.g. Doctors in Patna, age 30-50" placeholderTextColor={colors.text.muted} value={form.targetAudience} onChangeText={v => setForm(p => ({ ...p, targetAudience: v }))} />
             </FormField>
             <FormField label="Content / Message">
-              <TextInput style={{ minHeight: 60 }}placeholder="Campaign message, offer details..." placeholderTextColor={colors.text.muted} multiline value={form.content} onChangeText={v => setForm(p => ({ ...p, content: v }))} />
+              <TextInput style={styles.multilineInput}placeholder="Campaign message, offer details..." placeholderTextColor={colors.text.muted} multiline value={form.content} onChangeText={v => setForm(p => ({ ...p, content: v }))} />
             </FormField>
             <FormField label="Notes">
-              <TextInput style={{ minHeight: 60 }}placeholder="Internal notes..." placeholderTextColor={colors.text.muted} multiline value={form.notes} onChangeText={v => setForm(p => ({ ...p, notes: v }))} />
+              <TextInput style={styles.multilineInput}placeholder="Internal notes..." placeholderTextColor={colors.text.muted} multiline value={form.notes} onChangeText={v => setForm(p => ({ ...p, notes: v }))} />
             </FormField>
 
             {form.platform === 'social_media' && (
-              <View style={{ backgroundColor: colors.bg.secondary, padding: Spacing.compact, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.airy }}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.snug }}>
-                  <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }}>Publish directly to connected social pages?</Text>
+              <View style={styles.publishPanel}>
+                <View style={styles.publishRow}>
+                  <Text style={styles.bodyStrongText}>Publish directly to connected social pages?</Text>
                   <Switch
                     value={publishSocialNow}
                     onValueChange={setPublishSocialNow}
@@ -451,10 +429,10 @@ export default function CampaignsScreen() {
           </ScrollView>
 
           {/* Live Preview Side Panel */}
-          <ScrollView style={{ flex: 1, padding: Spacing.lg, backgroundColor: colors.bg.secondary }} contentContainerStyle={{ gap: Spacing.compact }}>
+          <ScrollView style={styles.previewPane} contentContainerStyle={{ gap: Spacing.compact }}>
             <View style={styles.previewToggleRow}>
               <Text style={styles.previewTitle}>Live Platform Preview</Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={styles.previewPills}>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.previewPillsStrip} contentContainerStyle={styles.previewPills}>
                 <TouchableOpacity 
                   style={[styles.previewPill, previewPlatform === 'facebook' && styles.previewPillActive]}
                   onPress={() => setPreviewPlatform('facebook')}
@@ -513,14 +491,14 @@ export default function CampaignsScreen() {
                   imageLoadError ? (
                     <View style={{ padding: Spacing.compact, backgroundColor: PLATFORM_PREVIEW.facebook.canvas, borderRadius: Radius.xs, alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.sm, gap: Spacing.xs }}>
                       <Ionicons name="warning-outline" size={20} color={colors.warning} />
-                      <Text style={{ ...Typography.caption, color: colors.text.secondary, textAlign: 'center' }}>Not a direct image URL</Text>
+                      <Text style={styles.centeredCaption}>Not a direct image URL</Text>
                     </View>
                   ) : (
                     <Image source={{ uri: campaignSocialImage }} style={styles.mockImage} resizeMode="cover" onError={() => setImageLoadError(true)} />
                   )
                 ) : null}
                 <View style={styles.mockStatsRow}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs }}>
+                  <View style={styles.inlineRow}>
                     <View style={{ backgroundColor: SOCIAL_PLATFORMS.facebook.color, borderRadius: Radius.sm, width: 16, height: 16, alignItems: 'center', justifyContent: 'center' }}>
                       <Ionicons name="thumbs-up" size={10} color={colors.onPrimary} />
                     </View>
@@ -559,7 +537,7 @@ export default function CampaignsScreen() {
                   imageLoadError ? (
                     <View style={[styles.mockImagePlaceholderIg, { gap: Spacing.tight }]}>
                       <Ionicons name="warning-outline" size={24} color={colors.warning} />
-                      <Text style={{ ...Typography.caption, color: colors.text.muted, paddingHorizontal: Spacing.md, textAlign: 'center' }}>Not a direct image URL</Text>
+                      <Text style={styles.previewNotice}>Not a direct image URL</Text>
                     </View>
                   ) : (
                     <Image source={{ uri: campaignSocialImage }} style={styles.mockImageIg} resizeMode="cover" onError={() => setImageLoadError(true)} />
@@ -570,7 +548,7 @@ export default function CampaignsScreen() {
                   </View>
                 )}
                 <View style={styles.mockActionsIg}>
-                  <View style={{ flexDirection: 'row', gap: Spacing.airy }}>
+                  <View style={styles.mockActionRow}>
                     <Ionicons name="heart-outline" size={22} color={PLATFORM_PREVIEW.instagram.text} />
                     <Ionicons name="chatbubble-outline" size={22} color={PLATFORM_PREVIEW.instagram.text} />
                     <Ionicons name="paper-plane-outline" size={22} color={PLATFORM_PREVIEW.instagram.text} />
@@ -579,7 +557,7 @@ export default function CampaignsScreen() {
                 </View>
                 <Text style={styles.mockLikesIg}>1 like</Text>
                 <Text style={styles.mockCaptionIg} numberOfLines={3}>
-                  <Text style={{ fontWeight: '600' }}>shekhar_bandhu_official </Text>
+                  <Text style={styles.boldInline}>shekhar_bandhu_official </Text>
                   {form.content || 'Write your campaign content message to preview here...'}
                 </Text>
               </View>
@@ -612,7 +590,7 @@ export default function CampaignsScreen() {
                     imageLoadError ? (
                       <View style={[styles.emailMockImage, { backgroundColor: PLATFORM_PREVIEW.email.header, alignItems: 'center', justifyContent: 'center', gap: Spacing.tight }]}>
                         <Ionicons name="warning-outline" size={20} color={colors.warning} />
-                        <Text style={{ ...Typography.eyebrow, color: colors.text.muted, textAlign: 'center', paddingHorizontal: Spacing.compact }}>Not a direct image URL</Text>
+                        <Text style={styles.mockImageNotice}>Not a direct image URL</Text>
                       </View>
                     ) : (
                       <Image source={{ uri: campaignSocialImage }} style={styles.emailMockImage} resizeMode="cover" onError={() => setImageLoadError(true)} />
@@ -670,8 +648,8 @@ export default function CampaignsScreen() {
               {detailCampaign.createdBy ? <DetailRow label="Created By" value={detailCampaign.createdBy.name} /> : null}
               {detailCampaign.launchedAt ? <DetailRow label="Launched At" value={formatDate(detailCampaign.launchedAt)} /> : null}
 
-              <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginTop: Spacing.md, marginBottom: Spacing.sm }}>Analytics</Text>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm }}>
+              <Text style={styles.detailSectionTitle}>Analytics</Text>
+              <View style={styles.analyticsGrid}>
                 {[
                   { label: 'Impressions', value: detailCampaign.analytics.impressions },
                   { label: 'Clicks', value: detailCampaign.analytics.clicks },
@@ -679,9 +657,9 @@ export default function CampaignsScreen() {
                   { label: 'Conversions', value: detailCampaign.analytics.conversions },
                   { label: 'Revenue', value: formatCurrency(detailCampaign.analytics.revenue) },
                 ].map(a => (
-                  <View key={a.label} style={{ backgroundColor: colors.bg.secondary, borderRadius: Radius.md, padding: Spacing.compact, minWidth: 100, flex: 1 }}>
-                    <Text style={{ ...Typography.h3, fontWeight: '600', color: colors.text.primary }}>{a.value}</Text>
-                    <Text style={{ ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600' }}>{a.label}</Text>
+                  <View key={a.label} style={styles.metricTile}>
+                    <Text style={styles.metricValue}>{a.value}</Text>
+                    <Text style={styles.metricLabel}>{a.label}</Text>
                   </View>
                 ))}
               </View>

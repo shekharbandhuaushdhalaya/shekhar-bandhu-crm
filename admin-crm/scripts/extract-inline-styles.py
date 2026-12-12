@@ -69,7 +69,8 @@ def name_for(body):
 
 
 def body_key(body):
-    return re.sub(r"\s+", "", body[len("style={"):-1])
+    inner = re.sub(r"\s+", "", body[len("style={"):-1])
+    return re.sub(r",\}$", "}", inner)
 
 
 def existing_names(module):
@@ -102,7 +103,8 @@ def main():
     names = {}
     if names_path:
         import json
-        names = {re.sub(r"\s+", "", k): v for k, v in json.load(open(names_path)).items()}
+        names = {re.sub(r",\}$", "}", re.sub(r"\s+", "", k)): v
+                 for k, v in json.load(open(names_path)).items()}
 
     taken = existing_names(module)
     seen = {}
@@ -113,6 +115,8 @@ def main():
         if not is_static(body):
             continue
         key = body_key(body)
+        if key in names and not names[key]:
+            continue
         if key in seen:
             name = seen[key]
         else:

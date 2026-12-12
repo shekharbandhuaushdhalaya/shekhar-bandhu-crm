@@ -111,7 +111,7 @@ and in which order to take it. Every number is reproducible from the repo.
 | Conformance deviations (non-baselined) | 0 | same |
 | Baselined `root-level-domain-screen` | 0 | same |
 | Baselined `off-scale-spacing` | 0 | same |
-| Inline style objects | 1,448 | `node scripts/ui-conformance.cjs` (`inline-style-object`) |
+| Inline style objects | 1,330 | `node scripts/ui-conformance.cjs` (`inline-style-object`) |
 | Hex literals outside the theme | 0 | `node scripts/ui-conformance.cjs` (`hard-coded-colour`) |
 | `any` occurrences | 934 | `grep -rc ": any" app features utils components` |
 | `ScrollView` screens / `FlatList` / `DataTable` | 68 / 4 / 17 | `grep -rl "<ScrollView"`, `<FlatList`, `DataTable` |
@@ -152,7 +152,8 @@ again. The manufacturing modals are at zero.
 
 Also done: `app/ageing` (38 -> 2), `app/inventorydispatch` (36 -> 3),
 `app/reports` (42 -> 4) and `features/invoices/sale/modals/InvoiceDetailModal`
-(43 -> 0). That pass took the count from 1,598 to 1,448 across 92 files.
+(43 -> 0). That pass, plus `PaymentModals` (48 -> 4), `app/salescrm` (45 -> 5) and
+`app/campaigns` (43 -> 9), took the count from 1,598 to 1,330 across 92 files.
 
 Two mechanical notes from it, both now scripted in
 `scripts/extract-inline-styles.py`:
@@ -165,9 +166,9 @@ Two mechanical notes from it, both now scripted in
   RN style. Its literal must stay inline, or `StyleSheet.create` will hand back
   a union type that the DOM prop rejects.
 
-Still open, heaviest first: `ProductFormulationStep` (54), `PaymentModals` (48),
-`app/salescrm` (45), `AddInvoiceModal` (sale, 44), `app/campaigns` (43),
-`AddInvoiceModal` (purchase, 42).
+Still open, heaviest first: `ProductFormulationStep` (54), `AddInvoiceModal`
+(sale, 44), `AddInvoiceModal` (purchase, 42), `MrVisitsTab` (42),
+`BMRReportModal` (37), `app/inventory` (36).
 
 Acceptance: identical rendered output, conformance count strictly lower, file
 under 1,000 lines.
