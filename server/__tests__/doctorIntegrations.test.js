@@ -190,7 +190,9 @@ describe('5 CRM Enhancements Integration Suite', () => {
       const PharmacopoeiaEntry = require('../models/PharmacopoeiaEntry');
 
       MaterialDispensing.find.mockReturnValue({ sort: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([]) }) });
-      PharmacopoeiaEntry.findOne.mockReturnValue({ lean: jest.fn().mockResolvedValue({ verified: true, source: 'manual' }) });
+      PharmacopoeiaEntry.find.mockReturnValue({
+        lean: jest.fn().mockResolvedValue([{ ayurvedicName: 'Ashwagandha', verified: true, source: 'manual' }])
+      });
       SystemSettings.findOne.mockReturnValue({ lean: jest.fn().mockResolvedValue({}) });
       LineClearance.find.mockReturnValue({ lean: jest.fn().mockResolvedValue([]) });
       RetentionSample.find.mockReturnValue({ lean: jest.fn().mockResolvedValue([]) });
@@ -219,8 +221,11 @@ describe('5 CRM Enhancements Integration Suite', () => {
         })
       });
 
-      RawMaterialEntry.findById.mockReturnValue({
-        lean: jest.fn().mockResolvedValue({ purchaseRate: 150 })
+      // The BMR report now loads every consumed lot in one batched query.
+      RawMaterialEntry.find.mockReturnValue({
+        select: jest.fn().mockReturnValue({
+          lean: jest.fn().mockResolvedValue([{ _id: 'rm_entry_1', purchaseRate: 150 }])
+        })
       });
 
       const res = await request(app).get('/api/batch-productions/batch_1/bmr-report');

@@ -2813,7 +2813,7 @@ router.get('/:id/bmr-report', authorize('manufacturing:view'), async (req, res) 
     for (const ing of (batch.ingredientsConsumed || [])) {
       const entry = traceabilityReadData.entriesById.get(String(ing.rawMaterialEntryId?._id || ing.rawMaterialEntryId || '')) || null;
       const rm = ing.rawMaterialId || {};
-      const pharmacopoeiaEntry = traceabilityReadData.pharmacopoeiaByMaterialId.get(String(rm._id || ing.rawMaterialId || '')) || null;
+      const pharmacopoeiaEntry = traceabilityReadData.pharmacopoeiaByMaterialId.get(String(rm._id || rm.name || ing.rawMaterialId || '')) || null;
       const referenceVerified = Boolean(pharmacopoeiaEntry && pharmacopoeiaEntry.verified === true);
 
       if (!pharmacopoeiaEntry) {

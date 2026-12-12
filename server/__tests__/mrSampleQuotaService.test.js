@@ -183,10 +183,12 @@ describe('MR batch-specific sample returns', () => {
   test('decrements only the specified batch and records returned stock in quarantine', async () => {
     const session = { id: 'transaction-session' };
     const expiryDate = new Date('2027-12-01T00:00:00Z');
-    const bag = { expiryDate, qty: 2, unitCostPerBox: 0, costStatus: 'missing',
+    const bag = { productId: '507f1f77bcf86cd799439011', batchNo: 'BATCH-2026-001',
+      expiryDate, qty: 2, unitCostPerBox: 0, costStatus: 'missing',
       sourceAllocations: [{ sourceInventoryEntryId: '507f1f77bcf86cd799439021', warehouseId: '507f1f77bcf86cd799439022', batchNo: 'BATCH-2026-001', qty: 2, packing: 10, expiryDate, unitCostPerBox: 0, costStatus: 'missing' }],
       save: jest.fn().mockResolvedValue(undefined) };
-    MrSampleBag.findOne.mockReturnValue({ session: jest.fn().mockResolvedValue(bag) });
+    // The return path loads every requested product/batch pair in one query.
+    MrSampleBag.find.mockReturnValue({ session: jest.fn().mockResolvedValue([bag]) });
     MrSampleReturn.create.mockImplementation(async ([data]) => [{ _id: 'return_1', ...data }]);
     const result = await returnSamplesFromMr({
       mrId: '507f1f77bcf86cd799439012',
@@ -203,11 +205,12 @@ describe('MR batch-specific sample returns', () => {
       }],
       session
     });
-    expect(MrSampleBag.findOne).toHaveBeenCalledWith({
+    expect(MrSampleBag.find).toHaveBeenCalledWith({
       mrId: { $eq: '507f1f77bcf86cd799439012' },
-      productId: { $eq: '507f1f77bcf86cd799439011' },
-      batchNo: { $eq: 'BATCH-2026-001' },
-      qty: { $gte: 2 }
+      $or: [{
+        productId: { $eq: '507f1f77bcf86cd799439011' },
+        batchNo: { $eq: 'BATCH-2026-001' }
+      }]
     });
     expect(bag.qty).toBe(0);
     expect(bag.sourceAllocations).toHaveLength(0);

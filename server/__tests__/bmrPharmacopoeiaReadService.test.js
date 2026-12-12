@@ -38,6 +38,16 @@ describe('BMR pharmacopoeia read service', () => {
     expect(result.size).toBe(0);
   });
 
+  it('resolves a material that carries only a name, as an unpopulated ingredient does', async () => {
+    const entry = { ayurvedicName: 'Ashwagandha', verified: false };
+    const { model } = makeModel([entry]);
+    const result = await loadBmrPharmacopoeiaReadData({
+      rawMaterials: [{ name: 'Ashwagandha' }],
+      PharmacopoeiaEntry: model
+    });
+    expect(result.get('Ashwagandha')).toBe(entry);
+  });
+
   it('escapes regex metacharacters in material names', async () => {
     const entry = { ayurvedicName: 'A+B', verified: false };
     const { model, find } = makeModel([entry]);

@@ -7,7 +7,9 @@ function buildNameMatchers(rawMaterials = []) {
   const matchers = new Map();
   const conditions = [];
   for (const material of rawMaterials) {
-    const id = String(material._id);
+    // A populated reference carries _id; a bare ingredient may carry only the
+    // name, and main resolved those by name, so keep that key as the fallback.
+    const id = String(material._id || material.name || '');
     const name = String(material.name || '').trim();
     if (!name) {
       matchers.set(id, []);
@@ -30,14 +32,15 @@ async function loadBmrPharmacopoeiaReadData({ rawMaterials = [], PharmacopoeiaEn
 
   const entries = await PharmacopoeiaEntry.find({ $or: conditions }).lean();
   for (const material of rawMaterials) {
-    const patterns = matchers.get(String(material._id)) || [];
+    const key = String(material._id || material.name || '');
+    const patterns = matchers.get(key) || [];
     if (!patterns.length) continue;
     const entry = entries.find(candidate =>
       patterns.some((pattern, index) => pattern.test(String(index === 0
         ? candidate.ayurvedicName || ''
         : candidate.botanicalName || '')))
     );
-    if (entry) entriesByMaterialId.set(String(material._id), entry);
+    if (entry) entriesByMaterialId.set(key, entry);
   }
   return entriesByMaterialId;
 }

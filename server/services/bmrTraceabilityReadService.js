@@ -18,8 +18,8 @@ async function loadBmrTraceabilityReadData({ ingredients = [], RawMaterialEntry,
   const rawMaterialsById = new Map();
   for (const ingredient of ingredients) {
     const material = ingredient.rawMaterialId;
-    if (material && typeof material === 'object' && material._id) {
-      rawMaterialsById.set(String(material._id), material);
+    if (material && typeof material === 'object' && (material._id || material.name)) {
+      rawMaterialsById.set(String(material._id || material.name), material);
     }
   }
   const rawMaterials = [...rawMaterialsById.values()];
