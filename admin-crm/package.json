@@ -8,7 +8,7 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "build": "python3 scripts/generate-web-fonts.py && npx expo export --platform web",
+    "build": "python3 -m pip install --disable-pip-version-check -r scripts/requirements-fonts.txt && python3 scripts/generate-web-fonts.py && npx expo export --platform web",
     "typecheck": "tsc --noEmit",
     "test": "node scripts/test-frontend.cjs",
     "lint": "eslint . --max-warnings 78"
