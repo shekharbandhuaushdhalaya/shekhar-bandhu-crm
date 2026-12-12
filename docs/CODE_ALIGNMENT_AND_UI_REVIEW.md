@@ -146,3 +146,75 @@ enforce the anatomy live in `admin-crm/scripts/ui-conformance.cjs`;
 
 - The product catalogue now marks the size-variant detail column as secondary, so the shared DataTable hides it in the 768–1099 px tablet layout while retaining product name, type and row action.
 - Mobile behaviour and desktop columns are unchanged. This is a presentation-only change; variant data remains available in the product detail view.
+
+## 2026-12-10 — invoice list contract, credit-note modal, ledger cap
+
+Measured on `integration/prod-readiness-plus-perf`: frontend `tsc` clean, 264
+tests pass, 0 lint errors / 80 warnings, `inline-style-object` 210 in 50 files;
+server 303 suites / 1,567 tests pass under `npm run test:ci` (plain `npm test`
+runs jest in parallel workers and exhausts the heap on a 4 GB box).
+
+### What changed
+
+- `screens/CreditNotesScreen.tsx` was 855 lines: a ledger plus a 440-line
+  create-note dialog with its own 22 style keys. The dialog is now
+  `features/finance/creditNotes/CreateCreditNoteModal.tsx`; the screen is 443
+  lines and eight `any`s in the dialog became declared party/invoice shapes.
+- The invoice list endpoints answer with a bare array when no page is asked for
+  and with `{ data, total, page, limit, totalPages }` when one is. Nothing said
+  so, and four call sites guessed differently: the sale and purchase invoice
+  screens branched on both shapes inline, the dashboard and both ledger modals
+  assumed an array. `getSaleInvoices`/`getPurchaseInvoices` now return
+  `Invoice[] | Paginated<Invoice>`, and `unwrapList`/`unwrapPage` in
+  `utils/api/core.ts` narrow it in one place.
+- `server/__tests__/invoiceListShape.test.js` pins that contract: bare array
+  without `page`, envelope with it, `limit` capped at 100, non-numeric `page`
+  treated as unpaginated, unknown `mode` rejected, and purchase invoices never
+  mixed into the sales list.
+- `server/scripts/route-coverage-audit.js` lists route modules that no test
+  mentions at all (24 today) and `routeCoverageRatchet.test.js` stops the number
+  from growing.
+- `StockLedgerModal` rendered up to 500 rows on open and said nothing about the
+  server's cap. It now renders the newest 100 with an explicit "show all", and
+  states the cap when it is reached.
+
+### The API typing job is bigger than the ratchet suggests
+
+Typing the remaining list endpoints (`getCustomers`, `getVendors`, `getProducts`,
+`getOrders`, `getRawMaterials`, `getBOMs`, `getBatchProductions`) the same way
+surfaces **73 type errors across the screens** — each one a place that assumes a
+shape the endpoint does not promise. That is the real size of the change, and it
+is the reason the `Promise<any>` ratchet moves slowly: every endpoint converted
+pulls its consumers with it. Do it one endpoint family at a time, with the
+`unwrapList`/`unwrapPage` pair, and let the compiler list the call sites.
+
+### Bounded, not unbounded
+
+The earlier review named three unbounded lists. All three are bounded today:
+the audit log pages at 20 with infinite scroll, the doctor list at 25, and the
+stock ledger is capped at 500 rows by the server (now surfaced in the UI).
+Converting those to `FlatList` would add nesting problems — a `DataTable` is
+already a `FlatList` — without a measurable gain. The remaining `ScrollView`
+lists are short by construction.
+
+### UI: modern and minimal — the next five moves
+
+Ordered by how much of the product they touch per unit of risk. Counts are from
+`node scripts/ui-conformance.cjs` and `grep -rc`.
+
+1. **Delete the remaining accent bars and heavy weights.** `accent-bar` is at 0
+   and `heavy-weight` at 0, so this is done; keep the rules in place.
+2. **Inline style objects: 210 in 50 files.** Each one is a style that cannot be
+   themed, memoised or diffed. The ratchet already fails on increases; the work
+   is one file per change, largest first.
+3. **Skeletons for the three row shapes** (table row, card, ledger line). Every
+   tab switch currently shows a spinner or a sentence and then jumps when rows
+   land. This is the single change that most affects how current the product
+   feels.
+4. **One shared invoice line editor.** The two invoice modals are 703 and 666
+   lines with ~220 identical lines of row layout; the maths is already shared.
+5. **Type the API domains family by family** (see above), which is what lets
+   the screens stop carrying their own copies of response shapes.
+
+The rule stays: prefer deleting a control to restyling it. Every addition has to
+pay for itself in fewer screens, fewer states or fewer tokens.
