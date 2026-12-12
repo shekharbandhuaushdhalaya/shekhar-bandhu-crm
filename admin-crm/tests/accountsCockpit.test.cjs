@@ -20,7 +20,7 @@ test('the ageing breakdown hands off to the customer statement instead of re-imp
 });
 
 test('the GST screen shows the filing queue and opens the period the operator picks', () => {
-  const source = read('app/gst-returns/index.tsx');
+  const source = read('screens/integrated/RouteScreen_gst-returns.tsx');
   assert.match(source, /api\.getGstFilingQueue\(6\)/);
   assert.match(source, /setMonth\(Number\(row\.period\.slice\(5, 7\)\)\)/);
   assert.match(source, /setView\(row\.returnType\)/);
@@ -41,7 +41,7 @@ test('the three tablet-era writes fall back to the offline queue instead of losi
   for (const [file, path] of [
     ['features/inventories/modals/AdjustStockModal.tsx', '/inventory-entries/'],
     ['app/sales-returns/index.tsx', '/sales-returns'],
-    ['app/inventorydispatch/index.tsx', '/dispatches'],
+    ['screens/integrated/RouteScreen_inventorydispatch.tsx', '/dispatches'],
   ]) {
     const source = read(file);
     assert.match(source, /import \{ submitOrQueue \} from/, `${file} should use the shared queue policy`);
@@ -56,7 +56,7 @@ test('queued writes stay visible and replayable from the screens that create the
   assert.match(banner, /if \(pending\.length === 0\) return null;/);
   assert.match(banner, /await sync\(\)/);
   assert.match(banner, /result\.discarded\.length > 0/);
-  for (const file of ['app/inventories/index.tsx', 'app/sales-returns/index.tsx', 'app/inventorydispatch/index.tsx']) {
+  for (const file of ['screens/integrated/RouteScreen_inventories.tsx', 'app/sales-returns/index.tsx', 'screens/integrated/RouteScreen_inventorydispatch.tsx']) {
     assert.match(read(file), /<PendingWritesBanner \/>/, `${file} should mount the banner`);
   }
 });
@@ -68,7 +68,7 @@ test('the busiest tables keep the decision columns on a tablet', () => {
     'app/parties/vendors.tsx': ['gstin', 'contactPerson', 'phone', 'city'],
     'app/invoices/sale.tsx': ['overdue'],
     'app/invoices/purchase.tsx': ['overdue'],
-    'app/orders/index.tsx': ['items'],
+    'screens/integrated/RouteScreen_orders.tsx': ['items'],
     'app/audit/index.tsx': ['ip'],
   };
   for (const [file, keys] of Object.entries(expectations)) {
