@@ -2,9 +2,9 @@ name: Project quality checks
 
 on:
   pull_request:
-    branches: [main, "work/**", "project/**", "refactor/**", "audit/**"]
+    branches: [main, "work/**", "project/**", "refactor/**", "audit/**", "perf/**", "fix/**"]
   push:
-    branches: [main, "work/**", "project/**", "refactor/**", "audit/**"]
+    branches: [main, "work/**", "project/**", "refactor/**", "audit/**", "perf/**", "fix/**"]
   workflow_dispatch:
 
 permissions:
