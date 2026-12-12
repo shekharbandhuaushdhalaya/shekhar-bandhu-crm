@@ -5,13 +5,13 @@ import { LightColors, DarkColors } from '../constants/theme';
 
 type ThemeMode = 'dark' | 'light';
 
-type ThemeContextType = {
+export type ThemeContextValue = {
   themeMode: ThemeMode;
   colors: typeof LightColors;
   toggleTheme: () => void;
 };
 
-const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
+export const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [themeMode, setThemeMode] = useState<ThemeMode>('light');

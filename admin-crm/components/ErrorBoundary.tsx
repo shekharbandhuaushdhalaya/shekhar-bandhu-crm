@@ -4,6 +4,8 @@ import { LightColors, Radius, Spacing, Typography } from '../constants/theme';
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { ThemeContext } from '../utils/themeContext';
+import type { ThemeContextValue } from '../utils/themeContext';
 
 
 interface Props {
@@ -18,6 +20,9 @@ interface State {
 }
 
 export class ErrorBoundary extends Component<Props, State> {
+  // A class boundary cannot call hooks; contextType is how it reads the theme.
+  static contextType = ThemeContext;
+  declare context: ThemeContextValue | undefined;
   constructor(props: Props) {
     super(props);
     this.state = { hasError: false, error: null };
@@ -45,13 +50,15 @@ export class ErrorBoundary extends Component<Props, State> {
   render() {
     if (this.state.hasError) {
       if (this.props.fallback) return this.props.fallback;
+      const colors = this.context?.colors ?? LightColors;
+      const styles = createStyles(colors);
       return (
         <View style={styles.container}>
-          <Ionicons name="alert-circle-outline" size={48} color={LightColors.danger} />
+          <Ionicons name="alert-circle-outline" size={48} color={colors.danger} />
           <Text style={styles.title}>Something went wrong</Text>
           <Text style={styles.message}>{__DEV__ ? (this.state.error?.message || 'An unexpected error occurred.') : 'An unexpected error occurred. Please try again. If the problem continues, contact your administrator.'}</Text>
           <TouchableOpacity style={styles.button} onPress={this.handleReset}>
-            <Ionicons name="refresh-outline" size={16} color={LightColors.onPrimary} style={styles.buttonIcon} />
+            <Ionicons name="refresh-outline" size={16} color={colors.onPrimary} style={styles.buttonIcon} />
             <Text style={styles.buttonText}>Try Again</Text>
           </TouchableOpacity>
         </View>
@@ -61,18 +68,18 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   buttonIcon: { marginRight: Spacing.tight },
   container: {
     flex: 1, justifyContent: 'center', alignItems: 'center',
-    padding: Spacing.lg, backgroundColor: LightColors.bg.primary, gap: 12
+    padding: Spacing.lg, backgroundColor: colors.bg.primary, gap: Spacing.compact
   },
-  title: { ...Typography.h2, fontWeight: '600', color: LightColors.text.primary },
-  message: { ...Typography.bodySm, color: LightColors.text.secondary, textAlign: 'center', maxWidth: 300 },
+  title: { ...Typography.h2, fontWeight: '600', color: colors.text.primary },
+  message: { ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center', maxWidth: 300 },
   button: {
     flexDirection: 'row', alignItems: 'center',
-    backgroundColor: LightColors.primary, paddingHorizontal: 20, paddingVertical: 10,
+    backgroundColor: colors.primary, paddingHorizontal: Spacing.comfortable, paddingVertical: Spacing.snug,
     borderRadius: Radius.sm, marginTop: Spacing.sm
   },
-  buttonText: { ...Typography.body, color: LightColors.onPrimary, fontWeight: '600' }
+  buttonText: { ...Typography.body, color: colors.onPrimary, fontWeight: '600' }
 });
