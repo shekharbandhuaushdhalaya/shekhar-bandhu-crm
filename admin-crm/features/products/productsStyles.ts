@@ -190,4 +190,12 @@ borderColor: colors.primary + '40'
   stepperCaption: { ...Typography.caption, position: 'absolute', top: Spacing.wide, width: 120, textAlign: 'center', marginLeft: -46 },
   stepperCaptionReached: { fontWeight: '700' },
   stepperConnector: { flex: 1, height: 2, marginHorizontal: Spacing.sm, marginTop: Spacing.compact },
+  bomToggle: {
+    paddingHorizontal: Spacing.compact,
+    paddingVertical: Spacing.xs,
+    borderRadius: Radius.sm,
+    borderWidth: 1,
+  },
+  bomToggleText: { ...Typography.caption },
+  ingredientNameCell: { flex: 2, minWidth: 180 },
 });

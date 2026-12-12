@@ -6,7 +6,7 @@ import { Invoice } from '../../../../utils/api';
 import { InvoiceTotals } from '../../../../components/InvoiceTotals';
 import { Ionicons } from '@expo/vector-icons';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
-import { Spacing, Radius, Typography, Shadows } from '../../../../constants/theme';
+import { Spacing, Typography } from '../../../../constants/theme';
 import { View, ScrollView, StyleSheet, Pressable } from 'react-native';
 import { WorkspaceButton } from '../../../../components/WorkspaceButton';
 import { formatNumber } from '../../../../utils/format';
@@ -105,7 +105,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
       )}
 
       {/* 1. Supplier Name & Destination Unit in 1 Row */}
-      <View style={{ flexDirection: 'row', gap: Spacing.compact, marginBottom: Spacing.md, zIndex: (showVendorDropdown || showWarehouseDropdown) ? 3000 : 100 }}>
+      <View style={[styles.supplierRow, { zIndex: (showVendorDropdown || showWarehouseDropdown) ? 3000 : 100 }]}>
         {/* Supplier Name */}
         <View style={[styles.formGroup, { flex: 1, zIndex: showVendorDropdown ? 3005 : 100, marginBottom: 0 }]}>
           <Text style={styles.formLabel}>Supplier Name *</Text>
@@ -242,7 +242,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
       </View>
 
       {/* 2. Ledger Mode, Invoice Number, Date in 1 Row */}
-      <View style={{ flexDirection: 'row', gap: Spacing.compact, marginBottom: Spacing.md, zIndex: showDatePicker ? 3100 : 10 }}>
+      <View style={[styles.supplierRow, { zIndex: showDatePicker ? 3100 : 10 }]}>
         {/* Billing Mode Switch */}
         {(() => {
           const selectedVend = vendors.find(v => (v.company || v.name).toLowerCase() === supplierName.trim().toLowerCase() || (v.displayName || v.registeredName || '').toLowerCase() === supplierName.trim().toLowerCase());
@@ -308,16 +308,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
       </View>
 
       {/* Items Breakdown Table Card */}
-      <View style={{
-        backgroundColor: colors.bg.card,
-        borderRadius: Radius.lg,
-        borderWidth: 1,
-        borderColor: colors.border,
-        padding: Spacing.md,
-        marginBottom: Spacing.md,
-        ...Shadows.floating,
-        zIndex: rows.some(r => r.showProductDropdown || r.showGstDropdown) ? 2500 : 50
-      }}>
+      <View style={[styles.itemsCard, { zIndex: rows.some(r => r.showProductDropdown || r.showGstDropdown) ? 2500 : 50 }]}>
         <View style={styles.tableCardHeader}>
           <View style={styles.tableCardTitleRow}>
             <Ionicons name="cube-outline" size={18} color={colors.primary} />
@@ -331,10 +322,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
         <ScrollView 
           horizontal 
           showsHorizontalScrollIndicator={true} 
-          style={{ 
-            width: '100%', 
-            zIndex: rows.some(r => r.showProductDropdown || r.showGstDropdown) ? 2600 : 1
-          }}
+          style={[styles.itemsScroll, { zIndex: rows.some(r => r.showProductDropdown || r.showGstDropdown) ? 2600 : 1 }]}
           contentContainerStyle={{ minHeight: rows.some(r => r.showProductDropdown || r.showGstDropdown) ? Math.max(350, rows.length * 55 + 180) : 220, flexGrow: 1 }}
         >
           <View style={styles.printTable}>
@@ -373,20 +361,16 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
               });
 
               return (
-                <View key={row.id} style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: Spacing.snug,
-                  paddingVertical: Spacing.sm,
-                  paddingHorizontal: Spacing.sm,
-                  borderBottomWidth: 1,
-                  borderBottomColor: colors.border + '60',
-                  backgroundColor: index % 2 === 0 ? 'transparent' : colors.bg.secondary + '40',
-                  borderRadius: Radius.sm,
-                  zIndex: (row.showProductDropdown || row.showGstDropdown) ? 5000 : 100 - index
-                }}>
+                <View
+                  key={row.id}
+                  style={[
+                    styles.itemRow,
+                    index % 2 === 0 ? styles.itemRowEven : styles.itemRowOdd,
+                    { zIndex: (row.showProductDropdown || row.showGstDropdown) ? 5000 : 100 - index },
+                  ]}
+                >
                   {/* Raw Material search */}
-                  <View style={{ flex: 1, position: 'relative', zIndex: row.showProductDropdown ? 5005 : 1 }}>
+                  <View style={[styles.itemNameCell, { zIndex: row.showProductDropdown ? 5005 : 1 }]}>
                     <TextInput
                       style={[styles.tableInput, { fontWeight: '600' }]}
                       placeholder="Search material, packaging, SKU..."
