@@ -1,15 +1,25 @@
 const express = require('express');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const { authorize } = require('../../middleware/authorize');
 const requiredIdempotency = require('../../middleware/requiredIdempotency');
 const BroadcastCampaign = require('../../models/BroadcastCampaign');
 const { enqueue } = require('../../services/jobQueue');
 const { sendInternalError } = require('../../utils/sendInternalError');
 
+const whatsappSchemas = {
+  broadcast: z.object({
+    campaignTitle: z.string().optional(),
+    messageBody: z.string().optional(),
+    recipientPhoneNumbers: z.array(z.string()).optional(),
+  }).passthrough(),
+};
+
 const router = express.Router();
 
 // POST /api/whatsapp-campaigns/broadcast — Send mass WhatsApp broadcast campaign
 // Broadcasts create a campaign and enqueue an external-delivery job; require a key to prevent duplicate sends on retries.
-router.post('/broadcast', authorize('contact:create'), requiredIdempotency, async (req, res) => {
+router.post('/broadcast', authorize('contact:create'), requiredIdempotency, validate(whatsappSchemas.broadcast), async (req, res) => {
   try {
     const { campaignTitle, messageBody, recipientPhoneNumbers } = req.body;
 

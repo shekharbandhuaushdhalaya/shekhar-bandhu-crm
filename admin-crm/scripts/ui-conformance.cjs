@@ -21,7 +21,10 @@ const EXEMPT_COLOURS = [
 // Shell surfaces that are not dialogs: the app shell's loading curtain and navigation drawer, plus the
 // full-bleed image lightbox in queries. They own their Modal permanently. The allowance is fixed, so a
 // new raw Modal in these files still trips the rule.
-const RAW_MODAL_SHELL_ALLOWANCE = { 'app/_layout.tsx': 2, 'app/queries.tsx': 1 };
+const RAW_MODAL_SHELL_ALLOWANCE = { 'app/_layout.tsx': 2, 'app/queries/index.tsx': 1 };
+
+// Shell screens own the frame rather than a domain, so they stay at the app root.
+const SHELL_SCREENS = new Set(['_layout.tsx', 'index.tsx', 'login.tsx', 'more.tsx']);
 
 const RULES = {
   'raw-modal': {
@@ -43,8 +46,12 @@ const RULES = {
   },
   'alert-alert': { message: 'Use useConfirm for confirmations and useToast for messages instead of Alert.alert.', count: t => (t.match(/\bAlert\.alert\(/g) || []).length },
   'screen-too-long': {
-    message: 'Split the screen into sections/components; a screen over 1200 lines cannot be reviewed or modernised safely.',
-    count: t => (t.split('\n').length > 1200 ? 1 : 0),
+    message: 'Split the screen into sections/components: 600 lines is the ceiling, 1000 is urgent. Two points means over 1000.',
+    count: t => {
+      const lines = t.split('\n').length;
+      if (lines > 1000) return 2;
+      return lines > 600 ? 1 : 0;
+    },
   },
   'unlabelled-icon-control': {
     message: 'Give icon-only controls an accessibilityLabel (AppModal already labels its close control).',
@@ -60,12 +67,55 @@ const RULES = {
     message: 'Use WorkspaceButton (primary for page actions, secondary for add-a-row) instead of a hand-built add button.',
     count: t => (t.match(/<TouchableOpacity\b[^\n]*>\s*\n?\s*<Ionicons name="add[a-z-]*"/g) || []).length,
   },
+  'root-level-domain-screen': {
+    message: 'Move the screen into its domain folder (app/<domain>/index.tsx, or app/<domain>/<screen>.tsx for a second screen) so the domain owns its sections, hooks and modals in one place.',
+    count: (t, rel) => {
+      const match = /^app\/([^/]+)\.tsx$/.exec(rel);
+      return match && !SHELL_SCREENS.has(match[1] + '.tsx') ? 1 : 0;
+    },
+  },
+  'direct-fetch': {
+    message: 'Call the API through utils/api so requests share auth, timeout, retry, caching and error handling.',
+    count: t => (t.match(/(?<![.\w])fetch\(/g) || []).length,
+  },
+  'off-scale-spacing': {
+    message: 'Use Spacing tokens for layout spacing. A literal above 6px that is not a token value drifts from the scale; sub-6px nudges and print templates are allowed.',
+    count: t => {
+      const tokens = new Set([0, 2, 4, 6, 8, 10, 12, 14, 16, 20, 24, 28, 32, 40, 60, 80]);
+      const values = [
+        ...(t.match(/(?:padding|margin)(?:Top|Bottom|Left|Right|Horizontal|Vertical)?:\s*(\d+)(?![\d.]*px)/g) || []),
+        ...(t.match(/\bgap:\s*(\d+)(?![\d.]*px)/g) || []),
+      ].map(m => Number(m.replace(/[^0-9]/g, '')));
+      return values.filter(n => n > 6 && !tokens.has(n)).length;
+    },
+  },
+  'accent-bar': {
+    message: 'A coloured left bar on a card is a second copy of the status pill. Let the pill carry the colour.',
+    count: t => (t.match(/borderLeftWidth:\s*[2-9]/g) || []).length,
+  },
+  'heavy-weight': {
+    message: 'Hierarchy comes from size and colour. 600 is the heaviest weight the interface uses.',
+    count: t => (t.match(/fontWeight:\s*'(?:700|800|900)'/g) || []).length,
+  },
+  'radius-literal': {
+    message: 'Use Radius tokens (xs 4, sm 8, md 10, lg 14, xl 20). A small literal radius drifts from the scale; values above 20 are circles and are exempt.',
+    count: t => (t.match(/borderRadius:\s*(\d+)/g) || [])
+      .map(m => Number(m.replace(/[^0-9]/g, '')))
+      .filter(n => n > 0 && n <= 20 && ![4, 8, 10, 14, 20].includes(n)).length,
+  },
+  'inline-style-object': {
+    message: 'Move the object into createStyles(colors) and reference it by name; a style literal in JSX cannot be themed, reviewed or reused.',
+    count: t => (t.match(/style=\{\{/g) || []).length,
+  },
   'hard-coded-colour': {
     message: 'Use theme tokens from useTheme() instead of hard-coded colours (white/black text, print templates and third-party preview chrome are exempt).',
     count: t => t.split('\n').filter(l => !/<td|<tr|<div style=|font-family:|^\s*(\/\/|\*)|:\s*#[0-9A-Fa-f]{3,6}\s*;|\d+px\s+solid\s+#[0-9A-Fa-f]{3,6}/.test(l)) // CSS declarations end in ';' (print templates)
       .reduce((n, l) => n + (l.match(/#[0-9A-Fa-f]{6}\b|#[0-9A-Fa-f]{3}\b/g) || []).filter(h => !EXEMPT_COLOURS.includes(h.toUpperCase())).length, 0),
   },
 };
+
+// Domain UI lives in features/ beside the routes in app/, so both trees are in scope.
+const SOURCE_ROOTS = ['app', 'features'].map(dir => path.join(ROOT, dir));
 
 function listScreens(dir = path.join(ROOT, 'app')) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => {
@@ -78,7 +128,8 @@ function listScreens(dir = path.join(ROOT, 'app')) {
 function measure() {
   const result = {};
   for (const rule of Object.keys(RULES)) result[rule] = {};
-  for (const file of listScreens()) {
+  const files = SOURCE_ROOTS.filter(dir => fs.existsSync(dir)).flatMap(dir => listScreens(dir));
+  for (const file of files) {
     const rel = path.relative(ROOT, file).split(path.sep).join('/');
     const text = fs.readFileSync(file, 'utf8');
     for (const [rule, def] of Object.entries(RULES)) {

@@ -22,6 +22,7 @@ const MrLeave = require('../../models/MrLeave');
 const MrAssignment = require('../../models/MrAssignment');
 const { authorize } = require('../../middleware/authorize');
 const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const schemas = require('../../validation/schemas');
 const { getHaversineDistanceInMeters, getMRInvoicedSalesSummary, compileMRDailyCallReport, calculateMRLeaderboard, calculateTourPlanCompliance, calculateMRProfitability } = require('../../services/medicalRepService');
 const { safeEscapeRegex, sendWhatsAppNotification } = require('../../utils/whatsappService');
@@ -32,6 +33,83 @@ const requiredIdempotency = require('../../middleware/requiredIdempotency');
 const idempotency = require('../../middleware/idempotency');
 const MrSampleOtp = require('../../models/MrSampleOtp');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
+
+// Request shapes for the MR endpoints that still validated inline. These describe
+// types and bounds only: the handlers keep the business rules and their domain
+// error codes (VISIT_CANCELLATION_REASON_REQUIRED, DOCTOR_PHONE_REQUIRED, ...).
+const mrSchemas = {
+  checkout: z.object({
+    endKmReading: z.number().optional(),
+    latitude: z.number().optional(),
+    longitude: z.number().optional(),
+  }).passthrough(),
+  reasonOnly: z.object({ reason: z.string().optional() }).passthrough().default({}),
+  decision: z.object({
+    status: z.string(),
+    rejectionReason: z.string().max(1000).optional(),
+  }).passthrough(),
+  expenseReverse: z.object({ reason: z.string().optional(), reference: z.string().optional() }).passthrough().default({}),
+  otpSend: z.object({
+    doctorId: z.string().optional(),
+    doctorPhone: z.string().optional(),
+    doctorName: z.string().optional(),
+  }).passthrough(),
+  otpVerify: z.object({
+    otpKey: z.string().optional(),
+    otp: z.union([z.string(), z.number()]).optional(),
+  }).passthrough(),
+  sampleReturn: z.object({
+    items: z.array(z.object({
+      productId: z.string(),
+      batchNo: z.string().optional(),
+      qty: z.union([z.number(), z.string()]),
+    }).passthrough()),
+    reason: z.string().optional(),
+  }).passthrough(),
+  sampleIssue: z.object({
+    items: z.array(z.object({
+      productId: z.string(),
+      batchNo: z.string().optional(),
+      qty: z.union([z.number(), z.string()]),
+    }).passthrough()),
+    warehouseId: z.string().optional(),
+  }).passthrough(),
+  sampleIssueToDoctor: z.object({
+    mrId: z.string(),
+    doctorId: z.string(),
+    productId: z.string(),
+    qty: z.union([z.number(), z.string()]).optional(),
+    date: z.union([z.string(), z.number()]).optional(),
+    batchNo: z.string().optional(),
+  }).passthrough(),
+  journeyPlan: z.object({
+    plannedDate: z.union([z.string(), z.number()]).optional(),
+    targetDoctors: z.array(z.unknown()).optional(),
+  }).passthrough(),
+  assignDoctors: z.object({
+    mrId: z.string().optional(),
+    doctorIds: z.array(z.string()).optional(),
+    contactIds: z.array(z.string()).optional(),
+    customerIds: z.array(z.string()).optional(),
+    areaName: z.string().optional(),
+    preferredVisitDay: z.string().optional(),
+    reason: z.string().optional(),
+  }).passthrough(),
+  locationPing: z.object({
+    latitude: z.number().optional(),
+    longitude: z.number().optional(),
+    speed: z.number().optional(),
+    accuracy: z.number().nullable().optional(),
+  }).passthrough(),
+  optimizeRoute: z.object({
+    dayOfWeek: z.string().optional(),
+    areaName: z.string().optional(),
+    currentLat: z.number().optional(),
+    currentLng: z.number().optional(),
+  }).passthrough().default({}),
+  whatsappSend: z.object({ doctorPhone: z.string().optional() }).passthrough().default({}),
+  acknowledgeSamples: z.object({ doctorSignature: z.string().optional() }).passthrough().default({}),
+};
 
 const router = express.Router();
 
@@ -410,7 +488,7 @@ router.post('/:mrId/checkin', authorize('mr:attendance'), requireMrScope, valida
 
 
 
-router.post('/:mrId/checkout', authorize('mr:attendance'), requireMrScope, idempotency, async (req, res) => {
+router.post('/:mrId/checkout', authorize('mr:attendance'), requireMrScope, idempotency, validate(mrSchemas.checkout), async (req, res) => {
   try {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -700,7 +778,7 @@ router.put('/visits/:visitId', authorize('mr:visits'), requireMrRecordScope(MrVi
   }
 });
 
-router.delete('/visits/:visitId', authorize('mr:delete'), requireMrRecordScope(MrVisit, 'visitId', 'Visit'), idempotency, async (req, res) => {
+router.delete('/visits/:visitId', authorize('mr:delete'), requireMrRecordScope(MrVisit, 'visitId', 'Visit'), idempotency, validate(mrSchemas.reasonOnly), async (req, res) => {
   try {
     const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : '';
     if (reason.length < 10) return res.status(400).json({ error: 'A cancellation reason of at least 10 characters is required', code: 'VISIT_CANCELLATION_REASON_REQUIRED' });
@@ -832,7 +910,7 @@ router.post('/:mrId/expenses', authorize('mr:expenses'), requireMrScope, validat
   }
 });
 
-router.put('/expenses/:expenseId/approve', authorize('mr:approveExpenses'), requireMrOrganizationScope(), idempotency, async (req, res) => {
+router.put('/expenses/:expenseId/approve', authorize('mr:approveExpenses'), requireMrOrganizationScope(), idempotency, validate(mrSchemas.decision), async (req, res) => {
   try {
     if (typeof req.params.expenseId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.expenseId)) return res.status(400).json({ error: 'Invalid expense identifier' });
     const approverId = req.user?.id || req.user?._id;
@@ -867,7 +945,7 @@ router.put('/expenses/:expenseId/approve', authorize('mr:approveExpenses'), requ
 });
 
 
-router.put('/expenses/:expenseId/reverse', authorize('mr:approveExpenses'), requireMrOrganizationScope(), idempotency, async (req, res) => {
+router.put('/expenses/:expenseId/reverse', authorize('mr:approveExpenses'), requireMrOrganizationScope(), idempotency, validate(mrSchemas.expenseReverse), async (req, res) => {
   try {
     const actorId = String(req.user?.id || req.user?._id || '');
     if (!/^[a-fA-F0-9]{24}$/.test(actorId)) return res.status(403).json({ error: 'Authenticated expense reversal identity is required' });
@@ -902,7 +980,7 @@ router.put('/expenses/:expenseId/reverse', authorize('mr:approveExpenses'), requ
   }
 });
 
-router.delete('/expenses/:expenseId', authorize('mr:delete'), requireMrRecordScope(MrExpense, 'expenseId', 'Expense'), idempotency, async (req, res) => {
+router.delete('/expenses/:expenseId', authorize('mr:delete'), requireMrRecordScope(MrExpense, 'expenseId', 'Expense'), idempotency, validate(mrSchemas.reasonOnly), async (req, res) => {
   try {
     const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : '';
     if (reason.length < 10) return res.status(400).json({ error: 'A cancellation reason of at least 10 characters is required', code: 'EXPENSE_CANCELLATION_REASON_REQUIRED' });
@@ -990,7 +1068,7 @@ router.post('/:mrId/tour-plans', authorize('mr:visits'), requireMrScope, validat
   }
 });
 
-router.put('/tour-plans/:id/status', authorize('mr:edit'), requireMrOrganizationScope(), idempotency, async (req, res) => {
+router.put('/tour-plans/:id/status', authorize('mr:edit'), requireMrOrganizationScope(), idempotency, validate(mrSchemas.decision), async (req, res) => {
   try {
     if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) return res.status(400).json({ error: 'Invalid tour plan identifier' });
     const { status, rejectionReason } = req.body;
@@ -1275,7 +1353,7 @@ router.post('/:mrId/sample-bag/issue', authorize('mr:edit'), requireMrScope, val
 
 // ─── Doctor Sample OTP Acknowledgment ───
 
-router.post('/sample-otp/send', authorize('mr:visits'), idempotency, async (req, res) => {
+router.post('/sample-otp/send', authorize('mr:visits'), idempotency, validate(mrSchemas.otpSend), async (req, res) => {
   try {
     const { doctorId, doctorPhone, doctorName } = req.body;
     if (!doctorId && !doctorPhone && !doctorName) return res.status(400).json({ error: 'doctorId, doctorPhone, or doctorName is required' });
@@ -1305,7 +1383,7 @@ router.post('/sample-otp/send', authorize('mr:visits'), idempotency, async (req,
   } catch (err) { sendInternalError(err, req, res); }
 });
 
-router.post('/sample-otp/verify', authorize('mr:visits'), idempotency, async (req, res) => {
+router.post('/sample-otp/verify', authorize('mr:visits'), idempotency, validate(mrSchemas.otpVerify), async (req, res) => {
   try {
     const { otpKey, otp } = req.body;
     if (!otpKey || !otp) return res.status(400).json({ error: 'otpKey and otp are required' });
@@ -1351,7 +1429,7 @@ router.get('/:mrId/sample-stock/returns', authorize('mr:view'), requireMrScope, 
 });
 
 // POST /api/medical-reps/:mrId/sample-stock/return — return batch-specific stock to quarantine, never directly to saleable inventory
-router.post('/:mrId/sample-stock/return', authorize('mr:edit'), requireMrScope, requiredIdempotency, async (req, res) => {
+router.post('/:mrId/sample-stock/return', authorize('mr:edit'), requireMrScope, requiredIdempotency, validate(mrSchemas.sampleReturn), async (req, res) => {
   try {
     const actorId = req.user?.id || req.user?._id;
     const actorName = req.user?.name || req.user?.email;
@@ -1379,7 +1457,7 @@ router.post('/:mrId/sample-stock/return', authorize('mr:edit'), requireMrScope, 
 });
 
 // POST /api/medical-reps/:mrId/sample-stock/issue — allocate approved warehouse stock into the canonical MR bag
-router.post('/:mrId/sample-stock/issue', authorize('mr:edit'), requireMrScope, requiredIdempotency, async (req, res) => {
+router.post('/:mrId/sample-stock/issue', authorize('mr:edit'), requireMrScope, requiredIdempotency, validate(mrSchemas.sampleIssue), async (req, res) => {
   try {
     if (!(await verifyMrAccess(req, req.params.mrId, MedicalRepresentative))) return res.status(403).json({ error: 'Access denied' });
     const { items, warehouseId } = req.body;
@@ -1397,7 +1475,7 @@ router.post('/:mrId/sample-stock/issue', authorize('mr:edit'), requireMrScope, r
 });
 
 // POST /api/medical-reps/sample-stock/issue-to-doctor — backwards-compatible direct issuance using the same MR bag
-router.post('/sample-stock/issue-to-doctor', authorize('mr:visits'), requireMrBodyScope('mrId'), requiredIdempotency, async (req, res) => {
+router.post('/sample-stock/issue-to-doctor', authorize('mr:visits'), requireMrBodyScope('mrId'), requiredIdempotency, validate(mrSchemas.sampleIssueToDoctor), async (req, res) => {
   try {
 
     if (typeof req.body?.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.body.mrId) ||
@@ -1809,7 +1887,7 @@ router.get('/leaves', authorize('mr:view'), requireMrQueryScope('mrId', { requir
 });
 
 // PUT /api/medical-reps/leaves/:id/status — Approve or Reject MR Leave Application
-router.put('/leaves/:id/status', authorize('mr:edit'), requireMrOrganizationScope(), idempotency, async (req, res) => {
+router.put('/leaves/:id/status', authorize('mr:edit'), requireMrOrganizationScope(), idempotency, validate(mrSchemas.decision), async (req, res) => {
   try {
     if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) return res.status(400).json({ error: 'Invalid leave identifier' });
     const { status, rejectionReason } = req.body;
@@ -2009,7 +2087,7 @@ router.get('/analytics/leaderboard', authorize('mr:view'), requireMrOrganization
 // ─── Permanent Journey Plan (PJP) & Performance Scorecard ───
 
 // POST /api/medical-reps/:mrId/journey-plans — Create a PJP for a date
-router.post('/:mrId/journey-plans', authorize('mr:visits'), requireMrScope, idempotency, async (req, res) => {
+router.post('/:mrId/journey-plans', authorize('mr:visits'), requireMrScope, idempotency, validate(mrSchemas.journeyPlan), async (req, res) => {
   try {
     const PermanentJourneyPlan = require('../../models/PermanentJourneyPlan');
     const { plannedDate, targetDoctors } = req.body;
@@ -2192,7 +2270,7 @@ router.get('/:mrId/scorecard', authorize('mr:view'), requireMrScope, async (req,
 // ─── Doctor Portfolio Mapping, Area Turns & GPS Footprints ───
 
 // POST /api/medical-reps/assign-doctors — Bulk assign doctors to MR & area turn schedule
-router.post('/assign-doctors', authorize('mr:edit'), requireMrBodyScope('mrId'), idempotency, async (req, res) => {
+router.post('/assign-doctors', authorize('mr:edit'), requireMrBodyScope('mrId'), idempotency, validate(mrSchemas.assignDoctors), async (req, res) => {
   try {
     const { mrId, doctorIds = [], contactIds = [], customerIds = [], areaName, preferredVisitDay, reason } = req.body;
     if (typeof mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(mrId)) return res.status(400).json({ error: 'A valid mrId is required' });
@@ -2347,7 +2425,7 @@ router.get('/:mrId/assigned-doctors', authorize('mr:view'), requireMrScope, asyn
 });
 
 // POST /api/medical-reps/:mrId/location-ping — Background GPS location breadcrumbs ping (MR Scoped)
-router.post('/:mrId/location-ping', authorize('mr:attendance'), requireMrScope, async (req, res) => {
+router.post('/:mrId/location-ping', authorize('mr:attendance'), requireMrScope, validate(mrSchemas.locationPing), async (req, res) => {
   try {
     if (!(await verifyMrAccess(req, req.params.mrId, MedicalRepresentative))) {
       return res.status(403).json({ error: 'Access denied: You can only record location pings for yourself.' });
@@ -2456,7 +2534,7 @@ router.get('/:mrId/footprint-trail', authorize('mr:view'), requireMrScope, async
 });
 
 // POST /api/medical-reps/:mrId/optimize-route — AI-powered route & OPD timing visit optimizer (MR Scoped)
-router.post('/:mrId/optimize-route', authorize('mr:view'), requireMrScope, async (req, res) => {
+router.post('/:mrId/optimize-route', authorize('mr:view'), requireMrScope, validate(mrSchemas.optimizeRoute), async (req, res) => {
   try {
     if (typeof req.params.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.mrId)) return res.status(400).json({ error: 'Invalid medical representative identifier' });
     if (req.body?.dayOfWeek !== undefined && (typeof req.body.dayOfWeek !== 'string' || req.body.dayOfWeek.length > 20)) return res.status(400).json({ error: 'Invalid visit day' });
@@ -2539,7 +2617,7 @@ router.post('/:mrId/optimize-route', authorize('mr:view'), requireMrScope, async
 });
 
 // POST /api/medical-reps/visits/:visitId/send-summary-whatsapp — Automated Post-Visit Engagement & Digital Sample Receipt Dispatch
-router.post('/visits/:visitId/send-summary-whatsapp', authorize('mr:visits'), requireMrRecordScope(MrVisit, 'visitId', 'Visit'), idempotency, async (req, res) => {
+router.post('/visits/:visitId/send-summary-whatsapp', authorize('mr:visits'), requireMrRecordScope(MrVisit, 'visitId', 'Visit'), idempotency, validate(mrSchemas.whatsappSend), async (req, res) => {
   try {
     const visit = await MrVisit.findById(req.params.visitId);
     if (!visit) return res.status(404).json({ error: 'Visit record not found' });
@@ -2575,7 +2653,7 @@ router.post('/visits/:visitId/send-summary-whatsapp', authorize('mr:visits'), re
 });
 
 // POST /api/medical-reps/visits/:visitId/send-sample-ack-whatsapp — Dispatch 1-tap sample acknowledgment link via WhatsApp
-router.post('/visits/:visitId/send-sample-ack-whatsapp', authorize('mr:visits'), requireMrRecordScope(MrVisit, 'visitId', 'Visit'), idempotency, async (req, res) => {
+router.post('/visits/:visitId/send-sample-ack-whatsapp', authorize('mr:visits'), requireMrRecordScope(MrVisit, 'visitId', 'Visit'), idempotency, validate(mrSchemas.whatsappSend), async (req, res) => {
   try {
     const visit = await MrVisit.findById(req.params.visitId);
     if (!visit) return res.status(404).json({ error: 'Visit record not found' });
@@ -2606,7 +2684,7 @@ router.post('/visits/:visitId/send-sample-ack-whatsapp', authorize('mr:visits'),
 });
 
 // POST /api/medical-reps/visits/:visitId/acknowledge-samples — Digitally confirm doctor sample receipt
-router.post('/visits/:visitId/acknowledge-samples', authorize('mr:visits'), requireMrRecordScope(MrVisit, 'visitId', 'Visit'), idempotency, async (req, res) => {
+router.post('/visits/:visitId/acknowledge-samples', authorize('mr:visits'), requireMrRecordScope(MrVisit, 'visitId', 'Visit'), idempotency, validate(mrSchemas.acknowledgeSamples), async (req, res) => {
   try {
     const { doctorSignature } = req.body;
     const visit = await MrVisit.findById(req.params.visitId);

@@ -5,9 +5,15 @@ const request = require('supertest');
 const mongoose = require('mongoose');
 const { MongoMemoryReplSet } = require('mongodb-memory-server');
 
-jest.mock('../middleware/authorize', () => ({
+jest.mock('../middleware/authorize', () => {
+  // Suites stub only the pieces they need; alias the OR-helper so the
+  // batch stage route registers without a dedicated stub.
+  const mod = ({
   authorize: () => (req, res, next) => next()
-}));
+});
+  mod.authorizeAny = mod.authorize;
+  return mod;
+});
 
 const Firm = require('../models/Firm');
 const ManufacturingUnit = require('../models/ManufacturingUnit');

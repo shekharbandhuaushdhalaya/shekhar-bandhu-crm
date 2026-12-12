@@ -1,4 +1,5 @@
 const express = require('express');
+const { z } = require('zod');
 const mongoose = require('mongoose');
 const Payment = require('../../models/Payment');
 const Invoice = require('../../models/Invoice');
@@ -14,6 +15,12 @@ const { getInvoiceAgeMetrics, buildInvoiceAgingReport } = require('../../service
 const { reconcilePaymentAllocations } = require('../../services/paymentAllocationReconciliation');
 const { reconcilePartyBalances } = require('../../services/partyBalanceReconciliation');
 const { sendInternalError } = require('../../utils/sendInternalError');
+
+const paymentVoidSchemas = {
+  void: z.object({
+    reason: z.string().optional(),
+  }).passthrough().default({}),
+};
 
 const router = express.Router();
 
@@ -46,7 +53,7 @@ router.get('/summary', authorize('payment:view'), async (req, res) => {
     });
     return res.json(summary);
   } catch {
-    return res.status(500).json({ error: 'Unable to load payment summary' });
+    return sendInternalError(new Error('Unable to load payment summary'), req, res, { message: 'Unable to load payment summary' });
   }
 });
 
@@ -80,7 +87,7 @@ router.get('/reconciliation/party-balances', authorize('payment:view'), async (r
     });
   } catch (error) {
     console.error('Party balance reconciliation failed:', error);
-    return res.status(500).json({ error: 'Unable to reconcile customer/vendor balances' });
+    return sendInternalError(error, req, res, { message: 'Unable to reconcile customer/vendor balances' });
   }
 });
 
@@ -119,8 +126,8 @@ router.get('/reconciliation', authorize('payment:view'), async (req, res) => {
       totals: result.totals,
       discrepancies: result.discrepancies.map(({ code }) => ({ code })),
     });
-  } catch {
-    return res.status(500).json({ error: 'Unable to reconcile payment allocations' });
+  } catch (error) {
+    return sendInternalError(error, req, res, { message: 'Unable to reconcile payment allocations' });
   }
 });
 
@@ -164,7 +171,7 @@ router.get('/ledger/:partyType/:partyId', authorize('payment:view'), async (req,
     return res.json({ party: { id: String(party._id), name: party.company || party.name || '' }, ...ledger });
   } catch (error) {
     console.error('Party ledger failed:', error);
-    return res.status(500).json({ error: 'Unable to load customer/vendor ledger' });
+    return sendInternalError(error, req, res, { message: 'Unable to load customer/vendor ledger' });
   }
 });
 
@@ -273,7 +280,7 @@ router.post('/', authorize('payment:create'), validate(schemas.paymentSchema), i
 });
 
 // DELETE /api/payments/:id — controlled, reasoned, maker-checker payment reversal
-router.delete('/:id', authorize('payment:create'), idempotency, async (req, res) => {
+router.delete('/:id', authorize('payment:create'), idempotency, validate(paymentVoidSchemas.void), async (req, res) => {
   try {
     const payment = await Payment.findById(req.params.id);
     if (!payment) return res.status(404).json({ error: 'Payment not found' });
@@ -321,15 +328,20 @@ router.get(['/ageing', '/receivables/ageing'], authorize('payment:view'), async 
     if (paginated && (!Number.isSafeInteger(page) || page < 1 || !Number.isSafeInteger(limit) || limit < 1 || limit > 100)) {
       return res.status(400).json({ error: 'Page and limit must be positive integers; limit cannot exceed 100', code: 'INVALID_PAGINATION' });
     }
+    const buckets = ['notDue', 'b0_30', 'b31_60', 'b61_90', 'b90_plus'];
+    const bucket = req.query.bucket ? String(req.query.bucket) : null;
+    if (bucket && !buckets.includes(bucket)) {
+      return res.status(400).json({ error: 'Unknown ageing bracket', code: 'INVALID_AGEING_BUCKET', buckets });
+    }
     const invoices = await Invoice.find({
       type: 'sale', isFinalized: true, status: { $nin: ['paid', 'cancelled', 'Cancelled'] }, ...dateFilter
     }).sort({ date: -1 }).lean();
     return res.json(buildInvoiceAgingReport(invoices, {
-      partyType: 'Customer', now: new Date(), includeCash: !!(req.user && req.user.canAccessCash), page, limit
+      partyType: 'Customer', now: new Date(), includeCash: !!(req.user && req.user.canAccessCash), page, limit, bucket
     }));
   } catch (err) {
     console.error('Receivables ageing failed:', err);
-    return res.status(500).json({ error: 'Unable to calculate receivables ageing' });
+    return sendInternalError(err, req, res, { message: 'Unable to calculate receivables ageing' });
   }
 });
 
@@ -363,7 +375,7 @@ router.get('/payables/ageing', authorize('payment:view'), async (req, res) => {
     }));
   } catch (err) {
     console.error('Payables ageing failed:', err);
-    return res.status(500).json({ error: 'Unable to calculate payables ageing' });
+    return sendInternalError(err, req, res, { message: 'Unable to calculate payables ageing' });
   }
 });
 
@@ -399,7 +411,7 @@ router.get('/:id', authorize('payment:view'), async (req, res) => {
     }
     return res.json(payment);
   } catch (error) {
-    return res.status(500).json({ error: 'Unable to load payment details' });
+    return sendInternalError(error, req, res, { message: 'Unable to load payment details' });
   }
 });
 

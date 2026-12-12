@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 const tenantPlugin = require('../utils/tenantPlugin');
 
 const mrSampleReturnSchema = new mongoose.Schema({
-  returnNo: { type: String, required: true, unique: true, trim: true },
+  returnNo: { type: String, required: true, trim: true },
   mrId: { type: mongoose.Schema.Types.ObjectId, ref: 'MedicalRepresentative', required: true, index: true },
   returnedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
   returnedByName: { type: String, required: true, trim: true },
@@ -50,5 +50,6 @@ const mrSampleReturnSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 mrSampleReturnSchema.index({ mrId: 1, returnedAt: -1 });
+mrSampleReturnSchema.index({ returnNo: 1 }, { unique: true });
 mrSampleReturnSchema.plugin(tenantPlugin);
 module.exports = mongoose.model('MrSampleReturn', mrSampleReturnSchema);

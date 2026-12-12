@@ -1,4 +1,6 @@
 const express = require('express');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const mongoose = require('mongoose');
 const RecurringInvoice = require('../../models/RecurringInvoice');
 const { escapeRegex } = require('../../utils/escapeRegex');
@@ -6,6 +8,21 @@ const { createSalesOrder } = require('../../services/salesOrderService');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
+
+const numeric = z.union([z.number(), z.string()]);
+const recurringSchemas = {
+  create: z.object({
+    templateName: z.string().optional(),
+    customerId: z.string().optional(),
+    customerName: z.string().optional(),
+    frequency: z.string().optional(),
+    startDate: z.union([z.string(), z.number()]).optional(),
+    items: z.array(z.unknown()).optional(),
+    status: z.string().optional(),
+  }).passthrough(),
+  generateNow: z.object({ warehouseId: z.string().nullable().optional(), shippingAddress: z.unknown().optional() }).passthrough().default({}),
+  status: z.object({ status: z.string().optional() }).passthrough().default({}),
+};
 
 const router = express.Router();
 
@@ -32,7 +49,7 @@ router.get('/', authorize('invoice:view'), async (req, res) => {
 });
 
 // POST /api/recurring-invoices — Create recurring invoice template
-router.post('/', authorize('invoice:create'), idempotency, async (req, res) => {
+router.post('/', authorize('invoice:create'), idempotency, validate(recurringSchemas.create), async (req, res) => {
   try {
     const { templateName, customerId, customerName, frequency = 'monthly', startDate, items, status } = req.body;
 
@@ -82,7 +99,7 @@ router.post('/', authorize('invoice:create'), idempotency, async (req, res) => {
 });
 
 // POST /api/recurring-invoices/:id/generate-now — Generate a Sales Order, never a physical-goods invoice directly.
-router.post('/:id/generate-now', authorize('order:create'), idempotency, async (req, res) => {
+router.post('/:id/generate-now', authorize('order:create'), idempotency, validate(recurringSchemas.generateNow), async (req, res) => {
   try {
     const template = await RecurringInvoice.findById(new mongoose.Types.ObjectId(req.params.id));
     if (!template) return res.status(404).json({ error: 'Recurring order template not found' });
@@ -123,7 +140,7 @@ router.post('/:id/generate-now', authorize('order:create'), idempotency, async (
 });
 
 // PATCH /api/recurring-invoices/:id/status — Update status (active/paused/cancelled)
-router.patch('/:id/status', authorize('invoice:edit'), idempotency, async (req, res) => {
+router.patch('/:id/status', authorize('invoice:edit'), idempotency, validate(recurringSchemas.status), async (req, res) => {
   try {
     const { status } = req.body;
     if (!['active', 'paused', 'cancelled'].includes(status)) {

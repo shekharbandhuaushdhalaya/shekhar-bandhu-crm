@@ -1,4 +1,5 @@
 const express = require('express');
+const { z } = require('zod');
 const mongoose = require('mongoose');
 const ProductQuery = require('../../models/ProductQuery');
 const Contact = require('../../models/Contact');
@@ -7,6 +8,13 @@ const schemas = require('../../validation/schemas');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { escapeRegex } = require('../../utils/escapeRegex');
+const { sendInternalError } = require('../../utils/sendInternalError');
+
+const queryStatusSchemas = {
+  status: z.object({
+    status: z.string().optional(),
+  }).passthrough().default({}),
+};
 
 const router = express.Router();
 
@@ -43,12 +51,12 @@ router.get('/', authorize('contact:view'), async (req, res) => {
     statusCounts.all = Object.values(statusCounts).reduce((sum, count) => sum + count, 0);
     res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit), statusCounts });
   } catch (err) {
-    res.status(500).json({ error: 'Unable to retrieve queries' });
+    sendInternalError(err, req, res, { message: 'Unable to retrieve queries' });
   }
 });
 
 // PATCH /api/queries/:id/status — Update query status (Authenticated)
-router.patch('/:id/status', authorize('contact:edit'), idempotency, async (req, res) => {
+router.patch('/:id/status', authorize('contact:edit'), idempotency, validate(queryStatusSchemas.status), async (req, res) => {
   try {
     const { status } = req.body;
     const allowedStatuses = ['pending', 'contacted', 'converted', 'closed'];
@@ -64,7 +72,7 @@ router.patch('/:id/status', authorize('contact:edit'), idempotency, async (req, 
     if (!updated) return res.status(404).json({ error: 'Query not found' });
     res.json(updated);
   } catch (err) {
-    res.status(500).json({ error: 'Unable to update query status' });
+    sendInternalError(err, req, res, { message: 'Unable to update query status' });
   }
 });
 
@@ -114,7 +122,7 @@ router.post('/:id/convert', authorize('contact:create'), validate(schemas.queryC
 
     res.json({ message: 'Query converted to lead successfully', lead, query: queryDoc });
   } catch (err) {
-    res.status(500).json({ error: 'Unable to convert query to lead' });
+    sendInternalError(err, req, res, { message: 'Unable to convert query to lead' });
   }
 });
 

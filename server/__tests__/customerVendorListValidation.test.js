@@ -8,7 +8,7 @@ function readListHandler(file, nextRoute) {
 
 describe('customer and vendor list query safeguards', () => {
   test('customer search, mode, and pagination are validated and bounded', () => {
-    const handler = readListHandler('../routes/sales/customers.js', "// POST /api/customers");
+    const handler = readListHandler('../routes/sales/customers.js', '// POST /api/customers');
     expect(handler).toContain("const allowedQueryKeys = new Set(['search', 'page', 'limit', 'mode', 'segment'])");
     expect(handler).toContain("code: 'INVALID_CUSTOMER_FILTER'");
     expect(handler).toContain("code: 'INVALID_CUSTOMER_SEARCH'");
@@ -36,7 +36,7 @@ describe('customer and vendor list query safeguards', () => {
   });
 
   test('vendor search and pagination are validated and bounded', () => {
-    const handler = readListHandler('../routes/sales/vendors.js', "// POST /api/vendors");
+    const handler = readListHandler('../routes/sales/vendors.js', '// POST /api/vendors');
     expect(handler).toContain("const allowedQueryKeys = new Set(['search', 'page', 'limit'])");
     expect(handler).toContain("code: 'INVALID_VENDOR_FILTER'");
     expect(handler).toContain("code: 'INVALID_VENDOR_SEARCH'");
@@ -47,8 +47,8 @@ describe('customer and vendor list query safeguards', () => {
   });
 
   test('customer and vendor endpoints preserve the plain-array response without pagination', () => {
-    const customer = readListHandler('../routes/sales/customers.js', "// POST /api/customers");
-    const vendor = readListHandler('../routes/sales/vendors.js', "// POST /api/vendors");
+    const customer = readListHandler('../routes/sales/customers.js', '// POST /api/customers');
+    const vendor = readListHandler('../routes/sales/vendors.js', '// POST /api/vendors');
     expect(customer).toContain('if (hasPagination)');
     expect(vendor).toContain('if (hasPagination)');
     expect(customer).toContain('res.json(sanitized)');

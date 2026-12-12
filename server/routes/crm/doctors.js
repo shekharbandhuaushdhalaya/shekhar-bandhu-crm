@@ -1,4 +1,6 @@
 const express = require('express');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const mongoose = require('mongoose');
 const { escapeRegex } = require('../../utils/escapeRegex');
 const Doctor = require('../../models/Doctor');
@@ -46,6 +48,14 @@ function parseDoctorUpdate(body) {
   }
   return updates;
 }
+
+const numeric = z.union([z.number(), z.string()]);
+const doctorSchemas = {
+  create: z.object({
+    monthlySampleQuota: numeric.nullable().optional(),
+  }).passthrough(),
+  update: z.object({}).passthrough(),
+};
 
 const router = express.Router();
 
@@ -295,6 +305,27 @@ router.get('/:id', authorize('mr:view'), async (req, res) => {
   }
 });
 
+// GET /api/doctors/:id/calls — the visit history behind a doctor's relationship,
+// newest first. The MR workspace shows it under the doctor so a rep can see what
+// was promised last time without leaving the record.
+router.get('/:id/calls', authorize('mr:view'), async (req, res) => {
+  try {
+    const doctor = await Doctor.findById(req.params.id).select('assignedMrId name').lean();
+    if (!doctor) return res.status(404).json({ error: 'Doctor not found' });
+    if (!await canAccessDoctor(req, doctor)) return res.status(403).json({ error: 'Access denied' });
+
+    const limit = Math.min(Number(req.query.limit) || 50, 200);
+    const calls = await MrVisit.find({ doctorId: { $eq: doctor._id } })
+      .sort({ date: -1 })
+      .limit(limit)
+      .populate('mrId', 'name code')
+      .lean();
+    res.json(calls);
+  } catch (err) {
+    sendInternalError(err, req, res);
+  }
+});
+
 // GET /api/doctors/:id/rx-analytics — Prescription Revenue Analytics for a Doctor
 router.get('/:id/rx-analytics', authorize('mr:view'), async (req, res) => {
   try {
@@ -390,7 +421,7 @@ router.get('/:id/sample-roi', authorize('mr:view'), async (req, res) => {
 });
 
 // POST /api/doctors — Create doctor
-router.post('/', authorize('mr:create'), idempotency, async (req, res) => {
+router.post('/', authorize('mr:create'), idempotency, validate(doctorSchemas.create), async (req, res) => {
   try {
     const role = String(req.user?.firmRole || req.user?.role || '').toLowerCase();
     if (!['admin', 'owner'].includes(role)) return res.status(403).json({ error: 'Doctors added by field staff must be submitted through the superior approval workflow', code: 'DOCTOR_APPROVAL_REQUIRED' });
@@ -411,7 +442,7 @@ router.post('/', authorize('mr:create'), idempotency, async (req, res) => {
 });
 
 // PUT /api/doctors/:id — Update doctor
-router.put('/:id', authorize('mr:edit'), idempotency, async (req, res) => {
+router.put('/:id', authorize('mr:edit'), idempotency, validate(doctorSchemas.update), async (req, res) => {
   try {
     if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) return res.status(400).json({ error: 'Invalid doctor identifier' });
     const updates = parseDoctorUpdate(req.body);

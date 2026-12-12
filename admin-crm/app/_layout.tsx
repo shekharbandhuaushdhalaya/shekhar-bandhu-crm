@@ -4,16 +4,18 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusPill } from './../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
 import { AppText as Text } from './../components/AppText';
-import { Tabs, useRouter, usePathname } from 'expo-router';
+import { Tabs, Redirect, useRouter, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { LightColors, Spacing, Radius, Shadows, Typography, ControlHeight, Motion } from '../constants/theme';
-import { View, StyleSheet, ActivityIndicator, useWindowDimensions, Modal, Pressable, ScrollView, Image, DeviceEventEmitter, Platform } from 'react-native';
+import { View, StyleSheet, useWindowDimensions, Modal, Pressable, Image, DeviceEventEmitter, Platform } from 'react-native';
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import NetInfo from '@react-native-community/netinfo';
-import { api, API_BASE } from '../utils/api';
+import { api } from '../utils/api';
 import { AuthProvider, useAuth } from '../utils/auth';
 import { usePermission } from '../utils/permissions';
+import { resolveHomePath, shouldRedirectToHome } from '../utils/workspaceProfile';
+import { useWorkspaceProfile } from '../utils/useWorkspaceProfile';
 import { ThemeProvider, useTheme, useStyles } from '../utils/themeContext';
 import { ToastProvider, useToast } from '../utils/ToastContext';
 import { ConfirmProvider } from '../utils/ConfirmContext';
@@ -97,7 +99,7 @@ const TopHeader = memo(function TopHeader({ user, isOnline, logout, toggleSideba
         )}
 
         {isDesktop && pageName ? (
-          <View style={{ paddingHorizontal: 20 }}>
+          <View style={{ paddingHorizontal: Spacing.comfortable }}>
             <WorkspaceSwitcher />
           </View>
         ) : null}
@@ -197,6 +199,8 @@ function MainLayout() {
   const drawerCloseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { themeMode, colors } = useTheme();
   const { permissions } = usePermission();
+  const { profile } = useWorkspaceProfile();
+  const isWorkspaceShell = profile === 'mr' || profile === 'factory';
   const { width: winWidth } = useWindowDimensions();
   const isDesktop = winWidth > 768;
   const styles = useStyles(createStyles);
@@ -407,6 +411,11 @@ function MainLayout() {
     return <LoginScreen />;
   }
 
+  // MR and factory users live in their own workspace; any other path sends them home.
+  if (shouldRedirectToHome(profile, pathname)) {
+    return <Redirect href={resolveHomePath(profile)} />;
+  }
+
   return (
     <View style={[styles.wrapper, isDesktop && styles.wrapperDesktop]}>
       <StatusBar style={themeMode === 'dark' ? 'light' : 'dark'} />
@@ -442,7 +451,7 @@ function MainLayout() {
       {/* The offline banner is a full-width bar above the shell, so the shell (sidebar + content) lives in its own row. */}
       <View style={[styles.shell, isDesktop && styles.shellDesktop]}>
       {/* Desktop: the sidebar is a fixed, full-height column carrying the brand; only the content column scrolls. */}
-      {isDesktop && (
+      {isDesktop && !isWorkspaceShell && (
         <View style={styles.fixedSidebar}>
           <TouchableOpacity
             onPress={() => router.push('/')}
@@ -465,7 +474,9 @@ function MainLayout() {
 
       <View style={styles.contentColumn}>
         {/* Top navigation sits above the content, to the right of the fixed sidebar. */}
-        <TopHeader user={user} isOnline={isOnline} logout={logout} toggleSidebar={openSidebar} />
+        {!isWorkspaceShell && (
+          <TopHeader user={user} isOnline={isOnline} logout={logout} toggleSidebar={openSidebar} />
+        )}
 
         <View style={styles.mainContainer}>
         {/* Mobile Navigation Drawer Modal */}
@@ -498,7 +509,7 @@ function MainLayout() {
         <View style={{ flex: 1 }}>
           <ErrorBoundary>
           <Tabs
-            tabBar={(props) => isDesktop ? null : <MobileTabBar {...props} permissions={permissions} onMore={openSidebar} />}
+            tabBar={(props) => (isDesktop || isWorkspaceShell) ? null : <MobileTabBar {...props} permissions={permissions} onMore={openSidebar} />}
             screenOptions={{
               headerShown: false,
               tabBarStyle: isDesktop ? { display: 'none' } : styles.mobileTabBar,
@@ -571,6 +582,8 @@ function MainLayout() {
             <Tabs.Screen name="verify/pack/[token]" options={{ href: null }} />
             <Tabs.Screen name="pack-serialisation" options={{ href: null }} />
             <Tabs.Screen name="campaigns" options={{ href: null }} />
+            <Tabs.Screen name="mr" options={{ href: null }} />
+            <Tabs.Screen name="factory" options={{ href: null }} />
           </Tabs>
           </ErrorBoundary>
         </View>
@@ -653,7 +666,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     height: 64,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: Spacing.snug,
     paddingHorizontal: Spacing.md,
     backgroundColor: colors.bg.secondary,
     borderBottomWidth: 1,
@@ -687,7 +700,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   headerBrand: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: Spacing.snug,
   },
   logoIconBg: {
     width: 32,
@@ -705,7 +718,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   headerControls: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: Spacing.snug,
   },
   headerDivider: {
     width: 1,
@@ -717,7 +730,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     minWidth: 44,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: Spacing.snug,
   },
   headerAvatar: {
     width: 34,
@@ -732,7 +745,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   headerUserInfo: {
     justifyContent: 'center',
   },
-  headerUserName: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: 2 },
+  headerUserName: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.xxs },
   roleBadge: {
     alignSelf: 'flex-start',
     paddingVertical: 1,
@@ -761,13 +774,13 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     height: 6,
     borderRadius: Radius.xs,
   },
-  badgeText: { ...Typography.caption, marginLeft: 6 },
+  badgeText: { ...Typography.caption, marginLeft: Spacing.tight },
   logoutBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 7,
+    gap: Spacing.tight,
+    paddingHorizontal: Spacing.snug,
+    paddingVertical: Spacing.tight,
     backgroundColor: 'transparent',
     borderRadius: Radius.sm,
   },
@@ -775,8 +788,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   hamburgerBtn: {
     minWidth: 44,
     minHeight: ControlHeight.buttonMd,
-    padding: 10,
-    marginRight: 2,
+    padding: Spacing.snug,
+    marginRight: Spacing.xxs,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -784,7 +797,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: colors.bg.secondary,
     borderTopColor: colors.border,
     borderTopWidth: 1,
-    paddingTop: 6,
+    paddingTop: Spacing.tight,
     flexDirection: 'row',
     alignItems: 'stretch',
     ...Shadows.header,
@@ -794,31 +807,31 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     minHeight: ControlHeight.buttonMd,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 2,
+    gap: Spacing.xxs,
   },
   mobileTabLabel: { ...Typography.eyebrow, textTransform: 'none', letterSpacing: 0.1 },
 
   // Submenu Styles
   submenuContainer: {
-    paddingLeft: 12,
-    marginTop: 2,
+    paddingLeft: Spacing.compact,
+    marginTop: Spacing.xxs,
     marginBottom: Spacing.xs,
     borderLeftWidth: 1.5,
     borderLeftColor: colors.border,
-    marginLeft: 18,
-    gap: 2,
+    marginLeft: Spacing.md,
+    gap: Spacing.xxs,
   },
   submenuItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 6,
-    paddingHorizontal: 10,
+    paddingVertical: Spacing.tight,
+    paddingHorizontal: Spacing.snug,
     borderRadius: Radius.sm,
   },
   submenuItemActive: {
     backgroundColor: colors.primaryLight,
   },
-  submenuText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginLeft: 10 },
+  submenuText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginLeft: Spacing.snug },
   submenuTextActive: {
     color: colors.primary,
     fontWeight: '600',
@@ -843,14 +856,14 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     flexDirection: 'column',
     backgroundColor: colors.bg.primary,
     ...Shadows.modal,
-    paddingTop: 10,
+    paddingTop: Spacing.snug,
   },
   drawerHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: Spacing.lg,
-    paddingVertical: 14,
+    paddingVertical: Spacing.airy,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
@@ -858,7 +871,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   drawerCloseBtn: {
     minWidth: 44,
     minHeight: ControlHeight.buttonMd,
-    padding: 10,
+    padding: Spacing.snug,
     alignItems: 'center',
     justifyContent: 'center',
   },

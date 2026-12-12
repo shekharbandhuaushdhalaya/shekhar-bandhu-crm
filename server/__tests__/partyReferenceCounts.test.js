@@ -4,7 +4,7 @@ const path = require('node:path');
 describe('customer and vendor deletion integrity', () => {
   test('customer deletion checks all supported commercial and accounting references before delete', () => {
     const route = fs.readFileSync(path.join(__dirname, '../routes/sales/customers.js'), 'utf8');
-    const handler = route.slice(route.indexOf("router.delete('/:id'"), route.indexOf("// GET /api/customers/export-csv"));
+    const handler = route.slice(route.indexOf("router.delete('/:id'"), route.indexOf('// GET /api/customers/export-csv'));
     expect(handler).toContain('getCustomerReferenceCounts(customer._id)');
     expect(handler).toContain('hasReferences(referenceCounts)');
     expect(handler).toContain("code: 'CUSTOMER_HAS_REFERENCES'");

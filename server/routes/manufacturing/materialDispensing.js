@@ -1,4 +1,6 @@
 const express = require('express');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const mongoose = require('mongoose');
 const BatchProduction = require('../../models/BatchProduction');
 const RawMaterial = require('../../models/RawMaterial');
@@ -10,6 +12,17 @@ const idempotency = require('../../middleware/idempotency');
 const { withTransaction } = require('../../utils/withTransaction');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const numeric = z.union([z.number(), z.string()]);
+const dispensingSchemas = {
+  create: z.object({
+    stageIndex: numeric.optional(),
+    items: z.array(z.unknown()).optional(),
+  }).passthrough(),
+  verify: z.object({
+    notes: z.string().optional(),
+  }).passthrough().default({}),
+};
+
 const router = express.Router();
 
 router.get('/:id/dispensings', authorize('manufacturing:view'), async (req, res) => {
@@ -23,7 +36,7 @@ router.get('/:id/dispensings', authorize('manufacturing:view'), async (req, res)
   } catch (err) { sendInternalError(err, req, res); }
 });
 
-router.post('/:id/dispensings', authorize('manufacturing:edit'), idempotency, async (req, res) => {
+router.post('/:id/dispensings', authorize('manufacturing:edit'), idempotency, validate(dispensingSchemas.create), async (req, res) => {
   try {
     if (!req.user || !req.user.id || !req.user.name) return res.status(401).json({ error: 'Authenticated dispensing operator identity is required' });
     if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id)) return res.status(400).json({ error: 'Invalid batch identifier' });
@@ -81,7 +94,7 @@ router.post('/:id/dispensings', authorize('manufacturing:edit'), idempotency, as
   } catch (err) { res.status(err.statusCode || 400).json({ error: err.message }); }
 });
 
-router.patch('/:id/dispensings/:dispensingId/verify', authorize('manufacturing:edit'), idempotency, async (req, res) => {
+router.patch('/:id/dispensings/:dispensingId/verify', authorize('manufacturing:edit'), idempotency, validate(dispensingSchemas.verify), async (req, res) => {
   try {
     if (!req.user || !req.user.id || !req.user.name) return res.status(401).json({ error: 'Authenticated dispensing reviewer identity is required' });
     if (typeof req.params.id !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.id) ||

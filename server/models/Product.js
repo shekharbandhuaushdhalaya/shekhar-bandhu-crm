@@ -3,7 +3,7 @@ const tenantPlugin = require('../utils/tenantPlugin');
 
 const productSchema = new mongoose.Schema({
   name: { type: String, required: true, trim: true },
-  sku: { type: String, required: true, unique: true, trim: true },
+  sku: { type: String, required: true, trim: true },
   price: { type: Number, default: 0 },
   mrp: { type: Number, default: 0 },
   discount: { type: Number, default: 0, min: 0, max: 100 },   // % discount to display on website
@@ -46,5 +46,6 @@ productSchema.index({ productType: 1, size: 1, colour: 1, shape: 1, weight: 1 },
 productSchema.index({ createdAt: -1 });
 productSchema.index({ parentId: 1 });
 
+productSchema.index({ sku: 1 }, { unique: true });
 productSchema.plugin(tenantPlugin);
 module.exports = mongoose.model('Product', productSchema);

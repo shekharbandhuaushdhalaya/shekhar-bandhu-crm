@@ -1,6 +1,22 @@
 const express = require('express');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const mongoose = require('mongoose');
 const Product = require('../../models/Product');
+const qualitySpecSchemas = {
+  create: z.object({
+    productId: z.string().optional(),
+    systemOfMedicine: z.string().optional(),
+    dosageForm: z.string().optional(),
+    pharmacopoeialStandard: z.string().optional(),
+    monographReference: z.string().optional(),
+    specificationVersion: z.string().optional(),
+    effectiveDate: z.union([z.string(), z.number()]).optional(),
+    tests: z.array(z.unknown()).optional(),
+    sourceNote: z.string().optional(),
+  }).passthrough(),
+};
+
 const router = express.Router();
 const ProductQualitySpecification = require('../../models/ProductQualitySpecification');
 const { authorize } = require('../../middleware/authorize');
@@ -30,7 +46,7 @@ router.get('/', authorize('quality:view'), async (req, res) => {
   } catch (err) { sendInternalError(err, req, res); }
 });
 
-router.post('/', authorize('quality:create'), idempotency, async (req, res) => {
+router.post('/', authorize('quality:create'), idempotency, validate(qualitySpecSchemas.create), async (req, res) => {
   try {
     const actorId = req.user?.id || req.user?._id;
     const actorName = req.user?.name || req.user?.email;

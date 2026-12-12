@@ -70,6 +70,39 @@ function authorize(...requiredPermissions) {
   };
 }
 
+// Same shape as authorize(), but any one of the listed permissions is enough.
+// Use it where two capabilities legitimately reach the same action, e.g. a
+// factory worker holding manufacturing:complete advancing a batch stage that
+// manufacturing:edit also covers.
+function authorizeAny(...anyOfPermissions) {
+  return async (req, res, next) => {
+    try {
+      if (!req.user || !(req.user.firmRole || req.user.role)) {
+        return res.status(401).json({ error: 'Unauthorized', code: 'UNAUTHORIZED' });
+      }
+
+      if (anyOfPermissions.length === 0) {
+        return next();
+      }
+
+      const role = req.user.firmRole || req.user.role;
+      const rolePermissions = await getRolePermissions(role, req.user.firmId);
+
+      if (rolePermissions.includes('*') || anyOfPermissions.some(perm => hasPermission(rolePermissions, perm))) {
+        return next();
+      }
+
+      return res.status(403).json({
+        code: 'FORBIDDEN',
+        error: `Access denied. One of these permissions is required: ${anyOfPermissions.join(', ')}`,
+        missing: anyOfPermissions,
+      });
+    } catch (err) {
+      res.status(500).json({ error: 'Authorization check failed' });
+    }
+  };
+}
+
 function roleAuthorize(...allowedRoles) {
   return (req, res, next) => {
     if (!req.user || !(req.user.firmRole || req.user.role)) {
@@ -85,4 +118,4 @@ function roleAuthorize(...allowedRoles) {
   };
 }
 
-module.exports = { authorize, roleAuthorize, clearPermissionCache, getRolePermissions };
+module.exports = { authorize, authorizeAny, roleAuthorize, clearPermissionCache, getRolePermissions };

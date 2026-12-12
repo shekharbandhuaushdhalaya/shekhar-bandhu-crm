@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 const tenantPlugin = require('../utils/tenantPlugin');
 
 const drugLicenseSchema = new mongoose.Schema({
-  licenseNo: { type: String, required: true, unique: true, trim: true },
+  licenseNo: { type: String, required: true, trim: true },
   title: { type: String, required: true, trim: true },
   licenseType: {
     type: String,
@@ -25,5 +25,6 @@ const drugLicenseSchema = new mongoose.Schema({
 
 drugLicenseSchema.index({ licenseNo: 1, expiryDate: 1, status: 1 });
 
+drugLicenseSchema.index({ licenseNo: 1 }, { unique: true });
 drugLicenseSchema.plugin(tenantPlugin);
 module.exports = mongoose.model('DrugLicense', drugLicenseSchema);

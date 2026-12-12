@@ -3,6 +3,7 @@ const router = express.Router();
 const Invoice = require('../../models/Invoice');
 const Payment = require('../../models/Payment');
 const { authorize } = require('../../middleware/authorize');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 function parseDateBoundary(value, endOfDay = false) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}(?:T.*)?$/.test(value)) return null;
@@ -108,7 +109,7 @@ router.get('/', authorize('report:view'), async (req, res) => {
     res.setHeader('Content-Disposition', 'attachment; filename=tally_export_' + Date.now() + '.csv');
     return res.send(csvContent);
   } catch (err) {
-    return res.status(500).json({ error: 'Unable to generate accounting export' });
+    return sendInternalError(err, req, res, { message: 'Unable to generate accounting export' });
   }
 });
 

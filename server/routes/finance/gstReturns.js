@@ -1,9 +1,23 @@
 const express = require('express');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const Invoice = require('../../models/Invoice');
 const CreditNote = require('../../models/CreditNote');
+const GstFiling = require('../../models/GstFiling');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
+
+const gstFilingSchemas = {
+  filingStatus: z.object({
+    period: z.string().optional(),
+    returnType: z.string().optional(),
+    arn: z.string().optional(),
+    url: z.string().optional(),
+    snapshot: z.unknown().optional(),
+    name: z.string().optional(),
+  }).passthrough(),
+};
 
 const router = express.Router();
 
@@ -365,6 +379,50 @@ router.get('/gstr3b', authorize('report:view'), async (req, res) => {
   }
 });
 
+// Monthly statutory due days for the periods this queue covers. Extensions and
+// QRMP quarterly schedules are not modelled, so the queue reports the standard
+// monthly date and never claims a return is late beyond that assumption.
+const GST_STATUTORY_DUE_DAY = { gstr1: 11, gstr3b: 20 };
+
+// GET /api/gst/filing-queue — Evidence status for the most recent periods.
+router.get('/filing-queue', authorize('report:view'), async (req, res) => {
+  try {
+    const requested = Number(req.query.months);
+    const months = Number.isInteger(requested) ? Math.min(12, Math.max(1, requested)) : 6;
+    const today = new Date();
+    const periods = [];
+    for (let offset = 0; offset < months; offset += 1) {
+      const cursor = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - offset, 1));
+      periods.push(`${cursor.getUTCFullYear()}-${String(cursor.getUTCMonth() + 1).padStart(2, '0')}`);
+    }
+
+    const filings = await GstFiling.find({ period: { $in: periods } }).lean();
+    const evidence = new Map((filings || []).map(filing => [`${filing.period}:${filing.returnType}`, filing]));
+
+    const rows = [];
+    for (const period of periods) {
+      const [year, month] = period.split('-').map(Number);
+      for (const returnType of ['gstr1', 'gstr3b']) {
+        const dueDate = new Date(Date.UTC(year, month, GST_STATUTORY_DUE_DAY[returnType]));
+        const filing = evidence.get(`${period}:${returnType}`);
+        rows.push({
+          period,
+          returnType,
+          dueDate: dueDate.toISOString().slice(0, 10),
+          filed: Boolean(filing),
+          arn: filing?.arn || '',
+          filedDate: filing?.filedDate || null,
+          filedBy: filing?.filedBy || '',
+          overdue: !filing && today.getTime() > dueDate.getTime(),
+        });
+      }
+    }
+    res.json({ months, periods, rows });
+  } catch (err) {
+    sendInternalError(err, req, res, { code: 'GST_FILING_QUEUE_FAILED' });
+  }
+});
+
 // GET /api/gst/filing-status — Read the recorded filing evidence for a period.
 router.get('/filing-status', authorize('report:view'), async (req, res) => {
   try {
@@ -373,7 +431,6 @@ router.get('/filing-status', authorize('report:view'), async (req, res) => {
     if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(period) || !['gstr1', 'gstr3b'].includes(returnType)) {
       return res.status(400).json({ error: 'A valid YYYY-MM period and returnType (gstr1 or gstr3b) are required', code: 'GST_FILING_PERIOD_INVALID' });
     }
-    const GstFiling = require('../../models/GstFiling');
     const filing = await GstFiling.findOne({ period, returnType }).lean();
     if (!filing) return res.json({ filed: false, evidenceRecorded: false, portalVerified: false });
     // "filed" is retained for compatibility; evidenceRecorded is the authoritative
@@ -386,7 +443,7 @@ router.get('/filing-status', authorize('report:view'), async (req, res) => {
 
 // POST /api/gst/filing-status — Record filing evidence after the external portal submission.
 // This endpoint records an operator assertion; it does not submit to or verify the GST portal.
-router.post('/filing-status', authorize('invoice:finalize'), idempotency, async (req, res) => {
+router.post('/filing-status', authorize('invoice:finalize'), idempotency, validate(gstFilingSchemas.filingStatus), async (req, res) => {
   try {
     const period = String(req.body.period || '').trim();
     const returnType = String(req.body.returnType || '').trim();
@@ -400,8 +457,6 @@ router.post('/filing-status', authorize('invoice:finalize'), idempotency, async 
     if (!actorId || !actorName) {
       return res.status(403).json({ error: 'Authenticated filing recorder identity is required', code: 'GST_FILING_ACTOR_REQUIRED' });
     }
-
-    const GstFiling = require('../../models/GstFiling');
     const url = String(req.body.url || '').trim();
     const filing = await GstFiling.create({
       period,

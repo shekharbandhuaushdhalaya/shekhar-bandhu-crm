@@ -367,7 +367,7 @@ async function issueSamplesToMr({ mrId, items, warehouseId = null, actorId = nul
           productId: product._id, warehouseId: warehouse._id, warehouseName: warehouse.name,
           type: 'OUT', qtyBoxes: -take, balanceBoxes: entry.qtyBoxes,
           reference: `MR-SAMPLE:${mrId}`, movementKey: `mr-sample:${mrId}:${product._id}:${entry._id}:${Date.now()}:${idx}`,
-          note: `Sample transfer to MR field bag`, createdBy: actorName,
+          note: 'Sample transfer to MR field bag', createdBy: actorName,
           packing: entry.packing || 1, batchNo,
           unitCostPerBox: incomingUnitCost || 0,
           costStatus: incomingUnitCost ? 'verified' : 'missing'

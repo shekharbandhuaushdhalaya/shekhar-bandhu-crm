@@ -8,15 +8,20 @@ const read = (relativePath) => fs.readFileSync(path.join(__dirname, '..', relati
 test('dashboard overview widgets are extracted and remain in the dashboard component layer', () => {
   const route = read('app/index.tsx');
   const widgets = read('components/dashboard/DashboardOverviewWidgets.tsx');
-  for (const name of ['PipelineChart', 'ActivityFeed', 'LowStockAlerts', 'ExpiryAlerts']) {
+  for (const name of ['LowStockAlerts', 'ExpiryAlerts']) {
     assert.match(widgets, new RegExp('export function ' + name + '\\b'));
-    assert.match(route, new RegExp(name));
     assert.doesNotMatch(route, new RegExp('function ' + name + '\\s*\\('));
   }
+  assert.match(route, /LowStockAlerts/);
+  assert.match(route, /ExpiryAlerts/);
+  // The pipeline chart and activity feed were exported but never rendered, and
+  // the route still fetched activities for them. Neither may come back unused.
+  assert.doesNotMatch(widgets, /export function (?:PipelineChart|ActivityFeed)\b/);
+  assert.doesNotMatch(route, /getActivities/);
 });
 
 test('compliance requests ignore stale responses and provide an actual retry action', () => {
-  const source = read('app/compliance.tsx');
+  const source = read('app/compliance/index.tsx');
   assert.match(source, /const loadRequestRef = useRef\(0\)/);
   assert.match(source, /requestId !== loadRequestRef\.current/);
   assert.match(source, /mountedRef\.current = false/);
@@ -26,7 +31,7 @@ test('compliance requests ignore stale responses and provide an actual retry act
 });
 
 test('medical representative data loads are sequenced and invalidated on unmount', () => {
-  const source = read('app/medicalreps.tsx');
+  const source = read('app/medicalreps/index.tsx');
   assert.match(source, /mountedRef\.current = false/);
   assert.match(source, /mrRequestRef\.current \+= 1/);
   assert.match(source, /activityRequestRef\.current \+= 1/);
@@ -37,7 +42,7 @@ test('medical representative data loads are sequenced and invalidated on unmount
 });
 
 test('MR removal confirmation accurately describes history-preserving deactivation', () => {
-  const source = read('app/medicalreps.tsx');
+  const source = read('app/medicalreps/index.tsx');
   assert.match(source, /Deactivate Medical Representative/);
   assert.match(source, /revokes the representative’s access and ends active assignments/);
   assert.match(source, /MR deactivated; operational history retained/);
@@ -45,7 +50,7 @@ test('MR removal confirmation accurately describes history-preserving deactivati
 });
 
 test('MR dashboard distinguishes order enquiries from invoiced sales and does not invent ROI', () => {
-  const source = read('app/medicalreps.tsx');
+  const source = read('app/medicalreps/index.tsx');
   assert.match(source, /Order enquiries/);
   assert.match(source, /Net invoiced sales/);
   assert.match(source, /ROI unavailable — cost policy incomplete/);
@@ -54,7 +59,7 @@ test('MR dashboard distinguishes order enquiries from invoiced sales and does no
 });
 
 test('campaign list and social-account requests are invalidated when their effects clean up', () => {
-  const source = read('app/campaigns.tsx');
+  const source = read('app/campaigns/index.tsx');
   assert.match(source, /socialAccountsRequestRef\.current \+= 1/);
   assert.match(source, /requestId === socialAccountsRequestRef\.current/);
   assert.match(source, /return \(\) => \{ requestSequence\.current \+= 1; \}/);
@@ -70,8 +75,8 @@ test('desktop sidebar keeps one row per workspace and filters by permission', ()
 });
 
 test('GRN and incoming-QC pending list/detail requests are invalidated on unmount', () => {
-  const grn = read('app/grn.tsx');
-  const qc = read('app/incoming-qc.tsx');
+  const grn = read('app/grn/index.tsx');
+  const qc = read('app/incoming-qc/index.tsx');
   assert.match(grn, /loadRequestSequence\.current \+= 1/);
   assert.match(grn, /detailRequestSequence\.current \+= 1/);
   assert.match(qc, /loadRequestRef\.current \+= 1/);

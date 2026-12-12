@@ -1,4 +1,6 @@
 const express = require('express');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const mongoose = require('mongoose');
 const VendorQualification = require('../../models/VendorQualification');
 const Vendor = require('../../models/Vendor');
@@ -6,6 +8,23 @@ const RawMaterial = require('../../models/RawMaterial');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
+
+const numeric = z.union([z.number(), z.string()]);
+const qualificationSchemas = {
+  create: z.object({
+    vendorId: z.string().optional(),
+    qualificationStatus: z.string().optional(),
+    auditDate: z.union([z.string(), z.number()]).optional(),
+    nextAuditDue: z.union([z.string(), z.number()]).optional(),
+    gmpComplianceScore: numeric.optional(),
+    findings: z.union([z.string(), z.array(z.unknown())]).optional(),
+    rawMaterialIds: z.array(z.string()).optional(),
+    documents: z.array(z.unknown()).optional(),
+  }).passthrough(),
+  verify: z.object({
+    verificationNotes: z.string().optional(),
+  }).passthrough().default({}),
+};
 
 const router = express.Router();
 
@@ -46,7 +65,7 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
 });
 
 // POST /api/vendor-qualifications — Record a supplier audit with explicit evidence.
-router.post('/', authorize('manufacturing:qcApprove'), idempotency, async (req, res) => {
+router.post('/', authorize('manufacturing:qcApprove'), idempotency, validate(qualificationSchemas.create), async (req, res) => {
   try {
     const {
       vendorId, qualificationStatus = 'conditional', auditDate, nextAuditDue,
@@ -133,7 +152,7 @@ router.post('/', authorize('manufacturing:qcApprove'), idempotency, async (req, 
 
 
 // PATCH /api/vendor-qualifications/:id/verify — independent review of a supplier audit.
-router.patch('/:id/verify', authorize('manufacturing:qcApprove'), idempotency, async (req, res) => {
+router.patch('/:id/verify', authorize('manufacturing:qcApprove'), idempotency, validate(qualificationSchemas.verify), async (req, res) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'A valid supplier qualification identifier is required' });
     const record = await VendorQualification.findById(req.params.id);

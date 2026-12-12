@@ -1,9 +1,18 @@
 const express = require('express');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const mongoose = require('mongoose');
 const DoctorGreetingDelivery = require('../../models/DoctorGreetingDelivery');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/requiredIdempotency');
 const { logAction } = require('../../utils/auditLogger');
+const { sendInternalError } = require('../../utils/sendInternalError');
+
+const reminderRequeueSchemas = {
+  requeue: z.object({
+    reason: z.string().optional(),
+  }).passthrough().default({}),
+};
 
 const router = express.Router();
 const NEEDS_REVIEW = ['failed', 'dead_letter'];
@@ -38,12 +47,12 @@ router.get('/', authorize('mr:approveDoctors'), async (req, res) => {
       generatedAt: new Date().toISOString()
     });
   } catch {
-    return res.status(500).json({ error: 'Unable to load reminder deliveries', code: 'REMINDER_DELIVERIES_FAILED' });
+    return sendInternalError(new Error('Unable to load reminder deliveries'), req, res, { message: 'Unable to load reminder deliveries', code: 'REMINDER_DELIVERIES_FAILED' });
   }
 });
 
 // Manual recovery. Resets the attempt budget so the next scheduler run may try again, and records who did it.
-router.patch('/:id/requeue', authorize('mr:approveDoctors'), idempotency, async (req, res) => {
+router.patch('/:id/requeue', authorize('mr:approveDoctors'), idempotency, validate(reminderRequeueSchemas.requeue), async (req, res) => {
   try {
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).json({ error: 'Invalid delivery id', code: 'INVALID_DELIVERY_ID' });
     const actorId = req.user?.id || req.user?._id;
@@ -70,7 +79,7 @@ router.patch('/:id/requeue', authorize('mr:approveDoctors'), idempotency, async 
     });
     return res.json({ id: String(previous._id), status: 'failed', requeued: true });
   } catch {
-    return res.status(500).json({ error: 'Unable to requeue delivery', code: 'REMINDER_DELIVERY_REQUEUE_FAILED' });
+    return sendInternalError(new Error('Unable to requeue delivery'), req, res, { message: 'Unable to requeue delivery', code: 'REMINDER_DELIVERY_REQUEUE_FAILED' });
   }
 });
 

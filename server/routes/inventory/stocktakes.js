@@ -1,4 +1,6 @@
 const express = require('express');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const mongoose = require('mongoose');
 const Stocktake = require('../../models/Stocktake');
 const InventoryEntry = require('../../models/InventoryEntry');
@@ -11,6 +13,10 @@ const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const idempotency = require('../../middleware/requiredIdempotency');
 const { normalizeStocktakeInput, assertStocktakeCanComplete } = require('../../utils/stocktakeLifecycle');
 const { sendInternalError } = require('../../utils/sendInternalError');
+
+const stocktakeSchemas = {
+  create: z.object({}).passthrough(),
+};
 
 const router = express.Router();
 
@@ -66,7 +72,7 @@ router.get('/', authorize('inventory:view'), async (req, res) => {
 });
 
 // POST /api/stocktakes — Initiate cycle count / stocktake
-router.post('/', authorize('inventory:create'), idempotency, async (req, res) => {
+router.post('/', authorize('inventory:create'), idempotency, validate(stocktakeSchemas.create), async (req, res) => {
   try {
     const normalized = normalizeStocktakeInput(req.body);
     // Resolve references through tenant-scoped models; syntactically valid ObjectIds

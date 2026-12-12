@@ -18,7 +18,7 @@ const quotationItemSchema = new mongoose.Schema({
 }, { _id: false });
 
 const quotationSchema = new mongoose.Schema({
-  quotationNo: { type: String, required: true, unique: true, trim: true },
+  quotationNo: { type: String, required: true, trim: true },
   customerId: { type: mongoose.Schema.Types.ObjectId, ref: 'Customer' },
   customerName: { type: String, default: '', trim: true },
   partyAddress: { type: String, default: '', trim: true },
@@ -56,5 +56,6 @@ const quotationSchema = new mongoose.Schema({
 quotationSchema.index({ quotationNo: 'text', customerName: 'text', status: 'text' });
 quotationSchema.index({ createdAt: -1 });
 
+quotationSchema.index({ quotationNo: 1 }, { unique: true });
 quotationSchema.plugin(tenantPlugin);
 module.exports = mongoose.model('Quotation', quotationSchema);

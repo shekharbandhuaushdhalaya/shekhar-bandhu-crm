@@ -124,4 +124,10 @@ describe('batch verification QR issuance', () => {
     expect(await createBatchVerificationQr(batch)).toBeNull();
     expect(QRCode.toDataURL).not.toHaveBeenCalled();
   });
+
+  test('never issues a label for a batch that is on recall hold', async () => {
+    expect(await createBatchVerificationQr({ ...batch, recallHold: { active: true } })).toBeNull();
+    expect(BatchProduction.updateOne).not.toHaveBeenCalled();
+    expect(QRCode.toDataURL).not.toHaveBeenCalled();
+  });
 });

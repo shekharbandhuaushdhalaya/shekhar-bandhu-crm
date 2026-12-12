@@ -1,4 +1,6 @@
 const express = require('express');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const mongoose = require('mongoose');
 const BatchProduction = require('../../models/BatchProduction');
 const InventoryEntry = require('../../models/InventoryEntry');
@@ -9,6 +11,13 @@ const { getFirmId } = require('../../utils/tenantContext');
 const config = require('../../src/config');
 const { logAction } = require('../../utils/auditLogger');
 const { derivePackVerificationToken, hashPackVerificationToken, renderPackVerificationQr } = require('../../services/packSerialisation');
+const { sendInternalError } = require('../../utils/sendInternalError');
+const packRevokeSchemas = {
+  revoke: z.object({
+    reason: z.string().optional(),
+  }).passthrough().default({}),
+};
+
 const router = express.Router();
 const MAX_PACKS_PER_BATCH = 50000;
 const validId = value => mongoose.Types.ObjectId.isValid(String(value || '')) && String(value).length === 24;
@@ -103,7 +112,7 @@ router.post('/:batchId/pack-serialisation/generate', authorize('manufacturing:re
     return res.json({ batchId: String(batch._id), batchNo: batch.batchNo, inserted: result.upsertedCount || 0, total, sourceStockRows: entries.length, expectedPackCount });
   } catch (err) {
     if (err && err.code === 11000) return res.status(409).json({ error: 'A concurrent serialisation request conflicted; reload the serial list', code: 'PACK_SERIALISATION_CONFLICT' });
-    return res.status(500).json({ error: 'Unable to generate pack serials', code: 'PACK_SERIALISATION_FAILED' });
+    return sendInternalError(err, req, res, { message: 'Unable to generate pack serials', code: 'PACK_SERIALISATION_FAILED' });
   }
 });
 
@@ -136,11 +145,11 @@ router.get('/:batchId/pack-serialisation', authorize('manufacturing:view'), asyn
     res.set('Cache-Control', 'no-store');
     return res.json({ batchId: String(batch._id), batchNo: batch.batchNo, items: labels, total, page, limit, totalPages: Math.max(1, Math.ceil(total / limit)) });
   } catch (_) {
-    return res.status(500).json({ error: 'Unable to load pack serial labels', code: 'PACK_SERIALISATION_READ_FAILED' });
+    return sendInternalError(_, req, res, { message: 'Unable to load pack serial labels', code: 'PACK_SERIALISATION_READ_FAILED' });
   }
 });
 
-router.patch('/:batchId/pack-serialisation/:packId/revoke', authorize('manufacturing:release'), idempotency, async (req, res) => {
+router.patch('/:batchId/pack-serialisation/:packId/revoke', authorize('manufacturing:release'), idempotency, validate(packRevokeSchemas.revoke), async (req, res) => {
   try {
     if (!validId(req.params.batchId) || !validId(req.params.packId)) return res.status(400).json({ error: 'Valid batch and pack identifiers are required', code: 'INVALID_PACK_ID' });
     const reason = String(req.body && req.body.reason || '').trim();
@@ -156,7 +165,7 @@ router.patch('/:batchId/pack-serialisation/:packId/revoke', authorize('manufactu
     req.io?.emit('mfg_pack_serial_revoked', { batchId: String(updated.batchId), serial: updated.serial, revokedAt: updated.revokedAt });
     return res.json({ success: true, serial: updated.serial, revokedAt: updated.revokedAt });
   } catch (_) {
-    return res.status(500).json({ error: 'Unable to revoke pack serial', code: 'PACK_REVOCATION_FAILED' });
+    return sendInternalError(_, req, res, { message: 'Unable to revoke pack serial', code: 'PACK_REVOCATION_FAILED' });
   }
 });
 module.exports = router;

@@ -16,7 +16,7 @@ const rawMaterialSchema = new mongoose.Schema({
   materialGrade: { type: String, default: '', trim: true },
   specification: { type: String, default: '', trim: true },
   name: { type: String, required: true, trim: true },
-  sku: { type: String, required: true, unique: true, trim: true },
+  sku: { type: String, required: true, trim: true },
   unit: { type: String, required: true, default: 'kg' }, // kg, g, l, ml, unit
   category: {
     type: String,
@@ -127,5 +127,6 @@ rawMaterialSchema.statics.findDuplicateByName = async function (name, { unit, ca
   return this.findOne(query);
 };
 
+rawMaterialSchema.index({ sku: 1 }, { unique: true });
 rawMaterialSchema.plugin(tenantPlugin);
 module.exports = mongoose.model('RawMaterial', rawMaterialSchema);

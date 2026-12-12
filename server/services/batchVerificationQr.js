@@ -19,6 +19,7 @@ function isBatchEligibleForQr(batch, now) {
   // remains NOT_RELEASED until the separate market-release approval is recorded.
   if (!batch || batch.status !== 'completed' || batch.qcStatus !== 'approved' ||
       !batch.qcApprovedByUser || !batch.qcApprovedAt) return false;
+  if (batch.recallHold && batch.recallHold.active) return false;
   if (batch.batchVerification && batch.batchVerification.revokedAt) return false;
   if (batch.expiryDate && new Date(batch.expiryDate) <= currentTime) return false;
   return true;

@@ -1,6 +1,6 @@
 import { AppText as Text } from './AppText';
 import { useEffect, useState } from 'react';
-import { View, ActivityIndicator, StyleSheet, Animated } from 'react-native';
+import { View, StyleSheet, Animated } from 'react-native';
 import { useTheme } from '../utils/themeContext';
 import { Radius, Shadows, Typography, Motion, Spacing } from '../constants/theme';
 

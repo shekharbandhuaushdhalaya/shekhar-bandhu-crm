@@ -12,7 +12,7 @@ const stocktakeItemSchema = new mongoose.Schema({
 }, { _id: false });
 
 const stocktakeSchema = new mongoose.Schema({
-  stocktakeNo: { type: String, required: true, unique: true, trim: true },
+  stocktakeNo: { type: String, required: true, trim: true },
   warehouseId: { type: mongoose.Schema.Types.ObjectId, ref: 'Warehouse', required: true },
   warehouseName: { type: String, required: true, trim: true },
   date: { type: Date, default: Date.now },
@@ -25,5 +25,6 @@ const stocktakeSchema = new mongoose.Schema({
 
 stocktakeSchema.index({ stocktakeNo: 1, warehouseId: 1 });
 
+stocktakeSchema.index({ stocktakeNo: 1 }, { unique: true });
 stocktakeSchema.plugin(tenantPlugin);
 module.exports = mongoose.model('Stocktake', stocktakeSchema);

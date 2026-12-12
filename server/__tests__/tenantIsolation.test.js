@@ -5,6 +5,8 @@ const { MongoMemoryServer } = require('mongodb-memory-server');
 const Firm = require('../models/Firm');
 const Product = require('../models/Product');
 const { runWithTenant, getFirmId } = require('../utils/tenantContext');
+const { getNextSequenceValue } = require('../utils/documentCounter');
+const Counter = require('../models/Counter');
 
 let mongoServer;
 
@@ -112,5 +114,23 @@ describe('tenant isolation regression', () => {
 
     const persisted = await runWithTenant({ firmId: firmA._id }, async () => await Product.findById(product._id).lean());
     expect(persisted.stockLevel).toBe(6);
+  });
+
+  it('stamps ownership on upserts so document sequences stay per firm', async () => {
+    const [firmA, firmB] = await Firm.create([
+      { name: 'Sequence Firm A', active: true },
+      { name: 'Sequence Firm B', active: true }
+    ]);
+
+    const first = await runWithTenant({ firmId: firmA._id }, () => getNextSequenceValue('invoiceNo_SALE'));
+    const otherFirm = await runWithTenant({ firmId: firmB._id }, () => getNextSequenceValue('invoiceNo_SALE'));
+    const second = await runWithTenant({ firmId: firmA._id }, () => getNextSequenceValue('invoiceNo_SALE'));
+
+    expect([first, otherFirm, second]).toEqual([1, 1, 2]);
+
+    const counters = await Counter.collection.find({ counterKey: 'invoiceNo_SALE' }).toArray();
+    expect(counters).toHaveLength(2);
+    for (const counter of counters) expect(counter.firmId).toBeInstanceOf(mongoose.Types.ObjectId);
+    expect(String(counters.find(c => String(c.firmId) === String(firmA._id)).seq)).toBe('2');
   });
 });

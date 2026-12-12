@@ -231,6 +231,7 @@ router.get('/:batchNo', authorize('manufacturing:view'), async (req, res) => {
       partyName: c.partyName,
       status: c.status,
       date: c.date,
+      warehouseName: c.warehouseName || '',
       items: c.items.filter(i => i.batchNo && new RegExp(safeRegex, 'i').test(i.batchNo)).map(i => ({
         name: i.name,
         qty: i.qty,
@@ -248,6 +249,7 @@ router.get('/:batchNo', authorize('manufacturing:view'), async (req, res) => {
       customerName: inv.customerName || inv.supplierName,
       status: inv.status,
       isFinalized: inv.isFinalized,
+      warehouseName: inv.warehouseName || '',
       type: inv.type,
       date: inv.date,
       amount: inv.amount,

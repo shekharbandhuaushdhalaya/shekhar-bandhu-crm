@@ -4,6 +4,7 @@ const { reconcileInventory } = require('../../utils/inventoryReconciliation');
 const { summarizeInventoryPosition } = require('../../utils/inventoryPosition');
 const InventoryEntry = require('../../models/InventoryEntry');
 const BatchProduction = require('../../models/BatchProduction');
+const { sendInternalError } = require('../../utils/sendInternalError');
 
 const POSITION_LOT_LIMIT = 20000;
 
@@ -56,8 +57,8 @@ router.get('/position', authorize('inventory:view'), async (req, res) => {
       : [];
     const position = summarizeInventoryPosition(entries, { now: new Date(), recalledBatchIds: new Set(recalled.map(batch => String(batch._id))) });
     return res.json({ ...position, checkedLots: entries.length, generatedAt: new Date().toISOString() });
-  } catch {
-    return res.status(500).json({ success: false, error: 'Inventory position is temporarily unavailable', code: 'INVENTORY_POSITION_FAILED' });
+  } catch (error) {
+    return sendInternalError(error, req, res, { message: 'Inventory position is temporarily unavailable', code: 'INVENTORY_POSITION_FAILED', success: false });
   }
 });
 

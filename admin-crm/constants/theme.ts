@@ -73,7 +73,25 @@ export const DarkColors = {
   },
 };
 
-export const Spacing = { xs: 4, sm: 8, md: 16, lg: 28, xl: 40 };
+// The ladder steps by 2 below md because dense tables need 6, 10 and 12 far more often
+// than the coarse layout rhythm does. Existing keys keep their values.
+export const Spacing = {
+  xxs: 2,
+  xs: 4,
+  tight: 6,
+  sm: 8,
+  snug: 10,
+  compact: 12,
+  airy: 14,
+  md: 16,
+  comfortable: 20,
+  loose: 24,
+  lg: 28,
+  wide: 32,
+  xl: 40,
+  xxl: 60,
+  xxxl: 80,
+};
 
 export const ControlHeight = { input: 44, buttonSm: 40, buttonMd: 44 };
 

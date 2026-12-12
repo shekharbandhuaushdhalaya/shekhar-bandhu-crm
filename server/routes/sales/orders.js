@@ -1,4 +1,5 @@
 const express = require('express');
+const { z } = require('zod');
 const mongoose = require('mongoose');
 const Order = require('../../models/Order');
 const Challan = require('../../models/Challan');
@@ -10,6 +11,12 @@ const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const { logAction } = require('../../utils/auditLogger');
 const { sendInternalError } = require('../../utils/sendInternalError');
+
+const numeric = z.union([z.number(), z.string()]);
+const orderSchemas = {
+  status: z.object({ status: z.string().optional() }).passthrough().default({}),
+  reject: z.object({ reason: z.string().optional() }).passthrough().default({}),
+};
 
 const router = express.Router();
 
@@ -125,7 +132,7 @@ router.get('/', authorize('order:view'), async (req, res) => {
   } catch (error) { sendInternalError(error, req, res); }
 });
 
-router.patch('/:id/status', authorize('order:edit'), idempotency, async (req, res) => {
+router.patch('/:id/status', authorize('order:edit'), idempotency, validate(orderSchemas.status), async (req, res) => {
   try {
     const { status } = req.body;
     if (['shipped','delivered'].includes(status)) return res.status(409).json({ error: 'Shipping and delivery status are controlled by Dispatch records.', code: 'DISPATCH_STATUS_AUTHORITY' });
@@ -197,7 +204,7 @@ router.patch('/:id/approve', authorize('order:approve'), idempotency, async (req
   } catch (error) { sendInternalError(error, req, res); }
 });
 
-router.patch('/:id/reject', authorize('order:approve'), idempotency, async (req, res) => {
+router.patch('/:id/reject', authorize('order:approve'), idempotency, validate(orderSchemas.reject), async (req, res) => {
   try {
     const reviewerId = req.user?.id || req.user?._id;
     const reviewerName = req.user?.name || req.user?.email;

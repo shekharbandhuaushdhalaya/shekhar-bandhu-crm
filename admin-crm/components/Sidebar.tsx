@@ -9,7 +9,10 @@ import { usePermission } from '../utils/permissions';
 import { useAuth } from '../utils/auth';
 import { LightColors, Spacing, Radius, Typography, ControlHeight } from '../constants/theme';
 import { APP_NAV_GROUPS } from '../constants/routes';
+import { isRouteAllowedForProfile } from '../utils/workspaceProfile';
+import { useWorkspaceProfile } from '../utils/useWorkspaceProfile';
 import { parseManufacturingTab } from '../constants/manufacturingTabs';
+import type { Permission } from '../utils/permissionKeys';
 
 export const SIDEBAR_WIDTH = 264;
 
@@ -40,7 +43,7 @@ const NAV_GROUPS = APP_NAV_GROUPS.map(group => ({
 // Section headings rather than more pages: the rail stays one row per workspace,
 // and the headings give the column a rhythm instead of a long run of identical rows.
 const NAV_SECTIONS: { label: string; keys: string[] }[] = [
-  { label: 'Operations', keys: ['approvals', 'sales', 'inventory', 'purchasing'] },
+  { label: 'Operations', keys: ['approvals', 'sales', 'field', 'inventory', 'purchasing'] },
   { label: 'Analysis', keys: ['finance', 'insights'] },
   { label: 'Account', keys: ['settings'] },
 ];
@@ -53,7 +56,7 @@ const initialsOf = (name?: string) =>
     .map((part) => part[0]?.toUpperCase() || '')
     .join('');
 
-const QUICK_ACTIONS: { label: string; icon: keyof typeof Ionicons.glyphMap; route: string; permissions: string[] }[] = [
+const QUICK_ACTIONS: { label: string; icon: keyof typeof Ionicons.glyphMap; route: string; permissions: Permission[] }[] = [
   { label: 'New sale', icon: 'add-circle-outline', route: 'sales-workspace', permissions: ['invoice:create', 'order:create'] },
   { label: 'Add customer', icon: 'person-add-outline', route: 'parties/customers', permissions: ['customer:create'] },
   { label: 'Add product', icon: 'cube-outline', route: 'products', permissions: ['product:create'] },
@@ -180,8 +183,6 @@ const createSidebarStyles = (colors: typeof LightColors) =>
     },
     dashboardItemActive: {
       backgroundColor: colors.primaryLight,
-      borderLeftWidth: 3,
-      borderLeftColor: colors.primary,
       paddingLeft: 5,
     },
     dashboardText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginLeft: 10 },
@@ -207,8 +208,6 @@ const createSidebarStyles = (colors: typeof LightColors) =>
     },
     navItemActive: {
       backgroundColor: colors.primaryLight,
-      borderLeftWidth: 3,
-      borderLeftColor: colors.primary,
       paddingLeft: 7,
     },
     navItemText: { ...Typography.bodySm, fontWeight: '500', color: colors.text.secondary, marginLeft: 10, flex: 1, flexShrink: 1 },
@@ -312,6 +311,7 @@ function Sidebar({ onNavigate, isOnline, logout }: { onNavigate?: () => void; is
   const searchParams = useGlobalSearchParams<{ tab?: string }>();
   const { colors, themeMode, toggleTheme } = useTheme();
   const perm = usePermission();
+  const { profile } = useWorkspaceProfile();
   const { user } = useAuth();
   const styles = useStyles(createSidebarStyles);
   const isActive = (route: string, params?: Record<string, string>) => {
@@ -347,7 +347,13 @@ function Sidebar({ onNavigate, isOnline, logout }: { onNavigate?: () => void; is
         {/* Nav Sections: one row per workspace. Pages inside a workspace are
             reached from the workspace switcher in the header. */}
         {NAV_SECTIONS.map((section) => {
-          const groups = NAV_GROUPS.filter((group) => section.keys.includes(group.key))
+          const groups = NAV_GROUPS
+            .filter((group) => section.keys.includes(group.key))
+            .map((group) => ({
+              ...group,
+              items: group.items.filter((item) => isRouteAllowedForProfile(profile, `/${item.route}`)),
+            }))
+            .filter((group) => group.items.length > 0)
             .map((group) => {
               const visibleItems = group.items.filter(
                 (item) => !item.permission || perm.can(item.permission)

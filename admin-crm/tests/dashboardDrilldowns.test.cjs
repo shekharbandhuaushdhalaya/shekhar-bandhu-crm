@@ -3,9 +3,14 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const dashboardSections = fs.readdirSync(path.join(__dirname, '../app/dashboard'))
-  .filter(file => /\.tsx?$/.test(file))
-  .map(file => fs.readFileSync(path.join(__dirname, '../app/dashboard', file), 'utf8'));
+const readSection = dir => {
+  const abs = path.join(__dirname, dir);
+  if (!fs.existsSync(abs)) return [];
+  return fs.readdirSync(abs)
+    .filter(file => /\.tsx?$/.test(file))
+    .map(file => fs.readFileSync(path.join(abs, file), 'utf8'));
+};
+const dashboardSections = [...readSection('../app/dashboard'), ...readSection('../features/dashboard')];
 const source = [fs.readFileSync(path.join(__dirname, '../app/index.tsx'), 'utf8'), ...dashboardSections].join('\n');
 const pulseMetric = fs.readFileSync(path.join(__dirname, '../components/dashboard/DashboardPulseMetric.tsx'), 'utf8');
 const overviewWidgets = fs.readFileSync(path.join(__dirname, '../components/dashboard/DashboardOverviewWidgets.tsx'), 'utf8');
@@ -21,8 +26,10 @@ test('dashboard pulse metrics expose accessible drilldowns for permitted destina
 });
 
 test('MR analytics date-window controls announce their selected state', () => {
+  const primitives = fs.readFileSync(path.join(__dirname, '../components/WorkspacePrimitives.tsx'), 'utf8');
   assert.match(source, /accessibilityLabel=\{\`\$\{d\.label\} performance window\`\}/);
-  assert.match(source, /accessibilityState=\{\{ selected: dateRange === d\.id \}\}/);
+  assert.match(source, /<FilterChip[\s\S]{0,200}selected=\{dateRange === d\.id\}/);
+  assert.match(primitives, /accessibilityState=\{\{ selected \}\}/);
 });
 
 test('monthly sales financial-year selector exposes expanded and selected accessibility state', () => {
@@ -117,21 +124,22 @@ test('finished-goods expiry alerts support 30, 60 and 90 day windows with access
 
 test('dashboard overview widgets remain isolated from the route module', () => {
   const widgets = overviewWidgets;
-  for (const component of ['PipelineChart', 'ActivityFeed', 'LowStockAlerts', 'ExpiryAlerts']) {
+  for (const component of ['LowStockAlerts', 'ExpiryAlerts']) {
     assert.match(widgets, new RegExp('export function ' + component + '\\b'));
-    assert.match(source, new RegExp(component));
   }
+  assert.match(source, /LowStockAlerts/);
+  assert.match(source, /ExpiryAlerts/);
   assert.doesNotMatch(source, /function (?:PipelineChart|ActivityFeed|LowStockAlerts|ExpiryAlerts)\s*\(/);
+  assert.doesNotMatch(widgets, /export function (?:PipelineChart|ActivityFeed)\b/);
 });
 
 
 test('dashboard financial charts are isolated in their own component module', () => {
   const financialWidgets = fs.readFileSync(path.join(__dirname, '../components/dashboard/DashboardFinancialWidgets.tsx'), 'utf8');
-  for (const component of ['MonthlySalesWidget', 'RadialOverviewChart']) {
-    assert.match(financialWidgets, new RegExp('export function ' + component + '\\b'));
-    assert.match(source, new RegExp(component));
-    assert.doesNotMatch(source, new RegExp('function ' + component + '\\s*\\('));
-  }
+  assert.match(financialWidgets, /export function MonthlySalesWidget\b/);
+  assert.doesNotMatch(source, /function MonthlySalesWidget\s*\(/);
+  assert.match(source, /MonthlySalesWidget/);
+  assert.doesNotMatch(financialWidgets, /export function RadialOverviewChart\b/);
 });
 
 

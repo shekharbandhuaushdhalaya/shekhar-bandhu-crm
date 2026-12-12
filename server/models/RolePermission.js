@@ -20,6 +20,11 @@ const rolePermissionSchema = new mongoose.Schema({
   label: { type: String, default: '' },
   description: { type: String, default: '' },
   isCustom: { type: Boolean, default: false },
+  workspaceProfile: {
+    type: String,
+    enum: ['office', 'mr', 'factory', 'accounts'],
+    default: 'office',
+  },
 }, { timestamps: true });
 
 // Role names are unique within a firm, not globally across all firms.

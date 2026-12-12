@@ -11,6 +11,34 @@ const Customer = require('../../models/Customer');
 const SalesHierarchyNode = require('../../models/SalesHierarchyNode');
 const DoctorApprovalRequest = require('../../models/DoctorApprovalRequest');
 const DoctorAssignmentAudit = require('../../models/DoctorAssignmentAudit');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
+const { sendInternalError } = require('../../utils/sendInternalError');
+
+// Shape-only schemas. Authority, approval-chain and duplicate rules stay in the
+// handlers so SAMPLE_QUOTA_POLICY_AUTHORITY_REQUIRED and friends still surface.
+const govSchemas = {
+  hierarchy: z.object({
+    title: z.string().optional(),
+    levelKey: z.string().optional(),
+    levelOrder: z.number().optional(),
+    parentUserId: z.string().nullable().optional(),
+    region: z.string().optional(),
+    zone: z.string().optional(),
+    territories: z.array(z.string()).optional(),
+  }).passthrough().default({}),
+  doctor: z.object({ monthlySampleQuota: z.union([z.number(), z.string()]).nullable().optional() }).passthrough(),
+  duplicateReview: z.object({ outcome: z.string().optional(), comments: z.string().optional() }).passthrough().default({}),
+  decision: z.object({ decision: z.string().optional(), comments: z.string().optional() }).passthrough().default({}),
+  delegate: z.object({ delegateToUserId: z.string().optional() }).passthrough().default({}),
+  transfer: z.object({
+    territory: z.string().optional(),
+    territories: z.array(z.string()).optional(),
+    reportingTo: z.string().nullable().optional(),
+    reason: z.string().optional(),
+    doctorAssignments: z.array(z.unknown()).optional(),
+  }).passthrough().default({}),
+};
 
 const router = express.Router();
 const ID = /^[a-fA-F0-9]{24}$/;
@@ -179,11 +207,11 @@ router.get('/hierarchy', authorize('mr:view'), async (req, res) => {
     }
     return res.json(visible);
   } catch (err) {
-    return res.status(500).json({ error: 'Unable to load reporting hierarchy' });
+    return sendInternalError(err, req, res, { message: 'Unable to load reporting hierarchy' });
   }
 });
 
-router.put('/hierarchy/:userId', authorize('mr:manageHierarchy'), idempotency, async (req, res) => {
+router.put('/hierarchy/:userId', authorize('mr:manageHierarchy'), idempotency, validate(govSchemas.hierarchy), async (req, res) => {
   try {
     if (!isAdmin(req)) return res.status(403).json({ error: 'Only an administrator can configure hierarchy levels and reporting lines' });
     const { userId } = req.params;
@@ -247,7 +275,7 @@ router.get('/my-doctor-requests', authorize('mr:view'), async (req, res) => {
   res.json(requests);
 });
 
-router.post('/doctors', authorize('mr:create'), idempotency, async (req, res) => {
+router.post('/doctors', authorize('mr:create'), idempotency, validate(govSchemas.doctor), async (req, res) => {
   try {
     const mr = await getActorMr(req);
     if (!mr || !mr.isActive) return res.status(403).json({ error: 'Active medical representative profile not found' });
@@ -286,7 +314,7 @@ router.post('/doctors', authorize('mr:create'), idempotency, async (req, res) =>
   } catch (err) { res.status(err.status || 400).json({ error: err.message }); }
 });
 
-router.post('/approvals/:requestId/duplicate-review', authorize('mr:approveDoctors'), idempotency, async (req, res) => {
+router.post('/approvals/:requestId/duplicate-review', authorize('mr:approveDoctors'), idempotency, validate(govSchemas.duplicateReview), async (req, res) => {
   try {
     if (!ID.test(req.params.requestId)) return res.status(400).json({ error: 'Invalid request identifier' });
     const { outcome, comments } = req.body || {};
@@ -308,7 +336,7 @@ router.post('/approvals/:requestId/duplicate-review', authorize('mr:approveDocto
   } catch (err) { res.status(400).json({ error: err.message }); }
 });
 
-router.post('/approvals/:requestId/decision', authorize('mr:approveDoctors'), idempotency, async (req, res) => {
+router.post('/approvals/:requestId/decision', authorize('mr:approveDoctors'), idempotency, validate(govSchemas.decision), async (req, res) => {
   const session = await mongoose.startSession();
   try {
     if (!ID.test(req.params.requestId)) return res.status(400).json({ error: 'Invalid request identifier' });
@@ -369,7 +397,7 @@ router.post('/approvals/:requestId/decision', authorize('mr:approveDoctors'), id
   finally { await session.endSession(); }
 });
 
-router.post('/approvals/:requestId/resubmit', authorize('mr:create'), idempotency, async (req, res) => {
+router.post('/approvals/:requestId/resubmit', authorize('mr:create'), idempotency, validate(govSchemas.doctor), async (req, res) => {
   try {
     if (!ID.test(req.params.requestId)) return res.status(400).json({ error: 'Invalid request identifier' });
     const mr = await getActorMr(req);
@@ -396,7 +424,7 @@ router.post('/approvals/:requestId/resubmit', authorize('mr:create'), idempotenc
   } catch (err) { res.status(err.status || 400).json({ error: err.message }); }
 });
 
-router.post('/approvals/:requestId/delegate', authorize('mr:approveDoctors'), idempotency, async (req, res) => {
+router.post('/approvals/:requestId/delegate', authorize('mr:approveDoctors'), idempotency, validate(govSchemas.delegate), async (req, res) => {
   try {
     if (!ID.test(req.params.requestId) || !ID.test(req.body?.delegateToUserId || '')) return res.status(400).json({ error: 'Valid request and delegate user are required' });
     const request = await DoctorApprovalRequest.findById(req.params.requestId);
@@ -414,7 +442,7 @@ router.post('/approvals/:requestId/delegate', authorize('mr:approveDoctors'), id
 });
 
 // A superior may transfer an MR's territory, reporting line and selected doctor book.
-router.post('/mrs/:mrId/transfer', authorize('mr:transferTerritory'), idempotency, async (req, res) => {
+router.post('/mrs/:mrId/transfer', authorize('mr:transferTerritory'), idempotency, validate(govSchemas.transfer), async (req, res) => {
   const session = await mongoose.startSession();
   try {
     if (!ID.test(req.params.mrId)) return res.status(400).json({ error: 'Invalid MR identifier' });

@@ -27,7 +27,7 @@ const challanItemSchema = new mongoose.Schema({
 }, { _id: false });
 
 const challanSchema = new mongoose.Schema({
-  challanNo: { type: String, required: true, unique: true, trim: true },
+  challanNo: { type: String, required: true, trim: true },
   date: { type: Date, default: Date.now },
   partyName: { type: String, default: '', trim: true },
   partyAddress: { type: String, default: '', trim: true },
@@ -90,5 +90,6 @@ challanSchema.index(
   { unique: true, partialFilterExpression: { stockTransferId: { $type: 'objectId' } } }
 );
 
+challanSchema.index({ challanNo: 1 }, { unique: true });
 challanSchema.plugin(tenantPlugin);
 module.exports = mongoose.model('Challan', challanSchema);

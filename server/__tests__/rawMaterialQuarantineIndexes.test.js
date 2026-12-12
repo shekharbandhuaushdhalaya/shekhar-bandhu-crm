@@ -7,11 +7,11 @@ describe('Raw material quarantine stock-entry uniqueness', () => {
     );
 
     expect(uniqueIndex).toBeDefined();
-    expect(uniqueIndex[1].partialFilterExpression).toEqual({
-      $and: [
-        { rawMaterialEntryId: { $type: 'objectId' } },
-        { firmId: { $type: 'objectId' } }
-      ]
-    });
+    const clauses = uniqueIndex[1].partialFilterExpression.$and;
+    expect(clauses).toHaveLength(2);
+    expect(clauses).toEqual(expect.arrayContaining([
+      { rawMaterialEntryId: { $type: 'objectId' } },
+      { firmId: { $type: 'objectId' } },
+    ]));
   });
 });

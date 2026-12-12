@@ -1,4 +1,6 @@
 const express = require('express');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const mongoose = require('mongoose');
 const ProductionPlan = require('../../models/ProductionPlan');
 const BatchProduction = require('../../models/BatchProduction');
@@ -15,6 +17,21 @@ const { loadProductionPlanApprovalReadData } = require('../../services/productio
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
+
+const planSchemas = {
+  create: z.object({
+    title: z.string().optional(),
+    manufacturingUnitId: z.string().optional(),
+    manufacturingUnitName: z.string().optional(),
+    startDate: z.union([z.string(), z.number()]).optional(),
+    endDate: z.union([z.string(), z.number()]).optional(),
+    plannedBatches: z.array(z.unknown()).optional(),
+    notes: z.string().optional(),
+  }).passthrough(),
+  status: z.object({
+    status: z.string().optional(),
+  }).passthrough().default({}),
+};
 
 const router = express.Router();
 
@@ -64,7 +81,7 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
 });
 
 // POST /api/production-plans — Create new production plan & run aggregate raw material sufficiency check
-router.post('/', authorize('manufacturing:create'), idempotency, async (req, res) => {
+router.post('/', authorize('manufacturing:create'), idempotency, validate(planSchemas.create), async (req, res) => {
   try {
     const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {};
     const { title, manufacturingUnitId, manufacturingUnitName, startDate, endDate, plannedBatches, notes } = body;
@@ -247,7 +264,7 @@ router.post('/', authorize('manufacturing:create'), idempotency, async (req, res
 });
 
 // PATCH /api/production-plans/:id/status — Update plan status with atomic material reservation
-router.patch('/:id/status', authorize('manufacturing:edit'), idempotency, async (req, res) => {
+router.patch('/:id/status', authorize('manufacturing:edit'), idempotency, validate(planSchemas.status), async (req, res) => {
   const { withTransaction } = require('../../utils/withTransaction');
   try {
     const { status } = req.body;

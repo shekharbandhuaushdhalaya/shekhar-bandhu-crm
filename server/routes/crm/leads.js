@@ -3,6 +3,8 @@ const mongoose = require('mongoose');
 const Lead = require('../../models/Lead');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
+const { validate } = require('../../middleware/validate');
+const schemas = require('../../validation/schemas');
 const { escapeRegex } = require('../../utils/escapeRegex');
 const { sendInternalError } = require('../../utils/sendInternalError');
 
@@ -78,46 +80,10 @@ router.get('/', authorize('contact:view'), async (req, res) => {
 });
 
 // POST /api/leads — Create new lead opportunity
-router.post('/', authorize('contact:create'), idempotency, async (req, res) => {
+router.post('/', authorize('contact:create'), validate(schemas.leadSchema), idempotency, async (req, res) => {
   try {
-    const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {};
-    const title = typeof body.title === 'string' ? body.title.trim() : '';
-    const customerName = typeof body.customerName === 'string' ? body.customerName.trim() : '';
-    if (!title || !customerName) {
-      return res.status(400).json({ error: 'title and customerName are required' });
-    }
-    if (title.length > 200 || customerName.length > 160) {
-      return res.status(400).json({ error: 'title must be at most 200 characters and customerName at most 160 characters' });
-    }
-
-    const stage = body.stage === undefined ? 'lead' : body.stage;
-    if (typeof stage !== 'string' || !LEAD_STAGES.includes(stage)) {
-      return res.status(400).json({ error: 'Invalid lead stage' });
-    }
-    const dealValue = body.dealValue === undefined || body.dealValue === '' ? 0 : Number(body.dealValue);
-    if (!Number.isFinite(dealValue) || dealValue < 0) {
-      return res.status(400).json({ error: 'dealValue must be a finite non-negative number' });
-    }
-    const winProbability = body.winProbability === undefined
-      ? PROBABILITY_BY_STAGE[stage] : Number(body.winProbability);
-    if (!Number.isFinite(winProbability) || winProbability < 0 || winProbability > 100) {
-      return res.status(400).json({ error: 'winProbability must be between 0 and 100' });
-    }
-    let expectedCloseDate = null;
-    if (body.expectedCloseDate !== undefined && body.expectedCloseDate !== null && body.expectedCloseDate !== '') {
-      expectedCloseDate = new Date(body.expectedCloseDate);
-      if (Number.isNaN(expectedCloseDate.getTime())) {
-        return res.status(400).json({ error: 'expectedCloseDate must be a valid date' });
-      }
-    }
-    for (const field of ['notes', 'source', 'contactPhone', 'contactEmail']) {
-      if (body[field] !== undefined && typeof body[field] !== 'string') {
-        return res.status(400).json({ error: field + ' must be a string' });
-      }
-      if (typeof body[field] === 'string' && body[field].length > (field === 'notes' ? 5000 : 200)) {
-        return res.status(400).json({ error: field + ' is too long' });
-      }
-    }
+    const { title, customerName, stage, dealValue, expectedCloseDate, notes, source, contactPhone, contactEmail } = req.body;
+    const winProbability = req.body.winProbability === undefined ? PROBABILITY_BY_STAGE[stage] : req.body.winProbability;
 
     // Explicitly map accepted fields so clients cannot set internal or tenant metadata.
     const lead = await Lead.create({
@@ -126,11 +92,11 @@ router.post('/', authorize('contact:create'), idempotency, async (req, res) => {
       dealValue,
       stage,
       winProbability,
-      expectedCloseDate,
-      notes: body.notes || '',
-      source: body.source || 'Direct',
-      contactPhone: body.contactPhone || '',
-      contactEmail: body.contactEmail || ''
+      expectedCloseDate: expectedCloseDate || null,
+      notes,
+      source,
+      contactPhone,
+      contactEmail
     });
 
     if (req.io) req.io.emit('lead_updated', { type: 'created', lead });
@@ -141,18 +107,12 @@ router.post('/', authorize('contact:create'), idempotency, async (req, res) => {
 });
 
 // PATCH /api/leads/:id/stage — Move lead to new stage
-router.patch('/:id/stage', authorize('contact:edit'), idempotency, async (req, res) => {
+router.patch('/:id/stage', authorize('contact:edit'), validate(schemas.leadStageSchema), idempotency, async (req, res) => {
   try {
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
       return res.status(400).json({ error: 'Invalid lead identifier' });
     }
-    const { stage, lostReason } = req.body || {};
-    if (typeof stage !== 'string' || !LEAD_STAGES.includes(stage)) {
-      return res.status(400).json({ error: 'Invalid lead stage' });
-    }
-    if (lostReason !== undefined && (typeof lostReason !== 'string' || lostReason.length > 1000)) {
-      return res.status(400).json({ error: 'lostReason must be a string of at most 1000 characters' });
-    }
+    const { stage, lostReason } = req.body;
     const lead = await Lead.findById(req.params.id);
     if (!lead) return res.status(404).json({ error: 'Lead opportunity not found' });
 

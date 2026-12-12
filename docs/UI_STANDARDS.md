@@ -71,9 +71,13 @@ Never invent a fifth style, and never show several toasts for one action.
   dialogs (`grn` four, `incoming-qc` three), the purchase-requisition dialogs, the compliance dialogs (category
   panel, machine registration, calibration certificate, deviation CAPA) and both invoice screens (sale: detail,
   challan notice, edit; purchase: detail, edit).
-- Twelve screens are over 1200 lines; `screen-too-long` records them so the number cannot grow. Split one screen
-  per change, starting with the largest (`inventories`, `medicalreps`, `manufacturing`), rather than editing the
-  monolith in place.
+- Every padding, margin and gap value comes from `Spacing`. The scale is 2px-stepped below `md` because dense
+  tables need 6, 10 and 12 far more often than the coarse layout rhythm does, and 60/80 for page breathing room.
+  `off-scale-spacing` counts literals that fall between the steps; it is at zero and must stay there. Print CSS
+  lengths (`gap: 12px` inside a template) are not spacing and are not counted.
+- No screen may grow past 1000 lines; `screen-too-long` records the screens already over it so the number cannot
+  grow. Split one screen per change, starting with the largest (`medicalreps`, `inventories`, `doctors`), rather
+  than editing the monolith in place.
 
 Converting a dialog is mechanical: keep the body, move the title to `title`, the header subtitle to `subtitle`,
 the footer buttons to `footer`, and delete the local `modalOverlay`/`modalContent`/`modalHeader` markup
@@ -88,6 +92,15 @@ behind it.
 - Light mode uses a neutral, low-contrast slate canvas with white content surfaces; dark mode uses layered charcoal/slate surfaces. Brand colour is reserved for primary actions, active navigation and selected states.
 - Use semantic tokens for success, warning, danger and information; do not use status colours as decorative card borders.
 - Prefer restrained one-pixel separators and consistent shared radii over heavy shadows, nested borders or decorative card chrome.
+- One surface is one border. Do not stack a shadow and a border, do not nest a card in a card, and do not add an
+  accent bar to a row that already carries a tint — pick the signal, not both. Alpha borders (`colors.border + '30'`)
+  count as a second border colour and are not allowed.
+- Repeated actions share one button base plus tone variants (`rmActionBtn` + `rmActionPrimary|Success|Danger|Disabled`)
+  rather than four near-identical literals; the tint says what the action does, the shape says it is the same control.
+- An empty result is `EmptyState`, never a bare line of text: one icon, one sentence, one optional action.
 - Keep spacing compact but preserve readable line height, 44-point interactive targets, keyboard focus and accessible labels.
+- Dialogs own the keyboard: `AppModal` focuses the first control, wraps Tab and Shift+Tab inside the panel, closes on
+  Escape and returns focus to the trigger. `FormField` links the label, description and error to the input and
+  announces the error politely.
 - Dashboard and list workspaces should expose the most actionable information first. Do not remove metrics, data, actions or workflow controls solely to make a page look sparse.
 - Shared visual changes must be checked in both light and dark themes and at desktop, tablet and mobile widths.

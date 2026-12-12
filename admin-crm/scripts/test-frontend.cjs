@@ -36,11 +36,15 @@ try {
     'utils/dashboardFinancialSummary.ts',
     'utils/avatar.ts',
     'utils/api.ts',
+    'utils/invoiceMath.ts',
+    'utils/invoiceLineModel.ts',
     'utils/socket.ts',
     'utils/format.ts',
     'utils/lookup.ts',
     'utils/approvalDecision.ts',
     'utils/globalSearch.ts',
+    'utils/workspaceProfile.ts',
+    'utils/offlineQueue.ts',
     'constants/manufacturingTabs.ts',
     'constants/routes.ts',
     'components/ErrorBoundary.tsx'
@@ -70,6 +74,7 @@ try {
       'tests/dashboardDrilldowns.test.cjs',
       'tests/routes.test.cjs',
       'tests/workspaceAccessibility.test.cjs',
+      'tests/workspaceRouteLazyLoad.test.cjs',
       'tests/themeContrast.test.cjs',
       'tests/avatar.test.cjs',
       'tests/storageSecurity.test.cjs',
@@ -85,7 +90,19 @@ try {
       'tests/apiErrors.test.cjs',
       'tests/apiBaseUrl.test.cjs',
       'tests/socketUrl.test.cjs',
-      'tests/lookup.test.cjs'
+      'tests/lookup.test.cjs',
+      'tests/workspaceProfile.test.cjs',
+      'tests/offlineQueue.test.cjs',
+      'tests/apiRegistry.test.cjs',
+      'tests/invoiceMath.test.cjs',
+      'tests/invoiceLineModel.test.cjs',
+      'tests/apiTypingRatchet.test.cjs',
+      'tests/workspaceWritePaths.test.cjs',
+      'tests/accountsCockpit.test.cjs',
+      'tests/lintGate.test.cjs',
+      'tests/relativeImportResolution.test.cjs',
+      'tests/permissionKeys.test.cjs',
+      'tests/anyRatchet.test.cjs'
     ]);
   }
 } finally {

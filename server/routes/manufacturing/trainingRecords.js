@@ -3,12 +3,12 @@ const mongoose = require('mongoose');
 const TrainingRecord = require('../../models/TrainingRecord');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
+const { validate } = require('../../middleware/validate');
+const schemas = require('../../validation/schemas');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const router = express.Router();
 
 const MAX_TOPIC = 160;
-const MAX_CERTIFICATE_REF = 500;
-const MAX_NOTES = 2000;
 const MAX_PAGE_SIZE = 100;
 
 router.get('/', authorize('manufacturing:view'), async (req, res) => {
@@ -47,14 +47,10 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
   } catch (err) { sendInternalError(err, req, res); }
 });
 
-router.post('/', authorize('manufacturing:edit'), idempotency, async (req, res) => {
+router.post('/', authorize('manufacturing:edit'), validate(schemas.trainingRecordSchema), idempotency, async (req, res) => {
   try {
     const { userId, topic, trainedOn, validUntil, certificateRef } = req.body;
-    if (!userId || !topic || !trainedOn || !validUntil || !certificateRef) return res.status(400).json({ error: 'Operator, training topic, training date, validity date and certificate evidence reference are required' });
     if (!req.user || !req.user.id || !req.user.name) return res.status(401).json({ error: 'Authenticated training recorder identity is required' });
-    if (!mongoose.isValidObjectId(userId)) return res.status(400).json({ error: 'Invalid operator ID' });
-    if (typeof topic !== 'string' || !topic.trim() || topic.trim().length > MAX_TOPIC) return res.status(400).json({ error: 'Training topic must be 1–160 characters' });
-    if (typeof certificateRef !== 'string' || !certificateRef.trim() || certificateRef.trim().length > MAX_CERTIFICATE_REF) return res.status(400).json({ error: 'Certificate evidence reference must be 1–500 characters' });
     const start = new Date(trainedOn), end = new Date(validUntil), now = new Date();
     if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || start > now || end <= start) return res.status(400).json({ error: 'Training dates must be valid; training cannot be future-dated and validity must end after training' });
     const record = await TrainingRecord.create({
@@ -66,7 +62,7 @@ router.post('/', authorize('manufacturing:edit'), idempotency, async (req, res) 
   } catch (err) { res.status(400).json({ error: err.message }); }
 });
 
-router.patch('/:id/verify', authorize('manufacturing:edit'), idempotency, async (req, res) => {
+router.patch('/:id/verify', authorize('manufacturing:edit'), validate(schemas.trainingVerificationSchema), idempotency, async (req, res) => {
   try {
     if (!req.user || !req.user.id || !req.user.name) return res.status(401).json({ error: 'Authenticated training reviewer identity is required' });
     if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid training record ID' });
@@ -80,10 +76,6 @@ router.patch('/:id/verify', authorize('manufacturing:edit'), idempotency, async 
       return res.status(400).json({ error: 'Training evidence is incomplete, expired or invalid' });
     }
     const status = req.body.status || 'verified';
-    if (!['verified', 'rejected'].includes(status)) return res.status(400).json({ error: 'Reviewer disposition must be verified or rejected' });
-    if (req.body.notes !== undefined && (typeof req.body.notes !== 'string' || req.body.notes.length > MAX_NOTES)) {
-      return res.status(400).json({ error: 'Verification notes must be 2000 characters or fewer' });
-    }
     record.status = status;
     record.verifiedBy = req.user.id;
     record.verifiedByName = req.user.name;

@@ -1,5 +1,4 @@
 import { EmptyState } from './WorkspacePrimitives';
-import { Skeleton } from './Skeleton';
 import { PressableOpacity as TouchableOpacity } from './PressableOpacity';
 import { AppText as Text } from './AppText';
 import React, { useCallback, memo } from 'react';
@@ -7,7 +6,6 @@ import { View, StyleSheet, FlatList, ScrollView, RefreshControl, ViewStyle, Text
 import { useTheme } from '../utils/themeContext';
 import { Radius, Spacing, Typography } from '../constants/theme';
 import { TableSkeleton } from './TableSkeleton';
-import { Ionicons } from '@expo/vector-icons';
 import { useInfiniteScrollTrigger } from '../utils/useInfiniteScrollTrigger';
 
 export interface Column<T> {
@@ -18,6 +16,8 @@ export interface Column<T> {
   align?: 'left' | 'center' | 'right';
   render?: (item: T) => React.ReactNode;
   hideOnMobile?: boolean;
+  /** Hidden below 1100px so a tablet keeps the columns that carry the decision. */
+  priority?: 'primary' | 'secondary';
 }
 
 interface DataTableProps<T> {
@@ -77,11 +77,13 @@ function DataTableInner<T>({
   const { width } = useWindowDimensions();
   const handleLoadMore = useInfiniteScrollTrigger(onLoadMore, isLoadingMore || isLoading, hasMore);
   const isMobile = width < 768;
-  
+  const isTablet = width < 1100;
+
   const visibleColumns = React.useMemo(() => {
-    if (!isMobile) return columns;
-    return columns.filter(col => !col.hideOnMobile);
-  }, [columns, isMobile]);
+    if (isMobile) return columns.filter(col => !col.hideOnMobile);
+    if (isTablet) return columns.filter(col => col.priority !== 'secondary');
+    return columns;
+  }, [columns, isMobile, isTablet]);
 
   const useCardLayout = isMobile && (!!renderMobileCard || (visibleColumns && visibleColumns.length > 0));
 

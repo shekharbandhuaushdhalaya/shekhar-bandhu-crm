@@ -18,6 +18,58 @@ const { createSplitPayments } = require('../../services/paymentPostingService');
 const { createSalesReturn, postSalesReturn, reverseSalesReturn } = require('../../services/salesReturnService');
 const idempotency = require('../../middleware/requiredIdempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
+
+// Shape-only schemas: the sales services own the business rules and their codes
+// (TENDERS_REQUIRED, RETURN_ITEMS_REQUIRED, ORDER_CREATE_FAILED, ...).
+const numeric = z.union([z.number(), z.string()]);
+const flexSchemas = {
+  orderCreate: z.object({
+    orderChannel: z.string().optional(),
+    customerId: z.string().optional(),
+    items: z.array(z.unknown()).optional(),
+  }).passthrough(),
+  fulfill: z.object({
+    warehouseId: z.string().optional(),
+    items: z.array(z.unknown()).optional(),
+  }).passthrough().default({}),
+  splitPayment: z.object({
+    tenders: z.array(z.object({ amount: numeric.optional(), method: z.string().optional() }).passthrough()).optional(),
+  }).passthrough(),
+  salesReturn: z.object({
+    challanId: z.string().optional(),
+    resolution: z.string().optional(),
+    items: z.array(z.unknown()).optional(),
+  }).passthrough(),
+  returnReverse: z.object({ reason: z.string().optional() }).passthrough().default({}),
+  scheme: z.object({
+    name: z.string().optional(),
+    code: z.string().optional(),
+    productId: z.string().optional(),
+    customerIds: z.array(z.string()).optional(),
+    customerTypes: z.array(z.string()).optional(),
+  }).passthrough().default({}),
+  commissionRule: z.object({
+    personId: z.string().optional(),
+    basis: z.string().optional(),
+    percent: numeric.optional(),
+    slabs: z.array(z.unknown()).optional(),
+    active: z.boolean().optional(),
+    validFrom: z.union([z.string(), z.number()]).optional(),
+    validUntil: z.union([z.string(), z.number()]).nullable().optional(),
+  }).passthrough(),
+  policy: z.object({
+    autoApproveBelow: numeric.optional(),
+    maxAutoDiscountPercent: numeric.optional(),
+    blockCreditLimit: z.boolean().optional(),
+    allowBackorder: z.boolean().optional(),
+  }).passthrough().default({}),
+  quickSale: z.object({
+    warehouseId: z.string().optional(),
+    items: z.array(z.unknown()).optional(),
+  }).passthrough(),
+};
 
 const router = express.Router();
 const nonExpiredFilter = () => ({ $or: [{ expiryDate: null }, { expiryDate: { $exists: false } }, { expiryDate: { $gt: new Date() } }] });
@@ -42,7 +94,7 @@ router.get('/dashboard', authorize('report:view'), async (req, res) => {
   } catch (error) { sendInternalError(error, req, res); }
 });
 
-router.post('/orders', authorize('order:create'), idempotency, async (req, res) => {
+router.post('/orders', authorize('order:create'), idempotency, validate(flexSchemas.orderCreate), async (req, res) => {
   try {
     const result = await createSalesOrder({
       ...req.body,
@@ -54,7 +106,7 @@ router.post('/orders', authorize('order:create'), idempotency, async (req, res) 
   } catch (error) { res.status(error.status || 400).json({ error: error.message, code: error.code || 'ORDER_CREATE_FAILED' }); }
 });
 
-router.post('/orders/:id/fulfill', authorize('order:fulfill'), idempotency, async (req, res) => {
+router.post('/orders/:id/fulfill', authorize('order:fulfill'), idempotency, validate(flexSchemas.fulfill), async (req, res) => {
   try {
     const order = await Order.findById(req.params.id);
     if (!order) return res.status(404).json({ error: 'Order not found', code: 'ORDER_NOT_FOUND' });
@@ -80,7 +132,7 @@ router.post('/orders/:id/reconcile-fulfillment', authorize('order:fulfill'), ide
   } catch (error) { res.status(400).json({ error: error.message }); }
 });
 
-router.post('/invoices/:id/split-payment', authorize('payment:create'), idempotency, async (req, res) => {
+router.post('/invoices/:id/split-payment', authorize('payment:create'), idempotency, validate(flexSchemas.splitPayment), async (req, res) => {
   try {
     const invoice = await Invoice.findOne({ _id: req.params.id, type: 'sale', isFinalized: true });
     if (!invoice || !invoice.customerId) return res.status(404).json({ error: 'Finalized customer-linked Sale Invoice not found', code: 'INVOICE_NOT_FOUND' });
@@ -95,7 +147,7 @@ router.post('/invoices/:id/split-payment', authorize('payment:create'), idempote
   } catch (error) { res.status(400).json({ error: error.message, code: error.code || 'SPLIT_PAYMENT_FAILED' }); }
 });
 
-router.post('/returns', authorize('salesreturn:create'), idempotency, async (req, res) => {
+router.post('/returns', authorize('salesreturn:create'), idempotency, validate(flexSchemas.salesReturn), async (req, res) => {
   try { res.status(201).json(await createSalesReturn(req.body)); }
   catch (error) { res.status(error.code?.includes('NOT_FOUND') ? 404 : 400).json({ error: error.message, code: error.code || 'RETURN_CREATE_FAILED' }); }
 });
@@ -106,7 +158,7 @@ router.post('/returns/:id/post', authorize('salesreturn:post'), idempotency, asy
     res.json(result);
   } catch (error) { res.status(400).json({ error: error.message, code: error.code || 'RETURN_POST_FAILED' }); }
 });
-router.post('/returns/:id/reverse', authorize('salesreturn:reverse'), idempotency, async (req, res) => {
+router.post('/returns/:id/reverse', authorize('salesreturn:reverse'), idempotency, validate(flexSchemas.returnReverse), async (req, res) => {
   try {
     const result = await reverseSalesReturn(req.params.id, { id: req.user?.id, name: req.user?.name || 'System' }, req.body.reason || '');
     if (req.io) req.io.emit('inventory_updated', { type: 'sales_return_reversed', returnId: req.params.id });
@@ -129,7 +181,7 @@ router.get('/returns', authorize('salesreturn:view'), async (req, res) => {
 });
 
 router.get('/schemes', authorize('pricing:view'), async (req, res) => res.json(await SalesScheme.find({}).sort({ createdAt: -1 }).lean()));
-router.post('/schemes', authorize('pricing:edit'), idempotency, async (req, res) => {
+router.post('/schemes', authorize('pricing:edit'), idempotency, validate(flexSchemas.scheme), async (req, res) => {
   try {
     const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {};
     const isText = (value, max) => typeof value === 'string' && value.trim().length > 0 && value.length <= max;
@@ -192,7 +244,7 @@ router.post('/schemes', authorize('pricing:edit'), idempotency, async (req, res)
     res.status(400).json({ error: error.message });
   }
 });
-router.put('/schemes/:id', authorize('pricing:edit'), idempotency, async (req, res) => {
+router.put('/schemes/:id', authorize('pricing:edit'), idempotency, validate(flexSchemas.scheme), async (req, res) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id) || typeof req.params.id !== 'string') {
       return res.status(400).json({ error: 'A valid scheme id is required' });
@@ -281,7 +333,7 @@ router.put('/schemes/:id', authorize('pricing:edit'), idempotency, async (req, r
 });
 
 router.get('/commission-rules', authorize('report:view'), async (req, res) => res.json(await CommissionRule.find({}).sort({ createdAt: -1 }).lean()));
-router.post('/commission-rules', authorize('settings:edit'), idempotency, async (req, res) => { try { res.status(201).json(await CommissionRule.create(req.body)); } catch (error) { res.status(400).json({ error: error.message }); } });
+router.post('/commission-rules', authorize('settings:edit'), idempotency, validate(flexSchemas.commissionRule), async (req, res) => { try { res.status(201).json(await CommissionRule.create(req.body)); } catch (error) { res.status(400).json({ error: error.message }); } });
 router.get('/commissions', authorize('report:view'), async (req, res) => {
   try {
     const from = req.query.from ? new Date(req.query.from) : new Date(new Date().getFullYear(), new Date().getMonth(), 1);
@@ -303,7 +355,7 @@ router.get('/commissions', authorize('report:view'), async (req, res) => {
 });
 
 router.get('/policy', authorize('pricing:view'), async (req, res) => { try { res.json(await getSalesPolicy()); } catch (error) { sendInternalError(error, req, res); } });
-router.put('/policy', authorize('pricing:edit'), idempotency, async (req, res) => {
+router.put('/policy', authorize('pricing:edit'), idempotency, validate(flexSchemas.policy), async (req, res) => {
   try {
     const current = await SystemSettings.findOne({ key: 'company_config' });
     const policy = { autoApproveBelow: Number(req.body.autoApproveBelow ?? 50000), maxAutoDiscountPercent: Number(req.body.maxAutoDiscountPercent ?? 10), blockCreditLimit: req.body.blockCreditLimit !== false, allowBackorder: req.body.allowBackorder !== false };
@@ -328,7 +380,7 @@ router.get('/availability/:productId', authorize('inventory:view'), async (req, 
   } catch (error) { sendInternalError(error, req, res); }
 });
 
-router.post('/quick-sale', authorize('order:create'), idempotency, async (req, res) => {
+router.post('/quick-sale', authorize('order:create'), idempotency, validate(flexSchemas.quickSale), async (req, res) => {
   try {
     const { order, credit, policy } = await createSalesOrder({ ...req.body, orderChannel: 'crm' });
     if (order.approvalRequired) {

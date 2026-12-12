@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { api } from './api';
 import { useAuth } from './auth';
+import type { Permission } from './permissionKeys';
 
 export function usePermission() {
   const { user } = useAuth();
@@ -22,19 +23,19 @@ export function usePermission() {
     });
   }, [user]);
 
-  const can = useCallback((perm: string) => {
+  const can = useCallback((perm: Permission) => {
     if (!permissions) return false;
     if (permissions.includes('*')) return true;
     return permissions.includes(perm);
   }, [permissions]);
 
-  const hasAny = useCallback((...perms: string[]) => {
+  const hasAny = useCallback((...perms: Permission[]) => {
     if (!permissions) return false;
     if (permissions.includes('*')) return true;
     return perms.some(p => permissions.includes(p));
   }, [permissions]);
 
-  const hasAll = useCallback((...perms: string[]) => {
+  const hasAll = useCallback((...perms: Permission[]) => {
     if (!permissions) return false;
     if (permissions.includes('*')) return true;
     return perms.every(p => permissions.includes(p));

@@ -3,8 +3,8 @@ const path = require('node:path');
 
 describe('job-work batch lifecycle safeguards', () => {
   const route = fs.readFileSync(path.join(__dirname, '../routes/manufacturing/batchProductions.js'), 'utf8');
-  const dispatch = route.slice(route.indexOf("router.post('/:id/job-work/dispatch'"), route.indexOf("// POST /api/batch-productions/:id/job-work/receive"));
-  const receive = route.slice(route.indexOf("router.post('/:id/job-work/receive'"), route.indexOf("// ─── Controlled two-person electronic signature"));
+  const dispatch = route.slice(route.indexOf("router.post('/:id/job-work/dispatch'"), route.indexOf('// POST /api/batch-productions/:id/job-work/receive'));
+  const receive = route.slice(route.indexOf("router.post('/:id/job-work/receive'"), route.indexOf('// ─── Controlled two-person electronic signature'));
 
   test('dispatch validates vendor, quantities and state before conditional transition', () => {
     expect(dispatch).toContain("code: 'INVALID_BATCH_ID'");

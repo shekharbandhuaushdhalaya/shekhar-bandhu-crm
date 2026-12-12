@@ -1,8 +1,7 @@
-import { formatNumber } from '../../utils/format';
 import { useEffect, useState } from 'react';
 import { View, ScrollView, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import Svg, { Circle, Text as SvgText, Line, Rect, G } from 'react-native-svg';
+import Svg, { Text as SvgText, Line, Rect, G } from 'react-native-svg';
 import { AppText as Text } from '../AppText';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { Spacing, Radius, Shadows, Typography, LightColors } from '../../constants/theme';
@@ -232,103 +231,3 @@ export function MonthlySalesWidget({ width, sales }: { width: number; sales: Inv
     </View>
   );
 }
-
-
-
-export function RadialOverviewChart({ width, recInvoice, recCash, payInvoice, payCash }: { width: number; recInvoice: number; recCash: number; payInvoice: number; payCash: number }) {
-  const { colors } = useTheme();
-  const styles = useStyles(createDashboardFinancialStyles);
-
-  const size = 180;
-  const radius = 60;
-  const strokeWidth = 14;
-  const circ = 2 * Math.PI * radius;
-
-  const totalInvoice = recInvoice + payInvoice;
-  const totalCash = recCash + payCash;
-  const grandTotal = totalInvoice + totalCash || 1;
-
-  const invRatio = totalInvoice / grandTotal;
-  const cashRatio = totalCash / grandTotal;
-
-  const invOffset = circ * (1 - invRatio);
-  const cashOffset = circ * (1 - cashRatio);
-
-  return (
-    <View style={styles.chartCard}>
-      <Text style={styles.chartTitle}>Outstanding Ledger Division (Invoice vs Cash)</Text>
-      <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.lg, justifyContent: 'center' }}>
-        <Svg width={size} height={size} style={{ alignSelf: 'center' }}>
-          <G rotation="-90" origin={`${size / 2}, ${size / 2}`}>
-            {/* Background ring */}
-            <Circle
-              cx={size / 2}
-              cy={size / 2}
-              r={radius}
-              stroke={colors.border}
-              strokeWidth={strokeWidth}
-              fill="none"
-            />
-            {/* Invoice ring */}
-            <Circle
-              cx={size / 2}
-              cy={size / 2}
-              r={radius}
-              stroke={colors.primary}
-              strokeWidth={strokeWidth}
-              strokeDasharray={circ}
-              strokeDashoffset={invOffset}
-              strokeLinecap="round"
-              fill="none"
-            />
-            {/* Inner cash ring */}
-            <Circle
-              cx={size / 2}
-              cy={size / 2}
-              r={radius - strokeWidth - 4}
-              stroke={colors.border}
-              strokeWidth={strokeWidth}
-              fill="none"
-            />
-            <Circle
-              cx={size / 2}
-              cy={size / 2}
-              r={radius - strokeWidth - 4}
-              stroke={colors.warning}
-              strokeWidth={strokeWidth}
-              strokeDasharray={circ}
-              strokeDashoffset={cashOffset}
-              strokeLinecap="round"
-              fill="none"
-            />
-          </G>
-          {/* Inner labels */}
-          <SvgText x={size / 2} y={size / 2 - 4} fill={colors.text.primary} fontSize={11} fontWeight="800" textAnchor="middle">
-            {(invRatio * 100).toFixed(0)}% Invoice
-          </SvgText>
-          <SvgText x={size / 2} y={size / 2 + 12} fill={colors.text.secondary} fontSize={10} fontWeight="700" textAnchor="middle">
-            {(cashRatio * 100).toFixed(0)}% Cash
-          </SvgText>
-        </Svg>
-
-        <View style={{ gap: Spacing.sm }}>
-          <View style={styles.legendItem}>
-            <View style={[styles.legendDot, { backgroundColor: colors.primary }]} />
-            <View>
-              <Text style={styles.legendText}>Invoice Ledger</Text>
-              <Text style={styles.legendVal}>₹{formatNumber(totalInvoice)}</Text>
-            </View>
-          </View>
-          <View style={styles.legendItem}>
-            <View style={[styles.legendDot, { backgroundColor: colors.warning }]} />
-            <View>
-              <Text style={styles.legendText}>Cash Ledger</Text>
-              <Text style={styles.legendVal}>₹{formatNumber(totalCash)}</Text>
-            </View>
-          </View>
-        </View>
-      </View>
-    </View>
-  );
-}
-

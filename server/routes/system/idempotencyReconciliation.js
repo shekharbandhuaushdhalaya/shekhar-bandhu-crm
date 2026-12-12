@@ -1,6 +1,17 @@
 const express = require('express');
+const { validate } = require('../../middleware/validate');
+const { z } = require('zod');
 const mongoose = require('mongoose');
 const IdempotencyKey = require('../../models/IdempotencyKey');
+const { sendInternalError } = require('../../utils/sendInternalError');
+
+const reconciliationSchemas = {
+  resolve: z.object({
+    outcome: z.string().optional(),
+    reason: z.string().optional(),
+    reference: z.string().optional(),
+  }).passthrough().default({}),
+};
 
 const router = express.Router();
 
@@ -54,7 +65,7 @@ router.get('/needs-review', requireFirmAdmin, async (req, res) => {
     ]);
     res.json({ data: records.map(safeRecord), total, page, limit, totalPages: Math.ceil(total / limit) });
   } catch (error) {
-    res.status(500).json({ error: 'Unable to load uncertain request queue' });
+    sendInternalError(error, req, res, { message: 'Unable to load uncertain request queue' });
   }
 });
 
@@ -67,11 +78,11 @@ router.get('/:id', requireFirmAdmin, async (req, res) => {
     if (!record) return res.status(404).json({ error: 'Uncertain request record not found' });
     res.json(safeRecord(record));
   } catch (error) {
-    res.status(500).json({ error: 'Unable to load uncertain request record' });
+    sendInternalError(error, req, res, { message: 'Unable to load uncertain request record' });
   }
 });
 
-router.post('/:id/resolve', requireFirmAdmin, async (req, res) => {
+router.post('/:id/resolve', requireFirmAdmin, validate(reconciliationSchemas.resolve), async (req, res) => {
   try {
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).json({ error: 'Invalid idempotency record identifier' });
     const { outcome, reason, reference } = req.body || {};
@@ -105,7 +116,7 @@ router.post('/:id/resolve', requireFirmAdmin, async (req, res) => {
     if (!record) return res.status(409).json({ error: 'This request is no longer awaiting review; refresh the queue before acting', code: 'IDEMPOTENCY_REVIEW_ALREADY_RESOLVED' });
     res.json({ message: 'Uncertain request reconciled. The original idempotency key remains permanently non-replayable.', record: safeRecord(record) });
   } catch (error) {
-    res.status(500).json({ error: 'Unable to resolve uncertain request' });
+    sendInternalError(error, req, res, { message: 'Unable to resolve uncertain request' });
   }
 });
 

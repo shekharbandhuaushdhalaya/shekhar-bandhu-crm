@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 const tenantPlugin = require('../utils/tenantPlugin');
 
 const stockTransferSchema = new mongoose.Schema({
-  transferNo:        { type: String, unique: true },
+  transferNo: { type: String },
   fromWarehouseId:   { type: mongoose.Schema.Types.ObjectId, ref: 'Warehouse', required: true },
   fromWarehouseName: { type: String, default: '' },
   toWarehouseId:     { type: mongoose.Schema.Types.ObjectId, ref: 'Warehouse', required: true },
@@ -29,5 +29,6 @@ const stockTransferSchema = new mongoose.Schema({
 stockTransferSchema.index({ createdAt: -1 });
 stockTransferSchema.index({ firmId: 1, challanId: 1 }, { sparse: true });
 
+stockTransferSchema.index({ transferNo: 1 }, { unique: true });
 stockTransferSchema.plugin(tenantPlugin);
 module.exports = mongoose.model('StockTransfer', stockTransferSchema);

@@ -130,10 +130,10 @@ describe('public batch verification privacy and status', () => {
     expect(res.body).toMatchObject({ verificationStatus: 'REVOKED', verified: false });
   });
 
-  test('a recall hold on the batch is RECALLED even when no Recall document matches the batch number', async () => {
+  test('a recall hold without a Recall document reports HELD, not RECALLED', async () => {
     mockBatch({ recallHold: { active: true } });
     const res = await scan();
-    expect(res.body).toMatchObject({ verificationStatus: 'RECALLED', verified: false });
+    expect(res.body).toMatchObject({ verificationStatus: 'HELD', verified: false });
   });
 
   test('revocation takes precedence over recall and expiry takes precedence over release', async () => {
@@ -169,5 +169,44 @@ describe('public batch verification privacy and status', () => {
     const res = await request(app).get('/api/public/batch-verification/' + 'z'.repeat(64));
     expect(res.status).toBe(404);
     expect(BatchProduction.findOne).not.toHaveBeenCalled();
+  });
+
+  test('a held batch reports HELD without leaking the internal hold reason', async () => {
+    BatchProduction.findOne.mockReturnValue({ select: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue({
+      _id: '65a000000000000000000006', batchNo: 'AY-2026-004', productId: '65a000000000000000000001',
+      status: 'completed', qcStatus: 'approved', qcApprovedByUser: 'qa',
+      qcApprovedAt: new Date('2026-12-01T10:00:00Z'), releasedBy: 'release',
+      releasedAt: new Date('2026-12-01T11:00:00Z'), expiryDate: new Date('2027-12-01'),
+      recallHold: { active: true, reason: 'internal stability failure' },
+      batchVerification: { revokedAt: null }
+    }) });
+    Product.findById.mockReturnValue({ select: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue({ name: 'Medicine' }) }) });
+    SystemSettings.findOne.mockReturnValue({ select: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue({}) }) });
+    Recall.findOne.mockReturnValue({ select: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue(null) }) });
+    BatchProduction.updateOne.mockResolvedValue({ modifiedCount: 1 });
+
+    const res = await request(app).get('/api/public/batch-verification/' + 'd'.repeat(64));
+    expect(res.status).toBe(200);
+    expect(res.body.verificationStatus).toBe('HELD');
+    expect(res.body.verified).toBe(false);
+    expect(JSON.stringify(res.body)).not.toContain('internal stability failure');
+  });
+
+  test('a QC-rejected batch reports REJECTED', async () => {
+    BatchProduction.findOne.mockReturnValue({ select: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue({
+      _id: '65a000000000000000000007', batchNo: 'AY-2026-005', productId: '65a000000000000000000001',
+      status: 'completed', qcStatus: 'rejected', qcApprovedByUser: null,
+      qcApprovedAt: null, releasedBy: null, releasedAt: null, expiryDate: new Date('2027-12-01'),
+      batchVerification: { revokedAt: null }
+    }) });
+    Product.findById.mockReturnValue({ select: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue({ name: 'Medicine' }) }) });
+    SystemSettings.findOne.mockReturnValue({ select: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue({}) }) });
+    Recall.findOne.mockReturnValue({ select: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue(null) }) });
+    BatchProduction.updateOne.mockResolvedValue({ modifiedCount: 1 });
+
+    const res = await request(app).get('/api/public/batch-verification/' + 'e'.repeat(64));
+    expect(res.status).toBe(200);
+    expect(res.body.verificationStatus).toBe('REJECTED');
+    expect(res.body.verified).toBe(false);
   });
 });

@@ -6,9 +6,15 @@ const Firm = require('../models/Firm');
 const BatchProduction = require('../models/BatchProduction');
 const { runWithTenant } = require('../utils/tenantContext');
 
-jest.mock('../middleware/authorize', () => ({
+jest.mock('../middleware/authorize', () => {
+  // Suites stub only the pieces they need; alias the OR-helper so the
+  // batch stage route registers without a dedicated stub.
+  const mod = ({
   authorize: () => (_req, _res, next) => next()
-}));
+});
+  mod.authorizeAny = mod.authorize;
+  return mod;
+});
 
 const router = require('../routes/manufacturing/batchProductions');
 
