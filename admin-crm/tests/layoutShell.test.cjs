@@ -99,8 +99,8 @@ test('heavy workspaces load on demand and show the shared route skeleton', () =>
     audit: 'AuditScreen',
   };
   for (const [route, screen] of Object.entries(routes)) {
-    const source = read('app/' + route + '.tsx');
-    assert.ok(source.includes("lazy(() => import('../screens/" + screen + "'))"), route + ' must use a dynamic screen import');
+    const source = read('app/' + route + '/index.tsx');
+    assert.ok(source.includes("lazy(() => import('../../screens/integrated/RouteScreen_" + route + "'))"), route + ' must use a dynamic screen import');
     assert.ok(source.includes('<Suspense fallback={<RouteLoadingSkeleton />}>'), route + ' must show the shared skeleton while loading');
   }
   const loading = read('components/RouteLoadingSkeleton.tsx');

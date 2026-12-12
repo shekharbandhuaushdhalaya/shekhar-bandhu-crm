@@ -75,6 +75,7 @@ try {
       'tests/dashboardDrilldowns.test.cjs',
       'tests/routes.test.cjs',
       'tests/workspaceAccessibility.test.cjs',
+      'tests/workspaceRouteLazyLoad.test.cjs',
       'tests/themeContrast.test.cjs',
       'tests/avatar.test.cjs',
       'tests/storageSecurity.test.cjs',

@@ -17,15 +17,15 @@
     "features/profile/CompanySettingsTab.tsx": 1,
     "features/profile/useProfileWorkspace.tsx": 1,
     "features/quotations/modals/AddQuotationModal.tsx": 1,
-    "screens/CampaignsScreen.tsx": 1,
-    "screens/ComplianceScreen.tsx": 1,
-    "screens/GstReturnsScreen.tsx": 1,
-    "screens/InventoriesScreen.tsx": 1,
-    "screens/ManufacturingScreen.tsx": 1,
-    "screens/OrdersScreen.tsx": 1,
-    "screens/RbacScreen.tsx": 1,
-    "screens/SalesCrmScreen.tsx": 1,
-    "screens/SalesWorkspaceScreen.tsx": 1
+    "screens/integrated/RouteScreen_campaigns.tsx": 1,
+    "screens/integrated/RouteScreen_compliance.tsx": 1,
+    "screens/integrated/RouteScreen_gst-returns.tsx": 1,
+    "screens/integrated/RouteScreen_inventories.tsx": 1,
+    "screens/integrated/RouteScreen_manufacturing.tsx": 1,
+    "screens/integrated/RouteScreen_orders.tsx": 1,
+    "screens/integrated/RouteScreen_rbac.tsx": 1,
+    "screens/integrated/RouteScreen_sales-workspace.tsx": 1,
+    "screens/integrated/RouteScreen_salescrm.tsx": 1
   },
   "unlabelled-icon-control": {},
   "stray-console-log": {},
@@ -66,12 +66,12 @@
     "features/quotations/modals/AddQuotationModal.tsx": 2,
     "features/reports/RawMaterialsReportTab.tsx": 1,
     "features/reports/useReportsWorkspace.tsx": 1,
-    "screens/CampaignsScreen.tsx": 4,
-    "screens/InventoryDispatchScreen.tsx": 2,
-    "screens/PaymentsScreen.tsx": 3,
-    "screens/RbacScreen.tsx": 3,
-    "screens/ReportsScreen.tsx": 4,
-    "screens/SalesCrmScreen.tsx": 2
+    "screens/integrated/RouteScreen_campaigns.tsx": 4,
+    "screens/integrated/RouteScreen_inventorydispatch.tsx": 2,
+    "screens/integrated/RouteScreen_payments.tsx": 3,
+    "screens/integrated/RouteScreen_rbac.tsx": 3,
+    "screens/integrated/RouteScreen_reports.tsx": 4,
+    "screens/integrated/RouteScreen_salescrm.tsx": 2
   },
   "hard-coded-colour": {}
 }

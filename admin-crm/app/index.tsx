@@ -523,7 +523,8 @@ export default function DashboardScreen() {
               <DashboardMarketingAnalyticsTab campaigns={campaigns} error={deferredErrors.marketing} onRetry={() => retryDeferredLoad('marketing')} />
             )}
           </Suspense>
-        )}</WorkspaceTransition></ScrollView>
+        )}
+      </WorkspaceTransition></ScrollView>
     </View>
   );
 }

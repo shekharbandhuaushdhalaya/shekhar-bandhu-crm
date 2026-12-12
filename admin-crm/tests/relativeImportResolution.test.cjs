@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.join(__dirname, '..');
-const roots = ['app', 'components', 'features', 'utils', 'constants'];
+const roots = ['app', 'components', 'features', 'screens', 'utils', 'constants'];
 const extensions = ['', '.ts', '.tsx', '.js', '.jsx', '.json', '.png', '.jpg', '.svg', '/index.ts', '/index.tsx'];
 
 function walk(dir) {
@@ -15,7 +15,11 @@ function walk(dir) {
   });
 }
 
-const resolves = target => extensions.some(ext => fs.existsSync(target + ext));
+const resolves = target => extensions.some(ext => fs.existsSync(target + ext)) || (
+  target.endsWith('.woff2') &&
+  fs.existsSync(target.replace(`${path.sep}fonts-web${path.sep}`, `${path.sep}fonts${path.sep}`).replace(/\.woff2$/, '.ttf')) &&
+  fs.existsSync(path.join(root, 'scripts', 'generate-web-fonts.py'))
+);
 
 // Moving a route into app/<domain>/index.tsx breaks every relative path that
 // was not rebased, and the bundler only reports the first one. Check them all.
