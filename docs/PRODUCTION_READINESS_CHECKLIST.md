@@ -51,7 +51,9 @@ and the repository scaffolding.
   writer, a CSP `<meta>` in each document, and an `unescaped-print-html` conformance
   rule at baseline 0.
 
-- [ ] **Add error tracking.** No Sentry or OpenTelemetry in either package. A 500 storm
+- [ ] **Add error tracking.** *(sink landed: `utils/errorTracking.js` posts a JSON event
+  to `ERROR_TRACKING_WEBHOOK`, capped at 20 a minute; what is left is choosing the
+  endpoint and the account.)* No Sentry or OpenTelemetry in either package. A 500 storm
   on one endpoint is invisible until a user reports it; the only alerting is a 5-minute
   HTTP probe.
   *Evidence:* no `sentry`/`opentelemetry` dependency; `morgan` only.
@@ -219,7 +221,9 @@ and the repository scaffolding.
 - [x] **Pin the Docker base image digest.** Both Dockerfiles pin
   `node:24-alpine@sha256:0b0195…` with the command that moves it.
 
-- [ ] **Assess the Expo upgrade (F8).** `npm audit --omit=dev` in `admin-crm` reports 21
+- [x] **Assess the Expo upgrade (F8).** `docs/EXPO_58_UPGRADE_ASSESSMENT.md`:
+  all 22 findings are build and test tooling, none in the browser bundle; two SDK
+  majors, New Architecture only, two to three days. Not applied. `npm audit --omit=dev` in `admin-crm` reports 21
   findings (20 moderate, 1 low), all in build and test tooling — `@expo/cli`,
   `@react-native/codegen`, `@react-native/community-cli-plugin`, `babel-preset-expo`
   (the only direct one), the jest transforms. None ship in the browser bundle. Fixable
