@@ -12,6 +12,7 @@ import { useToast } from '../../../../utils/ToastContext';
 import { AppModal } from '../../../../components/AppModal';
 import { useConfirm } from '../../../../utils/ConfirmContext';
 import { createStyles } from '../purchaseStyles';
+import { DetailItem } from '../../../../components/DetailItem';
 
 export default function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit, rawMaterials = [] }: { invoice: Invoice | null; visible: boolean; onClose: () => void; onDeleted: () => void; onEdit: (invoice: Invoice) => void; rawMaterials?: RawMaterial[] }) {
   const { colors } = useTheme();
@@ -144,154 +145,54 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
       </View>
 
       <View style={styles.infoGrid}>
-        <View style={styles.infoItem}>
-          <View style={[styles.infoIcon, { backgroundColor: colors.successLight }]}>
-            <Ionicons name="pricetag" size={16} color={colors.success} />
-          </View>
-          <View>
-            <Text style={styles.infoLabel}>Billing Mode</Text>
-            <Text style={[styles.infoValue, { color: colors.success }]}>
-              INVOICE
-            </Text>
-          </View>
-        </View>
-        <View style={styles.infoItem}>
-          <View style={[styles.infoIcon, { backgroundColor: colors.warningLight }]}>
-            <Ionicons name="cash" size={16} color={colors.warning} />
-          </View>
-          <View>
-            <Text style={styles.infoLabel}>Outstanding Balance</Text>
-            <Text style={styles.infoValue}>{formatMoney(invoice.amount)}</Text>
-          </View>
-        </View>
+        <DetailItem icon="pricetag" tone="success" valueTone="success" label="Billing Mode">INVOICE</DetailItem>
+        <DetailItem icon="cash" tone="warning" label="Outstanding Balance">{formatMoney(invoice.amount)}</DetailItem>
 
         {((invoice.gstRate || 0) > 0 || invoice.mode === 'regular' || (invoice.mode as string) === 'pakka') && (
           <>
-            <View style={styles.infoItem}>
-              <View style={[styles.infoIcon, { backgroundColor: colors.primaryLight }]}>
-                <Ionicons name="calculator-outline" size={16} color={colors.primary} />
-              </View>
-              <View>
-                <Text style={styles.infoLabel}>GST Breakdown</Text>
-                <Text style={styles.infoValue}>
-                  Base: {formatMoney(invoice.baseAmount) || '0.00'} | Rate: {invoice.gstRate || 0}%
-                </Text>
-                {invoice.igst && invoice.igst > 0 ? (
-                  <Text style={styles.captionSecondary}>
-                    IGST: {formatMoney(invoice.igst)} (Inter-state)
-                  </Text>
-                ) : (
-                  <Text style={styles.captionSecondary}>
-                    CGST: {formatMoney((invoice.cgst || 0))} | SGST: {formatMoney((invoice.sgst || 0))} (Intra-state)
-                  </Text>
-                )}
-              </View>
-            </View>
-            <View style={styles.infoItem}>
-              <View style={[styles.infoIcon, { backgroundColor: colors.infoLight }]}>
-                <Ionicons name="map-outline" size={16} color={colors.info} />
-              </View>
-              <View>
-                <Text style={styles.infoLabel}>State of Supply & Party GSTIN</Text>
-                <Text style={styles.infoValue}>
-                  State: {invoice.stateOfSupply || 'Uttar Pradesh'} | GSTIN: {invoice.gstin || 'None'}
-                </Text>
-              </View>
-            </View>
+            <DetailItem
+              icon="calculator-outline"
+              tone="primary"
+              label="GST Breakdown"
+              caption={invoice.igst && invoice.igst > 0
+                ? `IGST: ${formatMoney(invoice.igst)} (Inter-state)`
+                : `CGST: ${formatMoney((invoice.cgst || 0))} | SGST: ${formatMoney((invoice.sgst || 0))} (Intra-state)`}
+            >
+              Base: {formatMoney(invoice.baseAmount) || '0.00'} | Rate: {invoice.gstRate || 0}%
+            </DetailItem>
+            <DetailItem icon="map-outline" tone="info" label="State of Supply & Party GSTIN">State: {invoice.stateOfSupply || 'Uttar Pradesh'} | GSTIN: {invoice.gstin || 'None'}</DetailItem>
           </>
         )}
 
         {invoice.warehouseName ? (
-          <View style={styles.infoItem}>
-            <View style={[styles.infoIcon, { backgroundColor: colors.infoLight }]}>
-              <Ionicons name="business" size={16} color={colors.info} />
-            </View>
-            <View>
-              <Text style={styles.infoLabel}>Destination Warehouse</Text>
-              <Text style={styles.infoValue}>{invoice.warehouseName}</Text>
-            </View>
-          </View>
+          <DetailItem icon="business" tone="info" label="Destination Warehouse">{invoice.warehouseName}</DetailItem>
         ) : null}
 
         {((invoice.freightAmount || 0) > 0 || (invoice.cartageAmount || 0) > 0) && (
-          <View style={styles.infoItem}>
-            <View style={[styles.infoIcon, { backgroundColor: colors.infoLight }]}>
-              <Ionicons name="car-outline" size={16} color={colors.info} />
-            </View>
-            <View>
-              <Text style={styles.infoLabel}>Bill Freight & Cartage</Text>
-              <Text style={styles.infoValue}>
-                {(invoice.freightAmount || 0) > 0 ? `Freight: ${formatMoney((invoice.freightAmount || 0))}` : ''}
-                {(invoice.freightAmount || 0) > 0 && (invoice.cartageAmount || 0) > 0 ? ' | ' : ''}
-                {(invoice.cartageAmount || 0) > 0 ? `Cartage: ${formatMoney((invoice.cartageAmount || 0))}` : ''}
-              </Text>
-            </View>
-          </View>
+          <DetailItem icon="car-outline" tone="info" label="Bill Freight & Cartage">
+            {(invoice.freightAmount || 0) > 0 ? `Freight: ${formatMoney((invoice.freightAmount || 0))}` : ''}
+            {(invoice.freightAmount || 0) > 0 && (invoice.cartageAmount || 0) > 0 ? ' | ' : ''}
+            {(invoice.cartageAmount || 0) > 0 ? `Cartage: ${formatMoney((invoice.cartageAmount || 0))}` : ''}
+          </DetailItem>
         )}
 
         {(invoice.internalFreightExpense || 0) > 0 && (
-          <View style={styles.infoItem}>
-            <View style={[styles.infoIcon, { backgroundColor: colors.warningLight }]}>
-              <Ionicons name="bus-outline" size={16} color={colors.warning} />
-            </View>
-            <View>
-              <Text style={styles.infoLabel}>Internal Freight Expense (Paid by Us)</Text>
-              <Text style={styles.infoValue}>
-                {formatMoney((invoice.internalFreightExpense || 0))}
-              </Text>
-            </View>
-          </View>
+          <DetailItem icon="bus-outline" tone="warning" label="Internal Freight Expense (Paid by Us)">{formatMoney((invoice.internalFreightExpense || 0))}</DetailItem>
         )}
 
         {(invoice.transport || invoice.vehicleNo || invoice.ewayBillNo) && (
-          <View style={styles.infoItem}>
-            <View style={[styles.infoIcon, { backgroundColor: colors.primaryLight }]}>
-              <Ionicons name="document-text-outline" size={16} color={colors.primary} />
-            </View>
-            <View>
-              <Text style={styles.infoLabel}>Transport & E-way Bill Details</Text>
-              <Text style={styles.infoValue}>
-                {invoice.transport ? `Transporter: ${invoice.transport}` : ''}
-                {invoice.transport && (invoice.vehicleNo || invoice.ewayBillNo) ? ' | ' : ''}
-                {invoice.vehicleNo ? `Vehicle: ${invoice.vehicleNo}` : ''}
-                {invoice.vehicleNo && invoice.ewayBillNo ? ' | ' : ''}
-                {invoice.ewayBillNo ? `GR/E-way No: ${invoice.ewayBillNo}` : ''}
-              </Text>
-            </View>
-          </View>
+          <DetailItem icon="document-text-outline" tone="primary" label="Transport & E-way Bill Details">
+            {invoice.transport ? `Transporter: ${invoice.transport}` : ''}
+            {invoice.transport && (invoice.vehicleNo || invoice.ewayBillNo) ? ' | ' : ''}
+            {invoice.vehicleNo ? `Vehicle: ${invoice.vehicleNo}` : ''}
+            {invoice.vehicleNo && invoice.ewayBillNo ? ' | ' : ''}
+            {invoice.ewayBillNo ? `GR/E-way No: ${invoice.ewayBillNo}` : ''}
+          </DetailItem>
         )}
 
-        <View style={styles.infoItem}>
-          <View style={[styles.infoIcon, { backgroundColor: colors.primaryLight }]}>
-            <Ionicons name="calendar" size={16} color={colors.primary} />
-          </View>
-          <View>
-            <Text style={styles.infoLabel}>Invoice Date</Text>
-            <Text style={styles.infoValue}>{formatDate(invoice.date)} {formatDate(invoice.date, 'time')}</Text>
-          </View>
-        </View>
-        <View style={styles.infoItem}>
-          <View style={[styles.infoIcon, { backgroundColor: isPending ? colors.warningLight : colors.successLight }]}>
-            <Ionicons name="shield-checkmark" size={16} color={isPending ? colors.warning : colors.success} />
-          </View>
-          <View>
-            <Text style={styles.infoLabel}>Payment Status</Text>
-            <Text style={[styles.infoValue, { color: isPending ? colors.warning : colors.success }]}>
-              {invoice.status.toUpperCase()}
-            </Text>
-          </View>
-        </View>
-        <View style={styles.infoItem}>
-          <View style={[styles.infoIcon, { backgroundColor: invoice.isFinalized ? colors.successLight : colors.warningLight }]}>
-            <Ionicons name={invoice.isFinalized ? "lock-closed" : "document-text"} size={16} color={invoice.isFinalized ? colors.success : colors.warning} />
-          </View>
-          <View>
-            <Text style={styles.infoLabel}>Document Status</Text>
-            <Text style={[styles.infoValue, { color: invoice.isFinalized ? colors.success : colors.warning }]}>
-              {invoice.isFinalized ? 'FINALIZED' : 'DRAFT'}
-            </Text>
-          </View>
-        </View>
+        <DetailItem icon="calendar" tone="primary" label="Invoice Date">{formatDate(invoice.date)} {formatDate(invoice.date, 'time')}</DetailItem>
+        <DetailItem icon="shield-checkmark" tone={isPending ? 'warning' : 'success'} valueTone={isPending ? 'warning' : 'success'} label="Payment Status">{invoice.status.toUpperCase()}</DetailItem>
+        <DetailItem icon={invoice.isFinalized ? "lock-closed" : "document-text"} tone={invoice.isFinalized ? 'success' : 'warning'} valueTone={invoice.isFinalized ? 'success' : 'warning'} label="Document Status">{invoice.isFinalized ? 'FINALIZED' : 'DRAFT'}</DetailItem>
       </View>
 
       {invoice.items && invoice.items.length > 0 && (

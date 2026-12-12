@@ -28,6 +28,7 @@ export const LightColors = {
   info: '#35606B',
   infoLight: 'rgba(53, 96, 107, 0.10)',
   purple: '#6B5A7E',
+  purpleLight: 'rgba(107, 90, 126, 0.10)',
   pipeline: {
     lead: '#A33D2E',
     contacted: '#367582',
@@ -63,6 +64,7 @@ export const DarkColors = {
   info: '#64A6B5',
   infoLight: 'rgba(100, 166, 181, 0.12)',
   purple: '#9886B8',
+  purpleLight: 'rgba(152, 134, 184, 0.15)',
   pipeline: {
     lead: '#E27A68',
     contacted: '#64A6B5',

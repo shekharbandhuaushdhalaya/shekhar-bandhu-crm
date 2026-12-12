@@ -3,7 +3,8 @@ import { AppText as Text } from './../../../components/AppText';
 import React from 'react';
 import { View, ScrollView, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, withAlpha } from '../../../constants/theme';
+import { DetailItem } from '../../../components/DetailItem';
+import { Spacing } from '../../../constants/theme';
 import { api, Product, getImageUrl } from '../../../utils/api';
 import { useAuth } from '../../../utils/auth';
 import { usePermission } from '../../../utils/permissions';
@@ -90,27 +91,9 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
           </View>
 
           <View style={styles.infoGrid}>
-            <View style={styles.infoItem}>
-              <View style={[styles.infoIcon, { backgroundColor: colors.primaryLight }]}>
-                <Ionicons name="finger-print" size={16} color={colors.primary} />
-              </View>
-              <View style={styles.flexFill}>
-                <Text style={styles.infoLabel}>HSN Code</Text>
-                <Text style={styles.infoValue}>{product.hsnCode || 'N/A'}</Text>
-              </View>
-            </View>
+            <DetailItem icon="finger-print" tone="primary" label="HSN Code">{product.hsnCode || 'N/A'}</DetailItem>
 
-            <View style={styles.infoItem}>
-              <View style={[styles.infoIcon, { backgroundColor: colors.successLight }]}>
-                <Ionicons name="cash" size={16} color={colors.success} />
-              </View>
-              <View style={styles.flexFill}>
-                <Text style={styles.infoLabel}>GST Rate (Tax Slab)</Text>
-                <Text style={styles.infoValue}>
-                  {product.gstRate !== undefined ? `${product.gstRate}%` : '18%'}
-                </Text>
-              </View>
-            </View>
+            <DetailItem icon="cash" tone="success" label="GST Rate (Tax Slab)">{product.gstRate !== undefined ? `${product.gstRate}%` : '18%'}</DetailItem>
 
             {product.ingredients ? (
               <View style={styles.infoItem}>
@@ -127,50 +110,18 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
             ) : null}
 
             {product.productType ? (
-              <View style={styles.infoItem}>
-                <View style={[styles.infoIcon, { backgroundColor: colors.infoLight }]}>
-                  <Ionicons name="options" size={16} color={colors.info} />
-                </View>
-                <View style={styles.flexFill}>
-                  <Text style={styles.infoLabel}>Product Type</Text>
-                  <Text style={styles.infoValue}>{product.productType}</Text>
-                </View>
-              </View>
+              <DetailItem icon="options" tone="info" label="Product Type">{product.productType}</DetailItem>
             ) : null}
 
             {product.colour ? (
-              <View style={styles.infoItem}>
-                <View style={[styles.infoIcon, { backgroundColor: colors.warningLight }]}>
-                  <Ionicons name="color-palette" size={16} color={colors.warning} />
-                </View>
-                <View style={styles.flexFill}>
-                  <Text style={styles.infoLabel}>Colour</Text>
-                  <Text style={styles.infoValue}>{product.colour}</Text>
-                </View>
-              </View>
+              <DetailItem icon="color-palette" tone="warning" label="Colour">{product.colour}</DetailItem>
             ) : null}
 
             {product.shape ? (
-              <View style={styles.infoItem}>
-                <View style={[styles.infoIcon, { backgroundColor: colors.purple ? withAlpha(colors.purple, 0.082) : '#8a2be215' }]}>
-                  <Ionicons name="shapes" size={16} color={colors.purple} />
-                </View>
-                <View style={styles.flexFill}>
-                  <Text style={styles.infoLabel}>Shape</Text>
-                  <Text style={styles.infoValue}>{product.shape.toUpperCase()}</Text>
-                </View>
-              </View>
+              <DetailItem icon="shapes" tone="purple" label="Shape">{product.shape.toUpperCase()}</DetailItem>
             ) : null}
 
-            <View style={styles.infoItem}>
-              <View style={[styles.infoIcon, { backgroundColor: colors.dangerLight }]}>
-                <Ionicons name="speedometer" size={16} color={colors.danger} />
-              </View>
-              <View style={styles.flexFill}>
-                <Text style={styles.infoLabel}>Weight</Text>
-                <Text style={styles.infoValue}>{product.weight || 'N/A'}</Text>
-              </View>
-            </View>
+            <DetailItem icon="speedometer" tone="danger" label="Weight">{product.weight || 'N/A'}</DetailItem>
 
             {product.description ? (
               <View style={[styles.infoItem, { width: '100%' }]}>
@@ -221,15 +172,7 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
             ) : null}
 
             {product.vendorName ? (
-              <View style={styles.infoItem}>
-                <View style={[styles.infoIcon, { backgroundColor: colors.successLight }]}>
-                  <Ionicons name="business" size={16} color={colors.success} />
-                </View>
-                <View style={styles.flexFill}>
-                  <Text style={styles.infoLabel}>Preferred Vendor</Text>
-                  <Text style={styles.infoValue}>{product.vendorName}</Text>
-                </View>
-              </View>
+              <DetailItem icon="business" tone="success" label="Preferred Vendor">{product.vendorName}</DetailItem>
             ) : null}
           </View>
 

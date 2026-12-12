@@ -30,10 +30,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   profileName: { ...Typography.h1, fontWeight: '600', color: colors.text.primary },
   profileCustomer: { ...Typography.body, color: colors.text.secondary },
   infoGrid: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxl, gap: Spacing.lg },
-  infoItem: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
-  infoIcon: { width: 36, height: 36, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
-  infoLabel: { ...Typography.caption, color: colors.text.muted, fontWeight: '600' },
-  infoValue: { ...Typography.body, color: colors.text.primary, fontWeight: '500' },
   deleteBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, backgroundColor: colors.danger, borderRadius: Radius.md, paddingVertical: Spacing.md, marginTop: Spacing.xl, marginBottom: Spacing.lg },
   deleteBtnText: { ...Typography.body, color: colors.onPrimary, fontWeight: '600' },
 
@@ -106,7 +102,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   summaryRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: Spacing.xs },
   summaryTotalRow: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.sm, marginTop: Spacing.xs, flexDirection: 'row', justifyContent: 'space-between' },
   flexFillGutter: { flex: 1, marginHorizontal: Spacing.xxl, marginBottom: Spacing.lg },
-  captionSecondary: { ...Typography.caption, color: colors.text.secondary },
   flex2: { flex: 2 },
   rowCenterGapXsMarginTop3: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, marginTop: 3 },
   eyebrowColorPrimary: { ...Typography.eyebrow, color: colors.primary },

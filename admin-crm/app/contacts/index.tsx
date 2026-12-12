@@ -10,6 +10,7 @@ import { AppText as Text } from '../../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { View, ScrollView, StyleSheet, Platform, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { DetailItem } from '../../components/DetailItem';
 import { Spacing, Radius, Shadows, STAGES, Stage, getStageColors, LightColors, Typography, Layout, withAlpha } from '../../constants/theme';
 import { api, Contact } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
@@ -115,69 +116,13 @@ export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { c
 
           {/* Info Grid */}
           <View style={styles.infoGrid}>
-            <View style={styles.infoItem}>
-              <View style={[styles.infoIcon, { backgroundColor: colors.primaryLight }]}>
-                <Ionicons name="mail" size={16} color={colors.primary} />
-              </View>
-              <View>
-                <Text style={styles.infoLabel}>Email</Text>
-                <Text style={styles.infoValue}>{currentContact.email || 'N/A'}</Text>
-              </View>
-            </View>
-            <View style={styles.infoItem}>
-              <View style={[styles.infoIcon, { backgroundColor: colors.successLight }]}>
-                <Ionicons name="call" size={16} color={colors.success} />
-              </View>
-              <View>
-                <Text style={styles.infoLabel}>Phone</Text>
-                <Text style={styles.infoValue}>{currentContact.phone || 'N/A'}</Text>
-              </View>
-            </View>
-            <View style={styles.infoItem}>
-              <View style={[styles.infoIcon, { backgroundColor: colors.warningLight }]}>
-                <Ionicons name="location" size={16} color={colors.warning} />
-              </View>
-              <View>
-                <Text style={styles.infoLabel}>City / Location</Text>
-                <Text style={styles.infoValue}>{currentContact.city || 'N/A'}</Text>
-              </View>
-            </View>
-            <View style={styles.infoItem}>
-              <View style={[styles.infoIcon, { backgroundColor: withAlpha(colors.purple, 0.125) }]}>
-                <Ionicons name="cube" size={16} color={colors.purple} />
-              </View>
-              <View>
-                <Text style={styles.infoLabel}>Product Interest</Text>
-                <Text style={styles.infoValue}>{(currentContact.productInterest && currentContact.productInterest.length > 0) ? currentContact.productInterest.join(', ') : 'N/A'}</Text>
-              </View>
-            </View>
-            <View style={styles.infoItem}>
-              <View style={[styles.infoIcon, { backgroundColor: colors.infoLight }]}>
-                <Ionicons name="podium" size={16} color={colors.info} />
-              </View>
-              <View>
-                <Text style={styles.infoLabel}>Estimated Volume</Text>
-                <Text style={styles.infoValue}>{currentContact.estimatedVolume || 'N/A'}</Text>
-              </View>
-            </View>
-            <View style={styles.infoItem}>
-              <View style={[styles.infoIcon, { backgroundColor: colors.dangerLight }]}>
-                <Ionicons name="cash" size={16} color={colors.danger} />
-              </View>
-              <View>
-                <Text style={styles.infoLabel}>Est. Deal Value</Text>
-                <Text style={styles.infoValue}>{formatMoneyAuto(currentContact.dealValue)}</Text>
-              </View>
-            </View>
-            <View style={styles.infoItem}>
-              <View style={[styles.infoIcon, { backgroundColor: withAlpha(colors.text.muted, 0.125) }]}>
-                <Ionicons name="megaphone" size={16} color={colors.text.secondary} />
-              </View>
-              <View>
-                <Text style={styles.infoLabel}>Lead Source</Text>
-                <Text style={styles.infoValue}>{currentContact.leadSource}</Text>
-              </View>
-            </View>
+            <DetailItem icon="mail" tone="primary" label="Email">{currentContact.email || 'N/A'}</DetailItem>
+            <DetailItem icon="call" tone="success" label="Phone">{currentContact.phone || 'N/A'}</DetailItem>
+            <DetailItem icon="location" tone="warning" label="City / Location">{currentContact.city || 'N/A'}</DetailItem>
+            <DetailItem icon="cube" tone="purple" label="Product Interest">{(currentContact.productInterest && currentContact.productInterest.length > 0) ? currentContact.productInterest.join(', ') : 'N/A'}</DetailItem>
+            <DetailItem icon="podium" tone="info" label="Estimated Volume">{currentContact.estimatedVolume || 'N/A'}</DetailItem>
+            <DetailItem icon="cash" tone="danger" label="Est. Deal Value">{formatMoneyAuto(currentContact.dealValue)}</DetailItem>
+            <DetailItem icon="megaphone" tone="neutral" label="Lead Source">{currentContact.leadSource}</DetailItem>
           </View>
 
           {/* Timeline */}
@@ -603,10 +548,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   profileName: { ...Typography.h1, fontWeight: '600', color: colors.text.primary },
   profileCompany: { ...Typography.body, color: colors.text.secondary },
   infoGrid: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxl, gap: Spacing.lg },
-  infoItem: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
-  infoIcon: { width: 36, height: 36, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
-  infoLabel: { ...Typography.caption, color: colors.text.muted, fontWeight: '600' },
-  infoValue: { ...Typography.body, color: colors.text.primary, fontWeight: '500' },
   sectionTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.md },
   timelineItem: { flexDirection: 'row', gap: Spacing.md, marginBottom: Spacing.lg, paddingLeft: Spacing.xs },
   timelineDot: { width: 28, height: 28, borderRadius: Radius.lg, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center', marginTop: Spacing.xs },
