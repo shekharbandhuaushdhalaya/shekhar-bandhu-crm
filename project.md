@@ -417,3 +417,5 @@ The checked-in font files are Inter 500/600/700, Manrope 500/600/700, and Noto S
 - The date-specific journey-plan endpoint remains a single-record lookup and does not fetch the full history.
 - Existing MR scope and access checks remain before portfolio queries; tenant-aware model middleware continues to scope the database reads.
 - Added regression guards for the bounds, page metadata, legacy shape and daily single-record behavior.
+
+- Extended the same bounded, backward-compatible list policy to the medical-representative master directory: deterministic newest-first sorting, a 1,000-row default ceiling, total-count/truncation headers, explicit page metadata and invalid-pagination errors.
