@@ -8,6 +8,13 @@ const routes = [
   ['sales-workspace', 'SalesWorkspaceScreen'],
   ['salescrm', 'SalesCrmScreen'],
   ['credit-notes', 'CreditNotesScreen'],
+  ['profile', 'ProfileScreen'],
+  ['rbac', 'RbacScreen'],
+  ['orders', 'OrdersScreen'],
+  ['grn', 'GrnScreen'],
+  ['incoming-qc', 'IncomingQcScreen'],
+  ['inventorydispatch', 'InventoryDispatchScreen'],
+  ['gst-returns', 'GstReturnsScreen'],
 ];
 
 test('large business workspaces are split behind lazy route boundaries', () => {
