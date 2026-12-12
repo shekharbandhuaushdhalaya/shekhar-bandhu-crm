@@ -8,7 +8,6 @@
   "screen-too-long": {
     "app/_layout.tsx": 1,
     "app/ageing/index.tsx": 1,
-    "app/contacts/index.tsx": 1,
     "features/invoices/purchase/modals/AddInvoiceModal.tsx": 1,
     "features/invoices/sale/modals/AddInvoiceModal.tsx": 1,
     "features/medicalreps/useMrWorkspace.tsx": 1,
