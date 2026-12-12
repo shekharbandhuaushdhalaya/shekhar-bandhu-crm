@@ -1,3 +1,4 @@
+import { AddPaymentModal } from '../components/AddPaymentModal';
 import { formatDate, formatNumber } from '../utils/format';
 import { DataTable, Column } from '../components/DataTable';
 import { StatusPill, EmptyState } from './../components/WorkspacePrimitives';
@@ -29,8 +30,6 @@ export const GATEWAY_CLEARING_ACCOUNTS = [
   { _id: 'clearing_cod_courier', name: 'Courier COD Clearing Account (Delhivery/Shiprocket)', code: 'COD_COURIER', type: 'cod_courier' },
   { _id: 'clearing_cash_box', name: 'Store Counter Cash Box Clearing Account', code: 'CASH_BOX', type: 'counter_cash' },
 ];
-
-import { AddPaymentModal } from '../components/AddPaymentModal';
 
 
 export function PaymentDetailModal({ visible, payment, onClose }: { visible: boolean, payment: Payment | null, onClose: () => void }) {
