@@ -294,7 +294,7 @@ pays for it twice.
 | `npm test` (client) | 274 pass, 0 fail |
 | `npx eslint .` (client) | 0 errors, 79 warnings (cap 79) |
 | `node scripts/ui-conformance.cjs` | `inline-style-object` 78 in 33 files, `screen-too-long` 20 in 20 files, every other rule 0 |
-| `npx jest --runInBand` (server) | 309 suites, 1,625 tests, 0 fail |
+| `npx jest --runInBand` (server) | 309 suites, 1,625 tests, 0 fail — unchanged this pass, the diff is client-only |
 | `npx eslint . --ext .js` (server) | 0 problems |
 | `routeValidationCoverage.test.js` | 0 unvalidated body-reading mutations |
 | `routeCoverageRatchet.test.js` | 18 route modules with no test reference |
@@ -507,7 +507,7 @@ are marked so; the numbers are fresh, not carried over.
 | `npm test` (client) | 286 pass, 0 fail |
 | `npm run lint` (client) | 0 errors, 75 warnings (ceiling 80) |
 | `node scripts/ui-conformance.cjs` | 23 of 24 rules at zero; `screen-too-long` 19 in 19 files, on its baseline |
-| `npx jest --runInBand` (server) | 309 suites, 1,625 tests, 0 fail |
+| `npx jest --runInBand` (server) | 309 suites, 1,625 tests, 0 fail — unchanged this pass, the diff is client-only |
 
 ### Closed since the previous section
 
