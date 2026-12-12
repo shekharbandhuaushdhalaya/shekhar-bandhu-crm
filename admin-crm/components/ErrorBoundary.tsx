@@ -22,7 +22,6 @@ interface State {
 export class ErrorBoundary extends Component<Props, State> {
   // A class boundary cannot call hooks; contextType is how it reads the theme.
   static contextType = ThemeContext;
-  declare context: ThemeContextValue | undefined;
   constructor(props: Props) {
     super(props);
     this.state = { hasError: false, error: null };
@@ -50,7 +49,7 @@ export class ErrorBoundary extends Component<Props, State> {
   render() {
     if (this.state.hasError) {
       if (this.props.fallback) return this.props.fallback;
-      const colors = this.context?.colors ?? LightColors;
+      const colors = (this.context as ThemeContextValue | undefined)?.colors ?? LightColors;
       const styles = createStyles(colors);
       return (
         <View style={styles.container}>
