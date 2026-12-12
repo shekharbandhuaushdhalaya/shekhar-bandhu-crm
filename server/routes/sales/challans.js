@@ -16,6 +16,7 @@ const Invoice = require('../../models/Invoice');
 const SystemSettings = require('../../models/SystemSettings');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { withTransaction } = require('../../utils/withTransaction');
+const { financialYearIST } = require('../../utils/istDate');
 
 const challanDocSchemas = {
   addDocument: z.object({
@@ -361,9 +362,7 @@ router.delete('/:id', authorize('challan:delete'), idempotency, async (req, res)
 
 // Helper to get financial year string
 function getFinancialYearString(date = new Date()) {
-  const year = date.getFullYear();
-  const month = date.getMonth();
-  return month >= 3 ? `${year}-${(year + 1).toString().slice(-2)}` : `${year - 1}-${year.toString().slice(-2)}`;
+  return financialYearIST(date);
 }
 
 // POST /api/challans/:id/convert — Create the financial invoice derived from a posted Sale Challan.

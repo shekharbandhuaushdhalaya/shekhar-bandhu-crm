@@ -1,6 +1,8 @@
 FROM node:24-alpine
 ENV NODE_ENV=production
 WORKDIR /app
+# Business dates (financial year, ageing, day buckets) are Indian dates.
+ENV TZ=Asia/Kolkata
 COPY package*.json ./
 RUN npm ci --omit=dev
 COPY . .
