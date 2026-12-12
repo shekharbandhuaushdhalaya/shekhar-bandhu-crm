@@ -47,3 +47,16 @@ describe('error handler ratchet', () => {
     expect(stale).toEqual([]);
   });
 });
+
+describe('route logging seam', () => {
+  test('routes log through utils/logger, not console', () => {
+    const offenders = [];
+    for (const file of listJsFiles(path.join(SERVER_ROOT, 'routes'))) {
+      const text = fs.readFileSync(file, 'utf8');
+      if (/console\.(log|error|warn|info|debug)\(/.test(text)) {
+        offenders.push(path.relative(SERVER_ROOT, file).split(path.sep).join('/'));
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+});

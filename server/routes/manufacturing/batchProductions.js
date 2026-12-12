@@ -93,6 +93,7 @@ const { loadRawMaterialEntriesById, loadBmrTraceabilityReadData } = require('../
 const { loadEquipmentCalibrationById } = require('../../services/batchReleaseReadService');
 const { loadRawMaterialEntryDocumentsById } = require('../../services/batchCancellationReadService');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const logger = require('../../utils/logger');
 
 function getRetentionSampleIssues(batch, retentionSamples = [], now = new Date()) {
   const productId = batch.productId && batch.productId._id ? batch.productId._id : batch.productId;
@@ -2389,7 +2390,7 @@ router.patch('/:id/release', authorize('manufacturing:release'), idempotency, as
     try {
       await createBatchVerificationQr(batch);
     } catch (qrError) {
-      console.error('Batch QR issuance deferred until BMR retrieval:', qrError.message);
+      logger.error('Batch QR issuance deferred until BMR retrieval:', qrError.message);
     }
 
     if (req.io) {
@@ -2845,7 +2846,7 @@ router.get('/:id/bmr-report', authorize('manufacturing:view'), async (req, res) 
       batchVerificationQr = await createBatchVerificationQr(batch);
     } catch (qrError) {
       // QR rendering is a retryable label concern; it must never make the signed BMR unavailable.
-      console.error('Batch QR issuance deferred until the next BMR retrieval:', qrError.code || qrError.name || 'QR_ISSUANCE_FAILED');
+      logger.error('Batch QR issuance deferred until the next BMR retrieval:', qrError.code || qrError.name || 'QR_ISSUANCE_FAILED');
     }
 
     const RawMaterialEntry = require('../../models/RawMaterialEntry');
@@ -3712,7 +3713,7 @@ router.post('/:id/stages/:stageIndex/dual-esign', authorize('manufacturing:edit'
     } catch (auditError) {
       // The signature and its hash are already stored on the stage; surface the audit failure instead of hiding it.
       auditRecorded = false;
-      console.error('BMR e-signature audit record failed:', auditError);
+      logger.error('BMR e-signature audit record failed:', auditError);
     }
     res.json({ success: true, auditRecorded, stage: signedStage, message: role === 'chemist' ? 'Manufacturing Chemist signature recorded. QA signature is still required.' : `QA signature recorded. Stage '${signedStage.name}' is now dual-signed.` });
   } catch (e) { sendInternalError(e, req, res, { code: e.code || 'BMR_SIGNATURE_FAILED' }); }

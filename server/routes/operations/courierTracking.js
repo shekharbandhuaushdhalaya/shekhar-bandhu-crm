@@ -9,6 +9,7 @@ const { publicTenant } = require('../../middleware/publicTenant');
 const { runWithTenant } = require('../../utils/tenantContext');
 const { recomputeOrderLogisticsFromChallan } = require('../../services/dispatchService');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const logger = require('../../utils/logger');
 
 const courierSchemas = {
   webhook: z.object({
@@ -73,7 +74,7 @@ router.post('/webhook', validate(courierSchemas.webhook), async (req, res) => {
       .toArray();
     if (candidates.length > 1) {
       const hashed = crypto.createHash('sha256').update(trackingId).digest('hex').slice(0, 12);
-      console.warn('[courier-webhook] ambiguous tracking id', hashed, 'matched', candidates.length, 'shipments');
+      logger.warn('[courier-webhook] ambiguous tracking id', hashed, 'matched', candidates.length, 'shipments');
       return res.status(409).json({
         error: 'This tracking id matches shipments in more than one firm. Send a firm reference with the event.',
         code: 'AMBIGUOUS_TRACKING_ID',

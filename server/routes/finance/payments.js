@@ -15,6 +15,7 @@ const { buildInvoiceAgingReport } = require('../../services/invoiceAgingService'
 const { reconcilePaymentAllocations } = require('../../services/paymentAllocationReconciliation');
 const { reconcilePartyBalances } = require('../../services/partyBalanceReconciliation');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const logger = require('../../utils/logger');
 
 const paymentVoidSchemas = {
   void: z.object({
@@ -86,7 +87,7 @@ router.get('/reconciliation/party-balances', authorize('payment:view'), async (r
       discrepancies: result.discrepancies.map(({ code }) => ({ code })),
     });
   } catch (error) {
-    console.error('Party balance reconciliation failed:', error);
+    logger.error('Party balance reconciliation failed:', error);
     return sendInternalError(error, req, res, { message: 'Unable to reconcile customer/vendor balances' });
   }
 });
@@ -170,7 +171,7 @@ router.get('/ledger/:partyType/:partyId', authorize('payment:view'), async (req,
     const ledger = buildPartyLedger({ partyType, partyId, invoices, payments, notes, from: fromDate, to: toDate, page, limit, includeCash: !!(req.user && req.user.canAccessCash) });
     return res.json({ party: { id: String(party._id), name: party.company || party.name || '' }, ...ledger });
   } catch (error) {
-    console.error('Party ledger failed:', error);
+    logger.error('Party ledger failed:', error);
     return sendInternalError(error, req, res, { message: 'Unable to load customer/vendor ledger' });
   }
 });
@@ -340,7 +341,7 @@ router.get(['/ageing', '/receivables/ageing'], authorize('payment:view'), async 
       partyType: 'Customer', now: new Date(), includeCash: !!(req.user && req.user.canAccessCash), page, limit, bucket
     }));
   } catch (err) {
-    console.error('Receivables ageing failed:', err);
+    logger.error('Receivables ageing failed:', err);
     return sendInternalError(err, req, res, { message: 'Unable to calculate receivables ageing' });
   }
 });
@@ -374,7 +375,7 @@ router.get('/payables/ageing', authorize('payment:view'), async (req, res) => {
       partyType: 'Vendor', now: new Date(), includeCash: !!(req.user && req.user.canAccessCash), page, limit
     }));
   } catch (err) {
-    console.error('Payables ageing failed:', err);
+    logger.error('Payables ageing failed:', err);
     return sendInternalError(err, req, res, { message: 'Unable to calculate payables ageing' });
   }
 });

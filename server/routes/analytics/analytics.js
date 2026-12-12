@@ -161,7 +161,7 @@ router.get('/query', authorize('analytics:query'), async (req, res) => {
       data: formattedData.length > 0 ? formattedData : undefined
     });
   } catch (error) {
-    console.error('AI Analytics Error:', error);
+    logger.error('AI Analytics Error:', error);
     sendInternalError(error, req, res, { message: 'Failed to process AI analytics query' });
   }
 });
@@ -171,6 +171,7 @@ const { hasPermission } = require('../../utils/permissions');
 const { authenticateToken } = require('../auth/auth');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const { canSeeInventoryValue } = require('../../utils/valueVisibility');
+const logger = require('../../utils/logger');
 
 // Same role resolution and wildcard handling as the authorize() middleware, so a permission check made
 // inside a handler can never disagree with the route-level check.
@@ -421,7 +422,7 @@ router.get('/manufacturing', authorize('manufacturing:view'), async (req, res) =
         { upsert: true }
       );
     } catch (err) {
-      console.error('Snapshot cache error:', err.message);
+      logger.error('Snapshot cache error:', err.message);
     }
 
     const stockSnapshots = await InventorySnapshot.find({})
@@ -579,7 +580,7 @@ router.get('/manufacturing', authorize('manufacturing:view'), async (req, res) =
       timeline
     });
   } catch (err) {
-    console.error('Mfg Analytics Error:', err);
+    logger.error('Mfg Analytics Error:', err);
     sendInternalError(err, req, res);
   }
 });

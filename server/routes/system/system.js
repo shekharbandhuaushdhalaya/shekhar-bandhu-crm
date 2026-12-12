@@ -183,7 +183,7 @@ router.post('/reset-db', authenticateToken, authorize('settings:edit'), validate
   if (process.env.NODE_ENV === 'production' || process.env.ALLOW_DB_RESET !== 'true') return res.status(403).json({ error: 'Database reset is disabled. Set ALLOW_DB_RESET=true only in a controlled non-production environment.' });
   // A role is not consent: the body must repeat the phrase, which validate()
   // enforces before this handler runs.
-  console.warn('[system] database reset requested by', req.user?.id || req.user?._id, req.user?.username || '');
+  logger.warn('[system] database reset requested by', req.user?.id || req.user?._id, req.user?.username || '');
   try {
     const models = [
       'Account', 'Activity', 'AuditLog', 'BankStatement', 'BatchProduction',
@@ -218,6 +218,7 @@ const path = require('path');
 const { Readable } = require('stream');
 const cloudinary = require('cloudinary').v2;
 const { sendInternalError } = require('../../utils/sendInternalError');
+const logger = require('../../utils/logger');
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -252,7 +253,7 @@ router.post('/upload', authenticateToken, authorize('settings:edit'), upload.sin
       url: secureUrl
     });
   } catch (err) {
-    console.error('File Upload Error:', err);
+    logger.error('File Upload Error:', err);
     sendInternalError(err, req, res, { message: 'Unable to upload supporting document' });
   }
 });

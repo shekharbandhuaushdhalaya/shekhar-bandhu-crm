@@ -37,9 +37,19 @@ function sign(body) {
 }
 
 describe('courier webhook tenant binding', () => {
+  test('the dedupe index exists', async () => {
+    const indexes = await WebhookEvent.collection.indexes();
+    const unique = indexes.find(index => index.key.provider === 1 && index.key.eventId === 1);
+    expect(unique?.unique).toBe(true);
+  });
+
   beforeAll(async () => {
     mongoServer = await MongoMemoryServer.create();
     await mongoose.connect(mongoServer.getUri());
+    // Dedupe relies on the unique {provider, eventId} index, and a fresh memory
+    // server has not built it yet. Without this the second delivery inserts
+    // instead of colliding, which made the idempotency test fail under load.
+    await Promise.all([Dispatch.syncIndexes(), WebhookEvent.syncIndexes()]);
 
     app = express();
     app.use(express.json({

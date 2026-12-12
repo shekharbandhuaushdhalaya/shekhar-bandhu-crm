@@ -17,6 +17,7 @@ const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { runWithTenant } = require('../../utils/tenantContext');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const logger = require('../../utils/logger');
 // Native global fetch will be used (Node 18+)
 
 // Helper: check if meta configuration is present
@@ -131,7 +132,7 @@ router.get('/callback', async (req, res) => {
     `);
     });
   } catch (error) {
-    console.error('Meta OAuth Error:', error.message);
+    logger.error('Meta OAuth Error:', error.message);
     res.status(500).send('Authentication failed. Please retry from the CRM and check the server log for details.');
   }
 });

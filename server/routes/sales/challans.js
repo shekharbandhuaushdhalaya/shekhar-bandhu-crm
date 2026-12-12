@@ -17,6 +17,7 @@ const SystemSettings = require('../../models/SystemSettings');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { withTransaction } = require('../../utils/withTransaction');
 const { financialYearIST } = require('../../utils/istDate');
+const logger = require('../../utils/logger');
 
 const challanDocSchemas = {
   addDocument: z.object({
@@ -313,7 +314,7 @@ router.patch('/:id/finalize', authorize('challan:finalize'), idempotency, async 
 
     res.json(posted);
   } catch (err) {
-    console.error('Challan finalization failed:', err);
+    logger.error('Challan finalization failed:', err);
     const status = ['INSUFFICIENT_STOCK','CHALLAN_NOT_POSTABLE','SAME_WAREHOUSE_TRANSFER','DESTINATION_WAREHOUSE_REQUIRED','SOURCE_WAREHOUSE_REQUIRED','PRODUCT_NOT_FOUND','INVALID_QUANTITY','SALES_ORDER_REQUIRED','ORDER_NOT_FOUND','ORDER_NOT_FULFILLABLE','ORDER_APPROVAL_REQUIRED','ORDER_CUSTOMER_REQUIRED','ORDER_CUSTOMER_MISMATCH','FULFILLMENT_EXCEEDS_REMAINING','ORDER_ITEM_NOT_FOUND'].includes(err.code) ? 409 : 500;
     res.status(status).json({ error: err.message, code: err.code || 'INVENTORY_TRANSACTION_FAILED', details: err.details || undefined });
   }

@@ -130,6 +130,7 @@ async function requireMrScope(req, res, next) {
 const { verifyMrAccess } = require('../../utils/medicalRepAccess');
 const { requireMrBodyScope, requireMrOrganizationScope, requireMrQueryScope, requireMrRecordScope } = require('../../middleware/requireMrScope');
 const { buildMrSampleStockExceptionReport, REPORT_LIMIT } = require('../../services/mrSampleStockExceptions');
+const logger = require('../../utils/logger');
 
 // ─── MR Master CRUD ───
 
@@ -169,7 +170,7 @@ router.get('/', authorize('mr:view'), async (req, res) => {
     res.set('X-Total-Count', String(total));
     if (!hasPagination && total > pagination.limit) {
       res.set('X-Results-Truncated', 'true');
-      console.warn(JSON.stringify({
+      logger.warn(JSON.stringify({
         level: 'warn', event: 'mr_master_list_ceiling_reached',
         requestId: req.requestId, path: req.path, total, limit: pagination.limit
       }));
@@ -1750,7 +1751,7 @@ router.get('/samples/distribution', authorize('mr:view'), requireMrOrganizationS
     ]);
     res.set('X-Total-Count', String(total));
     if (pagination.limit === 1000 && total > pagination.skip + pagination.limit) {
-      console.warn(JSON.stringify({
+      logger.warn(JSON.stringify({
         level: 'warn',
         event: 'mr_sample_distribution_ceiling_reached',
         requestId: req.requestId,
@@ -1863,7 +1864,7 @@ router.get('/leaves', authorize('mr:view'), requireMrQueryScope('mrId', { requir
     ]);
     res.set('X-Total-Count', String(total));
     if (pagination.limit === 1000 && total > pagination.skip + pagination.limit) {
-      console.warn(JSON.stringify({
+      logger.warn(JSON.stringify({
         level: 'warn',
         event: 'mr_leave_list_ceiling_reached',
         requestId: req.requestId,
@@ -2154,7 +2155,7 @@ router.get('/:mrId/journey-plans', authorize('mr:view'), requireMrScope, async (
     res.set('X-Total-Count', String(total));
     if (!hasPagination && total > pagination.limit) {
       res.set('X-Results-Truncated', 'true');
-      console.warn(JSON.stringify({
+      logger.warn(JSON.stringify({
         level: 'warn', event: 'mr_journey_plan_list_ceiling_reached',
         requestId: req.requestId, path: req.path, total, limit: pagination.limit
       }));
@@ -2404,7 +2405,7 @@ router.get('/:mrId/assigned-doctors', authorize('mr:view'), requireMrScope, asyn
     res.set('X-Total-Count', String(total));
     if (!hasPagination && total > pagination.limit) {
       res.set('X-Results-Truncated', 'true');
-      console.warn(JSON.stringify({
+      logger.warn(JSON.stringify({
         level: 'warn', event: 'mr_assigned_doctors_list_ceiling_reached',
         requestId: req.requestId, path: req.path, total, limit: pagination.limit
       }));
