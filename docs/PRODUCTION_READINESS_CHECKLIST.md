@@ -39,7 +39,7 @@ new rule lists; the CSP already covers every document that goes through
   `amountPaid > 0` or `payments` without matching records; a read-only dry-run report
   for existing rows.
 
-- [ ] **Escape printed HTML (F2).** `utils/webPrint.ts` creates a hidden iframe in the
+- [x] **Escape printed HTML (F2).** `utils/webPrint.ts` creates a hidden iframe in the
   app document and calls `doc.write(html)`. That is same-origin and silent, so markup
   in a customer, party or product name executes with the app's cookies. Eight files
   build such HTML; only two call the existing `escapePrintHtml`. `printInvoiceTemplate.ts`
@@ -95,7 +95,7 @@ new rule lists; the CSP already covers every document that goes through
   `AMBIGUOUS_TRACKING_ID` with a hashed id in the log; accept a signed firm reference
   when the carrier can send one.
 
-- [ ] **Make business dates independent of the server clock (F3).** No `TZ` is set
+- [x] **Make business dates independent of the server clock (F3).** No `TZ` is set
   anywhere. The financial year comes from `getMonth()` in two places, and 18
   `setHours(0,0,0,0)` plus 10 `toISOString().slice(0,10)`/`split('T')[0]` calls derive
   business dates from local time. On a UTC host, documents created between 00:00 and
@@ -132,7 +132,8 @@ new rule lists; the CSP already covers every document that goes through
 
 ## Medium
 
-- [ ] **Separate business errors from unexpected ones (F5).** 98 handlers return
+- [ ] **Separate business errors from unexpected ones (F5).** *(partial: `utils/httpErrors.js`
+  and the ratchet landed; 95 call sites remain to convert, one file per PR.)* 98 handlers return
   `res.status(400).json({ error: err.message })` and 4 more do it at 409; 160 sites in
   total read `error: err.message`. A database failure is reported as a client error and
   its text may reach the user. `utils/sendInternalError` already exists for 500s, but
@@ -144,7 +145,8 @@ new rule lists; the CSP already covers every document that goes through
   behind `STRICT_ERROR_RESPONSES` returns a generic 500); convert business throws per
   area; replace the catch blocks; report the residue and recommend when to flip strict.
 
-- [ ] **Retire `POST /api/system/reset-db` (F6).** It sits behind `settings:edit` and
+- [ ] **Retire `POST /api/system/reset-db` (F6).** *(hardened instead: it now needs
+  `{ confirm: "RESET-DATABASE" }` and logs the caller; removal is still open.)* It sits behind `settings:edit` and
   `ALLOW_DB_RESET === 'true'` with only `NODE_ENV !== 'production'` in the way, and runs
   `deleteMany({})` over 40 collections including `RolePermission`. Any staging
   environment that is not literally `production` is exposed if the flag is ever set.
@@ -184,10 +186,10 @@ new rule lists; the CSP already covers every document that goes through
   reviewed allow-list. 32 sites match today; each entry needs a note saying which schema
   strips unknown keys.
 - [x] **Print guard.** The `unescaped-print-html` conformance rule from F2, baseline 0.
-- [ ] **Date guard.** Fails when new `getMonth()`-based financial-year logic or
+- [x] **Date guard.** Fails when new `getMonth()`-based financial-year logic or
   `setHours(0,0,0,0)` appears outside `istDate.js`, with a reviewed allow-list for
   technical uses.
-- [ ] **Error guard.** Fails when a new `res.status(...).json({ error: <caught>.message })`
+- [x] **Error guard.** Fails when a new `res.status(...).json({ error: <caught>.message })`
   appears outside the compat allow-list, so the count only goes down.
 
 ## Process

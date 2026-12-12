@@ -46,7 +46,7 @@ describe('database reset requires typed confirmation', () => {
     const res = await request(app).post('/api/system/reset-db').send({});
 
     expect(res.status).toBe(400);
-    expect(res.body.code).toBe('RESET_CONFIRMATION_REQUIRED');
+    expect(res.body.code).toBe('VALIDATION_ERROR');
     expect(deleteMany).not.toHaveBeenCalled();
   });
 
