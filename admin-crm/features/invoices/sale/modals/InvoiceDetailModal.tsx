@@ -1,4 +1,4 @@
-import { formatDate, formatMoney, formatNumber } from '../../../../utils/format';
+import { formatDate, formatMoney } from '../../../../utils/format';
 import { AppModal } from '../../../../components/AppModal';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
 import { AppText as Text } from '../../../../components/AppText';
@@ -164,7 +164,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
           </View>
           <View>
             <Text style={styles.infoLabel}>Total Amount</Text>
-            <Text style={styles.infoValue}>₹{formatNumber(invoice.amount, { minDecimals: 2, maxDecimals: 2 })}</Text>
+            <Text style={styles.infoValue}>{formatMoney(invoice.amount)}</Text>
           </View>
         </View>
 
@@ -177,15 +177,15 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
               <View>
                 <Text style={styles.infoLabel}>GST Breakdown</Text>
                 <Text style={styles.infoValue}>
-                  Base: ₹{formatNumber(invoice.baseAmount, { minDecimals: 2, maxDecimals: 2 }) || '0.00'} | Rate: {invoice.gstRate || 0}%
+                  Base: {formatMoney(invoice.baseAmount) || '0.00'} | Rate: {invoice.gstRate || 0}%
                 </Text>
                 {invoice.igst && invoice.igst > 0 ? (
                   <Text style={styles.mutedCaption}>
-                    IGST: ₹{formatNumber(invoice.igst, { minDecimals: 2, maxDecimals: 2 })} (Inter-state)
+                    IGST: {formatMoney(invoice.igst)} (Inter-state)
                   </Text>
                 ) : (
                   <Text style={styles.mutedCaption}>
-                    CGST: ₹{formatNumber((invoice.cgst || 0), { minDecimals: 2, maxDecimals: 2 })} | SGST: ₹{formatNumber((invoice.sgst || 0), { minDecimals: 2, maxDecimals: 2 })} (Intra-state)
+                    CGST: {formatMoney((invoice.cgst || 0))} | SGST: {formatMoney((invoice.sgst || 0))} (Intra-state)
                   </Text>
                 )}
               </View>
@@ -230,7 +230,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
             </View>
             <View>
               <Text style={styles.infoLabel}>Internal Freight Exp.</Text>
-              <Text style={styles.infoValue}>₹{formatNumber(invoice.internalFreightExpense, { minDecimals: 2, maxDecimals: 2 })}</Text>
+              <Text style={styles.infoValue}>{formatMoney(invoice.internalFreightExpense)}</Text>
             </View>
           </View>
         ) : null}
@@ -329,7 +329,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
                 </View>
               </View>
               <View style={styles.itemAmountColumn}>
-                <Text style={styles.itemQtyText}>₹{formatNumber(sub, { minDecimals: 2, maxDecimals: 2 })}</Text>
+                <Text style={styles.itemQtyText}>{formatMoney(sub)}</Text>
               </View>
             </View>
           );
@@ -341,7 +341,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
               <View style={styles.totalRow}>
                 <Text style={[styles.itemNameText, { ...Typography.bodySm, color: colors.text.muted }]}>Total Item MRP</Text>
                 <Text style={[styles.itemQtyText, { ...Typography.bodySm, color: colors.text.muted }]}>
-                  ₹{formatNumber((invoice.totalMrp || 0), { minDecimals: 2, maxDecimals: 2 })}
+                  {formatMoney((invoice.totalMrp || 0))}
                 </Text>
               </View>
             )}
@@ -349,14 +349,14 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
               <View style={styles.totalRowCentered}>
                 <Text style={[styles.itemNameText, { ...Typography.bodySm, fontWeight: '600', color: colors.success }]}>Total Discount Saved</Text>
                 <Text style={[styles.itemQtyText, { ...Typography.bodySm, fontWeight: '600', color: colors.success }]}>
-                  - ₹{formatNumber((invoice.totalDiscount || 0), { minDecimals: 2, maxDecimals: 2 })}
+                  - {formatMoney((invoice.totalDiscount || 0))}
                 </Text>
               </View>
             )}
             <View style={styles.totalRow}>
               <Text style={[styles.itemNameText, { ...Typography.bodySm, color: colors.text.secondary }]}>Taxable Base Amount</Text>
               <Text style={[styles.itemQtyText, { ...Typography.bodySm, color: colors.text.secondary }]}>
-                ₹{formatNumber((invoice.baseAmount || 0), { minDecimals: 2, maxDecimals: 2 })}
+                {formatMoney((invoice.baseAmount || 0))}
               </Text>
             </View>
             {(invoice.cgst || 0) > 0 || (invoice.sgst || 0) > 0 ? (
@@ -364,13 +364,13 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
                 <View style={styles.totalRow}>
                   <Text style={[styles.itemNameText, { ...Typography.caption, color: colors.text.muted }]}>CGST</Text>
                   <Text style={[styles.itemQtyText, { ...Typography.caption, color: colors.text.muted }]}>
-                    ₹{formatNumber((invoice.cgst || 0), { minDecimals: 2, maxDecimals: 2 })}
+                    {formatMoney((invoice.cgst || 0))}
                   </Text>
                 </View>
                 <View style={styles.totalRow}>
                   <Text style={[styles.itemNameText, { ...Typography.caption, color: colors.text.muted }]}>SGST</Text>
                   <Text style={[styles.itemQtyText, { ...Typography.caption, color: colors.text.muted }]}>
-                    ₹{formatNumber((invoice.sgst || 0), { minDecimals: 2, maxDecimals: 2 })}
+                    {formatMoney((invoice.sgst || 0))}
                   </Text>
                 </View>
               </>
@@ -378,14 +378,14 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
               <View style={styles.totalRow}>
                 <Text style={[styles.itemNameText, { ...Typography.caption, color: colors.text.muted }]}>IGST</Text>
                 <Text style={[styles.itemQtyText, { ...Typography.caption, color: colors.text.muted }]}>
-                  ₹{formatNumber((invoice.igst || 0), { minDecimals: 2, maxDecimals: 2 })}
+                  {formatMoney((invoice.igst || 0))}
                 </Text>
               </View>
             )}
             <View style={styles.nettTotalRow}>
               <Text style={[styles.itemNameText, { ...Typography.body, fontWeight: '600' }]}>Nett Total</Text>
               <Text style={[styles.itemQtyText, { ...Typography.h3, color: colors.success }]}>
-                ₹{formatNumber((invoice.amount || 0), { minDecimals: 2, maxDecimals: 2 })}
+                {formatMoney((invoice.amount || 0))}
               </Text>
             </View>
           </View>
@@ -393,7 +393,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
           <View style={[styles.itemRowDetail, { borderTopWidth: 2, borderTopColor: colors.border, paddingVertical: Spacing.lg, marginTop: Spacing.xs }]}>
             <Text style={[styles.itemNameText, { ...Typography.body, fontWeight: '600' }]}>Grand Total</Text>
             <Text style={[styles.itemQtyText, { ...Typography.h3, color: colors.success }]}>
-              ₹{formatNumber((invoice.amount || invoice.baseAmount || (invoice.items || []).reduce((acc, it) => acc + (it.qty * (it.rate || 0) * (it.packing || 1)), 0)), { minDecimals: 2, maxDecimals: 2 })}
+              {formatMoney((invoice.amount || invoice.baseAmount || (invoice.items || []).reduce((acc, it) => acc + (it.qty * (it.rate || 0) * (it.packing || 1)), 0)))}
             </Text>
           </View>
         )}
@@ -409,7 +409,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
               try {
                 const val = invoice.amount || invoice.baseAmount || 0;
                 if (val > 49999 && !invoice.ewayBillNo) {
-                  showToast('GST Compliance Error: E-Way Bill No. is mandatory for invoices exceeding ₹49,999.', 'error');
+                  showToast(`GST Compliance Error: E-Way Bill No. is mandatory for invoices exceeding ${formatMoney(49999, { minDecimals: 0 })}.`, 'error');
                   return;
                 }
                 await api.finalizeSaleInvoice(invoice._id);

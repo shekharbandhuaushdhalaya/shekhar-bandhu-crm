@@ -19,6 +19,7 @@ import PricingScreen from '../pricing';
 import { createStyles } from '../../features/products/productsStyles';
 import ProductDetailModal from '../../features/products/modals/ProductDetailModal';
 import AddEditProductModal from '../../features/products/modals/AddEditProductModal';
+import { formatMoneyAuto } from '../../utils/format';
 
 const normalizeTitleCase = (str?: string) => {
   if (!str) return '';
@@ -216,7 +217,7 @@ export default function ProductsScreen() {
             {allVariants.map((v, idx) => (
               <View key={idx} style={styles.smallChip}>
                 <Text style={styles.eyebrowColorPrimary}>
-                  {v.size || 'N/A'}{v.price !== undefined ? ` (₹${v.price})` : ''}
+                  {v.size || 'N/A'}{v.price !== undefined ? ` (${formatMoneyAuto(v.price)})` : ''}
                 </Text>
               </View>
             ))}

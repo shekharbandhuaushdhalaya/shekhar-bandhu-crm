@@ -1,4 +1,4 @@
-import { formatNumber } from '../../../utils/format';
+import { formatMoney } from '../../../utils/format';
 import { AppModal } from '../../../components/AppModal';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
@@ -737,7 +737,7 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
                   <View style={styles.amountCell}>
                     <Text style={styles.amountLabel}>Amount</Text>
                     <Text style={styles.amountValue}>
-                      ₹{formatNumber(subtotal, { minDecimals: 2, maxDecimals: 2 })}
+                      {formatMoney(subtotal)}
                     </Text>
                   </View>
 
@@ -777,40 +777,40 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
             <View style={[styles.grandTotalContainer, { flexDirection: 'column', alignItems: 'stretch', gap: Spacing.sm }]}>
               <View style={styles.previewRow}>
                 <Text style={styles.previewLabel}>Total Base Value:</Text>
-                <Text style={styles.previewValue}>₹{formatNumber(totalBase, { minDecimals: 2, maxDecimals: 2 })}</Text>
+                <Text style={styles.previewValue}>{formatMoney(totalBase)}</Text>
               </View>
               {freightVal > 0 && (
                 <View style={styles.previewRow}>
                   <Text style={styles.previewLabel}>Freight Added:</Text>
-                  <Text style={styles.previewValue}>₹{formatNumber(freightVal, { minDecimals: 2, maxDecimals: 2 })}</Text>
+                  <Text style={styles.previewValue}>{formatMoney(freightVal)}</Text>
                 </View>
               )}
               {isIntraState ? (
                 <>
                   <View style={styles.summaryRow}>
                     <Text style={[styles.grandTotalLabel, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]}>CGST:</Text>
-                    <Text style={[styles.grandTotalValue, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]}>₹{formatNumber(cgst, { minDecimals: 2, maxDecimals: 2 })}</Text>
+                    <Text style={[styles.grandTotalValue, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]}>{formatMoney(cgst)}</Text>
                   </View>
                   <View style={styles.summaryRow}>
                     <Text style={[styles.grandTotalLabel, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]}>SGST:</Text>
-                    <Text style={[styles.grandTotalValue, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]}>₹{formatNumber(sgst, { minDecimals: 2, maxDecimals: 2 })}</Text>
+                    <Text style={[styles.grandTotalValue, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]}>{formatMoney(sgst)}</Text>
                   </View>
                 </>
               ) : (
                 <View style={styles.summaryRow}>
                   <Text style={[styles.grandTotalLabel, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]}>IGST:</Text>
-                  <Text style={[styles.grandTotalValue, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]}>₹{formatNumber(igst, { minDecimals: 2, maxDecimals: 2 })}</Text>
+                  <Text style={[styles.grandTotalValue, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]}>{formatMoney(igst)}</Text>
                 </View>
               )}
               <View style={styles.summaryTotalRow}>
                 <Text style={styles.grandTotalLabel}>Nett Total:</Text>
-                <Text style={styles.grandTotalValue}>₹{formatNumber(nettTotal, { minDecimals: 2, maxDecimals: 2 })}</Text>
+                <Text style={styles.grandTotalValue}>{formatMoney(nettTotal)}</Text>
               </View>
             </View>
           ) : (
             <View style={styles.grandTotalContainer}>
               <Text style={styles.grandTotalLabel}>Grand Total:</Text>
-              <Text style={styles.grandTotalValue}>₹{formatNumber(totalBase, { minDecimals: 2, maxDecimals: 2 })}</Text>
+              <Text style={styles.grandTotalValue}>{formatMoney(totalBase)}</Text>
             </View>
           )}
     </AppModal>

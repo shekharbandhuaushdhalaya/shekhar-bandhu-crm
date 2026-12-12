@@ -1,4 +1,4 @@
-import { formatDate, formatNumber, formatMoneyAuto } from '../../utils/format';
+import { formatDate, formatMoneyAuto } from '../../utils/format';
 import { StatusPill, EmptyState, WorkspaceTabs, WorkspaceError } from '../../components/WorkspacePrimitives';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
@@ -390,7 +390,7 @@ export default function SalesCRMScreen() {
                 { label: 'Total Samples', val: samples.length, color: colors.primary },
                 { label: 'Converted', val: samples.filter(s => s.status === 'converted').length, color: colors.success },
                 { label: 'Follow-up Due', val: samples.filter(s => s.status === 'given' && s.followUpDate && new Date(s.followUpDate) < new Date()).length, color: colors.warning },
-                { label: 'Total MRP', val: `₹${formatNumber(samples.reduce((s, x) => s + x.totalMrpValue, 0))}`, color: colors.danger, isText: true },
+                { label: 'Total MRP', val: `${formatMoneyAuto(samples.reduce((s, x) => s + x.totalMrpValue, 0))}`, color: colors.danger, isText: true },
               ].map(s => (
                 <View key={s.label} style={styles.statCard}>
                   <Text style={[styles.statValue, { color: s.color, fontSize: s.isText ? Typography.body.fontSize : Typography.h1.fontSize }]}>{s.val}</Text>
@@ -449,7 +449,7 @@ export default function SalesCRMScreen() {
                     <View key={idx} style={[styles.metaRow, idx === 0 && styles.metaRowFirst]}>
                       <Text style={styles.sampleItemName}>{item.productName}{item.size ? ` (${item.size})` : ''}</Text>
                       <Text style={styles.secondaryText}>× {item.qty}</Text>
-                      <Text style={styles.sampleItemAmount}>₹{item.mrp}</Text>
+                      <Text style={styles.sampleItemAmount}>{formatMoneyAuto(item.mrp)}</Text>
                     </View>
                   ))}
                 </View>
@@ -705,7 +705,7 @@ export default function SalesCRMScreen() {
                             setSmpProductDropdownIdx(null);
                           }}>
                           <Text style={styles.primaryText}>{p.name}</Text>
-                          <Text style={styles.mutedEyebrow}>MRP: ₹{p.price} | {p.size || 'N/A'}</Text>
+                          <Text style={styles.mutedEyebrow}>MRP: {formatMoneyAuto(p.price)} | {p.size || 'N/A'}</Text>
                         </TouchableOpacity>
                       ))}
                     </View>

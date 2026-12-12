@@ -1,4 +1,4 @@
-import { formatDate, formatMoney, formatNumber, formatMoneyAuto } from '../../../utils/format';
+import { formatDate, formatMoney, formatMoneyAuto } from '../../../utils/format';
 import { AppModal } from '../../../components/AppModal';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { AppText as Text } from '../../../components/AppText';
@@ -107,7 +107,7 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
                   <View>
                     <Text style={styles.infoLabel}>GST Breakdown</Text>
                     <Text style={styles.infoValue}>
-                      Base: ₹{formatNumber(invoice.baseAmount) || '0'} | Rate: {invoice.gstRate || 0}%
+                      Base: {formatMoneyAuto(invoice.baseAmount) || '0'} | Rate: {invoice.gstRate || 0}%
                     </Text>
                     {invoice.igst && invoice.igst > 0 ? (
                       <Text style={styles.captionSecondary}>
@@ -189,7 +189,7 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
                     ) : null}
                   </View>
                   <View style={styles.fillEndCenter}>
-                    <Text style={styles.itemQtyText}>₹{formatNumber(sub, { minDecimals: 2, maxDecimals: 2 })}</Text>
+                    <Text style={styles.itemQtyText}>{formatMoney(sub)}</Text>
                   </View>
                 </View>
               );
@@ -200,7 +200,7 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
                 <View style={styles.rowBetween}>
                   <Text style={[styles.itemNameText, { ...Typography.bodySm, color: colors.text.secondary }]}>Base Amount</Text>
                   <Text style={[styles.itemQtyText, { ...Typography.bodySm, color: colors.text.secondary }]}>
-                    ₹{formatNumber((invoice.baseAmount || 0), { minDecimals: 2, maxDecimals: 2 })}
+                    {formatMoney((invoice.baseAmount || 0))}
                   </Text>
                 </View>
                 {(invoice.cgst || 0) > 0 || (invoice.sgst || 0) > 0 ? (
@@ -208,13 +208,13 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
                     <View style={styles.rowBetween}>
                       <Text style={[styles.itemNameText, { ...Typography.caption, color: colors.text.muted }]}>CGST</Text>
                       <Text style={[styles.itemQtyText, { ...Typography.caption, color: colors.text.muted }]}>
-                        ₹{formatNumber((invoice.cgst || 0), { minDecimals: 2, maxDecimals: 2 })}
+                        {formatMoney((invoice.cgst || 0))}
                       </Text>
                     </View>
                     <View style={styles.rowBetween}>
                       <Text style={[styles.itemNameText, { ...Typography.caption, color: colors.text.muted }]}>SGST</Text>
                       <Text style={[styles.itemQtyText, { ...Typography.caption, color: colors.text.muted }]}>
-                        ₹{formatNumber((invoice.sgst || 0), { minDecimals: 2, maxDecimals: 2 })}
+                        {formatMoney((invoice.sgst || 0))}
                       </Text>
                     </View>
                   </>
@@ -222,14 +222,14 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
                   <View style={styles.rowBetween}>
                     <Text style={[styles.itemNameText, { ...Typography.caption, color: colors.text.muted }]}>IGST</Text>
                     <Text style={[styles.itemQtyText, { ...Typography.caption, color: colors.text.muted }]}>
-                      ₹{formatNumber((invoice.igst || 0), { minDecimals: 2, maxDecimals: 2 })}
+                      {formatMoney((invoice.igst || 0))}
                     </Text>
                   </View>
                 )}
                 <View style={styles.totalsRow}>
                   <Text style={[styles.itemNameText, { ...Typography.body, fontWeight: '600' }]}>Nett Total</Text>
                   <Text style={[styles.itemQtyText, { ...Typography.h3, color: colors.success }]}>
-                    ₹{formatNumber((invoice.amount || 0), { minDecimals: 2, maxDecimals: 2 })}
+                    {formatMoney((invoice.amount || 0))}
                   </Text>
                 </View>
               </View>
@@ -237,7 +237,7 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
               <View style={[styles.itemRowDetail, { borderTopWidth: 2, borderTopColor: colors.border, paddingVertical: Spacing.lg, marginTop: Spacing.xs }]}>
                 <Text style={[styles.itemNameText, { ...Typography.body, fontWeight: '600' }]}>Grand Total</Text>
                 <Text style={[styles.itemQtyText, { ...Typography.h3, color: colors.success }]}>
-                  ₹{formatNumber((invoice.amount || invoice.baseAmount || (invoice.items || []).reduce((acc, it) => acc + (it.qty * (it.rate || 0) * (it.packing || 1)), 0)), { minDecimals: 2, maxDecimals: 2 })}
+                  {formatMoney((invoice.amount || invoice.baseAmount || (invoice.items || []).reduce((acc, it) => acc + (it.qty * (it.rate || 0) * (it.packing || 1)), 0)))}
                 </Text>
               </View>
             )}

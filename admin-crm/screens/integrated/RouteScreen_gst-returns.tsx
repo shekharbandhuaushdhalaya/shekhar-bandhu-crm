@@ -1,4 +1,4 @@
-import { formatDate, formatMoney, formatMoneyAuto, formatNumber } from '../../utils/format';
+import { formatDate, formatMoney, formatMoneyAuto } from '../../utils/format';
 import { AppModal } from '../../components/AppModal';
 import { DataTable, Column } from '../../components/DataTable';
 import { WorkspaceTabs, EmptyState } from '../../components/WorkspacePrimitives';
@@ -406,11 +406,11 @@ function Gstr1View({ data, styles }: { data: any; styles: any }) {
         </View>
         <View style={[styles.statCard, styles.statCardInfo]}>
           <Text style={[styles.statLabel, styles.statLabelInfo]}>Net taxable value (after notes)</Text>
-          <Text style={styles.statValue}>₹{formatNumber(totalTaxable, { minDecimals: 2 })}</Text>
+          <Text style={styles.statValue}>{formatMoney(totalTaxable)}</Text>
         </View>
         <View style={[styles.statCard, styles.statCardSuccess]}>
           <Text style={[styles.statLabel, styles.statLabelSuccess]}>Net outward GST</Text>
-          <Text style={[styles.statValue, styles.valueSuccess]}>₹{formatNumber(totalGst, { minDecimals: 2 })}</Text>
+          <Text style={[styles.statValue, styles.valueSuccess]}>{formatMoney(totalGst)}</Text>
         </View>
       </View>
 
@@ -489,8 +489,8 @@ function Gstr3bView({ data, colors, styles }: { data: any; colors: any; styles: 
       <View style={styles.summaryCard}>
         <Text style={styles.cardTitle}>3.1 Outward Taxable Supplies (Sales & Notes)</Text>
         <InfoRow label="Net Taxable Base (Gross Sales - Credit Notes + Debit Notes)" value={formatMoneyAuto((outward.taxableValue || 0))} />
-        <InfoRow label="Credit Notes Deductions (-)" value={`- ₹${formatNumber((outward.creditNoteDeduction || 0))} (${outward.creditNotesCount || 0} Notes)`} />
-        <InfoRow label="Debit Notes Additions (+)" value={`+ ₹${formatNumber((outward.debitNoteAddition || 0))} (${outward.debitNotesCount || 0} Notes)`} />
+        <InfoRow label="Credit Notes Deductions (-)" value={`- ${formatMoneyAuto((outward.creditNoteDeduction || 0))} (${outward.creditNotesCount || 0} Notes)`} />
+        <InfoRow label="Debit Notes Additions (+)" value={`+ ${formatMoneyAuto((outward.debitNoteAddition || 0))} (${outward.debitNotesCount || 0} Notes)`} />
         <InfoRow label="Net CGST Liability" value={formatMoneyAuto((outward.cgst || 0))} />
         <InfoRow label="Net SGST Liability" value={formatMoneyAuto((outward.sgst || 0))} />
         <InfoRow label="Net IGST Liability" value={formatMoneyAuto((outward.igst || 0))} />

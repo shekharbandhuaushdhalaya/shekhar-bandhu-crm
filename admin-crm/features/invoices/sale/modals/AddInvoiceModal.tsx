@@ -9,7 +9,7 @@ import { PressableOpacity as TouchableOpacity } from '../../../../components/Pre
 import { Spacing, Typography } from '../../../../constants/theme';
 import { View, ScrollView, StyleSheet, Platform, Pressable } from 'react-native';
 import { WorkspaceButton } from '../../../../components/WorkspaceButton';
-import { formatNumber } from '../../../../utils/format';
+import { formatMoney } from '../../../../utils/format';
 import { lineSubtotal, withDiscountPercent, withMrp, withNetRate } from '../../../../utils/invoiceLineModel';
 import { router } from 'expo-router';
 import { useAddSaleInvoiceForm } from './useAddSaleInvoiceForm';
@@ -582,7 +582,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
               <View style={styles.amountCell}>
                 <Text style={styles.amountLabel}>Amount</Text>
                 <Text style={styles.amountValue}>
-                  ₹{formatNumber(subtotal, { minDecimals: 2, maxDecimals: 2 })}
+                  {formatMoney(subtotal)}
                 </Text>
               </View>
 
@@ -674,29 +674,29 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
         <InvoiceTotals
           rows={[
             ...(totalMrpValue > 0
-              ? [{ label: 'Total Item MRP', value: `₹${formatNumber(totalMrpValue, { minDecimals: 2, maxDecimals: 2 })}` }]
+              ? [{ label: 'Total Item MRP', value: `${formatMoney(totalMrpValue)}` }]
               : []),
             ...(totalDiscountSaved > 0
               ? [{
                   label: 'Total Discount Saved',
-                  value: `- ₹${formatNumber(totalDiscountSaved, { minDecimals: 2, maxDecimals: 2 })}`,
+                  value: `- ${formatMoney(totalDiscountSaved)}`,
                   tone: 'success' as const,
                   pill: true,
                 }]
               : []),
-            { label: 'Taxable Base Amount', value: `₹${formatNumber(totalBase, { minDecimals: 2, maxDecimals: 2 })}` },
+            { label: 'Taxable Base Amount', value: `${formatMoney(totalBase)}` },
             ...(isIntraState
               ? [
-                  { label: 'CGST', value: `₹${formatNumber(cgst, { minDecimals: 2, maxDecimals: 2 })}`, tone: 'muted' as const },
-                  { label: 'SGST', value: `₹${formatNumber(sgst, { minDecimals: 2, maxDecimals: 2 })}`, tone: 'muted' as const },
+                  { label: 'CGST', value: `${formatMoney(cgst)}`, tone: 'muted' as const },
+                  { label: 'SGST', value: `${formatMoney(sgst)}`, tone: 'muted' as const },
                 ]
-              : [{ label: 'IGST', value: `₹${formatNumber(igst, { minDecimals: 2, maxDecimals: 2 })}`, tone: 'muted' as const }]),
+              : [{ label: 'IGST', value: `${formatMoney(igst)}`, tone: 'muted' as const }]),
           ]}
           totalLabel="Nett Total"
-          totalValue={`₹${formatNumber(nettTotal, { minDecimals: 2, maxDecimals: 2 })}`}
+          totalValue={`${formatMoney(nettTotal)}`}
         />
       ) : (
-        <InvoiceTotals rows={[]} totalLabel="Grand Total" totalValue={`₹${formatNumber(totalBase, { minDecimals: 2, maxDecimals: 2 })}`} />
+        <InvoiceTotals rows={[]} totalLabel="Grand Total" totalValue={`${formatMoney(totalBase)}`} />
       )}
     </AppModal>
   );

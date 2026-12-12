@@ -122,9 +122,11 @@ const RULES = {
     message: 'Use withAlpha(colour, alpha) instead of concatenating a hex suffix; a suffix only works on 6-digit hex and silently breaks the moment a token is rgba.',
     count: t => (t.match(/\+ '[0-9A-Fa-f]{2}'/g) || []).length,
   },
+  // A bare ₹ in copy - a column header such as "MRP (₹)" - is a unit label, not a formatted
+  // amount. Only a ₹ glued to an interpolation is re-implementing the symbol and grouping.
   'hard-coded-currency': {
-    message: 'Render money through <Money> or formatMoney; a literal ₹ re-implements the symbol, grouping and decimals.',
-    count: t => (t.match(/₹/g) || []).length,
+    message: 'Render money through <Money> or formatMoney; a literal ₹ before an interpolation re-implements the symbol and grouping.',
+    count: t => (t.match(/₹(?=[{$])/g) || []).length,
   },
   'hard-coded-colour': {
     message: 'Use theme tokens from useTheme() instead of hard-coded colours (white/black text, print templates and third-party preview chrome are exempt).',

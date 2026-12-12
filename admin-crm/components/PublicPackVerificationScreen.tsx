@@ -1,4 +1,4 @@
-import { formatDate } from '../utils/format';
+import { formatDate, formatMoneyAuto } from '../utils/format';
 import React, { useEffect, useState } from 'react';
 import { useTheme } from '../utils/themeContext';
 import {
@@ -63,7 +63,7 @@ export default function PublicPackVerificationScreen({ token }: { token: string 
             <VerificationField label="Ingredients" value={data.medicine?.ingredients} strong={false} />
             <VerificationField label="Indications" value={data.medicine?.indications} strong={false} />
             <VerificationField label="Suggested dosage" value={data.medicine?.suggestedDosage} strong={false} />
-            <VerificationField label="MRP" value={data.medicine?.mrp == null ? null : `₹${data.medicine.mrp}`} />
+            <VerificationField label="MRP" value={data.medicine?.mrp == null ? null : `${formatMoneyAuto(data.medicine.mrp)}`} />
           </VerificationSection>
 
           <VerificationSection title="Batch and manufacturer">

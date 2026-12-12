@@ -8,7 +8,7 @@ import { StatusPill, EmptyState } from '../../components/WorkspacePrimitives';
 import { View, ScrollView, DeviceEventEmitter } from 'react-native';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { api, Payment } from '../../utils/api';
-import { formatDate, formatNumber, formatMoneyAuto } from '../../utils/format';
+import { formatDate, formatMoneyAuto, formatMoney } from '../../utils/format';
 import { useAuth } from '../../utils/auth';
 import { useConfirm } from '../../utils/ConfirmContext';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
@@ -275,7 +275,7 @@ export default function PaymentsScreen() {
       align: 'right',
       render: (p) => (
         <Text style={[styles.rowAmount, p.type === 'receive' ? styles.rowAmountIn : styles.rowAmountOut]}>
-          {p.type === 'receive' ? '+' : '-'} ₹{formatNumber(p.amount, { minDecimals: 2 })}
+          {p.type === 'receive' ? '+' : '-'} {formatMoney(p.amount)}
         </Text>
       )
     },
@@ -397,7 +397,7 @@ export default function PaymentsScreen() {
                     <View style={styles.flexFill}>
                       <Text style={styles.reviewDescription} numberOfLines={1}>{entry.description || entry.reference || 'Bank statement entry'}</Text>
                       <Text style={styles.mutedCaption}>
-                        {entry.transactionDate ? formatDate(entry.transactionDate) : 'Date unavailable'} · ₹{formatNumber(amount, { minDecimals: 2 })} · {entry.credit > 0 ? 'Credit' : 'Debit'}
+                        {entry.transactionDate ? formatDate(entry.transactionDate) : 'Date unavailable'} · {formatMoney(amount)} · {entry.credit > 0 ? 'Credit' : 'Debit'}
                       </Text>
                       <Text style={[styles.reviewCaption, entry.reviewStatus === 'exception' && styles.reviewCaptionException]}>
                         {entry.reviewStatus === 'exception' ? 'Exception — not posted' : suggestion ? 'Ledger payment suggestion available' : 'Awaiting ledger verification'}

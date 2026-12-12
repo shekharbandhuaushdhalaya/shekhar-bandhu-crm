@@ -464,7 +464,7 @@ export default function OrdersScreen() {
                 {selectedOrder.items.map((item, index) => (
                   <View key={index} style={styles.itemRow}>
                     <Text style={styles.itemNameText}>• {item.name} ({item.size})</Text>
-                    <Text style={styles.itemQtyPriceText}>x{item.qty}  @  ₹{item.price}</Text>
+                    <Text style={styles.itemQtyPriceText}>x{item.qty}  @  {formatMoneyAuto(item.price)}</Text>
                   </View>
                 ))}
                 <View style={styles.totalRow}>

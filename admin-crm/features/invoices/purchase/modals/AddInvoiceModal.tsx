@@ -9,7 +9,7 @@ import { PressableOpacity as TouchableOpacity } from '../../../../components/Pre
 import { Spacing, Typography, withAlpha } from '../../../../constants/theme';
 import { View, ScrollView, StyleSheet, Pressable } from 'react-native';
 import { WorkspaceButton } from '../../../../components/WorkspaceButton';
-import { formatNumber } from '../../../../utils/format';
+import { formatMoney } from '../../../../utils/format';
 import { rowTotal } from '../../../../utils/invoiceLineModel';
 import { useAddPurchaseInvoiceForm } from './useAddPurchaseInvoiceForm';
 
@@ -519,7 +519,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                   {/* Row Subtotal */}
                   <View style={styles.lineTotalCell}>
                      <Text style={[styles.tableRowSubtotal, { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }]} numberOfLines={1}>
-                       ₹{formatNumber(totals.total, { minDecimals: 2, maxDecimals: 2 })}
+                       {formatMoney(totals.total)}
                      </Text>
                   </View>
 
@@ -603,24 +603,24 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
           <Text style={styles.previewTitle}>Invoice Summary:</Text>
           <InvoiceTotals
             rows={[
-              { label: 'Items Base Total', value: `₹${formatNumber(itemsBaseTotal, { minDecimals: 2, maxDecimals: 2 })}` },
+              { label: 'Items Base Total', value: `${formatMoney(itemsBaseTotal)}` },
               ...(freightVal > 0
-                ? [{ label: 'Vendor Freight Added', value: `₹${formatNumber(freightVal, { minDecimals: 2, maxDecimals: 2 })}` }]
+                ? [{ label: 'Vendor Freight Added', value: `${formatMoney(freightVal)}` }]
                 : []),
               ...(cartageVal > 0
-                ? [{ label: 'Vendor Cartage Added', value: `₹${formatNumber(cartageVal, { minDecimals: 2, maxDecimals: 2 })}` }]
+                ? [{ label: 'Vendor Cartage Added', value: `${formatMoney(cartageVal)}` }]
                 : []),
               ...(totalGstAmount > 0
                 ? isIntraState
                   ? [
-                      { label: 'CGST (State Intra)', value: `₹${formatNumber(computedCGST, { minDecimals: 2, maxDecimals: 2 })}`, tone: 'muted' as const },
-                      { label: 'SGST (State Intra)', value: `₹${formatNumber(computedSGST, { minDecimals: 2, maxDecimals: 2 })}`, tone: 'muted' as const },
+                      { label: 'CGST (State Intra)', value: `${formatMoney(computedCGST)}`, tone: 'muted' as const },
+                      { label: 'SGST (State Intra)', value: `${formatMoney(computedSGST)}`, tone: 'muted' as const },
                     ]
-                  : [{ label: 'IGST (Inter State)', value: `₹${formatNumber(computedIGST, { minDecimals: 2, maxDecimals: 2 })}`, tone: 'muted' as const }]
+                  : [{ label: 'IGST (Inter State)', value: `${formatMoney(computedIGST)}`, tone: 'muted' as const }]
                 : []),
             ]}
             totalLabel="Grand Total"
-            totalValue={`₹${formatNumber(computedTotal, { minDecimals: 2, maxDecimals: 2 })}`}
+            totalValue={`${formatMoney(computedTotal)}`}
           />
         </View>
       )}

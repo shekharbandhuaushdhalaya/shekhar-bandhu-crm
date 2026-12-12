@@ -11,7 +11,7 @@ import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from '../../components/WorkspacePrimitives';
 import { WorkspaceTabs } from '../../components/WorkspacePrimitives';
 import { api } from '../../utils/api';
-import { formatDate, formatNumber } from '../../utils/format';
+import { formatDate, formatMoneyAuto } from '../../utils/format';
 import { useStyles } from '../../utils/themeContext';
 import { createStyles } from '../../features/doctors/doctorStyles';
 import { useDoctorsWorkspace } from '../../features/doctors/useDoctorsWorkspace';
@@ -218,7 +218,7 @@ export default function DoctorsScreen() {
                             onPress={async () => {
                               try {
                                 const roi = await api.getDoctorSampleROI(doc._id);
-                                showToast(`Dr. ${doc.name} ROI: ${roi.roiRatio}x (Revenue: ₹${formatNumber(roi.totalRxRevenue)} | Sample Cost: ₹${formatNumber(roi.totalSampleCost)})`, 'info');
+                                showToast(`Dr. ${doc.name} ROI: ${roi.roiRatio}x (Revenue: ${formatMoneyAuto(roi.totalRxRevenue)} | Sample Cost: ${formatMoneyAuto(roi.totalSampleCost)})`, 'info');
                               } catch (err: any) {
                                 showToast(err.message || 'Failed to fetch ROI metrics', 'error');
                               }

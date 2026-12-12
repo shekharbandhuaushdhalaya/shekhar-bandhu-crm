@@ -1,5 +1,5 @@
 import { EmptyState, StatusPill, WorkspaceError, WorkspaceLoading } from '../../components/WorkspacePrimitives';
-import { formatDate, formatNumber } from '../../utils/format';
+import { formatDate, formatMoney } from '../../utils/format';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
@@ -22,7 +22,7 @@ type PurchaseOrder = {
   approvedAt?: string; items?: Array<{ name: string; qtyOrdered: number; qtyReceived?: number; unit?: string; unitPrice?: number }>;
 };
 const dateLabel = (value?: string) => value ? formatDate(value) : '—';
-const amountLabel = (value?: number) => formatNumber(Number(value || 0), { maxDecimals: 2 });
+const moneyLabel = (value?: number) => formatMoney(Number(value || 0), { minDecimals: 0 });
 
 export default function PurchaseOrdersScreen() {
   const params = useLocalSearchParams<{ search?: string; poId?: string }>();
@@ -105,7 +105,7 @@ export default function PurchaseOrdersScreen() {
               </View>
               <View style={styles.metaRow}>
                 <Text style={styles.meta}>Ordered {dateLabel(item.orderDate)}</Text>
-                <Text style={styles.amount}>₹{amountLabel(item.totalAmount)}</Text>
+                <Text style={styles.amount}>{moneyLabel(item.totalAmount)}</Text>
               </View>
               <View style={styles.cardFooter}><Text style={styles.meta}>{item.items?.length || 0} line items</Text><Ionicons name="chevron-forward" size={18} color={colors.text.muted} /></View>
             </TouchableOpacity>
@@ -120,14 +120,14 @@ export default function PurchaseOrdersScreen() {
                   <View><Text style={styles.metaLabel}>Status</Text><StatusPill label={selected?.status || '—'} /></View>
                   <View><Text style={styles.metaLabel}>Order date</Text><Text style={styles.metaValue}>{dateLabel(selected?.orderDate)}</Text></View>
                   <View><Text style={styles.metaLabel}>Expected delivery</Text><Text style={styles.metaValue}>{dateLabel(selected?.expectedDeliveryDate)}</Text></View>
-                  <View><Text style={styles.metaLabel}>Total amount</Text><Text style={styles.metaValue}>₹{amountLabel(selected?.totalAmount)}</Text></View>
+                  <View><Text style={styles.metaLabel}>Total amount</Text><Text style={styles.metaValue}>{moneyLabel(selected?.totalAmount)}</Text></View>
                   {selected?.approvedBy ? <View><Text style={styles.metaLabel}>Approved by</Text><Text style={styles.metaValue}>{selected.approvedBy} · {dateLabel(selected.approvedAt)}</Text></View> : null}
                 </View>
                 <Text style={styles.sectionTitle}>Items</Text>
                 {(selected?.items || []).map((line, index) => (
                   <View key={index} style={styles.lineItem}>
                     <View style={styles.flexFill}><Text style={styles.lineName}>{line.name}</Text><Text style={styles.meta}>{line.qtyReceived || 0} received of {line.qtyOrdered} {line.unit || ''}</Text></View>
-                    <Text style={styles.metaValue}>₹{amountLabel((line.qtyOrdered || 0) * (line.unitPrice || 0))}</Text>
+                    <Text style={styles.metaValue}>{moneyLabel((line.qtyOrdered || 0) * (line.unitPrice || 0))}</Text>
                   </View>
                 ))}
                 {selected?.notes ? <View><Text style={styles.sectionTitle}>Notes</Text><Text style={styles.metaValue}>{selected.notes}</Text></View> : null}

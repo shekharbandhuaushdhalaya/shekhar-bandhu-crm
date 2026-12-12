@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { Spacing, Typography, withAlpha } from '../../constants/theme';
 import { View, ScrollView, StyleSheet, RefreshControl, Pressable, Platform } from 'react-native';
-import { formatDate, formatNumber, formatMoneyAuto } from '../../utils/format';
+import { formatDate, formatMoneyAuto, formatMoney } from '../../utils/format';
 import UnauthorizedScreen from '../../components/UnauthorizedScreen';
 import { useReportsWorkspace } from '../../features/reports/useReportsWorkspace';
 
@@ -421,7 +421,7 @@ export default function ReportsScreen() {
                   </View>
                   <Text style={styles.mfgValLabel}>Raw Stock Valuation</Text>
                   <Text style={[styles.mfgValValue, { color: colors.success }]}>
-                    {mfgAnalytics?.valuationHidden ? '—' : `₹${formatNumber((mfgAnalytics?.netRawMaterialValue || 0), { minDecimals: 2 })}`}
+                    {mfgAnalytics?.valuationHidden ? '—' : `${formatMoney((mfgAnalytics?.netRawMaterialValue || 0))}`}
                   </Text>
                   <Text style={styles.mfgValSub}>Active ingredient batches × purchase rate</Text>
                 </View>
@@ -431,7 +431,7 @@ export default function ReportsScreen() {
                   </View>
                   <Text style={styles.mfgValLabel}>Finished Goods Value</Text>
                   <Text style={[styles.mfgValValue, { color: colors.primary }]}>
-                    {mfgAnalytics?.valuationHidden ? '—' : `₹${formatNumber((mfgAnalytics?.netFinishedGoodsValue || 0), { minDecimals: 2 })}`}
+                    {mfgAnalytics?.valuationHidden ? '—' : `${formatMoney((mfgAnalytics?.netFinishedGoodsValue || 0))}`}
                   </Text>
                   <Text style={styles.mfgValSub}>Inventory boxes × product MRP</Text>
                 </View>
@@ -441,7 +441,7 @@ export default function ReportsScreen() {
                   </View>
                   <Text style={styles.mfgValLabel}>Total Facility Assets</Text>
                   <Text style={[styles.mfgValValue, { color: colors.warning }]}>
-                    {mfgAnalytics?.valuationHidden ? '—' : `₹${formatNumber(((mfgAnalytics?.netRawMaterialValue || 0) + (mfgAnalytics?.netFinishedGoodsValue || 0)), { minDecimals: 2 })}`}
+                    {mfgAnalytics?.valuationHidden ? '—' : `${formatMoney(((mfgAnalytics?.netRawMaterialValue || 0) + (mfgAnalytics?.netFinishedGoodsValue || 0)))}`}
                   </Text>
                   <Text style={styles.mfgValSub}>Raw stock + finished goods combined</Text>
                 </View>

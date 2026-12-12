@@ -1,4 +1,4 @@
-import { formatDate, formatNumber, formatMoney } from '../../../../utils/format';
+import { formatDate, formatMoney, formatMoneyAuto } from '../../../../utils/format';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
 import { AppText as Text } from '../../../../components/AppText';
 import { useEffect, useState } from 'react';
@@ -224,7 +224,7 @@ export default function VendorDetailModal({ vendor, visible, onClose, onDeleted,
               <View>
                 <Text style={styles.infoLabel}>Invoice Balance (GST) {(vendor as any).recordTracking !== 'cash_ledger' ? '⭐ (Active Ledger)' : ''}</Text>
                 <Text style={[styles.infoValue, { color: vendor.regularBalance > 0 ? colors.success : colors.text.muted }]}>
-                  ₹{formatNumber(vendor.regularBalance, { minDecimals: 2, maxDecimals: 2 })}
+                  {formatMoney(vendor.regularBalance)}
                 </Text>
               </View>
             </View>
@@ -234,7 +234,7 @@ export default function VendorDetailModal({ vendor, visible, onClose, onDeleted,
               <View>
                 <Text style={styles.infoLabel}>Challan Balance (Cash/No GST) {(vendor as any).recordTracking === 'cash_ledger' ? '⭐ (Active Ledger)' : ''}</Text>
                 <Text style={[styles.infoValue, { color: (vendor.cashBalance || 0) > 0 ? colors.warning : colors.text.muted }]}>
-                  ₹{formatNumber((vendor.cashBalance || 0), { minDecimals: 2, maxDecimals: 2 })}
+                  {formatMoney((vendor.cashBalance || 0))}
                 </Text>
               </View>
             </View>
@@ -372,7 +372,7 @@ export default function VendorDetailModal({ vendor, visible, onClose, onDeleted,
                         <Text style={styles.infoLabel}>{entry.date ? formatDate(entry.date) : 'Date unavailable'} · View source</Text>
                       </View>
                       <Text style={[styles.infoValue, { textAlign: 'right' }]}>
-                        {entry.debit > 0 ? `Debit ₹${formatNumber(Number(entry.debit))}` : `Credit ₹${formatNumber(Number(entry.credit || 0))}`}
+                        {entry.debit > 0 ? `Debit ${formatMoneyAuto(Number(entry.debit))}` : `Credit ${formatMoneyAuto(Number(entry.credit || 0))}`}
                       </Text>
                     </TouchableOpacity>
                   ))}

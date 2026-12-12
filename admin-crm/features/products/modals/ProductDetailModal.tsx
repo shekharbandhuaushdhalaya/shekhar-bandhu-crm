@@ -11,6 +11,7 @@ import { useTheme, useStyles } from '../../../utils/themeContext';
 import { useToast } from '../../../utils/ToastContext';
 import { createStyles } from '../productsStyles';
 import { AppModal } from '../../../components/AppModal';
+import { formatMoneyAuto } from '../../../utils/format';
 
 interface Props {
   product: Product | null;
@@ -244,8 +245,8 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
               {allVariants.map((v, idx) => (
                 <View key={idx} style={styles.variantRow}>
                   <Text style={styles.cellWideStrong}>{v.size || 'N/A'}</Text>
-                  <Text style={styles.cellMedium}>₹{v.price}</Text>
-                  <Text style={styles.cellMedium}>{v.mrp ? `₹${v.mrp}` : '—'}</Text>
+                  <Text style={styles.cellMedium}>{formatMoneyAuto(v.price)}</Text>
+                  <Text style={styles.cellMedium}>{v.mrp ? `${formatMoneyAuto(v.mrp)}` : '—'}</Text>
                   <Text style={[styles.variantStock, v.stockLevel <= v.minReorder && styles.variantStockLow]}>
                     {v.stockLevel} units
                   </Text>

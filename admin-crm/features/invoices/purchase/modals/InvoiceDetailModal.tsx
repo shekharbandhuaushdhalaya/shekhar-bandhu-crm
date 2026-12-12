@@ -1,4 +1,4 @@
-import { formatDate, formatNumber } from '../../../../utils/format';
+import { formatDate, formatMoney } from '../../../../utils/format';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
 import { AppText as Text } from '../../../../components/AppText';
 import { View, Platform, Linking, Alert } from 'react-native';
@@ -161,7 +161,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
           </View>
           <View>
             <Text style={styles.infoLabel}>Outstanding Balance</Text>
-            <Text style={styles.infoValue}>₹{formatNumber(invoice.amount, { minDecimals: 2, maxDecimals: 2 })}</Text>
+            <Text style={styles.infoValue}>{formatMoney(invoice.amount)}</Text>
           </View>
         </View>
 
@@ -174,15 +174,15 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
               <View>
                 <Text style={styles.infoLabel}>GST Breakdown</Text>
                 <Text style={styles.infoValue}>
-                  Base: ₹{formatNumber(invoice.baseAmount, { minDecimals: 2, maxDecimals: 2 }) || '0.00'} | Rate: {invoice.gstRate || 0}%
+                  Base: {formatMoney(invoice.baseAmount) || '0.00'} | Rate: {invoice.gstRate || 0}%
                 </Text>
                 {invoice.igst && invoice.igst > 0 ? (
                   <Text style={styles.captionSecondary}>
-                    IGST: ₹{formatNumber(invoice.igst, { minDecimals: 2, maxDecimals: 2 })} (Inter-state)
+                    IGST: {formatMoney(invoice.igst)} (Inter-state)
                   </Text>
                 ) : (
                   <Text style={styles.captionSecondary}>
-                    CGST: ₹{formatNumber((invoice.cgst || 0), { minDecimals: 2, maxDecimals: 2 })} | SGST: ₹{formatNumber((invoice.sgst || 0), { minDecimals: 2, maxDecimals: 2 })} (Intra-state)
+                    CGST: {formatMoney((invoice.cgst || 0))} | SGST: {formatMoney((invoice.sgst || 0))} (Intra-state)
                   </Text>
                 )}
               </View>
@@ -221,9 +221,9 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
             <View>
               <Text style={styles.infoLabel}>Bill Freight & Cartage</Text>
               <Text style={styles.infoValue}>
-                {(invoice.freightAmount || 0) > 0 ? `Freight: ₹${formatNumber((invoice.freightAmount || 0), { minDecimals: 2, maxDecimals: 2 })}` : ''}
+                {(invoice.freightAmount || 0) > 0 ? `Freight: ${formatMoney((invoice.freightAmount || 0))}` : ''}
                 {(invoice.freightAmount || 0) > 0 && (invoice.cartageAmount || 0) > 0 ? ' | ' : ''}
-                {(invoice.cartageAmount || 0) > 0 ? `Cartage: ₹${formatNumber((invoice.cartageAmount || 0), { minDecimals: 2, maxDecimals: 2 })}` : ''}
+                {(invoice.cartageAmount || 0) > 0 ? `Cartage: ${formatMoney((invoice.cartageAmount || 0))}` : ''}
               </Text>
             </View>
           </View>
@@ -237,7 +237,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
             <View>
               <Text style={styles.infoLabel}>Internal Freight Expense (Paid by Us)</Text>
               <Text style={styles.infoValue}>
-                ₹{formatNumber((invoice.internalFreightExpense || 0), { minDecimals: 2, maxDecimals: 2 })}
+                {formatMoney((invoice.internalFreightExpense || 0))}
               </Text>
             </View>
           </View>
@@ -332,9 +332,9 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
                     ) : null}
                   </View>
                   <Text style={[styles.detailTableCell, { flex: 1.2, textAlign: 'center' }]}>{qty} {unitDisplay}</Text>
-                  <Text style={[styles.detailTableCell, { flex: 1.0, textAlign: 'right' }]}>₹{formatNumber(rate, { minDecimals: 2, maxDecimals: 2 })}</Text>
+                  <Text style={[styles.detailTableCell, { flex: 1.0, textAlign: 'right' }]}>{formatMoney(rate)}</Text>
                   <Text style={[styles.detailTableCell, { flex: 0.8, textAlign: 'center' }]}>{item.gstRate || 0}%</Text>
-                  <Text style={[styles.detailTableCell, { flex: 1.0, textAlign: 'right', fontWeight: '600' }]}>₹{formatNumber(itemTotal, { minDecimals: 2, maxDecimals: 2 })}</Text>
+                  <Text style={[styles.detailTableCell, { flex: 1.0, textAlign: 'right', fontWeight: '600' }]}>{formatMoney(itemTotal)}</Text>
                 </View>
               );
             })}

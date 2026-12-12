@@ -386,10 +386,10 @@ export function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; 
                 return (
                   <View style={styles.panelFooter}>
                     <Text style={styles.mutedCaption}>
-                      Tax: ₹{formatMoney(tax)} ({rate > 0 ? `CGST: ₹${formatMoney(tax / 2)} | SGST: ₹${formatMoney(tax / 2)}` : 'Nil'})
+                      Tax: {formatMoney(tax)} ({rate > 0 ? `CGST: ${formatMoney(tax / 2)} | SGST: ${formatMoney(tax / 2)}` : 'Nil'})
                     </Text>
                     <Text style={[styles.totalText, { color: type === 'credit_note' ? colors.success : colors.danger }]}>
-                      Total: ₹{formatMoney(total)}
+                      Total: {formatMoney(total)}
                     </Text>
                   </View>
                 );

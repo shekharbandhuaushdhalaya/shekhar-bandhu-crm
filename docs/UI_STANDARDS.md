@@ -49,6 +49,9 @@ Never invent a fifth style, and never show several toasts for one action.
   `formatDate` takes a named style (`numeric`, `day`, `long`, `dateTime`, `time`, ...). Blanks render an em dash,
   never `NaN` or `undefined`. Do not call `toLocaleString`/`toLocaleDateString` in a screen; the conformance
   check fails on it.
+  `formatMoney` already carries the symbol, so never prefix it: `₹{formatMoney(x)}` renders `₹₹1,250.00`.
+  A bare `₹` in copy — a column header such as `MRP (₹)` or the prefix glyph beside an amount input — is a unit
+  label, not a formatted amount, and stays literal.
 - Inputs: `AppTextInput` inside `FormField`. Do not import `TextInput` from `react-native` in screens.
 - Buttons: `WorkspaceButton` (variants: primary, secondary, ghost). Never hand-build a button from `TouchableOpacity` + icon + text;
   toggle/segmented controls that show a selected state are the only exception. A danger style exists only for `AppModal` footer actions.

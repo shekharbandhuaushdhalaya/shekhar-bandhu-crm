@@ -122,8 +122,8 @@ export default function FullMrAnalyticsTab() {
       <View style={styles.kpiRow}>
         <MetricTile label="Doctor visits" value={String(totals.visits)} helper="Field visits logged" icon="people-outline" tone="primary" />
         <MetricTile label="Booked orders" value={String(totals.orders)} helper="Orders booked in window" icon="cart-outline" tone="success" />
-        <MetricTile label="Total order value" value={`₹${formatNumber(totals.orderValue || 0)}`} helper="Value of booked orders" icon="cash-outline" tone="warning" />
-        <MetricTile label="Expenses submitted" value={`₹${formatNumber(totals.expenses || 0)}`} helper="Claims raised" icon="receipt-outline" tone="danger" />
+        <MetricTile label="Total order value" value={`${formatMoneyAuto(totals.orderValue || 0)}`} helper="Value of booked orders" icon="cash-outline" tone="warning" />
+        <MetricTile label="Expenses submitted" value={`${formatMoneyAuto(totals.expenses || 0)}`} helper="Claims raised" icon="receipt-outline" tone="danger" />
         <MetricTile label="Distance covered" value={`${formatNumber(totals.distance || 0, { maxDecimals: 0 })} km`} helper="Odometer total" icon="speedometer-outline" tone="info" />
       </View>
 

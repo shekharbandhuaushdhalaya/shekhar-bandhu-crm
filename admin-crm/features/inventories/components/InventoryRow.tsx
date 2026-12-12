@@ -1,4 +1,4 @@
-import { formatDate } from '../../../utils/format';
+import { formatDate, formatMoneyAuto } from '../../../utils/format';
 import { StatusPill } from '../../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { AppText as Text } from '../../../components/AppText';
@@ -71,7 +71,7 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
                   Batch: {vd.batchNo || 'N/A'} • Exp: {vd.expiryDate ? formatDate(vd.expiryDate, 'monthYear') : 'N/A'}
                 </Text>
                 <View style={styles.vendorMoneyRow}>
-                  <Text style={styles.vendorMoney}>MRP: ₹{vd.mrp}</Text>
+                  <Text style={styles.vendorMoney}>MRP: {formatMoneyAuto(vd.mrp)}</Text>
                   <Text style={styles.vendorQty}>Stock: {vd.qtyBoxes} Box</Text>
                 </View>
                 <View style={styles.vendorActions}>

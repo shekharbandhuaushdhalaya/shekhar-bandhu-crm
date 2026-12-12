@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { View, ScrollView, Platform, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { formatNumber } from '../utils/format';
+import { formatMoneyAuto } from '../utils/format';
 import { PressableOpacity as TouchableOpacity } from './PressableOpacity';
 import { AppTextInput as TextInput } from './AppTextInput';
 import { AppText as Text } from './AppText';
@@ -191,8 +191,8 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
                   >
                     <Text style={styles.dropdownItemText}>{p.company || p.name}</Text>
                     <Text style={styles.dropdownItemSub}>
-                      GST Bal: ₹{formatNumber((p.regularBalance || 0))}
-                      {canAccessCash && ` | Cash Bal: ₹${formatNumber((p.cashBalance || 0))}`}
+                      GST Bal: {formatMoneyAuto((p.regularBalance || 0))}
+                      {canAccessCash && ` | Cash Bal: ${formatMoneyAuto((p.cashBalance || 0))}`}
                     </Text>
                   </TouchableOpacity>
                 ))}
@@ -210,8 +210,8 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
             <View>
               <Text style={styles.eyebrowColorMutedFontWeight600}>Current due balance</Text>
               <Text style={styles.bodySmFontWeight600ColorPrimaryMarginTop2}>
-                GST: ₹{formatNumber(((parties.find(p => p._id === partyId)?.regularBalance) || 0))}
-                {canAccessCash && ` | Cash: ₹${formatNumber((parties.find(p => p._id === partyId)?.cashBalance) || 0)}`}
+                GST: {formatMoneyAuto(((parties.find(p => p._id === partyId)?.regularBalance) || 0))}
+                {canAccessCash && ` | Cash: ${formatMoneyAuto((parties.find(p => p._id === partyId)?.cashBalance) || 0)}`}
               </Text>
             </View>
             <TouchableOpacity

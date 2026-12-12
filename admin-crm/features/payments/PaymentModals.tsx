@@ -8,7 +8,7 @@ import { PressableOpacity as TouchableOpacity } from '../../components/Pressable
 import { Spacing, Typography } from '../../constants/theme';
 import { View, ScrollView, Platform } from 'react-native';
 import { api, Payment } from '../../utils/api';
-import { formatDate, formatNumber, formatMoneyAuto } from '../../utils/format';
+import { formatDate, formatMoneyAuto, formatMoney } from '../../utils/format';
 import { useAuth } from '../../utils/auth';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useToast } from '../../utils/ToastContext';
@@ -184,7 +184,7 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
                     <Text style={styles.dropdownItemText}>{p.company || p.name}</Text>
                     <Text style={styles.dropdownItemSub}>
                       GST Bal: {formatMoneyAuto((p.regularBalance || 0))}
-                      {canAccessCash && ` | Cash Bal: ₹${formatNumber((p.cashBalance || 0))}`}
+                      {canAccessCash && ` | Cash Bal: ${formatMoneyAuto((p.cashBalance || 0))}`}
                     </Text>
                   </TouchableOpacity>
                 ))}
@@ -203,7 +203,7 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
               <Text style={styles.balanceLabel}>Current due balance</Text>
               <Text style={styles.balanceValue}>
                 GST: {formatMoneyAuto(((parties.find(p => p._id === partyId)?.regularBalance) || 0))}
-                {canAccessCash && ` | Cash: ₹${formatNumber((parties.find(p => p._id === partyId)?.cashBalance) || 0)}`}
+                {canAccessCash && ` | Cash: ${formatMoneyAuto((parties.find(p => p._id === partyId)?.cashBalance) || 0)}`}
               </Text>
             </View>
             <TouchableOpacity
@@ -357,7 +357,7 @@ export function PaymentDetailModal({ visible, payment, onClose }: { visible: boo
               <View style={styles.alignEnd}>
                 <Text style={styles.detailLabel}>Amount</Text>
                 <Text style={[styles.sheetAmount, payment.type === 'receive' ? styles.sheetAmountIn : styles.sheetAmountOut]}>
-                  {payment.type === 'receive' ? '+ ' : '- '}₹{formatNumber(payment.amount, { minDecimals: 2 })}
+                  {payment.type === 'receive' ? '+ ' : '- '}{formatMoney(payment.amount)}
                 </Text>
               </View>
             </View>
@@ -428,11 +428,11 @@ export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boo
         mode: 'regular',
         paymentMethod: 'Bank Transfer',
         referenceNo: referenceNo.trim() || `SETTLE-${gatewayAccount.code}-${Date.now().toString().slice(-6)}`,
-        notes: `Gateway Settlement Payout (${gatewayAccount.name}). Gross: ₹${grossAmount}, Gateway/Courier Fee Deducted: ₹${feeAmount || 0}. ${notes.trim()}`,
+        notes: `Gateway Settlement Payout (${gatewayAccount.name}). Gross: ${formatMoneyAuto(Number(grossAmount))}, Gateway/Courier Fee Deducted: ${formatMoneyAuto(Number(feeAmount || 0))}. ${notes.trim()}`,
         date: settlementDate.toISOString(),
       });
 
-      showToast(`Gateway payout settled. Net ₹${formatNumber(netDeposited)} deposited to Bank Account.`, 'success');
+      showToast(`Gateway payout settled. Net ${formatMoneyAuto(netDeposited)} deposited to Bank Account.`, 'success');
       onSaved();
       onClose();
     } catch (err: any) {

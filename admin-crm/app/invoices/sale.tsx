@@ -1,4 +1,4 @@
-import { formatDate, formatNumber } from '../../utils/format';
+import { formatDate, formatMoney } from '../../utils/format';
 import { StatusPill, EmptyState } from './../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../../components/PressableOpacity';
 import { AppText as Text } from './../../components/AppText';
@@ -55,7 +55,7 @@ const shareInvoiceOnWhatsApp = (invoice: Invoice, customers: Customer[], notify?
   const amount = invoice.amount || invoice.baseAmount || 0;
   const dateStr = formatDate(invoice.date, 'day');
   const docType = 'Tax Invoice';
-  const message = `Dear ${invoice.customerName},\n\nPlease find attached your ${docType}.\n\n Invoice No: ${invoice.invoiceNo}\n Date: ${dateStr}\n Amount: ₹${formatNumber(amount, { minDecimals: 2, maxDecimals: 2 })}\n\nThank you for your business!\n\n— ${FIRM_DETAILS.name}`;
+  const message = `Dear ${invoice.customerName},\n\nPlease find attached your ${docType}.\n\n Invoice No: ${invoice.invoiceNo}\n Date: ${dateStr}\n Amount: ${formatMoney(amount)}\n\nThank you for your business!\n\n— ${FIRM_DETAILS.name}`;
 
   // First open the PDF in a new window
   if (Platform.OS === 'web') {
@@ -258,7 +258,7 @@ export default function SaleInvoicesScreen() {
       title: 'Amount',
       width: 120,
       render: (item) => (
-        <Text style={[styles.tableCell, { fontWeight: '600' }]}>₹{formatNumber(item.amount, { minDecimals: 2, maxDecimals: 2 })}</Text>
+        <Text style={[styles.tableCell, { fontWeight: '600' }]}>{formatMoney(item.amount)}</Text>
       )
     },
     {

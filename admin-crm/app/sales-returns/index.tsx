@@ -1,4 +1,4 @@
-import { formatDate, formatMoney } from '../../utils/format';
+import { formatDate, formatMoney, formatMoneyAuto } from '../../utils/format';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { AppModal } from '../../components/AppModal';
@@ -303,7 +303,7 @@ export default function SalesReturnsPage() {
                   {(selectedChallan.items || []).map((item: any, index: number) => (
                     <TouchableOpacity key={index} style={[styles.choice, selectedItem === item ? styles.choiceSelected : null]} onPress={() => setSelectedItem(item)}>
                       <Text style={styles.choiceTitle}>{item.name} · {item.batchNo || 'No batch recorded'}</Text>
-                      <Text style={styles.muted}>Dispatched qty {item.qty} · rate ₹{item.rate || 0}</Text>
+                      <Text style={styles.muted}>Dispatched qty {item.qty} · rate {formatMoneyAuto(item.rate || 0)}</Text>
                     </TouchableOpacity>
                   ))}
                   {selectedItem ? (

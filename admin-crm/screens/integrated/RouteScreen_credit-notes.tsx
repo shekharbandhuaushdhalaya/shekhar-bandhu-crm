@@ -1,5 +1,5 @@
 import { useToast } from '../../utils/ToastContext';
-import { formatDate, formatMoney, formatNumber, formatMoneyAuto } from '../../utils/format';
+import { formatDate, formatMoney, formatMoneyAuto } from '../../utils/format';
 import { TableSkeleton } from '../../components/TableSkeleton';
 import { StatusPill, EmptyState } from '../../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
@@ -53,7 +53,7 @@ const printCreditNote = (note: CreditNote, notify?: (message: string) => void) =
   const partyType = escapePrintHtml(note.partyType);
   const status = escapePrintHtml(note.status.toUpperCase());
   const signatureUrl = getSafePrintImageUrl(FIRM_DETAILS.signatureBase64 || FIRM_DETAILS.signatureUrl);
-  const qrPayload = encodeURIComponent(`GST ${docTitle} Verification | Seller: ${FIRM_DETAILS.name} | GSTIN: ${FIRM_DETAILS.gstin || ''} | Doc: ${note.noteNo} | InvRef: ${note.invoiceNo || 'N/A'} | Date: ${dateStr} | Amt: ₹${formatMoney(grandTotal)} | CGST Rule 53 Compliant`);
+  const qrPayload = encodeURIComponent(`GST ${docTitle} Verification | Seller: ${FIRM_DETAILS.name} | GSTIN: ${FIRM_DETAILS.gstin || ''} | Doc: ${note.noteNo} | InvRef: ${note.invoiceNo || 'N/A'} | Date: ${dateStr} | Amt: ${formatMoney(grandTotal)} | CGST Rule 53 Compliant`);
   const qrImageUrl = escapePrintHtml(`https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${qrPayload}`);
 
   const signatureBlock = signatureUrl ? `
@@ -140,7 +140,7 @@ const printCreditNote = (note: CreditNote, notify?: (message: string) => void) =
         ${igst > 0 ? `<tr><td colspan="3" style="text-align:right; padding:4px; border-right:1px solid #000;">IGST</td><td style="text-align:right; padding:4px;">${formatMoney(igst)}</td></tr>` : ''}
         <tr style="border-top:1px solid #000; font-weight:bold; background:#f9fafb;">
           <td colspan="3" style="text-align:right; padding:6px; border-right:1px solid #000;">Net Total Adjustment</td>
-          <td style="text-align:right; padding:6px; font-size:14px; color: ${isCredit ? '#15803d' : '#b91c1c'};">₹${formatMoney(grandTotal)}</td>
+          <td style="text-align:right; padding:6px; font-size:14px; color: ${isCredit ? '#15803d' : '#b91c1c'};">${formatMoney(grandTotal)}</td>
         </tr>
       </tfoot>
     </table>
@@ -352,7 +352,7 @@ export default function CreditNotesPage() {
                 </Text>
                 {!!note.invoiceNo && <Text style={styles.metaText}>Linked Invoice: {note.invoiceNo}</Text>}
                 <Text style={[styles.cardAmount, { color: isCredit ? colors.success : colors.danger }]}>
-                  {isCredit ? '- ' : '+ '}₹{formatNumber((note.totalAmount || 0), { minDecimals: 2 })}
+                  {isCredit ? '- ' : '+ '}{formatMoney((note.totalAmount || 0))}
                 </Text>
                 {note.reason ? <Text style={styles.cardReason}>Reason: {note.reason}</Text> : null}
                 <View style={styles.cardActions}>

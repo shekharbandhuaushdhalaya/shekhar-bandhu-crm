@@ -1,4 +1,4 @@
-import { formatMoneyCompact, formatNumber } from '../utils/format';
+import { formatMoneyCompact, formatMoneyAuto } from '../utils/format';
 import React from 'react';
 import { View, ScrollView, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -68,7 +68,7 @@ export function LeadPipelineColumn({
               </View>
               <View style={styles.dealRow}>
                 <Ionicons name="cash-outline" size={12} color={colors.success} />
-                <Text style={styles.dealValue}>₹{formatNumber(contact.dealValue)}</Text>
+                <Text style={styles.dealValue}>{formatMoneyAuto(contact.dealValue)}</Text>
               </View>
               <View style={styles.cardActions}>
                 {stageIdx > 0 ? (

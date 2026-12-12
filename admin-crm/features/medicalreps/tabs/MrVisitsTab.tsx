@@ -9,7 +9,7 @@ import { AppModal } from '../../../components/AppModal';
 import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from '../../../components/WorkspacePrimitives';
 import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
-import { formatCoordinate, formatDate, formatNumber } from '../../../utils/format';
+import { formatCoordinate, formatDate, formatMoneyAuto } from '../../../utils/format';
 import { MrVisit, Doctor, Product } from '../../../utils/api';
 interface Props {
   activityErrors: Partial<Record<'portfolio' | 'attendance' | 'visits' | 'expenses' | 'dashboard' | 'hierarchy', string>>;
@@ -131,7 +131,7 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
                   ) : null}
 
                   {v.orderTaken ? (
-                    <StatusPill tone="success" label={`Order: ₹${formatNumber((v.orderAmount || 0))}`} />
+                    <StatusPill tone="success" label={`Order: ${formatMoneyAuto((v.orderAmount || 0))}`} />
                   ) : (
                     <StatusPill  label={<>No Order Taken</>} textStyle={{ ...Typography.caption, color: colors.text.muted }} />
                   )}

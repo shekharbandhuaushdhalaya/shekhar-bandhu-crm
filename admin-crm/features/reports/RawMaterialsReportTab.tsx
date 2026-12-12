@@ -82,7 +82,7 @@ export default function RawMaterialsReportTab({
                   <View style={styles.previewCell}>
                     <Text style={styles.previewCellLabel}>Stock Value</Text>
                     <Text style={[styles.previewCellValue, { ...Typography.body, color: colors.success }]}>
-                      ₹{formatNumber(totalStockValue, { maxDecimals: 0 })}
+                      {formatMoney(totalStockValue, { minDecimals: 0, maxDecimals: 0 })}
                     </Text>
                   </View>
                   <View style={[styles.previewCell, lowStockCount > 0 && { borderColor: colors.danger, borderWidth: 1 }]}>
@@ -240,7 +240,7 @@ export default function RawMaterialsReportTab({
                               {rm.minReorder} {rm.unit}
                             </Text>
                             <Text style={[styles.rmTd, { flex: 1.3, textAlign: 'right', color: colors.success, fontWeight: '600' }]}>
-                              ₹{formatNumber(value, { maxDecimals: 0 })}
+                              {formatMoney(value, { minDecimals: 0, maxDecimals: 0 })}
                             </Text>
                             <View style={styles.width56Center}>
                               {isLow ? (
@@ -261,7 +261,7 @@ export default function RawMaterialsReportTab({
                         <Text style={styles.flexFill2} />
                         <Text style={styles.flexFill2} />
                         <Text style={[styles.rmTd, { ...Typography.body, flex: 1.3, textAlign: 'right', color: colors.primary, fontWeight: '600' }]}>
-                          ₹{formatNumber(totalStockValue, { maxDecimals: 0 })}
+                          {formatMoney(totalStockValue, { minDecimals: 0, maxDecimals: 0 })}
                         </Text>
                         <View style={styles.width56} />
                       </View>
@@ -331,7 +331,7 @@ export default function RawMaterialsReportTab({
                                 {formatMoney(entry.purchaseRate || 0)}
                               </Text>
                               <Text style={[styles.rmTd, { flex: 1.2, textAlign: 'right', color: colors.success, fontWeight: '600' }]}>
-                                ₹{formatNumber(batchValue, { maxDecimals: 0 })}
+                                {formatMoney(batchValue, { minDecimals: 0, maxDecimals: 0 })}
                               </Text>
                               <View style={styles.flexFill2}>
                                 {expDate ? (

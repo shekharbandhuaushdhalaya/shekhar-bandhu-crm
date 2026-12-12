@@ -1,4 +1,4 @@
-import { formatDate } from '../utils/format';
+import { formatDate, formatMoneyAuto } from '../utils/format';
 import React, { useEffect, useState } from 'react';
 import { useLocalSearchParams } from 'expo-router';
 import { useStyles, useTheme } from '../utils/themeContext';
@@ -87,7 +87,7 @@ export default function PublicBatchVerificationScreen({ token: suppliedToken }: 
             <VerificationField label="Manufacturing date" value={date(record.batch.manufacturingDate)} />
             <VerificationField label="Expiry date" value={date(record.batch.expiryDate)} />
             <VerificationField label="Pack size" value={medicine?.packSize} />
-            <VerificationField label="MRP" value={medicine?.mrp == null ? null : `₹${medicine.mrp}`} />
+            <VerificationField label="MRP" value={medicine?.mrp == null ? null : `${formatMoneyAuto(medicine.mrp)}`} />
           </VerificationSection>
 
           <VerificationSection title="Manufacturer">
