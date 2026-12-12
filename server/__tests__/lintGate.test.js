@@ -14,5 +14,5 @@ test('the server passes ESLint within its warning budget', () => {
   );
   // --max-warnings turns any error or an over-budget warning into a non-zero
   // exit, so the status is the whole assertion.
-  expect(result.status).toBe(0);
+  expect(result.status).toBe(0, [result.stdout, result.stderr].filter(Boolean).join('\n'));
 }, 180000);
