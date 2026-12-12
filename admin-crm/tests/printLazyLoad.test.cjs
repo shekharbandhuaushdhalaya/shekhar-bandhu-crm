@@ -46,7 +46,7 @@ test('web print uses a public logo asset while native keeps the embedded fallbac
   const webLogo = read('utils/logo.web.ts');
   const nativeLogo = read('utils/logo.ts');
   const invoiceTemplate = read('utils/printInvoiceTemplate.ts');
-  const quotationTemplate = read('app/quotations/printQuotation.ts');
+  const quotationTemplate = read('features/quotations/printQuotation.ts');
   const publicLogo = path.join(__dirname, '..', 'public', 'logo.png');
   const logoExpression = '$' + '{LOGO_SRC}';
 
