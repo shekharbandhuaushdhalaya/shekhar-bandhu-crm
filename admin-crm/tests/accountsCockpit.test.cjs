@@ -63,7 +63,7 @@ test('queued writes stay visible and replayable from the screens that create the
 
 test('the busiest tables keep the decision columns on a tablet', () => {
   const expectations = {
-    'app/payments/index.tsx': ['mode'],
+    'screens/integrated/RouteScreen_payments.tsx': ['mode'],
     'app/parties/customers.tsx': ['gstin', 'contactPerson', 'phone', 'city'],
     'app/parties/vendors.tsx': ['gstin', 'contactPerson', 'phone', 'city'],
     'app/invoices/sale.tsx': ['overdue'],
