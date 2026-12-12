@@ -8,6 +8,11 @@ services:
     branch: main
     autoDeployTrigger: checksPass
     dockerfilePath: ./server/Dockerfile
+    # The app refuses to serve against a schema it has not migrated, and /api/ready
+    # only checks the connection, so migrations must gate the deploy itself.
+    preDeployCommand: npm run migrate:production && npm run verify:indexes
+    # Rate limits live in MemoryStore; more than one instance multiplies the budget.
+    numInstances: 1
     healthCheckPath: /api/ready
     envVars:
       - key: NODE_ENV
