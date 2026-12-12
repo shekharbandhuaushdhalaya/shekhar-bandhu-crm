@@ -17,7 +17,7 @@ function walk(dir) {
 
 const resolves = target => extensions.some(ext => fs.existsSync(target + ext)) || (
   target.endsWith('.woff2') &&
-  fs.existsSync(target.replace(`${path.sep}fonts-web${path.sep}`, `${path.sep}fonts${path.sep}`).replace(/\\.woff2$/, '.ttf')) &&
+  fs.existsSync(target.replace(`${path.sep}fonts-web${path.sep}`, `${path.sep}fonts${path.sep}`).replace(/\.woff2$/, '.ttf')) &&
   fs.existsSync(path.join(root, 'scripts', 'generate-web-fonts.py'))
 );
 
