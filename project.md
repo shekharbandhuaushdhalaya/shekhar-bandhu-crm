@@ -426,3 +426,5 @@ The checked-in font files are Inter 500/600/700, Manrope 500/600/700, and Noto S
 - Extracted Profile, RBAC, Orders, GRN, Incoming QC, Inventory Dispatch and GST Returns into dedicated screen modules and lazy-loaded them behind the shared route loading skeleton.
 - Kept the route wrappers and original screen implementations behaviorally unchanged; no API, role/permission, tenant-scope or workflow logic was altered by the extraction.
 - Extended the route-splitting regression test to cover these seven routes in addition to the prior Payments, Doctors, Sales Workspace, Sales CRM and Credit Notes routes.
+
+- Compatibility detail: explicit page-only requests retain a 25-row default; callers that do not request pagination retain the legacy array response with a bounded 1,000-row default. Both paths expose total-count metadata, and the legacy response explicitly marks truncation.
