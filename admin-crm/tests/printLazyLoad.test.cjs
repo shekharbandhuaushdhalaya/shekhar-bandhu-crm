@@ -18,9 +18,9 @@ test('invoice print template and embedded logo are loaded on demand', () => {
 });
 
 test('quotation print module is lazy and uses a synchronously opened window', () => {
-  const quotations = read('app/quotations.tsx');
-  const detail = read('app/quotations/modals/QuotationDetailModal.tsx');
-  const template = read('app/quotations/printQuotation.ts');
+  const quotations = read('app/quotations/index.tsx');
+  const detail = read('features/quotations/modals/QuotationDetailModal.tsx');
+  const template = read('features/quotations/printQuotation.ts');
 
   assert.doesNotMatch(quotations, /from ['"][^'"]*(?:utils\/logo|printQuotation)['"]/);
   assert.doesNotMatch(detail, /from ['"]\.\.\/printQuotation['"]/);
