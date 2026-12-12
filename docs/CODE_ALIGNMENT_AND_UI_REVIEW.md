@@ -375,3 +375,85 @@ the screens get consistent for free.
 What to delete rather than restyle: the second table implementation, the second
 input shell, the second invoice line editor, and the per-dialog footers. Each
 one is a place where two screens can disagree.
+
+## Branch comparison — is `project/production-readiness` on the updated codebase?
+
+Asked 2026-12-10. Answer: **yes, entirely** — and the interesting part is not
+whether it landed but that it landed twice, in two different shapes.
+
+### Ancestry
+
+| Ref | Commit | Tip |
+|---|---|---|
+| `project/production-readiness` | `23384ab4` | 2026-12-12 07:10 |
+| `integration/prod-readiness-plus-perf` | `8f454a0e` | 2026-12-12 11:02 |
+| `main` | `a5ad8a6e` | 2026-12-12 15:37 |
+| merge base of `main` and the integration branch | `4938b9cf` | — |
+
+`23384ab4` is an ancestor of both `main` and the integration branch. Counted
+directly: 0 commits on the branch are missing from `main`, 0 from the
+integration branch, and 0 files that exist on the branch are deleted on `main`.
+The branch's own artifacts are byte-identical on `main`:
+`features/manufacturing/modals/ConfirmDeleteModal.tsx`,
+`docs/CODE_ALIGNMENT_AND_UI_REVIEW.md`, `docs/PROJECT_GAP_ANALYSIS.md`,
+`docs/UI_MINIMALISATION_ROADMAP.md`, `server/__tests__/routeValidationCoverage.test.js`
+(ratchet at 0), `admin-crm/utils/permissionKeys.ts`, `server/utils/tenantPlugin.js`.
+
+Two files from the branch's tip do differ on `main` — `app/compliance/index.tsx`
+and `app/credit-notes/index.tsx` — because `main` turned them into 12-line lazy
+wrappers and moved the bodies to `screens/integrated/RouteScreen_*.tsx`. The
+bodies are not lost: `main:screens/integrated/RouteScreen_compliance.tsx` is
+byte-identical to `23384ab4:admin-crm/app/compliance/index.tsx`, and the same
+holds for credit notes. Relocated, not rewritten.
+
+### Two integrations of one body of work
+
+Both `main` and the integration branch were cut from `4938b9cf` and both carry
+the performance and production-readiness work, but they were integrated
+separately, so the SHAs do not match:
+
+| | Integration branch | `main` |
+|---|---|---|
+| Commits since `4938b9cf` | 323 | 320 |
+| Commits the other side lacks | 29 | 26 |
+| Files changed since `4938b9cf` | 524 | 503 |
+| Files changed by both | 441 | 441 |
+| …of those, byte-identical | 255 | 255 |
+| …of those, still differing | 186 | 186 |
+| Server files changed on `main` (80 sampled) | 73 identical | — |
+| Lazy screens | implementation stays in `app/` and `features/` | 19 `screens/integrated/RouteScreen_*.tsx` wrappers |
+| Period/segment chips | `components/FilterChip.tsx` | inline `accessibilityState` chips, no `FilterChip` |
+| List envelopes | `utils/listEnvelope.ts` | per-caller parsing |
+| Credit-note dialog | `features/finance/creditNotes/CreateCreditNoteModal.tsx` | still inside the screen |
+
+The backend is effectively the same on both sides (73 of 80 sampled server files
+identical). The divergence is concentrated in the client's lazy-loading layer:
+`main` wraps each route in a `RouteScreen_*.tsx` module, the integration branch
+keeps the screen in `app/` and extracts feature modules under `features/`.
+
+### What that costs later
+
+A dry-run merge of `main` and the integration branch (`git merge-tree
+--write-tree`) conflicts on **47 paths**: 29 modify/delete (the `RouteScreen_*`
+wrappers and the `app/` screens that no longer exist on one side) and 19 content
+conflicts, all in `admin-crm/app` (24), `admin-crm/screens` (19) and
+`admin-crm/tests` (4). Nothing in `server/` conflicts.
+
+### The one fix worth carrying across
+
+Of `main`'s 26 unique commits, 24 are CI and test corrections for its
+`RouteScreen_*` layout and its own baselines, so they do not apply. Two do:
+`c239f5ea` and `a5ad8a6e` install `fonttools` in an isolated venv inside the
+Vercel build script. The integration branch's build script is still
+`python3 scripts/generate-web-fonts.py && npx expo export --platform web`, which
+fails anywhere `fonttools` is not preinstalled — its CI installs it from
+`scripts/requirements-fonts.txt`, Vercel does not. Copy that build line over.
+
+### Recommendation
+
+Merge the integration branch into `project/production-readiness` (conflict-free,
+since the branch is an ancestor), then reconcile that branch into `main` as one
+deliberate merge, resolving the 47 paths in `admin-crm/app` and
+`admin-crm/screens`. Pick one lazy-loading shape before that merge — the
+`RouteScreen_*` wrappers or the `features/` extraction — because the conflict is
+two answers to the same question, not two bugs.
