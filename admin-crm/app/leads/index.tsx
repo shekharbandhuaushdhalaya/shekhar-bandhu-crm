@@ -1,4 +1,5 @@
 import { EmptyState, WorkspaceError, WorkspaceLoading } from '../../components/WorkspacePrimitives';
+import { unwrapPage } from '../../utils/api/core';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { AppText as Text } from '../../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
@@ -44,12 +45,12 @@ export default function LeadsScreen() {
     const requestId = ++requestSequence.current;
     setLoading(true); setLoadingMore(false); setHasMore(true); setPage(1); setLoadError('');
     try {
-      const result = await api.getContacts(debouncedSearch, 'all', 1, 50);
+      const firstPage = unwrapPage(await api.getContacts(debouncedSearch, 'all', 1, 50), 1, 50);
       if (requestId === requestSequence.current) {
-        setContacts(result.data || []);
-        setSummary(result.summary || { totalLeads: result.total || 0, totalPipeline: 0, wonTotal: 0, byStage: {} });
-        setPage(result.page || 1);
-        setHasMore((result.page || 1) < (result.totalPages || 1));
+        setContacts(firstPage.data);
+        setSummary(firstPage.summary || { totalLeads: firstPage.total, totalPipeline: 0, wonTotal: 0, byStage: {} });
+        setPage(firstPage.page);
+        setHasMore(firstPage.page < firstPage.totalPages);
       }
     } catch (err: any) {
       if (requestId === requestSequence.current) setLoadError(err.message || 'Failed to load leads. Please retry.');
@@ -63,15 +64,15 @@ export default function LeadsScreen() {
     const nextPage = page + 1;
     setLoadingMore(true);
     try {
-      const result = await api.getContacts(debouncedSearch, 'all', nextPage, 50);
+      const nextPageData = unwrapPage(await api.getContacts(debouncedSearch, 'all', nextPage, 50), nextPage, 50);
       if (requestId !== requestSequence.current) return;
       setContacts(previous => {
         const ids = new Set(previous.map(contact => contact._id));
-        return [...previous, ...(result.data || []).filter((contact: Contact) => !ids.has(contact._id))];
+        return [...previous, ...nextPageData.data.filter((contact: Contact) => !ids.has(contact._id))];
       });
       setPage(nextPage);
-      setHasMore(nextPage < (result.totalPages || nextPage));
-      if (result.summary) setSummary(result.summary);
+      setHasMore(nextPage < nextPageData.totalPages);
+      if (nextPageData.summary) setSummary(nextPageData.summary);
     } catch (err: any) {
       if (requestId === requestSequence.current) setLoadError(err.message || 'Failed to load more leads.');
     } finally {

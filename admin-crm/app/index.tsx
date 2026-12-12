@@ -104,7 +104,7 @@ export default function DashboardScreen() {
 
       if (requestId !== dashboardLoadSequence.current) return;
       setStats(s);
-      setContacts(c);
+      setContacts(unwrapList(c));
       setProducts(prods);
       setHasLoadedInitialData(true);
       setDashboardLoadError(null);

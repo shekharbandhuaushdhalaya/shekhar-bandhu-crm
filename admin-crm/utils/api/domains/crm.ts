@@ -4,6 +4,8 @@ import type { ApiClient } from '../client';
 import { API_BASE, createMutationKey, normalizePaginatedArray } from '../core';
 import type {
   Contact,
+  ContactSummary,
+  Paginated,
   Task,
   DashboardStats,
   Customer,
@@ -15,7 +17,7 @@ import type {
 
 
 // --- Contacts ---
-export async function getContacts(this: ApiClient, search = '', stage = 'all', page?: number, limit?: number): Promise<any> {
+export async function getContacts(this: ApiClient, search = '', stage = 'all', page?: number, limit?: number): Promise<Contact[] | (Paginated<Contact> & { summary: ContactSummary })> {
   const params = new URLSearchParams();
   if (search) params.append('search', search);
   if (stage && stage !== 'all') params.append('stage', stage);
@@ -34,7 +36,14 @@ export async function getContacts(this: ApiClient, search = '', stage = 'all', p
     byStage[stage].dealValue += Number(contact.dealValue || 0);
   });
   const totalPipeline = Object.entries(byStage).reduce((sum, [stage, value]) => sum + (stage !== 'won' && stage !== 'lost' ? value.dealValue : 0), 0);
-  return { data: normalized.items, total: normalized.total, page: normalized.page, limit: normalized.limit, totalPages: normalized.totalPages, summary: { totalLeads: normalized.total, totalPipeline, wonTotal: byStage.won?.dealValue || 0, byStage } };
+  return {
+    data: normalized.items,
+    total: normalized.total,
+    page: normalized.page,
+    limit: normalized.limit,
+    totalPages: normalized.totalPages,
+    summary: { totalLeads: normalized.total, totalPipeline, wonTotal: byStage.won?.dealValue || 0, byStage },
+  };
 }
 
 export async function getContact(this: ApiClient, id: string): Promise<Contact | null> {
@@ -617,7 +626,7 @@ export async function deleteDocument(this: ApiClient, type: 'batch' | 'invoice' 
 
 declare module '../client' {
   interface ApiClient {
-    getContacts(search?: string, stage?: string, page?: number, limit?: number): Promise<any>;
+    getContacts(search?: string, stage?: string, page?: number, limit?: number): Promise<Contact[] | (Paginated<Contact> & { summary: ContactSummary })>;
     getContact(id: string): Promise<Contact | null>;
     createContact(data: Partial<Contact>): Promise<Contact>;
     updateContactStage(id: string, stage: string): Promise<Contact>;

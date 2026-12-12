@@ -1,4 +1,5 @@
 import { useToast } from '../../utils/ToastContext';
+import { unwrapPage } from '../../utils/api/core';
 import { formatNumber } from '../../utils/format';
 import { DataTable } from '../../components/DataTable';
 import { StatusPill, EmptyState, WorkspaceError } from '../../components/WorkspacePrimitives';
@@ -340,10 +341,10 @@ export default function ContactsScreen() {
     setLoading(true);
     if (resetPage) setLoadingMore(false);
     try {
-      const res = await api.getContacts(search, filterStage, targetPage, 25);
+      const contactsPage = unwrapPage(await api.getContacts(search, filterStage, targetPage, 25), targetPage, 25);
       if (requestId !== loadRequestRef.current) return;
-      const list = Array.isArray(res) ? res : (res?.data || []);
-      const totalP = res && !Array.isArray(res) && res.totalPages ? res.totalPages : 1;
+      const list = contactsPage.data;
+      const totalP = contactsPage.totalPages || 1;
 
       if (resetPage) {
         setContacts(list);
@@ -367,7 +368,7 @@ export default function ContactsScreen() {
     setLoadingMore(true);
     try {
       const nextPage = page + 1;
-      const res = await api.getContacts(search, filterStage, nextPage, 25);
+      const res = unwrapPage(await api.getContacts(search, filterStage, nextPage, 25), nextPage, 25);
       if (requestId !== loadRequestRef.current) return;
       const list = Array.isArray(res) ? res : (res?.data || []);
       const totalP = res && !Array.isArray(res) && res.totalPages ? res.totalPages : 1;

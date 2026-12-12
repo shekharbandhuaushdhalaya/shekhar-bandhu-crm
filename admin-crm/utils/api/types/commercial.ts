@@ -25,6 +25,13 @@ export type Contact = {
   interactions: { type: string; note: string; date: string }[];
 };
 
+export type ContactSummary = {
+  totalLeads: number;
+  totalPipeline: number;
+  wonTotal: number;
+  byStage: Record<string, { count: number; dealValue: number }>;
+};
+
 export type Task = {
   _id: string;
   title: string;

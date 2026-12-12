@@ -131,9 +131,13 @@ export function unwrapList<T>(value: T[] | Paginated<T>): T[] {
   return value?.data ?? [];
 }
 
-export function unwrapPage<T>(value: T[] | Paginated<T>, page = 1, limit = 50): Paginated<T> {
+export function unwrapPage<T, E extends object = Record<string, never>>(
+  value: T[] | (Paginated<T> & E),
+  page = 1,
+  limit = 50,
+): Paginated<T> & Partial<E> {
   if (!Array.isArray(value)) return value;
-  return { data: value, total: value.length, page, limit, totalPages: 1 };
+  return { data: value, total: value.length, page, limit, totalPages: 1 } as Paginated<T> & Partial<E>;
 }
 
 export const getImageUrl = (imagePath: string | undefined): string => {
