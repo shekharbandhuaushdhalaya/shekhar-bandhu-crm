@@ -199,7 +199,8 @@ and the repository scaffolding.
   `utils/logger.js`.
 - [x] **Read ratchet.** Records every `find()` on a growing collection that has no
   window; a new one fails unless it carries an `unbounded-ok:` reason.
-- [x] **Coverage floor.** 65% statements, 44% branches, measured at 66.22/45.02.
+- [x] **Coverage floor.** 56% statements, 44% branches, measured at 56.92/45.35
+  over every file in `routes/`, `utils/`, `services/` and `middleware/`.
 - [x] **Bundle budget.** `--check` in CI against 719114 B entry gzip.
 
 ## Process
