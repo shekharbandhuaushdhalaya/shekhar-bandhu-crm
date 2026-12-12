@@ -53,10 +53,12 @@ describe('POST /api/parties/verify-gstin', () => {
     expect(res.body.state).toBe('Maharashtra');
   });
 
-  it('rejects a padded GSTIN at the schema boundary, so the trim in the handler is unreachable', async () => {
+  it('accepts a padded GSTIN by trimming it before the length check', async () => {
     const res = await request(app).post('/api/parties/verify-gstin').send({ gstin: '  27ABCDE1234F1Z5  ' });
 
-    expect(res.status).toBe(400);
+    expect(res.status).toBe(200);
+    expect(res.body.gstin).toBe('27ABCDE1234F1Z5');
+    expect(res.body.state).toBe('Maharashtra');
   });
 
   it('leaves state null for an unassigned state code', async () => {

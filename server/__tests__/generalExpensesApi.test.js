@@ -115,11 +115,12 @@ describe('POST /api/general-expenses', () => {
     expect(missingTitle.status).toBe(400);
   });
 
-  it('rejects a category outside the model enum, even though the route schema allows any string', async () => {
+  it('rejects a category outside the enum at the schema, naming the field', async () => {
     const res = await request(app).post('/api/general-expenses').send({ title: 'Odd', category: 'office', amount: 5 });
 
     expect(res.status).toBe(400);
-    expect(res.body.error).toMatch(/not a valid enum value/);
+    expect(res.body.code).toBe('VALIDATION_ERROR');
+    expect(Object.keys(res.body.fields)).toEqual(['category']);
   });
 
   it('defaults the category and payment mode when they are omitted', async () => {

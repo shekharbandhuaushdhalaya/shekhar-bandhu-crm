@@ -108,6 +108,30 @@ describe('campaign lifecycle', () => {
     expect(completed.body.completedAt).toBeTruthy();
   });
 
+  it('refuses a transition the campaign is not in a state for', async () => {
+    const created = await request(app).post('/api/campaigns').send({ name: 'Draft only' });
+    const id = created.body._id;
+
+    const paused = await request(app).post(`/api/campaigns/${id}/pause`);
+    expect(paused.status).toBe(409);
+    expect(paused.body.code).toBe('CAMPAIGN_INVALID_TRANSITION');
+    expect(paused.body.status).toBe('draft');
+    expect(paused.body.allowedFrom).toEqual(['running']);
+
+    const completed = await request(app).post(`/api/campaigns/${id}/complete`);
+    expect(completed.status).toBe(409);
+
+    await request(app).post(`/api/campaigns/${id}/launch`);
+    await request(app).post(`/api/campaigns/${id}/complete`);
+
+    const relaunched = await request(app).post(`/api/campaigns/${id}/launch`);
+    expect(relaunched.status).toBe(409);
+    expect(relaunched.body.status).toBe('completed');
+
+    const after = await request(app).get(`/api/campaigns/${id}`);
+    expect(after.body.status).toBe('completed');
+  });
+
   it('answers 404 when the lifecycle target does not exist', async () => {
     const missing = new mongoose.Types.ObjectId();
 
