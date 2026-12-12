@@ -53,6 +53,8 @@ jobs:
         run: npm run build -- --source-maps
       - name: Web bundle metrics
         run: node scripts/performance-bundle-metrics.cjs
+      - name: Enforce the bundle budget
+        run: node scripts/performance-bundle-metrics.cjs --check
 
   backend:
     timeout-minutes: 30

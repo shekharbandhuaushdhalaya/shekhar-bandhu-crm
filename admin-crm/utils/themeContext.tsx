@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, useColorScheme } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LightColors, DarkColors } from '../constants/theme';
 
@@ -14,14 +14,17 @@ export type ThemeContextValue = {
 export const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [themeMode, setThemeMode] = useState<ThemeMode>('light');
+  const systemScheme = useColorScheme();
+  // null until the user picks a theme: until then the OS scheme decides, and it
+  // keeps deciding if the user changes it mid-session.
+  const [chosenMode, setChosenMode] = useState<ThemeMode | null>(null);
 
   useEffect(() => {
     async function loadTheme() {
       try {
         const storedTheme = await AsyncStorage.getItem('vp_crm_theme');
         if (storedTheme === 'light' || storedTheme === 'dark') {
-          setThemeMode(storedTheme);
+          setChosenMode(storedTheme);
         }
       } catch (err) {
         console.error('Failed to load theme preference:', err);
@@ -30,10 +33,12 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     loadTheme();
   }, []);
 
+  const themeMode: ThemeMode = chosenMode ?? (systemScheme === 'dark' ? 'dark' : 'light');
+
   const toggleTheme = async () => {
     try {
       const newTheme = themeMode === 'dark' ? 'light' : 'dark';
-      setThemeMode(newTheme);
+      setChosenMode(newTheme);
       await AsyncStorage.setItem('vp_crm_theme', newTheme);
     } catch (err) {
       console.error('Failed to save theme preference:', err);
