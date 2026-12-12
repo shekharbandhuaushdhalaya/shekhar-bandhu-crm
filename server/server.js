@@ -213,13 +213,6 @@ app.use(express.json({
   }
 }));
 
-app.use('/uploads', express.static(path.join(__dirname, 'public/uploads'), {
-  // Upload filenames are not content-addressed, so require revalidation to avoid stale replacements.
-  maxAge: 0,
-  etag: true,
-  lastModified: true,
-  dotfiles: 'deny',
-}));
 const { formatRequestLog, registerRequestLogTokens } = require('./utils/requestLogger');
 // Register query-free path and request-id tokens used by the structured request log.
 registerRequestLogTokens(morgan);
