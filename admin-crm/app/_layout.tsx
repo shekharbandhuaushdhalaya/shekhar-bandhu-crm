@@ -7,7 +7,7 @@ import { AppText as Text } from './../components/AppText';
 import { Tabs, Redirect, useRouter, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
-import { LightColors, Spacing, Radius, Shadows, Typography, ControlHeight, Motion } from '../constants/theme';
+import { LightColors, Spacing, Radius, Shadows, Typography, ControlHeight, Motion, Layout } from '../constants/theme';
 import { View, StyleSheet, useWindowDimensions, Modal, Pressable, Image, DeviceEventEmitter, Platform } from 'react-native';
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import NetInfo from '@react-native-community/netinfo';
@@ -522,12 +522,16 @@ function MainLayout() {
               lazy: true,
               freezeOnBlur: true,
               animation: 'none',
+              // One content width for every page, so a wide monitor does not stretch a
+              // ledger to 2000px. The dashboard opts out and stays full-bleed.
+              sceneStyle: styles.scene,
             }}
           >
             <Tabs.Screen
               name="index"
               options={{
                 title: 'Dashboard',
+                sceneStyle: styles.sceneFullBleed,
                 tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'grid' : 'grid-outline'} size={size} color={color} />,
               }}
             />
@@ -881,6 +885,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   maxWidth190: { maxWidth: 190 },
   paddingHorizontalComfortable: { paddingHorizontal: Spacing.comfortable },
   flexFill: { flex: 1 },
+  scene: { width: '100%', maxWidth: Layout.contentMaxWidth, alignSelf: 'center' },
+  sceneFullBleed: { width: '100%' },
   colCenter: { flexDirection: 'column', justifyContent: 'center' },
   bodySmStrong: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   eyebrowColorPrimaryMarginTop1: { ...Typography.eyebrow, color: colors.primary, marginTop: 1 },
