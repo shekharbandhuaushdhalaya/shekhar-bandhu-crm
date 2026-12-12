@@ -14,6 +14,7 @@ import { FIRM_DETAILS } from '../../../constants/firm';
 import { useToast } from '../../../utils/ToastContext';
 import { createStyles } from '../quotationStyles';
 import { unwrapList } from '../../../utils/api/core';
+import { InputShell } from '../../../components/InputShell';
 
 interface ExtendedQuotationItem extends QuotationItem {
   maxQty?: number;
@@ -399,38 +400,18 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
           )}
           <View style={styles.formGroup}>
             <Text style={styles.formLabel}>Quotation Number</Text>
-            <View style={[styles.formInput, { backgroundColor: colors.bg.secondary, borderColor: colors.border }]}>
-              <Ionicons name="barcode-outline" size={16} color={colors.text.muted} />
-              <TextInput style={[styles.formInputText, { color: colors.text.muted }]} value={invoiceToEdit ? quotationNo : "Auto-generated on Save"} editable={false} />
-            </View>
+            <InputShell icon="barcode-outline" readOnly value={invoiceToEdit ? quotationNo : "Auto-generated on Save"} editable={false} />
           </View>
 
           <View style={styles.headerRow}>
             <View style={styles.flexFill}>
               <Text style={styles.formLabel}>Status</Text>
-              <View style={styles.formInput}>
-                <Ionicons name="information-circle" size={18} color={colors.text.muted} />
-                <TextInput
-                  style={styles.formInputText}
-                  value={status}
-                  editable={false}
-                />
-              </View>
+              <InputShell icon="information-circle" value={status} editable={false} />
             </View>
 
             <View style={styles.flexFill}>
               <Text style={styles.formLabel}>Freight (₹)</Text>
-              <View style={styles.formInput}>
-                <Ionicons name="cube" size={18} color={colors.text.muted} />
-                <TextInput
-                  style={styles.formInputText}
-                  placeholder="0.00"
-                  placeholderTextColor={colors.text.muted}
-                  value={freightAmount}
-                  onChangeText={setFreightAmount}
-                  keyboardType="numeric"
-                />
-              </View>
+              <InputShell icon="cube" placeholder="0.00" placeholderTextColor={colors.text.muted} value={freightAmount} onChangeText={setFreightAmount} keyboardType="numeric" />
             </View>
           </View>
 
@@ -438,16 +419,16 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
           <View style={[styles.formGroup, { zIndex: 1020 }]}>
             <Text style={styles.formLabel}>Source Warehouse *</Text>
             <View style={styles.customSearchSelectContainer}>
-              <TouchableOpacity
-                style={styles.formInput}
+              <InputShell
+                icon="business-outline"
+                accessibilityLabel="Source Warehouse"
                 onPress={() => setShowWarehouseDropdown(!showWarehouseDropdown)}
+                right={<Ionicons name={showWarehouseDropdown ? "chevron-up" : "chevron-down"} size={16} color={colors.text.muted} />}
               >
-                <Ionicons name="business-outline" size={16} color={colors.text.muted} />
-                <Text style={[styles.formInputText, { paddingVertical: Spacing.md, lineHeight: 20 }]}>
+                <Text style={styles.formInputText} numberOfLines={1}>
                   {warehouses.find(w => w._id === warehouseId)?.name || 'Select Source Warehouse...'}
                 </Text>
-                <Ionicons name={showWarehouseDropdown ? "chevron-up" : "chevron-down"} size={16} color={colors.text.muted} />
-              </TouchableOpacity>
+              </InputShell>
 
               {showWarehouseDropdown && (
                 <View style={styles.customSelectPanel}>
@@ -475,25 +456,11 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
           <View style={[styles.formGroup, { zIndex: 1010 }]}>
             <Text style={styles.formLabel}>Party Name (Customer/Vendor) *</Text>
             <View style={styles.customSearchSelectContainer}>
-              <View style={styles.formInput}>
-                <Ionicons name="person-outline" size={16} color={colors.text.muted} />
-                <TextInput
-                  style={styles.formInputText}
-                  placeholder="Search and select customer..."
-                  placeholderTextColor={colors.text.muted}
-                  value={customerName}
-                  onChangeText={(val) => {
-                    setPartyName(val);
-                    setShowCustomerDropdown(true);
-                  }}
-                  onFocus={() => setShowCustomerDropdown(true)}
-                />
-                {customerName ? (
+              <InputShell icon="person-outline" placeholder="Search and select customer..." placeholderTextColor={colors.text.muted} value={customerName} onChangeText={(val) => { setPartyName(val); setShowCustomerDropdown(true); }} onFocus={() => setShowCustomerDropdown(true)} right={customerName ? (
                   <TouchableOpacity onPress={() => { setPartyName(''); setShowCustomerDropdown(true); }}>
                     <Ionicons name="close-circle" size={18} color={colors.text.muted} style={styles.clearIcon} />
                   </TouchableOpacity>
-                ) : null}
-              </View>
+                ) : null} />
             </View>
 
             {showCustomerDropdown && (
@@ -538,33 +505,13 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
           {/* Billing Address Input */}
           <View style={styles.formGroup}>
             <Text style={styles.formLabel}>Billing Address (Party Address)</Text>
-            <View style={styles.formInput}>
-              <Ionicons name="location-outline" size={16} color={colors.text.muted} />
-              <TextInput
-                style={styles.formInputText}
-                placeholder="Enter billing address..."
-                placeholderTextColor={colors.text.muted}
-                value={partyAddress}
-                onChangeText={setPartyAddress}
-                multiline
-              />
-            </View>
+            <InputShell icon="location-outline" placeholder="Enter billing address..." placeholderTextColor={colors.text.muted} value={partyAddress} onChangeText={setPartyAddress} multiline />
           </View>
 
           {/* Shipping Address Input */}
           <View style={styles.formGroup}>
             <Text style={styles.formLabel}>Shipping Address</Text>
-            <View style={styles.formInput}>
-              <Ionicons name="bus-outline" size={16} color={colors.text.muted} />
-              <TextInput
-                style={styles.formInputText}
-                placeholder="Enter shipping address..."
-                placeholderTextColor={colors.text.muted}
-                value={shippingAddress}
-                onChangeText={setShippingAddress}
-                multiline
-              />
-            </View>
+            <InputShell icon="bus-outline" placeholder="Enter shipping address..." placeholderTextColor={colors.text.muted} value={shippingAddress} onChangeText={setShippingAddress} multiline />
           </View>
 
           <View style={styles.sectionHeaderRow}>
@@ -590,17 +537,7 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
                 {/* Row Header/Top line: Product Selection */}
                 <View style={[styles.dropdownAnchor, isDropdownOpen && styles.dropdownAnchorInline]}>
                   <Text style={styles.itemSublabel}>Select Product (From Warehouse Stock) *</Text>
-                  <View style={styles.formInput}>
-                    <Ionicons name="cube-outline" size={14} color={colors.text.muted} />
-                    <TextInput
-                      style={styles.formInputText}
-                      placeholder="Type to search product stock..."
-                      placeholderTextColor={colors.text.muted}
-                      value={it.name}
-                      onChangeText={(v) => handleItemNameChange(idx, v)}
-                      onFocus={() => handleItemFocus(idx)}
-                    />
-                    {it.name ? (
+                  <InputShell icon="cube-outline" placeholder="Type to search product stock..." placeholderTextColor={colors.text.muted} value={it.name} onChangeText={(v) => handleItemNameChange(idx, v)} onFocus={() => handleItemFocus(idx)} right={it.name ? (
                       <TouchableOpacity onPress={() => {
                         const next = [...items];
                         next[idx] = { name: '', qty: 1, boxes: 1, rate: 0, packing: 1, rateText: '', gstRate: 0 };
@@ -610,8 +547,7 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
                       }}>
                         <Ionicons name="close-circle" size={16} color={colors.text.muted} />
                       </TouchableOpacity>
-                    ) : null}
-                  </View>
+                    ) : null} />
 
                   {isDropdownOpen && (
                     <View style={styles.customSelectPanel}>

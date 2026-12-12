@@ -62,7 +62,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   formGroup: { marginBottom: Spacing.lg },
   formRow: { flexDirection: 'row' },
   formLabel: { ...Typography.caption, color: colors.text.secondary, marginBottom: Spacing.xs },
-  formInput: { ...Typography.body, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md, height: 42, color: colors.text.primary },
   errorText: { ...Typography.bodySm, color: colors.danger, fontWeight: '600', marginBottom: Spacing.md, backgroundColor: withAlpha(colors.danger, 0.063), padding: Spacing.sm, borderRadius: Radius.sm },
 
   dialogSave: { paddingHorizontal: Spacing.xl, paddingVertical: Spacing.sm, borderRadius: Radius.sm, backgroundColor: colors.primary, justifyContent: 'center', alignItems: 'center' },

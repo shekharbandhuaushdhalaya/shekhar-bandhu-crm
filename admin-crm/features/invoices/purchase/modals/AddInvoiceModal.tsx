@@ -12,6 +12,7 @@ import { WorkspaceButton } from '../../../../components/WorkspaceButton';
 import { formatMoney } from '../../../../utils/format';
 import { rowTotal } from '../../../../utils/invoiceLineModel';
 import { useAddPurchaseInvoiceForm } from './useAddPurchaseInvoiceForm';
+import { InputShell } from '../../../../components/InputShell';
 
 export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible: boolean; onClose: () => void; onSaved: () => void; invoiceToEdit?: Invoice | null }) {
   const {
@@ -110,25 +111,11 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
         <View style={[styles.formGroup, { flex: 1, zIndex: showVendorDropdown ? 3005 : 100, marginBottom: 0 }]}>
           <Text style={styles.formLabel}>Supplier Name *</Text>
           <View style={styles.customSearchSelectContainer}>
-            <View style={styles.formInput}>
-              <Ionicons name="person" size={16} color={colors.text.muted} />
-              <TextInput
-                style={styles.formInputText}
-                placeholder="Search and select supplier..."
-                placeholderTextColor={colors.text.muted}
-                value={supplierName}
-                onChangeText={(val) => {
-                  setSupplierName(val);
-                  setShowVendorDropdown(true);
-                }}
-                onFocus={() => setShowVendorDropdown(true)}
-              />
-              {supplierName ? (
+            <InputShell icon="person" placeholder="Search and select supplier..." placeholderTextColor={colors.text.muted} value={supplierName} onChangeText={(val) => { setSupplierName(val); setShowVendorDropdown(true); }} onFocus={() => setShowVendorDropdown(true)} right={supplierName ? (
                 <TouchableOpacity onPress={() => { setSupplierName(''); setShowVendorDropdown(true); }}>
                   <Ionicons name="close-circle" size={18} color={colors.text.muted} />
                 </TouchableOpacity>
-              ) : null}
-            </View>
+              ) : null} />
           </View>
 
           {showVendorDropdown && (
@@ -186,20 +173,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
         <View style={[styles.formGroup, { flex: 1, zIndex: showWarehouseDropdown ? 3005 : 100, marginBottom: 0 }]}>
           <Text style={styles.formLabel}>Destination Manufacturing Unit *</Text>
           <View style={styles.customSearchSelectContainer}>
-            <View style={styles.formInput}>
-              <Ionicons name="business" size={16} color={colors.text.muted} />
-              <TextInput
-                style={styles.formInputText}
-                placeholder="Search and select manufacturing unit..."
-                placeholderTextColor={colors.text.muted}
-                value={unitSearch}
-                onChangeText={(val) => {
-                  setUnitSearch(val);
-                  setShowWarehouseDropdown(true);
-                }}
-                onFocus={() => setShowWarehouseDropdown(true)}
-              />
-              {unitSearch ? (
+            <InputShell icon="business" placeholder="Search and select manufacturing unit..." placeholderTextColor={colors.text.muted} value={unitSearch} onChangeText={(val) => { setUnitSearch(val); setShowWarehouseDropdown(true); }} onFocus={() => setShowWarehouseDropdown(true)} right={unitSearch ? (
                 <TouchableOpacity onPress={() => { setUnitSearch(''); setWarehouseId(''); setShowWarehouseDropdown(true); }}>
                   <Ionicons name="close-circle" size={18} color={colors.text.muted} />
                 </TouchableOpacity>
@@ -207,8 +181,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                 <TouchableOpacity onPress={() => setShowWarehouseDropdown(!showWarehouseDropdown)}>
                   <Ionicons name={showWarehouseDropdown ? "chevron-up" : "chevron-down"} size={18} color={colors.text.muted} />
                 </TouchableOpacity>
-              )}
-            </View>
+              )} />
           </View>
 
           {showWarehouseDropdown && (
@@ -290,10 +263,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
         {/* Invoice / Bill Ref No */}
         <View style={[styles.formGroup, { flex: 1, marginBottom: 0 }]}>
           <Text style={styles.formLabel}>{mode === 'regular' ? 'Invoice Number *' : 'Ref / Bill Number'}</Text>
-          <View style={styles.formInput}>
-            <Ionicons name="barcode" size={16} color={colors.text.muted} />
-            <TextInput style={styles.formInputText} placeholder={mode === 'regular' ? "e.g. INV-PURCH-8012" : "e.g. CASH-BILL-01"} placeholderTextColor={colors.text.muted} value={invoiceNo} onChangeText={setInvoiceNo} />
-          </View>
+          <InputShell icon="barcode" placeholder={mode === 'regular' ? "e.g. INV-PURCH-8012" : "e.g. CASH-BILL-01"} placeholderTextColor={colors.text.muted} value={invoiceNo} onChangeText={setInvoiceNo} />
         </View>
 
         {/* Purchase Date */}
@@ -551,15 +521,11 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
         <View style={styles.fieldRowWide}>
           <View style={styles.fill}>
             <Text style={styles.formLabel}>Freight / Forwarding</Text>
-            <View style={styles.formInput}>
-              <TextInput style={styles.formInputText} placeholder="0.00" keyboardType="numeric" value={freightAmount} onChangeText={setFreightAmount} />
-            </View>
+            <InputShell placeholder="0.00" keyboardType="numeric" value={freightAmount} onChangeText={setFreightAmount} />
           </View>
           <View style={styles.fill}>
             <Text style={styles.formLabel}>Cartage / Loading</Text>
-            <View style={styles.formInput}>
-              <TextInput style={styles.formInputText} placeholder="0.00" keyboardType="numeric" value={cartageAmount} onChangeText={setCartageAmount} />
-            </View>
+            <InputShell placeholder="0.00" keyboardType="numeric" value={cartageAmount} onChangeText={setCartageAmount} />
           </View>
         </View>
 
@@ -569,30 +535,22 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
         <View style={styles.fieldRow}>
           <View style={styles.cellWide}>
             <Text style={styles.formLabel}>Transporter Name</Text>
-            <View style={styles.formInput}>
-              <TextInput style={styles.formInputText} placeholder="Transport Name" value={transport} onChangeText={setTransport} />
-            </View>
+            <InputShell placeholder="Transport Name" value={transport} onChangeText={setTransport} />
           </View>
           <View style={styles.fill}>
             <Text style={styles.formLabel}>Vehicle No.</Text>
-            <View style={styles.formInput}>
-              <TextInput style={styles.formInputText} placeholder="UP65..." value={vehicleNo} onChangeText={setVehicleNo} />
-            </View>
+            <InputShell placeholder="UP65..." value={vehicleNo} onChangeText={setVehicleNo} />
           </View>
         </View>
 
         <View style={styles.formRow}>
           <View style={styles.fill}>
             <Text style={styles.formLabel}>E-way Bill / GR No.</Text>
-            <View style={styles.formInput}>
-              <TextInput style={styles.formInputText} placeholder="Doc No." value={ewayBillNo} onChangeText={setEwayBillNo} />
-            </View>
+            <InputShell placeholder="Doc No." value={ewayBillNo} onChangeText={setEwayBillNo} />
           </View>
           <View style={styles.fill}>
             <Text style={styles.formLabel}>Freight Expense (Paid us)</Text>
-            <View style={styles.formInput}>
-              <TextInput style={styles.formInputText} placeholder="0.00" keyboardType="numeric" value={internalFreightExpense} onChangeText={setInternalFreightExpense} />
-            </View>
+            <InputShell placeholder="0.00" keyboardType="numeric" value={internalFreightExpense} onChangeText={setInternalFreightExpense} />
           </View>
         </View>
       </View>

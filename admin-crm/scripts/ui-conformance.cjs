@@ -118,6 +118,10 @@ const RULES = {
     message: 'Move the object into createStyles(colors) and reference it by name; a style literal in JSX cannot be themed, reviewed or reused.',
     count: t => (t.match(/style=\{\{/g) || []).length,
   },
+  'hand-form-shell': {
+    message: 'Use InputShell for the bordered form-control row; a local formInput style copy drifts in height, border and focus treatment.',
+    count: t => (t.match(/styles\.formInput[,}]/g) || []).length,
+  },
   'alpha-concat': {
     message: 'Use withAlpha(colour, alpha) instead of concatenating a hex suffix; a suffix only works on 6-digit hex and silently breaks the moment a token is rgba.',
     count: t => (t.match(/\+ '[0-9A-Fa-f]{2}'/g) || []).length,

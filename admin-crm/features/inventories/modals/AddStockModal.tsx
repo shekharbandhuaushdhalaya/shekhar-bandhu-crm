@@ -1,6 +1,5 @@
 import { AppModal } from '../../../components/AppModal';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
-import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { AppText as Text } from '../../../components/AppText';
 import React, { useEffect, useState } from 'react';
 import { View, ScrollView, Platform } from 'react-native';
@@ -12,6 +11,7 @@ import { useAuth } from '../../../utils/auth';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../inventoryStyles';
 import { getProductSelectorDisplayName, toTitleCase } from '../inventoryFormat';
+import { InputShell } from '../../../components/InputShell';
 
 export default function AddStockModal({ visible, initialProductId, onClose, onSaved, warehouses, products, vendors }: { visible: boolean; initialProductId?: string; onClose: () => void; onSaved: () => void; warehouses: Warehouse[]; products: Product[]; vendors: any[] }) {
   const { colors } = useTheme();
@@ -171,24 +171,7 @@ export default function AddStockModal({ visible, initialProductId, onClose, onSa
         <View style={[styles.formGroup, { zIndex: 1000 }]}>
           <Text style={styles.formLabel}>Select Product *</Text>
           <View style={styles.customSearchSelectContainer}>
-            <TextInput
-              style={styles.formInput}
-              placeholder="Search by name, type, SKU..."
-              placeholderTextColor={colors.text.muted}
-              value={productSearch || (selectedProductObj ? getProductSelectorDisplayName(selectedProductObj) : '')}
-              onChangeText={(val) => {
-                setProductSearch(val);
-                setShowProductDropdown(true);
-                setShowWarehouseDropdown(false);
-                setShowVendorDropdown(false);
-                if (productId) setProductId('');
-              }}
-              onFocus={() => {
-                setShowProductDropdown(true);
-                setShowWarehouseDropdown(false);
-                setShowVendorDropdown(false);
-              }}
-            />
+            <InputShell placeholder="Search by name, type, SKU..." placeholderTextColor={colors.text.muted} value={productSearch || (selectedProductObj ? getProductSelectorDisplayName(selectedProductObj) : '')} onChangeText={(val) => { setProductSearch(val); setShowProductDropdown(true); setShowWarehouseDropdown(false); setShowVendorDropdown(false); if (productId) setProductId(''); }} onFocus={() => { setShowProductDropdown(true); setShowWarehouseDropdown(false); setShowVendorDropdown(false); }} />
             {productId ? (
               <TouchableOpacity style={styles.clearProductSelection} onPress={() => { setProductId(''); setProductSearch(''); setVendorId(''); setVendorName(''); }}>
                 <Ionicons name="close-circle" size={18} color={colors.text.muted} />
@@ -228,25 +211,7 @@ export default function AddStockModal({ visible, initialProductId, onClose, onSa
         <View style={[styles.formGroup, { zIndex: 990 }]}>
           <Text style={styles.formLabel}>Select Vendor</Text>
           <View style={styles.customSearchSelectContainer}>
-            <TextInput
-              style={styles.formInput}
-              placeholder="Search vendor or type custom..."
-              placeholderTextColor={colors.text.muted}
-              value={vendorSearch || toTitleCase(vendorName)}
-              onChangeText={(val) => {
-                setVendorSearch(val);
-                setVendorName(val);
-                setShowVendorDropdown(true);
-                setShowProductDropdown(false);
-                setShowWarehouseDropdown(false);
-                if (vendorId) setVendorId('');
-              }}
-              onFocus={() => {
-                setShowVendorDropdown(true);
-                setShowProductDropdown(false);
-                setShowWarehouseDropdown(false);
-              }}
-            />
+            <InputShell placeholder="Search vendor or type custom..." placeholderTextColor={colors.text.muted} value={vendorSearch || toTitleCase(vendorName)} onChangeText={(val) => { setVendorSearch(val); setVendorName(val); setShowVendorDropdown(true); setShowProductDropdown(false); setShowWarehouseDropdown(false); if (vendorId) setVendorId(''); }} onFocus={() => { setShowVendorDropdown(true); setShowProductDropdown(false); setShowWarehouseDropdown(false); }} />
             {vendorId || vendorName ? (
               <TouchableOpacity style={styles.clearProductSelection} onPress={() => { setVendorId(''); setVendorName(''); setVendorSearch(''); }}>
                 <Ionicons name="close-circle" size={18} color={colors.text.muted} />
@@ -282,26 +247,13 @@ export default function AddStockModal({ visible, initialProductId, onClose, onSa
 
         <View style={styles.formGroup}>
           <Text style={styles.formLabel}>Quantity (Pcs) *</Text>
-          <TextInput
-            style={styles.formInput}
-            placeholder="e.g. 500"
-            placeholderTextColor={colors.text.muted}
-            keyboardType="numeric"
-            value={qtyBoxes}
-            onChangeText={setQtyBoxes}
-          />
+          <InputShell placeholder="e.g. 500" placeholderTextColor={colors.text.muted} keyboardType="numeric" value={qtyBoxes} onChangeText={setQtyBoxes} />
         </View>
 
         {/* Manufacturing Batch Details */}
         <View style={styles.formGroup}>
           <Text style={styles.formLabel}>Batch Number (e.g. B-MUST-09)</Text>
-          <TextInput
-            style={styles.formInput}
-            placeholder="e.g. B-MUST-09"
-            placeholderTextColor={colors.text.muted}
-            value={batchNo}
-            onChangeText={setBatchNo}
-          />
+          <InputShell placeholder="e.g. B-MUST-09" placeholderTextColor={colors.text.muted} value={batchNo} onChangeText={setBatchNo} />
         </View>
 
         <View style={styles.rowGapCompact}>
@@ -315,13 +267,7 @@ export default function AddStockModal({ visible, initialProductId, onClose, onSa
                 style: { ...Typography.body, padding: Spacing.sm, borderRadius: Radius.sm, border: `1px solid ${colors.border}` }
               })
             ) : (
-              <TextInput
-                style={styles.formInput}
-                placeholder="YYYY-MM-DD"
-                placeholderTextColor={colors.text.muted}
-                value={mfgDate}
-                onChangeText={setMfgDate}
-              />
+              <InputShell placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={mfgDate} onChangeText={setMfgDate} />
             )}
           </View>
 
@@ -335,13 +281,7 @@ export default function AddStockModal({ visible, initialProductId, onClose, onSa
                 style: { ...Typography.body, padding: Spacing.sm, borderRadius: Radius.sm, border: `1px solid ${colors.border}` }
               })
             ) : (
-              <TextInput
-                style={styles.formInput}
-                placeholder="YYYY-MM-DD"
-                placeholderTextColor={colors.text.muted}
-                value={expiryDate}
-                onChangeText={setExpiryDate}
-              />
+              <InputShell placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={expiryDate} onChangeText={setExpiryDate} />
             )}
           </View>
         </View>
@@ -356,36 +296,18 @@ export default function AddStockModal({ visible, initialProductId, onClose, onSa
               style: { ...Typography.body, padding: Spacing.sm, borderRadius: Radius.sm, border: `1px solid ${colors.border}` }
             })
           ) : (
-            <TextInput
-              style={styles.formInput}
-              placeholder="YYYY-MM-DD"
-              placeholderTextColor={colors.text.muted}
-              value={date}
-              onChangeText={setDate}
-            />
+            <InputShell placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={date} onChangeText={setDate} />
           )}
         </View>
 
         <View style={styles.formGroup}>
           <Text style={styles.formLabel}>Reference (Challan # / Invoice #)</Text>
-          <TextInput
-            style={styles.formInput}
-            placeholder="e.g. DC-2026-88"
-            placeholderTextColor={colors.text.muted}
-            value={reference}
-            onChangeText={setReference}
-          />
+          <InputShell placeholder="e.g. DC-2026-88" placeholderTextColor={colors.text.muted} value={reference} onChangeText={setReference} />
         </View>
 
         <View style={styles.formGroup}>
           <Text style={styles.formLabel}>Note</Text>
-          <TextInput
-            style={styles.formInput}
-            placeholder="Additional transaction info"
-            placeholderTextColor={colors.text.muted}
-            value={note}
-            onChangeText={setNote}
-          />
+          <InputShell placeholder="Additional transaction info" placeholderTextColor={colors.text.muted} value={note} onChangeText={setNote} />
         </View>
       </AppModal>
   );

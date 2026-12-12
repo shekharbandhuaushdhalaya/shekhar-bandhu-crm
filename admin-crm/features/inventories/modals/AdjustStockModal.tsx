@@ -1,6 +1,5 @@
 import { AppModal } from '../../../components/AppModal';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
-import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { AppText as Text } from '../../../components/AppText';
 import React, { useEffect, useState } from 'react';
 import { View, Platform } from 'react-native';
@@ -13,6 +12,7 @@ import { createStyles } from '../inventoryStyles';
 import { formatStock } from '../inventoryFormat';
 import { submitOrQueue } from '../../../utils/offlineQueue';
 import { useToast } from '../../../utils/ToastContext';
+import { InputShell } from '../../../components/InputShell';
 
 export default function AdjustStockModal({ visible, entry, onClose, onSaved, products }: { visible: boolean; entry: InventoryEntry | null; onClose: () => void; onSaved: () => void; products: Product[] }) {
   const { colors } = useTheme();
@@ -164,14 +164,7 @@ export default function AdjustStockModal({ visible, entry, onClose, onSaved, pro
               {type === 'OUT' && 'Pcs to Deduct'}
               {type === 'ADJUSTMENT' && 'New Total (Pcs)'} *
             </Text>
-            <TextInput
-              style={styles.formInput}
-              placeholder={type === 'ADJUSTMENT' ? Math.round(entry.qtyBoxes * packSize).toString() : '0'}
-              placeholderTextColor={colors.text.muted}
-              keyboardType="numeric"
-              value={qtyPieces}
-              onChangeText={handlePiecesChange}
-            />
+            <InputShell placeholder={type === 'ADJUSTMENT' ? Math.round(entry.qtyBoxes * packSize).toString() : '0'} placeholderTextColor={colors.text.muted} keyboardType="numeric" value={qtyPieces} onChangeText={handlePiecesChange} />
           </View>
 
           <View style={styles.formGroup}>
@@ -184,36 +177,18 @@ export default function AdjustStockModal({ visible, entry, onClose, onSaved, pro
                 style: { ...Typography.body, padding: Spacing.sm, borderRadius: Radius.sm, border: `1px solid ${colors.border}` }
               })
             ) : (
-              <TextInput
-                style={styles.formInput}
-                placeholder="YYYY-MM-DD"
-                placeholderTextColor={colors.text.muted}
-                value={date}
-                onChangeText={setDate}
-              />
+              <InputShell placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={date} onChangeText={setDate} />
             )}
           </View>
 
           <View style={styles.formGroup}>
             <Text style={styles.formLabel}>Reference</Text>
-            <TextInput
-              style={styles.formInput}
-              placeholder="e.g. Audit, Damage, Correction"
-              placeholderTextColor={colors.text.muted}
-              value={reference}
-              onChangeText={setReference}
-            />
+            <InputShell placeholder="e.g. Audit, Damage, Correction" placeholderTextColor={colors.text.muted} value={reference} onChangeText={setReference} />
           </View>
 
           <View style={styles.formGroup}>
             <Text style={styles.formLabel}>Reason / Note</Text>
-            <TextInput
-              style={styles.formInput}
-              placeholder="Explanation for stock level change"
-              placeholderTextColor={colors.text.muted}
-              value={note}
-              onChangeText={setNote}
-            />
+            <InputShell placeholder="Explanation for stock level change" placeholderTextColor={colors.text.muted} value={note} onChangeText={setNote} />
           </View>
         </View>
       </AppModal>

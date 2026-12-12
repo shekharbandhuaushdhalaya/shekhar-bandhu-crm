@@ -5,11 +5,12 @@ import type { ProductVariant } from './types';
 import { FormField } from '../../../../components/FormField';
 import { Ionicons } from '@expo/vector-icons';
 import { View, ScrollView, Platform } from 'react-native';
-import { Spacing, Typography } from '../../../../constants/theme';
+import { Spacing } from '../../../../constants/theme';
 import { AppTextInput as TextInput } from '../../../../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
 import { WorkspaceButton } from '../../../../components/WorkspaceButton';
 import { formatNumber, formatPercent } from '../../../../utils/format';
+import { InputShell } from '../../../../components/InputShell';
 
 interface Props {
   bomDefaultJobWorkMode: 'raw_materials_supplied' | 'direct_purchase' | 'none';
@@ -63,17 +64,7 @@ bomDefaultJobWorkMode, bomDefaultJobWorkerId, bomDefaultPackagingMode, bomDefaul
 
     <View style={styles.formGroup}>
       <Text style={styles.formLabel}>Overhead Cost per Batch Run (₹)</Text>
-      <View style={styles.formInput}>
-<Ionicons name="calculator-outline" size={16} color={colors.text.muted} />
-<TextInput
-  style={styles.formInputText}
-  placeholder="e.g. 1500"
-  placeholderTextColor={colors.text.muted}
-  value={bomOverhead}
-  onChangeText={setBomOverhead}
-  keyboardType="numeric"
-/>
-      </View>
+      <InputShell icon="calculator-outline" placeholder="e.g. 1500" placeholderTextColor={colors.text.muted} value={bomOverhead} onChangeText={setBomOverhead} keyboardType="numeric" />
     </View>
 
     <View style={styles.statusRow}>
@@ -95,75 +86,75 @@ bomDefaultJobWorkMode, bomDefaultJobWorkerId, bomDefaultPackagingMode, bomDefaul
     </View>
 
     <FormField label="Default Production Execution Route" required error={showErrors && !bomDefaultProductionType ? 'Production Route is required' : undefined}>
-      <View style={styles.formInput}>
-{Platform.OS === 'web' ? (
-  <select
-    value={bomDefaultProductionType}
-    onChange={(e: any) => setBomDefaultProductionType(e.target.value)}
-    style={styles.borderlessInput}
-  >
-    <option value="in_house">In-House Manufacturing</option>
-    <option value="job_work">Third-Party Job Work (Outsourced)</option>
-  </select>
-) : (
-  <TextInput style={styles.formInputText} value={bomDefaultProductionType} onChangeText={(val: any) => setBomDefaultProductionType(val)} />
-)}
-      </View>
+      <InputShell>
+        {Platform.OS === 'web' ? (
+          <select
+            value={bomDefaultProductionType}
+            onChange={(e: any) => setBomDefaultProductionType(e.target.value)}
+            style={styles.borderlessInput}
+          >
+            <option value="in_house">In-House Manufacturing</option>
+            <option value="job_work">Third-Party Job Work (Outsourced)</option>
+          </select>
+        ) : (
+          <TextInput style={styles.formInputText} value={bomDefaultProductionType} onChangeText={(val: any) => setBomDefaultProductionType(val)} />
+        )}
+      </InputShell>
     </FormField>
 
     {bomDefaultProductionType === 'job_work' && (
       <>
 <FormField label="Default Job Worker Vendor" required error={showErrors && !bomDefaultJobWorkerId ? 'Job Worker Vendor is required' : undefined}>
-  <View style={styles.formInput}>
+  <InputShell>
     {Platform.OS === 'web' ? (
-      <select
-        value={bomDefaultJobWorkerId}
-        onChange={(e: any) => setBomDefaultJobWorkerId(e.target.value)}
-        style={styles.borderlessInput}
-      >
-        <option value="">-- Choose Default Contract Manufacturer --</option>
-        {vendors.map(v => (
-          <option key={v._id} value={v._id}>{v.company || v.name} {v.manufacturingLicenseNo ? `(Lic: ${v.manufacturingLicenseNo})` : ''}</option>
-        ))}
-      </select>
-    ) : (
-      <TextInput style={styles.formInputText} value={bomDefaultJobWorkerId} onChangeText={setBomDefaultJobWorkerId} />
-    )}
-  </View>
+          <select
+            value={bomDefaultJobWorkerId}
+            onChange={(e: any) => setBomDefaultJobWorkerId(e.target.value)}
+            style={styles.borderlessInput}
+          >
+            <option value="">-- Choose Default Contract Manufacturer --</option>
+            {vendors.map(v => (
+              <option key={v._id} value={v._id}>{v.company || v.name} {v.manufacturingLicenseNo ? `(Lic: ${v.manufacturingLicenseNo})` : ''}</option>
+            ))}
+          </select>
+        ) : (
+          <TextInput style={styles.formInputText} value={bomDefaultJobWorkerId} onChangeText={setBomDefaultJobWorkerId} />
+        )}
+  </InputShell>
 </FormField>
 
 <FormField label="Default Job Work Mode" required error={showErrors && !bomDefaultJobWorkMode ? 'Job Work Mode is required' : undefined}>
-  <View style={styles.formInput}>
+  <InputShell>
     {Platform.OS === 'web' ? (
-      <select
-        value={bomDefaultJobWorkMode}
-        onChange={(e: any) => setBomDefaultJobWorkMode(e.target.value)}
-        style={styles.borderlessInput}
-      >
-        <option value="raw_materials_supplied">Raw Materials Supplied (We Provide Ingredients)</option>
-        <option value="direct_purchase">Direct Purchase of Finished Bulk (Vendor Raw Materials)</option>
-      </select>
-    ) : (
-      <TextInput style={styles.formInputText} value={bomDefaultJobWorkMode} onChangeText={(val: any) => setBomDefaultJobWorkMode(val)} />
-    )}
-  </View>
+          <select
+            value={bomDefaultJobWorkMode}
+            onChange={(e: any) => setBomDefaultJobWorkMode(e.target.value)}
+            style={styles.borderlessInput}
+          >
+            <option value="raw_materials_supplied">Raw Materials Supplied (We Provide Ingredients)</option>
+            <option value="direct_purchase">Direct Purchase of Finished Bulk (Vendor Raw Materials)</option>
+          </select>
+        ) : (
+          <TextInput style={styles.formInputText} value={bomDefaultJobWorkMode} onChangeText={(val: any) => setBomDefaultJobWorkMode(val)} />
+        )}
+  </InputShell>
 </FormField>
 
 <FormField label="Default Packaging & Labeling" required error={showErrors && !bomDefaultPackagingMode ? 'Packaging Mode is required' : undefined}>
-  <View style={styles.formInput}>
+  <InputShell>
     {Platform.OS === 'web' ? (
-      <select
-        value={bomDefaultPackagingMode}
-        onChange={(e: any) => setBomDefaultPackagingMode(e.target.value)}
-        style={styles.borderlessInput}
-      >
-        <option value="self_packed">Self-Packed (Deduct Bottles/Labels/Caps from our Stock)</option>
-        <option value="packed_by_vendor">Packed by Vendor (Finished Goods Received fully Boxed)</option>
-      </select>
-    ) : (
-      <TextInput style={styles.formInputText} value={bomDefaultPackagingMode} onChangeText={(val: any) => setBomDefaultPackagingMode(val)} />
-    )}
-  </View>
+          <select
+            value={bomDefaultPackagingMode}
+            onChange={(e: any) => setBomDefaultPackagingMode(e.target.value)}
+            style={styles.borderlessInput}
+          >
+            <option value="self_packed">Self-Packed (Deduct Bottles/Labels/Caps from our Stock)</option>
+            <option value="packed_by_vendor">Packed by Vendor (Finished Goods Received fully Boxed)</option>
+          </select>
+        ) : (
+          <TextInput style={styles.formInputText} value={bomDefaultPackagingMode} onChangeText={(val: any) => setBomDefaultPackagingMode(val)} />
+        )}
+  </InputShell>
 </FormField>
       </>
     )}
@@ -174,25 +165,8 @@ bomDefaultJobWorkMode, bomDefaultJobWorkerId, bomDefaultPackagingMode, bomDefaul
     </Text>
     {bomStages.map((item, idx) => (
       <View key={`stage-${idx}`} style={styles.inlineRow}>
-<View style={[styles.formInput, { flex: 2, height: 42 }]}>
-  <TextInput
-    style={styles.formInputText}
-    placeholder="e.g. Kwath (Boiling), Fermentation"
-    placeholderTextColor={colors.text.muted}
-    value={item.name}
-    onChangeText={(val) => handleStageChange(idx, 'name', val)}
-  />
-</View>
-<View style={[styles.formInput, { flex: 1, height: 42 }]}>
-  <TextInput
-    style={styles.formInputText}
-    placeholder="Days"
-    placeholderTextColor={colors.text.muted}
-    value={item.targetDurationDays}
-    onChangeText={(val) => handleStageChange(idx, 'targetDurationDays', val)}
-    keyboardType="numeric"
-  />
-</View>
+<InputShell containerStyle={{ flex: 2 }} placeholder="e.g. Kwath (Boiling), Fermentation" placeholderTextColor={colors.text.muted} value={item.name} onChangeText={(val) => handleStageChange(idx, 'name', val)} />
+<InputShell containerStyle={{ flex: 1 }} placeholder="Days" placeholderTextColor={colors.text.muted} value={item.targetDurationDays} onChangeText={(val) => handleStageChange(idx, 'targetDurationDays', val)} keyboardType="numeric" />
 <TouchableOpacity onPress={() => handleRemoveStageRow(idx)}>
   <Ionicons name="remove-circle" size={22} color={colors.danger} />
 </TouchableOpacity>
@@ -209,19 +183,9 @@ Enter ingredient quantities for this batch size. The system scales automatically
       </Text>
       <View style={styles.basisChips}>
 <Text style={styles.bodyStrongSecondary}>1 Batch =</Text>
-<View style={[styles.formInput, { width: 140, height: 42, flexDirection: 'row', alignItems: 'center' }]}>
-  <TextInput
-    style={[styles.formInputText, { ...Typography.h3, flex: 1, fontWeight: '600' }]}
-    value={formulationBasis}
-    onChangeText={setFormulationBasis}
-    keyboardType="numeric"
-    placeholder="e.g. 10"
-    placeholderTextColor={colors.text.muted}
-  />
-  <Text style={styles.primaryStrongRight}>
+<InputShell containerStyle={{ width: 140 }} value={formulationBasis} onChangeText={setFormulationBasis} keyboardType="numeric" placeholder="e.g. 10" placeholderTextColor={colors.text.muted} right={<><Text style={styles.primaryStrongRight}>
     {formulaStd.unit}
-  </Text>
-</View>
+  </Text></>} />
 {formulationBasis ? (
   <Text style={styles.primaryStrongShrink}>
     → Formula per {formulationBasis} {formulaStd.unit}
@@ -275,21 +239,7 @@ return [rm.name, rm.sku, rm.category, rm.botanicalName]
       return (
 <View key={`ing-${idx}`} style={styles.rowActions}>
   <View style={[styles.ingredientNameCell, { zIndex: openIngredientRow === idx ? 20 : 1 }]}>
-    <View style={[styles.formInput, { height: 42 }]}>
-      <TextInput
-        style={[styles.formInputText, { minWidth: 0 }]}
-        placeholder="Search and select ingredient..."
-        placeholderTextColor={colors.text.muted}
-        value={ingredientQuery}
-        onFocus={() => setOpenIngredientRow(idx)}
-        onChangeText={(val) => {
-          setIngredientSearch(prev => ({ ...prev, [idx]: val }));
-          if (item.rawMaterialId) handleIngredientChange(idx, 'rawMaterialId', '');
-          setOpenIngredientRow(idx);
-        }}
-        accessibilityLabel="Search formulation ingredients"
-      />
-      {item.rawMaterialId ? (
+    <InputShell containerStyle={{ height: 42 }} placeholder="Search and select ingredient..." placeholderTextColor={colors.text.muted} value={ingredientQuery} onFocus={() => setOpenIngredientRow(idx)} onChangeText={(val) => { setIngredientSearch(prev => ({ ...prev, [idx]: val })); if (item.rawMaterialId) handleIngredientChange(idx, 'rawMaterialId', ''); setOpenIngredientRow(idx); }} accessibilityLabel="Search formulation ingredients" right={item.rawMaterialId ? (
         <TouchableOpacity
           onPress={() => {
             handleIngredientChange(idx, 'rawMaterialId', '');
@@ -303,8 +253,7 @@ return [rm.name, rm.sku, rm.category, rm.botanicalName]
         </TouchableOpacity>
       ) : (
         <Ionicons name="search" size={16} color={colors.text.muted} />
-      )}
-    </View>
+      )} />
     {openIngredientRow === idx && (
       <View style={styles.suggestionPanel}>
         <ScrollView keyboardShouldPersistTaps="always" nestedScrollEnabled>
@@ -330,16 +279,7 @@ return [rm.name, rm.sku, rm.category, rm.botanicalName]
       </View>
     )}
   </View>
-  <View style={[styles.formInput, { flex: 1.2, height: 42, flexDirection: 'row', alignItems: 'center' }]}>
-    <TextInput
-      style={[styles.formInputText, { flex: 1 }]}
-      placeholder={rmUnit ? `Qty (${rmUnit})` : 'Qty'}
-      placeholderTextColor={colors.text.muted}
-      value={item.qtyRequired}
-      onChangeText={(val) => handleIngredientChange(idx, 'qtyRequired', val)}
-      keyboardType="numeric"
-    />
-    {rmUnit ? (
+  <InputShell containerStyle={{ flex: 1.2 }} placeholder={rmUnit ? `Qty (${rmUnit})` : 'Qty'} placeholderTextColor={colors.text.muted} value={item.qtyRequired} onChangeText={(val) => handleIngredientChange(idx, 'qtyRequired', val)} keyboardType="numeric" right={rmUnit ? (
       <Text style={styles.rowIndex}>{rmUnit}</Text>
     ) : (() => {
       const val = parseFloat(item.qtyRequired) || 0;
@@ -349,31 +289,30 @@ return [rm.name, rm.sku, rm.category, rm.botanicalName]
           {pct}%
         </Text>
       );
-    })()}
-  </View>
+    })()} />
   {bomStages.filter(s => s.name.trim()).length > 0 && (
-    <View style={[styles.formInput, { flex: 1.5, height: 42 }]}>
+    <InputShell containerStyle={{ flex: 1.5 }}>
       {Platform.OS === 'web' ? (
-        <select
-          value={(item as any).stageName || ''}
-          onChange={(e: any) => handleIngredientChange(idx, 'stageName', e.target.value)}
-          style={styles.transparentInput}
-        >
-          <option value="">-- At batch start --</option>
-          {bomStages.filter(s => s.name.trim()).map((s, si) => (
-            <option key={si} value={s.name}>{s.name}</option>
-          ))}
-        </select>
-      ) : (
-        <TextInput
-          style={styles.formInputText}
-          placeholder="Stage"
-          placeholderTextColor={colors.text.muted}
-          value={(item as any).stageName || ''}
-          onChangeText={(val) => handleIngredientChange(idx, 'stageName', val)}
-        />
-      )}
-    </View>
+              <select
+                value={(item as any).stageName || ''}
+                onChange={(e: any) => handleIngredientChange(idx, 'stageName', e.target.value)}
+                style={styles.transparentInput}
+              >
+                <option value="">-- At batch start --</option>
+                {bomStages.filter(s => s.name.trim()).map((s, si) => (
+                  <option key={si} value={s.name}>{s.name}</option>
+                ))}
+              </select>
+            ) : (
+              <TextInput
+                style={styles.formInputText}
+                placeholder="Stage"
+                placeholderTextColor={colors.text.muted}
+                value={(item as any).stageName || ''}
+                onChangeText={(val) => handleIngredientChange(idx, 'stageName', val)}
+              />
+            )}
+    </InputShell>
   )}
   <TouchableOpacity onPress={() => handleRemoveIngredientRow(idx)}>
     <Ionicons name="remove-circle" size={22} color={colors.danger} />
@@ -402,62 +341,52 @@ return [rm.name, rm.sku, rm.category, rm.botanicalName]
 
   {pkgList.map((pkg, pIdx) => (
     <View key={`pkg-${vIdx}-${pIdx}`} style={styles.rowActions}>
-      <View style={[styles.formInput, { flex: 2, height: 42 }]}>
+      <InputShell containerStyle={{ flex: 2 }}>
         {Platform.OS === 'web' ? (
-          <select
-            value={pkg.rawMaterialId}
-            onChange={(e: any) => handleVariantPackagingChange(vIdx, pIdx, 'rawMaterialId', e.target.value)}
-            style={styles.transparentInput}
-          >
-            <option value="">-- Select Packaging Material --</option>
-            {packagingMaterials.map(rm => (
-              <option key={rm._id} value={rm._id}> {rm.name}</option>
-            ))}
-          </select>
-        ) : (
-          <TextInput
-            style={styles.formInputText}
-            placeholder="Material ID"
-            placeholderTextColor={colors.text.muted}
-            value={pkg.rawMaterialId}
-            onChangeText={(val) => handleVariantPackagingChange(vIdx, pIdx, 'rawMaterialId', val)}
-          />
-        )}
-      </View>
-      <View style={[styles.formInput, { flex: 1.2, height: 42, flexDirection: 'row', alignItems: 'center' }]}>
-        <TextInput
-          style={[styles.formInputText, { flex: 1 }]}
-          placeholder="Qty"
-          placeholderTextColor={colors.text.muted}
-          value={pkg.qtyRequired}
-          onChangeText={(val) => handleVariantPackagingChange(vIdx, pIdx, 'qtyRequired', val)}
-          keyboardType="numeric"
-        />
-        <Text style={styles.stageBadge}>Pcs/unit</Text>
-      </View>
+                  <select
+                    value={pkg.rawMaterialId}
+                    onChange={(e: any) => handleVariantPackagingChange(vIdx, pIdx, 'rawMaterialId', e.target.value)}
+                    style={styles.transparentInput}
+                  >
+                    <option value="">-- Select Packaging Material --</option>
+                    {packagingMaterials.map(rm => (
+                      <option key={rm._id} value={rm._id}> {rm.name}</option>
+                    ))}
+                  </select>
+                ) : (
+                  <TextInput
+                    style={styles.formInputText}
+                    placeholder="Material ID"
+                    placeholderTextColor={colors.text.muted}
+                    value={pkg.rawMaterialId}
+                    onChangeText={(val) => handleVariantPackagingChange(vIdx, pIdx, 'rawMaterialId', val)}
+                  />
+                )}
+      </InputShell>
+      <InputShell containerStyle={{ flex: 1.2 }} placeholder="Qty" placeholderTextColor={colors.text.muted} value={pkg.qtyRequired} onChangeText={(val) => handleVariantPackagingChange(vIdx, pIdx, 'qtyRequired', val)} keyboardType="numeric" right={<><Text style={styles.stageBadge}>Pcs/unit</Text></>} />
       {bomStages.filter(s => s.name.trim()).length > 0 && (
-        <View style={[styles.formInput, { flex: 1.2, height: 42 }]}>
+        <InputShell containerStyle={{ flex: 1.2 }}>
           {Platform.OS === 'web' ? (
-            <select
-              value={pkg.stageName || ''}
-              onChange={(e: any) => handleVariantPackagingChange(vIdx, pIdx, 'stageName', e.target.value)}
-              style={styles.transparentInput}
-            >
-              <option value="">-- At batch start --</option>
-              {bomStages.filter(s => s.name.trim()).map((s, si) => (
-                <option key={si} value={s.name}>{s.name}</option>
-              ))}
-            </select>
-          ) : (
-            <TextInput
-              style={styles.formInputText}
-              placeholder="Stage"
-              placeholderTextColor={colors.text.muted}
-              value={pkg.stageName || ''}
-              onChangeText={(val) => handleVariantPackagingChange(vIdx, pIdx, 'stageName', val)}
-            />
-          )}
-        </View>
+                      <select
+                        value={pkg.stageName || ''}
+                        onChange={(e: any) => handleVariantPackagingChange(vIdx, pIdx, 'stageName', e.target.value)}
+                        style={styles.transparentInput}
+                      >
+                        <option value="">-- At batch start --</option>
+                        {bomStages.filter(s => s.name.trim()).map((s, si) => (
+                          <option key={si} value={s.name}>{s.name}</option>
+                        ))}
+                      </select>
+                    ) : (
+                      <TextInput
+                        style={styles.formInputText}
+                        placeholder="Stage"
+                        placeholderTextColor={colors.text.muted}
+                        value={pkg.stageName || ''}
+                        onChangeText={(val) => handleVariantPackagingChange(vIdx, pIdx, 'stageName', val)}
+                      />
+                    )}
+        </InputShell>
       )}
       <TouchableOpacity onPress={() => handleRemoveVariantPackagingRow(vIdx, pIdx)} accessibilityRole="button" accessibilityLabel="Remove packaging material" style={styles.removeRowButton}>
         <Ionicons name="remove-circle" size={22} color={colors.danger} />
@@ -472,16 +401,7 @@ return [rm.name, rm.sku, rm.category, rm.botanicalName]
 
     <View style={[styles.formGroup, { marginTop: Spacing.md }]}>
       <Text style={styles.formLabel}>Manufacturing SOP & Operational Notes</Text>
-      <View style={[styles.formInput, { height: 90, alignItems: 'flex-start', paddingTop: Spacing.sm }]}>
-<TextInput
-  style={[styles.formInputText, { height: '100%', textAlignVertical: 'top' }]}
-  placeholder="Instructions for processing, boiling time, temperature settings, blending sequence..."
-  placeholderTextColor={colors.text.muted}
-  value={bomNotes}
-  onChangeText={setBomNotes}
-  multiline
-/>
-      </View>
+      <InputShell multiline containerStyle={{ minHeight: 90 }} placeholder="Instructions for processing, boiling time, temperature settings, blending sequence..." placeholderTextColor={colors.text.muted} value={bomNotes} onChangeText={setBomNotes} />
     </View>
 
   </>

@@ -1,10 +1,9 @@
 import { Spacing } from '../../../../constants/theme';
 import React from 'react';
 import { AppText as Text } from '../../../../components/AppText';
-import { Ionicons } from '@expo/vector-icons';
-import { AppTextInput as TextInput } from '../../../../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
 import { View } from 'react-native';
+import { InputShell } from '../../../../components/InputShell';
 
 interface Props {
   colors: any;
@@ -63,18 +62,9 @@ colors, colour, handleAddCustomShape, handleAddCustomType, newShapeName, newType
         </View>
 
         {showTypeInput && (
-          <View style={[styles.formInput, { marginTop: Spacing.md }]}>
-            <TextInput
-              style={styles.formInputText}
-              placeholder="Enter custom type..."
-              placeholderTextColor={colors.text.muted}
-              value={newTypeName}
-              onChangeText={setNewTypeName}
-            />
-            <TouchableOpacity style={styles.addTypeSaveBtn} onPress={handleAddCustomType}>
+          <InputShell containerStyle={{ marginTop: Spacing.md }} placeholder="Enter custom type..." placeholderTextColor={colors.text.muted} value={newTypeName} onChangeText={setNewTypeName} right={<><TouchableOpacity style={styles.addTypeSaveBtn} onPress={handleAddCustomType}>
               <Text style={styles.stepFieldNote}>Save</Text>
-            </TouchableOpacity>
-          </View>
+            </TouchableOpacity></>} />
         )}
       </View>
 
@@ -103,47 +93,20 @@ colors, colour, handleAddCustomShape, handleAddCustomType, newShapeName, newType
               </TouchableOpacity>
             </View>
             {showShapeInput && (
-              <View style={[styles.formInput, { marginTop: Spacing.md }]}>
-                <TextInput
-                  style={styles.formInputText}
-                  placeholder="Enter custom form..."
-                  placeholderTextColor={colors.text.muted}
-                  value={newShapeName}
-                  onChangeText={setNewShapeName}
-                />
-                <TouchableOpacity style={styles.addTypeSaveBtn} onPress={handleAddCustomShape}>
+              <InputShell containerStyle={{ marginTop: Spacing.md }} placeholder="Enter custom form..." placeholderTextColor={colors.text.muted} value={newShapeName} onChangeText={setNewShapeName} right={<><TouchableOpacity style={styles.addTypeSaveBtn} onPress={handleAddCustomShape}>
                   <Text style={styles.stepFieldNote}>Save</Text>
-                </TouchableOpacity>
-              </View>
+                </TouchableOpacity></>} />
             )}
           </View>
 
           <View style={styles.formGroup}>
             <Text style={styles.formLabel}>Formulation Color</Text>
-            <View style={styles.formInput}>
-              <Ionicons name="color-palette" size={16} color={colors.text.muted} />
-              <TextInput
-                style={styles.formInputText}
-                placeholder="e.g. Amber, Reddish Brown, Blackish"
-                placeholderTextColor={colors.text.muted}
-                value={colour}
-                onChangeText={setColour}
-              />
-            </View>
+            <InputShell icon="color-palette" placeholder="e.g. Amber, Reddish Brown, Blackish" placeholderTextColor={colors.text.muted} value={colour} onChangeText={setColour} />
           </View>
 
           <View style={styles.formGroup}>
             <Text style={styles.formLabel}>Total Weight (in grams)</Text>
-            <View style={styles.formInput}>
-              <Ionicons name="speedometer" size={16} color={colors.text.muted} />
-              <TextInput
-                style={styles.formInputText}
-                placeholder="e.g. 500"
-                placeholderTextColor={colors.text.muted}
-                value={weight}
-                onChangeText={setWeight}
-              />
-            </View>
+            <InputShell icon="speedometer" placeholder="e.g. 500" placeholderTextColor={colors.text.muted} value={weight} onChangeText={setWeight} />
           </View>
         </>
       ) : null}

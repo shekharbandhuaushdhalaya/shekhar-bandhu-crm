@@ -1,6 +1,5 @@
 import { AppModal } from '../../../components/AppModal';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
-import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { AppText as Text } from '../../../components/AppText';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
@@ -8,6 +7,7 @@ import { api, InventoryEntry } from '../../../utils/api';
 import { useStyles } from '../../../utils/themeContext';
 import { FormField } from '../../../components/FormField';
 import { createStyles } from '../inventoryStyles';
+import { InputShell } from '../../../components/InputShell';
 
 export default function EditInventoryCostModal({ visible, entry, onClose, onSaved }: { visible: boolean; entry: InventoryEntry | null; onClose: () => void; onSaved: () => void }) {
   const styles = useStyles(createStyles);
@@ -71,14 +71,7 @@ export default function EditInventoryCostModal({ visible, entry, onClose, onSave
       <View style={styles.paddingLgGapSm}>
         {error ? <Text style={styles.errorText}>{error}</Text> : null}
         <FormField label="Purchase rate" required>
-          <TextInput
-            style={styles.formInput}
-            value={purchaseRate}
-            onChangeText={setPurchaseRate}
-            keyboardType="decimal-pad"
-            placeholder="0.00"
-            accessibilityLabel="Inventory purchase rate"
-          />
+          <InputShell value={purchaseRate} onChangeText={setPurchaseRate} keyboardType="decimal-pad" placeholder="0.00" accessibilityLabel="Inventory purchase rate" />
         </FormField>
         <FormField label="Rate basis" required>
           <View style={styles.rowGapSm}>

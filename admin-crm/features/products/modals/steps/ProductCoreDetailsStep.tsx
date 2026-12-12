@@ -2,9 +2,9 @@ import React from 'react';
 
 import { AppText as Text } from '../../../../components/AppText';
 import { FormField } from '../../../../components/FormField';
-import { Ionicons } from '@expo/vector-icons';
 import { AppTextInput as TextInput } from '../../../../components/AppTextInput';
 import { View } from 'react-native';
+import { InputShell } from '../../../../components/InputShell';
 
 interface Props {
   colors: any;
@@ -56,17 +56,7 @@ autoFocus={true}
     <View style={styles.coreDetailsRow}>
       <View style={[styles.formGroup, { flex: 1 }]}>
 <Text style={styles.formLabel}>Minimum Alert Level</Text>
-<View style={styles.formInput}>
-  <Ionicons name="alert-circle-outline" size={16} color={colors.text.muted} />
-  <TextInput
-    style={styles.formInputText}
-    placeholder="e.g. 15"
-    placeholderTextColor={colors.text.muted}
-    value={minReorder}
-    onChangeText={setMinReorder}
-    keyboardType="numeric"
-  />
-</View>
+<InputShell icon="alert-circle-outline" placeholder="e.g. 15" placeholderTextColor={colors.text.muted} value={minReorder} onChangeText={setMinReorder} keyboardType="numeric" />
       </View>
     </View>
 

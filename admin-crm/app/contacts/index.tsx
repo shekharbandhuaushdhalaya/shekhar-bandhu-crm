@@ -19,6 +19,7 @@ import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { ListToolbar } from '../../components/ListToolbar';
 import { AppModal } from '../../components/AppModal';
+import { InputShell } from '../../components/InputShell';
 
 export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { contact: Contact | null; visible: boolean; onClose: () => void; onDeleted: () => void }) {
   const { colors } = useTheme();
@@ -210,10 +211,7 @@ export function AddContactModal({ visible, onClose, onSaved }: { visible: boolea
           ].map((f, i) => (
         <View key={i} style={styles.formGroup}>
           <Text style={styles.formLabel}>{f.label}</Text>
-          <View style={styles.formInput}>
-            <Ionicons name={f.icon as any} size={16} color={colors.text.muted} />
-            <TextInput style={styles.formInputText} placeholder={f.ph} placeholderTextColor={colors.text.muted} value={f.value} onChangeText={f.set} keyboardType={f.label.includes('Value') ? 'numeric' : 'default'} />
-          </View>
+          <InputShell icon={f.icon as any} placeholder={f.ph} placeholderTextColor={colors.text.muted} value={f.value} onChangeText={f.set} keyboardType={f.label.includes('Value') ? 'numeric' : 'default'} />
         </View>
           ))}
 

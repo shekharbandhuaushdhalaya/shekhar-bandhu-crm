@@ -8,7 +8,6 @@
   "screen-too-long": {
     "app/_layout.tsx": 1,
     "app/ageing/index.tsx": 1,
-    "features/invoices/purchase/modals/AddInvoiceModal.tsx": 1,
     "features/invoices/sale/modals/AddInvoiceModal.tsx": 1,
     "features/medicalreps/useMrWorkspace.tsx": 1,
     "features/parties/customers/modals/AddEditCustomerModal.tsx": 1,
@@ -40,6 +39,7 @@
   "heavy-weight": {},
   "radius-literal": {},
   "inline-style-object": {},
+  "hand-form-shell": {},
   "alpha-concat": {},
   "hard-coded-currency": {},
   "hard-coded-colour": {}
