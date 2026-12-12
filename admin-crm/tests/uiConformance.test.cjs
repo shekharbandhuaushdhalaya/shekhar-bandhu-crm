@@ -27,3 +27,16 @@ test('the baseline only ever shrinks: remove fixed entries with `node scripts/ui
   }
   assert.deepEqual(stale, [], `Fixed violations still in the baseline, run: node scripts/ui-conformance.cjs --update\n${stale.join('\n')}`);
 });
+
+test('hard-coded-colour sees an eight-digit hex with alpha, not just six', () => {
+  const count = RULES['hard-coded-colour'].count;
+  assert.equal(count("const tone = active ? colors.purple : '#8a2be215';"), 1);
+  assert.equal(count("const tone = '#FFFFFF';"), 0, 'white is exempt');
+});
+
+test('hard-coded-currency counts a sign glued to an interpolation, not a unit label', () => {
+  const count = RULES['hard-coded-currency'].count;
+  assert.equal(count('<Text>₹{amount}</Text>'), 1);
+  assert.equal(count('<Text>₹${total}</Text>'), 1);
+  assert.equal(count('<Text style={styles.h}>MRP (₹)</Text>'), 0, 'a column header is copy');
+});
