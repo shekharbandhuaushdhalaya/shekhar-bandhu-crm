@@ -15,5 +15,8 @@ test('the server passes ESLint within its warning budget', () => {
   // --max-warnings turns any error or an over-budget warning into a non-zero
   // exit, so the status is the whole assertion.
   const diagnostic = [result.error?.message, result.stdout, result.stderr].filter(Boolean).join('\n');
-  expect(result.status, diagnostic).toBe(0);
+  if (result.status !== 0) {
+    throw new Error(`ESLint exited with status ${result.status}.\\n${diagnostic}`);
+  }
+  expect(result.status).toBe(0);
 }, 180000);
