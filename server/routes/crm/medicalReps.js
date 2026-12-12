@@ -2048,8 +2048,34 @@ router.get('/:mrId/journey-plans', authorize('mr:view'), requireMrScope, async (
       filter.plannedDate = { $gte: startOfDay, $lte: endOfDay };
     }
 
-    const pjps = await PermanentJourneyPlan.find(filter).sort({ plannedDate: -1 }).lean();
-    res.json(date ? (pjps[0] || null) : pjps);
+    if (date) {
+      const pjp = await PermanentJourneyPlan.findOne(filter).sort({ plannedDate: -1 }).lean();
+      return res.json(pjp || null);
+    }
+
+    // Journey-plan history grows over time. Preserve the legacy array payload,
+    // but bound the default response and expose opt-in page metadata.
+    const hasPagination = req.query.page !== undefined || req.query.limit !== undefined;
+    const pagination = parsePagination(req.query, { defaultLimit: 1000, maxLimit: 1000 });
+    const [pjps, total] = await Promise.all([
+      PermanentJourneyPlan.find(filter)
+        .sort({ plannedDate: -1, _id: -1 })
+        .skip(pagination.skip)
+        .limit(pagination.limit)
+        .lean(),
+      PermanentJourneyPlan.countDocuments(filter)
+    ]);
+    res.set('X-Total-Count', String(total));
+    if (!hasPagination && total > pagination.limit) {
+      res.set('X-Results-Truncated', 'true');
+      console.warn(JSON.stringify({
+        level: 'warn', event: 'mr_journey_plan_list_ceiling_reached',
+        requestId: req.requestId, path: req.path, total, limit: pagination.limit
+      }));
+    }
+    return res.json(hasPagination
+      ? { items: pjps, total, page: pagination.page, limit: pagination.limit, totalPages: Math.ceil(total / pagination.limit) }
+      : pjps);
   } catch (err) {
     sendInternalError(err, req, res);
   }
@@ -2261,8 +2287,18 @@ router.get('/:mrId/assigned-doctors', authorize('mr:view'), requireMrScope, asyn
     if (dayOfWeek) filter.preferredVisitDay = { $eq: dayOfWeek };
     if (areaName) filter.areaName = { $eq: areaName };
 
-    const doctors = await Doctor.find(filter).lean();
-
+    // A representative's portfolio can grow indefinitely. Keep legacy array
+    // consumers working while bounding the default response and supporting pages.
+    const hasPagination = req.query.page !== undefined || req.query.limit !== undefined;
+    const pagination = parsePagination(req.query, { defaultLimit: 1000, maxLimit: 1000 });
+    const [doctors, total] = await Promise.all([
+      Doctor.find(filter)
+        .sort({ name: 1, _id: 1 })
+        .skip(pagination.skip)
+        .limit(pagination.limit)
+        .lean(),
+      Doctor.countDocuments(filter)
+    ]);
     const result = doctors.map(c => ({
       _id: c._id,
       name: c.name,
@@ -2276,8 +2312,21 @@ router.get('/:mrId/assigned-doctors', authorize('mr:view'), requireMrScope, asyn
       type: 'Doctor'
     }));
 
-    res.json(result);
+    res.set('X-Total-Count', String(total));
+    if (!hasPagination && total > pagination.limit) {
+      res.set('X-Results-Truncated', 'true');
+      console.warn(JSON.stringify({
+        level: 'warn', event: 'mr_assigned_doctors_list_ceiling_reached',
+        requestId: req.requestId, path: req.path, total, limit: pagination.limit
+      }));
+    }
+    res.json(hasPagination
+      ? { items: result, total, page: pagination.page, limit: pagination.limit, totalPages: Math.ceil(total / pagination.limit) }
+      : result);
   } catch (err) {
+    if (err?.code === 'INVALID_PAGINATION') {
+      return res.status(400).json({ error: err.message, code: err.code });
+    }
     sendInternalError(err, req, res);
   }
 });
