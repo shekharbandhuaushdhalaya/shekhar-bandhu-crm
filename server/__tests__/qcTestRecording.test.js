@@ -43,6 +43,17 @@ describe('Product-specific QC test recording and independent QA disposition', ()
     BatchProduction.findById.mockResolvedValue(batch);
     BatchProduction.findOne.mockReturnValue({ session: jest.fn().mockResolvedValue(batch) });
   };
+  // The retest gate reads every linked CAPA in one query, so the mock has to
+  // expose the real chain: find(...).select(...)[.session(...)].lean().
+  const mockCapas = deviations => {
+    const query = {
+      select: jest.fn(() => query),
+      session: jest.fn(() => query),
+      lean: jest.fn().mockResolvedValue(deviations)
+    };
+    DeviationCapa.find.mockReturnValue(query);
+    return query;
+  };
   const mockSpec = value => ProductQualitySpecification.findById.mockReturnValue({
     session: jest.fn().mockReturnThis(),
     lean: jest.fn().mockResolvedValue(value)
@@ -129,14 +140,13 @@ describe('Product-specific QC test recording and independent QA disposition', ()
       }]
     });
     mockBatch(batch);
-    DeviationCapa.findById.mockReturnValue({
-      session: jest.fn().mockReturnThis(),
-      lean: jest.fn().mockResolvedValue({ _id: 'deviation-1', status: 'open' })
-    });
+    const capaQuery = mockCapas([{ _id: 'deviation-1', status: 'open' }]);
     const res = await request(app).patch('/api/batch-productions/batch-qc-1/qc-tests')
       .send({ qcSpecificationId: specId, tests: [{ code: 'IDENTITY', result: 'Conforms', status: 'pass' }] });
     expect(res.status).toBe(409);
     expect(res.body.code).toBe('QC_RETEST_CAPA_OPEN');
+    expect(capaQuery.select).toHaveBeenCalledWith('_id status');
+    expect(DeviationCapa.find).toHaveBeenCalledWith({ _id: { $in: ['deviation-1'] } });
     expect(batch.qcTests).toHaveLength(1);
   });
 
@@ -153,13 +163,11 @@ describe('Product-specific QC test recording and independent QA disposition', ()
       ]
     });
     mockBatch(batch);
-    DeviationCapa.findById.mockReturnValue({
-      session: jest.fn().mockReturnThis(),
-      lean: jest.fn().mockResolvedValue({ _id: 'deviation-1', status: 'closed' })
-    });
+    mockCapas([{ _id: 'deviation-1', status: 'closed' }]);
     const res = await request(app).patch('/api/batch-productions/batch-qc-1/qc-tests')
       .send({ qcSpecificationId: specId, tests: [{ code: 'IDENTITY', result: 'Conforms after CAPA', status: 'pass' }] });
     expect(res.status).toBe(200);
+    expect(DeviationCapa.find).toHaveBeenCalledWith({ _id: { $in: ['deviation-1'] } });
     expect(batch.status).toBe('completed');
     expect(batch.qcStatus).toBe('pending_qa_review');
     expect(batch.qcTests).toHaveLength(3);

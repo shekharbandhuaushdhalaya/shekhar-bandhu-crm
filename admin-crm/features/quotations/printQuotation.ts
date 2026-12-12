@@ -2,14 +2,14 @@ import { formatDate, formatMoney, formatNumber } from '../../utils/format';
 import { Platform } from 'react-native';
 import { Quotation } from '../../utils/api';
 import { getStateStrWithCode } from '../../utils/gst';
-import { LOGO_BASE64 } from '../../utils/logo';
+import { LOGO_SRC } from '../../utils/logo';
 import { FIRM_DETAILS } from '../../constants/firm';
 
 // Printed tables carry no currency symbol, so money keeps the screen's grouping without the mark.
 const money = (value: number) => formatMoney(value, { symbol: '' });
 const percent = (value: number) => formatNumber(value, { minDecimals: 2, maxDecimals: 2 }) + '%';
 
-export const printQuotation = (invoice: Quotation, notify?: (message: string) => void) => {
+export const printQuotation = (invoice: Quotation, notify?: (message: string) => void, printWindow?: Window | null) => {
   if (Platform.OS !== 'web') {
     notify?.('Print is available on web only.');
     return;
@@ -110,7 +110,7 @@ export const printQuotation = (invoice: Quotation, notify?: (message: string) =>
       <div style="border: 1px solid #000; border-bottom: none; padding: 10px;">
         <div style="display:flex; justify-content:space-between; align-items: center;">
           <div style="display:flex; align-items: center; gap: 15px;">
-            <img src="data:image/png;base64,${LOGO_BASE64}" style="height: 45px; width: auto; object-fit: contain;" />
+            <img src="${LOGO_SRC}" style="height: 45px; width: auto; object-fit: contain;" />
             <div style="text-align:left;">
               <div style="font-weight:bold; font-size:20px; letter-spacing:1px;">${FIRM_DETAILS.name}</div>
               <div style="font-size:10px; margin-top:2px;">${FIRM_DETAILS.address}</div>
@@ -360,7 +360,7 @@ export const printQuotation = (invoice: Quotation, notify?: (message: string) =>
 </body>
 </html>`;
 
-  const win = window.open('', '_blank', 'width=800,height=900');
+  const win = printWindow || window.open('', '_blank', 'width=800,height=900');
   if (win) {
     win.document.write(html);
     win.document.close();

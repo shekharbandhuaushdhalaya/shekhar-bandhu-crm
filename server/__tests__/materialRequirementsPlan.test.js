@@ -171,6 +171,12 @@ describe('Material Requirements Planning (MRP) Engine & Endpoints', () => {
       // Suggested = 10 - 7 = 3 kg.
       expect(sug.suggestedPurchaseQty).toBe(3);
       expect(sug.preferredVendor.vendorName).toBe('Herb Traders');
+      // All approved lots are fetched in one query for the complete material set.
+      expect(RawMaterialEntry.find).toHaveBeenCalledTimes(1);
+      expect(RawMaterialEntry.find).toHaveBeenCalledWith({
+        rawMaterialId: { $in: ['rm_amla'] },
+        qcStatus: 'approved'
+      });
     });
 
     test('1c. Raw material used by multiple shortfall products aggregates demand across all products', async () => {
@@ -271,6 +277,28 @@ describe('Material Requirements Planning (MRP) Engine & Endpoints', () => {
       expect(sug.minReorderThreshold).toBe(20);
       // max(0, 0-5, 20-5) = 15 kg
       expect(sug.suggestedPurchaseQty).toBe(15);
+    });
+
+    test('1e. Skips the bulk lot query when no raw materials exist', async () => {
+      Product.find.mockReturnValue({
+        select: jest.fn().mockReturnValue({
+          lean: jest.fn().mockResolvedValue([])
+        })
+      });
+      Invoice.find.mockReturnValue({
+        select: jest.fn().mockReturnValue({
+          lean: jest.fn().mockResolvedValue([])
+        })
+      });
+      RawMaterial.find.mockReturnValue({
+        lean: jest.fn().mockResolvedValue([])
+      });
+
+      const res = await request(app).get('/api/analytics/material-requirements-plan');
+
+      expect(res.status).toBe(200);
+      expect(res.body.suggestions).toEqual([]);
+      expect(RawMaterialEntry.find).not.toHaveBeenCalled();
     });
   });
 

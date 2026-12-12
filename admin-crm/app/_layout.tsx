@@ -1,4 +1,5 @@
 import { useFonts } from 'expo-font';
+import { FONT_ASSETS } from '../constants/fontAssets';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusPill } from './../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../components/PressableOpacity';
@@ -594,20 +595,12 @@ function MainLayout() {
 }
 
 export default function RootLayout() {
-  const [fontsLoaded, fontError] = useFonts({
-    Manrope_500: require('../assets/fonts/Manrope_500.ttf'),
-    Manrope_600: require('../assets/fonts/Manrope_600.ttf'),
-    Manrope_700: require('../assets/fonts/Manrope_700.ttf'),
-    Inter_500: require('../assets/fonts/Inter_500.ttf'),
-    Inter_600: require('../assets/fonts/Inter_600.ttf'),
-    Inter_700: require('../assets/fonts/Inter_700.ttf'),
-    NotoSansDevanagari_400: require('../assets/fonts/NotoSansDevanagari_Regular.ttf'),
-    NotoSansDevanagari_700: require('../assets/fonts/NotoSansDevanagari_Bold.ttf'),
-  });
+  useFonts(FONT_ASSETS);
   useEffect(() => {
-    if (fontsLoaded || fontError) void SplashScreen.hideAsync();
-  }, [fontsLoaded, fontError]);
-  if (!fontsLoaded && !fontError) return null;
+    // Font loading must not hold the entire workspace behind the native splash screen.
+    // AppText uses a platform fallback until each custom face is ready.
+    void SplashScreen.hideAsync().catch(() => {});
+  }, []);
   return (
     <SafeAreaProvider>
       <ThemeProvider>

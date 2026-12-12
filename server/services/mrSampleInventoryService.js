@@ -201,27 +201,107 @@ async function issueSamplesToMr({ mrId, items, warehouseId = null, actorId = nul
   }
   return withTransaction(async session => {
     const warehouse = await resolveSourceWarehouse(warehouseId, session);
+    const sampleCutoffs = items.map(() => new Date());
+    const productIds = [...new Set(items.map(item => String(item.productId).toLowerCase()))];
+    const products = await Product.find({ _id: { $in: productIds } }).session(session);
+    const productsById = new Map(products.map(product => [String(product._id).toLowerCase(), product]));
+
+    // Read every requested product/batch scope once. The documents stay live in
+    // memory so repeated request lines see earlier transactional stock deductions.
+    const scopeByKey = new Map();
+    for (const item of items) {
+      const batchNo = item.batchNo ? item.batchNo : null;
+      const key = `${String(item.productId).toLowerCase()}|${batchNo === null ? '*' : batchNo}`;
+      if (!scopeByKey.has(key)) {
+        scopeByKey.set(key, {
+          productId: item.productId,
+          batchNo,
+          filter: {
+            productId: { $eq: item.productId },
+            batchNo: batchNo === null
+              ? { $type: 'string', $ne: '' }
+              : { $eq: batchNo }
+          }
+        });
+      }
+    }
+    const earliestCutoff = sampleCutoffs.reduce((earliest, value) => value < earliest ? value : earliest);
+    const entries = await InventoryEntry.find({
+      warehouseId: warehouse._id,
+      qcStatus: 'approved',
+      marketReleased: true,
+      batchNo: { $type: 'string', $ne: '' },
+      qtyBoxes: { $gt: 0 },
+      expiryDate: { $gte: earliestCutoff },
+      $or: Array.from(scopeByKey.values(), scope => scope.filter)
+    }).session(session).sort({ expiryDate: 1, createdAt: 1 });
+
+    const entriesByProductId = new Map();
+    for (const entry of entries) {
+      const key = String(entry.productId?._id || entry.productId).toLowerCase();
+      if (!entriesByProductId.has(key)) entriesByProductId.set(key, []);
+      entriesByProductId.get(key).push(entry);
+    }
+
+    // Preload existing field bags only for source lots eligible for at least one
+    // line. Exact product+batch keys avoid cross-product batch-label collisions.
+    const bagPairs = new Map();
+    for (let idx = 0; idx < items.length; idx += 1) {
+      const item = items[idx];
+      const productKey = String(item.productId).toLowerCase();
+      const candidates = entriesByProductId.get(productKey) || [];
+      for (const entry of candidates) {
+        if (entry.expiryDate && new Date(entry.expiryDate) < sampleCutoffs[idx]) continue;
+        if (item.batchNo && String(entry.batchNo || '') !== item.batchNo) continue;
+        const batchNo = String(entry.batchNo || '');
+        if (!batchNo) continue;
+        const pairKey = `${productKey}|${batchNo}`;
+        if (!bagPairs.has(pairKey)) {
+          bagPairs.set(pairKey, {
+            productId: entry.productId?._id || entry.productId,
+            batchNo
+          });
+        }
+      }
+    }
+    const bags = bagPairs.size
+      ? await MrSampleBag.find({
+          mrId: { $eq: mrId },
+          $or: Array.from(bagPairs.values(), pair => ({
+            productId: { $eq: pair.productId },
+            batchNo: { $eq: pair.batchNo }
+          }))
+        }).session(session)
+      : [];
+    const bagsByKey = new Map(bags.map(bag => [
+      `${String(bag.productId?._id || bag.productId).toLowerCase()}|${String(bag.batchNo || '')}`,
+      bag
+    ]));
+
     const results = [];
     for (let idx = 0; idx < items.length; idx += 1) {
       const requested = items[idx];
       const qty = Number(requested.qty);
-      const product = await Product.findOne({ _id: { $eq: requested.productId } }).session(session);
+      if (requested.batchNo !== undefined && (typeof requested.batchNo !== 'string' || requested.batchNo.length > 100)) {
+        throw sampleError('INVALID_BATCH_NO', 'Invalid sample batch number');
+      }
+      const productKey = String(requested.productId).toLowerCase();
+      const product = productsById.get(productKey);
       if (!product) throw sampleError('PRODUCT_NOT_FOUND', 'Sample product not found');
-      const now = new Date();
-      const filter = {
-        warehouseId: warehouse._id, productId: product._id, qcStatus: 'approved',
-        marketReleased: true, batchNo: { $type: 'string', $ne: '' }, qtyBoxes: { $gt: 0 },
-        expiryDate: { $gte: now },
-      };
-      if (requested.batchNo !== undefined && (typeof requested.batchNo !== 'string' || requested.batchNo.length > 100)) throw sampleError('INVALID_BATCH_NO', 'Invalid sample batch number');
-      if (requested.batchNo) filter.batchNo = { $eq: requested.batchNo };
-      const entries = await InventoryEntry.find(filter).session(session).sort({ expiryDate: 1, createdAt: 1 });
-      const available = entries.reduce((sum, e) => sum + Number(e.qtyBoxes || 0), 0);
-      if (available + 1e-9 < qty) throw sampleError('INSUFFICIENT_SAMPLE_STOCK', `${product.name}: requested ${qty}, approved stock available ${available}`);
-      if (Number(product.stockLevel || 0) + 1e-9 < qty) throw sampleError('AGGREGATE_STOCK_MISMATCH', `${product.name}: aggregate stock is lower than warehouse sample allocation`);
+      const entriesForItem = (entriesByProductId.get(productKey) || []).filter(entry =>
+        (!entry.expiryDate || new Date(entry.expiryDate) >= sampleCutoffs[idx]) &&
+        (!requested.batchNo || String(entry.batchNo || '') === requested.batchNo)
+      );
+      const available = entriesForItem.reduce((sum, entry) => sum + Number(entry.qtyBoxes || 0), 0);
+      if (available + 1e-9 < qty) {
+        throw sampleError('INSUFFICIENT_SAMPLE_STOCK', `${product.name}: requested ${qty}, approved stock available ${available}`);
+      }
+      if (Number(product.stockLevel || 0) + 1e-9 < qty) {
+        throw sampleError('AGGREGATE_STOCK_MISMATCH', `${product.name}: aggregate stock is lower than warehouse sample allocation`);
+      }
 
       let remaining = qty;
-      for (const entry of entries) {
+      for (const entry of entriesForItem) {
         if (remaining <= 1e-9) break;
         const entryQty = Number(entry.qtyBoxes || 0);
         if (!Number.isInteger(entryQty)) {
@@ -231,8 +311,19 @@ async function issueSamplesToMr({ mrId, items, warehouseId = null, actorId = nul
         if (!(take > 0)) continue;
         entry.qtyBoxes = Number(entry.qtyBoxes || 0) - take;
         await entry.save({ session });
-        let bag = await MrSampleBag.findOne({ mrId, productId: product._id, batchNo: entry.batchNo || '' }).session(session);
-        if (!bag) bag = new MrSampleBag({ mrId, productId: product._id, batchNo: entry.batchNo || '', qty: 0, sourceAllocations: [] });
+        const batchNo = entry.batchNo || '';
+        const bagKey = `${productKey}|${String(batchNo)}`;
+        let bag = bagsByKey.get(bagKey);
+        if (!bag) {
+          bag = new MrSampleBag({
+            mrId,
+            productId: product._id,
+            batchNo,
+            qty: 0,
+            sourceAllocations: []
+          });
+          bagsByKey.set(bagKey, bag);
+        }
         const previousQty = Number(bag.qty || 0);
         const sourceAllocations = Array.isArray(bag.sourceAllocations) ? bag.sourceAllocations : [];
         const lineageQty = sourceAllocations.reduce((sum, allocation) => sum + Number(allocation.qty || 0), 0);
@@ -244,7 +335,7 @@ async function issueSamplesToMr({ mrId, items, warehouseId = null, actorId = nul
         else sourceAllocations.push({
           sourceInventoryEntryId: entry._id,
           warehouseId: entry.warehouseId,
-          batchNo: entry.batchNo || '',
+          batchNo,
           qty: take,
           packing: Number(entry.packing || 1),
           expiryDate: entry.expiryDate,
@@ -277,7 +368,7 @@ async function issueSamplesToMr({ mrId, items, warehouseId = null, actorId = nul
           type: 'OUT', qtyBoxes: -take, balanceBoxes: entry.qtyBoxes,
           reference: `MR-SAMPLE:${mrId}`, movementKey: `mr-sample:${mrId}:${product._id}:${entry._id}:${Date.now()}:${idx}`,
           note: 'Sample transfer to MR field bag', createdBy: actorName,
-          packing: entry.packing || 1, batchNo: entry.batchNo || '',
+          packing: entry.packing || 1, batchNo,
           unitCostPerBox: incomingUnitCost || 0,
           costStatus: incomingUnitCost ? 'verified' : 'missing'
         }], { session });
@@ -306,37 +397,76 @@ async function consumeSamplesFromMr({ mrId, sampleDetails, session }) {
       throw sampleError('INVALID_SAMPLE_CONSUMPTION_LINE', 'Every sample detail requires a valid product, positive whole-unit quantity and valid optional batch number');
     }
   }
-  const allocations = [];
+
+  // Fetch all requested MR field-bag stock in one read. Keep each request's
+  // batch scope separate so batch-specific requests cannot consume other lots.
+  const sampleCutoffs = sampleDetails.map(() => new Date());
+  const scopeByKey = new Map();
   for (const sample of sampleDetails) {
-    const qty = Number(sample.qty);
-    const now = new Date();
-    if (sample.batchNo !== undefined && (typeof sample.batchNo !== 'string' || sample.batchNo.length > 100)) throw sampleError('INVALID_BATCH_NO', 'Invalid sample batch number');
-    // Unknown-expiry field stock is not eligible for doctor handover. It must
-    // be reconciled against the source warehouse lot before it can be issued.
-    const filter = {
-      mrId: { $eq: mrId },
-      productId: { $eq: sample.productId },
-      qty: { $gt: 0 },
-      expiryDate: { $gte: now },
-      // Batch-less legacy bag rows cannot be screened against recall records
-      // or traced to their source lot, so they remain blocked.
-      batchNo: sample.batchNo
-        ? { $eq: sample.batchNo }
-        : { $type: 'string', $ne: '' }
-    };
-    const bags = await MrSampleBag.find(filter).session(session).sort({ expiryDate: 1, createdAt: 1 });
-    const batchNumbers = Array.from(new Set(bags.map(bag => String(bag.batchNo || '')).filter(Boolean)));
-    if (batchNumbers.length) {
-      const recalled = await Recall.find({
-        productId: { $eq: sample.productId },
-        batchNo: { $in: batchNumbers }
-      }).select('batchNo productId').session(session).lean();
-      if (recalled.length) {
-        throw sampleError('RECALLED_SAMPLE_BATCH_BLOCKED', 'Recalled sample batches cannot be handed to doctors');
-      }
+    const batchNo = sample.batchNo ? sample.batchNo : null;
+    const key = `${sample.productId}|${batchNo === null ? '*' : batchNo}`;
+    if (!scopeByKey.has(key)) {
+      scopeByKey.set(key, {
+        productId: sample.productId,
+        batchNo,
+        filter: {
+          productId: { $eq: sample.productId },
+          batchNo: batchNo === null
+            ? { $type: 'string', $ne: '' }
+            : { $eq: batchNo }
+        }
+      });
     }
-    const available = bags.reduce((sum, b) => sum + Number(b.qty || 0), 0);
+  }
+  const earliestCutoff = sampleCutoffs.reduce((earliest, value) => value < earliest ? value : earliest);
+  const bagScopes = Array.from(scopeByKey.values());
+  const allBags = await MrSampleBag.find({
+    mrId: { $eq: mrId },
+    qty: { $gt: 0 },
+    expiryDate: { $gte: earliestCutoff },
+    $or: bagScopes.map(scope => scope.filter)
+  }).session(session).sort({ expiryDate: 1, createdAt: 1 });
+
+  // Recall identifiers are product + batch pairs; batch labels are not unique
+  // across products. Only screen batches actually eligible for this request.
+  const recallPairs = new Map();
+  for (const bag of allBags) {
+    const batchNo = String(bag.batchNo || '');
+    if (!batchNo) continue;
+    const productId = String(bag.productId?._id || bag.productId);
+    recallPairs.set(`${productId}|${batchNo}`, { productId, batchNo });
+  }
+  const recalledPairs = new Set();
+  if (recallPairs.size) {
+    const recalls = await Recall.find({
+      $or: Array.from(recallPairs.values()).map(pair => ({
+        productId: { $eq: pair.productId },
+        batchNo: { $eq: pair.batchNo }
+      }))
+    }).select('batchNo productId').session(session).lean();
+    for (const recall of recalls) {
+      recalledPairs.add(`${String(recall.productId?._id || recall.productId)}|${String(recall.batchNo || '')}`);
+    }
+  }
+
+  const allocations = [];
+  for (let sampleIndex = 0; sampleIndex < sampleDetails.length; sampleIndex += 1) {
+    const sample = sampleDetails[sampleIndex];
+    const qty = Number(sample.qty);
+    const cutoff = sampleCutoffs[sampleIndex];
+    const bags = allBags.filter(bag => {
+      const productId = String(bag.productId?._id || bag.productId);
+      const batchNo = String(bag.batchNo || '');
+      return productId === sample.productId &&
+        new Date(bag.expiryDate) >= cutoff &&
+        (sample.batchNo ? batchNo === sample.batchNo : Boolean(batchNo));
+    });
+    if (bags.some(bag => recalledPairs.has(`${String(bag.productId?._id || bag.productId)}|${String(bag.batchNo || '')}`))) {
+      throw sampleError('RECALLED_SAMPLE_BATCH_BLOCKED', 'Recalled sample batches cannot be handed to doctors');
+    }
+    const available = bags.reduce((sum, bag) => sum + Number(bag.qty || 0), 0);
     if (available + 1e-9 < qty) throw sampleError('INSUFFICIENT_MR_SAMPLE_STOCK', `${sample.name || 'Sample'}: MR bag has ${available}, requested ${qty}`);
+
     let remaining = qty;
     for (const bag of bags) {
       if (remaining <= 1e-9) break;
@@ -386,6 +516,28 @@ async function consumeSamplesFromMr({ mrId, sampleDetails, session }) {
   return { mrId, allocations };
 }
 
+async function loadMrSampleBagsForReturn(mrId, items, session) {
+  const uniquePairs = new Map();
+  for (const item of items) {
+    const productId = String(item.productId);
+    const batchNo = item.batchNo.trim();
+    uniquePairs.set(`${productId}|${batchNo}`, { productId, batchNo });
+  }
+  const pairs = [...uniquePairs.values()];
+  if (!pairs.length) return new Map();
+  const bags = await MrSampleBag.find({
+    mrId: { $eq: mrId },
+    $or: pairs.map(pair => ({
+      productId: { $eq: pair.productId },
+      batchNo: { $eq: pair.batchNo }
+    }))
+  }).session(session);
+  return new Map(bags.map(bag => [
+    `${String(bag.productId)}|${String(bag.batchNo || '').trim()}`,
+    bag
+  ]));
+}
+
 async function returnSamplesFromMr({ mrId, items, actorId, actorName, reason, returnNo, session }) {
   if (typeof mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(mrId) ||
       typeof actorId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(actorId) ||
@@ -407,14 +559,10 @@ async function returnSamplesFromMr({ mrId, items, actorId, actorName, reason, re
   }
 
   const persistedItems = [];
+  const bagsByProductAndBatch = await loadMrSampleBagsForReturn(mrId, items, session);
   for (const item of items) {
-    const updatedBag = await MrSampleBag.findOne({
-      mrId: { $eq: mrId },
-      productId: { $eq: item.productId },
-      batchNo: { $eq: item.batchNo.trim() },
-      qty: { $gte: Number(item.qty) }
-    }).session(session);
-    if (!updatedBag) {
+    const updatedBag = bagsByProductAndBatch.get(`${item.productId}|${item.batchNo.trim()}`);
+    if (!updatedBag || Number(updatedBag.qty || 0) < Number(item.qty)) {
       throw sampleError('MR_SAMPLE_RETURN_STOCK_CONFLICT', 'Returned quantity exceeds the available batch-specific MR field-bag balance');
     }
     const sourceAllocations = Array.isArray(updatedBag.sourceAllocations) ? updatedBag.sourceAllocations : [];
@@ -520,6 +668,12 @@ async function disposeMrSampleReturn({ returnId, actorId, actorName, witnessId, 
   if (!witness) throw sampleError('SAMPLE_RETURN_WITNESS_NOT_FOUND', 'The recorded destruction witness user no longer exists');
   if (outcome === 'returned_to_warehouse') {
     const now = new Date();
+    const reentryAllocations = [];
+    const sourceEntryIds = new Set();
+    const productIds = new Set();
+    const recallPairs = new Map();
+
+    // Validate every stored lineage record before querying or mutating stock.
     for (let itemIndex = 0; itemIndex < (current.items || []).length; itemIndex += 1) {
       const item = current.items[itemIndex];
       if (item.condition !== 'sealed') {
@@ -541,49 +695,88 @@ async function disposeMrSampleReturn({ returnId, actorId, actorName, witnessId, 
             allocation.marketReleased !== true) {
           throw sampleError('SAMPLE_RETURN_SOURCE_LINEAGE_REQUIRED', 'Source entry, warehouse, packing, valid future expiry and original market-release evidence are required for re-entry');
         }
-        const [sourceEntry, product, recall] = await Promise.all([
-          InventoryEntry.findById(allocation.sourceInventoryEntryId).session(session),
-          Product.findById(item.productId).session(session),
-          Recall.findOne({ productId: { $eq: item.productId }, batchNo: { $eq: allocation.batchNo } }).session(session).lean()
-        ]);
-        if (!sourceEntry || !product ||
-            String(sourceEntry.productId) !== String(item.productId) ||
-            String(sourceEntry.warehouseId) !== String(allocation.warehouseId) ||
-            String(sourceEntry.batchNo || '') !== String(allocation.batchNo || '') ||
-            Number(sourceEntry.packing) !== Number(allocation.packing) ||
-            sourceEntry.qcStatus !== 'approved' || sourceEntry.marketReleased !== true ||
-            !sourceEntry.expiryDate || new Date(sourceEntry.expiryDate) <= now ||
-            new Date(sourceEntry.expiryDate).getTime() !== expiry.getTime()) {
-          throw sampleError('SAMPLE_RETURN_SOURCE_LOT_NOT_ELIGIBLE', 'Original inventory lot no longer matches the recorded source evidence or is not approved and market-released');
-        }
-        if (recall) throw sampleError('SAMPLE_RETURN_RECALLED_LOT_BLOCKED', 'A recalled source lot cannot be returned to usable warehouse stock');
-        if (sourceEntry.productionBatchId) {
-          const batch = await BatchProduction.findById(sourceEntry.productionBatchId).session(session).select('status qcStatus releasedBy releasedAt');
-          if (!batch || batch.status !== 'completed' || batch.qcStatus !== 'approved' || !batch.releasedBy || !batch.releasedAt) {
-            throw sampleError('SAMPLE_RETURN_SOURCE_BATCH_NOT_RELEASED', 'Original manufacturing batch is not currently eligible for market release');
-          }
-        }
-        sourceEntry.qtyBoxes = Number(sourceEntry.qtyBoxes || 0) + qty;
-        await sourceEntry.save({ session });
-        product.stockLevel = Number(product.stockLevel || 0) + qty;
-        await product.save({ session });
-        await StockLedger.create([{
-          productId: product._id,
-          warehouseId: sourceEntry.warehouseId,
-          warehouseName: sourceEntry.warehouseName,
-          type: 'IN',
-          qtyBoxes: qty,
-          balanceBoxes: sourceEntry.qtyBoxes,
-          reference: current.returnNo,
-          movementKey: `mr-sample-return-reentry:${returnId}:${itemIndex}:${allocationIndex}:${sourceEntry._id}`,
-          note: `Independent QC re-entry of sealed MR sample return ${current.returnNo}`,
-          createdBy: actorName.trim(),
-          packing: sourceEntry.packing,
-          batchNo: sourceEntry.batchNo || '',
-          unitCostPerBox: allocation.costStatus === 'verified' ? Number(allocation.unitCostPerBox || 0) : 0,
-          costStatus: allocation.costStatus === 'verified' ? 'verified' : 'missing'
-        }], { session });
+        const sourceEntryId = String(allocation.sourceInventoryEntryId);
+        const productId = String(item.productId?._id || item.productId);
+        sourceEntryIds.add(sourceEntryId);
+        productIds.add(productId);
+        const batchNo = String(allocation.batchNo || '');
+        recallPairs.set(`${productId}|${batchNo}`, { productId, batchNo });
+        reentryAllocations.push({ item, allocation, itemIndex, allocationIndex, qty, expiry, sourceEntryId, productId, batchNo });
       }
+    }
+
+    // Load each referenced document set once, retaining live Mongoose documents
+    // for the transactional stock updates below.
+    const [sourceEntries, products, recalls] = await Promise.all([
+      InventoryEntry.find({ _id: { $in: Array.from(sourceEntryIds) } }).session(session),
+      Product.find({ _id: { $in: Array.from(productIds) } }).session(session),
+      recallPairs.size
+        ? Recall.find({ $or: Array.from(recallPairs.values()).map(pair => ({
+            productId: { $eq: pair.productId },
+            batchNo: { $eq: pair.batchNo }
+          })) }).session(session).lean()
+        : Promise.resolve([])
+    ]);
+    const sourceEntriesById = new Map(sourceEntries.map(entry => [String(entry._id), entry]));
+    const productsById = new Map(products.map(product => [String(product._id), product]));
+    const recalledPairs = new Set(recalls.map(recall =>
+      `${String(recall.productId?._id || recall.productId)}|${String(recall.batchNo || '')}`
+    ));
+    const batchIds = new Set();
+    for (const allocation of reentryAllocations) {
+      const sourceEntry = sourceEntriesById.get(allocation.sourceEntryId);
+      if (sourceEntry?.productionBatchId) batchIds.add(String(sourceEntry.productionBatchId));
+    }
+    const batches = batchIds.size
+      ? await BatchProduction.find({ _id: { $in: Array.from(batchIds) } }).session(session).select('status qcStatus releasedBy releasedAt')
+      : [];
+    const batchesById = new Map(batches.map(batch => [String(batch._id), batch]));
+
+    // Preserve the original eligibility checks and sequential, transactional
+    // writes. Reused documents also make repeated allocations cumulative.
+    for (const allocation of reentryAllocations) {
+      const { qty, expiry, sourceEntryId, productId, batchNo, allocation: sourceAllocation, itemIndex, allocationIndex } = allocation;
+      const sourceEntry = sourceEntriesById.get(sourceEntryId);
+      const product = productsById.get(productId);
+      if (!sourceEntry || !product ||
+          String(sourceEntry.productId) !== productId ||
+          String(sourceEntry.warehouseId) !== String(sourceAllocation.warehouseId) ||
+          String(sourceEntry.batchNo || '') !== batchNo ||
+          Number(sourceEntry.packing) !== Number(sourceAllocation.packing) ||
+          sourceEntry.qcStatus !== 'approved' || sourceEntry.marketReleased !== true ||
+          !sourceEntry.expiryDate || new Date(sourceEntry.expiryDate) <= now ||
+          new Date(sourceEntry.expiryDate).getTime() !== expiry.getTime()) {
+        throw sampleError('SAMPLE_RETURN_SOURCE_LOT_NOT_ELIGIBLE', 'Original inventory lot no longer matches the recorded source evidence or is not approved and market-released');
+      }
+      if (recalledPairs.has(`${productId}|${batchNo}`)) {
+        throw sampleError('SAMPLE_RETURN_RECALLED_LOT_BLOCKED', 'A recalled source lot cannot be returned to usable warehouse stock');
+      }
+      if (sourceEntry.productionBatchId) {
+        const batch = batchesById.get(String(sourceEntry.productionBatchId));
+        if (!batch || batch.status !== 'completed' || batch.qcStatus !== 'approved' || !batch.releasedBy || !batch.releasedAt) {
+          throw sampleError('SAMPLE_RETURN_SOURCE_BATCH_NOT_RELEASED', 'Original manufacturing batch is not currently eligible for market release');
+        }
+      }
+      sourceEntry.qtyBoxes = Number(sourceEntry.qtyBoxes || 0) + qty;
+      await sourceEntry.save({ session });
+      product.stockLevel = Number(product.stockLevel || 0) + qty;
+      await product.save({ session });
+      await StockLedger.create([{
+        productId: product._id,
+        warehouseId: sourceEntry.warehouseId,
+        warehouseName: sourceEntry.warehouseName,
+        type: 'IN',
+        qtyBoxes: qty,
+        balanceBoxes: sourceEntry.qtyBoxes,
+        reference: current.returnNo,
+        movementKey: `mr-sample-return-reentry:${returnId}:${itemIndex}:${allocationIndex}:${sourceEntry._id}`,
+        note: `Independent QC re-entry of sealed MR sample return ${current.returnNo}`,
+        createdBy: actorName.trim(),
+        packing: sourceEntry.packing,
+        batchNo: sourceEntry.batchNo || '',
+        unitCostPerBox: sourceAllocation.costStatus === 'verified' ? Number(sourceAllocation.unitCostPerBox || 0) : 0,
+        costStatus: sourceAllocation.costStatus === 'verified' ? 'verified' : 'missing'
+      }], { session });
     }
   } else if (outcome !== 'destroyed') {
     throw sampleError('INVALID_SAMPLE_RETURN_DISPOSITION', 'Unsupported MR sample return disposition');
@@ -612,4 +805,4 @@ async function disposeMrSampleReturn({ returnId, actorId, actorName, witnessId, 
   return disposed;
 }
 
-module.exports = { issueSamplesToMr, consumeSamplesFromMr, returnSamplesFromMr, reserveDoctorMonthlySampleQuota, disposeMrSampleReturn, getInventoryEntryUnitCostPerBox, mergeBagUnitCost, calculateWeightedSampleCost, recordMrSampleIssuances };
+module.exports = { issueSamplesToMr, consumeSamplesFromMr, returnSamplesFromMr, reserveDoctorMonthlySampleQuota, disposeMrSampleReturn, getInventoryEntryUnitCostPerBox, mergeBagUnitCost, calculateWeightedSampleCost, recordMrSampleIssuances, loadMrSampleBagsForReturn };

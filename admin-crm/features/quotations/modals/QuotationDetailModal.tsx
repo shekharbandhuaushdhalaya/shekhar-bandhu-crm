@@ -2,7 +2,7 @@ import { formatDate, formatNumber } from '../../../utils/format';
 import { AppModal } from '../../../components/AppModal';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { AppText as Text } from '../../../components/AppText';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Typography } from '../../../constants/theme';
 import { api, Quotation } from '../../../utils/api';
@@ -11,7 +11,6 @@ import { usePermission } from '../../../utils/permissions';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { useToast } from '../../../utils/ToastContext';
 import { createStyles } from '../quotationStyles';
-import { printQuotation } from '../printQuotation';
 
 export default function QuotationDetailModal({ invoice, visible, onClose, onDeleted, onEdit }: { invoice: Quotation | null; visible: boolean; onClose: () => void; onDeleted: () => void; onEdit: (invoice: Quotation) => void }) {
   const { colors } = useTheme();
@@ -34,6 +33,27 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
     }
   };
 
+  const handlePrintQuotation = () => {
+    // Open synchronously inside the button gesture so the browser does not block the print tab.
+    const printWindow = Platform.OS === 'web'
+      ? window.open('', '_blank', 'width=800,height=900')
+      : null;
+
+    if (Platform.OS === 'web' && !printWindow) {
+      showToast('Allow pop-ups for this site to print the quotation.', 'error');
+      return;
+    }
+
+    void import('../printQuotation')
+      .then(({ printQuotation }) => {
+        printQuotation(invoice, message => showToast(message, 'info'), printWindow);
+      })
+      .catch(() => {
+        printWindow?.close();
+        showToast('Unable to load the quotation print service. Please try again.', 'error');
+      });
+  };
+
   const isOutstanding = invoice.status !== 'paid';
 
   return (
@@ -45,7 +65,7 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
       bodyStyle={{ padding: Spacing.lg }}
       footer={[
         { label: 'Close', variant: 'secondary', onPress: onClose },
-        { label: 'Print quotation', primary: true, onPress: () => printQuotation(invoice, message => showToast(message, 'info')) },
+        { label: 'Print quotation', primary: true, onPress: handlePrintQuotation },
       ]}
     >
           <View style={styles.profileHeader}>

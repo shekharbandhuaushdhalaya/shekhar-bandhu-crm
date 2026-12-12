@@ -7,6 +7,7 @@ const Dispatch = require('../../models/Dispatch');
 const StockLedger = require('../../models/StockLedger');
 const { authorize } = require('../../middleware/authorize');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { loadBatchTraceReadData } = require('../../services/batchTraceReadService');
 
 const router = express.Router();
 
@@ -32,83 +33,86 @@ router.get('/:batchNo', authorize('inventory:view'), async (req, res) => {
     // 2. BACKWARD TRACE: Raw Materials Consumed & Vendor Origins
     const rawMaterialsUsed = [];
     const traceWarnings = [];
-    if (batch.ingredientsConsumed && batch.ingredientsConsumed.length > 0) {
-      for (const ing of batch.ingredientsConsumed) {
-        let rmEntry = null;
-        let rm = null;
+    const consumedIngredients = batch.ingredientsConsumed || [];
+    const traceReadData = await loadBatchTraceReadData({
+      ingredients: consumedIngredients,
+      models: { RawMaterial, RawMaterialEntry }
+    });
+    for (const ing of consumedIngredients) {
+      let rmEntry = null;
+      const rm = ing.rawMaterialId
+        ? traceReadData.materialsById.get(String(ing.rawMaterialId).toLowerCase())
+        : null;
 
-        const hasExplicitLotReference = Boolean(ing.rawMaterialEntryId);
-        if (hasExplicitLotReference) {
-          rmEntry = await RawMaterialEntry.findById(ing.rawMaterialEntryId).lean();
-          if (!rmEntry) {
-            traceWarnings.push({
-              code: 'RAW_MATERIAL_LOT_ID_NOT_FOUND',
-              batchNo: ing.batchNo || '',
-              rawMaterialEntryId: ing.rawMaterialEntryId,
-              message: 'The explicitly recorded raw-material lot entry could not be found; supplier origin is not inferred'
-            });
-          } else if (
-            (ing.rawMaterialId && rmEntry.rawMaterialId && String(ing.rawMaterialId) !== String(rmEntry.rawMaterialId)) ||
-            (ing.batchNo && String(ing.batchNo).trim().toLowerCase() !== String(rmEntry.batchNo || '').trim().toLowerCase())
-          ) {
-            traceWarnings.push({
-              code: 'RAW_MATERIAL_LOT_LINK_MISMATCH',
-              batchNo: ing.batchNo || '',
-              rawMaterialEntryId: ing.rawMaterialEntryId,
-              message: 'Recorded raw-material lot reference does not match its material or batch number; supplier origin is not inferred'
-            });
-            rmEntry = null;
-          }
-        }
-
-        // Legacy records without an explicit entry ID may be resolved by a unique
-        // material+lot match. Never replace a broken explicit link with a different lot.
-        if (!hasExplicitLotReference && ing.batchNo) {
-          const lotFilter = { batchNo: ing.batchNo };
-          if (ing.rawMaterialId) lotFilter.rawMaterialId = ing.rawMaterialId;
-          const candidates = await RawMaterialEntry.find(lotFilter).limit(2).lean();
-          if (candidates.length === 1) {
-            rmEntry = candidates[0];
-          } else if (candidates.length > 1) {
-            traceWarnings.push({
-              code: 'RAW_MATERIAL_LOT_AMBIGUOUS',
-              batchNo: ing.batchNo,
-              rawMaterialId: ing.rawMaterialId || null,
-              message: 'Multiple raw-material lots match this genealogy reference; vendor origin is not inferred'
-            });
-          } else {
-            traceWarnings.push({
-              code: 'RAW_MATERIAL_LOT_NOT_FOUND',
-              batchNo: ing.batchNo,
-              rawMaterialId: ing.rawMaterialId || null,
-              message: 'No raw-material lot could be verified for this genealogy reference'
-            });
-          }
-        } else if (!hasExplicitLotReference && !ing.batchNo) {
+      const hasExplicitLotReference = Boolean(ing.rawMaterialEntryId);
+      if (hasExplicitLotReference) {
+        rmEntry = traceReadData.entriesById.get(String(ing.rawMaterialEntryId).toLowerCase()) || null;
+        if (!rmEntry) {
           traceWarnings.push({
-            code: 'RAW_MATERIAL_LOT_REFERENCE_MISSING',
-            batchNo: '',
+            code: 'RAW_MATERIAL_LOT_ID_NOT_FOUND',
+            batchNo: ing.batchNo || '',
+            rawMaterialEntryId: ing.rawMaterialEntryId,
+            message: 'The explicitly recorded raw-material lot entry could not be found; supplier origin is not inferred'
+          });
+        } else if (
+          (ing.rawMaterialId && rmEntry.rawMaterialId && String(ing.rawMaterialId) !== String(rmEntry.rawMaterialId)) ||
+          (ing.batchNo && String(ing.batchNo).trim().toLowerCase() !== String(rmEntry.batchNo || '').trim().toLowerCase())
+        ) {
+          traceWarnings.push({
+            code: 'RAW_MATERIAL_LOT_LINK_MISMATCH',
+            batchNo: ing.batchNo || '',
+            rawMaterialEntryId: ing.rawMaterialEntryId,
+            message: 'Recorded raw-material lot reference does not match its material or batch number; supplier origin is not inferred'
+          });
+          rmEntry = null;
+        }
+      }
+
+      // Legacy records without an explicit entry ID may be resolved by a unique
+      // material+lot match. Never replace a broken explicit link with a different lot.
+      if (!hasExplicitLotReference && ing.batchNo) {
+        const key = JSON.stringify([
+          ing.rawMaterialId ? String(ing.rawMaterialId).toLowerCase() : '',
+          String(ing.batchNo)
+        ]);
+        const candidates = traceReadData.legacyCandidatesByKey.get(key) || [];
+        if (candidates.length === 1) {
+          rmEntry = candidates[0];
+        } else if (candidates.length > 1) {
+          traceWarnings.push({
+            code: 'RAW_MATERIAL_LOT_AMBIGUOUS',
+            batchNo: ing.batchNo,
             rawMaterialId: ing.rawMaterialId || null,
-            message: 'Genealogy record has no raw-material lot identifier or batch number'
+            message: 'Multiple raw-material lots match this genealogy reference; vendor origin is not inferred'
+          });
+        } else {
+          traceWarnings.push({
+            code: 'RAW_MATERIAL_LOT_NOT_FOUND',
+            batchNo: ing.batchNo,
+            rawMaterialId: ing.rawMaterialId || null,
+            message: 'No raw-material lot could be verified for this genealogy reference'
           });
         }
-
-        if (ing.rawMaterialId) {
-          rm = await RawMaterial.findById(ing.rawMaterialId).lean();
-        }
-
-        rawMaterialsUsed.push({
-          rawMaterialId: ing.rawMaterialId || (rmEntry ? rmEntry.rawMaterialId : null),
-          rawMaterialName: rm ? rm.name : (rmEntry ? rmEntry.rawMaterialName || 'Raw Material' : 'Raw Material'),
-          consumedBatchNo: ing.batchNo || (rmEntry ? rmEntry.batchNo : 'UNKNOWN'),
-          qtyConsumed: ing.qtyConsumed || 0,
-          unit: rm ? rm.unit : 'kg',
-          vendorId: rmEntry ? rmEntry.vendorId : null,
-          vendorName: rmEntry ? rmEntry.vendorName || 'Direct Purchase / Unassigned' : 'Unassigned',
-          receivedDate: rmEntry ? (rmEntry.createdAt || rmEntry.purchaseDate) : null,
-          purchaseRef: rmEntry ? rmEntry.purchaseRef || '' : ''
+      } else if (!hasExplicitLotReference && !ing.batchNo) {
+        traceWarnings.push({
+          code: 'RAW_MATERIAL_LOT_REFERENCE_MISSING',
+          batchNo: '',
+          rawMaterialId: ing.rawMaterialId || null,
+          message: 'Genealogy record has no raw-material lot identifier or batch number'
         });
       }
+
+      rawMaterialsUsed.push({
+        rawMaterialId: ing.rawMaterialId || (rmEntry ? rmEntry.rawMaterialId : null),
+        rawMaterialName: rm ? rm.name : (rmEntry ? rmEntry.rawMaterialName || 'Raw Material' : 'Raw Material'),
+        consumedBatchNo: ing.batchNo || (rmEntry ? rmEntry.batchNo : 'UNKNOWN'),
+        qtyConsumed: ing.qtyConsumed || 0,
+        unit: rm ? rm.unit : 'kg',
+        vendorId: rmEntry ? rmEntry.vendorId : null,
+        vendorName: rmEntry ? rmEntry.vendorName || 'Direct Purchase / Unassigned' : 'Unassigned',
+        receivedDate: rmEntry ? (rmEntry.createdAt || rmEntry.purchaseDate) : null,
+        purchaseRef: rmEntry ? rmEntry.purchaseRef || '' : ''
+      });
     }
 
     // 3. FORWARD TRACE: Outgoing Finished-Goods Sales, Invoices & Dispatches

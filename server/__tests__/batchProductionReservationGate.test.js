@@ -77,6 +77,9 @@ describe('Batch production material reservation gate', () => {
       [formulaMaterialId]: { _id: formulaMaterialId, name: 'Herbal Base', unit: 'kg', category: 'Herb' },
       [packagingMaterialId]: { _id: packagingMaterialId, name: 'Bottle', unit: 'pcs', category: 'Packaging' }
     };
+    RawMaterial.find.mockReturnValue({
+      session: jest.fn().mockResolvedValue(Object.values(materials))
+    });
     RawMaterial.findById.mockImplementation(id => ({
       session: jest.fn().mockResolvedValue(materials[String(id)])
     }));
@@ -97,10 +100,18 @@ describe('Batch production material reservation gate', () => {
       }
     };
     RawMaterialEntry.find.mockImplementation(filter => {
-      const entry = entries[String(filter.rawMaterialId)];
+      if (filter._id?.$in) {
+        const eligible = Object.values(entries).filter(entry =>
+          filter._id.$in.map(String).includes(String(entry._id))
+        );
+        return { session: jest.fn().mockResolvedValue(eligible) };
+      }
+      const ids = filter.rawMaterialId?.$in || [filter.rawMaterialId];
       const expiryCutoff = filter.expiryDate?.$gt;
-      const eligible = entry && entry.expiryDate && (!expiryCutoff || new Date(entry.expiryDate) > new Date(expiryCutoff));
-      return { session: jest.fn().mockResolvedValue(eligible ? [entry] : []) };
+      const eligible = ids.map(id => entries[String(id)]).filter(entry =>
+        entry && entry.expiryDate && (!expiryCutoff || new Date(entry.expiryDate) > new Date(expiryCutoff))
+      );
+      return { session: jest.fn().mockResolvedValue(eligible) };
     });
     BatchProduction.create.mockImplementation(async docs => docs);
     app.entries = entries;
@@ -133,11 +144,7 @@ describe('Batch production material reservation gate', () => {
     app.entries[formulaMaterialId].reservedQty = 10;
     app.entries[packagingMaterialId].reservedQty = 100;
     ProductionPlan.findById.mockReturnValue({ session: jest.fn().mockResolvedValue(plan) });
-    RawMaterialEntry.findById.mockImplementation(id => ({
-      session: jest.fn().mockResolvedValue(
-        String(id) === '507f1f77bcf86cd799439021' ? app.entries[formulaMaterialId] : app.entries[packagingMaterialId]
-      )
-    }));
+    RawMaterialEntry.findById.mockImplementation(() => ({ session: jest.fn().mockResolvedValue(null) }));
     BatchProduction.create.mockImplementation(async docs => [{ ...docs[0], _id: '507f1f77bcf86cd799439060' }]);
 
     const res = await request(app).post('/api/batch-productions').send({
@@ -146,6 +153,11 @@ describe('Batch production material reservation gate', () => {
     });
 
     expect(res.status).toBe(201);
+    expect(RawMaterialEntry.find).toHaveBeenCalledTimes(1);
+    expect(RawMaterialEntry.find).toHaveBeenCalledWith({
+      _id: { $in: ['507f1f77bcf86cd799439021', '507f1f77bcf86cd799439022'] }
+    });
+    expect(RawMaterialEntry.findById).not.toHaveBeenCalled();
     const created = BatchProduction.create.mock.calls[0][0][0];
     expect(created.productionPlanId).toBe(plan._id);
     expect(created.plannedBatchIndex).toBe(0);

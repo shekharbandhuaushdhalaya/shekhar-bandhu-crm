@@ -11,3 +11,6 @@ scratch_*.md
 *.log
 coverage/
 .test-dist/
+
+# Generated web-only font subsets (created before web export)
+assets/fonts-web/*.woff2

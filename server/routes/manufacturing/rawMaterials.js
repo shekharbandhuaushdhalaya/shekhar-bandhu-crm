@@ -157,11 +157,15 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
       query = query.skip((pageNum - 1) * limitNum).limit(limitNum);
     }
 
-    const rawMaterials = await query.lean();
+    // Fetch the page and its count together; the count uses the same filter
+    // and does not depend on the returned material rows.
+    const [rawMaterials, total] = await Promise.all([
+      query.lean(),
+      isPaginated ? RawMaterial.countDocuments(filter) : Promise.resolve(null)
+    ]);
 
     if (simple === 'true') {
       if (isPaginated) {
-        const total = await RawMaterial.countDocuments(filter);
         return res.json({
           data: rawMaterials,
           total,
@@ -173,24 +177,27 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
       return res.json(rawMaterials);
     }
 
-    // Enrich with aggregated live stock level, blocked qty, and available qty using MongoDB aggregation
-    const matchStage = {};
+    // Enrich only the materials in this result page. The previous unbounded
+    // aggregation grouped every stock entry even when the caller requested a
+    // small page; keep the same quantity/reservation arithmetic and warehouse
+    // scope while constraining the input set to the returned material IDs.
+    const stockMaterialIds = rawMaterials.map(material => material._id);
+    const matchStage = { rawMaterialId: { $in: stockMaterialIds } };
     if (warehouseId && warehouseId !== 'all') {
       matchStage.warehouseId = warehouseId;
     }
-    const pipeline = [
-      {
-        $group: {
-          _id: '$rawMaterialId',
-          totalQty: { $sum: '$qty' },
-          totalReserved: { $sum: { $ifNull: ['$reservedQty', 0] } }
+    const stockAgg = stockMaterialIds.length
+      ? await RawMaterialEntry.aggregate([
+        { $match: matchStage },
+        {
+          $group: {
+            _id: '$rawMaterialId',
+            totalQty: { $sum: '$qty' },
+            totalReserved: { $sum: { $ifNull: ['$reservedQty', 0] } }
+          }
         }
-      }
-    ];
-    if (Object.keys(matchStage).length > 0) {
-      pipeline.unshift({ $match: matchStage });
-    }
-    const stockAgg = await RawMaterialEntry.aggregate(pipeline);
+      ])
+      : [];
     const stockMap = {};
     stockAgg.forEach(s => {
       const stockLevel = Number((s.totalQty || 0).toFixed(2));
@@ -210,7 +217,6 @@ router.get('/', authorize('manufacturing:view'), async (req, res) => {
     });
 
     if (isPaginated) {
-      const total = await RawMaterial.countDocuments(filter);
       return res.json({
         data: enriched,
         total,

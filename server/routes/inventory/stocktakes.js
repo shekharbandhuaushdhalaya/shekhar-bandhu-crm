@@ -77,13 +77,16 @@ router.post('/', authorize('inventory:create'), idempotency, validate(stocktakeS
     const normalized = normalizeStocktakeInput(req.body);
     // Resolve references through tenant-scoped models; syntactically valid ObjectIds
     // are not sufficient and must never create orphan or cross-firm stocktakes.
-    const warehouse = await Warehouse.findById(normalized.warehouseId).select('_id name').lean();
+    const productIds = [...new Set(normalized.items.map(item => item.productId.toLowerCase()))];
+    // Warehouse metadata and product references are independent lookups; resolve
+    // both before creating the draft without serializing their database latency.
+    const [warehouse, products] = await Promise.all([
+      Warehouse.findById(normalized.warehouseId).select('_id name').lean(),
+      Product.find({ _id: { $in: productIds } }).select('_id name').lean(),
+    ]);
     if (!warehouse) {
       return res.status(404).json({ error: 'Warehouse not found', code: 'STOCKTAKE_WAREHOUSE_NOT_FOUND' });
     }
-
-    const productIds = [...new Set(normalized.items.map(item => item.productId.toLowerCase()))];
-    const products = await Product.find({ _id: { $in: productIds } }).select('_id name').lean();
     if (products.length !== productIds.length) {
       return res.status(404).json({ error: 'One or more stocktake products were not found', code: 'STOCKTAKE_PRODUCT_NOT_FOUND' });
     }
@@ -121,6 +124,28 @@ router.patch('/:id/complete', authorize('inventory:edit'), idempotency, async (r
       const stocktake = await Stocktake.findById(req.params.id).session(session);
       assertStocktakeCanComplete(stocktake);
 
+      // Resolve all affected stock slots and products in two tenant-scoped reads.
+      // Stocktake rows are unique by product+batch, so the in-memory snapshots can
+      // be reused safely while each document is still saved sequentially below.
+      const changedItems = (stocktake.items || []).filter(item =>
+        Math.abs(Number(item.countedQty || 0) - Number(item.expectedQty || 0)) >= 0.0001
+      );
+      const slotFilters = changedItems.map(item => {
+        const filter = { warehouseId: stocktake.warehouseId, productId: item.productId };
+        if (item.batchNo) filter.batchNo = item.batchNo;
+        return filter;
+      });
+      const changedProductIds = [...new Set(changedItems.map(item => String(item.productId)))];
+      const [inventoryEntries, products] = await Promise.all([
+        slotFilters.length
+          ? InventoryEntry.find({ $or: slotFilters }).session(session)
+          : Promise.resolve([]),
+        changedProductIds.length
+          ? Product.find({ _id: { $in: changedProductIds } }).session(session)
+          : Promise.resolve([])
+      ]);
+      const productsById = new Map(products.map(product => [String(product._id), product]));
+
       for (let idx = 0; idx < (stocktake.items || []).length; idx += 1) {
         const item = stocktake.items[idx];
         const expectedQty = Number(item.expectedQty || 0);
@@ -129,15 +154,16 @@ router.patch('/:id/complete', authorize('inventory:edit'), idempotency, async (r
         if (countedQty < 0) throw Object.assign(new Error(`Counted quantity cannot be negative for ${item.productName || 'item'}`), { status: 400, code: 'INVALID_COUNT' });
         if (Math.abs(varianceQty) < 0.0001) continue;
 
-        const entryQuery = { warehouseId: stocktake.warehouseId, productId: item.productId };
-        if (item.batchNo) entryQuery.batchNo = item.batchNo;
-        const matches = await InventoryEntry.find(entryQuery).session(session);
+        const matches = inventoryEntries.filter(candidate =>
+          String(candidate.productId) === String(item.productId) &&
+          (!item.batchNo || candidate.batchNo === item.batchNo)
+        );
         if (matches.length > 1) throw Object.assign(new Error(`Multiple inventory slots match ${item.productName || 'item'}${item.batchNo ? ` batch ${item.batchNo}` : ''}; stocktake requires an exact slot.`), { status: 409, code: 'STOCKTAKE_SLOT_AMBIGUOUS' });
         let entry = matches[0] || null;
         const currentQty = Number(entry?.qtyBoxes || 0);
         if (Math.abs(currentQty - expectedQty) > 0.0001) throw Object.assign(new Error(`Stock changed after the count started for ${item.productName || 'item'}. Expected ${expectedQty}, current ${currentQty}; refresh and recount.`), { status: 409, code: 'STOCKTAKE_CONCURRENT_MOVEMENT' });
 
-        const product = await Product.findById(item.productId).session(session);
+        const product = productsById.get(String(item.productId));
         if (!product) throw Object.assign(new Error(`Product not found: ${item.productName || item.productId}`), { status: 404, code: 'PRODUCT_NOT_FOUND' });
         const nextAggregate = Number(product.stockLevel || 0) + varianceQty;
         if (nextAggregate < -0.0001) throw Object.assign(new Error(`Aggregate stock would become negative for ${item.productName || product.name}`), { status: 409, code: 'AGGREGATE_STOCK_MISMATCH' });

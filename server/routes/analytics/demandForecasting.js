@@ -7,20 +7,24 @@ const { sendInternalError } = require('../../utils/sendInternalError');
 const router = express.Router();
 
 async function computeDemandForecast({ now = new Date() } = {}) {
-  const products = await Product.find({})
-    .select('name sku stockLevel minReorder')
-    .lean();
-
+  // Product catalogue and invoice history are independent read sets.
+  // Start both before awaiting either so forecast latency is bounded by the
+  // slower query rather than the sum of the two query durations.
   // Use the three most recently completed UTC calendar months. Excluding the
   // current partial month prevents a moving average from understating demand.
   const windowEnd = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
   const windowStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 3, 1));
-  const invoices = await Invoice.find({
-    type: 'sale',
-    isFinalized: true,
-    status: { $nin: ['Cancelled', 'cancelled'] },
-    date: { $gte: windowStart, $lt: windowEnd }
-  }).select('items date').lean();
+  const [products, invoices] = await Promise.all([
+    Product.find({})
+      .select('name sku stockLevel minReorder')
+      .lean(),
+    Invoice.find({
+      type: 'sale',
+      isFinalized: true,
+      status: { $nin: ['Cancelled', 'cancelled'] },
+      date: { $gte: windowStart, $lt: windowEnd }
+    }).select('items date').lean()
+  ]);
 
   // Product stockLevel and replenishment recommendations are expressed in boxes.
   // Prefer the persisted box quantity; derive it from units/packing for legacy lines.
@@ -96,16 +100,19 @@ async function computeDemandForecast({ now = new Date() } = {}) {
 // recent completed months. Each evaluation month uses only the preceding
 // completed months, so no future or same-month sales leak into its forecast.
 async function computeDemandForecastBacktest({ now = new Date() } = {}) {
-  const products = await Product.find({}).select('name sku').lean();
   const currentMonthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
   const evaluationStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 3, 1));
   const historyStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 6, 1));
-  const invoices = await Invoice.find({
-    type: 'sale',
-    isFinalized: true,
-    status: { $nin: ['Cancelled', 'cancelled'] },
-    date: { $gte: historyStart, $lt: currentMonthStart }
-  }).select('items date').lean();
+  // Backtest product metadata and historical invoices are independent reads.
+  const [products, invoices] = await Promise.all([
+    Product.find({}).select('name sku').lean(),
+    Invoice.find({
+      type: 'sale',
+      isFinalized: true,
+      status: { $nin: ['Cancelled', 'cancelled'] },
+      date: { $gte: historyStart, $lt: currentMonthStart }
+    }).select('items date').lean()
+  ]);
 
   const monthlySales = new Map();
   for (const invoice of invoices) {

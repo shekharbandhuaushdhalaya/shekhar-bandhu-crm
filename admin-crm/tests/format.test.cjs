@@ -61,8 +61,8 @@ test('printed money is grouped exactly like the screens', () => {
   assert.equal(formatMoney(-1234.5, { symbol: '' }), '-1,234.50');
   const printSources = [
     '../features/quotations/printQuotation.ts',
-    '../app/reports/index.tsx',
-    '../app/credit-notes/index.tsx',
+    '../screens/ReportsScreen.tsx',
+    '../screens/CreditNotesScreen.tsx',
   ];
   for (const relative of printSources) {
     const source = require('node:fs').readFileSync(require('node:path').join(__dirname, relative), 'utf8');

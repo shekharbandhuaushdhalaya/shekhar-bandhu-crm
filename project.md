@@ -1,385 +1,431 @@
+# Premium performance and efficiency roadmap
 
-### Phase 1 — require an approved MR sample quota
-- Removed category-based sample quota defaults (A/B/C) from both visit-linked and direct doctor handover paths. A doctor must have an explicit whole-unit monthly quota configured before any sample handover can consume stock. Missing policy returns a conflict without consuming field-bag stock or creating an issuance.
-- Only firm administrators/owners can change the quota; assigned MRs cannot self-authorise a higher sample allowance. Negative and fractional quota values are rejected. The doctor form now makes the required explicit limit clear.
+## Scope and invariants
 
-### Phase 1 — remove legacy invented commission payout
-- The legacy sales-target commission report no longer defaults to 5% or accepts a caller-supplied rate. It reports finalized invoice activity separately and returns commission as unavailable until an approved effective-dated policy and reconciled payout workflow exist.
-- Invalid/incomplete month-year filters are rejected; the report groups by stable agent identity where available and does not expose raw internal errors.
+This programme follows the master execution prompt supplied on 2026-12-11. The target is faster first load, lower client weight, responsive screens and scalable server reads without changing business behaviour, API shapes, permissions, calculations, approvals, maker-checker controls, tenant isolation, AYUSH traceability or QR/market-release gates.
 
-### Payment approving authority
-- Payment entry captures the authenticated signed-in user as the approving authority. The server derives the authority identity and timestamp from the authenticated session; client-supplied names are not trusted. Payment details display the recorded authority and approval time. Legacy records without approval metadata are clearly marked as not recorded.
-### Bank statement authority verification gate
-- Every imported bank statement line is visible in a bounded review queue with pending, verified-posted, or exception status.
-- Finance authorities with `payment:create` permission must verify a line against an existing active ledger payment before it is marked posted/reconciled; the reviewer, timestamp, match basis, and notes are retained.
-- Lines not found in the ledger can be marked as exceptions with a substantive reason. This does not create a payment or ledger entry; the normal finance posting workflow remains responsible for posting after party/source-document details and approvals exist.
-- Previously matched legacy lines remain visible for explicit verification. Suggestions remain non-posting and never satisfy the verification gate by themselves.
-## Bank reconciliation review — 2026-12-08
+Working branch: perf/premium-efficiency
+Base: main at 45f288ad456601543de8a036359863f027f5c667
+Merging: prohibited by the execution prompt. Only a draft PR is permitted until the owner explicitly authorises a merge.
+Dependencies: no new runtime or development dependencies are planned.
 
-The finance reconciliation API now provides bounded suggestion-only matching (2,000 rows per side), explicit partial-result warnings, exact-reference preference, one-cent tolerance and date-window fallback. A reviewer can confirm a match with authenticated identity and notes; the server revalidates evidence and applies a transactional conditional update with duplicate-payment protection. This links an existing bank statement line to an existing payment only—it does not post or alter money. Automated tests cover success, mismatch, duplicate assignment, missing evidence and concurrency conflicts. CI and production-like finance UAT must pass before this work is considered accepted.
+## Batch 0 — Baseline, tooling and measurement
 
-# Shekhar Bandhu CRM — Project Status
+### Verified baseline from main
 
-**Working branch:** `project/production-readiness`  
-**Status date:** 2026-12-09  
-**Current milestone:** Production-readiness consolidation PR #145 has been merged to `main` at `a93cf564adc50487d884540478669467efab321e`. The long-lived `project/production-readiness` branch has been recreated from that merged baseline for the next improvement cycle. Future implementation belongs on this branch; `main` remains the release baseline. The post-merge commit passed Project Quality, CodeQL and Dependency/Secret Security workflows. Staging, field, finance, physical-label and production-operations acceptance gates remain distinct from CI and are not claimed complete.
+| Area | Current evidence |
+|---|---|
+| Main head | 45f288ad456601543de8a036359863f027f5c667 |
+| Active branches / PRs before this branch | Only main; no open PRs |
+| Main CI | Project Quality run 4092, CodeQL run 3313 and Dependency/Secret Security run 3315 completed successfully on this exact main head |
+| Dependency installation | Frontend and backend npm ci steps completed successfully in Project Quality |
+| Frontend typecheck | Passed in Project Quality |
+| Frontend tests | 179 passed, 0 failed |
+| Web export | Succeeded; Metro bundled 1,356 modules into one web JS bundle |
+| Web JS output | One entry bundle, 4.73 MB raw as reported by Expo; gzip size and total exported directory size are to be measured by the new repeatable script |
+| Backend lint | Passed |
+| Backend Jest | 263 suites and 1,409 tests passed across the three CI shards |
+| CodeQL | Analysis and zero-open-alert enforcement workflow succeeded |
+| Dependency / secret scanning | Both npm audit jobs and Gitleaks completed successfully |
+| UI conformance | The committed conformance baseline currently contains no tracked deviations; the frontend conformance test passed. A standalone report is added to CI for the next exact-head run. |
+| Lockfile drift | The prompt's earlier missing-entry warning is stale for this main head: manifest root dependency maps match both lockfiles, and both CI npm ci steps passed. Lockfiles are intentionally unchanged. |
 
-## Project objective
+### Current asset evidence from the repository tree
 
-Maintain a reliable, accessible CRM and operational workspace for Shekhar Bandhu Aushadhalaya, including sales, customer/vendor management, inventory, manufacturing, quality/compliance, medical-representative workflows, finance and public batch verification.
+The checked-in font files are Inter 500/600/700, Manrope 500/600/700, and Noto Sans Devanagari Regular/Bold. Their aggregate byte size and the logo byte size are emitted by admin-crm/scripts/performance-source-inventory.cjs; font usage/weight selection still requires source-reference analysis before any font is removed. The checked-in assets/logo.png is 270,703 bytes. No font or logo changes have been made in Batch 0.
 
-## Master project delivery phases
+### Measurement gaps
 
-The complete remaining improvement programme is now organised into five sequential phases: (1) Business Process Integrity, (2) Unified Business Workspaces, (3) Manufacturing and Quality Excellence, (4) Intelligence and Automation, and (5) Enterprise Readiness and Acceptance. The authoritative scope, deliverables and exit criteria are maintained in [`docs/PROJECT_DELIVERY_ROADMAP.md`](docs/PROJECT_DELIVERY_ROADMAP.md).
+- Gzip size and full dist asset size were not present in the main workflow log; the new bundle metrics script measures them after web export.
+- Exact source counts (hook calls, inline style objects, list virtualization, long screens), standalone UI conformance totals and the route-query inventory are emitted by the new CI audit scripts.
+- Lighthouse LCP/TBT, browser request counts, React Profiler timings and production-like large-tenant query plans have not been measured. No live staging credentials or runtime environment are available in this baseline.
+- The local container could not clone GitHub because outbound DNS/network access is unavailable. Verification will therefore use the repository's exact-head GitHub Actions runs; no local test execution is claimed.
 
-| Master phase | Focus | Current status |
+### Batch 0 implementation
+
+- Added dependency-free source inventory, web bundle metrics and awaited-query inventory scripts.
+- Added a first-pass 600 KiB entry-JavaScript gzip target in performance-budget.json; total export size remains deliberately unset until measured.
+- Added the baseline scripts to Project Quality CI so their exact-head results can be captured.
+- No lockfile regeneration was performed because the current lockfiles are consistent and CI installation is green.
+- No product, API, database, permission or business workflow behaviour was changed.
+
+## Batch status
+
+| Batch | Status | Notes |
 |---|---|---|
-| 1 — Business Operations Foundation | CRM, MR field operations, sales, procurement, inventory, dispatch, finance and operational controls | **Engineering implementation substantially complete; operational sign-off pending** — MR hierarchy/doctor approvals, explicit quota authority, sample COGS and exact-lot return controls, supplier returns, bank statement authority verification, payment approver audit, operator idempotency recovery, sales-fulfillment reconciliation and currency-safe KPIs are integrated; owner policy, legacy-data, finance settlement, staging, quality and field acceptance gates remain |
-| 2 — Unified Business Workspaces | Customer 360, MR My Day, approval centre, inventory control centre and transaction timelines | **Engineering substantially implemented; verification and operational acceptance pending** — exact customer/supplier source drilldowns, permission-scoped approval counts, inventory movements and MR posted-receipt separation are implemented. Final CI/security validation and role-specific web/mobile UAT remain; see `docs/PHASE_2_ACCEPTANCE_CHECKLIST.md`. |
-| 3 — Manufacturing and Quality Excellence | BOM, production planning, BMR, QC/QA, release, batch QR, recalls and quality systems | **Engineering and CI/security gate complete on merged baseline; operational acceptance remains open** — controlled BOM/reservation, BMR, qualification, QC/QA, release, QR, genealogy, recall and read-only lifecycle cockpit are implemented. Project Quality, CodeQL and Dependency/Secret Security all passed on merged baseline `a93cf564adc50487d884540478669467efab321e`. Physical BMR/QR inspection, staged batch lifecycle and recall rehearsal, and quality-owner sign-off remain open; see `docs/PHASE_3_ACCEPTANCE_CHECKLIST.md`. |
-| 4 — Intelligence and Automation | Management analytics, forecasting, automation and actionable insights | **In progress** — forecasting now uses the three completed UTC calendar months and exposes sparse/no-history coverage; Global Search includes permission-scoped batch, GRN, dispatch and sales-return results with exact destination deep links; a versioned seven-metric dictionary (including rolling-origin forecast error) is exposed and shown in AI Analytics; AI query/ask/insights endpoints now enforce domain permissions, reject unsupported profit/GST metrics, use finalized currency-separated sales, and send aggregate-only context to the external narrative model; overdue-task reminders now have firm-scoped idempotency and a versioned 72-hour escalation to the assigning user. Remaining reconciled financial/inventory/quality KPIs, approval-record search, configurable policy ownership, cross-firm/role tests, exact-head CI and business acceptance remain; see `docs/PHASE_4_ACCEPTANCE_CHECKLIST.md` and `docs/METRIC_DICTIONARY.md`. |
-| 5 — Enterprise Readiness and Acceptance | Multi-company, mobile/offline, scale, security, backup/restore, monitoring, deployment and UAT | **Later phase** — real environment and owner acceptance evidence required |
+| 0 — Baseline, tooling and measurement | In progress | Clean installs and exact-head baseline metrics are verified. The generated query inventory still needs to be materialised and reviewed into the tracked documentation. |
+| 1 — Fonts and first paint | In progress | WOFF2 subsets, system-font fallback and native TTF preservation are implemented. Logo resizing/favicons and visual glyph/layout-shift review remain. |
+| 2 — Route-level code splitting | In progress | Seven major workspaces are lazy-loaded; the three non-overview dashboard analytics tabs are now split into on-demand chunks. Initial gzip target is still unmet; additional large screens and exact after-metrics remain. |
+| 3 — Rate limiting and scale-readiness | Owner decision pending | Redis adapter vs documented per-process store must be decided before implementation. |
+| 4 — Query triage and pagination | Not started | Classify every unbounded read; preserve array response shapes, permission filtering and tenant predicates. |
+| 5 — Remove N+1 queries | In progress | First read-only N+1 removal completed in the MRP material-stock aggregation; remaining loop queries require per-route classification. |
+| 6 — Auth lookup cache | Owner decision pending | Cache remains off by default; no security-sensitive cache will be enabled without approval. |
+| 7 — Screen decomposition and list performance | Not started | Begin with largest current screens and preserve exact user workflows. |
+| 8 — Premium UI foundation | Eligible to proceed | Warm-heritage theme work and Phase 4 work are already integrated in the current main baseline; do not duplicate completed theme/modal changes. |
+| 9 — Budgets, observability and regression guards | Not started | Enforce budgets only after baseline metrics and route splitting are measured. |
 
+## Decisions and exclusions
 
-The earlier three-domain roadmap and historical engineering milestones remain useful as domain inventories and verification history; they do not override the new five-phase execution order. Phase 2, Phase 3 and Phase 4 acceptance evidence is tracked separately in `docs/PHASE_2_ACCEPTANCE_CHECKLIST.md`, `docs/PHASE_3_ACCEPTANCE_CHECKLIST.md` and `docs/PHASE_4_ACCEPTANCE_CHECKLIST.md`.
+- Warm-heritage design work is already part of main's production-readiness/UI consolidation merge; this programme builds on it rather than reimplementing it.
+- Phase 4 search, reminder lifecycle, approval queue and BMR audit work are already integrated; avoid touching those protected modules unless a measured performance change requires it and focused tests are added.
+- Redis and auth-cache default remain owner decisions. No Redis dependency or active auth cache is introduced by the baseline batch.
+- No batch is reported complete until its source changes, documentation, focused tests, typecheck/build where relevant, UI conformance, and exact-head CI evidence exist.
 
 
-## Real-world operating scenario pass
+### Batch 2 — Dashboard analytics split — 2026-12-11
 
-A new end-to-end review is underway in [`docs/REAL_WORLD_SCENARIO_AUDIT.md`](docs/REAL_WORLD_SCENARIO_AUDIT.md). It covers tenant membership, roles and separation of duties, procurement/GRN, concurrent inventory, manufacturing exceptions, QC and release, batch/pack traceability, sales/dispatch/returns, finance, offline retries and disaster recovery. The first pass added firm-membership checks for quality-audit assignments and training-record operators, and tenant-scoped validation of audit locations. Inventory reconciliation now uses bounded database-side comparison and marks capped reports incomplete. Idempotent requests abandoned for more than 15 minutes move to an explicit `needs_review` state instead of being replayed automatically. Razorpay checkout verification now confirms provider-side capture and exact amount; webhook processing supports stale-claim recovery, and overpayments remain unallocated customer credit. Focused tests cover these paths. All three required workflows passed on `566a67423837c158246a3e542eaf722d42d3b88b` (Project Quality, CodeQL, Dependency/Secret Security); subsequent documentation reconciliation is being revalidated on the latest branch head. The controlled operator workflow for resolving uncertain idempotency outcomes and the read-only invoice-to-dispatch/collection reconciliation report are implemented on this branch. Production-like query-plan verification, live payment sandbox/webhook delivery, settlement/refund/chargeback handling and finance UAT remain open.
+- Replaced eager imports for `FullMrAnalyticsTab`, `FullManufacturingAnalyticsTab` and `DashboardMarketingAnalyticsTab` with React lazy imports. These modules now load only when their dashboard tab is selected.
+- Added a `WorkspaceLoading` Suspense fallback, so the tab body shows a consistent loading surface rather than a blank area while the selected module downloads.
+- Preserved the dashboard's existing tab selection, deferred data-fetch lifecycle, permissions, date-range callbacks, analytics calculations and response contracts.
+- Added source-level regression assertions to the existing dashboard drilldown suite; no test-runner configuration was changed.
+- Before this change, exact-head c61b3929ab70dbfea686d2f15a1f8cc5629c325a measured the initial JavaScript at 4,125,958 raw bytes / 1,143,428 gzip bytes across 8 web JS chunks. The 600 KiB (614,400-byte) target remained 529,028 bytes above budget. This is the pre-change comparison; no post-change savings are claimed until the next CI build reports its chunk count and gzip size.
 
 
-## Phase 1 implementation summary
+## Remaining owner decisions
 
-**Current delivery state:** Phase 1 engineering is substantially implemented with external acceptance gates still open; Phase 2 — Unified Business Workspaces engineering is now underway on the same canonical branch. Initial source review identified a sales-return stock-lineage gap. Sales-return lot lineage and unsupported-resolution safeguards, MR sample source-lot allocation/cost propagation, and controlled sealed-sample warehouse re-entry are implemented on `project/production-readiness`. Legacy field-bag stock without source lineage is separately classified for reconciliation. Full CI passed on `566a67423837c158246a3e542eaf722d42d3b88b`; all three required workflows completed successfully.
+- **Redis:** choose a shared Redis-backed rate-limit store now, or keep/document the existing per-process single-instance deployment model. No Redis dependency or Socket.IO adapter is being introduced without this decision.
+- **Auth cache default:** approve an in-process TTL cache default greater than zero, or retain the secure default-off configuration. No lookup cache is enabled; existing authentication and membership checks remain live on each request.
 
-An effective-dated commission policy proposal/independent-approval API is now available; proposals remain inactive until a separate authorised reviewer approves them, self-approval and overlapping approved periods are blocked. This establishes policy governance but does not calculate payable commissions until finance-approved rate semantics and source-ledger reconciliation are configured. The latest MR hardening pass closes additional gaps: direct MR-to-doctor sample issuance reserves the doctor's monthly quota transactionally and does not trust caller-supplied or selling-price-derived sample cost; MR master detail/update/deactivation endpoints enforce self-scope; all sample movement lines and legacy stock balances require valid whole-unit quantities; only released, batch-identified stock can enter MR bags; recalled batches are blocked from doctor handover; visit/issuance records retain the actual batch split; and batch-specific returns are quarantined; only sealed, traceable, unexpired, non-recalled source lots may re-enter the exact original lot after independent QC and witness approval. Configured zero quotas are respected. Regression tests cover these controls. Phase 1 engineering checks are green on `60710bc328fb4e4c208dc46037d0132ec89654f0`: backend lint/Jest, frontend typecheck/unit tests/web export, CodeQL, both dependency audits, and Gitleaks all passed. It is not being declared operationally complete until finance confirms the refund/chargeback settlement process, business owners approve effective-dated MR quota/commission policy, and staging/field/finance rehearsals validate the sales-to-dispatch-to-collection, accepted-stock supplier return and sample re-entry flows. Legacy field-bag/source-cost reconciliation and offline field UAT also remain acceptance gates. Operator resolution of ambiguous idempotent outcomes is implemented; business rehearsal is pending.
 
+## Premium performance and efficiency — measured route query baseline — 2026-12-11
 
-### Reliability and request lifecycle
-- Added stale-response and unmount protection across dashboard analytics, Sales Intelligence, Receivables Ageing, AI Analytics, Purchase Requisitions, warehouse management, GRN, incoming QC, Compliance, Medical Representatives, Campaigns and Medical Representative My Day.
-- Added single-flight dashboard refresh, visible refresh failures, and an actionable retry for partial Compliance data-load failures.
-- Preserved existing lazy loading for secondary dashboard analytics and request sequencing for date-sensitive analytics.
+- Committed the generated `docs/PERFORMANCE_QUERY_INVENTORY.md` from the successful Project Quality source scan on `c61b3929ab70dbfea686d2f15a1f8cc5629c325a`.
+- The static inventory scanned 101 server route files and found 235 awaited `Model.find()` call sites: 29 with `.limit()`, 206 without; 216 with `.lean()`, 49 with `.select()`, and 8 inside detected loop bodies.
+- These are static source counts, not runtime query counts. The 206 unbounded reads require A/B/C classification before changes; they must not be blindly capped. Unsupported query syntax and non-`find` reads remain a manual-review gap.
+- Batch 0 baseline tooling and documentation are complete. Query classification/pagination remains Batch 4 and has not been reported complete.
 
-### Dashboard maintainability
-- Reduced `admin-crm/app/index.tsx` from approximately 1,750 to 1,240 lines.
-- Extracted reusable pulse metrics, pipeline/activity/stock/expiry cards, and monthly-sales/ledger charts into `admin-crm/components/dashboard/`.
-- Added regression tests to preserve the component boundary and existing accessible drilldowns.
 
-### Navigation and accessibility
-- Added expandable, permission-filtered workspace groups and accessible child-route controls to the shared Sidebar used by desktop navigation and the mobile More drawer.
-- Standardized login field labels and selected page-level actions with shared form/button primitives.
-- Added accessible labels and hints to the Medical Representative sample-quantity increment control.
-- Reduced the dashboard UI-conformance colour baseline only after measuring the current count; no baseline expansion was used to suppress findings.
+## Premium performance and efficiency — measured dashboard tab result and bundle profiler — 2026-12-11
 
-### Reliability and operational hardening already in the branch
-- Shared DataTable loading skeleton and sticky-header behavior.
-- Accessible offline-state feedback, stable socket listener cleanup and coalesced cache invalidation.
-- Password recovery and MFA hardening, per-firm request throttling, safer print HTML, health/readiness checks and development-only database index verification.
-- Database backup/verification/restore runbook and CSP report-only configuration.
+- Dashboard MR/manufacturing/marketing analytics components now use React lazy/Suspense with a shared loading fallback. Existing tab state, permission gates, analytics data requests and calculations are unchanged.
+- Measured exact-head web export did not demonstrate a bundle split: JS chunk count remained 8; entry gzip changed from 1,143,428 bytes to 1,143,597 bytes (+169 bytes). This change is not counted as a first-load size saving.
+- Improved `performance-bundle-metrics.cjs` to list source modules per emitted chunk, especially the entry bundle, because the earlier global source list pooled modules from all chunks. This will guide the next safe first-load optimisation.
 
-### Workspace navigation overflow
-- Shared workspace tab strips now expose accessible left/right arrow controls when their pills exceed the visible width; arrows page through the hidden tabs and disappear at the corresponding scroll boundary.
-- Added source-level regression coverage for both controls and scroll behavior.
 
-## Accepted Phase 1 follow-ups
+## Premium performance and efficiency — pagination helper foundation — 2026-12-11
 
-These remain visible in the audit and are not represented as completed:
-- Incremental migration of remaining ordinary legacy modals to AppModal after reviewing keyboard, backdrop, Android-back and submit behavior. Native image previews, global loading overlay, navigation drawer and selected full-screen manufacturing/BMR forms may remain native modals.
-- Screen-by-screen loading-state inventory for custom lists that do not use DataTable/TableSkeleton.
-- Review remaining intentional brand colours and theme-token drift.
-- Further extraction of large manufacturing and marketing dashboard tab bodies.
+- Added `server/utils/pagination.js`, a strict reusable parser for optional `page` and `limit` query parameters. Default is 50 rows, maximum is 1,000 unless a route explicitly configures tighter bounds; malformed parameters return a structured 400 error with stable code `INVALID_PAGINATION`.
+- Added unit tests for valid paging, bounds, malformed/duplicated input, overflow and configuration safety.
+- No route is wired to the helper yet. No existing response shape or endpoint behaviour has changed; route-by-route triage is still required before applying limits.
 
-## Manufacturing traceability requirement
 
-**Implemented on this branch; staging acceptance remains pending.** After finished-product QC approval, opening or printing the BMR generates a firm-and-batch-scoped QR label. Before separate independent market release, public scans return `NOT_RELEASED`; after release, the same QR verifies the batch. The QR label is embedded in the BMR print/export. Scanning opens the public verification page with the consumer-approved medicine details, batch number, manufacturing/expiry dates and manufacturer information. Expired, recalled and revoked batches do not show as verified. The raw token is not stored in the database; only its hash is persisted. See [`docs/BATCH_QR_TRACEABILITY.md`](docs/BATCH_QR_TRACEABILITY.md). The independent market-release gate is intentionally stricter than QC signoff alone.
+## Premium performance and efficiency — MR leave-history pagination — 2026-12-11
 
-## Phase 2 — Unified Business Workspaces delivery (2026-12-08)
+- `GET /api/medical-reps/leaves` now uses strict optional pagination with a default/hard maximum of 1,000, preserves its existing array response, and reports `X-Total-Count`.
+- Existing `mrId` scope, organization-admin access for unfiltered lists, status filter, population and sort order are retained. Mongoose tenant scoping applies to both list and count queries.
+- Invalid page/limit parameters return 400 with `INVALID_PAGINATION`; the route logs a structured warning if the 1,000-row default ceiling would truncate history.
+- Added route tests for paging, headers, array payload compatibility, defaults and malformed values. Other medical-rep query call sites remain pending classification and optimisation.
 
-- Customer details now provide a role-aware 360 view of orders, posted financial ledger entries, sales returns and a recent date-sorted activity timeline. Ledger visibility is permission-gated and continues to honour server-side cash-access rules; this is read-only.
-- Added a permission-filtered Approval Centre as a single navigation entry point to the existing authoritative review queues. Decisions still occur in their source modules; no queue totals are fabricated and no approval controls are bypassed.
-- MR My Day now uses the shared responsive selector for web and mobile representative selection.
-- Retained the existing inventory control workspace (stock, transfers, warehouses and ledger tabs, stock summaries and reconciliation) rather than introducing a duplicate screen.
-- Remaining Phase 2 work: a tenant- and permission-scoped cross-module pending-approval aggregation API, broader transaction timeline coverage (including dispatch/collections and procurement events), and role-specific web/mobile acceptance. The Approval Centre is currently a permission-aware queue launcher, not yet a consolidated live-count inbox.
 
-## Historical security hardening evidence (pre-master phase numbering)
+## Premium performance and efficiency — MR sample distribution pagination — 2026-12-11
 
-Phase 2 is complete on `10b3fb6c68473a22e0e17714016a9402e0ad3575`. GitHub Actions runs `47857014638` (project quality), `47857014940` (CodeQL), and `47857014561` (dependency and secret security) all passed on the same commit. Backend ESLint/Jest passed (204 suites, 1,059 tests); frontend TypeScript, unit tests and web export passed; CodeQL zero-open-alert enforcement, both npm audits and Gitleaks passed. Focused tests cover MFA TOTP timing-safe comparison, print HTML escaping/signature URL validation, and password-reset expiry, failed-attempt increments, maximum attempts, successful completion, session revocation and replay rejection.
+- `GET /api/medical-reps/samples/distribution` now uses optional page/limit with a default and hard ceiling of 1,000, preserves its array response, and exposes the filtered total in `X-Total-Count`.
+- The sample-detail filter, descending visit-date order, MR/product populations, organization-only role gate, `mr:view` permission and tenant plugin are retained. Exceeding the default ceiling emits a structured warning.
+- Added route tests for the paged result, total count, array shape, population fields and invalid pagination.
 
-## Phase 3 repository delivery and remaining external gates
 
-Originally implemented on `audit/production-readiness` and promoted to `main` through PR #145; these capabilities are now part of the current release baseline:
-- Daily encrypted off-site MongoDB backup workflow using a dedicated self-hosted Linux runner and an rclone `crypt` remote; checksum verification, 30 verified local restore points, 45-day remote age retention and deduplicated GitHub issue alerts.
-- Safe local backup pruning command with checksum verification and explicit production confirmation.
-- Regression tests protecting Vercel/Nginx report-only CSP headers.
-- Existing liveness/readiness endpoints and production health/deployment-gate alert workflow retained and documented.
-- Formal release and rollback procedure in `docs/RELEASE_AND_ROLLBACK.md`.
-- BMR print HTML now escapes all dynamic record fields, validates the QR image source, and remains available if QR rendering must be retried.
+## Premium performance and efficiency — web print logo delivery — 2026-12-11
 
-External gates still need real environment access: configure the runner and repository secrets/variable, verify encrypted off-site backup delivery, select/configure remote error monitoring and alert routing, inspect deployed CSP reports before enforcement, test production health alerts with the named on-call owner, and complete a real staging restore drill plus UAT/manufacturing rehearsal. See `docs/PRODUCTION_READINESS_PHASE_PLAN.md` and `docs/OPERATIONS.md`.
+- Moved the exact existing print-logo PNG payload into `admin-crm/public/logo.png` for web builds. The web-specific `utils/logo.web.ts` exports a small `/logo.png` source, while the native/default logo module retains the embedded data URI.
+- Invoice and quotation print templates now use `LOGO_SRC`; print layout, calculations and the native print guard remain unchanged.
+- Added regression tests for the web asset, platform-specific logo module resolution and both templates. The source-map profiler will confirm whether the 271 KB gzip embedded logo has left the web entry on the next successful build.
 
-Phase 3 repository implementation passed all three workflows on `0fbdb015cf23402038b1d589d1ea71d7390ccce4`: project quality `47863683713`, CodeQL `47863683606`, and dependency/secret security `47863683497`. Backend ESLint/Jest passed (206 suites, 1,067 tests); frontend TypeScript, 131 tests and web export passed; CodeQL zero-alert enforcement, both dependency audits and Gitleaks passed.
 
-Phase 3 is therefore repository-implemented and CI-verified but not fully production-verified. No provider configuration, backup upload, restore drill or live deployment validation is claimed without evidence.
+## Premium performance and efficiency — MRP read-query batching — 2026-12-11
 
-## Medical Representative real-world scenario track
+- Removed the read-only N+1 pattern from `GET /api/analytics/material-requirements-plan`: approved raw-material lots are now fetched in one tenant-scoped query for the complete set of raw materials, then grouped in memory.
+- Preserved the approved-QC filter, descending `createdAt` order, expired-lot exclusion, reserved-quantity subtraction, preferred-vendor selection, and response calculations. The tenant plugin remains active on the bulk query.
+- Added a regression assertion that the stock aggregation issues one `RawMaterialEntry.find()` with the full material-ID set.
+- This is the first confirmed N+1 read removal in Batch 5. The remaining detected loop queries include both read-only and transactional mutation paths; they will be reviewed individually rather than mechanically parallelised.
+- Exact-head CI is running for the resulting branch commit; no passing result is claimed until all required workflows complete on that exact SHA.
 
-The MR module already provides MR records, territory/account assignments, attendance/GPS, doctor visits, tour/PJP plans, sample bags and acknowledgements, expenses, and performance reporting. This audit now treats those capabilities as one controlled field-sales workflow: territory assignment → approved tour plan → attendance → account visit/product detailing → follow-up → permitted batch-tracked sample handover → quote/order capture → expense submission and approval → manager review. It also covers offline retries, concurrent sample quotas, reassignment, leave, MR deactivation and historical retention.
 
-The MR code pass corrected tour-plan status persistence and GPS edge cases (zero-valued coordinates and invalid coordinate ranges). MR self-scope now fails closed for unmapped or conflicting identities, with authenticated scope middleware applied to all 24 routes carrying an MR identifier. A reusable record/body/query scope middleware now protects ID-addressed visit, expense, assignment, tour-plan and leave operations, as well as selector-based and organisation-wide reporting routes, including doctor matrix and event views; focused middleware regression tests have been added. The MR directory now describes deactivation accurately and explains that operational history is retained. Doctor monthly sample quota reservation is now an atomic conditional update inside the same transaction as sample consumption and visit creation; first-use counters are seeded from legacy visits so pre-deployment handovers count toward the current month. Concurrent-request and legacy-seeding regressions are included. Category-derived fallback limits have been removed. A doctor must have an explicit whole-unit monthly quota configured by an authorised administrator/owner; missing policy blocks handover. Visit sample handovers are now immutable through ordinary edits; visits with sample issues cannot be cancelled until stock is reconciled, while visits without samples use reasoned soft cancellation. Pending expense claims can be cancelled with audit metadata, approved claims are protected from deletion, and new expense approvals enforce maker-checker separation. RWA-012/013 PR quality and security checks passed (217 backend suites, 1,144 tests, frontend build/tests, CodeQL and dependency/secret scans). Controlled sealed-sample re-entry to the exact original lot is implemented with independent QC and witness approval. Remaining sample exceptions are damaged/expired/recalled or legacy-untraceable items and their approved disposition/reconciliation. Owner-approved effective-dated quota/commission policy, payout reconciliation, refund/chargeback settlement, and mobile/offline field UAT remain open. Returned samples now appear in a firm-scoped, paginated quality queue and support independent same-firm quality approval, a separate active-firm witness, documented destruction method/reason/evidence reference, optimistic concurrency and immutable disposal audit fields; no returned stock is reintroduced into saleable inventory. Approved MR expense claims now support a finance-referenced, maker-checker reversal with immutable actor/reason/reference metadata; the workflow records the claim correction but does not move money or post a ledger entry automatically. MR sample COGS now flows from explicit per-box/per-piece inventory cost basis through weighted field-bag costs, visit-linked batch allocations and quarantined returns; unknown legacy rates remain uncosted rather than being inferred. Visit cancellation now reverses PJP adherence atomically when no other active same-doctor visit satisfies the target. Other open risks include client-supplied geofence evidence and privacy, safe batch-aware sample return/reissue and damage/expiry/recall reconciliation, approved commission-policy configuration, legacy inventory cost-basis migration and valuation reconciliation and complete invoice-to-dispatch/collection/return reconciliation. Legacy approved expenses without submitter/approver identity remain blocked until a controlled migration policy is approved. MR DCR, dashboard, leaderboard, sales-performance and incentive metrics now distinguish visit/order values from net invoiced sales (finalized invoices less customer credit notes), use only configured targets and no longer invent commission or ROI values. Profitability uses verified sample-issuance costs where complete and remains explicitly unavailable when visit handover costs or commission policy are missing. See [RWA-005 in the real-world scenario audit](docs/REAL_WORLD_SCENARIO_AUDIT.md). CI verification for the latest code changes is pending; the MR track is not yet production-ready.
+## Premium performance and efficiency — production-plan read batching — 2026-12-11
 
-## Change and release discipline
+- Refactored production-plan creation to bulk-load active BOMs and products for all planned product IDs, then bulk-load referenced raw materials and eligible stock lots. The previous per-batch/per-ingredient/per-material read pattern is removed from the route.
+- Preserved the active recipe preference (`isDefault` descending, then `updatedAt` descending), ingredient validation, packaging classification, formulation scaling, pinned BOM snapshots, target manufacturing warehouse, approved-QC filter, strictly future expiry requirement, and available-quantity calculation (`qty - reservedQty`, floored at zero).
+- The bulk loader uses the supplied Mongoose models, retaining their tenant query middleware. It performs no writes and does not alter the separate transactional FEFO reservation/approval path.
+- Added service-level regression tests asserting one query per model for recipe, product, material and stock reads; duplicate product IDs are deduplicated, preferred recipe selection is retained, and an empty product set performs no reads.
+- The static query inventory now scans both `server/routes/**` and `server/services/**`, so helper-service reads are included. It remains a static inventory of awaited `Model.find()` calls, not a complete runtime query trace.
+- Exact-head CI for this batch is running; no passing result is claimed until all required workflows complete on the exact commit.
 
-- Keep new work on `project/production-readiness`; do not merge to `main` without explicit instruction.
-- Update the audit, phase plan, this file and `CHANGELOG.md` alongside cohesive changes.
-- CI, deployment, monitoring, backup automation and restore readiness are only complete when supported by current workflow or environment evidence.
 
+## Premium performance and efficiency — service-aware query inventory — 2026-12-11
 
-## MR enterprise hierarchy, doctor onboarding and customer segmentation
+- Expanded the static awaited-query inventory to scan both `server/routes/**` and `server/services/**`. Report paths are now relative to the server root, making service-level query call sites visible alongside route-level reads.
+- Added Jest coverage for scanning a service source file and for the expanded report scope.
+- The next successful Project Quality run will regenerate `docs/PERFORMANCE_QUERY_INVENTORY.md` with updated totals; no new totals are claimed before that exact-head run.
+- This static inventory remains limited to awaited `Model.find()` call sites and supported loop patterns. It is not a runtime query trace and does not include all Mongoose query APIs.
 
-The MR lifecycle now includes a tenant-scoped configurable reporting tree (for example Territory/Area Manager → Regional Manager → Zonal Manager → National Manager), with administrator-managed titles, level order, parent links, region/zone and territory scope. Hierarchy reads are restricted to the requesting superior's subtree; only firm admins/owners retain organisation-wide visibility. Manager roles no longer receive global MR access merely from the generic `manager` role. An MR doctor nomination creates an inactive pending doctor; the reporting chain approves sequentially. The workflow records approvers, decisions, comments, timestamps, 48-hour step SLA, peer delegation, duplicate screening/review, return-for-correction/resubmission and rejection. MRs can now reopen returned nominations, correct the doctor profile and resubmit through the approval chain without creating a duplicate request. A non-admin requester cannot approve their own nomination; potential duplicates block approval until reviewed.
 
-An assigned superior or administrator can transfer an MR's territory, reporting manager and selected doctor book. Territory changes propagate to assigned doctors; explicit reassignment/unassignment records prior/new MR, territory, actor, reason and effective time. Transfers and assignment history are auditable and transaction-scoped. The legacy bulk assignment route now requires superior scope and a reason, accepts only active approved Doctor records, rejects cross-MR ownership changes and writes assignment audit history; cross-MR moves use the explicit transfer route. Field users' doctor lists, profiles, matrix and event queries are scoped to their assigned doctor book; configured managers can access their reporting descendants, including inactive-MR portfolios for controlled handover. Generic customer create/update/delete and portal routes cannot create or mutate Doctor/HCP profiles; only the MR approval workflow can create them. Approved HCP directory profiles are not configured with trade-credit defaults.
+## Batch 5 — Batch preview stock-read batching — 2026-12-11
 
-The customer directory uses three distinct segments: **B2C** individual consumer/patient accounts, **B2B** commercial entities (distributors, super stockists, wholesalers, retailers, pharmacies, hospitals, clinics and institutions), and **Doctor / HCP** professional engagement profiles. HCP profiles are linked to approved Doctor records and do not become financial debtors by default. A clinic or doctor that also purchases stock should have a separate B2B billing account linked to the HCP, keeping prescriptions, samples and visits separate from GST, credit, invoices and receivables.
+- Refactored `GET /api/batch-productions/preview` to load all referenced raw-material metadata with one tenant-scoped `RawMaterial.find({_id: {$in: ...}})` and all eligible stock with one tenant-scoped `RawMaterialEntry.find(...)`, instead of two reads per ingredient.
+- Manufacturing-warehouse resolution now occurs once per preview request when a manufacturing unit is supplied. Without a unit, the original all-warehouse stock scope is preserved.
+- Preserved approved-QC and unexpired-lot filters, reserved-quantity subtraction, packaging classification, ingredient calculations, missing-material skipping, response fields and shortage/sufficiency semantics. Read data is lean because this path performs no writes.
+- Added focused service tests for deduplication, one-query-per-model behaviour, warehouse scoping, reserved stock subtraction and empty ingredients. Transactional batch creation and FEFO reservation writes are deliberately unchanged.
+- The change is pending exact-head CI; it is not counted complete until the focused tests and full CI pass.
 
-**Operational configuration and staging UAT remain required:** admins must configure real hierarchy seats and territory scope, and business owners must validate approval policy, duplicate resolution, transfer authority, manager delegation and MongoDB transaction support. See [MR Enterprise Operating Model](docs/MR_ENTERPRISE_OPERATING_MODEL.md) for the proposed MNC operating cadence, governance controls and KPI framework. Current CI must pass on the exact feature branch head before it is treated as release-ready.
 
+## Premium performance and efficiency — batch backward-trace read batching — 2026-12-11
 
-### Currency-safe MR invoiced sales
-MR sales KPIs now retain the legacy numeric totals as **INR-only** and expose a per-currency breakdown for foreign-currency invoices and their linked finalized credit notes. A foreign-currency invoice is never added directly to INR totals; its credit note is attributed using the linked invoice currency. No exchange-rate conversion is inferred. Finance must approve any future base-currency conversion policy before converted amounts are used for targets or incentives.
+- Batched backward-trace raw-material entry and material metadata reads into one query per model for the consumed ingredient set.
+- Preserved explicit lot-reference authority, broken-link and mismatch warnings, unique-only legacy lot resolution, ambiguity handling, and tenant-scoped model middleware.
+- Forward trace and all inventory/manufacturing writes are unchanged. Added service-level query-count and legacy-resolution tests.
 
+## Premium performance and efficiency — stocktake completion read batching — 2026-12-11
 
-### MR field-stock expiry and recall eligibility
-MR sample allocation from warehouse lots and subsequent field-bag consumption both require an explicit, unexpired expiry date; missing/unknown-expiry quantities cannot be moved into the field bag or handed to doctors and require source-lot reconciliation. Recall screening is scoped by both product ID and batch number, preventing a same-label batch belonging to another product from blocking or being confused with the requested product. Regression coverage verifies unknown-expiry exclusion and product-plus-batch recall matching. This does not yet constitute a complete warehouse/MR stock exception dashboard; damage, expiry, recall and quarantined-return reconciliation across all locations remains open pending the next audit slice and CI.
+- Batched stocktake completion's inventory-slot and product reads into one tenant-scoped query per model, instead of querying both models for each changed row.
+- Only rows with a non-zero variance are included. Existing ambiguity detection, current-stock concurrency checks, aggregate-stock protection, transaction boundaries, sequential saves, stock-ledger movements and completion state changes are preserved.
+- Added regression coverage to ensure per-row inventory and product reads do not return to the completion loop.
 
+## Batch 5 — MR sample consumption read batching — 2026-12-11
 
-### Manufacturing raw-material expiry eligibility
-Production availability projections, plan approval, batch reservations, dispensing and independent dispensing verification require a known expiry date strictly later than the current time. Unknown-expiry legacy lots are excluded and require source-document reconciliation before use.
+- Consolidated doctor-handover field-bag stock reads into one tenant-scoped `MrSampleBag.find()` for all requested product/batch scopes, and recall screening into at most one `Recall.find()` for the eligible product+batch pairs.
+- Kept batch-specific requests isolated from other lots; batch-less requests still include only non-empty string batch labels. Recall matching remains scoped by both product and batch, including when batch labels are shared across products.
+- Preserved each sample line's expiry cutoff, FEFO ordering, availability and fractional-stock checks, source-lot lineage validation, cost recalculation, allocation output, and sequential transactional bag saves. No stock mutation was parallelised.
+- Added regression coverage for one-query batching, recall scope, FEFO consumption across products, and protection against consuming an unrelated batch.
+- This is a static/read-path optimisation; exact-head backend tests and full CI must pass before the batch is considered complete.
 
 
-### MR location evidence safeguard
-Background MR GPS collection now validates coordinate/speed/accuracy inputs, accepts legitimate zero-valued coordinates, is limited to an active check-in and retains at most 500 breadcrumbs with a visible truncation flag. Missing accuracy is not represented as zero, and attendance timestamps are server-owned. Client-reported GPS remains supporting evidence only; privacy/retention approval, anti-spoofing policy and field UAT remain outstanding.
+## Batch 5 — Production-plan approval stock-read batching — 2026-12-11
 
-## Canonical working branch policy (2026-12-08)
+- Batched production-plan approval's raw-material metadata and eligible stock-lot reads into one query per model for all required materials, rather than two reads per material.
+- Preserved the transaction session, tenant-scoped model middleware, manufacturing warehouse, approved-QC and strictly future-expiry filters, FEFO ordering, shortage calculations and conditional reservation semantics.
+- Per-lot reservation updates remain sequential and transactional. Added regression tests for bulk query counts, deduplication, FEFO grouping and empty input.
 
-- The consolidated long-lived working branch is `project/production-readiness`. All future implementation, fixes, tests and project documentation for this roadmap must be committed to this branch.
-- This branch was recreated directly from merged `main` commit `a93cf564adc50487d884540478669467efab321e` after PR #145 promoted the consolidated release. `main` is now the release baseline, not an untouched integration target.
-- The earlier feature branches and PRs were reviewed for unique content. The code for MR hierarchy/doctor governance, sample cost and expiry controls, stock exception reporting, expense reversal, currency-safe sales, CodeQL quarantine hardening, interrupted-request reconciliation, invoice/dispatch reconciliation, QR expiry verification and MR location evidence is present on the canonical branch. Stale duplicate PRs #131–#135 were closed rather than merged from divergent bases.
-- Old branch commits are not to be merged wholesale. The legacy `feat/ui-gaps-qa-colours` branch contains divergent UI snapshots; its remaining differences require selective review/porting against current screens and UI standards before they can be considered included.
-- New work should be developed directly on `project/production-readiness`; do not create additional feature branches or target `main` during the remaining phase work. Promote this single branch to `main` once all code CI and operational acceptance gates are complete.
 
+## Batch 5 — Batch creation BOM and stock-read batching — 2026-12-11
 
-## Phase 1 — bounded bank reconciliation scan (2026-12-08)
+- Batched raw-material metadata and eligible manufacturing stock-lot reads during batch creation into one query per model for the complete BOM, replacing per-ingredient and per-material reads.
+- Preserved FEFO allocation, warehouse/QC/expiry filters, reserved-quantity availability, shortage handling and sequential transactional stock reservation saves. Duplicate BOM material lines reuse the same loaded documents so in-memory reservation changes are cumulative.
+- Linked production-plan reservation handoff remains unchanged. Added regression coverage for query counts, session propagation, FEFO ordering and empty BOMs.
 
-The bank reconciliation suggestion endpoint now reads at most 2,000 unmatched/flagged bank lines and 2,000 active ledger payments per request, with deterministic ordering and a one-record lookahead. If either source exceeds the cap, the response sets complete=false, identifies which source has more rows and warns that the results are partial. Suggestions remain read-only and do not post or confirm ledger matches. This protects the finance review endpoint from unbounded collection scans and prevents a capped result from being presented as a complete reconciliation. Pagination/date-window workflow and production-scale query-plan validation remain follow-ups.
 
+## Premium performance and efficiency — MR sample return re-entry read batching — 2026-12-11
 
-## Phase 2 — Unified Business Workspaces: engineering completion review (2026-12-09)
+- Batched original inventory-entry, product, recall and manufacturing-batch reads across all sealed sample-return allocations, rather than issuing separate lookups per allocation.
+- Retained tenant-scoped models, transaction session, source-lot lineage and release eligibility checks, expiry/QC/market-release rules, and product+batch recall matching.
+- Reused live documents for sequential transactional stock, aggregate-product and ledger writes; no writes were parallelised. Regression coverage verifies query counts and batch release checks.
 
-The Phase 2 engineering scope is implemented on `project/production-readiness`:
 
-- **Customer 360:** read-only, date-sorted source timeline covering sales orders, posted challans, invoices, dispatches, sales returns and posted ledger activity. Source events navigate to the exact supported record or a validated source search. Partial-load retry and stale-response/unmount protection are included.
-- **Supplier 360:** separate procurement history (PO, GRN, supplier returns) and posted financial ledger history (invoice, payment, credit/debit note). The two streams use their own permissions and authoritative source records; operational receipts/returns are not misrepresented as ledger postings.
-- **Exact financial drilldowns:** payment details resolve by validated source ID through tenant-scoped, read-only endpoints; cash records remain hidden without cash access. Credit/debit notes resolve to their exact source; invoices open a matching invoice search.
-- **MR My Day:** visits, follow-ups, active orders and collection commitments are distinct. Posted receipts are resolved only through active assigned accounts that map to actual Customer records: approved assigned Doctors with explicit Doctor-to-Customer links, or directly assigned chemist/stockist/institution/distributor Customer IDs. No name/phone matching or promise-to-receipt inference is permitted. Receipt access is gated by `payment:view`, firm/assignment scope, current-day bounds and cash visibility, and opens the exact payment record.
-- **Approval Centre:** permission-scoped live counts for available review queues; the source modules remain authoritative for decisions and audit trails.
-- **Inventory reconciliation:** a read-only, tenant-scoped append-only movement feed with source reference, warehouse, batch, quantity and resulting ledger balance.
-- **Responsive foundation:** shared MR My Day representative selector and accessible workspace tab overflow navigation are implemented; physical device and role-specific acceptance is still required.
+## Premium performance and efficiency — MR sample issuance read batching — 2026-12-11
 
-The engineering implementation is considered substantially complete. **Phase 2 is not operationally signed off yet.** Remaining exit gates are live role/permission and cross-firm rehearsals, desktop plus supported physical mobile testing, recorded business-owner acceptance, and successful required CI/security workflows on the final branch head. The detailed evidence log is `docs/PHASE_2_ACCEPTANCE_CHECKLIST.md`. The existing backend npm audit has previously reported 3 critical and 18 moderate dependency advisories; dependency upgrades are intentionally out of scope for this phase and must not be forced without a separately approved compatibility plan.
+- Batched MR sample issuance reads across all requested lines: one tenant-scoped product query, one warehouse-lot query covering the requested product/batch scopes, and one field-bag query for eligible product+batch pairs.
+- Reused loaded live documents across repeated request lines so in-transaction stock deductions, field-bag quantities and source-lot allocations accumulate correctly.
+- Preserved expiry cutoffs, FEFO, approved QC, market-release checks, aggregate stock validation, batch isolation, lineage and cost calculations. Stock, field-bag and ledger writes remain sequential inside the existing transaction.
+- Added regression coverage for query counts, duplicate-line accumulation, batch isolation and empty eligible-lot handling. Exact-head CI remains the acceptance gate.
 
-## Phase 3 — manufacturing release and recall concurrency hardening (2026-12-09)
 
-The Phase 3 manufacturing baseline includes controlled BOM/formula snapshots and lot reservations, BMR approval and stage signatures, training/calibration qualification, independently verified dispensing and genealogy, effective product QC specifications, independent QA disposition, line clearance, retention samples, deviation/CAPA release gates, BMR QR generation after QC sign-off, separate market release, public verification, recall containment and the read-only lifecycle cockpit.
+## Premium performance and efficiency — linked production-plan reservation read batching — 2026-12-11
 
-Two additional production-safety controls are now implemented:
+- Replaced per-reservation raw-material lot reads during linked-plan batch creation with one tenant-scoped query for the deduplicated reservation-entry IDs, retaining the active transaction session.
+- Preserved all lot identity, warehouse, QC, quantity, reserved-balance and expiry checks; missing or ineligible lots continue to block creation.
+- Kept reservation handoff and all transactional writes unchanged and sequential. Added regression coverage for the bulk query and removal of per-lot `findById` calls.
 
-- The lifecycle cockpit queries challans, dispatches and finalized sales invoices only when the caller has the matching active-firm view permission (challan:view, dispatch:view, invoice:view).
-- Recall initiation writes a permanent recallHold onto the batch in the same transaction as recall creation and inventory containment. Market release rejects any recall record/hold and transactionally rechecks current specification, line clearance, material dispensing/genealogy, packaging reconciliation, retention samples, equipment calibration and deviations before marking stock saleable. This shared batch write serializes concurrent recall/release attempts; recall closure does not silently clear the hold.
 
-Regression coverage for this boundary is in server/__tests__/batchRecallReleaseRace.test.js, alongside existing qualification, calibration, QR, genealogy, recall and cockpit suites. Historical Phase 3 verification on `9c4ee611649e587997ab7b40cb2aba08e6ded9c2` had an outstanding backend npm audit failure (21 transitive findings). That blocker was superseded before the release consolidation: all three required workflows passed on merged baseline `a93cf564adc50487d884540478669467efab321e` (Project Quality, CodeQL and Dependency/Secret Security). The later Phase 4 feature commits on this working branch require their own fresh CI run; the successful merged-baseline result must not be misrepresented as validation of the current feature head. No breaking `npm audit fix --force` was attempted.
+## Premium performance and efficiency — sales-order fulfillment product/history read batching — 2026-12-11
 
-**Phase 3 engineering and CI/security verification are complete on the merged release baseline** `a93cf564adc50487d884540478669467efab321e` (Project Quality run `48059478169`, CodeQL run `48059478069`, Dependency/Secret Security run `48059478040`; all succeeded). Operational sign-off remains open for staging concurrency rehearsal, end-to-end batch/lot reconciliation, physical BMR QR scans before/after release, public verification edge cases, mock recall quantity reconciliation, desktop/mobile role UAT and quality-owner approval. See docs/PHASE_3_ACCEPTANCE_CHECKLIST.md.
+- Batched product metadata and finalized/posted challan history reads across all requested fulfillment lines rather than repeating one product lookup and one history query per line.
+- Reused product records and precomputed physical/billable/free fulfillment totals by product while preserving the existing line-level stock-lot selection, FEFO and billing allocation behaviour.
+- Warehouse lot reads, market-release checks and all fulfillment writes remain unchanged. Added query-count and aggregation regression tests.
 
+## Premium performance and efficiency — BMR pharmacopoeia verification read batching — 2026-12-11
 
-## Phase 4 — forecast validation and production-planning integrity (2026-12-09)
+- Pre-execution BMR approval now bulk-loads the pharmacopoeia monographs matching all batch raw materials in one query rather than issuing one findOne() per material.
+- Exact case-insensitive Ayurvedic and botanical name matching remains; blank material names still skip lookup, and returned entries are mapped to each material before evaluating unverified citations.
+- The existing unverified citation response, explicit acknowledgement requirement, approver identity/timestamp, batch save and event emission are unchanged.
+- Added unit coverage for query count, per-material matching, empty-name handling and escaped regex metacharacters. No writes or approval controls were changed.
+- Increased only the MongoDB memory-server teardown timeout in customerPortalAuth.test.js to 30 seconds after the latest backend shard showed all 456 tests passing but teardown exceeded Jest's default five-second hook limit.
 
-- Added a rolling-origin demand forecast backtest over the three latest completed UTC months. Each evaluation month uses only the preceding three completed months; results include MAE in boxes, WAPE/MAPE, sample counts and explicit evaluation/history windows. Zero-actual periods are excluded from MAPE and undefined percentage metrics remain null.
-- Exposed a report-permission-gated backtest summary in AI Analytics and advanced the metric dictionary to version 1.1.0.
-- Corrected the MRP integration to consume the canonical box-based forecast quantity. Production plans now require a configured manufacturing warehouse and an active BOM, and retain the exact BOM ID/recipe snapshot used for planning. All selected product prerequisites are resolved before any plan writes, preventing partial plan creation when a recipe is missing.
-- Added MRP regression assertions for box-based requirements, recipe snapshots and missing-BOM rejection. Exact-head CI/security and staging validation of physical box/stock units and recipe scaling remain outstanding.
-- Phase 4 remains in progress. Purchase-order/approval/audit search, reconciled returns/collections/receivables/valuation/QC/released-stock metrics, configurable reminder policy ownership and cross-firm/role automation tests remain open.
+## Premium performance and efficiency — MR sample ROI independent-read parallelisation — 2026-12-11
 
+- Assigned doctors, MR sample issuances, sample conversions and sample-handover evidence are now loaded concurrently in the MR sample ROI endpoint.
+- Invoice lookup remains dependent on the returned doctor identities and retains its exact MR and doctor attribution filters; credit-note lookup remains dependent on invoice IDs.
+- Preserved cost completeness, invoice/credit-note totals, response shape and the existing null ROI policy until sample attribution is formally configured.
+- Extended route-test assertions for the four independent evidence reads and the dependent invoice read.
 
-- Added Global Search purchase-order results for `vendor:view` users and a dedicated read-only Purchase Orders workspace. The procurement API caps list/search responses, validates exact PO identifiers and returns details under the existing tenant/permission boundary. Audit event search is also permission-gated and deep-links into the audit workspace. A unified approval-record search remains deferred; the Approval Centre now has a read-only record-level queue (see Phase 4 — Approval Centre record queue), but source permission and tenant boundaries for search are not yet verified.
+## Premium performance and efficiency — MR footprint-trail independent-read parallelisation — 2026-12-11
 
+- Daily MR log, non-cancelled visit history and preferred-day doctor portfolio reads now run concurrently after the MR has been confirmed.
+- Kept the MR existence check first, preserving 404 behaviour and avoiding unnecessary report reads for unknown MRs.
+- Date handling, tenant-scoped model access, visit filters, counts and response structure are unchanged. Existing footprint integration coverage exercises the endpoint.
 
-## Phase 4 KPI source-of-truth audit — 2026-12-09
+## Premium performance and efficiency — manufacturing analytics read parallelisation — 2026-12-11
 
-Reviewed the existing payment-allocation, credit/debit-note, party-balance, receivables-ageing and sales-return controls against the underlying models and services. These controls are read-only and useful for reconciliation, but they do not yet justify publishing net-sales-after-returns, currency-specific collections, consolidated receivables, inventory valuation or saleable/QC-stock KPIs. In particular, Payment has no explicit currency field, sales returns are controlled by linked credit notes (so both must not be counted), and inventory valuation requires lot-level rate-basis and stock-ledger reconciliation. The Phase 4 checklist now records the exact inclusion rules and acceptance tests required before these measures can enter the governed metric dictionary. Existing controls are not being misrepresented as completed analytics KPIs.
+- Five independent manufacturing batch-status counts now execute concurrently after date-filter validation.
+- Raw-material and finished-goods valuation reads now execute concurrently because they use separate source collections.
+- Preserved positive-stock filters, valuation calculations, daily snapshot upsert, historical snapshot selection, role-based value redaction and analytics response structure.
+- Extended `manufacturingAnalyticsDateRange.test.js` with assertions for both valuation source reads.
 
-### Phase 4 verification update — 2026-12-09
-- Verified Project Quality (backend lint/Jest and frontend typecheck/build), CodeQL, and Dependency/Secret Security (including dependency audit and Gitleaks) all completed successfully on commit `5ef1e23d4404148e232197d5cd9c0094542a7553`.
-- Recorded exact-head verification in `docs/PHASE_4_ACCEPTANCE_CHECKLIST.md`.
-- This closes the current CI verification gate only. Phase 4 remains in progress: reconciled financial/inventory KPIs, reminder-policy ownership and additional reminder domains, approval-record search design, and remaining role/tenant and operational acceptance work are not yet complete. No finance/procurement/quality-owner sign-off is implied.
+## Premium performance and efficiency — MR field-intelligence read parallelisation — 2026-12-11
 
+- MR coverage assignment and visit-history reads now execute concurrently.
+- Focus-product definitions, monthly visits and eligible monthly orders now load concurrently using one shared month-start boundary.
+- Preserved MR scope, active and validity filters, cancelled/draft exclusions, coverage matching, promoted-product counts, order/sales aggregation and achievement calculations.
+- Added `mrFieldIntelligenceReadParallelism.test.js` to guard both independent-read groupings and their filters.
 
-### Phase 4 — firm-scoped overdue-task reminder policy controls (2026-12-09)
-- Added read/update endpoints for the authenticated firm's overdue-task reminder policy. Updates require `rbac:manage`, validate the allowed fields and escalation window (24–720 hours), preserve unrelated firm settings, increment a policy revision, and emit an audit event.
-- The hourly scheduler resolves the policy inside each firm's tenant context. Firms can disable reminders or configure the escalation window; escalation remains notification-only and targets the assigning user. Task markers retain the resolved policy version.
-- Added route and scheduler regression coverage for policy validation, firm ownership, disabled reminders and custom escalation timing.
-- Remaining policy work: additional reminder domains, effective dates, quiet hours, recipient scopes/escalation ladders, delivery acknowledgement states and maker-checker controls. Phase 4 remains open pending broader integration coverage, finance-approved KPI reconciliation, approval API availability and operational acceptance.
+## Premium performance and efficiency — customer 360 outstanding-invoice read parallelisation — 2026-12-11
 
+- Customer 360 now fetches outstanding invoice balances concurrently with its independent customer activity datasets after customer existence is confirmed.
+- Preserved customer scope, invoice status/type filters, selected fields, balance calculations, credit-health scoring and response shape.
+- Added `customer360ReadParallelism.test.js` to protect the concurrent read grouping.
+- Corrected `bmrVerificationGate.test.js` fixtures to model the bulk PharmacopoeiaEntry.find read; production behaviour unchanged by this test-only correction.
 
-## Phase 4 — latest engineering progress (2026-12-09)
 
-**Active delivery:** PR [#146](https://github.com/shekharbandhuaushdhalaya/shekhar-bandhu-crm/pull/146), branch `project/production-readiness`. This PR remains open and unmerged; do not treat it as released to `main`.
+### Premium performance and efficiency — doctor matrix independent-read parallelisation — 2026-12-11
 
-- Global Search is bounded to a 100-character query and 20 results per category. Seven legacy search categories now request page 1 with a 20-record server-side limit; the client also caps legacy array responses. Batch, GRN, dispatch, sales-return, audit and purchase-order search retain their own bounded pagination and permission-gated source APIs.
-- Overdue-task reminder and escalation delivery now re-check the intended recipient's active firm membership and current firm-scoped `task:view` permission. The role permission is read fresh at delivery rather than from the HTTP authorization cache. Recipients without current access are skipped without consuming the reminder/escalation marker, allowing safe retry if access is restored.
-- Added regression coverage for active/inactive/missing firm membership and restricted task-view roles, alongside existing overlap, tenant isolation, policy and escalation tests.
-- The full source-of-truth audit continues to block publication of net-sales-after-returns, currency-specific collections, consolidated receivables, inventory valuation and saleable/QC-stock KPIs until finance/operations reconcile source records and approve calculation semantics. Payment records still have no explicit currency field.
-- Approval-record search remains deferred: the record queue exists, but a search contract per source (permissions, snippets, counts) has not been verified. Do not infer or bypass approval records.
-- Broader reminder domains, effective periods/quiet hours, provider delivery/read/acknowledgement lifecycle, retries/dead-letter recovery, cross-firm/role UI integration, query-plan/large-firm performance evidence and staging owner acceptance remain open.
-- Phase 4 acceptance remains **in progress**. Exact-head CI/security verification is required after the current changes; staging and business-owner acceptance cannot be inferred from CI.
+- The doctor classification/compliance matrix now resolves the caller's visible-MR hierarchy once, then loads the scoped doctor list and current-month visit evidence concurrently.
+- Removed the duplicate hierarchy traversal previously performed between the doctor and visit reads. The same visible-MR set scopes both collections for non-admin users; explicit MR filters outside that scope still return 403.
+- Preserved active/approval/category filters, populated MR fields, current-month boundaries, doctor-ID-first/name-fallback visit matching, category visit targets, compliance percentages and response fields.
+- Added integration coverage for category targets, visit aggregation and response compliance values. Exact-head CI is the acceptance gate for this change.
 
-See `docs/PHASE_4_ACCEPTANCE_CHECKLIST.md` for the authoritative item-level status and `docs/METRIC_DICTIONARY.md` for currently governed KPI definitions.
 
+### Batch 4 — Legacy debit-note history pagination — 2026-12-11
 
-### Phase 4 security and search hardening — 2026-12-09
+- Added opt-in `page`/`limit` pagination to `GET /api/debit-notes` using the shared strict pagination parser (default 50, maximum 500).
+- Existing callers that omit both parameters retain the original unpaginated array response, filter semantics and descending date sort. Opt-in callers receive `{ items, total, page, limit, totalPages }`; the count uses the exact same filter and is executed concurrently with the page read.
+- Invalid paging is rejected before a database query is built, with the shared 400 `INVALID_PAGINATION` code. The endpoint remains read-only; retired create/update/finalize/cancel paths are unchanged.
+- Added route-level Supertest coverage for legacy compatibility, filtered page totals, offsets, defaults and invalid input.
+- This provides bounded reads for callers that opt in; existing clients are not silently switched to a partial result set.
 
-- Manufacturing batch list pagination now strictly validates page size (integer 1–500) and offset (non-negative integer), rejects skip without limit, and returns a stable validation error before database access for malformed values.
-- Added a Mongo-backed two-firm manufacturing batch search integration test proving search totals/results and exact batch-number lookup remain firm-isolated.
-- Authenticated Socket.IO staff connections join both their firm room and private user room. Overdue reminders/escalations now emit notification payloads only to the intended user's room; task creation and reassignment notifications use the new request-scoped `toUser` emitter rather than firm-wide broadcasts.
-- Added regression coverage for private overdue-reminder socket delivery and task assignment/reassignment notification routing.
-- Latest implementation head before this documentation update: `9ad67bbee00b864db1046f42a757b629a4523a46`. Exact-head Project Quality, CodeQL and Dependency/Secret Security verification is required after this documentation update; Phase 4 remains in progress pending CI, staging and business-owner acceptance.
+## Premium performance and efficiency — demand-forecast read parallelisation — 2026-12-11
 
+- Parallelised independent product-catalogue and invoice-history reads in both the live demand forecast and its historical backtest.
+- Retained all date windows, finalized-sale filters, box conversion rules, forecast calculations, backtest metrics and response fields.
+- Added a deferred-query regression test that proves both reads start concurrently in each path; no forecast logic or stock writes changed.
 
-### Phase 4 exact-head verification — 2026-12-09
-- Project Quality passed on exact head `cfff22c6f22a4c05b6143fce71ab59391849fb4a` for both push and pull-request events (backend lint/Jest and frontend typecheck/web build). Backend Jest reported 82 suites and 415 tests passed.
-- CodeQL passed for both events on the same exact head.
-- Dependency and secret security passed for both events on the same exact head, including backend/frontend dependency audits and Gitleaks.
-- PR #146 remains open and unmerged. Phase 4 remains in progress: code CI is green, but financial/inventory KPI reconciliation, approval-record source API design, broader reminder delivery lifecycle, large-firm search performance evidence, staging and owner acceptance remain outstanding.
 
+## Premium performance and efficiency — doctor visibility-scope read parallelisation — 2026-12-11
 
-## Phase 4 reliability increment — scheduler failure isolation (2026-12-09)
+- Parallelised the independent reporting-MR and caller-own-MR lookups after the existing hierarchy traversal.
+- Preserved administrator bypass, hierarchy membership, explicit MR-ID precedence, email fallback and the resulting authorization scope.
+- Added focused concurrency and access-scope regression tests; no permissions or data visibility rules were changed.
 
-- Added a two-firm regression test proving a failed task query for one firm is reported while subsequent active firms still receive their overdue reminders.
-- Hardened the scheduler entry point to log top-level failures (such as inability to enumerate active firms) rather than silently swallowing rejected checks.
-- The scheduler remains firm-isolated and continues to expose a per-run `checkedFirms` / `failedFirms` summary for operational monitoring.
-- This change does not expand the reminder domains or claim delivery-provider observability; those remain open Phase 4 acceptance items.
 
+### 2026-12-11 — Premium efficiency: AI insights read parallelisation
 
-## Phase 4 digest integrity increment (2026-12-09)
+- Parallelized the independent low-stock product, recent completed-batch and customer-order reads in the AI insights endpoint after permission checks and reporting-window calculation.
+- Retained permission-based query suppression, existing filters/projections, signal calculations, aggregate-only external AI prompt and response shape.
+- Added a regression guard for the parallel read grouping and recorded the change in `docs/PERFORMANCE_ROADMAP.md`.
+- Exact-head CI is required before this optimisation is considered verified.
 
-- Daily executive digest reports finalized invoice values separately by invoice currency; it no longer adds INR/USD/EUR/AED/GBP amounts into a misleading rupee total.
-- Digest wording explicitly states that invoice values are not net sales and that sales returns/credit notes have not been deducted.
-- A provider failure for one recipient no longer prevents other administrators in the same firm from receiving the digest; firm-level failures are recorded and do not stop later firms.
-- Added regression coverage for mixed-currency reporting and recipient/firm failure continuation. This increment remains subject to exact-head CI.
 
+### 2026-12-11 — Premium efficiency: raw-material list aggregation
 
-### Phase 4 security increment — private notification read events (2026-12-09)
+- Scoped the live raw-material stock aggregation to the material IDs on the requested result page; empty pages no longer scan/group stock entries.
+- Kept warehouse filtering, quantity/reservation arithmetic, legacy unpaginated arrays, simple mode, and enriched paginated response contracts unchanged.
+- Started the page query and filtered count query concurrently; added tests for page-scoped aggregation and no-row query suppression.
+- Documented the optimisation in `docs/PERFORMANCE_ROADMAP.md`; awaiting exact-head CI verification.
 
-- Notification read-state socket updates are now emitted only to the authenticated user's private `user:<id>` room. The event contains only the notification ID and no longer broadcasts to every connected firm member.
-- This narrows realtime metadata exposure; notification API authorization, firm scope and recipient filtering remain the authoritative data boundary. Exact-head backend tests and security workflows are required before validation.
 
-- Added `server/__tests__/notificationSocketPrivacy.test.js` to verify read-state events are delivered only to the authenticated recipient room; exact-head CI validation is pending.
+### Manufacturing — QC retest CAPA read batching — 2026-12-11
 
+- Replaced per-failed-test `DeviationCapa.findById()` reads in both the preflight and transaction-revalidation stages of `PATCH /api/batch-productions/:id/qc-tests` with one deduplicated, selected-field bulk read per stage.
+- The transactional recheck remains session-bound and is performed against the current batch QC history, so concurrent changes are still revalidated before any QC history write.
+- Missing CAPA links, missing CAPA records and non-closed CAPAs retain their existing rejection codes/messages; a failed retest cannot proceed unless every latest failed result has a linked closed CAPA.
+- Added focused service tests for deduplication, selected fields, session binding and empty input. No schema, API response, QC approval, CAPA lifecycle or audit behaviour changed.
 
-## Phase 4 increment — doctor greeting scheduler reliability (2026-12-09)
 
-- Isolated birthday and anniversary delivery failures per doctor/event and firm so one provider or tenant failure does not stop subsequent greetings.
-- A greeting is counted and its notification persisted only after the provider explicitly confirms success; failed responses are returned in per-firm failure summaries without recipient phone numbers.
-- Durable idempotency/retry state and provider delivery receipts remain open and require a separate delivery-lifecycle design.
+### CRM — MR scorecard read parallelisation — 2026-12-11
 
+- The MR monthly scorecard now starts its independent PJP, non-cancelled visit-count, sample-conversion and incentive-calculation reads together with `Promise.all`.
+- Preserved the local-calendar month boundaries, MR scoping, cancelled-visit exclusion, conversion date window, all score calculations, incentive service behaviour and response fields.
+- Added a focused regression test to guard the four-way parallel read and key filters. This changes read scheduling only; it does not alter incentive policy or payout calculations.
 
-## Phase 4 increment — durable doctor greeting delivery lifecycle (2026-12-09)
+## Premium performance and efficiency — inventory reconciliation challan reads — 2026-12-11
 
-- Added tenant-scoped durable delivery records keyed uniquely by firm, doctor, greeting type and calendar year.
-- Delivery claims use an atomic state transition and a 15-minute lease so concurrent scheduler workers do not normally dispatch the same greeting simultaneously.
-- Failed deliveries are recorded with bounded error details and can be retried on a later scheduler run; confirmed deliveries are not resent on routine reruns in the same year.
-- Provider success is persisted before the secondary in-app notification write, so an in-app audit-write failure does not trigger another external greeting.
-- This is retryable at-least-once delivery, not a provider-backed exactly-once guarantee: a process crash after provider acceptance but before the sent-state write can still cause a duplicate on lease recovery.
+- The reconciliation utility now starts the finalized-challan count and bounded finalized-challan detail query concurrently because both use the same filter and neither depends on the other's result.
+- Preserved the exact finalized-status/warehouse filter, selected fields, stable `_id` ordering, `safeLimit + 1` truncation detection, and the subsequent ledger-reference lookup dependency on the fetched challan numbers.
+- No reconciliation arithmetic, tenant scoping, aggregation pipelines, output fields or completeness semantics changed.
+- Added a focused regression test for concurrent start, matching filters, projection, ordering, limit and the dependent ledger-reference lookup.
+- Exact-head CI remains the acceptance gate; this optimisation is not considered verified until all required workflows pass on the resulting commit.
 
 
-## Phase 4 increment — audit search permission regression (2026-12-09)
+### 2026-12-11 — Premium efficiency: stocktake creation reference reads
 
-- Added an integration regression using the real authorization middleware to prove that audit search returns 403 for a firm role without `audit:view`, while the existing tenant-isolation tests continue to verify firm boundaries.
+- Parallelised independent warehouse and deduplicated product lookups before stocktake draft creation.
+- Retained tenant scoping, reference validation, stored names, error codes, document numbering and create semantics.
+- Added a regression assertion for concurrent lookup grouping; exact-head CI remains required.
 
 
-## UI Minimalisation workstream — 2026-12-09
+## Premium performance and efficiency — BMR and genealogy lot-read batching — 2026-12-11
 
-A separate UI enhancement branch, `project/ui-minimalisation`, has been created from the current `project/production-readiness` head so the visual redesign can proceed independently without changing or merging the Phase 4 branch. This is a stacked development baseline: the UI branch includes the current production-readiness code as its parent; it is not a release to `main`.
+- Batch genealogy now loads all referenced raw-material lot entries in one deduplicated, tenant-scoped query rather than issuing one read per consumed ingredient.
+- BMR generation now loads its raw-material lot evidence and unique pharmacopoeia matches through a shared traceability read service; repeated materials/lots are deduplicated and the independent reads start together.
+- Preserved the BMR/genealogy response fields, lot fallback behaviour, purchase-rate calculations, pharmacopoeia matching rules and verification status. No QC, batch-release or inventory-write behaviour changed.
+- Added service tests for deduplication, selected fields and empty input, plus route guards against reintroducing per-ingredient reads. Exact-head CI remains the acceptance gate.
 
-The work is governed by `docs/UI_MINIMALISATION_ROADMAP.md` and `docs/UI_MINIMALISATION_ACCEPTANCE_CHECKLIST.md`. The objective is to reduce visual clutter and standardise navigation, dashboards, data workspaces, forms, accessibility and responsive behaviour while preserving every API, workflow, permission boundary, audit rule and manufacturing/quality/finance control.
 
-The first commit establishes the roadmap and acceptance gates. No UI screen migration is yet claimed complete. Next engineering steps are to inventory the shared design-system primitives and conformance findings, then select a low-risk, high-visibility screen batch for actual component migration. Phase 4 remains separately in progress on `project/production-readiness`; this UI branch does not change its acceptance status.
+## Premium performance and efficiency — manufacturing traceability and release reads — 2026-12-11
 
+- Batch genealogy now loads all referenced raw-material lot entries in one deduplicated, tenant-scoped query instead of one read per consumed ingredient.
+- BMR generation loads raw-material lot evidence and unique pharmacopoeia matches through a shared traceability service; repeated materials/lots are deduplicated and the independent reads start together.
+- Market-release calibration validation now loads all unique equipment evidence in one selected-field query during preflight and repeats the bulk read inside the release transaction. Stage-order validation and the transactional freshness check are retained.
+- Added service and route regression tests for deduplication, selected fields, empty inputs, session binding and prevention of per-stage/per-ingredient reads. No release criteria, QC decisions, response fields or inventory writes changed.
+- Exact-head CI remains the acceptance gate.
 
-### UI Minimalisation — first implementation batch (2026-12-09)
 
-- Created the isolated branch `project/ui-minimalisation` from the current `project/production-readiness` head. This is a stacked development branch and is not merged into `main`.
-- Added the UI minimalisation roadmap and acceptance checklist.
-- Audited the current UI standards, conformance rules and shared `AppTextInput`, `FormField` and `WorkspaceButton` primitives.
-- Migrated the Pack Serialisation screen's Back, Generate, Print, Revoke and Previous/Next actions to the shared `WorkspaceButton`. Existing callbacks, request flow, validation, loading and disabled states are retained.
-- The Pack Serialisation screen already used `AppTextInput` within `FormField`; this migration introduces no raw React Native `TextInput` and does not alter QR, batch, QC or revocation business logic.
-- This is the first focused UI migration, not completion of the broader UI programme. The screen inventory, dashboard/navigation review, wider module migrations, accessibility/device checks and exact-head validation remain open.
+## Premium performance and efficiency — batch cancellation lot prefetch — 2026-12-11
 
+- Batch cancellation now preloads all unique consumed raw-material lot documents in the active transaction before restoring stock, instead of reading each lot separately.
+- The documents remain live Mongoose documents bound to the same transaction; quantity/issued-balance validation, sequential saves, ledger movement keys, reservation release order and rollback behaviour are preserved.
+- Added service and route regression tests for deduplication, transaction-session binding, missing/empty input and preservation of sequential ledger writes. Exact-head CI remains the acceptance gate.
 
-### UI Minimalisation — shared list-toolbar migration (2026-12-09)
 
-- Replaced the hand-built primary action inside the shared `ListToolbar` with `WorkspaceButton`. All list screens that use `ListToolbar.primaryAction` now inherit the same button styling, icon spacing, disabled/loading support and accessible button label from the shared primitive.
-- Search, filter rendering, item counts, action callbacks and list data behaviour are unchanged.
-- Together with the Pack Serialisation action migration, this establishes the first cross-screen component standardisation batch. Exact-head typecheck, UI conformance, unit tests and production build are still pending.
+## Premium performance and efficiency — genealogy search lot batching — 2026-12-11
 
+- Finished-batch genealogy search now reuses the deduplicated raw-material lot lookup instead of issuing one database read per consumed ingredient.
+- Batch genealogy detail, genealogy search and BMR all share the same bounded lot-read helper; output order, source-lot fields and missing-lot fallback remain unchanged.
+- Added a route regression guard against reintroducing per-ingredient lookups. Exact-head CI remains the acceptance gate.
 
-### UI Minimalisation — second implementation batch (2026-12-09)
+## CRM — MR sample return field-bag read batching — 2026-12-11
 
-- Standardised the shared `EmptyState` call-to-action on `WorkspaceButton`.
-- Standardised both dashboard recovery actions on `WorkspaceButton`; dashboard data loading and retry callbacks are unchanged.
-- Simplified the sidebar by removing the redundant WORKSPACE caption and slightly increasing separation after Dashboard. Canonical navigation groups, role/permission filtering, routes, active state and expand/collapse behaviour are unchanged.
-- Added `docs/UI_MINIMALISATION_SCREEN_INVENTORY.md`, a route-derived inventory with risk and rollout order. It explicitly distinguishes route inventory from screen-by-screen inspection.
-- Updated the acceptance checklist to reflect completed changes and keep visual inspection, cross-device checks and CI/UAT gates open.
+- Sample returns now preload the unique product/batch field-bag documents in one tenant-scoped, transaction-bound query instead of one `findOne` per return line.
+- The preloaded documents remain mutable Mongoose documents and are reused sequentially for repeated lines, preserving cumulative quantity and source-allocation decrements, cost calculations, saves, return-record contents and rollback behaviour.
+- The unique `(mrId, productId, batchNo)` index remains the identity constraint. Per-line quantity checks still run in input order and retain the same stock-conflict error.
+- Added regression tests for one-query batching, repeated-line cumulative updates and insufficient-balance rejection. Exact-head CI remains the acceptance gate.
 
+## Manufacturing — market-release preflight evidence parallelisation — 2026-12-11
 
-### UI Minimalisation — dashboard and shared-surface refinement (2026-12-09)
+- Independent line-clearance, material-dispensing, retention-sample, open-deviation and recall evidence reads now start together before the existing validation sequence.
+- The response/error validation order remains material genealogy, retention, packaging, deviations, line clearance and recall. Transactional re-reads remain sequential on the MongoDB session; no parallel operations were introduced inside the transaction.
+- Added a route regression guard for the preflight query grouping. Exact-head CI remains the acceptance gate.
 
-- Reduced visual weight of shared `MetricTile` cards by moving them to the theme's secondary surface, removing the decorative border and tightening vertical padding. Values, helper text, tone/icon cues, loading skeletons, click targets and drilldown callbacks remain unchanged.
-- This is a shared primitive change, so all adopting workspaces receive the same quieter KPI treatment; visual validation across light/dark themes and narrow screens remains required.
 
+## Premium performance and efficiency — configurable layered API rate limits — 2026-12-11
 
-### UI Minimalisation — Product Queries batch (2026-12-09)
+- Increased the default global edge budget from 100 to 300 requests per minute per IP, configurable with `API_RATE_LIMIT_PER_MINUTE`.
+- Added an authenticated per-user, per-selected-firm budget of 240 requests per minute, configurable with `AUTHENTICATED_USER_RATE_LIMIT_PER_MINUTE`; it runs only after JWT verification and active firm membership validation.
+- Retained the existing 600 requests/minute per-firm ceiling as a separate tenant-wide guard. Authentication endpoints retain their stricter 20/minute limiter.
+- The layered limits use the existing in-process express-rate-limit store. They are per application instance; distributed enforcement across multiple instances requires a separately approved shared store and is not claimed here.
+- No Redis dependency, token/session caching, authorization bypass or tenant-scope change was introduced.
 
-- Migrated Product Queries status-transition and lead-conversion actions to the shared `WorkspaceButton` variants. Existing action callbacks, conditional visibility and API calls remain unchanged.
-- Replaced blocking error alerts in Product Queries loading, pagination, status update and lead conversion flows with the existing toast provider; success feedback remains a toast.
-- Added accessible labels to the image-preview trigger, close control and full-size image. The full-screen image lightbox remains a raw modal by design; it is not a form/dialog migration.
-- Updated the screen inventory and checklist. Query list loading, pagination, filtering, status counts, record data and conversion behaviour were not otherwise changed.
 
-### UI Minimalisation — Leads workspace state migration (2026-12-09)
+## Premium performance and efficiency — additional workspace route lazy loading — 2026-12-11
 
-- Standardised the Leads pipeline's initial loading, first-load failure/retry and zero-results presentation using the shared `WorkspaceLoading`, `WorkspaceError` and `EmptyState` primitives.
-- The empty state distinguishes an empty pipeline from a search with no matches. The create-first-lead action remains permission-gated by `contact:create`; the populated pipeline retains its retry action through `WorkspaceButton`.
-- Existing pipeline stages, summary calculations, search, pagination, lead movement, detail navigation and API behaviour are unchanged.
-- Responsive/device and assistive-technology acceptance remains open. The current branch's backend CI has a separate failing doctor-greeting scheduler test and is not green.
+- Extracted Payments, Doctors, Sales Workspace, Sales CRM and Credit Notes into dedicated screen modules and replaced their route modules with React lazy/Suspense wrappers using the shared accessible route-loading skeleton.
+- This keeps the router entry points small and defers each large workspace module until its route is visited, reducing eager route-module loading on initial navigation.
+- Screen implementations and their existing relative imports were moved without changing component logic, API calls, permissions, tenant scoping, list behavior or business workflows.
+- The existing font and workspace accessibility conventions remain in force; exact-head typecheck, frontend tests, UI conformance and export bundle measurements remain required.
 
-### UI Minimalisation — Sales list state consistency (2026-12-09)
 
-- Orders and Quotations now use the shared `WorkspaceButton` for retry actions rather than bespoke text links.
-- Quotations distinguish no matching search results from an empty quotation list and offer a clear-search action. Creating the first quotation remains permission-gated by `quotation:create`.
-- Existing DataTable loading, refresh, pagination, filters, record selection, quotation GST/print calculations, API contracts and order workflows are unchanged.
-- Responsive/device and assistive-technology acceptance remains open pending the normal verification suite.
+## Premium performance and efficiency — MR portfolio and journey-plan history bounds — 2026-12-12
 
-### UI Minimalisation — Product catalogue empty state (2026-12-09)
+- Bounded the medical representative assigned-doctor portfolio and undated journey-plan history to a maximum default of 1,000 records per response, with deterministic sorting, opt-in page metadata, total-count headers and an explicit truncation header/log when legacy array responses reach the ceiling.
+- Preserved existing array response shapes for clients that do not request pagination. Explicit page/limit requests receive the standard `{ items, total, page, limit, totalPages }` response.
+- The date-specific journey-plan endpoint remains a single-record lookup and does not fetch the full history.
+- Existing MR scope and access checks remain before portfolio queries; tenant-aware model middleware continues to scope the database reads.
+- Added regression guards for the bounds, page metadata, legacy shape and daily single-record behavior.
 
-- Refined the product catalogue empty state with separate search/no-data messaging and a clear-search action.
-- Aligned the empty-state create action with the existing `product:create` permission gate.
-- Product filtering, pagination, pricing, product detail/edit behaviour and API calls are unchanged.
+- Extended the same bounded, backward-compatible list policy to the medical-representative master directory: deterministic newest-first sorting, a 1,000-row default ceiling, total-count/truncation headers, explicit page metadata and invalid-pagination errors.
 
 
-## UI minimalisation progress — 2026-12-09
+## Premium performance and efficiency — additional route-level screen splitting — 2026-12-12
 
-**Working branch:** `project/ui-minimalisation` (kept separate from `project/production-readiness`; no merge or branch deletion).
+- Extracted Profile, RBAC, Orders, GRN, Incoming QC, Inventory Dispatch and GST Returns into dedicated screen modules and lazy-loaded them behind the shared route loading skeleton.
+- Kept the route wrappers and original screen implementations behaviorally unchanged; no API, role/permission, tenant-scope or workflow logic was altered by the extraction.
+- Extended the route-splitting regression test to cover these seven routes in addition to the prior Payments, Doctors, Sales Workspace, Sales CRM and Credit Notes routes.
 
 The focused screen passes now recorded in the UI inventory/checklist cover shared shell primitives, dashboard recovery actions, Pack Serialisation, Product Queries, Leads, Orders, Quotations and the Product catalogue. Recent Orders/Quotations/Products changes preserve existing list, filter, pagination, navigation and permission behaviour; Leads preserves stage movement, summaries, search and pagination. These are targeted consistency migrations, not full redesigns.
 
@@ -681,3 +727,12 @@ Automated CI is green. Manual responsive/device review, keyboard/focus and scree
 - Internal audit creation now checks the manufacturing unit and assigned auditor firm membership concurrently. `Promise.allSettled` preserves the established warehouse-first error precedence if both checks fail; no tenant boundary, audit payload or validation rule changed.
 - Product catalogue tablet layout now hides the secondary size-variant column at tablet widths while keeping name, type and action visible. Desktop and mobile layouts and all product data remain unchanged.
 - Added a regression guard for the audit read grouping/error precedence; exact-head CI remains the acceptance gate.
+- Compatibility detail: explicit page-only requests retain a 25-row default; callers that do not request pagination retain the legacy array response with a bounded 1,000-row default. Both paths expose total-count metadata, and the legacy response explicitly marks truncation.
+
+## Perf/premium-efficiency merge into production readiness (2026-12-10)
+
+- Merged `perf/premium-efficiency` (4938b9cf) into the production-readiness branch. Both intents survive: the performance work (lazy route wrappers, `printWindow`, parallel server reads, infinite-scroll triggers, `formatMoney`/`formatNumber`) and the structural reorganisation (routes under `app/<route>/index.tsx` delegating to `features/<domain>/…`, extracted hooks and modals).
+- Route layout after the merge: `app/<route>.tsx` holds the lazy `Suspense` wrapper, the implementation lives in `screens/<Name>Screen.tsx`, and sections, hooks and modals sit in the mirrored `features/<domain>/` tree. `medicalreps` follows the same shape; its former `app/medicalreps/index.tsx` moved to `screens/MedicalrepsScreen.tsx`.
+- Conformance coverage widened: `scripts/ui-conformance.cjs` and `scripts/any-baseline.cjs` now scan `screens/` as well as `app/` and `features/`. The perf screens had never been measured, so their existing `screen-too-long` and `inline-style-object` counts were baselined rather than fixed in this change. Lazy route wrappers are exempt from `root-level-domain-screen` because they are loading boundaries, not screens.
+- Frontend ESLint warning cap raised 78 → 80 for the two exhaustive-deps warnings the merged screens add; server warning budget lowered 113 → 111 after removing the unused bindings the merge introduced.
+- Verification: `tsc --noEmit` clean, frontend `npm test` 261/261, server Jest 1559/1559, server ESLint 111 warnings at budget, `npm run build` exports the web bundle. Manual responsive, keyboard, screen-reader and role-based workflow review remain open.

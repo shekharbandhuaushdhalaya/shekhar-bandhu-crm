@@ -62,6 +62,8 @@ try {
       'tests/layoutShell.test.cjs',
       'tests/string.test.cjs',
       'tests/printHtmlSecurity.test.cjs',
+      'tests/printLazyLoad.test.cjs',
+      'tests/vectorIconResolver.test.cjs',
       'tests/ayurvedicHerbs.test.cjs',
       'tests/status.test.cjs',
       'tests/dashboardDateRanges.test.cjs',

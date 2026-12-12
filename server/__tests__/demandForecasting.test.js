@@ -15,6 +15,33 @@ function queryResult(rows) {
 describe('demand forecasting', () => {
   beforeEach(() => jest.clearAllMocks());
 
+  test('starts product and invoice reads concurrently for forecast and backtest', async () => {
+    const now = new Date('2026-12-09T12:00:00.000Z');
+    let resolveProducts;
+    Product.find.mockReturnValue({
+      select: jest.fn().mockReturnThis(),
+      lean: jest.fn(() => new Promise(resolve => { resolveProducts = resolve; }))
+    });
+    Invoice.find.mockReturnValue(queryResult([]));
+
+    const forecastPromise = computeDemandForecast({ now });
+    expect(Invoice.find).toHaveBeenCalledTimes(1);
+    resolveProducts([]);
+    await forecastPromise;
+
+    jest.clearAllMocks();
+    Product.find.mockReturnValue({
+      select: jest.fn().mockReturnThis(),
+      lean: jest.fn(() => new Promise(resolve => { resolveProducts = resolve; }))
+    });
+    Invoice.find.mockReturnValue(queryResult([]));
+
+    const backtestPromise = computeDemandForecastBacktest({ now });
+    expect(Invoice.find).toHaveBeenCalledTimes(1);
+    resolveProducts([]);
+    await backtestPromise;
+  });
+
   test('uses finalized non-cancelled sales and forecasts in boxes without an arbitrary growth uplift', async () => {
     const now = new Date('2026-12-09T12:00:00.000Z');
     Product.find.mockReturnValue(queryResult([

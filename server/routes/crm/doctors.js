@@ -81,15 +81,25 @@ async function getVisibleMrIds(req) {
     }
   }
   const mrIds = new Set();
-  if (managerIds.size) {
-    const reports = await MedicalRepresentative.find({ reportingTo: { $in: Array.from(managerIds) } }).select('_id').lean();
-    reports.forEach(mr => mrIds.add(String(mr._id)));
-  }
-  if (req.user?.mrId && /^[a-fA-F0-9]{24}$/.test(String(req.user.mrId))) mrIds.add(String(req.user.mrId));
-  else if (req.user?.email) {
-    const ownMr = await MedicalRepresentative.findOne({ email: String(req.user.email).trim().toLowerCase(), isActive: true }).select('_id').lean();
-    if (ownMr) mrIds.add(String(ownMr._id));
-  }
+  const hasExplicitMrId = req.user?.mrId && /^[a-fA-F0-9]{24}$/.test(String(req.user.mrId));
+
+  // The reporting-line lookup and the caller's own-MR lookup are independent
+  // once the hierarchy has been resolved. Start both together to reduce the
+  // access-scope cost on doctor list, event and detail requests.
+  const reportsPromise = managerIds.size
+    ? MedicalRepresentative.find({ reportingTo: { $in: Array.from(managerIds) } }).select('_id').lean()
+    : Promise.resolve([]);
+  const ownMrPromise = !hasExplicitMrId && req.user?.email
+    ? MedicalRepresentative.findOne({
+      email: String(req.user.email).trim().toLowerCase(),
+      isActive: true
+    }).select('_id').lean()
+    : Promise.resolve(null);
+
+  const [reports, ownMr] = await Promise.all([reportsPromise, ownMrPromise]);
+  reports.forEach(mr => mrIds.add(String(mr._id)));
+  if (hasExplicitMrId) mrIds.add(String(req.user.mrId));
+  else if (ownMr) mrIds.add(String(ownMr._id));
   return Array.from(mrIds);
 }
 
@@ -152,20 +162,28 @@ router.get('/matrix', authorize('mr:view'), async (req, res) => {
     if (mrId !== undefined && (typeof mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(mrId))) return res.status(400).json({ error: 'Invalid medical representative identifier' });
     const filter = { category: { $in: ['A', 'B', 'C'] }, approvalStatus: { $nin: ['pending', 'returned_for_correction', 'rejected'] }, isActive: { $ne: false } };
     if (mrId) filter.assignedMrId = { $eq: new mongoose.Types.ObjectId(mrId) };
-    if (!await applyDoctorScope(req, filter)) return res.status(403).json({ error: 'Access denied' });
 
-    const doctors = await Doctor.find(filter)
-      .populate('assignedMrId', 'name code')
-      .lean();
+    // Resolve the hierarchy scope once, then reuse it for both independent reads.
+    // This avoids a second hierarchy traversal and keeps doctor and visit visibility aligned.
+    const visibleMrIds = await getVisibleMrIds(req);
+    if (visibleMrIds !== null) {
+      if (filter.assignedMrId && filter.assignedMrId.$eq &&
+        !visibleMrIds.includes(String(filter.assignedMrId.$eq))) {
+        return res.status(403).json({ error: 'Access denied' });
+      }
+      filter.assignedMrId = { $in: visibleMrIds.map(id => new mongoose.Types.ObjectId(id)) };
+    }
 
     const now = new Date();
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
     const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
-
-    const visibleMrIds = await getVisibleMrIds(req);
     const visitFilter = { date: { $gte: startOfMonth, $lte: endOfMonth } };
     if (visibleMrIds !== null) visitFilter.mrId = { $in: visibleMrIds.map(id => new mongoose.Types.ObjectId(id)) };
-    const visitsThisMonth = await MrVisit.find(visitFilter).lean();
+
+    const [doctors, visitsThisMonth] = await Promise.all([
+      Doctor.find(filter).populate('assignedMrId', 'name code').lean(),
+      MrVisit.find(visitFilter).lean()
+    ]);
 
     const visitCountsById = {};
     const visitCountsByName = {};
@@ -464,3 +482,5 @@ router.delete('/:id', authorize('mr:delete'), idempotency, async (req, res) => {
 });
 
 module.exports = router;
+
+module.exports.getVisibleMrIds = getVisibleMrIds;

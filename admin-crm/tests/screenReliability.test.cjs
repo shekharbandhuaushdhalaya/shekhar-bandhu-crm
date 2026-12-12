@@ -5,6 +5,24 @@ const path = require('node:path');
 
 const read = (relativePath) => fs.readFileSync(path.join(__dirname, '..', relativePath), 'utf8');
 
+// Screens keep the route in app/ and their sections, hooks and modals in the mirrored
+// features/ tree, so a screen's source is the route file plus every file under that tree.
+const readScreen = (relativePath, extraDirs = []) => {
+  const sections = [read(relativePath)];
+  const base = path.join(__dirname, '..', relativePath.replace(/\.tsx?$/, ''));
+  const mirrored = base.replace(`${path.sep}app${path.sep}`, `${path.sep}features${path.sep}`);
+  const walk = current => fs.readdirSync(current, { withFileTypes: true }).forEach(entry => {
+    const entryPath = path.join(current, entry.name);
+    if (entry.isDirectory()) walk(entryPath);
+    else if (/\.tsx?$/.test(entry.name)) sections.push(fs.readFileSync(entryPath, 'utf8'));
+  });
+  const extra = extraDirs.map(d => path.join(__dirname, '..', d));
+  for (const dir of new Set([base, mirrored, path.dirname(base), path.dirname(mirrored), ...extra])) {
+    if (dir !== base && fs.existsSync(dir)) walk(dir);
+  }
+  return sections.join('\n');
+};
+
 test('dashboard overview widgets are extracted and remain in the dashboard component layer', () => {
   const route = read('app/index.tsx');
   const widgets = read('components/dashboard/DashboardOverviewWidgets.tsx');
@@ -21,7 +39,7 @@ test('dashboard overview widgets are extracted and remain in the dashboard compo
 });
 
 test('compliance requests ignore stale responses and provide an actual retry action', () => {
-  const source = read('app/compliance/index.tsx');
+  const source = read('screens/ComplianceScreen.tsx');
   assert.match(source, /const loadRequestRef = useRef\(0\)/);
   assert.match(source, /requestId !== loadRequestRef\.current/);
   assert.match(source, /mountedRef\.current = false/);
@@ -31,7 +49,7 @@ test('compliance requests ignore stale responses and provide an actual retry act
 });
 
 test('medical representative data loads are sequenced and invalidated on unmount', () => {
-  const source = read('app/medicalreps/index.tsx');
+  const source = readScreen('app/medicalreps/index.tsx');
   assert.match(source, /mountedRef\.current = false/);
   assert.match(source, /mrRequestRef\.current \+= 1/);
   assert.match(source, /activityRequestRef\.current \+= 1/);
@@ -42,7 +60,7 @@ test('medical representative data loads are sequenced and invalidated on unmount
 });
 
 test('MR removal confirmation accurately describes history-preserving deactivation', () => {
-  const source = read('app/medicalreps/index.tsx');
+  const source = readScreen('app/medicalreps/index.tsx');
   assert.match(source, /Deactivate Medical Representative/);
   assert.match(source, /revokes the representative’s access and ends active assignments/);
   assert.match(source, /MR deactivated; operational history retained/);
@@ -50,7 +68,7 @@ test('MR removal confirmation accurately describes history-preserving deactivati
 });
 
 test('MR dashboard distinguishes order enquiries from invoiced sales and does not invent ROI', () => {
-  const source = read('app/medicalreps/index.tsx');
+  const source = readScreen('app/medicalreps/index.tsx');
   assert.match(source, /Order enquiries/);
   assert.match(source, /Net invoiced sales/);
   assert.match(source, /ROI unavailable — cost policy incomplete/);
@@ -59,7 +77,7 @@ test('MR dashboard distinguishes order enquiries from invoiced sales and does no
 });
 
 test('campaign list and social-account requests are invalidated when their effects clean up', () => {
-  const source = read('app/campaigns/index.tsx');
+  const source = readScreen('screens/CampaignsScreen.tsx', ['features/campaigns']);
   assert.match(source, /socialAccountsRequestRef\.current \+= 1/);
   assert.match(source, /requestId === socialAccountsRequestRef\.current/);
   assert.match(source, /return \(\) => \{ requestSequence\.current \+= 1; \}/);
@@ -75,8 +93,8 @@ test('desktop sidebar keeps one row per workspace and filters by permission', ()
 });
 
 test('GRN and incoming-QC pending list/detail requests are invalidated on unmount', () => {
-  const grn = read('app/grn/index.tsx');
-  const qc = read('app/incoming-qc/index.tsx');
+  const grn = read('screens/GrnScreen.tsx');
+  const qc = read('screens/IncomingQcScreen.tsx');
   assert.match(grn, /loadRequestSequence\.current \+= 1/);
   assert.match(grn, /detailRequestSequence\.current \+= 1/);
   assert.match(qc, /loadRequestRef\.current \+= 1/);
