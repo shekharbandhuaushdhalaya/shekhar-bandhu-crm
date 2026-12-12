@@ -514,5 +514,15 @@ export const createStyles = (colors: typeof LightColors) =>
     mutedEyebrow: { ...Typography.eyebrow, color: colors.text.muted },
     amountCell: { alignItems: 'flex-end', justifyContent: 'center' },
     shortageChip: { backgroundColor: colors.danger + '15', paddingHorizontal: Spacing.tight, paddingVertical: Spacing.xxs, borderRadius: Radius.xs, marginTop: Spacing.xs },
-    dangerEyebrowStrong: { ...Typography.eyebrow, color: colors.danger, fontWeight: '600' }
+    dangerEyebrowStrong: { ...Typography.eyebrow, color: colors.danger, fontWeight: '600' },
+  tableHint: { ...Typography.eyebrow, color: colors.text.secondary, marginTop: -4, marginBottom: Spacing.sm },
+  tableHeaderRow: { flexDirection: 'row', paddingHorizontal: Spacing.xs, marginBottom: Spacing.xs, gap: Spacing.sm },
+  colHeaderWide: { ...Typography.eyebrow, flex: 2, fontWeight: '600', color: colors.text.muted },
+  colHeaderNarrow: { ...Typography.eyebrow, flex: 1, fontWeight: '600', color: colors.text.muted },
+  rowNumber: { width: 32 },
+  warningNote: { backgroundColor: colors.warning + '18', borderWidth: 1, borderColor: colors.warning + '40', borderRadius: Radius.sm, padding: Spacing.snug, marginBottom: Spacing.snug, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
+  warningText: { ...Typography.caption, color: colors.warning, flex: 1 },
+  colHeaderMedium: { ...Typography.eyebrow, flex: 1.5, fontWeight: '600', color: colors.text.muted },
+  toolbar: { flexDirection: 'row', alignItems: 'center', gap: Spacing.snug, marginBottom: Spacing.compact, flexWrap: 'wrap' },
+  defaultRecipeRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.snug, marginBottom: Spacing.md, flexWrap: 'wrap' }
 });

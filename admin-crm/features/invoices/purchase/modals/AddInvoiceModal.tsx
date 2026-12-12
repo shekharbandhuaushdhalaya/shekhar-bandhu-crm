@@ -583,7 +583,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
           External Transport Details
         </Text>
         <View style={styles.fieldRow}>
-          <View style={styles.fillWide}>
+          <View style={styles.cellWide}>
             <Text style={styles.formLabel}>Transporter Name</Text>
             <View style={styles.formInput}>
               <TextInput style={styles.formInputText} placeholder="Transport Name" value={transport} onChangeText={setTransport} />

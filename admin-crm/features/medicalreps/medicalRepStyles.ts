@@ -533,7 +533,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     color: colors.onPrimary,
   },
   fill: { flex: 1 },
-  fillNarrow: { flex: 1, minWidth: 180 },
+  notesColumn: { flex: 1, minWidth: 180 },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.tight },
   visitList: { gap: Spacing.snug },
   doctorName: { ...Typography.body, fontWeight: '600', color: colors.text.primary },

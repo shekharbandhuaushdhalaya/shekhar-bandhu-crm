@@ -139,6 +139,13 @@ def main():
     pieces.append(component[last:])
     updated = "".join(pieces)
 
+    if names_path and not any(key in names for key in seen):
+        print(
+            "warning: none of the names in %s matched an inline style - keys must be "
+            "the literal body, e.g. \"{ flex: 1 }\", whitespace-insensitive" % names_path,
+            file=sys.stderr,
+        )
+
     base = updated if component_path == module_path else module
     closing = base.rfind("});")
     block = ",\n".join(f"  {name}: {body}" for name, body in entries)

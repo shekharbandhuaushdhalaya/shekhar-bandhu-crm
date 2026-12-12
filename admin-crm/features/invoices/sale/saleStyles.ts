@@ -135,7 +135,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   overrideTermsRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginBottom: Spacing.md, marginTop: Spacing.xs },
   overrideTermsLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
   overrideTermsFields: { flexDirection: 'row', gap: Spacing.compact, marginTop: -8, marginBottom: Spacing.compact },
-  fillHeight100Center: { flex: 1, height: '100%', justifyContent: 'center' },
+  dropdownTrigger: { flex: 1, height: '100%', justifyContent: 'center' },
   dropdownScrollShort: { maxHeight: 150 },
   clearIcon: { paddingLeft: Spacing.tight },
   dropdownScrollTall: { maxHeight: 180 },

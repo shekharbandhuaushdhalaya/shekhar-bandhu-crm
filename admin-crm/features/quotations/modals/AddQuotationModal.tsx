@@ -404,8 +404,8 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
             </View>
           </View>
 
-          <View style={styles.rowGapSnug}>
-            <View style={styles.fill}>
+          <View style={styles.headerRow}>
+            <View style={styles.flexFill}>
               <Text style={styles.formLabel}>Status</Text>
               <View style={styles.formInput}>
                 <Ionicons name="information-circle" size={18} color={colors.text.muted} />
@@ -417,7 +417,7 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
               </View>
             </View>
 
-            <View style={styles.fill}>
+            <View style={styles.flexFill}>
               <Text style={styles.formLabel}>Freight (₹)</Text>
               <View style={styles.formInput}>
                 <Ionicons name="cube" size={18} color={colors.text.muted} />
@@ -450,7 +450,7 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
 
               {showWarehouseDropdown && (
                 <View style={styles.customSelectPanel}>
-                  <ScrollView nestedScrollEnabled style={styles.maxHeight150} keyboardShouldPersistTaps="handled">
+                  <ScrollView nestedScrollEnabled style={styles.dropdownScrollShort} keyboardShouldPersistTaps="handled">
                     {warehouses.map(w => (
                       <TouchableOpacity
                         key={w._id}
@@ -489,7 +489,7 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
                 />
                 {customerName ? (
                   <TouchableOpacity onPress={() => { setPartyName(''); setShowCustomerDropdown(true); }}>
-                    <Ionicons name="close-circle" size={18} color={colors.text.muted} style={styles.paddingLeftTight} />
+                    <Ionicons name="close-circle" size={18} color={colors.text.muted} style={styles.clearIcon} />
                   </TouchableOpacity>
                 ) : null}
               </View>
@@ -497,7 +497,7 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
 
             {showCustomerDropdown && (
               <View style={styles.customSelectPanel}>
-                <ScrollView nestedScrollEnabled style={styles.maxHeight180} keyboardShouldPersistTaps="handled">
+                <ScrollView nestedScrollEnabled style={styles.dropdownScrollTall} keyboardShouldPersistTaps="handled">
                   {filteredCustomers.map(c => {
                     const cName = c.company || c.name;
                     return (
@@ -515,8 +515,8 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
                     );
                   })}
                   {filteredCustomers.length === 0 && (
-                    <View style={styles.paddingCompact}>
-                      <Text style={styles.bodySmColorMutedTextAlignCenter}>
+                    <View style={styles.emptyOptionBox}>
+                      <Text style={styles.emptyOptionText}>
                         No customers found (typing custom name)
                       </Text>
                     </View>
@@ -566,7 +566,7 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
             </View>
           </View>
 
-          <View style={styles.rowBetweenCenterMarginTopCompactMarginBottomSm}>
+          <View style={styles.sectionHeaderRow}>
             <Text style={styles.sectionTitle}>Quotation Items</Text>
             <WorkspaceButton label="Add Item" icon="add" onPress={addItemRow} variant="secondary" />
           </View>
@@ -614,7 +614,7 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
 
                   {isDropdownOpen && (
                     <View style={styles.customSelectPanel}>
-                      <ScrollView nestedScrollEnabled style={styles.maxHeight150} keyboardShouldPersistTaps="handled">
+                      <ScrollView nestedScrollEnabled style={styles.dropdownScrollShort} keyboardShouldPersistTaps="handled">
                         {filtered.map(entry => (
                           <TouchableOpacity
                             key={entry._id}
@@ -628,8 +628,8 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
                           </TouchableOpacity>
                         ))}
                         {filtered.length === 0 && (
-                          <View style={styles.paddingCompact}>
-                            <Text style={styles.bodySmColorMutedTextAlignCenter}>No available stock entries in this warehouse</Text>
+                          <View style={styles.emptyOptionBox}>
+                            <Text style={styles.emptyOptionText}>No available stock entries in this warehouse</Text>
                           </View>
                         )}
                         <TouchableOpacity
@@ -646,8 +646,8 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
                 </View>
 
                 {/* Bottom line: Qty, MRP, Disc %, Net Rate, Subtotal, Remove */}
-                <View style={styles.rowGapSmMarginTopSmCenterFlexWrapWrap}>
-                  <View style={styles.fillMinWidth70}>
+                <View style={styles.itemMetaRow}>
+                  <View style={styles.metaFieldNarrow}>
                     <Text style={styles.itemSublabel}>Boxes</Text>
                     <TextInput
                       style={[styles.itemInput, hasError && { borderColor: colors.danger, borderWidth: 1 }]}
@@ -665,7 +665,7 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
                     />
                   </View>
 
-                  <View style={styles.flex12MinWidth80}>
+                  <View style={styles.metaFieldMedium}>
                     <Text style={styles.itemSublabel}>MRP (₹)</Text>
                     <TextInput
                       style={styles.itemInput}
@@ -687,7 +687,7 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
                     />
                   </View>
 
-                  <View style={styles.fillMinWidth70}>
+                  <View style={styles.metaFieldNarrow}>
                     <Text style={styles.itemSublabel}>Disc (%)</Text>
                     <TextInput
                       style={styles.itemInput}
@@ -709,7 +709,7 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
                     />
                   </View>
 
-                  <View style={styles.flex12MinWidth80}>
+                  <View style={styles.metaFieldMedium}>
                     <Text style={styles.itemSublabel}>Net Rate (₹)</Text>
                     <TextInput
                       style={styles.itemInput}
@@ -733,9 +733,9 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
                     />
                   </View>
 
-                  <View style={styles.flex15MinWidth90EndCenterMinHeight40MarginTopCompact}>
-                    <Text style={styles.eyebrowColorMutedFontWeight600}>Amount</Text>
-                    <Text style={styles.bodySmColorSuccessFontWeight600}>
+                  <View style={styles.amountCell}>
+                    <Text style={styles.amountLabel}>Amount</Text>
+                    <Text style={styles.amountValue}>
                       ₹{formatNumber(subtotal, { minDecimals: 2, maxDecimals: 2 })}
                     </Text>
                   </View>
@@ -748,14 +748,14 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
                 </View>
 
                 {it.productId ? (
-                  <View style={styles.rowBetweenCenterMarginTopXs}>
+                  <View style={styles.stockRow}>
                     <Text style={{ ...Typography.eyebrow, color: hasError ? colors.danger : colors.text.muted, fontWeight: '600' }}>
                       {hasError ? ` Exceeds stock: ${maxQty} boxes` : `Stock: ${maxQty} boxes (Pack: ${it.packing || 1})`}
                     </Text>
-                    <View style={styles.rowCenterGapXs}>
+                    <View style={styles.inlineRow}>
                       <Ionicons name="barcode-outline" size={11} color={colors.primary} />
                       <TextInput
-                        style={styles.eyebrowColorPrimaryBorderBottomWidth1BorderBottomColorPrimary50MinWidth80PaddingVertical1}
+                        style={styles.batchInput}
                         placeholder="Batch No."
                         placeholderTextColor={colors.text.muted}
                         value={it.batchNo || ''}
@@ -786,22 +786,22 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
               )}
               {isIntraState ? (
                 <>
-                  <View style={styles.rowBetweenMarginBottomXxs}>
+                  <View style={styles.summaryRow}>
                     <Text style={[styles.grandTotalLabel, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]}>CGST:</Text>
                     <Text style={[styles.grandTotalValue, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]}>₹{formatNumber(cgst, { minDecimals: 2, maxDecimals: 2 })}</Text>
                   </View>
-                  <View style={styles.rowBetweenMarginBottomXxs}>
+                  <View style={styles.summaryRow}>
                     <Text style={[styles.grandTotalLabel, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]}>SGST:</Text>
                     <Text style={[styles.grandTotalValue, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]}>₹{formatNumber(sgst, { minDecimals: 2, maxDecimals: 2 })}</Text>
                   </View>
                 </>
               ) : (
-                <View style={styles.rowBetweenMarginBottomXxs}>
+                <View style={styles.summaryRow}>
                   <Text style={[styles.grandTotalLabel, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]}>IGST:</Text>
                   <Text style={[styles.grandTotalValue, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]}>₹{formatNumber(igst, { minDecimals: 2, maxDecimals: 2 })}</Text>
                 </View>
               )}
-              <View style={styles.borderTopWidth1BorderTopColorBorderPaddingTopTightMarginTopXsRowBetween}>
+              <View style={styles.summaryTotalRow}>
                 <Text style={styles.grandTotalLabel}>Nett Total:</Text>
                 <Text style={styles.grandTotalValue}>₹{formatNumber(nettTotal, { minDecimals: 2, maxDecimals: 2 })}</Text>
               </View>

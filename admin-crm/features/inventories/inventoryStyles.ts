@@ -131,7 +131,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   vendorMoney: { ...Typography.caption, color: colors.success },
   vendorQty: { ...Typography.caption },
   vendorActions: { flexDirection: 'row', gap: Spacing.tight, marginTop: Spacing.sm },
-  fillRow: { flex: 1 },
+  flexFill: { flex: 1 },
   btnLabelOnPrimary: { ...Typography.eyebrow, color: colors.onPrimary, fontWeight: '600', textAlign: 'center' },
   btnLabelPrimary: { ...Typography.eyebrow, color: colors.primary, fontWeight: '600', textAlign: 'center' },
   btnLabelSurface: { ...Typography.eyebrow, color: colors.text.primary, fontWeight: '600' },

@@ -295,7 +295,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
               {bmrReport.batchVerificationQr?.qrImageDataUrl ? (
                 <>
                   <Image source={{ uri: bmrReport.batchVerificationQr.qrImageDataUrl }} style={bmrStyles.signatureBox} resizeMode="contain" />
-                  <View style={bmrStyles.flex1Gap}>
+                  <View style={bmrStyles.flexFillGap}>
                     <Text style={bmrStyles.bodyStrongAccent}>BATCH MEDICINE VERIFICATION LABEL</Text>
                     <Text style={bmrStyles.captionPrimary}>Batch No: {bmrReport.batchNo}</Text>
                     <Text style={bmrStyles.captionSecondary}>Scan to verify medicine identity, manufacturing/expiry dates and current release status.</Text>
@@ -344,7 +344,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                     <Text style={bmrStyles.cellNarrowStrongRight}>
                       {ing.qtyConsumed} {ing.unit}
                     </Text>
-                    <View style={bmrStyles.flex12End}>
+                    <View style={bmrStyles.amountColumn}>
                       <Text style={bmrStyles.eyebrowAccent}>
                         {ing.pharmacopoeialStandard || 'API'}
                       </Text>
@@ -381,7 +381,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                         <Text style={bmrStyles.captionPrimary}>{s.name}</Text>
                         {s.notes ? <Text style={bmrStyles.eyebrowMutedSpaced}>{s.notes}</Text> : null}
                       </View>
-                      <View style={bmrStyles.flex1}>
+                      <View style={bmrStyles.flexFill}>
                         <View style={{
                           backgroundColor: isDone ? colors.success + '15' : colors.warning + '15',
                           paddingHorizontal: Spacing.tight, paddingVertical: Spacing.xxs, borderRadius: Radius.xs, alignSelf: 'flex-start'

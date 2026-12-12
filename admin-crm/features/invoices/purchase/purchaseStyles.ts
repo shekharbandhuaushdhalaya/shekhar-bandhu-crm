@@ -106,7 +106,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   colIcon: { width: 44, justifyContent: 'center', alignItems: 'center' },
   colTax: { width: 75, position: 'relative' },
   fill: { flex: 1 },
-  fillWide: { flex: 1.5 },
+  cellWide: { flex: 1.5 },
   warningChip: { backgroundColor: colors.warning + '18', paddingHorizontal: Spacing.tight, paddingVertical: Spacing.xxs, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.warning },
   warningChipText: { ...Typography.eyebrow, color: colors.warning },
   successChip: { backgroundColor: colors.success + '18', paddingHorizontal: Spacing.tight, paddingVertical: Spacing.xxs, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.success },

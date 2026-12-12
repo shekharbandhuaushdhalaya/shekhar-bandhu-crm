@@ -196,7 +196,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                 React.createElement('option', { value: '90', key: '90' }, '90 Days')
               ]) : (
                 <>
-                  <TouchableOpacity style={styles.fillHeight100Center} onPress={() => setShowTermsDropdown(!showTermsDropdown)}>
+                  <TouchableOpacity style={styles.dropdownTrigger} onPress={() => setShowTermsDropdown(!showTermsDropdown)}>
                     <Text style={{ ...Typography.body, color: paymentTermsDays ? colors.text.primary : colors.text.muted }}>
                       {paymentTermsDays ? (paymentTermsDays === '0' ? 'Due on Receipt' : `${paymentTermsDays} Days`) : 'Select Terms...'}
                     </Text>

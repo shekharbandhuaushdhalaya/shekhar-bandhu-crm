@@ -75,18 +75,18 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
                   <Text style={styles.vendorQty}>Stock: {vd.qtyBoxes} Box</Text>
                 </View>
                 <View style={styles.vendorActions}>
-                  <TouchableOpacity style={[styles.btnSmall, styles.fillRow, { backgroundColor: colors.primary }]} onPress={() => onAdjustStock(vd)}>
+                  <TouchableOpacity style={[styles.btnSmall, styles.flexFill, { backgroundColor: colors.primary }]} onPress={() => onAdjustStock(vd)}>
                     <Ionicons name="create-outline" size={14} color={colors.onPrimary} />
                     <Text style={styles.btnLabelOnPrimary}>Adjust</Text>
                   </TouchableOpacity>
                   {perm.can('inventory:edit') && vd._id && (
-                    <TouchableOpacity style={[styles.btnSmall, styles.fillRow, styles.btnSecondarySurface]} onPress={() => onEditCost(vd)}>
+                    <TouchableOpacity style={[styles.btnSmall, styles.flexFill, styles.btnSecondarySurface]} onPress={() => onEditCost(vd)}>
                       <Ionicons name="calculator-outline" size={14} color={colors.primary} />
                       <Text style={styles.btnLabelPrimary}>Cost basis</Text>
                     </TouchableOpacity>
                   )}
                   {isConsolidated && perm.can('inventory:edit') && idx === 0 && (
-                    <WorkspaceButton label="Restock" icon="add-circle" onPress={() => onAddStock(item.productId)} variant="secondary" style={styles.fillRow} />
+                    <WorkspaceButton label="Restock" icon="add-circle" onPress={() => onAddStock(item.productId)} variant="secondary" style={styles.flexFill} />
                   )}
                 </View>
               </View>

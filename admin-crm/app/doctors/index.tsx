@@ -74,7 +74,7 @@ export default function DoctorsScreen() {
   return (
     <View style={styles.container}>
       {canNominateDoctor ? (
-        <View style={styles.paddingHorizontalLgPaddingTopSmEnd}>
+        <View style={styles.headerActions}>
           <WorkspaceButton label="New Doctor" icon="add-circle" onPress={handleOpenAddModal} />
         </View>
       ) : null}
@@ -94,7 +94,7 @@ export default function DoctorsScreen() {
 
       {/* ── 1. DIRECTORY LIST TAB ────────────────────────────────────────── */}
       {activeTab === 'directory' && (
-        <View style={styles.fill}>
+        <View style={styles.flexFill}>
           {/* Controls Bar: Search & Category Filter */}
           <ListToolbar
             searchValue={search}
@@ -153,8 +153,8 @@ export default function DoctorsScreen() {
                         <View style={styles.avatarCircle}>
                           <Text style={styles.avatarText}>{doc.name.charAt(0).toUpperCase()}</Text>
                         </View>
-                        <View style={styles.fill}>
-                          <View style={styles.rowCenterGapTight}>
+                        <View style={styles.flexFill}>
+                          <View style={styles.inlineRow}>
                             <Text style={styles.doctorName}>{doc.name}</Text>
                             {doc.category ? (
                               <StatusPill  label={<>Cat {doc.category}</>} textStyle={[styles.catBadgeText, { color: catStyle.text }]} />
@@ -165,7 +165,7 @@ export default function DoctorsScreen() {
                           ) : null}
                         </View>
 
-                        <View style={styles.rowGapXs}>
+                        <View style={styles.actionGroup}>
                           {perm.can('mr:edit') && (
                             <TouchableOpacity style={styles.iconBtn} onPress={() => handleOpenEditModal(doc)}>
                               <Ionicons name="pencil-outline" size={15} color={colors.primary} />
@@ -212,9 +212,9 @@ export default function DoctorsScreen() {
                             </Text>
                           </View>
                         ) : null}
-                        <View style={styles.marginTopTightRowCenterGapTight}>
+                        <View style={styles.tagsRow}>
                           <TouchableOpacity
-                            style={styles.backgroundColorPrimary15PaddingHorizontalSmPaddingVerticalXsBorderRadiusXsRowCenterGapXs}
+                            style={styles.tagChip}
                             onPress={async () => {
                               try {
                                 const roi = await api.getDoctorSampleROI(doc._id);
@@ -225,7 +225,7 @@ export default function DoctorsScreen() {
                             }}
                           >
                             <Ionicons name="trending-up-outline" size={13} color={colors.primary} />
-                            <Text style={styles.captionColorPrimary}>Sample ROI</Text>
+                            <Text style={styles.primaryCaption}>Sample ROI</Text>
                           </TouchableOpacity>
                         </View>
                       </View>
@@ -234,7 +234,7 @@ export default function DoctorsScreen() {
                 })}
               </View>
 
-              {loadingMore ? <View style={styles.paddingCompactCenter}><ActivityIndicator size="small" color={colors.primary} /><Text style={styles.loadMoreText}>Loading more doctors…</Text></View> : null}
+              {loadingMore ? <View style={styles.centeredBox}><ActivityIndicator size="small" color={colors.primary} /><Text style={styles.loadMoreText}>Loading more doctors…</Text></View> : null}
             </ScrollView>
               )}
             </>
@@ -253,15 +253,15 @@ export default function DoctorsScreen() {
 
             {matrixReport.map(item => (
               <View key={item._id} style={styles.matrixRow}>
-                <View style={styles.fill}>
-                  <View style={styles.rowCenterGapTight}>
+                <View style={styles.flexFill}>
+                  <View style={styles.inlineRow}>
                     <Text style={styles.doctorName}>{item.name}</Text>
                     <StatusPill  label={<>Cat {item.category}</>} textStyle={[styles.catBadgeText, { color: (categoryBadgeColors[item.category] || categoryBadgeColors['C']).text }]} />
                   </View>
                   <Text style={styles.specText}>{item.clinic ? `${item.clinic} • ` : ''}{item.specialization || item.specialty || 'General Practitioner'}</Text>
                 </View>
 
-                <View style={styles.endWidth140}>
+                <View style={styles.amountColumn}>
                   <Text style={styles.complianceText}>
                     {item.actualVisits} / {item.requiredVisits} Calls ({item.compliancePct}%)
                   </Text>
@@ -282,18 +282,18 @@ export default function DoctorsScreen() {
             <Text style={styles.sectionTitle}>Upcoming Birthdays & Anniversaries</Text>
             {tabErrors.events ? <WorkspaceError message={tabErrors.events} onRetry={loadEvents} /> : null}
             {!tabErrors.events && eventsList.length === 0 ? (
-              <Text style={styles.marginTopSmColorMuted}>No upcoming events recorded for doctors.</Text>
+              <Text style={styles.mutedNote}>No upcoming events recorded for doctors.</Text>
             ) : (
               eventsList.map((evt, idx) => (
                 <View key={idx} style={styles.eventRow}>
                   <View style={[styles.eventBadge, { backgroundColor: evt.eventType === 'Birthday' ? colors.primary + '15' : colors.warning + '15' }]}>
                     <Ionicons name={evt.eventType === 'Birthday' ? 'gift-outline' : 'heart-outline'} size={18} color={evt.eventType === 'Birthday' ? colors.primary : colors.warning} />
                   </View>
-                  <View style={styles.fill}>
+                  <View style={styles.flexFill}>
                     <Text style={styles.doctorName}>{evt.doctorName}</Text>
                     <Text style={styles.specText}>{evt.clinic || 'Clinic'} | {evt.eventType}</Text>
                   </View>
-                  <Text style={styles.bodySmFontWeight600ColorPrimary}>
+                  <Text style={styles.primaryStrong}>
                     {formatDate(evt.date, 'shortDay')}
                   </Text>
                 </View>
@@ -314,27 +314,27 @@ export default function DoctorsScreen() {
               const step = request.approvalChain?.[request.currentApprovalIndex];
               const doctor = request.doctorId || {};
               return (
-                <View key={request._id} style={styles.borderWidth1BorderColorBorderBorderRadiusMdPaddingMdGapSm}>
-                  <View style={styles.rowCenterBetweenGapSm}>
+                <View key={request._id} style={styles.doctorSummaryCard}>
+                  <View style={styles.doctorCardHeader}>
                     <Text style={styles.doctorName}>{doctor.name || request.doctorSnapshot?.name || 'Doctor nomination'}</Text>
                     <StatusPill tone={request.isOverdue ? 'danger' : 'warning'} label={request.isOverdue ? 'SLA overdue' : 'Pending'} />
                   </View>
                   <Text style={styles.specText}>{doctor.clinicName || request.doctorSnapshot?.clinicName || 'Clinic not supplied'} · {doctor.specialization || request.doctorSnapshot?.specialization || 'Specialty not supplied'}</Text>
                   <Text style={styles.specText}>Request {request.requestNo} · MR {request.mrId?.name || 'Unknown'} · Current approver: {step?.roleTitle || 'Administrator'}</Text>
                   {request.duplicateCheckStatus === 'possible_match' ? (
-                    <View style={styles.paddingSnugBorderRadiusSmBackgroundColorWarning12}>
-                      <Text style={styles.bodySmColorWarningFontWeight600}>Possible duplicate: {request.duplicateCandidates?.length || 0} matching record(s). Resolve before approval.</Text>
+                    <View style={styles.warningNote}>
+                      <Text style={styles.warningStrong}>Possible duplicate: {request.duplicateCandidates?.length || 0} matching record(s). Resolve before approval.</Text>
                       {(request.duplicateCandidates || []).map((candidate: any) => <Text key={candidate._id} style={styles.specText}>{candidate.name} · {candidate.clinicName || 'Clinic unknown'} · {candidate.phone || 'No phone'}</Text>)}
                     </View>
                   ) : null}
                   <TextInput value={approvalComments[request._id] || ''} onChangeText={value => setApprovalComments(prev => ({ ...prev, [request._id]: value }))} placeholder="Approval / return / duplicate review comments" placeholderTextColor={colors.text.muted} />
                   {request.duplicateCheckStatus === 'possible_match' ? (
-                    <View style={styles.rowFlexWrapWrapGapSm}>
+                    <View style={styles.chipRow}>
                       <WorkspaceButton label="Confirmed distinct" icon="checkmark-circle-outline" onPress={() => handleDuplicateReview(request._id, 'distinct')} />
                       <WorkspaceButton label="Confirmed duplicate" icon="alert-circle-outline" variant="secondary" onPress={() => handleDuplicateReview(request._id, 'duplicate')} />
                     </View>
                   ) : (
-                    <View style={styles.rowFlexWrapWrapGapSm}>
+                    <View style={styles.chipRow}>
                       <WorkspaceButton label="Approve" icon="checkmark-circle-outline" onPress={() => handleApprovalDecision(request._id, 'approve')} />
                       <WorkspaceButton label="Return for correction" icon="return-up-back-outline" variant="secondary" onPress={() => handleApprovalDecision(request._id, 'return')} />
                       <WorkspaceButton label="Reject" icon="close-circle-outline" variant="secondary" onPress={() => handleApprovalDecision(request._id, 'reject')} />
@@ -354,8 +354,8 @@ export default function DoctorsScreen() {
             {tabErrors['my-requests'] ? <WorkspaceError message={tabErrors['my-requests']} onRetry={loadMyDoctorRequests} /> : null}
             {!tabErrors['my-requests'] && myDoctorRequests.length === 0 ? <EmptyState title="No doctor nominations submitted yet" /> : null}
             {!tabErrors['my-requests'] ? myDoctorRequests.map(request => (
-              <View key={request._id} style={styles.borderBottomWidth1BorderBottomColorBorderPaddingVerticalCompactGap5}>
-                <View style={styles.rowBetweenCenter}>
+              <View key={request._id} style={styles.listRow}>
+                <View style={styles.listRowHeader}>
                   <Text style={styles.doctorName}>{request.doctorId?.name || request.doctorSnapshot?.name}</Text>
                   <StatusPill tone={request.status === 'approved' ? 'success' : request.status === 'rejected' ? 'danger' : 'warning'} label={String(request.status).replace(/_/g, ' ')} />
                 </View>
@@ -381,7 +381,7 @@ export default function DoctorsScreen() {
           { label: editingDoctor ? 'Save Changes' : resubmittingRequestId ? 'Resubmit for Approval' : 'Create Doctor', variant: 'primary', onPress: handleSaveDoctor },
         ]}
       >
-        <View style={styles.paddingLg}>
+        <View style={styles.listBody}>
               <View style={styles.formGroup}>
                 <FormField label="Doctor Full Name" required>
                   <TextInput
@@ -419,7 +419,7 @@ export default function DoctorsScreen() {
               <View style={styles.rowForm}>
                 <View style={[styles.formGroup, { flex: 1 }]}>
                   <Text style={styles.label}>Tier Category</Text>
-                  <View style={styles.rowGapTightMarginTopXs}>
+                  <View style={styles.footerActions}>
                     {(['A', 'B', 'C'] as const).map(cat => (
                       <TouchableOpacity
                         key={cat}
@@ -487,7 +487,7 @@ export default function DoctorsScreen() {
                 {isOrgAdmin && (
                 <View style={[styles.formGroup, { flex: 1 }]}>
                   <Text style={styles.label}>Assigned MR</Text>
-                  <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.flexGrow0FlexShrink0} contentContainerStyle={{ gap: Spacing.tight, marginTop: Spacing.xs }}>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.fixedBox} contentContainerStyle={{ gap: Spacing.tight, marginTop: Spacing.xs }}>
                     <TouchableOpacity
                       style={[styles.mrChip, !doctorForm.assignedMrId && styles.mrChipActive]}
                       onPress={() => setDoctorForm({ ...doctorForm, assignedMrId: '' })}
@@ -557,7 +557,7 @@ export default function DoctorsScreen() {
               <View style={styles.formGroup}>
                 <FormField label="Notes & Special Instructions">
                   <TextInput
-                    style={styles.height60TextAlignVerticalTopPaddingTopSm}                  placeholder="Notes..."
+                    style={styles.notesInput}                  placeholder="Notes..."
                     placeholderTextColor={colors.text.muted}
                     multiline
                     value={doctorForm.notes}

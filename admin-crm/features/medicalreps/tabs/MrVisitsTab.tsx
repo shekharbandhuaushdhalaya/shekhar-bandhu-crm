@@ -296,7 +296,7 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
                   ))}
                 </select>
               ) : (
-                <View style={styles.fillNarrow}>
+                <View style={styles.notesColumn}>
                   <TextInput
                     style={styles.fieldInput}
                     value={sampleProdId}

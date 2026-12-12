@@ -68,16 +68,16 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
     >
       <ScrollView contentContainerStyle={{ padding: Spacing.lg }}>
           {/* Image Gallery */}
-          <View style={styles.marginBottomLg}>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.flexGrow0FlexShrink0} contentContainerStyle={{ flexDirection: 'row', gap: Spacing.snug, alignSelf: 'center', paddingVertical: 5 }}>
+          <View style={styles.headerSpacing}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.imageWrap} contentContainerStyle={{ flexDirection: 'row', gap: Spacing.snug, alignSelf: 'center', paddingVertical: 5 }}>
               {product.image ? (
                 product.image.split(',').map((img, idx) => (
-                  <View key={idx} style={styles.width120Height120BorderRadiusSmBorderWidth1BorderColorBorderOverflowHiddenBackgroundColorSecondary}>
-                    <Image source={{ uri: getImageUrl(img.trim()) }} style={styles.width100Height100} resizeMode="cover" />
+                  <View key={idx} style={styles.imageFrame}>
+                    <Image source={{ uri: getImageUrl(img.trim()) }} style={styles.imageFill} resizeMode="cover" />
                   </View>
                 ))
               ) : (
-                <View style={styles.width100Height100BorderRadius50BackgroundColorSecondaryCenterCenterBorderWidth1BorderColorBorder}>
+                <View style={styles.imagePlaceholder}>
                   <Ionicons name="cube" size={36} color={colors.primary} />
                 </View>
               )}
@@ -93,7 +93,7 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
               <View style={[styles.infoIcon, { backgroundColor: colors.primaryLight }]}>
                 <Ionicons name="finger-print" size={16} color={colors.primary} />
               </View>
-              <View style={styles.fill}>
+              <View style={styles.flexFill}>
                 <Text style={styles.infoLabel}>HSN Code</Text>
                 <Text style={styles.infoValue}>{product.hsnCode || 'N/A'}</Text>
               </View>
@@ -103,7 +103,7 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
               <View style={[styles.infoIcon, { backgroundColor: colors.successLight }]}>
                 <Ionicons name="cash" size={16} color={colors.success} />
               </View>
-              <View style={styles.fill}>
+              <View style={styles.flexFill}>
                 <Text style={styles.infoLabel}>GST Rate (Tax Slab)</Text>
                 <Text style={styles.infoValue}>
                   {product.gstRate !== undefined ? `${product.gstRate}%` : '18%'}
@@ -116,7 +116,7 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
                 <View style={[styles.infoIcon, { backgroundColor: colors.infoLight }]}>
                   <Ionicons name="flask" size={16} color={colors.info} />
                 </View>
-                <View style={styles.fill}>
+                <View style={styles.flexFill}>
                   <Text style={styles.infoLabel}>Key Ingredients</Text>
                   <Text style={[styles.infoValue, { fontStyle: 'italic' }]}>
                     {product.ingredients}
@@ -130,7 +130,7 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
                 <View style={[styles.infoIcon, { backgroundColor: colors.infoLight }]}>
                   <Ionicons name="options" size={16} color={colors.info} />
                 </View>
-                <View style={styles.fill}>
+                <View style={styles.flexFill}>
                   <Text style={styles.infoLabel}>Product Type</Text>
                   <Text style={styles.infoValue}>{product.productType}</Text>
                 </View>
@@ -142,7 +142,7 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
                 <View style={[styles.infoIcon, { backgroundColor: colors.warningLight }]}>
                   <Ionicons name="color-palette" size={16} color={colors.warning} />
                 </View>
-                <View style={styles.fill}>
+                <View style={styles.flexFill}>
                   <Text style={styles.infoLabel}>Colour</Text>
                   <Text style={styles.infoValue}>{product.colour}</Text>
                 </View>
@@ -154,7 +154,7 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
                 <View style={[styles.infoIcon, { backgroundColor: colors.purple ? colors.purple + '15' : '#8a2be215' }]}>
                   <Ionicons name="shapes" size={16} color={colors.purple} />
                 </View>
-                <View style={styles.fill}>
+                <View style={styles.flexFill}>
                   <Text style={styles.infoLabel}>Shape</Text>
                   <Text style={styles.infoValue}>{product.shape.toUpperCase()}</Text>
                 </View>
@@ -165,7 +165,7 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
               <View style={[styles.infoIcon, { backgroundColor: colors.dangerLight }]}>
                 <Ionicons name="speedometer" size={16} color={colors.danger} />
               </View>
-              <View style={styles.fill}>
+              <View style={styles.flexFill}>
                 <Text style={styles.infoLabel}>Weight</Text>
                 <Text style={styles.infoValue}>{product.weight || 'N/A'}</Text>
               </View>
@@ -176,7 +176,7 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
                 <View style={[styles.infoIcon, { backgroundColor: colors.primaryLight }]}>
                   <Ionicons name="document-text" size={16} color={colors.primary} />
                 </View>
-                <View style={styles.fill}>
+                <View style={styles.flexFill}>
                   <Text style={styles.infoLabel}>Description</Text>
                   <Text style={styles.infoValue}>{product.description}</Text>
                 </View>
@@ -188,7 +188,7 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
                 <View style={[styles.infoIcon, { backgroundColor: colors.warningLight }]}>
                   <Ionicons name="medical" size={16} color={colors.warning} />
                 </View>
-                <View style={styles.fill}>
+                <View style={styles.flexFill}>
                   <Text style={styles.infoLabel}>Used For (Disease)</Text>
                   <Text style={styles.infoValue}>{product.disease}</Text>
                 </View>
@@ -200,7 +200,7 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
                 <View style={[styles.infoIcon, { backgroundColor: colors.successLight }]}>
                   <Ionicons name="sparkles" size={16} color={colors.success} />
                 </View>
-                <View style={styles.fill}>
+                <View style={styles.flexFill}>
                   <Text style={styles.infoLabel}>Health Benefits</Text>
                   <Text style={styles.infoValue}>{(product as any).benefits}</Text>
                 </View>
@@ -212,7 +212,7 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
                 <View style={[styles.infoIcon, { backgroundColor: colors.primaryLight }]}>
                   <Ionicons name="restaurant" size={16} color={colors.primary} />
                 </View>
-                <View style={styles.fill}>
+                <View style={styles.flexFill}>
                   <Text style={styles.infoLabel}>Suggested Dosage</Text>
                   <Text style={styles.infoValue}>{(product as any).suggestedDosage}</Text>
                 </View>
@@ -224,7 +224,7 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
                 <View style={[styles.infoIcon, { backgroundColor: colors.successLight }]}>
                   <Ionicons name="business" size={16} color={colors.success} />
                 </View>
-                <View style={styles.fill}>
+                <View style={styles.flexFill}>
                   <Text style={styles.infoLabel}>Preferred Vendor</Text>
                   <Text style={styles.infoValue}>{product.vendorName}</Text>
                 </View>
@@ -232,20 +232,20 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
             ) : null}
           </View>
 
-          <View style={styles.marginTopComfortable}>
-            <Text style={styles.bodySmFontWeight600ColorPrimaryMarginBottomSm}>Available Sizes & Pricing:</Text>
-            <View style={styles.borderRadiusSmBorderWidth1BorderColorBorderOverflowHidden}>
-              <View style={styles.rowBackgroundColorSecondaryPaddingSm}>
-                <Text style={styles.captionFlex15FontWeight600ColorMuted}>Size</Text>
-                <Text style={styles.captionFlex12FontWeight600ColorMuted}>B2B Price</Text>
-                <Text style={styles.captionFlex12FontWeight600ColorMuted}>MRP</Text>
-                <Text style={styles.captionFillFontWeight600ColorMuted}>Stock</Text>
+          <View style={styles.variantsSection}>
+            <Text style={styles.sectionTitle}>Available Sizes & Pricing:</Text>
+            <View style={styles.variantTable}>
+              <View style={styles.variantHeaderRow}>
+                <Text style={styles.colValueWide}>Size</Text>
+                <Text style={styles.colValueMedium}>B2B Price</Text>
+                <Text style={styles.colValueMedium}>MRP</Text>
+                <Text style={styles.colValueNarrow}>Stock</Text>
               </View>
               {allVariants.map((v, idx) => (
-                <View key={idx} style={styles.rowPaddingSmBorderTopWidth1BorderTopColorBorderCenter}>
-                  <Text style={styles.bodySmFlex15ColorPrimaryFontWeight600}>{v.size || 'N/A'}</Text>
-                  <Text style={styles.bodySmFlex12ColorPrimary}>₹{v.price}</Text>
-                  <Text style={styles.bodySmFlex12ColorPrimary}>{v.mrp ? `₹${v.mrp}` : '—'}</Text>
+                <View key={idx} style={styles.variantRow}>
+                  <Text style={styles.cellWideStrong}>{v.size || 'N/A'}</Text>
+                  <Text style={styles.cellMedium}>₹{v.price}</Text>
+                  <Text style={styles.cellMedium}>{v.mrp ? `₹${v.mrp}` : '—'}</Text>
                   <Text style={{ ...Typography.bodySm, flex: 1, color: v.stockLevel <= v.minReorder ? colors.danger : colors.text.primary, fontWeight: v.stockLevel <= v.minReorder ? '700' : 'normal' }}>
                     {v.stockLevel} units
                   </Text>
@@ -254,7 +254,7 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
             </View>
           </View>
 
-          <View style={styles.rowGapCompactMarginTopLooseMarginBottomMdFlexWrapWrap}>
+          <View style={styles.footerActions}>
             {!product.parentId && perm.can('product:editPricing') && (
               <TouchableOpacity style={[styles.editBtn, { backgroundColor: colors.info }]} onPress={() => onAddSizeVariant(product._id)}>
                 <Ionicons name="git-branch-outline" size={16} color={colors.onPrimary} />

@@ -496,7 +496,7 @@ export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boo
         </View>
 
         <View style={styles.amountPair}>
-          <View style={styles.fill2}>
+          <View style={styles.flexFill}>
             <FormField label="Gross Payout Amount" required>
               <TextInput
                 placeholder="e.g. 50000"
@@ -508,7 +508,7 @@ export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boo
             </FormField>
           </View>
 
-          <View style={styles.fill2}>
+          <View style={styles.flexFill}>
             <FormField label="Gateway / COD Fee">
               <TextInput
                 placeholder="e.g. 1000"

@@ -51,7 +51,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   fieldShell: { position: 'relative' },
   fill: { flex: 1, zIndex: 1000 },
   alignEnd: { alignItems: 'flex-end' },
-  fill2: { flex: 1 },
   balancePreview: { backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, padding: Spacing.snug, marginBottom: Spacing.md, borderWidth: 1, borderColor: colors.border, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   balanceLabel: { ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600' },
   balanceValue: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginTop: Spacing.xxs },
