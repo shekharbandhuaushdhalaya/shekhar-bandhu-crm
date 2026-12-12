@@ -159,17 +159,17 @@ and the repository scaffolding.
   typed database-name confirmation, prints the deletion plan); or, if kept, an
   environment allow-list, a typed firm name, an audit-log entry and default-off.
 
-- [ ] **One table, one input, one invoice line editor, one modal footer.** *(started:
-  `ToggleChip` replaced the two hand-built BOM toggles; 74 inline style objects remain, baselined
-  per file.)* Table chrome is
-  byte-identical in 8 style sheets plus one inline copy; `formInput` is copied per feature
-  and has drifted (`height: 48` in products only); the sale and purchase invoice dialogs
-  share about 220 identical lines across 703 and 639; 40 dialog files re-assemble header
-  and footer.
-  *Change:* `DetailTable`, an `inputShell` token beside `FormField`, `InvoiceLineEditor`,
-  a `ModalForm` shell on `AppModal`.
+- [ ] **One table, one invoice line editor, one modal footer.** *(input done:
+  `components/InputShell.tsx` owns the bordered form row — 76 hand-built copies across 17
+  files collapsed to it, one 44px height, one focus ring, a `readOnly` look and an `onPress`
+  trigger variant; `hand-form-shell` holds the count at zero. `ToggleChip` replaced the two
+  hand-built BOM toggles, and the 74 inline style objects are gone.)* Table chrome is
+  byte-identical in 8 style sheets plus one inline copy; the sale and purchase invoice
+  dialogs share about 220 identical lines across 703 and 639; 40 dialog files re-assemble
+  header and footer.
+  *Change:* `DetailTable`, `InvoiceLineEditor`, a `ModalForm` shell on `AppModal`.
 
-- [ ] **Split the 20 files over 600 lines.** Largest: `useMrWorkspace` 923,
+- [ ] **Split the 19 files over 600 lines.** Largest: `useMrWorkspace` 923,
   `app/_layout` 894, `useProductForm` 891.
 
 - [ ] **Rename the 284 machine-generated style keys** (`rowFlexWrapWrapGapMd`) to intent
