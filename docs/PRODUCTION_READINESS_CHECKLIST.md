@@ -1,0 +1,247 @@
+# Production readiness checklist
+
+Baseline: `main` at `2a8ca1a9` (2026-12-12). Every item was measured against that
+commit. Counts are reproducible with the grep or script named in the evidence.
+
+Tick an item only when the change is merged and the gate that proves it is green.
+
+Landed on `fix/audit-hardening` (this PR): migrations gate the deploy, F1, the print
+escaping helper and CSP, F4, the integration-key check, the instance pin, and the
+mass-assignment and print guards. F2's remaining work is migrating the 9 builders the
+new rule lists; the CSP already covers every document that goes through
+`printHtmlInWeb`, including `printInvoiceTemplate.ts`.
+
+## Blockers
+
+- [x] **Run migrations on deploy.** `render.yaml` has no `preDeployCommand`;
+  `npm run migrate:production` and `npm run verify:indexes` are manual, and
+  `/api/ready` only checks the connection, so a deploy can serve traffic against a
+  half-migrated schema and still report ready.
+  *Evidence:* `render.yaml`, `server/scripts/migrate-production.js`,
+  `server/utils/healthChecks.js`.
+  *Change:* add `preDeployCommand: npm run migrate:production && npm run verify:indexes`
+  to the Render service; fail the deploy on error.
+
+- [x] **Stop purchase invoices accepting payment state (F1).** `POST /purchases`
+  builds `data = { ...req.body, vendorId, type, invoiceNo, isFinalized: false, firmDetails }`
+  and `invoiceSchema` is `.passthrough()` and declares `status`, so a create request
+  can carry `amountPaid`, `payments`, `status`, `firmId`, `_id`. The edit path
+  strips 15 such fields via `sanitizeInvoiceDraftUpdate`; the create path strips
+  none. At finalize, `finalizePurchaseInvoice` adds the full `invoice.amount` to the
+  vendor balance but keeps the client-supplied `amountPaid`, and `normalizedStatus`
+  derives `paid` from it. Result: an invoice marked paid, a vendor balance increased,
+  and no payment record anywhere.
+  *Evidence:* `server/routes/sales/invoices.js:167-205`, `server/validation/schemas.js:128`
+  (`.passthrough()` at the schema tail), `server/utils/sanitizeInvoiceDraftUpdate.js`,
+  `server/services/invoicePostingService.js:21-27,227-233`.
+  *Change:* a `sanitizeInvoiceDraftCreate` that strips the same set except `invoiceNo`
+  (legitimately supplied on create); reject or reset a draft that already carries
+  `amountPaid > 0` or `payments` without matching records; a read-only dry-run report
+  for existing rows.
+
+- [ ] **Escape printed HTML (F2).** `utils/webPrint.ts` creates a hidden iframe in the
+  app document and calls `doc.write(html)`. That is same-origin and silent, so markup
+  in a customer, party or product name executes with the app's cookies. Eight files
+  build such HTML; only two call the existing `escapePrintHtml`. `printInvoiceTemplate.ts`
+  alone has 94 `${}` interpolations and 0 escapes, with `${invoice.customerName}`
+  inserted raw at lines 170 and 201.
+  *Evidence:* `admin-crm/utils/webPrint.ts`, `admin-crm/utils/printInvoiceTemplate.ts`,
+  `admin-crm/utils/printHtmlSecurity.ts`, and the 8 writers listed in the audit record.
+  *Change:* a `printHtml` tagged template that escapes by default, migration of every
+  writer, a CSP `<meta>` in each document, and an `unescaped-print-html` conformance
+  rule at baseline 0.
+
+- [ ] **Add error tracking.** No Sentry or OpenTelemetry in either package. A 500 storm
+  on one endpoint is invisible until a user reports it; the only alerting is a 5-minute
+  HTTP probe.
+  *Evidence:* no `sentry`/`opentelemetry` dependency; `morgan` only.
+  *Change:* Sentry on the server with `beforeSend` scrubbing and a release tag from
+  `APP_VERSION`; alert on error rate, not just uptime.
+
+- [x] **Validate integration keys at boot.** Cloudinary, Twilio, Gemini, Razorpay,
+  Resend and Meta default to `''`. A missing key becomes a 500 at the moment the feature
+  is used.
+  *Evidence:* `server/src/config.js` (`cloudinary`, `twilio`, `geminiApiKey`).
+  *Change:* declare which integrations are enabled and validate those keys in the
+  production block beside `JWT_SECRET`.
+
+- [ ] **Put a gate between CI and production.** `autoDeployTrigger: checksPass` plus
+  `previews: generation: off` means every `main` merge deploys, and CI never exercises
+  a real database or the migrated schema.
+  *Evidence:* `render.yaml`.
+  *Change:* enable previews or add a staging service; promote deliberately. At minimum,
+  deploy from a tag rather than from `main`.
+
+- [x] **Make rate limiting shared, or pin the instance count.** `express-rate-limit` uses
+  MemoryStore: counters reset on each deploy and N instances allow N times the budget.
+  `numInstances` is unset, so current safety depends on an implicit single instance.
+  *Evidence:* `server/server.js:202`, `render.yaml`.
+  *Change:* a shared store (Redis or Mongo-backed), or `numInstances: 1` written down
+  with the constraint.
+
+## High
+
+- [ ] **Bound collection reads.** 179 `await Model.find(` calls in `routes/` have no
+  `limit()`.
+  *Evidence:* `docs/PERFORMANCE_QUERY_INVENTORY.md`.
+  *Change:* a default `.limit()` in the query helpers, then pay the rest down per route.
+
+- [x] **Stop the courier webhook crossing firms (F4).** After verifying the global HMAC,
+  the handler runs `Dispatch.collection.findOne({ $or: [{ trackingId }, { lrNo }] })`.
+  Using the raw collection bypasses the tenant plugin and takes the first match across
+  all firms, while tracking and LR numbers are unique only per firm.
+  *Evidence:* `server/routes/operations/courierTracking.js:69`.
+  *Change:* `find(...).limit(2)`; on two matches update nothing and return `409`
+  `AMBIGUOUS_TRACKING_ID` with a hashed id in the log; accept a signed firm reference
+  when the carrier can send one.
+
+- [ ] **Make business dates independent of the server clock (F3).** No `TZ` is set
+  anywhere. The financial year comes from `getMonth()` in two places, and 18
+  `setHours(0,0,0,0)` plus 10 `toISOString().slice(0,10)`/`split('T')[0]` calls derive
+  business dates from local time. On a UTC host, documents created between 00:00 and
+  05:30 IST near a boundary get the previous day or financial year, which moves TCS
+  cumulative totals, ageing day counts and the sale-date ordering rule.
+  *Evidence:* `server/routes/sales/challans.js:363`, `server/utils/tdsTcsCalculator.js:13`,
+  `server/services/invoiceAgingService.js`; counts above.
+  *Change:* `server/utils/istDate.js` (`startOfDayIST`, `endOfDayIST`, `istDateKey`,
+  `financialYearIST`, `daysBetweenIST`) with no local-timezone use; classify all 28 call
+  sites as business or technical; set `TZ=Asia/Kolkata` in `Dockerfile` and `render.yaml`
+  as a secondary safeguard. The helper must be correct regardless of `TZ`.
+
+- [ ] **Ratchet screen-level `any`.** 930 `: any` and 277 `as any` in the client; only API
+  returns are guarded (188 `Promise<any>`), so a screen reading a renamed field is
+  invisible to the compiler.
+  *Change:* a per-file ratchet shaped like `apiTypingRatchet.test.cjs`, starting with the
+  manufacturing and inventory modals.
+
+- [ ] **Default dark mode to the OS scheme.** `useColorScheme` is never called.
+  *Change:* read the OS scheme on first run, keep the manual override persisted.
+
+- [ ] **One money component.** 165 literal `₹`, 302 alpha suffixes concatenated onto
+  colour strings while `withAlpha()` is used twice, and `NumericText` in 3 of 25
+  amount-rendering files.
+  *Change:* a `Money` component (`formatMoney` + tabular numerals) everywhere; codemod the
+  alpha concatenations; add `hard-coded-currency` and `alpha-concat` conformance rules.
+
+- [ ] **Enforce the bundle budget.** `performance-budget.json` has `enforceInCi: false`
+  and a `null` total-export budget.
+  *Change:* measure the current export, set `totalExportBytes`, flip `enforceInCi`.
+
+- [ ] **Gate coverage.** 1900 tests run with nothing measuring what they reach.
+  *Change:* emit coverage in CI and ratchet a floor.
+
+## Medium
+
+- [ ] **Separate business errors from unexpected ones (F5).** 98 handlers return
+  `res.status(400).json({ error: err.message })` and 4 more do it at 409; 160 sites in
+  total read `error: err.message`. A database failure is reported as a client error and
+  its text may reach the user. `utils/sendInternalError` already exists for 500s, but
+  many of these handlers deliberately surface business-rule messages, so the migration
+  has to be phased.
+  *Evidence:* counts above; `server/utils/sendInternalError.js`.
+  *Change:* `utils/httpErrors.js` with `BusinessError` and `respondWithError`
+  (compat mode keeps today's 400 + message and logs a structured warning; strict mode
+  behind `STRICT_ERROR_RESPONSES` returns a generic 500); convert business throws per
+  area; replace the catch blocks; report the residue and recommend when to flip strict.
+
+- [ ] **Retire `POST /api/system/reset-db` (F6).** It sits behind `settings:edit` and
+  `ALLOW_DB_RESET === 'true'` with only `NODE_ENV !== 'production'` in the way, and runs
+  `deleteMany({})` over 40 collections including `RolePermission`. Any staging
+  environment that is not literally `production` is exposed if the flag is ever set.
+  *Evidence:* `server/routes/system/system.js:182`.
+  *Change:* delete it and ship `server/scripts/reset-dev-db.js` (local-host allow-list,
+  typed database-name confirmation, prints the deletion plan); or, if kept, an
+  environment allow-list, a typed firm name, an audit-log entry and default-off.
+
+- [ ] **One table, one input, one invoice line editor, one modal footer.** Table chrome is
+  byte-identical in 8 style sheets plus one inline copy; `formInput` is copied per feature
+  and has drifted (`height: 48` in products only); the sale and purchase invoice dialogs
+  share about 220 identical lines across 703 and 639; 40 dialog files re-assemble header
+  and footer.
+  *Change:* `DetailTable`, an `inputShell` token beside `FormField`, `InvoiceLineEditor`,
+  a `ModalForm` shell on `AppModal`.
+
+- [ ] **Split the 20 files over 600 lines.** Largest: `useMrWorkspace` 923,
+  `app/_layout` 894, `useProductForm` 891.
+
+- [ ] **Rename the 284 machine-generated style keys** (`rowFlexWrapWrapGapMd`) to intent
+  (`chipRow`, `formGrid`), and forbid three-plus token concatenations.
+
+- [ ] **Consolidate the 17 `console.error`/`console.log` calls in routes** onto the
+  structured logger so request-id correlation survives.
+
+- [ ] **Delete `express.static('/uploads')`.** Uploads go to Cloudinary via
+  `memoryStorage`; the mount serves an ephemeral directory that empties on redeploy.
+
+- [ ] **Document the 18 undocumented env vars**, including `ALLOW_MOCK_OTP`,
+  `ALLOW_PRODUCTION_SEED` and `MIGRATION_CONFIRM`. All 54 used keys belong in
+  `server/.env.example`, with the destructive ones marked.
+
+## Regression guards (F7)
+
+- [x] **Mass-assignment guard.** A test that fails on `Model.create(req.body)`,
+  `{ ...req.body }` in create/update calls and `Object.assign(x, req.body)` outside a
+  reviewed allow-list. 32 sites match today; each entry needs a note saying which schema
+  strips unknown keys.
+- [x] **Print guard.** The `unescaped-print-html` conformance rule from F2, baseline 0.
+- [ ] **Date guard.** Fails when new `getMonth()`-based financial-year logic or
+  `setHours(0,0,0,0)` appears outside `istDate.js`, with a reviewed allow-list for
+  technical uses.
+- [ ] **Error guard.** Fails when a new `res.status(...).json({ error: <caught>.message })`
+  appears outside the compat allow-list, so the count only goes down.
+
+## Process
+
+- [ ] **Write a README.** What the project is, how to run it, how to deploy it.
+
+- [ ] **Add CODEOWNERS and Dependabot.** `security-audit.yml` runs `npm audit`, but
+  nothing opens upgrade PRs.
+
+- [ ] **Run a restore drill.** The backup workflow verifies and replicates the archive;
+  nothing proves `restore:database` works and no RTO/RPO is written down.
+
+- [ ] **Pin the Docker base image digest.** `FROM node:24-alpine` floats.
+
+- [ ] **Assess the Expo upgrade (F8).** `npm audit --omit=dev` in `admin-crm` reports 21
+  findings (20 moderate, 1 low), all in build and test tooling — `@expo/cli`,
+  `@react-native/codegen`, `@react-native/community-cli-plugin`, `babel-preset-expo`
+  (the only direct one), the jest transforms. None ship in the browser bundle. Fixable
+  only by moving to `expo@58.1.3` / `react-native@0.89.0` / `babel-preset-expo@58.0.30`.
+  *Change:* write the upgrade assessment (what changes, what to test); do not run
+  `npm audit fix --force`.
+
+## Audit findings — verification record
+
+All six findings reproduce. Four numbers in the source prompt needed correcting.
+
+| Finding | Verdict | Correction |
+|---|---|---|
+| F1 payment state on create | Confirmed | — |
+| F2 unescaped print HTML | Confirmed | The sink is `printHtmlInWeb` (`doc.write` into a hidden same-origin iframe), not `document.write` at each call site; 8 writers, not 7, and 2 of them already escape |
+| F3 server-clock dates | Confirmed | — |
+| F4 cross-firm courier webhook | Confirmed | — |
+| F5 `err.message` with 400 | Confirmed in kind | 98 sites at 400 and 4 at 409 (160 read `error: err.message` overall), not 127 |
+| F6 `reset-db` endpoint | Confirmed exactly | — |
+| F7.1 mass-assignment sites | Confirmed | 32 sites match the pattern family, not 16 |
+| F8 client audit | Confirmed | 20 moderate + 1 low, all build/test tooling |
+| F8 "44 Mongo suites run only in CI" | **Does not reproduce** | Each suite boots `mongodb-memory-server`; nothing is skipped; CI runs all 309 suites in the same three shards with no external service, and the full suite passes locally too (309 suites, 1625 tests) |
+
+Baseline numbers reconcile: 265 non-Mongo suites (1401 tests) + 44 Mongo suites (224
+tests) = 309 suites / 1625 tests, which is what the full local run reports.
+
+## Verified, do not redo
+
+- Body-reading mutations all validate; the ratchet is at 0.
+- RBAC covers 32 routes in `batchProductions.js` with 33 `authorize` calls; the endpoints
+  without `authorize` are auth, webhooks, portal and public by design.
+- No `fetch(` in `app/` or `features/`; `direct-fetch` conformance is 0.
+- Tenant isolation does not rely on route filters (`utils/tenantPlugin.js`) — except the
+  raw-collection read in F4.
+- Client and server agree on every path and method (599 vs 248, 0 unmatched).
+- No unlabelled icon-only control, no raw `TextInput`, no raw modal, no hand-rolled tabs,
+  no hand-built add button, no bare `Alert`, no stray `console.log`.
+- Spacing literals sit on the 2 px grid; `off-scale-spacing` is 0.
+- Config fails fast in production; refresh tokens rotate atomically; helmet, CORS,
+  compression, request-id, 2 MB body cap and 120 s request timeout are wired; graceful
+  shutdown on SIGTERM; readiness probe checks the DB; nightly encrypted, verified,
+  replicated backups with retention; Dockerfile runs as `node` with a healthcheck.
