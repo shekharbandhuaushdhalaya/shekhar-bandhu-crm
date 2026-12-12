@@ -8,6 +8,7 @@ const idempotency = require('../../middleware/idempotency');
 const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { BusinessError } = require('../../utils/httpErrors');
 const router = express.Router();
 
 // GET /api/bom — List all BOM formulations
@@ -86,7 +87,7 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.bomSchema),
     const validatedIngredients = ingredients.map(ing => {
       const qty = Number(ing.qtyRequired);
       if (!ing.rawMaterialId || isNaN(qty) || qty <= 0) {
-        throw new Error('Invalid ingredient structure or quantity');
+        throw new BusinessError('Invalid ingredient structure or quantity');
       }
       return {
         rawMaterialId: ing.rawMaterialId,
@@ -118,9 +119,9 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.bomSchema),
     let validatedStages = undefined;
     if (stages && Array.isArray(stages)) {
       validatedStages = stages.map(st => {
-        if (!st.name) throw new Error('Stage name is required');
+        if (!st.name) throw new BusinessError('Stage name is required');
         const duration = Number(st.targetDurationDays);
-        if (isNaN(duration) || duration <= 0) throw new Error('Stage target duration must be a positive number');
+        if (isNaN(duration) || duration <= 0) throw new BusinessError('Stage target duration must be a positive number');
         return {
           name: st.name.trim(),
           targetDurationHours: duration

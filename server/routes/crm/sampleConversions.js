@@ -5,6 +5,7 @@ const SampleConversion = require('../../models/SampleConversion');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { respondWithError } = require('../../utils/httpErrors');
 
 const numeric = z.union([z.number(), z.string()]);
 const conversionSchemas = {
@@ -75,7 +76,7 @@ router.post('/', authorize('mr:create'), idempotency, validate(conversionSchemas
 
     res.status(201).json(rec);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the sample conversion request' });
   }
 });
 

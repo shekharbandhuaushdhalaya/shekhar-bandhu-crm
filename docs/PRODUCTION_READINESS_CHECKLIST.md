@@ -133,8 +133,8 @@ and the repository scaffolding.
 
 ## Medium
 
-- [ ] **Separate business errors from unexpected ones (F5).** *(partial: `utils/httpErrors.js`
-  and the ratchet landed; 95 call sites remain to convert, one file per PR.)* 98 handlers return
+- [x] **Separate business errors from unexpected ones (F5).** Every handler now answers
+  through `utils/httpErrors.js`; the ratchet baseline is empty. 98 handlers returned
   `res.status(400).json({ error: err.message })` and 4 more do it at 409; 160 sites in
   total read `error: err.message`. A database failure is reported as a client error and
   its text may reach the user. `utils/sendInternalError` already exists for 500s, but

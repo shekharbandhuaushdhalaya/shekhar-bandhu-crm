@@ -18,6 +18,7 @@ const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { withTransaction } = require('../../utils/withTransaction');
 const { financialYearIST } = require('../../utils/istDate');
 const logger = require('../../utils/logger');
+const { respondWithError } = require('../../utils/httpErrors');
 
 const challanDocSchemas = {
   addDocument: z.object({
@@ -191,7 +192,7 @@ router.post('/', authorize('challan:create'), validate(schemas.challanSchema), i
       req
     });
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the challan request' });
   }
 });
 
@@ -277,7 +278,7 @@ router.put('/:id', authorize('challan:edit'), validate(schemas.challanSchema.par
       req
     });
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the challan request' });
   }
 });
 

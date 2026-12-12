@@ -19,6 +19,7 @@ const { requireMrParamScope }=require('../../middleware/requireMrScope');
 const { hasPermission }=require('../../utils/permissions');
 const idempotency=require('../../middleware/idempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { respondWithError } = require('../../utils/httpErrors');
 const fieldIntelSchemas = {
   focusProducts: z.object({
     productId: z.string().optional(),
@@ -92,7 +93,7 @@ router.get('/:mrId/coverage', authorize('mr:view'), requireMrParamScope('mrId'),
 });
 
 router.post('/:mrId/focus-products', authorize('mr:create'), idempotency, validate(fieldIntelSchemas.focusProducts), async(req,res)=>{
- try{const p=await Product.findOne({_id:{$eq:req.body.productId}});if(!p)return res.status(404).json({error:'Product not found'});const doc=await FocusProduct.create({...req.body,productId:p._id,productName:p.name,mrIds:req.body.mrIds?.length?req.body.mrIds:[req.params.mrId]});res.status(201).json(doc);}catch(e){res.status(400).json({error:e.message});}
+ try{const p=await Product.findOne({_id:{$eq:req.body.productId}});if(!p)return res.status(404).json({error:'Product not found'});const doc=await FocusProduct.create({...req.body,productId:p._id,productName:p.name,mrIds:req.body.mrIds?.length?req.body.mrIds:[req.params.mrId]});res.status(201).json(doc);}catch(e){respondWithError(res, e, req, { message: 'Unable to complete the field intelligence request' });}
 });
 router.get('/:mrId/focus-products', authorize('mr:view'), requireMrParamScope('mrId'), async(req,res)=>{try{const now=new Date();const monthStart=new Date(now.getFullYear(),now.getMonth(),1);const [docs,visits,orders]=await Promise.all([
  FocusProduct.find({active:true,validFrom:{$lte:now},$and:[{$or:[{mrIds:{$size:0}},{mrIds:{$eq:req.params.mrId}}]},{$or:[{validUntil:null},{validUntil:{$gte:now}}]}]}).lean(),
@@ -100,7 +101,7 @@ router.get('/:mrId/focus-products', authorize('mr:view'), requireMrParamScope('m
  Order.find({sourcePersonId:{$eq:req.params.mrId},createdAt:{$gte:monthStart},status:{$nin:['draft','cancelled']}}).lean()
 ]);const rows=docs.map(d=>{const calls=visits.filter(v=>(v.promotedProducts||[]).some(x=>String(x.productId)===String(d.productId))).length;const productOrders=orders.reduce((n,o)=>n+(o.items||[]).some(i=>String(i.productId)===String(d.productId))?1:0,0);const sales=money(orders.reduce((s,o)=>s+(o.items||[]).filter(i=>String(i.productId)===String(d.productId)).reduce((a,i)=>a+Number(i.qty||0)*Number(i.price||0),0),0));return {...d,calls,orders:productOrders,sales,callAchievement:d.targetCalls?money(calls/d.targetCalls*100):null,orderAchievement:d.targetOrders?money(productOrders/d.targetOrders*100):null};});res.json(rows);}catch(e){sendInternalError(e, req, res);}});
 
-router.post('/:mrId/competitors', authorize('mr:create'), idempotency, validate(fieldIntelSchemas.competitor), async(req,res)=>{try{const doc=await CompetitorObservation.create({...req.body,mrId:req.params.mrId});res.status(201).json(doc);}catch(e){res.status(400).json({error:e.message});}});
+router.post('/:mrId/competitors', authorize('mr:create'), idempotency, validate(fieldIntelSchemas.competitor), async(req,res)=>{try{const doc=await CompetitorObservation.create({...req.body,mrId:req.params.mrId});res.status(201).json(doc);}catch(e){respondWithError(res, e, req, { message: 'Unable to complete the field intelligence request' });}});
 router.get('/:mrId/competitors', authorize('mr:view'), requireMrParamScope('mrId'), async(req,res)=>{try{res.json(await CompetitorObservation.find({mrId:{$eq:req.params.mrId}}).sort({observedAt:-1}).limit(200).lean());}catch(e){sendInternalError(e, req, res);}});
 
 router.get('/:mrId/attribution', authorize('mr:view'), requireMrParamScope('mrId'), async(req,res)=>{

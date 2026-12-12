@@ -131,6 +131,7 @@ const { verifyMrAccess } = require('../../utils/medicalRepAccess');
 const { requireMrBodyScope, requireMrOrganizationScope, requireMrQueryScope, requireMrRecordScope } = require('../../middleware/requireMrScope');
 const { buildMrSampleStockExceptionReport, REPORT_LIMIT } = require('../../services/mrSampleStockExceptions');
 const logger = require('../../utils/logger');
+const { respondWithError } = require('../../utils/httpErrors');
 
 // ─── MR Master CRUD ───
 
@@ -180,7 +181,7 @@ router.get('/', authorize('mr:view'), async (req, res) => {
       : items);
   } catch (err) {
     if (err?.code === 'INVALID_PAGINATION') {
-      return res.status(400).json({ error: err.message, code: err.code });
+      return respondWithError(res, err, req, { message: 'Unable to complete the medical representative request' });
     }
     sendInternalError(err, req, res);
   }
@@ -232,7 +233,7 @@ router.post('/', authorize('mr:create'), validate(schemas.medicalRepSchema), ide
       const fieldMsg = isCode ? 'code' : (isPhone ? 'phone number' : 'unique key');
       return res.status(400).json({ error: `A Medical Representative with this ${fieldMsg} already exists.` });
     }
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the medical representative request' });
   }
 });
 
@@ -311,7 +312,7 @@ router.put('/:id', authorize('mr:edit'), validate(schemas.medicalRepSchema.parti
     }
     res.json(mr);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the medical representative request' });
   }
 });
 
@@ -393,7 +394,7 @@ router.post('/:mrId/assignments', authorize('mr:edit'), requireMrScope, idempote
     const assignment = await MrAssignment.create({ mrId: req.params.mrId, ...parsedAssignment.data });
     if (req.io) req.io.emit('medrep_updated', { type: 'assignment_created', mrId: req.params.mrId, id: assignment._id });
     res.status(201).json(assignment);
-  } catch (err) { res.status(400).json({ error: err.message }); }
+  } catch (err) { respondWithError(res, err, req, { message: 'Unable to complete the medical representative request' }); }
 });
 
 router.put('/assignments/:assignmentId', authorize('mr:edit'), requireMrRecordScope(MrAssignment, 'assignmentId', 'Assignment'), idempotency, async (req, res) => {
@@ -407,7 +408,7 @@ router.put('/assignments/:assignmentId', authorize('mr:edit'), requireMrRecordSc
     await assignment.save();
     if (!assignment) return res.status(404).json({ error: 'Assignment not found' });
     res.json(assignment);
-  } catch (err) { res.status(400).json({ error: err.message }); }
+  } catch (err) { respondWithError(res, err, req, { message: 'Unable to complete the medical representative request' }); }
 });
 
 router.delete('/assignments/:assignmentId', authorize('mr:edit'), requireMrRecordScope(MrAssignment, 'assignmentId', 'Assignment'), idempotency, async (req, res) => {
@@ -481,7 +482,7 @@ router.post('/:mrId/checkin', authorize('mr:attendance'), requireMrScope, valida
     }
     res.status(201).json(log);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the medical representative request' });
   }
 });
 
@@ -537,7 +538,7 @@ router.post('/:mrId/checkout', authorize('mr:attendance'), requireMrScope, idemp
     }
     res.json(log);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the medical representative request' });
   }
 });
 
@@ -736,7 +737,7 @@ router.post('/:mrId/visits', authorize('mr:visits'), requireMrScope, validate(sc
     }
     res.status(201).json(visit);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the medical representative request' });
   }
 });
 
@@ -771,7 +772,7 @@ router.put('/visits/:visitId', authorize('mr:visits'), requireMrRecordScope(MrVi
     }
     res.json(visit);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the medical representative request' });
   }
 });
 
@@ -787,12 +788,14 @@ router.delete('/visits/:visitId', authorize('mr:delete'), requireMrRecordScope(M
       if (currentVisit.status === 'cancelled') {
         const error = new Error('Visit is already cancelled');
         error.code = 'VISIT_ALREADY_CANCELLED';
+        error.status = 409;
         throw error;
       }
       const issuedQty = (currentVisit.sampleDetails || []).reduce((sum, item) => sum + Math.max(0, Number(item.qty || 0)), 0);
       if (issuedQty > 0) {
         const error = new Error('This visit has recorded sample handovers. Reconcile or return the samples before cancelling the visit.');
         error.code = 'SAMPLE_RETURN_REQUIRED';
+        error.status = 409;
         throw error;
       }
 
@@ -853,7 +856,7 @@ router.delete('/visits/:visitId', authorize('mr:delete'), requireMrRecordScope(M
     res.json({ message: 'Visit cancelled; audit history retained', visit });
   } catch (err) {
     if (['VISIT_ALREADY_CANCELLED', 'SAMPLE_RETURN_REQUIRED'].includes(err.code)) {
-      return res.status(409).json({ error: err.message, code: err.code });
+      return respondWithError(res, err, req, { message: 'Unable to complete the medical representative request' });
     }
     sendInternalError(err, req, res);
   }
@@ -903,7 +906,7 @@ router.post('/:mrId/expenses', authorize('mr:expenses'), requireMrScope, validat
     }
     res.status(201).json(expense);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the medical representative request' });
   }
 });
 
@@ -1061,7 +1064,7 @@ router.post('/:mrId/tour-plans', authorize('mr:visits'), requireMrScope, validat
     }
     res.status(201).json(tourPlan);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the medical representative request' });
   }
 });
 
@@ -1101,7 +1104,7 @@ router.put('/tour-plans/:id/status', authorize('mr:edit'), requireMrOrganization
     }
     res.json(tourPlan);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the medical representative request' });
   }
 });
 
@@ -1449,7 +1452,7 @@ router.post('/:mrId/sample-stock/return', authorize('mr:edit'), requireMrScope, 
     if (req.io) req.io.emit('medrep_updated', { type: 'sample_returned', mrId: req.params.mrId, returnId: record._id });
     res.status(201).json(record);
   } catch (err) {
-    res.status(400).json({ error: err.message, code: err.code || 'SAMPLE_RETURN_FAILED' });
+    respondWithError(res, err, req, { message: 'Unable to complete the medical representative request', code: 'SAMPLE_RETURN_FAILED' });
   }
 });
 
@@ -1468,7 +1471,7 @@ router.post('/:mrId/sample-stock/issue', authorize('mr:edit'), requireMrScope, r
       actorName: req.user?.name || 'System',
     });
     res.json({ message: `Sample stock allocated to ${mr.name}`, warehouseId: result.warehouse._id, stock: result.items });
-  } catch (err) { res.status(400).json({ error: err.message, code: err.code || 'SAMPLE_ISSUE_FAILED' }); }
+  } catch (err) { respondWithError(res, err, req, { message: 'Unable to complete the medical representative request', code: 'SAMPLE_ISSUE_FAILED' }); }
 });
 
 // POST /api/medical-reps/sample-stock/issue-to-doctor — backwards-compatible direct issuance using the same MR bag
@@ -1700,7 +1703,7 @@ router.get('/expenses/all', authorize('mr:approveExpenses'), requireMrOrganizati
     res.json(expenses);
   } catch (err) {
     if (['VISIT_ALREADY_CANCELLED', 'SAMPLE_RETURN_REQUIRED'].includes(err.code)) {
-      return res.status(409).json({ error: err.message, code: err.code });
+      return respondWithError(res, err, req, { message: 'Unable to complete the medical representative request' });
     }
     sendInternalError(err, req, res);
   }
@@ -1764,7 +1767,7 @@ router.get('/samples/distribution', authorize('mr:view'), requireMrOrganizationS
     return res.json(visits);
   } catch (err) {
     if (err?.code === 'INVALID_PAGINATION') {
-      return res.status(400).json({ error: err.message, code: err.code });
+      return respondWithError(res, err, req, { message: 'Unable to complete the medical representative request' });
     }
     return sendInternalError(err, req, res);
   }
@@ -1835,7 +1838,7 @@ router.post('/leaves', authorize('mr:attendance'), requireMrBodyScope('mrId'), v
     }
     res.status(201).json(leave);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the medical representative request' });
   }
 });
 
@@ -1877,7 +1880,7 @@ router.get('/leaves', authorize('mr:view'), requireMrQueryScope('mrId', { requir
     return res.json(leaves);
   } catch (err) {
     if (err?.code === 'INVALID_PAGINATION') {
-      return res.status(400).json({ error: err.message, code: err.code });
+      return respondWithError(res, err, req, { message: 'Unable to complete the medical representative request' });
     }
     return sendInternalError(err, req, res);
   }
@@ -1919,7 +1922,7 @@ router.put('/leaves/:id/status', authorize('mr:edit'), requireMrOrganizationScop
     }
     res.json(leave);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the medical representative request' });
   }
 });
 
@@ -2115,7 +2118,7 @@ router.post('/:mrId/journey-plans', authorize('mr:visits'), requireMrScope, idem
 
     res.status(201).json(pjp);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the medical representative request' });
   }
 });
 
@@ -2165,7 +2168,7 @@ router.get('/:mrId/journey-plans', authorize('mr:view'), requireMrScope, async (
       : pjps);
   } catch (err) {
     if (err?.code === 'INVALID_PAGINATION') {
-      return res.status(400).json({ error: err.message, code: err.code });
+      return respondWithError(res, err, req, { message: 'Unable to complete the medical representative request' });
     }
     sendInternalError(err, req, res);
   }
@@ -2356,7 +2359,7 @@ router.post('/assign-doctors', authorize('mr:edit'), requireMrBodyScope('mrId'),
     res.json({ message: 'Approved doctors assigned with reason and audit history', mrId, totalAssigned });
   } catch (err) {
     if (err?.status === 409 && ['DOCTOR_APPROVAL_REQUIRED', 'DOCTOR_TRANSFER_REQUIRED', 'DOCTOR_ASSIGNMENT_CONFLICT'].includes(err.code)) {
-      return res.status(409).json({ error: err.message, code: err.code });
+      return respondWithError(res, err, req, { message: 'Unable to complete the medical representative request' });
     }
     sendInternalError(err, req, res);
   }
@@ -2415,7 +2418,7 @@ router.get('/:mrId/assigned-doctors', authorize('mr:view'), requireMrScope, asyn
       : result);
   } catch (err) {
     if (err?.code === 'INVALID_PAGINATION') {
-      return res.status(400).json({ error: err.message, code: err.code });
+      return respondWithError(res, err, req, { message: 'Unable to complete the medical representative request' });
     }
     sendInternalError(err, req, res);
   }

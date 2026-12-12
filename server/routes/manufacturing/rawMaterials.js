@@ -47,6 +47,7 @@ const { getFirmId } = require('../../utils/tenantContext');
 const { resolveHerbDetails } = require('../../utils/botanicalLookup');
 const { calculateRawMaterialCleaning } = require('../../utils/rawMaterialCleaning');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { respondWithError } = require('../../utils/httpErrors');
 
 const getRawMaterialReferenceChecks = rawMaterialId => [
   { label: 'stock entry history', model: RawMaterialEntry, filter: { rawMaterialId } },
@@ -817,7 +818,7 @@ router.post('/purchase', authorize('manufacturing:create'), idempotency, validat
     await logAction({ action: 'RAW_MATERIAL_PURCHASE_CREATED', description: `Created raw-material purchase ${result.purchaseRef}`, details: { purchaseRef: result.purchaseRef, entryIds: result.entries.map(e => e._id) }, req });
     res.status(201).json(result);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the raw material request' });
   }
 });
 

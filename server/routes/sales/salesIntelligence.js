@@ -16,6 +16,7 @@ const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { createSalesOrder } = require('../../services/salesOrderService');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { respondWithError } = require('../../utils/httpErrors');
 
 const numeric = z.union([z.number(), z.string()]);
 const siSchemas = {
@@ -125,7 +126,7 @@ router.post('/orders/:id/repeat', authorize('order:create'), idempotency, valida
       orderChannel: 'crm',
     });
     res.status(result.approvalRequired ? 202 : 201).json(result);
-  } catch(e){res.status(e.status || 400).json({error:e.message,code:e.code || 'REPEAT_ORDER_FAILED'});}
+  } catch(e){respondWithError(res, e, req, { message: 'Unable to complete the sales intelligence request', code: 'REPEAT_ORDER_FAILED' });}
 });
 
 router.get('/collections', authorize('payment:view'), async(req,res)=>{
@@ -183,7 +184,7 @@ router.post('/payment-promises', authorize('payment:create'), idempotency, valid
     });
     res.status(201).json(promise);
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    respondWithError(res, error, req, { message: 'Unable to complete the sales intelligence request' });
   }
 });
 router.patch('/payment-promises/:id', authorize('payment:create'), idempotency, validate(siSchemas.paymentPromiseUpdate), async (req, res) => {
@@ -237,7 +238,7 @@ router.patch('/payment-promises/:id', authorize('payment:create'), idempotency, 
     if (!promise) return res.status(404).json({ error: 'Payment promise not found' });
     res.json(promise);
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    respondWithError(res, error, req, { message: 'Unable to complete the sales intelligence request' });
   }
 });
 
@@ -270,7 +271,7 @@ router.post('/lost-sales', authorize('customer:create'), idempotency, validate(s
     });
     res.status(201).json(doc);
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    respondWithError(res, error, req, { message: 'Unable to complete the sales intelligence request' });
   }
 });
 router.get('/lost-sales', authorize('customer:view'), async(req,res)=>{

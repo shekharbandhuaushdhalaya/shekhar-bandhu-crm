@@ -35,6 +35,7 @@ function logisticsFields(body = {}) {
 
 const { recomputeOrderLogisticsFromChallan } = require('../../services/dispatchService');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { respondWithError } = require('../../utils/httpErrors');
 async function hydrateDispatchSource(challanId) {
   const challan = await Challan.findOne({
     _id: { $eq: challanId },
@@ -213,7 +214,7 @@ router.patch('/:id', authorize('dispatch:edit'), validate(schemas.dispatchUpdate
     await recomputeOrderLogisticsFromChallan(updated.challanId);
     if (req.io) req.io.emit('dispatch_updated', { type: 'updated', id: updated._id });
     res.json(updated);
-  } catch (error) { res.status(400).json({ error: error.message, code: error.code || 'DISPATCH_UPDATE_FAILED' }); }
+  } catch (error) { respondWithError(res, error, req, { message: 'Unable to complete the dispatch request', code: 'DISPATCH_UPDATE_FAILED' }); }
 });
 
 router.delete('/:id', authorize('dispatch:delete'), idempotency, async (req, res) => {

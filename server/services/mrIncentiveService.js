@@ -1,5 +1,6 @@
 const MedicalRepresentative = require('../models/MedicalRepresentative');
 const { getMRInvoicedSalesSummary } = require('./medicalRepService');
+const { BusinessError } = require('../utils/httpErrors');
 
 // No commission slab is active until the organisation configures and approves
 // an effective-dated policy. Returning null prevents a hard-coded rate from
@@ -15,7 +16,7 @@ async function calculateMrIncentive(mrId, year, month) {
   if (!/^[a-fA-F0-9]{24}$/.test(mrIdString) ||
       !Number.isInteger(targetMonth) || targetMonth < 1 || targetMonth > 12 ||
       !Number.isInteger(targetYear) || targetYear < 2000 || targetYear > 2199) {
-    throw new Error('Valid MR identifier, month and year are required');
+    throw new BusinessError('Valid MR identifier, month and year are required');
   }
 
   const startDate = new Date(targetYear, targetMonth - 1, 1, 0, 0, 0, 0);

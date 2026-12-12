@@ -14,6 +14,7 @@ const idempotency = require('../../middleware/idempotency');
 const { escapeRegex } = require('../../utils/escapeRegex');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const { parsePagination } = require('../../utils/pagination');
+const { respondWithError } = require('../../utils/httpErrors');
 
 const portalSchemas = {
   orderCreate: z.object({
@@ -65,7 +66,7 @@ router.get('/invoices', async (req, res) => {
     try {
       pagination = parsePagination(req.query, { defaultLimit: 200, maxLimit: 500 });
     } catch (error) {
-      return res.status(400).json({ error: error.message, code: error.code });
+      return respondWithError(res, error, req, { message: 'Unable to complete portal request' });
     }
     const invoices = await Invoice.find({ type: 'sale', customerId: req.customer._id })
       .sort({ date: -1 }).skip(pagination.skip).limit(pagination.limit).lean();
@@ -115,7 +116,7 @@ router.get('/orders', async (req, res) => {
     try {
       pagination = parsePagination(req.query, { defaultLimit: 200, maxLimit: 500 });
     } catch (error) {
-      return res.status(400).json({ error: error.message, code: error.code });
+      return respondWithError(res, error, req, { message: 'Unable to complete portal request' });
     }
     const orders = await Order.find({ customerId: req.customer._id })
       .sort({ createdAt: -1 }).skip(pagination.skip).limit(pagination.limit).lean();

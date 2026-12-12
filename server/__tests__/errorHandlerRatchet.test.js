@@ -6,7 +6,7 @@ const path = require('path');
 // the driver's message while doing it. utils/httpErrors.js answers instead: the
 // intended status for input the caller can fix, a logged 500 for everything else.
 // Each remaining site is listed with its count; the count may only fall.
-const PATTERN = /status\(400\)\.json\(\{ error: err\.message/g;
+const PATTERN = /status\(\d{3}\)\.json\(\{\s*error:\s*\w+\.message/g;
 const SERVER_ROOT = path.resolve(__dirname, '..');
 
 function listJsFiles(dir) {

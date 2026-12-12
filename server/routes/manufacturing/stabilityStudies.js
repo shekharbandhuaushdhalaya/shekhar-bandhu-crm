@@ -8,6 +8,7 @@ const BatchProduction = require('../../models/BatchProduction');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { respondWithError } = require('../../utils/httpErrors');
 
 const numeric = z.union([z.number(), z.string()]);
 const stabilitySchemas = {
@@ -108,7 +109,7 @@ router.post('/', authorize('manufacturing:edit'), idempotency, validate(stabilit
     });
     res.status(201).json(study);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the stability study request' });
   }
 });
 
@@ -151,7 +152,7 @@ router.patch('/:id/follow-up', authorize('manufacturing:edit'), idempotency, val
     if (!updated) return res.status(409).json({ error: 'Stability study changed concurrently; reload before retrying' });
     res.json(updated);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the stability study request' });
   }
 });
 

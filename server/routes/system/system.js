@@ -119,7 +119,7 @@ router.put('/settings', authenticateToken, authorize('settings:edit'), validate(
       req
     });
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the system request' });
   }
 });
 
@@ -219,6 +219,7 @@ const { Readable } = require('stream');
 const cloudinary = require('cloudinary').v2;
 const { sendInternalError } = require('../../utils/sendInternalError');
 const logger = require('../../utils/logger');
+const { respondWithError } = require('../../utils/httpErrors');
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,

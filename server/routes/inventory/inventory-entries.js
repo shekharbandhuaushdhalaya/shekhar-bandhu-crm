@@ -17,6 +17,7 @@ const { getFirmId } = require('../../utils/tenantContext');
 const { escapeRegex } = require('../../utils/escapeRegex');
 const { canSeeInventoryValue, stripInventoryValues } = require('../../utils/valueVisibility');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { respondWithError } = require('../../utils/httpErrors');
 
 const entryUpdateSchemas = {
   // The handler walks an explicit field whitelist; the schema guards the shape.
@@ -317,7 +318,7 @@ router.patch('/:id', authorize('inventory:edit'), idempotency, validate(entryUpd
     await logAction({ action: 'INVENTORY_METADATA_UPDATED', description: `Updated inventory metadata for ${entry._id}`, details: { id: entry._id, fields: Object.keys(updates) }, req });
     res.json(entry);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the inventory entry request' });
   }
 });
 
