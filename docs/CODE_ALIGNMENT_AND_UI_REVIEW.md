@@ -278,3 +278,100 @@ narrowing.
 Plain `npm test` ran Jest across all cores and exhausted the heap on a 4 GB box.
 `jest.config.js` now caps workers at 2 and sets `workerIdleMemoryLimit`; the
 suite finishes in the same time with no heap flag.
+
+## 2026-12-10 (latest) — full re-measurement of the whole project
+
+Everything below was measured on `integration/prod-readiness-plus-perf` at
+`1a30757d`, not copied from an earlier pass. Where an earlier row said "still
+open" and the number has since reached zero, it is recorded as closed so nobody
+pays for it twice.
+
+### Gates, measured
+
+| Gate | Result |
+|---|---|
+| `npx tsc --noEmit` (client) | clean |
+| `npm test` (client) | 274 pass, 0 fail |
+| `npx eslint .` (client) | 0 errors, 79 warnings (cap 79) |
+| `node scripts/ui-conformance.cjs` | `inline-style-object` 78 in 33 files, `screen-too-long` 20 in 20 files, every other rule 0 |
+| `npx jest --runInBand` (server) | 309 suites, 1,625 tests, 0 fail |
+| `npx eslint . --ext .js` (server) | 0 problems |
+| `routeValidationCoverage.test.js` | 0 unvalidated body-reading mutations |
+| `routeCoverageRatchet.test.js` | 18 route modules with no test reference |
+| Client/server endpoint join | 599 server endpoints, 248 client request paths, **0 client calls without a route** |
+
+The endpoint join is worth stating plainly: `server.js` mounts were resolved to
+their `router.<verb>` paths, parameters normalised, and every
+`request(\`${API_BASE}...\`)` in `utils/api/domains/*` matched against them. The
+two layers agree on every path and method. Contract drift is not where the
+remaining work is.
+
+### Closed since the previous pass
+
+| Previously open | Now |
+|---|---|
+| Permission keys were untyped strings | `utils/permissionKeys.ts` is generated from `server/utils/permissions.js`; `can(perm: Permission)`; `tests/permissionKeys.test.cjs` and `tests/permissionUsage.test.cjs` pin the two together |
+| No server lint gate (4,804 warnings) | 0 problems, enforced by `server/__tests__/lintGate.test.js` |
+| 82 raw `res.status(500)` | 1 |
+| `inline-style-object` 210 in 50 files | 78 in 33 files |
+| `accent-bar`, `heavy-weight`, `radius-literal`, `off-scale-spacing` | 0, 0, 0, 0 |
+| No shared chip | `components/FilterChip.tsx`, used by the dashboard, ageing and customers screens |
+
+### Missing or misaligned code — ranked by cost of leaving it
+
+| # | Finding | Evidence | Fix |
+|---|---|---|---|
+| 1 | There is no shared *dense* table. `DataTable` is the paged ledger; the small nested tables (payment rows, invoice lines, stock breakdowns) each rebuild cell borders, so eight style sheets carry byte-identical chrome. | `tableHeaderCellContainer` and `tableCellContainer` are verbatim identical in 8 sheets: `customerStyles`, `inventoryStyles`, `paymentStyles`, `productsStyles`, `purchaseStyles`, `quotationStyles`, `vendorStyles`, `saleStyles`; `app/contacts` adds a ninth copy inline | Add `components/DetailTable.tsx` (rows, cells, no pagination, no search) or `DataTable variant="detail"`, then delete 16 duplicated keys |
+| 2 | No shared form-input shell. `formInput` is copied per feature and has already drifted (`height: 48` in products only), and `searchInput` is copied into 6 sheets. | `customerStyles:70`, `productsStyles:61`, `quotationStyles:42`, `inventoryStyles`, `paymentStyles` | One `inputShell` in the theme or an `AppTextInput` variant; `FormField` already owns the label/error contract, so the shell belongs next to it |
+| 3 | `withAlpha()` exists in `constants/theme.ts` and is used twice, while 302 sites concatenate an alpha suffix onto a colour string (`colors.primary + '14'`). Those break silently the moment a token becomes `rgba()`, and dark-mode values are not guaranteed 6-digit hex. | `grep -c "colors\.[a-z.]* + '[0-9a-f]\{2\}'"` = 302 vs `withAlpha(` = 2 | Codemod to `withAlpha(colors.x, 0.08)`, then an `alpha-concat` conformance rule |
+| 4 | The currency symbol is hardcoded 165 times in `app/` and `features/`, although `formatMoney`/`formatMoneyAuto` exist and are used in 25 files. A currency or locale change is a 165-file edit, and the `accessibilityLabel`s carry the symbol too. | `grep -rn "₹" app features --include=*.tsx` = 165 | Format through `utils/format.ts` only; add a `hard-coded-currency` conformance rule (the `hard-coded-colour` rule is the template) |
+| 5 | The sale and purchase invoice dialogs still duplicate the line editor: 703 and 639 lines with ~220 identical lines of row layout. The arithmetic is already shared (`utils/invoiceMath.ts`, `components/InvoiceTotals.tsx`), so only the rows disagree. | `wc -l features/invoices/{sale,purchase}/modals/AddInvoiceModal.tsx` | Extract `InvoiceLineEditor` (row, qty/rate/discount cells, add/remove, keyboard order) and pass the totals renderer in |
+| 6 | 50 style declarations are duplicated verbatim across three or more sheets — not similar, identical. Worst offenders: table chrome (8×), `primaryText` (7×), `profileHeader`/`profileName`/`infoItem`/`deleteBtnText` (6× each). | script comparing every `key: { ... }` line in `*Styles.ts` | A `commonStyles(colors)` module for the shared surface vocabulary, or delete them by adopting #1/#2 |
+| 7 | 284 style keys are machine-generated concatenations (`rowFlexWrapWrapGapMd`, `cardTopRightRowGapSm`). The paydown of inline styles produced names that describe the CSS rather than the intent, so a reviewer cannot tell `textXsMuted` from `textSmMuted` without reading both. | `grep -cE "^  [a-z][A-Za-z0-9]*([A-Z][a-z]+){3,}: \{"` over `*Styles.ts` | Rename to intent (`chipRow`, `formGrid`, `metaLine`) while each file is open for other work; a rule against three-plus token concatenations stops new ones |
+| 8 | 20 files are over the 600-line ceiling, the largest at 923 (`useMrWorkspace`), then `app/_layout` 894, `useProductForm` 891, `useProfileWorkspace` 876, `AddQuotationModal` 818. | `screen-too-long` = 20 | Split hook-plus-sections; the gate already counts, so the number can only fall |
+| 9 | 930 `: any` and 277 `as any` in the client. Only API returns are ratcheted (188 `Promise<any>`); screen-level `any` is unguarded, concentrated in manufacturing and inventory modals. | `grep -rno ": any" app features utils components` | Per-file ratchet for screen-level `any`, same shape as `apiTypingRatchet.test.cjs` |
+| 10 | Money columns do not use tabular numerals. `NumericText` is applied 3 times while 25 files render amounts. Digit columns jitter between rows, which is exactly what a ledger must not do. | `grep -rc NumericText` = 3 | A `Money` component (`formatMoney` + `NumericText`) and use it in every amount cell |
+| 11 | `TableSkeleton` covers 3 screens; 12 screens render a `DataTable`. The other 9 still swap a card-shaped skeleton for a table on load. | `grep -rl TableSkeleton` = 3 vs `grep -rl "<DataTable"` = 12 | Adopt `TableSkeleton` wherever `DataTable` is used; it takes row and column counts |
+| 12 | Dark mode has no system default: `useColorScheme` is never called, so a dark-OS user gets a light app until they find the sidebar toggle. Class components had no way to read the theme at all — the crash screen was pinned to `LightColors`. | `grep -r useColorScheme` = 0; `components/ErrorBoundary.tsx` (fixed today via `static contextType`) | Default to the OS scheme on first run, keep the manual override persisted |
+| 13 | 40 dialog files each re-invent the anatomy (title row, scroll body, footer buttons, cancel/confirm order). `AppModal` is used in 50 files but the header and footer are assembled per dialog. | `find -name "*Modal*.tsx"` = 40 | A `ModalForm` shell on top of `AppModal` with `title`, `subtitle`, `footer`, `busy`, `destructive` props |
+| 14 | Server: 1 raw `res.status(500)` remains, and the perf inventory counts 199 awaited `Model.find` calls without `limit()` (32 with). | `grep -rn "res.status(500)" routes` = 1; `docs/PERFORMANCE_QUERY_INVENTORY.md` | Replace the last 500 with `sendInternalError`; keep paying the unbounded finds down per route when that route is touched, as the perf roadmap does |
+
+### What is *not* a gap (verified, do not redo)
+
+- Body-reading mutations all validate; the ratchet is at 0 and must stay there.
+- RBAC: 32 routes in `batchProductions.js` carry 33 `authorize`/`authorizeAny` calls; the four groups of endpoints without `authorize` are auth, webhooks, portal and public by design.
+- No `fetch(` in `app/` or `features/`; `direct-fetch` conformance is 0.
+- Tenant isolation does not rely on route filters (`utils/tenantPlugin.js`).
+- Client and server agree on every path and method (599 vs 248, 0 unmatched).
+- No unlabelled icon-only control, no raw `TextInput`, no raw modal, no hand-rolled tabs, no hand-built add button, no bare `Alert`, no stray `console.log`.
+- Spacing literals are on the 2 px grid the design uses; `off-scale-spacing` is 0 because the scale was widened to express it, not because the screens were snapped.
+
+### UI: modern and minimal — five moves, in order
+
+The visual language is already restrained: one accent, warm neutrals, no card
+shadows, no accent bars, no heavy weights outside titles. What still reads as
+dated is *density drift and primitive drift*, not colour. Fix the primitives and
+the screens get consistent for free.
+
+1. **One table, two densities.** Ship `DetailTable` (#1) and adopt it in the 8
+   duplicated sheets; adopt `TableSkeleton` in the 9 `DataTable` screens still
+   using a card skeleton (#11). Row height 44, cell padding 12/16, one header
+   treatment. This single move removes the largest class of visual
+   inconsistency and 16 duplicate style keys.
+2. **One input, one label, one footer.** `FormField` + an `inputShell` token
+   (#2) and a `ModalForm` shell (#13). After this, a new dialog is a schema, a
+   list of fields and a footer — not 200 lines of layout.
+3. **Numbers that do not move.** `Money` component with `formatMoney` +
+   tabular numerals (#10, #4). Every amount cell, KPI and total goes through it.
+4. **Colour that survives theming.** `withAlpha` only (#3), and default to the
+   OS colour scheme (#12). Dark mode is the cheapest visible "modern" win the
+   product has left, and it is currently one toggle deep and unpainted on two
+   surfaces.
+5. **Motion with one vocabulary.** `Motion.fast` (160 ms) for state changes and
+   `Motion.base` (240 ms) for surfaces entering already exist and are used 10
+   times. Apply them to dialog enter/exit, row hover and the pending-write
+   banner; nothing bounces, nothing exceeds 240 ms.
+
+What to delete rather than restyle: the second table implementation, the second
+input shell, the second invoice line editor, and the per-dialog footers. Each
+one is a place where two screens can disagree.
