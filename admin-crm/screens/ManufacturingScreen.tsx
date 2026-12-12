@@ -10,7 +10,7 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useDebouncedValue } from '../utils/useDebouncedValue';
 
 import { api } from '../utils/api';
-import { Spacing, Radius, Typography } from '../constants/theme';
+import { Spacing } from '../constants/theme';
 
 import { useBatchStageActions } from '../features/manufacturing/hooks/useBatchStageActions';
 import { useMaterialEditor } from '../features/manufacturing/hooks/useMaterialEditor';
@@ -509,7 +509,7 @@ export default function ManufacturingScreen() {
       <View style={[styles.card, { margin: Spacing.lg, marginBottom: 0, padding: Spacing.snug, flexDirection: 'row', gap: Spacing.sm, alignItems: 'center' }]}>
         <Ionicons name="git-network-outline" size={16} color={colors.text.secondary} />
         <TextInput
-          style={{ ...Typography.bodySm, flex: 1, color: colors.text.primary, paddingVertical: Spacing.tight }}
+          style={styles.traceInput}
           placeholder="Trace batch no. (raw or finished)..."
           placeholderTextColor={colors.text.muted}
           value={traceBatchNo}
@@ -525,20 +525,11 @@ export default function ManufacturingScreen() {
         <WorkspaceButton label="Define Material" icon="add-circle-outline" onPress={() => setMaterialModalVisible(true)} />
 
         <TouchableOpacity
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            borderColor: colors.success,
-            borderWidth: 1,
-            borderRadius: Radius.sm,
-            paddingHorizontal: Spacing.compact,
-            paddingVertical: Spacing.sm,
-            backgroundColor: colors.success + '12'
-          }}
+          style={styles.libraryButton}
           onPress={() => setPharmacopoeiaModalVisible(true)}
         >
-          <Ionicons name="book-outline" size={15} color={colors.success} style={{ marginRight: Spacing.xs }} />
-          <Text style={{ ...Typography.bodySm, color: colors.success, fontWeight: '600' }}> Ayurvedic Library</Text>
+          <Ionicons name="book-outline" size={15} color={colors.success} style={styles.marginRightXs} />
+          <Text style={styles.libraryButtonText}> Ayurvedic Library</Text>
         </TouchableOpacity>
       </View>
 
@@ -650,8 +641,8 @@ export default function ManufacturingScreen() {
 
         {activeTab === 'batches' && batchPageError ? <WorkspaceError message={batchPageError} onRetry={loadMoreBatches} /> : null}
         {activeTab === 'batches' && batchesPage < batchesTotalPages && (
-          <View style={{ padding: Spacing.comfortable, alignItems: 'center' }}>
-            <Text style={{ ...Typography.bodySm, color: colors.text.secondary }}>Loading more batches...</Text>
+          <View style={styles.loadingMoreBlock}>
+            <Text style={styles.loadingMoreText}>Loading more batches...</Text>
           </View>
         )}
 

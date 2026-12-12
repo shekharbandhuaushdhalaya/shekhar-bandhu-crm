@@ -41,7 +41,7 @@ benefits, colors, description, disease, ingredients, setBenefits, setDescription
     <View style={styles.formGroup}>
       <Text style={styles.formLabel}>Health Benefits (Website Detail)</Text>
       <View style={[styles.formInput, { height: 60, alignItems: 'flex-start', paddingTop: Spacing.sm }]}>
-<Ionicons name="sparkles-outline" size={16} color={colors.text.muted} style={{ marginTop: Spacing.xs }} />
+<Ionicons name="sparkles-outline" size={16} color={colors.text.muted} style={styles.stepSpacingTop} />
 <TextInput
   style={[styles.formInputText, { height: '100%', textAlignVertical: 'top' }]}
   placeholder="e.g. Improves digestion, cleanses gut, boosts vitality"
@@ -56,7 +56,7 @@ benefits, colors, description, disease, ingredients, setBenefits, setDescription
     <View style={styles.formGroup}>
       <Text style={styles.formLabel}>Suggested Dosage (Website Detail)</Text>
       <View style={[styles.formInput, { height: 60, alignItems: 'flex-start', paddingTop: Spacing.sm }]}>
-<Ionicons name="restaurant-outline" size={16} color={colors.text.muted} style={{ marginTop: Spacing.xs }} />
+<Ionicons name="restaurant-outline" size={16} color={colors.text.muted} style={styles.stepSpacingTop} />
 <TextInput
   style={[styles.formInputText, { height: '100%', textAlignVertical: 'top' }]}
   placeholder="e.g. 15-30ml twice daily with equal lukewarm water after meals"

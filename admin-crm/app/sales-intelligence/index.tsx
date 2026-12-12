@@ -100,7 +100,7 @@ export default function SalesIntelligence() {
 
   return (
     <View style={styles.screen}>
-      <View style={{ paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm, alignItems: 'flex-end' }}>
+      <View style={styles.toolbar}>
         <WorkspaceButton
           label={loading ? 'Refreshing…' : 'Refresh'}
           icon="refresh"
@@ -195,7 +195,7 @@ export default function SalesIntelligence() {
       <Panel title={title} style={styles.listPanel}>
         {!rows.length ? <EmptyState icon={icon} title={empty} /> : rows.map((row, i) => (
           <View style={styles.row} key={`${row.a}-${i}`}>
-            <View style={{ flex: 1 }}>
+            <View style={styles.rowFill}>
               <Text style={styles.rowA}>{row.a}</Text>
               <Text style={styles.rowB}>{row.b}</Text>
             </View>
@@ -216,5 +216,7 @@ const makeStyles = (c: typeof LightColors) => StyleSheet.create({
   row: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: Spacing.compact, paddingVertical: Spacing.snug, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border },
   rowA: { ...Typography.bodySm, fontWeight: '600', color: c.text.primary },
   rowB: { ...Typography.caption, color: c.text.secondary, marginTop: 3 },
+  toolbar: { paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm, alignItems: 'flex-end' },
+  rowFill: { flex: 1 },
   input: { minHeight: 44, paddingHorizontal: Spacing.compact, borderWidth: 1, borderColor: c.border, borderRadius: Radius.md, color: c.text.primary, backgroundColor: c.bg.card, maxWidth: 440 },
 });

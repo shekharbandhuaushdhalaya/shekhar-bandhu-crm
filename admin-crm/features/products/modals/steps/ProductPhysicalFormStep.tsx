@@ -72,7 +72,7 @@ colors, colour, handleAddCustomShape, handleAddCustomType, newShapeName, newType
               onChangeText={setNewTypeName}
             />
             <TouchableOpacity style={styles.addTypeSaveBtn} onPress={handleAddCustomType}>
-              <Text style={{ color: colors.primary, fontWeight: '600' }}>Save</Text>
+              <Text style={styles.stepFieldNote}>Save</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -112,7 +112,7 @@ colors, colour, handleAddCustomShape, handleAddCustomType, newShapeName, newType
                   onChangeText={setNewShapeName}
                 />
                 <TouchableOpacity style={styles.addTypeSaveBtn} onPress={handleAddCustomShape}>
-                  <Text style={{ color: colors.primary, fontWeight: '600' }}>Save</Text>
+                  <Text style={styles.stepFieldNote}>Save</Text>
                 </TouchableOpacity>
               </View>
             )}

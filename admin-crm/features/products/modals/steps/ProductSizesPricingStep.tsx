@@ -5,7 +5,7 @@ import { FormField } from '../../../../components/FormField';
 import { HelpTooltip } from '../../../../components/HelpTooltip';
 import { Ionicons } from '@expo/vector-icons';
 import { View, Platform } from 'react-native';
-import { Spacing, Radius, Typography } from '../../../../constants/theme';
+import { Spacing } from '../../../../constants/theme';
 import { AppTextInput as TextInput } from '../../../../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
 import { WorkspaceButton } from '../../../../components/WorkspaceButton';
@@ -29,19 +29,19 @@ colors, getSizeUnit, gstRate, hsnCode, setGstRate, setHsnCode, setVariantsList, 
   return (
   <>
     <View style={[styles.formSectionHeader, { marginTop: Spacing.compact }]}><Text style={styles.formSectionTitle}>Product Sizes & Pricing</Text></View>
-    <Text style={{ ...Typography.bodySm, color: colors.text.secondary, marginBottom: Spacing.compact, marginTop: -4 }}>
+    <Text style={styles.sizesIntro}>
       Define the sizes/packaging units for this formulation. At least one size is required.
     </Text>
     {showErrors && variantsList.filter(v => v.size.trim() && v.price.trim()).length === 0 && (
-      <Text style={{ ...Typography.caption, color: colors.danger, marginTop: -6, marginBottom: Spacing.snug }}>
+      <Text style={styles.sizesError}>
 Add at least one size with a B2B price before continuing.
       </Text>
     )}
 
     {variantsList.map((variant, index) => (
-      <View key={index} style={{ flexDirection: 'row', gap: Spacing.sm, alignItems: 'center', marginBottom: Spacing.sm, flexWrap: 'wrap' }}>
+      <View key={index} style={styles.sizeVariantRow}>
 <View style={[styles.formInput, { flex: 1, minWidth: 90 }]}>
-  <Text style={{ ...Typography.caption, color: colors.text.muted, marginRight: Spacing.xs }}>Size:</Text>
+  <Text style={styles.affixLabel}>Size:</Text>
   <TextInput
     style={styles.formInputText}
     placeholder={`e.g. 250`}
@@ -54,11 +54,11 @@ Add at least one size with a B2B price before continuing.
     }}
     keyboardType="numeric"
   />
-  <Text style={{ ...Typography.caption, color: colors.text.muted, marginLeft: Spacing.xxs }}>{getSizeUnit()}</Text>
+  <Text style={styles.affixSuffix}>{getSizeUnit()}</Text>
 </View>
 
 <View style={[styles.formInput, { flex: 1.2, minWidth: 100 }]}>
-  <Text style={{ ...Typography.caption, color: colors.text.muted, marginRight: Spacing.xs }}>B2B ₹:</Text>
+  <Text style={styles.affixLabel}>B2B ₹:</Text>
   <TextInput
     style={styles.formInputText}
     placeholder="Price"
@@ -74,8 +74,8 @@ Add at least one size with a B2B price before continuing.
 </View>
 
 <View style={[styles.formInput, { flex: 1.2, minWidth: 100 }]}>
-  <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: Spacing.xs }}>
-    <Text style={{ ...Typography.caption, color: colors.text.muted }}>MRP ₹:</Text>
+  <View style={styles.mrpLabelRow}>
+    <Text style={styles.mrpLabel}>MRP ₹:</Text>
     <HelpTooltip title="Maximum Retail Price (MRP)" description="The highest price at which this product can be sold to the end consumer, inclusive of all taxes." />
   </View>
   <TextInput
@@ -99,7 +99,7 @@ Add at least one size with a B2B price before continuing.
       list.splice(index, 1);
       setVariantsList(list);
     }}
-    style={{ width: 34, height: 34, borderRadius: Radius.sm, backgroundColor: colors.danger + '15', justifyContent: 'center', alignItems: 'center' }}
+    style={styles.removeVariant}
   >
     <Ionicons name="trash-outline" size={18} color={colors.danger} />
   </TouchableOpacity>
@@ -107,7 +107,7 @@ Add at least one size with a B2B price before continuing.
       </View>
     ))}
 
-    <WorkspaceButton label="Add Size Variant" icon="add-circle-outline" onPress={() => setVariantsList([...variantsList, { size: '', price: '', mrp: '', packaging: [{ rawMaterialId: '', qtyRequired: '1', stageName: '' }] }])} style={{ alignSelf: 'flex-start', marginTop: Spacing.tight, marginBottom: Spacing.md }} />
+    <WorkspaceButton label="Add Size Variant" icon="add-circle-outline" onPress={() => setVariantsList([...variantsList, { size: '', price: '', mrp: '', packaging: [{ rawMaterialId: '', qtyRequired: '1', stageName: '' }] }])} style={styles.addVariantButton} />
 
     <FormField label="HSN Code" required error={showErrors && !hsnCode.trim() ? 'HSN Code is required' : undefined} helpTooltip={{ title: 'HSN Code', description: 'Harmonized System of Nomenclature (HSN) is a 6-8 digit code that classifies goods for GST tax purposes. For pharma/ayurvedic products, this is typically 3004XXXX. It is mandatory on all GST invoices.' }}>
       <View style={styles.formInput}>
@@ -123,7 +123,7 @@ Add at least one size with a B2B price before continuing.
   <select
     value={gstRate}
     onChange={(e: any) => setGstRate(e.target.value)}
-    style={{ ...Typography.body, flex: 1, padding: Spacing.sm, borderWidth: 0, outlineWidth: 0, backgroundColor: 'transparent', color: colors.text.primary }}
+    style={styles.gstSelect}
   >
     <option value="0">0% (Exempt)</option>
     <option value="5">5% (Ayurvedic Classical / Herbs)</option>

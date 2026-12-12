@@ -3,8 +3,8 @@ import React from 'react';
 import { View } from 'react-native';
 import { AppModal } from '../../../components/AppModal';
 import { AppText as Text } from '../../../components/AppText';
-import { Typography, Radius, Spacing } from '../../../constants/theme';
-import { useTheme } from '../../../utils/themeContext';
+import { useStyles } from '../../../utils/themeContext';
+import { createStyles } from '../manufacturingStyles';
 
 interface Props {
   visible: boolean;
@@ -14,17 +14,17 @@ interface Props {
 }
 
 const BatchLifecycleCockpitModal = ({ visible, loading, data, onClose }: Props) => {
-  const { colors } = useTheme();
+  const styles = useStyles(createStyles);
   const Section = ({ title, children }: any) => (
-    <View style={{ marginTop: Spacing.airy, padding: Spacing.compact, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card }}>
-      <Text style={{ ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.sm }}>{title}</Text>
+    <View style={styles.cockpitSection}>
+      <Text style={styles.cockpitSectionTitle}>{title}</Text>
       {children}
     </View>
   );
   const Line = ({ label, value }: { label: string; value: any }) => (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.compact, paddingVertical: Spacing.xs }}>
-      <Text style={{ ...Typography.caption, color: colors.text.secondary, flex: 1 }}>{label}</Text>
-      <Text style={{ ...Typography.caption, color: colors.text.primary, fontWeight: '600', flex: 1, textAlign: 'right' }}>{String(value ?? '—')}</Text>
+    <View style={styles.cockpitLine}>
+      <Text style={styles.cockpitLineLabel}>{label}</Text>
+      <Text style={styles.cockpitLineValue}>{String(value ?? '—')}</Text>
     </View>
   );
   const lifecycle = data?.lifecycle || {};
@@ -40,10 +40,10 @@ const BatchLifecycleCockpitModal = ({ visible, loading, data, onClose }: Props) 
       size="lg"
       loading={loading}
     >
-      {loading ? <Text style={{ ...Typography.bodySm, color: colors.text.secondary, marginTop: Spacing.md }}>Loading lifecycle evidence…</Text> : !data ? (
-        <Text style={{ ...Typography.bodySm, color: colors.text.secondary, marginTop: Spacing.md }}>No batch evidence is available.</Text>
+      {loading ? <Text style={styles.cockpitNote}>Loading lifecycle evidence…</Text> : !data ? (
+        <Text style={styles.cockpitNote}>No batch evidence is available.</Text>
       ) : (
-        <View style={{ paddingBottom: Spacing.compact }}>
+        <View style={styles.cockpitBody}>
           <Section title="Batch and production">
             <Line label="Product" value={data.batch?.product?.name || data.batch?.product?.sku || '—'} />
             <Line label="Status" value={data.batch?.status} />
@@ -68,22 +68,22 @@ const BatchLifecycleCockpitModal = ({ visible, loading, data, onClose }: Props) 
             <Line label="Valid retention samples" value={quality.retentionSamples?.currentlyValid ?? 0} />
             <Line label="Open deviations / CAPA" value={quality.openDeviations?.length ?? 0} />
             <Line label="Recall records" value={quality.recalls?.length ?? 0} />
-            {(quality.openDeviations || []).map((item: any) => <Text key={item.id} style={{ ...Typography.caption, color: colors.danger, marginTop: 3 }}>{item.deviationNo || item.id}: {item.status} · {item.description}</Text>)}
-            {(quality.recalls || []).map((item: any) => <Text key={item.id} style={{ ...Typography.caption, color: colors.danger, marginTop: 3 }}>{item.recallNo}: {item.status} · {item.severity}</Text>)}
+            {(quality.openDeviations || []).map((item: any) => <Text key={item.id} style={styles.cockpitAlert}>{item.deviationNo || item.id}: {item.status} · {item.description}</Text>)}
+            {(quality.recalls || []).map((item: any) => <Text key={item.id} style={styles.cockpitAlert}>{item.recallNo}: {item.status} · {item.severity}</Text>)}
           </Section>
           <Section title="Material and distribution traceability">
             <Line label="Consumed / reserved material lots" value={`${trace.consumedMaterialLots ?? 0} / ${trace.reservedMaterialLots ?? 0}`} />
             <Line label="Finished stock entries / quantity (boxes)" value={`${trace.finishedStock?.entryCount ?? 0} / ${trace.finishedStock?.quantityBoxes ?? 0}`} />
             <Line label="Stock entries still blocked" value={trace.finishedStock?.blockedEntryCount ?? 0} />
             <Line label="Linked production/sale challans" value={trace.dispatchDocuments?.length ?? 0} />
-            {(trace.dispatchDocuments || []).map((item: any) => <Text key={item.id} style={{ ...Typography.caption, color: colors.text.secondary, marginTop: 3 }}>{item.challanNo} · {item.type} · {item.status} · {item.inventoryPostingStatus}</Text>)}
+            {(trace.dispatchDocuments || []).map((item: any) => <Text key={item.id} style={styles.cockpitMuted}>{item.challanNo} · {item.type} · {item.status} · {item.inventoryPostingStatus}</Text>)}
             <Line label="Physical dispatches / sale invoices" value={`${trace.physicalDispatches?.length ?? 0} / ${trace.saleInvoices?.length ?? 0}`} />
-            {(trace.physicalDispatches || []).map((item: any) => <Text key={item.id} style={{ ...Typography.caption, color: colors.text.secondary, marginTop: 3 }}>{item.dispatchNo} · {item.status} · {item.customerName} · {item.invoiceNo || item.challanNo}</Text>)}
-            {(trace.saleInvoices || []).map((item: any) => <Text key={item.id} style={{ ...Typography.caption, color: colors.text.secondary, marginTop: 3 }}>{item.invoiceNo} · {item.status} · {item.customerName} · {formatMoney(Number(item.amount || 0))}</Text>)}
+            {(trace.physicalDispatches || []).map((item: any) => <Text key={item.id} style={styles.cockpitMuted}>{item.dispatchNo} · {item.status} · {item.customerName} · {item.invoiceNo || item.challanNo}</Text>)}
+            {(trace.saleInvoices || []).map((item: any) => <Text key={item.id} style={styles.cockpitMuted}>{item.invoiceNo} · {item.status} · {item.customerName} · {formatMoney(Number(item.amount || 0))}</Text>)}
           </Section>
           <Section title="Release evidence review">
-            <Text style={{ ...Typography.caption, color: colors.text.secondary, marginBottom: Spacing.sm }}>This is a read-only evidence snapshot. It does not authorise release; the controlled release workflow revalidates all requirements.</Text>
-            {blockers.length ? blockers.map((item: string) => <Text key={item} style={{ ...Typography.caption, color: colors.danger, marginTop: 3 }}>• {item.replace(/_/g, ' ')}</Text>) : <Text style={{ ...Typography.caption, color: colors.success }}>No snapshot blockers were returned. Complete the controlled QA release workflow.</Text>}
+            <Text style={styles.cockpitHint}>This is a read-only evidence snapshot. It does not authorise release; the controlled release workflow revalidates all requirements.</Text>
+            {blockers.length ? blockers.map((item: string) => <Text key={item} style={styles.cockpitAlert}>• {item.replace(/_/g, ' ')}</Text>) : <Text style={styles.cockpitOk}>No snapshot blockers were returned. Complete the controlled QA release workflow.</Text>}
           </Section>
         </View>
       )}
