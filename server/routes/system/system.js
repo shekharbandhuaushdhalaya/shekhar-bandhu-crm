@@ -179,8 +179,19 @@ router.get('/audit-logs', authenticateToken, authorize('audit:view'), async (req
 
 
 // POST /api/system/reset-db — Reset entire database (keeps User collection untouched)
+const RESET_CONFIRMATION = 'RESET-DATABASE';
+
 router.post('/reset-db', authenticateToken, authorize('settings:edit'), async (req, res) => {
   if (process.env.NODE_ENV === 'production' || process.env.ALLOW_DB_RESET !== 'true') return res.status(403).json({ error: 'Database reset is disabled. Set ALLOW_DB_RESET=true only in a controlled non-production environment.' });
+  // A role is not consent. Without a typed confirmation, a stray click or a
+  // scripted call to this path erases forty-one collections with no undo.
+  if (req.body?.confirm !== RESET_CONFIRMATION) {
+    return res.status(400).json({
+      error: `Send { "confirm": "${RESET_CONFIRMATION}" } to wipe the database.`,
+      code: 'RESET_CONFIRMATION_REQUIRED',
+    });
+  }
+  console.warn('[system] database reset requested by', req.user?.id || req.user?._id, req.user?.username || '');
   try {
     const models = [
       'Account', 'Activity', 'AuditLog', 'BankStatement', 'BatchProduction',
@@ -194,15 +205,17 @@ router.post('/reset-db', authenticateToken, authorize('settings:edit'), async (r
       'Task', 'Vendor', 'Warehouse'
     ];
 
+    let deleted = 0;
     for (const m of models) {
       const ModelClass = require(`../../models/${m}`);
-      await ModelClass.deleteMany({});
+      const result = await ModelClass.deleteMany({});
+      deleted += result.deletedCount || 0;
     }
 
     if (req.io) {
       req.io.emit('settings_updated', { type: 'database_reset' });
     }
-    res.json({ message: 'Database reset successfully. Only users are retained.' });
+    res.json({ message: 'Database reset successfully. Only users are retained.', deleted });
   } catch (err) {
     sendInternalError(err, req, res, { message: 'Unable to reset database' });
   }
