@@ -29,6 +29,7 @@ import LedgerTab from '../../features/inventories/components/LedgerTab';
 import InventoryModals from '../../features/inventories/components/InventoryModals';
 import { unwrapList } from '../../utils/api/core';
 import { Money } from '../../components/Money';
+import { DetailCell, DetailHeaderCell, DetailRow, DetailText, useDetailTableStyles } from '../../components/DetailTable';
 
 // MAIN INVENTORIES SCREEN COMPONENT
 export default function InventoriesScreen() {
@@ -37,6 +38,7 @@ export default function InventoriesScreen() {
   const { confirm } = useConfirm();
   const perm = usePermission();
   const styles = useStyles(createStyles);
+  const detail = useDetailTableStyles();
 
   const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
@@ -677,7 +679,7 @@ export default function InventoriesScreen() {
                     flex: 2.5,
                     render: (item: any) => (
                       <View>
-                        <Text style={[styles.tableCell, { fontWeight: '600' }]}>{item.productName}</Text>
+                        <DetailText strong>{item.productName}</DetailText>
                         <Text style={styles.deadStockSku}>SKU: {item.productSku} · Size: {item.size}</Text>
                       </View>
                     )
@@ -687,7 +689,7 @@ export default function InventoriesScreen() {
                     title: 'Warehouse',
                     flex: 1.8,
                     render: (item: any) => (
-                      <Text style={styles.tableCell}>{item.warehouseName}</Text>
+                      <DetailText>{item.warehouseName}</DetailText>
                     )
                   },
                   {
@@ -696,7 +698,7 @@ export default function InventoriesScreen() {
                     flex: 1.2,
                     align: 'right',
                     render: (item: any) => (
-                      <Text style={[styles.tableCell, { fontWeight: '600' }]}>{item.qtyBoxes}</Text>
+                      <DetailText strong>{item.qtyBoxes}</DetailText>
                     )
                   },
                   {
@@ -705,7 +707,7 @@ export default function InventoriesScreen() {
                     flex: 1.5,
                     align: 'right',
                     render: (item: any) => (
-                      <Money value={item.stockValue} compact style={[styles.tableCell, { color: colors.success, fontWeight: '600' }]} />
+                      <Money value={item.stockValue} compact style={[detail.cellText, { color: colors.success, fontWeight: '600' }]} />
                     )
                   },
                   {
@@ -714,7 +716,7 @@ export default function InventoriesScreen() {
                     flex: 1.2,
                     align: 'right',
                     render: (item: any) => (
-                      <Text style={[styles.tableCell, { color: colors.danger, fontWeight: '600' }]}>{item.daysSinceMovement} Days</Text>
+                      <DetailText tone="danger" strong>{item.daysSinceMovement} Days</DetailText>
                     )
                   }
                 ]}
@@ -727,23 +729,23 @@ export default function InventoriesScreen() {
                       message="All products have active stock movement."
                     />
                   ) : (
-                    <View style={[styles.tableBodyRow, styles.deadStockSummaryRow]}>
-                      <View style={[styles.tableCellContainer, styles.cellProduct]}>
+                    <DetailRow style={styles.deadStockSummaryRow}>
+                      <DetailCell style={styles.cellProduct}>
                         <Text style={styles.deadStockSummaryText}>Total dead stock</Text>
-                      </View>
-                      <View style={[styles.tableCellContainer, styles.cellVendors]} />
-                      <View style={[styles.tableCellContainer, styles.cellTotal]}>
+                      </DetailCell>
+                      <DetailCell style={styles.cellVendors} />
+                      <DetailCell style={styles.cellTotal}>
                         <Text style={styles.deadStockSummaryValue}>
                           {deadStockItems.reduce((s, a) => s + a.qtyBoxes, 0)}
                         </Text>
-                      </View>
-                      <View style={[styles.tableCellContainer, styles.deadStockValueCell]}>
+                      </DetailCell>
+                      <DetailCell style={styles.deadStockValueCell}>
                         <Text style={styles.deadStockSummaryValue}>
                           {formatMoneyAuto(deadStockItems.reduce((s, a) => s + a.stockValue, 0))}
                         </Text>
-                      </View>
-                      <View style={[styles.tableCellContainer, styles.deadStockTailCell]} />
-                    </View>
+                      </DetailCell>
+                      <DetailCell style={styles.deadStockTailCell} last />
+                    </DetailRow>
                   )}
             </View>
           ) : activeTab === 'stock' && selectedWarehouseId === 'all' ? (
@@ -762,13 +764,13 @@ export default function InventoriesScreen() {
                 hasMore={inventoryHasMore}
                 isLoadingMore={inventoryLoadingMore}
                 renderTableHeader={() => (
-                  <View style={styles.tableHeaderRow}>
-                    <View style={[styles.tableHeaderCellContainer, { width: 40 }]}><Text style={styles.tableHeaderCell}> </Text></View>
-                    <View style={[styles.tableHeaderCellContainer, { flex: 2.5 }]}><Text style={styles.tableHeaderCell}>Item Name</Text></View>
-                    <View style={[styles.tableHeaderCellContainer, { flex: 1.8 }]}><Text style={styles.tableHeaderCell}>Vendors</Text></View>
-                    <View style={[styles.tableHeaderCellContainer, { flex: 2.2 }]}><Text style={styles.tableHeaderCell}>Godowns</Text></View>
-                    <View style={[styles.tableHeaderCellContainer, { flex: 1.2, borderRightWidth: 0 }]}><Text style={styles.tableHeaderCell}>Total Stock</Text></View>
-                  </View>
+                  <DetailRow header>
+                    <DetailHeaderCell style={styles.cellIcon} title=" " />
+                    <DetailHeaderCell style={styles.cellProduct} title="Item Name" />
+                    <DetailHeaderCell style={styles.cellVendors} title="Vendors" />
+                    <DetailHeaderCell style={styles.cellWarehouses} title="Godowns" />
+                    <DetailHeaderCell style={styles.cellTotal} title="Total Stock" last />
+                  </DetailRow>
                 )}
                 renderMobileCard={(item: any) => (
                   <StockMobileCard
@@ -820,13 +822,13 @@ export default function InventoriesScreen() {
                 hasMore={inventoryHasMore}
                 isLoadingMore={inventoryLoadingMore}
                 renderTableHeader={() => (
-                  <View style={styles.tableHeaderRow}>
-                    <View style={[styles.tableHeaderCellContainer, { width: 40 }]}><Text style={styles.tableHeaderCell}> </Text></View>
-                    <View style={[styles.tableHeaderCellContainer, { flex: 2.5 }]}><Text style={styles.tableHeaderCell}>Item Name</Text></View>
-                    <View style={[styles.tableHeaderCellContainer, { flex: 1.8 }]}><Text style={styles.tableHeaderCell}>Vendors</Text></View>
-                    <View style={[styles.tableHeaderCellContainer, { flex: 2.2 }]}><Text style={styles.tableHeaderCell}>Godowns</Text></View>
-                    <View style={[styles.tableHeaderCellContainer, { flex: 1.2, borderRightWidth: 0 }]}><Text style={styles.tableHeaderCell}>Total Stock</Text></View>
-                  </View>
+                  <DetailRow header>
+                    <DetailHeaderCell style={styles.cellIcon} title=" " />
+                    <DetailHeaderCell style={styles.cellProduct} title="Item Name" />
+                    <DetailHeaderCell style={styles.cellVendors} title="Vendors" />
+                    <DetailHeaderCell style={styles.cellWarehouses} title="Godowns" />
+                    <DetailHeaderCell style={styles.cellTotal} title="Total Stock" last />
+                  </DetailRow>
                 )}
                 renderMobileCard={(item: any) => (
                   <StockMobileCard

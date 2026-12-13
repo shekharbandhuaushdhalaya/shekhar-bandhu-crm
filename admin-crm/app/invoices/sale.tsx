@@ -23,6 +23,7 @@ import AddInvoiceModal from '../../features/invoices/sale/modals/AddInvoiceModal
 import { useListState } from '../../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
 import { Money } from '../../components/Money';
+import { DetailText, useDetailTableStyles } from '../../components/DetailTable';
 
 let invoicePrintModule: Promise<typeof import('../../utils/printInvoiceTemplate')> | null = null;
 
@@ -174,6 +175,7 @@ export default function SaleInvoicesScreen() {
   const { user } = useAuth();
   const perm = usePermission();
   const styles = useStyles(createStyles);
+  const detail = useDetailTableStyles();
   const canAccessCash = user?.canAccessCash ?? false;
 
   const modeFilter = 'regular';
@@ -233,7 +235,7 @@ export default function SaleInvoicesScreen() {
       title: 'Invoice No',
       width: 160,
       render: (item) => (
-        <Text style={[styles.tableCell, { fontWeight: '600' }]} numberOfLines={1}>{item.invoiceNo}</Text>
+        <Text style={[detail.cellText, { fontWeight: '600' }]} numberOfLines={1}>{item.invoiceNo}</Text>
       )
     },
     {
@@ -242,7 +244,7 @@ export default function SaleInvoicesScreen() {
       flex: 2,
       width: 200,
       render: (item) => (
-        <Text style={styles.tableCell} numberOfLines={1}>{item.customerName || 'N/A'}</Text>
+        <DetailText numberOfLines={1}>{item.customerName || 'N/A'}</DetailText>
       )
     },
     {
@@ -251,7 +253,7 @@ export default function SaleInvoicesScreen() {
       width: 120,
       hideOnMobile: true,
       render: (item) => (
-        <Text style={styles.tableCell}>{formatDate(item.date)}</Text>
+        <DetailText>{formatDate(item.date)}</DetailText>
       )
     },
     {
@@ -259,7 +261,7 @@ export default function SaleInvoicesScreen() {
       title: 'Amount',
       width: 120,
       render: (item) => (
-        <Money value={item.amount} style={[styles.tableCell, { fontWeight: '600' }]} />
+        <Money value={item.amount} style={[detail.cellText, { fontWeight: '600' }]} />
       )
     },
     {

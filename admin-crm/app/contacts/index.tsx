@@ -21,6 +21,7 @@ import { AppModal } from '../../components/AppModal';
 import { InputShell } from '../../components/InputShell';
 import { Money } from '../../components/Money';
 import { FormField } from '../../components/FormField';
+import { DetailText, useDetailTableStyles } from '../../components/DetailTable';
 
 export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { contact: Contact | null; visible: boolean; onClose: () => void; onDeleted: () => void }) {
   const { colors } = useTheme();
@@ -268,6 +269,7 @@ export default function ContactsScreen() {
 
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
+  const detail = useDetailTableStyles();
   const stageColors = getStageColors(colors);
 
   const [page, setPage] = useState(1);
@@ -441,7 +443,7 @@ export default function ContactsScreen() {
                 title: 'Company',
                 flex: 1.2,
                 render: (item: any) => (
-                  <Text style={styles.tableCell} numberOfLines={1}>{item.company || 'N/A'}</Text>
+                  <DetailText numberOfLines={1}>{item.company || 'N/A'}</DetailText>
                 )
               },
               {
@@ -458,7 +460,7 @@ export default function ContactsScreen() {
                 title: 'Deal Value',
                 flex: 1,
                 render: (item: any) => (
-                  <Money value={item.dealValue} compact style={[styles.tableCell, { fontWeight: '600' }]} />
+                  <Money value={item.dealValue} compact style={[detail.cellText, { fontWeight: '600' }]} />
                 )
               },
               {
@@ -466,7 +468,7 @@ export default function ContactsScreen() {
                 title: 'Lead Source',
                 flex: 1,
                 render: (item: any) => (
-                  <Text style={styles.tableCell} numberOfLines={1}>{item.leadSource}</Text>
+                  <DetailText numberOfLines={1}>{item.leadSource}</DetailText>
                 )
               },
               {

@@ -17,11 +17,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   emptyText: { ...Typography.bodySm, color: colors.text.muted, textAlign: 'center', marginTop: Spacing.xxxl },
   tableHeaderRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  tableHeaderCell: { ...Typography.caption, color: colors.text.muted },
-  tableHeaderCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: Spacing.md, paddingVertical: Spacing.md, justifyContent: 'center' },
-  tableBodyRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, alignItems: 'center' },
-  tableCell: { ...Typography.bodySm, color: colors.text.primary },
-  tableCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: Spacing.md, paddingVertical: Spacing.md, justifyContent: 'center' },
   primaryText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   secondaryText: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 1 },
   actionIconButton: { width: 44, height: 44, borderRadius: Radius.xl, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' },

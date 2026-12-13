@@ -138,6 +138,12 @@ const RULES = {
     message: 'Render amounts through <Money value={...} /> instead of {formatMoney(...)} as a JSX child.',
     count: t => (t.match(/>\{(?:formatMoney|formatMoneyAuto|formatMoneyCompact)\(/g) || []).length,
   },
+  // Dense-table chrome belongs to components/DetailTable.tsx. A local
+  // tableCellContainer/tableBodyRow copy is how nine sheets drifted apart.
+  'hand-table-chrome': {
+    message: 'Use <DetailRow>/<DetailCell>/<DetailHeaderCell> from components/DetailTable.tsx.',
+    count: t => (t.match(/styles\.(tableCellContainer|tableHeaderCellContainer|tableBodyRow|tableHeaderCell)\b/g) || []).length,
+  },
   // A label Text sitting directly above an input is a hand-built field: no
   // required marker, no error line, no aria-describedby. FormField owns all three.
   'hand-form-label': {

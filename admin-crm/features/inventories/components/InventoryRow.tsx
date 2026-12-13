@@ -8,9 +8,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { Typography } from '../../../constants/theme';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import StockDisplay from './StockDisplay';
+import { DetailCell, DetailText, useDetailTableStyles } from '../../../components/DetailTable';
 
 const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolidated, products, colors, styles, perm, onAddStock, onAdjustStock, onEditCost, onShowLedger, formatVendorDisplay, getDisplayName, currentWarehouseName }: any) => {
   const { width } = useWindowDimensions();
+  const detail = useDetailTableStyles();
   const uniqueVendors = Array.from(new Set(item.vendorDetails.map((v: any) => v.vendorName))) as string[];
   const prodMatch = products.find((p: any) => p._id === item.productId);
   const minReorderVal = prodMatch ? (prodMatch.minReorder || 0) : 0;
@@ -105,20 +107,20 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
     <View style={styles.rowCard}>
       <Pressable
         style={({ pressed }) => [
-          styles.tableBodyRow,
+          detail.row,
           isLowStock ? styles.rowLowStock : (pressed ? styles.rowPressed : null),
         ]}
         onPress={onToggleExpand}
       >
-        <View style={[styles.tableCellContainer, styles.cellIcon]}>
+        <DetailCell style={styles.cellIcon}>
           <Ionicons
             name={isExpanded ? 'chevron-down-circle' : 'chevron-forward-circle'}
             size={18}
             color={colors.primary}
           />
-        </View>
+        </DetailCell>
 
-        <View style={[styles.tableCellContainer, styles.cellProduct]}>
+        <DetailCell style={styles.cellProduct}>
           <Text style={styles.primaryText}>{getDisplayName(item)}</Text>
           <View style={styles.productMetaRow}>
             <Text style={styles.rowHsnInline}>HSN: {item.hsnCode}</Text>
@@ -130,15 +132,15 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
               </View>
             )}
           </View>
-        </View>
+        </DetailCell>
 
-        <View style={[styles.tableCellContainer, styles.cellVendors]}>
-          <Text style={styles.tableCell} numberOfLines={1}>
+        <DetailCell style={styles.cellVendors}>
+          <DetailText>
             {uniqueVendors.map(v => formatVendorDisplay(v)).join(', ')}
-          </Text>
-        </View>
+          </DetailText>
+        </DetailCell>
 
-        <View style={[styles.tableCellContainer, styles.cellWarehouses]}>
+        <DetailCell style={styles.cellWarehouses}>
           {isConsolidated ? (
             item.warehouses.map((w: any, idx: number) => (
               <View key={idx} style={[styles.warehouseBadge, styles.warehouseBadgeInline]}>
@@ -153,9 +155,9 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
           ) : (
             <StatusPill label={currentWarehouseName} textStyle={styles.warehouseBadgeText} />
           )}
-        </View>
+        </DetailCell>
 
-        <View style={[styles.tableCellContainer, styles.cellTotal]}>
+        <DetailCell style={styles.cellTotal} last>
           <StockDisplay
             qtyBoxes={item.totalBoxes}
             packing={item.vendorDetails[0]?.packing || 1}
@@ -164,7 +166,7 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
           <Text style={styles.totalCaption}>
             across {item.vendorDetails.length} batch{item.vendorDetails.length !== 1 ? 'es' : ''}
           </Text>
-        </View>
+        </DetailCell>
       </Pressable>
 
       {isExpanded && (

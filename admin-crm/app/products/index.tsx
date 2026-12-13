@@ -20,6 +20,7 @@ import { createStyles } from '../../features/products/productsStyles';
 import ProductDetailModal from '../../features/products/modals/ProductDetailModal';
 import AddEditProductModal from '../../features/products/modals/AddEditProductModal';
 import { formatMoneyAuto } from '../../utils/format';
+import { useDetailTableStyles } from '../../components/DetailTable';
 
 const normalizeTitleCase = (str?: string) => {
   if (!str) return '';
@@ -67,6 +68,7 @@ export default function ProductsScreen() {
   const { user } = useAuth();
   const perm = usePermission();
   const styles = useStyles(createStyles);
+  const detail = useDetailTableStyles();
   const { showToast } = useToast();
 
   const [page, setPage] = useListState('products_page', 1);
@@ -199,7 +201,7 @@ export default function ProductsScreen() {
           {item.parentId ? (
             <Ionicons name="git-branch-outline" size={14} color={colors.text.muted} style={styles.marginRightTight} />
           ) : null}
-          <Text style={[styles.tableCell, { fontWeight: '600', flex: 1 }]} numberOfLines={1}>{item.name}</Text>
+          <Text style={[detail.cellText, { fontWeight: '600', flex: 1 }]} numberOfLines={1}>{item.name}</Text>
         </View>
       )
     },
@@ -230,7 +232,7 @@ export default function ProductsScreen() {
       title: 'Type',
       flex: 1.5,
       hideOnMobile: true,
-      render: (item) => <Text style={[styles.tableCell, { color: colors.primary, fontWeight: '600' }]} numberOfLines={1}>{toTitleCase(item.productType)}</Text>
+      render: (item) => <Text style={[detail.cellText, { color: colors.primary, fontWeight: '600' }]} numberOfLines={1}>{toTitleCase(item.productType)}</Text>
     },
     {
       key: 'action',

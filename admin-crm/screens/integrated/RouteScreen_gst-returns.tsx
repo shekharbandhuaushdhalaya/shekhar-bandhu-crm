@@ -16,6 +16,7 @@ import { useToast } from '../../utils/ToastContext';
 import { InlineAlert } from '../../components/InlineAlert'
 import { FormField } from '../../components/FormField'
 import { Money } from '../../components/Money';
+import { DetailText, useDetailTableStyles } from '../../components/DetailTable';
 
 function GstReturnsPage() {
   const { colors } = useTheme();
@@ -381,6 +382,7 @@ function GstReturnsPage() {
 }
 
 function Gstr1View({ data, styles }: { data: any; styles: any }) {
+  const detail = useDetailTableStyles();
   const totalInvoices = data.totalInvoices || 0;
   const totalTaxable = data.totalTaxableValue || 0;
   const totalGst = data.totalGST || 0;
@@ -389,12 +391,12 @@ function Gstr1View({ data, styles }: { data: any; styles: any }) {
 
   const columns: Column<any>[] = [
     { key: 'invoiceNo', title: 'Invoice No', width: 140, render: inv => <View style={styles.cellWrap}><Text style={styles.tableCellStrong}>{inv.invoiceNo}</Text></View> },
-    { key: 'customerName', title: 'Customer Name', flex: 2, render: inv => <View style={styles.cellWrap}><Text style={styles.tableCell} numberOfLines={1}>{inv.customerName}</Text></View> },
-    { key: 'gstin', title: 'GSTIN', width: 140, render: inv => <View style={styles.cellWrap}><Text style={styles.tableCell}>{inv.gstin}</Text></View> },
-    { key: 'taxable', title: 'Taxable (₹)', width: 120, render: inv => <View style={styles.cellWrap}><Money value={(inv.taxableValue || 0)} compact style={styles.tableCell} /></View> },
-    { key: 'cgst', title: 'CGST (₹)', width: 100, render: inv => <View style={styles.cellWrap}><Money value={(inv.cgst || 0)} compact style={styles.tableCell} /></View> },
-    { key: 'sgst', title: 'SGST (₹)', width: 100, render: inv => <View style={styles.cellWrap}><Money value={(inv.sgst || 0)} compact style={styles.tableCell} /></View> },
-    { key: 'igst', title: 'IGST (₹)', width: 100, render: inv => <View style={styles.cellWrap}><Money value={(inv.igst || 0)} compact style={styles.tableCell} /></View> }
+    { key: 'customerName', title: 'Customer Name', flex: 2, render: inv => <View style={styles.cellWrap}><DetailText numberOfLines={1}>{inv.customerName}</DetailText></View> },
+    { key: 'gstin', title: 'GSTIN', width: 140, render: inv => <View style={styles.cellWrap}><DetailText>{inv.gstin}</DetailText></View> },
+    { key: 'taxable', title: 'Taxable (₹)', width: 120, render: inv => <View style={styles.cellWrap}><Money value={(inv.taxableValue || 0)} compact style={detail.cellText} /></View> },
+    { key: 'cgst', title: 'CGST (₹)', width: 100, render: inv => <View style={styles.cellWrap}><Money value={(inv.cgst || 0)} compact style={detail.cellText} /></View> },
+    { key: 'sgst', title: 'SGST (₹)', width: 100, render: inv => <View style={styles.cellWrap}><Money value={(inv.sgst || 0)} compact style={detail.cellText} /></View> },
+    { key: 'igst', title: 'IGST (₹)', width: 100, render: inv => <View style={styles.cellWrap}><Money value={(inv.igst || 0)} compact style={detail.cellText} /></View> }
   ];
 
   return (

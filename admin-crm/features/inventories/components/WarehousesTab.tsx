@@ -7,6 +7,7 @@ import { PressableOpacity as TouchableOpacity } from '../../../components/Pressa
 import { DataTable } from '../../../components/DataTable';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../inventoryStyles';
+import { DetailText, useDetailTableStyles } from '../../../components/DetailTable';
 
 interface Props {
   warehouses: any[];
@@ -23,6 +24,7 @@ export default function WarehousesTab({
 }: Props) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
+  const detail = useDetailTableStyles();
 
   return (
             <View style={styles.fillMarginTopMd2}>
@@ -40,7 +42,7 @@ export default function WarehousesTab({
                     flex: 2,
                     render: (item: any) => (
                       <View>
-                        <Text style={[styles.tableCell, { fontWeight: '600' }]}>{item.name}</Text>
+                        <Text style={[detail.cellText, { fontWeight: '600' }]}>{item.name}</Text>
                         <Text style={styles.eyebrowMuted2}>{item.city}, {item.state}</Text>
                       </View>
                     )
@@ -50,9 +52,9 @@ export default function WarehousesTab({
                     title: 'Address',
                     flex: 3,
                     render: (item: any) => (
-                      <Text style={styles.tableCell} numberOfLines={2}>
+                      <DetailText numberOfLines={2}>
                         {item.addressLine1} {item.addressLine2}
-                      </Text>
+                      </DetailText>
                     )
                   },
                   {
@@ -61,7 +63,7 @@ export default function WarehousesTab({
                     flex: 2,
                     render: (item: any) => (
                       <View>
-                        <Text style={styles.tableCell}>{item.contactPerson || '-'}</Text>
+                        <DetailText>{item.contactPerson || '-'}</DetailText>
                         {item.phone ? <Text style={styles.eyebrowMuted2}>{item.phone}</Text> : null}
                       </View>
                     )

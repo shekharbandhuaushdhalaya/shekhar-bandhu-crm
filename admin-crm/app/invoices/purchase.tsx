@@ -21,6 +21,7 @@ import { createStyles } from '../../features/invoices/purchase/purchaseStyles';
 import InvoiceDetailModal from '../../features/invoices/purchase/modals/InvoiceDetailModal';
 import AddInvoiceModal from '../../features/invoices/purchase/modals/AddInvoiceModal';
 import { Money } from '../../components/Money';
+import { DetailText, useDetailTableStyles } from '../../components/DetailTable';
 
 const getOverdueText = (item: Invoice, vendors: Vendor[], colors: any) => {
   if (item.status === 'Cancelled') return { text: '-', color: colors.text.muted };
@@ -89,6 +90,7 @@ export default function PurchaseInvoicesScreen() {
   const { user } = useAuth();
   const perm = usePermission();
   const styles = useStyles(createStyles);
+  const detail = useDetailTableStyles();
   const canAccessCash = user?.canAccessCash ?? false;
 
   const [modeFilter, setModeFilter] = useState<'regular' | 'cash' | 'all'>('all');
@@ -155,7 +157,7 @@ export default function PurchaseInvoicesScreen() {
       title: 'Invoice No',
       width: 160,
       render: (item) => (
-        <Text style={[styles.tableCell, { fontWeight: '600' }]} numberOfLines={1}>{item.invoiceNo}</Text>
+        <Text style={[detail.cellText, { fontWeight: '600' }]} numberOfLines={1}>{item.invoiceNo}</Text>
       )
     },
     {
@@ -164,7 +166,7 @@ export default function PurchaseInvoicesScreen() {
       flex: 2,
       width: 200,
       render: (item) => (
-        <Text style={styles.tableCell} numberOfLines={1}>{item.supplierName || 'N/A'}</Text>
+        <DetailText numberOfLines={1}>{item.supplierName || 'N/A'}</DetailText>
       )
     },
     {
@@ -173,7 +175,7 @@ export default function PurchaseInvoicesScreen() {
       width: 120,
       hideOnMobile: true,
       render: (item) => (
-        <Text style={styles.tableCell}>{formatDate(item.date)}</Text>
+        <DetailText>{formatDate(item.date)}</DetailText>
       )
     },
     {
@@ -181,7 +183,7 @@ export default function PurchaseInvoicesScreen() {
       title: 'Amount',
       width: 120,
       render: (item) => (
-        <Money value={item.amount} style={[styles.tableCell, { fontWeight: '600' }]} />
+        <Money value={item.amount} style={[detail.cellText, { fontWeight: '600' }]} />
       )
     },
     {
