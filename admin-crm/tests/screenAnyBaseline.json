@@ -28,7 +28,6 @@
   "app/sales-intelligence/index.tsx": 18,
   "app/sales-returns/index.tsx": 15,
   "app/stockmovements/index.tsx": 1,
-  "components/AddPaymentModal.tsx": 9,
   "components/AppTextInput.tsx": 1,
   "components/CustomDatePicker.tsx": 1,
   "components/FormField.tsx": 1,

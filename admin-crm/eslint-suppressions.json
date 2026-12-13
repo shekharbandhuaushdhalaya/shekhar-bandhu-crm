@@ -196,14 +196,6 @@
       "count": 1
     }
   },
-  "components/AddPaymentModal.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 10
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 4
-    }
-  },
   "components/AppTextInput.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 1
