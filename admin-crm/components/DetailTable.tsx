@@ -44,8 +44,9 @@ export interface DetailCellProps {
 
 export const DetailCell: React.FC<DetailCellProps> = ({ children, align = 'left', last, style }) => {
   const styles = useDetailTableStyles();
+  const { density } = useTheme();
   return (
-    <View style={[styles.cell, last && styles.lastCell, alignStyle(align), style]}>
+    <View style={[styles.cell, density === 'compact' && styles.compactCell, last && styles.lastCell, alignStyle(align), style]}>
       {children}
     </View>
   );
@@ -121,6 +122,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.md,
   },
+  compactCell: { paddingVertical: Spacing.xs },
   lastCell: {
     borderRightWidth: 0,
   },

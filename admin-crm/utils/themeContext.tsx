@@ -6,10 +6,15 @@ import { createCommonStyles, CommonStyles } from '../constants/commonStyles';
 
 type ThemeMode = 'dark' | 'light';
 
+type Density = 'comfortable' | 'compact';
+
 export type ThemeContextValue = {
   themeMode: ThemeMode;
   colors: typeof LightColors;
   toggleTheme: () => void;
+  /** Row height for dense tables. A ledger of forty rows reads better compact. */
+  density: Density;
+  toggleDensity: () => void;
 };
 
 export const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
@@ -19,6 +24,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   // null until the user picks a theme: until then the OS scheme decides, and it
   // keeps deciding if the user changes it mid-session.
   const [chosenMode, setChosenMode] = useState<ThemeMode | null>(null);
+  const [density, setDensity] = useState<Density>('comfortable');
 
   useEffect(() => {
     async function loadTheme() {
@@ -32,6 +38,9 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
     }
     loadTheme();
+    AsyncStorage.getItem('vp_crm_density')
+      .then(stored => { if (stored === 'compact' || stored === 'comfortable') setDensity(stored); })
+      .catch(err => console.error('Failed to load density preference:', err));
   }, []);
 
   const themeMode: ThemeMode = chosenMode ?? (systemScheme === 'dark' ? 'dark' : 'light');
@@ -46,10 +55,20 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   };
 
+  const toggleDensity = async () => {
+    const next: Density = density === 'compact' ? 'comfortable' : 'compact';
+    setDensity(next);
+    try {
+      await AsyncStorage.setItem('vp_crm_density', next);
+    } catch (err) {
+      console.error('Failed to save density preference:', err);
+    }
+  };
+
   const colors = themeMode === 'dark' ? DarkColors : LightColors;
 
   return (
-    <ThemeContext.Provider value={{ themeMode, colors, toggleTheme }}>
+    <ThemeContext.Provider value={{ themeMode, colors, toggleTheme, density, toggleDensity }}>
       {children}
     </ThemeContext.Provider>
   );

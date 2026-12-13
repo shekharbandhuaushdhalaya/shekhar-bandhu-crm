@@ -73,7 +73,7 @@ function DataTableInner<T>({
   emptyStateActionLabel,
   onEmptyStateAction,
 }: DataTableProps<T>) {
-  const { colors } = useTheme();
+  const { colors, density } = useTheme();
   const styles = useStyles(createStyles);
   const { width } = useWindowDimensions();
   const handleLoadMore = useInfiniteScrollTrigger(onLoadMore, isLoadingMore || isLoading, hasMore);
@@ -214,6 +214,7 @@ function DataTableInner<T>({
 
     const rowStyles = [
       styles.row,
+      density === 'compact' && styles.compactRow,
       { borderBottomColor: colors.border, backgroundColor: colors.bg.card },
       customRowStyle
     ];
@@ -235,7 +236,7 @@ function DataTableInner<T>({
         {rowContent}
       </View>
     );
-  }, [visibleColumns, colors, styles, keyExtractor, rowStyle, renderTableRow, onRowPress, useCardLayout, renderMobileCard]);
+  }, [visibleColumns, colors, density, styles, keyExtractor, rowStyle, renderTableRow, onRowPress, useCardLayout, renderMobileCard]);
 
   const renderFooter = useCallback(() => {
     if (!isLoadingMore) return null;
@@ -317,6 +318,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     paddingHorizontal: Spacing.lg,
     borderBottomWidth: 1,
   },
+  compactRow: { paddingVertical: Spacing.xs },
   cell: {
     paddingHorizontal: Spacing.sm,
     justifyContent: 'center',

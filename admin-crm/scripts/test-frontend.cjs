@@ -106,7 +106,8 @@ try {
       'tests/lintGate.test.cjs',
       'tests/relativeImportResolution.test.cjs',
       'tests/permissionKeys.test.cjs',
-      'tests/anyRatchet.test.cjs'
+      'tests/anyRatchet.test.cjs',
+      'tests/tableDensity.test.cjs'
     ]);
   }
 } finally {

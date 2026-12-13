@@ -313,7 +313,7 @@ function Sidebar({ onNavigate, isOnline, logout }: { onNavigate?: () => void; is
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useGlobalSearchParams<{ tab?: string }>();
-  const { colors, themeMode, toggleTheme } = useTheme();
+  const { colors, themeMode, toggleTheme, density, toggleDensity } = useTheme();
   const perm = usePermission();
   const { profile } = useWorkspaceProfile();
   const { user } = useAuth();
@@ -456,7 +456,12 @@ function Sidebar({ onNavigate, isOnline, logout }: { onNavigate?: () => void; is
             <Ionicons name={themeMode === 'dark' ? 'sunny-outline' : 'moon-outline'} size={17} color={colors.text.secondary} />
           </TouchableOpacity>
 
-          {/* 3. Logout Icon */}
+          {/* 3. Row density: compact fits about a third more ledger rows */}
+          <TouchableOpacity onPress={toggleDensity} style={styles.footerIconBtn} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={density === 'compact' ? 'Switch to comfortable rows' : 'Switch to compact rows'}>
+            <Ionicons name={density === 'compact' ? 'list-outline' : 'reorder-three-outline'} size={17} color={colors.text.secondary} />
+          </TouchableOpacity>
+
+          {/* 4. Logout Icon */}
           {logout && (
             <TouchableOpacity onPress={logout} style={styles.footerLogoutIconBtn} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Log out">
               <Ionicons name="log-out-outline" size={17} color={colors.danger} />
