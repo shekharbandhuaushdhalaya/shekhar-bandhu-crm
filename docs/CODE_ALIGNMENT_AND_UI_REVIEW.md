@@ -627,3 +627,86 @@ What remains is structural: the same component written twice.
 
 What to delete rather than restyle: the second table implementation, the
 per-dialog footers, and the 267 generated style key names.
+
+## 2026-12-10 (after the table and dialog passes) — re-measured
+
+Measured on `feat/ui-consolidation` after four passes: dense-table chrome,
+type weights, dialog footers, and the screen-level `any` ratchet. Every number
+below is a fresh count on this HEAD, not a carry-over.
+
+### Gates, measured
+
+| Gate | Result |
+|---|---|
+| `npx tsc --noEmit` (client) | clean |
+| `npm test` (client) | 286 pass, 0 fail |
+| `npm run lint` (client) | 0 errors, 75 warnings (ceiling 80) |
+| `node scripts/ui-conformance.cjs` | 28 rules; 27 at zero, `screen-too-long` 19 on its baseline |
+| `npx expo export --platform web` | succeeds |
+| `npx jest` (server) | unchanged by this pass |
+
+### Closed since the previous section
+
+| Was | Now |
+|---|---|
+| Nine style sheets carried byte-identical table cell chrome (`tableHeaderCellContainer` 9×, `tableCellContainer` 9×, `tableCell`/`tableBodyRow`/`tableHeaderCell` 8× each) | `components/DetailTable.tsx` owns `DetailRow`, `DetailCell`, `DetailHeaderCell`, `DetailText`; 10 screens and both inventory tabs render through it and 44 duplicated keys are gone. `hand-table-chrome` 0 |
+| 1,000 `fontWeight` literals; 600 declared the ceiling but nothing enforced it | 0. `constants/theme.ts` exports `FontWeights` and the spreads `Regular`, `Medium`, `Semibold`, `Bold`, `Heavy`; 993 sites converted, 4 ternary weights became ternary spreads, and a role that already carried the weight lost the redundant override. `font-weight-literal` 0 |
+| 72 `footer=` props, all hand-built: cancel/confirm order, padding and destructive colour decided per dialog | 0. Every dialog passes `AppModalAction[]`; `AppModal` owns ordering (secondary left, primary right), the spinner, the disabled treatment, and now an `icon`. `hand-modal-footer` 0 |
+| Screen-level `any` unguarded (1,216 sites in 125 files) | `tests/screenAnyRatchet.test.cjs` holds it per file and fails on a stale entry, so the number can only fall |
+| The last raw `res.status(500)` in `routes/marketing/social.js` logged through `logger` only, invisible to error tracking | `utils/sendInternalError.js` splits out `logServerError`, so the OAuth popup's HTML 500 reports through the same path as every JSON 500 |
+
+### Two findings from the last section that were wrong
+
+Both are corrected here so nobody spends a pass on them.
+
+- **#9, "`TableSkeleton` covers 6 files while 17 render a `DataTable`."** The
+  count compared *imports*. `DataTable` renders `TableSkeleton` itself whenever
+  `isLoading && !isRefreshing`, and all 14 screens that import `DataTable`
+  without importing the skeleton pass `isLoading` and have no early return. There
+  was nothing to fix.
+- **#6, "the sale and purchase invoice dialogs duplicate the line editor."** They
+  share the arithmetic (`utils/invoiceMath.ts`, `components/InvoiceTotals.tsx`)
+  and about 19 lines of row markup out of ~130. The remaining difference is the
+  column set, which is the domain difference. Extraction would produce a
+  component with more props than lines saved. Left as is, deliberately.
+
+### Missing or misaligned code — ranked by cost of leaving it
+
+| # | Finding | Evidence | Fix |
+|---|---|---|---|
+| 1 | 532 `<TouchableOpacity>` against 70 `<WorkspaceButton>` and 55 `<Pressable>`. 107 carry `accessibilityRole="button"`, i.e. they *are* actions, not rows. Padding, height and disabled treatment still vary by screen. | element counts across `app/`, `features/`, `screens/`, `components/` | Keep `TouchableOpacity` for rows and icon hits; route the 107 labelled actions through `WorkspaceButton`, which already has the variants |
+| 2 | 137 style names are declared in three or more modules (`screen` 15, `flexFill` 14, `searchInput` 13, `emptyText` 11, `sectionTitle` 11); 267 of 2,723 keys are three-token concatenations (`cardTopRightRowGapSm`). | script over every `key: { … }` line in the 23 style modules | A `commonStyles(colors)` vocabulary for the shared surfaces; rename the concatenations to intent as each file is opened |
+| 3 | 19 files over the 600-line ceiling. Largest: `useMrWorkspace` 923, `RouteScreen_inventories` 914, `RouteScreen_rbac` 903, `app/_layout` 894, `useProductForm` 891. | `screen-too-long` = 19 | The ten `RouteScreen_*` screens share a workspace shell: one layout plus per-domain column definitions would remove six of the nineteen |
+| 4 | 1,216 screen-level `any` (`: any`, `as any`, `<any>`) in 125 files. Now ratcheted, but the top files are still untyped API payloads flowing into rendering. | `tests/screenAnyBaseline.json` | Type one file per pass; the ratchet fails if a file grows |
+| 5 | Server: 196 awaited `Model.find(` calls carry no `limit()` (134 do). | `grep -rn "find(" routes` | Pay down per route as it is touched; the paginated routes are done |
+| 6 | 605 route registrations against 547 `authorize(` calls. The gap is small but unattributed: some entries are public by design (health, sign-in, the public verification page), some are not. | `grep -rho "authorize(" routes` = 547 | Attribute every registration without a scope, then either add one or record why it is public |
+
+### UI: modern and minimal — the remaining moves, in order
+
+The cheap, visible ones are done: one money node, one form label, one table
+chrome, one weight source, one dialog footer. What is left is substitution
+rather than design, and each step removes a class of drift rather than a
+specific bug.
+
+1. **One action button (#1).** `WorkspaceButton` already carries `primary`,
+   `secondary`, `danger`, `ghost`, sizes and a loading state. The 107
+   `accessibilityRole="button"` sites are the complete list; converting them is
+   mechanical and makes every "Save" in the product the same height.
+2. **One dialog shell.** `AppModal` now owns the header, the footer and the
+   actions. The next step is `ModalForm` on top of it: `title`, `subtitle`,
+   `fields`, `footer`, `busy`, so a new dialog is a schema rather than 300 lines.
+3. **A shared surface vocabulary (#2).** `screen`, `card`, `searchBar`,
+   `emptyText`, `sectionTitle` are re-declared 11–15 times each. One
+   `commonStyles(colors)` removes them from every sheet, and with them the last
+   place where two screens can disagree about a card's radius.
+4. **Density as a token, not a decision.** The tables now agree on cell chrome;
+   the next step is a `Density` token (`comfortable` / `compact`) that
+   `DetailTable` and `DataTable` read, so a tablet list and a phone list differ
+   by one prop instead of two style sheets.
+5. **Split the five largest files (#3).** `useMrWorkspace`, `RouteScreen_inventories`,
+   `RouteScreen_rbac`, `app/_layout`, `useProductForm` are each a screen plus its
+   styles plus its handlers. Splitting them is what makes the earlier four
+   steps stay done.
+
+What to delete rather than restyle: the hand-built action buttons, the per-screen
+surface keys, and the 267 generated style key names.
