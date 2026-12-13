@@ -52,7 +52,7 @@ interface Props {
   setShowYieldProductPicker: (value: boolean) => void;
   selectYieldProduct: (product: Product) => void;
   stageIngredients: StageIngredient[];
-  handleStageIngredientChange: (index: number, field: string, value: string) => void;
+  handleStageIngredientChange: (index: number, field: 'wastage' | 'actualQty', value: string) => void;
   stageLossReason: string;
   setStageLossReason: (value: string) => void;
   stageDispensings: DispensingRecord[];
