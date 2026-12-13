@@ -10,9 +10,8 @@ import { useTheme, useStyles } from '../../../../utils/themeContext';
 import { isCompleteIfsc, isCompletePincode, lookupIfsc, lookupPincode } from '../../../../utils/lookup';
 import { validateGstinWithState } from '../../../../utils/gst';
 import { useToast } from '../../../../utils/ToastContext';
-import { FormField } from '../../../../components/FormField';
 import { InputShell } from '../../../../components/InputShell';
-import { AppModal } from '../../../../components/AppModal';
+import { ModalFormDialog, type ModalFormField } from '../../../../components/ModalForm';
 import { createStyles } from '../vendorStyles';
 
 export default function AddEditVendorModal({ visible, onClose, onSaved, vendor }: { visible: boolean; onClose: () => void; onSaved: () => void; vendor?: Vendor | null }) {
@@ -260,214 +259,235 @@ export default function AddEditVendorModal({ visible, onClose, onSaved, vendor }
     }
   };
 
+  const nameError = showErrors && !registeredName.trim() && !displayName.trim() ? 'Registered Name or Display Name is required' : undefined;
+
+  const fields: ModalFormField[] = [
+    {
+      key: 'registeredName',
+      label: 'Registered Business Name',
+      required: true,
+      section: 'General Profiles',
+      control: <InputShell icon="business" placeholder="e.g. Queen Industries Pvt Ltd" placeholderTextColor={colors.text.muted} value={registeredName} onChangeText={setRegisteredName} />,
+    },
+    {
+      key: 'displayName',
+      label: 'Display Name',
+      required: true,
+      control: <InputShell icon="person" placeholder="e.g. Queen Industries" placeholderTextColor={colors.text.muted} value={displayName} onChangeText={setDisplayName} />,
+    },
+    {
+      key: 'contactPerson',
+      label: 'Contact Person',
+      control: <InputShell icon="people" placeholder="e.g. Oliver Queen" placeholderTextColor={colors.text.muted} value={contactPerson} onChangeText={setContactPerson} />,
+    },
+    {
+      key: 'phone',
+      label: 'Phone Number',
+      control: <InputShell icon="call" placeholder="e.g. +91 9999999999" placeholderTextColor={colors.text.muted} value={phone} onChangeText={setPhone} keyboardType="phone-pad" />,
+    },
+    {
+      key: 'email',
+      label: 'Email Address',
+      control: <InputShell icon="mail" placeholder="e.g. billing@queen.com" placeholderTextColor={colors.text.muted} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />,
+    },
+    {
+      key: 'pin',
+      label: 'PIN Code (6 Digits)',
+      section: 'Address Details (Lookup)',
+      control: <InputShell icon="location" placeholder="e.g. 400001" placeholderTextColor={colors.text.muted} value={addressPin} onChangeText={handlePinChange} keyboardType="numeric" maxLength={6} right={loadingPin ? <ActivityIndicator size="small" color={colors.primary} /> : null} />,
+    },
+    {
+      key: 'city',
+      label: 'City (Auto-filled)',
+      control: <InputShell icon="map" placeholder="City name" placeholderTextColor={colors.text.muted} value={addressCity} onChangeText={setAddressCity} />,
+    },
+    {
+      key: 'state',
+      label: 'State / UT (Auto-filled)',
+      control: <InputShell icon="map-outline" placeholder="State name" placeholderTextColor={colors.text.muted} value={state} onChangeText={setState} />,
+    },
+    {
+      key: 'gstin',
+      label: 'GSTIN',
+      section: 'Tax & Statutory Information',
+      control: (
+        <InputShell
+          icon="finger-print"
+          placeholder="e.g. 27AAAAA1111A1Z1"
+          placeholderTextColor={colors.text.muted}
+          value={gstin}
+          onChangeText={handleGstinChange}
+          autoCapitalize="characters"
+          right={loadingGst
+            ? <ActivityIndicator size="small" color={colors.primary} />
+            : (
+              <TouchableOpacity onPress={handleAutoFillGst} style={styles.countBadge}>
+                <Text style={styles.captionPrimary}>Auto-Fill</Text>
+              </TouchableOpacity>
+            )}
+        />
+      ),
+    },
+    {
+      key: 'pan',
+      label: 'PAN Card Number (Auto-extracted)',
+      control: <InputShell icon="card" placeholder="PAN details" placeholderTextColor={colors.text.muted} value={pan} onChangeText={setPan} autoCapitalize="characters" />,
+    },
+    {
+      key: 'license',
+      label: 'Manufacturing License Number (Job Work GMP)',
+      control: <InputShell icon="ribbon-outline" placeholder="e.g. AYUSH-GMP-2026/09" placeholderTextColor={colors.text.muted} value={manufacturingLicenseNo} onChangeText={setManufacturingLicenseNo} autoCapitalize="characters" />,
+    },
+    {
+      key: 'licenseExpiry',
+      label: 'License Expiry Date (YYYY-MM-DD)',
+      control: <InputShell icon="calendar-outline" placeholder="e.g. 2029-12-31" placeholderTextColor={colors.text.muted} value={manufacturingLicenseExpiry} onChangeText={setManufacturingLicenseExpiry} />,
+    },
+    {
+      key: 'bankAccount',
+      label: 'Bank Account Number',
+      section: 'Bank Settlement Details',
+      control: <InputShell icon="business" placeholder="e.g. 9199920192019" placeholderTextColor={colors.text.muted} value={bankAccountNumber} onChangeText={setBankAccountNumber} keyboardType="numeric" />,
+    },
+    {
+      key: 'ifsc',
+      label: 'IFSC Code',
+      control: <InputShell icon="barcode" placeholder="e.g. SBIN0000300" placeholderTextColor={colors.text.muted} value={bankIfsc} onChangeText={handleIfscChange} autoCapitalize="characters" right={loadingIfsc ? <ActivityIndicator size="small" color={colors.primary} /> : null} />,
+    },
+    {
+      key: 'bankName',
+      label: 'Bank Name (Auto-filled)',
+      control: <InputShell icon="wallet-outline" placeholder="Bank Name" placeholderTextColor={colors.text.muted} value={bankName} onChangeText={setBankName} />,
+    },
+    {
+      key: 'bankBranch',
+      label: 'Bank Branch (Auto-filled)',
+      control: <InputShell icon="location-outline" placeholder="Bank Branch" placeholderTextColor={colors.text.muted} value={bankBranch} onChangeText={setBankBranch} />,
+    },
+    ...(canAccessCash ? [{
+      key: 'tracking',
+      label: 'Ledger Tracking Style',
+      section: 'Balances & Terms',
+      wide: true,
+      control: (
+        <View style={styles.trackingRow}>
+          <TouchableOpacity
+            style={[styles.typeSelectorBtn, recordTracking === 'invoice_ledger' && { backgroundColor: withAlpha(colors.primary, 0.094), borderColor: colors.primary }]}
+            onPress={() => setRecordTracking('invoice_ledger')}
+          >
+            <Ionicons name="receipt-outline" size={16} color={recordTracking === 'invoice_ledger' ? colors.primary : colors.text.muted} />
+            <Text style={[styles.typeSelectorText, { color: recordTracking === 'invoice_ledger' ? colors.primary : colors.text.secondary }]}>
+              GST / Regular Invoice Ledger
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.typeSelectorBtn, recordTracking === 'cash_ledger' && { backgroundColor: withAlpha(colors.warning, 0.094), borderColor: colors.warning }]}
+            onPress={() => setRecordTracking('cash_ledger')}
+          >
+            <Ionicons name="wallet-outline" size={16} color={recordTracking === 'cash_ledger' ? colors.warning : colors.text.muted} />
+            <Text style={[styles.typeSelectorText, { color: recordTracking === 'cash_ledger' ? colors.warning : colors.text.secondary }]}>
+              Cash / Challan Ledger
+            </Text>
+          </TouchableOpacity>
+        </View>
+      ),
+    }] : []),
+    {
+      key: 'regularBalance',
+      label: 'Opening Invoice Balance (GST)',
+      section: canAccessCash ? undefined : 'Balances & Terms',
+      control: <InputShell icon="cash" placeholder="0" placeholderTextColor={colors.text.muted} value={regularBalance} onChangeText={setRegularBalance} keyboardType="numeric" />,
+    },
+    ...(canAccessCash ? [{
+      key: 'cashBalance',
+      label: 'Opening Cash/Challan Balance',
+      control: <InputShell icon="wallet-outline" placeholder="0" placeholderTextColor={colors.text.muted} value={cashBalance} onChangeText={setCashBalance} keyboardType="numeric" />,
+    }] : []),
+    {
+      key: 'category',
+      label: 'Product Category',
+      control: <InputShell icon="cube" placeholder="e.g. Raw Materials" placeholderTextColor={colors.text.muted} value={category} onChangeText={setCategory} />,
+    },
+    {
+      key: 'terms',
+      label: 'Payment Terms',
+      layer: 1010,
+      control: (
+        <>
+          <InputShell icon="time">{Platform.OS === 'web' ? React.createElement('select', {
+            value: selectedDropdownTerm,
+            onChange: (e: { target: { value: string } }) => handleDropdownTermChange(e.target.value),
+            style: { ...Typography.body, flex: 1, padding: Spacing.sm, border: 'none', outline: 'none', backgroundColor: 'transparent', color: colors.text.primary },
+          }, [
+            React.createElement('option', { value: 'Due on Receipt', key: 'receipt' }, 'Due on Receipt'),
+            React.createElement('option', { value: 'Net 15', key: '15' }, 'Net 15 (15 Days)'),
+            React.createElement('option', { value: 'Net 30', key: '30' }, 'Net 30 (30 Days)'),
+            React.createElement('option', { value: 'Net 45', key: '45' }, 'Net 45 (45 Days)'),
+            React.createElement('option', { value: 'Net 60', key: '60' }, 'Net 60 (60 Days)'),
+            React.createElement('option', { value: 'Net 90', key: '90' }, 'Net 90 (90 Days)'),
+            React.createElement('option', { value: 'Custom', key: 'custom' }, 'Custom...'),
+          ]) : (
+            <>
+              <TouchableOpacity style={styles.fillHeight100Center} onPress={() => setShowTermsDropdown(!showTermsDropdown)}>
+                <Text style={[styles.dropdownValue, selectedDropdownTerm && styles.dropdownValueFilled]}>
+                  {selectedDropdownTerm === 'Custom' ? 'Custom...' : (selectedDropdownTerm || 'Select Terms...')}
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Choose payment terms" onPress={() => setShowTermsDropdown(!showTermsDropdown)}>
+                <Ionicons name={showTermsDropdown ? 'chevron-up' : 'chevron-down'} size={16} color={colors.text.muted} />
+              </TouchableOpacity>
+            </>
+          )}</InputShell>
+
+          {showTermsDropdown && Platform.OS !== 'web' && (
+            <View style={styles.termsPanel}>
+              <ScrollView nestedScrollEnabled style={styles.maxHeight150} keyboardShouldPersistTaps="handled">
+                {[
+                  { val: 'Due on Receipt', label: 'Due on Receipt' },
+                  { val: 'Net 15', label: 'Net 15 (15 Days)' },
+                  { val: 'Net 30', label: 'Net 30 (30 Days)' },
+                  { val: 'Net 45', label: 'Net 45 (45 Days)' },
+                  { val: 'Net 60', label: 'Net 60 (60 Days)' },
+                  { val: 'Net 90', label: 'Net 90 (90 Days)' },
+                  { val: 'Custom', label: 'Custom...' },
+                ].map(t => (
+                  <TouchableOpacity
+                    key={t.val}
+                    style={styles.customSelectItem}
+                    onPress={() => {
+                      handleDropdownTermChange(t.val);
+                      setShowTermsDropdown(false);
+                    }}
+                  >
+                    <Text style={styles.customSelectItemText}>{t.label}</Text>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+            </View>
+          )}
+        </>
+      ),
+    },
+    ...(selectedDropdownTerm === 'Custom' ? [{
+      key: 'customTerms',
+      label: 'Custom Payment Terms',
+      control: <InputShell icon="create-outline" placeholder="e.g. Net 7 or 10 Days" placeholderTextColor={colors.text.muted} value={terms} onChangeText={setTerms} />,
+    }] : []),
+  ];
+
   return (
-    <AppModal
+    <ModalFormDialog
       visible={visible}
       onClose={onClose}
       title={vendor ? 'Edit Vendor' : 'New Vendor'}
       subtitle={vendor ? vendor.displayName || vendor.name || undefined : undefined}
       size="lg"
-      keyboardAvoiding
-      loading={saving}
-      bodyStyle={{ padding: Spacing.xxl }}
+      busy={saving}
+      fields={fields.map(field => (field.key === 'registeredName' || field.key === 'displayName' ? { ...field, error: nameError } : field))}
       footer={[
-        { label: 'Cancel', onPress: onClose },
-        { label: vendor ? 'Save vendor' : 'Add vendor', primary: true, onPress: handleSave, loading: saving },
+        { label: 'Cancel', variant: 'secondary', onPress: onClose },
+        { label: vendor ? 'Save vendor' : 'Add vendor', primary: true, onPress: handleSave, loading: saving, disabled: saving },
       ]}
-    >
-          <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>General Profiles</Text></View>
-
-          <FormField label="Registered Business Name" required error={showErrors && !registeredName.trim() && !displayName.trim() ? 'Registered Name or Display Name is required' : undefined}>
-            <InputShell icon="business" placeholder="e.g. Queen Industries Pvt Ltd" placeholderTextColor={colors.text.muted} value={registeredName} onChangeText={setRegisteredName} />
-          </FormField>
-
-          <FormField label="Display Name" required error={showErrors && !registeredName.trim() && !displayName.trim() ? 'Registered Name or Display Name is required' : undefined}>
-            <InputShell icon="person" placeholder="e.g. Queen Industries" placeholderTextColor={colors.text.muted} value={displayName} onChangeText={setDisplayName} />
-          </FormField>
-
-          <FormField label="Contact Person">
-            <InputShell icon="people" placeholder="e.g. Oliver Queen" placeholderTextColor={colors.text.muted} value={contactPerson} onChangeText={setContactPerson} />
-          </FormField>
-
-          <FormField label="Phone Number">
-            <InputShell icon="call" placeholder="e.g. +91 9999999999" placeholderTextColor={colors.text.muted} value={phone} onChangeText={setPhone} keyboardType="phone-pad" />
-          </FormField>
-
-          <FormField label="Email Address">
-            <InputShell icon="mail" placeholder="e.g. billing@queen.com" placeholderTextColor={colors.text.muted} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
-          </FormField>
-
-          <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Address Details (Lookup)</Text></View>
-
-          <FormField label="PIN Code (6 Digits)">
-            <InputShell icon="location" placeholder="e.g. 400001" placeholderTextColor={colors.text.muted} value={addressPin} onChangeText={handlePinChange} keyboardType="numeric" maxLength={6} right={loadingPin ? <ActivityIndicator size="small" color={colors.primary} /> : null} />
-          </FormField>
-
-          <FormField label="City (Auto-filled)">
-            <InputShell icon="map" placeholder="City name" placeholderTextColor={colors.text.muted} value={addressCity} onChangeText={setAddressCity} />
-          </FormField>
-
-          <FormField label="State / UT (Auto-filled)">
-            <InputShell icon="map-outline" placeholder="State name" placeholderTextColor={colors.text.muted} value={state} onChangeText={setState} />
-          </FormField>
-
-          <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Tax & Statutory Information</Text></View>
-
-          <FormField label="GSTIN">
-            <InputShell
-              icon="finger-print"
-              placeholder="e.g. 27AAAAA1111A1Z1"
-              placeholderTextColor={colors.text.muted}
-              value={gstin}
-              onChangeText={handleGstinChange}
-              autoCapitalize="characters"
-              right={loadingGst
-                ? <ActivityIndicator size="small" color={colors.primary} />
-                : (
-                  <TouchableOpacity onPress={handleAutoFillGst} style={styles.countBadge}>
-                    <Text style={styles.captionPrimary}>Auto-Fill</Text>
-                  </TouchableOpacity>
-                )}
-            />
-          </FormField>
-
-          <FormField label="PAN Card Number (Auto-extracted)">
-            <InputShell icon="card" placeholder="PAN details" placeholderTextColor={colors.text.muted} value={pan} onChangeText={setPan} autoCapitalize="characters" />
-          </FormField>
-
-          <FormField label="Manufacturing License Number (Job Work GMP)">
-            <InputShell icon="ribbon-outline" placeholder="e.g. AYUSH-GMP-2026/09" placeholderTextColor={colors.text.muted} value={manufacturingLicenseNo} onChangeText={setManufacturingLicenseNo} autoCapitalize="characters" />
-          </FormField>
-
-          <FormField label="License Expiry Date (YYYY-MM-DD)">
-            <InputShell icon="calendar-outline" placeholder="e.g. 2029-12-31" placeholderTextColor={colors.text.muted} value={manufacturingLicenseExpiry} onChangeText={setManufacturingLicenseExpiry} />
-          </FormField>
-
-          <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Bank Settlement Details</Text></View>
-
-          <FormField label="Bank Account Number">
-            <InputShell icon="business" placeholder="e.g. 9199920192019" placeholderTextColor={colors.text.muted} value={bankAccountNumber} onChangeText={setBankAccountNumber} keyboardType="numeric" />
-          </FormField>
-
-          <FormField label="IFSC Code">
-            <InputShell icon="barcode" placeholder="e.g. SBIN0000300" placeholderTextColor={colors.text.muted} value={bankIfsc} onChangeText={handleIfscChange} autoCapitalize="characters" right={loadingIfsc ? <ActivityIndicator size="small" color={colors.primary} /> : null} />
-          </FormField>
-
-          <FormField label="Bank Name (Auto-filled)">
-            <InputShell icon="wallet-outline" placeholder="Bank Name" placeholderTextColor={colors.text.muted} value={bankName} onChangeText={setBankName} />
-          </FormField>
-
-          <FormField label="Bank Branch (Auto-filled)">
-            <InputShell icon="location-outline" placeholder="Bank Branch" placeholderTextColor={colors.text.muted} value={bankBranch} onChangeText={setBankBranch} />
-          </FormField>
-
-          <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Balances & Terms</Text></View>
-
-          {canAccessCash && (
-            <>
-              <Text style={styles.groupLabel}>Ledger Tracking Style</Text>
-              <View style={[styles.formGroup, { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.xs, marginBottom: Spacing.lg }]}>
-                <TouchableOpacity
-                  style={[
-                    styles.typeSelectorBtn,
-                    recordTracking === 'invoice_ledger' && { backgroundColor: withAlpha(colors.primary, 0.094), borderColor: colors.primary }
-                  ]}
-                  onPress={() => setRecordTracking('invoice_ledger')}
-                >
-                  <Ionicons name="receipt-outline" size={16} color={recordTracking === 'invoice_ledger' ? colors.primary : colors.text.muted} />
-                  <Text style={[styles.typeSelectorText, { color: recordTracking === 'invoice_ledger' ? colors.primary : colors.text.secondary }]}>
-                    GST / Regular Invoice Ledger
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[
-                    styles.typeSelectorBtn,
-                    recordTracking === 'cash_ledger' && { backgroundColor: withAlpha(colors.warning, 0.094), borderColor: colors.warning }
-                  ]}
-                  onPress={() => setRecordTracking('cash_ledger')}
-                >
-                  <Ionicons name="wallet-outline" size={16} color={recordTracking === 'cash_ledger' ? colors.warning : colors.text.muted} />
-                  <Text style={[styles.typeSelectorText, { color: recordTracking === 'cash_ledger' ? colors.warning : colors.text.secondary }]}>
-                    Cash / Challan Ledger
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            </>
-          )}
-
-          <FormField label="Opening Invoice Balance (GST) (₹)">
-            <InputShell icon="cash" placeholder="0" placeholderTextColor={colors.text.muted} value={regularBalance} onChangeText={setRegularBalance} keyboardType="numeric" />
-          </FormField>
-
-          {canAccessCash && (
-            <FormField label="Opening Cash/Challan Balance (₹)">
-              <InputShell icon="wallet-outline" placeholder="0" placeholderTextColor={colors.text.muted} value={cashBalance} onChangeText={setCashBalance} keyboardType="numeric" />
-            </FormField>
-          )}
-
-          <FormField label="Product Category">
-            <InputShell icon="cube" placeholder="e.g. Raw Materials" placeholderTextColor={colors.text.muted} value={category} onChangeText={setCategory} />
-          </FormField>
-
-          <FormField label="Payment Terms" layer={1010}>
-            <InputShell icon="time">{Platform.OS === 'web' ? React.createElement('select', {
-                value: selectedDropdownTerm,
-                onChange: (e: any) => handleDropdownTermChange(e.target.value),
-                style: { ...Typography.body, flex: 1, padding: Spacing.sm, border: 'none', outline: 'none', backgroundColor: 'transparent', color: colors.text.primary }
-              }, [
-                React.createElement('option', { value: 'Due on Receipt', key: 'receipt' }, 'Due on Receipt'),
-                React.createElement('option', { value: 'Net 15', key: '15' }, 'Net 15 (15 Days)'),
-                React.createElement('option', { value: 'Net 30', key: '30' }, 'Net 30 (30 Days)'),
-                React.createElement('option', { value: 'Net 45', key: '45' }, 'Net 45 (45 Days)'),
-                React.createElement('option', { value: 'Net 60', key: '60' }, 'Net 60 (60 Days)'),
-                React.createElement('option', { value: 'Net 90', key: '90' }, 'Net 90 (90 Days)'),
-                React.createElement('option', { value: 'Custom', key: 'custom' }, 'Custom...')
-              ]) : (
-                <>
-                  <TouchableOpacity style={styles.fillHeight100Center} onPress={() => setShowTermsDropdown(!showTermsDropdown)}>
-                    <Text style={[styles.dropdownValue, selectedDropdownTerm && styles.dropdownValueFilled]}>
-                      {selectedDropdownTerm === 'Custom' ? 'Custom...' : (selectedDropdownTerm || 'Select Terms...')}
-                    </Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity onPress={() => setShowTermsDropdown(!showTermsDropdown)}>
-                    <Ionicons name={showTermsDropdown ? "chevron-up" : "chevron-down"} size={16} color={colors.text.muted} />
-                  </TouchableOpacity>
-                </>
-              )}</InputShell>
-
-            {showTermsDropdown && Platform.OS !== 'web' && (
-              <View style={[styles.customSelectPanel, { top: 75 }]}>
-                <ScrollView nestedScrollEnabled style={styles.maxHeight150} keyboardShouldPersistTaps="handled">
-                  {[
-                    { val: 'Due on Receipt', label: 'Due on Receipt' },
-                    { val: 'Net 15', label: 'Net 15 (15 Days)' },
-                    { val: 'Net 30', label: 'Net 30 (30 Days)' },
-                    { val: 'Net 45', label: 'Net 45 (45 Days)' },
-                    { val: 'Net 60', label: 'Net 60 (60 Days)' },
-                    { val: 'Net 90', label: 'Net 90 (90 Days)' },
-                    { val: 'Custom', label: 'Custom...' },
-                  ].map(t => (
-                    <TouchableOpacity
-                      key={t.val}
-                      style={styles.customSelectItem}
-                      onPress={() => {
-                        handleDropdownTermChange(t.val);
-                        setShowTermsDropdown(false);
-                      }}
-                    >
-                      <Text style={styles.customSelectItemText}>{t.label}</Text>
-                    </TouchableOpacity>
-                  ))}
-                </ScrollView>
-              </View>
-            )}
-          </FormField>
-
-          {selectedDropdownTerm === 'Custom' && (
-            <FormField label="Custom Payment Terms">
-              <InputShell icon="create-outline" placeholder="e.g. Net 7 or 10 Days" placeholderTextColor={colors.text.muted} value={terms} onChangeText={setTerms} />
-            </FormField>
-          )}
-    </AppModal>
+    />
   );
 }

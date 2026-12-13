@@ -12,11 +12,15 @@ export interface ModalFormField {
   label: string;
   required?: boolean;
   description?: string;
+  /** Field-level validation message; renders under the control, not as a dialog-wide strip. */
+  error?: string;
   /** Spans both columns on a wide dialog. */
   wide?: boolean;
   /** Stacking order for a control that opens an absolutely positioned panel, so the
    *  panel paints over the fields below it. Higher numbers sit on top. */
   layer?: number;
+  /** Starts a new group: the header renders above this field and the fields that follow. */
+  section?: string;
   control: ReactNode;
 }
 
@@ -39,6 +43,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   cellHalf: { flexBasis: '46%' },
   note: { ...Typography.caption, color: colors.text.muted },
   extra: { width: '100%', gap: Spacing.md },
+  section: { ...Typography.caption, color: colors.text.muted, letterSpacing: 0.8, textTransform: 'uppercase', marginTop: Spacing.sm },
 });
 
 /** Field grid for a dialog: two columns on a wide panel, one on a phone. */
@@ -51,11 +56,14 @@ export function ModalForm({ fields, error, note, children, columns = 'auto' }: M
     <View style={styles.grid}>
       {error ? <View style={styles.cell}><InlineAlert message={error} /></View> : null}
       {fields.map(field => (
-        <View key={field.key} style={[styles.cell, twoColumns && !field.wide && styles.cellHalf, field.layer ? layerStyle(field.layer) : null]}>
-          <FormField label={field.label} required={field.required} description={field.description} tight>
-            {field.control}
-          </FormField>
-        </View>
+        <React.Fragment key={field.key}>
+          {field.section ? <View style={styles.cell}><AppText style={styles.section}>{field.section}</AppText></View> : null}
+          <View style={[styles.cell, twoColumns && !field.wide && styles.cellHalf, field.layer ? layerStyle(field.layer) : null]}>
+            <FormField label={field.label} required={field.required} description={field.description} error={field.error} tight>
+              {field.control}
+            </FormField>
+          </View>
+        </React.Fragment>
       ))}
       {note ? <View style={styles.cell}><AppText style={styles.note}>{note}</AppText></View> : null}
       {children ? <View style={styles.extra}>{children}</View> : null}

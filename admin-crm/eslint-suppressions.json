@@ -640,7 +640,7 @@
   },
   "features/parties/vendors/modals/AddEditVendorModal.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 4
+      "count": 3
     }
   },
   "features/parties/vendors/modals/VendorDetailModal.tsx": {

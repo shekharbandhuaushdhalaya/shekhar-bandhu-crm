@@ -40,6 +40,8 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   formGroup: { marginBottom: Spacing.lg },
   groupLabel: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary, marginBottom: Spacing.sm },
 
+  trackingRow: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.xs },
+  termsPanel: { position: 'absolute', top: 75, left: 0, right: 0 },
   typeSelectorBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, paddingVertical: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
   typeSelectorText: { ...Typography.bodySm, ...Semibold },
 

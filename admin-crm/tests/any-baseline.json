@@ -86,7 +86,7 @@
   "features/parties/customers/modals/AddEditCustomerModal.tsx": 2,
   "features/parties/customers/modals/CustomerDetailModal.tsx": 15,
   "features/parties/customers/modals/CustomerLedgerModal.tsx": 6,
-  "features/parties/vendors/modals/AddEditVendorModal.tsx": 3,
+  "features/parties/vendors/modals/AddEditVendorModal.tsx": 2,
   "features/parties/vendors/modals/VendorDetailModal.tsx": 7,
   "features/parties/vendors/modals/VendorLedgerModal.tsx": 4,
   "features/payments/PaymentModals.tsx": 6,
