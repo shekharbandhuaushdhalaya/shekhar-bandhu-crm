@@ -1,8 +1,10 @@
 import { PressableOpacity as TouchableOpacity } from './PressableOpacity';
+import { Surface } from './Surface';
 import { AppText as Text } from './AppText';
 import { WorkspaceButton } from './WorkspaceButton';
 import { Skeleton } from './Skeleton';
 export { WorkspaceButton } from './WorkspaceButton';
+export { Surface } from './Surface';
 export { WorkspaceTransition } from './WorkspaceTransition';
 import React, { ReactNode, useCallback, useRef, useState } from 'react';
 import { View, StyleSheet, ScrollView, ViewStyle, StyleProp, TextStyle } from 'react-native';
@@ -152,7 +154,7 @@ export function MetricTile({ label, value, icon, tone = 'primary', helper, loadi
 export function Panel({ title, subtitle, action, children, style }: { title?: string; subtitle?: string; action?: ReactNode; children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const styles = useStyles(createStyles);
   return (
-    <View style={[styles.panel, style]}>
+    <Surface style={[styles.panel, style]}>
       {(title || subtitle || action) ? (
         <View style={styles.panelHeader}>
           <View style={styles.flexFill}>
@@ -163,7 +165,7 @@ export function Panel({ title, subtitle, action, children, style }: { title?: st
         </View>
       ) : null}
       {children}
-    </View>
+    </Surface>
   );
 }
 
@@ -292,7 +294,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
  chipText: { ...Typography.caption, color: colors.text.secondary },
   chipTextSelected: { color: colors.onPrimary },
-  panel: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: 20 },
+  panel: { padding: 20 },
   panelHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginBottom: Spacing.lg },
   panelTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary },
   panelSubtitle: { ...Typography.caption, color: colors.text.secondary, marginTop: 2 },
