@@ -5,6 +5,9 @@ const path = require('node:path');
 
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 const layout = read('app/_layout.tsx');
+const shellStyles = read('features/shell/shellStyles.ts');
+const header = read('features/shell/TopHeader.tsx');
+const tabBar = read('features/shell/MobileTabBar.tsx');
 const sidebar = read('components/Sidebar.tsx');
 const appText = read('components/AppText.tsx');
 
@@ -22,14 +25,15 @@ test('desktop shell: the sidebar is a fixed full-height column, and the top navi
   assert.ok(sidebarAt > 0 && contentAt > sidebarAt, 'fixed sidebar must come before the content column');
   assert.ok(headerAt > contentAt, 'TopHeader must be inside the content column');
   assert.match(layout, /isDesktop && styles\.wrapperDesktop/);
+  assert.match(shellStyles, /wrapperDesktop:/);
 });
 
 test('workspace pages are switched from the header, not a second navigation strip', () => {
-  assert.equal(layout.includes('<WorkspaceNavigation'), false, 'the standalone workspace tab strip is gone');
-  const headerStart = layout.indexOf('const TopHeader = memo(');
-  const headerEnd = layout.indexOf('// Sidebar extracted to components/Sidebar.tsx');
-  assert.ok(headerStart > 0 && headerEnd > headerStart, 'TopHeader source must be locatable');
-  assert.ok(layout.slice(headerStart, headerEnd).includes('<WorkspaceSwitcher'), 'the workspace switcher renders inside the header');
+  for (const source of [layout, header, tabBar]) {
+    assert.equal(source.includes('<WorkspaceNavigation'), false, 'the standalone workspace tab strip is gone');
+  }
+  assert.match(header, /export const TopHeader = memo\(/);
+  assert.ok(header.includes('<WorkspaceSwitcher'), 'the workspace switcher renders inside the header');
 });
 
 test('the sidebar lists one row per workspace and no child pages', () => {
@@ -38,8 +42,8 @@ test('the sidebar lists one row per workspace and no child pages', () => {
 });
 
 test('on desktop the page is locked to the viewport so only the content column scrolls', () => {
-  assert.match(layout, /wrapperDesktop:[\s\S]*?100vh[\s\S]*?overflow: 'hidden'/);
-  assert.match(layout, /fixedSidebar:[\s\S]*?height: '100%'/);
+  assert.match(shellStyles, /wrapperDesktop:[\s\S]*?100vh[\s\S]*?overflow: 'hidden'/);
+  assert.match(shellStyles, /fixedSidebar:[\s\S]*?height: '100%'/);
 });
 
 test('the offline banner is a full-width bar above the sidebar, not a column beside it', () => {
@@ -47,8 +51,8 @@ test('the offline banner is a full-width bar above the sidebar, not a column bes
   const shellAt = layout.indexOf('styles.shell,');
   const sidebarAt = layout.indexOf('styles.fixedSidebar');
   assert.ok(bannerAt > 0 && shellAt > bannerAt && sidebarAt > shellAt, 'banner, then the shell row, then the sidebar');
-  assert.match(layout, /shellDesktop:[\s\S]*?flexDirection: 'row'/);
-  assert.equal(/wrapperDesktop:[\s\S]{0,80}flexDirection: 'row'/.test(layout), false, 'the wrapper itself must stay a column');
+  assert.match(shellStyles, /shellDesktop:[\s\S]*?flexDirection: 'row'/);
+  assert.equal(/wrapperDesktop:[\s\S]{0,80}flexDirection: 'row'/.test(shellStyles), false, 'the wrapper itself must stay a column');
 });
 
 test('the initial workspace shell renders without waiting for custom fonts', () => {

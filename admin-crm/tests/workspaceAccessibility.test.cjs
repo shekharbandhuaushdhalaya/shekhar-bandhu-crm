@@ -149,7 +149,7 @@ test('shared pressable controls expose a visible keyboard focus indicator and pr
 });
 
 test('global header dashboard and profile actions expose accessible names', () => {
-  const header = fs.readFileSync(path.join(__dirname, '../app/_layout.tsx'), 'utf8');
+  const header = fs.readFileSync(path.join(__dirname, '../features/shell/TopHeader.tsx'), 'utf8');
   assert.match(header, /accessibilityRole="button"\s+accessibilityLabel="Go to dashboard"/);
   assert.match(header, /accessibilityRole="button" accessibilityLabel={`Open profile for \$\{user\.name\}`}/);
 });
@@ -188,7 +188,7 @@ test('the icon-only button keeps a 32-point target and names itself', () => {
 });
 
 test('global header search and profile controls meet minimum touch target dimensions', () => {
-  const header = fs.readFileSync(path.join(__dirname, '../app/_layout.tsx'), 'utf8');
+  const header = fs.readFileSync(path.join(__dirname, '../features/shell/shellStyles.ts'), 'utf8');
   assert.match(header, /headerBtn: \{\s*width: 44,\s*height: 44,\s*minWidth: 44,\s*minHeight: 44/);
   assert.match(header, /headerUser: \{\s*minHeight: 44,\s*minWidth: 44/);
 });
@@ -308,7 +308,7 @@ test('manufacturing workspace exposes a read-only batch lifecycle cockpit', () =
 
 
 test('mobile workspace switcher is not nested inside the dashboard press target', () => {
-  const header = fs.readFileSync(path.join(__dirname, '../app/_layout.tsx'), 'utf8');
+  const header = fs.readFileSync(path.join(__dirname, '../features/shell/TopHeader.tsx'), 'utf8');
   const dashboardLabelAt = header.indexOf('accessibilityLabel="Go to dashboard"');
   const dashboardPressStart = header.lastIndexOf('<TouchableOpacity', dashboardLabelAt);
   const dashboardPressEnd = header.indexOf('</TouchableOpacity>', dashboardLabelAt);
