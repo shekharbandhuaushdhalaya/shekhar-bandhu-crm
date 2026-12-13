@@ -3,11 +3,12 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-// Screen-level `any` ratchet. The API surface is typed separately
-// (apiTypingRatchet.test.cjs); this covers the 125 files under app/, features/
-// and screens/ that still carry `: any`, `as any` or `<any>`. The number may only
-// fall: type the file you are touching instead of raising its entry.
-const ROOTS = ['app', 'features', 'screens'];
+// Screen- and component-level `any` ratchet. The API surface is typed separately
+// (apiTypingRatchet.test.cjs); this covers the files under app/, features/, screens/
+// and components/ that still carry `: any`, `as any` or `<any>`. The number may only
+// fall: type the file you are touching instead of raising its entry. components/ is
+// here because an `any` prop there is inherited by every caller.
+const ROOTS = ['app', 'features', 'screens', 'components'];
 const PATTERN = /: any\b|as any\b|<any>/g;
 const BASELINE = path.join(__dirname, 'screenAnyBaseline.json');
 

@@ -224,11 +224,6 @@
       "count": 1
     }
   },
-  "components/GlobalSearchModal.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 20
-    }
-  },
   "components/HelpTooltip.tsx": {
     "@typescript-eslint/no-unused-vars": {
       "count": 1
@@ -946,11 +941,6 @@
   "utils/dashboardFinancialSummary.ts": {
     "@typescript-eslint/no-explicit-any": {
       "count": 2
-    }
-  },
-  "utils/globalSearch.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
     }
   },
   "utils/printInvoiceTemplate.ts": {
