@@ -150,6 +150,8 @@ export type Product = {
   description?: string;
   disease?: string;
   ingredients?: string;
+  suggestedDosage?: string;
+  benefits?: string;
   parentId?: string | null;
 };
 

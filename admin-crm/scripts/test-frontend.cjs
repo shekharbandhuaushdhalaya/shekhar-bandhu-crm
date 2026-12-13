@@ -47,6 +47,7 @@ try {
     'utils/globalSearch.ts',
     'utils/workspaceProfile.ts',
     'utils/offlineQueue.ts',
+    'features/products/productFormPayload.ts',
     'constants/manufacturingTabs.ts',
     'constants/routes.ts',
     'components/ErrorBoundary.tsx'
@@ -67,6 +68,7 @@ try {
       'tests/printLazyLoad.test.cjs',
       'tests/vectorIconResolver.test.cjs',
       'tests/ayurvedicHerbs.test.cjs',
+      'tests/productFormPayload.test.cjs',
       'tests/status.test.cjs',
       'tests/dashboardDateRanges.test.cjs',
       'tests/dashboardValuation.test.cjs',
