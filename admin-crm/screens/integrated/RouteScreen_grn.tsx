@@ -4,7 +4,7 @@ import { AppModal } from '../../components/AppModal';
 import { FormField } from '../../components/FormField';
 import { useLocalSearchParams } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+import { Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { AppText as Text } from '../../components/AppText';
 import { PageHeader } from '../../components/PageHeader';
@@ -379,14 +379,10 @@ export default function GoodsReceivedNotesScreen() {
         title="Request supplier return"
         subtitle={`${selected?.items?.[returnItemIndex]?.name || 'Rejected material'} · rejected ${selected?.items?.[returnItemIndex]?.qtyRejected || 0}`}
         size="md"
-        footer={
-          <>
-            <Pressable disabled={busy} onPress={() => setReturnOpen(false)} style={[styles.actionButton, styles.cancelButton]}><Text style={styles.cancelText}>Cancel</Text></Pressable>
-            <Pressable disabled={busy || !returnQty.trim() || !returnReason.trim()} onPress={submitSupplierReturn} style={[styles.actionButton, styles.approveButton, (busy || !returnQty.trim() || !returnReason.trim()) && styles.disabled]}>
-              {busy ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.actionText}>Submit request</Text>}
-            </Pressable>
-          </>
-        }
+        footer={[
+          { label: 'Cancel', onPress: () => setReturnOpen(false), variant: 'secondary', disabled: busy },
+          { label: 'Submit request', onPress: submitSupplierReturn, variant: 'primary', loading: busy, disabled: !returnQty.trim() || !returnReason.trim() },
+        ]}
         bodyStyle={{ gap: Spacing.lg }}
       >
         <FormField label="Return quantity *">
@@ -407,12 +403,18 @@ export default function GoodsReceivedNotesScreen() {
         title={supplierReturnStepTitle}
         subtitle={`${activeSupplierReturn?.returnNo || ''} · ${activeSupplierReturn?.itemName || ''}`}
         size="md"
-        footer={<>
-          <Pressable disabled={busy} onPress={() => setSupplierReturnAction(null)} style={[styles.actionButton, styles.cancelButton]}><Text style={styles.cancelText}>Cancel</Text></Pressable>
-          <Pressable disabled={busy || ((supplierReturnAction === 'approve' || supplierReturnAction === 'reject') ? !supplierReturnNotes.trim() || (supplierReturnAction === 'reject' && !supplierReturnReason.trim()) : !supplierReturnReference.trim() || (supplierReturnAction === 'resolve' && activeSupplierReturn?.resolutionType === 'replacement_requested' && !replacementBatchNo.trim()))} onPress={submitSupplierReturnAction} style={[styles.actionButton, styles.approveButton]}>
-            {busy ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.actionText}>Save workflow step</Text>}
-          </Pressable>
-        </>}
+        footer={[
+          { label: 'Cancel', onPress: () => setSupplierReturnAction(null), variant: 'secondary', disabled: busy },
+          {
+            label: 'Save workflow step',
+            onPress: submitSupplierReturnAction,
+            variant: 'primary',
+            loading: busy,
+            disabled: (supplierReturnAction === 'approve' || supplierReturnAction === 'reject')
+              ? !supplierReturnNotes.trim() || (supplierReturnAction === 'reject' && !supplierReturnReason.trim())
+              : !supplierReturnReference.trim() || (supplierReturnAction === 'resolve' && activeSupplierReturn?.resolutionType === 'replacement_requested' && !replacementBatchNo.trim()),
+          },
+        ]}
         bodyStyle={{ gap: Spacing.lg }}
       >
         {supplierReturnAction === 'approve' || supplierReturnAction === 'reject' ? <>
@@ -435,12 +437,16 @@ export default function GoodsReceivedNotesScreen() {
         title={decision === 'verified' ? 'Verify GRN' : 'Reject GRN'}
         subtitle="The server enforces maker-checker separation and required CoA references."
         size="md"
-        footer={<>
-            <Pressable disabled={busy} onPress={() => setReviewOpen(false)} style={[styles.actionButton, styles.cancelButton]}><Text style={styles.cancelText}>Cancel</Text></Pressable>
-            <Pressable disabled={busy || !notes.trim() || (decision === 'rejected' && !rejectionReason.trim())} onPress={submitReview} style={[styles.actionButton, decision === 'verified' ? styles.approveButton : styles.rejectButton, (busy || !notes.trim() || (decision === 'rejected' && !rejectionReason.trim())) && styles.disabled]}>
-              {busy ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.actionText}>{decision === 'verified' ? 'Confirm verification' : 'Confirm rejection'}</Text>}
-            </Pressable>
-        </>}
+        footer={[
+          { label: 'Cancel', onPress: () => setReviewOpen(false), variant: 'secondary', disabled: busy },
+          {
+            label: decision === 'verified' ? 'Confirm verification' : 'Confirm rejection',
+            onPress: submitReview,
+            variant: decision === 'verified' ? 'primary' : 'danger',
+            loading: busy,
+            disabled: !notes.trim() || (decision === 'rejected' && !rejectionReason.trim()),
+          },
+        ]}
         bodyStyle={{ gap: Spacing.lg }}
       >
         <FormField label="Verification notes *">

@@ -414,12 +414,10 @@ export default function IncomingQcScreen() {
         title="Create incoming QC specification"
         subtitle="Define tests for this material only. Do not copy a generic panel across formulations or herbs."
         size="lg"
-        footer={
-          <>
-            <TouchableOpacity onPress={() => setSpecModal(false)} style={styles.secondaryButton}><Text style={styles.secondaryText}>Cancel</Text></TouchableOpacity>
-            <TouchableOpacity disabled={busy || !materials.length} onPress={createSpecification} style={styles.primaryButton}>{busy ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.buttonText}>Save draft</Text>}</TouchableOpacity>
-          </>
-        }
+        footer={[
+          { label: 'Cancel', onPress: () => setSpecModal(false), variant: 'secondary' },
+          { label: 'Save draft', onPress: createSpecification, variant: 'primary', loading: busy, disabled: !materials.length },
+        ]}
         bodyStyle={{ gap: Spacing.lg }}
       >
         <Text style={styles.fieldLabel}>Raw material</Text>
@@ -469,12 +467,10 @@ export default function IncomingQcScreen() {
         title="Record incoming inspection"
         subtitle={`${inspectionLot?.herbName || ''} · ${inspectionLot?.batchNo || ''} · spec ${inspectionLot?.qcSpecificationVersion || '—'}`}
         size="lg"
-        footer={
-          <>
-            <TouchableOpacity onPress={() => setInspectionLot(null)} style={styles.secondaryButton}><Text style={styles.secondaryText}>Cancel</Text></TouchableOpacity>
-            <TouchableOpacity disabled={busy} onPress={submitInspection} style={styles.primaryButton}>{busy ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.buttonText}>Save results</Text>}</TouchableOpacity>
-          </>
-        }
+        footer={[
+          { label: 'Cancel', onPress: () => setInspectionLot(null), variant: 'secondary' },
+          { label: 'Save results', onPress: submitInspection, variant: 'primary', loading: busy },
+        ]}
         bodyStyle={{ gap: Spacing.lg }}
       >
         {(inspectionLot?.qcSpecificationTests || []).map(test => {
@@ -498,12 +494,10 @@ export default function IncomingQcScreen() {
         title={dispositionTitle}
         subtitle={`Independent QA review for ${dispositionLot?.quarantineLotNo || 'the lot'}. A laboratory report reference and review remarks are required.`}
         size="md"
-        footer={
-          <>
-            <TouchableOpacity onPress={() => setDispositionLot(null)} style={styles.secondaryButton}><Text style={styles.secondaryText}>Cancel</Text></TouchableOpacity>
-            <TouchableOpacity disabled={busy || !reportNo.trim() || !remarks.trim()} onPress={submitDisposition} style={styles.primaryButton}>{busy ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.buttonText}>Confirm disposition</Text>}</TouchableOpacity>
-          </>
-        }
+        footer={[
+          { label: 'Cancel', onPress: () => setDispositionLot(null), variant: 'secondary' },
+          { label: 'Confirm disposition', onPress: submitDisposition, variant: 'primary', loading: busy, disabled: !reportNo.trim() || !remarks.trim() },
+        ]}
         bodyStyle={{ gap: Spacing.lg }}
       >
         <FormField label="Laboratory test report number *"><TextInput value={reportNo} onChangeText={setReportNo} placeholder="Laboratory test report number" placeholderTextColor={colors.text.muted} style={styles.input} /></FormField>

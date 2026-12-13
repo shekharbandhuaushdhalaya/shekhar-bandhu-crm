@@ -1,8 +1,7 @@
-import { PressableOpacity as TouchableOpacity } from './../../../components/PressableOpacity';
 import { AppText as Text } from './../../../components/AppText';
 import { Typography } from './../../../constants/theme';
 import React, { useState } from 'react';
-import { View, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { AppModal } from '../../../components/AppModal';
@@ -54,37 +53,16 @@ export default function ConfirmDeleteModal({
       scrollable={false}
       dismissOnBackdrop={false}
       loading={submitting}
-      footer={(
-        <View style={styles.footer}>
-          <TouchableOpacity
-            onPress={onClose}
-            disabled={submitting}
-            style={[styles.btnCancel, { borderColor: colors.border, backgroundColor: colors.bg.secondary }]}
-          >
-            <Text style={styles.strongPrimary}>
-              {isBlocked ? 'Close' : 'Cancel'}
-            </Text>
-          </TouchableOpacity>
-          {!isBlocked && (
-            <TouchableOpacity
-              onPress={handleDelete}
-              disabled={submitting}
-              style={[styles.btnDelete, { backgroundColor: colors.danger }]}
-            >
-              {submitting ? (
-                <ActivityIndicator size="small" color={colors.onPrimary} />
-              ) : (
-                <>
-                  <Ionicons name="trash" size={14} color={colors.onPrimary} style={styles.iconSpacing} />
-                  <Text style={styles.onPrimaryStrong}>
-                    Yes, Delete Material
-                  </Text>
-                </>
-              )}
-            </TouchableOpacity>
-          )}
-        </View>
-      )}
+      footer={[
+        { label: isBlocked ? 'Close' : 'Cancel', onPress: onClose, variant: 'secondary', disabled: submitting },
+        ...(isBlocked ? [] : [{
+          label: 'Yes, Delete Material',
+          icon: 'trash' as const,
+          onPress: handleDelete,
+          variant: 'danger' as const,
+          loading: submitting,
+        }]),
+      ]}
     >
       <View style={styles.bodyPadding}>
             {/* Raw Material Info Summary Card */}

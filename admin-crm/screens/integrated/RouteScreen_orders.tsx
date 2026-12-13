@@ -10,7 +10,7 @@ import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { View, StyleSheet, ActivityIndicator, DeviceEventEmitter, Platform, useWindowDimensions } from 'react-native';
+import { View, StyleSheet, DeviceEventEmitter, Platform, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Spacing, Radius, LightColors, Shadows, Typography, getStatusTone, withAlpha, Semibold } from '../../constants/theme';
@@ -538,23 +538,10 @@ export default function OrdersScreen() {
         onClose={() => setEditingOrder(null)}
         title="Update order details"
         size="md"
-        footer={<>    <TouchableOpacity
-      style={[styles.modalBtn, styles.cancelBtn]}
-      onPress={() => setEditingOrder(null)}
-    >
-      <Text style={styles.cancelBtnText}>Cancel</Text>
-    </TouchableOpacity>
-    <TouchableOpacity
-      style={[styles.modalBtn, styles.saveBtn]}
-      onPress={handleSaveEdit}
-      disabled={savingEdit}
-    >
-      {savingEdit ? (
-        <ActivityIndicator size="small" color={colors.onPrimary} />
-      ) : (
-        <Text style={styles.saveBtnText}>Save Changes</Text>
-      )}
-    </TouchableOpacity></>}
+        footer={[
+          { label: 'Cancel', onPress: () => setEditingOrder(null), variant: 'secondary' },
+          { label: 'Save Changes', onPress: handleSaveEdit, variant: 'primary', loading: savingEdit },
+        ]}
       >
         <View>
             <Text style={styles.sectionHeaderTitle}>Customer Contact Info</Text>

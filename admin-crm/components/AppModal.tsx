@@ -15,6 +15,7 @@ export type AppModalSize = 'sm' | 'md' | 'lg' | 'xl' | 'full';
 export interface AppModalAction {
   key?: string;
   label: string;
+  icon?: keyof typeof Ionicons.glyphMap;
   onPress: () => void;
   primary?: boolean;
   variant?: 'primary' | 'secondary' | 'danger' | 'ghost';
@@ -182,7 +183,10 @@ export function AppModal({
       >
         {action.loading || (loading && isPrimary)
           ? <ActivityIndicator size="small" color={textColor} />
-          : <AppText style={[styles.footerButtonText, { color: textColor }]}>{action.label}</AppText>}
+          : <>
+              {action.icon ? <Ionicons name={action.icon} size={14} color={textColor} /> : null}
+              <AppText style={[styles.footerButtonText, { color: textColor }]}>{action.label}</AppText>
+            </>}
       </PressableOpacity>
     );
   };

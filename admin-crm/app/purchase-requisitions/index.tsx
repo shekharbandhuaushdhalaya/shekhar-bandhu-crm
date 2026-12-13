@@ -195,23 +195,21 @@ export default function PurchaseRequisitionsScreen() {
             title="Reject requisition"
             subtitle="A reason is required and will be retained in the record."
             size="sm"
-            footer={
-              <>
-                <Pressable onPress={() => setRejectOpen(false)} style={styles.action}><Text style={styles.actionText}>Cancel</Text></Pressable>
-                <Pressable
-                  disabled={!rejectReason.trim() || reviewBusy}
-                  onPress={async () => {
-                    if (selected) {
-                      await runAction(() => api.rejectPurchaseRequisition(selected._id, rejectReason.trim()));
-                      setRejectOpen(false);
-                    }
-                  }}
-                  style={styles.primary}
-                >
-                  <Text style={styles.primaryText}>Confirm rejection</Text>
-                </Pressable>
-              </>
-            }
+            footer={[
+              { label: 'Cancel', onPress: () => setRejectOpen(false), variant: 'secondary' },
+              {
+                label: 'Confirm rejection',
+                variant: 'danger',
+                loading: reviewBusy,
+                disabled: !rejectReason.trim(),
+                onPress: async () => {
+                  if (selected) {
+                    await runAction(() => api.rejectPurchaseRequisition(selected._id, rejectReason.trim()));
+                    setRejectOpen(false);
+                  }
+                },
+              },
+            ]}
           >
             <FormField label="Rejection reason">
               <TextInput multiline value={rejectReason} onChangeText={setRejectReason} placeholder="Rejection reason" placeholderTextColor={colors.text.muted} style={[styles.input, { minHeight: 84 }]} />
