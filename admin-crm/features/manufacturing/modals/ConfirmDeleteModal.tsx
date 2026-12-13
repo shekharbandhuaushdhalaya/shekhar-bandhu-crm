@@ -159,12 +159,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderWidth: 1
   },
 
-  footer: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', alignItems: 'center', gap: Spacing.md },
-  btnCancel: { minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderRadius: Radius.sm, borderWidth: 1 },
-  btnDelete: { minHeight: 44, justifyContent: 'center', flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderRadius: Radius.xs },
-  strongPrimary: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
-  iconSpacing: { marginRight: Spacing.xs },
-  onPrimaryStrong: { ...Typography.bodySm, ...Semibold, color: colors.onPrimary },
   bodyPadding: { padding: Spacing.lg },
   titleStrong: { ...Typography.body, ...Semibold, color: colors.text.primary },
   italicHint: { ...Typography.caption, fontStyle: 'italic', color: colors.text.secondary, marginTop: Spacing.xs },

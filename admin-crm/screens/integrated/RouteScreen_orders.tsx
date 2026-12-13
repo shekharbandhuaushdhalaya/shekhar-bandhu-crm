@@ -13,7 +13,7 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import { View, StyleSheet, DeviceEventEmitter, Platform, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { Spacing, Radius, LightColors, Shadows, Typography, getStatusTone, withAlpha, Semibold } from '../../constants/theme';
+import { Spacing, Radius, LightColors, Typography, getStatusTone, withAlpha, Semibold } from '../../constants/theme';
 import { api, Order } from '../../utils/api';
 import { unwrapPage } from '../../utils/api/core';
 import { useTheme, useStyles } from '../../utils/themeContext';
@@ -652,20 +652,12 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
 
   // Table styles
-  table: { flex: 1, width: '100%', backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
-  tableHeaderRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  tableHeaderCell: { ...Typography.caption, color: colors.text.muted },
-  tableHeaderCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: Spacing.md, paddingVertical: Spacing.md, justifyContent: 'center' },
-  tableBodyRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, alignItems: 'center' },
-  tableCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: Spacing.md, paddingVertical: Spacing.md, justifyContent: 'center' },
   
   primaryText: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   subText: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
   orderIdText: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   orderDate: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
 
-  statusBadge: { borderWidth: 1, borderRadius: Radius.sm, paddingHorizontal: Spacing.sm, paddingVertical: 3, alignItems: 'center' },
-  statusBadgeText: { ...Typography.eyebrow },
   
   actionPillBtn: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: Spacing.sm, paddingVertical: 5, borderRadius: Radius.sm, borderWidth: 1 },
   actionPillText: { ...Typography.caption },
@@ -692,26 +684,10 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   primaryActionBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.sm },
   primaryActionBtnText: { ...Typography.bodySm, color: colors.onPrimary, ...Semibold },
 
-  emptyContainer: { alignItems: 'center', paddingVertical: Spacing.huge, gap: Spacing.md },
-  emptyTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary },
-  emptySubtitle: { ...Typography.bodySm, color: colors.text.muted, textAlign: 'center', paddingHorizontal: Spacing.xl },
 
   // Edit Modal Styles
-  modalOverlay: { flex: 1, backgroundColor: 'rgba(0, 0, 0, 0.5)', justifyContent: 'center', alignItems: 'center', padding: Spacing.xxl },
-  modalOverlayMobile: { justifyContent: 'flex-end', alignItems: 'stretch', padding: 0 },
-  modalContent: { backgroundColor: colors.bg.card, width: '100%', maxWidth: 500, maxHeight: '90%', borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden', ...Shadows.hover },
-  modalContentMobile: { maxWidth: '100%', maxHeight: '85%', borderTopLeftRadius: Radius.lg, borderTopRightRadius: Radius.lg, borderBottomLeftRadius: 0, borderBottomRightRadius: 0, borderBottomWidth: 0 },
-  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  modalTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary },
-  modalBody: { padding: Spacing.xxl, gap: Spacing.lg },
   sectionHeaderTitle: { ...Typography.bodySm, ...Semibold, color: colors.primary, borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: Spacing.xs },
   formGroup: { gap: Spacing.xs },
-  modalFooter: { flexDirection: 'row', justifyContent: 'flex-end', gap: Spacing.sm, paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.md, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.bg.card },
-  modalBtn: { paddingVertical: Spacing.md, paddingHorizontal: Spacing.lg, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center' },
-  cancelBtn: { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border },
-  cancelBtnText: { ...Typography.bodySm, color: colors.text.secondary, ...Semibold },
-  saveBtn: { backgroundColor: colors.primary },
-  saveBtnText: { ...Typography.bodySm, color: colors.onPrimary, ...Semibold },
   cellCenterTight: { flex: 1, paddingVertical: Spacing.sm, justifyContent: 'center' },
   fillPaddingVerticalTightCenterStart: { flex: 1, paddingVertical: Spacing.sm, justifyContent: 'center', alignItems: 'flex-start' },
   fillPaddingVerticalTightRowGapTightCenterStart: { flex: 1, paddingVertical: Spacing.sm, flexDirection: 'row', gap: Spacing.sm, alignItems: 'center', justifyContent: 'flex-start' },
