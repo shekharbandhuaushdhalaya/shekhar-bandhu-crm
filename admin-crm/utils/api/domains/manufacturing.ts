@@ -5,6 +5,8 @@ import type {
   RawMaterialEntry,
   BillOfMaterials,
   BatchProduction,
+  MaterialDispensing,
+  MaterialDispensingInput,
   Complaint,
   Sample,
   BMRReport,
@@ -161,19 +163,19 @@ export async function startBatchProduction(this: ApiClient, data: { productId: s
   return res.json();
 }
 
-export async function getMaterialDispensings(this: ApiClient, id: string): Promise<any[]> {
+export async function getMaterialDispensings(this: ApiClient, id: string): Promise<MaterialDispensing[]> {
   const res = await this.request(`${API_BASE}/batch-productions/${id}/dispensings`);
   return res.json();
 }
 
-export async function createMaterialDispensing(this: ApiClient, id: string, stageIndex: number, items: any[]): Promise<any> {
+export async function createMaterialDispensing(this: ApiClient, id: string, stageIndex: number, items: MaterialDispensingInput[]): Promise<MaterialDispensing> {
   const res = await this.request(`${API_BASE}/batch-productions/${id}/dispensings`, {
     method: 'POST', headers: { 'Idempotency-Key': createMutationKey(`material-dispensing-create-${id}`) }, body: JSON.stringify({ stageIndex, items })
   });
   return res.json();
 }
 
-export async function verifyMaterialDispensing(this: ApiClient, id: string, dispensingId: string, notes = ''): Promise<any> {
+export async function verifyMaterialDispensing(this: ApiClient, id: string, dispensingId: string, notes = ''): Promise<MaterialDispensing> {
   const res = await this.request(`${API_BASE}/batch-productions/${id}/dispensings/${dispensingId}/verify`, {
     method: 'PATCH', headers: { 'Idempotency-Key': createMutationKey(`material-dispensing-verify-${id}-${dispensingId}`) }, body: JSON.stringify({ notes })
   });
@@ -545,9 +547,9 @@ declare module '../client' {
     deleteBOM(id: string): Promise<boolean>;
     getBatchProductions(page?: number, limit?: number, search?: string): Promise<any>;
     startBatchProduction(data: { productId: string; plannedQty: number; batchNo: string; manufacturingUnitId: string; productionType?: string; jobWorkMode?: string; packagingMode?: string; jobWorkerId?: string | null; jobWorkerName?: string; jobWorkerChallanRef?: string; bomId?: string; plannedYields?: { productId: string; plannedQty: number; size?: string }[] }): Promise<BatchProduction>;
-    getMaterialDispensings(id: string): Promise<any[]>;
-    createMaterialDispensing(id: string, stageIndex: number, items: any[]): Promise<any>;
-    verifyMaterialDispensing(id: string, dispensingId: string, notes?: string): Promise<any>;
+    getMaterialDispensings(id: string): Promise<MaterialDispensing[]>;
+    createMaterialDispensing(id: string, stageIndex: number, items: MaterialDispensingInput[]): Promise<MaterialDispensing>;
+    verifyMaterialDispensing(id: string, dispensingId: string, notes?: string): Promise<MaterialDispensing>;
     getPackSerialisation(batchId: string, page?: number, limit?: number): Promise<any>;
     generatePackSerialisation(batchId: string): Promise<any>;
     revokePackSerial(batchId: string, serialId: string, reason: string): Promise<any>;

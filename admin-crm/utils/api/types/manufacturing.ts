@@ -113,6 +113,45 @@ export type BatchProductionPlannedYield = {
   size?: string;
 };
 
+export type MaterialDispensingItem = {
+  rawMaterialId: string | { _id: string; name?: string; unit?: string; sku?: string };
+  rawMaterialEntryId: string | { _id: string };
+  materialName: string;
+  lotNo: string;
+  qtyDispensed: number;
+  qtyWasted: number;
+  wastageReason: string;
+  unit: string;
+};
+
+/** What the client posts: the server resolves materialName and lotNo from the entry. */
+export type MaterialDispensingInput = {
+  rawMaterialId: string;
+  rawMaterialEntryId: string;
+  qtyDispensed: number;
+  qtyWasted: number;
+  wastageReason: string;
+  unit: string;
+};
+
+export type MaterialDispensing = {
+  _id: string;
+  dispensingNo: string;
+  batchId: string;
+  batchNo: string;
+  stageIndex: number;
+  stageName: string;
+  items: MaterialDispensingItem[];
+  status: 'pending_verification' | 'verified' | 'rejected';
+  dispensedBy: string;
+  dispensedByName: string;
+  dispensedAt: string;
+  verifiedBy?: string | null;
+  verifiedByName?: string;
+  verifiedAt?: string | null;
+  verificationNotes?: string;
+};
+
 export type BatchIngredientReservation = {
   rawMaterialId: string | { _id: string; name?: string; unit?: string; sku?: string };
   rawMaterialEntryId: string | { _id: string };

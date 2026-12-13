@@ -871,7 +871,7 @@
   },
   "utils/api/domains/manufacturing.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 112
+      "count": 104
     }
   },
   "utils/api/domains/purchasing.ts": {

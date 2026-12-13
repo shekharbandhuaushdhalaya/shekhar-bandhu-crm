@@ -1,16 +1,10 @@
 import type { Dispatch, SetStateAction } from 'react';
 import type { StageIngredient } from '../manufacturingTypes';
 
-import { api, RawMaterial, RawMaterialEntry, BillOfMaterials, BatchProduction, Product } from '../../../utils/api';
+import { api, RawMaterial, RawMaterialEntry, BillOfMaterials, BatchProduction, MaterialDispensing, Product } from '../../../utils/api';
 import type { ShowToast } from '../../../utils/ToastContext';
 import { messageOf } from '../../../utils/errorMessage';
 import { unwrapList } from '../../../utils/api/core';
-
-export type MaterialDispensing = {
-  _id: string;
-  stageIndex?: number;
-  status?: string;
-};
 
 interface Deps {
   batches: BatchProduction[];
@@ -351,7 +345,12 @@ export function useBatchStageActions({ batches, boms, entries, loadData, materia
             setStageError('Weighed quantity exceeds the remaining reserved quantity for lot ' + (overReserved.lotNo || '') + '.');
             return;
           }
-          const items = issueLines.map(si => ({
+          const dispenseLines = issueLines.filter((si): si is typeof si & { rawMaterialEntryId: string } => Boolean(si.rawMaterialEntryId));
+          if (dispenseLines.length !== issueLines.length) {
+            setStageError('A weighed material line has no stock lot attached. Re-select the material and try again.');
+            return;
+          }
+          const items = dispenseLines.map(si => ({
             rawMaterialId: si.rawMaterialId,
             rawMaterialEntryId: si.rawMaterialEntryId,
             qtyDispensed: Number((parseFloat(si.actualQty) || 0).toFixed(2)),
