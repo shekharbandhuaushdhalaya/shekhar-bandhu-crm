@@ -8,18 +8,17 @@ import { PressableOpacity as TouchableOpacity } from '../../components/Pressable
 import { Spacing } from '../../constants/theme';
 import { View, useWindowDimensions, Platform, Linking } from 'react-native';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
-import { api, getApiBaseUrl, setApiBaseUrl } from '../../utils/api';
-import { authStorage } from '../../utils/storage';
+import { api } from '../../utils/api';
 import { createStyles } from '../../features/profile/profileStyles';
-import { formatDate } from '../../utils/format';
-import { isCompleteIfsc, lookupIfsc } from '../../utils/lookup';
-import { updateActiveFirmDetails } from '../../constants/firm';
 import { useAuth } from '../../utils/auth';
 import { useConfirm } from '../../utils/ConfirmContext';
 import { usePermission } from '../../utils/permissions';
 import { useState, useEffect, useCallback } from 'react';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useToast } from '../../utils/ToastContext';
+import { useCompanyConfig } from './useCompanyConfig';
+import { useManufacturingUnits } from './useManufacturingUnits';
+import { useProfileAccount } from './useProfileAccount';
 
 export function useProfileWorkspace() {
   const { user, updateUser, switchFirm } = useAuth();
@@ -30,7 +29,6 @@ export function useProfileWorkspace() {
   const { confirm } = useConfirm();
   const { width: winWidth } = useWindowDimensions();
   const isDesktop = winWidth > 768;
-
 
   const [firmsList, setFirmsList] = useState<any[]>([]);
   const [switchingFirmId, setSwitchingFirmId] = useState<string | null>(null);
@@ -57,24 +55,152 @@ export function useProfileWorkspace() {
     }
   };
 
-  // Tab State for Admin & Profile
+
   const [activeTab, setActiveTab] = useState<'profile' | 'company' | 'units'>('profile');
   const [companySubTab, setCompanySubTab] = useState<'general' | 'integrations' | 'billing'>('general');
 
-  // Manufacturing Units state
-  const [manufacturingUnits, setManufacturingUnits] = useState<any[]>([]);
-  const [unitModalVisible, setUnitModalVisible] = useState(false);
-  const [editingUnitId, setEditingUnitId] = useState<string | null>(null);
-  const [unitName, setUnitName] = useState('');
-  const [unitCode, setUnitCode] = useState('');
-  const [unitAddress, setUnitAddress] = useState('');
-  const [unitCity, setUnitCity] = useState('');
-  const [unitState, setUnitState] = useState('');
-  const [unitPincode, setUnitPincode] = useState('');
-  const [unitContact, setUnitContact] = useState('');
-  const [unitPhone, setUnitPhone] = useState('');
-  const [unitError, setUnitError] = useState('');
-  const [savingUnit, setSavingUnit] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const company = useCompanyConfig({ showToast });
+  const units = useManufacturingUnits({ showToast });
+  const account = useProfileAccount({ showToast, user, updateUser, colors });
+
+
+
+
+
+
+
+  const {
+    firmName,
+    setFirmName,
+    firmAddress,
+    setFirmAddress,
+    firmEmail,
+    setFirmEmail,
+    firmPhone,
+    setFirmPhone,
+    firmGstin,
+    setFirmGstin,
+    bankName,
+    setBankName,
+    bankAccountNo,
+    setBankAccountNo,
+    bankIfsc,
+    bankBranch,
+    setBankBranch,
+    bankUpi,
+    setBankUpi,
+    loadingIfsc,
+    invoicePrefix,
+    setInvoicePrefix,
+    quotationPrefix,
+    setQuotationPrefix,
+    challanPrefix,
+    setChallanPrefix,
+    defaultTerms,
+    setDefaultTerms,
+    defaultGstRate,
+    setDefaultGstRate,
+    qrImageBase64,
+    setQrImageBase64,
+    qrImageUrl,
+    setQrImageUrl,
+    qrUploading,
+    setQrUploading,
+    paymentGatewayEnabled,
+    setPaymentGatewayEnabled,
+    razorpayKeyId,
+    setRazorpayKeyId,
+    razorpayKeySecret,
+    setRazorpayKeySecret,
+    razorpayWebhookSecret,
+    setRazorpayWebhookSecret,
+    geminiApiKey,
+    setGeminiApiKey,
+    manufacturingLicenseNo,
+    setManufacturingLicenseNo,
+    gmpCertificateNo,
+    setGmpCertificateNo,
+    licenseValidTill,
+    setLicenseValidTill,
+    gmpValidTill,
+    setGmpValidTill,
+    companyLoading,
+    loadCompanyConfig,
+    handleIfscChange,
+    handleSaveCompanyConfig,
+    handleRevertCompanyConfig,
+  } = company;
+
+  const {
+    manufacturingUnits,
+    unitModalVisible,
+    setUnitModalVisible,
+    editingUnitId,
+    unitName,
+    setUnitName,
+    unitCode,
+    setUnitCode,
+    unitAddress,
+    setUnitAddress,
+    unitCity,
+    setUnitCity,
+    unitState,
+    setUnitState,
+    unitPincode,
+    setUnitPincode,
+    unitContact,
+    setUnitContact,
+    unitPhone,
+    setUnitPhone,
+    unitError,
+    savingUnit,
+    loadManufacturingUnits,
+    handleOpenEditUnit,
+    handleSaveUnit,
+  } = units;
+
+  const {
+    name,
+    setName,
+    email,
+    profileLoading,
+    serverUrl,
+    setServerUrl,
+    currentPassword,
+    setCurrentPassword,
+    newPassword,
+    setNewPassword,
+    confirmPassword,
+    setConfirmPassword,
+    showCurrentPassword,
+    setShowCurrentPassword,
+    showNewPassword,
+    setShowNewPassword,
+    showConfirmPassword,
+    setShowConfirmPassword,
+    passwordLoading,
+    mfaSetupModalVisible,
+    setMfaSetupModalVisible,
+    mfaDisableModalVisible,
+    setMfaDisableModalVisible,
+    mfaSecret,
+    mfaQrCode,
+    mfaCode,
+    setMfaCode,
+    mfaPassword,
+    setMfaPassword,
+    mfaLoading,
+    passStrength,
+    isMatching,
+    handleSaveProfile,
+    handleChangePassword,
+    handleSetupMfa,
+    handleVerifyMfa,
+    handleDisableMfa,
+    handleSaveServerUrl,
+  } = account;
 
   const [socialAccounts, setSocialAccounts] = useState<{
     id: string;
@@ -152,491 +278,24 @@ export function useProfileWorkspace() {
     }
   };
 
-  const loadManufacturingUnits = async () => {
-    try {
-      const units = await api.getManufacturingUnits();
-      setManufacturingUnits(units);
-    } catch (error: any) {
-      showToast(error?.message || 'Unable to load manufacturing units. Please try again.', 'error');
-    }
-  };
 
-  // Form states for profile details
-  const [name, setName] = useState(user?.name || '');
-  const [email, setEmail] = useState(user?.email || '');
-  const [profileLoading, setProfileLoading] = useState(false);
-
-  // Form state for API Base URL
-  const [serverUrl, setServerUrl] = useState(getApiBaseUrl());
-
-  // Form states for change password
-  const [currentPassword, setCurrentPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
-  const [showNewPassword, setShowNewPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [passwordLoading, setPasswordLoading] = useState(false);
-
-  // MFA states
-  const [mfaSetupModalVisible, setMfaSetupModalVisible] = useState(false);
-  const [mfaDisableModalVisible, setMfaDisableModalVisible] = useState(false);
-  const [mfaSecret, setMfaSecret] = useState('');
-  const [mfaQrCode, setMfaQrCode] = useState('');
-  const [mfaCode, setMfaCode] = useState('');
-  const [mfaPassword, setMfaPassword] = useState('');
-  const [mfaLoading, setMfaLoading] = useState(false);
-
-  const getPasswordStrength = (pass: string) => {
-    if (!pass) return { score: 0, label: '', color: colors.text.muted };
-    let score = 0;
-    if (pass.length >= 6) score += 25;
-    if (pass.length >= 10) score += 25;
-    if (/[0-9]/.test(pass)) score += 25;
-    if (/[^A-Za-z0-9]/.test(pass)) score += 25;
-
-    if (score <= 25) return { score: 25, label: 'Weak', color: colors.danger };
-    if (score <= 50) return { score: 50, label: 'Moderate', color: colors.warning };
-    if (score <= 75) return { score: 75, label: 'Good', color: colors.primary };
-    return { score: 100, label: 'Strong & Secure', color: colors.success };
-  };
-
-  const passStrength = getPasswordStrength(newPassword);
-  const isMatching = confirmPassword.length > 0 && confirmPassword === newPassword;
-  const isMismatch = confirmPassword.length > 0 && confirmPassword !== newPassword;
-
-  // Form states for Company Config (Admin Only)
-  const [firmName, setFirmName] = useState('');
-  const [firmAddress, setFirmAddress] = useState('');
-  const [firmEmail, setFirmEmail] = useState('');
-  const [firmPhone, setFirmPhone] = useState('');
-  const [firmGstin, setFirmGstin] = useState('');
-
-  const [bankName, setBankName] = useState('');
-  const [bankAccountNo, setBankAccountNo] = useState('');
-  const [bankIfsc, setBankIfsc] = useState('');
-  const [bankBranch, setBankBranch] = useState('');
-  const [bankUpi, setBankUpi] = useState('');
-  const [loadingIfsc, setLoadingIfsc] = useState(false);
-
-  const handleIfscChange = async (val: string) => {
-    setBankIfsc(val.toUpperCase());
-    if (!isCompleteIfsc(val)) return;
-    setLoadingIfsc(true);
-    try {
-      const result = await lookupIfsc(val);
-      if (!result) {
-        showToast('Could not look up this IFSC. Enter the bank details manually.', 'warning');
-        return;
-      }
-      if (result.bankName) setBankName(result.bankName);
-      if (result.branch) setBankBranch(result.branch);
-    } finally {
-      setLoadingIfsc(false);
-    }
-  };
-
-  const [invoicePrefix, setInvoicePrefix] = useState('');
-  const [quotationPrefix, setQuotationPrefix] = useState('');
-  const [challanPrefix, setChallanPrefix] = useState('');
-  const [dispatchPrefix, setDispatchPrefix] = useState('');
-
-  const [defaultTerms, setDefaultTerms] = useState('');
-  const [defaultGstRate, setDefaultGstRate] = useState('18');
-  const [signatureBase64, setSignatureBase64] = useState('');
-  const [signatureUrl, setSignatureUrl] = useState('');
-  const [signatureUploading, setSignatureUploading] = useState(false);
-  const [qrImageBase64, setQrImageBase64] = useState('');
-  const [qrImageUrl, setQrImageUrl] = useState('');
-  const [qrUploading, setQrUploading] = useState(false);
-  const [dscSignatoryName, setDscSignatoryName] = useState('Authorised Representative');
-  const [dscCertificateName, setDscCertificateName] = useState('eMudhra / Class 3 DSC');
-  const [paymentGatewayEnabled, setPaymentGatewayEnabled] = useState(false);
-  const [razorpayKeyId, setRazorpayKeyId] = useState('');
-  const [razorpayKeySecret, setRazorpayKeySecret] = useState('');
-  const [razorpayWebhookSecret, setRazorpayWebhookSecret] = useState('');
-  const [geminiApiKey, setGeminiApiKey] = useState('');
-  const [manufacturingLicenseNo, setManufacturingLicenseNo] = useState('');
-  const [gmpCertificateNo, setGmpCertificateNo] = useState('');
-  const [licenseValidTill, setLicenseValidTill] = useState('');
-  const [gmpValidTill, setGmpValidTill] = useState('');
-  const [companyLoading, setCompanyLoading] = useState(false);
-
-  // User session states
-  const [sessionInfo, setSessionInfo] = useState<{
-    lastActive?: string;
-    ipAddress?: string;
-    deviceInfo?: string;
-    createdAt?: string;
-  }>({});
-  const [refreshing, setRefreshing] = useState(false);
-
-  // Load latest database session details
-  const loadSessionDetails = async () => {
-    try {
-      const latestUser = await api.getMe();
-      if (latestUser) {
-        setSessionInfo({
-          lastActive: latestUser.lastActive || new Date().toISOString(),
-          ipAddress: latestUser.ipAddress || '127.0.0.1',
-          deviceInfo: latestUser.deviceInfo || 'Web Dashboard',
-          createdAt: latestUser.createdAt || new Date().toISOString()
-        });
-      }
-    } catch (err) {
-      setSessionInfo({
-        lastActive: new Date().toISOString(),
-        ipAddress: '127.0.0.1',
-        deviceInfo: 'Web Browser',
-        createdAt: new Date().toISOString()
-      });
-    }
-  };
-
-  // Load company config from DB
-  const loadCompanyConfig = async () => {
-    try {
-      const config = await api.getSystemSettings();
-      if (config) {
-        setFirmName(config.firmName || '');
-        setFirmAddress(config.firmAddress || '');
-        setFirmEmail(config.firmEmail || '');
-        setFirmPhone(config.firmPhone || '');
-        setFirmGstin(config.firmGstin || '');
-        setBankName(config.bankName || '');
-        setBankAccountNo(config.bankAccountNo || '');
-        setBankIfsc(config.bankIfsc || '');
-        setBankBranch(config.bankBranch || '');
-        setBankUpi(config.bankUpi || '');
-        setInvoicePrefix(config.invoicePrefix || '');
-        setQuotationPrefix(config.quotationPrefix || '');
-        setChallanPrefix(config.challanPrefix || '');
-        setDispatchPrefix(config.dispatchPrefix || '');
-        setDefaultTerms(config.defaultTerms || '');
-        setDefaultGstRate(config.defaultGstRate ? config.defaultGstRate.toString() : '18');
-        setSignatureBase64(config.signatureBase64 || '');
-        setSignatureUrl(config.signatureUrl || '');
-        setQrImageBase64(config.qrImageBase64 || '');
-        setQrImageUrl(config.qrImageUrl || '');
-        setDscSignatoryName(config.dscSignatoryName || 'Authorised Representative');
-        setDscCertificateName(config.dscCertificateName || 'eMudhra / Class 3 DSC');
-        setPaymentGatewayEnabled(config.paymentGatewayEnabled || false);
-        setRazorpayKeyId(config.razorpayKeyId || '');
-        setRazorpayKeySecret(config.razorpayKeySecret || '');
-        setRazorpayWebhookSecret(config.razorpayWebhookSecret || '');
-        setGeminiApiKey(config.geminiApiKey || '');
-        setManufacturingLicenseNo(config.manufacturingLicenseNo || '');
-        setGmpCertificateNo(config.gmpCertificateNo || '');
-        setLicenseValidTill(config.licenseValidTill ? config.licenseValidTill.split('T')[0] : '');
-        setGmpValidTill(config.gmpValidTill ? config.gmpValidTill.split('T')[0] : '');
-
-        // Instantly synchronize in-memory config on frontend
-        updateActiveFirmDetails(config);
-      }
-    } catch (err) {
-      console.error('Failed to load company configuration:', err);
-    }
-  };
+  const loadAll = useCallback(async () => {
+    await Promise.all([
+      loadFirmsList(), fetchSocialAccounts(),
+      company.loadCompanyConfig(), units.loadManufacturingUnits(),
+    ]);
+    // Loaders are plain closures recreated per render; listing them would refetch on every render.
+  }, [fetchSocialAccounts]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    const init = async () => {
-      await Promise.all([loadSessionDetails(), loadCompanyConfig(), loadManufacturingUnits(), fetchSocialAccounts(), loadFirmsList()]);
-    };
-    init();
-  }, [user, fetchSocialAccounts]);
+    loadAll();
+  }, [user, loadAll]);
 
   const handleRefresh = async () => {
     setRefreshing(true);
     api.clearCache();
-    await loadSessionDetails();
-    await loadCompanyConfig();
-    await loadManufacturingUnits();
-    await fetchSocialAccounts();
-    await loadFirmsList();
+    await loadAll();
     setRefreshing(false);
-  };
-
-  const handleOpenAddUnit = () => {
-    setEditingUnitId(null);
-    setUnitName('');
-    setUnitCode('');
-    setUnitAddress('');
-    setUnitCity('');
-    setUnitState('');
-    setUnitPincode('');
-    setUnitContact('');
-    setUnitPhone('');
-    setUnitError('');
-    setUnitModalVisible(true);
-  };
-
-  const handleOpenEditUnit = (unit: any) => {
-    setEditingUnitId(unit._id);
-    setUnitName(unit.name || '');
-    setUnitCode(unit.code || '');
-    setUnitAddress(unit.addressLine1 || '');
-    setUnitCity(unit.city || '');
-    setUnitState(unit.state || '');
-    setUnitPincode(unit.pincode || '');
-    setUnitContact(unit.contactPerson || '');
-    setUnitPhone(unit.phone || '');
-    setUnitError('');
-    setUnitModalVisible(true);
-  };
-
-  const handleSaveUnit = async () => {
-    if (!unitName.trim() || !unitCode.trim()) {
-      setUnitError('Unit Name and Code are required.');
-      return;
-    }
-    setSavingUnit(true);
-    setUnitError('');
-    try {
-      const payload = {
-        name: unitName.trim(),
-        code: unitCode.trim().toUpperCase(),
-        addressLine1: unitAddress.trim(),
-        city: unitCity.trim(),
-        state: unitState.trim(),
-        pincode: unitPincode.trim(),
-        contactPerson: unitContact.trim(),
-        phone: unitPhone.trim()
-      };
-
-      if (editingUnitId) {
-        await api.updateManufacturingUnit(editingUnitId, payload);
-        showToast('Manufacturing Unit updated successfully!', 'success');
-      } else {
-        await api.createManufacturingUnit(payload);
-        showToast('Manufacturing Unit created successfully!', 'success');
-      }
-
-      setEditingUnitId(null);
-      setUnitName('');
-      setUnitCode('');
-      setUnitAddress('');
-      setUnitCity('');
-      setUnitState('');
-      setUnitPincode('');
-      setUnitContact('');
-      setUnitPhone('');
-      setUnitModalVisible(false);
-      await loadManufacturingUnits();
-    } catch (err: any) {
-      setUnitError(err.message || 'Failed to save manufacturing unit');
-    } finally {
-      setSavingUnit(false);
-    }
-  };
-
-  // Profile update handler
-  const handleSaveProfile = async () => {
-    if (!name.trim() || !email.trim()) {
-      showToast('Name and Email are required.', 'error');
-      return;
-    }
-    setProfileLoading(true);
-    try {
-      const updatedUser = await api.updateProfile({
-        name: name.trim(),
-        email: email.trim().toLowerCase(),
-      });
-      await updateUser(updatedUser);
-      showToast('Profile updated successfully!', 'success');
-      loadSessionDetails();
-    } catch (err: any) {
-      showToast(err.message || 'Failed to update profile.', 'error');
-    } finally {
-      setProfileLoading(false);
-    }
-  };
-
-  // Change password handler
-  const handleChangePassword = async () => {
-    if (!currentPassword || !newPassword || !confirmPassword) {
-      showToast('All password fields are required.', 'error');
-      return;
-    }
-    if (newPassword.length < 6) {
-      showToast('New password must be at least 6 characters long.', 'error');
-      return;
-    }
-    if (newPassword !== confirmPassword) {
-      showToast('New passwords do not match.', 'error');
-      return;
-    }
-
-    setPasswordLoading(true);
-    try {
-      await api.changePassword({
-        currentPassword,
-        newPassword
-      });
-      showToast('Password changed successfully!', 'success');
-      setCurrentPassword('');
-      setNewPassword('');
-      setConfirmPassword('');
-    } catch (err: any) {
-      showToast(err.message || 'Failed to change password.', 'error');
-    } finally {
-      setPasswordLoading(false);
-    }
-  };
-
-  // MFA Handlers
-  const handleSetupMfa = async () => {
-    try {
-      setMfaLoading(true);
-      const data = await api.setupMfa();
-      setMfaSecret(data.secret);
-      setMfaQrCode(data.qrCode);
-      setMfaCode('');
-      setMfaSetupModalVisible(true);
-    } catch (err: any) {
-      showToast(err.message || 'Failed to initialize MFA setup', 'error');
-    } finally {
-      setMfaLoading(false);
-    }
-  };
-
-  const handleVerifyMfa = async () => {
-    if (!mfaCode || mfaCode.length !== 6) {
-      showToast('Enter a valid 6-digit code', 'error');
-      return;
-    }
-    try {
-      setMfaLoading(true);
-      await api.verifyMfaSetup(mfaCode);
-      showToast('MFA successfully enabled!', 'success');
-      setMfaSetupModalVisible(false);
-      setMfaCode('');
-      // Update user context to reflect MFA enabled
-      if (user) {
-        await updateUser({ ...user, mfaEnabled: true });
-      }
-    } catch (err: any) {
-      showToast(err.message || 'Invalid code', 'error');
-    } finally {
-      setMfaLoading(false);
-    }
-  };
-
-  const handleDisableMfa = async () => {
-    if (!mfaPassword || !mfaCode || mfaCode.length !== 6) {
-      showToast('Password and 6-digit TOTP code are required', 'error');
-      return;
-    }
-    try {
-      setMfaLoading(true);
-      await api.disableMfa(mfaPassword, mfaCode);
-      showToast('MFA successfully disabled', 'success');
-      setMfaDisableModalVisible(false);
-      setMfaPassword('');
-      setMfaCode('');
-      // Update user context
-      if (user) {
-        await updateUser({ ...user, mfaEnabled: false });
-      }
-    } catch (err: any) {
-      showToast(err.message || 'Failed to disable MFA. Check your password and code.', 'error');
-    } finally {
-      setMfaLoading(false);
-    }
-  };
-
-  // Server URL update handler
-  const handleSaveServerUrl = async () => {
-    if (!serverUrl.trim()) {
-      showToast('Server URL cannot be empty.', 'error');
-      return;
-    }
-    try {
-      setApiBaseUrl(serverUrl.trim());
-      await authStorage.setItem('vp_crm_api_url', getApiBaseUrl());
-      showToast('Server connection URL saved!', 'success');
-      loadSessionDetails();
-    } catch (err: any) {
-      showToast(err?.message || 'Failed to save Server URL.', 'error');
-    }
-  };
-
-  // Company Settings update handler (Admin Only)
-  const handleSaveCompanyConfig = async () => {
-    if (!firmName.trim()) {
-      showToast('Firm name is required.', 'error');
-      return;
-    }
-    setCompanyLoading(true);
-    try {
-      const payload = {
-        key: 'company_config',
-        firmName: firmName.trim(),
-        firmAddress: firmAddress.trim(),
-        firmEmail: (firmEmail.trim() && firmEmail.includes('@')) ? firmEmail.trim() : 'info@shekharbandhuaushadhalaya.in',
-        firmPhone: firmPhone.trim(),
-        firmGstin: firmGstin.trim().toUpperCase(),
-        bankName: bankName.trim(),
-        bankAccountNo: bankAccountNo.trim(),
-        bankIfsc: bankIfsc.trim().toUpperCase(),
-        bankBranch: bankBranch.trim(),
-        bankUpi: bankUpi.trim(),
-        invoicePrefix: invoicePrefix.trim(),
-        quotationPrefix: quotationPrefix.trim(),
-        challanPrefix: challanPrefix.trim(),
-        dispatchPrefix: dispatchPrefix.trim(),
-        defaultTerms: defaultTerms.trim(),
-        defaultGstRate: Number(defaultGstRate) || 18,
-        signatureBase64,
-        signatureUrl,
-        qrImageBase64,
-        qrImageUrl,
-        dscSignatoryName: dscSignatoryName.trim(),
-        dscCertificateName: dscCertificateName.trim(),
-        paymentGatewayEnabled,
-        razorpayKeyId: razorpayKeyId.trim(),
-        razorpayKeySecret: razorpayKeySecret.trim(),
-        razorpayWebhookSecret: razorpayWebhookSecret.trim(),
-        geminiApiKey: geminiApiKey.trim(),
-        manufacturingLicenseNo: manufacturingLicenseNo.trim(),
-        gmpCertificateNo: gmpCertificateNo.trim(),
-        licenseValidTill: licenseValidTill || null,
-        gmpValidTill: gmpValidTill || null,
-      };
-      (payload as any).value = { ...payload };
-
-      const updated = await api.updateSystemSettings(payload);
-
-      // Update AsyncStorage cache for offline retrieval
-      await authStorage.setItem('vp_crm_firm_settings', JSON.stringify(updated));
-
-      // Update in-memory proxy
-      updateActiveFirmDetails(updated);
-
-      showToast('Company settings saved successfully!', 'success');
-    } catch (err: any) {
-      let errMsg = err.message || 'Failed to save company settings.';
-      if (err.issues && Array.isArray(err.issues) && err.issues.length > 0) {
-        errMsg = `Validation failed: ${err.issues.map((i: any) => `${i.path}: ${i.message}`).join(', ')}`;
-      }
-      showToast(errMsg, 'error');
-    } finally {
-      setCompanyLoading(false);
-    }
-  };
-
-  const handleRevertCompanyConfig = async () => {
-    try {
-      setCompanyLoading(true);
-      await loadCompanyConfig();
-      showToast('Changes reverted to saved database settings.', 'info');
-    } finally {
-      setCompanyLoading(false);
-    }
-  };
-
-  const formatTimestamp = (dateStr?: string) => {
-    if (!dateStr) return '—';
-    return formatDate(dateStr, 'dateTime');
   };
 
   const renderForms = () => (

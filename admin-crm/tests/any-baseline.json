@@ -98,7 +98,7 @@
   "features/products/modals/useProductForm.tsx": 5,
   "features/profile/CompanySettingsTab.tsx": 9,
   "features/profile/ProfileFormsTab.tsx": 6,
-  "features/profile/useProfileWorkspace.tsx": 18,
+  "features/profile/useProfileWorkspace.tsx": 7,
   "features/quotations/modals/AddQuotationModal.tsx": 4,
   "features/quotations/modals/QuotationDetailModal.tsx": 3,
   "features/reports/RawMaterialsReportTab.tsx": 3,

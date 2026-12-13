@@ -9,7 +9,6 @@
     "app/ageing/index.tsx": 1,
     "features/products/modals/useProductForm.tsx": 1,
     "features/profile/CompanySettingsTab.tsx": 1,
-    "features/profile/useProfileWorkspace.tsx": 1,
     "features/quotations/modals/AddQuotationModal.tsx": 1,
     "screens/integrated/RouteScreen_campaigns.tsx": 1,
     "screens/integrated/RouteScreen_compliance.tsx": 1,
