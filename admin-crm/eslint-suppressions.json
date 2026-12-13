@@ -854,9 +854,6 @@
   "screens/integrated/RouteScreen_rbac.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 11
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
     }
   },
   "screens/integrated/RouteScreen_reports.tsx": {

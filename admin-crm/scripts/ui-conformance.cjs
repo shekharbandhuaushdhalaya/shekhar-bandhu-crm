@@ -25,7 +25,6 @@ const RAW_MODAL_SHELL_ALLOWANCE = { 'app/_layout.tsx': 2, 'app/queries/index.tsx
 
 // The RBAC card headers collapse to an icon-only 32-point control on phones, so
 // they cannot use WorkspaceButton's always-labelled shape.
-const HAND_ACTION_ALLOWANCE = { 'screens/integrated/RouteScreen_rbac.tsx': 2 };
 
 // Shell screens own the frame rather than a domain, so they stay at the app root.
 const SHELL_SCREENS = new Set(['_layout.tsx', 'index.tsx', 'login.tsx', 'more.tsx']);
@@ -184,7 +183,7 @@ const RULES = {
         && !/<Text\b[^>]*>[^<{]+<\/Text>[\s\S]*<Text\b/.test(b)
         && /styles\.\w*(?:[Bb]utton|[Bb]tn|[Aa]ction|[Ss]ubmit|[Cc]ancel|[Ss]ave|[Rr]etry|[Rr]efresh|[Ll]ink)\b/.test(b)
         && !/styles\.\w*(?:chip|tab|row|qty|selector|card|icon)/i.test(b)).length;
-      return Math.max(0, found - (HAND_ACTION_ALLOWANCE[rel] || 0));
+      return found;
     },
   },
   'hard-coded-colour': {

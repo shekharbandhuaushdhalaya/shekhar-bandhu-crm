@@ -47,7 +47,9 @@ test('workspace tabs expose tab semantics, readable labels and selected state', 
 test('workspace breadcrumbs and empty-state actions expose accessible names and roles', () => {
   assert.match(source, /accessibilityRole={item\.onPress \? 'link' : 'text'} accessibilityLabel={item\.label}/);
   assert.match(source, /WorkspaceButton label={actionLabel} onPress={onAction}/);
-  assert.match(buttonSource, /accessibilityRole="button" accessibilityLabel={label}/);
+  // An icon-only button has no visible label, so the primitive names itself from
+  // the explicit `accessibilityLabel` and falls back to the visible one.
+  assert.match(buttonSource, /accessibilityRole="button" accessibilityLabel=\{accessibilityLabel \?\? label\}/);
 });
 
 test('workspace loading state exposes a labelled busy progress indicator', () => {
@@ -177,8 +179,12 @@ test('dashboard expiry navigation and retry controls expose names and 44-point t
   // The retry control is a WorkspaceButton: the primitive supplies the accessible
   // name and the 44-point target, so the widget only has to pass the label.
   assert.match(expiryWidget, /<WorkspaceButton label="Retry" onPress=\{onRetry\}/);
-  assert.match(buttonSource, /accessibilityLabel=\{label\}/);
+  assert.match(buttonSource, /accessibilityLabel=\{accessibilityLabel \?\? label\}/);
   assert.match(buttonSource, /md: \{ minHeight: 44/);
+});
+
+test('the icon-only button keeps a 32-point target and names itself', () => {
+  assert.match(buttonSource, /icon: \{ minHeight: 32, paddingHorizontal: 0, icon: 15, width: 32 \}/);
 });
 
 test('global header search and profile controls meet minimum touch target dimensions', () => {

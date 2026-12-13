@@ -21,7 +21,6 @@
     "screens/integrated/RouteScreen_inventories.tsx": 1,
     "screens/integrated/RouteScreen_manufacturing.tsx": 1,
     "screens/integrated/RouteScreen_orders.tsx": 1,
-    "screens/integrated/RouteScreen_rbac.tsx": 1,
     "screens/integrated/RouteScreen_sales-workspace.tsx": 1,
     "screens/integrated/RouteScreen_salescrm.tsx": 1
   },
