@@ -2,10 +2,8 @@ import { Spacing, Radius, LightColors, Typography, Shadows, withAlpha, Bold, Reg
 import { StyleSheet } from 'react-native';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg.primary },
   innerContainer: { flex: 1, width: '100%' },
   searchBar: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, paddingHorizontal: Spacing.lg, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, gap: Spacing.md },
-  searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.body, flex: 1, height: 46, color: colors.text.primary },
   
   filterDropdownButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, minHeight: 44, gap: Spacing.sm },
   filterDropdownButtonText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
@@ -80,8 +78,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   headerActions: { flexDirection: 'row', gap: Spacing.sm, alignItems: 'center' },
   bankReviewCard: { marginHorizontal: Spacing.xxl, marginTop: Spacing.sm, marginBottom: Spacing.sm, padding: Spacing.lg, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
   bankReviewHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.sm },
-  flexFill: { flex: 1 },
-  cardTitle: { ...Typography.body, ...Semibold, color: colors.text.primary },
   mutedCaption: { ...Typography.caption, color: colors.text.muted },
   primaryStrong: { ...Typography.bodySm, color: colors.primary, ...Semibold },
   reviewStatsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.lg, marginTop: Spacing.sm, marginBottom: Spacing.sm },

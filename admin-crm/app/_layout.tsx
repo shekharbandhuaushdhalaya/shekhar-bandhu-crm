@@ -884,7 +884,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   width36Height36BorderRadiusXs: { width: 36, height: 36, borderRadius: Radius.xs },
   maxWidth190: { maxWidth: 190 },
   paddingHorizontalComfortable: { paddingHorizontal: Spacing.xl },
-  flexFill: { flex: 1 },
   scene: { width: '100%', maxWidth: Layout.contentMaxWidth, alignSelf: 'center' },
   sceneFullBleed: { width: '100%' },
   colCenter: { flexDirection: 'column', justifyContent: 'center' },

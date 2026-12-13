@@ -220,7 +220,6 @@ export default function NewMrVisit() {
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg.primary },
   content: { padding: Spacing.xxl, paddingBottom: Spacing.xxxl },
   choiceRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   choice: {

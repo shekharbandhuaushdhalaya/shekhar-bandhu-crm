@@ -635,7 +635,6 @@ export default function OrdersScreen() {
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg.primary },
 
   // Table styles
   

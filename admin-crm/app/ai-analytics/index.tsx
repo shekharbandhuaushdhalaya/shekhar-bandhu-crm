@@ -340,7 +340,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   captionMutedTopXs: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
   paddingHorizontalLgPaddingTopMdMarginBottomXs: { paddingHorizontal: Spacing.xxl, paddingTop: Spacing.lg, marginBottom: Spacing.xs },
   noShrink: { flexGrow: 0, flexShrink: 0 },
-  flexFill: { flex: 1 },
   rowCenterGapTightMarginBottomXs: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginBottom: Spacing.xs },
   bodySmColorMutedFontStyleItalic: { ...Typography.bodySm, color: colors.text.muted, fontStyle: 'italic' }
 });

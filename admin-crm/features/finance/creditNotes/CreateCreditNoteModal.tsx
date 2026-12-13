@@ -410,7 +410,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   dropdownList: { position: 'absolute', top: '100%', left: 0, right: 0, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, marginTop: Spacing.xs, maxHeight: 150, zIndex: 9999, ...Shadows.floating },
   fieldRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, height: 44 },
   filterBarTop: { zIndex: 2000, position: 'relative', marginBottom: Spacing.lg },
-  flexFill: { flex: 1 },
   input: { ...Typography.body, height: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, backgroundColor: colors.bg.primary, color: colors.text.primary },
   label: { ...Typography.caption, color: colors.text.secondary, marginBottom: Spacing.sm },
   modalBody: { padding: Spacing.xxl },

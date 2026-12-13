@@ -106,7 +106,6 @@ export default function FactoryTasks() {
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg.primary },
   content: { padding: Spacing.xxl, gap: Spacing.lg, paddingBottom: Spacing.xxxl },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.lg },
   title: { ...Typography.h2, color: colors.text.primary },

@@ -210,5 +210,4 @@ const createStyles = (c: typeof LightColors) => StyleSheet.create({
   progressTrack: { height: 6, borderRadius: Radius.pill, backgroundColor: c.bg.secondary, overflow: 'hidden', marginTop: Spacing.sm, marginBottom: Spacing.sm },
   progressFill: { height: '100%', backgroundColor: c.primary, borderRadius: Radius.pill },
   minWidth220FillMaxWidth380: { minWidth: 220, flex: 1, maxWidth: 380 },
-  flexFill: { flex: 1 }
 });

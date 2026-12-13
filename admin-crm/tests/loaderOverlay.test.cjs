@@ -6,13 +6,15 @@ const path = require('node:path');
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 const layout = read('app/_layout.tsx');
 const loader = read('components/AyurvedicLoader.tsx');
+const commonStyles = read('constants/commonStyles.ts');
 
 test('the global loading overlay wrapper fills the modal so the loader card is not squeezed to one word wide', () => {
   assert.match(
     layout,
     /<View style=\{styles\.flexFill\} accessibilityRole="progressbar" accessibilityLabel="Loading workspace"[^>]*>\s*<AyurvedicLoader \/>\s*<\/View>/,
   );
-  assert.match(layout, /flexFill: \{ flex: 1 \}/);
+  // flexFill now comes from the shared sheet useStyles() merges into every screen.
+  assert.match(commonStyles, /flexFill: \{ flex: 1 \}/);
 });
 
 test('the layout does not add a second dimming layer on top of the loader backdrop', () => {

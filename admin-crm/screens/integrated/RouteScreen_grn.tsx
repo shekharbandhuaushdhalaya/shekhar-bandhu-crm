@@ -492,6 +492,5 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   disclaimer: { color: colors.text.muted, ...Typography.caption, lineHeight: 18, marginTop: Spacing.md },
   fieldLabel: { color: colors.text.primary, ...Typography.bodySm, ...Semibold },
   textArea: { minHeight: 76, maxHeight: 140, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, padding: Spacing.md, color: colors.text.primary, ...Typography.bodySm, textAlignVertical: 'top' },
-  flexFill: { flex: 1 },
   gapMd: { gap: Spacing.lg }
 });

@@ -2,10 +2,8 @@ import { StyleSheet } from 'react-native';
 import { Spacing, Radius, LightColors, Typography, Shadows, withAlpha, Semibold } from '../../constants/theme';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg.primary },
   innerContainer: { flex: 1, width: '100%' },
   searchBar: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, margin: Spacing.lg, paddingHorizontal: Spacing.lg, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, gap: Spacing.md },
-  searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.body, flex: 1, height: 46, color: colors.text.primary },
   emptyText: { ...Typography.bodySm, color: colors.text.muted, textAlign: 'center', marginTop: Spacing.xxxl },
   tableHeaderRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
   primaryText: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
@@ -68,7 +66,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   itemInput: { ...Typography.bodySm, backgroundColor: colors.bg.card, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md, height: 40, color: colors.text.primary },
   itemRemoveBtn: { width: 40, height: 40, borderRadius: Radius.sm, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.188), backgroundColor: withAlpha(colors.danger, 0.031), alignItems: 'center', justifyContent: 'center' },
   headerRow: { flexDirection: 'row', gap: Spacing.md },
-  flexFill: { flex: 1 },
   dropdownScrollShort: { maxHeight: 150 },
   clearIcon: { paddingLeft: Spacing.sm },
   dropdownScrollTall: { maxHeight: 180 },

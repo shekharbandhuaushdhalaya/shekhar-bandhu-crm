@@ -16,7 +16,6 @@ export const webNoOutlineStyle = { outlineStyle: 'none' } as unknown as TextStyl
 
 export const createStyles = (colors: typeof LightColors) =>
   StyleSheet.create({
-    screen: { flex: 1, backgroundColor: colors.bg.primary },
     loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg.primary },
     loadingText: { ...Typography.body, marginTop: Spacing.md, color: colors.text.secondary, ...Semibold },
     scrollContent: { padding: Spacing.lg },
@@ -316,7 +315,6 @@ export const createStyles = (colors: typeof LightColors) =>
   saAllGoodText: { ...Typography.bodySm, color: colors.text.secondary, flex: 1 },
   rmLoadingMoreText: { ...Typography.caption, color: colors.text.muted },
     emptyText: { ...Typography.bodySm, color: colors.text.muted, fontStyle: 'italic', textAlign: 'center', paddingVertical: Spacing.xl },
-    emptyContainer: { alignItems: 'center', justifyContent: 'center', paddingVertical: Spacing.xxxl, gap: Spacing.md },
     batchCardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: Spacing.md, marginBottom: Spacing.md },
     batchTitle: { ...Typography.body, ...Semibold, color: colors.text.primary },
     batchSubNo: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },

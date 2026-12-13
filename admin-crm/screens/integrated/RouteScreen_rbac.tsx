@@ -804,7 +804,6 @@ export default function RbacScreen() {
 
 const createStyles = (colors: typeof LightColors) =>
   StyleSheet.create({
-    screen: { flex: 1, backgroundColor: colors.bg.primary },
     loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg.primary },
     loadingText: { ...Typography.body, marginTop: Spacing.md, color: colors.text.secondary, ...Semibold },
     addButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.primary, paddingHorizontal: Spacing.md, minHeight: 44, paddingVertical: Spacing.sm, borderRadius: Radius.md, gap: Spacing.xs },
@@ -830,7 +829,6 @@ const createStyles = (colors: typeof LightColors) =>
     cashToggleLabel: { ...Typography.caption, color: colors.text.secondary },
     deleteBtn: { padding: Spacing.sm, borderRadius: Radius.sm, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.125), backgroundColor: withAlpha(colors.danger, 0.031) },
     rowOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(255,255,255,0.6)', justifyContent: 'center', alignItems: 'center', borderRadius: Radius.md },
-    emptyContainer: { alignItems: 'center', justifyContent: 'center', paddingVertical: Spacing.xxxl, gap: Spacing.md },
     emptyText: { ...Typography.bodySm, color: colors.text.muted, ...Semibold },
     helpText: { ...Typography.eyebrow, color: colors.text.muted, marginTop: -12, marginBottom: Spacing.lg },
 
@@ -868,7 +866,6 @@ const createStyles = (colors: typeof LightColors) =>
     modalCashDesc: { ...Typography.caption, color: colors.text.muted },
     errorAlert: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, backgroundColor: withAlpha(colors.danger, 0.063), borderWidth: 1, borderColor: withAlpha(colors.danger, 0.188), borderRadius: Radius.md, marginHorizontal: Spacing.xxl, marginTop: Spacing.lg, padding: Spacing.md },
     errorAlertText: { ...Typography.bodySm, color: colors.danger, ...Semibold, flex: 1 },
-  flexFill: { flex: 1 },
   marginTopTight: { marginTop: Spacing.sm },
   rowCenterGapTightMarginBottomXxs: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginBottom: Spacing.xs },
   eyebrowMuted: { ...Typography.eyebrow, color: colors.text.muted },

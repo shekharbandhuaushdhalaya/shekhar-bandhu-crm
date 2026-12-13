@@ -2,11 +2,8 @@ import { StyleSheet } from 'react-native';
 import { Spacing, Radius, LightColors, Typography, Shadows, Layout, withAlpha, Semibold } from '../../../constants/theme';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg.primary },
   innerContainer: { flex: 1, width: '100%', maxWidth: Layout.contentMaxWidth, alignSelf: 'center' },
   searchBar: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, margin: Spacing.xxl, paddingHorizontal: Spacing.lg, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, gap: Spacing.md },
-  searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.body, flex: 1, height: 46, color: colors.text.primary },
-  emptyText: { ...Typography.bodySm, color: colors.text.muted, textAlign: 'center', marginTop: Spacing.md },
   tableHeaderRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
 
   // Text styles
@@ -86,7 +83,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   h3FontWeight600ColorPrimaryMarginTopCompact: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginTop: Spacing.md },
   bodySmColorMutedMarginTopXsTextAlignCenter: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.xs, textAlign: 'center' },
   rowCenterGapSnugFill: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, flex: 1 },
-  flexFill: { flex: 1 },
   rowCenterTight: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
  bodySmMedium: { ...Typography.bodySm, color: colors.text.primary },
   flexFillGutter: { flex: 1, marginHorizontal: Spacing.xxl, marginBottom: Spacing.lg },

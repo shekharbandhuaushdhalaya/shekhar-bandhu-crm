@@ -334,7 +334,6 @@ export default function QueriesScreen() {
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   skeletonPad: { paddingVertical: Spacing.lg },
-  screen: { flex: 1, backgroundColor: colors.bg.primary },
   topBar: { paddingHorizontal: Spacing.xxl, paddingTop: Spacing.lg, paddingBottom: Spacing.sm },
   searchBar: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md, height: 44 },
   searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.body, flex: 1, height: '100%', color: colors.text.primary, marginLeft: Spacing.sm },
@@ -374,7 +373,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   overlayImage: { width: '90%', height: '80%' },
   overlayCloseBtn: { position: 'absolute', top: 40, right: 24, zIndex: 10 },
   width180: { width: 180 },
-  flexFill: { flex: 1 },
   marginRightTight: { marginRight: Spacing.sm },
   marginVerticalSm: { marginVertical: Spacing.sm },
   paddingAiryCenter: { padding: Spacing.lg, alignItems: 'center' },

@@ -755,7 +755,6 @@ export default function SalesCRMScreen() {
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg.primary },
   pageHeader: { paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
   pageTitle: { ...Typography.h2, ...Semibold, color: colors.text.primary },
   pageSubtitle: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.xs },
@@ -768,7 +767,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   addBtnText: { ...Typography.bodySm, color: colors.onPrimary, ...Semibold },
   filterChip: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.secondary },
   filterChipText: { ...Typography.caption, color: colors.text.secondary },
-  cardTitle: { ...Typography.body, ...Semibold, color: colors.text.primary },
   cardSubTitle: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
   metaText: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
   descriptionText: { ...Typography.bodySm, color: colors.text.secondary, marginTop: Spacing.xs },

@@ -657,8 +657,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   actionRow: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.md },
   onPrimaryBodyStrong: { ...Typography.bodySm, color: colors.onPrimary, ...Semibold },
   successCaption: { ...Typography.caption, color: colors.success, marginTop: Spacing.sm },
-  screen: { flex: 1, backgroundColor: colors.bg.primary },
-  flexFill: { flex: 1 },
   errorBlock: { gap: Spacing.sm, marginBottom: Spacing.lg },
   dangerText: { color: colors.danger },
   alignStart: { alignSelf: 'flex-start' },

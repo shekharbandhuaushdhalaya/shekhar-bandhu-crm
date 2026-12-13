@@ -5,9 +5,7 @@ export const createPackSerialisationStyles = (colors: typeof LightColors) =>
   StyleSheet.create({
     screenCentered: { flex: 1, padding: Spacing.xl, backgroundColor: colors.bg.primary },
     primaryText: { color: colors.text.primary },
-    screen: { flex: 1, backgroundColor: colors.bg.primary },
     header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.lg },
-    flexFill: { flex: 1 },
     title: { color: colors.text.primary, fontSize: 21, ...Semibold },
     subtitle: { color: colors.text.secondary, marginTop: Spacing.xs },
     cardTitle: { color: colors.text.primary, ...Semibold, marginBottom: Spacing.sm },

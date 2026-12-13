@@ -501,13 +501,11 @@ export default function IncomingQcScreen() {
 }
 
 const createStyles = (colors: any) => StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg.primary },
   content: { padding: Spacing.xxl, gap: Spacing.sm, paddingBottom: Spacing.huge },
   sectionHeader: { gap: Spacing.xs, marginBottom: Spacing.sm },
   sectionTitle: { ...Typography.h3, color: colors.text.primary },
   card: { backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.lg, padding: Spacing.lg, marginBottom: Spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm, flexWrap: 'wrap' },
-  cardTitle: { ...Typography.body, ...Semibold, color: colors.text.primary },
   muted: { ...Typography.caption, color: colors.text.secondary, marginTop: 3 },
   warning: { ...Typography.caption, color: colors.warning, marginTop: Spacing.sm },
   fieldLabel: { ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.sm, marginBottom: Spacing.xs },
@@ -519,7 +517,6 @@ const createStyles = (colors: any) => StyleSheet.create({
   choiceSelected: { borderColor: colors.success, backgroundColor: withAlpha(colors.success, 0.094) },
   choiceFailed: { borderColor: colors.danger, backgroundColor: withAlpha(colors.danger, 0.094) },
   choiceText: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
-  flexFill: { flex: 1 },
   marginTopTight: { marginTop: Spacing.sm },
   padCompactCenter: { padding: Spacing.md, alignItems: 'center' }
 });

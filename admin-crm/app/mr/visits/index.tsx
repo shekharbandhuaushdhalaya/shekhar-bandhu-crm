@@ -213,7 +213,6 @@ export default function MrVisits() {
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg.primary },
   queueBanner: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -139,7 +139,6 @@ export default function PurchaseOrdersScreen() {
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg.primary },
   list: { padding: Spacing.lg, gap: Spacing.lg, flexGrow: 1 },
   card: { padding: Spacing.lg, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card, gap: Spacing.sm },
   cardTop: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
@@ -161,5 +160,4 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   lineItem: { flexDirection: 'row', alignItems: 'center', gap: Spacing.lg, paddingVertical: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },
   lineName: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
   marginVerticalLg: { marginVertical: Spacing.xxl },
-  flexFill: { flex: 1 }
 });

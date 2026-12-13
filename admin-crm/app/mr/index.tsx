@@ -226,7 +226,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderRadius: Radius.sm,
   },
   attendanceLabel: { ...Typography.bodySm, ...Semibold, color: colors.primary },
-  screen: { flex: 1, backgroundColor: colors.bg.primary },
   content: { padding: Spacing.xxl, gap: Spacing.lg, paddingBottom: Spacing.xxxl },
   greeting: { gap: Spacing.xs },
   hello: { ...Typography.h1, color: colors.text.primary },

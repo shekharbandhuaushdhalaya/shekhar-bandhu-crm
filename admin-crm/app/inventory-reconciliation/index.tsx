@@ -153,6 +153,5 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   rowMeta: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
   delta: { ...Typography.h3, minWidth: 54, textAlign: 'right' },
   error: { ...Typography.bodySm, color: colors.danger, padding: Spacing.sm },
-  flexFill: { flex: 1 },
   endMinWidth86: { alignItems: 'flex-end', minWidth: 86 }
 });

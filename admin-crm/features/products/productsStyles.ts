@@ -3,10 +3,8 @@ import { Spacing, Radius, Shadows, Typography, withAlpha, Bold, Regular, Semibol
 import { LightColors } from '../../constants/theme';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg.primary },
   innerContainer: { flex: 1, width: '100%', maxWidth: 1200, alignSelf: 'center' },
   searchBar: { minHeight: 44, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, margin: Spacing.xxl, paddingHorizontal: Spacing.lg, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, gap: Spacing.md },
-  searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.body, flex: 1, height: 46, color: colors.text.primary },
   emptyText: { ...Typography.bodySm, color: colors.text.muted, textAlign: 'center', marginTop: Spacing.xxxl },
   tableHeaderRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary, alignItems: 'center' },
   primaryText: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
@@ -111,7 +109,6 @@ borderColor: withAlpha(colors.primary, 0.251)
   imageFrame: { width: 120, height: 120, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, overflow: 'hidden', backgroundColor: colors.bg.secondary },
   imageFill: { width: '100%', height: '100%' },
   imagePlaceholder: { width: 100, height: 100, borderRadius: 50, backgroundColor: colors.bg.secondary, justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: colors.border },
-  flexFill: { flex: 1 },
   variantsSection: { marginTop: Spacing.xl },
   sectionTitle: { ...Typography.bodySm, ...Semibold, color: colors.text.primary, marginBottom: Spacing.sm },
   variantTable: { borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },

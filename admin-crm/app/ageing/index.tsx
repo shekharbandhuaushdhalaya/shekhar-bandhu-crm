@@ -505,7 +505,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     height: '100%',
     borderRadius: Radius.xs
   },
-  sectionTitle: { ...Typography.body, ...Semibold, color: colors.text.primary, marginBottom: Spacing.md },
   customerBlock: {
     backgroundColor: colors.bg.secondary,
     borderRadius: Radius.md,
@@ -579,7 +578,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   periodHeader: { gap: Spacing.xs, marginBottom: Spacing.lg },
  periodLabel: { ...Typography.caption, color: colors.text.secondary },
   periodChips: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.sm },
-  flexFill: { flex: 1 },
   periodNoteWrap: { marginBottom: Spacing.sm },
   mutedCaption: { ...Typography.caption, color: colors.text.muted },
   customerActions: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },

@@ -211,7 +211,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     ...Semibold,
   },
   headerActions: { paddingHorizontal: Spacing.xxl, paddingTop: Spacing.sm, alignItems: 'flex-end' },
-  flexFill: { flex: 1 },
   inlineRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   actionGroup: { flexDirection: 'row', gap: Spacing.xs },
   tagsRow: { marginTop: Spacing.sm, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },

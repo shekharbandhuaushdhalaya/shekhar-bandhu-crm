@@ -551,7 +551,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   queueReturn: { ...Typography.caption, color: colors.text.secondary, width: 64 },
  queueStatus: { ...Typography.caption, flex: 1 },
   queueFootnote: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
-  screen: { flex: 1, backgroundColor: colors.bg.primary },
   tabBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderRadius: Radius.md },
   tabBtnText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
  label: { ...Typography.eyebrow, color: colors.text.muted },

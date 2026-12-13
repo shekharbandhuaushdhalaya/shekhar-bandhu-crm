@@ -298,7 +298,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   rmMaterialName: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   rmSkuLabel: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xs },
   rmTd: { ...Typography.bodySm, color: colors.text.secondary },
-  flexFill: { flex: 1 },
   dataErrorBox: { padding: Spacing.md, borderRadius: Radius.sm, backgroundColor: withAlpha(colors.danger, 0.071), marginBottom: Spacing.md },
   dangerText: { color: colors.danger },
   retryButton: { marginTop: Spacing.sm },

@@ -168,7 +168,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   dangerStrongFill: { ...Typography.bodySm, ...Semibold, color: colors.danger, flex: 1 },
   warnRow: { flexDirection: 'row', gap: Spacing.sm, alignItems: 'flex-start' },
   topSpacing: { marginTop: Spacing.xs },
-  flexFill: { flex: 1 },
   dangerStrong: { ...Typography.bodySm, ...Semibold, color: colors.danger },
   bodySpaced: { ...Typography.caption, color: colors.text.primary, marginTop: Spacing.xs },
   dangerStrongInline: { ...Semibold, color: colors.danger },

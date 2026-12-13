@@ -180,7 +180,6 @@ export default function MrDoctorDetail() {
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg.primary },
   content: { padding: Spacing.xxl, gap: Spacing.lg, paddingBottom: Spacing.xxxl },
   detailRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   detailText: { ...Typography.bodySm, color: colors.text.secondary, flex: 1 },

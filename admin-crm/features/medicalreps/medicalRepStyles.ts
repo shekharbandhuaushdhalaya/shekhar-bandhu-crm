@@ -2,7 +2,6 @@ import { StyleSheet } from 'react-native';
 import { LightColors, Spacing, Radius, Typography, Layout, Shadows, withAlpha, Semibold } from '../../constants/theme';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg.primary },
 
   // Top Control Bar
   primaryCtaBtn: {
@@ -473,7 +472,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   qtyButton: { width: 24, height: 24, borderRadius: Radius.md, backgroundColor: colors.bg.secondary, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border },
   qtyValue: { ...Typography.bodySm, ...Semibold, color: colors.primary, minWidth: 20, textAlign: 'center' },
   removeButton: { marginLeft: Spacing.sm },
-  flexFill: { flex: 1 },
   attendanceHeaderCard: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.md, backgroundColor: colors.bg.card, padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border },
   bodyStrongText2: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   mutedCaption2: { ...Typography.caption, color: colors.text.secondary },

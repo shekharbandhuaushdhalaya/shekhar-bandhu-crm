@@ -162,7 +162,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   metaValue: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
   tabList: { gap: Spacing.md },
   tabIcon: { marginRight: Spacing.md },
-  flexFill: { flex: 1 },
   profileCardTitle: { ...Typography.body, ...Semibold, color: colors.text.primary },
   cardHint: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
   roleBadge: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, borderRadius: Radius.md, backgroundColor: colors.primary },

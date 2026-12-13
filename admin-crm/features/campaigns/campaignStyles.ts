@@ -5,7 +5,6 @@ import { StyleSheet } from 'react-native';
 
 export const createStyles = (colors: typeof LightColors) =>
   StyleSheet.create({
-    screen: { flex: 1, backgroundColor: colors.bg.primary },
     loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg.primary },
     loadingText: { ...Typography.body, marginTop: Spacing.md, color: colors.text.secondary, ...Semibold },
     statsRow: { flexDirection: 'row', gap: Spacing.sm, paddingHorizontal: Spacing.xxl, paddingTop: Spacing.lg, paddingBottom: 0 },
@@ -137,7 +136,6 @@ export const createStyles = (colors: typeof LightColors) =>
     smsBubble: { backgroundColor: PLATFORM_PREVIEW.sms.bubble, borderRadius: Radius.lg, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, maxWidth: '85%', alignSelf: 'flex-start', position: 'relative' },
     smsText: { ...Typography.bodySm, color: PLATFORM_PREVIEW.sms.text },
     smsTime: { ...Typography.eyebrow, color: PLATFORM_PREVIEW.sms.muted, marginTop: Spacing.xs, alignSelf: 'flex-end' },
-    sectionTitle: { ...Typography.body, ...Semibold, color: colors.text.primary, marginBottom: Spacing.md },
   loadErrorBox: { padding: Spacing.lg },
   dangerText: { color: colors.danger },
   retryText: { color: colors.primary, ...Semibold, marginTop: Spacing.xs },
@@ -174,7 +172,6 @@ export const createStyles = (colors: typeof LightColors) =>
   scrollTail: { height: 40 },
   modalSplit: { flexDirection: Platform.OS === 'web' ? 'row' : 'column', flex: 1, maxHeight: 600 },
   formRow: { flexDirection: 'row', gap: Spacing.md },
-  flexFill: { flex: 1 },
   multilineInput: { minHeight: 60 },
   publishPanel: { backgroundColor: colors.bg.secondary, padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.lg },
   publishRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.md },

@@ -36,7 +36,6 @@ export default function MoreScreen() {
 }
 
 const createStyles = (colors: typeof import('../constants/theme').LightColors) => StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg.primary },
   content: { padding: Spacing.lg, gap: Spacing.lg },
   hint: { ...Typography.bodySm, color: colors.text.secondary, marginTop: Spacing.lg },
 });

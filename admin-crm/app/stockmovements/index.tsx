@@ -132,7 +132,6 @@ export default function StockMovementsArchive() {
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg.primary },
   toolbar: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, paddingHorizontal: Spacing.xxl, paddingBottom: Spacing.lg, flexWrap: 'wrap' },
   searchBox: { flex: 1, minWidth: 260, maxWidth: 620, minHeight: 42, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.lg, paddingHorizontal: Spacing.md, backgroundColor: colors.bg.card },
   // borderWidth:0 + transparent bg opts this out of AppTextInput's own border/fill,
@@ -146,5 +145,4 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   strong: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   status: { alignSelf: 'flex-start', paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.pill, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border },
   statusText: { ...Typography.eyebrow, color: colors.text.secondary, textTransform: 'capitalize' },
-  flexFill: { flex: 1 }
 });

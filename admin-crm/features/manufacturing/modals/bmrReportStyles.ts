@@ -32,7 +32,6 @@ export const createBmrReportStyles = (colors: typeof LightColors) =>
     eyebrowOnPrimary: { ...Typography.eyebrow, color: colors.onPrimary },
     eyebrowSecondary: { ...Typography.eyebrow, color: colors.text.secondary },
     eyebrowSuccess: { ...Typography.eyebrow, color: colors.success },
-    flexFill: { flex: 1 },
     amountColumn: { flex: 1.2, alignItems: 'flex-end' },
     flexFillGap: { flex: 1, gap: Spacing.xs },
     flex2: { flex: 2 },

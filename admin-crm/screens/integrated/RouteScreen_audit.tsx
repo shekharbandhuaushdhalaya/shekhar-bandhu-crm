@@ -568,7 +568,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   rowGapSm: { flexDirection: 'row', gap: Spacing.sm },
   paddingMd: { padding: Spacing.lg },
   colorDanger: { color: colors.danger },
-  flexFill: { flex: 1 },
   flex15RowCenterPaddingHorizontalCompact: { flex: 1.5, flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.md },
   captionSecondary: { ...Typography.caption, color: colors.text.secondary },
   marginLeftXs: { marginLeft: Spacing.xs },

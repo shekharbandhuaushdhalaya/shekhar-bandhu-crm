@@ -660,7 +660,6 @@ export default function SalesWorkspace() {
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg.primary },
   sectionNavigation: { backgroundColor: colors.bg.card, borderBottomWidth: 1, borderBottomColor: colors.border, paddingHorizontal: Spacing.lg, minHeight: 46 },
   inlinePanelWrap: { paddingHorizontal: Spacing.xxl, paddingBottom: Spacing.lg },
   searchWrap: { paddingHorizontal: Spacing.xxl, paddingBottom: Spacing.sm },
@@ -714,6 +713,5 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   gapSm: { gap: Spacing.sm },
   fullWidth: { width: '100%' },
   noShrink: { flexGrow: 0, flexShrink: 0 },
-  flexFill: { flex: 1 },
   width100MarginBottomSm: { width: '100%', marginBottom: Spacing.sm }
 });

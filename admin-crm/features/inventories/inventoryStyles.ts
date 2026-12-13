@@ -2,7 +2,6 @@ import { StyleSheet } from 'react-native';
 import { Spacing, Radius, Shadows, LightColors, Typography, Layout, withAlpha, Semibold } from '../../constants/theme';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg.primary },
   innerContainer: { flex: 1, width: '100%', maxWidth: Layout.contentMaxWidth, alignSelf: 'center' },
   
 
@@ -14,7 +13,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   summaryDivider: { width: 1, height: 26, backgroundColor: colors.border },
   
   controlsBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', backgroundColor: colors.bg.card, marginHorizontal: Spacing.xxl, marginVertical: Spacing.lg, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.md, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, gap: Spacing.md, zIndex: 1100 },
-  searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.body, flex: 1, height: 46, color: colors.text.primary },
 
   filterDropdownButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, height: 36, gap: Spacing.sm },
   filterDropdownButtonText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
@@ -27,7 +25,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   vendorDropdownPanel: { position: 'absolute', top: 52, right: 180, backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, width: 250, zIndex: 9999, ...Shadows.floating },
   tableHeaderRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary, alignItems: 'center' },
   primaryText: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
-  emptyText: { ...Typography.bodySm, color: colors.text.muted, textAlign: 'center', marginTop: Spacing.md },
 
   warehouseBadge: { paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border },
  warehouseBadgeText: { ...Typography.caption, color: colors.text.secondary },
@@ -106,7 +103,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   vendorMoney: { ...Typography.caption, color: colors.success },
   vendorQty: { ...Typography.caption },
   vendorActions: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.sm },
-  flexFill: { flex: 1 },
  btnLabelOnPrimary: { ...Typography.eyebrow, color: colors.onPrimary, textAlign: 'center' },
  btnLabelPrimary: { ...Typography.eyebrow, color: colors.primary, textAlign: 'center' },
  btnLabelSurface: { ...Typography.eyebrow, color: colors.text.primary },

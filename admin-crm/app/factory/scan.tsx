@@ -47,7 +47,6 @@ export default function FactoryScan() {
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg.primary },
   content: { padding: Spacing.xxl, gap: Spacing.lg, alignItems: 'stretch' },
   iconWrap: {
     width: 72,

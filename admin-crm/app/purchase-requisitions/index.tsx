@@ -244,6 +244,5 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
  section: { ...Typography.caption, color: colors.text.muted, textTransform: 'uppercase' }, line: { padding: Spacing.md, borderRadius: Radius.md, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, gap: Spacing.xs },
  primary: { backgroundColor: colors.primary, borderRadius: Radius.md, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.md, alignItems: 'center' }, primaryText: { ...Typography.caption, color: colors.onPrimary },
   input: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.md, minHeight: 44, color: colors.text.primary, backgroundColor: colors.bg.primary, textAlignVertical: 'top' },
-  flexFill: { flex: 1 }
 });
 

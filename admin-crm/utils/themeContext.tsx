@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useMemo } from '
 import { StyleSheet, useColorScheme } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LightColors, DarkColors } from '../constants/theme';
+import { createCommonStyles, CommonStyles } from '../constants/commonStyles';
 
 type ThemeMode = 'dark' | 'light';
 
@@ -66,5 +67,5 @@ export function useStyles<T extends StyleSheet.NamedStyles<T>>(
   creator: (colors: typeof LightColors) => T
 ) {
   const { colors } = useTheme();
-  return useMemo(() => creator(colors), [colors]);
+  return useMemo(() => ({ ...createCommonStyles(colors), ...creator(colors) }) as T & CommonStyles, [colors]);
 }

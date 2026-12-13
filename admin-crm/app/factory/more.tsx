@@ -34,7 +34,6 @@ export default function FactoryMore() {
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg.primary },
   content: { padding: Spacing.xxl, gap: Spacing.lg },
   card: {
     backgroundColor: colors.bg.card,

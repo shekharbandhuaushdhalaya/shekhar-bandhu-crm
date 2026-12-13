@@ -355,12 +355,10 @@ export default function SalesReturnsPage() {
 
 const createStyles = (colors: any) => StyleSheet.create({
   skeletonPad: { paddingVertical: Spacing.lg },
-  screen: { flex: 1, backgroundColor: colors.bg.primary },
   toolbar: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm },
   content: { padding: Spacing.lg, paddingBottom: Spacing.xxxl, gap: Spacing.lg },
   card: { backgroundColor: colors.bg.secondary, borderColor: colors.border, borderWidth: 1, borderRadius: Radius.lg, padding: Spacing.lg, gap: Spacing.md },
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm },
-  cardTitle: { ...Typography.body, ...Semibold, color: colors.text.primary },
   muted: { ...Typography.caption, color: colors.text.secondary },
   amount: { ...Typography.h3, color: colors.text.primary, ...Semibold },
   status: { ...Typography.caption, color: colors.text.secondary },
@@ -386,7 +384,6 @@ const createStyles = (colors: any) => StyleSheet.create({
   chipText: { ...Typography.caption, color: colors.text.secondary, textTransform: 'capitalize' },
   chipTextSelected: { color: colors.primary, ...Semibold },
   modalActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: Spacing.sm, paddingTop: Spacing.sm },
-  flexFill: { flex: 1 },
   padCompactCenter: { padding: Spacing.md, alignItems: 'center' },
   padLg: { padding: Spacing.xxl }
 });
