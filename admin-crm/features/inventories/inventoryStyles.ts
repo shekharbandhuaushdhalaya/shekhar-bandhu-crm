@@ -28,8 +28,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   warehouseBadge: { paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border },
  warehouseBadgeText: { ...Typography.caption, color: colors.text.secondary },
 
-  actionBtnSecondary: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: colors.primary, borderRadius: Radius.sm, paddingHorizontal: Spacing.md, paddingVertical: 5, gap: Spacing.xs, backgroundColor: withAlpha(colors.primary, 0.031) },
-  actionBtnSecondaryText: { ...Typography.bodySm, color: colors.primary, ...Semibold },
 
   // Grouped and Expandable sub-rows
   expandedBreakdownArea: { backgroundColor: colors.bg.secondary, paddingVertical: Spacing.xs },
@@ -75,7 +73,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   // Transfers Layout Overrides
   actionsCell: { flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap', alignItems: 'center' },
   btnSmall: { paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.xs },
-  btnCenter: { padding: Spacing.md, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center', marginVertical: Spacing.lg, alignSelf: 'center', width: 200, flexDirection: 'row', gap: Spacing.sm },
 
   // Inventory row: one surface per row, one border colour, no accent bars.
   rowCard: { borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.card },
@@ -106,7 +103,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
  btnLabelPrimary: { ...Typography.eyebrow, color: colors.primary, textAlign: 'center' },
  btnLabelSurface: { ...Typography.eyebrow, color: colors.text.primary },
   btnSecondarySurface: { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border },
-  btnSecondaryPrimary: { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, justifyContent: 'center' },
   cellIcon: { width: 40, alignItems: 'center', justifyContent: 'center' },
   cellProduct: { flex: 2.5 },
   cellVendors: { flex: 1.8 },
@@ -152,9 +148,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   mobileCardMetaRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   mobileCardMeta: { ...Typography.caption, color: colors.text.muted },
   mobileCardActions: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.xs },
-  mobileActionPrimary: { backgroundColor: withAlpha(colors.primary, 0.063), padding: Spacing.sm, borderRadius: Radius.sm },
  mobileActionPrimaryText: { ...Typography.eyebrow, color: colors.primary },
-  mobileActionSecondary: { backgroundColor: colors.bg.secondary, padding: Spacing.sm, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border },
  mobileActionSecondaryText: { ...Typography.eyebrow, color: colors.text.secondary },
   controlsWrap: { zIndex: 1100, position: 'relative', marginTop: Spacing.md, paddingHorizontal: Spacing.xxl },
   dropdownScroll: { maxHeight: 250 },
@@ -163,7 +157,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   panelCard: { flex: 1, marginTop: Spacing.lg, backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxxl, alignItems: 'center', justifyContent: 'center' },
   h3ColorPrimaryMarginTopMd: { ...Typography.h3, color: colors.text.primary, marginTop: Spacing.lg },
   emptyCaption: { ...Typography.bodySm, color: colors.text.secondary, marginTop: Spacing.sm, textAlign: 'center', maxWidth: 400 },
-  bodySmColorOnPrimaryFontWeight600: { ...Typography.bodySm, color: colors.onPrimary, ...Semibold },
   fillMarginTopMd: { flex: 1, marginTop: Spacing.lg },
   eyebrowMuted: { ...Typography.eyebrow, color: colors.text.muted },
   eyebrowColorPrimary: { ...Typography.eyebrow, color: colors.text.primary },
@@ -184,14 +177,13 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   maxHeight150: { maxHeight: 150 },
   maxHeight180: { maxHeight: 180 },
   rowGapCompact: { flexDirection: 'row', gap: Spacing.md },
-  rowGapCompact2: { flexDirection: 'row', gap: Spacing.md },
   rowGapSmCenterMarginBottomSm: { flexDirection: 'row', gap: Spacing.sm, alignItems: 'center', marginBottom: Spacing.sm },
+  flex1: { flex: 1 },
+  flex1Point2: { flex: 1.2 },
   flex2: { flex: 2 },
   marginTopXsMarginBottomCompact: { marginTop: Spacing.xs, marginBottom: Spacing.md },
   flexFill3: { flex: 1 },
-  maxHeight400MarginVerticalSm: { maxHeight: 400, marginVertical: Spacing.sm },
   marginVerticalSm: { marginVertical: Spacing.sm },
-  paddingLgGapSm: { padding: Spacing.xxl, gap: Spacing.sm },
   rowGapSm: { flexDirection: 'row', gap: Spacing.sm },
   captionMuted: { ...Typography.caption, color: colors.text.muted },
   panelHeaderRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, paddingHorizontal: Spacing.xxl, paddingBottom: Spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.border },

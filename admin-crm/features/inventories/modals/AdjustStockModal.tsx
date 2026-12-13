@@ -1,4 +1,4 @@
-import { AppModal } from '../../../components/AppModal';
+import { ModalFormDialog } from '../../../components/ModalForm';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { AppText as Text } from '../../../components/AppText';
 import React, { useEffect, useState } from 'react';
@@ -13,7 +13,6 @@ import { formatStock } from '../inventoryFormat';
 import { submitOrQueue } from '../../../utils/offlineQueue';
 import { useToast } from '../../../utils/ToastContext';
 import { InputShell } from '../../../components/InputShell';
-import { FormField } from '../../../components/FormField';
 
 export default function AdjustStockModal({ visible, entry, onClose, onSaved, products }: { visible: boolean; entry: InventoryEntry | null; onClose: () => void; onSaved: () => void; products: Product[] }) {
   const { colors } = useTheme();
@@ -111,23 +110,20 @@ export default function AdjustStockModal({ visible, entry, onClose, onSaved, pro
   };
 
   return (
-      <AppModal
-        visible={visible}
-        onClose={onClose}
-        title="Adjust Stock Level"
-        size="md"
-        keyboardAvoiding
-          bodyStyle={{ padding: Spacing.xxl }}
-        footer={[
-          { label: 'Cancel', variant: 'secondary', onPress: onClose, disabled: loading },
-          { label: 'Apply adjustment', primary: true, onPress: handleSave, loading, disabled: loading },
-        ]}
-      >
-        <View style={styles.marginVerticalSm}>
-          {error ? <Text style={styles.errorText}>{error}</Text> : null}
-
-          {/* Adjustment Type Selector */}
-          <FormField label="Adjustment Type">
+    <ModalFormDialog
+      visible={visible}
+      onClose={onClose}
+      title="Adjust Stock Level"
+      subtitle={entry ? `${entry.productType}${entry.size ? ` · ${entry.size}` : ''} · ${entry.warehouseName}${entry.batchNo ? ` · Batch ${entry.batchNo}` : ''}` : undefined}
+      size="md"
+      busy={loading}
+      error={error}
+      fields={[
+        {
+          key: 'type',
+          label: 'Adjustment Type',
+          wide: true,
+          control: (
             <View style={styles.adjustmentTypeContainer}>
               <TouchableOpacity
                 style={[styles.adjustmentTypeBtn, type === 'IN' && { backgroundColor: withAlpha(colors.success, 0.125), borderColor: colors.success }]}
@@ -147,45 +143,48 @@ export default function AdjustStockModal({ visible, entry, onClose, onSaved, pro
                 style={[styles.adjustmentTypeBtn, type === 'ADJUSTMENT' && { backgroundColor: withAlpha(colors.primary, 0.125), borderColor: colors.primary }]}
                 onPress={() => {
                   setType('ADJUSTMENT');
-                  setQtyBoxes(entry.qtyBoxes.toString());
-                  setQtyPieces((entry.qtyBoxes * packSize).toString());
+                  setQtyBoxes(entry?.qtyBoxes.toString() ?? '');
+                  setQtyPieces(((entry?.qtyBoxes ?? 0) * packSize).toString());
                 }}
               >
                 <Ionicons name="options" size={16} color={type === 'ADJUSTMENT' ? colors.primary : colors.text.muted} />
                 <Text style={[styles.adjustmentTypeBtnText, type === 'ADJUSTMENT' && { color: colors.primary }]}>Set Total</Text>
               </TouchableOpacity>
             </View>
-          </FormField>
-
-          {/* Single Pcs input */}
-          <FormField
-            label={type === 'IN' ? 'Pcs to Add' : type === 'OUT' ? 'Pcs to Deduct' : 'New Total (Pcs)'}
-            required
-          >
-            <InputShell placeholder={type === 'ADJUSTMENT' ? Math.round(entry.qtyBoxes * packSize).toString() : '0'} placeholderTextColor={colors.text.muted} keyboardType="numeric" value={qtyPieces} onChangeText={handlePiecesChange} />
-          </FormField>
-
-          <FormField label="Date (Optional backdating)">
-            {Platform.OS === 'web' ? (
-              React.createElement('input', {
-                type: 'date',
-                value: date,
-                onChange: (e: any) => setDate(e.target.value),
-                style: { ...Typography.body, padding: Spacing.sm, borderRadius: Radius.sm, border: `1px solid ${colors.border}` }
-              })
-            ) : (
-              <InputShell placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={date} onChangeText={setDate} />
-            )}
-          </FormField>
-
-          <FormField label="Reference">
-            <InputShell placeholder="e.g. Audit, Damage, Correction" placeholderTextColor={colors.text.muted} value={reference} onChangeText={setReference} />
-          </FormField>
-
-          <FormField label="Reason / Note">
-            <InputShell placeholder="Explanation for stock level change" placeholderTextColor={colors.text.muted} value={note} onChangeText={setNote} />
-          </FormField>
-        </View>
-      </AppModal>
+          ),
+        },
+        {
+          key: 'qty',
+          label: type === 'IN' ? 'Pcs to Add' : type === 'OUT' ? 'Pcs to Deduct' : 'New Total (Pcs)',
+          required: true,
+          control: <InputShell placeholder={type === 'ADJUSTMENT' ? Math.round((entry?.qtyBoxes ?? 0) * packSize).toString() : '0'} placeholderTextColor={colors.text.muted} keyboardType="numeric" value={qtyPieces} onChangeText={handlePiecesChange} />,
+        },
+        {
+          key: 'date',
+          label: 'Date (Optional backdating)',
+          control: Platform.OS === 'web' ? React.createElement('input', {
+            type: 'date',
+            value: date,
+            onChange: (e: { target: { value: string } }) => setDate(e.target.value),
+            style: { ...Typography.body, padding: Spacing.sm, borderRadius: Radius.sm, border: `1px solid ${colors.border}` },
+          }) : <InputShell placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={date} onChangeText={setDate} />,
+        },
+        {
+          key: 'reference',
+          label: 'Reference',
+          control: <InputShell placeholder="e.g. Audit, Damage, Correction" placeholderTextColor={colors.text.muted} value={reference} onChangeText={setReference} />,
+        },
+        {
+          key: 'note',
+          label: 'Reason / Note',
+          wide: true,
+          control: <InputShell placeholder="Explanation for stock level change" placeholderTextColor={colors.text.muted} value={note} onChangeText={setNote} />,
+        },
+      ]}
+      footer={[
+        { label: 'Cancel', variant: 'secondary', onPress: onClose, disabled: loading },
+        { label: 'Apply adjustment', primary: true, onPress: handleSave, loading, disabled: loading },
+      ]}
+    />
   );
 }

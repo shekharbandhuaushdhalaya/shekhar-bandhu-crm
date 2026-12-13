@@ -1,10 +1,9 @@
-import { AppModal } from '../../../components/AppModal';
+import { ModalFormDialog } from '../../../components/ModalForm';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { AppText as Text } from '../../../components/AppText';
 import { useEffect, useState } from 'react';
 import { View, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing } from '../../../constants/theme';
 import { api, Warehouse, Product } from '../../../utils/api';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
@@ -12,7 +11,6 @@ import { createStyles } from '../inventoryStyles';
 import { webFieldStyle } from '../../../utils/webStyles';
 import { InputShell } from '../../../components/InputShell';
 import { FormField } from '../../../components/FormField';
-import { FieldLayout } from '../../../constants/layout';
 
 export default function AddTransferModal({ visible, onClose, onSaved, warehouses, products }: { visible: boolean; onClose: () => void; onSaved: () => void; warehouses: Warehouse[]; products: Product[] }) {
   const { colors } = useTheme();
@@ -77,89 +75,82 @@ export default function AddTransferModal({ visible, onClose, onSaved, warehouses
   };
 
   return (
-      <AppModal
-        visible={visible}
-        onClose={onClose}
-        title="Inter-Warehouse Transfer"
-        size="lg"
-        keyboardAvoiding
-          bodyStyle={{ padding: Spacing.xxl }}
-        footer={[
-          { label: 'Cancel', variant: 'secondary', onPress: onClose, disabled: loading },
-          { label: 'Initiate transfer', primary: true, onPress: handleSave, loading, disabled: loading },
-        ]}
-      >
-        {error ? <Text style={styles.errorText}>{error}</Text> : null}
-
-        <View style={styles.rowGapCompact2}>
-          <FormField label="From Warehouse (Source)" required style={FieldLayout.grow}>
+    <ModalFormDialog
+      visible={visible}
+      onClose={onClose}
+      title="Inter-Warehouse Transfer"
+      size="lg"
+      busy={loading}
+      error={error}
+      note="Each line moves whole boxes out of the source godown and into the destination. Batch numbers must match what is already on hand at the source."
+      fields={[
+        {
+          key: 'from',
+          label: 'From Warehouse (Source)',
+          required: true,
+          control: Platform.OS === 'web' ? (
+            <select value={fromWarehouseId} onChange={(e: { target: { value: string } }) => setFromWarehouseId(e.target.value)} style={webFieldStyle(colors, { background: colors.bg.primary })}>
+              {warehouses.map(w => <option key={w._id} value={w._id}>{w.name}</option>)}
+            </select>
+          ) : <InputShell value={fromWarehouseId} onChangeText={setFromWarehouseId} />,
+        },
+        {
+          key: 'to',
+          label: 'To Warehouse (Destination)',
+          required: true,
+          control: Platform.OS === 'web' ? (
+            <select value={toWarehouseId} onChange={(e: { target: { value: string } }) => setToWarehouseId(e.target.value)} style={webFieldStyle(colors, { background: colors.bg.primary })}>
+              {warehouses.map(w => <option key={w._id} value={w._id}>{w.name}</option>)}
+            </select>
+          ) : <InputShell value={toWarehouseId} onChangeText={setToWarehouseId} />,
+        },
+      ]}
+      footer={[
+        { label: 'Cancel', variant: 'secondary', onPress: onClose, disabled: loading },
+        { label: 'Initiate transfer', primary: true, onPress: handleSave, loading, disabled: loading },
+      ]}
+    >
+      <Text style={styles.groupLabel}>Transfer Items *</Text>
+      {items.map((item, idx) => (
+        <View key={idx} style={styles.rowGapSmCenterMarginBottomSm}>
+          <View style={styles.flex2}>
             {Platform.OS === 'web' ? (
               <select
-                value={fromWarehouseId}
-                onChange={(e: any) => setFromWarehouseId(e.target.value)}
+                value={item.productId}
+                onChange={(e: { target: { value: string } }) => {
+                  const next = [...items];
+                  next[idx].productId = e.target.value;
+                  setItems(next);
+                }}
                 style={webFieldStyle(colors, { background: colors.bg.primary })}
               >
-                {warehouses.map(w => <option key={w._id} value={w._id}>{w.name}</option>)}
+                <option value="">Select Product</option>
+                {products.map(p => <option key={p._id} value={p._id}>{p.name} ({p.size})</option>)}
               </select>
             ) : (
-              <InputShell value={fromWarehouseId} onChangeText={setFromWarehouseId} />
+              <InputShell value={item.productId} placeholder="ProductID" />
             )}
-          </FormField>
-
-          <FormField label="To Warehouse (Destination)" required style={FieldLayout.grow}>
-            {Platform.OS === 'web' ? (
-              <select
-                value={toWarehouseId}
-                onChange={(e: any) => setToWarehouseId(e.target.value)}
-                style={webFieldStyle(colors, { background: colors.bg.primary })}
-              >
-                {warehouses.map(w => <option key={w._id} value={w._id}>{w.name}</option>)}
-              </select>
-            ) : (
-              <InputShell value={toWarehouseId} onChangeText={setToWarehouseId} />
-            )}
-          </FormField>
-        </View>
-
-        <Text style={[styles.groupLabel, { marginTop: Spacing.sm }]}>Transfer Items *</Text>
-        {items.map((item, idx) => (
-          <View key={idx} style={styles.rowGapSmCenterMarginBottomSm}>
-            <View style={styles.flex2}>
-              {Platform.OS === 'web' ? (
-                <select
-                  value={item.productId}
-                  onChange={(e: any) => {
-                    const next = [...items];
-                    next[idx].productId = e.target.value;
-                    setItems(next);
-                  }}
-                  style={webFieldStyle(colors, { background: colors.bg.primary })}
-                >
-                  <option value="">Select Product</option>
-                  {products.map(p => <option key={p._id} value={p._id}>{p.name} ({p.size})</option>)}
-                </select>
-              ) : (
-                <InputShell value={item.productId} placeholder="ProductID" />
-              )}
-            </View>
-            <InputShell containerStyle={{ flex: 1 }} placeholder="Qty" keyboardType="numeric" value={item.qtyBoxes} onChangeText={(val) => { const next = [...items]; next[idx].qtyBoxes = val; setItems(next); }} />
-            <InputShell containerStyle={{ flex: 1.2 }} placeholder="Batch No" value={item.batchNo} onChangeText={(val) => { const next = [...items]; next[idx].batchNo = val; setItems(next); }} />
-            <TouchableOpacity
-              onPress={() => {
-                if (items.length === 1) return;
-                setItems(items.filter((_, i) => i !== idx));
-              }}
-            >
-              <Ionicons name="trash-outline" size={18} color={colors.danger} />
-            </TouchableOpacity>
           </View>
-        ))}
+          <InputShell containerStyle={styles.flex1} placeholder="Qty" keyboardType="numeric" value={item.qtyBoxes} onChangeText={(val) => { const next = [...items]; next[idx].qtyBoxes = val; setItems(next); }} />
+          <InputShell containerStyle={styles.flex1Point2} placeholder="Batch No" value={item.batchNo} onChangeText={(val) => { const next = [...items]; next[idx].batchNo = val; setItems(next); }} />
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={`Remove line ${idx + 1}`}
+            onPress={() => {
+              if (items.length === 1) return;
+              setItems(items.filter((_, i) => i !== idx));
+            }}
+          >
+            <Ionicons name="trash-outline" size={18} color={colors.danger} />
+          </TouchableOpacity>
+        </View>
+      ))}
 
-        <WorkspaceButton label="Add Line Item" icon="add-circle" onPress={() => setItems([...items, { productId: '', qtyBoxes: '1', packing: '1', batchNo: '' }])} variant="secondary" style={styles.marginTopXsMarginBottomCompact} />
+      <WorkspaceButton label="Add Line Item" icon="add-circle" onPress={() => setItems([...items, { productId: '', qtyBoxes: '1', packing: '1', batchNo: '' }])} variant="secondary" style={styles.marginTopXsMarginBottomCompact} />
 
-        <FormField label="Notes">
-          <InputShell placeholder="Additional transfer notes..." placeholderTextColor={colors.text.muted} value={notes} onChangeText={setNotes} />
-        </FormField>
-      </AppModal>
+      <FormField label="Notes">
+        <InputShell placeholder="Additional transfer notes..." placeholderTextColor={colors.text.muted} value={notes} onChangeText={setNotes} />
+      </FormField>
+    </ModalFormDialog>
   );
 }

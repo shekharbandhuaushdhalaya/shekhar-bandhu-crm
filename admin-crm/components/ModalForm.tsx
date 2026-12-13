@@ -14,6 +14,9 @@ export interface ModalFormField {
   description?: string;
   /** Spans both columns on a wide dialog. */
   wide?: boolean;
+  /** Stacking order for a control that opens an absolutely positioned panel, so the
+   *  panel paints over the fields below it. Higher numbers sit on top. */
+  layer?: number;
   control: ReactNode;
 }
 
@@ -27,9 +30,13 @@ export interface ModalFormProps {
   children?: ReactNode;
 }
 
+/** zIndex has to come from a value, not a style sheet; a call keeps it out of JSX. */
+const layerStyle = (z: number) => ({ zIndex: z });
+
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.lg, paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.lg },
   cell: { flexGrow: 1, flexBasis: '100%' },
+  cellHalf: { flexBasis: '46%' },
   note: { ...Typography.caption, color: colors.text.muted },
   extra: { width: '100%', gap: Spacing.md },
 });
@@ -44,7 +51,7 @@ export function ModalForm({ fields, error, note, children, columns = 'auto' }: M
     <View style={styles.grid}>
       {error ? <View style={styles.cell}><InlineAlert message={error} /></View> : null}
       {fields.map(field => (
-        <View key={field.key} style={[styles.cell, twoColumns && !field.wide && { flexBasis: '46%' }]}>
+        <View key={field.key} style={[styles.cell, twoColumns && !field.wide && styles.cellHalf, field.layer ? layerStyle(field.layer) : null]}>
           <FormField label={field.label} required={field.required} description={field.description} tight>
             {field.control}
           </FormField>

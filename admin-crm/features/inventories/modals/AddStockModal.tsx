@@ -1,4 +1,4 @@
-import { AppModal } from '../../../components/AppModal';
+import { ModalFormDialog } from '../../../components/ModalForm';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { AppText as Text } from '../../../components/AppText';
 import React, { useEffect, useState } from 'react';
@@ -12,8 +12,6 @@ import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../inventoryStyles';
 import { getProductSelectorDisplayName, toTitleCase } from '../inventoryFormat';
 import { InputShell } from '../../../components/InputShell';
-import { FormField } from '../../../components/FormField';
-import { FieldLayout } from '../../../constants/layout';
 
 export default function AddStockModal({ visible, initialProductId, onClose, onSaved, warehouses, products, vendors }: { visible: boolean; initialProductId?: string; onClose: () => void; onSaved: () => void; warehouses: Warehouse[]; products: Product[]; vendors: any[] }) {
   const { colors } = useTheme();
@@ -125,182 +123,193 @@ export default function AddStockModal({ visible, initialProductId, onClose, onSa
   const selectedWarehouseObj = warehouses.find(w => w._id === warehouseId);
 
   return (
-      <AppModal
-        visible={visible}
-        onClose={onClose}
-        title="Add Stock (IN)"
-        size="lg"
-        keyboardAvoiding
-          bodyStyle={{ padding: Spacing.xxl }}
-        footer={[
-          { label: 'Cancel', variant: 'secondary', onPress: onClose, disabled: loading },
-          { label: 'Add stock', primary: true, onPress: handleSave, loading, disabled: loading },
-        ]}
-      >
-        {error ? <Text style={styles.errorText}>{error}</Text> : null}
-
-        {/* Warehouse Dropdown */}
-        <FormField label="Destination Warehouse" required layer={1010}>
-          <TouchableOpacity style={styles.customSelectTrigger} onPress={() => { setShowWarehouseDropdown(!showWarehouseDropdown); setShowProductDropdown(false); setShowVendorDropdown(false); }}>
-            <Text style={[styles.warehouseValue, selectedWarehouseObj && styles.warehouseValueFilled]}>
-              {selectedWarehouseObj ? selectedWarehouseObj.name : 'Select Warehouse'}
-            </Text>
-            <Ionicons name={showWarehouseDropdown ? 'chevron-up' : 'chevron-down'} size={16} color={colors.text.muted} />
-          </TouchableOpacity>
-
-          {showWarehouseDropdown && (
-            <View style={styles.customSelectPanel}>
-              <ScrollView nestedScrollEnabled style={styles.maxHeight150}>
-                {warehouses.map(w => (
-                  <TouchableOpacity
-                    key={w._id}
-                    style={styles.customSelectItem}
-                    onPress={() => {
-                      setWarehouseId(w._id);
-                      setShowWarehouseDropdown(false);
-                    }}
-                  >
-                    <Text style={styles.customSelectItemText}>{w.name}</Text>
-                  </TouchableOpacity>
-                ))}
-              </ScrollView>
-            </View>
-          )}
-        </FormField>
-
-        {/* Product Selection with Instant Search */}
-        <FormField label="Select Product" required layer={1000}>
-          <View style={styles.customSearchSelectContainer}>
-            <InputShell placeholder="Search by name, type, SKU..." placeholderTextColor={colors.text.muted} value={productSearch || (selectedProductObj ? getProductSelectorDisplayName(selectedProductObj) : '')} onChangeText={(val) => { setProductSearch(val); setShowProductDropdown(true); setShowWarehouseDropdown(false); setShowVendorDropdown(false); if (productId) setProductId(''); }} onFocus={() => { setShowProductDropdown(true); setShowWarehouseDropdown(false); setShowVendorDropdown(false); }} />
-            {productId ? (
-              <TouchableOpacity style={styles.clearProductSelection} onPress={() => { setProductId(''); setProductSearch(''); setVendorId(''); setVendorName(''); }}>
-                <Ionicons name="close-circle" size={18} color={colors.text.muted} />
+    <ModalFormDialog
+      visible={visible}
+      onClose={onClose}
+      title="Add Stock (IN)"
+      size="lg"
+      busy={loading}
+      error={error}
+      fields={[
+        {
+          key: 'warehouse',
+          label: 'Destination Warehouse',
+          required: true,
+          layer: 1010,
+          control: (
+            <>
+              <TouchableOpacity style={styles.customSelectTrigger} onPress={() => { setShowWarehouseDropdown(!showWarehouseDropdown); setShowProductDropdown(false); setShowVendorDropdown(false); }}>
+                <Text style={[styles.warehouseValue, selectedWarehouseObj && styles.warehouseValueFilled]}>
+                  {selectedWarehouseObj ? selectedWarehouseObj.name : 'Select Warehouse'}
+                </Text>
+                <Ionicons name={showWarehouseDropdown ? 'chevron-up' : 'chevron-down'} size={16} color={colors.text.muted} />
               </TouchableOpacity>
-            ) : null}
-          </View>
 
-          {showProductDropdown && (
-            <View style={styles.customSelectPanel}>
-              <ScrollView nestedScrollEnabled style={styles.maxHeight180}>
-                {filteredProducts.map(p => (
-                  <TouchableOpacity
-                    key={p._id}
-                    style={styles.customSelectItem}
-                    onPress={() => {
-                      setProductId(p._id);
-                      setProductSearch(getProductSelectorDisplayName(p));
-                      if (p.vendorId) setVendorId(p.vendorId);
-                      if (p.vendorName) setVendorName(p.vendorName);
-                      setVendorSearch('');
-                      setShowProductDropdown(false);
-                    }}
-                  >
-                    <Text style={styles.customSelectItemText}>{getProductSelectorDisplayName(p)}</Text>
-                    <Text style={styles.customSelectItemSubtext}>SKU: {p.sku} | Default Vendor: {toTitleCase(p.vendorName) || 'None'}</Text>
+              {showWarehouseDropdown && (
+                <View style={styles.customSelectPanel}>
+                  <ScrollView nestedScrollEnabled style={styles.maxHeight150}>
+                    {warehouses.map(w => (
+                      <TouchableOpacity
+                        key={w._id}
+                        style={styles.customSelectItem}
+                        onPress={() => {
+                          setWarehouseId(w._id);
+                          setShowWarehouseDropdown(false);
+                        }}
+                      >
+                        <Text style={styles.customSelectItemText}>{w.name}</Text>
+                      </TouchableOpacity>
+                    ))}
+                  </ScrollView>
+                </View>
+              )}
+            </>
+          ),
+        },
+        {
+          key: 'product',
+          label: 'Select Product',
+          required: true,
+          layer: 1000,
+          control: (
+            <>
+              <View style={styles.customSearchSelectContainer}>
+                <InputShell placeholder="Search by name, type, SKU..." placeholderTextColor={colors.text.muted} value={productSearch || (selectedProductObj ? getProductSelectorDisplayName(selectedProductObj) : '')} onChangeText={(val) => { setProductSearch(val); setShowProductDropdown(true); setShowWarehouseDropdown(false); setShowVendorDropdown(false); if (productId) setProductId(''); }} onFocus={() => { setShowProductDropdown(true); setShowWarehouseDropdown(false); setShowVendorDropdown(false); }} />
+                {productId ? (
+                  <TouchableOpacity style={styles.clearProductSelection} onPress={() => { setProductId(''); setProductSearch(''); setVendorId(''); setVendorName(''); }}>
+                    <Ionicons name="close-circle" size={18} color={colors.text.muted} />
                   </TouchableOpacity>
-                ))}
-                {filteredProducts.length === 0 && (
-                  <EmptyState compact icon="search-outline" title="No products match that search" />
-                )}
-              </ScrollView>
-            </View>
-          )}
-        </FormField>
+                ) : null}
+              </View>
 
-        {/* Vendor Selection with Instant Search */}
-        <FormField label="Select Vendor" layer={990}>
-          <View style={styles.customSearchSelectContainer}>
-            <InputShell placeholder="Search vendor or type custom..." placeholderTextColor={colors.text.muted} value={vendorSearch || toTitleCase(vendorName)} onChangeText={(val) => { setVendorSearch(val); setVendorName(val); setShowVendorDropdown(true); setShowProductDropdown(false); setShowWarehouseDropdown(false); if (vendorId) setVendorId(''); }} onFocus={() => { setShowVendorDropdown(true); setShowProductDropdown(false); setShowWarehouseDropdown(false); }} />
-            {vendorId || vendorName ? (
-              <TouchableOpacity style={styles.clearProductSelection} onPress={() => { setVendorId(''); setVendorName(''); setVendorSearch(''); }}>
-                <Ionicons name="close-circle" size={18} color={colors.text.muted} />
-              </TouchableOpacity>
-            ) : null}
-          </View>
-
-          {showVendorDropdown && (
-            <View style={styles.customSelectPanel}>
-              <ScrollView nestedScrollEnabled style={styles.maxHeight150}>
-                {filteredVendors.map(v => (
-                  <TouchableOpacity
-                    key={v._id}
-                    style={styles.customSelectItem}
-                    onPress={() => {
-                      setVendorId(v._id);
-                      setVendorName(v.displayName || v.name || '');
-                      setVendorSearch('');
-                      setShowVendorDropdown(false);
-                    }}
-                  >
-                    <Text style={styles.customSelectItemText}>{v.displayName || v.name}</Text>
-                    {v.company ? <Text style={styles.customSelectItemSubtext}>{v.company}</Text> : null}
+              {showProductDropdown && (
+                <View style={styles.customSelectPanel}>
+                  <ScrollView nestedScrollEnabled style={styles.maxHeight180}>
+                    {filteredProducts.map(p => (
+                      <TouchableOpacity
+                        key={p._id}
+                        style={styles.customSelectItem}
+                        onPress={() => {
+                          setProductId(p._id);
+                          setProductSearch(getProductSelectorDisplayName(p));
+                          if (p.vendorId) setVendorId(p.vendorId);
+                          if (p.vendorName) setVendorName(p.vendorName);
+                          setVendorSearch('');
+                          setShowProductDropdown(false);
+                        }}
+                      >
+                        <Text style={styles.customSelectItemText}>{getProductSelectorDisplayName(p)}</Text>
+                        <Text style={styles.customSelectItemSubtext}>SKU: {p.sku} | Default Vendor: {toTitleCase(p.vendorName) || 'None'}</Text>
+                      </TouchableOpacity>
+                    ))}
+                    {filteredProducts.length === 0 && (
+                      <EmptyState compact icon="search-outline" title="No products match that search" />
+                    )}
+                  </ScrollView>
+                </View>
+              )}
+            </>
+          ),
+        },
+        {
+          key: 'vendor',
+          label: 'Select Vendor',
+          layer: 990,
+          control: (
+            <>
+              <View style={styles.customSearchSelectContainer}>
+                <InputShell placeholder="Search vendor or type custom..." placeholderTextColor={colors.text.muted} value={vendorSearch || toTitleCase(vendorName)} onChangeText={(val) => { setVendorSearch(val); setVendorName(val); setShowVendorDropdown(true); setShowProductDropdown(false); setShowWarehouseDropdown(false); if (vendorId) setVendorId(''); }} onFocus={() => { setShowVendorDropdown(true); setShowProductDropdown(false); setShowWarehouseDropdown(false); }} />
+                {vendorId || vendorName ? (
+                  <TouchableOpacity style={styles.clearProductSelection} onPress={() => { setVendorId(''); setVendorName(''); setVendorSearch(''); }}>
+                    <Ionicons name="close-circle" size={18} color={colors.text.muted} />
                   </TouchableOpacity>
-                ))}
-                {filteredVendors.length === 0 && (
-                  <EmptyState compact icon="business-outline" title="No vendors match that search" />
-                )}
-              </ScrollView>
-            </View>
-          )}
-        </FormField>
+                ) : null}
+              </View>
 
-        <FormField label="Quantity (Pcs)" required>
-          <InputShell placeholder="e.g. 500" placeholderTextColor={colors.text.muted} keyboardType="numeric" value={qtyBoxes} onChangeText={setQtyBoxes} />
-        </FormField>
-
-        {/* Manufacturing Batch Details */}
-        <FormField label="Batch Number (e.g. B-MUST-09)">
-          <InputShell placeholder="e.g. B-MUST-09" placeholderTextColor={colors.text.muted} value={batchNo} onChangeText={setBatchNo} />
-        </FormField>
-
-        <View style={styles.rowGapCompact}>
-          <FormField label="Mfg Date (Optional)" style={FieldLayout.grow}>
-            {Platform.OS === 'web' ? (
-              React.createElement('input', {
-                type: 'date',
-                value: mfgDate,
-                onChange: (e: any) => setMfgDate(e.target.value),
-                style: { ...Typography.body, padding: Spacing.sm, borderRadius: Radius.sm, border: `1px solid ${colors.border}` }
-              })
-            ) : (
-              <InputShell placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={mfgDate} onChangeText={setMfgDate} />
-            )}
-          </FormField>
-
-          <FormField label="Expiry Date (Optional)" style={FieldLayout.grow}>
-            {Platform.OS === 'web' ? (
-              React.createElement('input', {
-                type: 'date',
-                value: expiryDate,
-                onChange: (e: any) => setExpiryDate(e.target.value),
-                style: { ...Typography.body, padding: Spacing.sm, borderRadius: Radius.sm, border: `1px solid ${colors.border}` }
-              })
-            ) : (
-              <InputShell placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={expiryDate} onChangeText={setExpiryDate} />
-            )}
-          </FormField>
-        </View>
-
-        <FormField label="Date (Optional backdating)">
-          {Platform.OS === 'web' ? (
-            React.createElement('input', {
-              type: 'date',
-              value: date,
-              onChange: (e: any) => setDate(e.target.value),
-              style: { ...Typography.body, padding: Spacing.sm, borderRadius: Radius.sm, border: `1px solid ${colors.border}` }
-            })
-          ) : (
-            <InputShell placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={date} onChangeText={setDate} />
-          )}
-        </FormField>
-
-        <FormField label="Reference (Challan # / Invoice #)">
-          <InputShell placeholder="e.g. DC-2026-88" placeholderTextColor={colors.text.muted} value={reference} onChangeText={setReference} />
-        </FormField>
-
-        <FormField label="Note">
-          <InputShell placeholder="Additional transaction info" placeholderTextColor={colors.text.muted} value={note} onChangeText={setNote} />
-        </FormField>
-      </AppModal>
+              {showVendorDropdown && (
+                <View style={styles.customSelectPanel}>
+                  <ScrollView nestedScrollEnabled style={styles.maxHeight150}>
+                    {filteredVendors.map(v => (
+                      <TouchableOpacity
+                        key={v._id}
+                        style={styles.customSelectItem}
+                        onPress={() => {
+                          setVendorId(v._id);
+                          setVendorName(v.displayName || v.name || '');
+                          setVendorSearch('');
+                          setShowVendorDropdown(false);
+                        }}
+                      >
+                        <Text style={styles.customSelectItemText}>{v.displayName || v.name}</Text>
+                        {v.company ? <Text style={styles.customSelectItemSubtext}>{v.company}</Text> : null}
+                      </TouchableOpacity>
+                    ))}
+                    {filteredVendors.length === 0 && (
+                      <EmptyState compact icon="business-outline" title="No vendors match that search" />
+                    )}
+                  </ScrollView>
+                </View>
+              )}
+            </>
+          ),
+        },
+        {
+          key: 'qty',
+          label: 'Quantity (Pcs)',
+          required: true,
+          control: <InputShell placeholder="e.g. 500" placeholderTextColor={colors.text.muted} keyboardType="numeric" value={qtyBoxes} onChangeText={setQtyBoxes} />,
+        },
+        {
+          key: 'batch',
+          label: 'Batch Number (e.g. B-MUST-09)',
+          wide: true,
+          control: <InputShell placeholder="e.g. B-MUST-09" placeholderTextColor={colors.text.muted} value={batchNo} onChangeText={setBatchNo} />,
+        },
+        {
+          key: 'mfgDate',
+          label: 'Mfg Date (Optional)',
+          control: Platform.OS === 'web' ? React.createElement('input', {
+            type: 'date',
+            value: mfgDate,
+            onChange: (e: { target: { value: string } }) => setMfgDate(e.target.value),
+            style: { ...Typography.body, padding: Spacing.sm, borderRadius: Radius.sm, border: `1px solid ${colors.border}` },
+          }) : <InputShell placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={mfgDate} onChangeText={setMfgDate} />,
+        },
+        {
+          key: 'expiryDate',
+          label: 'Expiry Date (Optional)',
+          control: Platform.OS === 'web' ? React.createElement('input', {
+            type: 'date',
+            value: expiryDate,
+            onChange: (e: { target: { value: string } }) => setExpiryDate(e.target.value),
+            style: { ...Typography.body, padding: Spacing.sm, borderRadius: Radius.sm, border: `1px solid ${colors.border}` },
+          }) : <InputShell placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={expiryDate} onChangeText={setExpiryDate} />,
+        },
+        {
+          key: 'date',
+          label: 'Date (Optional backdating)',
+          control: Platform.OS === 'web' ? React.createElement('input', {
+            type: 'date',
+            value: date,
+            onChange: (e: { target: { value: string } }) => setDate(e.target.value),
+            style: { ...Typography.body, padding: Spacing.sm, borderRadius: Radius.sm, border: `1px solid ${colors.border}` },
+          }) : <InputShell placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={date} onChangeText={setDate} />,
+        },
+        {
+          key: 'reference',
+          label: 'Reference (Challan # / Invoice #)',
+          control: <InputShell placeholder="e.g. DC-2026-88" placeholderTextColor={colors.text.muted} value={reference} onChangeText={setReference} />,
+        },
+        {
+          key: 'note',
+          label: 'Note',
+          control: <InputShell placeholder="Additional transaction info" placeholderTextColor={colors.text.muted} value={note} onChangeText={setNote} />,
+        },
+      ]}
+      footer={[
+        { label: 'Cancel', variant: 'secondary', onPress: onClose, disabled: loading },
+        { label: 'Add stock', primary: true, onPress: handleSave, loading, disabled: loading },
+      ]}
+    />
   );
 }
