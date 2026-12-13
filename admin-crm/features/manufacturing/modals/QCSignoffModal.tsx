@@ -69,7 +69,7 @@ export default function QCSignoffModal({
       visible={visible}
       onClose={onClose}
       title="Manufacturing Completion"
-      bodyStyle={{ paddingHorizontal: Spacing.xl, paddingTop: Spacing.lg, paddingBottom: Spacing.xl }}
+      bodyPadding="compact"
       footer={[
         { label: 'Cancel', onPress: onClose },
         { label: 'Complete Batch & Create Transfer', onPress: onComplete, primary: true },

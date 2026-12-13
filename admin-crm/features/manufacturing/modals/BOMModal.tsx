@@ -68,7 +68,7 @@ export default function BOMModal({
       visible={visible}
       onClose={onClose}
       title={editingBomId ? 'Edit Recipe / BOM' : 'Configure Recipe / BOM'}
-      bodyStyle={{ paddingHorizontal: Spacing.xl, paddingTop: Spacing.lg, paddingBottom: Spacing.xl }}
+      bodyPadding="compact"
       footer={[
         { label: 'Cancel', onPress: onClose },
         { label: editingBomId ? 'Save Changes' : 'Save Recipe', onPress: onSave, primary: true },

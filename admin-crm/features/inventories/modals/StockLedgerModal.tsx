@@ -58,7 +58,6 @@ export default function StockLedgerModal({ visible, productInfo, warehouseId, on
         title="Stock Ledger"
         size="xl"
         scrollable={false}
-        bodyStyle={{ padding: 0 }}
         footer={[
           { label: 'Close', onPress: onClose },
         ]}

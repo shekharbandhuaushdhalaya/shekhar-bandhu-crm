@@ -78,7 +78,7 @@ activityErrors, activityLoadingMore, assignmentForm, assignmentModal, assignment
           title="Add portfolio assignment"
           size="md"
           keyboardAvoiding
-          bodyStyle={{ padding: Spacing.xxl }}
+          bodyPadding="normal"
           footer={[
             { label: 'Cancel', variant: 'secondary', onPress: () => setAssignmentModal(false) },
             { label: 'Save assignment', primary: true, onPress: saveAssignment },

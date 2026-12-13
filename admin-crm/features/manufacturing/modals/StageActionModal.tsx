@@ -114,7 +114,7 @@ export default function StageActionModal(props: Props) {
       title={stageAction === 'advance' ? 'Complete manufacturing stage' : 'Skip manufacturing stage'}
       size="md"
       keyboardAvoiding
-      bodyStyle={styles.saBody}
+      bodyPadding="normal"
       footer={[
         { label: 'Cancel', variant: 'secondary', onPress: onClose },
         {

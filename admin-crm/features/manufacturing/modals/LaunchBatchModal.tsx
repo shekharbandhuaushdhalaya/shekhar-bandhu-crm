@@ -11,7 +11,7 @@ import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../manufacturingStyles';
 import { RawMaterial, BillOfMaterials, Vendor, ManufacturingUnit } from '../../../utils/api';
 import { FormField } from '../../../components/FormField';
-import { Spacing, withAlpha } from '../../../constants/theme';
+import { withAlpha } from '../../../constants/theme';
 
 interface PlannedYield { productId: string; plannedQty: string; size: string; enabled: boolean; }
 
@@ -119,7 +119,7 @@ export default function LaunchBatchModal({
       onClose={onClose}
       title="Launch Production Batch"
       size="md"
-      bodyStyle={{ paddingHorizontal: Spacing.xl, paddingTop: Spacing.lg, paddingBottom: Spacing.xl }}
+      bodyPadding="compact"
       footer={[
         { label: 'Cancel', onPress: onClose },
         { label: 'Launch Batch', onPress: onLaunch, primary: true, disabled: Boolean(formulaConversionError) },

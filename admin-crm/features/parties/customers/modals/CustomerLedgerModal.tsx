@@ -328,7 +328,6 @@ export default function CustomerLedgerModal({
         title="Customer Ledger"
         subtitle={customer.company || customer.name}
         size="xl"
-        bodyStyle={{ padding: 0 }}
         footer={[
           ...(Platform.OS === 'web' ? [{ label: 'Print', onPress: printLedger }] : []),
           { label: 'Receive payment', primary: true, onPress: () => setShowPaymentModal(true) },

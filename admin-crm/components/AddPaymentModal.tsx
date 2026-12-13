@@ -155,8 +155,7 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
       size="md"
       keyboardAvoiding
       scrollable={false}
-      bodyStyle={{ padding: 0 }}
-      footer={[
+            footer={[
         { label: 'Cancel', variant: 'secondary', onPress: onClose },
         { label: 'Save payment', primary: true, onPress: handleSave, disabled: !(partyId && amount) },
       ]}

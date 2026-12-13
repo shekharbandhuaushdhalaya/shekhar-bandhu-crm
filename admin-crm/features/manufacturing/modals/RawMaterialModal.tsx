@@ -269,7 +269,7 @@ export default function RawMaterialModal({
       title={editingMaterialId ? 'Edit Material / Item' : 'Define New Material / Item'}
       subtitle="Raw Materials Master • Supports Herbs, Packaging (Boxes/Bottles/Labels), Excipients (Sugar/Salt), Oils & Minerals"
       size="md"
-      bodyStyle={{ paddingHorizontal: Spacing.xl, paddingTop: Spacing.lg, paddingBottom: Spacing.lg }}
+      bodyPadding="compact"
       footer={[
         { label: 'Cancel', onPress: onClose },
         { label: editingMaterialId ? 'Save Material Changes' : 'Define Material', onPress: onSave, primary: true },

@@ -298,7 +298,7 @@ export default function CampaignsScreen() {
         title={editingId ? 'Edit Campaign' : 'New Campaign'}
         size="xl"
         scrollable={false}
-        bodyStyle={{ flex: 1, padding: 0 }}
+        bodyStyle={{ flex: 1 }}
         loading={modalSubmitting}
         toolbar={modalError ? (
           <View style={[styles.errorAlert, { marginHorizontal: Spacing.xxl }]}>

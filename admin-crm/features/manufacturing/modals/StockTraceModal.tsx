@@ -128,7 +128,8 @@ export default function StockTraceModal({
       title="End-to-End Batch Trace"
       subtitle={traceResult ? `Batch: ${traceResult.batchNo}` : 'Enter a batch number to trace'}
       size="xl"
-      bodyStyle={styles.body}
+      bodyPadding="tight"
+      bodyStyle={styles.bodyStack}
       footer={[{ label: 'Close', onPress: onClose }]}
     >
       {traceLoading ? (

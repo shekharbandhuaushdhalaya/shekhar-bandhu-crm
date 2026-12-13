@@ -2,7 +2,7 @@ import { StyleSheet } from 'react-native';
 import { Spacing, Typography, Radius, LightColors, ControlHeight, withAlpha, Semibold } from '../../../constants/theme';
 
 export const createStockTraceStyles = (colors: typeof LightColors) => StyleSheet.create({
-  body: { padding: Spacing.lg, gap: Spacing.lg },
+  bodyStack: { gap: Spacing.lg },
   loading: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   loadingLabel: { ...Typography.bodySm, color: colors.text.secondary, marginTop: Spacing.md, ...Semibold },
 

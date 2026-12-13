@@ -147,7 +147,6 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
       size="md"
       keyboardAvoiding
       scrollable={false}
-      bodyStyle={{ padding: 0 }}
       footer={[
         { label: 'Cancel', variant: 'secondary', onPress: onClose },
         { label: 'Save payment', primary: true, onPress: handleSave, disabled: !(partyId && amount) },
@@ -342,7 +341,7 @@ export function PaymentDetailModal({ visible, payment, onClose }: { visible: boo
       onClose={onClose}
       title="Payment Details"
       size="sm"
-      bodyStyle={{ padding: Spacing.xxl }}
+      bodyPadding="normal"
       footer={[{ label: 'Close', onPress: onClose }]}
     >
             <View style={styles.fieldBlock}>
@@ -450,7 +449,7 @@ export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boo
       subtitle="Reconcile bulk payouts from Razorpay or courier COD remittance"
       size="md"
       keyboardAvoiding
-      bodyStyle={{ padding: Spacing.xxl }}
+      bodyPadding="normal"
       footer={[
         { label: 'Cancel', variant: 'secondary', onPress: onClose },
         { label: 'Reconcile settlement', primary: true, onPress: handleSettle, loading: submitting, disabled: submitting },

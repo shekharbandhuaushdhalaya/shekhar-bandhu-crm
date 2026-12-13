@@ -4,7 +4,6 @@ import { AppText as Text } from '../../../../components/AppText';
 import { useEffect, useState } from 'react';
 import { View, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing } from '../../../../constants/theme';
 import { api, Vendor } from '../../../../utils/api';
 import { useAuth } from '../../../../utils/auth';
 import { usePermission } from '../../../../utils/permissions';
@@ -107,7 +106,7 @@ export default function VendorDetailModal({ vendor, visible, onClose, onDeleted,
       title="Vendor Details"
       subtitle={vendor.displayName || vendor.name || undefined}
       size="lg"
-      bodyStyle={{ padding: Spacing.xxl }}
+      bodyPadding="normal"
     >
           <View style={styles.profileHeader}>
             <View style={styles.profileAvatar}>

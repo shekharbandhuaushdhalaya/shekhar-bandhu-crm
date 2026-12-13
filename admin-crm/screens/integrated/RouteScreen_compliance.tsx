@@ -251,7 +251,7 @@ export default function ComplianceScreen() {
         title={title}
         subtitle={`${items.length} Total Records`}
         size="xl"
-        bodyStyle={{ padding: Spacing.lg }}
+        bodyPadding="tight"
         toolbar={activeCategory === 'equipment' ? (
           <View style={styles.headerActions}>
             <WorkspaceButton label="Machine" icon="add" onPress={() => setAddEquipmentModal(true)} variant="secondary" />
@@ -444,7 +444,7 @@ export default function ComplianceScreen() {
         title="Register Manufacturing Machine"
         size="md"
         keyboardAvoiding
-        bodyStyle={{ padding: Spacing.lg }}
+        bodyPadding="tight"
         footer={[
           { label: 'Cancel', onPress: () => setAddEquipmentModal(false) },
           { label: 'Register Machine', primary: true, onPress: handleCreateEquipment, loading: savingEquipment, disabled: savingEquipment },
@@ -519,7 +519,7 @@ export default function ComplianceScreen() {
         title="Record Calibration Certificate"
         size="md"
         keyboardAvoiding
-        bodyStyle={{ padding: Spacing.lg }}
+        bodyPadding="tight"
         footer={[
           { label: 'Cancel', onPress: () => setCalibrateModal(false) },
           { label: 'Save Calibration Log', primary: true, onPress: handleCalibrateSubmit, loading: savingCalibration, disabled: savingCalibration },
@@ -573,7 +573,7 @@ export default function ComplianceScreen() {
         title={deviationAction?.mode === 'close' ? 'Verify CAPA Effectiveness' : 'Resolve Deviation CAPA'}
         size="md"
         keyboardAvoiding
-        bodyStyle={{ padding: Spacing.lg }}
+        bodyPadding="tight"
         footer={[
           { label: 'Cancel', onPress: () => setDeviationAction(null) },
           {

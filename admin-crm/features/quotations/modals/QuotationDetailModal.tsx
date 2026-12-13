@@ -65,7 +65,7 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
       onClose={onClose}
       title="Sale Quotation"
       size="full"
-      bodyStyle={{ padding: Spacing.xxl }}
+      bodyPadding="normal"
       footer={[
         { label: 'Close', variant: 'secondary', onPress: onClose },
         { label: 'Print quotation', primary: true, onPress: handlePrintQuotation },

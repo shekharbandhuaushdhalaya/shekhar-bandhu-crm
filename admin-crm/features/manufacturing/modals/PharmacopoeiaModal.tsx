@@ -181,7 +181,8 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
       title="Ayurvedic Pharmacopoeia Library (API / AFI)"
       subtitle="Official Ayurvedic Ingredients Master Monograph Database & Verification Review"
       size="lg"
-      bodyStyle={styles.phBody}
+      bodyPadding="tight"
+      bodyStyle={styles.phStack}
       footer={[{ label: 'Close Library', onPress: onClose }]}
       toolbar={(
         <>

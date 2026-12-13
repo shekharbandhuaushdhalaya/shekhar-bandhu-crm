@@ -30,6 +30,9 @@ export interface AppModalProps {
   subtitle?: string;
   size?: AppModalSize;
   footer?: ReactNode | AppModalAction[];
+  /** Body inset, one of the four rhythms the app uses. A dialog picks one rather than
+   *  writing its own numbers; `bodyStyle` stays for layout that is not padding (flex, gap). */
+  bodyPadding?: AppModalBodyPadding;
   bodyStyle?: ViewStyle;
   /** Fixed strip between the header and the scrolling body: tabs, filters, step indicators. */
   toolbar?: ReactNode;
@@ -40,6 +43,8 @@ export interface AppModalProps {
   loading?: boolean;
   children: ReactNode;
 }
+
+export type AppModalBodyPadding = 'none' | 'normal' | 'compact' | 'tight';
 
 const MAX_WIDTH: Record<AppModalSize, number | '100%'> = { sm: 440, md: 600, lg: 840, xl: 1120, full: '100%' };
 
@@ -76,6 +81,10 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   toolbar: { borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
   body: { flexShrink: 1, minHeight: 0 },
   bodyContent: { flexGrow: 1 },
+  // normal matches the footer's horizontal inset, so fields and buttons share a left edge.
+  bodyNormal: { paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.xxl },
+  bodyCompact: { paddingHorizontal: Spacing.xl, paddingTop: Spacing.lg, paddingBottom: Spacing.xl },
+  bodyTight: { padding: Spacing.lg },
   footer: {
     flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.lg,
     paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.lg,
@@ -137,7 +146,7 @@ function PanelWrapper({ enabled, panelStyle, children, visible }: { enabled: boo
 }
 
 export function AppModal({
-  visible, onClose, title, subtitle, size = 'md', footer, bodyStyle, toolbar, scrollable = true,
+  visible, onClose, title, subtitle, size = 'md', footer, bodyPadding = 'none', bodyStyle, toolbar, scrollable = true,
   dismissOnBackdrop = true, loading = false, keyboardAvoiding = false, children,
 }: AppModalProps) {
   const { colors } = useTheme();
@@ -213,6 +222,11 @@ export function AppModal({
     !isNarrow && size === 'full' ? { height: Math.round(height * 0.92) } : undefined,
   ]);
 
+  const inset = bodyPadding === 'normal' ? styles.bodyNormal
+    : bodyPadding === 'compact' ? styles.bodyCompact
+    : bodyPadding === 'tight' ? styles.bodyTight
+    : null;
+
   return (
     <Modal visible={visible} transparent animationType={Platform.OS === 'web' ? 'fade' : 'slide'}
       onRequestClose={handleClose} statusBarTranslucent>
@@ -232,8 +246,8 @@ export function AppModal({
           </View>
           {toolbar ? <View style={styles.toolbar}>{toolbar}</View> : null}
           {scrollable
-            ? <ScrollView ref={bodyRef} style={styles.body} contentContainerStyle={[styles.bodyContent, bodyStyle]} keyboardShouldPersistTaps="handled">{children}</ScrollView>
-            : <View style={[styles.body, bodyStyle]}>{children}</View>}
+            ? <ScrollView ref={bodyRef} style={styles.body} contentContainerStyle={[styles.bodyContent, inset, bodyStyle]} keyboardShouldPersistTaps="handled">{children}</ScrollView>
+            : <View style={[styles.body, inset, bodyStyle]}>{children}</View>}
           {renderFooter()}
         </PanelWrapper>
       </View>

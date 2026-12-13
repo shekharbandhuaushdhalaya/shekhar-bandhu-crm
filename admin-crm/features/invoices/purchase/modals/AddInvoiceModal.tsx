@@ -86,7 +86,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
       subtitle={invoiceToEdit ? invoiceNo : undefined}
       size="full"
       keyboardAvoiding
-      bodyStyle={{ padding: Spacing.xxl }}
+      bodyPadding="normal"
       footer={[
         { label: 'Cancel', onPress: onClose },
         { label: 'Save invoice', primary: true, onPress: handleSave },

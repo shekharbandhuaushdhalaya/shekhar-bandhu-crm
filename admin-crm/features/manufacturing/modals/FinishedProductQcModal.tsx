@@ -119,7 +119,8 @@ export default function FinishedProductQcModal({ visible, batch, onClose, onComp
       title="Finished-product QC & market release"
       subtitle={`Batch ${batch?.batchNo || '—'} · ${batch?.productId?.name || 'Product'}`}
       size="lg"
-      bodyStyle={{ padding: Spacing.xxl, gap: Spacing.sm }}
+      bodyPadding="normal"
+      bodyStyle={styles.bodyStackSm}
       footer={[
         { label: 'Close', variant: 'secondary', onPress: onClose },
         mode === 'tests'
@@ -191,6 +192,7 @@ export default function FinishedProductQcModal({ visible, batch, onClose, onComp
 }
 
 const createStyles = (colors: any) => StyleSheet.create({
+  bodyStackSm: { gap: Spacing.sm },
   muted: { ...Typography.caption, color: colors.text.secondary, marginTop: 3 },
   error: { ...Typography.bodySm, color: colors.danger },
  fieldLabel: { ...Typography.caption, color: colors.text.secondary },

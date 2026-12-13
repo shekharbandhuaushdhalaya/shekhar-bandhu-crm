@@ -3,6 +3,7 @@ import { Spacing, Radius, LightColors, Typography, withAlpha, Semibold } from '.
 
 export const createBmrReportStyles = (colors: typeof LightColors) =>
   StyleSheet.create({
+    bodyStackLg: { gap: Spacing.lg },
     badgeDanger: { backgroundColor: withAlpha(colors.danger, 0.082), paddingHorizontal: Spacing.xs, paddingVertical: 1, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.danger },
     badgeNeutral: { backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.sm, paddingVertical: 3, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.border },
     badgePrimary: { backgroundColor: withAlpha(colors.primary, 0.082), paddingHorizontal: Spacing.sm, paddingVertical: 3, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: withAlpha(colors.primary, 0.251) },

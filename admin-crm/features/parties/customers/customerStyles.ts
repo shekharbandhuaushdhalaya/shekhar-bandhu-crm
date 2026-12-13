@@ -82,7 +82,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   customSelectItemText: { ...Typography.body, color: colors.text.primary },
 
   // Customer detail: one section wrapper, one ledger line, one status pill.
-  cdBody: { padding: Spacing.xxl },
   cdSection: { marginTop: Spacing.xl },
   cdSpinner: { marginVertical: Spacing.md },
   cdEmptyText: { ...Typography.bodySm, color: colors.text.muted, marginVertical: Spacing.sm },

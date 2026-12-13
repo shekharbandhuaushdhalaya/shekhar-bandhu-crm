@@ -331,7 +331,7 @@ export default function AddEditCustomerModal({
       subtitle={customer ? customer.company || customer.name || undefined : undefined}
       size="lg"
       keyboardAvoiding
-      bodyStyle={{ padding: Spacing.xxl }}
+      bodyPadding="normal"
       footer={[
         { label: 'Cancel', onPress: onClose },
         { label: customer ? 'Save customer' : 'Add customer', primary: true, onPress: handleSave, loading: saving },

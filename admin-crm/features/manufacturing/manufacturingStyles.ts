@@ -107,7 +107,7 @@ export const createStyles = (colors: typeof LightColors) =>
   rmLoadingMore: { padding: Spacing.md, alignItems: 'center', marginTop: Spacing.sm },
 
   // Certificate of Analysis: one section shell, one test row, one badge.
-  coaBody: { padding: Spacing.lg, gap: Spacing.lg },
+  coaStack: { gap: Spacing.lg },
   coaCenter: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   coaErrorText: { color: colors.text.secondary, textAlign: 'center' },
   coaHeader: { alignItems: 'center', borderBottomWidth: 2, borderBottomColor: colors.primary, paddingBottom: Spacing.md },
@@ -154,7 +154,7 @@ export const createStyles = (colors: typeof LightColors) =>
   coaSigValueSuccess: { ...Typography.caption, color: colors.success, textAlign: 'right', flexShrink: 1 },
 
   // Pharmacopoeia library: one badge, one action button, one meta row.
-  phBody: { padding: Spacing.lg, gap: Spacing.md },
+  phStack: { gap: Spacing.md },
   phBanner: { backgroundColor: withAlpha(colors.primary, 0.071), padding: Spacing.md, borderRadius: Radius.sm, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.188), marginHorizontal: Spacing.lg, marginTop: Spacing.md, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.md },
   phBannerBody: { flex: 1, minWidth: 240 },
   phBannerTitle: { ...Typography.bodySm, ...Semibold, color: colors.primary },
@@ -217,7 +217,6 @@ export const createStyles = (colors: typeof LightColors) =>
   phLoadMoreText: { ...Typography.bodySm, ...Semibold, color: colors.primary },
 
   // Stage advance / skip dialog.
-  saBody: { padding: Spacing.xxl },
   saIntro: { ...Typography.bodySm, color: colors.text.secondary, marginBottom: Spacing.md },
   saNotesInput: { height: 80, paddingVertical: Spacing.sm },
   saSection: { marginTop: Spacing.md, marginBottom: Spacing.md },

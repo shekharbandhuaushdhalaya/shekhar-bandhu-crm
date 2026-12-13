@@ -74,7 +74,7 @@ export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { c
       onClose={onClose}
       title="Contact Profile"
       size="full"
-      bodyStyle={{ padding: Spacing.xxl }}
+      bodyPadding="normal"
       toolbar={(
         <View style={styles.rowEnd}>
           <WorkspaceButton
@@ -189,7 +189,7 @@ export function AddContactModal({ visible, onClose, onSaved }: { visible: boolea
       title="New Contact"
       size="lg"
       keyboardAvoiding
-      bodyStyle={{ padding: Spacing.xxl }}
+      bodyPadding="normal"
       footer={[
         { label: 'Cancel', variant: 'secondary', onPress: onClose },
         { label: 'Save Contact', variant: 'primary', onPress: handleSave },

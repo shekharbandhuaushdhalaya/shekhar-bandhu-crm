@@ -41,8 +41,11 @@ Never invent a fifth style, and never show several toasts for one action.
 ## Components to use
 - Dialogs: `AppModal`. It owns the overlay, backdrop dismissal, Escape handling, header, the labelled close
   control and an optional footer (`footer` takes an action array or any node). Sizes: `sm | md | lg | xl | full`.
-  Use `bodyStyle` when the body needs its own padding, `toolbar` for a tab strip that must stay pinned above the
-  scrolling body, and `scrollable={false}` for bodies that manage their own scrolling.
+  The body inset is `bodyPadding`: `normal` (32, matches the footer's horizontal padding so fields and buttons
+  share a left edge), `compact` (24 / 16 / 24), `tight` (16) or `none` (default). Pick one; do not write padding
+  into `bodyStyle`, which stays for layout that is not inset — `flex: 1` for a body that scrolls itself, `gap`
+  for a stack. `toolbar` is a strip that must stay pinned above the scrolling body, and `scrollable={false}` is
+  for bodies that manage their own scrolling.
   Full-screen sheets, print previews and forms whose buttons depend on approval rules may still use a raw `Modal`.
 - Formatting: `utils/format` is the only place that formats money, quantities, percentages and dates.
   `formatMoney` prints `-₹250.00` (sign before the symbol) with Indian digit grouping and two decimals;

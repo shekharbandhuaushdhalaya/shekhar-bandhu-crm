@@ -154,6 +154,13 @@ const RULES = {
     message: 'Use <DetailRow>/<DetailCell>/<DetailHeaderCell> from components/DetailTable.tsx.',
     count: t => (t.match(/styles\.(tableCellContainer|tableHeaderCellContainer|tableBodyRow|tableHeaderCell)\b/g) || []).length,
   },
+  // AppModal owns the body inset: four named rhythms, one of which matches the footer's
+  // horizontal padding so fields and buttons share a left edge. A dialog that writes its
+  // own padding is inventing a fifth, and the two dialogs beside it will disagree.
+  'hand-modal-body-padding': {
+    message: 'Pass bodyPadding="normal" | "compact" | "tight" | "none" to AppModal instead of padding in bodyStyle.',
+    count: t => (t.match(/bodyStyle=\{[^}]*\bpadding(?:Horizontal|Vertical|Top|Bottom)?:/g) || []).length,
+  },
   // A label Text sitting directly above an input is a hand-built field: no
   // required marker, no error line, no aria-describedby. FormField owns all three.
   'hand-form-label': {

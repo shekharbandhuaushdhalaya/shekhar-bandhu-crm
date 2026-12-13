@@ -8,7 +8,7 @@ import * as Print from 'expo-print';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createBmrReportStyles } from './bmrReportStyles';
 import { FIRM_DETAILS } from '../../../constants/firm';
-import { Spacing, withAlpha } from '../../../constants/theme';
+import { withAlpha } from '../../../constants/theme';
 import { escapePrintHtml, getSafePrintImageUrl, withPrintContentSecurityPolicy } from '../../../utils/printHtmlSecurity';
 
 interface Props {
@@ -211,7 +211,8 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
       title="Batch Manufacturing Record (BMR)"
       subtitle="Internal batch record preview — not a statutory form or certificate"
       size="lg"
-      bodyStyle={{ padding: Spacing.lg, gap: Spacing.lg }}
+      bodyPadding="tight"
+      bodyStyle={bmrStyles.bodyStackLg}
       footer={[
         { label: 'Close', variant: 'secondary', onPress: onClose },
         ...(bmrReport ? [{ label: 'Print internal BMR record', primary: true, onPress: handlePrintPdf }] : []),

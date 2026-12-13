@@ -209,7 +209,8 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
       title="Certificate of Analysis (CoA)"
       subtitle="AYUSH & Pharmacopoeial (API) Quality Control Laboratory Certificate"
       size="lg"
-      bodyStyle={styles.coaBody}
+      bodyPadding="tight"
+      bodyStyle={styles.coaStack}
       footer={[
         { label: 'Close', onPress: onClose },
         { label: 'Print Official CoA PDF', onPress: handlePrintPdf, primary: true, disabled: !coaData },

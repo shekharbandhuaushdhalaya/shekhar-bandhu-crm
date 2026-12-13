@@ -172,7 +172,7 @@ export default function CustomerDetailModal({
       title="Customer Details"
       subtitle={customer.company || customer.name || undefined}
       size="lg"
-      bodyStyle={styles.cdBody}
+      bodyPadding="normal"
     >
           <View style={styles.profileHeader}>
             <View style={styles.profileAvatar}>

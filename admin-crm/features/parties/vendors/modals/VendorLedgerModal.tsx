@@ -300,7 +300,6 @@ export default function VendorLedgerModal({
         title="Party Ledger"
         subtitle={vendor.company || vendor.displayName || vendor.name}
         size="xl"
-        bodyStyle={{ padding: 0 }}
         footer={[
           ...(Platform.OS === 'web' ? [{ label: 'Print', onPress: printLedger }] : []),
           { label: 'Make payment', primary: true, onPress: () => setShowPaymentModal(true) },

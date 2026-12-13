@@ -382,7 +382,7 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
       title={invoiceToEdit ? 'Edit Sale Quotation' : 'New Sale Quotation'}
       size="full"
       keyboardAvoiding
-      bodyStyle={{ padding: Spacing.xxl }}
+      bodyPadding="normal"
       footer={[
         { label: 'Cancel', variant: 'secondary', onPress: onClose, disabled: saving },
         { label: 'Save quotation', primary: true, onPress: handleSave, loading: saving, disabled: saving },

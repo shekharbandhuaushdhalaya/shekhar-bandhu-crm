@@ -3,7 +3,6 @@ import { View, ScrollView, RefreshControl, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
-import { Spacing } from '../../../constants/theme';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../medicalRepStyles';
 import { AppModal } from '../../../components/AppModal';
@@ -209,7 +208,7 @@ activityErrors, activityLoadingMore, attendanceLogs, checkInForm, checkInModal, 
         onClose={() => setCheckInModal(false)}
         title="Record Field Check-In"
         size="md"
-        bodyStyle={{ padding: Spacing.xxl }}
+        bodyPadding="normal"
         footer={[
           { label: 'Cancel', variant: 'secondary', onPress: () => setCheckInModal(false) },
           { label: 'Check in', primary: true, onPress: handleCheckInSubmit },
@@ -252,7 +251,7 @@ activityErrors, activityLoadingMore, attendanceLogs, checkInForm, checkInModal, 
         onClose={() => setCheckOutModal(false)}
         title="Record Field Check-Out"
         size="md"
-        bodyStyle={{ padding: Spacing.xxl }}
+        bodyPadding="normal"
         footer={[
           { label: 'Cancel', variant: 'secondary', onPress: () => setCheckOutModal(false) },
           { label: 'Check out', primary: true, onPress: handleCheckOutSubmit },
