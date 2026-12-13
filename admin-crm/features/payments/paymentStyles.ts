@@ -3,7 +3,6 @@ import { StyleSheet } from 'react-native';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   innerContainer: { flex: 1, width: '100%' },
-  searchBar: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, paddingHorizontal: Spacing.lg, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, gap: Spacing.md },
   
   filterDropdownButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, minHeight: 44, gap: Spacing.sm },
   filterDropdownButtonText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
@@ -11,20 +10,11 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   filterDropdownItem: { paddingVertical: Spacing.md, paddingHorizontal: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
   filterDropdownItemActive: { backgroundColor: withAlpha(colors.primary, 0.031) },
   filterDropdownItemText: { ...Typography.bodySm, color: colors.text.primary },
-  tableHeader: { flexDirection: 'row', alignItems: 'stretch', backgroundColor: colors.bg.secondary, borderBottomWidth: 1, borderBottomColor: colors.border },
-  th: { ...Typography.caption, color: colors.text.muted },
-  tableRow: { flexDirection: 'row', alignItems: 'stretch', borderBottomWidth: 1, borderBottomColor: colors.border },
-  td: { ...Typography.bodySm, color: colors.text.primary },
-  badge: { alignSelf: 'flex-start', paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.xs },
-  badgeText: { ...Typography.eyebrow },
   statCard: { flex: 1, minWidth: 130, backgroundColor: colors.bg.card, borderRadius: Radius.lg, paddingVertical: Spacing.md, paddingHorizontal: Spacing.lg, borderWidth: 1, borderColor: colors.border },
   statLabel: { ...Typography.eyebrow },
   statValue: { ...Typography.h3, ...Semibold, marginTop: Spacing.xs },
   actionPillBtn: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, minHeight: 44, borderRadius: Radius.md, borderWidth: 1, backgroundColor: withAlpha(colors.primary, 0.082), borderColor: withAlpha(colors.primary, 0.251) },
   actionPillText: { ...Typography.caption },
-  iconBtn: { padding: Spacing.sm },
-  emptyContainer: { padding: Spacing.xxxl, alignItems: 'center', justifyContent: 'center' },
-  emptyText: { ...Typography.body, marginTop: Spacing.md, color: colors.text.muted },
 
   modalBody: { padding: Spacing.xxl },
   row: { flexDirection: 'row', gap: Spacing.lg, marginBottom: Spacing.lg },

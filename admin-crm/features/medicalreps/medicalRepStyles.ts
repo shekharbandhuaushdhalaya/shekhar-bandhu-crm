@@ -4,15 +4,6 @@ import { LightColors, Spacing, Radius, Typography, Layout, Shadows, withAlpha, S
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   // Top Control Bar
-  primaryCtaBtn: {
-    height: 34,
-    paddingHorizontal: Spacing.lg,
-    borderRadius: Radius.sm,
-    backgroundColor: colors.primary,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm,
-  },
 
   mainScreenContainer: {
     flex: 1,
@@ -25,22 +16,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   pageSectionTitle: { ...Typography.h2, ...Semibold, color: colors.text.primary },
   pageSectionSubtitle: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.xs },
-  searchBox: {
-    minWidth: 220,
-    maxWidth: 380,
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm,
-    minHeight: 44,
-    height: 44,
-    paddingHorizontal: Spacing.md,
-    borderRadius: Radius.sm,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.bg.card,
-  },
-  searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.bodySm, flex: 1, minHeight: 44, height: 44, color: colors.text.primary },
 
   loadingBox: {
     alignItems: 'center',
@@ -56,7 +31,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     paddingVertical: Spacing.sm,
     marginBottom: Spacing.lg,
   },
-  selectorLabel: { ...Typography.eyebrow, color: colors.text.muted, marginBottom: Spacing.sm },
 
   // Hero Filter Bar & Segmented Control
   heroFilterBar: {
@@ -194,14 +168,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     marginBottom: Spacing.md,
   },
   mrDirectoryName: { ...Typography.h3, ...Semibold, color: colors.text.primary },
-  codePill: {
-    backgroundColor: colors.bg.secondary,
-    borderWidth: 1,
-    borderColor: colors.border,
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: 1,
-    borderRadius: Radius.xs,
-  },
   codePillText: { ...Typography.eyebrow, color: colors.text.secondary },
   statusDot: {
     width: 6,
@@ -332,14 +298,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     paddingTop: Spacing.sm,
     borderTopWidth: 1,
     borderTopColor: colors.border,
-  },
-  miniApproveBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.xs,
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.xs,
-    borderRadius: Radius.sm,
   },
 
   // Empty Containers
@@ -476,7 +434,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   bodyStrongText2: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   mutedCaption2: { ...Typography.caption, color: colors.text.secondary },
   actionRow: { flexDirection: 'row', gap: Spacing.sm },
-  onPrimaryStrong2: { ...Typography.bodySm, color: colors.onPrimary, ...Semibold },
   logList: { gap: Spacing.md },
   inlineRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   dateText: { ...Typography.body, ...Semibold, color: colors.text.primary },

@@ -138,7 +138,6 @@ export const createStyles = (colors: typeof LightColors) =>
     smsTime: { ...Typography.eyebrow, color: PLATFORM_PREVIEW.sms.muted, marginTop: Spacing.xs, alignSelf: 'flex-end' },
   loadErrorBox: { padding: Spacing.lg },
   dangerText: { color: colors.danger },
-  retryText: { color: colors.primary, ...Semibold, marginTop: Spacing.xs },
   statusFilterWrap: { zIndex: 1100, position: 'relative', marginBottom: Spacing.xs },
   statusDropdownAnchor: { position: 'relative', zIndex: 100 },
   statusDropdownTrigger: {

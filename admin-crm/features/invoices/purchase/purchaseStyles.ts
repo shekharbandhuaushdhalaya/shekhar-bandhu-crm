@@ -3,23 +3,13 @@ import { Spacing, Radius, LightColors, Typography, Shadows, withAlpha, Bold, Sem
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   innerContainer: { flex: 1, width: '100%' },
-  searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.bodySm, flex: 1, minHeight: 44, color: colors.text.primary },
-  tableHeaderRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  primaryText: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
-  secondaryText: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 1 },
-  actionIconButton: { width: 44, height: 44, borderRadius: Radius.xl, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
-  emptyText: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.sm },
 
-  statusBadge: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, borderRadius: Radius.md, borderWidth: 1, alignSelf: 'flex-start' },
-  statusText: { ...Typography.eyebrow },
 
   profileHeader: { alignItems: 'center', marginBottom: Spacing.xl, marginTop: Spacing.md },
   profileAvatar: { width: 72, height: 72, borderRadius: Radius.xl, backgroundColor: withAlpha(colors.purple, 0.082), alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.md },
   profileName: { ...Typography.h1, ...Semibold, color: colors.text.primary },
   profileSupplier: { ...Typography.body, color: colors.text.secondary },
   infoGrid: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxl, gap: Spacing.lg },
-  deleteBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, backgroundColor: colors.danger, borderRadius: Radius.md, paddingVertical: Spacing.md, marginTop: Spacing.xl, marginBottom: Spacing.lg },
-  deleteBtnText: { ...Typography.body, color: colors.onPrimary, ...Semibold },
 
   formGroup: { marginBottom: Spacing.lg },
   groupLabel: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary, marginBottom: Spacing.sm },
@@ -32,9 +22,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   gstCalculationPreview: { marginTop: Spacing.lg, padding: Spacing.lg, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.secondary },
   previewTitle: { ...Typography.bodySm, ...Semibold, color: colors.text.primary, marginBottom: Spacing.sm },
-  previewRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: Spacing.xs },
-  previewLabel: { ...Typography.bodySm, color: colors.text.secondary },
-  previewValue: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
 
   // Dropdown search panel selector additions
   customSearchSelectContainer: { position: 'relative', width: '100%' },
@@ -45,8 +32,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   // New Tabular Items & Detail table styles
   
-  tableHeader: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: Spacing.sm, paddingHorizontal: Spacing.xs, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, marginBottom: Spacing.sm },
-  tableRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.sm, borderBottomWidth: 1, borderBottomColor: withAlpha(colors.border, 0.314), paddingHorizontal: Spacing.xs },
   tableInput: { ...Typography.bodySm, minHeight: 44, backgroundColor: colors.bg.card, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.sm, color: colors.text.primary },
   tableInputBtn: { minHeight: 44, backgroundColor: colors.bg.card, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, justifyContent: 'center' },
   tableInputBtnText: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
@@ -125,8 +110,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   stateScreen: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg.primary, padding: Spacing.xl },
   h3FontWeight600ColorPrimaryMarginTopCompact: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginTop: Spacing.md },
   bodySmColorMutedMarginTopXsTextAlignCenter: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.xs, textAlign: 'center' },
-  primaryTag: { backgroundColor: colors.primary, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderRadius: Radius.xs },
-  bodySmColorOnPrimaryFontWeightBold: { ...Typography.bodySm, color: colors.onPrimary, ...Bold },
   aboveOverlay: { zIndex: 1100, position: 'relative' },
   positionRelativeZIndex2000: { position: 'relative', zIndex: 2000 },
   rowCenterGapTightPaddingHorizontalCompactPaddingVerticalSmBorderRadiusSmBackgroundColorSecondaryBorderWidth1BorderColorBorder: {

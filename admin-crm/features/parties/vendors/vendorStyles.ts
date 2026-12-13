@@ -3,8 +3,6 @@ import { Spacing, Radius, LightColors, Typography, Shadows, Layout, withAlpha, S
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   innerContainer: { flex: 1, width: '100%', maxWidth: Layout.contentMaxWidth, alignSelf: 'center' },
-  searchBar: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, margin: Spacing.xxl, paddingHorizontal: Spacing.lg, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, gap: Spacing.md },
-  tableHeaderRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
 
   // Text styles
   primaryText: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
@@ -13,8 +11,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   balanceText: { ...Typography.body, ...Semibold },
 
   // Action button (text + icon)
-  viewBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.sm, borderWidth: 0, backgroundColor: 'transparent' },
-  viewBtnText: { ...Typography.bodySm, ...Semibold, color: colors.primary },
 
   // Modals
   profileHeader: { alignItems: 'center', marginBottom: Spacing.xl, marginTop: Spacing.md },
@@ -30,10 +26,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
  infoLabel: { ...Typography.eyebrow, color: colors.text.muted },
   infoValue: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
 
-  editBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, backgroundColor: colors.primary, borderRadius: Radius.md, paddingVertical: Spacing.md, flex: 1 },
-  editBtnText: { ...Typography.body, color: colors.onPrimary, ...Semibold },
-  deleteBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, backgroundColor: colors.danger, borderRadius: Radius.md, paddingVertical: Spacing.md, width: 120 },
-  deleteBtnText: { ...Typography.body, color: colors.onPrimary, ...Semibold },
 
   formSectionHeader: { borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: Spacing.sm, marginTop: Spacing.xl, marginBottom: Spacing.md },
   formSectionTitle: { ...Typography.eyebrow, color: colors.text.muted, letterSpacing: 0.9, textTransform: 'uppercase' },
@@ -51,7 +43,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   ledgerHeaderCell: { ...Typography.caption, color: colors.text.muted, paddingRight: Spacing.sm },
   ledgerRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: withAlpha(colors.border, 0.502), paddingVertical: Spacing.md, alignItems: 'center' },
   ledgerCell: { ...Typography.bodySm, color: colors.text.primary, paddingRight: Spacing.sm },
-  tabText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
 
   // Avatar styles
   avatarCircle: { width: 30, height: 30, borderRadius: Radius.lg, alignItems: 'center', justifyContent: 'center' },
@@ -88,7 +79,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   rowCenterTight: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
  bodySmMedium: { ...Typography.bodySm, color: colors.text.primary },
   flexFillGutter: { flex: 1, marginHorizontal: Spacing.xxl, marginBottom: Spacing.lg },
-  marginLeftSm: { marginLeft: Spacing.sm },
   countBadge: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, backgroundColor: withAlpha(colors.primary, 0.082), borderRadius: Radius.xs, marginLeft: Spacing.sm },
   captionPrimary: { ...Typography.caption, color: colors.primary },
   fillHeight100Center: { flex: 1, height: '100%', justifyContent: 'center' },

@@ -4,13 +4,7 @@ import { Spacing, Radius, LightColors, Typography, withAlpha, Semibold } from '.
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg.primary },
   content: { paddingHorizontal: Spacing.xxl, paddingTop: Spacing.lg, paddingBottom: Spacing.xxl, width: '100%' },
-  heading: { ...Typography.display, ...Semibold, color: colors.text.primary, marginBottom: Spacing.xs },
-  subheading: { ...Typography.body, color: colors.text.secondary, marginBottom: Spacing.xxl },
-  legendItem: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-  legendDot: { width: 10, height: 10, borderRadius: Radius.xs },
  legendText: { ...Typography.caption, color: colors.text.secondary },
-  chartCard: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.lg, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.lg },
-  chartTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.xxl },
   sectionTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.lg },
   pulseRow: { flexDirection: 'row', alignItems: 'stretch', flexWrap: 'wrap', gap: 0 },
   pulseDivider: { width: 1, minHeight: 38, backgroundColor: colors.border, alignSelf: 'center' },
@@ -91,15 +85,9 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   loadingBox: { padding: Spacing.xl, alignItems: 'center', gap: Spacing.md },
   loadingText: { ...Typography.bodySm, color: colors.text.muted },
   errorText: { ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center' },
-  retryLink: { padding: Spacing.sm },
-  retryLinkText: { ...Typography.bodySm, color: colors.primary, ...Semibold },
-  inlineRetry: { alignSelf: 'flex-start', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.md },
-  iconCircle: { width: 24, height: 24, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent' },
 
   // Marketing analytics: one card surface, one border colour, no accent bars.
   mkStack: { gap: Spacing.lg },
-  mkRetryBtn: { alignSelf: 'flex-start', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.md },
-  mkRetryText: { ...Typography.bodySm, color: colors.primary, ...Semibold },
 
   mkHero: { flexDirection: 'row', alignItems: 'center', backgroundColor: withAlpha(colors.primary, 0.063), padding: Spacing.lg, borderRadius: Radius.md, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.188) },
   mkHeroMain: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, flex: 1 },

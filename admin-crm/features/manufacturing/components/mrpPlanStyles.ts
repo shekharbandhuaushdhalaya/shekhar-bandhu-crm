@@ -18,27 +18,6 @@ export const createMrpPlanStyles = (colors: typeof LightColors) =>
   },
   title: { ...Typography.h2, ...Semibold },
   subtitle: { ...Typography.bodySm, marginTop: Spacing.xs },
-  btnOutline: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    minHeight: 44,
-    gap: Spacing.sm,
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.sm,
-    borderRadius: Radius.sm,
-    borderWidth: 1,
-  },
-  btnOutlineText: { ...Typography.bodySm, ...Semibold },
-  btnPrimary: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    minHeight: 44,
-    gap: Spacing.sm,
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.sm,
-    borderRadius: Radius.sm,
-  },
-  btnPrimaryText: { ...Typography.bodySm, ...Semibold, color: LightColors.onPrimary },
   metricCard: {
     padding: Spacing.lg,
     borderRadius: Radius.md,
@@ -60,11 +39,6 @@ export const createMrpPlanStyles = (colors: typeof LightColors) =>
     paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.lg,
   },
-  badge: {
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.xs,
-    borderRadius: Radius.sm,
-  },
   btnAction: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -74,11 +48,6 @@ export const createMrpPlanStyles = (colors: typeof LightColors) =>
     paddingVertical: 5,
     borderRadius: Radius.sm,
     borderWidth: 1,
-  },
-  btnActionPrimary: {
-    paddingHorizontal: Spacing.md,
-    paddingVertical: 5,
-    borderRadius: Radius.sm,
   },
   expandPanel: {
     padding: Spacing.lg,

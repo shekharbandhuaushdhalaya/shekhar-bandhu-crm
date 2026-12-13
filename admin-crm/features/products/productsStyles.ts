@@ -4,21 +4,8 @@ import { LightColors } from '../../constants/theme';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   innerContainer: { flex: 1, width: '100%', maxWidth: 1200, alignSelf: 'center' },
-  searchBar: { minHeight: 44, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, margin: Spacing.xxl, paddingHorizontal: Spacing.lg, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, gap: Spacing.md },
-  emptyText: { ...Typography.bodySm, color: colors.text.muted, textAlign: 'center', marginTop: Spacing.xxxl },
-  tableHeaderRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary, alignItems: 'center' },
-  primaryText: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
-  secondaryText: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 1 },
-  actionIconButton: { width: 44, height: 44, borderRadius: 20, backgroundColor: withAlpha(colors.primary, 0.082), alignItems: 'center', justifyContent: 'center' },
-  viewBtn: { minHeight: 44, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderRadius: Radius.sm, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
-  viewBtnText: { ...Typography.bodySm, ...Semibold, color: colors.onPrimary },
 
-  statusBadge: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, borderRadius: 10, borderWidth: 1, alignSelf: 'flex-start' },
-  statusText: { ...Typography.eyebrow },
-  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  modalTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary },
   profileHeader: { alignItems: 'center', marginBottom: Spacing.xl, marginTop: Spacing.md },
-  profileAvatar: { width: 72, height: 72, borderRadius: 20, backgroundColor: withAlpha(colors.primary, 0.082), alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.md },
   profileName: { ...Typography.h1, ...Semibold, color: colors.text.primary },
   infoGrid: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxl, gap: Spacing.lg },
   infoItem: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
@@ -36,10 +23,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   dropdownItem: { minHeight: 44, justifyContent: 'center', paddingVertical: Spacing.md, paddingHorizontal: Spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.border },
   dropdownItemText: { ...Typography.bodySm, color: colors.text.primary },
 
-  editBtn: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, backgroundColor: colors.primary, borderRadius: Radius.md, paddingVertical: Spacing.md, flex: 1 },
-  editBtnText: { ...Typography.body, color: colors.onPrimary, ...Semibold },
-  deleteBtn: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, backgroundColor: colors.danger, borderRadius: Radius.md, paddingVertical: Spacing.md, width: 120 },
-  deleteBtnText: { ...Typography.body, color: colors.onPrimary, ...Semibold },
 
   formGroup: { marginBottom: Spacing.lg },
   groupLabel: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary, marginBottom: Spacing.sm },
@@ -131,10 +114,6 @@ borderColor: withAlpha(colors.primary, 0.251)
   aboveOverlay: { zIndex: 1100, position: 'relative' },
   maxHeight200: { maxHeight: 200 },
   flexFillGutter: { flex: 1, marginHorizontal: Spacing.xxl, marginBottom: Spacing.lg },
-  footerRow: { flexDirection: 'row', gap: Spacing.sm },
-  footerBack: { minHeight: 44, justifyContent: 'center', paddingVertical: Spacing.md, paddingHorizontal: Spacing.lg, borderRadius: Radius.sm, borderWidth: 0, backgroundColor: colors.bg.cardHover, marginRight: Spacing.md },
-  footerBackText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
-  footerNextText: { ...Typography.bodySm, ...Semibold, color: colors.onPrimary },
   galleryBlock: { marginBottom: Spacing.xxl },
   galleryScroll: { flexGrow: 0, flexShrink: 0 },
   galleryScrollContent: { flexDirection: 'row', gap: Spacing.md, paddingVertical: Spacing.xs },
@@ -184,8 +163,6 @@ borderColor: withAlpha(colors.primary, 0.251)
   tabLabel: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
   tabLabelActive: { color: colors.primary },
 
-  footerPrimary: { flex: 1, minHeight: 44, justifyContent: 'center', paddingVertical: Spacing.md, borderRadius: Radius.sm, backgroundColor: colors.primary, alignItems: 'center' },
-  footerPrimaryBusy: { opacity: 0.7 },
   variantStock: { ...Typography.bodySm, flex: 1, color: colors.text.primary, ...Regular },
   variantStockLow: { color: colors.danger, ...Bold },
 });

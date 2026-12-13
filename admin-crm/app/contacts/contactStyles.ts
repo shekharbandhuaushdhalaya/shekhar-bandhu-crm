@@ -4,9 +4,6 @@ import { Layout, LightColors, Radius, Shadows, Spacing, Typography, withAlpha, S
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
   innerContainer: { flex: 1, width: '100%', maxWidth: Layout.contentMaxWidth, alignSelf: 'center' },
-  searchBar: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, margin: Spacing.lg, marginBottom: 0, paddingHorizontal: Spacing.lg, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, gap: Spacing.md },
-  searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.body, flex: 1, height: 46, color: colors.text.primary },
-  emptyText: { ...Typography.bodySm, color: colors.text.muted, textAlign: 'center', marginTop: Spacing.xxxl },
 
   filterDropdownButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, height: 36, gap: Spacing.sm },
   filterDropdownButtonText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
@@ -14,13 +11,10 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   filterDropdownItem: { paddingVertical: Spacing.md, paddingHorizontal: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
   filterDropdownItemActive: { backgroundColor: withAlpha(colors.primary, 0.031) },
   filterDropdownItemText: { ...Typography.bodySm, color: colors.text.primary },
-  tableHeaderRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
   primaryText: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   secondaryText: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 1 },
   actionIconButton: { width: 30, height: 30, borderRadius: Radius.lg, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
 
-  statusBadge: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, borderRadius: Radius.md, borderWidth: 1, alignSelf: 'flex-start' },
-  statusText: { ...Typography.eyebrow },
 
   // Modal Styles
   profileHeader: { alignItems: 'center', marginBottom: Spacing.xl },
@@ -44,8 +38,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   logTypeBtnText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
   logInput: { ...Typography.body, backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: Spacing.lg, color: colors.text.primary, minHeight: 80, textAlignVertical: 'top' },
   logActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: Spacing.md, marginTop: Spacing.lg },
-  logCancel: { paddingHorizontal: Spacing.lg, paddingVertical: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border },
-  logSave: { paddingHorizontal: Spacing.xl, paddingVertical: Spacing.md, borderRadius: Radius.md, backgroundColor: colors.primary },
 
   // Add Contact Form
   formGroup: { marginBottom: Spacing.lg },
@@ -53,21 +45,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   stageSelector: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, marginTop: Spacing.sm },
   stageSelectorBtn: { paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border },
   stageSelectorText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
-  deleteContactBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: Spacing.sm,
-    backgroundColor: colors.danger,
-    borderRadius: Radius.md,
-    paddingVertical: Spacing.md,
-    marginTop: Spacing.xl,
-    marginBottom: Spacing.lg,
-  },
-  deleteContactBtnText: { ...Typography.body, color: colors.onPrimary, ...Semibold },
   rowEnd: { flexDirection: 'row', justifyContent: 'flex-end' },
-  colorSecondary: { color: colors.text.secondary },
-  colorOnPrimaryFontWeight600: { color: colors.onPrimary, ...Semibold },
   flexFill: { flex: 1 },
   noShrink: { flexGrow: 0, flexShrink: 0 },
   alertRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: Spacing.md, marginBottom: Spacing.md, borderRadius: Radius.md, backgroundColor: colors.dangerLight },

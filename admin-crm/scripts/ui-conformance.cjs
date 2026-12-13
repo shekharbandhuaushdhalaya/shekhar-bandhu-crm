@@ -186,12 +186,62 @@ const RULES = {
       return found;
     },
   },
+  'dead-style-key': {
+    message: 'Delete the style key: no importer of this sheet reads it. Attribution follows imports, so a key another module uses by the same name still counts as dead here.',
+    extensions: ['.ts'],
+    count: (t, rel) => (STYLE_KEY_INDEX.get(rel) || []).length,
+  },
   'hard-coded-colour': {
     message: 'Use theme tokens from useTheme() instead of hard-coded colours (white/black text, print templates and third-party preview chrome are exempt).',
     count: t => t.split('\n').filter(l => !/<td|<tr|<div style=|font-family:|^\s*(\/\/|\*)|:\s*#[0-9A-Fa-f]{3,6}\s*;|\d+px\s+solid\s+#[0-9A-Fa-f]{3,6}/.test(l)) // CSS declarations end in ';' (print templates)
       .reduce((n, l) => n + (l.match(/#[0-9A-Fa-f]{8}\b|#[0-9A-Fa-f]{6}\b|#[0-9A-Fa-f]{3}\b/g) || []).filter(h => !EXEMPT_COLOURS.includes(h.toUpperCase())).length, 0),
   },
 };
+
+
+// A style key is dead when no module that imports its sheet mentions `.key`. Attribution has to
+// follow imports: every *Styles.ts exports the same `createStyles` name, so a corpus-wide scan
+// marks a key live as soon as any other module happens to use that word.
+const STYLE_KEY_INDEX = new Map();
+
+function styleSheetKeys(text) {
+  const start = text.indexOf('StyleSheet.create(');
+  if (start === -1) return [];
+  const body = text.slice(start);
+  return [...body.matchAll(/^\s{2}([A-Za-z0-9_]+):\s*\{/gm)].map(m => m[1]);
+}
+
+function buildStyleKeyIndex(files, read) {
+  STYLE_KEY_INDEX.clear();
+  const sheets = files.filter(f => f.endsWith('Styles.ts'));
+  const texts = new Map(files.map(f => [f, read(f)]));
+  const importers = new Map(sheets.map(f => [f, []]));
+  for (const [file, text] of texts) {
+    for (const m of text.matchAll(/from\s+'(\.[^']+)'/g)) {
+      const target = path.resolve(path.dirname(file), m[1]);
+      for (const ext of ['', '.ts', '.tsx']) {
+        const candidate = target + ext;
+        if (importers.has(candidate)) importers.get(candidate).push(text);
+      }
+    }
+  }
+  // Some files read `styles.foo` without importing the sheet: it arrives as an `any` prop or as a
+  // field of a hook's return value. Their text counts as a consumer of every sheet, which trades a
+  // few missed keys for never reporting a key that is in use.
+  // A file that reads `styles.foo` without importing a sheet gets its styles from an `any` prop or
+  // a hook's return value, so its text counts as a consumer of every sheet.
+  const opaque = [...texts.values()]
+    .filter(t => /\bstyles\./.test(t) && !/from\s+['"][^'"]*Styles['"]/.test(t))
+    .join('\n');
+  for (const sheet of sheets) {
+    const used = importers.get(sheet).join('\n') + opaque;
+    STYLE_KEY_INDEX.set(
+      path.relative(ROOT, sheet).split(path.sep).join('/'),
+      // A quoted mention counts too: `styles[GROW_STYLE[grow]]` reaches its keys through strings.
+      styleSheetKeys(texts.get(sheet)).filter(key => !new RegExp(`[.'"]${key}['"]?\\b`).test(used)),
+    );
+  }
+}
 
 // Routes live in app/, extracted sections and hooks in features/, and the lazy route
 // targets in screens/, so all three trees are in scope.
@@ -209,6 +259,7 @@ function measure() {
   const result = {};
   for (const rule of Object.keys(RULES)) result[rule] = {};
   const files = SOURCE_ROOTS.filter(dir => fs.existsSync(dir)).flatMap(dir => listScreens(dir));
+  buildStyleKeyIndex(files, file => fs.readFileSync(file, 'utf8'));
   for (const file of files) {
     const rel = path.relative(ROOT, file).split(path.sep).join('/');
     const text = fs.readFileSync(file, 'utf8');
@@ -230,4 +281,4 @@ if (require.main === module) {
   for (const rule of Object.keys(RULES)) console.log(rule.padEnd(20), Object.values(current[rule]).reduce((a, b) => a + b, 0), 'in', Object.keys(current[rule]).length, 'files');
 }
 
-module.exports = { RULES, measure, BASELINE };
+module.exports = { RULES, measure, BASELINE, STYLE_KEY_INDEX };

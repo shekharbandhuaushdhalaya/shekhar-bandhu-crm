@@ -3,8 +3,6 @@ import { Spacing, Radius, Shadows, LightColors, Typography, Layout, withAlpha, S
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   innerContainer: { flex: 1, width: '100%', maxWidth: Layout.contentMaxWidth, alignSelf: 'center' },
-  searchBar: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, margin: Spacing.xxl, paddingHorizontal: Spacing.lg, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, gap: Spacing.md },
-  tableHeaderRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
 
   // Avatar styles
   avatarCircle: { width: 30, height: 30, borderRadius: Radius.lg, alignItems: 'center', justifyContent: 'center' },
@@ -23,12 +21,8 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   balanceText: { ...Typography.body, ...Semibold },
 
   // Action button
-  viewBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.sm, borderWidth: 0, backgroundColor: 'transparent' },
-  viewBtnText: { ...Typography.bodySm, ...Semibold, color: colors.primary },
 
   // Modals
-  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  modalTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary },
   profileHeader: { alignItems: 'center', marginBottom: Spacing.xl, marginTop: Spacing.md },
   profileAvatar: { width: 72, height: 72, borderRadius: Radius.pill, backgroundColor: withAlpha(colors.purple, 0.082), alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.md },
   profileAvatarText: { ...Typography.display, ...Semibold, color: colors.purple },
@@ -42,10 +36,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
  infoLabel: { ...Typography.eyebrow, color: colors.text.muted },
   infoValue: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
 
-  editBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, backgroundColor: colors.primary, borderRadius: Radius.md, paddingVertical: Spacing.md, flex: 1 },
-  editBtnText: { ...Typography.body, color: colors.onPrimary, ...Semibold },
-  deleteBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, backgroundColor: colors.danger, borderRadius: Radius.md, paddingVertical: Spacing.md, width: 120 },
-  deleteBtnText: { ...Typography.body, color: colors.onPrimary, ...Semibold },
 
   formSectionHeader: { borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: Spacing.sm, marginTop: Spacing.xl, marginBottom: Spacing.md },
   formSectionTitle: { ...Typography.eyebrow, color: colors.text.muted, letterSpacing: 0.9, textTransform: 'uppercase' },
@@ -57,14 +47,12 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   typeSelectorText: { ...Typography.bodySm, ...Semibold },
 
   // Tab filter styles
-  tabText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
 
   // Dropdown filter styles
   filterDropdownButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, height: 36, gap: Spacing.sm },
   filterDropdownButtonText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
   filterDropdownPanel: { position: 'absolute', top: 52, right: 50, backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, width: 250, zIndex: 9999, ...Shadows.floating },
   filterDropdownItem: { paddingVertical: Spacing.md, paddingHorizontal: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
-  filterDropdownItemActive: { backgroundColor: withAlpha(colors.primary, 0.031) },
   filterDropdownItemText: { ...Typography.bodySm, color: colors.text.primary },
 
   // Ledger modal
@@ -123,8 +111,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   cdErrorBlock: { marginTop: Spacing.md, gap: Spacing.sm },
   cdErrorText: { ...Typography.bodySm, color: colors.danger },
-  cdRetryBtn: { alignSelf: 'flex-start', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.md, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border },
-  cdRetryText: { ...Typography.bodySm, color: colors.primary, ...Semibold },
 
   cdLedgerCard: { backgroundColor: colors.bg.secondary, borderRadius: Radius.md, padding: Spacing.lg, marginTop: Spacing.sm, gap: Spacing.sm },
   cdLedgerRow: { flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.md },

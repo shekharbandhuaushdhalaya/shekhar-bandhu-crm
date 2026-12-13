@@ -85,16 +85,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: withAlpha(colors.primary, 0.063),
   },
   dropdownItemText: { ...Typography.bodySm, color: colors.text.primary },
-  generateBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm,
-    backgroundColor: colors.primary,
-    paddingHorizontal: Spacing.lg,
-    height: 40,
-    borderRadius: Radius.md,
-  },
-  generateBtnText: { ...Typography.bodySm, color: colors.onPrimary, ...Semibold },
   previewGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -212,12 +202,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderRadius: Radius.sm,
     paddingRight: Spacing.lg,
   },
-  statusPill: {
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: 3,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-  },
 
   // ---- Raw Materials Tab ----
   expiryRow: {
@@ -300,8 +284,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   rmTd: { ...Typography.bodySm, color: colors.text.secondary },
   dataErrorBox: { padding: Spacing.md, borderRadius: Radius.sm, backgroundColor: withAlpha(colors.danger, 0.071), marginBottom: Spacing.md },
   dangerText: { color: colors.danger },
-  retryButton: { marginTop: Spacing.sm },
-  primaryActionText: { color: colors.primary, ...Semibold },
   sectionHeaderMain: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, flex: 1, minWidth: 260 },
   overlayZ: { zIndex: 4000 },
   scrollCapTall: { maxHeight: 250 },
