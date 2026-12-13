@@ -688,21 +688,14 @@ chrome, one weight source, one dialog footer. What is left is substitution
 rather than design, and each step removes a class of drift rather than a
 specific bug.
 
-1. **One action button (#1).** `WorkspaceButton` already carries `primary`,
-   `secondary`, `danger`, `ghost`, sizes and a loading state. The 107
-   `accessibilityRole="button"` sites are the complete list; converting them is
-   mechanical and makes every "Save" in the product the same height.
-2. **One dialog shell.** `AppModal` now owns the header, the footer and the
-   actions. The next step is `ModalForm` on top of it: `title`, `subtitle`,
-   `fields`, `footer`, `busy`, so a new dialog is a schema rather than 300 lines.
-3. **A shared surface vocabulary (#2).** `screen`, `card`, `searchBar`,
-   `emptyText`, `sectionTitle` are re-declared 11–15 times each. One
-   `commonStyles(colors)` removes them from every sheet, and with them the last
-   place where two screens can disagree about a card's radius.
-4. **Density as a token, not a decision.** The tables now agree on cell chrome;
-   the next step is a `Density` token (`comfortable` / `compact`) that
-   `DetailTable` and `DataTable` read, so a tablet list and a phone list differ
-   by one prop instead of two style sheets.
+1. ~~**One action button.**~~ **Done** — 132 sites now render `WorkspaceButton`;
+   `hand-action-button` holds the shape at zero.
+2. ~~**One dialog shell.**~~ **Done** — `ModalForm` and `ModalFormDialog`; two
+   dialogs use it, the rest are a mechanical move.
+3. ~~**A shared surface vocabulary.**~~ **Done** — 93 byte-identical copies of
+   eight surfaces now come from `constants/commonStyles.ts`.
+4. ~~**Density as a token.**~~ **Done** — `density` lives in `useTheme()` and is
+   persisted per device.
 5. **Split the five largest files (#3).** `useMrWorkspace`, `RouteScreen_inventories`,
    `RouteScreen_rbac`, `app/_layout`, `useProductForm` are each a screen plus its
    styles plus its handlers. Splitting them is what makes the earlier four
@@ -710,3 +703,67 @@ specific bug.
 
 What to delete rather than restyle: the hand-built action buttons, the per-screen
 surface keys, and the 267 generated style key names.
+
+## 2026-12-10 (after the button, surface, dialog-shell and density passes)
+
+Measured at `f0f7e340` on `feat/ui-consolidation`, after four more passes: action
+buttons through `WorkspaceButton`, the eight duplicated surfaces through one
+sheet, `ModalForm` on `AppModal`, and a compact row density. Every number is a
+fresh count on this HEAD.
+
+### Gates, measured
+
+| Gate | Result |
+|---|---|
+| `npx tsc --noEmit` (client) | clean |
+| `npm test` (client) | 289 pass, 0 fail |
+| `npm run lint` (client) | 0 errors, 75 warnings (ceiling 80) |
+| `node scripts/ui-conformance.cjs` | 29 rules; 28 at zero, `screen-too-long` 18 on its baseline |
+| `npx expo export --platform web` | succeeds |
+| `npx jest --runInBand` (server) | 319 suites, 1,664 tests, all pass — unchanged this pass, the diff is client-only |
+
+### Closed since the previous section
+
+| Was | Now |
+|---|---|
+| 107 `accessibilityRole="button"` touchables assembled by hand, each with its own height, padding, disabled opacity and busy state | 132 became `<WorkspaceButton>` (203 sites now); `danger`, `tint`, `size="sm"` and `labelStyle` were the variants the call sites actually needed. `hand-action-button` holds the shape at zero with a two-site allowance for the RBAC headers that collapse to an icon on phones. The 52 style keys left without a reader are gone |
+| `screen`, `flexFill`, `cardTitle`, `sectionTitle`, `emptyText`, `emptyContainer`, `searchInput`, `searchBar` declared byte-identically 93 times in 53 files | `constants/commonStyles.ts`, merged under each screen's sheet by `useStyles()`. A local definition still wins while it exists, so deleting a copy is a one-line change |
+| A form dialog laid out its own body: a padded `View`, an error `Text` styled three ways, fields at whatever spacing the author chose | `components/ModalForm.tsx` owns the two-column grid, the error strip and the note; `ModalFormDialog` pairs it with `AppModal`. The purchase-cost and approval dialogs are the first two |
+| Tables had one row height for a forty-row ledger and a five-row phone list | `useTheme()` carries `density` (`comfortable` \| `compact`), persisted under `vp_crm_density`, read by `DetailCell` and `DataTable`'s row. The 44-point minimum row height stays; the switch sits beside the theme toggle |
+| 19 files over the 600-line ceiling | 17, after the style-key sweep took `app/ageing` under |
+
+### Missing or misaligned code — ranked by cost of leaving it
+
+| # | Finding | Evidence | Fix |
+|---|---|---|---|
+| 1 | 17 files over the 600-line ceiling. Largest: `useMrWorkspace` 923, `RouteScreen_inventories` 914, `RouteScreen_rbac` 897, `app/_layout` 893, `useProductForm` 891. Each is a screen plus its handlers plus its styles. | `screen-too-long` = 18 in 18 files, 17 over 600 in `app/`, `features/`, `screens/` | The ten `RouteScreen_*` screens share a workspace shell: one layout plus per-domain column definitions would remove six. The two `use*Form` hooks want their validation and their request split |
+| 2 | 218 style names are still declared in three or more modules (`content` 22, `card` 20, `input` 16, `sectionTitle` 15, `emptyText` 14, `row` 12). These are *variants* of the same name rather than byte-identical copies: a different radius, a different margin. | script over every `key: { … }` line in `app/`, `features/`, `screens/` | Each is a design decision: either a `variant` prop on a shared component (`card`, `emptyText`) or a local name that says why it differs |
+| 3 | 1,216 screen-level `any` (`: any`, `as any`, `<any>`) in 125 files. Ratcheted, but the top files are untyped API payloads flowing into rendering. | `tests/screenAnyBaseline.json` | Type one file per pass; the ratchet fails if a file grows |
+| 4 | The form dialogs that have not moved to `ModalForm`. The shell exists and two use it; the rest still lay out their own body. | `grep -c "<ModalFormDialog"` = 2 | Mechanical move, one dialog at a time; each one loses its error-`Text` style key |
+| 5 | 401 `<TouchableOpacity>` against 203 `<WorkspaceButton>`. Most of the remainder are rows, chips, tabs and card bodies, which are not buttons; 13 still look like buttons and are listed in `hand-action-button`'s allowance or are navigation rows. | element counts across `app/`, `features/`, `screens/`, `components/` | Nothing further is needed for consistency; the rule catches a new one |
+| 6 | Server: 196 awaited `Model.find(` calls carry no `limit()` (134 do). | `grep -rn "find(" routes` | Pay down per route as it is touched; the paginated routes are done |
+| 7 | 605 route registrations against 547 `authorize(` calls. The gap is unattributed: some entries are public by design, some are not. | `grep -rho "authorize(" routes` = 547 | Attribute every registration without a scope, then either add one or record why it is public |
+
+### UI: modern and minimal — the remaining moves, in order
+
+The substitution work is done: one action button, one surface vocabulary, one
+dialog shell, one weight source, one table chrome, one money node. What is left
+changes structure rather than style, which is why it is worth doing in this
+order.
+
+1. **Split the five largest files (#1).** They are the reason the earlier passes
+   keep needing re-application: a 900-line screen carries its own styles, so
+   every local decision survives the sweep.
+2. **Move the remaining form dialogs onto `ModalForm` (#4).** Each move deletes
+   an error-`Text` key and a padding pair, and makes the next dialog cheaper.
+3. **Give `card` and `emptyText` a variant prop (#2).** Twenty and fourteen
+   copies respectively, differing by a radius or a margin. Two components with
+   three variants each would remove about thirty local keys.
+4. **Type one screen-level `any` file per pass (#3).** The ratchet already
+   prevents regression; this is the only way the number falls.
+5. **Retire the concatenated style names.** `cardTopRightRowGapSm` and its 267
+   relatives are the last place where two screens can silently disagree about
+   the same surface; rename to intent as each file is opened.
+
+What to delete rather than restyle: the per-dialog bodies, the local `card` and
+`emptyText` variants, and the generated style key names.
