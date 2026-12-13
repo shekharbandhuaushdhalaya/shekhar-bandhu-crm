@@ -10,6 +10,7 @@ import { useTheme, useStyles } from '../../utils/themeContext';
 import { getDashboardDateBounds } from '../../utils/dashboardDateRanges';
 import { MetricTile, Panel, FilterChip } from '../../components/WorkspacePrimitives';
 import { createStyles } from './dashboardStyles';
+import { Money } from '../../components/Money';
 
 export default function FullMrAnalyticsTab() {
   const router = useRouter();
@@ -178,11 +179,11 @@ export default function FullMrAnalyticsTab() {
                   <Text style={styles.metricCellLabel}>Orders</Text>
                 </View>
                 <View style={styles.metricCell}>
-                  <Text style={[styles.metricCellValue, styles.metricCellValueSuccess]}>{formatMoneyAuto((m.orderValue || 0))}</Text>
+                  <Money value={(m.orderValue || 0)} compact style={[styles.metricCellValue, styles.metricCellValueSuccess]} />
                   <Text style={styles.metricCellLabel}>Sales</Text>
                 </View>
                 <View style={styles.metricCell}>
-                  <Text style={[styles.metricCellValue, styles.metricCellValueDanger]}>{formatMoneyAuto((m.expenses || 0))}</Text>
+                  <Money value={(m.expenses || 0)} compact style={[styles.metricCellValue, styles.metricCellValueDanger]} />
                   <Text style={styles.metricCellLabel}>Expenses</Text>
                 </View>
                 <View style={styles.metricCell}>

@@ -15,6 +15,7 @@ import { useTheme, useStyles } from '../../utils/themeContext';
 import { useToast } from '../../utils/ToastContext';
 import { InlineAlert } from '../../components/InlineAlert'
 import { FormField } from '../../components/FormField'
+import { Money } from '../../components/Money';
 
 function GstReturnsPage() {
   const { colors } = useTheme();
@@ -390,10 +391,10 @@ function Gstr1View({ data, styles }: { data: any; styles: any }) {
     { key: 'invoiceNo', title: 'Invoice No', width: 140, render: inv => <View style={styles.cellWrap}><Text style={styles.tableCellStrong}>{inv.invoiceNo}</Text></View> },
     { key: 'customerName', title: 'Customer Name', flex: 2, render: inv => <View style={styles.cellWrap}><Text style={styles.tableCell} numberOfLines={1}>{inv.customerName}</Text></View> },
     { key: 'gstin', title: 'GSTIN', width: 140, render: inv => <View style={styles.cellWrap}><Text style={styles.tableCell}>{inv.gstin}</Text></View> },
-    { key: 'taxable', title: 'Taxable (₹)', width: 120, render: inv => <View style={styles.cellWrap}><Text style={styles.tableCell}>{formatMoneyAuto((inv.taxableValue || 0))}</Text></View> },
-    { key: 'cgst', title: 'CGST (₹)', width: 100, render: inv => <View style={styles.cellWrap}><Text style={styles.tableCell}>{formatMoneyAuto((inv.cgst || 0))}</Text></View> },
-    { key: 'sgst', title: 'SGST (₹)', width: 100, render: inv => <View style={styles.cellWrap}><Text style={styles.tableCell}>{formatMoneyAuto((inv.sgst || 0))}</Text></View> },
-    { key: 'igst', title: 'IGST (₹)', width: 100, render: inv => <View style={styles.cellWrap}><Text style={styles.tableCell}>{formatMoneyAuto((inv.igst || 0))}</Text></View> }
+    { key: 'taxable', title: 'Taxable (₹)', width: 120, render: inv => <View style={styles.cellWrap}><Money value={(inv.taxableValue || 0)} compact style={styles.tableCell} /></View> },
+    { key: 'cgst', title: 'CGST (₹)', width: 100, render: inv => <View style={styles.cellWrap}><Money value={(inv.cgst || 0)} compact style={styles.tableCell} /></View> },
+    { key: 'sgst', title: 'SGST (₹)', width: 100, render: inv => <View style={styles.cellWrap}><Money value={(inv.sgst || 0)} compact style={styles.tableCell} /></View> },
+    { key: 'igst', title: 'IGST (₹)', width: 100, render: inv => <View style={styles.cellWrap}><Money value={(inv.igst || 0)} compact style={styles.tableCell} /></View> }
   ];
 
   return (
@@ -406,11 +407,11 @@ function Gstr1View({ data, styles }: { data: any; styles: any }) {
         </View>
         <View style={[styles.statCard, styles.statCardInfo]}>
           <Text style={[styles.statLabel, styles.statLabelInfo]}>Net taxable value (after notes)</Text>
-          <Text style={styles.statValue}>{formatMoney(totalTaxable)}</Text>
+          <Money value={totalTaxable} style={styles.statValue} />
         </View>
         <View style={[styles.statCard, styles.statCardSuccess]}>
           <Text style={[styles.statLabel, styles.statLabelSuccess]}>Net outward GST</Text>
-          <Text style={[styles.statValue, styles.valueSuccess]}>{formatMoney(totalGst)}</Text>
+          <Money value={totalGst} style={[styles.statValue, styles.valueSuccess]} />
         </View>
       </View>
 
@@ -466,11 +467,11 @@ function Gstr1View({ data, styles }: { data: any; styles: any }) {
             </View>
             <View>
               <Text style={styles.label}>B2C Taxable Value</Text>
-              <Text style={styles.value}>{formatMoneyAuto((data.b2c.totalTaxableValue || 0))}</Text>
+              <Money value={(data.b2c.totalTaxableValue || 0)} compact style={styles.value} />
             </View>
             <View>
               <Text style={styles.label}>B2C Total GST</Text>
-              <Text style={[styles.value, styles.valueSuccess]}>{formatMoneyAuto((data.b2c.totalGST || 0))}</Text>
+              <Money value={(data.b2c.totalGST || 0)} compact style={[styles.value, styles.valueSuccess]} />
             </View>
           </View>
         </View>

@@ -1,5 +1,5 @@
 import { useToast } from '../../utils/ToastContext';
-import { formatDate, formatMoney, formatMoneyAuto } from '../../utils/format';
+import { formatDate, formatMoney } from '../../utils/format';
 import { TableSkeleton } from '../../components/TableSkeleton';
 import { StatusPill, EmptyState } from '../../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
@@ -22,6 +22,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { InlineAlert } from '../../components/InlineAlert'
 import { CreateCreditNoteModal } from '../../features/finance/creditNotes/CreateCreditNoteModal';
 import { escapePrintHtml, getSafePrintImageUrl, withPrintContentSecurityPolicy } from '../../utils/printHtmlSecurity';
+import { Money } from '../../components/Money';
 
 // ── Print CGST Rule 53 Compliant Credit / Debit Note ──────────────────────────
 const printCreditNote = (note: CreditNote, notify?: (message: string) => void) => {
@@ -320,11 +321,11 @@ export default function CreditNotesPage() {
         <View style={styles.summaryRow}>
           <View style={[styles.statCard, { backgroundColor: withAlpha(colors.success, 0.063), borderColor: withAlpha(colors.success, 0.188) }]}>
             <Text style={[styles.statLabel, { color: colors.success }]}>Loaded credit notes</Text>
-            <Text style={[styles.statValue, { color: colors.success }]}>{formatMoneyAuto(totalCreditAmt)}</Text>
+            <Money value={totalCreditAmt} compact style={[styles.statValue, { color: colors.success }]} />
           </View>
           <View style={[styles.statCard, { backgroundColor: withAlpha(colors.danger, 0.063), borderColor: withAlpha(colors.danger, 0.188) }]}>
             <Text style={[styles.statLabel, { color: colors.danger }]}>Loaded debit notes</Text>
-            <Text style={[styles.statValue, { color: colors.danger }]}>{formatMoneyAuto(totalDebitAmt)}</Text>
+            <Money value={totalDebitAmt} compact style={[styles.statValue, { color: colors.danger }]} />
           </View>
         </View>
 

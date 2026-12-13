@@ -12,6 +12,7 @@ import { useTheme, useStyles } from '../../../utils/themeContext';
 import { useToast } from '../../../utils/ToastContext';
 import { createStyles } from '../quotationStyles';
 import { DetailItem } from '../../../components/DetailItem';
+import { Money } from '../../../components/Money';
 
 export default function QuotationDetailModal({ invoice, visible, onClose, onDeleted, onEdit }: { invoice: Quotation | null; visible: boolean; onClose: () => void; onDeleted: () => void; onEdit: (invoice: Quotation) => void }) {
   const { colors } = useTheme();
@@ -79,7 +80,7 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
 
           <View style={styles.infoGrid}>
             <DetailItem icon="pricetag" tone="success" valueTone="success" label="Billing Mode">INVOICE</DetailItem>
-            <DetailItem icon="cash" tone="success" label="Total Amount">{formatMoneyAuto(invoice.amount)}</DetailItem>
+            <DetailItem icon="cash" tone="success" label="Total Amount"><Money value={invoice.amount} compact /></DetailItem>
 
             {invoice.mode === 'pakka' && (
               <>
@@ -124,7 +125,7 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
                     ) : null}
                   </View>
                   <View style={styles.fillEndCenter}>
-                    <Text style={styles.itemQtyText}>{formatMoney(sub)}</Text>
+                    <Money value={sub} style={styles.itemQtyText} />
                   </View>
                 </View>
               );

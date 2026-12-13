@@ -12,6 +12,7 @@ import { AppModal } from '../../../../components/AppModal';
 import { useRouter } from 'expo-router';
 import { createStyles } from '../customerStyles';
 import { withAlpha } from '../../../../constants/theme';
+import { Money } from '../../../../components/Money';
 
 const statusPillStyle = (tone: string) => ({ borderColor: tone, backgroundColor: withAlpha(tone, 0.082) });
 const statusTextStyle = (tone: string) => ({ color: tone });
@@ -319,7 +320,7 @@ export default function CustomerDetailModal({
               <Ionicons name="ribbon" size={16} color={colors.primary} style={styles.infoIcon} />
               <View>
                 <Text style={styles.infoLabel}>Sales Volume & Payment Terms</Text>
-                <Text style={styles.infoValue}>{formatMoneyAuto(customer.salesVolume)} | {customer.paymentTerms || 'Net 30'}</Text>
+                <Text style={styles.infoValue}><Money value={customer.salesVolume} compact style={styles.infoValue} /> | {customer.paymentTerms || 'Net 30'}</Text>
               </View>
             </View>
 
@@ -388,7 +389,7 @@ export default function CustomerDetailModal({
                         <Text style={styles.cdLedgerEntryTitle}>{entry.documentType} · {entry.documentNo || '—'}</Text>
                         <Text style={styles.cdLedgerEntryDate}>{entry.date ? formatDate(entry.date) : 'Date unavailable'}</Text>
                       </View>
-                      <Text style={styles.cdLedgerValuePlain}>{formatMoneyAuto(Number(entry.debit || entry.credit || 0))}</Text>
+                      <Money value={Number(entry.debit || entry.credit || 0)} compact style={styles.cdLedgerValuePlain} />
                     </View>
                   ))}
                 </View>

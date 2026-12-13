@@ -18,6 +18,7 @@ import { useConfirm } from '../../utils/ConfirmContext';
 import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
 import { useToast } from '../../utils/ToastContext';
 import { webFieldStyle } from '../../utils/webStyles';
+import { Money } from '../../components/Money';
 
 type Tab = 'dashboard' | 'orders' | 'challans' | 'schemes' | 'returns' | 'commissions';
 
@@ -329,7 +330,7 @@ export default function SalesWorkspace() {
             <Text style={styles.customerName}>{order.name || order.customerName || 'Customer'}</Text>
             <Text style={styles.rowSub}>{order.items?.length || 0} items • {order.sourcePersonName || order.mrName || order.sourceType || 'Direct'}</Text>
           </View>
-          <Text style={styles.orderAmount}>{formatMoneyAuto(order.totalAmount)}</Text>
+          <Money value={order.totalAmount} compact style={styles.orderAmount} />
         </View>
         <View style={styles.fulfillmentTrack}><View style={[styles.fulfillmentFill, { width: `${ordered ? Math.min(100, (fulfilled / ordered) * 100) : 0}%` }]} /></View>
         <View style={styles.orderFooter}>
@@ -534,7 +535,7 @@ export default function SalesWorkspace() {
                       <View style={styles.dot} />
                       <Text style={styles.rowMain}>{name}</Text>
                     </View>
-                    <Text style={styles.money}>{formatMoneyAuto(val)}</Text>
+                    <Money value={val} compact style={styles.money} />
                   </View>
                 )) : <EmptyState icon="git-branch-outline" title="No attribution data yet" message="Attributed sales will appear here as orders are created." />}
               </Panel>
@@ -572,7 +573,7 @@ export default function SalesWorkspace() {
                       <Text style={styles.customerName}>{ch.partyName || 'Internal transfer'}</Text>
                       <Text style={styles.rowSub}>{ch.items?.length || 0} items • {ch.warehouseName || 'Source warehouse'}{ch.destinationWarehouseName ? ` → ${ch.destinationWarehouseName}` : ''}</Text>
                     </View>
-                    <Text style={styles.orderAmount}>{formatMoneyAuto(ch.nettTotal || ch.amount)}</Text>
+                    <Money value={ch.nettTotal || ch.amount} compact style={styles.orderAmount} />
                   </View>
                   <View style={styles.orderFooter}>
                     <Text style={styles.fulfillmentText}>{ch.invoiceNo ? `Invoice ${ch.invoiceNo}` : posted && sale ? 'Ready for invoice' : posted ? 'Inventory posted' : 'No stock moved yet'}</Text>
@@ -634,7 +635,7 @@ export default function SalesWorkspace() {
                   <View style={styles.orderTitleRow}><Text style={styles.rowMain}>{r.returnNo}</Text><StatusPill label={r.status || 'draft'} status={r.status || 'draft'} /></View>
                   <Text style={styles.rowSub}>{r.customerName} • {r.resolution} • {r.items?.length || 0} items</Text>
                 </View>
-                <Text style={styles.money}>{formatMoneyAuto(r.totalAmount)}</Text>
+                <Money value={r.totalAmount} compact style={styles.money} />
               </View>
             ))}
             {loadingMore ? <WorkspaceLoading title="Loading more returns…" /> : null}
@@ -649,10 +650,10 @@ export default function SalesWorkspace() {
                   <Text style={styles.rowMain}>{row.personName || 'Unassigned'}</Text>
                   <Text style={styles.rowSub}>{row.orderNo} • {formatMoneyAuto(row.netSales)} × {row.rate}%</Text>
                 </View>
-                <Text style={styles.money}>{formatMoneyAuto(row.commission)}</Text>
+                <Money value={row.commission} compact style={styles.money} />
               </View>
             ))}
-            <View style={styles.totalRow}><Text style={styles.totalLabel}>Total commission</Text><Text style={styles.totalValue}>{formatMoneyAuto(commissions?.total)}</Text></View>
+            <View style={styles.totalRow}><Text style={styles.totalLabel}>Total commission</Text><Money value={commissions?.total} compact style={styles.totalValue} /></View>
           </Panel>
         ) : null}
       </WorkspaceTransition></ScrollView>

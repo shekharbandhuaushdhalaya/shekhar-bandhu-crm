@@ -11,6 +11,7 @@ import { api, Doctor, MrVisit } from '../../../utils/api';
 import { formatDate, formatMoneyAuto, formatTime } from '../../../utils/format';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography } from '../../../constants/theme';
+import { Money } from '../../../components/Money';
 
 // The rep reads this between calls, so the primary action stays thumb-sized.
 const TOUCH_TARGET = 56;
@@ -137,7 +138,7 @@ export default function MrDoctorDetail() {
               <Text style={styles.summaryLabel}>Orders</Text>
             </View>
             <View style={styles.summaryTile}>
-              <Text style={styles.summaryValue}>{formatMoneyAuto(summary.value)}</Text>
+              <Money value={summary.value} compact style={styles.summaryValue} />
               <Text style={styles.summaryLabel}>Order value</Text>
             </View>
           </View>

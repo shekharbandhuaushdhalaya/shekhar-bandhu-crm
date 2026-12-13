@@ -1,4 +1,4 @@
-import { formatMoneyCompact, formatMoneyAuto } from '../utils/format';
+import { formatMoneyCompact } from '../utils/format';
 import React from 'react';
 import { View, ScrollView, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -8,6 +8,7 @@ import { AppText as Text } from './AppText';
 import { Spacing, Radius, STAGES, Stage, getStageColors, Typography, LightColors, withAlpha } from '../constants/theme';
 import { Contact } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
+import { Money } from '../components/Money';
 
 interface LeadPipelineColumnProps {
   stage: Stage;
@@ -68,7 +69,7 @@ export function LeadPipelineColumn({
               </View>
               <View style={styles.dealRow}>
                 <Ionicons name="cash-outline" size={12} color={colors.success} />
-                <Text style={styles.dealValue}>{formatMoneyAuto(contact.dealValue)}</Text>
+                <Money value={contact.dealValue} compact style={styles.dealValue} />
               </View>
               <View style={styles.cardActions}>
                 {stageIdx > 0 ? (

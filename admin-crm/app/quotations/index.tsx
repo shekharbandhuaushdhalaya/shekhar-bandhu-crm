@@ -1,4 +1,4 @@
-import { formatDate, formatMoneyAuto } from '../../utils/format';
+import { formatDate } from '../../utils/format';
 import { StatusPill, EmptyState } from '../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
@@ -17,6 +17,7 @@ import { InlineAlert } from '../../components/InlineAlert'
 import { createStyles } from '../../features/quotations/quotationStyles';
 import QuotationDetailModal from '../../features/quotations/modals/QuotationDetailModal';
 import AddQuotationModal from '../../features/quotations/modals/AddQuotationModal';
+import { Money } from '../../components/Money';
 
 // ── End Print ──
 
@@ -177,7 +178,7 @@ export default function QuotationsScreen() {
       title: 'Amount',
       width: 120,
       render: (item) => (
-        <Text style={[styles.tableCell, { fontWeight: '600' }]}>{formatMoneyAuto(item.amount)}</Text>
+        <Money value={item.amount} compact style={[styles.tableCell, { fontWeight: '600' }]} />
       )
     },
     {

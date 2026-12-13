@@ -11,6 +11,7 @@ import { formatDate, formatMoneyAuto } from '../../utils/format';
 import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography } from '../../constants/theme';
+import { Money } from '../../components/Money';
 
 const TOUCH_TARGET = 48;
 
@@ -121,7 +122,7 @@ export default function AccountsHome() {
                 {Number(customer.b90_plus || 0) > 0 ? ` · ${formatMoneyAuto(Number(customer.b90_plus))} over 90` : ''}
               </Text>
             </View>
-            <Text style={styles.rowValue}>{formatMoneyAuto(Number(customer.totalOutstanding || 0))}</Text>
+            <Money value={Number(customer.totalOutstanding || 0)} compact style={styles.rowValue} />
           </TouchableOpacity>
         )) : (
           <EmptyState icon="checkmark-done-outline" title="Nothing overdue" message="Every customer balance is inside its credit window." />
@@ -144,7 +145,7 @@ export default function AccountsHome() {
               <Text style={styles.rowTitle} numberOfLines={1}>{receipt.partyName || 'Customer'}</Text>
               <Text style={styles.rowMeta}>{receipt.paymentMethod} · {formatDate(receipt.date)}</Text>
             </View>
-            <Text style={styles.rowValue}>{formatMoneyAuto(Number(receipt.amount || 0))}</Text>
+            <Money value={Number(receipt.amount || 0)} compact style={styles.rowValue} />
           </View>
         )) : (
           <EmptyState icon="cash-outline" title="No receipts recorded" message="Payments appear here as soon as they are recorded." />

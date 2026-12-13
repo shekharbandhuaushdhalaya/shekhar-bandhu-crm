@@ -13,6 +13,7 @@ import { AppModal } from '../../../../components/AppModal';
 import { useConfirm } from '../../../../utils/ConfirmContext';
 import { createStyles } from '../purchaseStyles';
 import { DetailItem } from '../../../../components/DetailItem';
+import { Money } from '../../../../components/Money';
 
 export default function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit, rawMaterials = [] }: { invoice: Invoice | null; visible: boolean; onClose: () => void; onDeleted: () => void; onEdit: (invoice: Invoice) => void; rawMaterials?: RawMaterial[] }) {
   const { colors } = useTheme();
@@ -146,7 +147,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
 
       <View style={styles.infoGrid}>
         <DetailItem icon="pricetag" tone="success" valueTone="success" label="Billing Mode">INVOICE</DetailItem>
-        <DetailItem icon="cash" tone="warning" label="Outstanding Balance">{formatMoney(invoice.amount)}</DetailItem>
+        <DetailItem icon="cash" tone="warning" label="Outstanding Balance"><Money value={invoice.amount} /></DetailItem>
 
         {((invoice.gstRate || 0) > 0 || invoice.mode === 'regular' || (invoice.mode as string) === 'pakka') && (
           <>
@@ -177,7 +178,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
         )}
 
         {(invoice.internalFreightExpense || 0) > 0 && (
-          <DetailItem icon="bus-outline" tone="warning" label="Internal Freight Expense (Paid by Us)">{formatMoney((invoice.internalFreightExpense || 0))}</DetailItem>
+          <DetailItem icon="bus-outline" tone="warning" label="Internal Freight Expense (Paid by Us)"><Money value={invoice.internalFreightExpense || 0} /></DetailItem>
         )}
 
         {(invoice.transport || invoice.vehicleNo || invoice.ewayBillNo) && (
@@ -233,9 +234,9 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
                     ) : null}
                   </View>
                   <Text style={[styles.detailTableCell, { flex: 1.2, textAlign: 'center' }]}>{qty} {unitDisplay}</Text>
-                  <Text style={[styles.detailTableCell, { flex: 1.0, textAlign: 'right' }]}>{formatMoney(rate)}</Text>
+                  <Money value={rate} style={[styles.detailTableCell, { flex: 1.0, textAlign: 'right' }]} />
                   <Text style={[styles.detailTableCell, { flex: 0.8, textAlign: 'center' }]}>{item.gstRate || 0}%</Text>
-                  <Text style={[styles.detailTableCell, { flex: 1.0, textAlign: 'right', fontWeight: '600' }]}>{formatMoney(itemTotal)}</Text>
+                  <Money value={itemTotal} style={[styles.detailTableCell, { flex: 1.0, textAlign: 'right', fontWeight: '600' }]} />
                 </View>
               );
             })}

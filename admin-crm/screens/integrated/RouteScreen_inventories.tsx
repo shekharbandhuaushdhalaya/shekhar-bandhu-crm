@@ -28,6 +28,7 @@ import WarehousesTab from '../../features/inventories/components/WarehousesTab';
 import LedgerTab from '../../features/inventories/components/LedgerTab';
 import InventoryModals from '../../features/inventories/components/InventoryModals';
 import { unwrapList } from '../../utils/api/core';
+import { Money } from '../../components/Money';
 
 // MAIN INVENTORIES SCREEN COMPONENT
 export default function InventoriesScreen() {
@@ -704,7 +705,7 @@ export default function InventoriesScreen() {
                     flex: 1.5,
                     align: 'right',
                     render: (item: any) => (
-                      <Text style={[styles.tableCell, { color: colors.success, fontWeight: '600' }]}>{formatMoneyAuto(item.stockValue)}</Text>
+                      <Money value={item.stockValue} compact style={[styles.tableCell, { color: colors.success, fontWeight: '600' }]} />
                     )
                   },
                   {

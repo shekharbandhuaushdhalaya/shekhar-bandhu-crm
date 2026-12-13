@@ -18,6 +18,7 @@ import { AppModal } from '../../components/AppModal';
 import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
 import { InlineAlert } from '../../components/InlineAlert';
 import CustomerLedgerModal from '../../features/parties/customers/modals/CustomerLedgerModal';
+import { Money } from '../../components/Money';
 
 const BUCKET_LABEL: Record<AgeingBucket, string> = {
   notDue: 'not due',
@@ -364,7 +365,7 @@ export default function AgeingScreen() {
             columns={[
               { key: 'invoiceNo', title: 'Invoice', flex: 2, render: (inv: any) => <View><Text style={styles.invoiceNo}>{inv.invoiceNo || 'Draft Invoice'}</Text><Text style={styles.mutedCaption}>Date: {formatDate(inv.date)}</Text></View> },
               { key: 'age', title: 'Age', flex: 1.5, render: (inv: any) => <StatusPill label={`${inv.daysOld} days old`} color={inv.bracket.includes('90+') ? colors.danger : inv.bracket.includes('61-90') ? colors.warning : colors.success} /> },
-              { key: 'outstanding', title: 'Outstanding', flex: 1.5, align: 'right', render: (inv: any) => <View><Text style={styles.invoiceOut}>{formatMoneyAuto(Math.round(inv.outstanding))}</Text><Text style={styles.mutedCaption}>of {formatMoneyAuto(Math.round(inv.amount))}</Text></View> }
+              { key: 'outstanding', title: 'Outstanding', flex: 1.5, align: 'right', render: (inv: any) => <View><Money value={Math.round(inv.outstanding)} compact style={styles.invoiceOut} /><Text style={styles.mutedCaption}>of {formatMoneyAuto(Math.round(inv.amount))}</Text></View> }
             ]} />
         </View>
       ))}
@@ -408,7 +409,7 @@ export default function AgeingScreen() {
                   >
                     <View style={styles.paymentRow}>
                       <Text style={styles.strongBodySm}>Receipt No: {p.referenceNo || p._id.slice(-6).toUpperCase()}</Text>
-                      <Text style={styles.successAmount}>{formatMoneyAuto(p.amount)}</Text>
+                      <Money value={p.amount} compact style={styles.successAmount} />
                     </View>
                     <Text style={styles.paymentMeta}>Received Date: {formatDate(p.date)}</Text>
                   </TouchableOpacity>
@@ -445,7 +446,7 @@ export default function AgeingScreen() {
                         </TouchableOpacity>
                       </View>
                       <View style={styles.flexOneHalfEnd}>
-                        <Text style={styles.allocatedAmount}>{formatMoney(allocatedVal)}</Text>
+                        <Money value={allocatedVal} style={styles.allocatedAmount} />
                       </View>
                     </View>
                   );

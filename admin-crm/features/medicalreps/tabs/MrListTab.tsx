@@ -13,8 +13,8 @@ import { ListToolbar } from '../../../components/ListToolbar';
 import { ResponsiveSelect } from '../../../components/ResponsiveSelect';
 import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
-import { formatMoneyAuto } from '../../../utils/format';
 import { MedicalRepresentative, Doctor } from '../../../utils/api';
+import { Money } from '../../../components/Money';
 interface Props {
 
   editMr: MedicalRepresentative | null;
@@ -151,7 +151,7 @@ editMr, handleDeleteMr, handleLoadMoreMrs, handleOpenNewMrModal, handleSaveMr, h
                 <View style={styles.directoryInfoRow}>
                   <Ionicons name="trophy-outline" size={14} color={colors.warning} />
                   <Text style={styles.directoryInfoText}>
-                    Target: <Text style={styles.fontWeight600ColorPrimary2}>{formatMoneyAuto((m.monthlyTarget || 0))}</Text>
+                    Target: <Money value={(m.monthlyTarget || 0)} compact style={styles.fontWeight600ColorPrimary2} />
                   </Text>
                 </View>
               </View>

@@ -132,6 +132,12 @@ const RULES = {
     message: 'Render money through <Money> or formatMoney; a literal ₹ before an interpolation re-implements the symbol and grouping.',
     count: t => (t.match(/₹(?=[{$])/g) || []).length,
   },
+  // Amounts printed as a JSX child are re-implementing the node: no tabular
+  // figures, no sign/tone handling, and they drift the moment the cell changes.
+  'hand-money-node': {
+    message: 'Render amounts through <Money value={...} /> instead of {formatMoney(...)} as a JSX child.',
+    count: t => (t.match(/>\{(?:formatMoney|formatMoneyAuto|formatMoneyCompact)\(/g) || []).length,
+  },
   'hard-coded-colour': {
     message: 'Use theme tokens from useTheme() instead of hard-coded colours (white/black text, print templates and third-party preview chrome are exempt).',
     count: t => t.split('\n').filter(l => !/<td|<tr|<div style=|font-family:|^\s*(\/\/|\*)|:\s*#[0-9A-Fa-f]{3,6}\s*;|\d+px\s+solid\s+#[0-9A-Fa-f]{3,6}/.test(l)) // CSS declarations end in ';' (print templates)

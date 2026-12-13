@@ -1,4 +1,4 @@
-import { formatDate, formatMoney } from '../../utils/format';
+import { formatDate } from '../../utils/format';
 import { StatusPill, EmptyState } from './../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../../components/PressableOpacity';
 import { AppText as Text } from './../../components/AppText';
@@ -20,6 +20,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { createStyles } from '../../features/invoices/purchase/purchaseStyles';
 import InvoiceDetailModal from '../../features/invoices/purchase/modals/InvoiceDetailModal';
 import AddInvoiceModal from '../../features/invoices/purchase/modals/AddInvoiceModal';
+import { Money } from '../../components/Money';
 
 const getOverdueText = (item: Invoice, vendors: Vendor[], colors: any) => {
   if (item.status === 'Cancelled') return { text: '-', color: colors.text.muted };
@@ -180,7 +181,7 @@ export default function PurchaseInvoicesScreen() {
       title: 'Amount',
       width: 120,
       render: (item) => (
-        <Text style={[styles.tableCell, { fontWeight: '600' }]}>{formatMoney(item.amount)}</Text>
+        <Money value={item.amount} style={[styles.tableCell, { fontWeight: '600' }]} />
       )
     },
     {

@@ -1,6 +1,5 @@
 import { useToast } from '../../utils/ToastContext';
 import { unwrapPage } from '../../utils/api/core';
-import { formatMoneyAuto } from '../../utils/format';
 import { DataTable } from '../../components/DataTable';
 import { StatusPill, EmptyState, WorkspaceError } from '../../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
@@ -20,6 +19,7 @@ import { useTheme, useStyles } from '../../utils/themeContext';
 import { ListToolbar } from '../../components/ListToolbar';
 import { AppModal } from '../../components/AppModal';
 import { InputShell } from '../../components/InputShell';
+import { Money } from '../../components/Money';
 
 export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { contact: Contact | null; visible: boolean; onClose: () => void; onDeleted: () => void }) {
   const { colors } = useTheme();
@@ -123,7 +123,7 @@ export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { c
             <DetailItem icon="location" tone="warning" label="City / Location">{currentContact.city || 'N/A'}</DetailItem>
             <DetailItem icon="cube" tone="purple" label="Product Interest">{(currentContact.productInterest && currentContact.productInterest.length > 0) ? currentContact.productInterest.join(', ') : 'N/A'}</DetailItem>
             <DetailItem icon="podium" tone="info" label="Estimated Volume">{currentContact.estimatedVolume || 'N/A'}</DetailItem>
-            <DetailItem icon="cash" tone="danger" label="Est. Deal Value">{formatMoneyAuto(currentContact.dealValue)}</DetailItem>
+            <DetailItem icon="cash" tone="danger" label="Est. Deal Value"><Money value={currentContact.dealValue} compact /></DetailItem>
             <DetailItem icon="megaphone" tone="neutral" label="Lead Source">{currentContact.leadSource}</DetailItem>
           </View>
 
@@ -458,7 +458,7 @@ export default function ContactsScreen() {
                 title: 'Deal Value',
                 flex: 1,
                 render: (item: any) => (
-                  <Text style={[styles.tableCell, { fontWeight: '600' }]}>{formatMoneyAuto(item.dealValue)}</Text>
+                  <Money value={item.dealValue} compact style={[styles.tableCell, { fontWeight: '600' }]} />
                 )
               },
               {

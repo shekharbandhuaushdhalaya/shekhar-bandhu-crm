@@ -13,6 +13,7 @@ import { useToast } from '../../../../utils/ToastContext';
 import { AppModal } from '../../../../components/AppModal';
 import { useRouter } from 'expo-router';
 import { createStyles } from '../vendorStyles';
+import { Money } from '../../../../components/Money';
 
 export default function VendorDetailModal({ vendor, visible, onClose, onDeleted, onEdit }: { vendor: Vendor | null; visible: boolean; onClose: () => void; onDeleted: () => void; onEdit: () => void }) {
   const { colors } = useTheme();
@@ -339,7 +340,7 @@ export default function VendorDetailModal({ vendor, visible, onClose, onDeleted,
                         {event.sourceRoute ? <Text style={styles.captionColorPrimaryMarginTop3}>Open source GRN →</Text> : null}
                       </View>
                       {event.amount != null ? (
-                        <Text style={[styles.infoValue, { textAlign: 'right' }]}>{formatMoney(Number(event.amount), { minDecimals: 0, maxDecimals: 2 })}</Text>
+                        <Money value={Number(event.amount)} decimals={{ min: 0, max: 2 }} style={[styles.infoValue, { textAlign: 'right' }]} />
                       ) : null}
                     </TouchableOpacity>
                   ))}

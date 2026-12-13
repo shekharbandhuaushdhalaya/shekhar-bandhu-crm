@@ -9,6 +9,7 @@ import { View, ScrollView, StyleSheet, RefreshControl, Pressable, Platform } fro
 import { formatDate, formatMoneyAuto, formatMoney } from '../../utils/format';
 import UnauthorizedScreen from '../../components/UnauthorizedScreen';
 import { useReportsWorkspace } from '../../features/reports/useReportsWorkspace';
+import { Money } from '../../components/Money';
 
 export default function ReportsScreen() {
   const {
@@ -215,11 +216,11 @@ export default function ReportsScreen() {
                     </View>
                     <View style={styles.previewCell}>
                       <Text style={styles.previewCellLabel}>Total Value</Text>
-                      <Text style={[styles.previewCellValue, { color: colors.text.primary }]}>{formatMoneyAuto(total)}</Text>
+                      <Money value={total} compact style={[styles.previewCellValue, { color: colors.text.primary }]} />
                     </View>
                     <View style={styles.previewCell}>
                       <Text style={styles.previewCellLabel}>GST in Period</Text>
-                      <Text style={[styles.previewCellValue, { color: colors.warning }]}>{formatMoneyAuto(totalTax)}</Text>
+                      <Money value={totalTax} compact style={[styles.previewCellValue, { color: colors.warning }]} />
                     </View>
                     <View style={styles.previewCell}>
                       <Text style={styles.previewCellLabel}>Report Period</Text>
@@ -253,12 +254,12 @@ export default function ReportsScreen() {
               <View style={[styles.gstGrid, { flexDirection: isDesktop ? 'row' : 'column' }]}>
                 <View style={[styles.gstGridItem, isDesktop && { borderRightWidth: 1, borderRightColor: colors.border }]}>
                   <Text style={styles.gstLabel}>GST Collected (Outward)</Text>
-                  <Text style={[styles.gstValue, { color: colors.primary }]}>{formatMoneyAuto(gstCollected)}</Text>
+                  <Money value={gstCollected} compact style={[styles.gstValue, { color: colors.primary }]} />
                   <Text style={styles.gstSubtext}>From sale invoices (CGST + SGST / IGST)</Text>
                 </View>
                 <View style={[styles.gstGridItem, isDesktop && { borderRightWidth: 1, borderRightColor: colors.border }]}>
                   <Text style={styles.gstLabel}>GST Paid / ITC (Inward)</Text>
-                  <Text style={[styles.gstValue, { color: colors.success }]}>{formatMoneyAuto(gstPaid)}</Text>
+                  <Money value={gstPaid} compact style={[styles.gstValue, { color: colors.success }]} />
                   <Text style={styles.gstSubtext}>From purchase invoices / input credit</Text>
                 </View>
                 <View style={styles.gstGridItem}>
@@ -267,7 +268,7 @@ export default function ReportsScreen() {
                       <Ionicons name="checkmark-circle" size={22} color={colors.success} />
                       <View>
                         <Text style={[styles.itcBannerTitle, { color: colors.success }]}>Accumulated ITC</Text>
-                        <Text style={styles.itcBannerValue}>{formatMoneyAuto(Math.abs(netPayable))}</Text>
+                        <Money value={Math.abs(netPayable)} compact style={styles.itcBannerValue} />
                         <Text style={styles.itcBannerDesc}>Excess credits to offset liability.</Text>
                       </View>
                     </View>
@@ -276,7 +277,7 @@ export default function ReportsScreen() {
                       <Ionicons name="alert-circle" size={22} color={colors.warning} />
                       <View>
                         <Text style={[styles.itcBannerTitle, { color: colors.warning }]}>Net GST Payable</Text>
-                        <Text style={styles.itcBannerValue}>{formatMoneyAuto(netPayable)}</Text>
+                        <Money value={netPayable} compact style={styles.itcBannerValue} />
                         <Text style={styles.itcBannerDesc}>Tax exceeds inward credits.</Text>
                       </View>
                     </View>
@@ -342,7 +343,7 @@ export default function ReportsScreen() {
                 <Ionicons name="alert-circle" size={20} color={colors.danger} />
                 <View style={styles.flexFill}>
                   <Text style={[styles.overdueAlertTitle, { color: colors.danger }]}>Total Overdue Receivables</Text>
-                  <Text style={[styles.overdueAlertValue, { color: colors.danger }]}>{formatMoneyAuto(agingData.totalOverdue)}</Text>
+                  <Money value={agingData.totalOverdue} compact style={[styles.overdueAlertValue, { color: colors.danger }]} />
                   <Text style={styles.overdueAlertDesc}>Total outstanding cash flow tied up in overdue invoices.</Text>
                 </View>
               </View>

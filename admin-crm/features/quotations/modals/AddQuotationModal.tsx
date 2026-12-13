@@ -15,6 +15,7 @@ import { useToast } from '../../../utils/ToastContext';
 import { createStyles } from '../quotationStyles';
 import { unwrapList } from '../../../utils/api/core';
 import { InputShell } from '../../../components/InputShell';
+import { Money } from '../../../components/Money';
 
 interface ExtendedQuotationItem extends QuotationItem {
   maxQty?: number;
@@ -713,40 +714,40 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
             <View style={[styles.grandTotalContainer, { flexDirection: 'column', alignItems: 'stretch', gap: Spacing.sm }]}>
               <View style={styles.previewRow}>
                 <Text style={styles.previewLabel}>Total Base Value:</Text>
-                <Text style={styles.previewValue}>{formatMoney(totalBase)}</Text>
+                <Money value={totalBase} style={styles.previewValue} />
               </View>
               {freightVal > 0 && (
                 <View style={styles.previewRow}>
                   <Text style={styles.previewLabel}>Freight Added:</Text>
-                  <Text style={styles.previewValue}>{formatMoney(freightVal)}</Text>
+                  <Money value={freightVal} style={styles.previewValue} />
                 </View>
               )}
               {isIntraState ? (
                 <>
                   <View style={styles.summaryRow}>
                     <Text style={[styles.grandTotalLabel, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]}>CGST:</Text>
-                    <Text style={[styles.grandTotalValue, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]}>{formatMoney(cgst)}</Text>
+                    <Money value={cgst} style={[styles.grandTotalValue, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]} />
                   </View>
                   <View style={styles.summaryRow}>
                     <Text style={[styles.grandTotalLabel, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]}>SGST:</Text>
-                    <Text style={[styles.grandTotalValue, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]}>{formatMoney(sgst)}</Text>
+                    <Money value={sgst} style={[styles.grandTotalValue, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]} />
                   </View>
                 </>
               ) : (
                 <View style={styles.summaryRow}>
                   <Text style={[styles.grandTotalLabel, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]}>IGST:</Text>
-                  <Text style={[styles.grandTotalValue, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]}>{formatMoney(igst)}</Text>
+                  <Money value={igst} style={[styles.grandTotalValue, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]} />
                 </View>
               )}
               <View style={styles.summaryTotalRow}>
                 <Text style={styles.grandTotalLabel}>Nett Total:</Text>
-                <Text style={styles.grandTotalValue}>{formatMoney(nettTotal)}</Text>
+                <Money value={nettTotal} style={styles.grandTotalValue} />
               </View>
             </View>
           ) : (
             <View style={styles.grandTotalContainer}>
               <Text style={styles.grandTotalLabel}>Grand Total:</Text>
-              <Text style={styles.grandTotalValue}>{formatMoney(totalBase)}</Text>
+              <Money value={totalBase} style={styles.grandTotalValue} />
             </View>
           )}
     </AppModal>

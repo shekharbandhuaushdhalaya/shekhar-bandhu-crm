@@ -22,6 +22,7 @@ import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { FormField } from '../../components/FormField';
 import { InlineAlert } from '../../components/InlineAlert'
 import { webFieldStyle } from '../../utils/webStyles';
+import { Money } from '../../components/Money';
 
 export default function OrdersScreen() {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -269,7 +270,7 @@ export default function OrdersScreen() {
       width: 120,
       render: (o) => (
         <View style={styles.cellCenterTight}>
-          <Text style={[styles.primaryText, { color: colors.success, fontWeight: '600' }]}>{formatMoneyAuto((o.totalAmount || 0))}</Text>
+          <Money value={(o.totalAmount || 0)} compact style={[styles.primaryText, { color: colors.success, fontWeight: '600' }]} />
         </View>
       )
     },
@@ -469,7 +470,7 @@ export default function OrdersScreen() {
                 ))}
                 <View style={styles.totalRow}>
                   <Text style={styles.totalLabel}>Total Payment Amount:</Text>
-                  <Text style={styles.totalValue}>{formatMoneyAuto((selectedOrder.totalAmount || 0))}</Text>
+                  <Money value={(selectedOrder.totalAmount || 0)} compact style={styles.totalValue} />
                 </View>
               </View>
 

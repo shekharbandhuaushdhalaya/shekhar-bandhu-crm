@@ -1,4 +1,4 @@
-import { formatDate, formatNumber, formatMoneyAuto } from '../../../utils/format';
+import { formatDate, formatNumber } from '../../../utils/format';
 import { AppModal } from './../../../components/AppModal';
 import { WorkspaceLoading, StatusPill, WorkspaceTabs } from './../../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../../../components/PressableOpacity';
@@ -14,6 +14,7 @@ import type {
 } from '../../../utils/api';
 import { TraceTable, TraceColumn, useTraceCellStyles } from '../TraceTable';
 import { createStockTraceStyles } from './stockTraceStyles';
+import { Money } from '../../../components/Money';
 
 interface Props {
   visible: boolean;
@@ -330,7 +331,7 @@ export default function StockTraceModal({
                       />
                     );
                   default:
-                    return <Text style={[cell.caption, cell.emphasis, cell.right]}>{formatMoneyAuto(row.amount)}</Text>;
+                    return <Money value={row.amount} compact style={[cell.caption, cell.emphasis, cell.right]} />;
                 }
               }}
             />

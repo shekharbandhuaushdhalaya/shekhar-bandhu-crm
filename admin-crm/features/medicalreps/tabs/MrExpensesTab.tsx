@@ -10,7 +10,8 @@ import { createStyles } from '../medicalRepStyles';
 import { AppModal } from '../../../components/AppModal';
 import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from '../../../components/WorkspacePrimitives';
 import { AppTextInput as TextInput } from '../../../components/AppTextInput';
-import { formatDate, formatMoneyAuto } from '../../../utils/format';
+import { formatDate } from '../../../utils/format';
+import { Money } from '../../../components/Money';
 
 interface Props {
   activityErrors: Partial<Record<'portfolio' | 'attendance' | 'visits' | 'expenses' | 'dashboard' | 'hierarchy', string>>;
@@ -79,15 +80,15 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
               <View style={styles.rowGapSnugMarginBottomCompact}>
                 <View style={[styles.kpiCard, { flex: 1, padding: Spacing.md, backgroundColor: colors.bg.card }]}>
                   <Text style={styles.kpiLabel}>Total claimed</Text>
-                  <Text style={[styles.kpiValue, { ...Typography.h3, color: colors.primary }]}>{formatMoneyAuto(total)}</Text>
+                  <Money value={total} compact style={[styles.kpiValue, { ...Typography.h3, color: colors.primary }]} />
                 </View>
                 <View style={[styles.kpiCard, { flex: 1, padding: Spacing.md, backgroundColor: colors.bg.card }]}>
                   <Text style={styles.kpiLabel}>Approved</Text>
-                  <Text style={[styles.kpiValue, { ...Typography.h3, color: colors.success }]}>{formatMoneyAuto(approved)}</Text>
+                  <Money value={approved} compact style={[styles.kpiValue, { ...Typography.h3, color: colors.success }]} />
                 </View>
                 <View style={[styles.kpiCard, { flex: 1, padding: Spacing.md, backgroundColor: colors.bg.card }]}>
                   <Text style={styles.kpiLabel}>Pending approval</Text>
-                  <Text style={[styles.kpiValue, { ...Typography.h3, color: colors.warning }]}>{formatMoneyAuto(pending)}</Text>
+                  <Money value={pending} compact style={[styles.kpiValue, { ...Typography.h3, color: colors.warning }]} />
                 </View>
               </View>
             );
@@ -128,7 +129,7 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
                     <View style={styles.flexFill3}>
                       <View style={styles.rowCenterBetween2}>
                         <Text style={styles.bodyFontWeight600ColorPrimaryTextTransformCapitalize}>{e.category} Claim</Text>
-                        <Text style={styles.h3FontWeight600ColorPrimary}>{formatMoneyAuto(e.amount)}</Text>
+                        <Money value={e.amount} compact style={styles.h3FontWeight600ColorPrimary} />
                       </View>
                       {mrName ? (
                         <Text style={styles.captionColorPrimaryMarginTopXxs}>

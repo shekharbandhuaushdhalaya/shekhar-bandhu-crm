@@ -120,12 +120,11 @@ and the repository scaffolding.
 - [x] **Default dark mode to the OS scheme.** `useColorScheme` is never called.
   *Change:* read the OS scheme on first run, keep the manual override persisted.
 
-- [ ] **One money component.** *(partial: `components/Money.tsx` exists, ninety renderers
-  now call `formatMoney`, and the 166 literal `₹` that remain are baselined per file in the
-  `hard-coded-currency` rule so the count only falls. The 302 alpha suffixes are done:
-  every one calls `withAlpha()` and an `alpha-concat` rule holds the count at zero.)*
-  *Change:* move the remaining renderers onto `<Money>`; codemod the alpha
-  concatenations onto `withAlpha()`; add an `alpha-concat` rule.
+- [x] **One money component.** 88 JSX children render `<Money value={...} />`; every
+  amount cell, total, KPI and detail value now carries tabular figures, so digit columns
+  line up. The remaining `formatMoney*` calls are strings, prop values, accessibility
+  labels and print builders, where a component cannot go. The `hand-money-node` rule
+  fails any new `{formatMoney(...)}` written as a JSX child.
 
 - [x] **Enforce the bundle budget.** `performance-budget.json` has `enforceInCi: false`
   and a `null` total-export budget.
@@ -266,8 +265,8 @@ tests) = 309 suites / 1625 tests, which is what the full local run reports.
 - Spacing uses the eight-step 4-point scale (4, 8, 12, 16, 24, 32, 48, 64) and no literal
   outside it; `off-scale-spacing` is 0.
 - Colour with transparency goes through `withAlpha()`; `alpha-concat` is 0.
-- Money goes through `formatMoney`/`formatMoneyAuto`; the 166 literal `₹` that remain are
-  baselined per file under `hard-coded-currency` and can only fall.
+- Amounts render through `<Money>` (tabular figures, tone, decimals); `hand-money-node`
+  and `hard-coded-currency` are both 0.
 - Config fails fast in production; refresh tokens rotate atomically; helmet, CORS,
   compression, request-id, 2 MB body cap and 120 s request timeout are wired; graceful
   shutdown on SIGTERM; readiness probe checks the DB; nightly encrypted, verified,

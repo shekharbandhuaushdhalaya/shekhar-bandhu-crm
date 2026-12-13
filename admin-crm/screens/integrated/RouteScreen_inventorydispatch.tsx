@@ -1,4 +1,4 @@
-import { formatDate, formatMoneyAuto } from '../../utils/format';
+import { formatDate } from '../../utils/format';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
@@ -22,6 +22,7 @@ import type { DashboardDateRange } from '../../utils/dashboardDateRanges';
 import { FormField } from '../../components/FormField';
 import { useLocalSearchParams } from 'expo-router';
 import { webFieldStyle } from '../../utils/webStyles';
+import { Money } from '../../components/Money';
 
 export default function InventoryDispatchScreen() {
   const { colors } = useTheme();
@@ -364,7 +365,7 @@ export default function InventoryDispatchScreen() {
                       {disp.trackingId ? <Text style={styles.detailsItem}>Tracking ID: <Text style={styles.detailValue}>{disp.trackingId}</Text></Text> : null}
                       <Text style={styles.detailsItem}>Boxes: <Text style={styles.detailValue}>{disp.totalBoxes}</Text></Text>
                       {disp.totalWeight ? <Text style={styles.detailsItem}>Weight: <Text style={styles.detailValue}>{disp.totalWeight}</Text></Text> : null}
-                      {disp.freightCharge ? <Text style={styles.detailsItem}>Freight Charge: <Text style={styles.detailAmount}>{formatMoneyAuto(disp.freightCharge)}</Text></Text> : null}
+                      {disp.freightCharge ? <Text style={styles.detailsItem}>Freight Charge: <Money value={disp.freightCharge} compact style={styles.detailAmount} /></Text> : null}
                     </View>
 
                     {disp.notes ? <Text style={[styles.metaText, { marginTop: Spacing.sm, fontStyle: 'italic' }]}>Note: {disp.notes}</Text> : null}

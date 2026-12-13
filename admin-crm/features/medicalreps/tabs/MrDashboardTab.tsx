@@ -8,6 +8,7 @@ import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../medicalRepStyles';
 import { MrDashboardSummary } from '../../../utils/api';
 import { withAlpha } from '../../../constants/theme';
+import { Money } from '../../../components/Money';
 interface Props {
   activityErrors: Partial<Record<'portfolio' | 'attendance' | 'visits' | 'expenses' | 'dashboard' | 'hierarchy', string>>;
   dashboard: MrDashboardSummary | null;
@@ -86,7 +87,7 @@ activityErrors, dashboard, dateRange, loadDashboard, onRefresh, refreshing, setD
             </View>
             <View>
               <Text style={styles.kpiLabel}>Net invoiced sales</Text>
-              <Text style={[styles.kpiValue, { color: colors.warning }]}>{formatMoneyAuto((totals.orderValue || 0))}</Text>
+              <Money value={(totals.orderValue || 0)} compact style={[styles.kpiValue, { color: colors.warning }]} />
             </View>
           </View>
 
@@ -96,7 +97,7 @@ activityErrors, dashboard, dateRange, loadDashboard, onRefresh, refreshing, setD
             </View>
             <View>
               <Text style={styles.kpiLabel}>Approved expenses</Text>
-              <Text style={[styles.kpiValue, { color: colors.danger }]}>{formatMoneyAuto((totals.expenses || 0))}</Text>
+              <Money value={(totals.expenses || 0)} compact style={[styles.kpiValue, { color: colors.danger }]} />
             </View>
           </View>
 
@@ -163,11 +164,11 @@ activityErrors, dashboard, dateRange, loadDashboard, onRefresh, refreshing, setD
                       <Text style={styles.statGridLabel}>Orders</Text>
                     </View>
                     <View style={styles.statGridCell}>
-                      <Text style={[styles.statGridValue, { color: colors.success }]}>{formatMoneyAuto((m.orderValue || 0))}</Text>
+                      <Money value={(m.orderValue || 0)} compact style={[styles.statGridValue, { color: colors.success }]} />
                       <Text style={styles.statGridLabel}>Net invoiced sales</Text>
                     </View>
                     <View style={styles.statGridCell}>
-                      <Text style={[styles.statGridValue, { color: colors.danger }]}>{formatMoneyAuto((m.expenses || 0))}</Text>
+                      <Money value={(m.expenses || 0)} compact style={[styles.statGridValue, { color: colors.danger }]} />
                       <Text style={styles.statGridLabel}>Expenses</Text>
                     </View>
                     <View style={styles.statGridCell}>

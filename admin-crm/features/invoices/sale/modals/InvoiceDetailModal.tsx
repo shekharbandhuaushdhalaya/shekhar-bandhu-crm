@@ -16,6 +16,7 @@ import { useToast } from '../../../../utils/ToastContext';
 import { useConfirm } from '../../../../utils/ConfirmContext';
 import { createStyles } from '../saleStyles';
 import { DetailItem } from '../../../../components/DetailItem';
+import { Money } from '../../../../components/Money';
 
 export default function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit }: { invoice: Invoice | null; visible: boolean; onClose: () => void; onDeleted: () => void; onEdit: (invoice: Invoice) => void }) {
   const { colors } = useTheme();
@@ -149,7 +150,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
 
       <View style={styles.infoGrid}>
         <DetailItem icon="pricetag" tone="success" valueTone="success" label="Billing Mode">INVOICE</DetailItem>
-        <DetailItem icon="cash" tone="success" label="Total Amount">{formatMoney(invoice.amount)}</DetailItem>
+        <DetailItem icon="cash" tone="success" label="Total Amount"><Money value={invoice.amount} /></DetailItem>
 
         {invoice.mode === 'regular' && (
           <>
@@ -169,7 +170,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
         <DetailItem icon="calendar" tone="primary" label="Invoice Date">{formatDate(invoice.date)} {formatDate(invoice.date, 'time')}</DetailItem>
         <DetailItem icon="shield-checkmark" tone={isOutstanding ? 'warning' : 'success'} valueTone={isOutstanding ? 'warning' : 'success'} label="Payment Status">{invoice.status.toUpperCase()}</DetailItem>
         {invoice.internalFreightExpense && invoice.internalFreightExpense > 0 ? (
-          <DetailItem icon="cube-outline" tone="warning" label="Internal Freight Exp.">{formatMoney(invoice.internalFreightExpense)}</DetailItem>
+          <DetailItem icon="cube-outline" tone="warning" label="Internal Freight Exp."><Money value={invoice.internalFreightExpense} /></DetailItem>
         ) : null}
         <DetailItem icon={invoice.isFinalized ? "lock-closed" : "document-text"} tone={invoice.isFinalized ? 'success' : 'warning'} valueTone={invoice.isFinalized ? 'success' : 'warning'} label="Document Status">{invoice.isFinalized ? 'FINALIZED' : 'DRAFT'}</DetailItem>
 
@@ -256,7 +257,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
                 </View>
               </View>
               <View style={styles.itemAmountColumn}>
-                <Text style={styles.itemQtyText}>{formatMoney(sub)}</Text>
+                <Money value={sub} style={styles.itemQtyText} />
               </View>
             </View>
           );

@@ -1,4 +1,4 @@
-import { formatDate, formatMoney, formatMoneyAuto } from '../../utils/format';
+import { formatDate, formatMoneyAuto } from '../../utils/format';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { AppModal } from '../../components/AppModal';
@@ -17,6 +17,7 @@ import { FormField } from '../../components/FormField';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { useToast } from '../../utils/ToastContext';
 import { useLocalSearchParams } from 'expo-router';
+import { Money } from '../../components/Money';
 
 type ReturnCondition = 'saleable' | 'damaged' | 'expired' | 'other';
 type ModalMode = 'create' | 'qc' | 'reverse' | null;
@@ -221,7 +222,7 @@ export default function SalesReturnsPage() {
               </View>
               <Text style={[styles.status, row.status === 'posted' ? styles.statusPosted : null]}>{String(row.status || '').toUpperCase()}</Text>
             </View>
-            <Text style={styles.amount}>{formatMoney(Number(row.totalAmount || 0), { minDecimals: 0, maxDecimals: 2 })}</Text>
+            <Money value={Number(row.totalAmount || 0)} decimals={{ min: 0, max: 2 }} style={styles.amount} />
             {(row.items || []).map((item: any, index: number) => (
               <View key={index} style={styles.itemRow}>
                 <View style={styles.flexFill}>

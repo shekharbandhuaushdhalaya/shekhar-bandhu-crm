@@ -8,7 +8,7 @@ import { StatusPill, EmptyState } from '../../components/WorkspacePrimitives';
 import { View, ScrollView, DeviceEventEmitter } from 'react-native';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { api, Payment } from '../../utils/api';
-import { formatDate, formatMoneyAuto, formatMoney } from '../../utils/format';
+import { formatDate, formatMoney } from '../../utils/format';
 import { useAuth } from '../../utils/auth';
 import { useConfirm } from '../../utils/ConfirmContext';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
@@ -21,6 +21,7 @@ import { useToast } from '../../utils/ToastContext';
 import { createStyles } from '../../features/payments/paymentStyles';
 import { InlineAlert } from '../../components/InlineAlert';
 import { AddPaymentModal, PaymentDetailModal, SettleGatewayModal } from '../../features/payments/PaymentModals';
+import { Money } from '../../components/Money';
 
 export default function PaymentsScreen() {
   const { user } = useAuth();
@@ -426,15 +427,15 @@ export default function PaymentsScreen() {
             <View style={styles.statsRow}>
               <View style={[styles.statCard, { backgroundColor: withAlpha(colors.success, 0.063), borderColor: withAlpha(colors.success, 0.188) }]}>
                 <Text style={[styles.statLabel, { color: colors.success }]}>Total received</Text>
-                <Text style={[styles.statValue, { color: colors.success }]}>{formatMoneyAuto(totalReceived)}</Text>
+                <Money value={totalReceived} compact style={[styles.statValue, { color: colors.success }]} />
               </View>
               <View style={[styles.statCard, { backgroundColor: withAlpha(colors.danger, 0.063), borderColor: withAlpha(colors.danger, 0.188) }]}>
                 <Text style={[styles.statLabel, { color: colors.danger }]}>Total paid out</Text>
-                <Text style={[styles.statValue, { color: colors.danger }]}>{formatMoneyAuto(totalPaid)}</Text>
+                <Money value={totalPaid} compact style={[styles.statValue, { color: colors.danger }]} />
               </View>
               <View style={[styles.statCard, { backgroundColor: withAlpha(colors.primary, 0.063), borderColor: withAlpha(colors.primary, 0.188) }]}>
                 <Text style={[styles.statLabel, { color: colors.primary }]}>Net inflow</Text>
-                <Text style={[styles.statValue, { color: colors.primary }]}>{formatMoneyAuto(netFlow)}</Text>
+                <Money value={netFlow} compact style={[styles.statValue, { color: colors.primary }]} />
               </View>
             </View>
           );

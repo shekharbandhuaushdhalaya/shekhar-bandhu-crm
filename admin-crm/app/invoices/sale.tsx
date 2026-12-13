@@ -22,6 +22,7 @@ import AddInvoiceModal from '../../features/invoices/sale/modals/AddInvoiceModal
 
 import { useListState } from '../../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
+import { Money } from '../../components/Money';
 
 let invoicePrintModule: Promise<typeof import('../../utils/printInvoiceTemplate')> | null = null;
 
@@ -258,7 +259,7 @@ export default function SaleInvoicesScreen() {
       title: 'Amount',
       width: 120,
       render: (item) => (
-        <Text style={[styles.tableCell, { fontWeight: '600' }]}>{formatMoney(item.amount)}</Text>
+        <Money value={item.amount} style={[styles.tableCell, { fontWeight: '600' }]} />
       )
     },
     {

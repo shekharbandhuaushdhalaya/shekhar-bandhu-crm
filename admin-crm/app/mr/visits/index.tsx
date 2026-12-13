@@ -9,11 +9,12 @@ import { EmptyState, StatusPill, WorkspaceError, WorkspaceLoading } from '../../
 import { useAuth } from '../../../utils/auth';
 import { usePermission } from '../../../utils/permissions';
 import { api, MrVisit } from '../../../utils/api';
-import { formatDate, formatMoneyAuto, formatTime } from '../../../utils/format';
+import { formatDate, formatTime } from '../../../utils/format';
 import { useToast } from '../../../utils/ToastContext';
 import { useOfflineWrites } from '../../../utils/useOfflineWrites';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography } from '../../../constants/theme';
+import { Money } from '../../../components/Money';
 
 // Field users tap these while walking; 56px keeps the target thumb-sized.
 const TOUCH_TARGET = 56;
@@ -169,7 +170,7 @@ export default function MrVisits() {
               <Text style={styles.summaryLabel}>Orders</Text>
             </View>
             <View style={styles.summaryTile}>
-              <Text style={styles.summaryValue}>{formatMoneyAuto(totals.amount)}</Text>
+              <Money value={totals.amount} compact style={styles.summaryValue} />
               <Text style={styles.summaryLabel}>Order value</Text>
             </View>
           </View>
@@ -207,7 +208,7 @@ export default function MrVisits() {
                     {formatDate(visit.date)} · {formatTime(visit.date)}
                   </Text>
                   {visit.orderTaken ? (
-                    <Text style={styles.orderTag}>{formatMoneyAuto(Number(visit.orderAmount || 0))}</Text>
+                    <Money value={Number(visit.orderAmount || 0)} compact style={styles.orderTag} />
                   ) : null}
                 </View>
               </TouchableOpacity>
