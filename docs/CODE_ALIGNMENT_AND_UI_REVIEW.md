@@ -564,6 +564,70 @@ What to delete rather than restyle: the second table implementation, the
 per-dialog footers, the hand-built labels, and the 301 generated style key
 names. Each is a place where two screens can disagree.
 
+## 2026-12-10 (after the dialog-inset and typing pass) — re-measured
+
+Measured at `bb5be3f0`. Two findings from the previous ranking were wrong in the
+same way the dead-key count was wrong: the measurement described a symptom and
+missed the cause. `bodyStyle` was not 24 dialogs padding themselves — it was a
+shell with no inset at all, which every dialog then guessed. And screen-level
+`any` was not unratcheted; the ratchet existed and simply did not cover
+`components/`, where an `any` is inherited by every caller.
+
+### Gates, measured
+
+| Gate | Result |
+|---|---|
+| `npx tsc --noEmit` (client) | clean |
+| `npm test` (client) | 305 pass, 0 fail |
+| `npm run lint` (client) | 0 errors, 75 warnings (ceiling 80) |
+| `node scripts/ui-conformance.cjs` | 31 rules, all at zero except `screen-too-long` 14 in 14 files, on its baseline |
+| `npx expo export --platform web` | succeeds |
+
+### Closed since the previous section
+
+| Was | Now |
+|---|---|
+| `AppModal` had no body inset, so 26 dialogs each wrote their own: 32 all round, 24/16/24, 16 all round, `padding: 0` four times, and four bespoke style keys. Two dialogs opened from the same list sat at different paddings | `bodyPadding="normal \| compact \| tight \| none"`. `normal` is 32, which matches the footer's horizontal padding, so a field and the button under it share a left edge — the thing the 26 local copies were each approximating. The four zeroes were no-ops on a body that never had padding and are gone; `bodyStyle` keeps only what is not an inset (`flex: 1`, `gap`) |
+| 24 `*Modal*.tsx` set `bodyStyle` padding | 0 do. Six set `bodyStyle` for layout only, and 17 `bodyStyle=` remain repo-wide across the 54 files that render `AppModal` |
+| `hand-modal-body-padding` did not exist, so the fifth rhythm was one review comment away | Rule added; a new `bodyStyle={{ padding: … }}` fails the gate |
+| The `any` ratchet covered `app/`, `features/` and `screens/` — not `components/`, the layer whose props every caller inherits | `components/` added, baselined at 45. `GlobalSearchModal` 19 → 0 and `DataTable` 5 → 0 in the same pass, so it is already 21 |
+| `GlobalSearchModal` tagged thirteen sources with `.map((x: any) => ({ ...x, _type: 'customer' }))` and read the label off whichever field happened to exist | `SearchItem` declares the fields the list reads; `searchTarget` takes it instead of `any`; the `Ionicons` name and `router.push` casts use the library types |
+| `DataTable` cast to `any` to reach a cloned row's style and a column value | `StyleProp<ViewStyle>` and `Record<string, unknown>` |
+
+### Missing or misaligned code — ranked by cost of leaving it
+
+| # | Finding | Evidence | Fix |
+|---|---|---|---|
+| 1 | 14 files over the 600-line ceiling, and the top four are hooks, not screens: `useMrWorkspace` 923, `useProfileWorkspace` 876, `RouteScreen_salescrm` 840, `RouteScreen_inventories` 717. Each holds request, state and rendering in one closure, which is why every sweep has to be re-applied to the same files | `screen-too-long` = 14 | Split by concern as RBAC and `useProductForm` were: the `use*Form`/`use*Workspace` keeps validation and payload, the modal or card keeps fields |
+| 2 | 231 style keys are still machine-generated concatenations (`cardTopRightRowGapSm`), and 105 names are declared in three or more modules as variants of one idea (`content`, `card`, `input`, `sectionTitle`) | script over `key: { … }` lines in the 20 `*Styles.ts` modules | Rename to intent as each file is opened; a `variant` prop on the shared component where the difference is a radius or margin |
+| 3 | 1,146 `any` across 134 files. `components/` is now ratcheted at 21 and falling; the concentration is manufacturing and inventory modals carrying untyped payloads into rendering | `tests/screenAnyBaseline.json` sums to 1,146 | Type one file per pass. The ratchet fails if a file grows *and* if an entry is stale, so a typed file must be re-baselined in the same commit |
+| 4 | 10 of 28 `*Modal*.tsx` render `ModalFormDialog`; the rest hand-place fields, so the per-field error strip and the labelled-group rhythm are still local decisions | `grep -rl ModalFormDialog` = 10 | One dialog per pass; each move deletes a label key and a row shim |
+| 5 | Server: 196 awaited `Model.find(` calls carry no `limit()` (134 do) | `grep -rn "find(" routes` | Pay down per route as it is touched |
+| 6 | 605 route registrations against 547 `authorize(` calls; the gap is unattributed | `grep -rho "authorize(" routes` = 547 | Attribute every registration without a scope, then add one or record why it is public |
+
+### UI: modern and minimal — the remaining moves, in order
+
+The substitution layer is finished and now gated: one action button, one surface
+vocabulary, one dialog shell, one body inset, one weight source, one table
+chrome, one money node, one filter panel. What remains is structural, and the
+three passes here show the method: find the block that already has a name, give
+it that name, re-baseline, let `tsc` arbitrate.
+
+1. **Split the four large hooks (#1).** This is the lever behind every other
+   row: the same files keep needing the same sweeps because they never shrink.
+2. **Finish the form dialogs (#4).** Mechanical, one per pass, and each one
+   removes a hand-placed label and a row shim.
+3. **Give `card` and `emptyText` a variant prop (#2).** 105 duplicated names
+   become about six components with three variants each.
+4. **Type one `any` file per pass (#3).** `components/` is now inside the
+   ratchet, so the shared layer cannot regress while the screens are paid down.
+5. **Retire the concatenated names (#2).** 231 keys; rename as each file is
+   opened.
+
+What to delete rather than restyle: the per-dialog bodies, the local
+`card`/`emptyText` variants, the generated style key names, and the second table
+implementation. Each is a place where two screens can disagree.
+
 ## 2026-12-10 (after the dead-key and shell pass) — re-measured
 
 Measured at `fde92c72`. Two things that had been open for a long time closed in
