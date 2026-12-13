@@ -5,10 +5,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
   innerContainer: { flex: 1, width: '100%', maxWidth: Layout.contentMaxWidth, alignSelf: 'center' },
   
-  topHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.xxl, paddingTop: Spacing.lg },
-  topHeaderTitle: { ...Typography.h1, fontWeight: '600', color: colors.text.primary },
-  headerBtnPrimary: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.primary, borderRadius: Radius.md, paddingHorizontal: Spacing.lg, height: 40, gap: Spacing.sm, borderWidth: 1, borderColor: colors.primary },
-  headerBtnText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
 
   sectionNavigation: { backgroundColor: colors.bg.card, borderBottomWidth: 1, borderBottomColor: colors.border, paddingHorizontal: Spacing.lg, minHeight: 46 },
   summaryBar: { flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', backgroundColor: colors.bg.card, marginHorizontal: Spacing.xxl, marginTop: Spacing.lg, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, paddingVertical: Spacing.md, paddingHorizontal: Spacing.lg },
@@ -28,10 +24,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   filterDropdownItemText: { ...Typography.bodySm, color: colors.text.primary },
 
   // Control sub bar & vendor filter
-  controlSubBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginHorizontal: Spacing.xxl, marginBottom: Spacing.lg, gap: Spacing.md, zIndex: 1050 },
   vendorDropdownPanel: { position: 'absolute', top: 52, right: 180, backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, width: 250, zIndex: 9999, ...Shadows.floating },
-
-  table: { width: '100%', backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, marginVertical: Spacing.lg, overflow: 'hidden', flex: 1 },
   tableHeaderRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary, alignItems: 'center' },
   tableHeaderCell: { ...Typography.caption, color: colors.text.muted },
   tableHeaderCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: Spacing.md, paddingVertical: Spacing.md, justifyContent: 'center' },
@@ -40,7 +33,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   tableCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: Spacing.md, paddingVertical: Spacing.md, justifyContent: 'center' },
   primaryText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   emptyText: { ...Typography.bodySm, color: colors.text.muted, textAlign: 'center', marginTop: Spacing.md },
-  emptyTableContainer: { padding: Spacing.xxxl, alignItems: 'center', justifyContent: 'center', width: '100%' },
 
   warehouseBadge: { paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border },
   warehouseBadgeText: { ...Typography.caption, color: colors.text.secondary, fontWeight: '600' },
@@ -49,7 +41,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   actionBtnSecondaryText: { ...Typography.bodySm, color: colors.primary, fontWeight: '600' },
 
   // Grouped and Expandable sub-rows
-  expandableGroupContainer: { borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.card },
   expandedBreakdownArea: { backgroundColor: colors.bg.secondary, paddingVertical: Spacing.xs },
   expandedBreakdownRow: { flexDirection: 'row', paddingVertical: Spacing.md, paddingHorizontal: Spacing.lg, alignItems: 'center' },
   breakdownVendorText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
@@ -63,8 +54,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   formRow: { flexDirection: 'row' },
   groupLabel: { ...Typography.caption, color: colors.text.secondary, marginBottom: Spacing.xs },
   errorText: { ...Typography.bodySm, color: colors.danger, fontWeight: '600', marginBottom: Spacing.md, backgroundColor: withAlpha(colors.danger, 0.063), padding: Spacing.sm, borderRadius: Radius.sm },
-
-  dialogSave: { paddingHorizontal: Spacing.xl, paddingVertical: Spacing.sm, borderRadius: Radius.sm, backgroundColor: colors.primary, justifyContent: 'center', alignItems: 'center' },
 
   // Custom Selector Dropdowns inside Modals
   customSelectTrigger: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md, height: 42 },
@@ -87,20 +76,12 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   ledgerBodyRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: Spacing.md, paddingHorizontal: Spacing.md, alignItems: 'center' },
   ledgerCell: { ...Typography.bodySm, color: colors.text.primary, paddingRight: Spacing.sm },
   
-  typeBadge: { paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.xs, alignSelf: 'flex-start' },
   typeBadgeText: { ...Typography.eyebrow },
   
   ledgerRefText: { ...Typography.caption, color: colors.text.secondary },
   ledgerNoteText: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 1 },
 
   // Transfers Layout Overrides
-  col10: { flex: 1 },
-  col12: { flex: 1.2 },
-  col15: { flex: 1.5 },
-  col18: { flex: 1.8 },
-  col20: { flex: 2 },
-  colNoBorder: { borderRightWidth: 0 },
-  statusBadgeContainer: { paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.xs, alignSelf: 'flex-start' },
   actionsCell: { flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap', alignItems: 'center' },
   btnSmall: { paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.xs },
   btnCenter: { padding: Spacing.md, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center', marginVertical: Spacing.lg, alignSelf: 'center', width: 200, flexDirection: 'row', gap: Spacing.sm },
@@ -164,7 +145,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   filterRow: { flexDirection: 'row', gap: Spacing.md, flexWrap: 'wrap', alignItems: 'center' },
   chipGroup: { flexDirection: 'row', gap: Spacing.sm },
   dropdownAnchor: { position: 'relative' },
-  dropdownScrim: { zIndex: 900 },
   flexSpacer: { flex: 1 },
   tabActionBtn: { alignSelf: 'center', marginVertical: Spacing.lg, marginTop: 0, width: 200 },
   hintText: { ...Typography.bodySm, color: colors.text.muted },

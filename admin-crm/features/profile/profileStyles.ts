@@ -16,9 +16,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   formContainer: {
     gap: Spacing.xxl,
   },
-  sidebarContainer: {
-    gap: Spacing.xxl,
-  },
   card: {
     backgroundColor: colors.bg.card,
     borderRadius: Radius.lg,
@@ -122,12 +119,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     marginTop: Spacing.sm,
   },
   btnText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
-  switchRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: Spacing.md,
-  },
   toggleBtn: {
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.sm,
@@ -135,10 +126,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: colors.border,
     borderWidth: 1,
     borderColor: colors.border,
-  },
-  overviewAvatarContainer: {
-    alignItems: 'center',
-    paddingVertical: Spacing.md,
   },
   avatar: {
     width: 80,
@@ -151,8 +138,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     marginBottom: Spacing.lg,
   },
   avatarText: { ...Typography.display, fontWeight: '600' },
-  overviewName: { ...Typography.h2, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.xs },
-  overviewEmail: { ...Typography.bodySm, color: colors.text.secondary, marginBottom: Spacing.md },
   badge: {
     borderWidth: 1,
     borderRadius: Radius.sm,
@@ -165,13 +150,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: colors.border,
     marginVertical: Spacing.lg,
   },
-  permissionRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: Spacing.sm,
-  },
-  permissionText: { ...Typography.bodySm, color: colors.text.secondary },
   metaRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',

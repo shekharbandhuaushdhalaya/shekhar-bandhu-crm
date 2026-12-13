@@ -6,18 +6,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     flex: 1,
     backgroundColor: colors.bg.primary,
   },
-  headerBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: Spacing.xxl,
-    paddingVertical: Spacing.sm,
-    backgroundColor: colors.bg.secondary,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  screenTitle: { ...Typography.h2, fontWeight: '600', color: colors.text.primary },
-  screenSubtitle: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.xs },
   primaryBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -82,7 +70,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     padding: Spacing.xxxl,
   },
   emptyTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginTop: Spacing.md },
-  emptySub: { ...Typography.bodySm, color: colors.text.muted, textAlign: 'center', marginTop: Spacing.xs, maxWidth: 320 },
   gridContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -113,11 +100,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   avatarText: { ...Typography.h3, fontWeight: '600', color: colors.primary },
   doctorName: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
-  catBadge: {
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: 1,
-    borderRadius: Radius.xs,
-  },
   catBadgeText: { ...Typography.eyebrow },
   specText: { ...Typography.caption, color: colors.text.muted, marginTop: 1 },
   iconBtn: {
@@ -140,15 +122,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     gap: Spacing.sm,
   },
   detailText: { ...Typography.bodySm, color: colors.text.secondary },
-  loadMoreBtn: {
-    paddingVertical: Spacing.md,
-    alignItems: 'center',
-    backgroundColor: colors.bg.secondary,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    marginTop: Spacing.lg,
-  },
   loadMoreText: { ...Typography.bodySm, fontWeight: '600', color: colors.primary },
   sectionCard: {
     backgroundColor: 'transparent',

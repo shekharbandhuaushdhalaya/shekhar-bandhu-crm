@@ -13,12 +13,9 @@ export const createStyles = (colors: typeof LightColors) =>
     statValue: { ...Typography.h1, fontWeight: '600' },
     statLabel: { ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600', marginTop: Spacing.xs },
     searchRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, padding: Spacing.xxl, paddingBottom: 0 },
-    searchInputWrap: { flex: 1, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md, height: 40 },
     searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.bodySm, flex: 1, color: colors.text.primary, marginLeft: Spacing.sm },
-    filterGroup: { flexDirection: 'row', gap: Spacing.xs },
     filterChip: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
     filterChipText: { ...Typography.eyebrow, color: colors.text.secondary, textTransform: 'capitalize' },
-    addBtn: { width: 40, height: 40, borderRadius: Radius.xl, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
     scrollContent: { padding: Spacing.lg, gap: Spacing.md },
     card: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.lg, position: 'relative' },
     cardTop: { marginBottom: Spacing.sm },
@@ -42,8 +39,6 @@ export const createStyles = (colors: typeof LightColors) =>
     rowOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(255,255,255,0.6)', justifyContent: 'center', alignItems: 'center', borderRadius: Radius.lg },
     emptyContainer: { alignItems: 'center', justifyContent: 'center', paddingVertical: Spacing.huge, gap: Spacing.md },
     emptyText: { ...Typography.body, color: colors.text.muted, fontWeight: '600' },
-    emptyBtn: { backgroundColor: colors.primary, paddingHorizontal: Spacing.xl, paddingVertical: Spacing.md, borderRadius: Radius.md },
-    emptyBtnText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
 
     // Modal
     modalForm: { padding: Spacing.xxl },
@@ -118,7 +113,6 @@ export const createStyles = (colors: typeof LightColors) =>
     // Google Ad mock styles
     googleMockCard: { backgroundColor: PLATFORM_PREVIEW.google.surface, borderRadius: Radius.sm, borderWidth: 1, borderColor: PLATFORM_PREVIEW.google.border, padding: Spacing.lg, width: '100%', gap: Spacing.sm },
     googleMockHeader: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-    googleAdBadge: { backgroundColor: PLATFORM_PREVIEW.google.chip, borderWidth: 1, borderColor: PLATFORM_PREVIEW.google.border, borderRadius: Radius.xs, paddingHorizontal: Spacing.xs, paddingVertical: 1 },
     googleAdBadgeText: { ...Typography.eyebrow, color: PLATFORM_PREVIEW.google.text },
     googleMockUrl: { ...Typography.caption, color: PLATFORM_PREVIEW.google.text, flex: 1 },
     googleMockTitle: { ...Typography.h3, color: PLATFORM_PREVIEW.google.link, fontWeight: '500' },

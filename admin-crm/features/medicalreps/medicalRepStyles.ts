@@ -5,34 +5,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
 
   // Top Control Bar
-  topControlBar: {
-    paddingHorizontal: Spacing.xxl,
-    marginTop: Spacing.sm,
-    marginBottom: Spacing.xs,
-  },
-  topBarContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: Spacing.md,
-    minHeight: 42,
-  },
-  subNavTab: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm,
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.sm,
-    borderRadius: Radius.sm,
-    backgroundColor: 'transparent',
-  },
-  subNavTabActive: {
-    backgroundColor: colors.primaryLight,
-  },
-  subNavTabText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
-  subNavTabTextActive: {
-    color: colors.primary,
-  },
   primaryCtaBtn: {
     height: 34,
     paddingHorizontal: Spacing.lg,
@@ -42,7 +14,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.sm,
   },
-  primaryCtaBtnText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
 
   mainScreenContainer: {
     flex: 1,
@@ -52,16 +23,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     paddingHorizontal: Spacing.xxl,
     paddingTop: Spacing.sm,
     paddingBottom: Spacing.xxl,
-  },
-
-  rosterToolbar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: Spacing.lg,
-    paddingVertical: Spacing.md,
-    marginBottom: Spacing.xs,
-    flexWrap: 'wrap',
   },
   pageSectionTitle: { ...Typography.h2, fontWeight: '600', color: colors.text.primary },
   pageSectionSubtitle: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.xs },
@@ -97,35 +58,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     marginBottom: Spacing.lg,
   },
   selectorLabel: { ...Typography.eyebrow, color: colors.text.muted, marginBottom: Spacing.sm },
-  mrSelectorChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm,
-    backgroundColor: colors.bg.secondary,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: Radius.md,
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.sm,
-  },
-  mrSelectorChipActive: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
-  },
-  mrSelectorAvatar: {
-    width: 26,
-    height: 26,
-    borderRadius: Radius.lg,
-    backgroundColor: withAlpha(colors.primary, 0.125),
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  mrSelectorAvatarText: { ...Typography.bodySm, fontWeight: '600', color: colors.primary },
-  mrSelectorChipText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
-  mrSelectorChipTextActive: {
-    color: colors.onPrimary,
-  },
-  mrSelectorChipSub: { ...Typography.eyebrow, color: colors.text.muted },
 
   // Hero Filter Bar & Segmented Control
   heroFilterBar: {
@@ -219,11 +151,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   avatarLargeText: { ...Typography.h2, fontWeight: '600' },
   mrNameText: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
   mrSubText: { ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.xs },
-  roiBadge: {
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: Spacing.xs,
-    borderRadius: Radius.md,
-  },
   roiBadgeText: { ...Typography.eyebrow },
   progressBarTrack: {
     height: 6,
@@ -330,15 +257,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   timeBoxLabel: { ...Typography.eyebrow, color: colors.text.muted },
   timeBoxValue: { ...Typography.body, fontWeight: '600', color: colors.text.primary, marginTop: Spacing.xs },
   timeBoxSub: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xs },
-  distanceFooter: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm,
-    marginTop: Spacing.md,
-    paddingTop: Spacing.sm,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-  },
 
   // Visits
   visitCard: {
@@ -426,30 +344,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
 
   // Empty Containers
-  emptyCardContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.bg.card,
-    borderRadius: Radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: Spacing.xxl,
-    gap: Spacing.sm,
-  },
-  emptyCardTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
-  emptyCardSubtitle: { ...Typography.bodySm, color: colors.text.muted, textAlign: 'center' },
-  emptyInlineCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm,
-    padding: Spacing.md,
-    backgroundColor: colors.bg.card,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    marginBottom: Spacing.lg,
-  },
-  emptyInlineText: { ...Typography.bodySm, color: colors.text.muted },
   formField: {
     marginBottom: Spacing.md,
   },

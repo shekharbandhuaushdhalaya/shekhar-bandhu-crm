@@ -6,9 +6,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   innerContainer: { flex: 1, width: '100%' },
   searchBar: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, marginHorizontal: Spacing.xxl, marginTop: Spacing.lg, marginBottom: Spacing.xs, paddingHorizontal: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, gap: Spacing.md, minHeight: 46 },
   searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.bodySm, flex: 1, minHeight: 44, color: colors.text.primary },
-  addBtn: { width: 44, height: 44, borderRadius: Radius.sm, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
-
-  table: { flex: 1, width: '100%', minWidth: 950, backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, marginVertical: Spacing.lg, overflow: 'hidden' },
   tableHeaderRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
   tableHeaderCell: { ...Typography.caption, color: colors.text.muted },
   tableHeaderCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: Spacing.md, paddingVertical: Spacing.md, justifyContent: 'center' },
@@ -17,9 +14,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   tableCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: Spacing.md, paddingVertical: Spacing.md, justifyContent: 'center' },
   primaryText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   secondaryText: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 1 },
-  outstandingText: { ...Typography.bodySm, fontWeight: '600' },
   actionIconButton: { width: 44, height: 44, borderRadius: Radius.xl, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
-  emptyTableContainer: { padding: Spacing.xxxl, alignItems: 'center', justifyContent: 'center' },
   emptyText: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.sm },
 
   statusBadge: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, borderRadius: Radius.md, borderWidth: 1, alignSelf: 'flex-start' },
@@ -38,23 +33,15 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   statusSelector: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, marginTop: Spacing.sm },
   statusBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
   statusBtnText: { ...Typography.caption, color: colors.text.secondary },
-
-  modeBadge: { paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm, borderWidth: 1, alignSelf: 'flex-start' },
-  modeText: { ...Typography.eyebrow },
   modeSelector: { flexDirection: 'row', gap: Spacing.md, marginTop: 0, marginBottom: 0 },
   modeBtn: { flex: 1, minHeight: 44, justifyContent: 'center', alignItems: 'center', borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
   modeBtnText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
-
-  filterTabContainer: { flexDirection: 'row', paddingHorizontal: Spacing.xxl, paddingBottom: Spacing.lg, gap: Spacing.sm },
-  filterTab: { flex: 1, minHeight: 44, justifyContent: 'center', paddingVertical: Spacing.sm, alignItems: 'center', borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
-  filterTabText: { ...Typography.bodySm, fontWeight: '500' },
 
   gstCalculationPreview: { marginTop: Spacing.lg, padding: Spacing.lg, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.secondary },
   previewTitle: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.sm },
   previewRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: Spacing.xs },
   previewLabel: { ...Typography.bodySm, color: colors.text.secondary },
   previewValue: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
-  previewDivider: { height: 1, backgroundColor: colors.border, marginVertical: Spacing.sm },
 
   // Dropdown search panel selector additions
   customSearchSelectContainer: { position: 'relative', width: '100%' },
@@ -64,14 +51,10 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   customSelectItemSubtext: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xs },
 
   // New Tabular Items & Detail table styles
-  addItemBtnText: { ...Typography.bodySm, color: colors.primary, fontWeight: '600' },
   
   tableHeader: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: Spacing.sm, paddingHorizontal: Spacing.xs, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, marginBottom: Spacing.sm },
-  tableHeaderLabel: { ...Typography.caption, color: colors.text.muted },
   tableRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.sm, borderBottomWidth: 1, borderBottomColor: withAlpha(colors.border, 0.314), paddingHorizontal: Spacing.xs },
   tableInput: { ...Typography.bodySm, minHeight: 44, backgroundColor: colors.bg.card, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.sm, color: colors.text.primary },
-  tableInputLocked: { height: 36, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, justifyContent: 'center' },
-  tableInputLockedText: { ...Typography.bodySm, color: colors.text.muted, fontWeight: '600' },
   tableInputBtn: { minHeight: 44, backgroundColor: colors.bg.card, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, justifyContent: 'center' },
   tableInputBtnText: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
   tableRowSubtotal: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },

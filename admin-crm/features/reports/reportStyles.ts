@@ -6,52 +6,8 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     flex: 1,
     backgroundColor: colors.bg.primary,
   },
-  pageHeader: {
-    paddingHorizontal: Spacing.xxl,
-    paddingVertical: Spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-    backgroundColor: colors.bg.secondary,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  pageTitle: { ...Typography.h2, fontWeight: '600', color: colors.text.primary },
-  pageSubtitle: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.xs, fontWeight: '500' },
 
   // Tab bar
-  tabBarScroll: {
-    backgroundColor: colors.bg.secondary,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-    flexGrow: 0,
-  },
-  tabBarContent: {
-    paddingHorizontal: Spacing.xxl,
-    paddingVertical: Spacing.md,
-    gap: Spacing.sm,
-    flexDirection: 'row',
-  },
-  tabPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm,
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.sm,
-    borderRadius: Radius.xl,
-    backgroundColor: colors.bg.primary,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  tabPillActive: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
-  },
-  tabPillText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
-  tabPillTextActive: {
-    color: colors.onPrimary,
-    fontWeight: '600',
-  },
 
   // Content
   content: {
@@ -180,28 +136,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   itcBannerTitle: { ...Typography.bodySm, fontWeight: '600' },
   itcBannerValue: { ...Typography.h1, fontWeight: '600', color: colors.text.primary, marginVertical: Spacing.xs },
   itcBannerDesc: { ...Typography.caption, color: colors.text.secondary },
-  gstMonthRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: Spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  gstMonthLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, width: 60 },
-  gstMonthValues: {
-    flexDirection: 'row',
-    flex: 1,
-    justifyContent: 'flex-end',
-    gap: Spacing.sm,
-    flexWrap: 'wrap',
-  },
-  gstMonthChip: {
-    alignItems: 'flex-end',
-    minWidth: 80,
-  },
-  gstMonthChipLabel: { ...Typography.eyebrow },
-  gstMonthChipValue: { ...Typography.bodySm, fontWeight: '600', marginTop: Spacing.xs },
 
   // Aging
   agingGrid: {
@@ -268,12 +202,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   mfgValLabel: { ...Typography.caption, color: colors.text.muted },
   mfgValValue: { ...Typography.h1, fontWeight: '600' },
   mfgValSub: { ...Typography.caption, color: colors.text.secondary },
-  efficiencyBadge: {
-    paddingHorizontal: Spacing.md,
-    paddingVertical: 5,
-    borderRadius: Radius.xl,
-    borderWidth: 1,
-  },
   timelineRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -370,11 +298,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   rmMaterialName: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
   rmSkuLabel: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xs },
   rmTd: { ...Typography.bodySm, color: colors.text.secondary },
-  batchPill: {
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: Spacing.xs,
-    borderRadius: Radius.sm,
-  },
   flexFill: { flex: 1 },
   dataErrorBox: { padding: Spacing.md, borderRadius: Radius.sm, backgroundColor: withAlpha(colors.danger, 0.071), marginBottom: Spacing.md },
   dangerText: { color: colors.danger },
