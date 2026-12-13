@@ -139,6 +139,25 @@ export const Typography = {
   eyebrow: { fontFamily: 'Inter_600', fontSize: 11, lineHeight: 15, fontWeight: '600', letterSpacing: 0.1 },
 } satisfies Record<string, TextStyle>;
 
+// The only place a weight may be written. Style sheets spread one of these
+// instead of repeating the literal, so a role change reaches every surface.
+export const FontWeights = {
+  regular: '400',
+  medium: '500',
+  semibold: '600',
+  bold: '700',
+  heavy: '800',
+} as const;
+
+type FontWeightStyle = { fontWeight: TextStyle['fontWeight'] };
+
+export const Regular: FontWeightStyle = { fontWeight: FontWeights.regular };
+export const Medium: FontWeightStyle = { fontWeight: FontWeights.medium };
+export const Semibold: FontWeightStyle = { fontWeight: FontWeights.semibold };
+/** Display only — `heavy-weight` holds 700+ to the titles that declare it. */
+export const Bold: FontWeightStyle = { fontWeight: FontWeights.bold };
+export const Heavy: FontWeightStyle = { fontWeight: FontWeights.heavy };
+
 // Money and counts must align digit-to-digit in every table and KPI.
 export const NumericText = { fontVariant: ['tabular-nums'] } as TextStyle;
 

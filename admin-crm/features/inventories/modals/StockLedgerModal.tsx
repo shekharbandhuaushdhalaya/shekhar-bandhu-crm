@@ -7,7 +7,7 @@ import { AppText as Text } from '../../../components/AppText';
 import React, { useEffect, useState, useCallback } from 'react';
 import { View, ScrollView, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Typography, withAlpha } from '../../../constants/theme';
+import { Typography, withAlpha, Semibold } from '../../../constants/theme';
 import { useToast } from '../../../utils/ToastContext';
 import { api, StockLedger } from '../../../utils/api';
 import { useTheme, useStyles } from '../../../utils/themeContext';
@@ -156,10 +156,10 @@ export default function StockLedgerModal({ visible, productInfo, warehouseId, on
                     <Text style={[styles.ledgerCell, { width: 90, textAlign: 'center', color: colors.text.secondary }]}>
                       {log.packing || 0} Pcs
                     </Text>
-                    <Text style={[styles.ledgerCell, { width: 100, textAlign: 'right', fontWeight: '600', color: log.type === 'IN' ? colors.success : log.type === 'OUT' ? colors.danger : colors.text.primary }]}>
+                    <Text style={[styles.ledgerCell, { width: 100, textAlign: 'right', ...Semibold, color: log.type === 'IN' ? colors.success : log.type === 'OUT' ? colors.danger : colors.text.primary }]}>
                       {formatStock(log.qtyBoxes, log.packing || 1, true, true)}
                     </Text>
-                    <Text style={[styles.ledgerCell, { width: 100, textAlign: 'right', fontWeight: '600' }]}>
+                    <Text style={[styles.ledgerCell, { width: 100, textAlign: 'right', ...Semibold }]}>
                       {formatStock(log.balanceBoxes, log.packing || 1, false, true)}
                     </Text>
                     <View style={[styles.ledgerCell, { flex: 2.5 }]}>

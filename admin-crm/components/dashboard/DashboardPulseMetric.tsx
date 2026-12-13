@@ -1,7 +1,7 @@
 import { PressableOpacity as TouchableOpacity } from '../PressableOpacity';
 import { AppText as Text } from '../AppText';
 import { View, StyleSheet } from 'react-native';
-import { Radius, Typography, Spacing, LightColors } from '../../constants/theme';
+import { Radius, Typography, Spacing, LightColors, Semibold } from '../../constants/theme';
 import { useStyles } from '../../utils/themeContext';
 
 export default function DashboardPulseMetric({ value, label, onPress, accessibilityLabel, helper }: { value: string; label: string; onPress?: () => void; accessibilityLabel: string; helper?: string }) {
@@ -33,7 +33,7 @@ export default function DashboardPulseMetric({ value, label, onPress, accessibil
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  value: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
+  value: { ...Typography.h3, ...Semibold, color: colors.text.primary },
   label: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xs },
   helper: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
 });

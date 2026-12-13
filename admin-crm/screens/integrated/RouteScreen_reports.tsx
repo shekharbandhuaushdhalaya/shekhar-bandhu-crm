@@ -4,7 +4,7 @@ import { AppText as Text } from '../../components/AppText';
 import { EmptyState, StatusPill } from '../../components/WorkspacePrimitives';
 import { Ionicons } from '@expo/vector-icons';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
-import { Spacing, Typography, withAlpha } from '../../constants/theme';
+import { Spacing, Typography, withAlpha, Semibold } from '../../constants/theme';
 import { View, ScrollView, StyleSheet, RefreshControl, Pressable, Platform } from 'react-native';
 import { formatDate, formatMoneyAuto, formatMoney } from '../../utils/format';
 import UnauthorizedScreen from '../../components/UnauthorizedScreen';
@@ -129,7 +129,7 @@ export default function ReportsScreen() {
                             style={[styles.dropdownItem, reportType === type && styles.dropdownItemActive]}
                             onPress={() => { setReportType(type as 'sale' | 'purchase'); setShowReportTypeDropdown(false); }}
                           >
-                            <Text style={[styles.dropdownItemText, reportType === type && { fontWeight: '600', color: colors.primary }]}>
+                            <Text style={[styles.dropdownItemText, reportType === type && { ...Semibold, color: colors.primary }]}>
                               {type === 'sale' ? 'Sale Report' : 'Purchase Report'}
                             </Text>
                           </TouchableOpacity>
@@ -156,7 +156,7 @@ export default function ReportsScreen() {
                               style={[styles.dropdownItem, reportMonth === idx && styles.dropdownItemActive]}
                               onPress={() => { setReportMonth(idx); setShowMonthDropdown(false); }}
                             >
-                              <Text style={[styles.dropdownItemText, reportMonth === idx && { fontWeight: '600', color: colors.primary }]}>{m}</Text>
+                              <Text style={[styles.dropdownItemText, reportMonth === idx && { ...Semibold, color: colors.primary }]}>{m}</Text>
                             </TouchableOpacity>
                           ))}
                         </ScrollView>
@@ -182,7 +182,7 @@ export default function ReportsScreen() {
                               style={[styles.dropdownItem, reportYear === y && styles.dropdownItemActive]}
                               onPress={() => { setReportYear(y); setShowYearDropdown(false); }}
                             >
-                              <Text style={[styles.dropdownItemText, reportYear === y && { fontWeight: '600', color: colors.primary }]}>{y}</Text>
+                              <Text style={[styles.dropdownItemText, reportYear === y && { ...Semibold, color: colors.primary }]}>{y}</Text>
                             </TouchableOpacity>
                           ))}
                         </ScrollView>
@@ -478,7 +478,7 @@ export default function ReportsScreen() {
                               Yielded {item.actualYieldQty} / {item.plannedQty} planned units
                             </Text>
                           </View>
-                          <StatusPill  label={<>{item.efficiency}%</>} textStyle={{ ...Typography.bodySm, fontWeight: '600', color: barColor }} />
+                          <StatusPill  label={<>{item.efficiency}%</>} textStyle={{ ...Typography.bodySm, ...Semibold, color: barColor }} />
                         </View>
                         <View style={styles.progressTrack}>
                           <View style={[styles.barFill, { width: `${Math.min(100, item.efficiency)}%`, backgroundColor: barColor }]} />

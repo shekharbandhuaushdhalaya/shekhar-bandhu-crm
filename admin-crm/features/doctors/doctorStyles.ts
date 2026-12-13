@@ -1,4 +1,4 @@
-import { LightColors, Spacing, Radius, Typography, withAlpha } from '../../constants/theme';
+import { LightColors, Spacing, Radius, Typography, withAlpha, Semibold } from '../../constants/theme';
 import { StyleSheet } from 'react-native';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
@@ -15,7 +15,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     paddingVertical: Spacing.sm,
     borderRadius: Radius.md,
   },
-  primaryBtnText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
+  primaryBtnText: { ...Typography.bodySm, color: colors.onPrimary, ...Semibold },
   controlsBar: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -53,10 +53,10 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: withAlpha(colors.primary, 0.082),
     borderColor: colors.primary,
   },
-  chipText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.muted },
+  chipText: { ...Typography.bodySm, ...Semibold, color: colors.text.muted },
   chipTextActive: {
     color: colors.primary,
-    fontWeight: '600',
+    ...Semibold,
   },
   centerLoading: {
     flex: 1,
@@ -69,7 +69,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     alignItems: 'center',
     padding: Spacing.xxxl,
   },
-  emptyTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginTop: Spacing.md },
+  emptyTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginTop: Spacing.md },
   gridContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -98,8 +98,8 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarText: { ...Typography.h3, fontWeight: '600', color: colors.primary },
-  doctorName: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
+  avatarText: { ...Typography.h3, ...Semibold, color: colors.primary },
+  doctorName: { ...Typography.body, ...Semibold, color: colors.text.primary },
   catBadgeText: { ...Typography.eyebrow },
   specText: { ...Typography.caption, color: colors.text.muted, marginTop: 1 },
   iconBtn: {
@@ -122,7 +122,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     gap: Spacing.sm,
   },
   detailText: { ...Typography.bodySm, color: colors.text.secondary },
-  loadMoreText: { ...Typography.bodySm, fontWeight: '600', color: colors.primary },
+  loadMoreText: { ...Typography.bodySm, ...Semibold, color: colors.primary },
   sectionCard: {
     backgroundColor: 'transparent',
     borderRadius: Radius.md,
@@ -130,7 +130,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     paddingVertical: Spacing.lg,
     gap: Spacing.lg,
   },
-  sectionTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
+  sectionTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary },
   sectionSub: { ...Typography.bodySm, color: colors.text.muted },
   matrixRow: {
     flexDirection: 'row',
@@ -174,7 +174,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     flexDirection: 'row',
     gap: Spacing.md,
   },
-  label: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.xs },
+  label: { ...Typography.bodySm, ...Semibold, color: colors.text.primary, marginBottom: Spacing.xs },
   catSelectBtn: {
     flex: 1,
     height: 34,
@@ -208,7 +208,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   mrChipText: { ...Typography.caption, color: colors.text.muted },
   mrChipTextActive: {
     color: colors.primary,
-    fontWeight: '600',
+    ...Semibold,
   },
   headerActions: { paddingHorizontal: Spacing.xxl, paddingTop: Spacing.sm, alignItems: 'flex-end' },
   flexFill: { flex: 1 },
@@ -220,11 +220,11 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   centeredBox: { padding: Spacing.md, alignItems: 'center' },
   amountColumn: { alignItems: 'flex-end', width: 140 },
   mutedNote: { marginTop: Spacing.sm, color: colors.text.muted },
-  primaryStrong: { ...Typography.bodySm, fontWeight: '600', color: colors.primary },
+  primaryStrong: { ...Typography.bodySm, ...Semibold, color: colors.primary },
   doctorSummaryCard: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.lg, gap: Spacing.sm },
   doctorCardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm },
   warningNote: { padding: Spacing.md, borderRadius: Radius.sm, backgroundColor: withAlpha(colors.warning, 0.071) },
-  warningStrong: { ...Typography.bodySm, color: colors.warning, fontWeight: '600' },
+  warningStrong: { ...Typography.bodySm, color: colors.warning, ...Semibold },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   listRow: { borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: Spacing.md, gap: 5 },
   listRowHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },

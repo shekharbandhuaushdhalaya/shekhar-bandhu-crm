@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
 import { api, StockMovement } from '../../utils/api';
 import { useTheme, useStyles } from '../../utils/themeContext';
-import { LightColors, Spacing, Radius, Typography } from '../../constants/theme';
+import { LightColors, Spacing, Radius, Typography, Semibold } from '../../constants/theme';
 import { DataTable, Column } from '../../components/DataTable';
 import { EmptyState, WorkspaceError, StatusPill, WorkspaceTabs, WorkspaceTransition } from '../../components/WorkspacePrimitives';
 import { ListToolbar } from '../../components/ListToolbar';
@@ -139,11 +139,11 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   // which would otherwise draw a second border inside the bordered `searchBox` wrapper.
   input: { ...Typography.bodySm, flex: 1, minHeight: 40, color: colors.text.primary, borderWidth: 0, backgroundColor: 'transparent' },
   notice: { minHeight: 38, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingHorizontal: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.secondary },
-  noticeText: { ...Typography.caption, color: colors.text.secondary, fontWeight: '600' },
+ noticeText: { ...Typography.caption, color: colors.text.secondary },
   tableWrap: { flex: 1, marginHorizontal: Spacing.lg, marginBottom: Spacing.lg },
   errorWrap: { paddingHorizontal: Spacing.xxl },
   text: { ...Typography.bodySm, color: colors.text.secondary },
-  strong: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+  strong: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   status: { alignSelf: 'flex-start', paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.pill, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border },
   statusText: { ...Typography.eyebrow, color: colors.text.secondary, textTransform: 'capitalize' },
   flexFill: { flex: 1 }

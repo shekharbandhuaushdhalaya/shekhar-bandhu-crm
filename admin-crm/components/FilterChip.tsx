@@ -47,7 +47,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   chipSolidSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
   chipTint: { backgroundColor: colors.bg.card, borderColor: colors.border },
   chipTintSelected: { backgroundColor: withAlpha(colors.primary, 0.078), borderColor: colors.primary },
-  label: { ...Typography.caption, color: colors.text.secondary, fontWeight: '600' },
+ label: { ...Typography.caption, color: colors.text.secondary },
   labelSolidSelected: { color: colors.onPrimary },
   labelTintSelected: { color: colors.primary },
 });

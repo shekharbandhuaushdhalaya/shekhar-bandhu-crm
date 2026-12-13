@@ -6,7 +6,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { FilterChip } from '../../components/FilterChip';
 import { View, ScrollView, Pressable, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Typography, withAlpha } from '../../constants/theme';
+import { Spacing, Typography, withAlpha, Semibold } from '../../constants/theme';
 import { api, Customer } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
@@ -211,7 +211,7 @@ export default function CustomersScreen() {
         return (
           <StatusPill label={<>
             {label} {formatNumber(Math.abs(amount))}
-          </>} tone={amount > 0 ? (isCash ? 'warning' : 'success') : amount < 0 ? 'danger' : 'neutral'} textStyle={[styles.balanceText, { ...Typography.bodySm, fontWeight: '600' }]} />
+          </>} tone={amount > 0 ? (isCash ? 'warning' : 'success') : amount < 0 ? 'danger' : 'neutral'} textStyle={[styles.balanceText, { ...Typography.bodySm, ...Semibold }]} />
         );
       }
     },
@@ -279,7 +279,7 @@ export default function CustomersScreen() {
                           setShowFilterDropdown(false);
                         }}
                       >
-                        <Text style={[styles.filterDropdownItemText, activeTab === 'gst' && { fontWeight: '600', color: colors.primary }]}>
+                        <Text style={[styles.filterDropdownItemText, activeTab === 'gst' && { ...Semibold, color: colors.primary }]}>
                           GST Customers
                         </Text>
                       </TouchableOpacity>
@@ -291,7 +291,7 @@ export default function CustomersScreen() {
                             setShowFilterDropdown(false);
                           }}
                         >
-                          <Text style={[styles.filterDropdownItemText, activeTab === 'cash' && { fontWeight: '600', color: colors.warning }]}>
+                          <Text style={[styles.filterDropdownItemText, activeTab === 'cash' && { ...Semibold, color: colors.warning }]}>
                             Cash / Unregistered
                           </Text>
                         </TouchableOpacity>

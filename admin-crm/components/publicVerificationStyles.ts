@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { Spacing, Radius, Typography, LightColors, withAlpha } from '../constants/theme';
+import { Spacing, Radius, Typography, LightColors, withAlpha, Semibold } from '../constants/theme';
 
 // Both public verification pages render the same document for a person holding a
 // phone next to a medicine box, so they share one sheet: a single column, one
@@ -32,7 +32,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderColor: colors.danger,
     backgroundColor: withAlpha(colors.danger, 0.063),
   },
-  alertText: { ...Typography.bodySm, color: colors.danger, fontWeight: '600' },
+  alertText: { ...Typography.bodySm, color: colors.danger, ...Semibold },
   section: {
     gap: Spacing.md,
     padding: Spacing.lg,
@@ -41,11 +41,11 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  sectionTitle: { ...Typography.body, color: colors.text.primary, fontWeight: '600' },
+  sectionTitle: { ...Typography.body, color: colors.text.primary, ...Semibold },
   field: { gap: Spacing.xs },
   fieldLabel: { ...Typography.caption, color: colors.text.secondary },
   fieldValue: { ...Typography.bodySm, color: colors.text.primary },
-  fieldValueStrong: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
+  fieldValueStrong: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
   medicineName: { ...Typography.h2, color: colors.text.primary },
   medicineMeta: { ...Typography.caption, color: colors.text.secondary },
   paragraph: { ...Typography.bodySm, color: colors.text.primary },

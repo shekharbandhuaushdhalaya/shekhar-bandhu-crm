@@ -7,7 +7,7 @@ import { AppTextInput } from '../../components/AppTextInput';
 import { FormField } from '../../components/FormField';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { useTheme, useStyles } from '../../utils/themeContext';
-import { LightColors, Radius, Spacing, Typography } from '../../constants/theme';
+import { LightColors, Radius, Spacing, Typography, Semibold } from '../../constants/theme';
 
 export default function FactoryScan() {
   const { colors } = useTheme();
@@ -71,6 +71,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  buttonText: { ...Typography.body, fontWeight: '600', color: colors.onPrimary },
+  buttonText: { ...Typography.body, ...Semibold, color: colors.onPrimary },
   minHeight56: { minHeight: 56 }
 });

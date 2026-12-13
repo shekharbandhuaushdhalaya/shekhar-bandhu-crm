@@ -3,7 +3,7 @@ import { View, StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from './AppText';
 import { PressableOpacity as TouchableOpacity } from './PressableOpacity';
-import { Spacing, Radius, Typography, withAlpha } from '../constants/theme';
+import { Spacing, Radius, Typography, withAlpha, Semibold } from '../constants/theme';
 import { useTheme } from '../utils/themeContext';
 
 type Props = {
@@ -52,5 +52,5 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.sm,
   },
   message: { ...Typography.bodySm, flex: 1 },
-  retry: { ...Typography.bodySm, fontWeight: '600' },
+  retry: { ...Typography.bodySm, ...Semibold },
 });

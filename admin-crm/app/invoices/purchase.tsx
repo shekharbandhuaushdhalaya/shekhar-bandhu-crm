@@ -22,6 +22,7 @@ import InvoiceDetailModal from '../../features/invoices/purchase/modals/InvoiceD
 import AddInvoiceModal from '../../features/invoices/purchase/modals/AddInvoiceModal';
 import { Money } from '../../components/Money';
 import { DetailText, useDetailTableStyles } from '../../components/DetailTable';
+import { Semibold } from '../../constants/theme';
 
 const getOverdueText = (item: Invoice, vendors: Vendor[], colors: any) => {
   if (item.status === 'Cancelled') return { text: '-', color: colors.text.muted };
@@ -157,7 +158,7 @@ export default function PurchaseInvoicesScreen() {
       title: 'Invoice No',
       width: 160,
       render: (item) => (
-        <Text style={[detail.cellText, { fontWeight: '600' }]} numberOfLines={1}>{item.invoiceNo}</Text>
+        <Text style={[detail.cellText, { ...Semibold }]} numberOfLines={1}>{item.invoiceNo}</Text>
       )
     },
     {
@@ -183,7 +184,7 @@ export default function PurchaseInvoicesScreen() {
       title: 'Amount',
       width: 120,
       render: (item) => (
-        <Money value={item.amount} style={[detail.cellText, { fontWeight: '600' }]} />
+        <Money value={item.amount} style={[detail.cellText, { ...Semibold }]} />
       )
     },
     {

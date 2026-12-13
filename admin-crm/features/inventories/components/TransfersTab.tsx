@@ -6,7 +6,7 @@ import { PressableOpacity as TouchableOpacity } from '../../../components/Pressa
 import { DataTable } from '../../../components/DataTable';
 import { EmptyState, StatusPill, WorkspaceError } from '../../../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
-import { Typography } from '../../../constants/theme';
+import { Typography, Semibold } from '../../../constants/theme';
 import { formatDate } from '../../../utils/format';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../inventoryStyles';
@@ -60,7 +60,7 @@ export default function TransfersTab({
                     flex: 1.2,
                     render: (item: any) => (
                       <View>
-                        <Text style={[detail.cellText, { fontWeight: '600' }]}>{item.transferNo}</Text>
+                        <Text style={[detail.cellText, { ...Semibold }]}>{item.transferNo}</Text>
                         <Text style={styles.eyebrowMuted}>
                           {item.createdAt ? formatDate(item.createdAt) : ''}
                         </Text>
@@ -151,7 +151,7 @@ export default function TransfersTab({
                   <View style={styles.gapSm}>
                     <View style={styles.rowBetweenStart}>
                       <View style={styles.flexFill2}>
-                        <Text style={[detail.cellText, { fontWeight: '600', paddingLeft: 0 }]}>{item.transferNo}</Text>
+                        <Text style={[detail.cellText, { ...Semibold, paddingLeft: 0 }]}>{item.transferNo}</Text>
                         <Text style={styles.eyebrowMuted}>
                           {item.createdAt ? formatDate(item.createdAt) : ''}
                         </Text>

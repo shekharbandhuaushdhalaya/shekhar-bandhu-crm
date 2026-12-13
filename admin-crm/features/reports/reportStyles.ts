@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { Spacing, Radius, LightColors, Typography, Shadows, Layout, withAlpha } from '../../constants/theme';
+import { Spacing, Radius, LightColors, Typography, Shadows, Layout, withAlpha, Semibold } from '../../constants/theme';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: {
@@ -30,7 +30,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     gap: Spacing.md,
     marginBottom: Spacing.md,
   },
-  sectionCardTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
+  sectionCardTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary },
   sectionCardSubtitle: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.xs },
   iconBadge: {
     width: 28,
@@ -63,7 +63,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  dropdownTriggerText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginRight: Spacing.sm },
+  dropdownTriggerText: { ...Typography.bodySm, ...Semibold, color: colors.text.primary, marginRight: Spacing.sm },
   dropdownPanel: {
     position: 'absolute',
     top: 44,
@@ -94,7 +94,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     height: 40,
     borderRadius: Radius.md,
   },
-  generateBtnText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
+  generateBtnText: { ...Typography.bodySm, color: colors.onPrimary, ...Semibold },
   previewGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -110,7 +110,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderColor: colors.border,
   },
   previewCellLabel: { ...Typography.eyebrow, color: colors.text.muted, marginBottom: Spacing.sm },
-  previewCellValue: { ...Typography.h2, fontWeight: '600' },
+  previewCellValue: { ...Typography.h2, ...Semibold },
 
   // GST
   gstGrid: {
@@ -122,8 +122,8 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     paddingHorizontal: Spacing.xs,
     gap: Spacing.sm,
   },
-  gstLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.muted },
-  gstValue: { ...Typography.display, fontWeight: '600' },
+  gstLabel: { ...Typography.bodySm, ...Semibold, color: colors.text.muted },
+  gstValue: { ...Typography.display, ...Semibold },
   gstSubtext: { ...Typography.caption, color: colors.text.secondary },
   itcBanner: {
     flexDirection: 'row',
@@ -133,8 +133,8 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderWidth: 1,
     alignItems: 'center',
   },
-  itcBannerTitle: { ...Typography.bodySm, fontWeight: '600' },
-  itcBannerValue: { ...Typography.h1, fontWeight: '600', color: colors.text.primary, marginVertical: Spacing.xs },
+  itcBannerTitle: { ...Typography.bodySm, ...Semibold },
+  itcBannerValue: { ...Typography.h1, ...Semibold, color: colors.text.primary, marginVertical: Spacing.xs },
   itcBannerDesc: { ...Typography.caption, color: colors.text.secondary },
 
   // Aging
@@ -154,7 +154,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderColor: colors.border,
   },
   agingCardLabel: { ...Typography.eyebrow, marginBottom: Spacing.sm },
-  agingCardValue: { ...Typography.h2, fontWeight: '600' },
+  agingCardValue: { ...Typography.h2, ...Semibold },
   overdueAlert: {
     flexDirection: 'row',
     gap: Spacing.md,
@@ -163,8 +163,8 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderWidth: 1,
     alignItems: 'center',
   },
-  overdueAlertTitle: { ...Typography.bodySm, fontWeight: '600' },
-  overdueAlertValue: { ...Typography.h1, fontWeight: '600', marginVertical: Spacing.xs },
+  overdueAlertTitle: { ...Typography.bodySm, ...Semibold },
+  overdueAlertValue: { ...Typography.h1, ...Semibold, marginVertical: Spacing.xs },
   overdueAlertDesc: { ...Typography.caption, color: colors.text.secondary },
   overdueRow: {
     flexDirection: 'row',
@@ -172,9 +172,9 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: Spacing.md,
   },
-  overdueRowParty: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+  overdueRowParty: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   overdueRowInvNo: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
-  overdueRowAmt: { ...Typography.body, fontWeight: '600' },
+  overdueRowAmt: { ...Typography.body, ...Semibold },
   overdueRowDays: { ...Typography.eyebrow, marginTop: Spacing.xs },
 
   // Manufacturing
@@ -200,7 +200,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     marginBottom: Spacing.xs,
   },
   mfgValLabel: { ...Typography.caption, color: colors.text.muted },
-  mfgValValue: { ...Typography.h1, fontWeight: '600' },
+  mfgValValue: { ...Typography.h1, ...Semibold },
   mfgValSub: { ...Typography.caption, color: colors.text.secondary },
   timelineRow: {
     flexDirection: 'row',
@@ -231,9 +231,9 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     height: 10,
     borderRadius: Radius.sm,
   },
-  expiryMaterialName: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+  expiryMaterialName: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   expiryBatchInfo: { ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.xs },
-  expiryDate: { ...Typography.bodySm, fontWeight: '600' },
+  expiryDate: { ...Typography.bodySm, ...Semibold },
   expiryDaysLeft: { ...Typography.eyebrow, marginTop: Spacing.xs },
   toggleGroup: {
     flexDirection: 'row',
@@ -254,10 +254,10 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: colors.primary,
     borderColor: colors.primary,
   },
-  toggleBtnText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
+  toggleBtnText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
   toggleBtnTextActive: {
     color: colors.onPrimary,
-    fontWeight: '600',
+    ...Semibold,
   },
   rmSearchBox: {
     flexDirection: 'row',
@@ -295,14 +295,14 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     paddingHorizontal: Spacing.xs,
     borderRadius: Radius.sm,
   },
-  rmMaterialName: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+  rmMaterialName: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   rmSkuLabel: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xs },
   rmTd: { ...Typography.bodySm, color: colors.text.secondary },
   flexFill: { flex: 1 },
   dataErrorBox: { padding: Spacing.md, borderRadius: Radius.sm, backgroundColor: withAlpha(colors.danger, 0.071), marginBottom: Spacing.md },
   dangerText: { color: colors.danger },
   retryButton: { marginTop: Spacing.sm },
-  primaryActionText: { color: colors.primary, fontWeight: '600' },
+  primaryActionText: { color: colors.primary, ...Semibold },
   sectionHeaderMain: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, flex: 1, minWidth: 260 },
   overlayZ: { zIndex: 4000 },
   scrollCapTall: { maxHeight: 250 },
@@ -311,7 +311,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   yieldList: { gap: Spacing.xl },
   yieldHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: Spacing.sm, alignItems: 'center' },
   yieldLabelBlock: { flex: 1, marginRight: Spacing.sm },
-  bodyStrongText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+  bodyStrongText: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   captionSpaced: { ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.xs },
   progressTrack: { height: 8, backgroundColor: colors.border, borderRadius: Radius.xs, overflow: 'hidden' },
   timelineList: { gap: Spacing.md },
@@ -323,7 +323,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   rowCenterGapCompactFillMinWidth260: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, flex: 1, minWidth: 260 },
   flexFill2: { flex: 1 },
   rowCenterGapSmFlexWrapWrap: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flexWrap: 'wrap' },
-  fontWeight600: { fontWeight: '600' },
+  fontWeight600: { ...Semibold },
   alignEnd2: { alignItems: 'flex-end' },
   rowBetweenCenterMarginBottomAiryFlexWrapWrapGapSnug: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.lg, flexWrap: 'wrap', gap: Spacing.md },
   bodySmColorPrimaryFillPaddingVerticalXxs: { ...Typography.bodySm, color: colors.text.primary, flex: 1, paddingVertical: Spacing.xs },
@@ -331,7 +331,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   colorMutedMarginTopSm: { color: colors.text.muted, marginTop: Spacing.sm },
   flex25: { flex: 2.5 },
   width56Center: { width: 56, alignItems: 'center' },
-  bodySmFlex25FontWeight600ColorPrimary: { ...Typography.bodySm, flex: 2.5, fontWeight: '600', color: colors.primary },
+  bodySmFlex25FontWeight600ColorPrimary: { ...Typography.bodySm, flex: 2.5, ...Semibold, color: colors.primary },
   width56: { width: 56 },
   flex2: { flex: 2 },
   rowCenterGapTightMarginTopXxs: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginTop: Spacing.xs },

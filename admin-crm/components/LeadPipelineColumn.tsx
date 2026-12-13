@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { EmptyState } from './WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './PressableOpacity';
 import { AppText as Text } from './AppText';
-import { Spacing, Radius, STAGES, Stage, getStageColors, Typography, LightColors, withAlpha } from '../constants/theme';
+import { Spacing, Radius, STAGES, Stage, getStageColors, Typography, LightColors, withAlpha, Semibold } from '../constants/theme';
 import { Contact } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { Money } from '../components/Money';
@@ -118,7 +118,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
-  columnTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
+  columnTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary },
   columnMeta: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
   countBadge: {
     width: 30,
@@ -127,7 +127,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  countText: { ...Typography.bodySm, fontWeight: '600' },
+  countText: { ...Typography.bodySm, ...Semibold },
   fill: { flex: 1 },
   card: {
     padding: Spacing.lg,
@@ -146,12 +146,12 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colors.bg.secondary,
   },
-  avatarText: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
+  avatarText: { ...Typography.body, ...Semibold, color: colors.text.primary },
   cardText: { flex: 1, minWidth: 0 },
-  cardName: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+  cardName: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   cardCompany: { ...Typography.caption, color: colors.text.secondary },
   dealRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, marginBottom: Spacing.sm },
-  dealValue: { ...Typography.bodySm, color: colors.success, fontWeight: '600' },
+  dealValue: { ...Typography.bodySm, color: colors.success, ...Semibold },
   cardActions: { flexDirection: 'row', justifyContent: 'space-between' },
   moveButton: {
     flexDirection: 'row',

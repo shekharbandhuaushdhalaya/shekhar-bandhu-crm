@@ -6,7 +6,7 @@ import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { api } from '../../utils/api';
 import { useTheme, useStyles } from '../../utils/themeContext';
-import { LightColors, Radius, Spacing, Typography, Layout } from '../../constants/theme';
+import { LightColors, Radius, Spacing, Typography, Layout, Semibold } from '../../constants/theme';
 import { EmptyState, MetricTile, Panel, StatusPill, WorkspaceLoading, WorkspaceError } from '../../components/WorkspacePrimitives';
 import { ResponsiveSelect } from '../../components/ResponsiveSelect';
 
@@ -192,20 +192,20 @@ const createStyles = (c: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: c.bg.primary },
   selectorRow: { minHeight: 44, marginHorizontal: Spacing.lg, marginBottom: Spacing.sm, padding: Spacing.md, paddingLeft: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: c.border, backgroundColor: c.bg.card, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.md, flexWrap: 'wrap' },
   selectorLabelWrap: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-  selectorLabel: { ...Typography.bodySm, fontWeight: '600', color: c.text.secondary },
+  selectorLabel: { ...Typography.bodySm, ...Semibold, color: c.text.secondary },
   content: { padding: Spacing.lg, paddingTop: Spacing.sm, gap: Spacing.lg, paddingBottom: Spacing.huge, maxWidth: Layout.contentMaxWidth, width: '100%', alignSelf: 'center' },
   metrics: { flexDirection: 'row', gap: Spacing.md, flexWrap: 'wrap' },
   twoColumn: { flexDirection: 'row', gap: Spacing.lg, flexWrap: 'wrap', alignItems: 'flex-start' },
   columnPanel: { flexGrow: 1, flexShrink: 1, flexBasis: 430, minWidth: 290 },
   nextVisit: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
   nextIcon: { width: 44, height: 44, borderRadius: Radius.lg, alignItems: 'center', justifyContent: 'center', backgroundColor: c.primaryLight },
-  main: { ...Typography.h3, fontWeight: '600', color: c.text.primary },
+  main: { ...Typography.h3, ...Semibold, color: c.text.primary },
   muted: { ...Typography.caption, color: c.text.secondary, marginTop: Spacing.xs },
   line: { minHeight: 50, flexDirection: 'row', alignItems: 'center', gap: Spacing.md, paddingVertical: Spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border },
   lineIcon: { width: 30, height: 30, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: c.bg.secondary },
-  lineA: { ...Typography.bodySm, fontWeight: '600', color: c.text.primary },
+  lineA: { ...Typography.bodySm, ...Semibold, color: c.text.primary },
   coverageHeader: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: Spacing.md, flexWrap: 'wrap' },
-  coverageValue: { ...Typography.display, fontWeight: '600', color: c.text.primary },
+  coverageValue: { ...Typography.display, ...Semibold, color: c.text.primary },
   coverageLabel: { ...Typography.caption, color: c.text.secondary },
   progressTrack: { height: 6, borderRadius: Radius.pill, backgroundColor: c.bg.secondary, overflow: 'hidden', marginTop: Spacing.sm, marginBottom: Spacing.sm },
   progressFill: { height: '100%', backgroundColor: c.primary, borderRadius: Radius.pill },

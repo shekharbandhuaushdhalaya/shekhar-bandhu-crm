@@ -24,6 +24,7 @@ import { useListState } from '../../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
 import { Money } from '../../components/Money';
 import { DetailText, useDetailTableStyles } from '../../components/DetailTable';
+import { Semibold } from '../../constants/theme';
 
 let invoicePrintModule: Promise<typeof import('../../utils/printInvoiceTemplate')> | null = null;
 
@@ -235,7 +236,7 @@ export default function SaleInvoicesScreen() {
       title: 'Invoice No',
       width: 160,
       render: (item) => (
-        <Text style={[detail.cellText, { fontWeight: '600' }]} numberOfLines={1}>{item.invoiceNo}</Text>
+        <Text style={[detail.cellText, { ...Semibold }]} numberOfLines={1}>{item.invoiceNo}</Text>
       )
     },
     {
@@ -261,7 +262,7 @@ export default function SaleInvoicesScreen() {
       title: 'Amount',
       width: 120,
       render: (item) => (
-        <Money value={item.amount} style={[detail.cellText, { fontWeight: '600' }]} />
+        <Money value={item.amount} style={[detail.cellText, { ...Semibold }]} />
       )
     },
     {
@@ -366,7 +367,7 @@ export default function SaleInvoicesScreen() {
                             setShowFilterDropdown(false);
                           }}
                         >
-                          <Text style={[styles.filterDropdownItemText, fyFilter === fy && { fontWeight: '600', color: colors.primary }]}>
+                          <Text style={[styles.filterDropdownItemText, fyFilter === fy && { ...Semibold, color: colors.primary }]}>
                             {fy === 'All' ? 'All Financial Years' : `FY ${fy}`}
                           </Text>
                         </TouchableOpacity>

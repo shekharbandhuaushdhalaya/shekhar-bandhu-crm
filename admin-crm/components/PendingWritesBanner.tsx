@@ -3,7 +3,7 @@ import { View, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from './AppText';
 import { PressableOpacity as TouchableOpacity } from './PressableOpacity';
-import { Spacing, Radius, Typography, withAlpha } from '../constants/theme';
+import { Spacing, Radius, Typography, withAlpha, Semibold } from '../constants/theme';
 import { useTheme } from '../utils/themeContext';
 import { useOfflineWrites } from '../utils/useOfflineWrites';
 import { useToast } from '../utils/ToastContext';
@@ -66,5 +66,5 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.sm,
   },
   message: { ...Typography.bodySm, flex: 1 },
-  action: { ...Typography.bodySm, fontWeight: '600' },
+  action: { ...Typography.bodySm, ...Semibold },
 });

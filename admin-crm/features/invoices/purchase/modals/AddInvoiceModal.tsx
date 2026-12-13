@@ -6,7 +6,7 @@ import { Invoice } from '../../../../utils/api';
 import { InvoiceTotals } from '../../../../components/InvoiceTotals';
 import { Ionicons } from '@expo/vector-icons';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
-import { Spacing, Typography, withAlpha } from '../../../../constants/theme';
+import { Spacing, Typography, withAlpha, Bold, Semibold } from '../../../../constants/theme';
 import { View, ScrollView, StyleSheet, Pressable } from 'react-native';
 import { WorkspaceButton } from '../../../../components/WorkspaceButton';
 import { formatMoney } from '../../../../utils/format';
@@ -197,7 +197,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                       setShowWarehouseDropdown(false);
                     }}
                   >
-                    <Text style={[styles.customSelectItemText, { color: colors.primary, fontWeight: '600' }]}> {m.name}</Text>
+                    <Text style={[styles.customSelectItemText, { color: colors.primary, ...Semibold }]}> {m.name}</Text>
                     <Text style={styles.customSelectItemSubtext}>{m.city ? `${m.city}, ${m.state || ''}` : 'Factory Unit'}</Text>
                   </TouchableOpacity>
                 ))}
@@ -239,7 +239,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                     setMode('regular');
                   }}
                 >
-                  <Text style={[styles.modeBtnText, { ...Typography.caption }, mode === 'regular' && { color: colors.primary, fontWeight: '600' }, isNonGstVendor && { color: colors.text.muted }]} numberOfLines={1}>
+ <Text style={[styles.modeBtnText, { ...Typography.caption }, mode === 'regular' && { color: colors.primary }, isNonGstVendor && { color: colors.text.muted }]} numberOfLines={1}>
                      Regular GST {isNonGstVendor ? '(Off)' : ''}
                   </Text>
                 </TouchableOpacity>
@@ -250,7 +250,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                   ]}
                   onPress={() => setMode('cash')}
                 >
-                  <Text style={[styles.modeBtnText, { ...Typography.caption }, mode === 'cash' && { color: colors.warning, fontWeight: '600' }]} numberOfLines={1}>
+ <Text style={[styles.modeBtnText, { ...Typography.caption }, mode === 'cash' && { color: colors.warning }]} numberOfLines={1}>
                      Non-GST / Cash
                   </Text>
                 </TouchableOpacity>
@@ -344,7 +344,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                   {/* Raw Material search */}
                   <View style={[styles.itemNameCell, { zIndex: row.showProductDropdown ? 5005 : 1 }]}>
                     <TextInput
-                      style={[styles.tableInput, { fontWeight: '600' }]}
+                      style={[styles.tableInput, { ...Semibold }]}
                       placeholder="Search material, packaging, SKU..."
                       placeholderTextColor={colors.text.muted}
                       value={row.productSearch}
@@ -390,7 +390,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                   {/* Qty (Unit) */}
                   <View style={styles.colUnit}>
                     <TextInput
-                      style={[styles.tableInput, { width: '100%', textAlign: 'center', fontWeight: '600', paddingRight: row.unit ? 42 : 8 }]}
+                      style={[styles.tableInput, { width: '100%', textAlign: 'center', ...Semibold, paddingRight: row.unit ? 42 : 8 }]}
                       placeholder="0"
                       placeholderTextColor={colors.text.muted}
                       accessibilityLabel={`Quantity for ${lineLabel}`}
@@ -419,7 +419,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
 
                   {/* Rate */}
                   <TextInput
-                    style={[styles.tableInput, { width: 95, textAlign: 'right', fontWeight: '600' }]}
+                    style={[styles.tableInput, { width: 95, textAlign: 'right', ...Semibold }]}
                     placeholder="0.00"
                     placeholderTextColor={colors.text.muted}
                     accessibilityLabel={`Rate for ${lineLabel}`}
@@ -432,7 +432,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
 
                   {/* Batch No */}
                   <TextInput
-                    style={[styles.tableInput, { width: 100, fontWeight: '600' }]}
+                    style={[styles.tableInput, { width: 100, ...Semibold }]}
                     placeholder="e.g. B-09"
                     placeholderTextColor={colors.text.muted}
                     accessibilityLabel={`Batch number for ${lineLabel}`}
@@ -464,7 +464,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                           setRows(prev => prev.map(r => r.id === row.id ? { ...r, showGstDropdown: !r.showGstDropdown, showProductDropdown: false } : { ...r, showGstDropdown: false }));
                         }}
                       >
-                        <Text style={[styles.tableInputBtnText, { color: colors.primary, fontWeight: '600' }]}>{row.gstRate}%</Text>
+                        <Text style={[styles.tableInputBtnText, { color: colors.primary, ...Semibold }]}>{row.gstRate}%</Text>
                         <Ionicons name={row.showGstDropdown ? "chevron-up" : "chevron-down"} size={12} color={colors.primary} />
                       </TouchableOpacity>
 
@@ -478,7 +478,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                                 setRows(prev => prev.map(r => r.id === row.id ? { ...r, gstRate: rateVal, showGstDropdown: false } : r));
                               }}
                             >
-                              <Text style={[styles.rowGstDropdownItemText, row.gstRate === rateVal && { color: colors.primary, fontWeight: 'bold' }]}>
+                              <Text style={[styles.rowGstDropdownItemText, row.gstRate === rateVal && { color: colors.primary, ...Bold }]}>
                                 {rateVal}%
                               </Text>
                             </TouchableOpacity>
@@ -490,7 +490,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
 
                   {/* Row Subtotal */}
                   <View style={styles.lineTotalCell}>
-                     <Text style={[styles.tableRowSubtotal, { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }]} numberOfLines={1}>
+                     <Text style={[styles.tableRowSubtotal, { ...Typography.bodySm, ...Semibold, color: colors.text.primary }]} numberOfLines={1}>
                        {formatMoney(totals.total)}
                      </Text>
                   </View>

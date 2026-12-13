@@ -8,6 +8,7 @@ import { DataTable } from '../../../components/DataTable';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../inventoryStyles';
 import { DetailText, useDetailTableStyles } from '../../../components/DetailTable';
+import { Semibold } from '../../../constants/theme';
 
 interface Props {
   warehouses: any[];
@@ -42,7 +43,7 @@ export default function WarehousesTab({
                     flex: 2,
                     render: (item: any) => (
                       <View>
-                        <Text style={[detail.cellText, { fontWeight: '600' }]}>{item.name}</Text>
+                        <Text style={[detail.cellText, { ...Semibold }]}>{item.name}</Text>
                         <Text style={styles.eyebrowMuted2}>{item.city}, {item.state}</Text>
                       </View>
                     )

@@ -3,7 +3,7 @@ import { WorkspaceButton } from './WorkspaceButton';
 import { View, StyleSheet, ViewStyle, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../utils/themeContext';
-import { LightColors, Spacing, Radius, Typography } from '../constants/theme';
+import { LightColors, Spacing, Radius, Typography, Semibold } from '../constants/theme';
 import { PressableOpacity as TouchableOpacity } from './PressableOpacity';
 import React from 'react';
 import { useRouter } from 'expo-router';
@@ -67,7 +67,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   eyebrow: {
     ...Typography.eyebrow,
     color: colors.text.muted,
-    fontWeight: '600',
+    ...Semibold,
     marginBottom: Spacing.xs,
   },
   breadcrumbsRow: {
@@ -83,11 +83,11 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   breadcrumbActive: {
     color: colors.primary,
-    fontWeight: '600',
+    ...Semibold,
   },
   title: {
     ...Typography.h1,
-    fontWeight: '600',
+    ...Semibold,
     color: colors.text.primary,
     letterSpacing: -0.5,
   },

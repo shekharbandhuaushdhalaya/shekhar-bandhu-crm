@@ -3,7 +3,7 @@ import { DataTable, Column } from '../../components/DataTable';
 import { Ionicons } from '@expo/vector-icons';
 import { ListToolbar } from '../../components/ListToolbar';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
-import { Spacing, withAlpha } from '../../constants/theme';
+import { Spacing, withAlpha, Semibold } from '../../constants/theme';
 import { StatusPill, EmptyState } from '../../components/WorkspacePrimitives';
 import { View, ScrollView, DeviceEventEmitter } from 'react-native';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
@@ -332,7 +332,7 @@ export default function PaymentsScreen() {
                             setShowFilterDropdown(false);
                           }}
                         >
-                          <Text style={[styles.filterDropdownItemText, filterType === t.id && { fontWeight: '600', color: colors.primary }]}>
+                          <Text style={[styles.filterDropdownItemText, filterType === t.id && { ...Semibold, color: colors.primary }]}>
                             {t.label}
                           </Text>
                         </TouchableOpacity>

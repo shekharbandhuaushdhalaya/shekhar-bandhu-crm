@@ -13,7 +13,7 @@ import { formatDate, formatTime } from '../../../utils/format';
 import { useToast } from '../../../utils/ToastContext';
 import { useOfflineWrites } from '../../../utils/useOfflineWrites';
 import { useTheme, useStyles } from '../../../utils/themeContext';
-import { LightColors, Radius, Spacing, Typography } from '../../../constants/theme';
+import { LightColors, Radius, Spacing, Typography, Semibold } from '../../../constants/theme';
 import { Money } from '../../../components/Money';
 
 // Field users tap these while walking; 56px keeps the target thumb-sized.
@@ -233,10 +233,10 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderColor: colors.warning,
   },
   queueBody: { flex: 1, gap: Spacing.xs },
-  queueTitle: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+  queueTitle: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   queueMeta: { ...Typography.caption, color: colors.text.secondary },
   queueAction: { minHeight: 44, minWidth: 64, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.sm, paddingHorizontal: Spacing.sm },
-  queueActionLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.primary },
+  queueActionLabel: { ...Typography.bodySm, ...Semibold, color: colors.primary },
   content: { padding: Spacing.xxl, gap: Spacing.lg, paddingBottom: Spacing.xxxl },
   primaryAction: {
     flexDirection: 'row',
@@ -247,7 +247,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderRadius: Radius.md,
     backgroundColor: colors.primary,
   },
-  primaryActionLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.onPrimary },
+  primaryActionLabel: { ...Typography.bodySm, ...Semibold, color: colors.onPrimary },
   summaryRow: { flexDirection: 'row', gap: Spacing.sm },
   summaryTile: {
     flex: 1,
@@ -270,8 +270,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   cardHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.sm },
   cardTitleGroup: { flex: 1, gap: Spacing.xs },
-  doctorName: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
+  doctorName: { ...Typography.body, ...Semibold, color: colors.text.primary },
   meta: { ...Typography.caption, color: colors.text.secondary },
   cardFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  orderTag: { ...Typography.caption, fontWeight: '600', color: colors.success },
+ orderTag: { ...Typography.caption, color: colors.success },
 });

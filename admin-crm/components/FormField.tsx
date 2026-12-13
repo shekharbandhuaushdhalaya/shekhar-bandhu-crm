@@ -1,7 +1,7 @@
 import React, { useId } from 'react';
 import { View, Text, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '../utils/themeContext';
-import { Typography, Spacing } from '../constants/theme';
+import { Typography, Spacing, Semibold } from '../constants/theme';
 import { HelpTooltip } from './HelpTooltip';
 
 export interface FormFieldProps {
@@ -101,11 +101,11 @@ const styles = StyleSheet.create({
   },
   label: {
     ...Typography.bodySm,
-    fontWeight: '600',
+    ...Semibold,
   },
   asterisk: {
     ...Typography.bodySm,
-    fontWeight: '600',
+    ...Semibold,
     marginLeft: 2,
   },
   description: {
@@ -118,6 +118,6 @@ const styles = StyleSheet.create({
   error: {
     ...Typography.caption,
     marginTop: 6,
-    fontWeight: '600',
+    ...Semibold,
   },
 });

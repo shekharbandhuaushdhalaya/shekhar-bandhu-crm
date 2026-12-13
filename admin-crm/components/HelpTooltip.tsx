@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, Modal, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../utils/themeContext';
-import { Typography, LightColors, Radius, Shadows, Spacing } from '../constants/theme';
+import { Typography, LightColors, Radius, Shadows, Spacing, Semibold } from '../constants/theme';
 
 export interface HelpTooltipProps {
   title: string;
@@ -79,7 +79,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   title: {
     ...Typography.h3,
-    fontWeight: '600',
+    ...Semibold,
     flex: 1,
   },
   closeBtn: {

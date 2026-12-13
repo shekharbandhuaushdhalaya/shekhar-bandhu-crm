@@ -6,7 +6,7 @@ import { View, ActivityIndicator, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { AppModal } from '../../../components/AppModal';
-import { LightColors, Radius, Spacing, withAlpha } from '../../../constants/theme';
+import { LightColors, Radius, Spacing, withAlpha, Semibold } from '../../../constants/theme';
 
 interface ConfirmDeleteModalProps {
   visible: boolean;
@@ -184,27 +184,27 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   footer: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', alignItems: 'center', gap: Spacing.md },
   btnCancel: { minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderRadius: Radius.sm, borderWidth: 1 },
   btnDelete: { minHeight: 44, justifyContent: 'center', flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderRadius: Radius.xs },
-  strongPrimary: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+  strongPrimary: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   iconSpacing: { marginRight: Spacing.xs },
-  onPrimaryStrong: { ...Typography.bodySm, fontWeight: '600', color: colors.onPrimary },
+  onPrimaryStrong: { ...Typography.bodySm, ...Semibold, color: colors.onPrimary },
   bodyPadding: { padding: Spacing.lg },
-  titleStrong: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
+  titleStrong: { ...Typography.body, ...Semibold, color: colors.text.primary },
   italicHint: { ...Typography.caption, fontStyle: 'italic', color: colors.text.secondary, marginTop: Spacing.xs },
   inlineRowSpaced: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, marginTop: Spacing.sm },
   secondaryCaption: { ...Typography.caption, color: colors.text.secondary },
   primaryText: { color: colors.text.primary },
-  dangerStrongFill: { ...Typography.bodySm, fontWeight: '600', color: colors.danger, flex: 1 },
+  dangerStrongFill: { ...Typography.bodySm, ...Semibold, color: colors.danger, flex: 1 },
   warnRow: { flexDirection: 'row', gap: Spacing.sm, alignItems: 'flex-start' },
   topSpacing: { marginTop: Spacing.xs },
   flexFill: { flex: 1 },
-  dangerStrong: { ...Typography.bodySm, fontWeight: '600', color: colors.danger },
+  dangerStrong: { ...Typography.bodySm, ...Semibold, color: colors.danger },
   bodySpaced: { ...Typography.caption, color: colors.text.primary, marginTop: Spacing.xs },
-  dangerStrongInline: { fontWeight: '600', color: colors.danger },
+  dangerStrongInline: { ...Semibold, color: colors.danger },
   italicFootnote: { ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.sm, fontStyle: 'italic' },
-  warningStrong: { ...Typography.bodySm, fontWeight: '600', color: colors.warning },
-  strongInline: { fontWeight: '600' },
+  warningStrong: { ...Typography.bodySm, ...Semibold, color: colors.warning },
+  strongInline: { ...Semibold },
 
-  qty: { fontWeight: '600' },
+  qty: { ...Semibold },
   qtyBlocked: { color: colors.danger },
   qtyOk: { color: colors.success },
 });

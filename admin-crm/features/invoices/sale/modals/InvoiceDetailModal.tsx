@@ -5,7 +5,7 @@ import { AppText as Text } from '../../../../components/AppText';
 import { View, Platform, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Spacing, Typography } from '../../../../constants/theme';
+import { Spacing, Typography, Semibold } from '../../../../constants/theme';
 import { api, Invoice } from '../../../../utils/api';
 import { getStateStrWithCode } from '../../../../utils/gst';
 import { useAuth } from '../../../../utils/auth';
@@ -275,8 +275,8 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
             )}
             {(invoice.totalDiscount || 0) > 0 && (
               <View style={styles.totalRowCentered}>
-                <Text style={[styles.itemNameText, { ...Typography.bodySm, fontWeight: '600', color: colors.success }]}>Total Discount Saved</Text>
-                <Text style={[styles.itemQtyText, { ...Typography.bodySm, fontWeight: '600', color: colors.success }]}>
+                <Text style={[styles.itemNameText, { ...Typography.bodySm, ...Semibold, color: colors.success }]}>Total Discount Saved</Text>
+                <Text style={[styles.itemQtyText, { ...Typography.bodySm, ...Semibold, color: colors.success }]}>
                   - {formatMoney((invoice.totalDiscount || 0))}
                 </Text>
               </View>
@@ -311,7 +311,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
               </View>
             )}
             <View style={styles.nettTotalRow}>
-              <Text style={[styles.itemNameText, { ...Typography.body, fontWeight: '600' }]}>Nett Total</Text>
+              <Text style={[styles.itemNameText, { ...Typography.body, ...Semibold }]}>Nett Total</Text>
               <Text style={[styles.itemQtyText, { ...Typography.h3, color: colors.success }]}>
                 {formatMoney((invoice.amount || 0))}
               </Text>
@@ -319,7 +319,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
           </View>
         ) : (
           <View style={[styles.itemRowDetail, { borderTopWidth: 2, borderTopColor: colors.border, paddingVertical: Spacing.lg, marginTop: Spacing.xs }]}>
-            <Text style={[styles.itemNameText, { ...Typography.body, fontWeight: '600' }]}>Grand Total</Text>
+            <Text style={[styles.itemNameText, { ...Typography.body, ...Semibold }]}>Grand Total</Text>
             <Text style={[styles.itemQtyText, { ...Typography.h3, color: colors.success }]}>
               {formatMoney((invoice.amount || invoice.baseAmount || (invoice.items || []).reduce((acc, it) => acc + (it.qty * (it.rate || 0) * (it.packing || 1)), 0)))}
             </Text>

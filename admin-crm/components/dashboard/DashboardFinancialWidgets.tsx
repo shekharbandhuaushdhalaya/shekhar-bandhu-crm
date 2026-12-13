@@ -4,18 +4,18 @@ import { Ionicons } from '@expo/vector-icons';
 import Svg, { Text as SvgText, Line, Rect, G } from 'react-native-svg';
 import { AppText as Text } from '../AppText';
 import { useTheme, useStyles } from '../../utils/themeContext';
-import { Spacing, Radius, Shadows, Typography, LightColors } from '../../constants/theme';
+import { Spacing, Radius, Shadows, Typography, LightColors, Semibold, Bold } from '../../constants/theme';
 import { getMonthlySalesByFinancialYear } from '../../utils/dashboardFinancials';
 import type { Invoice } from '../../utils/api';
 import { formatMoneyCompact } from '../../utils/format';
 
 const createDashboardFinancialStyles = (colors: typeof LightColors) => StyleSheet.create({
   chartCard: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.lg, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.lg },
-  chartTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.lg },
+  chartTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.lg },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   legendDot: { width: 10, height: 10, borderRadius: Radius.xs },
-  legendText: { ...Typography.caption, color: colors.text.secondary, fontWeight: '600' },
-  legendVal: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600', marginTop: 2 },
+ legendText: { ...Typography.caption, color: colors.text.secondary },
+  legendVal: { ...Typography.bodySm, color: colors.text.primary, ...Semibold, marginTop: 2 },
 });
 
 export function MonthlySalesWidget({ width, sales }: { width: number; sales: Invoice[] }) {
@@ -163,7 +163,7 @@ export function MonthlySalesWidget({ width, sales }: { width: number; sales: Inv
                     borderBottomColor: colors.border,
                   })}
                 >
-                  <Text style={{ ...Typography.caption, fontWeight: activeFY === fy ? '700' : '600', color: activeFY === fy ? colors.primary : colors.text.secondary }}>
+                  <Text style={{ ...Typography.caption, ...(activeFY === fy ? Bold : Semibold), color: activeFY === fy ? colors.primary : colors.text.secondary }}>
                     {fy}
                   </Text>
                 </Pressable>

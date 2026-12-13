@@ -6,7 +6,7 @@ import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import Svg, { Circle, Path, Rect, Defs, LinearGradient, Stop } from 'react-native-svg';
 import { useTheme, useStyles } from '../utils/themeContext';
-import { Radius, Shadows, Spacing, Typography, LightColors, withAlpha } from '../constants/theme';
+import { Radius, Shadows, Spacing, Typography, LightColors, withAlpha, Semibold } from '../constants/theme';
 
 interface Props {
   title?: string;
@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   badgeText: { ...Typography.caption },
-  title: { ...Typography.h1, fontWeight: '600', textAlign: 'center', marginBottom: Spacing.sm },
+  title: { ...Typography.h1, ...Semibold, textAlign: 'center', marginBottom: Spacing.sm },
   description: { ...Typography.bodySm, textAlign: 'center', maxWidth: 420, marginBottom: Spacing.lg },
   permPill: {
     flexDirection: 'row',
@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
     paddingHorizontal: Spacing.lg,
   },
-  primaryBtnText: { ...Typography.bodySm, color: '#ffffff', fontWeight: '600' },
+  primaryBtnText: { ...Typography.bodySm, color: '#ffffff', ...Semibold },
   secondaryBtn: {
     flex: 1,
     height: 42,
@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
     paddingHorizontal: Spacing.lg,
   },
-  secondaryBtnText: { ...Typography.bodySm, fontWeight: '600' },
+  secondaryBtnText: { ...Typography.bodySm, ...Semibold },
 });
 
 const createThemedStyles = (colors: typeof LightColors) => StyleSheet.create({

@@ -7,7 +7,7 @@ import { View, StyleSheet, ActivityIndicator, KeyboardAvoidingView, Platform, Sc
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../utils/auth';
 import { api } from '../utils/api';
-import { Spacing, Radius, Shadows, LightColors, Typography, withAlpha } from '../constants/theme';
+import { Spacing, Radius, Shadows, LightColors, Typography, withAlpha, Medium, Semibold } from '../constants/theme';
 import { useTheme, useStyles } from '../utils/themeContext';
 
 // Ayurvedic Heritage Themes for the Left Pane
@@ -310,7 +310,7 @@ export default function LoginScreen() {
                     <View style={[styles.inputContainer, error ? styles.inputError : null]}>
                       <Ionicons name="keypad-outline" size={18} color={colors.primary} style={styles.inputIcon} />
                       <TextInput accessibilityLabel="Authenticator Code"
-                        style={[styles.input, { ...Typography.h2, fontWeight: '600' }]}
+                        style={[styles.input, { ...Typography.h2, ...Semibold }]}
                         placeholder="000000"
                         placeholderTextColor={colors.text.muted}
                         value={totpCode}
@@ -432,8 +432,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     marginTop: Spacing.huge,
     maxWidth: 440,
   },
-  artTitle: { ...Typography.display, fontFamily: 'NotoSansDevanagari_700', fontWeight: '600', color: colors.onPrimary },
-  artSubtitle: { ...Typography.bodySm, fontFamily: 'NotoSansDevanagari_700', fontWeight: '600', color: colors.onPrimary, opacity: 0.8, marginTop: Spacing.xs },
+  artTitle: { ...Typography.display, fontFamily: 'NotoSansDevanagari_700', ...Semibold, color: colors.onPrimary },
+  artSubtitle: { ...Typography.bodySm, fontFamily: 'NotoSansDevanagari_700', ...Semibold, color: colors.onPrimary, opacity: 0.8, marginTop: Spacing.xs },
   artDivider: {
     width: 50,
     height: 3,
@@ -441,8 +441,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     marginVertical: Spacing.xl,
     borderRadius: Radius.xs,
   },
-  artDescription: { ...Typography.body, fontFamily: 'NotoSansDevanagari_400', color: colors.onPrimary, opacity: 0.9, fontWeight: '500' },
-  artFooter: { ...Typography.caption, color: colors.onPrimary, opacity: 0.7, fontWeight: '500' },
+ artDescription: { ...Typography.body, fontFamily: 'NotoSansDevanagari_400', color: colors.onPrimary, opacity: 0.9 },
+  artFooter: { ...Typography.caption, color: colors.onPrimary, opacity: 0.7, ...Medium },
   formPanel: {
     flex: 1,
     backgroundColor: colors.bg.primary,
@@ -462,7 +462,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     height: 70,
     marginBottom: Spacing.sm,
   },
-  mobileTitle: { ...Typography.h1, fontWeight: '600', color: colors.text.primary },
+  mobileTitle: { ...Typography.h1, ...Semibold, color: colors.text.primary },
   mobileSubtitle: { ...Typography.eyebrow, color: colors.text.secondary, marginTop: Spacing.xs },
   card: {
     backgroundColor: colors.bg.card,
@@ -480,7 +480,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  greetingText: { ...Typography.h1, fontWeight: '600', color: colors.text.primary, textAlign: 'center', marginBottom: Spacing.xs },
+  greetingText: { ...Typography.h1, ...Semibold, color: colors.text.primary, textAlign: 'center', marginBottom: Spacing.xs },
   welcomeSub: { ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center', marginBottom: Spacing.xl },
   formGroup: {
     marginBottom: Spacing.xxl,
@@ -532,7 +532,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     shadowRadius: 6,
     ...Shadows.card
   },
-  loginBtnText: { ...Typography.body, color: colors.onPrimary, fontWeight: '600' },
+  loginBtnText: { ...Typography.body, color: colors.onPrimary, ...Semibold },
   errorAlert: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -543,8 +543,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     padding: Spacing.lg,
     marginBottom: Spacing.xxl,
   },
-  errorText: { ...Typography.bodySm, color: colors.danger, fontWeight: '600', flex: 1 },
-  footerText: { ...Typography.caption, color: colors.text.muted, textAlign: 'center', marginTop: Spacing.xl, fontWeight: '500' },
+  errorText: { ...Typography.bodySm, color: colors.danger, ...Semibold, flex: 1 },
+  footerText: { ...Typography.caption, color: colors.text.muted, textAlign: 'center', marginTop: Spacing.xl, ...Medium },
   cardWidth140Height140BorderRadius70BackgroundColorCardCenterCenterMarginBottomLgBorderWidth3BorderColorRgba255: {
                   width: 140,
                   height: 140,
@@ -559,16 +559,16 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
                 },
   width100Height75: { width: 100, height: 75 },
   rowCenterGapSnugMarginBottomSm: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, marginBottom: Spacing.sm },
-  warningTagline: { ...Typography.h3, fontFamily: 'NotoSansDevanagari_400', fontWeight: '600', color: colors.warning, fontStyle: 'italic', marginBottom: Spacing.md },
+  warningTagline: { ...Typography.h3, fontFamily: 'NotoSansDevanagari_400', ...Semibold, color: colors.warning, fontStyle: 'italic', marginBottom: Spacing.md },
   mrSm: { marginRight: Spacing.sm },
   bodySmColorSuccessMarginBottomCompactTextAlignCenter: { ...Typography.bodySm, color: colors.success, marginBottom: Spacing.md, textAlign: 'center' },
   marginLeftTight: { marginLeft: Spacing.sm },
-  bodySmPrimaryAccent: { ...Typography.bodySm, color: colors.primary, fontWeight: '600' },
+  bodySmPrimaryAccent: { ...Typography.bodySm, color: colors.primary, ...Semibold },
   centerMarginBottomComfortable: { alignItems: 'center', marginBottom: Spacing.xl },
   brandBadge: { width: 60, height: 60, borderRadius: 30, backgroundColor: withAlpha(colors.primary, 0.094), alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.md },
-  h3FontWeight600ColorPrimaryMarginBottomXs: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.xs },
+  h3FontWeight600ColorPrimaryMarginBottomXs: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.xs },
   bodySmColorSecondaryTextAlignCenter: { ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center' },
-  bodySmColorSecondaryFontWeight600: { ...Typography.bodySm, color: colors.text.secondary, fontWeight: '600' },
+  bodySmColorSecondaryFontWeight600: { ...Typography.bodySm, color: colors.text.secondary, ...Semibold },
   marginTopMdCenter: { marginTop: Spacing.lg, alignItems: 'center' },
   captionColorMutedTextAlignCenterMarginTopMd: { ...Typography.caption, color: colors.text.muted, textAlign: 'center', marginTop: Spacing.lg }
 });

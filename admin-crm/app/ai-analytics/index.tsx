@@ -4,7 +4,7 @@ import { AppText as Text } from '../../components/AppText';
 import React, { useState, useEffect, useRef } from 'react';
 import { View, ScrollView, StyleSheet, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, LightColors, Typography, withAlpha } from '../../constants/theme';
+import { Spacing, Radius, LightColors, Typography, withAlpha, Semibold } from '../../constants/theme';
 import { api } from '../../utils/api';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useToast } from '../../utils/ToastContext';
@@ -291,28 +291,28 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     alignItems: 'center'
   },
   aiIconBadge: { width: 40, height: 40, borderRadius: Radius.xl, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
+  headerTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary },
   headerSubtitle: { ...Typography.caption, color: colors.text.muted, marginTop: 1 },
   keyConfigBtn: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: Spacing.sm, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.sm, backgroundColor: withAlpha(colors.primary, 0.071), borderWidth: 1, borderColor: withAlpha(colors.primary, 0.188) },
-  keyConfigBtnText: { ...Typography.bodySm, fontWeight: '600', color: colors.primary },
+  keyConfigBtnText: { ...Typography.bodySm, ...Semibold, color: colors.primary },
 
   keyCard: { margin: Spacing.xxl, padding: Spacing.lg, backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border },
-  keyCardTitle: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
+  keyCardTitle: { ...Typography.body, ...Semibold, color: colors.text.primary },
   keyCardSubtitle: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.xs },
   keyInput: { ...Typography.bodySm, flex: 1, minHeight: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, backgroundColor: colors.bg.primary, color: colors.text.primary },
   keySaveBtn: { paddingHorizontal: Spacing.lg, minHeight: 44, backgroundColor: colors.primary, borderRadius: Radius.md, justifyContent: 'center', alignItems: 'center' },
-  keySaveBtnText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
+  keySaveBtnText: { ...Typography.bodySm, color: colors.onPrimary, ...Semibold },
 
   metricDictionaryToggle: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: Spacing.sm, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
-  metricDictionaryToggleText: { ...Typography.caption, color: colors.primary, fontWeight: '600' },
+ metricDictionaryToggleText: { ...Typography.caption, color: colors.primary },
   metricDictionaryCard: { marginTop: Spacing.sm, padding: Spacing.lg, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card, gap: Spacing.md },
-  metricDictionaryVersion: { ...Typography.caption, color: colors.text.muted, fontWeight: '600' },
+ metricDictionaryVersion: { ...Typography.caption, color: colors.text.muted },
   metricDefinition: { paddingTop: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border, gap: Spacing.xs },
-  metricDefinitionTitle: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
+  metricDefinitionTitle: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
   metricDefinitionText: { ...Typography.caption, color: colors.text.secondary },
   metricDefinitionNote: { ...Typography.caption, color: colors.text.muted },
   promptChip: { paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderRadius: Radius.xl, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border },
-  promptChipText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
+  promptChipText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
 
   msgBubble: { maxWidth: '85%', padding: Spacing.lg, borderRadius: Radius.lg },
   userBubble: { alignSelf: 'flex-end', backgroundColor: colors.primary, borderBottomRightRadius: 2 },
@@ -330,7 +330,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   sendBtn: { width: 44, height: 44, borderRadius: Radius.md, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   paddingHorizontalLgPaddingTopMd: { paddingHorizontal: Spacing.xxl, paddingTop: Spacing.lg },
   summaryCard: { marginHorizontal: Spacing.xxl, marginTop: Spacing.lg, padding: Spacing.lg, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, backgroundColor: colors.bg.card },
-  bodySmPrimaryStrong: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
+  bodySmPrimaryStrong: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
   captionColorMutedMarginTop3: { ...Typography.caption, color: colors.text.muted, marginTop: 3 },
   marginTopSmAlignSelfFlexstart: { marginTop: Spacing.sm, alignSelf: 'flex-start' },
   captionColorWarningMarginTopSm: { ...Typography.caption, color: colors.warning, marginTop: Spacing.sm },

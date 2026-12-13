@@ -41,7 +41,7 @@ const ProductionSchedulerTab = React.memo(function ProductionSchedulerTab({
                     <Text style={styles.h3Strong2}>Batch: {run.batchNo}</Text>
                     <Text style={styles.bodySmColorSecondaryMarginTopXxs}>{run.productName}</Text>
                   </View>
-                  <StatusPill  label={<>{run.status.toUpperCase()}</>} textStyle={{ ...Typography.eyebrow, color: statusColor, fontWeight: '600' }} />
+ <StatusPill label={<>{run.status.toUpperCase()}</>} textStyle={{ ...Typography.eyebrow, color: statusColor }} />
                 </View>
 
                 <View style={styles.itemRow}>

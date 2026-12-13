@@ -11,7 +11,7 @@ import { View, ScrollView, StyleSheet, Platform, Pressable } from 'react-native'
 import { Ionicons } from '@expo/vector-icons';
 import { DetailItem } from '../../components/DetailItem';
 import { createStyles } from './contactStyles';
-import { Spacing, STAGES, Stage, getStageColors, withAlpha } from '../../constants/theme';
+import { Spacing, STAGES, Stage, getStageColors, withAlpha, Semibold } from '../../constants/theme';
 import { api, Contact } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
@@ -402,7 +402,7 @@ export default function ContactsScreen() {
                             setShowFilterDropdown(false);
                           }}
                         >
-                          <Text style={[styles.filterDropdownItemText, filterStage === s && { fontWeight: '600', color: colors.primary }]}>
+                          <Text style={[styles.filterDropdownItemText, filterStage === s && { ...Semibold, color: colors.primary }]}>
                             {s === 'all' ? 'All Stages' : s.charAt(0).toUpperCase() + s.slice(1)}
                           </Text>
                         </TouchableOpacity>
@@ -460,7 +460,7 @@ export default function ContactsScreen() {
                 title: 'Deal Value',
                 flex: 1,
                 render: (item: any) => (
-                  <Money value={item.dealValue} compact style={[detail.cellText, { fontWeight: '600' }]} />
+                  <Money value={item.dealValue} compact style={[detail.cellText, { ...Semibold }]} />
                 )
               },
               {

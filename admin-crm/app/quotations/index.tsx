@@ -19,6 +19,7 @@ import QuotationDetailModal from '../../features/quotations/modals/QuotationDeta
 import AddQuotationModal from '../../features/quotations/modals/AddQuotationModal';
 import { Money } from '../../components/Money';
 import { DetailText, useDetailTableStyles } from '../../components/DetailTable';
+import { Semibold } from '../../constants/theme';
 
 // ── End Print ──
 
@@ -153,7 +154,7 @@ export default function QuotationsScreen() {
       title: 'Quotation No',
       width: 140,
       render: (item) => (
-        <Text style={[detail.cellText, { fontWeight: '600' }]}>{item.quotationNo}</Text>
+        <Text style={[detail.cellText, { ...Semibold }]}>{item.quotationNo}</Text>
       )
     },
     {
@@ -180,7 +181,7 @@ export default function QuotationsScreen() {
       title: 'Amount',
       width: 120,
       render: (item) => (
-        <Money value={item.amount} compact style={[detail.cellText, { fontWeight: '600' }]} />
+        <Money value={item.amount} compact style={[detail.cellText, { ...Semibold }]} />
       )
     },
     {

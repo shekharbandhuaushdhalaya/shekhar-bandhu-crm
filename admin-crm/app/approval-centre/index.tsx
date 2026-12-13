@@ -14,7 +14,7 @@ import { FormField } from '../../components/FormField';
 import { reasonProblem } from '../../utils/approvalDecision';
 import type { ApprovalAction, ApprovalQueue, ApprovalQueueItem } from '../../utils/approvalDecision';
 import { useTheme, useStyles } from '../../utils/themeContext';
-import { LightColors, Radius, Spacing, Typography, withAlpha } from '../../constants/theme';
+import { LightColors, Radius, Spacing, Typography, withAlpha, Semibold } from '../../constants/theme';
 
 type Queue = {
   title: string;
@@ -199,25 +199,25 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   notice: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.md, padding: Spacing.lg, borderRadius: Radius.md, backgroundColor: withAlpha(colors.primary, 0.063), borderWidth: 1, borderColor: withAlpha(colors.primary, 0.188) },
   noticeText: { ...Typography.bodySm, color: colors.text.secondary, flex: 1, lineHeight: 20 },
   group: { gap: Spacing.sm },
-  groupTitle: { ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600', letterSpacing: 0.7 },
+ groupTitle: { ...Typography.eyebrow, color: colors.text.muted, letterSpacing: 0.7 },
   queueCard: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, padding: Spacing.lg, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card, minHeight: 76 },
   queueIcon: { width: 40, height: 40, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: withAlpha(colors.primary, 0.071) },
   queueCopy: { flex: 1, gap: 3 },
   countBadge: { minWidth: 30, height: 30, borderRadius: Radius.lg, paddingHorizontal: Spacing.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: withAlpha(colors.primary, 0.071) },
-  countText: { ...Typography.bodySm, color: colors.primary, fontWeight: '600' },
-  queueTitle: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
+  countText: { ...Typography.bodySm, color: colors.primary, ...Semibold },
+  queueTitle: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
   queueDescription: { ...Typography.caption, color: colors.text.secondary, lineHeight: 18 },
   recordCard: { gap: Spacing.md, padding: Spacing.lg, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
   recordActions: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   actionButton: { minHeight: 36, paddingHorizontal: Spacing.lg, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary },
-  actionText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
+  actionText: { ...Typography.bodySm, color: colors.onPrimary, ...Semibold },
   rejectButton: { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.border },
   rejectText: { color: colors.text.primary },
   linkButton: { minHeight: 36, paddingHorizontal: Spacing.md, alignItems: 'center', justifyContent: 'center' },
-  linkText: { ...Typography.bodySm, color: colors.primary, fontWeight: '600' },
+  linkText: { ...Typography.bodySm, color: colors.primary, ...Semibold },
   blocked: { ...Typography.caption, color: colors.text.muted, lineHeight: 18 },
   empty: { alignItems: 'center', gap: Spacing.sm, padding: Spacing.xxl, borderRadius: Radius.md, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border },
-  emptyTitle: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
+  emptyTitle: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
   emptyText: { ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center' },
   footer: { ...Typography.caption, color: colors.text.muted, lineHeight: 18 },
 });

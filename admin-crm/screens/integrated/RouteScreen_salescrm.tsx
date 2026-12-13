@@ -6,7 +6,7 @@ import { AppText as Text } from '../../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { View, ScrollView, StyleSheet, RefreshControl, useWindowDimensions, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, LightColors, Typography, Layout, withAlpha } from '../../constants/theme';
+import { Spacing, Radius, LightColors, Typography, Layout, withAlpha, Semibold } from '../../constants/theme';
 import { api, Complaint, Sample, SampleItem, SalesTarget, CommissionReport, Product } from '../../utils/api';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useAuth } from '../../utils/auth';
@@ -526,16 +526,16 @@ export default function SalesCRMScreen() {
                         )}
                       </View>
                       <Text style={[styles.td, { flex: 1, textAlign: 'right' }]}>{ag.invoiceCount}</Text>
-                      <Money value={ag.totalSales} compact style={[styles.td, { flex: 1.2, textAlign: 'right', color: colors.primary, fontWeight: '600' }]} />
-                      <Money value={ag.commission} compact style={[styles.td, { flex: 1.2, textAlign: 'right', color: colors.success, fontWeight: '600' }]} />
+                      <Money value={ag.totalSales} compact style={[styles.td, { flex: 1.2, textAlign: 'right', color: colors.primary, ...Semibold }]} />
+                      <Money value={ag.commission} compact style={[styles.td, { flex: 1.2, textAlign: 'right', color: colors.success, ...Semibold }]} />
                     </View>
                   );
                 })}
                 <View style={[styles.tableRow, { backgroundColor: withAlpha(colors.primary, 0.031), borderTopWidth: 2, borderTopColor: colors.primary }]}>
                   <Text style={styles.totalLabel}>TOTAL</Text>
-                  <Text style={[styles.td, { flex: 1, textAlign: 'right', fontWeight: '600', color: colors.primary }]}>{commission.agents.reduce((s, a) => s + a.invoiceCount, 0)}</Text>
-                  <Money value={commission.agents.reduce((s, a) => s + a.totalSales, 0)} compact style={[styles.td, { flex: 1.2, textAlign: 'right', fontWeight: '600', color: colors.primary }]} />
-                  <Money value={commission.agents.reduce((s, a) => s + a.commission, 0)} compact style={[styles.td, { flex: 1.2, textAlign: 'right', fontWeight: '600', color: colors.success }]} />
+                  <Text style={[styles.td, { flex: 1, textAlign: 'right', ...Semibold, color: colors.primary }]}>{commission.agents.reduce((s, a) => s + a.invoiceCount, 0)}</Text>
+                  <Money value={commission.agents.reduce((s, a) => s + a.totalSales, 0)} compact style={[styles.td, { flex: 1.2, textAlign: 'right', ...Semibold, color: colors.primary }]} />
+                  <Money value={commission.agents.reduce((s, a) => s + a.commission, 0)} compact style={[styles.td, { flex: 1.2, textAlign: 'right', ...Semibold, color: colors.success }]} />
                 </View>
               </View>
             )}
@@ -757,19 +757,19 @@ export default function SalesCRMScreen() {
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
   pageHeader: { paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  pageTitle: { ...Typography.h2, fontWeight: '600', color: colors.text.primary },
+  pageTitle: { ...Typography.h2, ...Semibold, color: colors.text.primary },
   pageSubtitle: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.xs },
   content: { padding: Spacing.xxl, maxWidth: Layout.contentMaxWidth, alignSelf: 'center', width: '100%' },
   card: { backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: Spacing.xxl, borderWidth: 0, marginBottom: Spacing.md },
   statsRow: { flexDirection: 'row', gap: Spacing.md, marginBottom: Spacing.md, flexWrap: 'wrap' },
   statCard: { flex: 1, minWidth: 80, backgroundColor: 'transparent', borderRadius: Radius.md, padding: Spacing.md, borderWidth: 0, alignItems: 'center' },
-  statValue: { ...Typography.h1, fontWeight: '600' },
+  statValue: { ...Typography.h1, ...Semibold },
   statLabel: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xs, textAlign: 'center' },
-  addBtnText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
+  addBtnText: { ...Typography.bodySm, color: colors.onPrimary, ...Semibold },
   filterChip: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.secondary },
   filterChipText: { ...Typography.caption, color: colors.text.secondary },
-  cardTitle: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
-  cardSubTitle: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
+  cardTitle: { ...Typography.body, ...Semibold, color: colors.text.primary },
+  cardSubTitle: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
   metaText: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
   descriptionText: { ...Typography.bodySm, color: colors.text.secondary, marginTop: Spacing.xs },
   badge: { paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.md, borderWidth: 1 },
@@ -779,7 +779,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   iconBtn: { width: 30, height: 30, borderRadius: Radius.lg, alignItems: 'center', justifyContent: 'center' },
   emptyBox: { alignItems: 'center', padding: Spacing.xxxl, gap: Spacing.sm },
   emptyText: { ...Typography.bodySm, color: colors.text.muted },
-  sectionTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.sm },
+  sectionTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.sm },
   tableHeader: { flexDirection: 'row', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.xs, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, marginBottom: Spacing.xs },
   th: { ...Typography.eyebrow, color: colors.text.muted },
   tableRow: { flexDirection: 'row', paddingVertical: Spacing.md, paddingHorizontal: Spacing.xs, alignItems: 'center', borderRadius: Radius.sm },
@@ -787,8 +787,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   smallInput: { ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, color: colors.text.primary, width: 100 },
   // Modal styles
   modalForm: { padding: Spacing.lg, maxHeight: 420 },
-  modalError: { ...Typography.bodySm, margin: Spacing.md, padding: Spacing.md, backgroundColor: withAlpha(colors.danger, 0.082), borderRadius: Radius.sm, color: colors.danger, fontWeight: '600' },
-  inputLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginBottom: Spacing.sm },
+  modalError: { ...Typography.bodySm, margin: Spacing.md, padding: Spacing.md, backgroundColor: withAlpha(colors.danger, 0.082), borderRadius: Radius.sm, color: colors.danger, ...Semibold },
+  inputLabel: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary, marginBottom: Spacing.sm },
   input: { ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md, paddingVertical: Spacing.md, color: colors.text.primary, marginBottom: Spacing.md },
   fill: { flex: 1 },
   rowEnd: { flexDirection: 'row', justifyContent: 'flex-end' },
@@ -810,18 +810,18 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   sampleItems: { marginTop: Spacing.md, gap: Spacing.xs },
   sampleItemName: { ...Typography.bodySm, color: colors.text.primary, flex: 2 },
   secondaryText: { ...Typography.bodySm, color: colors.text.secondary },
-  sampleItemAmount: { ...Typography.bodySm, color: colors.success, fontWeight: '600' },
+  sampleItemAmount: { ...Typography.bodySm, color: colors.success, ...Semibold },
   sampleStatusChips: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.md, flexWrap: 'wrap' },
   periodBar: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md, alignItems: 'center', justifyContent: 'space-between' },
   periodControls: { flexDirection: 'row', gap: Spacing.sm, alignItems: 'center', flexWrap: 'wrap' },
-  periodLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
+  periodLabel: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
   commissionField: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   reportCaption: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.md },
-  bodyStrongText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+  bodyStrongText: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   progressTrack: { height: 4, backgroundColor: colors.border, borderRadius: Radius.xs, marginTop: Spacing.xs, overflow: 'hidden' },
-  totalLabel: { ...Typography.bodySm, flex: 2, fontWeight: '600', color: colors.primary },
+  totalLabel: { ...Typography.bodySm, flex: 2, ...Semibold, color: colors.primary },
   targetActions: { flexDirection: 'row', gap: Spacing.md, alignItems: 'center' },
-  targetAmount: { ...Typography.body, fontWeight: '600', color: colors.primary },
+  targetAmount: { ...Typography.body, ...Semibold, color: colors.primary },
   loadingMoreText: { ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center', padding: Spacing.lg },
   formRow: { flexDirection: 'row', gap: Spacing.sm, marginBottom: Spacing.md },
   itemField: { marginBottom: Spacing.sm },

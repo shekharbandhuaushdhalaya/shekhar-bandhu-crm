@@ -138,6 +138,13 @@ const RULES = {
     message: 'Render amounts through <Money value={...} /> instead of {formatMoney(...)} as a JSX child.',
     count: t => (t.match(/>\{(?:formatMoney|formatMoneyAuto|formatMoneyCompact)\(/g) || []).length,
   },
+  // A weight literal outside constants/theme.ts is a decision made per screen.
+  // Spread Regular/Medium/Semibold/Bold/Heavy instead.
+  'font-weight-literal': {
+    message: 'Spread a weight from constants/theme.ts instead of writing fontWeight.',
+    count: (t, file) => (file.endsWith('constants/theme.ts') ? 0 : (t.match(/fontWeight:\s*'[0-9a-z]+'/g) || []).length),
+    skip: f => f.endsWith('constants/theme.ts'),
+  },
   // Dense-table chrome belongs to components/DetailTable.tsx. A local
   // tableCellContainer/tableBodyRow copy is how nine sheets drifted apart.
   'hand-table-chrome': {

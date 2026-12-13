@@ -10,7 +10,7 @@ import type { Payment } from '../../utils/api/types';
 import { formatDate, formatMoneyAuto } from '../../utils/format';
 import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
-import { LightColors, Radius, Spacing, Typography } from '../../constants/theme';
+import { LightColors, Radius, Spacing, Typography, Semibold } from '../../constants/theme';
 import { Money } from '../../components/Money';
 
 const TOUCH_TARGET = 48;
@@ -199,10 +199,10 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     justifyContent: 'center',
   },
   rowBody: { flex: 1, gap: 1 },
-  rowTitle: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+  rowTitle: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   rowMeta: { ...Typography.caption, color: colors.text.secondary },
-  rowValue: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, fontVariant: ['tabular-nums'] },
-  link: { ...Typography.caption, fontWeight: '600', color: colors.primary },
+  rowValue: { ...Typography.bodySm, ...Semibold, color: colors.text.primary, fontVariant: ['tabular-nums'] },
+ link: { ...Typography.caption, color: colors.primary },
   action: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.lg, minHeight: TOUCH_TARGET },
   actionDot: { width: 8, height: 8, borderRadius: Radius.xs },
 });

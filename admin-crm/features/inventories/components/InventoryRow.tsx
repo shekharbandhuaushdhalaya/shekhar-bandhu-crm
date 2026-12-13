@@ -5,7 +5,7 @@ import { AppText as Text } from '../../../components/AppText';
 import React from 'react';
 import { View, Pressable, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Typography } from '../../../constants/theme';
+import { Typography, Semibold, Bold, Regular } from '../../../constants/theme';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import StockDisplay from './StockDisplay';
 import { DetailCell, DetailText, useDetailTableStyles } from '../../../components/DetailTable';
@@ -17,7 +17,7 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
   const prodMatch = products.find((p: any) => p._id === item.productId);
   const minReorderVal = prodMatch ? (prodMatch.minReorder || 0) : 0;
   const isLowStock = minReorderVal > 0 ? item.totalBoxes <= minReorderVal : item.totalBoxes <= 0;
-  const stockQtyText = { ...Typography.bodySm, fontWeight: '600' as const };
+  const stockQtyText = { ...Typography.bodySm, ...Semibold };
   const warehouseQtyText = { ...Typography.eyebrow, color: colors.text.primary };
 
   if (width < 768) {
@@ -239,7 +239,7 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
                       : daysLeft <= 90 ? ` (${daysLeft}d)`
                       : '';
                     return (
-                      <Text style={[styles.breakdownExpiryText, { color: expiryColor, fontWeight: daysLeft !== null && daysLeft <= 30 ? '700' : '400' }]}>
+                      <Text style={[styles.breakdownExpiryText, { color: expiryColor, ...(daysLeft !== null && daysLeft <= 30 ? Bold : Regular) }]}>
                         {vd.mfgDate ? `Mfg: ${formatDate(vd.mfgDate)}` : ''}
                         {vd.mfgDate && vd.expiryDate ? ' | ' : ''}
                         {vd.expiryDate ? `Exp: ${formatDate(vd.expiryDate)}${expiryLabel}` : ''}

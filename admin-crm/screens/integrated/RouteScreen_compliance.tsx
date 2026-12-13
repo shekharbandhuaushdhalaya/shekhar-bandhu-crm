@@ -3,7 +3,7 @@ import { StatusPill, WorkspaceLoading } from '../../components/WorkspacePrimitiv
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
-import { Typography, Spacing, Radius, LightColors, withAlpha } from '../../constants/theme';
+import { Typography, Spacing, Radius, LightColors, withAlpha, Semibold } from '../../constants/theme';
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { ScrollView, View, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -629,13 +629,13 @@ export default function ComplianceScreen() {
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   container: { padding: Spacing.lg, gap: Spacing.lg },
   headerBanner: { padding: Spacing.lg, borderRadius: Radius.md, borderWidth: 1, flexDirection: 'row', gap: Spacing.md, alignItems: 'center' },
-  bannerTitle: { ...Typography.h3, fontWeight: '600' },
+  bannerTitle: { ...Typography.h3, ...Semibold },
   bannerSub: { ...Typography.bodySm, marginTop: Spacing.xs },
   loadingBox: { padding: Spacing.xxxl, alignItems: 'center', justifyContent: 'center' },
   card: { padding: Spacing.lg, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.lg, backgroundColor: colors.bg.card },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   iconBadge: { width: 28, height: 28, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center' },
-  title: { ...Typography.h3, fontWeight: '600' },
+  title: { ...Typography.h3, ...Semibold },
   count: { ...Typography.bodySm, marginTop: Spacing.xs },
   badgePill: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, borderRadius: Radius.xs },
   badgeText: { ...Typography.caption },
@@ -645,23 +645,23 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   emptyText: { ...Typography.body, marginTop: Spacing.md },
   detailItemCard: { padding: Spacing.lg, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, marginBottom: Spacing.md, backgroundColor: colors.bg.card },
   detailHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.sm },
-  codePill: { ...Typography.caption, backgroundColor: 'rgba(0,0,0,0.06)', paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.xs, fontWeight: '600' },
-  itemTitle: { ...Typography.h3, fontWeight: '600' },
+ codePill: { ...Typography.caption, backgroundColor: 'rgba(0,0,0,0.06)', paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.xs },
+  itemTitle: { ...Typography.h3, ...Semibold },
   itemDetailText: { ...Typography.bodySm },
   miniActionBtn: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.sm, flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
-  smallAddBtnText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
+  smallAddBtnText: { ...Typography.bodySm, color: colors.onPrimary, ...Semibold },
   field: { marginBottom: Spacing.md },
-  fieldLabel: { ...Typography.bodySm, fontWeight: '600', marginBottom: Spacing.xs },
+  fieldLabel: { ...Typography.bodySm, ...Semibold, marginBottom: Spacing.xs },
   input: { ...Typography.body, borderWidth: 1, borderRadius: Radius.sm, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm },
   chip: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.lg, backgroundColor: 'rgba(0,0,0,0.06)' },
   chipText: { ...Typography.caption, color: colors.text.secondary },
   headerActions: { flexDirection: 'row', justifyContent: 'flex-end' },
-  onPrimaryStrong: { color: colors.onPrimary, fontWeight: '600' },
+  onPrimaryStrong: { color: colors.onPrimary, ...Semibold },
   inlineRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-  strongPrimary: { fontWeight: '600', color: colors.text.primary },
-  primaryStrong: { fontWeight: '600', color: colors.primary },
+  strongPrimary: { ...Semibold, color: colors.text.primary },
+  primaryStrong: { ...Semibold, color: colors.primary },
   actionRow: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.md },
-  onPrimaryBodyStrong: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
+  onPrimaryBodyStrong: { ...Typography.bodySm, color: colors.onPrimary, ...Semibold },
   successCaption: { ...Typography.caption, color: colors.success, marginTop: Spacing.sm },
   screen: { flex: 1, backgroundColor: colors.bg.primary },
   flexFill: { flex: 1 },
@@ -672,7 +672,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   inlineRowCompact: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
   footerActions: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.sm, marginBottom: Spacing.xl },
   iconSpacing: { marginRight: Spacing.sm },
-  strongPrimaryInline: { color: colors.text.primary, fontWeight: '600' },
+  strongPrimaryInline: { color: colors.text.primary, ...Semibold },
   fixedBox: { flexGrow: 0, flexShrink: 0 },
   secondaryCaption: { ...Typography.caption, color: colors.text.secondary }
 });

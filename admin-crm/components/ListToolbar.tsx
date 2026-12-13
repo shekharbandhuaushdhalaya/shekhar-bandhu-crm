@@ -6,7 +6,7 @@ import { PressableOpacity as TouchableOpacity } from './PressableOpacity';
 import { AppText as Text } from './AppText';
 import { WorkspaceButton } from './WorkspaceButton';
 import { useTheme, useStyles } from '../utils/themeContext';
-import { Radius, Spacing, Typography, LightColors } from '../constants/theme';
+import { Radius, Spacing, Typography, LightColors, Semibold } from '../constants/theme';
 
 export interface ListToolbarProps {
   searchPlaceholder?: string;
@@ -121,6 +121,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   countText: {
     ...Typography.caption,
     color: colors.text.secondary,
-    fontWeight: '600',
+    ...Semibold,
   },
 });

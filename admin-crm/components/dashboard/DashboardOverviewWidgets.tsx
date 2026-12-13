@@ -6,15 +6,15 @@ import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../AppText';
 import { PressableOpacity as TouchableOpacity } from '../PressableOpacity';
 import { EmptyState } from '../WorkspacePrimitives';
-import { Spacing, Radius, Typography, LightColors, withAlpha } from '../../constants/theme';
+import { Spacing, Radius, Typography, LightColors, withAlpha, Semibold } from '../../constants/theme';
 import type { Product, ExpiryAlert } from '../../utils/api';
 
 const createDashboardWidgetStyles = (colors: typeof LightColors) => StyleSheet.create({
   chartCard: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.lg, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.lg },
-  sectionTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.lg },
+  sectionTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.lg },
   activityItem: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: 14 },
   activityDot: { width: 9, height: 9, borderRadius: Radius.sm, marginTop: Spacing.xs },
-  activityText: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '500' },
+ activityText: { ...Typography.bodySm, color: colors.text.primary },
   activityTime: { ...Typography.caption, color: colors.text.muted, marginTop: 2 },
   cardHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: Spacing.lg },
   headerIcon: { marginRight: Spacing.sm },
@@ -22,15 +22,15 @@ const createDashboardWidgetStyles = (colors: typeof LightColors) => StyleSheet.c
   listRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: Spacing.md },
   rowDivider: { borderBottomWidth: 1, borderBottomColor: colors.border },
   rowText: { flex: 1, paddingRight: Spacing.sm },
-  rowTitle: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
+  rowTitle: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
   rowMeta: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
   rowTrailing: { alignItems: 'flex-end' },
-  rowDanger: { ...Typography.bodySm, color: colors.danger, fontWeight: '600' },
+  rowDanger: { ...Typography.bodySm, color: colors.danger, ...Semibold },
   cardHeaderTap: { minHeight: 44, justifyContent: 'center' },
   errorBlock: { gap: Spacing.sm },
   errorText: { ...Typography.bodySm, color: colors.text.secondary },
   retryButton: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center', paddingVertical: Spacing.sm },
-  retryText: { ...Typography.bodySm, color: colors.primary, fontWeight: '600' },
+  retryText: { ...Typography.bodySm, color: colors.primary, ...Semibold },
   emptyText: { color: colors.text.muted },
   statusPill: { paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.xs },
 });

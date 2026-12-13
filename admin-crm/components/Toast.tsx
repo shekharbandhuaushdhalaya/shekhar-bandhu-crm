@@ -4,7 +4,7 @@ import React, { useEffect, useRef } from 'react';
 import { Animated, StyleSheet, View, Platform, useWindowDimensions, Modal } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../utils/themeContext';
-import { Radius, Spacing, Shadows, Typography, Motion, withAlpha } from '../constants/theme';
+import { Radius, Spacing, Shadows, Typography, Motion, withAlpha, Semibold } from '../constants/theme';
 
 export type ToastType = 'success' | 'error' | 'info' | 'warning';
 
@@ -140,7 +140,7 @@ const styles = StyleSheet.create({
   icon: {
     marginRight: 10,
   },
-  message: { ...Typography.body, flex: 1, fontWeight: '600' },
+  message: { ...Typography.body, flex: 1, ...Semibold },
   closeBtn: {
     marginLeft: 12,
     padding: Spacing.xs,

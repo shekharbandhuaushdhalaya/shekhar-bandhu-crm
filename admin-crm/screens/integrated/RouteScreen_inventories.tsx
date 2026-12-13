@@ -30,6 +30,7 @@ import InventoryModals from '../../features/inventories/components/InventoryModa
 import { unwrapList } from '../../utils/api/core';
 import { Money } from '../../components/Money';
 import { DetailCell, DetailHeaderCell, DetailRow, DetailText, useDetailTableStyles } from '../../components/DetailTable';
+import { Semibold } from '../../constants/theme';
 
 // MAIN INVENTORIES SCREEN COMPONENT
 export default function InventoriesScreen() {
@@ -517,7 +518,7 @@ export default function InventoriesScreen() {
                               setShowVendorFilterDropdown(false);
                             }}
                           >
-                            <Text style={[styles.filterDropdownItemText, selectedVendorId === 'all' && { fontWeight: '600', color: colors.primary }]}>
+                            <Text style={[styles.filterDropdownItemText, selectedVendorId === 'all' && { ...Semibold, color: colors.primary }]}>
                               All Vendors
                             </Text>
                           </TouchableOpacity>
@@ -531,7 +532,7 @@ export default function InventoriesScreen() {
                                 setShowVendorFilterDropdown(false);
                               }}
                             >
-                              <Text style={[styles.filterDropdownItemText, selectedVendorId === v._id && { fontWeight: '600', color: colors.primary }]}>
+                              <Text style={[styles.filterDropdownItemText, selectedVendorId === v._id && { ...Semibold, color: colors.primary }]}>
                                 {toTitleCase(v.displayName || v.name)}
                               </Text>
                               {v.company ? <Text style={styles.dropdownOptionMeta}>{v.company}</Text> : null}
@@ -568,7 +569,7 @@ export default function InventoriesScreen() {
                               setShowWarehouseFilterDropdown(false);
                             }}
                           >
-                            <Text style={[styles.filterDropdownItemText, selectedWarehouseId === 'all' && { fontWeight: '600', color: colors.primary }]}>
+                            <Text style={[styles.filterDropdownItemText, selectedWarehouseId === 'all' && { ...Semibold, color: colors.primary }]}>
                               All Warehouses (Consolidated)
                             </Text>
                           </TouchableOpacity>
@@ -582,7 +583,7 @@ export default function InventoriesScreen() {
                                   setShowWarehouseFilterDropdown(false);
                                 }}
                               >
-                                <Text style={[styles.filterDropdownItemText, selectedWarehouseId === w._id && { fontWeight: '600', color: colors.primary }]}>
+                                <Text style={[styles.filterDropdownItemText, selectedWarehouseId === w._id && { ...Semibold, color: colors.primary }]}>
                                   {w.name}
                                 </Text>
                                 <Text style={styles.dropdownOptionMeta}>{w.city}, {w.state}</Text>
@@ -707,7 +708,7 @@ export default function InventoriesScreen() {
                     flex: 1.5,
                     align: 'right',
                     render: (item: any) => (
-                      <Money value={item.stockValue} compact style={[detail.cellText, { color: colors.success, fontWeight: '600' }]} />
+                      <Money value={item.stockValue} compact style={[detail.cellText, { color: colors.success, ...Semibold }]} />
                     )
                   },
                   {

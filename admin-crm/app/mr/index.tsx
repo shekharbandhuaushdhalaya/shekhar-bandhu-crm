@@ -11,7 +11,7 @@ import { usePermission } from '../../utils/permissions';
 import { formatMoneyAuto, formatTime } from '../../utils/format';
 import { useToast } from '../../utils/ToastContext';
 import { useTheme, useStyles } from '../../utils/themeContext';
-import { LightColors, Radius, Spacing, Typography } from '../../constants/theme';
+import { LightColors, Radius, Spacing, Typography, Semibold } from '../../constants/theme';
 
 const TOUCH_TARGET = 56;
 
@@ -235,7 +235,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     paddingHorizontal: Spacing.sm,
     borderRadius: Radius.sm,
   },
-  attendanceLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.primary },
+  attendanceLabel: { ...Typography.bodySm, ...Semibold, color: colors.primary },
   screen: { flex: 1, backgroundColor: colors.bg.primary },
   content: { padding: Spacing.xxl, gap: Spacing.lg, paddingBottom: Spacing.xxxl },
   greeting: { gap: Spacing.xs },
@@ -251,7 +251,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderRadius: Radius.md,
     backgroundColor: colors.primary,
   },
-  primaryLabel: { ...Typography.body, fontWeight: '600', color: colors.onPrimary },
+  primaryLabel: { ...Typography.body, ...Semibold, color: colors.onPrimary },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.sm },
   rowIcon: {
     width: 34,
@@ -262,9 +262,9 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     justifyContent: 'center',
   },
   rowBody: { flex: 1, gap: 1 },
-  rowTitle: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+  rowTitle: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   rowMeta: { ...Typography.caption, color: colors.text.secondary },
-  link: { ...Typography.caption, fontWeight: '600', color: colors.primary },
+ link: { ...Typography.caption, color: colors.primary },
   coverageHeader: { flexDirection: 'row', alignItems: 'baseline', gap: Spacing.sm },
   coverageValue: { ...Typography.display, color: colors.text.primary },
   progressTrack: { height: 8, borderRadius: Radius.xs, backgroundColor: colors.bg.secondary, overflow: 'hidden', marginTop: Spacing.sm },

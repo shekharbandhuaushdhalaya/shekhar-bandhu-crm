@@ -3,7 +3,7 @@ import { Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText } from './AppText';
 import { useStyles, useTheme } from '../utils/themeContext';
-import { LightColors, Radius, Spacing, Typography } from '../constants/theme';
+import { LightColors, Radius, Spacing, Typography, Semibold } from '../constants/theme';
 
 export type ToggleChipProps = {
   label: string;
@@ -51,7 +51,7 @@ const createStyles = (colors: typeof LightColors) => ({
   onSuccess: { backgroundColor: colors.success, borderColor: colors.success },
   onPrimary: { backgroundColor: colors.primary, borderColor: colors.primary },
   off: { backgroundColor: colors.bg.secondary, borderColor: colors.border },
-  label: { ...Typography.bodySm, fontWeight: '600' as const },
+  label: { ...Typography.bodySm, ...Semibold },
   labelOn: { color: colors.onPrimary },
   labelOff: { color: colors.text.secondary },
 });

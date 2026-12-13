@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { Spacing, Radius, Shadows, LightColors, Typography, Layout, withAlpha } from '../../../constants/theme';
+import { Spacing, Radius, Shadows, LightColors, Typography, Layout, withAlpha, Semibold } from '../../../constants/theme';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
@@ -11,60 +11,60 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   // Avatar styles
   avatarCircle: { width: 30, height: 30, borderRadius: Radius.lg, alignItems: 'center', justifyContent: 'center' },
-  avatarCircleText: { ...Typography.bodySm, fontWeight: '600' },
+  avatarCircleText: { ...Typography.bodySm, ...Semibold },
 
   // GSTIN Pill Badge
   gstinBadge: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, backgroundColor: withAlpha(colors.primary, 0.039), paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.125), alignSelf: 'flex-start' },
-  gstinText: { ...Typography.caption, color: colors.primary, fontWeight: '600' },
+ gstinText: { ...Typography.caption, color: colors.primary },
 
   // Balance Pill Badge
 
   // Text styles
-  primaryText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+  primaryText: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   secondaryText: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 1 },
   monoText: { ...Typography.bodySm, color: colors.text.secondary },
-  balanceText: { ...Typography.body, fontWeight: '600' },
+  balanceText: { ...Typography.body, ...Semibold },
 
   // Action button
   viewBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.sm, borderWidth: 0, backgroundColor: 'transparent' },
-  viewBtnText: { ...Typography.bodySm, fontWeight: '600', color: colors.primary },
+  viewBtnText: { ...Typography.bodySm, ...Semibold, color: colors.primary },
 
   // Modals
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  modalTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
+  modalTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary },
   profileHeader: { alignItems: 'center', marginBottom: Spacing.xl, marginTop: Spacing.md },
   profileAvatar: { width: 72, height: 72, borderRadius: Radius.pill, backgroundColor: withAlpha(colors.purple, 0.082), alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.md },
-  profileAvatarText: { ...Typography.display, fontWeight: '600', color: colors.purple },
-  profileName: { ...Typography.h1, fontWeight: '600', color: colors.text.primary },
+  profileAvatarText: { ...Typography.display, ...Semibold, color: colors.purple },
+  profileName: { ...Typography.h1, ...Semibold, color: colors.text.primary },
   profileCompany: { ...Typography.body, color: colors.text.secondary },
   infoGrid: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxl, gap: Spacing.lg },
   infoSectionHeader: { borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: Spacing.sm, marginTop: Spacing.md, marginBottom: Spacing.xs },
-  infoSectionTitle: { ...Typography.bodySm, fontWeight: '600', color: colors.text.muted },
+  infoSectionTitle: { ...Typography.bodySm, ...Semibold, color: colors.text.muted },
   infoItem: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
   infoIcon: { width: 22, textAlign: 'center' },
-  infoLabel: { ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600' },
-  infoValue: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
+ infoLabel: { ...Typography.eyebrow, color: colors.text.muted },
+  infoValue: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
 
   editBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, backgroundColor: colors.primary, borderRadius: Radius.md, paddingVertical: Spacing.md, flex: 1 },
-  editBtnText: { ...Typography.body, color: colors.onPrimary, fontWeight: '600' },
+  editBtnText: { ...Typography.body, color: colors.onPrimary, ...Semibold },
   deleteBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, backgroundColor: colors.danger, borderRadius: Radius.md, paddingVertical: Spacing.md, width: 120 },
-  deleteBtnText: { ...Typography.body, color: colors.onPrimary, fontWeight: '600' },
+  deleteBtnText: { ...Typography.body, color: colors.onPrimary, ...Semibold },
 
   formSectionHeader: { borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: Spacing.sm, marginTop: Spacing.xl, marginBottom: Spacing.md },
   formSectionTitle: { ...Typography.eyebrow, color: colors.text.muted, letterSpacing: 0.9, textTransform: 'uppercase' },
   formGroup: { marginBottom: Spacing.lg },
-  groupLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginBottom: Spacing.sm },
+  groupLabel: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary, marginBottom: Spacing.sm },
 
   // Cash selector additions
   typeSelectorBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, paddingVertical: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
-  typeSelectorText: { ...Typography.bodySm, fontWeight: '600' },
+  typeSelectorText: { ...Typography.bodySm, ...Semibold },
 
   // Tab filter styles
-  tabText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
+  tabText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
 
   // Dropdown filter styles
   filterDropdownButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, height: 36, gap: Spacing.sm },
-  filterDropdownButtonText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
+  filterDropdownButtonText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
   filterDropdownPanel: { position: 'absolute', top: 52, right: 50, backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, width: 250, zIndex: 9999, ...Shadows.floating },
   filterDropdownItem: { paddingVertical: Spacing.md, paddingHorizontal: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
   filterDropdownItemActive: { backgroundColor: withAlpha(colors.primary, 0.031) },
@@ -119,7 +119,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   cdOrderCard: { backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, padding: Spacing.md, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.sm },
   cdOrderBody: { flex: 1 },
-  cdOrderRef: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+  cdOrderRef: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   cdOrderMeta: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
   cdStatusPill: { paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.xs, borderWidth: 1 },
   cdStatusText: { ...Typography.eyebrow },
@@ -127,20 +127,20 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   cdErrorBlock: { marginTop: Spacing.md, gap: Spacing.sm },
   cdErrorText: { ...Typography.bodySm, color: colors.danger },
   cdRetryBtn: { alignSelf: 'flex-start', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.md, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border },
-  cdRetryText: { ...Typography.bodySm, color: colors.primary, fontWeight: '600' },
+  cdRetryText: { ...Typography.bodySm, color: colors.primary, ...Semibold },
 
   cdLedgerCard: { backgroundColor: colors.bg.secondary, borderRadius: Radius.md, padding: Spacing.lg, marginTop: Spacing.sm, gap: Spacing.sm },
   cdLedgerRow: { flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.md },
   cdLedgerRowDivider: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.sm },
   cdLedgerLabel: { ...Typography.bodySm, color: colors.text.secondary },
-  cdLedgerLabelStrong: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
-  cdLedgerValue: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
-  cdLedgerValueSuccess: { ...Typography.bodySm, color: colors.success, fontWeight: '600' },
+  cdLedgerLabelStrong: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
+  cdLedgerValue: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
+  cdLedgerValueSuccess: { ...Typography.bodySm, color: colors.success, ...Semibold },
   cdLedgerValuePlain: { ...Typography.bodySm, color: colors.text.primary },
   cdLedgerNote: { ...Typography.caption, color: colors.text.muted },
   cdLedgerEntry: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.sm, flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.md },
   cdLedgerEntryBody: { flex: 1 },
-  cdLedgerEntryTitle: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
+  cdLedgerEntryTitle: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
   cdLedgerEntryDate: { ...Typography.caption, color: colors.text.muted },
 
   cdTimelineRow: { flexDirection: 'row', gap: Spacing.md, alignItems: 'flex-start' },
@@ -148,22 +148,22 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   cdTimelineDot: { width: 8, height: 8, borderRadius: Radius.xs, marginTop: Spacing.sm, backgroundColor: colors.primary },
   cdTimelineBody: { flex: 1, paddingBottom: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },
   cdTimelineTop: { flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.sm },
-  cdTimelineTitle: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
+  cdTimelineTitle: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
   cdTimelineDate: { ...Typography.caption, color: colors.text.muted },
   cdTimelineDetail: { ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.xs },
   cdTimelineLink: { ...Typography.caption, color: colors.primary, marginTop: 3 },
 
   cdReturnRow: { backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, padding: Spacing.md, flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.md },
   cdReturnBody: { flex: 1 },
-  cdReturnRef: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
+  cdReturnRef: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
   cdReturnDate: { ...Typography.caption, color: colors.text.muted },
-  cdReturnStatus: { ...Typography.eyebrow, color: colors.text.secondary, fontWeight: '600' },
+ cdReturnStatus: { ...Typography.eyebrow, color: colors.text.secondary },
 
   cdFooterRow: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.xl, marginBottom: Spacing.lg },
   rowCenterGapSnugFill: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, flex: 1 },
   flexFill: { flex: 1 },
   rowCenterTight: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-  bodySmMedium: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '500' },
+ bodySmMedium: { ...Typography.bodySm, color: colors.text.primary },
   rowGapSmPaddingHorizontalLgPaddingTopSm: { flexDirection: 'row', gap: Spacing.sm, paddingHorizontal: Spacing.xxl, paddingTop: Spacing.sm },
   aboveOverlay: { zIndex: 1100, position: 'relative' },
   positionRelativeZIndex1200: { position: 'relative', zIndex: 1200 },
@@ -178,7 +178,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   fillHeight100Center: { flex: 1, height: '100%', justifyContent: 'center' },
   maxHeight150: { maxHeight: 150 },
   rowCenterMarginVerticalCompactGapSm: { flexDirection: 'row', alignItems: 'center', marginVertical: Spacing.md, gap: Spacing.sm },
-  bodyStrong: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
+  bodyStrong: { ...Typography.body, ...Semibold, color: colors.text.primary },
   marginLeftSm: { marginLeft: Spacing.sm },
   countBadge: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, backgroundColor: withAlpha(colors.primary, 0.082), borderRadius: Radius.xs, marginLeft: Spacing.sm },
   captionPrimary: { ...Typography.caption, color: colors.primary },

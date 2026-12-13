@@ -7,7 +7,7 @@ import { View, StyleSheet, Switch, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { api } from '../../utils/api';
-import { LightColors, Spacing, Radius, Shadows, Typography, withAlpha } from '../../constants/theme';
+import { LightColors, Spacing, Radius, Shadows, Typography, withAlpha, Semibold } from '../../constants/theme';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
 import { useToast } from '../../utils/ToastContext';
@@ -397,7 +397,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderBottomColor: colors.border,
     backgroundColor: colors.bg.secondary,
   },
-  pageTitle: { ...Typography.h2, fontWeight: '600', color: colors.text.primary },
+  pageTitle: { ...Typography.h2, ...Semibold, color: colors.text.primary },
   pageSubtitle: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.xs },
   saveAllBtn: {
     flexDirection: 'row',
@@ -410,7 +410,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderRadius: Radius.md,
     ...Shadows.header,
   },
-  saveAllBtnText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
+  saveAllBtnText: { ...Typography.bodySm, color: colors.onPrimary, ...Semibold },
 
   statsStrip: {
     flexDirection: 'row',
@@ -432,7 +432,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     padding: Spacing.md,
     borderWidth: 0,
   },
-  statValue: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
+  statValue: { ...Typography.h3, ...Semibold, color: colors.text.primary },
   statLabel: { ...Typography.eyebrow, color: colors.text.muted, flex: 1 },
 
   searchRow: {
@@ -475,7 +475,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: withAlpha(colors.warning, 0.051),
   },
 
-  productName: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+  productName: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   skuText: { ...Typography.eyebrow, color: colors.text.muted },
   catBadge: {
     borderRadius: Radius.xs,
@@ -484,7 +484,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   catBadgeText: { ...Typography.eyebrow },
 
-  numInput: { ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.sm, fontWeight: '600', color: colors.text.primary, textAlign: 'center' },
+  numInput: { ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.sm, ...Semibold, color: colors.text.primary, textAlign: 'center' },
   discountActive: {
     borderColor: colors.warning,
     backgroundColor: withAlpha(colors.warning, 0.063),
@@ -515,7 +515,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: withAlpha(colors.warning, 0.251),
   },
-  readOnlyText: { ...Typography.bodySm, color: colors.warning, fontWeight: '600' },
+  readOnlyText: { ...Typography.bodySm, color: colors.warning, ...Semibold },
   rowGapTightMarginTopXxs: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.xs },
   stickyHeader: { zIndex: 1100, position: 'relative', marginBottom: Spacing.xs, marginHorizontal: Spacing.xxl },
   flexFillGutter: { flex: 1, marginHorizontal: Spacing.xxl, marginBottom: Spacing.lg }

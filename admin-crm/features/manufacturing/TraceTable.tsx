@@ -2,7 +2,7 @@ import React from 'react';
 import { View, ScrollView, StyleSheet } from 'react-native';
 import { AppText as Text } from '../../components/AppText';
 import { useTheme, useStyles } from '../../utils/themeContext';
-import { Spacing, Typography, Radius, LightColors, withAlpha } from '../../constants/theme';
+import { Spacing, Typography, Radius, LightColors, withAlpha, Semibold } from '../../constants/theme';
 
 export type TraceColumn = {
   key: string;
@@ -29,7 +29,7 @@ const createTraceStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
-  headerCell: { ...Typography.eyebrow, fontWeight: '600', color: colors.text.secondary },
+ headerCell: { ...Typography.eyebrow, color: colors.text.secondary },
   row: {
     flexDirection: 'row',
     paddingVertical: Spacing.sm,
@@ -40,7 +40,7 @@ const createTraceStyles = (colors: typeof LightColors) => StyleSheet.create({
   alignRight: { textAlign: 'right' },
   empty: { padding: Spacing.lg, textAlign: 'center', color: colors.text.secondary },
 
-  bannerTitle: { ...Typography.bodySm, fontWeight: '600' },
+  bannerTitle: { ...Typography.bodySm, ...Semibold },
 });
 
 const createTraceCellStyles = (colors: typeof LightColors) => StyleSheet.create({
@@ -51,7 +51,7 @@ const createTraceCellStyles = (colors: typeof LightColors) => StyleSheet.create(
   success: { color: colors.success },
   warning: { color: colors.warning },
   danger: { color: colors.danger },
-  emphasis: { fontWeight: '600' },
+  emphasis: { ...Semibold },
   note: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 1 },
   right: { textAlign: 'right' },
   stacked: { marginTop: 1 },

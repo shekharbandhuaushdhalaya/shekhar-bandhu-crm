@@ -7,7 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { ListToolbar } from '../../components/ListToolbar';
 import { PLATFORM_LABELS } from '../../features/campaigns/campaignHelpers';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
-import { Spacing, withAlpha } from '../../constants/theme';
+import { Spacing, withAlpha, Semibold } from '../../constants/theme';
 import { View, ScrollView, ActivityIndicator, RefreshControl, Pressable, Platform, Switch, Image } from 'react-native';
 import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from '../../components/WorkspacePrimitives';
 import { useStyles } from '../../utils/themeContext';
@@ -332,7 +332,7 @@ export default function CampaignsScreen() {
             <View style={styles.platformRow}>
               {Object.entries(PLATFORM_LABELS).map(([key, label]) => (
                 <TouchableOpacity key={key} style={[styles.platformChip, form.platform === key && { backgroundColor: withAlpha(colors.primary, 0.082), borderColor: colors.primary }]} onPress={() => setForm(p => ({ ...p, platform: key }))}>
-                  <Text style={[styles.platformChipText, form.platform === key && { color: colors.primary, fontWeight: '600' }]}>{label}</Text>
+                  <Text style={[styles.platformChipText, form.platform === key && { color: colors.primary, ...Semibold }]}>{label}</Text>
                 </TouchableOpacity>
               ))}
             </View>
@@ -391,7 +391,7 @@ export default function CampaignsScreen() {
                             onPress={() => setCampaignSelectedPlatforms(prev => ({ ...prev, [acc.id]: !prev[acc.id] }))}
                           >
                             <Ionicons name={acc.icon} size={14} color={isSelected ? acc.color : colors.text.muted} />
-                            <Text style={[styles.platformSelectorText, isSelected && { color: acc.color, fontWeight: '600' }]}>{acc.name}</Text>
+                            <Text style={[styles.platformSelectorText, isSelected && { color: acc.color, ...Semibold }]}>{acc.name}</Text>
                           </TouchableOpacity>
                         );
                       })}

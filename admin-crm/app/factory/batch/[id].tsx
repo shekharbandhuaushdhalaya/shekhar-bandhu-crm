@@ -15,7 +15,7 @@ import { useAuth } from '../../../utils/auth';
 import { usePermission } from '../../../utils/permissions';
 import { useToast } from '../../../utils/ToastContext';
 import { useTheme, useStyles } from '../../../utils/themeContext';
-import { LightColors, Radius, Spacing, Typography } from '../../../constants/theme';
+import { LightColors, Radius, Spacing, Typography, Semibold } from '../../../constants/theme';
 
 const TOUCH_TARGET = 56;
 
@@ -340,7 +340,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   queueText: { ...Typography.bodySm, color: colors.text.secondary, flex: 1 },
   queueAction: { minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.sm },
-  queueActionLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.warning },
+  queueActionLabel: { ...Typography.bodySm, ...Semibold, color: colors.warning },
   summary: {
     backgroundColor: colors.bg.card,
     borderRadius: Radius.md,
@@ -349,7 +349,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     padding: Spacing.xxl,
     gap: Spacing.sm,
   },
-  product: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
+  product: { ...Typography.body, ...Semibold, color: colors.text.primary },
   summaryRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.lg },
   meta: { ...Typography.caption, color: colors.text.secondary },
   stage: {
@@ -364,7 +364,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   stageHeader: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: Spacing.sm },
   stageTitleGroup: { flex: 1, gap: Spacing.xs },
   stageIndex: { ...Typography.caption, color: colors.text.muted, textTransform: 'uppercase' },
-  stageName: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
+  stageName: { ...Typography.body, ...Semibold, color: colors.text.primary },
   completeButton: {
     minHeight: TOUCH_TARGET,
     borderRadius: Radius.md,
@@ -373,17 +373,17 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     justifyContent: 'center',
   },
   completeButtonBusy: { opacity: 0.6 },
-  completeLabel: { ...Typography.body, fontWeight: '600', color: colors.onPrimary },
+  completeLabel: { ...Typography.body, ...Semibold, color: colors.onPrimary },
   qcBanner: {
     backgroundColor: colors.warningLight,
     borderRadius: Radius.md,
     padding: Spacing.lg,
     gap: Spacing.xs,
   },
-  qcTitle: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+  qcTitle: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   qcBody: { ...Typography.caption, color: colors.text.secondary },
   sheet: { gap: Spacing.lg },
   sheetRow: { flexDirection: 'row', gap: Spacing.sm },
-  lossLine: { ...Typography.bodySm, fontWeight: '600', color: colors.warning },
+  lossLine: { ...Typography.bodySm, ...Semibold, color: colors.warning },
   sheetError: { ...Typography.caption, color: colors.danger },
 });

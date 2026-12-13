@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, Modal, TouchableOpacity, FlatList, Platform, Pressable, TextInput } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../utils/themeContext';
-import { Typography, Spacing, Radius, Shadows, ControlHeight, LightColors, withAlpha } from '../constants/theme';
+import { Typography, Spacing, Radius, Shadows, ControlHeight, LightColors, withAlpha, Semibold } from '../constants/theme';
 
 export interface SelectOption {
   value: string;
@@ -191,7 +191,7 @@ export const ResponsiveSelect: React.FC<ResponsiveSelectProps> = ({
                         <Text style={[
                           styles.optionText,
                           { color: isSelected ? colors.primary : colors.text.primary },
-                          isSelected && { fontWeight: '600' }
+                          isSelected && { ...Semibold }
                         ]}>
                           {opt.label}
                         </Text>
@@ -228,7 +228,7 @@ export const ResponsiveSelect: React.FC<ResponsiveSelectProps> = ({
                         <Text style={[
                           styles.optionText,
                           { color: isSelected ? colors.primary : colors.text.primary },
-                          isSelected && { fontWeight: '600' }
+                          isSelected && { ...Semibold }
                         ]}>
                           {item.label}
                         </Text>
@@ -250,7 +250,7 @@ export const ResponsiveSelect: React.FC<ResponsiveSelectProps> = ({
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   ...baseStyles,
-  fieldLabel: { ...Typography.caption, color: colors.text.secondary, fontWeight: '600', marginBottom: Spacing.sm },
+ fieldLabel: { ...Typography.caption, color: colors.text.secondary, marginBottom: Spacing.sm },
   triggerInner: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flex: 1 },
   searchBlock: { padding: Spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.border },
   searchField: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, paddingHorizontal: Spacing.sm },

@@ -2,7 +2,7 @@ import { AppText as Text } from './AppText';
 import { useEffect, useState } from 'react';
 import { View, StyleSheet, Animated } from 'react-native';
 import { useTheme, useStyles } from '../utils/themeContext';
-import { Radius, Shadows, Typography, Motion, Spacing, LightColors, withAlpha } from '../constants/theme';
+import { Radius, Shadows, Typography, Motion, Spacing, LightColors, withAlpha, Semibold } from '../constants/theme';
 
 const AYURVEDIC_PHRASES = [
   { text: 'सर्वे भवन्तु सुखिनः सर्वे सन्तु निरामयाः', subtext: 'सभी जीव स्वस्थ एवं रोगमुक्त रहें...', icon: '•' },
@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     ...Shadows.header,
   },
-  heading: { ...Typography.body, fontWeight: '600', textAlign: 'center' },
+  heading: { ...Typography.body, ...Semibold, textAlign: 'center' },
   subheading: { ...Typography.caption, textAlign: 'center', marginTop: 6 },
   inlineContainer: {
     flexDirection: 'row',
@@ -99,7 +99,7 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
     padding: 12,
   },
-  inlineText: { ...Typography.bodySm, fontWeight: '600' },
+  inlineText: { ...Typography.bodySm, ...Semibold },
 });
 
 const createThemedStyles = (colors: typeof LightColors) => StyleSheet.create({

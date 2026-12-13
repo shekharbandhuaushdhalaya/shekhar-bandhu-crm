@@ -13,7 +13,7 @@ import { api, createMutationKey } from '../../../utils/api';
 import { isRetryableWrite, offlineQueue } from '../../../utils/offlineQueue';
 import { useToast } from '../../../utils/ToastContext';
 import { useTheme, useStyles } from '../../../utils/themeContext';
-import { LightColors, Radius, Spacing, Typography } from '../../../constants/theme';
+import { LightColors, Radius, Spacing, Typography, Semibold } from '../../../constants/theme';
 
 const TOUCH_TARGET = 56;
 
@@ -234,7 +234,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     justifyContent: 'center',
   },
   choiceSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
-  choiceLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+  choiceLabel: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   notes: { minHeight: 112, textAlignVertical: 'top', paddingTop: Spacing.sm },
   submit: {
     minHeight: TOUCH_TARGET,
@@ -245,6 +245,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     marginTop: Spacing.sm,
   },
   submitDisabled: { opacity: 0.6 },
-  submitLabel: { ...Typography.body, fontWeight: '600', color: colors.onPrimary },
+  submitLabel: { ...Typography.body, ...Semibold, color: colors.onPrimary },
   offlineNote: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.lg, textAlign: 'center' },
 });

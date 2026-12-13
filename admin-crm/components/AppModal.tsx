@@ -7,7 +7,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { AppText } from './AppText';
 import { PressableOpacity } from './PressableOpacity';
-import { LightColors, Radius, Shadows, Spacing, Typography } from '../constants/theme';
+import { LightColors, Radius, Shadows, Spacing, Typography, Semibold } from '../constants/theme';
 import { useStyles, useTheme } from '../utils/themeContext';
 
 export type AppModalSize = 'sm' | 'md' | 'lg' | 'xl' | 'full';
@@ -66,7 +66,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary,
   },
   heading: { flex: 1, gap: 3 },
-  title: { ...Typography.h3, color: colors.text.primary, fontWeight: '600' },
+  title: { ...Typography.h3, color: colors.text.primary, ...Semibold },
   subtitle: { ...Typography.bodySm, color: colors.text.secondary },
   closeButton: {
     width: 44, height: 44, minWidth: 44, minHeight: 44,
@@ -90,7 +90,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     justifyContent: 'center', gap: Spacing.sm, paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1,
   },
-  footerButtonText: { ...Typography.bodySm, fontWeight: '600' },
+  footerButtonText: { ...Typography.bodySm, ...Semibold },
 });
 
 // Keyboard users used to stay on the page behind the dialog: Tab walked the

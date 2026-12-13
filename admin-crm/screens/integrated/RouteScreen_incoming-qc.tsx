@@ -13,7 +13,7 @@ import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useToast } from '../../utils/ToastContext';
 import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
-import { Spacing, Typography, Radius, withAlpha } from '../../constants/theme';
+import { Spacing, Typography, Radius, withAlpha, Semibold } from '../../constants/theme';
 
 type InspectionValue = { result: string; outcome: 'pass' | 'fail'; evidenceRef: string };
 type QuarantineLot = {
@@ -520,20 +520,20 @@ const createStyles = (colors: any) => StyleSheet.create({
   sectionTitle: { ...Typography.h3, color: colors.text.primary },
   card: { backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.lg, padding: Spacing.lg, marginBottom: Spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm, flexWrap: 'wrap' },
-  cardTitle: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
+  cardTitle: { ...Typography.body, ...Semibold, color: colors.text.primary },
   muted: { ...Typography.caption, color: colors.text.secondary, marginTop: 3 },
   warning: { ...Typography.caption, color: colors.warning, marginTop: Spacing.sm },
   fieldLabel: { ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.sm, marginBottom: Spacing.xs },
   primaryButton: { minHeight: 38, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, backgroundColor: colors.primary, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
-  buttonText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
+  buttonText: { ...Typography.bodySm, color: colors.onPrimary, ...Semibold },
   secondaryButton: { minHeight: 38, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, justifyContent: 'center' },
-  secondaryText: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
+  secondaryText: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
   testCard: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.lg, marginVertical: Spacing.sm, gap: Spacing.sm },
   input: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, paddingVertical: Spacing.md, color: colors.text.primary, backgroundColor: colors.bg.secondary, ...Typography.body },
   choiceButton: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm },
   choiceSelected: { borderColor: colors.success, backgroundColor: withAlpha(colors.success, 0.094) },
   choiceFailed: { borderColor: colors.danger, backgroundColor: withAlpha(colors.danger, 0.094) },
-  choiceText: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
+  choiceText: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
   flexFill: { flex: 1 },
   marginTopTight: { marginTop: Spacing.sm },
   padCompactCenter: { padding: Spacing.md, alignItems: 'center' }

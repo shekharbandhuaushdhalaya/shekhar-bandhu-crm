@@ -720,18 +720,18 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
               {isIntraState ? (
                 <>
                   <View style={styles.summaryRow}>
-                    <Text style={[styles.grandTotalLabel, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]}>CGST:</Text>
-                    <Money value={cgst} style={[styles.grandTotalValue, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]} />
+ <Text style={[styles.grandTotalLabel, { ...Typography.bodySm, color: colors.text.muted }]}>CGST:</Text>
+ <Money value={cgst} style={[styles.grandTotalValue, { ...Typography.bodySm, color: colors.text.muted }]} />
                   </View>
                   <View style={styles.summaryRow}>
-                    <Text style={[styles.grandTotalLabel, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]}>SGST:</Text>
-                    <Money value={sgst} style={[styles.grandTotalValue, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]} />
+ <Text style={[styles.grandTotalLabel, { ...Typography.bodySm, color: colors.text.muted }]}>SGST:</Text>
+ <Money value={sgst} style={[styles.grandTotalValue, { ...Typography.bodySm, color: colors.text.muted }]} />
                   </View>
                 </>
               ) : (
                 <View style={styles.summaryRow}>
-                  <Text style={[styles.grandTotalLabel, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]}>IGST:</Text>
-                  <Money value={igst} style={[styles.grandTotalValue, { ...Typography.bodySm, fontWeight: '500', color: colors.text.muted }]} />
+ <Text style={[styles.grandTotalLabel, { ...Typography.bodySm, color: colors.text.muted }]}>IGST:</Text>
+ <Money value={igst} style={[styles.grandTotalValue, { ...Typography.bodySm, color: colors.text.muted }]} />
                 </View>
               )}
               <View style={styles.summaryTotalRow}>

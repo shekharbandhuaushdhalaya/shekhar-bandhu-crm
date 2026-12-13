@@ -1,6 +1,6 @@
 import { PressableOpacity as TouchableOpacity } from './PressableOpacity';
 import { AppText as Text } from './AppText';
-import { LightColors, Radius, Spacing, Typography } from '../constants/theme';
+import { LightColors, Radius, Spacing, Typography, Semibold } from '../constants/theme';
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -73,12 +73,12 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     flex: 1, justifyContent: 'center', alignItems: 'center',
     padding: Spacing.xxl, backgroundColor: colors.bg.primary, gap: Spacing.md
   },
-  title: { ...Typography.h2, fontWeight: '600', color: colors.text.primary },
+  title: { ...Typography.h2, ...Semibold, color: colors.text.primary },
   message: { ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center', maxWidth: 300 },
   button: {
     flexDirection: 'row', alignItems: 'center',
     backgroundColor: colors.primary, paddingHorizontal: Spacing.xl, paddingVertical: Spacing.md,
     borderRadius: Radius.sm, marginTop: Spacing.sm
   },
-  buttonText: { ...Typography.body, color: colors.onPrimary, fontWeight: '600' }
+  buttonText: { ...Typography.body, color: colors.onPrimary, ...Semibold }
 });

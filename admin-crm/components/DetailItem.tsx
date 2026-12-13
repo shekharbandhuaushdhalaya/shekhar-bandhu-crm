@@ -44,7 +44,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   item: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
   icon: { width: 36, height: 36, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
   body: { flex: 1 },
-  label: { ...Typography.caption, color: colors.text.muted, fontWeight: '600' },
-  value: { ...Typography.body, color: colors.text.primary, fontWeight: '500' },
+ label: { ...Typography.caption, color: colors.text.muted },
+ value: { ...Typography.body, color: colors.text.primary },
   caption: { ...Typography.caption, color: colors.text.secondary, marginTop: 2 },
 });

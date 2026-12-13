@@ -6,7 +6,7 @@ import React, { useState } from 'react';
 import { View, ScrollView, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../../utils/themeContext';
-import { Spacing, Typography, withAlpha } from '../../../constants/theme';
+import { Spacing, Typography, withAlpha, Semibold } from '../../../constants/theme';
 import { MrpResponse, MrpSuggestion } from '../../../utils/api/types';
 import { createMrpPlanStyles } from './mrpPlanStyles';
 
@@ -178,7 +178,7 @@ export default function MRPPlanTab({
                       <View style={styles.colMediumRight}>
                         <StatusPill  label={<>
                             {formatNumber(item.suggestedPurchaseQty, { minDecimals: 2, maxDecimals: 2 })} {item.unit}
-                          </>} textStyle={{ ...Typography.bodySm, fontWeight: '600', color: item.suggestedPurchaseQty > 0 ? colors.success : colors.text.muted }} />
+                          </>} textStyle={{ ...Typography.bodySm, ...Semibold, color: item.suggestedPurchaseQty > 0 ? colors.success : colors.text.muted }} />
                       </View>
 
                       {/* Preferred Vendor */}

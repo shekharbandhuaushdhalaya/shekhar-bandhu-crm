@@ -5,7 +5,7 @@ import { formatMoneyAuto } from '../utils/format';
 import { PressableOpacity as TouchableOpacity } from './PressableOpacity';
 import { AppTextInput as TextInput } from './AppTextInput';
 import { AppText as Text } from './AppText';
-import { Spacing, Radius, LightColors, Typography, Shadows, withAlpha } from '../constants/theme';
+import { Spacing, Radius, LightColors, Typography, Shadows, withAlpha, Semibold } from '../constants/theme';
 import { api } from '../utils/api';
 import { useAuth } from '../utils/auth';
 import { useTheme, useStyles } from '../utils/themeContext';
@@ -347,7 +347,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.body, flex: 1, height: 46, color: colors.text.primary },
   
   filterDropdownButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 12, minHeight: 44, gap: 6 },
-  filterDropdownButtonText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
+  filterDropdownButtonText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
   filterDropdownPanel: { position: 'absolute', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, width: 160, zIndex: 9999, ...Shadows.floating },
   filterDropdownItem: { paddingVertical: 10, paddingHorizontal: 12, borderBottomWidth: 1, borderBottomColor: colors.border },
   filterDropdownItemActive: { backgroundColor: withAlpha(colors.primary, 0.031) },
@@ -362,7 +362,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   badgeText: { ...Typography.eyebrow },
   statCard: { flex: 1, minWidth: 130, backgroundColor: colors.bg.card, borderRadius: Radius.lg, paddingVertical: 12, paddingHorizontal: 14, borderWidth: 1, borderColor: colors.border },
   statLabel: { ...Typography.eyebrow },
-  statValue: { ...Typography.h3, fontWeight: '600', marginTop: 2 },
+  statValue: { ...Typography.h3, ...Semibold, marginTop: 2 },
   actionPillBtn: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, minHeight: 44, borderRadius: Radius.md, borderWidth: 1, backgroundColor: withAlpha(colors.primary, 0.082), borderColor: withAlpha(colors.primary, 0.251) },
   actionPillText: { ...Typography.caption },
   iconBtn: { padding: 6 },
@@ -371,26 +371,26 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   modalBody: { padding: Spacing.xxl },
   row: { flexDirection: 'row', gap: Spacing.lg, marginBottom: Spacing.lg },
-  label: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginBottom: 6 },
+  label: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary, marginBottom: 6 },
   input: { ...Typography.body, height: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: 12, backgroundColor: colors.bg.primary, color: colors.text.primary },
   
   toggleGroup: { flexDirection: 'row', height: 44, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
   toggleBtn: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg.primary },
-  toggleText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
+  toggleText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
   
   dropdownWrap: { position: 'relative' },
   dropdownList: { position: 'absolute', top: '100%', left: 0, right: 0, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, marginTop: Spacing.xs, maxHeight: 220, zIndex: 9999, ...Shadows.modal, overflow: 'hidden' },
   dropdownItem: { padding: 10, borderBottomWidth: 1, borderBottomColor: colors.border },
-  dropdownItemText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+  dropdownItemText: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   dropdownItemSub: { ...Typography.caption, color: colors.text.muted, marginTop: 2 },
   positionRelative: { position: 'relative' },
   summaryRow: { backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, padding: 10, marginBottom: Spacing.lg, borderWidth: 1, borderColor: colors.border, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  eyebrowColorMutedFontWeight600: { ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600' },
-  bodySmFontWeight600ColorPrimaryMarginTop2: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginTop: 2 },
+ eyebrowColorMutedFontWeight600: { ...Typography.eyebrow, color: colors.text.muted },
+  bodySmFontWeight600ColorPrimaryMarginTop2: { ...Typography.bodySm, ...Semibold, color: colors.text.primary, marginTop: 2 },
   accentChip: { backgroundColor: withAlpha(colors.primary, 0.082), borderColor: withAlpha(colors.primary, 0.251), borderWidth: 1, paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radius.xs },
   captionPrimary: { ...Typography.caption, color: colors.primary },
   mbMd: { marginBottom: Spacing.lg },
-  paddingLeft12PaddingRightXsColorSecondaryFontWeight600: { paddingLeft: 12, paddingRight: Spacing.xs, color: colors.text.secondary, fontWeight: '600' },
+  paddingLeft12PaddingRightXsColorSecondaryFontWeight600: { paddingLeft: 12, paddingRight: Spacing.xs, color: colors.text.secondary, ...Semibold },
   bodyFillHeight100ColorPrimary: { ...Typography.body, flex: 1, height: '100%', color: colors.text.primary },
   fillZIndex1000: { flex: 1, zIndex: 1000 },
   mtXs: { marginTop: Spacing.xs },

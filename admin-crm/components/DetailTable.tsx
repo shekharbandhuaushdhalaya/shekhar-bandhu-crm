@@ -2,7 +2,7 @@ import React from 'react';
 import { View, StyleSheet, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { AppText as Text } from './AppText';
-import { Spacing, Typography, LightColors } from '../constants/theme';
+import { Spacing, Typography, LightColors, Semibold } from '../constants/theme';
 
 /**
  * The chrome of a dense, non-paged table: a header row, body rows and the cells
@@ -132,6 +132,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     color: colors.text.primary,
   },
   strong: {
-    fontWeight: '600',
+    ...Semibold,
   },
 });

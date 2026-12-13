@@ -13,7 +13,7 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import { View, StyleSheet, ActivityIndicator, DeviceEventEmitter, Platform, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { Spacing, Radius, LightColors, Shadows, Typography, getStatusTone, withAlpha } from '../../constants/theme';
+import { Spacing, Radius, LightColors, Shadows, Typography, getStatusTone, withAlpha, Semibold } from '../../constants/theme';
 import { api, Order } from '../../utils/api';
 import { unwrapPage } from '../../utils/api/core';
 import { useTheme, useStyles } from '../../utils/themeContext';
@@ -270,7 +270,7 @@ export default function OrdersScreen() {
       width: 120,
       render: (o) => (
         <View style={styles.cellCenterTight}>
-          <Money value={(o.totalAmount || 0)} compact style={[styles.primaryText, { color: colors.success, fontWeight: '600' }]} />
+          <Money value={(o.totalAmount || 0)} compact style={[styles.primaryText, { color: colors.success, ...Semibold }]} />
         </View>
       )
     },
@@ -343,7 +343,7 @@ export default function OrdersScreen() {
               <select
                 value={activeTab}
                 onChange={(e: any) => setActiveTab(e.target.value)}
-                style={webFieldStyle(colors, { background: colors.bg.secondary, fontWeight: 600, minHeight: 38, height: 38, cursor: 'pointer' }, { padding: '6px 12px' })}
+                style={webFieldStyle(colors, { background: colors.bg.secondary, ...Semibold, minHeight: 38, height: 38, cursor: 'pointer' }, { padding: '6px 12px' })}
               >
                 <option value="all">All Statuses ({orders.length})</option>
                 <option value="pending">Pending ({orders.filter(o => o.status === 'pending').length})</option>
@@ -672,9 +672,9 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   tableBodyRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, alignItems: 'center' },
   tableCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: Spacing.md, paddingVertical: Spacing.md, justifyContent: 'center' },
   
-  primaryText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+  primaryText: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   subText: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
-  orderIdText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+  orderIdText: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   orderDate: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
 
   statusBadge: { borderWidth: 1, borderRadius: Radius.sm, paddingHorizontal: Spacing.sm, paddingVertical: 3, alignItems: 'center' },
@@ -687,7 +687,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   boxTitle: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.xs },
   editBtn: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
   editBtnText: { ...Typography.caption, color: colors.primary },
-  customerName: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
+  customerName: { ...Typography.body, ...Semibold, color: colors.text.primary },
   customerContact: { ...Typography.bodySm, color: colors.text.secondary, marginVertical: 3 },
   customerAddress: { ...Typography.bodySm, color: colors.text.secondary },
 
@@ -699,14 +699,14 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   itemNameText: { ...Typography.bodySm, color: colors.text.primary, flex: 1 },
   itemQtyPriceText: { ...Typography.bodySm, color: colors.text.secondary, marginLeft: Spacing.sm },
   totalRow: { flexDirection: 'row', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: colors.border, marginTop: Spacing.sm, paddingTop: Spacing.sm },
-  totalLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
-  totalValue: { ...Typography.body, fontWeight: '600', color: colors.primary },
+  totalLabel: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
+  totalValue: { ...Typography.body, ...Semibold, color: colors.primary },
   
   primaryActionBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.sm },
-  primaryActionBtnText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
+  primaryActionBtnText: { ...Typography.bodySm, color: colors.onPrimary, ...Semibold },
 
   emptyContainer: { alignItems: 'center', paddingVertical: Spacing.huge, gap: Spacing.md },
-  emptyTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
+  emptyTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary },
   emptySubtitle: { ...Typography.bodySm, color: colors.text.muted, textAlign: 'center', paddingHorizontal: Spacing.xl },
 
   // Edit Modal Styles
@@ -715,16 +715,16 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   modalContent: { backgroundColor: colors.bg.card, width: '100%', maxWidth: 500, maxHeight: '90%', borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden', ...Shadows.hover },
   modalContentMobile: { maxWidth: '100%', maxHeight: '85%', borderTopLeftRadius: Radius.lg, borderTopRightRadius: Radius.lg, borderBottomLeftRadius: 0, borderBottomRightRadius: 0, borderBottomWidth: 0 },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  modalTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
+  modalTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary },
   modalBody: { padding: Spacing.xxl, gap: Spacing.lg },
-  sectionHeaderTitle: { ...Typography.bodySm, fontWeight: '600', color: colors.primary, borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: Spacing.xs },
+  sectionHeaderTitle: { ...Typography.bodySm, ...Semibold, color: colors.primary, borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: Spacing.xs },
   formGroup: { gap: Spacing.xs },
   modalFooter: { flexDirection: 'row', justifyContent: 'flex-end', gap: Spacing.sm, paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.md, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.bg.card },
   modalBtn: { paddingVertical: Spacing.md, paddingHorizontal: Spacing.lg, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center' },
   cancelBtn: { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border },
-  cancelBtnText: { ...Typography.bodySm, color: colors.text.secondary, fontWeight: '600' },
+  cancelBtnText: { ...Typography.bodySm, color: colors.text.secondary, ...Semibold },
   saveBtn: { backgroundColor: colors.primary },
-  saveBtnText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
+  saveBtnText: { ...Typography.bodySm, color: colors.onPrimary, ...Semibold },
   cellCenterTight: { flex: 1, paddingVertical: Spacing.sm, justifyContent: 'center' },
   fillPaddingVerticalTightCenterStart: { flex: 1, paddingVertical: Spacing.sm, justifyContent: 'center', alignItems: 'flex-start' },
   fillPaddingVerticalTightRowGapTightCenterStart: { flex: 1, paddingVertical: Spacing.sm, flexDirection: 'row', gap: Spacing.sm, alignItems: 'center', justifyContent: 'flex-start' },
@@ -739,12 +739,12 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   fillPaddingLgPaddingBottomXl: { flex: 1, padding: Spacing.xxl, paddingBottom: Spacing.xxxl },
   gapCompact: { gap: Spacing.md },
   summaryBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.bg.primary, padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border },
-  bodySmFontWeight600ColorSecondary: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
+  bodySmFontWeight600ColorSecondary: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
   rowCenterGap5MarginTopXxs: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: Spacing.xs },
-  eyebrowColorPrimaryFontWeight600: { ...Typography.eyebrow, color: colors.primary, fontWeight: '600' },
+ eyebrowColorPrimaryFontWeight600: { ...Typography.eyebrow, color: colors.primary },
   rowBetweenCenterMarginBottomTight: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.sm },
-  fontWeight600: { fontWeight: '600' },
-  fontWeight600FontFamilyMonospace: { fontWeight: '600', fontFamily: 'monospace' },
+  fontWeight600: { ...Semibold },
+  fontWeight600FontFamilyMonospace: { ...Semibold, fontFamily: 'monospace' },
   rowGapSmFlexWrapWrapMarginTopTight: { flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap', marginTop: Spacing.sm },
   height60TextAlignVerticalTopPaddingTopSnug: { height: 60, textAlignVertical: 'top', paddingTop: Spacing.md }
 });

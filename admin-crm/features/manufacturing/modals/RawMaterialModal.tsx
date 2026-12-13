@@ -2,7 +2,7 @@ import { AppModal } from './../../../components/AppModal';
 import { PressableOpacity as TouchableOpacity } from './../../../components/PressableOpacity';
 import { AppTextInput as TextInput } from './../../../components/AppTextInput';
 import { AppText as Text } from './../../../components/AppText';
-import { Spacing, withAlpha } from '../../../constants/theme';
+import { Spacing, withAlpha, Semibold } from '../../../constants/theme';
 import React, { useState, useMemo, useEffect } from 'react';
 import { View, Switch } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -450,7 +450,7 @@ export default function RawMaterialModal({
                   <TextInput style={[styles.input, { backgroundColor: colors.bg.secondary, color: colors.text.muted }]} value={rmSku} editable={false} />
                 </FormField>
                 <FormField label={`Current Physical Stock (${rmUnit})`}>
-                  <TextInput style={[styles.input, { fontWeight: '600' }]} placeholder="Enter current physical stock qty" placeholderTextColor={colors.text.muted} value={rmStockLevel} onChangeText={setRmStockLevel} keyboardType="numeric" />
+                  <TextInput style={[styles.input, { ...Semibold }]} placeholder="Enter current physical stock qty" placeholderTextColor={colors.text.muted} value={rmStockLevel} onChangeText={setRmStockLevel} keyboardType="numeric" />
                 </FormField>
                 {setRmStockLevel && parseFloat(rmStockLevel) !== rmOriginalStockLevel && <View style={styles.inlineNote}><Text style={styles.warningLabel}>Reason for stock adjustment *</Text><TextInput style={styles.input} placeholder="e.g. Sorting loss, moisture, spillage" placeholderTextColor={colors.text.muted} value={rmAdjustmentReason} onChangeText={setRmAdjustmentReason} /></View>}
               </View>

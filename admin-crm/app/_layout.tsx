@@ -7,7 +7,7 @@ import { AppText as Text } from './../components/AppText';
 import { Tabs, Redirect, useRouter, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
-import { LightColors, Spacing, Radius, Shadows, Typography, ControlHeight, Motion, Layout } from '../constants/theme';
+import { LightColors, Spacing, Radius, Shadows, Typography, ControlHeight, Motion, Layout, Semibold } from '../constants/theme';
 import { View, StyleSheet, useWindowDimensions, Modal, Pressable, Image, DeviceEventEmitter, Platform } from 'react-native';
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import NetInfo from '@react-native-community/netinfo';
@@ -639,7 +639,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   offlineBannerText: {
     ...Typography.bodySm,
     color: colors.text.primary,
-    fontWeight: '600',
+    ...Semibold,
     flex: 1,
   },
   offlineBannerDismiss: {
@@ -718,7 +718,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     width: 60,
     height: 28,
   },
-  headerBrandText: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
+  headerBrandText: { ...Typography.h3, ...Semibold, color: colors.text.primary },
   headerControls: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -745,11 +745,11 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: 'rgba(255,255,255,0.04)',
   },
-  headerAvatarText: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
+  headerAvatarText: { ...Typography.body, ...Semibold, color: colors.text.primary },
   headerUserInfo: {
     justifyContent: 'center',
   },
-  headerUserName: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.xs },
+  headerUserName: { ...Typography.bodySm, ...Semibold, color: colors.text.primary, marginBottom: Spacing.xs },
   roleBadge: {
     alignSelf: 'flex-start',
     paddingVertical: 1,
@@ -835,10 +835,10 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   submenuItemActive: {
     backgroundColor: colors.primaryLight,
   },
-  submenuText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginLeft: Spacing.md },
+  submenuText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary, marginLeft: Spacing.md },
   submenuTextActive: {
     color: colors.primary,
-    fontWeight: '600',
+    ...Semibold,
   },
 
   // Mobile Drawer Overlay
@@ -871,7 +871,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
-  drawerTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
+  drawerTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary },
   drawerCloseBtn: {
     minWidth: 44,
     minHeight: ControlHeight.buttonMd,
@@ -888,7 +888,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   scene: { width: '100%', maxWidth: Layout.contentMaxWidth, alignSelf: 'center' },
   sceneFullBleed: { width: '100%' },
   colCenter: { flexDirection: 'column', justifyContent: 'center' },
-  bodySmStrong: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+  bodySmStrong: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   eyebrowColorPrimaryMarginTop1: { ...Typography.eyebrow, color: colors.primary, marginTop: 1 },
   fillMinHeight0: { flex: 1, minHeight: 0 }
 });

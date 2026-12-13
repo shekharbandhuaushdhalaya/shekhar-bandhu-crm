@@ -5,7 +5,7 @@ import React, { useState, useRef } from 'react';
 import { View, Pressable, Modal, Platform, Dimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../utils/themeContext';
-import { Radius, Typography, Shadows, Spacing, LightColors, withAlpha } from '../constants/theme';
+import { Radius, Typography, Shadows, Spacing, LightColors, withAlpha, Bold, Heavy, Regular, Semibold } from '../constants/theme';
 import { StyleSheet } from 'react-native';
 
 interface CustomDatePickerProps {
@@ -262,8 +262,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   triggerLabel: { flex: 1 },
   triggerLabelCompact: { fontSize: Typography.bodySm.fontSize },
   triggerLabelFull: { fontSize: Typography.body.fontSize },
-  triggerLabelFilled: { color: colors.text.primary, fontWeight: '700' },
-  triggerLabelEmpty: { color: colors.text.muted, fontWeight: '400' },
+  triggerLabelFilled: { color: colors.text.primary, ...Bold },
+  triggerLabelEmpty: { color: colors.text.muted, ...Regular },
   backdrop: { flex: 1, backgroundColor: 'transparent' },
   popover: {
     position: 'absolute',
@@ -278,17 +278,17 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   calendarHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.md },
   monthButton: { padding: Spacing.sm, borderRadius: Radius.sm, backgroundColor: colors.bg.secondary },
-  monthLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+  monthLabel: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   weekdayRow: { flexDirection: 'row', marginBottom: Spacing.sm },
-  weekdayLabel: { ...Typography.eyebrow, flex: 1, textAlign: 'center', fontWeight: '600', color: colors.text.muted },
+ weekdayLabel: { ...Typography.eyebrow, flex: 1, textAlign: 'center', color: colors.text.muted },
   dayGrid: { flexDirection: 'row', flexWrap: 'wrap' },
   dayCell: { width: '14.28%', height: 32 },
   dayCellCentered: { justifyContent: 'center', alignItems: 'center', borderRadius: Radius.sm },
   daySelected: { backgroundColor: colors.primary },
   dayToday: { borderWidth: 1, borderColor: colors.primary },
-  dayText: { ...Typography.bodySm, fontWeight: '500', color: colors.text.primary },
-  dayTextSelected: { fontWeight: '800', color: colors.onPrimary },
-  dayTextToday: { fontWeight: '800' },
+ dayText: { ...Typography.bodySm, color: colors.text.primary },
+  dayTextSelected: { ...Heavy, color: colors.onPrimary },
+  dayTextToday: { ...Heavy },
   popoverFooter: {
     borderTopWidth: 1,
     borderTopColor: colors.border,

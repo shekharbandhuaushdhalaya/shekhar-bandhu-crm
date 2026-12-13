@@ -8,7 +8,7 @@ import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { FilterChip } from '../../components/FilterChip';
 import { View, ScrollView, StyleSheet, RefreshControl, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, LightColors, Typography, withAlpha } from '../../constants/theme';
+import { Spacing, Radius, LightColors, Typography, withAlpha, Semibold } from '../../constants/theme';
 import { api, AgeingBucket, Customer } from '../../utils/api';
 import { getDashboardDateBounds } from '../../utils/dashboardDateRanges';
 import type { DashboardDateRange } from '../../utils/dashboardDateRanges';
@@ -484,9 +484,9 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: colors.bg.secondary,
     marginBottom: Spacing.lg,
   },
-  filterChipText: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
+  filterChipText: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
   filterChipClear: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, minHeight: 44, paddingHorizontal: Spacing.sm },
-  filterChipClearText: { ...Typography.caption, color: colors.text.secondary, fontWeight: '600' },
+ filterChipClearText: { ...Typography.caption, color: colors.text.secondary },
   container: {
     flex: 1,
     backgroundColor: colors.bg.primary
@@ -497,7 +497,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colors.bg.primary
   },
-  title: { ...Typography.h1, fontWeight: '600', color: colors.text.primary },
+  title: { ...Typography.h1, ...Semibold, color: colors.text.primary },
   refreshBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -521,7 +521,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border, },
   cardLabel: { ...Typography.caption, color: colors.text.muted },
-  cardValue: { ...Typography.h2, fontWeight: '600', marginTop: Spacing.xs, marginBottom: Spacing.sm },
+  cardValue: { ...Typography.h2, ...Semibold, marginTop: Spacing.xs, marginBottom: Spacing.sm },
   progressBg: {
     height: 4,
     backgroundColor: colors.border,
@@ -532,7 +532,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     height: '100%',
     borderRadius: Radius.xs
   },
-  sectionTitle: { ...Typography.body, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.md },
+  sectionTitle: { ...Typography.body, ...Semibold, color: colors.text.primary, marginBottom: Spacing.md },
   customerBlock: {
     backgroundColor: colors.bg.secondary,
     borderRadius: Radius.md,
@@ -550,8 +550,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.border
   },
-  customerName: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
-  customerOutstanding: { ...Typography.body, fontWeight: '600', color: colors.primary },
+  customerName: { ...Typography.body, ...Semibold, color: colors.text.primary },
+  customerOutstanding: { ...Typography.body, ...Semibold, color: colors.primary },
   allocateBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -573,8 +573,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: withAlpha(colors.border, 0.251)
   },
-  invoiceNo: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
-  invoiceOut: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+  invoiceNo: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
+  invoiceOut: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   badge: {
     borderWidth: 1,
     borderRadius: Radius.xs,
@@ -622,31 +622,31 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 ,
   calculatingNote: { marginTop: Spacing.sm, color: colors.text.muted },
   periodHeader: { gap: Spacing.xs, marginBottom: Spacing.lg },
-  periodLabel: { ...Typography.caption, color: colors.text.secondary, fontWeight: '600' },
+ periodLabel: { ...Typography.caption, color: colors.text.secondary },
   periodChips: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.sm },
   flexFill: { flex: 1 },
   refreshButton: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingHorizontal: Spacing.md, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md },
-  refreshLabel: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
+  refreshLabel: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
   periodNoteWrap: { marginBottom: Spacing.sm },
   mutedCaption: { ...Typography.caption, color: colors.text.muted },
   customerActions: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
-  strongCaption: { ...Typography.caption, color: colors.text.primary, fontWeight: '600' },
-  onPrimaryCaption: { ...Typography.caption, color: colors.onPrimary, fontWeight: '600' },
+ strongCaption: { ...Typography.caption, color: colors.text.primary },
+ onPrimaryCaption: { ...Typography.caption, color: colors.onPrimary },
   loadMoreBox: { padding: Spacing.lg, alignItems: 'center' },
   allocationBody: { padding: Spacing.xxl },
-  fieldLabel: { ...Typography.caption, color: colors.text.muted, fontWeight: '600' },
-  customerHeading: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.lg },
-  stepHeading: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.sm },
+ fieldLabel: { ...Typography.caption, color: colors.text.muted },
+  customerHeading: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.lg },
+  stepHeading: { ...Typography.bodySm, ...Semibold, color: colors.text.primary, marginBottom: Spacing.sm },
   paymentList: { gap: Spacing.sm, marginBottom: Spacing.lg },
   paymentRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  strongBodySm: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
-  successAmount: { ...Typography.bodySm, fontWeight: '600', color: colors.success },
+  strongBodySm: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
+  successAmount: { ...Typography.bodySm, ...Semibold, color: colors.success },
   paymentMeta: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xs },
   stepHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.md },
   primaryEyebrow: { ...Typography.eyebrow, color: colors.primary },
   flexTwo: { flex: 2 },
   mutedEyebrow: { ...Typography.eyebrow, color: colors.text.muted },
-  primaryEyebrowStrong: { ...Typography.eyebrow, color: colors.primary, fontWeight: '600' },
+ primaryEyebrowStrong: { ...Typography.eyebrow, color: colors.primary },
   flexOneHalfEnd: { flex: 1.5, alignItems: 'flex-end' },
-  allocatedAmount: { ...Typography.bodySm, color: colors.success, fontWeight: '600' }
+  allocatedAmount: { ...Typography.bodySm, color: colors.success, ...Semibold }
 });

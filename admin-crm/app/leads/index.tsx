@@ -4,7 +4,7 @@ import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { AppText as Text } from '../../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { View, ScrollView, StyleSheet, RefreshControl, useWindowDimensions } from 'react-native';
-import { Spacing, Radius, STAGES, LightColors, Typography } from '../../constants/theme';
+import { Spacing, Radius, STAGES, LightColors, Typography, Semibold } from '../../constants/theme';
 import { api, Contact } from '../../utils/api';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { usePermission } from '../../utils/permissions';
@@ -180,22 +180,22 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   summaryBar: { flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', backgroundColor: colors.bg.card, marginHorizontal: Spacing.xxl, marginTop: Spacing.lg, marginBottom: Spacing.lg, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxl },
   summaryItem: { alignItems: 'center' },
   summaryLabel: { ...Typography.eyebrow, color: colors.text.muted, marginBottom: Spacing.xs },
-  summaryValue: { ...Typography.h1, fontWeight: '600', color: colors.text.primary },
+  summaryValue: { ...Typography.h1, ...Semibold, color: colors.text.primary },
   summaryDivider: { width: 1, height: 30, backgroundColor: colors.border },
   column: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, borderTopWidth: 3, paddingBottom: Spacing.lg, marginTop: Spacing.sm },
   columnHeader: { flexDirection: 'row', alignItems: 'center', padding: Spacing.xxl, paddingBottom: Spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.border },
-  columnTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
+  columnTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary },
   columnSub: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
   columnCount: { width: 30, height: 30, borderRadius: Radius.lg, alignItems: 'center', justifyContent: 'center' },
-  columnCountText: { ...Typography.bodySm, fontWeight: '600' },
+  columnCountText: { ...Typography.bodySm, ...Semibold },
   dealCard: { backgroundColor: colors.bg.secondary, borderRadius: Radius.lg, marginHorizontal: Spacing.lg, marginTop: Spacing.sm, padding: Spacing.lg, borderWidth: 1, borderColor: colors.border },
   dealTop: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, marginBottom: Spacing.sm },
   dealAvatar: { width: 34, height: 34, borderRadius: Radius.xl, borderWidth: 2, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg.cardHover },
-  dealAvatarText: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
-  dealName: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+  dealAvatarText: { ...Typography.body, ...Semibold, color: colors.text.primary },
+  dealName: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   dealCompany: { ...Typography.caption, color: colors.text.secondary },
   dealMid: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, marginBottom: Spacing.sm },
-  dealValue: { ...Typography.bodySm, color: colors.success, fontWeight: '600' },
+  dealValue: { ...Typography.bodySm, color: colors.success, ...Semibold },
   moveRow: { flexDirection: 'row', justifyContent: 'space-between' },
   moveBtn: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: Spacing.md, paddingVertical: 5, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
   moveBtnText: { ...Typography.eyebrow, color: colors.text.muted },
@@ -206,7 +206,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   searchBar: { flex: 1, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md, marginRight: Spacing.lg },
   searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.body, flex: 1, height: 40, color: colors.text.primary, marginLeft: Spacing.sm },
   addBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.primary, paddingHorizontal: Spacing.lg, height: 40, borderRadius: Radius.md },
-  addBtnText: { ...Typography.body, color: colors.onPrimary, fontWeight: '600', marginLeft: Spacing.sm },
+  addBtnText: { ...Typography.body, color: colors.onPrimary, ...Semibold, marginLeft: Spacing.sm },
   paddingHorizontalLgPaddingVerticalSmGapXs: { paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.sm, gap: Spacing.xs },
   colorDanger: { color: colors.danger },
   alignSelfFlexstartPaddingHorizontal0: { alignSelf: 'flex-start', paddingHorizontal: 0 },

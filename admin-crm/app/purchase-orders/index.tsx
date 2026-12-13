@@ -13,7 +13,7 @@ import UnauthorizedScreen from '../../components/UnauthorizedScreen';
 import { api } from '../../utils/api';
 import { usePermission } from '../../utils/permissions';
 import { useStyles, useTheme } from '../../utils/themeContext';
-import { LightColors, Radius, Spacing, Typography } from '../../constants/theme';
+import { LightColors, Radius, Spacing, Typography, Semibold } from '../../constants/theme';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
 
 type PurchaseOrder = {
@@ -144,22 +144,22 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   card: { padding: Spacing.lg, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card, gap: Spacing.sm },
   cardTop: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   cardTitle: { flex: 1 },
-  poNo: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
+  poNo: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
   vendor: { ...Typography.caption, color: colors.text.secondary },
   metaRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   meta: { ...Typography.caption, color: colors.text.muted },
-  amount: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
+  amount: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
   cardFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.xs },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   error: { ...Typography.bodySm, color: colors.danger, paddingHorizontal: Spacing.xxl, paddingTop: Spacing.sm },
-  detailTitle: { ...Typography.h3, color: colors.text.primary, fontWeight: '600' },
+  detailTitle: { ...Typography.h3, color: colors.text.primary, ...Semibold },
   detailBody: { paddingTop: Spacing.lg, gap: Spacing.lg },
   detailMeta: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.xxl },
   metaLabel: { ...Typography.eyebrow, color: colors.text.muted, marginBottom: Spacing.xs },
   metaValue: { ...Typography.bodySm, color: colors.text.primary },
-  sectionTitle: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600', marginTop: Spacing.sm },
+  sectionTitle: { ...Typography.bodySm, color: colors.text.primary, ...Semibold, marginTop: Spacing.sm },
   lineItem: { flexDirection: 'row', alignItems: 'center', gap: Spacing.lg, paddingVertical: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },
-  lineName: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
+  lineName: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
   marginVerticalLg: { marginVertical: Spacing.xxl },
   flexFill: { flex: 1 }
 });

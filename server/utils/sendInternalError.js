@@ -7,8 +7,7 @@ const { reportError } = require('./errorTracking');
  * an optional `message` for the one user-facing sentence a handler wants to
  * keep, and `success: false` for the legacy envelope some clients still read.
  */
-function sendInternalError(err, req, res, extra = {}) {
-  if (res.headersSent) return;
+function logServerError(err, req) {
   console.error(JSON.stringify({
     level: 'error',
     requestId: req.requestId,
@@ -18,6 +17,15 @@ function sendInternalError(err, req, res, extra = {}) {
     stack: config.isProduction ? undefined : err?.stack,
   }));
   reportError(err, req);
+}
+
+/**
+ * For the few endpoints that answer with a page rather than JSON — the OAuth
+ * popups. They still need the same logging and error tracking as a JSON 500.
+ */
+function sendInternalError(err, req, res, extra = {}) {
+  if (res.headersSent) return;
+  logServerError(err, req);
   const body = {
     ...(extra.success === false ? { success: false } : {}),
     error: extra.message || 'Internal server error',
@@ -27,4 +35,4 @@ function sendInternalError(err, req, res, extra = {}) {
   return res.status(500).json(body);
 }
 
-module.exports = { sendInternalError };
+module.exports = { sendInternalError, logServerError };

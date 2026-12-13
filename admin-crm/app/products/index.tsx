@@ -5,7 +5,7 @@ import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { View, ScrollView, StyleSheet, Platform, Image, Pressable, DeviceEventEmitter } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
-import { Spacing, Radius } from '../../constants/theme';
+import { Spacing, Radius, Semibold } from '../../constants/theme';
 import { api, Product, getImageUrl } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
@@ -201,7 +201,7 @@ export default function ProductsScreen() {
           {item.parentId ? (
             <Ionicons name="git-branch-outline" size={14} color={colors.text.muted} style={styles.marginRightTight} />
           ) : null}
-          <Text style={[detail.cellText, { fontWeight: '600', flex: 1 }]} numberOfLines={1}>{item.name}</Text>
+          <Text style={[detail.cellText, { ...Semibold, flex: 1 }]} numberOfLines={1}>{item.name}</Text>
         </View>
       )
     },
@@ -232,7 +232,7 @@ export default function ProductsScreen() {
       title: 'Type',
       flex: 1.5,
       hideOnMobile: true,
-      render: (item) => <Text style={[detail.cellText, { color: colors.primary, fontWeight: '600' }]} numberOfLines={1}>{toTitleCase(item.productType)}</Text>
+      render: (item) => <Text style={[detail.cellText, { color: colors.primary, ...Semibold }]} numberOfLines={1}>{toTitleCase(item.productType)}</Text>
     },
     {
       key: 'action',

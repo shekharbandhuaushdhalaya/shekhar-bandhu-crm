@@ -5,7 +5,7 @@ import { AppText as Text } from './../../components/AppText';
 import React, { useEffect, useState, useCallback } from 'react';
 import { View, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Typography, withAlpha } from '../../constants/theme';
+import { Typography, withAlpha, Semibold } from '../../constants/theme';
 import { api, Vendor } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
@@ -205,7 +205,7 @@ export default function VendorsScreen() {
         return (
           <StatusPill label={<>
             {label} {formatNumber(Math.abs(amount))}
-          </>} textStyle={[styles.balanceText, { ...Typography.bodySm, color, fontWeight: '600' }]} />
+          </>} textStyle={[styles.balanceText, { ...Typography.bodySm, color, ...Semibold }]} />
         );
       }
     },

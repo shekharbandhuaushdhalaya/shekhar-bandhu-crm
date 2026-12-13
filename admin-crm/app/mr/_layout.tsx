@@ -1,4 +1,4 @@
-import { Spacing } from '../../constants/theme';
+import { Spacing, Semibold } from '../../constants/theme';
 import { Tabs, Redirect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useWorkspaceProfile } from '../../utils/useWorkspaceProfile';
@@ -28,7 +28,7 @@ export default function MrLayout() {
           paddingBottom: Spacing.sm,
           paddingTop: Spacing.sm,
         },
-        tabBarLabelStyle: { fontSize: 12, fontWeight: '600' },
+        tabBarLabelStyle: { fontSize: 12, ...Semibold },
       }}
     >
       <Tabs.Screen

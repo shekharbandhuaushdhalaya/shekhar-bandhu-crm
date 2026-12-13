@@ -10,7 +10,7 @@ import { usePermission } from '../../../utils/permissions';
 import { api, Doctor, MrVisit } from '../../../utils/api';
 import { formatDate, formatMoneyAuto, formatTime } from '../../../utils/format';
 import { useTheme, useStyles } from '../../../utils/themeContext';
-import { LightColors, Radius, Spacing, Typography } from '../../../constants/theme';
+import { LightColors, Radius, Spacing, Typography, Semibold } from '../../../constants/theme';
 import { Money } from '../../../components/Money';
 
 // The rep reads this between calls, so the primary action stays thumb-sized.
@@ -200,7 +200,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderRadius: Radius.md,
     backgroundColor: colors.primary,
   },
-  primaryActionLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.onPrimary },
+  primaryActionLabel: { ...Typography.bodySm, ...Semibold, color: colors.onPrimary },
   detailRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   detailText: { ...Typography.bodySm, color: colors.text.secondary, flex: 1 },
   summaryRow: { flexDirection: 'row', gap: Spacing.sm },
@@ -215,7 +215,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   summaryValue: { ...Typography.h3, color: colors.text.primary },
   summaryLabel: { ...Typography.caption, color: colors.text.secondary },
-  sectionTitle: { ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600' },
+ sectionTitle: { ...Typography.eyebrow, color: colors.text.muted },
   card: {
     backgroundColor: colors.bg.card,
     borderRadius: Radius.md,
@@ -226,8 +226,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   cardHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.sm },
   cardTitleGroup: { flex: 1, gap: Spacing.xs },
-  callDate: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+  callDate: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   meta: { ...Typography.caption, color: colors.text.secondary },
   notes: { ...Typography.caption, color: colors.text.secondary },
-  orderTag: { ...Typography.caption, fontWeight: '600', color: colors.success },
+ orderTag: { ...Typography.caption, color: colors.success },
 });

@@ -8,7 +8,7 @@ import { AppText as Text } from '../../components/AppText';
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { View, StyleSheet, RefreshControl, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, LightColors, Typography, Shadows, withAlpha } from '../../constants/theme';
+import { Spacing, Radius, LightColors, Typography, Shadows, withAlpha, Semibold } from '../../constants/theme';
 import { api, CreditNote } from '../../utils/api';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { ResponsiveSelect } from '../../components/ResponsiveSelect';
@@ -408,14 +408,14 @@ export default function CreditNotesPage() {
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   actionBtn: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: Spacing.sm, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderRadius: Radius.sm },
-  actionBtnText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
+  actionBtnText: { ...Typography.bodySm, color: colors.onPrimary, ...Semibold },
   card: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.lg, marginBottom: Spacing.sm, borderWidth: 1, borderColor: colors.border },
   cardActions: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.sm },
-  cardAmount: { ...Typography.h2, fontWeight: '600', marginBottom: Spacing.xs },
+  cardAmount: { ...Typography.h2, ...Semibold, marginBottom: Spacing.xs },
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.sm },
   cardReason: { ...Typography.bodySm, color: colors.text.muted, fontStyle: 'italic', marginBottom: Spacing.sm },
   cardSub: { ...Typography.bodySm, color: colors.text.secondary, marginBottom: Spacing.xs },
-  cardTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
+  cardTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary },
   dateField: { width: 140 },
   dateInput: {
                     backgroundColor: colors.bg.secondary,
@@ -434,7 +434,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   skeletonPad: { paddingVertical: Spacing.lg },
   statCard: { flex: 1, backgroundColor: colors.bg.card, borderRadius: Radius.lg, paddingVertical: Spacing.md, paddingHorizontal: Spacing.lg, borderWidth: 1, borderColor: colors.border },
   statLabel: { ...Typography.eyebrow },
-  statValue: { ...Typography.h2, fontWeight: '600', marginTop: Spacing.xs },
-  strongPrimary: { fontWeight: '600', color: colors.text.primary },
+  statValue: { ...Typography.h2, ...Semibold, marginTop: Spacing.xs },
+  strongPrimary: { ...Semibold, color: colors.text.primary },
   summaryRow: { flexDirection: 'row', gap: Spacing.lg, paddingHorizontal: Spacing.xxl, marginTop: Spacing.xs, marginBottom: Spacing.lg },
 });
