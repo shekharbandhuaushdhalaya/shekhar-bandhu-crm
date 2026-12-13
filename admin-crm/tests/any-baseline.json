@@ -81,7 +81,6 @@
   "features/medicalreps/tabs/MrVisitsTab.tsx": 7,
   "features/medicalreps/useMrHierarchy.tsx": 4,
   "features/medicalreps/useMrTransfer.tsx": 3,
-  "features/medicalreps/useMrWorkspace.tsx": 20,
   "features/parties/customers/modals/AddEditCustomerModal.tsx": 2,
   "features/parties/customers/modals/CustomerDetailModal.tsx": 15,
   "features/parties/customers/modals/CustomerLedgerModal.tsx": 6,

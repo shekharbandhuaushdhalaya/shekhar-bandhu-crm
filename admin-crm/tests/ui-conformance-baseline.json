@@ -7,7 +7,6 @@
   "alert-alert": {},
   "screen-too-long": {
     "app/ageing/index.tsx": 1,
-    "features/medicalreps/useMrWorkspace.tsx": 1,
     "features/products/modals/useProductForm.tsx": 1,
     "features/profile/CompanySettingsTab.tsx": 1,
     "features/profile/useProfileWorkspace.tsx": 1,

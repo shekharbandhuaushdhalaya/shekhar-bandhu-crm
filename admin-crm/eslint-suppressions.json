@@ -589,14 +589,6 @@
       "count": 3
     }
   },
-  "features/medicalreps/useMrWorkspace.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 21
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 3
-    }
-  },
   "features/parties/customers/modals/AddEditCustomerModal.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 3

@@ -5,6 +5,8 @@ interface ToastContextType {
   showToast: (message: string, type?: ToastType) => void;
 }
 
+export type ShowToast = ToastContextType['showToast'];
+
 const ToastContext = createContext<ToastContextType | undefined>(undefined);
 
 export function ToastProvider({ children }: { children: ReactNode }) {
