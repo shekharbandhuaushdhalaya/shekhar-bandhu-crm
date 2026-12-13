@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocalSearchParams } from 'expo-router';
 import { View, ScrollView, StyleSheet, RefreshControl, Platform, FlatList } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { messageOf } from '../../utils/errorMessage';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { api } from '../../utils/api';
 import { LightColors, Radius, Shadows, Spacing, Typography, getStatusTone, Layout, withAlpha, Semibold } from '../../constants/theme';
@@ -108,9 +109,9 @@ export default function SalesWorkspace() {
       setCustomers(Array.isArray(cu) ? cu : cu.data || cu.customers || []);
       setProducts(Array.isArray(pr) ? pr : pr.data || pr.products || []);
       setWarehouses(Array.isArray(wh) ? wh : wh.data || wh.warehouses || []);
-    } catch (e: any) {
+    } catch (error: unknown) {
       if (requestId === loadRequestRef.current) {
-        setLoadError(e.message || 'Unable to load Sales Workspace');
+        setLoadError(messageOf(error, 'Unable to load Sales Workspace'));
       }
     } finally {
       if (requestId === loadRequestRef.current) setInitialLoading(false);
@@ -160,8 +161,8 @@ export default function SalesWorkspace() {
         setReturnPage(nextPage);
         setReturnHasMore(nextPage < (result.totalPages || nextPage));
       }
-    } catch (error: any) {
-      if (requestId === loadRequestRef.current) setLoadError(error.message || 'Unable to load more sales records');
+    } catch (error: unknown) {
+      if (requestId === loadRequestRef.current) setLoadError(messageOf(error, 'Unable to load more sales records'));
     } finally {
       if (requestId === loadRequestRef.current) {
         setLoadingMore(false);
@@ -193,8 +194,8 @@ export default function SalesWorkspace() {
     try {
       const results = await request(`/sales-workflow/search?q=${encodeURIComponent(search.trim())}`);
       if (requestId === searchRequestRef.current) setSearchResults(results);
-    } catch (e: any) {
-      if (requestId === searchRequestRef.current) showToast(`Search: ${e.message}`, 'error');
+    } catch (error: unknown) {
+      if (requestId === searchRequestRef.current) showToast(`Search: ${messageOf(error, 'Search failed')}`, 'error');
     }
   };
 
@@ -204,8 +205,8 @@ export default function SalesWorkspace() {
     try {
       await request(`/orders/${id}/approve`, { method: 'PATCH' });
       await load();
-    } catch (e: any) {
-      showToast(`Approval: ${e.message}`, 'error');
+    } catch (error: unknown) {
+      showToast(`Approval: ${messageOf(error, 'Request failed')}`, 'error');
     } finally { setBusyAction(''); }
   };
 
@@ -229,8 +230,8 @@ export default function SalesWorkspace() {
       setSchemeCode('');
       setSchemeProductId('');
       await load();
-    } catch (e: any) {
-      showToast(`Scheme: ${e.message}`, 'error');
+    } catch (error: unknown) {
+      showToast(`Scheme: ${messageOf(error, 'Request failed')}`, 'error');
     } finally { setBusyAction(''); }
   };
 
@@ -261,8 +262,8 @@ export default function SalesWorkspace() {
       setQsBatch('');
       await load();
       showToast(`Quick Sale: Draft Challan ${out.challan?.challanNo || ''} created. Finalize the Challan to move stock.`, 'success');
-    } catch (e: any) {
-      showToast(`Quick Sale: ${e.message}`, 'error');
+    } catch (error: unknown) {
+      showToast(`Quick Sale: ${messageOf(error, 'Request failed')}`, 'error');
     } finally { setBusyAction(''); }
   };
 
@@ -285,8 +286,8 @@ export default function SalesWorkspace() {
       });
       await load();
       showToast(`Challan prepared: ${out.challan.challanNo} is a draft. Review and finalize it to move stock.`, 'success');
-    } catch (e: any) {
-      showToast(`Fulfillment: ${e.message}`, 'error');
+    } catch (error: unknown) {
+      showToast(`Fulfillment: ${messageOf(error, 'Request failed')}`, 'error');
     } finally { setBusyAction(''); }
   };
 
@@ -370,7 +371,7 @@ export default function SalesWorkspace() {
       }
       await load();
       showToast(`Challan: ${action === 'finalize' ? 'Challan finalized.' : 'Sale Invoice created from Challan.'}`, 'success');
-    } catch (e: any) { showToast(`Challan: ${e.message || `Unable to ${action} Challan`}`, 'error'); }
+    } catch (error: unknown) { showToast(`Challan: ${messageOf(error, `Unable to ${action} Challan`)}`, 'error'); }
     finally { setBusyAction(''); }
   };
 

@@ -824,7 +824,7 @@
   },
   "screens/integrated/RouteScreen_sales-workspace.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 42
+      "count": 34
     }
   },
   "screens/integrated/RouteScreen_salescrm.tsx": {
