@@ -11,6 +11,10 @@ export interface FormFieldProps {
   error?: string;
   children: React.ReactNode;
   style?: StyleProp<ViewStyle>;
+  /** Drops the field's own bottom margin, for fields inside a spaced row. */
+  tight?: boolean;
+  /** Stacking order, for a dropdown that has to paint over the field below it. */
+  layer?: number;
   id?: string;
   /** Optional help tooltip shown inline next to the label */
   helpTooltip?: { title: string; description: string };
@@ -23,6 +27,8 @@ export const FormField: React.FC<FormFieldProps> = ({
   error,
   children,
   style,
+  tight,
+  layer,
   id: customId,
   helpTooltip,
 }) => {
@@ -52,7 +58,10 @@ export const FormField: React.FC<FormFieldProps> = ({
   });
 
   return (
-    <View style={[styles.container, style]} accessible={false}>
+    <View
+      style={[styles.container, tight && styles.tight, layer != null && { zIndex: layer }, style]}
+      accessible={false}
+    >
       <View style={styles.labelRow}>
         <Text nativeID={labelId} accessibilityRole="header" style={[styles.label, { color: colors.text.primary }]}>
           {label}
@@ -84,6 +93,7 @@ const styles = StyleSheet.create({
   container: {
     marginBottom: Spacing.lg,
   },
+  tight: { marginBottom: 0 },
   labelRow: {
     flexDirection: 'row',
     alignItems: 'center',

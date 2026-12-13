@@ -4,6 +4,7 @@ import { AppText as Text } from '../../../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
 import { View } from 'react-native';
 import { InputShell } from '../../../../components/InputShell';
+import { FormField } from '../../../../components/FormField';
 
 interface Props {
   colors: any;
@@ -35,8 +36,7 @@ colors, colour, handleAddCustomShape, handleAddCustomType, newShapeName, newType
 }: Props) {
   return (
     <>
-      <View style={styles.formGroup}>
-        <Text style={styles.formLabel}>Formulation Type</Text>
+      <FormField label="Formulation Type">
         <View style={styles.typeSelector}>
           {types.map(t => (
             <TouchableOpacity
@@ -66,12 +66,11 @@ colors, colour, handleAddCustomShape, handleAddCustomType, newShapeName, newType
               <Text style={styles.stepFieldNote}>Save</Text>
             </TouchableOpacity></>} />
         )}
-      </View>
+      </FormField>
 
       {productType ? (
         <>
-          <View style={styles.formGroup}>
-            <Text style={styles.formLabel}>Physical Form</Text>
+          <FormField label="Physical Form">
             <View style={styles.typeSelector}>
               {shapes.map(s => (
                 <TouchableOpacity
@@ -97,17 +96,15 @@ colors, colour, handleAddCustomShape, handleAddCustomType, newShapeName, newType
                   <Text style={styles.stepFieldNote}>Save</Text>
                 </TouchableOpacity></>} />
             )}
-          </View>
+          </FormField>
 
-          <View style={styles.formGroup}>
-            <Text style={styles.formLabel}>Formulation Color</Text>
+          <FormField label="Formulation Color">
             <InputShell icon="color-palette" placeholder="e.g. Amber, Reddish Brown, Blackish" placeholderTextColor={colors.text.muted} value={colour} onChangeText={setColour} />
-          </View>
+          </FormField>
 
-          <View style={styles.formGroup}>
-            <Text style={styles.formLabel}>Total Weight (in grams)</Text>
+          <FormField label="Total Weight (in grams)">
             <InputShell icon="speedometer" placeholder="e.g. 500" placeholderTextColor={colors.text.muted} value={weight} onChangeText={setWeight} />
-          </View>
+          </FormField>
         </>
       ) : null}
     </>

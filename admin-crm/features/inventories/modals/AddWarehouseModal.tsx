@@ -2,7 +2,6 @@ import { AppModal } from '../../../components/AppModal';
 import { AppText as Text } from '../../../components/AppText';
 import { useEffect, useState, useRef } from 'react';
 import { View, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
-import { Spacing } from '../../../constants/theme';
 import { useToast } from '../../../utils/ToastContext';
 import { isCompletePincode, lookupPincode } from '../../../utils/lookup';
 import { useConfirm } from '../../../utils/ConfirmContext';
@@ -10,6 +9,8 @@ import { api, Warehouse } from '../../../utils/api';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../inventoryStyles';
 import { InputShell } from '../../../components/InputShell';
+import { FormField } from '../../../components/FormField';
+import { FieldLayout } from '../../../constants/layout';
 
 export default function AddWarehouseModal({ visible, onClose, onSaved, warehouse }: { visible: boolean; onClose: () => void; onSaved: () => void; warehouse?: Warehouse | null }) {
   const { colors } = useTheme();
@@ -141,47 +142,39 @@ export default function AddWarehouseModal({ visible, onClose, onSaved, warehouse
             <ScrollView style={styles.maxHeight400MarginVerticalSm} showsVerticalScrollIndicator={true}>
               {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
-              <View style={styles.formGroup}>
-                <Text style={styles.formLabel}>Warehouse Name *</Text>
+              <FormField label="Warehouse Name" required>
                 <InputShell placeholder="e.g. Gotham Depot A" placeholderTextColor={colors.text.muted} value={name} onChangeText={setName} />
-              </View>
+              </FormField>
 
-              <View style={styles.formGroup}>
-                <Text style={styles.formLabel}>Address Line 1 *</Text>
+              <FormField label="Address Line 1" required>
                 <InputShell placeholder="Street address, P.O. box" placeholderTextColor={colors.text.muted} value={addressLine1} onChangeText={setAddressLine1} />
-              </View>
+              </FormField>
 
-              <View style={styles.formGroup}>
-                <Text style={styles.formLabel}>Address Line 2 (Optional)</Text>
+              <FormField label="Address Line 2 (Optional)">
                 <InputShell placeholder="Apartment, suite, unit, building" placeholderTextColor={colors.text.muted} value={addressLine2} onChangeText={setAddressLine2} />
-              </View>
+              </FormField>
 
               <View style={styles.formRow}>
-                <View style={[styles.formGroup, { flex: 1 }]}>
-                  <Text style={styles.formLabel}>City *</Text>
+                <FormField label="City" required style={FieldLayout.grow}>
                   <InputShell placeholder="City" placeholderTextColor={colors.text.muted} value={city} onChangeText={setCity} />
-                </View>
-                <View style={[styles.formGroup, { flex: 1, marginLeft: Spacing.md }]}>
-                  <Text style={styles.formLabel}>State *</Text>
+                </FormField>
+                <FormField label="State" required style={FieldLayout.growGapLeft}>
                   <InputShell placeholder="State" placeholderTextColor={colors.text.muted} value={state} onChangeText={setState} />
-                </View>
+                </FormField>
               </View>
 
               <View style={styles.formRow}>
-                <View style={[styles.formGroup, { flex: 1 }]}>
-                  <Text style={styles.formLabel}>Pincode *</Text>
+                <FormField label="Pincode" required style={FieldLayout.grow}>
                   <InputShell placeholder="Pincode" placeholderTextColor={colors.text.muted} keyboardType="numeric" value={pincode} onChangeText={handlePinChange} />
-                </View>
-                <View style={[styles.formGroup, { flex: 1, marginLeft: Spacing.md }]}>
-                  <Text style={styles.formLabel}>Contact Person</Text>
+                </FormField>
+                <FormField label="Contact Person" style={FieldLayout.growGapLeft}>
                   <InputShell placeholder="Name" placeholderTextColor={colors.text.muted} value={contactPerson} onChangeText={setContactPerson} />
-                </View>
+                </FormField>
               </View>
 
-              <View style={styles.formGroup}>
-                <Text style={styles.formLabel}>Phone Number</Text>
+              <FormField label="Phone Number">
                 <InputShell placeholder="Phone" placeholderTextColor={colors.text.muted} keyboardType="phone-pad" value={phone} onChangeText={setPhone} />
-              </View>
+              </FormField>
             </ScrollView>
 
           </KeyboardAvoidingView>

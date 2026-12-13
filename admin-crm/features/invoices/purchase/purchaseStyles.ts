@@ -34,7 +34,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   deleteBtnText: { ...Typography.body, color: colors.onPrimary, fontWeight: '600' },
 
   formGroup: { marginBottom: Spacing.lg },
-  formLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginBottom: Spacing.sm },
+  groupLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginBottom: Spacing.sm },
   statusSelector: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, marginTop: Spacing.sm },
   statusBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
   statusBtnText: { ...Typography.caption, color: colors.text.secondary },

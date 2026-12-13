@@ -16,6 +16,8 @@ import { createStyles } from '../quotationStyles';
 import { unwrapList } from '../../../utils/api/core';
 import { InputShell } from '../../../components/InputShell';
 import { Money } from '../../../components/Money';
+import { FormField } from '../../../components/FormField';
+import { FieldLayout } from '../../../constants/layout';
 
 interface ExtendedQuotationItem extends QuotationItem {
   maxQty?: number;
@@ -399,26 +401,22 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
               }}
             />
           )}
-          <View style={styles.formGroup}>
-            <Text style={styles.formLabel}>Quotation Number</Text>
+          <FormField label="Quotation Number">
             <InputShell icon="barcode-outline" readOnly value={invoiceToEdit ? quotationNo : "Auto-generated on Save"} editable={false} />
-          </View>
+          </FormField>
 
           <View style={styles.headerRow}>
-            <View style={styles.flexFill}>
-              <Text style={styles.formLabel}>Status</Text>
+            <FormField label="Status" tight style={FieldLayout.grow}>
               <InputShell icon="information-circle" value={status} editable={false} />
-            </View>
+            </FormField>
 
-            <View style={styles.flexFill}>
-              <Text style={styles.formLabel}>Freight (₹)</Text>
+            <FormField label="Freight" tight style={FieldLayout.grow}>
               <InputShell icon="cube" placeholder="0.00" placeholderTextColor={colors.text.muted} value={freightAmount} onChangeText={setFreightAmount} keyboardType="numeric" />
-            </View>
+            </FormField>
           </View>
 
           {/* Source Warehouse Selection */}
-          <View style={[styles.formGroup, { zIndex: 1020 }]}>
-            <Text style={styles.formLabel}>Source Warehouse *</Text>
+          <FormField label="Source Warehouse" required layer={1020}>
             <View style={styles.customSearchSelectContainer}>
               <InputShell
                 icon="business-outline"
@@ -451,11 +449,10 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
                 </View>
               )}
             </View>
-          </View>
+          </FormField>
 
           {/* Party Name Customer Search Input Selector */}
-          <View style={[styles.formGroup, { zIndex: 1010 }]}>
-            <Text style={styles.formLabel}>Party Name (Customer/Vendor) *</Text>
+          <FormField label="Party Name (Customer/Vendor)" required layer={1010}>
             <View style={styles.customSearchSelectContainer}>
               <InputShell icon="person-outline" placeholder="Search and select customer..." placeholderTextColor={colors.text.muted} value={customerName} onChangeText={(val) => { setPartyName(val); setShowCustomerDropdown(true); }} onFocus={() => setShowCustomerDropdown(true)} right={customerName ? (
                   <TouchableOpacity onPress={() => { setPartyName(''); setShowCustomerDropdown(true); }}>
@@ -501,19 +498,17 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
                 </ScrollView>
               </View>
             )}
-          </View>
+          </FormField>
 
           {/* Billing Address Input */}
-          <View style={styles.formGroup}>
-            <Text style={styles.formLabel}>Billing Address (Party Address)</Text>
+          <FormField label="Billing Address (Party Address)">
             <InputShell icon="location-outline" placeholder="Enter billing address..." placeholderTextColor={colors.text.muted} value={partyAddress} onChangeText={setPartyAddress} multiline />
-          </View>
+          </FormField>
 
           {/* Shipping Address Input */}
-          <View style={styles.formGroup}>
-            <Text style={styles.formLabel}>Shipping Address</Text>
+          <FormField label="Shipping Address">
             <InputShell icon="bus-outline" placeholder="Enter shipping address..." placeholderTextColor={colors.text.muted} value={shippingAddress} onChangeText={setShippingAddress} multiline />
-          </View>
+          </FormField>
 
           <View style={styles.sectionHeaderRow}>
             <Text style={styles.sectionTitle}>Quotation Items</Text>

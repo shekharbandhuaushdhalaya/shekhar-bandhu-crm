@@ -57,7 +57,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   deleteBtnText: { ...Typography.body, color: colors.onPrimary, fontWeight: '600' },
 
   formGroup: { marginBottom: Spacing.lg },
-  formLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginBottom: Spacing.sm },
+  groupLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginBottom: Spacing.sm },
   formInputText: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.body, flex: 1, color: colors.text.primary, paddingVertical: 0 },
 
   inputWithAddon: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, height: 48, overflow: 'hidden' },

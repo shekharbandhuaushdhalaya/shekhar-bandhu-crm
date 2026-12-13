@@ -460,8 +460,7 @@ export default function AddEditCustomerModal({
             <InputShell icon="mail" placeholder="e.g. billing@acme.com" placeholderTextColor={colors.text.muted} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
           </FormField>
 
-          <View style={[styles.formGroup, { zIndex: 1010 }]}>
-            <Text style={styles.formLabel}>Payment Terms</Text>
+          <FormField label="Payment Terms" layer={1010}>
             <InputShell icon="time">{Platform.OS === 'web' ? React.createElement('select', {
                 value: selectedDropdownTerm,
                 onChange: (e: any) => handleDropdownTermChange(e.target.value),
@@ -513,36 +512,31 @@ export default function AddEditCustomerModal({
                 </ScrollView>
               </View>
             )}
-          </View>
+          </FormField>
 
           {selectedDropdownTerm === 'Custom' && (
-            <View style={styles.formGroup}>
-              <Text style={styles.formLabel}>Custom Payment Terms</Text>
+            <FormField label="Custom Payment Terms">
               <InputShell icon="create-outline" placeholder="e.g. Net 7 or 10 Days" placeholderTextColor={colors.text.muted} value={paymentTerms} onChangeText={setPaymentTerms} />
-            </View>
+            </FormField>
           )}
 
           <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Billing Address (Lookup)</Text></View>
 
-          <View style={styles.formGroup}>
-            <Text style={styles.formLabel}>Street Address</Text>
+          <FormField label="Street Address">
             <InputShell icon="home-outline" placeholder="Shop/Office Number, Building, Area" placeholderTextColor={colors.text.muted} value={billingStreet} onChangeText={(val) => { setBillingStreet(val); if (shippingSameAsBilling) setShippingStreet(val); }} />
-          </View>
+          </FormField>
 
-          <View style={styles.formGroup}>
-            <Text style={styles.formLabel}>PIN Code</Text>
+          <FormField label="PIN Code">
             <InputShell icon="location" placeholder="6-digit PIN code" placeholderTextColor={colors.text.muted} value={billingPin} onChangeText={handleBillingPinChange} keyboardType="numeric" maxLength={6} right={loadingBillingPin && <ActivityIndicator size="small" color={colors.primary} />} />
-          </View>
+          </FormField>
 
-          <View style={styles.formGroup}>
-            <Text style={styles.formLabel}>City (Auto-filled)</Text>
+          <FormField label="City (Auto-filled)">
             <InputShell icon="map" placeholder="City name" placeholderTextColor={colors.text.muted} value={billingCity} onChangeText={(val) => { setBillingCity(val); if (shippingSameAsBilling) setShippingCity(val); }} />
-          </View>
+          </FormField>
 
-          <View style={styles.formGroup}>
-            <Text style={styles.formLabel}>State / UT (Auto-filled)</Text>
+          <FormField label="State / UT (Auto-filled)">
             <InputShell icon="map-outline" placeholder="State name" placeholderTextColor={colors.text.muted} value={billingState} onChangeText={(val) => { setBillingState(val); if (shippingSameAsBilling) setShippingState(val); }} />
-          </View>
+          </FormField>
 
           <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Shipping Address</Text></View>
 
@@ -562,25 +556,21 @@ export default function AddEditCustomerModal({
 
           {!shippingSameAsBilling && (
             <View>
-              <View style={styles.formGroup}>
-                <Text style={styles.formLabel}>Street Address</Text>
+              <FormField label="Street Address">
                 <InputShell icon="home-outline" placeholder="Delivery address street details" placeholderTextColor={colors.text.muted} value={shippingStreet} onChangeText={setShippingStreet} />
-              </View>
+              </FormField>
 
-              <View style={styles.formGroup}>
-                <Text style={styles.formLabel}>PIN Code</Text>
+              <FormField label="PIN Code">
                 <InputShell icon="location" placeholder="Shipping PIN Code" placeholderTextColor={colors.text.muted} value={shippingPin} onChangeText={handleShippingPinChange} keyboardType="numeric" maxLength={6} right={loadingShippingPin && <ActivityIndicator size="small" color={colors.primary} />} />
-              </View>
+              </FormField>
 
-              <View style={styles.formGroup}>
-                <Text style={styles.formLabel}>City (Auto-filled)</Text>
+              <FormField label="City (Auto-filled)">
                 <InputShell icon="map" placeholder="City name" placeholderTextColor={colors.text.muted} value={shippingCity} onChangeText={setShippingCity} />
-              </View>
+              </FormField>
 
-              <View style={styles.formGroup}>
-                <Text style={styles.formLabel}>State / UT (Auto-filled)</Text>
+              <FormField label="State / UT (Auto-filled)">
                 <InputShell icon="map-outline" placeholder="State name" placeholderTextColor={colors.text.muted} value={shippingState} onChangeText={setShippingState} />
-              </View>
+              </FormField>
             </View>
           )}
 
@@ -588,8 +578,7 @@ export default function AddEditCustomerModal({
             <>
               <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Tax & Statutory Information</Text></View>
 
-              <View style={styles.formGroup}>
-                <Text style={styles.formLabel}>GSTIN</Text>
+              <FormField label="GSTIN">
                 <InputShell icon="finger-print" placeholder="e.g. 27AAAAA1111A1Z1" placeholderTextColor={colors.text.muted} value={gstin} onChangeText={handleGstinChange} autoCapitalize="characters" right={loadingGst ? (
                     <ActivityIndicator size="small" color={colors.primary} style={styles.marginLeftSm} />
                   ) : (
@@ -600,40 +589,35 @@ export default function AddEditCustomerModal({
                       <Text style={styles.captionPrimary}>Auto-Fill</Text>
                     </TouchableOpacity>
                   )} />
-              </View>
+              </FormField>
 
-              <View style={styles.formGroup}>
-                <Text style={styles.formLabel}>PAN Card Number (Auto-extracted)</Text>
+              <FormField label="PAN Card Number (Auto-extracted)">
                 <InputShell icon="card" placeholder="PAN details" placeholderTextColor={colors.text.muted} value={pan} onChangeText={setPan} autoCapitalize="characters" />
-              </View>
+              </FormField>
 
-              <View style={styles.formGroup}>
-                <Text style={styles.formLabel}>Place of Supply (GST State - Auto-extracted)</Text>
+              <FormField label="Place of Supply (GST State - Auto-extracted)">
                 <InputShell icon="map" placeholder="State place of supply" placeholderTextColor={colors.text.muted} value={placeOfSupply} onChangeText={setPlaceOfSupply} />
-              </View>
+              </FormField>
             </>
           ) : null}
 
           <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Balances & Volumes</Text></View>
 
           {customerType === 'gst' ? (
-            <View style={styles.formGroup}>
-              <Text style={styles.formLabel}>Opening Invoice Balance (₹)</Text>
+            <FormField label="Opening Invoice Balance (₹)">
               <InputShell icon="cash" placeholder="0" placeholderTextColor={colors.text.muted} value={regularBalance} onChangeText={setRegularBalance} keyboardType="numeric" />
-            </View>
+            </FormField>
           ) : null}
 
           {canAccessCash ? (
-            <View style={styles.formGroup}>
-              <Text style={styles.formLabel}>Opening Cash/Challan Balance (₹)</Text>
+            <FormField label="Opening Cash/Challan Balance (₹)">
               <InputShell icon="wallet-outline" placeholder="0" placeholderTextColor={colors.text.muted} value={cashBalance} onChangeText={setCashBalance} keyboardType="numeric" />
-            </View>
+            </FormField>
           ) : null}
 
-          <View style={styles.formGroup}>
-            <Text style={styles.formLabel}>Initial Sales Volume (₹)</Text>
+          <FormField label="Initial Sales Volume (₹)">
             <InputShell icon="cart" placeholder="0" placeholderTextColor={colors.text.muted} value={salesVolume} onChangeText={setSalesVolume} keyboardType="numeric" />
-          </View>
+          </FormField>
     </AppModal>
   );
 }

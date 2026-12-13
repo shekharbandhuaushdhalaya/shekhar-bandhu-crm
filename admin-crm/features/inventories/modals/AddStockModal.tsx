@@ -12,6 +12,8 @@ import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../inventoryStyles';
 import { getProductSelectorDisplayName, toTitleCase } from '../inventoryFormat';
 import { InputShell } from '../../../components/InputShell';
+import { FormField } from '../../../components/FormField';
+import { FieldLayout } from '../../../constants/layout';
 
 export default function AddStockModal({ visible, initialProductId, onClose, onSaved, warehouses, products, vendors }: { visible: boolean; initialProductId?: string; onClose: () => void; onSaved: () => void; warehouses: Warehouse[]; products: Product[]; vendors: any[] }) {
   const { colors } = useTheme();
@@ -138,8 +140,7 @@ export default function AddStockModal({ visible, initialProductId, onClose, onSa
         {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
         {/* Warehouse Dropdown */}
-        <View style={[styles.formGroup, { zIndex: 1010 }]}>
-          <Text style={styles.formLabel}>Destination Warehouse *</Text>
+        <FormField label="Destination Warehouse" required layer={1010}>
           <TouchableOpacity style={styles.customSelectTrigger} onPress={() => { setShowWarehouseDropdown(!showWarehouseDropdown); setShowProductDropdown(false); setShowVendorDropdown(false); }}>
             <Text style={[styles.warehouseValue, selectedWarehouseObj && styles.warehouseValueFilled]}>
               {selectedWarehouseObj ? selectedWarehouseObj.name : 'Select Warehouse'}
@@ -165,11 +166,10 @@ export default function AddStockModal({ visible, initialProductId, onClose, onSa
               </ScrollView>
             </View>
           )}
-        </View>
+        </FormField>
 
         {/* Product Selection with Instant Search */}
-        <View style={[styles.formGroup, { zIndex: 1000 }]}>
-          <Text style={styles.formLabel}>Select Product *</Text>
+        <FormField label="Select Product" required layer={1000}>
           <View style={styles.customSearchSelectContainer}>
             <InputShell placeholder="Search by name, type, SKU..." placeholderTextColor={colors.text.muted} value={productSearch || (selectedProductObj ? getProductSelectorDisplayName(selectedProductObj) : '')} onChangeText={(val) => { setProductSearch(val); setShowProductDropdown(true); setShowWarehouseDropdown(false); setShowVendorDropdown(false); if (productId) setProductId(''); }} onFocus={() => { setShowProductDropdown(true); setShowWarehouseDropdown(false); setShowVendorDropdown(false); }} />
             {productId ? (
@@ -205,11 +205,10 @@ export default function AddStockModal({ visible, initialProductId, onClose, onSa
               </ScrollView>
             </View>
           )}
-        </View>
+        </FormField>
 
         {/* Vendor Selection with Instant Search */}
-        <View style={[styles.formGroup, { zIndex: 990 }]}>
-          <Text style={styles.formLabel}>Select Vendor</Text>
+        <FormField label="Select Vendor" layer={990}>
           <View style={styles.customSearchSelectContainer}>
             <InputShell placeholder="Search vendor or type custom..." placeholderTextColor={colors.text.muted} value={vendorSearch || toTitleCase(vendorName)} onChangeText={(val) => { setVendorSearch(val); setVendorName(val); setShowVendorDropdown(true); setShowProductDropdown(false); setShowWarehouseDropdown(false); if (vendorId) setVendorId(''); }} onFocus={() => { setShowVendorDropdown(true); setShowProductDropdown(false); setShowWarehouseDropdown(false); }} />
             {vendorId || vendorName ? (
@@ -243,22 +242,19 @@ export default function AddStockModal({ visible, initialProductId, onClose, onSa
               </ScrollView>
             </View>
           )}
-        </View>
+        </FormField>
 
-        <View style={styles.formGroup}>
-          <Text style={styles.formLabel}>Quantity (Pcs) *</Text>
+        <FormField label="Quantity (Pcs)" required>
           <InputShell placeholder="e.g. 500" placeholderTextColor={colors.text.muted} keyboardType="numeric" value={qtyBoxes} onChangeText={setQtyBoxes} />
-        </View>
+        </FormField>
 
         {/* Manufacturing Batch Details */}
-        <View style={styles.formGroup}>
-          <Text style={styles.formLabel}>Batch Number (e.g. B-MUST-09)</Text>
+        <FormField label="Batch Number (e.g. B-MUST-09)">
           <InputShell placeholder="e.g. B-MUST-09" placeholderTextColor={colors.text.muted} value={batchNo} onChangeText={setBatchNo} />
-        </View>
+        </FormField>
 
         <View style={styles.rowGapCompact}>
-          <View style={[styles.formGroup, { flex: 1 }]}>
-            <Text style={styles.formLabel}>Mfg Date (Optional)</Text>
+          <FormField label="Mfg Date (Optional)" style={FieldLayout.grow}>
             {Platform.OS === 'web' ? (
               React.createElement('input', {
                 type: 'date',
@@ -269,10 +265,9 @@ export default function AddStockModal({ visible, initialProductId, onClose, onSa
             ) : (
               <InputShell placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={mfgDate} onChangeText={setMfgDate} />
             )}
-          </View>
+          </FormField>
 
-          <View style={[styles.formGroup, { flex: 1 }]}>
-            <Text style={styles.formLabel}>Expiry Date (Optional)</Text>
+          <FormField label="Expiry Date (Optional)" style={FieldLayout.grow}>
             {Platform.OS === 'web' ? (
               React.createElement('input', {
                 type: 'date',
@@ -283,11 +278,10 @@ export default function AddStockModal({ visible, initialProductId, onClose, onSa
             ) : (
               <InputShell placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={expiryDate} onChangeText={setExpiryDate} />
             )}
-          </View>
+          </FormField>
         </View>
 
-        <View style={styles.formGroup}>
-          <Text style={styles.formLabel}>Date (Optional backdating)</Text>
+        <FormField label="Date (Optional backdating)">
           {Platform.OS === 'web' ? (
             React.createElement('input', {
               type: 'date',
@@ -298,17 +292,15 @@ export default function AddStockModal({ visible, initialProductId, onClose, onSa
           ) : (
             <InputShell placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={date} onChangeText={setDate} />
           )}
-        </View>
+        </FormField>
 
-        <View style={styles.formGroup}>
-          <Text style={styles.formLabel}>Reference (Challan # / Invoice #)</Text>
+        <FormField label="Reference (Challan # / Invoice #)">
           <InputShell placeholder="e.g. DC-2026-88" placeholderTextColor={colors.text.muted} value={reference} onChangeText={setReference} />
-        </View>
+        </FormField>
 
-        <View style={styles.formGroup}>
-          <Text style={styles.formLabel}>Note</Text>
+        <FormField label="Note">
           <InputShell placeholder="Additional transaction info" placeholderTextColor={colors.text.muted} value={note} onChangeText={setNote} />
-        </View>
+        </FormField>
       </AppModal>
   );
 }

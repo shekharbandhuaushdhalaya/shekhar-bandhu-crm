@@ -14,6 +14,8 @@ import { lineSubtotal, withDiscountPercent, withMrp, withNetRate } from '../../.
 import { router } from 'expo-router';
 import { useAddSaleInvoiceForm } from './useAddSaleInvoiceForm';
 import { InputShell } from '../../../../components/InputShell';
+import { FormField } from '../../../../components/FormField';
+import { FieldLayout } from '../../../../constants/layout';
 
 export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible: boolean; onClose: () => void; onSaved: () => void; invoiceToEdit?: Invoice | null }) {
   const {
@@ -132,13 +134,11 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
         />
       )}
       <View style={styles.formRow}>
-        <View style={[styles.formGroup, { flex: 1 }]}>
-          <Text style={styles.formLabel}>Invoice Number</Text>
+        <FormField label="Invoice Number" style={FieldLayout.grow}>
           <InputShell icon="barcode-outline" readOnly value={invoiceToEdit ? invoiceNo : "Auto-generated on Save"} editable={false} />
-        </View>
+        </FormField>
 
-        <View style={[styles.formGroup, { flex: 1 }]}>
-          <Text style={styles.formLabel}>Date</Text>
+        <FormField label="Date" style={FieldLayout.grow}>
           <InputShell icon="calendar-outline">
             {Platform.OS === 'web' ? React.createElement('input', {
                           type: 'date',
@@ -155,7 +155,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                           />
                         )}
           </InputShell>
-        </View>
+        </FormField>
       </View>
 
       {/* Option to override default customer payment terms */}
@@ -175,8 +175,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
 
       {overridePaymentTerms && (
         <View style={styles.overrideTermsFields}>
-          <View style={[styles.formGroup, { flex: 1, zIndex: 1015 }]}>
-            <Text style={styles.formLabel}>Payment Terms</Text>
+          <FormField label="Payment Terms" layer={1015} style={FieldLayout.grow}>
             <InputShell icon="time-outline">{Platform.OS === 'web' ? React.createElement('select', {
                 value: paymentTermsDays,
                 onChange: (e: any) => handlePaymentTermsChange(e.target.value),
@@ -228,18 +227,16 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                 </ScrollView>
               </View>
             )}
-          </View>
+          </FormField>
 
-          <View style={[styles.formGroup, { flex: 1 }]}>
-            <Text style={styles.formLabel}>Calculated Due Date</Text>
+          <FormField label="Calculated Due Date" style={FieldLayout.grow}>
             <InputShell icon="calendar" readOnly value={dueDate} editable={false} placeholder="Select terms..." />
-          </View>
+          </FormField>
         </View>
       )}
 
       {/* Source Warehouse Selection */}
-      <View style={[styles.formGroup, { zIndex: 1020 }]}>
-        <Text style={styles.formLabel}>Source Warehouse *</Text>
+      <FormField label="Source Warehouse" required layer={1020}>
         <View style={styles.customSearchSelectContainer}>
           <InputShell
             icon="business-outline"
@@ -272,11 +269,10 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
             </View>
           )}
         </View>
-      </View>
+      </FormField>
 
       {/* Party Name Customer Search Input Selector */}
-      <View style={[styles.formGroup, { zIndex: 1010 }]}>
-        <Text style={styles.formLabel}>Party Name (Customer) *</Text>
+      <FormField label="Party Name (Customer)" required layer={1010}>
         <View style={styles.customSearchSelectContainer}>
           <InputShell icon="person-outline" placeholder="Search and select customer..." placeholderTextColor={colors.text.muted} accessibilityLabel="Customer" value={customerName} onChangeText={(val) => { setPartyName(val); setShowCustomerDropdown(true); }} onFocus={() => setShowCustomerDropdown(true)} right={customerName ? (
               <TouchableOpacity onPress={() => { setPartyName(''); setShowCustomerDropdown(true); }}>
@@ -322,46 +318,39 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
             </ScrollView>
           </View>
         )}
-      </View>
+      </FormField>
 
       {/* Billing Address Input */}
-      <View style={styles.formGroup}>
-        <Text style={styles.formLabel}>Billing Address (Party Address)</Text>
+      <FormField label="Billing Address (Party Address)">
         <InputShell icon="location-outline" placeholder="Enter billing address..." placeholderTextColor={colors.text.muted} accessibilityLabel="Billing address" value={partyAddress} onChangeText={setPartyAddress} multiline />
-      </View>
+      </FormField>
 
       {/* Shipping Address Input */}
-      <View style={styles.formGroup}>
-        <Text style={styles.formLabel}>Shipping Address</Text>
+      <FormField label="Shipping Address">
         <InputShell icon="bus-outline" placeholder="Enter shipping address..." placeholderTextColor={colors.text.muted} accessibilityLabel="Shipping address" value={shippingAddress} onChangeText={setShippingAddress} multiline />
-      </View>
+      </FormField>
 
       {/* Transport Details Row */}
       <View style={styles.transportRow}>
-        <View style={[styles.formGroup, { flex: 1 }]}>
-          <Text style={styles.formLabel}>Transport</Text>
+        <FormField label="Transport" style={FieldLayout.grow}>
           <InputShell icon="bus-outline" placeholder="Transport name..." placeholderTextColor={colors.text.muted} accessibilityLabel="Transport name" value={transport} onChangeText={setTransport} />
-        </View>
-        <View style={[styles.formGroup, { flex: 1 }]}>
-          <Text style={styles.formLabel}>Vehicle No.</Text>
+        </FormField>
+        <FormField label="Vehicle No." style={FieldLayout.grow}>
           <InputShell icon="car-outline" placeholder="UP65..." placeholderTextColor={colors.text.muted} accessibilityLabel="Vehicle number" value={vehicleNo} onChangeText={setVehicleNo} />
-        </View>
+        </FormField>
       </View>
       <View style={styles.transportRow}>
-        <View style={[styles.formGroup, { flex: 1 }]}>
-          <Text style={styles.formLabel}>E-Way Bill No.</Text>
+        <FormField label="E-Way Bill No." style={FieldLayout.grow}>
           <InputShell icon="document-text-outline" placeholder="E-Way Bill..." placeholderTextColor={colors.text.muted} accessibilityLabel="E-Way Bill number" value={ewayBillNo} onChangeText={setEwayBillNo} keyboardType="numeric" />
-        </View>
-        <View style={[styles.formGroup, { flex: 1 }]}>
-          <Text style={styles.formLabel}>IRN</Text>
+        </FormField>
+        <FormField label="IRN" style={FieldLayout.grow}>
           <InputShell icon="qr-code-outline" placeholder="IRN..." placeholderTextColor={colors.text.muted} accessibilityLabel="Invoice reference number (IRN)" value={irn} onChangeText={setIrn} />
-        </View>
+        </FormField>
       </View>
       <View style={styles.transportRow}>
-        <View style={[styles.formGroup, { flex: 1 }]}>
-          <Text style={styles.formLabel}>Internal Freight Exp.</Text>
+        <FormField label="Internal Freight Exp." style={FieldLayout.grow}>
           <InputShell icon="cube" placeholder="Paid by Us..." placeholderTextColor={colors.text.muted} accessibilityLabel="Internal freight expense" value={internalFreightExpense} onChangeText={setInternalFreightExpense} keyboardType="numeric" />
-        </View>
+        </FormField>
         <View style={[styles.formGroup, { flex: 1 }]} />
       </View>
 

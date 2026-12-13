@@ -20,6 +20,7 @@ import { ListToolbar } from '../../components/ListToolbar';
 import { AppModal } from '../../components/AppModal';
 import { InputShell } from '../../components/InputShell';
 import { Money } from '../../components/Money';
+import { FormField } from '../../components/FormField';
 
 export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { contact: Contact | null; visible: boolean; onClose: () => void; onDeleted: () => void }) {
   const { colors } = useTheme();
@@ -209,13 +210,12 @@ export function AddContactModal({ visible, onClose, onSaved }: { visible: boolea
         { label: 'Estimated Volume', value: estimatedVolume, set: setEstimatedVolume, icon: 'cube', ph: 'e.g. 50k pcs' },
         { label: 'Est. Deal Value (₹)', value: dealValue, set: setDealValue, icon: 'cash', ph: '50000' },
           ].map((f, i) => (
-        <View key={i} style={styles.formGroup}>
-          <Text style={styles.formLabel}>{f.label}</Text>
+        <FormField key={i} label={f.label}>
           <InputShell icon={f.icon as any} placeholder={f.ph} placeholderTextColor={colors.text.muted} value={f.value} onChangeText={f.set} keyboardType={f.label.includes('Value') ? 'numeric' : 'default'} />
-        </View>
+        </FormField>
           ))}
 
-          <Text style={[styles.formLabel, { marginTop: Spacing.sm }]}>Product Interest</Text>
+          <Text style={[styles.groupLabel, { marginTop: Spacing.sm }]}>Product Interest</Text>
           <View style={styles.stageSelector}>
         {availableInterests.map(int => {
           const isSelected = productInterests.includes(int);
@@ -234,7 +234,7 @@ export function AddContactModal({ visible, onClose, onSaved }: { visible: boolea
         })}
           </View>
 
-          <Text style={[styles.formLabel, { marginTop: Spacing.lg }]}>Lead Source</Text>
+          <Text style={[styles.groupLabel, { marginTop: Spacing.lg }]}>Lead Source</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.noShrink} contentContainerStyle={{ gap: Spacing.sm, paddingBottom: Spacing.lg }}>
         {leadSources.map(s => (
           <TouchableOpacity key={s} style={[styles.stageSelectorBtn, leadSource === s && { backgroundColor: withAlpha(colors.success, 0.188), borderColor: colors.success }]} onPress={() => setLeadSource(s)}>
@@ -243,7 +243,7 @@ export function AddContactModal({ visible, onClose, onSaved }: { visible: boolea
         ))}
           </ScrollView>
 
-          <Text style={[styles.formLabel, { marginTop: Spacing.sm }]}>Stage</Text>
+          <Text style={[styles.groupLabel, { marginTop: Spacing.sm }]}>Stage</Text>
           <View style={styles.stageSelector}>
         {STAGES.filter(s => s !== 'won' && s !== 'lost').map(s => (
           <TouchableOpacity key={s} style={[styles.stageSelectorBtn, stage === s && { backgroundColor: withAlpha(stageColors[s], 0.188), borderColor: stageColors[s] }]} onPress={() => setStage(s)}>

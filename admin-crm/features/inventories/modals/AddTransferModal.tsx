@@ -11,6 +11,8 @@ import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import { createStyles } from '../inventoryStyles';
 import { webFieldStyle } from '../../../utils/webStyles';
 import { InputShell } from '../../../components/InputShell';
+import { FormField } from '../../../components/FormField';
+import { FieldLayout } from '../../../constants/layout';
 
 export default function AddTransferModal({ visible, onClose, onSaved, warehouses, products }: { visible: boolean; onClose: () => void; onSaved: () => void; warehouses: Warehouse[]; products: Product[] }) {
   const { colors } = useTheme();
@@ -90,8 +92,7 @@ export default function AddTransferModal({ visible, onClose, onSaved, warehouses
         {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
         <View style={styles.rowGapCompact2}>
-          <View style={[styles.formGroup, { flex: 1 }]}>
-            <Text style={styles.formLabel}>From Warehouse (Source) *</Text>
+          <FormField label="From Warehouse (Source)" required style={FieldLayout.grow}>
             {Platform.OS === 'web' ? (
               <select
                 value={fromWarehouseId}
@@ -103,10 +104,9 @@ export default function AddTransferModal({ visible, onClose, onSaved, warehouses
             ) : (
               <InputShell value={fromWarehouseId} onChangeText={setFromWarehouseId} />
             )}
-          </View>
+          </FormField>
 
-          <View style={[styles.formGroup, { flex: 1 }]}>
-            <Text style={styles.formLabel}>To Warehouse (Destination) *</Text>
+          <FormField label="To Warehouse (Destination)" required style={FieldLayout.grow}>
             {Platform.OS === 'web' ? (
               <select
                 value={toWarehouseId}
@@ -118,10 +118,10 @@ export default function AddTransferModal({ visible, onClose, onSaved, warehouses
             ) : (
               <InputShell value={toWarehouseId} onChangeText={setToWarehouseId} />
             )}
-          </View>
+          </FormField>
         </View>
 
-        <Text style={[styles.formLabel, { marginTop: Spacing.sm }]}>Transfer Items *</Text>
+        <Text style={[styles.groupLabel, { marginTop: Spacing.sm }]}>Transfer Items *</Text>
         {items.map((item, idx) => (
           <View key={idx} style={styles.rowGapSmCenterMarginBottomSm}>
             <View style={styles.flex2}>
@@ -157,10 +157,9 @@ export default function AddTransferModal({ visible, onClose, onSaved, warehouses
 
         <WorkspaceButton label="Add Line Item" icon="add-circle" onPress={() => setItems([...items, { productId: '', qtyBoxes: '1', packing: '1', batchNo: '' }])} variant="secondary" style={styles.marginTopXsMarginBottomCompact} />
 
-        <View style={styles.formGroup}>
-          <Text style={styles.formLabel}>Notes</Text>
+        <FormField label="Notes">
           <InputShell placeholder="Additional transfer notes..." placeholderTextColor={colors.text.muted} value={notes} onChangeText={setNotes} />
-        </View>
+        </FormField>
       </AppModal>
   );
 }

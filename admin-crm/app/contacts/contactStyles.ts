@@ -59,7 +59,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   // Add Contact Form
   formGroup: { marginBottom: Spacing.lg },
-  formLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginBottom: Spacing.sm },
+  groupLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginBottom: Spacing.sm },
   stageSelector: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, marginTop: Spacing.sm },
   stageSelectorBtn: { paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border },
   stageSelectorText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },

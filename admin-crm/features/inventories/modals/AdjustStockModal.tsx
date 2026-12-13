@@ -13,6 +13,7 @@ import { formatStock } from '../inventoryFormat';
 import { submitOrQueue } from '../../../utils/offlineQueue';
 import { useToast } from '../../../utils/ToastContext';
 import { InputShell } from '../../../components/InputShell';
+import { FormField } from '../../../components/FormField';
 
 export default function AdjustStockModal({ visible, entry, onClose, onSaved, products }: { visible: boolean; entry: InventoryEntry | null; onClose: () => void; onSaved: () => void; products: Product[] }) {
   const { colors } = useTheme();
@@ -126,8 +127,7 @@ export default function AdjustStockModal({ visible, entry, onClose, onSaved, pro
           {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
           {/* Adjustment Type Selector */}
-          <View style={styles.formGroup}>
-            <Text style={styles.formLabel}>Adjustment Type</Text>
+          <FormField label="Adjustment Type">
             <View style={styles.adjustmentTypeContainer}>
               <TouchableOpacity
                 style={[styles.adjustmentTypeBtn, type === 'IN' && { backgroundColor: withAlpha(colors.success, 0.125), borderColor: colors.success }]}
@@ -155,20 +155,17 @@ export default function AdjustStockModal({ visible, entry, onClose, onSaved, pro
                 <Text style={[styles.adjustmentTypeBtnText, type === 'ADJUSTMENT' && { color: colors.primary }]}>Set Total</Text>
               </TouchableOpacity>
             </View>
-          </View>
+          </FormField>
 
           {/* Single Pcs input */}
-          <View style={styles.formGroup}>
-            <Text style={styles.formLabel}>
-              {type === 'IN' && 'Pcs to Add'}
-              {type === 'OUT' && 'Pcs to Deduct'}
-              {type === 'ADJUSTMENT' && 'New Total (Pcs)'} *
-            </Text>
+          <FormField
+            label={type === 'IN' ? 'Pcs to Add' : type === 'OUT' ? 'Pcs to Deduct' : 'New Total (Pcs)'}
+            required
+          >
             <InputShell placeholder={type === 'ADJUSTMENT' ? Math.round(entry.qtyBoxes * packSize).toString() : '0'} placeholderTextColor={colors.text.muted} keyboardType="numeric" value={qtyPieces} onChangeText={handlePiecesChange} />
-          </View>
+          </FormField>
 
-          <View style={styles.formGroup}>
-            <Text style={styles.formLabel}>Date (Optional backdating)</Text>
+          <FormField label="Date (Optional backdating)">
             {Platform.OS === 'web' ? (
               React.createElement('input', {
                 type: 'date',
@@ -179,17 +176,15 @@ export default function AdjustStockModal({ visible, entry, onClose, onSaved, pro
             ) : (
               <InputShell placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={date} onChangeText={setDate} />
             )}
-          </View>
+          </FormField>
 
-          <View style={styles.formGroup}>
-            <Text style={styles.formLabel}>Reference</Text>
+          <FormField label="Reference">
             <InputShell placeholder="e.g. Audit, Damage, Correction" placeholderTextColor={colors.text.muted} value={reference} onChangeText={setReference} />
-          </View>
+          </FormField>
 
-          <View style={styles.formGroup}>
-            <Text style={styles.formLabel}>Reason / Note</Text>
+          <FormField label="Reason / Note">
             <InputShell placeholder="Explanation for stock level change" placeholderTextColor={colors.text.muted} value={note} onChangeText={setNote} />
-          </View>
+          </FormField>
         </View>
       </AppModal>
   );

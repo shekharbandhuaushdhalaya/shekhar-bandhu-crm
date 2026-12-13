@@ -267,6 +267,9 @@ tests) = 309 suites / 1625 tests, which is what the full local run reports.
 - Colour with transparency goes through `withAlpha()`; `alpha-concat` is 0.
 - Amounts render through `<Money>` (tabular figures, tone, decimals); `hand-money-node`
   and `hard-coded-currency` are both 0.
+- Every control label comes from `<FormField>`, which owns the required marker, the error
+  line and `aria-describedby`; `hand-form-label` is 0. Section labels above a group of
+  controls use `groupLabel` and stay plain text.
 - Config fails fast in production; refresh tokens rotate atomically; helmet, CORS,
   compression, request-id, 2 MB body cap and 120 s request timeout are wired; graceful
   shutdown on SIGTERM; readiness probe checks the DB; nightly encrypted, verified,

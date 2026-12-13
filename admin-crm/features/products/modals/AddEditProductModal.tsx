@@ -176,7 +176,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
       <ScrollView ref={scrollRef} contentContainerStyle={{ padding: Spacing.xxl }}>
       
       <View style={styles.galleryBlock}>
-      <Text style={styles.formLabel}>Product Gallery</Text>
+      <Text style={styles.groupLabel}>Product Gallery</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={true} style={styles.galleryScroll} contentContainerStyle={styles.galleryScrollContent}>
       {Platform.OS === 'web' && (
       <input

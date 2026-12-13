@@ -11,6 +11,7 @@ import { PressableOpacity as TouchableOpacity } from '../../../../components/Pre
 import { WorkspaceButton } from '../../../../components/WorkspaceButton';
 import { formatNumber, formatPercent } from '../../../../utils/format';
 import { InputShell } from '../../../../components/InputShell';
+import { FieldLayout } from '../../../../constants/layout';
 
 interface Props {
   bomDefaultJobWorkMode: 'raw_materials_supplied' | 'direct_purchase' | 'none';
@@ -62,13 +63,12 @@ bomDefaultJobWorkMode, bomDefaultJobWorkerId, bomDefaultPackagingMode, bomDefaul
   <>
     <View style={[styles.formSectionHeader, { marginTop: Spacing.xl }]}><Text style={styles.formSectionTitle}>Recipe Formulation & Process Stages</Text></View>
 
-    <View style={styles.formGroup}>
-      <Text style={styles.formLabel}>Overhead Cost per Batch Run (₹)</Text>
+    <FormField label="Overhead Cost per Batch Run (₹)">
       <InputShell icon="calculator-outline" placeholder="e.g. 1500" placeholderTextColor={colors.text.muted} value={bomOverhead} onChangeText={setBomOverhead} keyboardType="numeric" />
-    </View>
+    </FormField>
 
     <View style={styles.statusRow}>
-      <Text style={styles.formLabel}>Formulation Status</Text>
+      <Text style={styles.groupLabel}>Formulation Status</Text>
       <View style={styles.statusToggleGroup}>
 <TouchableOpacity
   onPress={() => setBomIsActive(true)}
@@ -399,10 +399,9 @@ return [rm.name, rm.sku, rm.category, rm.botanicalName]
       );
     })}
 
-    <View style={[styles.formGroup, { marginTop: Spacing.md }]}>
-      <Text style={styles.formLabel}>Manufacturing SOP & Operational Notes</Text>
+    <FormField label="Manufacturing SOP & Operational Notes" style={FieldLayout.spaced}>
       <InputShell multiline containerStyle={{ minHeight: 90 }} placeholder="Instructions for processing, boiling time, temperature settings, blending sequence..." placeholderTextColor={colors.text.muted} value={bomNotes} onChangeText={setBomNotes} />
-    </View>
+    </FormField>
 
   </>
   );

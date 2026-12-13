@@ -299,25 +299,21 @@ export default function AddEditVendorModal({ visible, onClose, onSaved, vendor }
 
           <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Address Details (Lookup)</Text></View>
 
-          <View style={styles.formGroup}>
-            <Text style={styles.formLabel}>PIN Code (6 Digits)</Text>
+          <FormField label="PIN Code (6 Digits)">
             <InputShell icon="location" placeholder="e.g. 400001" placeholderTextColor={colors.text.muted} value={addressPin} onChangeText={handlePinChange} keyboardType="numeric" maxLength={6} right={loadingPin ? <ActivityIndicator size="small" color={colors.primary} /> : null} />
-          </View>
+          </FormField>
 
-          <View style={styles.formGroup}>
-            <Text style={styles.formLabel}>City (Auto-filled)</Text>
+          <FormField label="City (Auto-filled)">
             <InputShell icon="map" placeholder="City name" placeholderTextColor={colors.text.muted} value={addressCity} onChangeText={setAddressCity} />
-          </View>
+          </FormField>
 
-          <View style={styles.formGroup}>
-            <Text style={styles.formLabel}>State / UT (Auto-filled)</Text>
+          <FormField label="State / UT (Auto-filled)">
             <InputShell icon="map-outline" placeholder="State name" placeholderTextColor={colors.text.muted} value={state} onChangeText={setState} />
-          </View>
+          </FormField>
 
           <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Tax & Statutory Information</Text></View>
 
-          <View style={styles.formGroup}>
-            <Text style={styles.formLabel}>GSTIN</Text>
+          <FormField label="GSTIN">
             <InputShell
               icon="finger-print"
               placeholder="e.g. 27AAAAA1111A1Z1"
@@ -333,50 +329,43 @@ export default function AddEditVendorModal({ visible, onClose, onSaved, vendor }
                   </TouchableOpacity>
                 )}
             />
-          </View>
+          </FormField>
 
-          <View style={styles.formGroup}>
-            <Text style={styles.formLabel}>PAN Card Number (Auto-extracted)</Text>
+          <FormField label="PAN Card Number (Auto-extracted)">
             <InputShell icon="card" placeholder="PAN details" placeholderTextColor={colors.text.muted} value={pan} onChangeText={setPan} autoCapitalize="characters" />
-          </View>
+          </FormField>
 
-          <View style={styles.formGroup}>
-            <Text style={styles.formLabel}>Manufacturing License Number (Job Work GMP)</Text>
+          <FormField label="Manufacturing License Number (Job Work GMP)">
             <InputShell icon="ribbon-outline" placeholder="e.g. AYUSH-GMP-2026/09" placeholderTextColor={colors.text.muted} value={manufacturingLicenseNo} onChangeText={setManufacturingLicenseNo} autoCapitalize="characters" />
-          </View>
+          </FormField>
 
-          <View style={styles.formGroup}>
-            <Text style={styles.formLabel}>License Expiry Date (YYYY-MM-DD)</Text>
+          <FormField label="License Expiry Date (YYYY-MM-DD)">
             <InputShell icon="calendar-outline" placeholder="e.g. 2029-12-31" placeholderTextColor={colors.text.muted} value={manufacturingLicenseExpiry} onChangeText={setManufacturingLicenseExpiry} />
-          </View>
+          </FormField>
 
           <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Bank Settlement Details</Text></View>
 
-          <View style={styles.formGroup}>
-            <Text style={styles.formLabel}>Bank Account Number</Text>
+          <FormField label="Bank Account Number">
             <InputShell icon="business" placeholder="e.g. 9199920192019" placeholderTextColor={colors.text.muted} value={bankAccountNumber} onChangeText={setBankAccountNumber} keyboardType="numeric" />
-          </View>
+          </FormField>
 
-          <View style={styles.formGroup}>
-            <Text style={styles.formLabel}>IFSC Code</Text>
+          <FormField label="IFSC Code">
             <InputShell icon="barcode" placeholder="e.g. SBIN0000300" placeholderTextColor={colors.text.muted} value={bankIfsc} onChangeText={handleIfscChange} autoCapitalize="characters" right={loadingIfsc ? <ActivityIndicator size="small" color={colors.primary} /> : null} />
-          </View>
+          </FormField>
 
-          <View style={styles.formGroup}>
-            <Text style={styles.formLabel}>Bank Name (Auto-filled)</Text>
+          <FormField label="Bank Name (Auto-filled)">
             <InputShell icon="wallet-outline" placeholder="Bank Name" placeholderTextColor={colors.text.muted} value={bankName} onChangeText={setBankName} />
-          </View>
+          </FormField>
 
-          <View style={styles.formGroup}>
-            <Text style={styles.formLabel}>Bank Branch (Auto-filled)</Text>
+          <FormField label="Bank Branch (Auto-filled)">
             <InputShell icon="location-outline" placeholder="Bank Branch" placeholderTextColor={colors.text.muted} value={bankBranch} onChangeText={setBankBranch} />
-          </View>
+          </FormField>
 
           <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Balances & Terms</Text></View>
 
           {canAccessCash && (
             <>
-              <View style={styles.formLabel}><Text style={styles.formLabel}>Ledger Tracking Style</Text></View>
+              <Text style={styles.groupLabel}>Ledger Tracking Style</Text>
               <View style={[styles.formGroup, { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.xs, marginBottom: Spacing.lg }]}>
                 <TouchableOpacity
                   style={[
@@ -406,25 +395,21 @@ export default function AddEditVendorModal({ visible, onClose, onSaved, vendor }
             </>
           )}
 
-          <View style={styles.formGroup}>
-            <Text style={styles.formLabel}>Opening Invoice Balance (GST) (₹)</Text>
+          <FormField label="Opening Invoice Balance (GST) (₹)">
             <InputShell icon="cash" placeholder="0" placeholderTextColor={colors.text.muted} value={regularBalance} onChangeText={setRegularBalance} keyboardType="numeric" />
-          </View>
+          </FormField>
 
           {canAccessCash && (
-            <View style={styles.formGroup}>
-              <Text style={styles.formLabel}>Opening Cash/Challan Balance (₹)</Text>
+            <FormField label="Opening Cash/Challan Balance (₹)">
               <InputShell icon="wallet-outline" placeholder="0" placeholderTextColor={colors.text.muted} value={cashBalance} onChangeText={setCashBalance} keyboardType="numeric" />
-            </View>
+            </FormField>
           )}
 
-          <View style={styles.formGroup}>
-            <Text style={styles.formLabel}>Product Category</Text>
+          <FormField label="Product Category">
             <InputShell icon="cube" placeholder="e.g. Raw Materials" placeholderTextColor={colors.text.muted} value={category} onChangeText={setCategory} />
-          </View>
+          </FormField>
 
-          <View style={[styles.formGroup, { zIndex: 1010 }]}>
-            <Text style={styles.formLabel}>Payment Terms</Text>
+          <FormField label="Payment Terms" layer={1010}>
             <InputShell icon="time">{Platform.OS === 'web' ? React.createElement('select', {
                 value: selectedDropdownTerm,
                 onChange: (e: any) => handleDropdownTermChange(e.target.value),
@@ -476,13 +461,12 @@ export default function AddEditVendorModal({ visible, onClose, onSaved, vendor }
                 </ScrollView>
               </View>
             )}
-          </View>
+          </FormField>
 
           {selectedDropdownTerm === 'Custom' && (
-            <View style={styles.formGroup}>
-              <Text style={styles.formLabel}>Custom Payment Terms</Text>
+            <FormField label="Custom Payment Terms">
               <InputShell icon="create-outline" placeholder="e.g. Net 7 or 10 Days" placeholderTextColor={colors.text.muted} value={terms} onChangeText={setTerms} />
-            </View>
+            </FormField>
           )}
     </AppModal>
   );

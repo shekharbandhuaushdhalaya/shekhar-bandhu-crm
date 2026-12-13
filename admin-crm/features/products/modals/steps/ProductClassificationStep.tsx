@@ -1,10 +1,9 @@
 import React from 'react';
-import { AppText as Text } from '../../../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing } from '../../../../constants/theme';
 import { AppTextInput as TextInput } from '../../../../components/AppTextInput';
-import { View } from 'react-native';
 import { InputShell } from '../../../../components/InputShell';
+import { FormField } from '../../../../components/FormField';
 
 interface Props {
   benefits: string;
@@ -25,13 +24,11 @@ benefits, colors, description, disease, ingredients, setBenefits, setDescription
 }: Props) {
   return (
   <>
-    <View style={styles.formGroup}>
-      <Text style={styles.formLabel}>Description (Website Detail Popup)</Text>
+    <FormField label="Description (Website Detail Popup)">
       <InputShell multiline containerStyle={{ minHeight: 80 }} placeholder="Enter therapeutic profile, benefits, dosage..." placeholderTextColor={colors.text.muted} value={description} onChangeText={setDescription} />
-    </View>
+    </FormField>
 
-    <View style={styles.formGroup}>
-      <Text style={styles.formLabel}>Health Benefits (Website Detail)</Text>
+    <FormField label="Health Benefits (Website Detail)">
       <InputShell multiline containerStyle={{ minHeight: 60 }}>
         <Ionicons name="sparkles-outline" size={16} color={colors.text.muted} style={styles.stepSpacingTop} />
         <TextInput
@@ -43,10 +40,9 @@ benefits, colors, description, disease, ingredients, setBenefits, setDescription
           multiline
         />
       </InputShell>
-    </View>
+    </FormField>
 
-    <View style={styles.formGroup}>
-      <Text style={styles.formLabel}>Suggested Dosage (Website Detail)</Text>
+    <FormField label="Suggested Dosage (Website Detail)">
       <InputShell multiline containerStyle={{ minHeight: 60 }}>
         <Ionicons name="restaurant-outline" size={16} color={colors.text.muted} style={styles.stepSpacingTop} />
         <TextInput
@@ -58,17 +54,15 @@ benefits, colors, description, disease, ingredients, setBenefits, setDescription
           multiline
         />
       </InputShell>
-    </View>
+    </FormField>
 
-    <View style={styles.formGroup}>
-      <Text style={styles.formLabel}>Used For (Disease Indications)</Text>
+    <FormField label="Used For (Disease Indications)">
       <InputShell icon="medical-outline" placeholder="e.g. Constipation, Piles, Indigestion" placeholderTextColor={colors.text.muted} value={disease} onChangeText={setDisease} />
-    </View>
+    </FormField>
 
-    <View style={styles.formGroup}>
-      <Text style={styles.formLabel}>Key Ingredients (Auto-Calculated from BOM)</Text>
+    <FormField label="Key Ingredients (Auto-Calculated from BOM)">
       <InputShell containerStyle={{ height: 60, backgroundColor: colors.bg.secondary, alignItems: 'flex-start', paddingTop: Spacing.sm }} placeholder="Will be auto-calculated from BOM recipe" placeholderTextColor={colors.text.muted} value={ingredients} editable={false} multiline />
-    </View>
+    </FormField>
 
   </>
   );

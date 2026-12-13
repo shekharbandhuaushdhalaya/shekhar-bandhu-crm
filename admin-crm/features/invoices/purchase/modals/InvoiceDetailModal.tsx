@@ -198,7 +198,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
 
       {invoice.items && invoice.items.length > 0 && (
         <View style={styles.mtComfortable}>
-          <Text style={[styles.formLabel, { ...Typography.body, marginBottom: Spacing.sm, color: colors.text.primary }]}>Invoice Items</Text>
+          <Text style={[styles.groupLabel, { ...Typography.body, marginBottom: Spacing.sm, color: colors.text.primary }]}>Invoice Items</Text>
           <View style={styles.detailTable}>
             {/* Table Header */}
             <View style={styles.detailTableHeader}>

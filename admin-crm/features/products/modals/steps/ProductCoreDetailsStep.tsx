@@ -5,6 +5,7 @@ import { FormField } from '../../../../components/FormField';
 import { AppTextInput as TextInput } from '../../../../components/AppTextInput';
 import { View } from 'react-native';
 import { InputShell } from '../../../../components/InputShell';
+import { FieldLayout } from '../../../../constants/layout';
 
 interface Props {
   colors: any;
@@ -54,10 +55,9 @@ autoFocus={true}
     </FormField>
 
     <View style={styles.coreDetailsRow}>
-      <View style={[styles.formGroup, { flex: 1 }]}>
-<Text style={styles.formLabel}>Minimum Alert Level</Text>
+      <FormField label="Minimum Alert Level" style={FieldLayout.grow}>
 <InputShell icon="alert-circle-outline" placeholder="e.g. 15" placeholderTextColor={colors.text.muted} value={minReorder} onChangeText={setMinReorder} keyboardType="numeric" />
-      </View>
+      </FormField>
     </View>
 
   </>

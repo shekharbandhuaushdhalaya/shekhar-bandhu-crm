@@ -138,6 +138,22 @@ const RULES = {
     message: 'Render amounts through <Money value={...} /> instead of {formatMoney(...)} as a JSX child.',
     count: t => (t.match(/>\{(?:formatMoney|formatMoneyAuto|formatMoneyCompact)\(/g) || []).length,
   },
+  // A label Text sitting directly above an input is a hand-built field: no
+  // required marker, no error line, no aria-describedby. FormField owns all three.
+  'hand-form-label': {
+    message: 'Wrap the control in <FormField label="…" /> instead of a label Text above the input.',
+    count: t => {
+      const lines = t.split('\n');
+      let n = 0;
+      lines.forEach((line, i) => {
+        if (!/styles\.groupLabel/.test(line)) return;
+        for (let j = i + 1; j < Math.min(i + 6, lines.length); j += 1) {
+          if (/<InputShell/.test(lines[j])) { n += 1; break; }
+        }
+      });
+      return n;
+    },
+  },
   'hard-coded-colour': {
     message: 'Use theme tokens from useTheme() instead of hard-coded colours (white/black text, print templates and third-party preview chrome are exempt).',
     count: t => t.split('\n').filter(l => !/<td|<tr|<div style=|font-family:|^\s*(\/\/|\*)|:\s*#[0-9A-Fa-f]{3,6}\s*;|\d+px\s+solid\s+#[0-9A-Fa-f]{3,6}/.test(l)) // CSS declarations end in ';' (print templates)

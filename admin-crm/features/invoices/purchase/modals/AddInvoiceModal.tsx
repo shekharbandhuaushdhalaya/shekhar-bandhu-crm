@@ -13,6 +13,8 @@ import { formatMoney } from '../../../../utils/format';
 import { rowTotal } from '../../../../utils/invoiceLineModel';
 import { useAddPurchaseInvoiceForm } from './useAddPurchaseInvoiceForm';
 import { InputShell } from '../../../../components/InputShell';
+import { FormField } from '../../../../components/FormField';
+import { FieldLayout } from '../../../../constants/layout';
 
 export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible: boolean; onClose: () => void; onSaved: () => void; invoiceToEdit?: Invoice | null }) {
   const {
@@ -108,8 +110,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
       {/* 1. Supplier Name & Destination Unit in 1 Row */}
       <View style={[styles.supplierRow, { zIndex: (showVendorDropdown || showWarehouseDropdown) ? 3000 : 100 }]}>
         {/* Supplier Name */}
-        <View style={[styles.formGroup, { flex: 1, zIndex: showVendorDropdown ? 3005 : 100, marginBottom: 0 }]}>
-          <Text style={styles.formLabel}>Supplier Name *</Text>
+        <FormField label="Supplier Name" required tight layer={showVendorDropdown ? 3005 : 100} style={FieldLayout.grow}>
           <View style={styles.customSearchSelectContainer}>
             <InputShell icon="person" placeholder="Search and select supplier..." placeholderTextColor={colors.text.muted} value={supplierName} onChangeText={(val) => { setSupplierName(val); setShowVendorDropdown(true); }} onFocus={() => setShowVendorDropdown(true)} right={supplierName ? (
                 <TouchableOpacity onPress={() => { setSupplierName(''); setShowVendorDropdown(true); }}>
@@ -167,11 +168,10 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
               </ScrollView>
             </View>
           )}
-        </View>
+        </FormField>
 
         {/* Destination Manufacturing Unit */}
-        <View style={[styles.formGroup, { flex: 1, zIndex: showWarehouseDropdown ? 3005 : 100, marginBottom: 0 }]}>
-          <Text style={styles.formLabel}>Destination Manufacturing Unit *</Text>
+        <FormField label="Destination Manufacturing Unit" required tight layer={showWarehouseDropdown ? 3005 : 100} style={FieldLayout.grow}>
           <View style={styles.customSearchSelectContainer}>
             <InputShell icon="business" placeholder="Search and select manufacturing unit..." placeholderTextColor={colors.text.muted} value={unitSearch} onChangeText={(val) => { setUnitSearch(val); setShowWarehouseDropdown(true); }} onFocus={() => setShowWarehouseDropdown(true)} right={unitSearch ? (
                 <TouchableOpacity onPress={() => { setUnitSearch(''); setWarehouseId(''); setShowWarehouseDropdown(true); }}>
@@ -211,7 +211,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
               </ScrollView>
             </View>
           )}
-        </View>
+        </FormField>
       </View>
 
       {/* 2. Ledger Mode, Invoice Number, Date in 1 Row */}
@@ -222,8 +222,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
           const isNonGstVendor = selectedVend ? (!selectedVend.gstin || !selectedVend.gstin.trim() || (selectedVend as any).recordTracking === 'cash_ledger') : false;
 
           return (
-            <View style={[styles.formGroup, { flex: 1.2, marginBottom: 0 }]}>
-              <Text style={styles.formLabel}>Ledger Purchase Mode *</Text>
+            <FormField label="Ledger Purchase Mode" required tight style={FieldLayout.growWide}>
               <View style={[styles.modeSelector, { marginTop: 0, marginBottom: 0 }]}>
                 <TouchableOpacity
                   style={[
@@ -256,25 +255,28 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                   </Text>
                 </TouchableOpacity>
               </View>
-            </View>
+            </FormField>
           );
         })()}
 
         {/* Invoice / Bill Ref No */}
-        <View style={[styles.formGroup, { flex: 1, marginBottom: 0 }]}>
-          <Text style={styles.formLabel}>{mode === 'regular' ? 'Invoice Number *' : 'Ref / Bill Number'}</Text>
+        <FormField
+          label={mode === 'regular' ? 'Invoice Number' : 'Ref / Bill Number'}
+          required={mode === 'regular'}
+          tight
+          style={styles.fill}
+        >
           <InputShell icon="barcode" placeholder={mode === 'regular' ? "e.g. INV-PURCH-8012" : "e.g. CASH-BILL-01"} placeholderTextColor={colors.text.muted} value={invoiceNo} onChangeText={setInvoiceNo} />
-        </View>
+        </FormField>
 
         {/* Purchase Date */}
-        <View style={[styles.formGroup, { flex: 1, marginBottom: 0 }]}>
-          <Text style={styles.formLabel}>Purchase Date *</Text>
+        <FormField label="Purchase Date" required tight style={FieldLayout.grow}>
           <CustomDatePicker
             value={date}
             onChange={setDate}
             placeholder="Select Date"
           />
-        </View>
+        </FormField>
       </View>
 
       {/* Items Breakdown Table Card */}
@@ -519,39 +521,33 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
           Charges Added in Vendor's Bill (Taxable)
         </Text>
         <View style={styles.fieldRowWide}>
-          <View style={styles.fill}>
-            <Text style={styles.formLabel}>Freight / Forwarding</Text>
+          <FormField label="Freight / Forwarding" tight style={styles.fill}>
             <InputShell placeholder="0.00" keyboardType="numeric" value={freightAmount} onChangeText={setFreightAmount} />
-          </View>
-          <View style={styles.fill}>
-            <Text style={styles.formLabel}>Cartage / Loading</Text>
+          </FormField>
+          <FormField label="Cartage / Loading" tight style={styles.fill}>
             <InputShell placeholder="0.00" keyboardType="numeric" value={cartageAmount} onChangeText={setCartageAmount} />
-          </View>
+          </FormField>
         </View>
 
         <Text style={styles.fieldLabelSpaced}>
           External Transport Details
         </Text>
         <View style={styles.fieldRow}>
-          <View style={styles.cellWide}>
-            <Text style={styles.formLabel}>Transporter Name</Text>
+          <FormField label="Transporter Name" tight style={styles.cellWide}>
             <InputShell placeholder="Transport Name" value={transport} onChangeText={setTransport} />
-          </View>
-          <View style={styles.fill}>
-            <Text style={styles.formLabel}>Vehicle No.</Text>
+          </FormField>
+          <FormField label="Vehicle No." tight style={styles.fill}>
             <InputShell placeholder="UP65..." value={vehicleNo} onChangeText={setVehicleNo} />
-          </View>
+          </FormField>
         </View>
 
         <View style={styles.formRow}>
-          <View style={styles.fill}>
-            <Text style={styles.formLabel}>E-way Bill / GR No.</Text>
+          <FormField label="E-way Bill / GR No." tight style={styles.fill}>
             <InputShell placeholder="Doc No." value={ewayBillNo} onChangeText={setEwayBillNo} />
-          </View>
-          <View style={styles.fill}>
-            <Text style={styles.formLabel}>Freight Expense (Paid us)</Text>
+          </FormField>
+          <FormField label="Freight Expense (Paid us)" tight style={styles.fill}>
             <InputShell placeholder="0.00" keyboardType="numeric" value={internalFreightExpense} onChangeText={setInternalFreightExpense} />
-          </View>
+          </FormField>
         </View>
       </View>
 
@@ -584,7 +580,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
       )}
 
       {/* Status */}
-      <Text style={[styles.formLabel, { marginTop: Spacing.lg }]}>Payment Status</Text>
+      <Text style={[styles.groupLabel, { marginTop: Spacing.lg }]}>Payment Status</Text>
       <View style={styles.statusSelector}>
         {['pending', 'paid'].map(s => (
           <TouchableOpacity key={s} style={[styles.statusBtn, status === s && { backgroundColor: colors.primary, borderColor: colors.primary }]} onPress={() => setStatus(s)}>
