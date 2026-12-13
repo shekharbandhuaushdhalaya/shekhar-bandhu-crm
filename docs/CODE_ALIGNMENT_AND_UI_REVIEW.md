@@ -563,3 +563,67 @@ scale, and a dark palette that follows the OS. What still reads as dated is
 What to delete rather than restyle: the second table implementation, the
 per-dialog footers, the hand-built labels, and the 301 generated style key
 names. Each is a place where two screens can disagree.
+
+## 2026-12-10 (after the money and label pass) — re-measured
+
+Measured at `64dede32`, after three passes on `feat/ui-consolidation`: money
+through `<Money>`, control labels through `<FormField>`, and the dead style keys
+behind both. Rows that have closed are listed first; the ranking after it is
+fresh.
+
+### Gates, measured
+
+| Gate | Result |
+|---|---|
+| `npx tsc --noEmit` (client) | clean |
+| `npm test` (client) | 286 pass, 0 fail |
+| `npm run lint` (client) | 0 errors, 75 warnings (ceiling 80) |
+| `node scripts/ui-conformance.cjs` | 25 of 26 rules at zero; `screen-too-long` 19 in 19 files, on its baseline |
+| `npx expo export --platform web` | succeeds; the exported bundle boots to the sign-in screen |
+
+### Closed since the previous section
+
+| Was | Now |
+|---|---|
+| `components/Money.tsx` existed and was used 0 times; amount cells printed `formatMoney` into a plain `Text` | 87 amount nodes render `<Money value={…}>` with tabular figures; `hand-money-node` 0. The 199 remaining `formatMoney` calls are strings — print HTML, chart labels, `value` props — not JSX |
+| 112 hand-built `styles.formLabel` labels with a literal `*` in the string | 0. 108 became `<FormField label required>`, which owns the marker, the error line and `aria-describedby`; the 4 section labels above a segmented selector keep plain text under the name `groupLabel`. `hand-form-label` 0 |
+| `FormField` had no way to sit in a row, so 32 call sites would have needed inline style objects | `tight` (drop the bottom margin) and `layer` (stacking order for a dropdown that must paint over the next field); `constants/layout.ts` carries the four row shims — `grow`, `growWide`, `growGapLeft`, `spaced` |
+| 176 style keys with no reader anywhere in the client | deleted from 16 modules; reference-proven, with the four keys reached through `styles[GROW_STYLE[grow]]` excluded by name |
+| `styles.formLabel` and `styles.groupLabel` were the same thing | the two patterns are now distinct names, so a reviewer can tell a control label from a section label |
+
+### Missing or misaligned code — ranked by cost of leaving it
+
+| # | Finding | Evidence | Fix |
+|---|---|---|---|
+| 1 | No shared *dense* table. `DataTable` is the paged ledger; nested tables rebuild cell chrome, so nine sheets still carry byte-identical styles: `tableHeaderCellContainer` and `tableCellContainer` 9× verbatim, `tableCell`/`tableBodyRow`/`tableHeaderCell` 8× each. These are the ones the dead-key sweep could **not** touch: each copy is "used" somewhere, and attributing a key to the module that owns it needs an AST pass. | `grep -rc tableHeaderCellContainer --include=*Styles.ts` = 9 modules | `components/DetailTable.tsx` (rows and cells, no paging), then delete 16 duplicated keys |
+| 2 | 1,000 `fontWeight` literals on a type scale that already carries a weight per role. 600 is the declared ceiling and `heavy-weight` only catches 700+. | `grep -rho "fontWeight: '[0-9]*'"` = 1,000 | Map each literal to its `Typography` role, then forbid `fontWeight` outside `constants/theme.ts` |
+| 3 | 544 `<TouchableOpacity>` against 70 `<WorkspaceButton>`. Every dialog action, row action and inline "add" is assembled by hand, so padding, height and disabled treatment vary by screen. | element counts across `app/`, `features/`, `screens/`, `components/` | Keep `TouchableOpacity` for rows and icons; route every labelled action through `WorkspaceButton` |
+| 4 | 137 style names are declared in three or more modules (`screen` 15, `flexFill` 14, `searchInput` 13, `emptyText` 11, `sectionTitle` 11) and 267 of 2,723 keys are three-token concatenations (`cardTopRightRowGapSm`). | script over every `key: { … }` line in the 23 style modules | A `commonStyles(colors)` vocabulary for the shared surfaces, or delete by adopting #1; rename the concatenations to intent as each file is opened |
+| 5 | 19 files over the 600-line ceiling. Largest: `useMrWorkspace` 923, `RouteScreen_inventories` 910, `RouteScreen_rbac` 903, `app/_layout` 894, `useProductForm` 891. | `screen-too-long` = 19 | The ten `RouteScreen_*` screens share a workspace shell: one layout plus per-domain column definitions would remove six of the nineteen |
+| 6 | The sale and purchase invoice dialogs still duplicate the line editor — 630 and 612 lines, ~220 identical. The arithmetic is shared (`utils/invoiceMath.ts`, `components/InvoiceTotals.tsx`); only the rows disagree. | `wc -l features/invoices/*/modals/AddInvoiceModal.tsx` | Extract `InvoiceLineEditor` and pass the totals renderer in |
+| 7 | 37 dialog files assemble their own header and footer; 72 `footer=` props are hand-built. Cancel/confirm order and destructive styling stay per-dialog decisions. | `find -name "*Modal*.tsx"` = 37; `footer=` = 72 | A `ModalForm` shell on `AppModal` with `title`, `subtitle`, `footer`, `busy`, `destructive` |
+| 8 | 770 `: any` and 236 `as any` in the client. Only API returns are ratcheted (188 `Promise<any>`); screen-level `any` is unguarded and concentrated in the manufacturing and inventory modals. | `grep -rno ": any"` | A per-file ratchet for screen-level `any`, the same shape as `apiTypingRatchet.test.cjs` |
+| 9 | `TableSkeleton` covers 6 files while 17 render a `DataTable`; the rest swap a card skeleton for a table on load. | `grep -rl TableSkeleton` = 6 vs `<DataTable` = 17 | Adopt `TableSkeleton` wherever `DataTable` is used |
+| 10 | Server: 1 raw `res.status(500)` remains and 196 awaited `Model.find(` calls carry no `limit()` (134 do). | `grep -rn "res.status(500)" routes` = 1 | Replace the last 500 with `sendInternalError`; pay the unbounded finds down per route |
+
+### UI: modern and minimal — what is left, in order
+
+Money and labels were the two cheapest visible upgrades and both are now in.
+What remains is structural: the same component written twice.
+
+1. **One table, two densities (#1, #9).** `DetailTable` plus `TableSkeleton`
+   removes the largest class of inconsistency and 16 duplicated style keys. The
+   nine inventory/product/party tables become one component with column
+   definitions.
+2. **Buttons that agree (#3).** Route labelled actions through
+   `WorkspaceButton`; the variants already exist, so this is substitution, not
+   design.
+3. **Type that is declared, not re-decided (#2).** Delete the 1,000
+   `fontWeight` literals in favour of the role styles.
+4. **One dialog shell (#7).** `ModalForm` on `AppModal`. After it, a new dialog
+   is a schema, a field list and a footer.
+5. **Names a reviewer can read (#4).** The generated style names are the last
+   place where two screens can silently disagree about the same surface.
+
+What to delete rather than restyle: the second table implementation, the
+per-dialog footers, and the 267 generated style key names.
