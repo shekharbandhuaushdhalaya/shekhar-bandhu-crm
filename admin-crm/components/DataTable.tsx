@@ -2,7 +2,7 @@ import { EmptyState } from './WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './PressableOpacity';
 import { AppText as Text } from './AppText';
 import React, { useCallback, memo } from 'react';
-import { View, StyleSheet, FlatList, ScrollView, RefreshControl, ViewStyle, TextStyle, DimensionValue, useWindowDimensions } from 'react-native';
+import { View, StyleSheet, FlatList, ScrollView, RefreshControl, ViewStyle, TextStyle, DimensionValue, StyleProp, useWindowDimensions } from 'react-native';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { NumericText, Radius, Spacing, Typography, LightColors } from '../constants/theme';
 import { TableSkeleton } from './TableSkeleton';
@@ -32,7 +32,7 @@ interface DataTableProps<T> {
   isLoading?: boolean;
   isRefreshing?: boolean;
   onRefresh?: () => void;
-  ListEmptyComponent?: React.ComponentType<any> | React.ReactElement | null;
+  ListEmptyComponent?: React.ComponentType<object> | React.ReactElement | null;
   onRowPress?: (item: T) => void;
   rowStyle?: ViewStyle | ((item: T) => ViewStyle);
   headerStyle?: ViewStyle;
@@ -115,7 +115,8 @@ function DataTableInner<T>({
   const renderRow = useCallback(({ item, index }: { item: T; index: number }) => {
     if (renderTableRow && !useCardLayout) {
       const row = renderTableRow(item, index);
-      return React.cloneElement(row as React.ReactElement<{ style?: any }>, { style: [(row.props as any).style, { backgroundColor: colors.bg.card, borderBottomColor: colors.border }] });
+      const styled = row as React.ReactElement<{ style?: StyleProp<ViewStyle> }>;
+      return React.cloneElement(styled, { style: [styled.props.style, { backgroundColor: colors.bg.card, borderBottomColor: colors.border }] });
     }
     const customRowStyle = typeof rowStyle === 'function' ? rowStyle(item) : rowStyle;
 
@@ -150,7 +151,7 @@ function DataTableInner<T>({
           {visibleColumns.map((col) => {
             const val = col.render ? col.render(item) : (
               <Text style={[styles.cardValue, col.align === 'right' ? NumericText : null]}>
-                {String((item as any)[col.key] ?? '')}
+                {String((item as Record<string, unknown>)[col.key] ?? '')}
               </Text>
             );
             return (
@@ -204,7 +205,7 @@ function DataTableInner<T>({
               col.render(item)
             ) : (
               <Text style={{ ...Typography.bodySm, color: colors.text.primary, ...(col.align === 'right' ? NumericText : null) }} numberOfLines={1}>
-                {String((item as any)[col.key] ?? '')}
+                {String((item as Record<string, unknown>)[col.key] ?? '')}
               </Text>
             )}
           </View>

@@ -31,7 +31,6 @@
   "components/AddPaymentModal.tsx": 9,
   "components/AppTextInput.tsx": 1,
   "components/CustomDatePicker.tsx": 1,
-  "components/DataTable.tsx": 5,
   "components/FormField.tsx": 1,
   "components/PublicBatchVerificationScreen.tsx": 1,
   "components/PublicPackVerificationScreen.tsx": 1,

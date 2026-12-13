@@ -214,11 +214,6 @@
       "count": 1
     }
   },
-  "components/DataTable.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 5
-    }
-  },
   "components/FormField.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 1
