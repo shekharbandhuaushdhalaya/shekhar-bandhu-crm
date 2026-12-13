@@ -564,6 +564,58 @@ What to delete rather than restyle: the second table implementation, the
 per-dialog footers, the hand-built labels, and the 301 generated style key
 names. Each is a place where two screens can disagree.
 
+## 2026-12-10 (after the dead-key and shell pass) — re-measured
+
+Measured at `fde92c72`. Two things that had been open for a long time closed in
+this pass, both because the measurement itself was wrong rather than because the
+work was hard: the dead-style-key count, and the belief that `app/_layout.tsx`
+was one file.
+
+### Gates, measured
+
+| Gate | Result |
+|---|---|
+| `npx tsc --noEmit` (client) | clean |
+| `npm test` (client) | 305 pass, 0 fail |
+| `npm run lint` (client) | 0 errors, 75 warnings (ceiling 80) |
+| `node scripts/ui-conformance.cjs` | all 30 rules at zero except `screen-too-long` 14 in 14 files, on its baseline |
+| `npx expo export --platform web` | succeeds |
+
+### Closed since the previous section
+
+| Was | Now |
+|---|---|
+| `dead-style-key` read 0 for years, and 176 keys were removed by name-matching with four keys excluded by hand | 251 keys deleted from 18 modules, and the rule is a gate that reads zero. It follows each sheet's *importers*; a file that reads `styles.foo` without importing a sheet counts as a consumer of all of them, because its styles arrive as an `any` prop or from a hook (`AddInvoiceModal` takes them from `useAddPurchaseInvoiceForm`). `tsc` then arbitrated: it names every property still read, so 237 candidates it flagged were restored and the rest are provably unused |
+| `app/_layout.tsx` 893 lines: provider stack, desktop/mobile shell, a 100-line header, a 45-line tab bar and one 270-line sheet | 471 lines. `features/shell/` holds `TopHeader.tsx`, `MobileTabBar.tsx` and `shellStyles.ts`; the header's props are `UserProfile` and `BottomTabBarProps` instead of `any`, which removed 5 suppressed `any` |
+| The inline sheet in `_layout` was invisible to a rule that only scanned `*Styles.ts` | 14 more dead keys found there on the first run (`submenu*`, `roleBadge`, `logoutBtn*` — leftovers from the sidebar extraction), and the rule now covers `app/` |
+| `useProductForm` 891 lines mixing state, payload building and BOM mapping | 706 lines; `productFormPayload.ts` is pure and has 15 tests. `any` in that file 13 → 5 |
+
+### Missing or misaligned code — ranked by cost of leaving it
+
+| # | Finding | Evidence | Fix |
+|---|---|---|---|
+| 1 | 24 dialog files still set their own `bodyStyle`, so padding and the error strip are per-dialog decisions again | `grep -rl bodyStyle --include=*Modal*.tsx` = 24 | `ModalFormDialog` takes the remaining ones; the inventory five and the vendor dialog are converted |
+| 2 | 898 `: any` and 259 `as any`; only API returns are ratcheted, so screen-level `any` is unguarded | `grep -rno ': any'` | Per-file ratchet, the shape `tests/any-baseline.json` already uses for `useProductForm` |
+| 3 | 14 files over the 600-line ceiling. Largest: `useMrWorkspace` 923, `useProfileWorkspace` 876, `RouteScreen_salescrm` 840, `RouteScreen_inventories` 717 | `screen-too-long` = 14 | The `RouteScreen_*` screens share a workspace shell: one layout plus per-domain column definitions |
+| 4 | 394 `<TouchableOpacity>` against 206 `<WorkspaceButton>` | element counts | Keep `TouchableOpacity` for rows and icons; route labelled actions through `WorkspaceButton` |
+| 5 | 231 style names are three-token concatenations (`rowGapCompactMarginTopXs`), unreadable at the call site | script over `key: {` lines | Rename to intent as each file is opened; the dead-key pass already shrank the sheets these live in |
+| 6 | The sale and purchase invoice dialogs still duplicate the line editor, ~220 identical lines | `wc -l features/invoices/*/modals/AddInvoiceModal.tsx` | Extract `InvoiceLineEditor` and pass the totals renderer in |
+| 7 | 4 style keys named `emptyText` where `WorkspacePrimitives.EmptyState` exists, and it is adopted in 57 files | `grep -rho emptyText --include=*Styles.ts` = 4 | Adopt `EmptyState`; delete the local key |
+
+### UI: modern and minimal — what is left, in order
+
+1. **One dialog shell (#1).** The remaining 24 `bodyStyle` dialogs are the
+   largest visible inconsistency left: two dialogs open at two different
+   paddings with two different error treatments.
+2. **Buttons that agree (#4).** Substitution, not design — the variants exist.
+3. **One table, two densities.** `DetailTable` plus `TableSkeleton` removes the
+   last duplicated cell chrome.
+4. **Names a reviewer can read (#5).** Generated style names are the reason a
+   styles file reads as noise; rename as files are touched.
+5. **Type that is declared, not re-decided.** `fontWeight` is already at zero
+   outside `constants/theme.ts`; the remaining lever is adopting the role
+   styles instead of local sizes.
+
 ## 2026-12-10 (after the money and label pass) — re-measured
 
 Measured at `64dede32`, after three passes on `feat/ui-consolidation`: money
