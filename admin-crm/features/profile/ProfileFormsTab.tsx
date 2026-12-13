@@ -8,6 +8,7 @@ import { useTheme, useStyles } from '../../utils/themeContext';
 import { createStyles } from './profileStyles';
 import { FormField } from '../../components/FormField';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
+import { WorkspaceButton } from '../../components/WorkspaceButton';
 interface Props {
   confirmPassword: string;
   currentPassword: string;
@@ -136,21 +137,7 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
                 </View>
               </View>
 
-              <TouchableOpacity
-                style={[styles.btnPrimary, { marginTop: Spacing.xl }, (!isProfileChanged || profileLoading) && { opacity: 0.5 }]}
-                onPress={handleSaveProfile}
-                disabled={profileLoading || !isProfileChanged}
-                activeOpacity={0.8}
-              >
-                {profileLoading ? (
-                  <ActivityIndicator size="small" color={colors.onPrimary} />
-                ) : (
-                  <>
-                    <Ionicons name="checkmark-circle-outline" size={16} color={colors.onPrimary} />
-                    <Text style={styles.btnText}>Save Profile Details</Text>
-                  </>
-                )}
-              </TouchableOpacity>
+              <WorkspaceButton label="Save Profile Details" onPress={handleSaveProfile} variant="primary" icon="checkmark-circle-outline" disabled={profileLoading || !isProfileChanged} />
             </View>
           </View>
 
@@ -249,21 +236,7 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
                 </View>
               </View>
 
-              <TouchableOpacity
-                style={[styles.btnPrimary, { backgroundColor: colors.warning, marginTop: Spacing.xl }, (!isPasswordValid || passwordLoading) && { opacity: 0.5 }]}
-                onPress={handleChangePassword}
-                disabled={passwordLoading || !isPasswordValid}
-                activeOpacity={0.8}
-              >
-                {passwordLoading ? (
-                  <ActivityIndicator size="small" color={colors.onPrimary} />
-                ) : (
-                  <>
-                    <Ionicons name="lock-closed-outline" size={16} color={colors.onPrimary} />
-                    <Text style={styles.btnText}>Update Password</Text>
-                  </>
-                )}
-              </TouchableOpacity>
+              <WorkspaceButton label="Update Password" onPress={handleChangePassword} variant="primary" color={colors.warning} icon="lock-closed-outline" disabled={passwordLoading || !isPasswordValid} />
             </View>
           </View>
         </View>
@@ -285,30 +258,9 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
             </View>
             <View>
               {user?.mfaEnabled ? (
-                <TouchableOpacity
-                  style={[styles.btnPrimary, { backgroundColor: colors.danger, minWidth: 160, marginTop: 0 }]}
-                  onPress={() => setMfaDisableModalVisible(true)}
-                  activeOpacity={0.8}
-                >
-                  <Ionicons name="shield-half-outline" size={16} color={colors.onPrimary} />
-                  <Text style={styles.btnText}>Disable 2FA</Text>
-                </TouchableOpacity>
+                <WorkspaceButton label="Disable 2FA" onPress={() => setMfaDisableModalVisible(true)} variant="primary" color={colors.danger} icon="shield-half-outline" />
               ) : (
-                <TouchableOpacity
-                  style={[styles.btnPrimary, { minWidth: 160, marginTop: 0 }]}
-                  onPress={handleSetupMfa}
-                  disabled={mfaLoading}
-                  activeOpacity={0.8}
-                >
-                  {mfaLoading ? (
-                    <ActivityIndicator size="small" color={colors.onPrimary} />
-                  ) : (
-                    <>
-                      <Ionicons name="shield-checkmark-outline" size={16} color={colors.onPrimary} />
-                      <Text style={styles.btnText}>Enable 2FA</Text>
-                    </>
-                  )}
-                </TouchableOpacity>
+                <WorkspaceButton label="Enable 2FA" onPress={handleSetupMfa} variant="primary" icon="shield-checkmark-outline" disabled={mfaLoading} />
               )}
             </View>
           </View>

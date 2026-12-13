@@ -1,4 +1,3 @@
-import { PressableOpacity as TouchableOpacity } from './PressableOpacity';
 import { AppText as Text } from './AppText';
 import React from 'react';
 import { View, StyleSheet, useWindowDimensions } from 'react-native';
@@ -7,6 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import Svg, { Circle, Path, Rect, Defs, LinearGradient, Stop } from 'react-native-svg';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { Radius, Shadows, Spacing, Typography, LightColors, withAlpha, Semibold } from '../constants/theme';
+import { WorkspaceButton } from './WorkspaceButton';
 
 interface Props {
   title?: string;
@@ -70,23 +70,9 @@ export default function UnauthorizedScreen({
 
         {/* Action Buttons */}
         <View style={[styles.btnRow, { flexDirection: isDesktop ? 'row' : 'column' }]}>
-          <TouchableOpacity
-            style={[styles.primaryBtn, { backgroundColor: colors.primary }]}
-            onPress={() => router.replace('/')}
-            activeOpacity={0.8}
-          >
-            <Ionicons name="arrow-back" size={18} color={colors.onPrimary} />
-            <Text style={styles.primaryBtnText}>Return to Safe Sanctuary</Text>
-          </TouchableOpacity>
+          <WorkspaceButton label="Return to Safe Sanctuary" onPress={() => router.replace('/')} variant="secondary" icon="arrow-back" />
 
-          <TouchableOpacity
-            style={[styles.secondaryBtn, { borderColor: colors.border }]}
-            onPress={() => router.push('/profile')}
-            activeOpacity={0.8}
-          >
-            <Ionicons name="person-outline" size={18} color={colors.text.primary} />
-            <Text style={[styles.secondaryBtnText, { color: colors.text.primary }]}>View My Profile</Text>
-          </TouchableOpacity>
+          <WorkspaceButton label="View My Profile" onPress={() => router.push('/profile')} variant="secondary" icon="person-outline" />
         </View>
 
       </View>
@@ -138,29 +124,6 @@ const styles = StyleSheet.create({
     width: '100%',
     gap: 10,
   },
-  primaryBtn: {
-    flex: 1,
-    height: 42,
-    borderRadius: Radius.md || 10,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: Spacing.sm,
-    paddingHorizontal: Spacing.lg,
-  },
-  primaryBtnText: { ...Typography.bodySm, color: '#ffffff', ...Semibold },
-  secondaryBtn: {
-    flex: 1,
-    height: 42,
-    borderRadius: Radius.md || 10,
-    borderWidth: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: Spacing.sm,
-    paddingHorizontal: Spacing.lg,
-  },
-  secondaryBtnText: { ...Typography.bodySm, ...Semibold },
 });
 
 const createThemedStyles = (colors: typeof LightColors) => StyleSheet.create({

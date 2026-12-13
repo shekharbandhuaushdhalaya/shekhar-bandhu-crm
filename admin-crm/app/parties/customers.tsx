@@ -221,10 +221,7 @@ export default function CustomersScreen() {
       width: 100,
       align: 'center',
       render: (c) => (
-        <TouchableOpacity style={styles.viewBtn} onPress={() => { setSelectedCust(c); setDetailVisible(true); }}>
-          <Ionicons name="eye-outline" size={13} color={colors.primary} />
-          <Text style={styles.viewBtnText}>View</Text>
-        </TouchableOpacity>
+        <WorkspaceButton label="View" onPress={() => { setSelectedCust(c); setDetailVisible(true); }} variant="secondary" icon="eye-outline" />
       )
     }
   ];

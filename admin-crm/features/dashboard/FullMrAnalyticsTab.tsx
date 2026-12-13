@@ -11,6 +11,7 @@ import { getDashboardDateBounds } from '../../utils/dashboardDateRanges';
 import { MetricTile, Panel, FilterChip } from '../../components/WorkspacePrimitives';
 import { createStyles } from './dashboardStyles';
 import { Money } from '../../components/Money';
+import { WorkspaceButton } from '../../components/WorkspaceButton';
 
 export default function FullMrAnalyticsTab() {
   const router = useRouter();
@@ -49,9 +50,7 @@ export default function FullMrAnalyticsTab() {
         {loadError ? (
           <>
             <Text style={styles.errorText}>{loadError}</Text>
-            <TouchableOpacity onPress={() => { void loadData(); }} activeOpacity={0.7} style={styles.retryLink}>
-              <Text style={styles.retryLinkText}>Retry</Text>
-            </TouchableOpacity>
+            <WorkspaceButton label="Retry" onPress={() => { void loadData(); }} variant="secondary" />
           </>
         ) : (
           <>
@@ -69,9 +68,7 @@ export default function FullMrAnalyticsTab() {
     <View style={styles.stack}>
       {loadError ? (
         <Panel title="MR field analytics may be out of date" subtitle={loadError}>
-          <TouchableOpacity onPress={() => { void loadData(); }} activeOpacity={0.7} style={styles.inlineRetry}>
-            <Text style={styles.retryLinkText}>Retry</Text>
-          </TouchableOpacity>
+          <WorkspaceButton label="Retry" onPress={() => { void loadData(); }} variant="secondary" />
         </Panel>
       ) : null}
       {/* Quick Navigation Banner to MR Attendance & Field Logs */}

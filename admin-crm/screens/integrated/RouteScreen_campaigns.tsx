@@ -15,6 +15,7 @@ import { createStyles } from '../../features/campaigns/campaignStyles';
 import { SOCIAL_PLATFORMS, CONNECTED_SOCIAL_PLATFORMS, PLATFORM_PREVIEW } from '../../constants/socialBrand';
 import type { SocialPlatformId } from '../../constants/socialBrand';
 import { useCampaignsWorkspace } from '../../features/campaigns/useCampaignsWorkspace';
+import { WorkspaceButton } from '../../components/WorkspaceButton';
 
 export default function CampaignsScreen() {
   const {
@@ -81,7 +82,7 @@ export default function CampaignsScreen() {
   return (
     <View style={styles.screen}>
 
-      {loadError && campaigns.length === 0 ? <WorkspaceError message={loadError} onRetry={fetchCampaigns} /> : loadError ? <View style={styles.loadErrorBox}><Text accessibilityRole="alert" style={styles.dangerText}>{loadError}</Text><TouchableOpacity accessibilityRole="button" accessibilityLabel="Retry loading campaigns" onPress={fetchCampaigns}><Text style={styles.retryText}>Retry</Text></TouchableOpacity></View> : null}
+      {loadError && campaigns.length === 0 ? <WorkspaceError message={loadError} onRetry={fetchCampaigns} /> : loadError ? <View style={styles.loadErrorBox}><Text accessibilityRole="alert" style={styles.dangerText}>{loadError}</Text><WorkspaceButton label="Retry" onPress={fetchCampaigns} variant="secondary" /></View> : null}
       {/* Stats Bar */}
       <View style={styles.statsRow}>
         {[
@@ -211,28 +212,16 @@ export default function CampaignsScreen() {
             {perm.can('campaign:publish') && (
               <View style={styles.cardActions}>
                 {c.status === 'draft' && (
-                  <TouchableOpacity style={styles.actionBtnLaunch} onPress={() => handleLaunch(c._id)} disabled={actionLoading === c._id}>
-                    <Ionicons name="play" size={14} color={colors.onPrimary} />
-                    <Text style={styles.actionBtnText}>Launch</Text>
-                  </TouchableOpacity>
+                  <WorkspaceButton label="Launch" onPress={() => handleLaunch(c._id)} variant="primary" color={colors.success} icon="play" disabled={actionLoading === c._id} />
                 )}
                 {c.status === 'running' && (
                   <>
-                    <TouchableOpacity style={styles.actionBtnPause} onPress={() => handlePause(c._id)} disabled={actionLoading === c._id}>
-                      <Ionicons name="pause" size={14} color={colors.onPrimary} />
-                      <Text style={styles.actionBtnText}>Pause</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity style={styles.actionBtnComplete} onPress={() => handleComplete(c._id)} disabled={actionLoading === c._id}>
-                      <Ionicons name="checkmark" size={14} color={colors.onPrimary} />
-                      <Text style={styles.actionBtnText}>Complete</Text>
-                    </TouchableOpacity>
+                    <WorkspaceButton label="Pause" onPress={() => handlePause(c._id)} variant="primary" color={colors.warning} icon="pause" disabled={actionLoading === c._id} />
+                    <WorkspaceButton label="Complete" onPress={() => handleComplete(c._id)} variant="primary" icon="checkmark" disabled={actionLoading === c._id} />
                   </>
                 )}
                 {c.status === 'paused' && (
-                  <TouchableOpacity style={styles.actionBtnLaunch} onPress={() => handleLaunch(c._id)} disabled={actionLoading === c._id}>
-                    <Ionicons name="play" size={14} color={colors.onPrimary} />
-                    <Text style={styles.actionBtnText}>Resume</Text>
-                  </TouchableOpacity>
+                  <WorkspaceButton label="Resume" onPress={() => handleLaunch(c._id)} variant="primary" color={colors.success} icon="play" disabled={actionLoading === c._id} />
                 )}
               </View>
             )}
@@ -650,18 +639,12 @@ export default function CampaignsScreen() {
             </ScrollView>
             <View style={styles.modalFooter}>
               {perm.can('campaign:edit') && (
-                <TouchableOpacity style={[styles.submitBtn, { backgroundColor: colors.warning }]} onPress={() => { const c = detailCampaign; setDetailCampaign(null); openEditModal(c); }}>
-                  <Text style={styles.submitBtnText}>Edit</Text>
-                </TouchableOpacity>
+                <WorkspaceButton label="Edit" onPress={() => { const c = detailCampaign; setDetailCampaign(null); openEditModal(c); }} variant="primary" color={colors.warning} />
               )}
               {perm.can('campaign:delete') && (
-                <TouchableOpacity style={[styles.submitBtn, { backgroundColor: colors.danger }]} onPress={() => { handleDelete(detailCampaign._id, detailCampaign.name); setDetailCampaign(null); }}>
-                  <Text style={styles.submitBtnText}>Delete</Text>
-                </TouchableOpacity>
+                <WorkspaceButton label="Delete" onPress={() => { handleDelete(detailCampaign._id, detailCampaign.name); setDetailCampaign(null); }} variant="primary" color={colors.danger} />
               )}
-              <TouchableOpacity style={styles.cancelBtn} onPress={() => setDetailCampaign(null)}>
-                <Text style={styles.cancelBtnText}>Close</Text>
-              </TouchableOpacity>
+              <WorkspaceButton label="Close" onPress={() => setDetailCampaign(null)} variant="secondary" />
             </View>
           </>
         )}

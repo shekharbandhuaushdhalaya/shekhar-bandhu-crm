@@ -3,12 +3,13 @@ import { WorkspaceLoading, StatusPill } from './../../../components/WorkspacePri
 import { PressableOpacity as TouchableOpacity } from './../../../components/PressableOpacity';
 import { AppText as Text } from './../../../components/AppText';
 import React, { useState } from 'react';
-import { View, ScrollView, ActivityIndicator } from 'react-native';
+import { View, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { Spacing, Typography, withAlpha, Semibold } from '../../../constants/theme';
 import { MrpResponse, MrpSuggestion } from '../../../utils/api/types';
 import { createMrpPlanStyles } from './mrpPlanStyles';
+import { WorkspaceButton } from '../../../components/WorkspaceButton';
 
 interface MRPPlanTabProps {
   mrpData: MrpResponse | null;
@@ -60,29 +61,9 @@ export default function MRPPlanTab({
           </View>
 
           <View style={[styles.actionsRow, isDesktop && styles.actionsRowDesktop]}>
-            <TouchableOpacity
-              style={[styles.btnOutline, { borderColor: colors.primary }]}
-              onPress={onRefresh}
-              disabled={loading}
-            >
-              <Ionicons name="refresh-outline" size={15} color={colors.primary} />
-              <Text style={[styles.btnOutlineText, { color: colors.primary }]}>Refresh</Text>
-            </TouchableOpacity>
+            <WorkspaceButton label="Refresh" onPress={onRefresh} variant="secondary" icon="refresh-outline" disabled={loading} />
 
-            <TouchableOpacity
-              style={[styles.btnPrimary, { backgroundColor: colors.primary, opacity: creatingPlan ? 0.7 : 1 }]}
-              onPress={() => onCreateProductionPlans()}
-              disabled={creatingPlan || loading}
-            >
-              {creatingPlan ? (
-                <ActivityIndicator size="small" color={colors.onPrimary} />
-              ) : (
-                <>
-                  <Ionicons name="hammer-outline" size={15} color={colors.onPrimary} />
-                  <Text style={styles.btnPrimaryText}>Create All Draft Plans</Text>
-                </>
-              )}
-            </TouchableOpacity>
+            <WorkspaceButton label="Create All Draft Plans" onPress={() => onCreateProductionPlans()} variant="secondary" icon="hammer-outline" disabled={creatingPlan || loading} />
           </View>
         </View>
       </View>
@@ -203,13 +184,7 @@ export default function MRPPlanTab({
                         )}
 
                         {productIds.length > 0 && (
-                          <TouchableOpacity
-                            style={[styles.btnActionPrimary, { backgroundColor: colors.primary }]}
-                            onPress={() => onCreateProductionPlans(productIds)}
-                            disabled={creatingPlan}
-                          >
-                            <Text style={styles.onPrimaryCaptionStrong}>Plan Production</Text>
-                          </TouchableOpacity>
+                          <WorkspaceButton label="Plan Production" onPress={() => onCreateProductionPlans(productIds)} variant="secondary" disabled={creatingPlan} />
                         )}
                       </View>
                     </View>

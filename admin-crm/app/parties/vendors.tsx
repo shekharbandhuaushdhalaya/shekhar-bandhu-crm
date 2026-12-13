@@ -1,6 +1,5 @@
 import { formatNumber } from '../../utils/format';
 import { StatusPill, EmptyState } from './../../components/WorkspacePrimitives';
-import { PressableOpacity as TouchableOpacity } from './../../components/PressableOpacity';
 import { AppText as Text } from './../../components/AppText';
 import React, { useEffect, useState, useCallback } from 'react';
 import { View, Pressable } from 'react-native';
@@ -24,6 +23,7 @@ import { ListToolbar } from '../../components/ListToolbar';
 import { useListState } from '../../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
 import { unwrapPage } from '../../utils/api/core';
+import { WorkspaceButton } from '../../components/WorkspaceButton';
 
 export default function VendorsScreen() {
 
@@ -215,10 +215,7 @@ export default function VendorsScreen() {
       width: 100,
       align: 'center',
       render: (v) => (
-        <TouchableOpacity style={styles.viewBtn} onPress={() => { setSelectedVend(v); setDetailVisible(true); }}>
-          <Ionicons name="eye-outline" size={13} color={colors.primary} />
-          <Text style={styles.viewBtnText}>View</Text>
-        </TouchableOpacity>
+        <WorkspaceButton label="View" onPress={() => { setSelectedVend(v); setDetailVisible(true); }} variant="secondary" icon="eye-outline" />
       )
     }
   ];

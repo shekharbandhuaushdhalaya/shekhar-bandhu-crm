@@ -1,6 +1,5 @@
 import { formatMoneyAuto, formatPercent } from '../../utils/format';
 import { PLATFORM_ACCENT } from '../../constants/socialBrand';
-import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
 import { View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -9,6 +8,7 @@ import { useTheme, useStyles } from '../../utils/themeContext';
 import { Panel } from '../../components/WorkspacePrimitives';
 import { createStyles } from './dashboardStyles';
 import { PLATFORM_LABELS } from './dashboardConstants';
+import { WorkspaceButton } from '../../components/WorkspaceButton';
 
 const PLATFORMS = ['social_media', 'google', 'email', 'sms', 'whatsapp', 'other'];
 
@@ -32,9 +32,7 @@ export default function DashboardMarketingAnalyticsTab({ campaigns, error, onRet
     <View style={styles.mkStack}>
       {error ? (
         <Panel title="Marketing analytics may be out of date" subtitle={error}>
-          <TouchableOpacity onPress={onRetry} activeOpacity={0.7} style={styles.mkRetryBtn}>
-            <Text style={styles.mkRetryText}>Retry</Text>
-          </TouchableOpacity>
+          <WorkspaceButton label="Retry" onPress={onRetry} variant="secondary" />
         </Panel>
       ) : null}
 

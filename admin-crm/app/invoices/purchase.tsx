@@ -23,6 +23,7 @@ import AddInvoiceModal from '../../features/invoices/purchase/modals/AddInvoiceM
 import { Money } from '../../components/Money';
 import { DetailText, useDetailTableStyles } from '../../components/DetailTable';
 import { Semibold } from '../../constants/theme';
+import { WorkspaceButton } from '../../components/WorkspaceButton';
 
 const getOverdueText = (item: Invoice, vendors: Vendor[], colors: any) => {
   if (item.status === 'Cancelled') return { text: '-', color: colors.text.muted };
@@ -220,12 +221,7 @@ export default function PurchaseInvoicesScreen() {
       width: 100,
       align: 'center',
       render: (item) => (
-        <TouchableOpacity 
-          style={styles.primaryTag} 
-          onPress={() => { setSelectedInv(item); setDetailVisible(true); }}
-        >
-          <Text style={styles.bodySmColorOnPrimaryFontWeightBold}>View</Text>
-        </TouchableOpacity>
+        <WorkspaceButton label="View" onPress={() => { setSelectedInv(item); setDetailVisible(true); }} variant="primary" size="sm" />
       )
     }
   ];

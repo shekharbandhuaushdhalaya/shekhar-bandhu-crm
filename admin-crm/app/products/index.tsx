@@ -21,6 +21,7 @@ import ProductDetailModal from '../../features/products/modals/ProductDetailModa
 import AddEditProductModal from '../../features/products/modals/AddEditProductModal';
 import { formatMoneyAuto } from '../../utils/format';
 import { useDetailTableStyles } from '../../components/DetailTable';
+import { WorkspaceButton } from '../../components/WorkspaceButton';
 
 const normalizeTitleCase = (str?: string) => {
   if (!str) return '';
@@ -240,9 +241,7 @@ export default function ProductsScreen() {
       width: 100,
       align: 'center',
       render: (item) => (
-        <TouchableOpacity style={styles.viewBtn} onPress={() => { setSelectedProd(item); setDetailVisible(true); }}>
-          <Text style={styles.viewBtnText}>View</Text>
-        </TouchableOpacity>
+        <WorkspaceButton label="View" onPress={() => { setSelectedProd(item); setDetailVisible(true); }} variant="primary" />
       )
     }
   ];

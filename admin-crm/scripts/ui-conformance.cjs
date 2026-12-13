@@ -23,6 +23,10 @@ const EXEMPT_COLOURS = [
 // new raw Modal in these files still trips the rule.
 const RAW_MODAL_SHELL_ALLOWANCE = { 'app/_layout.tsx': 2, 'app/queries/index.tsx': 1 };
 
+// The RBAC card headers collapse to an icon-only 32-point control on phones, so
+// they cannot use WorkspaceButton's always-labelled shape.
+const HAND_ACTION_ALLOWANCE = { 'screens/integrated/RouteScreen_rbac.tsx': 2 };
+
 // Shell screens own the frame rather than a domain, so they stay at the app root.
 const SHELL_SCREENS = new Set(['_layout.tsx', 'index.tsx', 'login.tsx', 'more.tsx']);
 
@@ -165,6 +169,22 @@ const RULES = {
         }
       });
       return n;
+    },
+  },
+  // A touchable whose container is named like a button and whose only child is a
+  // Text label is a button. WorkspaceButton owns height, padding, variants and the
+  // busy state; a local copy is how 130 of them drifted apart. Navigation rows,
+  // chips, tabs and steppers are not buttons and stay out of scope.
+  'hand-action-button': {
+    message: 'Use <WorkspaceButton label="…" onPress={…} /> instead of a TouchableOpacity wrapping one Text label.',
+    count: (t, rel) => {
+      const blocks = t.match(/<TouchableOpacity\b[\s\S]{0,600}?<\/TouchableOpacity>/g) || [];
+      const found = blocks.filter(b => /accessibilityRole="button"/.test(b)
+        && /<Text\b[^>]*>[^<{]+<\/Text>/.test(b)
+        && !/<Text\b[^>]*>[^<{]+<\/Text>[\s\S]*<Text\b/.test(b)
+        && /styles\.\w*(?:[Bb]utton|[Bb]tn|[Aa]ction|[Ss]ubmit|[Cc]ancel|[Ss]ave|[Rr]etry|[Rr]efresh|[Ll]ink)\b/.test(b)
+        && !/styles\.\w*(?:chip|tab|row|qty|selector|card|icon)/i.test(b)).length;
+      return Math.max(0, found - (HAND_ACTION_ALLOWANCE[rel] || 0));
     },
   },
   'hard-coded-colour': {

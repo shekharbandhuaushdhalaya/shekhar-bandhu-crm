@@ -20,6 +20,7 @@ import { Spacing, Radius, LightColors, Typography, Semibold } from '../../consta
 import UnauthorizedScreen from '../../components/UnauthorizedScreen';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { AppModal } from '../../components/AppModal';
+import { WorkspaceButton } from '../../components/WorkspaceButton';
 
 type AuditLogItem = {
   _id: string;
@@ -270,7 +271,7 @@ export default function AuditLogsScreen() {
       />
 
       {/* Log Feed */}
-      {loadError ? <View style={styles.paddingMd}><Text accessibilityRole="alert" style={styles.colorDanger}>{loadError}</Text><TouchableOpacity onPress={() => fetchLogs(page, activeSearch)}><Text style={styles.colorPrimaryFontWeight600MarginTopTight}>Retry</Text></TouchableOpacity></View> : null}
+      {loadError ? <View style={styles.paddingMd}><Text accessibilityRole="alert" style={styles.colorDanger}>{loadError}</Text><WorkspaceButton label="Retry" onPress={() => fetchLogs(page, activeSearch)} variant="secondary" /></View> : null}
       {loading && !refreshing ? (
         <View style={styles.loadingContainer}>
           <TableSkeleton rows={8} columns={5} />
@@ -567,7 +568,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   rowGapSm: { flexDirection: 'row', gap: Spacing.sm },
   paddingMd: { padding: Spacing.lg },
   colorDanger: { color: colors.danger },
-  colorPrimaryFontWeight600MarginTopTight: { color: colors.primary, ...Semibold, marginTop: Spacing.sm },
   flexFill: { flex: 1 },
   flex15RowCenterPaddingHorizontalCompact: { flex: 1.5, flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.md },
   captionSecondary: { ...Typography.caption, color: colors.text.secondary },

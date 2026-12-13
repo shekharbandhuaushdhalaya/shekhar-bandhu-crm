@@ -19,7 +19,6 @@
     "screens/integrated/RouteScreen_compliance.tsx": 1,
     "screens/integrated/RouteScreen_gst-returns.tsx": 1,
     "screens/integrated/RouteScreen_inventories.tsx": 1,
-    "screens/integrated/RouteScreen_inventorydispatch.tsx": 1,
     "screens/integrated/RouteScreen_manufacturing.tsx": 1,
     "screens/integrated/RouteScreen_orders.tsx": 1,
     "screens/integrated/RouteScreen_rbac.tsx": 1,
@@ -46,5 +45,6 @@
   "font-weight-literal": {},
   "hand-table-chrome": {},
   "hand-form-label": {},
+  "hand-action-button": {},
   "hard-coded-colour": {}
 }

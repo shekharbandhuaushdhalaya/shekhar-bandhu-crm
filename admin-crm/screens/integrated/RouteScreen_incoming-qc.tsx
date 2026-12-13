@@ -2,7 +2,7 @@ import { formatDate } from '../../utils/format';
 import { AppModal } from '../../components/AppModal';
 import { FormField } from '../../components/FormField';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { AppText as Text } from '../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
@@ -14,6 +14,7 @@ import { useTheme, useStyles } from '../../utils/themeContext';
 import { useToast } from '../../utils/ToastContext';
 import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
 import { Spacing, Typography, Radius, withAlpha, Semibold } from '../../constants/theme';
+import { WorkspaceButton } from '../../components/WorkspaceButton';
 
 type InspectionValue = { result: string; outcome: 'pass' | 'fail'; evidenceRef: string };
 type QuarantineLot = {
@@ -320,9 +321,7 @@ export default function IncomingQcScreen() {
               <Text style={styles.sectionTitle}>Material-specific incoming QC specifications</Text>
               <Text style={styles.muted}>Create draft test requirements for each raw material; approval must be independent.</Text>
             </View>
-            {canCreateSpec ? <TouchableOpacity disabled={busy || materials.length === 0} onPress={openSpecModal} style={styles.primaryButton}>
-              <Text style={styles.buttonText}>New specification</Text>
-            </TouchableOpacity> : null}
+            {canCreateSpec ? <WorkspaceButton label="New specification" onPress={openSpecModal} variant="primary" disabled={busy || materials.length === 0} /> : null}
           </View>
         </View>
         {canViewSpecs ? (specifications.length ? specifications.map(spec => {
@@ -338,9 +337,7 @@ export default function IncomingQcScreen() {
                 </View>
               </View>
               {spec.status === 'draft' && permission.can('quality:approve') ? (
-                <TouchableOpacity disabled={busy || sameAuthor} onPress={() => approveSpecification(spec)} style={[styles.primaryButton, (busy || sameAuthor) && { opacity: 0.5 }]}>
-                  <Text style={styles.buttonText}>Approve</Text>
-                </TouchableOpacity>
+                <WorkspaceButton label="Approve" onPress={() => approveSpecification(spec)} variant="primary" disabled={busy || sameAuthor} />
               ) : null}
             </View>
             {spec.status === 'draft' && sameAuthor ? <Text style={styles.warning}>The author cannot approve this specification.</Text> : null}
@@ -362,9 +359,7 @@ export default function IncomingQcScreen() {
                   <Text style={styles.muted}>Batch {entry.batchNo} · {entry.vendorName}</Text>
                   <Text style={styles.muted}>{entry.qty} {material?.unit || ''} · Expires {formatDate(entry.expiryDate!)}</Text>
                 </View>
-                {canRegister ? <TouchableOpacity disabled={busy} onPress={() => registerEntry(entry)} style={styles.primaryButton}>
-                  {busy ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.buttonText}>Register QC</Text>}
-                </TouchableOpacity> : null}
+                {canRegister ? <WorkspaceButton label="Register QC" onPress={() => registerEntry(entry)} variant="primary" disabled={busy} /> : null}
               </View>
             </View>
           );
@@ -393,7 +388,7 @@ export default function IncomingQcScreen() {
                   {hasResults ? <Text style={styles.muted}>Inspection by {lot.inspectionRecordedByName || 'QC analyst'} · {(lot.inspectionResults || []).length} results · {failed ? 'Failure recorded' : 'No failures recorded'}</Text> : null}
                 </View>
                 {lot.quarantineStatus === 'under_testing' && canInspect && !hasResults ? (
-                  <TouchableOpacity disabled={busy} onPress={() => openInspection(lot)} style={styles.primaryButton}><Text style={styles.buttonText}>Record tests</Text></TouchableOpacity>
+                  <WorkspaceButton label="Record tests" onPress={() => openInspection(lot)} variant="primary" disabled={busy} />
                 ) : null}
                 {lot.quarantineStatus === 'under_testing' && canInspect && hasResults ? (
                   <TouchableOpacity disabled={busy || sameAnalyst} onPress={() => openDisposition(lot)} style={[styles.primaryButton, (busy || sameAnalyst) && { opacity: 0.5 }]}>
@@ -456,9 +451,7 @@ export default function IncomingQcScreen() {
             <StatusPill label={test.mandatory ? 'Required' : 'Optional'} tone={test.mandatory ? 'primary' : 'neutral'} />
           </TouchableOpacity>
         </View>)}
-        <TouchableOpacity onPress={() => setSpecTests(prev => [...prev, { code: '', name: '', specification: '', methodReference: '', unit: '', mandatory: true }])} style={styles.secondaryButton}>
-          <Text style={styles.secondaryText}>+ Add test</Text>
-        </TouchableOpacity>
+        <WorkspaceButton label="+ Add test" onPress={() => setSpecTests(prev => [...prev, { code: '', name: '', specification: '', methodReference: '', unit: '', mandatory: true }])} variant="secondary" />
       </AppModal>
 
       <AppModal
@@ -520,8 +513,6 @@ const createStyles = (colors: any) => StyleSheet.create({
   fieldLabel: { ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.sm, marginBottom: Spacing.xs },
   primaryButton: { minHeight: 38, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, backgroundColor: colors.primary, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
   buttonText: { ...Typography.bodySm, color: colors.onPrimary, ...Semibold },
-  secondaryButton: { minHeight: 38, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, justifyContent: 'center' },
-  secondaryText: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
   testCard: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.lg, marginVertical: Spacing.sm, gap: Spacing.sm },
   input: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, paddingVertical: Spacing.md, color: colors.text.primary, backgroundColor: colors.bg.secondary, ...Typography.body },
   choiceButton: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm },

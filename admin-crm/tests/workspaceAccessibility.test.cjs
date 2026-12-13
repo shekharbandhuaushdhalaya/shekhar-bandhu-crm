@@ -174,8 +174,11 @@ test('dispatch date controls expose selected state and minimum touch targets', (
 test('dashboard expiry navigation and retry controls expose names and 44-point targets', () => {
   const expiryWidget = fs.readFileSync(path.join(__dirname, '../components/dashboard/DashboardOverviewWidgets.tsx'), 'utf8');
   assert.match(expiryWidget, /accessibilityRole="button" accessibilityLabel="Open finished goods inventory for expiry alerts"/);
-  assert.match(expiryWidget, /accessibilityLabel="Retry loading finished goods expiry alerts"/);
-  assert.match(expiryWidget, /minHeight: 44, justifyContent: 'center'/);
+  // The retry control is a WorkspaceButton: the primitive supplies the accessible
+  // name and the 44-point target, so the widget only has to pass the label.
+  assert.match(expiryWidget, /<WorkspaceButton label="Retry" onPress=\{onRetry\}/);
+  assert.match(buttonSource, /accessibilityLabel=\{label\}/);
+  assert.match(buttonSource, /md: \{ minHeight: 44/);
 });
 
 test('global header search and profile controls meet minimum touch target dimensions', () => {

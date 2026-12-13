@@ -17,6 +17,7 @@ import { useConfirm } from '../../../../utils/ConfirmContext';
 import { createStyles } from '../saleStyles';
 import { DetailItem } from '../../../../components/DetailItem';
 import { Money } from '../../../../components/Money';
+import { WorkspaceButton } from '../../../../components/WorkspaceButton';
 
 export default function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit }: { invoice: Invoice | null; visible: boolean; onClose: () => void; onDeleted: () => void; onEdit: (invoice: Invoice) => void }) {
   const { colors } = useTheme();
@@ -212,13 +213,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
             </View>
 
             {Platform.OS === 'web' && (invoice as any).dispatch.trackingUrl ? (
-              <TouchableOpacity
-                onPress={() => window.open((invoice as any).dispatch.trackingUrl, '_blank')}
-                style={styles.trackLink}
-              >
-                <Ionicons name="open-outline" size={13} color={colors.primary} />
-                <Text style={styles.trackLinkText}>Track shipment online</Text>
-              </TouchableOpacity>
+              <WorkspaceButton label="Track shipment online" onPress={() => window.open((invoice as any).dispatch.trackingUrl, '_blank')} variant="secondary" icon="open-outline" />
             ) : null}
           </View>
         )}
@@ -355,28 +350,16 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
 
         {/* Edit Button */}
         {!invoice.isFinalized && (
-          <TouchableOpacity
-            style={[styles.printBtn, { flex: 1, minWidth: 140, marginTop: 0, backgroundColor: colors.info }]}
-            onPress={() => {
+          <WorkspaceButton label="Edit Draft" onPress={() => {
               onClose();
               onEdit(invoice);
-            }}
-          >
-            <Ionicons name="create-outline" size={18} color={colors.onPrimary} />
-            <Text style={styles.printBtnText}>Edit Draft</Text>
-          </TouchableOpacity>
+            }} variant="primary" color={colors.info} icon="create-outline" />
         )}
 
         {/* Payments must be recorded through the Payments workflow so invoice and customer ledgers remain consistent. */}
         {invoice.isFinalized && invoice.status?.toLowerCase() !== 'paid' && (
           <>
-            <TouchableOpacity
-              style={[styles.printBtn, { flex: 1, minWidth: 140, marginTop: 0, backgroundColor: colors.success }]}
-              onPress={() => { onClose(); router.push('/payments'); }}
-            >
-              <Ionicons name="cash-outline" size={18} color={colors.onPrimary} />
-              <Text style={styles.printBtnText}>Record Payment</Text>
-            </TouchableOpacity>
+            <WorkspaceButton label="Record Payment" onPress={() => { onClose(); router.push('/payments'); }} variant="primary" color={colors.success} icon="cash-outline" />
             <TouchableOpacity
               style={[styles.printBtn, { flex: 1, minWidth: 140, marginTop: 0, backgroundColor: colors.primary }]}
               onPress={async () => {
@@ -415,19 +398,10 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
           </>
         )}
 
-        <TouchableOpacity
-          style={[styles.printBtn, { flex: 1, minWidth: 140, marginTop: 0, backgroundColor: colors.primary }]}
-          onPress={() => printInvoice(invoice)}
-        >
-          <Ionicons name="print-outline" size={18} color={colors.onPrimary} />
-          <Text style={styles.printBtnText}>Print Invoice</Text>
-        </TouchableOpacity>
+        <WorkspaceButton label="Print Invoice" onPress={() => printInvoice(invoice)} variant="primary" icon="print-outline" />
 
         {perm.can('invoice:delete') && invoice.status !== 'Cancelled' && (
-          <TouchableOpacity style={[styles.deleteBtn, { flex: 1, minWidth: 140, marginTop: 0, marginBottom: 0 }]} onPress={handleDelete}>
-            <Ionicons name="trash-outline" size={16} color={colors.onPrimary} />
-            <Text style={styles.deleteBtnText}>Delete</Text>
-          </TouchableOpacity>
+          <WorkspaceButton label="Delete" onPress={handleDelete} variant="danger" color={colors.danger} icon="trash-outline" />
         )}
       </View>
     </AppModal>

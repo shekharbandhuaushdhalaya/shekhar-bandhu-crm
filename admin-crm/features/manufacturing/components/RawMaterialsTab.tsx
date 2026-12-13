@@ -8,6 +8,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { EmptyState } from '../../../components/WorkspacePrimitives';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles, webSelectStyle, webNoOutlineStyle } from '../manufacturingStyles';
+import { WorkspaceButton } from '../../../components/WorkspaceButton';
 
 interface Props {
   expiryAlerts: any[];
@@ -241,33 +242,9 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
                     </View>
                   </View>
                   <View style={[styles.rmActions, isDesktop ? styles.rmActionsDesktop : styles.rmActionsMobile]}>
-                    <TouchableOpacity
-                      onPress={() => onEditMaterial(rm)}
-                      style={[styles.rmActionBtn, styles.rmActionPrimary]}
-                      accessibilityRole="button"
-                      accessibilityLabel={`Edit ${rm.name}`}
-                    >
-                      <Ionicons name="pencil-outline" size={13} color={colors.primary} />
-                      <Text style={styles.rmActionPrimaryText}>Edit</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      onPress={() => onTraceMaterial(rm)}
-                      style={[styles.rmActionBtn, styles.rmActionSuccess]}
-                      accessibilityRole="button"
-                      accessibilityLabel={`Open ledger for ${rm.name}`}
-                    >
-                      <Ionicons name="list-outline" size={13} color={colors.success} />
-                      <Text style={styles.rmActionSuccessText}>Ledger</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      onPress={() => onDeleteMaterial(rm)}
-                      style={[styles.rmActionBtn, hasStock ? styles.rmActionDisabled : styles.rmActionDanger]}
-                      accessibilityRole="button"
-                      accessibilityLabel={`Delete ${rm.name}`}
-                    >
-                      <Ionicons name="trash-outline" size={13} color={hasStock ? colors.text.muted : colors.danger} />
-                      <Text style={hasStock ? styles.rmActionDisabledText : styles.rmActionDangerText}>Delete</Text>
-                    </TouchableOpacity>
+                    <WorkspaceButton label="Edit" onPress={() => onEditMaterial(rm)} variant="tint" color={colors.primary} icon="pencil-outline" />
+                    <WorkspaceButton label="Ledger" onPress={() => onTraceMaterial(rm)} variant="tint" color={colors.success} icon="list-outline" />
+                    <WorkspaceButton label="Delete" onPress={() => onDeleteMaterial(rm)} variant="tint" color={colors.danger} icon="trash-outline" disabled={hasStock} />
                   </View>
                 </View>
               </View>

@@ -11,6 +11,7 @@ import { useConfirm } from '../../utils/ConfirmContext';
 import { createStyles } from './profileStyles';
 import { CustomDatePicker } from '../../components/CustomDatePicker';
 import { api } from '../../utils/api';
+import { WorkspaceButton } from '../../components/WorkspaceButton';
 
 type FieldGrow = 'base' | 'wider' | 'wide' | 'indented';
 
@@ -643,14 +644,7 @@ bankAccountNo, bankBranch, bankIfsc, bankName, bankUpi, canEdit, challanPrefix, 
                   autoCapitalize="none"
                   autoCorrect={false}
                 />
-                <TouchableOpacity
-                  style={[styles.btnPrimary, styles.saveInlineBtn]}
-                  onPress={handleSaveServerUrl}
-                  activeOpacity={0.8}
-                >
-                  <Ionicons name="save-outline" size={16} color={colors.onPrimary} />
-                  <Text style={styles.btnText}>Save Link</Text>
-                </TouchableOpacity>
+                <WorkspaceButton label="Save Link" onPress={handleSaveServerUrl} variant="primary" icon="save-outline" />
               </View>
             </View>
           </View>
@@ -724,31 +718,9 @@ bankAccountNo, bankBranch, bankIfsc, bankName, bankUpi, canEdit, challanPrefix, 
       {/* Save & Revert Action Buttons */}
       {canEdit && (
         <View style={styles.footerActions}>
-          <TouchableOpacity
-            style={[styles.btnPrimary, styles.btnFlex, styles.btnSuccess]}
-            onPress={handleSaveCompanyConfig}
-            disabled={companyLoading}
-            activeOpacity={0.8}
-          >
-            {companyLoading ? (
-              <ActivityIndicator size="small" color={colors.onPrimary} />
-            ) : (
-              <>
-                <Ionicons name="cloud-upload-outline" size={16} color={colors.onPrimary} />
-                <Text style={styles.btnText}>Update Global Settings</Text>
-              </>
-            )}
-          </TouchableOpacity>
+          <WorkspaceButton label="Update Global Settings" onPress={handleSaveCompanyConfig} variant="primary" color={colors.success} icon="cloud-upload-outline" disabled={companyLoading} />
 
-          <TouchableOpacity
-            style={styles.btnSecondary}
-            onPress={handleRevertCompanyConfig}
-            disabled={companyLoading}
-            activeOpacity={0.8}
-          >
-            <Ionicons name="refresh-outline" size={16} color={colors.text.secondary} />
-            <Text style={styles.btnSecondaryText}>Revert Changes</Text>
-          </TouchableOpacity>
+          <WorkspaceButton label="Revert Changes" onPress={handleRevertCompanyConfig} variant="secondary" icon="refresh-outline" disabled={companyLoading} />
         </View>
       )}
     </View>

@@ -23,6 +23,7 @@ import { FormField } from '../../components/FormField';
 import { InlineAlert } from '../../components/InlineAlert'
 import { webFieldStyle } from '../../utils/webStyles';
 import { Money } from '../../components/Money';
+import { WorkspaceButton } from '../../components/WorkspaceButton';
 
 export default function OrdersScreen() {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -438,10 +439,7 @@ export default function OrdersScreen() {
               <View style={styles.customerBox}>
                 <View style={styles.rowBetweenCenterMarginBottomTight}>
                   <Text style={styles.boxTitle}>Customer Contact Details</Text>
-                  <TouchableOpacity style={styles.editBtn} onPress={() => { handleOpenEdit(selectedOrder); }}>
-                    <Ionicons name="pencil-outline" size={13} color={colors.primary} />
-                    <Text style={styles.editBtnText}>Edit</Text>
-                  </TouchableOpacity>
+                  <WorkspaceButton label="Edit" onPress={() => { handleOpenEdit(selectedOrder); }} variant="secondary" icon="pencil-outline" />
                 </View>
                 <Text style={styles.customerName}>{selectedOrder.name}</Text>
                 <Text style={styles.customerContact}>Phone: {selectedOrder.phone}  |  Email: {selectedOrder.email}</Text>
@@ -482,13 +480,7 @@ export default function OrdersScreen() {
                     <Text style={[styles.primaryActionBtnText, { color: colors.text.muted }]}>Challan Created ({selectedOrder.challanNo})</Text>
                   </View>
                 ) : (
-                  <TouchableOpacity
-                    style={[styles.primaryActionBtn, { backgroundColor: colors.info, flex: 1 }]}
-                    onPress={() => handleCreateChallan(selectedOrder)}
-                  >
-                    <Ionicons name="document-attach-outline" size={14} color={colors.onPrimary} />
-                    <Text style={styles.primaryActionBtnText}>Create Challan</Text>
-                  </TouchableOpacity>
+                  <WorkspaceButton label="Create Challan" onPress={() => handleCreateChallan(selectedOrder)} variant="primary" color={colors.info} icon="document-attach-outline" />
                 )}
 
                 {selectedOrder.hasInvoice ? (
@@ -507,13 +499,7 @@ export default function OrdersScreen() {
                 )}
 
                 {selectedOrder.status === 'pending' && (
-                  <TouchableOpacity
-                    style={[styles.primaryActionBtn, { backgroundColor: colors.warning, flex: 1 }]}
-                    onPress={() => handleUpdateStatus(selectedOrder._id, 'processing')}
-                  >
-                    <Ionicons name="cog-outline" size={14} color={colors.onPrimary} />
-                    <Text style={styles.primaryActionBtnText}>Start Processing</Text>
-                  </TouchableOpacity>
+                  <WorkspaceButton label="Start Processing" onPress={() => handleUpdateStatus(selectedOrder._id, 'processing')} variant="primary" color={colors.warning} icon="cog-outline" />
                 )}
                 {selectedOrder.status === 'processing' && (
                   <View style={[styles.primaryActionBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, flex: 1 }]}> 
@@ -664,8 +650,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   customerBox: { backgroundColor: colors.bg.primary, padding: Spacing.md, borderRadius: Radius.sm, marginBottom: Spacing.xs },
   boxTitle: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.xs },
-  editBtn: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
-  editBtnText: { ...Typography.caption, color: colors.primary },
   customerName: { ...Typography.body, ...Semibold, color: colors.text.primary },
   customerContact: { ...Typography.bodySm, color: colors.text.secondary, marginVertical: 3 },
   customerAddress: { ...Typography.bodySm, color: colors.text.secondary },

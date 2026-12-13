@@ -15,9 +15,9 @@ import { useOfflineWrites } from '../../../utils/useOfflineWrites';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography, Semibold } from '../../../constants/theme';
 import { Money } from '../../../components/Money';
+import { WorkspaceButton } from '../../../components/WorkspaceButton';
 
 // Field users tap these while walking; 56px keeps the target thumb-sized.
-const TOUCH_TARGET = 56;
 
 const startOfToday = () => {
   const d = new Date();
@@ -120,15 +120,7 @@ export default function MrVisits() {
         showTitle
         subtitle="Today’s calls, in the order you logged them."
         renderActions={can('mr:visits') ? () => (
-          <TouchableOpacity
-            style={styles.primaryAction}
-            onPress={() => router.push('/mr/visits/new')}
-            accessibilityRole="button"
-            accessibilityLabel="Log a new visit"
-          >
-            <Ionicons name="add" size={20} color={colors.onPrimary} />
-            <Text style={styles.primaryActionLabel}>Log visit</Text>
-          </TouchableOpacity>
+          <WorkspaceButton label="Log visit" onPress={() => router.push('/mr/visits/new')} variant="primary" icon="add" />
         ) : undefined}
       />
 
@@ -238,16 +230,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   queueAction: { minHeight: 44, minWidth: 64, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.sm, paddingHorizontal: Spacing.sm },
   queueActionLabel: { ...Typography.bodySm, ...Semibold, color: colors.primary },
   content: { padding: Spacing.xxl, gap: Spacing.lg, paddingBottom: Spacing.xxxl },
-  primaryAction: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.xs,
-    minHeight: TOUCH_TARGET,
-    paddingHorizontal: Spacing.xxl,
-    borderRadius: Radius.md,
-    backgroundColor: colors.primary,
-  },
-  primaryActionLabel: { ...Typography.bodySm, ...Semibold, color: colors.onPrimary },
   summaryRow: { flexDirection: 'row', gap: Spacing.sm },
   summaryTile: {
     flex: 1,

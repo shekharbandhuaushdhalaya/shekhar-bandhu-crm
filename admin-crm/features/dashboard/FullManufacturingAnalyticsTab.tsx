@@ -8,6 +8,7 @@ import { useTheme, useStyles } from '../../utils/themeContext';
 import { DashboardDateRange } from '../../utils/dashboardDateRanges';
 import { MetricTile, Panel, EmptyState, WorkspaceLoading, FilterChip } from '../../components/WorkspacePrimitives';
 import { createStyles } from './dashboardStyles';
+import { WorkspaceButton } from '../../components/WorkspaceButton';
 
 export default function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onRetry, dateRange, onDateRangeChange, snapshotDate, onSnapshotDateChange }: { mfgAnalytics: any; error?: string | null; onRetry?: () => void; dateRange: DashboardDateRange; onDateRangeChange: (range: DashboardDateRange) => void; snapshotDate: string | null; onSnapshotDateChange: (date: string | null) => void }) {
   const { colors } = useTheme();
@@ -21,9 +22,7 @@ export default function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onR
         {error ? (
           <>
             <Text style={styles.errorText}>{error}</Text>
-            <TouchableOpacity onPress={onRetry} activeOpacity={0.7} style={styles.retryLink}>
-              <Text style={styles.retryLinkText}>Retry</Text>
-            </TouchableOpacity>
+            <WorkspaceButton label="Retry" onPress={onRetry} variant="secondary" />
           </>
         ) : (
           <>
@@ -39,9 +38,7 @@ export default function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onR
     <View style={styles.stack}>
       {error ? (
         <Panel title="Manufacturing analytics may be out of date" subtitle={error}>
-          <TouchableOpacity onPress={onRetry} activeOpacity={0.7} style={styles.inlineRetry}>
-            <Text style={styles.retryLinkText}>Retry</Text>
-          </TouchableOpacity>
+          <WorkspaceButton label="Retry" onPress={onRetry} variant="secondary" />
         </Panel>
       ) : null}
       <Text style={styles.valuationHeading}>Manufacturing Facility Financial & Asset Valuation</Text>

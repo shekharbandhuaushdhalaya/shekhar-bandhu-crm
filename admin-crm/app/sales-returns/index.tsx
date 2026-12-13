@@ -230,21 +230,15 @@ export default function SalesReturnsPage() {
                   <Text style={styles.muted}>Qty {item.qty} · {item.condition} · QC {item.qcDisposition || 'pending'}</Text>
                 </View>
                 {row.status === 'posted' && (!item.qcDisposition || item.qcDisposition === 'pending') ? (
-                  <TouchableOpacity style={styles.smallButton} onPress={() => openQc(row, index)}>
-                    <Text style={styles.smallButtonText}>QA review</Text>
-                  </TouchableOpacity>
+                  <WorkspaceButton label="QA review" onPress={() => openQc(row, index)} variant="primary" size="sm" />
                 ) : null}
               </View>
             ))}
             {row.status === 'draft' ? (
-              <TouchableOpacity style={styles.actionButton} disabled={saving} onPress={() => postDraft(row)}>
-                <Text style={styles.actionText}>Post return and place stock on QC hold</Text>
-              </TouchableOpacity>
+              <WorkspaceButton label="Post return and place stock on QC hold" onPress={() => postDraft(row)} variant="primary" disabled={saving} />
             ) : null}
             {row.status === 'posted' ? (
-              <TouchableOpacity style={styles.dangerButton} disabled={saving} onPress={() => { setReviewReturn(row); setReason(''); setModal('reverse'); }}>
-                <Text style={styles.dangerText}>Reverse posted return</Text>
-              </TouchableOpacity>
+              <WorkspaceButton label="Reverse posted return" onPress={() => { setReviewReturn(row); setReason(''); setModal('reverse'); }} variant="secondary" disabled={saving} />
             ) : null}
           </View>
         )}
@@ -376,12 +370,6 @@ const createStyles = (colors: any) => StyleSheet.create({
   primaryButtonText: { ...Typography.bodySm, color: colors.onPrimary, ...Semibold },
   secondaryButton: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.md, borderRadius: Radius.md, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   secondaryButtonText: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
-  smallButton: { minHeight: 44, justifyContent: 'center', backgroundColor: colors.primaryLight, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.sm },
- smallButtonText: { ...Typography.caption, color: colors.primary },
-  actionButton: { minHeight: 44, justifyContent: 'center', backgroundColor: colors.primaryLight, borderRadius: Radius.md, padding: Spacing.md, alignItems: 'center' },
-  actionText: { ...Typography.bodySm, color: colors.primary, ...Semibold },
-  dangerButton: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.danger, borderRadius: Radius.md, padding: Spacing.md, alignItems: 'center' },
-  dangerText: { ...Typography.bodySm, color: colors.danger, ...Semibold },
   empty: { ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center', padding: Spacing.xl },
   error: { ...Typography.bodySm, color: colors.danger },
   modalBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center', padding: Spacing.lg },

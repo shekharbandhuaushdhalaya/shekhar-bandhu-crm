@@ -13,6 +13,7 @@ import { useToast } from '../../../utils/ToastContext';
 import { createStyles } from '../quotationStyles';
 import { DetailItem } from '../../../components/DetailItem';
 import { Money } from '../../../components/Money';
+import { WorkspaceButton } from '../../../components/WorkspaceButton';
 
 export default function QuotationDetailModal({ invoice, visible, onClose, onDeleted, onEdit }: { invoice: Quotation | null; visible: boolean; onClose: () => void; onDeleted: () => void; onEdit: (invoice: Quotation) => void }) {
   const { colors } = useTheme();
@@ -200,16 +201,10 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
 
           {/* Edit Button */}
           {!invoice.isFinalized && (
-            <TouchableOpacity
-              style={[styles.printBtn, { marginTop: Spacing.md, backgroundColor: colors.info }]}
-              onPress={() => {
+            <WorkspaceButton label="Edit Draft Details" onPress={() => {
                 onClose();
                 onEdit(invoice);
-              }}
-            >
-              <Ionicons name="create-outline" size={18} color={colors.onPrimary} />
-              <Text style={styles.printBtnText}>Edit Draft Details</Text>
-            </TouchableOpacity>
+              }} variant="primary" color={colors.info} icon="create-outline" />
           )}
 
           {/* Convert through the authoritative Sales Order → Sale Challan flow */}
@@ -233,10 +228,7 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
           )}
 
           {perm.can('quotation:delete') && (
-            <TouchableOpacity style={styles.deleteBtn} onPress={handleDelete}>
-              <Ionicons name="trash-outline" size={16} color={colors.onPrimary} />
-              <Text style={styles.deleteBtnText}>Delete Quotation</Text>
-            </TouchableOpacity>
+            <WorkspaceButton label="Delete Quotation" onPress={handleDelete} variant="danger" color={colors.danger} icon="trash-outline" />
           )}
     </AppModal>
   );

@@ -23,6 +23,7 @@ import { FormField } from '../../components/FormField';
 import { useLocalSearchParams } from 'expo-router';
 import { webFieldStyle } from '../../utils/webStyles';
 import { Money } from '../../components/Money';
+import { WorkspaceButton } from '../../components/WorkspaceButton';
 
 export default function InventoryDispatchScreen() {
   const { colors } = useTheme();
@@ -418,9 +419,7 @@ export default function InventoryDispatchScreen() {
               <Text style={styles.selectedChallanText}>
                 Selected: {selectedChallan.challanNo} — {selectedChallan.partyName}
               </Text>
-              <TouchableOpacity onPress={() => setSelectedChallan(null)}>
-                <Text style={styles.primaryStrongText}>Change</Text>
-              </TouchableOpacity>
+              <WorkspaceButton label="Change" onPress={() => setSelectedChallan(null)} variant="secondary" />
             </View>
           ) : null}
           <View style={styles.challanListBox}>
@@ -453,9 +452,7 @@ export default function InventoryDispatchScreen() {
           </View>
           {challanLoading ? <Text style={styles.challanFooterNote}>Loading Challans…</Text> : null}
           {challanHasMore ? (
-            <TouchableOpacity disabled={challanLoading} onPress={() => loadEligibleChallans(false)} style={[styles.reloadButton, challanLoading && styles.reloadButtonBusy]}>
-              <Text style={styles.primaryStrongText}>Load more Challans</Text>
-            </TouchableOpacity>
+            <WorkspaceButton label="Load more Challans" onPress={() => loadEligibleChallans(false)} variant="secondary" disabled={challanLoading} />
           ) : null}
 
           <FormField label="Transporter Name">
@@ -588,7 +585,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   scrollTail: { height: 40 },
   selectedChallanBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: Spacing.md, marginBottom: Spacing.sm, borderRadius: Radius.sm, backgroundColor: withAlpha(colors.primary, 0.071) },
   selectedChallanText: { ...Typography.bodySm, color: colors.text.primary, flex: 1 },
-  primaryStrongText: { ...Typography.bodySm, color: colors.primary, ...Semibold },
   challanListBox: { maxHeight: 220, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, marginBottom: Spacing.md },
   bodyStrongText: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
   mutedCaption: { ...Typography.caption, color: colors.text.secondary },
@@ -599,6 +595,4 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   challanRow: { paddingVertical: Spacing.md, paddingHorizontal: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
   challanRowSelected: { backgroundColor: withAlpha(colors.primary, 0.071) },
-  reloadButton: { alignSelf: 'flex-start', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.md, marginBottom: Spacing.md, borderRadius: Radius.sm, backgroundColor: colors.bg.secondary },
-  reloadButtonBusy: { opacity: 0.5 },
 });

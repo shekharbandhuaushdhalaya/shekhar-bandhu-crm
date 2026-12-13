@@ -10,6 +10,7 @@ import { createStyles } from './reportStyles';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { StatusPill } from '../../components/WorkspacePrimitives';
 import { isIntegerQty } from '../reports/isIntegerQty';
+import { WorkspaceButton } from '../../components/WorkspaceButton';
 
 interface Props {
   rawMaterials: any[];
@@ -60,10 +61,7 @@ export default function RawMaterialsReportTab({
                     </View>
                   </View>
                   <View style={styles.rowCenterGapSmFlexWrapWrap}>
-                    <TouchableOpacity style={styles.generateBtn} onPress={handlePrintRawMaterialReport} activeOpacity={0.8}>
-                      <Ionicons name="print" size={15} color={colors.onPrimary} />
-                      <Text style={styles.generateBtnText}>Print PDF</Text>
-                    </TouchableOpacity>
+                    <WorkspaceButton label="Print PDF" onPress={handlePrintRawMaterialReport} variant="primary" icon="print" />
                     {renderReportSelector()}
                   </View>
                 </View>

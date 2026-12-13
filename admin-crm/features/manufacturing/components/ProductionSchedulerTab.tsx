@@ -1,6 +1,5 @@
 import { formatDate } from '../../../utils/format';
 import { StatusPill, EmptyState } from './../../../components/WorkspacePrimitives';
-import { PressableOpacity as TouchableOpacity } from './../../../components/PressableOpacity';
 import { AppText as Text } from './../../../components/AppText';
 import { Typography } from './../../../constants/theme';
 import React from 'react';
@@ -9,6 +8,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../manufacturingStyles';
 import { Spacing } from '../../../constants/theme';
+import { WorkspaceButton } from '../../../components/WorkspaceButton';
 
 interface Props {
   mfgAnalytics: any;
@@ -122,13 +122,7 @@ const ProductionSchedulerTab = React.memo(function ProductionSchedulerTab({
                 )}
 
                 {run.status === 'completed' && (
-                  <TouchableOpacity
-                    style={[styles.outlineBtn, { minHeight: 44, justifyContent: 'center', marginTop: Spacing.md, alignSelf: 'flex-start', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.md }]}
-                    onPress={() => onOpenBMR(run.id)}
-                  >
-                    <Ionicons name="document-text-outline" size={14} color={colors.primary} />
-                    <Text style={[styles.outlineBtnText, { ...Typography.bodySm }]}>Generate BMR Report</Text>
-                  </TouchableOpacity>
+                  <WorkspaceButton label="Generate BMR Report" onPress={() => onOpenBMR(run.id)} variant="secondary" icon="document-text-outline" />
                 )}
               </View>
             );

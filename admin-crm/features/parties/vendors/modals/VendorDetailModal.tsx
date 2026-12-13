@@ -14,6 +14,7 @@ import { AppModal } from '../../../../components/AppModal';
 import { useRouter } from 'expo-router';
 import { createStyles } from '../vendorStyles';
 import { Money } from '../../../../components/Money';
+import { WorkspaceButton } from '../../../../components/WorkspaceButton';
 
 export default function VendorDetailModal({ vendor, visible, onClose, onDeleted, onEdit }: { vendor: Vendor | null; visible: boolean; onClose: () => void; onDeleted: () => void; onEdit: () => void }) {
   const { colors } = useTheme();
@@ -383,15 +384,9 @@ export default function VendorDetailModal({ vendor, visible, onClose, onDeleted,
           ) : null}
 
           <View style={styles.rowGapCompactMarginTopLooseMarginBottomMd}>
-            <TouchableOpacity style={styles.editBtn} onPress={onEdit}>
-              <Ionicons name="create-outline" size={16} color={colors.onPrimary} />
-              <Text style={styles.editBtnText}>Edit Details</Text>
-            </TouchableOpacity>
+            <WorkspaceButton label="Edit Details" onPress={onEdit} variant="primary" icon="create-outline" />
             {perm.can('vendor:delete') && (
-              <TouchableOpacity style={styles.deleteBtn} onPress={handleDelete}>
-                <Ionicons name="trash-outline" size={16} color={colors.onPrimary} />
-                <Text style={styles.deleteBtnText}>Delete</Text>
-              </TouchableOpacity>
+              <WorkspaceButton label="Delete" onPress={handleDelete} variant="danger" color={colors.danger} icon="trash-outline" />
             )}
           </View>
     </AppModal>

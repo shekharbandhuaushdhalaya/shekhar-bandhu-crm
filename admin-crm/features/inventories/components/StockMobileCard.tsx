@@ -1,8 +1,8 @@
-import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { AppText as Text } from '../../../components/AppText';
 import { View } from 'react-native';
 import StockDisplay from './StockDisplay';
 import type { createStyles } from '../inventoryStyles';
+import { WorkspaceButton } from '../../../components/WorkspaceButton';
 
 type InventoryCardItem = {
   productId: string;
@@ -42,14 +42,10 @@ export default function StockMobileCard({ item, styles, canEdit, canViewValue, o
       </View>
       <View style={styles.mobileCardActions}>
         {canEdit && (
-          <TouchableOpacity onPress={() => onAddStock(item.productId)} style={styles.mobileActionPrimary}>
-            <Text style={styles.mobileActionPrimaryText}>+ Add Stock</Text>
-          </TouchableOpacity>
+          <WorkspaceButton label="+ Add Stock" onPress={() => onAddStock(item.productId)} variant="secondary" />
         )}
         {canViewValue && (
-          <TouchableOpacity onPress={() => onShowLedger({ id: item.productId, name: getDisplayName(item) })} style={styles.mobileActionSecondary}>
-            <Text style={styles.mobileActionSecondaryText}>Ledger</Text>
-          </TouchableOpacity>
+          <WorkspaceButton label="Ledger" onPress={() => onShowLedger({ id: item.productId, name: getDisplayName(item) })} variant="secondary" />
         )}
       </View>
     </View>

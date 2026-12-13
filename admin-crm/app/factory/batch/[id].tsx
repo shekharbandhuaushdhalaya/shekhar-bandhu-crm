@@ -16,6 +16,7 @@ import { usePermission } from '../../../utils/permissions';
 import { useToast } from '../../../utils/ToastContext';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography, Semibold } from '../../../constants/theme';
+import { WorkspaceButton } from '../../../components/WorkspaceButton';
 
 const TOUCH_TARGET = 56;
 
@@ -204,14 +205,7 @@ export default function FactoryBatch() {
             <Text style={styles.queueText}>
               {pending.length} stage update{pending.length === 1 ? '' : 's'} waiting to sync
             </Text>
-            <TouchableOpacity
-              onPress={() => void sync()}
-              accessibilityRole="button"
-              accessibilityLabel="Sync queued stage updates now"
-              style={styles.queueAction}
-            >
-              <Text style={styles.queueActionLabel}>Sync now</Text>
-            </TouchableOpacity>
+            <WorkspaceButton label="Sync now" onPress={() => void sync()} variant="secondary" />
           </View>
         ) : null}
 
@@ -339,8 +333,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: colors.warningLight,
   },
   queueText: { ...Typography.bodySm, color: colors.text.secondary, flex: 1 },
-  queueAction: { minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.sm },
-  queueActionLabel: { ...Typography.bodySm, ...Semibold, color: colors.warning },
   summary: {
     backgroundColor: colors.bg.card,
     borderRadius: Radius.md,

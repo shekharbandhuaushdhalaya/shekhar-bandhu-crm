@@ -8,6 +8,7 @@ import { PressableOpacity as TouchableOpacity } from '../PressableOpacity';
 import { EmptyState } from '../WorkspacePrimitives';
 import { Spacing, Radius, Typography, LightColors, withAlpha, Semibold } from '../../constants/theme';
 import type { Product, ExpiryAlert } from '../../utils/api';
+import { WorkspaceButton } from '../WorkspaceButton';
 
 const createDashboardWidgetStyles = (colors: typeof LightColors) => StyleSheet.create({
   chartCard: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.lg, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.lg },
@@ -29,8 +30,6 @@ const createDashboardWidgetStyles = (colors: typeof LightColors) => StyleSheet.c
   cardHeaderTap: { minHeight: 44, justifyContent: 'center' },
   errorBlock: { gap: Spacing.sm },
   errorText: { ...Typography.bodySm, color: colors.text.secondary },
-  retryButton: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center', paddingVertical: Spacing.sm },
-  retryText: { ...Typography.bodySm, color: colors.primary, ...Semibold },
   emptyText: { color: colors.text.muted },
   statusPill: { paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.xs },
 });
@@ -95,9 +94,7 @@ export function ExpiryAlerts({ alerts, loading, error, onRetry }: { alerts: Expi
       {error ? (
         <View style={styles.errorBlock}>
           <Text style={styles.errorText}>{error}</Text>
-          <TouchableOpacity onPress={onRetry} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Retry loading finished goods expiry alerts" style={styles.retryButton}>
-            <Text style={styles.retryText}>Retry</Text>
-          </TouchableOpacity>
+          <WorkspaceButton label="Retry" onPress={onRetry} variant="secondary" />
         </View>
       ) : alerts.length === 0 ? (
         <Text style={styles.emptyText}>No near-expiry or expired finished goods.</Text>

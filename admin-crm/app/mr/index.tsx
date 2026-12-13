@@ -12,8 +12,8 @@ import { formatMoneyAuto, formatTime } from '../../utils/format';
 import { useToast } from '../../utils/ToastContext';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography, Semibold } from '../../constants/theme';
+import { WorkspaceButton } from '../../components/WorkspaceButton';
 
-const TOUCH_TARGET = 56;
 
 type MyDay = {
   summary?: Record<string, number>;
@@ -165,15 +165,7 @@ export default function MrHome() {
       ) : null}
 
       {can('mr:visits') ? (
-        <TouchableOpacity
-          style={styles.primaryAction}
-          onPress={() => router.push('/mr/visits/new')}
-          accessibilityRole="button"
-          accessibilityLabel="Log a visit"
-        >
-          <Ionicons name="add-circle-outline" size={22} color={colors.onPrimary} />
-          <Text style={styles.primaryLabel}>Log a visit</Text>
-        </TouchableOpacity>
+        <WorkspaceButton label="Log a visit" onPress={() => router.push('/mr/visits/new')} variant="primary" icon="add-circle-outline" />
       ) : null}
 
       <Panel title="Next visit" subtitle="The most immediate field action.">
@@ -195,9 +187,7 @@ export default function MrHome() {
         title="Follow-ups due"
         subtitle="Conversations that need a response today."
         action={can('mr:visits') ? (
-          <TouchableOpacity onPress={() => router.push('/mr/visits')} accessibilityRole="button" accessibilityLabel="Open all visits">
-            <Text style={styles.link}>All visits</Text>
-          </TouchableOpacity>
+          <WorkspaceButton label="All visits" onPress={() => router.push('/mr/visits')} variant="secondary" />
         ) : undefined}
       >
         {(day?.followups || []).length ? (day?.followups || []).map(item => (
@@ -242,16 +232,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   hello: { ...Typography.h1, color: colors.text.primary },
   sub: { ...Typography.bodySm, color: colors.text.secondary },
   metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
-  primaryAction: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: Spacing.sm,
-    minHeight: TOUCH_TARGET,
-    borderRadius: Radius.md,
-    backgroundColor: colors.primary,
-  },
-  primaryLabel: { ...Typography.body, ...Semibold, color: colors.onPrimary },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.sm },
   rowIcon: {
     width: 34,
@@ -264,7 +244,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   rowBody: { flex: 1, gap: 1 },
   rowTitle: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   rowMeta: { ...Typography.caption, color: colors.text.secondary },
- link: { ...Typography.caption, color: colors.primary },
   coverageHeader: { flexDirection: 'row', alignItems: 'baseline', gap: Spacing.sm },
   coverageValue: { ...Typography.display, color: colors.text.primary },
   progressTrack: { height: 8, borderRadius: Radius.xs, backgroundColor: colors.bg.secondary, overflow: 'hidden', marginTop: Spacing.sm },

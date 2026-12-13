@@ -12,6 +12,7 @@ import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from '../../
 import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { formatDate } from '../../../utils/format';
 import { Money } from '../../../components/Money';
+import { WorkspaceButton } from '../../../components/WorkspaceButton';
 
 interface Props {
   activityErrors: Partial<Record<'portfolio' | 'attendance' | 'visits' | 'expenses' | 'dashboard' | 'hierarchy', string>>;
@@ -146,28 +147,16 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
                     <StatusPill label={e.status.toUpperCase()} color={statusFg} />
 
                     {e.status === 'approved' && perm.can('mr:approveExpenses') && (
-                      <TouchableOpacity
-                        style={[styles.miniApproveBtn, { backgroundColor: colors.text.muted }]}
-                        onPress={() => {
+                      <WorkspaceButton label="Reverse" onPress={() => {
                           setExpenseReversalId(e._id);
                           setExpenseReversalReason('');
                           setExpenseReversalReference('');
-                        }}
-                      >
-                        <Ionicons name="repeat" size={14} color={colors.onPrimary} />
-                        <Text style={styles.captionColorOnPrimaryFontWeight600}>Reverse</Text>
-                      </TouchableOpacity>
+                        }} variant="primary" color={colors.text.muted} size="sm" icon="repeat" />
                     )}
                     {e.status === 'pending' && perm.can('mr:approveExpenses') && (
                       <View style={styles.rowGapTight}>
-                        <TouchableOpacity style={[styles.miniApproveBtn, { backgroundColor: colors.success }]} onPress={() => handleApproveExpense(e._id, 'approved')}>
-                          <Ionicons name="checkmark" size={14} color={colors.onPrimary} />
-                          <Text style={styles.captionColorOnPrimaryFontWeight600}>Approve</Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity style={[styles.miniApproveBtn, { backgroundColor: colors.danger }]} onPress={() => handleApproveExpense(e._id, 'rejected')}>
-                          <Ionicons name="close" size={14} color={colors.onPrimary} />
-                          <Text style={styles.captionColorOnPrimaryFontWeight600}>Reject</Text>
-                        </TouchableOpacity>
+                        <WorkspaceButton label="Approve" onPress={() => handleApproveExpense(e._id, 'approved')} variant="primary" color={colors.success} size="sm" icon="checkmark" />
+                        <WorkspaceButton label="Reject" onPress={() => handleApproveExpense(e._id, 'rejected')} variant="primary" color={colors.danger} size="sm" icon="close" />
                       </View>
                     )}
                   </View>

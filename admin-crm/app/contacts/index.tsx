@@ -98,12 +98,8 @@ export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { c
           </View>
           <TextInput style={styles.logInput} placeholder="What happened?" placeholderTextColor={colors.text.muted} value={logNote} onChangeText={setLogNote} />
           <View style={styles.logActions}>
-            <TouchableOpacity style={styles.logCancel} onPress={() => setLogVisible(false)}>
-              <Text style={styles.colorSecondary}>Cancel</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.logSave} onPress={handleLog}>
-              <Text style={styles.colorOnPrimaryFontWeight600}>Save</Text>
-            </TouchableOpacity>
+            <WorkspaceButton label="Cancel" onPress={() => setLogVisible(false)} variant="secondary" />
+            <WorkspaceButton label="Save" onPress={handleLog} variant="primary" />
           </View>
         </View>
       )}
@@ -145,10 +141,7 @@ export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { c
           ))}
 
           {perm.can('contact:delete') && (
-            <TouchableOpacity style={styles.deleteContactBtn} onPress={handleDelete}>
-              <Ionicons name="trash-outline" size={16} color={colors.onPrimary} />
-              <Text style={styles.deleteContactBtnText}>Delete Contact</Text>
-            </TouchableOpacity>
+            <WorkspaceButton label="Delete Contact" onPress={handleDelete} variant="danger" color={colors.danger} icon="trash-outline" />
           )}
     </AppModal>
   );

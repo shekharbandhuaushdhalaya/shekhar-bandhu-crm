@@ -243,17 +243,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                      Regular GST {isNonGstVendor ? '(Off)' : ''}
                   </Text>
                 </TouchableOpacity>
-                <TouchableOpacity
-                  style={[
-                    styles.modeBtn,
-                    mode === 'cash' && { backgroundColor: withAlpha(colors.warning, 0.094), borderColor: colors.warning }
-                  ]}
-                  onPress={() => setMode('cash')}
-                >
- <Text style={[styles.modeBtnText, { ...Typography.caption }, mode === 'cash' && { color: colors.warning }]} numberOfLines={1}>
-                     Non-GST / Cash
-                  </Text>
-                </TouchableOpacity>
+                <WorkspaceButton label="Non-GST / Cash" onPress={() => setMode('cash')} variant="secondary" />
               </View>
             </FormField>
           );

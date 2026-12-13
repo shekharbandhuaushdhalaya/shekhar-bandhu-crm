@@ -1,4 +1,3 @@
-import { PressableOpacity as TouchableOpacity } from './../../../components/PressableOpacity';
 import { AppText as Text } from './../../../components/AppText';
 import React from 'react';
 import { View, ScrollView, Image } from 'react-native';
@@ -14,6 +13,7 @@ import { createStyles } from '../productsStyles';
 import { AppModal } from '../../../components/AppModal';
 import { formatMoneyAuto } from '../../../utils/format';
 import { Money } from '../../../components/Money';
+import { WorkspaceButton } from '../../../components/WorkspaceButton';
 
 interface Props {
   product: Product | null;
@@ -201,22 +201,13 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
 
           <View style={styles.footerActions}>
             {!product.parentId && perm.can('product:editPricing') && (
-              <TouchableOpacity style={[styles.editBtn, { backgroundColor: colors.info }]} onPress={() => onAddSizeVariant(product._id)}>
-                <Ionicons name="git-branch-outline" size={16} color={colors.onPrimary} />
-                <Text style={styles.editBtnText}>Add Size</Text>
-              </TouchableOpacity>
+              <WorkspaceButton label="Add Size" onPress={() => onAddSizeVariant(product._id)} variant="primary" color={colors.info} icon="git-branch-outline" />
             )}
             {perm.can('product:editPricing') && (
-              <TouchableOpacity style={styles.editBtn} onPress={onEdit}>
-                <Ionicons name="create-outline" size={16} color={colors.onPrimary} />
-                <Text style={styles.editBtnText}>Edit Details</Text>
-              </TouchableOpacity>
+              <WorkspaceButton label="Edit Details" onPress={onEdit} variant="primary" icon="create-outline" />
             )}
             {perm.can('product:delete') && (
-              <TouchableOpacity style={styles.deleteBtn} onPress={handleDelete}>
-                <Ionicons name="trash-outline" size={16} color={colors.onPrimary} />
-                <Text style={styles.deleteBtnText}>Delete</Text>
-              </TouchableOpacity>
+              <WorkspaceButton label="Delete" onPress={handleDelete} variant="danger" color={colors.danger} icon="trash-outline" />
             )}
           </View>
       </ScrollView>

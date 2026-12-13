@@ -3,11 +3,9 @@ import { formatDate, formatMoney } from '../../utils/format';
 import { TableSkeleton } from '../../components/TableSkeleton';
 import { StatusPill, EmptyState } from '../../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
-import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { View, StyleSheet, RefreshControl, Platform } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Typography, Shadows, withAlpha, Semibold } from '../../constants/theme';
 import { api, CreditNote } from '../../utils/api';
 import { useTheme, useStyles } from '../../utils/themeContext';
@@ -357,21 +355,12 @@ export default function CreditNotesPage() {
                 </Text>
                 {note.reason ? <Text style={styles.cardReason}>Reason: {note.reason}</Text> : null}
                 <View style={styles.cardActions}>
-                  <TouchableOpacity style={[styles.actionBtn, { backgroundColor: colors.primary }]} onPress={() => printCreditNote(note, message => showToast(message, 'info'))}>
-                    <Ionicons name="print-outline" size={14} color={colors.onPrimary} />
-                    <Text style={styles.actionBtnText}>Print Document</Text>
-                  </TouchableOpacity>
+                  <WorkspaceButton label="Print Document" onPress={() => printCreditNote(note, message => showToast(message, 'info'))} variant="primary" icon="print-outline" />
                   {note.status === 'draft' && (
-                    <TouchableOpacity style={[styles.actionBtn, { backgroundColor: colors.success }]} onPress={() => handleFinalize(note._id)}>
-                      <Ionicons name="checkmark-done" size={14} color={colors.onPrimary} />
-                      <Text style={styles.actionBtnText}>Finalize & Post Balance</Text>
-                    </TouchableOpacity>
+                    <WorkspaceButton label="Finalize & Post Balance" onPress={() => handleFinalize(note._id)} variant="primary" color={colors.success} icon="checkmark-done" />
                   )}
                   {note.status === 'finalized' && (
-                    <TouchableOpacity style={[styles.actionBtn, { backgroundColor: colors.danger }]} onPress={() => handleCancel(note._id)}>
-                      <Ionicons name="close-circle-outline" size={14} color={colors.onPrimary} />
-                      <Text style={styles.actionBtnText}>Cancel Note</Text>
-                    </TouchableOpacity>
+                    <WorkspaceButton label="Cancel Note" onPress={() => handleCancel(note._id)} variant="primary" color={colors.danger} icon="close-circle-outline" />
                   )}
                 </View>
               </View>
@@ -407,8 +396,6 @@ export default function CreditNotesPage() {
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  actionBtn: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: Spacing.sm, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderRadius: Radius.sm },
-  actionBtnText: { ...Typography.bodySm, color: colors.onPrimary, ...Semibold },
   card: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.lg, marginBottom: Spacing.sm, borderWidth: 1, borderColor: colors.border },
   cardActions: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.sm },
   cardAmount: { ...Typography.h2, ...Semibold, marginBottom: Spacing.xs },

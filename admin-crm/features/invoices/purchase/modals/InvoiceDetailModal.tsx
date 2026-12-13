@@ -14,6 +14,7 @@ import { useConfirm } from '../../../../utils/ConfirmContext';
 import { createStyles } from '../purchaseStyles';
 import { DetailItem } from '../../../../components/DetailItem';
 import { Money } from '../../../../components/Money';
+import { WorkspaceButton } from '../../../../components/WorkspaceButton';
 
 export default function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit, rawMaterials = [] }: { invoice: Invoice | null; visible: boolean; onClose: () => void; onDeleted: () => void; onEdit: (invoice: Invoice) => void; rawMaterials?: RawMaterial[] }) {
   const { colors } = useTheme();
@@ -290,16 +291,10 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
 
         {/* Edit Button */}
         {!invoice.isFinalized && (
-          <TouchableOpacity
-            style={[styles.printBtn, { flex: 1, minWidth: 140, marginTop: 0, backgroundColor: colors.info }]}
-            onPress={() => {
+          <WorkspaceButton label="Edit Draft" onPress={() => {
               onClose();
               onEdit(invoice);
-            }}
-          >
-            <Ionicons name="create-outline" size={18} color={colors.onPrimary} />
-            <Text style={styles.printBtnText}>Edit Draft</Text>
-          </TouchableOpacity>
+            }} variant="primary" color={colors.info} icon="create-outline" />
         )}
 
         {/* Payment status is driven by recorded payment allocations, not manual invoice edits. */}
@@ -310,10 +305,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
         )}
 
         {perm.can('invoice:delete') && invoice.status !== 'Cancelled' && (
-          <TouchableOpacity style={[styles.deleteBtn, { flex: 1, minWidth: 140, marginTop: 0, marginBottom: 0 }]} onPress={handleDelete}>
-            <Ionicons name="trash-outline" size={16} color={colors.onPrimary} />
-            <Text style={styles.deleteBtnText}>Delete</Text>
-          </TouchableOpacity>
+          <WorkspaceButton label="Delete" onPress={handleDelete} variant="danger" color={colors.danger} icon="trash-outline" />
         )}
       </View>
     </AppModal>

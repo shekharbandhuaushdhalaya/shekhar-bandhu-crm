@@ -15,6 +15,7 @@ import { useConfirm } from '../../utils/ConfirmContext';
 import { Spacing, Radius, Shadows, LightColors, Typography, withAlpha, Regular, Semibold } from '../../constants/theme';
 import { AppModal } from '../../components/AppModal';
 import { WorkspaceTabs } from '../../components/WorkspacePrimitives';
+import { WorkspaceButton } from '../../components/WorkspaceButton';
 
 type UserItem = {
   _id: string;
@@ -43,7 +44,7 @@ function formatTimeAgo(dateStr: string) {
     if (diffMin < 60) return `${diffMin}m ago`;
     if (diffHr < 24) return `${diffHr}h ago`;
     return `${diffDay}d ago`;
-  } catch (_) {
+  } catch {
     return 'unknown';
   }
 }
@@ -437,6 +438,8 @@ export default function RbacScreen() {
                 style={[styles.addButton, !isDesktop && { width: 32, height: 32, borderRadius: Radius.lg }]}
                 onPress={() => { setModalError(''); setIsUserModalOpen(true); }}
                 activeOpacity={0.8}
+                accessibilityRole="button"
+                accessibilityLabel="Add user"
               >
                 <Ionicons name="person-add-outline" size={15} color={colors.onPrimary} />
                 {isDesktop && <Text style={styles.addButtonText}>Add User</Text>}
@@ -546,6 +549,8 @@ export default function RbacScreen() {
                     style={[styles.addButton, !isDesktop && { width: 32, height: 32, borderRadius: Radius.lg }]}
                     onPress={() => { setRoleModalError(''); setIsRoleModalOpen(true); }}
                     activeOpacity={0.8}
+                    accessibilityRole="button"
+                    accessibilityLabel="New role"
                   >
                     <Ionicons name="add-outline" size={15} color={colors.onPrimary} />
                     {isDesktop && <Text style={styles.addButtonText}>New Role</Text>}
@@ -677,14 +682,7 @@ export default function RbacScreen() {
 
             {/* Action Buttons */}
             <View style={styles.rowGapCompactMarginTopComfortableMarginBottomXl}>
-              <TouchableOpacity
-                style={[styles.savePermBtn, { backgroundColor: withAlpha(colors.danger, 0.082), borderColor: colors.danger }]}
-                onPress={handleResetPermissions}
-                disabled={permSaving || BUILTIN_ROLES.includes(selectedRole) === false}
-              >
-                <Ionicons name="refresh-outline" size={16} color={colors.danger} />
-                <Text style={styles.bodySmColorDangerFontWeight600}>Reset to Defaults</Text>
-              </TouchableOpacity>
+              <WorkspaceButton label="Reset to Defaults" onPress={handleResetPermissions} variant="tint" color={colors.danger} icon="refresh-outline" disabled={permSaving || BUILTIN_ROLES.includes(selectedRole) === false} />
               <TouchableOpacity
                 style={[styles.savePermBtn, { backgroundColor: colors.primary, borderColor: colors.primary, flex: 1 }]}
                 onPress={handleSavePermissions}
@@ -890,7 +888,6 @@ const createStyles = (colors: typeof LightColors) =>
   paddingXs: { padding: Spacing.xs },
   width60CenterCenter: { width: 60, alignItems: 'center', justifyContent: 'center' },
   rowGapCompactMarginTopComfortableMarginBottomXl: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.xl, marginBottom: Spacing.xxxl },
-  bodySmColorDangerFontWeight600: { ...Typography.bodySm, color: colors.danger, ...Semibold },
   bodySmColorOnPrimaryFontWeight600: { ...Typography.bodySm, color: colors.onPrimary, ...Semibold },
   fillPaddingRightSnug: { flex: 1, paddingRight: Spacing.md },
 

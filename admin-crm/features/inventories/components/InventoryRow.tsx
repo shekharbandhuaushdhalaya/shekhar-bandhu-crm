@@ -93,10 +93,7 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
                 </View>
               </View>
             ))}
-            <TouchableOpacity style={[styles.btnSmall, styles.btnSecondaryPrimary]} onPress={() => onShowLedger({ id: item.productId, name: getDisplayName(item), packing: item.vendorDetails[0]?.packing, vendorId: item.vendorDetails[0]?.vendorId })}>
-              <Ionicons name="list" size={14} color={colors.text.primary} />
-              <Text style={styles.btnLabelSurface}>View Ledger</Text>
-            </TouchableOpacity>
+            <WorkspaceButton label="View Ledger" onPress={() => onShowLedger({ id: item.productId, name: getDisplayName(item), packing: item.vendorDetails[0]?.packing, vendorId: item.vendorDetails[0]?.vendorId })} variant="secondary" size="sm" icon="list" />
           </View>
         )}
       </View>
@@ -268,22 +265,10 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
                         <StatusPill key={wIdx} label={wh.warehouseName} textStyle={styles.warehouseBadgeText} />
                       ))}
                       {perm.can('inventory:edit') && (
-                        <TouchableOpacity
-                          style={styles.actionBtnSecondary}
-                          onPress={() => onAdjustStock(vd)}
-                        >
-                          <Ionicons name="options-outline" size={14} color={colors.primary} />
-                          <Text style={styles.actionBtnSecondaryText}>Adjust Stock</Text>
-                        </TouchableOpacity>
+                        <WorkspaceButton label="Adjust Stock" onPress={() => onAdjustStock(vd)} variant="secondary" icon="options-outline" />
                       )}
                       {perm.can('inventory:edit') && vd._id && (
-                        <TouchableOpacity
-                          style={styles.actionBtnSecondary}
-                          onPress={() => onEditCost(vd)}
-                        >
-                          <Ionicons name="calculator-outline" size={14} color={colors.primary} />
-                          <Text style={styles.actionBtnSecondaryText}>Cost Basis</Text>
-                        </TouchableOpacity>
+                        <WorkspaceButton label="Cost Basis" onPress={() => onEditCost(vd)} variant="secondary" icon="calculator-outline" />
                       )}
                     </>
                   )}

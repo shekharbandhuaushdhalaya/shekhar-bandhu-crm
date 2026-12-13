@@ -13,6 +13,7 @@ import { useRouter } from 'expo-router';
 import { createStyles } from '../customerStyles';
 import { withAlpha } from '../../../../constants/theme';
 import { Money } from '../../../../components/Money';
+import { WorkspaceButton } from '../../../../components/WorkspaceButton';
 
 const statusPillStyle = (tone: string) => ({ borderColor: tone, backgroundColor: withAlpha(tone, 0.082) });
 const statusTextStyle = (tone: string) => ({ color: tone });
@@ -361,14 +362,7 @@ export default function CustomerDetailModal({
           {customer360Error ? (
             <View style={styles.cdErrorBlock}>
               <Text accessibilityRole="alert" style={styles.cdErrorText}>{customer360Error}</Text>
-              <TouchableOpacity
-                onPress={() => setCustomer360RefreshKey(value => value + 1)}
-                accessibilityRole="button"
-                accessibilityLabel="Retry loading customer activity"
-                style={styles.cdRetryBtn}
-              >
-                <Text style={styles.cdRetryText}>Retry customer activity</Text>
-              </TouchableOpacity>
+              <WorkspaceButton label="Retry customer activity" onPress={() => setCustomer360RefreshKey(value => value + 1)} variant="secondary" />
             </View>
           ) : null}
 
@@ -453,15 +447,9 @@ export default function CustomerDetailModal({
           ) : null}
 
           <View style={styles.cdFooterRow}>
-            <TouchableOpacity style={styles.editBtn} onPress={onEdit}>
-              <Ionicons name="create-outline" size={16} color={colors.onPrimary} />
-              <Text style={styles.editBtnText}>Edit Details</Text>
-            </TouchableOpacity>
+            <WorkspaceButton label="Edit Details" onPress={onEdit} variant="primary" icon="create-outline" />
             {perm.can('customer:delete') && (
-              <TouchableOpacity style={styles.deleteBtn} onPress={handleDelete}>
-                <Ionicons name="trash-outline" size={16} color={colors.onPrimary} />
-                <Text style={styles.deleteBtnText}>Delete</Text>
-              </TouchableOpacity>
+              <WorkspaceButton label="Delete" onPress={handleDelete} variant="danger" color={colors.danger} icon="trash-outline" />
             )}
           </View>
     </AppModal>

@@ -336,8 +336,8 @@ export default function SalesWorkspace() {
         <View style={styles.orderFooter}>
           <Text style={styles.fulfillmentText}>Fulfilled {fulfilled} of {ordered}</Text>
           <View style={styles.rowActions}>
-            {pendingApproval ? <TouchableOpacity style={styles.secondaryButton} onPress={() => approve(order._id)}><Text style={styles.secondaryButtonText}>Approve</Text></TouchableOpacity> : null}
-            {!pendingApproval && !['fulfilled', 'cancelled', 'delivered'].includes(order.status) ? <TouchableOpacity style={styles.primarySmallButton} onPress={() => prepareRemainingChallan(order)}><Ionicons name="document-text-outline" size={14} color={colors.onPrimary} /><Text style={styles.primarySmallButtonText}>Prepare Challan</Text></TouchableOpacity> : null}
+            {pendingApproval ? <WorkspaceButton label="Approve" onPress={() => approve(order._id)} variant="secondary" /> : null}
+            {!pendingApproval && !['fulfilled', 'cancelled', 'delivered'].includes(order.status) ? <WorkspaceButton label="Prepare Challan" onPress={() => prepareRemainingChallan(order)} variant="primary" size="sm" icon="document-text-outline" /> : null}
           </View>
         </View>
       </View>
@@ -455,10 +455,7 @@ export default function SalesWorkspace() {
             <View style={styles.formRow}>
               <TextInput style={styles.input} placeholder="Quantity" placeholderTextColor={colors.text.muted} keyboardType="numeric" value={qsQty} onChangeText={setQsQty} />
               <TextInput style={styles.input} placeholder="Batch (optional — blank uses FEFO)" placeholderTextColor={colors.text.muted} value={qsBatch} onChangeText={setQsBatch} />
-              <TouchableOpacity style={styles.primaryButton} onPress={createQuickSale} activeOpacity={0.8}>
-                <Ionicons name="document-text-outline" size={16} color={colors.onPrimary} />
-                <Text style={styles.primaryButtonText}>Prepare sale</Text>
-              </TouchableOpacity>
+              <WorkspaceButton label="Prepare sale" onPress={createQuickSale} variant="primary" icon="document-text-outline" />
             </View>
           </Panel>
         </View>
@@ -580,7 +577,7 @@ export default function SalesWorkspace() {
                     <View style={styles.rowActions}>
                       {ch.status === 'draft' ? <TouchableOpacity disabled={!!busyAction} style={styles.primarySmallButton} onPress={() => actOnChallan(ch, 'finalize')}><Text style={styles.primarySmallButtonText}>{busyAction === `finalize:${ch._id}` ? 'Finalizing…' : 'Finalize'}</Text></TouchableOpacity> : null}
                       {posted && sale && !ch.invoiceId && !ch.convertedToInvoice ? <TouchableOpacity disabled={!!busyAction} style={styles.primarySmallButton} onPress={() => actOnChallan(ch, 'convert')}><Text style={styles.primarySmallButtonText}>{busyAction === `convert:${ch._id}` ? 'Creating…' : 'Create Invoice'}</Text></TouchableOpacity> : null}
-                      {posted && !ch.invoiceId ? <TouchableOpacity disabled={!!busyAction} style={styles.secondaryButton} onPress={() => actOnChallan(ch, 'reverse')}><Text style={styles.secondaryButtonText}>Reverse</Text></TouchableOpacity> : null}
+                      {posted && !ch.invoiceId ? <WorkspaceButton label="Reverse" onPress={() => actOnChallan(ch, 'reverse')} variant="secondary" disabled={!!busyAction} /> : null}
                     </View>
                   </View>
                 </View>
@@ -611,7 +608,7 @@ export default function SalesWorkspace() {
                 <TextInput style={styles.input} placeholder="Free qty" placeholderTextColor={colors.text.muted} keyboardType="numeric" value={schemeFree} onChangeText={setSchemeFree} />
                 <TextInput style={styles.input} placeholder="Discount %" placeholderTextColor={colors.text.muted} keyboardType="numeric" value={schemeDiscount} onChangeText={setSchemeDiscount} />
               </View>
-              <TouchableOpacity style={styles.primaryButton} onPress={createScheme}><Ionicons name="save-outline" size={16} color={colors.onPrimary} /><Text style={styles.primaryButtonText}>Save scheme</Text></TouchableOpacity>
+              <WorkspaceButton label="Save scheme" onPress={createScheme} variant="primary" icon="save-outline" />
             </Panel>
             <Panel title="Active schemes" subtitle="Current promotional rules." style={styles.columnPanel}>
               {!schemes.length ? <EmptyState icon="pricetags-outline" title="No schemes configured" /> : schemes.map((scheme) => (
@@ -706,10 +703,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   rowActions: { flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap' },
   primarySmallButton: { minHeight: 32, paddingHorizontal: Spacing.md, borderRadius: Radius.sm, backgroundColor: colors.primary, flexDirection: 'row', alignItems: 'center', gap: 5 },
  primarySmallButtonText: { ...Typography.eyebrow, color: colors.onPrimary },
-  secondaryButton: { minHeight: 32, paddingHorizontal: Spacing.md, borderRadius: Radius.sm, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
- secondaryButtonText: { ...Typography.eyebrow, color: colors.primary },
-  primaryButton: { minHeight: 42, paddingHorizontal: Spacing.lg, borderRadius: Radius.md, backgroundColor: colors.primary, flexDirection: 'row', gap: Spacing.sm, alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-start' },
-  primaryButtonText: { ...Typography.bodySm, color: colors.onPrimary, ...Semibold },
   formRow: { flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap', marginBottom: Spacing.sm, alignItems: 'center' },
   input: { ...Typography.bodySm, minWidth: 145, flexGrow: 1, flexShrink: 1, minHeight: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, color: colors.text.primary, backgroundColor: colors.bg.card },
   inputWide: { ...Typography.bodySm, minHeight: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, color: colors.text.primary, backgroundColor: colors.bg.card, marginBottom: Spacing.sm },

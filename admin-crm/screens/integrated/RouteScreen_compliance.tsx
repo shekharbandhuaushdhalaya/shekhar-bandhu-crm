@@ -264,12 +264,7 @@ export default function ComplianceScreen() {
                   <Ionicons name="documents-outline" size={36} color={colors.text.secondary} />
                   <Text style={[styles.emptyText, { color: colors.text.secondary }]}>No records found in this category.</Text>
                   {activeCategory === 'equipment' && (
-                    <TouchableOpacity
-                      style={[styles.actionBtn, { backgroundColor: colors.primary, marginTop: Spacing.md }]}
-                      onPress={() => setAddEquipmentModal(true)}
-                    >
-                      <Text style={styles.onPrimaryStrong}>Register First Machine</Text>
-                    </TouchableOpacity>
+                    <WorkspaceButton label="Register First Machine" onPress={() => setAddEquipmentModal(true)} variant="primary" />
                   )}
                 </View>
               ) : (
@@ -656,7 +651,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   chip: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.lg, backgroundColor: 'rgba(0,0,0,0.06)' },
   chipText: { ...Typography.caption, color: colors.text.secondary },
   headerActions: { flexDirection: 'row', justifyContent: 'flex-end' },
-  onPrimaryStrong: { color: colors.onPrimary, ...Semibold },
   inlineRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   strongPrimary: { ...Semibold, color: colors.text.primary },
   primaryStrong: { ...Semibold, color: colors.primary },

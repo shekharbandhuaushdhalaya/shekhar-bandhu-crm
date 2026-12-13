@@ -9,6 +9,7 @@ import { useAuth } from '../utils/auth';
 import { api } from '../utils/api';
 import { Spacing, Radius, Shadows, LightColors, Typography, withAlpha, Medium, Semibold } from '../constants/theme';
 import { useTheme, useStyles } from '../utils/themeContext';
+import { WorkspaceButton } from '../components/WorkspaceButton';
 
 // Ayurvedic Heritage Themes for the Left Pane
 interface HeritageTheme {
@@ -289,9 +290,7 @@ export default function LoginScreen() {
                       </>
                     )}
                   </TouchableOpacity>
-                  <TouchableOpacity onPress={() => { setRecoveryStep('request'); setRecoveryNotice(null); setError(null); }} style={styles.textLink}>
-                    <Text style={styles.bodySmPrimaryAccent}>Forgot password?</Text>
-                  </TouchableOpacity>
+                  <WorkspaceButton label="Forgot password?" onPress={() => { setRecoveryStep('request'); setRecoveryNotice(null); setError(null); }} variant="secondary" />
                 </>
               ) : mfaStep ? (
                 <>
@@ -337,9 +336,7 @@ export default function LoginScreen() {
                     )}
                   </TouchableOpacity>
 
-                  <TouchableOpacity onPress={() => { setMfaStep(false); setTotpCode(''); setError(null); }} style={styles.textLink}>
-                    <Text style={styles.bodySmColorSecondaryFontWeight600}>← Back to Login</Text>
-                  </TouchableOpacity>
+                  <WorkspaceButton label="← Back to Login" onPress={() => { setMfaStep(false); setTotpCode(''); setError(null); }} variant="secondary" />
                 </>
               ) : (
                 <View>
@@ -350,9 +347,7 @@ export default function LoginScreen() {
                   </FormField>
                   {recoveryNotice ? <Text style={styles.bodySmColorSuccessMarginBottomCompactTextAlignCenter}>{recoveryNotice}</Text> : null}
                   {recoveryStep === 'request' ? (
-                    <TouchableOpacity style={styles.loginBtn} onPress={handleRequestPasswordReset} disabled={loading}>
-                      {loading ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.loginBtnText}>Send reset code</Text>}
-                    </TouchableOpacity>
+                    <WorkspaceButton label="Send reset code" onPress={handleRequestPasswordReset} variant="primary" disabled={loading} />
                   ) : (
                     <>
                       <FormField label="6-digit reset code" style={styles.formGroup}>
@@ -361,9 +356,7 @@ export default function LoginScreen() {
                       <FormField label="New password" style={styles.formGroup}>
                         <TextInput accessibilityLabel="New password" style={styles.input} value={newPassword} onChangeText={setNewPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} placeholder="At least 12 characters" />
                       </FormField>
-                      <TouchableOpacity style={styles.loginBtn} onPress={handleResetPassword} disabled={loading || resetCode.length !== 6 || newPassword.length < 12}>
-                        {loading ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.loginBtnText}>Reset password</Text>}
-                      </TouchableOpacity>
+                      <WorkspaceButton label="Reset password" onPress={handleResetPassword} variant="primary" disabled={loading || resetCode.length !== 6 || newPassword.length < 12} />
                     </>
                   )}
                   <TouchableOpacity onPress={() => { setRecoveryStep('login'); setRecoveryNotice(null); setError(null); }} style={styles.marginTopMdCenter}>
@@ -512,12 +505,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  textLink: {
-    minHeight: 44,
-    justifyContent: 'center',
-    marginTop: Spacing.lg,
-    alignItems: 'center',
-  },
   loginBtn: {
     flexDirection: 'row',
     backgroundColor: colors.primary,
@@ -563,7 +550,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   mrSm: { marginRight: Spacing.sm },
   bodySmColorSuccessMarginBottomCompactTextAlignCenter: { ...Typography.bodySm, color: colors.success, marginBottom: Spacing.md, textAlign: 'center' },
   marginLeftTight: { marginLeft: Spacing.sm },
-  bodySmPrimaryAccent: { ...Typography.bodySm, color: colors.primary, ...Semibold },
   centerMarginBottomComfortable: { alignItems: 'center', marginBottom: Spacing.xl },
   brandBadge: { width: 60, height: 60, borderRadius: 30, backgroundColor: withAlpha(colors.primary, 0.094), alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.md },
   h3FontWeight600ColorPrimaryMarginBottomXs: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.xs },

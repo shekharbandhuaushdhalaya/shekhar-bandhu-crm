@@ -11,6 +11,7 @@ import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from '../../
 import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { formatCoordinate, formatDate, formatPercent } from '../../../utils/format';
 import { MrDailyLog } from '../../../utils/api';
+import { WorkspaceButton } from '../../../components/WorkspaceButton';
 interface Props {
 activityErrors: Partial<Record<'portfolio' | 'attendance' | 'visits' | 'expenses' | 'dashboard' | 'hierarchy', string>>;
   activityLoadingMore: boolean;
@@ -75,20 +76,8 @@ activityErrors, activityLoadingMore, attendanceLogs, checkInForm, checkInModal, 
             <View style={styles.actionRow}>
               {perm.can('mr:attendance') && (
                 <>
-                  <TouchableOpacity
-                    style={[styles.primaryCtaBtn, { height: 32, paddingHorizontal: Spacing.md, backgroundColor: colors.success }]}
-                    onPress={handleOpenCheckInModal}
-                  >
-                    <Ionicons name="enter-outline" size={15} color={colors.onPrimary} />
-                    <Text style={styles.onPrimaryStrong2}>Check-In</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={[styles.primaryCtaBtn, { height: 32, paddingHorizontal: Spacing.md, backgroundColor: colors.warning }]}
-                    onPress={handleOpenCheckOutModal}
-                  >
-                    <Ionicons name="exit-outline" size={15} color={colors.onPrimary} />
-                    <Text style={styles.onPrimaryStrong2}>Check-Out</Text>
-                  </TouchableOpacity>
+                  <WorkspaceButton label="Check-In" onPress={handleOpenCheckInModal} variant="primary" color={colors.success} icon="enter-outline" />
+                  <WorkspaceButton label="Check-Out" onPress={handleOpenCheckOutModal} variant="primary" color={colors.warning} icon="exit-outline" />
                 </>
               )}
             </View>

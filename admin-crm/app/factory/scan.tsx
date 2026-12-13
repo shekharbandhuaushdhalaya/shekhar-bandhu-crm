@@ -5,9 +5,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../components/AppText';
 import { AppTextInput } from '../../components/AppTextInput';
 import { FormField } from '../../components/FormField';
-import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { useTheme, useStyles } from '../../utils/themeContext';
-import { LightColors, Radius, Spacing, Typography, Semibold } from '../../constants/theme';
+import { LightColors, Radius, Spacing, Typography } from '../../constants/theme';
+import { WorkspaceButton } from '../../components/WorkspaceButton';
 
 export default function FactoryScan() {
   const { colors } = useTheme();
@@ -41,9 +41,7 @@ export default function FactoryScan() {
         />
       </FormField>
 
-      <TouchableOpacity style={styles.button} onPress={submit} accessibilityRole="button">
-        <Text style={styles.buttonText}>Find batch</Text>
-      </TouchableOpacity>
+      <WorkspaceButton label="Find batch" onPress={submit} variant="primary" />
     </ScrollView>
   );
 }
@@ -64,13 +62,5 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   title: { ...Typography.h2, color: colors.text.primary, textAlign: 'center' },
   hint: { ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center', marginBottom: Spacing.sm },
-  button: {
-    minHeight: 56,
-    borderRadius: Radius.md,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  buttonText: { ...Typography.body, ...Semibold, color: colors.onPrimary },
   minHeight56: { minHeight: 56 }
 });

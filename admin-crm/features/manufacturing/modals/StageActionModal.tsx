@@ -370,14 +370,7 @@ export default function StageActionModal(props: Props) {
                 {(record.items || []).map(item => item.materialName + ' ' + item.qtyDispensed + ' ' + item.unit + (item.lotNo ? ' · ' + item.lotNo : '')).join(', ')}
               </Text>
               {record.status === 'pending_verification' && (
-                <TouchableOpacity
-                  style={styles.saVerifyBtn}
-                  onPress={() => handleVerifyMaterialDispensing(record._id)}
-                  accessibilityRole="button"
-                  accessibilityLabel="Verify as independent reviewer"
-                >
-                  <Text style={styles.saVerifyText}>Verify as independent reviewer</Text>
-                </TouchableOpacity>
+                <WorkspaceButton label="Verify as independent reviewer" onPress={() => handleVerifyMaterialDispensing(record._id)} variant="primary" />
               )}
               {record.status === 'verified' && (
                 <Text style={styles.saVerifiedText}>Verified by {record.verifiedByName || 'recorded reviewer'}</Text>

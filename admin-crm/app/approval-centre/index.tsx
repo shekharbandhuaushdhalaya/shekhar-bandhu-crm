@@ -15,6 +15,7 @@ import { reasonProblem } from '../../utils/approvalDecision';
 import type { ApprovalAction, ApprovalQueue, ApprovalQueueItem } from '../../utils/approvalDecision';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography, withAlpha, Semibold } from '../../constants/theme';
+import { WorkspaceButton } from '../../components/WorkspaceButton';
 
 type Queue = {
   title: string;
@@ -124,9 +125,7 @@ export default function ApprovalCentreScreen() {
                   {!item.canDecide ? <Text style={styles.blocked}>You requested this record, so another approver must decide it.</Text> : null}
                 </View>
                 <View style={styles.recordActions}>
-                  <TouchableOpacity style={styles.linkButton} onPress={() => router.push(item.route as any)} accessibilityRole="button" accessibilityLabel={`Open ${item.title}`}>
-                    <Text style={styles.linkText}>Open</Text>
-                  </TouchableOpacity>
+                  <WorkspaceButton label="Open" onPress={() => router.push(item.route as any)} variant="secondary" />
                   {item.actions.map(action => (
                     <TouchableOpacity key={action.key} style={[styles.actionButton, action.key === 'reject' && styles.rejectButton]} onPress={() => startDecision(item, action)} accessibilityRole="button" accessibilityLabel={`${action.label} ${item.title}`}>
                       <Text style={[styles.actionText, action.key === 'reject' && styles.rejectText]}>{action.label}</Text>
@@ -213,8 +212,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   actionText: { ...Typography.bodySm, color: colors.onPrimary, ...Semibold },
   rejectButton: { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.border },
   rejectText: { color: colors.text.primary },
-  linkButton: { minHeight: 36, paddingHorizontal: Spacing.md, alignItems: 'center', justifyContent: 'center' },
-  linkText: { ...Typography.bodySm, color: colors.primary, ...Semibold },
   blocked: { ...Typography.caption, color: colors.text.muted, lineHeight: 18 },
   empty: { alignItems: 'center', gap: Spacing.sm, padding: Spacing.xxl, borderRadius: Radius.md, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border },
   emptyTitle: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },

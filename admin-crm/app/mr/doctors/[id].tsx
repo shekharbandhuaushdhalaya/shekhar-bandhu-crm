@@ -3,7 +3,6 @@ import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../../components/AppText';
-import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { PageHeader } from '../../../components/PageHeader';
 import { EmptyState, StatusPill, WorkspaceError, WorkspaceLoading } from '../../../components/WorkspacePrimitives';
 import { usePermission } from '../../../utils/permissions';
@@ -12,9 +11,9 @@ import { formatDate, formatMoneyAuto, formatTime } from '../../../utils/format';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography, Semibold } from '../../../constants/theme';
 import { Money } from '../../../components/Money';
+import { WorkspaceButton } from '../../../components/WorkspaceButton';
 
 // The rep reads this between calls, so the primary action stays thumb-sized.
-const TOUCH_TARGET = 56;
 
 const OUTCOME_LABEL: Record<string, string> = {
   interested: 'Interested',
@@ -94,15 +93,7 @@ export default function MrDoctorDetail() {
         showTitle
         subtitle={subtitle || 'Call history'}
         renderActions={can('mr:visits') ? () => (
-          <TouchableOpacity
-            style={styles.primaryAction}
-            onPress={() => router.push('/mr/visits/new')}
-            accessibilityRole="button"
-            accessibilityLabel={`Log a visit for ${doctor?.name || 'this doctor'}`}
-          >
-            <Ionicons name="add" size={20} color={colors.onPrimary} />
-            <Text style={styles.primaryActionLabel}>Log visit</Text>
-          </TouchableOpacity>
+          <WorkspaceButton label="Log visit" onPress={() => router.push('/mr/visits/new')} variant="primary" icon="add" />
         ) : undefined}
       />
 
@@ -191,16 +182,6 @@ export default function MrDoctorDetail() {
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
   content: { padding: Spacing.xxl, gap: Spacing.lg, paddingBottom: Spacing.xxxl },
-  primaryAction: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.xs,
-    minHeight: TOUCH_TARGET,
-    paddingHorizontal: Spacing.xxl,
-    borderRadius: Radius.md,
-    backgroundColor: colors.primary,
-  },
-  primaryActionLabel: { ...Typography.bodySm, ...Semibold, color: colors.onPrimary },
   detailRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   detailText: { ...Typography.bodySm, color: colors.text.secondary, flex: 1 },
   summaryRow: { flexDirection: 'row', gap: Spacing.sm },

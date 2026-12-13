@@ -10,6 +10,7 @@ import { formatDate, formatMoneyAuto, formatMoney } from '../../utils/format';
 import UnauthorizedScreen from '../../components/UnauthorizedScreen';
 import { useReportsWorkspace } from '../../features/reports/useReportsWorkspace';
 import { Money } from '../../components/Money';
+import { WorkspaceButton } from '../../components/WorkspaceButton';
 
 export default function ReportsScreen() {
   const {
@@ -78,9 +79,7 @@ export default function ReportsScreen() {
         {dataError ? (
           <View style={styles.dataErrorBox}>
             <Text style={styles.dangerText}>{dataError}</Text>
-            <TouchableOpacity onPress={onRefresh} style={styles.retryButton}>
-              <Text style={styles.primaryActionText}>Retry loading report data</Text>
-            </TouchableOpacity>
+            <WorkspaceButton label="Retry loading report data" onPress={onRefresh} variant="secondary" />
           </View>
         ) : null}
         {/* ==================== TAB 1: Monthly Accounting ==================== */}
@@ -191,10 +190,7 @@ export default function ReportsScreen() {
                   </View>
 
                   {/* Generate Button */}
-                  <TouchableOpacity style={styles.generateBtn} onPress={handlePrintReport}>
-                    <Ionicons name="print" size={16} color={colors.onPrimary} />
-                    <Text style={styles.generateBtnText}>Generate & Print PDF</Text>
-                  </TouchableOpacity>
+                  <WorkspaceButton label="Generate & Print PDF" onPress={handlePrintReport} variant="secondary" icon="print" />
                 </View>
               </View>
 

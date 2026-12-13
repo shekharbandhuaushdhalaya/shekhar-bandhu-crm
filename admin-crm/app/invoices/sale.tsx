@@ -300,13 +300,17 @@ export default function SaleInvoicesScreen() {
             style={styles.rowCenterGapXsBackgroundColorPrimaryPaddingHorizontalSnugPaddingVerticalTightBorderRadiusXs}
             onPressIn={() => { void loadInvoicePrintModule().catch(() => undefined); }}
             onPress={(e) => { e.stopPropagation?.(); printInvoiceOnDemand(item, message => showToast(message, 'error')); }}
+            accessibilityRole="button"
+            accessibilityLabel="Print invoice"
           >
             <Ionicons name="print-outline" size={13} color={colors.onPrimary} />
             <Text style={styles.bodySmColorOnPrimaryFontWeightBold}>Print</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={styles.whatsappButton}
+            style={styles.rowCenterGapXsBackgroundColorPrimaryPaddingHorizontalSnugPaddingVerticalTightBorderRadiusXs}
             onPress={(e) => { e.stopPropagation?.(); shareInvoiceOnWhatsApp(item, customers, message => showToast(message, 'error')); }}
+            accessibilityRole="button"
+            accessibilityLabel="Share invoice"
           >
             <Ionicons name="logo-whatsapp" size={13} color={colors.onPrimary} />
             <Text style={styles.bodySmColorOnPrimaryFontWeightBold}>Share</Text>

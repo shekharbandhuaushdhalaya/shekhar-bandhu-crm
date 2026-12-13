@@ -12,6 +12,7 @@ import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography, Semibold } from '../../constants/theme';
 import { Money } from '../../components/Money';
+import { WorkspaceButton } from '../../components/WorkspaceButton';
 
 const TOUCH_TARGET = 48;
 
@@ -101,9 +102,7 @@ export default function AccountsHome() {
         title="Oldest balances"
         subtitle="Where to chase first, heaviest 90+ balance on top."
         action={can('payment:view') ? (
-          <TouchableOpacity onPress={() => router.push('/ageing')} accessibilityRole="button" accessibilityLabel="Open receivable ageing">
-            <Text style={styles.link}>Full ageing</Text>
-          </TouchableOpacity>
+          <WorkspaceButton label="Full ageing" onPress={() => router.push('/ageing')} variant="secondary" />
         ) : undefined}
       >
         {data.overdue.length ? data.overdue.map(customer => (
@@ -133,9 +132,7 @@ export default function AccountsHome() {
         title="Recent receipts"
         subtitle="Money received, newest first."
         action={can('payment:view') ? (
-          <TouchableOpacity onPress={() => router.push('/payments')} accessibilityRole="button" accessibilityLabel="Open payments">
-            <Text style={styles.link}>All payments</Text>
-          </TouchableOpacity>
+          <WorkspaceButton label="All payments" onPress={() => router.push('/payments')} variant="secondary" />
         ) : undefined}
       >
         {data.receipts.length ? data.receipts.map(receipt => (
@@ -202,7 +199,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   rowTitle: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   rowMeta: { ...Typography.caption, color: colors.text.secondary },
   rowValue: { ...Typography.bodySm, ...Semibold, color: colors.text.primary, fontVariant: ['tabular-nums'] },
- link: { ...Typography.caption, color: colors.primary },
   action: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.lg, minHeight: TOUCH_TARGET },
   actionDot: { width: 8, height: 8, borderRadius: Radius.xs },
 });
