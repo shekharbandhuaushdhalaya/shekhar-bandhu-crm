@@ -767,3 +767,66 @@ order.
 
 What to delete rather than restyle: the per-dialog bodies, the local `card` and
 `emptyText` variants, and the generated style key names.
+
+## 2026-12-10 (after the split passes) — re-measured
+
+Measured at `a0014e7d` on `feat/ui-consolidation`, after three passes that took
+apart the three largest screens rather than restyling them: RBAC, inventories,
+and the two form dialogs that sat just over the ceiling. Every number is a fresh
+count on this HEAD.
+
+### Gates, measured
+
+| Gate | Result |
+|---|---|
+| `npx tsc --noEmit` (client) | clean |
+| `npm test` (client) | 290 pass, 0 fail |
+| `npm run lint` (client) | 0 errors, 75 warnings (ceiling 80) |
+| `node scripts/ui-conformance.cjs` | 29 rules, all at zero except `screen-too-long` 15 in 15 files, on its baseline |
+| `npx expo export --platform web` | succeeds |
+| Server suite | unchanged this pass; the diff is client-only |
+
+### Closed since the previous section
+
+| Was | Now |
+|---|---|
+| `RouteScreen_rbac` 897 lines: a user directory, a permission matrix, two dialogs, the style sheet and every handler in one file | 547. `screens/integrated/rbac/` holds `rbacStyles.ts`, `types.ts`, `UserDirectoryCard`, `PermissionMatrix`, `RegisterUserModal`, `CreateRoleModal`; both dialogs render `ModalFormDialog`. The garbled style names (`permSearchBar` and friends) were renamed while they moved |
+| `hand-action-button` carried a two-site allowance for the RBAC card headers | allowance removed: `WorkspaceButton` gained `size="icon"` with an `accessibilityLabel` fallback, so an icon-only header is the shared component. `tests/workspaceAccessibility.test.cjs` matches the new shape |
+| `RouteScreen_inventories` 914 lines with two hand-built filter panels (250 and 280 wide, different right offsets) and two byte-identical stock tables | 717. `FilterDropdown` owns both filters; the consolidated and single-godown tables were one branch differing only by an `isConsolidated` flag, so they are one branch; the dead-stock report is `DeadStockTable`. Two orphaned style keys went with them |
+| `AddEditCustomerModal` 623 and `AddInvoiceModal` 619 — both over the ceiling for no structural reason | 591 and 553. The address group is `CustomerAddressFields`; the per-invoice terms override is `InvoiceTermsOverride`, which also closed its dropdown on selection, which the inline copy did not |
+| 17 files over 600 lines | 15 |
+
+### Missing or misaligned code — ranked by cost of leaving it
+
+| # | Finding | Evidence | Fix |
+|---|---|---|---|
+| 1 | 15 files over the 600-line ceiling, and the top five are *hooks and shells*, not screens: `useMrWorkspace` 923, `app/_layout` 893, `useProductForm` 891, `useProfileWorkspace` 876, `RouteScreen_salescrm` 840. Each is state, request and rendering in one closure, so a screen cannot be read without reading its transport. | `node scripts/ui-conformance.cjs` = 15 | Split by concern, as RBAC was: `use*Form` keeps validation and payload, the modal keeps fields. `app/_layout` wants the provider stack extracted to `app/providers/` |
+| 2 | 105 style names are still declared in three or more modules (`content`, `card`, `input`, `sectionTitle`, `emptyText`, `row`). These are *variants* of one name — a different radius or margin — so the dead-key sweep cannot touch them. | script over every `key: { … }` line in the 20 `*Styles.ts` modules: 1,728 keys, 105 in 3+ | A `variant` prop on the shared component (`card`, `emptyText`), or a local name that says why it differs |
+| 3 | 1,171 screen-level `any` across 125 files, ratcheted. The concentration is unchanged: manufacturing and inventory modals carry untyped API payloads into rendering. | `tests/screenAnyBaseline.json` sums to 1,171 | Type one file per pass; the ratchet fails if a file grows and if an entry is stale |
+| 4 | 231 style keys are still machine-generated concatenations (`cardTopRightRowGapSm`). Two screens can silently disagree about the same surface and no reviewer can tell `textXsMuted` from `textSmMuted`. | 3+ capitalised tokens in a key name, 20 style modules | Rename to intent as each file is opened; the inventories pass renamed its own set |
+| 5 | 4 of 6 `ModalFormDialog`-capable dialogs still lay out their own body. The shell exists, so this is substitution, not design. | `grep -c "<ModalFormDialog\|<ModalForm"` = 6 against 43 `*Modal*.tsx` files | One dialog per pass; each move deletes an error-`Text` key and a padding pair |
+| 6 | 394 `<TouchableOpacity>` against 206 `<WorkspaceButton>` and 59 `<Pressable>`. The remainder are rows, chips, tabs and card bodies — which are not buttons — plus a handful of navigation rows. | element counts across `app/`, `features/`, `screens/`, `components/` | Nothing further is needed for consistency; `hand-action-button` catches a new one and now has no allowance to hide behind |
+| 7 | Server: 196 awaited `Model.find(` calls carry no `limit()` (134 do). | `grep -rn "find(" routes` | Pay down per route as it is touched |
+| 8 | 605 route registrations against 547 `authorize(` calls; the gap is unattributed. | `grep -rho "authorize(" routes` = 547 | Attribute every registration without a scope, then add one or record why it is public |
+
+### UI: modern and minimal — the remaining moves, in order
+
+Every substitution-level move is done: one action button, one surface
+vocabulary, one dialog shell, one weight source, one table chrome, one money
+node, one filter panel. What is left changes structure, and the three passes in
+this section show the method that works: take the block that has a name, give it
+that name, and re-baseline.
+
+1. **Split the five large hooks (#1).** `useMrWorkspace`, `useProductForm` and
+   `useProfileWorkspace` are the reason each earlier sweep has to be re-applied
+   to the same files. Extract the request layer from the form layer.
+2. **Give `card` and `emptyText` a variant prop (#2).** 105 duplicated names
+   become about six components with three variants each.
+3. **Finish the dialog bodies (#5).** Mechanical, one per pass.
+4. **Type one `any` file per pass (#3).** The only way the ratchet falls.
+5. **Retire the concatenated names (#4).** 231 keys; rename as each file is
+   opened, which is what the inventories and RBAC passes did.
+
+What to delete rather than restyle: the second table implementation, the
+per-dialog bodies, the local `card`/`emptyText` variants, and the generated
+style key names. Each is a place where two screens can disagree.
