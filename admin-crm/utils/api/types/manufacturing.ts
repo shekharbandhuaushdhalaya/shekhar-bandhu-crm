@@ -93,9 +93,32 @@ export type ManufacturingStage = {
 
 export type BatchProductionIngredient = {
   rawMaterialId: string | { _id: string; name: string; sku: string; unit: string };
-  rawMaterialEntryId: string;
+  rawMaterialEntryId: string | { _id: string };
   qtyConsumed: number;
   batchNo: string;
+  stageIndex?: number;
+};
+
+export type BatchProductionYield = {
+  productId: string | { _id: string; name?: string; sku?: string; size?: string; packing?: number };
+  actualYieldQty: number;
+  packing?: number;
+  size?: string;
+  productName?: string;
+};
+
+export type BatchProductionPlannedYield = {
+  productId: string | { _id: string; name?: string; sku?: string; size?: string };
+  plannedQty: number;
+  size?: string;
+};
+
+export type BatchIngredientReservation = {
+  rawMaterialId: string | { _id: string; name?: string; unit?: string; sku?: string };
+  rawMaterialEntryId: string | { _id: string };
+  qtyReserved: number;
+  batchNo: string;
+  stageName?: string;
 };
 
 export type BatchProduction = {
@@ -140,10 +163,19 @@ export type BatchProduction = {
       rawMaterialId: string | { _id: string; name: string; sku: string; unit: string };
       itemType?: string;
       qtyRequired: number;
+      qtyRequiredForBatch?: number;
       stageName?: string;
     }[];
     stages?: { name: string; targetDurationDays?: number }[];
+    formulationBasis?: number;
+    formulationBasisUnit?: string;
   };
+  yields?: BatchProductionYield[];
+  plannedYields?: BatchProductionPlannedYield[];
+  packagingMode?: 'packed_by_vendor' | 'self_packed';
+  ingredientsReserved?: BatchIngredientReservation[];
+  packagingDeducted?: boolean;
+  jobWorkerId?: string;
 };
 
 export type Complaint = {

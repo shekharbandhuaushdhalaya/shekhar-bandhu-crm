@@ -63,7 +63,4 @@ export function appendPage<T extends { _id: string }>(previous: T[], incoming: T
   return [...previous, ...incoming.filter((item) => !seen.has(item._id))];
 }
 
-export function messageOf(error: unknown, fallback: string): string {
-  const message = (error as { message?: unknown } | null)?.message;
-  return typeof message === 'string' && message ? message : fallback;
-}
+export { messageOf } from '../../utils/errorMessage';

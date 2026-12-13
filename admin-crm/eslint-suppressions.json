@@ -426,7 +426,7 @@
   },
   "features/manufacturing/hooks/useBatchStageActions.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 53
+      "count": 1
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 1
