@@ -15,6 +15,7 @@ import { FormField } from '../../../../components/FormField';
 import { createStyles } from '../customerStyles';
 import { GST_STATE_CODES } from '../partyConstants';
 import { InputShell } from '../../../../components/InputShell';
+import { CustomerAddressFields } from './CustomerAddressFields';
 
 export default function AddEditCustomerModal({
   visible, onClose, onSaved, customer
@@ -520,59 +521,26 @@ export default function AddEditCustomerModal({
             </FormField>
           )}
 
-          <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Billing Address (Lookup)</Text></View>
-
-          <FormField label="Street Address">
-            <InputShell icon="home-outline" placeholder="Shop/Office Number, Building, Area" placeholderTextColor={colors.text.muted} value={billingStreet} onChangeText={(val) => { setBillingStreet(val); if (shippingSameAsBilling) setShippingStreet(val); }} />
-          </FormField>
-
-          <FormField label="PIN Code">
-            <InputShell icon="location" placeholder="6-digit PIN code" placeholderTextColor={colors.text.muted} value={billingPin} onChangeText={handleBillingPinChange} keyboardType="numeric" maxLength={6} right={loadingBillingPin && <ActivityIndicator size="small" color={colors.primary} />} />
-          </FormField>
-
-          <FormField label="City (Auto-filled)">
-            <InputShell icon="map" placeholder="City name" placeholderTextColor={colors.text.muted} value={billingCity} onChangeText={(val) => { setBillingCity(val); if (shippingSameAsBilling) setShippingCity(val); }} />
-          </FormField>
-
-          <FormField label="State / UT (Auto-filled)">
-            <InputShell icon="map-outline" placeholder="State name" placeholderTextColor={colors.text.muted} value={billingState} onChangeText={(val) => { setBillingState(val); if (shippingSameAsBilling) setShippingState(val); }} />
-          </FormField>
-
-          <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Shipping Address</Text></View>
-
-          <TouchableOpacity
-            style={styles.rowCenterMarginVerticalCompactGapSm}
-            onPress={() => handleCheckboxChange(!shippingSameAsBilling)}
-          >
-            <Ionicons
-              name={shippingSameAsBilling ? "checkbox" : "square-outline"}
-              size={24}
-              color={shippingSameAsBilling ? colors.primary : colors.text.muted}
-            />
-            <Text style={styles.bodyStrong}>
-              Shipping Address is same as Billing Address
-            </Text>
-          </TouchableOpacity>
-
-          {!shippingSameAsBilling && (
-            <View>
-              <FormField label="Street Address">
-                <InputShell icon="home-outline" placeholder="Delivery address street details" placeholderTextColor={colors.text.muted} value={shippingStreet} onChangeText={setShippingStreet} />
-              </FormField>
-
-              <FormField label="PIN Code">
-                <InputShell icon="location" placeholder="Shipping PIN Code" placeholderTextColor={colors.text.muted} value={shippingPin} onChangeText={handleShippingPinChange} keyboardType="numeric" maxLength={6} right={loadingShippingPin && <ActivityIndicator size="small" color={colors.primary} />} />
-              </FormField>
-
-              <FormField label="City (Auto-filled)">
-                <InputShell icon="map" placeholder="City name" placeholderTextColor={colors.text.muted} value={shippingCity} onChangeText={setShippingCity} />
-              </FormField>
-
-              <FormField label="State / UT (Auto-filled)">
-                <InputShell icon="map-outline" placeholder="State name" placeholderTextColor={colors.text.muted} value={shippingState} onChangeText={setShippingState} />
-              </FormField>
-            </View>
-          )}
+          <CustomerAddressFields
+            billing={{ street: billingStreet, pin: billingPin, city: billingCity, state: billingState }}
+            shipping={{ street: shippingStreet, pin: shippingPin, city: shippingCity, state: shippingState }}
+            sameAsBilling={shippingSameAsBilling}
+            loadingBillingPin={loadingBillingPin}
+            loadingShippingPin={loadingShippingPin}
+            onChangeBilling={patch => {
+              if (patch.street !== undefined) { setBillingStreet(patch.street); if (shippingSameAsBilling) setShippingStreet(patch.street); }
+              if (patch.city !== undefined) { setBillingCity(patch.city); if (shippingSameAsBilling) setShippingCity(patch.city); }
+              if (patch.state !== undefined) { setBillingState(patch.state); if (shippingSameAsBilling) setShippingState(patch.state); }
+            }}
+            onChangeShipping={patch => {
+              if (patch.street !== undefined) setShippingStreet(patch.street);
+              if (patch.city !== undefined) setShippingCity(patch.city);
+              if (patch.state !== undefined) setShippingState(patch.state);
+            }}
+            onBillingPinChange={handleBillingPinChange}
+            onShippingPinChange={handleShippingPinChange}
+            onToggleSameAsBilling={handleCheckboxChange}
+          />
 
           {customerType === 'gst' ? (
             <>

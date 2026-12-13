@@ -16,6 +16,7 @@ import { useAddSaleInvoiceForm } from './useAddSaleInvoiceForm';
 import { InputShell } from '../../../../components/InputShell';
 import { FormField } from '../../../../components/FormField';
 import { FieldLayout } from '../../../../constants/layout';
+import { InvoiceTermsOverride } from './InvoiceTermsOverride';
 
 export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible: boolean; onClose: () => void; onSaved: () => void; invoiceToEdit?: Invoice | null }) {
   const {
@@ -158,82 +159,15 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
         </FormField>
       </View>
 
-      {/* Option to override default customer payment terms */}
-      <TouchableOpacity
-        style={styles.overrideTermsRow}
-        onPress={() => setOverridePaymentTerms(!overridePaymentTerms)}
-      >
-        <Ionicons
-          name={overridePaymentTerms ? "checkbox" : "square-outline"}
-          size={18}
-          color={overridePaymentTerms ? colors.primary : colors.text.muted}
-        />
-        <Text style={styles.overrideTermsLabel}>
-          Override default customer payment terms
-        </Text>
-      </TouchableOpacity>
-
-      {overridePaymentTerms && (
-        <View style={styles.overrideTermsFields}>
-          <FormField label="Payment Terms" layer={1015} style={FieldLayout.grow}>
-            <InputShell icon="time-outline">{Platform.OS === 'web' ? React.createElement('select', {
-                value: paymentTermsDays,
-                onChange: (e: any) => handlePaymentTermsChange(e.target.value),
-                style: { ...Typography.body, flex: 1, padding: Spacing.sm, border: 'none', outline: 'none', backgroundColor: 'transparent', color: colors.text.primary }
-              }, [
-                React.createElement('option', { value: '', key: 'none' }, 'Custom / Select...'),
-                React.createElement('option', { value: '0', key: '0' }, 'Due on Receipt'),
-                React.createElement('option', { value: '15', key: '15' }, '15 Days'),
-                React.createElement('option', { value: '30', key: '30' }, '30 Days'),
-                React.createElement('option', { value: '45', key: '45' }, '45 Days'),
-                React.createElement('option', { value: '60', key: '60' }, '60 Days'),
-                React.createElement('option', { value: '90', key: '90' }, '90 Days')
-              ]) : (
-                <>
-                  <TouchableOpacity style={styles.dropdownTrigger} onPress={() => setShowTermsDropdown(!showTermsDropdown)}>
-                    <Text style={[styles.hintText, paymentTermsDays && styles.hintTextFilled]}>
-                      {paymentTermsDays ? (paymentTermsDays === '0' ? 'Due on Receipt' : `${paymentTermsDays} Days`) : 'Select Terms...'}
-                    </Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity onPress={() => setShowTermsDropdown(!showTermsDropdown)}>
-                    <Ionicons name={showTermsDropdown ? "chevron-up" : "chevron-down"} size={16} color={colors.text.muted} />
-                  </TouchableOpacity>
-                </>
-              )}</InputShell>
-
-            {showTermsDropdown && Platform.OS !== 'web' && (
-              <View style={[styles.customSelectPanel, { top: 75 }]}>
-                <ScrollView nestedScrollEnabled style={styles.dropdownScrollShort} keyboardShouldPersistTaps="handled">
-                  {[
-                    { val: '', label: 'Custom / Select...' },
-                    { val: '0', label: 'Due on Receipt' },
-                    { val: '15', label: '15 Days' },
-                    { val: '30', label: '30 Days' },
-                    { val: '45', label: '45 Days' },
-                    { val: '60', label: '60 Days' },
-                    { val: '90', label: '90 Days' },
-                  ].map(t => (
-                    <TouchableOpacity
-                      key={t.val}
-                      style={styles.customSelectItem}
-                      onPress={() => {
-                        handlePaymentTermsChange(t.val);
-                        setShowTermsDropdown(false);
-                      }}
-                    >
-                      <Text style={styles.customSelectItemText}>{t.label}</Text>
-                    </TouchableOpacity>
-                  ))}
-                </ScrollView>
-              </View>
-            )}
-          </FormField>
-
-          <FormField label="Calculated Due Date" style={FieldLayout.grow}>
-            <InputShell icon="calendar" readOnly value={dueDate} editable={false} placeholder="Select terms..." />
-          </FormField>
-        </View>
-      )}
+      <InvoiceTermsOverride
+        enabled={overridePaymentTerms}
+        onToggleEnabled={setOverridePaymentTerms}
+        paymentTermsDays={paymentTermsDays}
+        onChangeTerms={handlePaymentTermsChange}
+        dueDate={dueDate}
+        dropdownOpen={showTermsDropdown}
+        onToggleDropdown={setShowTermsDropdown}
+      />
 
       {/* Source Warehouse Selection */}
       <FormField label="Source Warehouse" required layer={1020}>
