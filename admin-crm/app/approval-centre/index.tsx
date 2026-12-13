@@ -8,9 +8,8 @@ import { PageHeader } from '../../components/PageHeader';
 import { usePermission } from '../../utils/permissions';
 import type { Permission } from '../../utils/permissionKeys';
 import { api } from '../../utils/api';
-import { AppModal } from '../../components/AppModal';
+import { ModalFormDialog } from '../../components/ModalForm';
 import { AppTextInput } from '../../components/AppTextInput';
-import { FormField } from '../../components/FormField';
 import { reasonProblem } from '../../utils/approvalDecision';
 import type { ApprovalAction, ApprovalQueue, ApprovalQueueItem } from '../../utils/approvalDecision';
 import { useTheme, useStyles } from '../../utils/themeContext';
@@ -168,26 +167,27 @@ export default function ApprovalCentreScreen() {
         ))}
         <Text style={styles.footer}>{summaryUnavailable ? 'Live queue counts are temporarily unavailable. Open a source workspace to view its current records.' : 'Counts are live, read-only summaries of pending source records. Each source workspace enforces its own authority checks, maker-checker rules and audit trail.'}</Text>
       </ScrollView>
-      <AppModal
+      <ModalFormDialog
         visible={!!pending}
         onClose={() => { if (!submitting) setPending(null); }}
         title={pending ? `${pending.action.label}: ${pending.item.reference || pending.item.title}` : ''}
         size="sm"
         dismissOnBackdrop={!submitting}
-        loading={submitting}
+        busy={submitting}
+        error={decisionError || undefined}
+        note={pending?.action.reasonField ? undefined : 'This is recorded in the audit trail under your name.'}
+        fields={pending?.action.reasonField ? [{
+          key: 'reason',
+          label: pending.action.key === 'reject' ? 'Reason for rejection' : 'Review notes',
+          required: true,
+          wide: true,
+          control: <AppTextInput value={reason} onChangeText={setReason} multiline numberOfLines={3} placeholder="Explain the decision" editable={!submitting} accessibilityLabel="Decision reason" />,
+        }] : []}
         footer={[
           { label: 'Cancel', onPress: () => setPending(null), variant: 'secondary', disabled: submitting },
           { label: pending?.action.label || 'Confirm', onPress: submitDecision, primary: true, variant: pending?.action.key === 'reject' ? 'danger' : 'primary', loading: submitting, disabled: submitting },
         ]}
-      >
-        {pending?.action.reasonField ? (
-          <FormField label={pending.action.key === 'reject' ? 'Reason for rejection' : 'Review notes'} required error={decisionError || undefined}>
-            <AppTextInput value={reason} onChangeText={setReason} multiline numberOfLines={3} placeholder="Explain the decision" editable={!submitting} accessibilityLabel="Decision reason" />
-          </FormField>
-        ) : (
-          <Text style={styles.queueDescription}>This is recorded in the audit trail under your name. {decisionError}</Text>
-        )}
-      </AppModal>
+      />
     </View>
   );
 }

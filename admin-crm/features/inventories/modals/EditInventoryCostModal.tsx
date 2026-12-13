@@ -1,11 +1,10 @@
-import { AppModal } from '../../../components/AppModal';
+import { ModalFormDialog } from '../../../components/ModalForm';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { AppText as Text } from '../../../components/AppText';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { api, InventoryEntry } from '../../../utils/api';
 import { useStyles } from '../../../utils/themeContext';
-import { FormField } from '../../../components/FormField';
 import { createStyles } from '../inventoryStyles';
 import { InputShell } from '../../../components/InputShell';
 
@@ -56,42 +55,47 @@ export default function EditInventoryCostModal({ visible, entry, onClose, onSave
   ];
 
   return (
-    <AppModal
+    <ModalFormDialog
       visible={visible}
       onClose={onClose}
       title="Purchase Cost Basis"
       subtitle={`${entry.warehouseName} · ${entry.batchNo || 'Batch not recorded'} · Packing ${entry.packing || 1} pcs/box`}
       size="md"
-      loading={saving}
+      busy={saving}
+      error={error}
+      note="Per box uses the entered rate directly. Per piece multiplies the rate by packing to calculate cost per box. Unknown rates are never used for sample COGS."
+      fields={[
+        {
+          key: 'purchaseRate',
+          label: 'Purchase rate',
+          required: true,
+          control: <InputShell value={purchaseRate} onChangeText={setPurchaseRate} keyboardType="decimal-pad" placeholder="0.00" accessibilityLabel="Inventory purchase rate" />,
+        },
+        {
+          key: 'basis',
+          label: 'Rate basis',
+          required: true,
+          control: (
+            <View style={styles.rowGapSm}>
+              {basisOptions.map(option => (
+                <TouchableOpacity
+                  key={option.value}
+                  onPress={() => setBasis(option.value)}
+                  style={[styles.basisChip, basis === option.value && styles.basisChipActive]}
+                >
+                  <Text style={[styles.basisChipLabel, basis === option.value && styles.basisChipLabelActive]}>
+                    {option.label}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          ),
+        },
+      ]}
       footer={[
         { label: 'Cancel', variant: 'secondary', onPress: onClose, disabled: saving },
         { label: 'Save cost basis', primary: true, onPress: handleSave, loading: saving, disabled: saving },
       ]}
-    >
-      <View style={styles.paddingLgGapSm}>
-        {error ? <Text style={styles.errorText}>{error}</Text> : null}
-        <FormField label="Purchase rate" required>
-          <InputShell value={purchaseRate} onChangeText={setPurchaseRate} keyboardType="decimal-pad" placeholder="0.00" accessibilityLabel="Inventory purchase rate" />
-        </FormField>
-        <FormField label="Rate basis" required>
-          <View style={styles.rowGapSm}>
-            {basisOptions.map(option => (
-              <TouchableOpacity
-                key={option.value}
-                onPress={() => setBasis(option.value)}
-                style={[styles.basisChip, basis === option.value && styles.basisChipActive]}
-              >
-                <Text style={[styles.basisChipLabel, basis === option.value && styles.basisChipLabelActive]}>
-                  {option.label}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        </FormField>
-        <Text style={styles.captionMuted}>
-          Per box uses the entered rate directly. Per piece multiplies the rate by packing to calculate cost per box. Unknown rates are never used for sample COGS.
-        </Text>
-      </View>
-    </AppModal>
+    />
   );
 }
