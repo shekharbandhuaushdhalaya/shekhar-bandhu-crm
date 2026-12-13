@@ -16,13 +16,12 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   filterDropdownButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, height: 36, gap: Spacing.sm },
   filterDropdownButtonText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
-  filterDropdownPanel: { position: 'absolute', top: 52, right: Spacing.xxl, backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, width: 280, zIndex: 9999, ...Shadows.floating },
+  filterDropdownPanel: { position: 'absolute', top: 42, right: 0, backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, width: 280, zIndex: 9999, ...Shadows.floating },
   filterDropdownItem: { paddingVertical: Spacing.md, paddingHorizontal: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
   filterDropdownItemActive: { backgroundColor: withAlpha(colors.primary, 0.031) },
   filterDropdownItemText: { ...Typography.bodySm, color: colors.text.primary },
 
   // Control sub bar & vendor filter
-  vendorDropdownPanel: { position: 'absolute', top: 52, right: 180, backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, width: 250, zIndex: 9999, ...Shadows.floating },
   tableHeaderRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary, alignItems: 'center' },
   primaryText: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
 
@@ -159,7 +158,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
  mobileActionSecondaryText: { ...Typography.eyebrow, color: colors.text.secondary },
   controlsWrap: { zIndex: 1100, position: 'relative', marginTop: Spacing.md, paddingHorizontal: Spacing.xxl },
   dropdownScroll: { maxHeight: 250 },
-  dropdownOptionRow: { flexDirection: 'row', alignItems: 'center' },
   dropdownOptionMeta: { ...Typography.eyebrow, color: colors.text.muted },
   deadStockSku: { ...Typography.eyebrow, color: colors.text.muted },
   panelCard: { flex: 1, marginTop: Spacing.lg, backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxxl, alignItems: 'center', justifyContent: 'center' },

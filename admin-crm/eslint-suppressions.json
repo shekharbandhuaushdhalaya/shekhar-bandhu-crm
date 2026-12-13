@@ -809,7 +809,7 @@
   },
   "screens/integrated/RouteScreen_inventories.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 33
+      "count": 21
     }
   },
   "screens/integrated/RouteScreen_inventorydispatch.tsx": {

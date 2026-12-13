@@ -112,7 +112,7 @@
   "screens/integrated/RouteScreen_grn.tsx": 5,
   "screens/integrated/RouteScreen_gst-returns.tsx": 10,
   "screens/integrated/RouteScreen_incoming-qc.tsx": 13,
-  "screens/integrated/RouteScreen_inventories.tsx": 28,
+  "screens/integrated/RouteScreen_inventories.tsx": 16,
   "screens/integrated/RouteScreen_inventorydispatch.tsx": 10,
   "screens/integrated/RouteScreen_manufacturing.tsx": 8,
   "screens/integrated/RouteScreen_orders.tsx": 7,
