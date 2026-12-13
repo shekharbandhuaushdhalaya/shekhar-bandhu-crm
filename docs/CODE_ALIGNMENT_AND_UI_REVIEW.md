@@ -643,7 +643,7 @@ below is a fresh count on this HEAD, not a carry-over.
 | `npm run lint` (client) | 0 errors, 75 warnings (ceiling 80) |
 | `node scripts/ui-conformance.cjs` | 28 rules; 27 at zero, `screen-too-long` 19 on its baseline |
 | `npx expo export --platform web` | succeeds |
-| `npx jest` (server) | unchanged by this pass |
+| `npx jest --runInBand` (server) | 319 suites, 1,664 tests, all pass |
 
 ### Closed since the previous section
 
