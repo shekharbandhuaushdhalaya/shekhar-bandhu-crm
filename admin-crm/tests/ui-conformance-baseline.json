@@ -6,7 +6,6 @@
   "inline-locale-format": {},
   "alert-alert": {},
   "screen-too-long": {
-    "app/ageing/index.tsx": 1,
     "features/products/modals/useProductForm.tsx": 1,
     "features/profile/CompanySettingsTab.tsx": 1,
     "features/quotations/modals/AddQuotationModal.tsx": 1,

@@ -6,7 +6,7 @@
   },
   "app/ageing/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 21
+      "count": 9
     }
   },
   "app/ai-analytics/index.tsx": {
