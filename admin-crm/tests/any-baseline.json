@@ -117,5 +117,14 @@
   "screens/integrated/RouteScreen_rbac.tsx": 11,
   "screens/integrated/RouteScreen_reports.tsx": 4,
   "screens/integrated/RouteScreen_sales-workspace.tsx": 26,
-  "screens/integrated/RouteScreen_salescrm.tsx": 11
+  "screens/integrated/RouteScreen_salescrm.tsx": 11,
+  "components/AppTextInput.tsx": 1,
+  "components/CustomDatePicker.tsx": 1,
+  "components/FormField.tsx": 1,
+  "components/PublicBatchVerificationScreen.tsx": 1,
+  "components/PublicPackVerificationScreen.tsx": 1,
+  "components/ResponsiveSelect.tsx": 3,
+  "components/Sidebar.tsx": 1,
+  "components/Toast.tsx": 1,
+  "components/WorkspaceSwitcher.tsx": 2
 }
