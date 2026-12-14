@@ -375,6 +375,28 @@ export type InvoiceItem = {
   expiryDate?: string;
 };
 
+/** The dispatch raised against an invoice. `GET /invoices` attaches it per row. */
+export interface InvoiceDispatch {
+  _id: string;
+  dispatchNo: string;
+  invoiceNo?: string;
+  challanNo?: string;
+  customerName?: string;
+  dispatchDate?: string;
+  transporter?: string;
+  lrNo?: string;
+  vehicleNo?: string;
+  courierName?: string;
+  trackingId?: string;
+  trackingUrl?: string;
+  totalBoxes?: number;
+  totalWeight?: string;
+  freightCharge?: number;
+  status: 'pending' | 'dispatched' | 'in_transit' | 'out_for_delivery' | 'delivered' | 'returned';
+  deliveredAt?: string | null;
+  notes?: string;
+}
+
 export type Invoice = {
   _id: string;
   invoiceNo: string;
@@ -417,7 +439,9 @@ export type Invoice = {
   irn?: string;
   internalFreightExpense?: number;
   qrCode?: string;
-  supportingDocuments?: any[];
+  supportingDocuments?: DocumentAttachment[];
+  /** Populated by the list route, not stored on the invoice. */
+  dispatch?: InvoiceDispatch | null;
   firmDetails?: {
     name?: string;
     address?: string;

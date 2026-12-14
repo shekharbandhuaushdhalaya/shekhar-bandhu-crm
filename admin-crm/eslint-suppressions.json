@@ -384,9 +384,6 @@
     }
   },
   "features/invoices/sale/modals/InvoiceDetailModal.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 33
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 3
     }
@@ -873,7 +870,7 @@
   },
   "utils/api/types/commercial.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 2
+      "count": 1
     }
   },
   "utils/api/types/manufacturing.ts": {

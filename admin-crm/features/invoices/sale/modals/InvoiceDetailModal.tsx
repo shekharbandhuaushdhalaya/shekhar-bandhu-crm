@@ -19,6 +19,8 @@ import { DetailItem } from '../../../../components/DetailItem';
 import { Money } from '../../../../components/Money';
 import { WorkspaceButton } from '../../../../components/WorkspaceButton';
 import { rowKey } from '../../../../utils/listKey';
+import { messageOf } from '../../../../utils/errorMessage';
+import { razorpayCheckout, type RazorpayCheckoutOptions } from '../../../../utils/razorpay';
 
 export default function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit }: { invoice: Invoice | null; visible: boolean; onClose: () => void; onDeleted: () => void; onEdit: (invoice: Invoice) => void }) {
   const { colors } = useTheme();
@@ -35,8 +37,8 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
       const input = document.createElement('input');
       input.type = 'file';
       input.accept = 'image/*,application/pdf';
-      input.onchange = async (e: any) => {
-        const file = e.target.files[0];
+      input.onchange = async (e: Event) => {
+        const file = (e.target as HTMLInputElement).files?.[0];
         if (!file) return;
         try {
           const reader = new FileReader();
@@ -50,12 +52,12 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
               });
               onDeleted();
               onClose();
-            } catch (err: any) {
-              showToast(err.message || 'Failed to upload document', 'error');
+            } catch (err) {
+              showToast(messageOf(err, 'Failed to upload document'), 'error');
             }
           };
           reader.readAsDataURL(file);
-        } catch (err: any) {
+        } catch (err) {
           showToast('Failed to read file', 'error');
         }
       };
@@ -74,8 +76,8 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
                 await api.addDocument('invoice', invoice._id, { name: 'Attached Receiving Copy', url });
                 onDeleted();
                 onClose();
-              } catch (err: any) {
-                showToast(err.message || 'Failed to attach document', 'error');
+              } catch (err) {
+                showToast(messageOf(err, 'Failed to attach document'), 'error');
               }
             }
           }
@@ -95,8 +97,8 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
           await api.deleteDocument('invoice', invoice._id, url);
           onDeleted();
           onClose();
-        } catch (err: any) {
-          showToast(err.message || 'Failed to delete document', 'error');
+        } catch (err) {
+          showToast(messageOf(err, 'Failed to delete document'), 'error');
         }
       }
     });
@@ -115,14 +117,15 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
             onDeleted();
             onClose();
           }
-        } catch (err: any) {
-          showToast(err.message || 'Failed to delete invoice', 'error');
+        } catch (err) {
+          showToast(messageOf(err, 'Failed to delete invoice'), 'error');
         }
       }
     });
   };
 
   const isOutstanding = invoice.status !== 'paid';
+  const dispatch = invoice.dispatch;
 
   return (
     <AppModal
@@ -177,7 +180,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
         <DetailItem icon={invoice.isFinalized ? "lock-closed" : "document-text"} tone={invoice.isFinalized ? 'success' : 'warning'} valueTone={invoice.isFinalized ? 'success' : 'warning'} label="Document Status">{invoice.isFinalized ? 'FINALIZED' : 'DRAFT'}</DetailItem>
 
         {/* Dispatch Record Reference Info */}
-        {(invoice as any).dispatch && (
+        {dispatch && (
           <View style={styles.dispatchPanel}>
             <View style={styles.dispatchHeader}>
               <Ionicons name="bus-outline" size={16} color={colors.primary} />
@@ -185,36 +188,36 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
             </View>
 
             <View style={styles.dispatchFacts}>
-              <Text style={styles.factLabel}>Dispatch No: <Text style={styles.factValue}>{(invoice as any).dispatch.dispatchNo}</Text></Text>
-              <Text style={styles.factLabel}>Status: <Text style={styles.factValueSuccess}>{(invoice as any).dispatch.status.toUpperCase()}</Text></Text>
+              <Text style={styles.factLabel}>Dispatch No: <Text style={styles.factValue}>{dispatch.dispatchNo}</Text></Text>
+              <Text style={styles.factLabel}>Status: <Text style={styles.factValueSuccess}>{dispatch.status.toUpperCase()}</Text></Text>
 
-              {((invoice as any).dispatch.transporter || (invoice as any).dispatch.courierName) ? (
-                <Text style={styles.factLabel}>Carrier: <Text style={styles.factValue}>{(invoice as any).dispatch.transporter || (invoice as any).dispatch.courierName}</Text></Text>
+              {(dispatch.transporter || dispatch.courierName) ? (
+                <Text style={styles.factLabel}>Carrier: <Text style={styles.factValue}>{dispatch.transporter || dispatch.courierName}</Text></Text>
               ) : null}
 
-              {(invoice as any).dispatch.lrNo ? (
-                <Text style={styles.factLabel}>LR/GR No: <Text style={styles.factValue}>{(invoice as any).dispatch.lrNo}</Text></Text>
+              {dispatch.lrNo ? (
+                <Text style={styles.factLabel}>LR/GR No: <Text style={styles.factValue}>{dispatch.lrNo}</Text></Text>
               ) : null}
 
-              {(invoice as any).dispatch.vehicleNo ? (
-                <Text style={styles.factLabel}>Vehicle: <Text style={styles.factValue}>{(invoice as any).dispatch.vehicleNo}</Text></Text>
+              {dispatch.vehicleNo ? (
+                <Text style={styles.factLabel}>Vehicle: <Text style={styles.factValue}>{dispatch.vehicleNo}</Text></Text>
               ) : null}
 
-              {(invoice as any).dispatch.trackingId ? (
-                <Text style={styles.factLabel}>Tracking ID: <Text style={styles.factValue}>{(invoice as any).dispatch.trackingId}</Text></Text>
+              {dispatch.trackingId ? (
+                <Text style={styles.factLabel}>Tracking ID: <Text style={styles.factValue}>{dispatch.trackingId}</Text></Text>
               ) : null}
 
-              {(invoice as any).dispatch.totalBoxes ? (
-                <Text style={styles.factLabel}>Boxes: <Text style={styles.factValue}>{(invoice as any).dispatch.totalBoxes}</Text></Text>
+              {dispatch.totalBoxes ? (
+                <Text style={styles.factLabel}>Boxes: <Text style={styles.factValue}>{dispatch.totalBoxes}</Text></Text>
               ) : null}
 
-              {(invoice as any).dispatch.totalWeight ? (
-                <Text style={styles.factLabel}>Weight: <Text style={styles.factValue}>{(invoice as any).dispatch.totalWeight}</Text></Text>
+              {dispatch.totalWeight ? (
+                <Text style={styles.factLabel}>Weight: <Text style={styles.factValue}>{dispatch.totalWeight}</Text></Text>
               ) : null}
             </View>
 
-            {Platform.OS === 'web' && (invoice as any).dispatch.trackingUrl ? (
-              <WorkspaceButton label="Track shipment online" onPress={() => window.open((invoice as any).dispatch.trackingUrl, '_blank')} variant="secondary" icon="open-outline" />
+            {Platform.OS === 'web' && dispatch.trackingUrl ? (
+              <WorkspaceButton label="Track shipment online" onPress={() => window.open(dispatch.trackingUrl, '_blank')} variant="secondary" icon="open-outline" />
             ) : null}
           </View>
         )}
@@ -234,19 +237,19 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
                   {it.hsnCode ? `HSN: ${it.hsnCode} | ` : ''}{it.discountPercent && it.discountPercent > 0 ? `MRP: ${formatMoney(it.mrp || rate)} (Disc: ${it.discountPercent}%) | Net: ` : ''}Rate: {formatMoney(rate)}/pc | Qty: {it.qty} boxes {it.packing !== undefined && it.packing > 1 ? `(${it.packing} pcs/box)` : ''}
                 </Text>
                 <View style={styles.itemBadgesRow}>
-                  {(it as any).batchNo ? (
+                  {it.batchNo ? (
                     <View style={styles.badgeRow}>
                       <Ionicons name="barcode-outline" size={11} color={colors.primary} />
                       <Text style={styles.primaryEyebrow}>
-                        Batch: {(it as any).batchNo}
+                        Batch: {it.batchNo}
                       </Text>
                     </View>
                   ) : null}
-                  {(it as any).expiryDate ? (
+                  {it.expiryDate ? (
                     <View style={styles.badgeRow}>
                       <Ionicons name="calendar-outline" size={11} color={colors.danger} />
                       <Text style={styles.dangerEyebrow}>
-                        Exp: {formatDate(((it as any).expiryDate))}
+                        Exp: {formatDate(it.expiryDate)}
                       </Text>
                     </View>
                   ) : null}
@@ -339,8 +342,8 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
                 await api.finalizeSaleInvoice(invoice._id);
                 onDeleted(); // Reload parent
                 onClose();
-              } catch (err: any) {
-                showToast(err.message || 'Failed to finalize invoice', 'error');
+              } catch (err) {
+                showToast(messageOf(err, 'Failed to finalize invoice'), 'error');
               }
             }}
           >
@@ -370,11 +373,11 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
                     const script = document.createElement('script');
                     script.src = 'https://checkout.razorpay.com/v1/checkout.js';
                     script.onload = () => {
-                      const options = {
+                      const options: RazorpayCheckoutOptions = {
                         key: orderData.keyId, amount: orderData.amount, currency: orderData.currency,
                         name: 'Shekhar Bandhu Aushadhalaya', description: `Invoice ${orderData.invoiceNo}`, order_id: orderData.orderId,
                         prefill: { name: orderData.customerName, email: orderData.customerEmail, contact: orderData.customerPhone },
-                        handler: async (response: any) => {
+                        handler: async (response) => {
                           const verify = await api.verifyPayment({
                             razorpay_order_id: response.razorpay_order_id, razorpay_payment_id: response.razorpay_payment_id,
                             razorpay_signature: response.razorpay_signature, invoiceId: invoice._id,
@@ -383,14 +386,14 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
                         },
                         modal: { ondismiss: () => { } },
                       };
-                      const rzp = new (window as any).Razorpay(options);
+                      const rzp = new (razorpayCheckout())(options);
                       rzp.open();
                     };
                     document.body.appendChild(script);
                   } else {
                     showToast('Online payment is available on web. Use Record Payment for manual receipts.', 'info');
                   }
-                } catch (err: any) { showToast(err.message || 'Failed to initiate payment', 'error'); }
+                } catch (err) { showToast(messageOf(err, 'Failed to initiate payment'), 'error'); }
               }}
             >
               <Ionicons name="globe-outline" size={18} color={colors.onPrimary} />
