@@ -38,9 +38,9 @@ export interface SchemeRow {
   _id: string;
   name: string;
   code: string;
-  minQty: number;
-  freeQty: number;
-  discountPercent: number;
+  minQty?: number;
+  freeQty?: number;
+  discountPercent?: number;
   active?: boolean;
 }
 
@@ -58,7 +58,7 @@ export interface CommissionReportView {
   rows: {
     orderId: string;
     personName?: string;
-    orderNo: string;
+    orderNo?: string;
     netSales: number;
     rate: number;
     commission: number;
@@ -252,7 +252,7 @@ export function SchemesPanel({
             <View style={styles.flexFill}>
               <Text style={styles.rowMain}>{scheme.name}</Text>
               <Text style={styles.rowSub}>
-                {scheme.code} • Buy {scheme.minQty}, free {scheme.freeQty} • {scheme.discountPercent}% off
+                {scheme.code} • Buy {scheme.minQty ?? 0}, free {scheme.freeQty ?? 0} • {scheme.discountPercent ?? 0}% off
               </Text>
             </View>
             <StatusPill label={scheme.active === false ? 'Inactive' : 'Active'} tone={scheme.active === false ? 'neutral' : 'success'} />

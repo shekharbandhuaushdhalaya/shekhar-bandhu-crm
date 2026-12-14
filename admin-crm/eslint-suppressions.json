@@ -783,11 +783,6 @@
       "count": 4
     }
   },
-  "screens/integrated/RouteScreen_sales-workspace.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 30
-    }
-  },
   "screens/integrated/RouteScreen_salescrm.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 5

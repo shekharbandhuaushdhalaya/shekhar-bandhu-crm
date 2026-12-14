@@ -227,7 +227,7 @@ test('customer timeline challan links open and highlight the exact read-only cha
   const sales = fs.readFileSync(path.join(__dirname, '../screens/integrated/RouteScreen_sales-workspace.tsx'), 'utf8');
   assert.match(customers, /tab=challans&viewChallanId=\$\{encodeURIComponent\(challan\._id\)\}/);
   assert.match(sales, /viewChallanId\?: string/);
-  assert.match(sales, /request\(`\/challans\/\$\{encodeURIComponent\(challanId\)\}`\)/);
+  assert.match(sales, /request<Challan>\(`\/challans\/\$\{encodeURIComponent\(challanId\)\}`\)/);
   assert.match(sales, /String\(params\.viewChallanId \|\| ''\) === String\(ch\._id\)/);
 });
 

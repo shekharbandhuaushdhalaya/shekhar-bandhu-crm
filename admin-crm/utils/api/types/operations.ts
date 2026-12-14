@@ -79,30 +79,113 @@ export type OrderItem = {
   qty: number;
   price: number;
   size?: string;
+  deductedBoxes?: number;
+  fulfilledQty?: number;
+  backorderedQty?: number;
+  freeQty?: number;
+  discountPercent?: number;
+  pricingSource?: string;
+  schemeCode?: string;
+};
+
+export type OrderStatus = 'draft' | 'pending' | 'processing' | 'partially_fulfilled' | 'fulfilled' | 'shipped' | 'delivered' | 'cancelled';
+
+/** `PATCH /orders/:id/status` only accepts these. Shipping and delivery are owned by
+ *  Dispatch records, and cancellation has its own endpoint, so the route answers 409
+ *  for the rest of `OrderStatus`. */
+export type ManuallyAssignableOrderStatus = 'draft' | 'pending' | 'processing';
+
+/** A Challan the order was fulfilled through, as summarised by `enrichOrders()`. */
+export type OrderChallanSummary = {
+  _id: string;
+  salesOrderId: string;
+  challanNo: string;
+  status: string;
+  inventoryPostingStatus?: string;
+  invoiceId?: string | null;
+  invoiceNo?: string | null;
+  date?: string;
+  createdAt?: string;
+};
+
+/** An Invoice reachable from the order or one of its Challans, as summarised by `enrichOrders()`. */
+export type OrderInvoiceSummary = {
+  _id: string;
+  invoiceNo?: string;
+  status?: string;
+  isFinalized?: boolean;
+  date?: string;
+  amount?: number;
+  createdAt?: string;
+};
+
+/** A Dispatch raised against one of the order's Challans, as summarised by `enrichOrders()`. */
+export type OrderDispatchSummary = {
+  _id: string;
+  challanId: string;
+  dispatchNo?: string;
+  status?: string;
+  trackingId?: string;
+  courierName?: string;
+  deliveredAt?: string | null;
+  createdAt?: string;
 };
 
 export type Order = {
   _id: string;
+  orderNo?: string;
+  clientOrderRef?: string;
+  orderChannel?: 'crm' | 'portal' | 'website' | 'phone' | 'mr' | 'other';
+  customerId?: string | null;
   name: string;
   email: string;
   phone: string;
   shippingAddress: string;
+  billingAddress?: string;
+  customerPoNo?: string;
+  expectedDeliveryDate?: string | null;
+  priority?: 'low' | 'normal' | 'high' | 'urgent';
+  paymentTerms?: string;
+  creditDays?: number;
+  warehouseId?: string | null;
+  warehouseName?: string;
   items: OrderItem[];
   totalAmount: number;
-  status: 'pending' | 'processing' | 'shipped' | 'delivered' | 'cancelled';
+  status: OrderStatus;
+  sourceType?: 'direct' | 'mr' | 'salesperson' | 'distributor' | 'online' | 'referral' | 'existing_customer';
+  sourcePersonId?: string | null;
+  sourcePersonName?: string;
+  pricingSummary?: { subtotal: number; discount: number; schemeBenefit: number };
+  challanIds?: string[];
+  invoiceIds?: string[];
+  mrId?: string | null;
+  mrName?: string;
+  visitId?: string | null;
+  commissionAmount?: number;
+  incentiveCredited?: boolean;
   courierName?: string;
   trackingId?: string;
   courierLink?: string;
   adminNotes?: string;
   notifications?: string[];
+  approvalStatus?: 'none' | 'pending_approval' | 'approved' | 'rejected';
+  approvalRequired?: boolean;
+  createdByName?: string;
+  approvedBy?: string;
+  approvedAt?: string | null;
+  rejectionReason?: string;
   createdAt: string;
   updatedAt: string;
+  // Added by the list route's enrichOrders(): fulfilment and document rollups.
   hasInvoice?: boolean;
   invoiceNo?: string | null;
   hasChallan?: boolean;
   challanNo?: string | null;
   hasDispatch?: boolean;
   dispatchNo?: string | null;
+  challans?: OrderChallanSummary[];
+  invoices?: OrderInvoiceSummary[];
+  dispatches?: OrderDispatchSummary[];
 };
 
 /** `PUT /orders/:id` body. The route validates against `orderSchema.partial()` and

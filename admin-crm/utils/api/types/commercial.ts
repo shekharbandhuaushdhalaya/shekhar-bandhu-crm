@@ -181,6 +181,7 @@ export type Challan = {
   date: string;
   warehouseId?: string;
   warehouseName?: string;
+  destinationWarehouseName?: string;
   items: ChallanItem[];
   status: string;
   challanType?: 'sale' | 'transfer' | 'production_transfer';
@@ -199,6 +200,12 @@ export type Challan = {
   convertedToInvoice?: boolean;
   invoiceId?: string;
   invoiceNo?: string;
+};
+
+/** `GET /challans` paginates under a `pagination` key rather than the flat `Paginated` shape. */
+export type ChallanPage = {
+  data: Challan[];
+  pagination: { page: number; limit: number; total: number; pages: number };
 };
 
 /** One row of the GST filing queue: a period, a return type, and its evidence state. */

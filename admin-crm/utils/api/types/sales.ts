@@ -1,4 +1,5 @@
-import type { CreditNote } from './operations';
+import type { Challan, Customer, Invoice, Product } from './commercial';
+import type { CreditNote, Order } from './operations';
 
 export interface SalesReturnItem {
   productId: string;
@@ -106,4 +107,64 @@ export interface SalesHierarchyNode {
 export interface TradeDiscountMatrixUpdateResult {
   success: boolean;
   tradeDiscountMatrix: Record<string, number>;
+}
+
+/** `GET /sales-workflow/dashboard`: today's window unless `from`/`to` are supplied. */
+export interface SalesDashboard {
+  period: { start: string; end: string };
+  kpis: {
+    sales: number;
+    orders: number;
+    invoices: number;
+    collections: number;
+    pendingApprovals: number;
+    partiallyFulfilled: number;
+  };
+  /** Net order value keyed by the person or channel credited with it. */
+  bySource: Record<string, number>;
+}
+
+export interface SalesScheme {
+  _id: string;
+  name: string;
+  code: string;
+  active?: boolean;
+  validFrom?: string;
+  validUntil?: string | null;
+  customerTypes?: string[];
+  customerIds?: string[];
+  productId: string;
+  minQty?: number;
+  freeQty?: number;
+  discountPercent?: number;
+  maxApplicationsPerOrder?: number;
+  stackable?: boolean;
+  notes?: string;
+}
+
+export interface SalesCommissionRow {
+  orderId: string;
+  orderNo?: string;
+  personId?: string | null;
+  personName?: string;
+  netSales: number;
+  rate: number;
+  commission: number;
+}
+
+/** `GET /sales-workflow/commissions`: current month unless `from`/`to` are supplied. */
+export interface SalesCommissionReport {
+  from: string;
+  to: string;
+  rows: SalesCommissionRow[];
+  total: number;
+}
+
+/** `GET /sales-workflow/search`: ten rows per collection, matched by regex. */
+export interface SalesWorkspaceSearch {
+  customers: Customer[];
+  orders: Order[];
+  challans: Challan[];
+  invoices: Invoice[];
+  products: Product[];
 }
