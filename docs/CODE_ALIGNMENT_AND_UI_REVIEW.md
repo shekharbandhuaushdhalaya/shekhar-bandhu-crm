@@ -1122,3 +1122,35 @@ change has somewhere to land.
 What to delete rather than restyle is unchanged: the second table
 implementation, the per-dialog bodies, the local `card`/`emptyText` variants and
 the generated style key names.
+
+---
+
+## Re-measurement after the typing pass
+
+The `any` ratchet in the table above read 883 across 128 files when it was
+written. Eight files were then typed, and each one turned out to be the same
+kind of finding: the cast was not standing in for unknown data, it was standing
+in for a type that had never been written down.
+
+| File | Was | Now | What the casts were hiding |
+|---|---|---|---|
+| `products/modals/steps/*` (6 files) | 26 + 3 each | 0 | `styles: any` on every step, though `useStyles` returns the sheet merged with `createCommonStyles`; handler props as `(...args: any[]) => any` |
+| `hooks/useManufacturingDerived.tsx` | 23 | 0 | Five report slots as `Dispatch<SetStateAction<any>>`; `formulationBasis` missing from `BillOfMaterials` |
+| `modals/LaunchBatchModal.tsx` | 23 | 0 | Unit city, vendor company and licence, three BOM job-work defaults, all declared |
+| `hooks/useTraceAndReports.ts` | 19 | 0 | The same five report slots, plus ten `catch (err: any)` |
+| `modals/RawMaterialModal.tsx` | 20 | 0 | Eighteen taxonomy fields read through a six-field inline parameter type; `HerbDetails` was missing the five GBIF fields the server returns |
+| `hooks/useMaterialEditor.ts` | 11 | 0 | `materialType`, `packagingType`, `materialGrade`, `specification`, `stockLevel`, all on `RawMaterial` |
+| `hooks/useManufacturingData.ts` | 9 | 0 | Search param, batch-loading ref, analytics setter, toast |
+
+Client total: **931 → 741 across 124 files**. The two server shapes that had to
+be declared first were `BillOfMaterials.formulationBasis`/`formulationBasisUnit`
+and the GBIF half of `HerbDetails`; both exist in the models and in the route
+responses, and neither was in the client type.
+
+Two dead branches fell out of the same work, which is the argument for doing it:
+`RawMaterialEntry.warehouseId` is never populated, and a pharmacopoeia row never
+carries `isScheduleE1`. Both were read as possibly-object or possibly-present,
+and neither can be.
+
+Gates after the pass: `npx tsc --noEmit` clean, 308 client tests pass, ESLint 0
+errors / 49 warnings, conformance gate 0 across every rule.
