@@ -1331,3 +1331,28 @@ server does send, and typing it surfaced one field the server silently drops
 | 2 | The CoA prints fabricated values and a hard-coded `PASS` (finding 13) | `features/manufacturing/modals/CoAModal.tsx` | Decide the document's policy first: "not tested" placeholders, and per-row status from `tests[]` |
 | 3 | 229 awaited `Model.find({…})` calls still carry no `limit()` | scan of `routes/**/*.js` | Pay down per route as it is touched; an aggregating report is the case where a limit is wrong |
 | 4 | `GET /system/openapi.json` is served without auth | `server/routes/system/swaggerDoc.js` | Recorded, not changed: gate it in production or publish it as static docs |
+
+### UI: modern and minimal — what is actually left, measured
+
+The visual system is already in place: `Spacing` on an 8pt rhythm, `Radius`
+`{6, 12, 999}`, `Typography` carrying one weight per role, `Shadows` reserved
+for overlays, `Motion` at 160/240 ms, dark mode following the OS, and a density
+toggle. Conformance rules hold colour, currency, spacing, table chrome and
+modal padding at zero. So "more modern" is no longer a restyle; it is removing
+the places where two screens still make the same decision twice.
+
+Measured today, ordered by how much of the interface each one moves:
+
+| # | Lever | Measured | Why it reads as dated |
+|---|---|---|---|
+| 1 | **Money columns are plain text.** `Money` (which carries `fontVariant: tabular-nums`) is used in 36 files; 29 more print `formatMoney(...)` into a `Text`, and `NumericText` is used nowhere. | `comm -23` over `formatMoney` vs `<Money` | Digits do not line up down a column, so a ledger looks jittery even when the numbers are right. This is the largest visible win for the smallest diff. |
+| 2 | **One card, twenty-two names.** 22 style keys begin with `card`, and 10 with `sectionTitle`. Each is a radius or a margin apart. | `grep '^  card' *Styles.ts` | Two screens showing the same object at two radii is the thing a user notices without being able to name. `variant` props on the shared card and section header collapse them. |
+| 3 | **348 hand-built touch targets against 206 `WorkspaceButton`.** The remainder are rows and chips, which are not buttons, plus the ones that are. | element counts | Hand-built actions drift in height, disabled treatment and press feedback, which is what "unpolished" means in practice. |
+| 4 | **Empty and error copy is uneven.** The components exist and are enforced; the sentences are per-screen. | `EmptyState` call sites | "No data" beside a well-written empty state is the cheapest perceived-quality gap left. |
+| 5 | **Generated style keys.** Names like `rowFlexWrapWrapGapMd` describe the CSS, not the intent, so a reviewer cannot tell `textXsMuted` from `textSmMuted` without opening both. | script over `key: {` | Not visible to a user, but it is why moves 2 and 3 keep re-appearing: the names hide the duplicates. |
+
+Two things not to do. Do not add a component library on top of this one; the
+tokens and primitives already cover what a library would provide, and the
+conformance rules would then have two systems to police. And do not tighten
+density further before move 1 lands — tabular figures change how much whitespace
+a table needs, so the two should be judged together.
