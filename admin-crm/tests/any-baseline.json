@@ -57,7 +57,6 @@
   "features/manufacturing/hooks/useManufacturingData.ts": 11,
   "features/manufacturing/hooks/useMaterialEditor.ts": 10,
   "features/manufacturing/hooks/useProductionRunActions.ts": 12,
-  "features/manufacturing/hooks/useTraceAndReports.ts": 19,
   "features/manufacturing/manufacturingHelpers.ts": 1,
   "features/manufacturing/modals/BMRReportModal.tsx": 13,
   "features/manufacturing/modals/BOMModal.tsx": 13,

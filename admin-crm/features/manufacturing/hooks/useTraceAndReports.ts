@@ -3,19 +3,30 @@ import type { Dispatch, SetStateAction } from 'react';
 import { Platform, Alert } from 'react-native';
 
 import { api } from '../../../utils/api';
+import type {
+  BMRReport,
+  BatchGenealogy,
+  BatchLifecycleCockpit,
+  CertificateOfAnalysis,
+  RawMaterialGenealogy,
+  TraceResult,
+} from '../../../utils/api';
+import type { ConfirmFn } from '../../../utils/ConfirmContext';
+import type { ShowToast } from '../../../utils/ToastContext';
+import { messageOf } from '../../../utils/errorMessage';
 
 interface Deps {
-  confirm: any;
+  confirm: ConfirmFn;
   genealogySearchQuery: string;
-  loadData: any;
-  setBatchCockpitData: Dispatch<SetStateAction<any>>;
+  loadData: () => void;
+  setBatchCockpitData: Dispatch<SetStateAction<BatchLifecycleCockpit | null>>;
   setBatchCockpitLoading: Dispatch<SetStateAction<boolean>>;
   setBatchCockpitVisible: Dispatch<SetStateAction<boolean>>;
   setBmrModalVisible: Dispatch<SetStateAction<boolean>>;
-  setBmrReport: Dispatch<SetStateAction<any>>;
-  setCoaData: Dispatch<SetStateAction<any>>;
+  setBmrReport: Dispatch<SetStateAction<BMRReport | null>>;
+  setCoaData: Dispatch<SetStateAction<CertificateOfAnalysis | null>>;
   setCoaModalVisible: Dispatch<SetStateAction<boolean>>;
-  setGenealogyData: Dispatch<SetStateAction<any>>;
+  setGenealogyData: Dispatch<SetStateAction<BatchGenealogy | RawMaterialGenealogy | null>>;
   setGenealogyLoading: Dispatch<SetStateAction<boolean>>;
   setGenealogyModalVisible: Dispatch<SetStateAction<boolean>>;
   setGenealogySearchError: Dispatch<SetStateAction<string>>;
@@ -25,8 +36,8 @@ interface Deps {
   setLoadingCoa: Dispatch<SetStateAction<boolean>>;
   setTraceLoading: Dispatch<SetStateAction<boolean>>;
   setTraceModalVisible: Dispatch<SetStateAction<boolean>>;
-  setTraceResult: Dispatch<SetStateAction<any>>;
-  showToast: any;
+  setTraceResult: Dispatch<SetStateAction<TraceResult | null>>;
+  showToast: ShowToast;
   traceBatchNo: string;
 }
 
@@ -42,8 +53,8 @@ export function useTraceAndReports({ confirm, genealogySearchQuery, loadData, se
         ? await api.getBatchGenealogy(id)
         : await api.getRawMaterialGenealogy(id);
       setGenealogyData(data);
-    } catch (err: any) {
-      showToast(err.message || 'Failed to load genealogy data', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Failed to load genealogy data'), 'error');
       setGenealogyModalVisible(false);
     } finally {
       setGenealogyLoading(false);
@@ -63,8 +74,8 @@ export function useTraceAndReports({ confirm, genealogySearchQuery, loadData, se
         setGenealogyType('material');
         setGenealogyData(res.data);
       }
-    } catch (err: any) {
-      setGenealogySearchError(err.message || 'No genealogy record found matching that search query');
+    } catch (err) {
+      setGenealogySearchError(messageOf(err, 'No genealogy record found matching that search query'));
     } finally {
       setGenealogyLoading(false);
     }
@@ -75,8 +86,8 @@ export function useTraceAndReports({ confirm, genealogySearchQuery, loadData, se
       const input = document.createElement('input');
       input.type = 'file';
       input.accept = 'image/*,application/pdf';
-      input.onchange = async (e: any) => {
-        const file = e.target.files[0];
+      input.onchange = async (e: Event) => {
+        const file = (e.target as HTMLInputElement).files?.[0];
         if (!file) return;
         try {
           const reader = new FileReader();
@@ -90,12 +101,12 @@ export function useTraceAndReports({ confirm, genealogySearchQuery, loadData, se
                 url: uploadRes.url
               });
               loadData();
-            } catch (err: any) {
-              showToast(err.message || 'Failed to upload document', 'error');
+            } catch (err) {
+              showToast(messageOf(err, 'Failed to upload document'), 'error');
             }
           };
           reader.readAsDataURL(file);
-        } catch (err: any) {
+        } catch {
           showToast('Failed to read file', 'error');
         }
       };
@@ -113,8 +124,8 @@ export function useTraceAndReports({ confirm, genealogySearchQuery, loadData, se
               try {
                 await api.addDocument('batch', batchId, { name: 'Attached Certificate', url });
                 loadData();
-              } catch (err: any) {
-                showToast(err.message || 'Failed to attach document', 'error');
+              } catch (err) {
+                showToast(messageOf(err, 'Failed to attach document'), 'error');
               }
             }
           }
@@ -133,8 +144,8 @@ export function useTraceAndReports({ confirm, genealogySearchQuery, loadData, se
         try {
           await api.deleteDocument('batch', batchId, url);
           loadData();
-        } catch (err: any) {
-          showToast(err.message || 'Failed to delete document', 'error');
+        } catch (err) {
+          showToast(messageOf(err, 'Failed to delete document'), 'error');
         }
       }
     });
@@ -147,8 +158,8 @@ export function useTraceAndReports({ confirm, genealogySearchQuery, loadData, se
       setTraceModalVisible(true);
       const data = await api.traceBatch(traceBatchNo.trim().toUpperCase());
       setTraceResult(data);
-    } catch (err: any) {
-      showToast(err.message || 'Trace lookup failed', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Trace lookup failed'), 'error');
       setTraceModalVisible(false);
     } finally {
       setTraceLoading(false);
@@ -161,8 +172,8 @@ export function useTraceAndReports({ confirm, genealogySearchQuery, loadData, se
       const report = await api.getBMRReport(batchId);
       setBmrReport(report);
       setBmrModalVisible(true);
-    } catch (err: any) {
-      showToast(err.message || 'Failed to retrieve batch manufacturing record.', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Failed to retrieve batch manufacturing record.'), 'error');
     } finally {
       setLoadingBmr(false);
     }
@@ -175,8 +186,8 @@ export function useTraceAndReports({ confirm, genealogySearchQuery, loadData, se
     try {
       const data = await api.getBatchLifecycleCockpit(batchId);
       setBatchCockpitData(data);
-    } catch (err: any) {
-      showToast(err.message || 'Failed to load batch lifecycle evidence.', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Failed to load batch lifecycle evidence.'), 'error');
       setBatchCockpitVisible(false);
     } finally {
       setBatchCockpitLoading(false);
@@ -189,8 +200,8 @@ export function useTraceAndReports({ confirm, genealogySearchQuery, loadData, se
       const coa = await api.getBatchCoA(batchId);
       setCoaData(coa);
       setCoaModalVisible(true);
-    } catch (err: any) {
-      showToast(err.message || 'Failed to retrieve Certificate of Analysis.', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Failed to retrieve Certificate of Analysis.'), 'error');
     } finally {
       setLoadingCoa(false);
     }

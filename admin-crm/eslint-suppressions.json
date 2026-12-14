@@ -455,14 +455,6 @@
       "count": 2
     }
   },
-  "features/manufacturing/hooks/useTraceAndReports.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 19
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
   "features/manufacturing/manufacturingHelpers.ts": {
     "@typescript-eslint/no-explicit-any": {
       "count": 1
