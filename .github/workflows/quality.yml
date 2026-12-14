@@ -32,7 +32,7 @@ jobs:
           cache: npm
           cache-dependency-path: admin-crm/package-lock.json
       - name: Set up Python for web font subsets
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Install web font subset tooling

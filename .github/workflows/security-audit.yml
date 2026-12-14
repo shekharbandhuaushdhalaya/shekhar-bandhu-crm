@@ -37,7 +37,7 @@ jobs:
           cache-dependency-path: ${{ matrix.directory }}/package-lock.json
       - name: Set up Python for web font subsets
         if: matrix.directory == 'admin-crm'
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Install web font subset tooling
