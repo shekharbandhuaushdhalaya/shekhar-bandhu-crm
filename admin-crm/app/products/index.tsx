@@ -2,10 +2,11 @@ import { EmptyState } from '../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
 import React, { useEffect, useState, useCallback, useRef } from 'react';
-import { View, StyleSheet, Platform, Image, Pressable, DeviceEventEmitter } from 'react-native';
+import { View, StyleSheet, Image, Pressable, DeviceEventEmitter } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
 import { Spacing, Radius, Semibold } from '../../constants/theme';
+import { webFixedOverlay } from '../../utils/webOverlay';
 import { api, Product, getImageUrl } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
@@ -283,10 +284,7 @@ export default function ProductsScreen() {
                 <Pressable
                   style={[
                     StyleSheet.absoluteFill,
-                    {
-                      zIndex: 900,
-                      ...(Platform.OS === 'web' ? { position: 'fixed' as any } : {})
-                    }
+                    webFixedOverlay(900)
                   ]}
                   onPress={() => setShowFilterDropdown(false)}
                 />

@@ -53,7 +53,7 @@
   },
   "app/invoices/sale.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 3
+      "count": 2
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 4
@@ -141,7 +141,7 @@
   },
   "app/products/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 4
+      "count": 3
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 4
@@ -730,7 +730,7 @@
   },
   "screens/integrated/RouteScreen_reports.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 4
+      "count": 3
     }
   },
   "screens/integrated/RouteScreen_salescrm.tsx": {

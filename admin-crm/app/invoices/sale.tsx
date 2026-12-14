@@ -1,3 +1,4 @@
+import { webFixedOverlay } from '../../utils/webOverlay';
 import { formatDate, formatMoney } from '../../utils/format';
 import { StatusPill, EmptyState } from './../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../../components/PressableOpacity';
@@ -329,10 +330,7 @@ export default function SaleInvoicesScreen() {
             <Pressable
               style={[
                 StyleSheet.absoluteFill,
-                {
-                  zIndex: 900,
-                  ...(Platform.OS === 'web' ? { position: 'fixed' as any } : {})
-                }
+                webFixedOverlay(900)
               ]}
               onPress={() => setShowFilterDropdown(false)}
             />

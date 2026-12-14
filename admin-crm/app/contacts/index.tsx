@@ -19,7 +19,7 @@ import { ListToolbar } from '../../components/ListToolbar';
 import { FilterDropdown } from '../../components/FilterDropdown';
 import { AppModal } from '../../components/AppModal';
 import { InputShell, type InputIcon } from '../../components/InputShell';
-import { webFixedOverlay } from '../../utils/webStyles';
+import { webFixedOverlay } from '../../utils/webOverlay';
 import { messageOf } from '../../utils/errorMessage';
 import { Money } from '../../components/Money';
 import { FormField } from '../../components/FormField';

@@ -5,7 +5,8 @@ import { EmptyState, StatusPill } from '../../components/WorkspacePrimitives';
 import { Ionicons } from '@expo/vector-icons';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { Spacing, Typography, withAlpha, Semibold } from '../../constants/theme';
-import { View, ScrollView, StyleSheet, RefreshControl, Pressable, Platform } from 'react-native';
+import { View, ScrollView, StyleSheet, RefreshControl, Pressable } from 'react-native';
+import { webFixedOverlay } from '../../utils/webOverlay';
 import { formatDate, formatMoneyAuto, formatMoney } from '../../utils/format';
 import UnauthorizedScreen from '../../components/UnauthorizedScreen';
 import { useReportsWorkspace } from '../../features/reports/useReportsWorkspace';
@@ -106,7 +107,7 @@ export default function ReportsScreen() {
               <View style={styles.overlayZ}>
                 {(showReportTypeDropdown || showMonthDropdown || showYearDropdown) && (
                   <Pressable
-                    style={[StyleSheet.absoluteFill, { zIndex: 2500, ...(Platform.OS === 'web' ? { position: 'fixed' as any } : {}) }]}
+                    style={[StyleSheet.absoluteFill, webFixedOverlay(2500)]}
                     onPress={() => { setShowReportTypeDropdown(false); setShowMonthDropdown(false); setShowYearDropdown(false); }}
                   />
                 )}
