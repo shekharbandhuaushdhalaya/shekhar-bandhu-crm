@@ -688,10 +688,10 @@
   },
   "features/quotations/modals/AddQuotationModal.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 4
+      "count": 3
     },
     "@typescript-eslint/no-unused-vars": {
-      "count": 6
+      "count": 3
     }
   },
   "features/quotations/modals/QuotationDetailModal.tsx": {

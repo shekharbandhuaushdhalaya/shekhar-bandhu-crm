@@ -98,7 +98,7 @@
   "features/profile/CompanySettingsTab.tsx": 16,
   "features/profile/ProfileFormsTab.tsx": 10,
   "features/profile/useProfileWorkspace.tsx": 7,
-  "features/quotations/modals/AddQuotationModal.tsx": 4,
+  "features/quotations/modals/AddQuotationModal.tsx": 3,
   "features/quotations/modals/QuotationDetailModal.tsx": 6,
   "features/reports/RawMaterialsReportTab.tsx": 11,
   "features/reports/useReportsWorkspace.tsx": 15,
