@@ -17,16 +17,9 @@ import { LightColors, Spacing, Typography, Radius, withAlpha, Semibold } from '.
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { rowKey } from '../../utils/listKey';
 import { messageOf } from '../../utils/errorMessage';
+import { populated, refId } from '../../utils/api/refs';
 
 type InspectionValue = { result: string; outcome: 'pass' | 'fail'; evidenceRef: string };
-
-/** A reference the API may return populated or as a bare id. */
-type Populated<T> = string | T;
-
-const valueOf = <T,>(value: Populated<T> | null | undefined): T | null =>
-  value && typeof value === 'object' ? value : null;
-const idOf = <T extends { _id?: string }>(value: Populated<T> | null | undefined): string =>
-  (value && typeof value === 'object' ? value._id : value) || '';
 
 export default function IncomingQcScreen() {
   const { colors } = useTheme();
@@ -207,8 +200,8 @@ export default function IncomingQcScreen() {
   };
 
   const registerEntry = async (entry: RawMaterialEntry) => {
-    const material = valueOf(entry.rawMaterialId);
-    const materialId = idOf(entry.rawMaterialId);
+    const material = populated(entry.rawMaterialId);
+    const materialId = refId(entry.rawMaterialId);
     if (!materialId || !material || !entry.vendorName || !entry.expiryDate) {
       showToast('This stock entry is missing its material, supplier or expiry details.', 'error');
       return;
@@ -342,7 +335,7 @@ export default function IncomingQcScreen() {
         </View>
         {entriesPageError ? <WorkspaceError message={entriesPageError} onRetry={loadMoreEntries} /> : null}
         {loading ? <WorkspaceLoading /> : eligibleEntries.length ? eligibleEntries.map(entry => {
-          const material = valueOf(entry.rawMaterialId);
+          const material = populated(entry.rawMaterialId);
           return (
             <View key={entry._id} style={styles.card}>
               <View style={styles.row}>

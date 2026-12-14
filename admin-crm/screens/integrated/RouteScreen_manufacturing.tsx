@@ -9,7 +9,9 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
 
-import { api } from '../../utils/api';
+import { api, RawMaterial } from '../../utils/api';
+import { refId } from '../../utils/api/refs';
+import { messageOf } from '../../utils/errorMessage';
 import { Spacing } from '../../constants/theme';
 
 import { useBatchStageActions } from '../../features/manufacturing/hooks/useBatchStageActions';
@@ -101,12 +103,12 @@ export default function ManufacturingScreen() {
   
   
 
-  const handleOpenDeleteMaterial = (rm: any) => {
+  const handleOpenDeleteMaterial = (rm: RawMaterial) => {
     setMaterialToDelete(rm);
     setDeleteConfirmModalVisible(true);
   };
 
-  const handleConfirmDeleteMaterial = async (rm: any) => {
+  const handleConfirmDeleteMaterial = async (rm: RawMaterial) => {
     await api.deleteRawMaterial(rm._id);
     setMaterials(prev => prev.filter(m => m._id !== rm._id));
   };
@@ -291,17 +293,14 @@ export default function ManufacturingScreen() {
   // When QC modal opens with a selected batch, pre-populate split yields from plannedYields or actual yields
   useEffect(() => {
     if (selectedBatchRun && qcModalVisible) {
-      const planned = (selectedBatchRun as any).plannedYields;
+      const planned = selectedBatchRun.plannedYields;
       const actualYieldQty = selectedBatchRun.actualYieldQty || 0;
-      const existingYields = (selectedBatchRun as any).yields || [];
+      const existingYields = selectedBatchRun.yields || [];
       
       if (planned && planned.length > 0) {
-        const mapped = planned.map((y: any) => {
-          const pId = typeof y.productId === 'object' ? (y.productId as any)._id || y.productId : y.productId;
-          const matchingExist = existingYields.find((ey: any) => {
-            const eyId = typeof ey.productId === 'object' ? (ey.productId as any)._id || ey.productId : ey.productId;
-            return eyId === pId;
-          });
+        const mapped = planned.map((y) => {
+          const pId = refId(y.productId);
+          const matchingExist = existingYields.find((ey) => refId(ey.productId) === pId);
           
           let val = '';
           if (matchingExist && matchingExist.actualYieldQty !== undefined && matchingExist.actualYieldQty > 0) {
@@ -321,13 +320,11 @@ export default function ManufacturingScreen() {
         setQcYields(mapped);
         setQcEnableSplit(true);
         // Auto-calculate total yield from sum of split quantities
-        const sum = mapped.reduce((acc: number, y: any) => acc + (Number(y.actualYieldQty) || 0), 0);
+        const sum = mapped.reduce((acc, y) => acc + (Number(y.actualYieldQty) || 0), 0);
         setQcYieldQty(String(sum || actualYieldQty || ''));
       } else {
         const val = actualYieldQty > 0 ? String(actualYieldQty) : '';
-        const mainPId = typeof selectedBatchRun.productId === 'object'
-          ? (selectedBatchRun.productId as any)?._id || ''
-          : (selectedBatchRun.productId || '');
+        const mainPId = refId(selectedBatchRun.productId);
         setQcYields([{ productId: mainPId, actualYieldQty: val, packing: '1' }]);
         setQcEnableSplit(false);
         setQcYieldQty(val);
@@ -415,8 +412,8 @@ export default function ManufacturingScreen() {
       if (data?._id) setBatches(prev => prev.map(b => b._id === data._id ? data : b));
     });
     const sub5 = DeviceEventEmitter.addListener('qc_hold_alert_event', () => {
-      api.getRawMaterialExpiryAlerts().then(setExpiryAlerts).catch((err: any) => {
-        showToast(err?.message || 'Unable to refresh raw-material expiry alerts.', 'error');
+      api.getRawMaterialExpiryAlerts().then(setExpiryAlerts).catch((err: unknown) => {
+        showToast(messageOf(err, 'Unable to refresh raw-material expiry alerts.'), 'error');
       });
     });
     const sub6 = DeviceEventEmitter.addListener('inventory_updated_event', () => {
@@ -507,7 +504,7 @@ export default function ManufacturingScreen() {
 
       {((tabDataRequirements[activeTab] || []).filter((key: string) => datasetErrors[key])).map((key: string) => <WorkspaceError key={key} message={datasetErrors[key]} onRetry={() => { loadedRef.current.delete(key); fetchDataset(key); }} />)}
       <WorkspaceTabs
-        tabs={MANUFACTURING_TABS.map(tab => ({ id: tab.id, label: tab.label, icon: tab.icon as any }))}
+        tabs={MANUFACTURING_TABS.map(tab => ({ id: tab.id, label: tab.label, icon: tab.icon }))}
         value={activeTab}
         onChange={setActiveTab}
       />
