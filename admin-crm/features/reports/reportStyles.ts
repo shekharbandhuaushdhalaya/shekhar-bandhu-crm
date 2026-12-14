@@ -292,7 +292,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   yieldList: { gap: Spacing.xl },
   yieldHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: Spacing.sm, alignItems: 'center' },
   yieldLabelBlock: { flex: 1, marginRight: Spacing.sm },
-  bodyStrongText: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   captionSpaced: { ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.xs },
   progressTrack: { height: 8, backgroundColor: colors.border, borderRadius: Radius.xs, overflow: 'hidden' },
   timelineList: { gap: Spacing.md },
@@ -302,7 +301,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   mutedEyebrow: { ...Typography.eyebrow, color: colors.text.muted },
   scrollTail: { height: 40 },
   rowCenterGapCompactFillMinWidth260: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, flex: 1, minWidth: 260 },
-  flexFill2: { flex: 1 },
   rowCenterGapSmFlexWrapWrap: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flexWrap: 'wrap' },
   fontWeight600: { ...Semibold },
   alignEnd2: { alignItems: 'flex-end' },
@@ -314,7 +312,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   width56Center: { width: 56, alignItems: 'center' },
   bodySmFlex25FontWeight600ColorPrimary: { ...Typography.bodySm, flex: 2.5, ...Semibold, color: colors.primary },
   width56: { width: 56 },
-  flex2: { flex: 2 },
   rowCenterGapTightMarginTopXxs: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginTop: Spacing.xs },
   height38BorderColorPrimary: { height: 38, borderColor: colors.primary },
 

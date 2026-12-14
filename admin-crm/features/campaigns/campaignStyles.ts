@@ -174,7 +174,6 @@ export const createStyles = (colors: typeof LightColors) =>
   multilineInput: { minHeight: 60 },
   publishPanel: { backgroundColor: colors.bg.secondary, padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.lg },
   publishRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.md },
-  bodyStrongText: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   previewPane: { flex: 1, padding: Spacing.xxl, backgroundColor: colors.bg.secondary },
   previewPillsStrip: { flexGrow: 0, flexShrink: 0 },
   centeredCaption: { ...Typography.caption, color: colors.text.secondary, textAlign: 'center' },

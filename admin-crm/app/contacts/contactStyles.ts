@@ -5,7 +5,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
   innerContainer: { flex: 1, width: '100%', maxWidth: Layout.contentMaxWidth, alignSelf: 'center' },
 
-  primaryText: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   secondaryText: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 1 },
   actionIconButton: { width: 30, height: 30, borderRadius: Radius.lg, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
 
@@ -14,9 +13,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   profileHeader: { alignItems: 'center', marginBottom: Spacing.xl },
   profileAvatar: { width: 72, height: 72, borderRadius: Radius.pill, borderWidth: 3, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.04)', marginBottom: Spacing.md },
   profileAvatarText: { ...Typography.display, ...Semibold, color: colors.text.primary },
-  profileName: { ...Typography.h1, ...Semibold, color: colors.text.primary },
-  profileCompany: { ...Typography.body, color: colors.text.secondary },
-  infoGrid: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxl, gap: Spacing.lg },
   sectionTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.md },
   timelineItem: { flexDirection: 'row', gap: Spacing.md, marginBottom: Spacing.lg, paddingLeft: Spacing.xs },
   timelineDot: { width: 28, height: 28, borderRadius: Radius.lg, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center', marginTop: Spacing.xs },
@@ -41,10 +37,8 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   stageSelectorText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
   rowEnd: { flexDirection: 'row', justifyContent: 'flex-end' },
   flexFill: { flex: 1 },
-  noShrink: { flexGrow: 0, flexShrink: 0 },
   alertRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: Spacing.md, marginBottom: Spacing.md, borderRadius: Radius.md, backgroundColor: colors.dangerLight },
   colorDangerFill: { color: colors.danger, flex: 1 },
-  aboveOverlay: { zIndex: 1100, position: 'relative' },
   bodySmPrimary: { ...Typography.bodySm, color: colors.text.primary },
 
   dropdownAnchor: { position: 'relative', zIndex: 1 },

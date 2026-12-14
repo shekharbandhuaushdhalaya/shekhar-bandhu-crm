@@ -54,7 +54,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   netDepositMeta: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xs },
   fieldBlockTight: { marginBottom: Spacing.md },
   bodyText: { ...Typography.bodySm, color: colors.text.primary },
-  bodyStrongText: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   mutedEyebrow: { ...Typography.eyebrow, color: colors.text.muted },
   secondaryText: { ...Typography.bodySm, color: colors.text.secondary },
   toolbarWrap: { zIndex: 1100, position: 'relative', marginBottom: Spacing.xs },

@@ -200,7 +200,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   scene: { width: '100%', maxWidth: Layout.contentMaxWidth, alignSelf: 'center' },
   sceneFullBleed: { width: '100%' },
   colCenter: { flexDirection: 'column', justifyContent: 'center' },
-  bodySmStrong: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   eyebrowColorPrimaryMarginTop1: { ...Typography.eyebrow, color: colors.primary, marginTop: 1 },
   fillMinHeight0: { flex: 1, minHeight: 0 }
 });
