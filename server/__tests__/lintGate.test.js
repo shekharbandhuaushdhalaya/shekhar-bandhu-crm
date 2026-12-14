@@ -1,9 +1,9 @@
 const { spawnSync } = require('child_process');
 const path = require('path');
 
-// Errors fail the build; the 111 remaining warnings are unused bindings from
-// earlier refactors. The cap can only move down: fixing one lowers it, adding
-// one fails here.
+// Errors and warnings both fail the build. The 111 warnings this gate used to
+// carry are fixed, so the budget is zero and stays there: a new unused binding
+// fails here rather than accumulating.
 const WARNING_BUDGET = 0;
 
 test('the server passes ESLint within its warning budget', () => {
