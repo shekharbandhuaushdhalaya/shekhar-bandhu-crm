@@ -2,7 +2,11 @@
 
 Audit of where the client and server disagree with each other, and of the UI work
 needed to make the product feel current. Each row says what is wrong, what was
-done on branch `project/production-readiness`, and what is still open.
+done, and what is still open.
+
+**Read the last section first.** The file is a log: each section carries the
+counts of the day it was written, so earlier numbers are history, not current
+state. The section titled *Current state* at the end is the one to trust.
 
 ## Client and server alignment
 
@@ -970,7 +974,7 @@ What to delete rather than restyle: the second table implementation, the
 per-dialog bodies, the local `card`/`emptyText` variants, and the generated
 style key names. Each is a place where two screens can disagree.
 
-## 2026-12-10 — route-auth guard, `any` ratchet widened, two screens typed
+## Current state — 2026-12-10, branch `feat/api-types`
 
 Re-measured on `feat/api-types`: frontend `tsc` clean, 308 tests pass, 0 lint
 errors / 49 warnings, `expo export --platform web` succeeds, conformance gate 0
