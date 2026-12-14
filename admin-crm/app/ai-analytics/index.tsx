@@ -9,6 +9,7 @@ import { api } from '../../utils/api';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useToast } from '../../utils/ToastContext';
 import { usePermission } from '../../utils/permissions';
+import { rowKey } from '../../utils/listKey';
 
 export default function AiAnalyticsPage() {
   const { showToast } = useToast();
@@ -162,7 +163,7 @@ export default function AiAnalyticsPage() {
                 <Text style={styles.metricDefinitionText}>{metric.calculation}</Text>
                 <Text style={styles.metricDefinitionText}>Unit: {metric.unit}</Text>
                 {(metric.limitations || []).map((limitation: string, index: number) => (
-                  <Text key={index} style={styles.metricDefinitionNote}>• {limitation}</Text>
+                  <Text key={rowKey(limitation, index)} style={styles.metricDefinitionNote}>• {limitation}</Text>
                 ))}
               </View>
             ))}
@@ -196,7 +197,7 @@ export default function AiAnalyticsPage() {
       <View style={styles.paddingHorizontalLgPaddingTopMdMarginBottomXs}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.noShrink} contentContainerStyle={{ gap: Spacing.sm }}>
           {SUGGESTED_PROMPTS.map((sp, idx) => (
-            <TouchableOpacity key={idx} style={styles.promptChip} onPress={() => handleAsk(sp)} disabled={loading}>
+            <TouchableOpacity key={rowKey(sp, idx)} style={styles.promptChip} onPress={() => handleAsk(sp)} disabled={loading}>
               <Text style={styles.promptChipText}>{sp}</Text>
             </TouchableOpacity>
           ))}
@@ -207,7 +208,7 @@ export default function AiAnalyticsPage() {
       <ScrollView style={styles.flexFill} contentContainerStyle={{ padding: Spacing.xxl, gap: Spacing.lg }}>
         {messages.map((msg, idx) => (
           <View
-            key={idx}
+            key={rowKey(msg, idx)}
             style={[
               styles.msgBubble,
               msg.sender === 'user' ? styles.userBubble : styles.aiBubble

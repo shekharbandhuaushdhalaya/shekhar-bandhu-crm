@@ -84,21 +84,21 @@ export default function CustomersScreen() {
     }
   }, [debouncedSearch, activeTab, page, customerSegmentFilter]);
 
-  useEffect(() => { setPage(1); }, [debouncedSearch, activeTab, customerSegmentFilter]);
+  useEffect(() => { setPage(1); }, [debouncedSearch, activeTab, customerSegmentFilter, setPage]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { load(); }, [load, setPage]);
 
   useEffect(() => {
     if (!canAccessCash && activeTab !== 'gst') {
       setActiveTab('gst');
     }
-  }, [canAccessCash, activeTab]);
+  }, [canAccessCash, activeTab, setActiveTab]);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
     api.clearCache();
     await load();
-  }, [load]);
+  }, [load, setActiveTab]);
   const columns: Column<Customer>[] = [
     {
       key: 'name',

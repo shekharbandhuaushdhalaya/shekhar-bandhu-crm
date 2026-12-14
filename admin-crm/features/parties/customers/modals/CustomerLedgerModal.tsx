@@ -171,11 +171,11 @@ export default function CustomerLedgerModal({
     } finally {
       setLoading(false);
     }
-  }, [customer, activeLedgerMode, startDate, endDate]);
+  }, [customer, activeLedgerMode, startDate, endDate, showToast]);
 
   useEffect(() => {
     if (visible && customer) load();
-  }, [visible, customer, load]);
+  }, [visible, customer, load, showToast]);
 
   if (!customer) return null;
 

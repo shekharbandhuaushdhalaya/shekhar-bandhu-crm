@@ -11,6 +11,7 @@ import { createStyles } from '../manufacturingStyles';
 import { lookupAyurvedicHerb, AYURVEDIC_HERB_DICTIONARY } from '../../../utils/ayurvedicHerbs';
 import { api } from '../../../utils/api';
 import { FormField } from '../../../components/FormField';
+import { rowKey } from '../../../utils/listKey';
 
 interface Props {
   visible: boolean;
@@ -347,7 +348,7 @@ export default function RawMaterialModal({
                     { name: '100ML PET BOTTLE (AMBER)', category: 'Packaging', unit: 'pcs', std: 'House Standard' },
                     { name: 'FRONT BOTTLE LABEL STICKER', category: 'Packaging', unit: 'pcs', std: 'House Standard' },
                     { name: 'FLIP TOP BOTTLE CAP 28MM', category: 'Packaging', unit: 'pcs', std: 'House Standard' }
-                  ].map((preset, idx) => <TouchableOpacity key={idx} onPress={() => applyNonHerbPreset(preset)} style={styles.presetChip}><Text style={styles.presetChipText}> {preset.name}</Text></TouchableOpacity>)}
+                  ].map((preset, idx) => <TouchableOpacity key={rowKey(preset, idx)} onPress={() => applyNonHerbPreset(preset)} style={styles.presetChip}><Text style={styles.presetChipText}> {preset.name}</Text></TouchableOpacity>)}
                 </View>
               </View>
             )}
@@ -361,7 +362,7 @@ export default function RawMaterialModal({
                     { name: 'PURIFIED ROCK SALT (SAINDHAVA)', category: 'Excipient', unit: 'kg', std: 'API' },
                     { name: 'SODIUM BENZOATE (PRESERVATIVE)', category: 'Excipient', unit: 'kg', std: 'IP' },
                     { name: 'LIQUID GLUCOSE', category: 'Excipient', unit: 'kg', std: 'IP' }
-                  ].map((preset, idx) => <TouchableOpacity key={idx} onPress={() => applyNonHerbPreset(preset)} style={styles.presetChip}><Text style={styles.presetChipText}> {preset.name}</Text></TouchableOpacity>)}
+                  ].map((preset, idx) => <TouchableOpacity key={rowKey(preset, idx)} onPress={() => applyNonHerbPreset(preset)} style={styles.presetChip}><Text style={styles.presetChipText}> {preset.name}</Text></TouchableOpacity>)}
                 </View>
               </View>
             )}
@@ -370,7 +371,7 @@ export default function RawMaterialModal({
               <View style={styles.presetPanelSuccess}>
                 <Text style={styles.presetPanelTitleSuccess}>Suggested Ayurvedic matches</Text>
                 <View style={styles.chipRowPlain}>
-                  {suggestions.map((herb, idx) => <TouchableOpacity key={idx} onPress={() => applyHerbData(herb, herb.name)} style={styles.presetChipSuccess}><Text style={styles.presetChipTextSuccess}> {herb.name} <Text style={styles.chipTextMuted}>({herb.botanicalName})</Text></Text></TouchableOpacity>)}
+                  {suggestions.map((herb, idx) => <TouchableOpacity key={rowKey(herb, idx)} onPress={() => applyHerbData(herb, herb.name)} style={styles.presetChipSuccess}><Text style={styles.presetChipTextSuccess}> {herb.name} <Text style={styles.chipTextMuted}>({herb.botanicalName})</Text></Text></TouchableOpacity>)}
                 </View>
               </View>
             ) : (rmName.length >= 2 && !isPackaging ? <TouchableOpacity onPress={applyCustomHerbPreset} style={styles.quickSetupBanner}><Ionicons name="sparkles-outline" size={15} color={colors.success} /><Text style={styles.quickSetupBannerText}>Quick-setup “{rmName.toUpperCase()}” as an Ayurvedic herb</Text></TouchableOpacity> : null)}

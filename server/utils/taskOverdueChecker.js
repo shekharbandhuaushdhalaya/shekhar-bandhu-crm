@@ -6,20 +6,33 @@ const RolePermission = require('../models/RolePermission');
 const { hasPermission } = require('./permissions');
 const { runWithTenant } = require('./tenantContext');
 const { resolveTaskOverduePolicy } = require('../services/taskOverduePolicy');
+const { withSchedulerLock } = require('./schedulerLock');
 
 /**
  * Checks for overdue uncompleted tasks that have an assignee and haven't been notified yet.
  * Creates an alert Notification for assignedTo user and sets overdueNotifiedAt.
  */
-async function hasActiveFirmMembership(userId, firmId) {
-  if (!userId || !firmId) return false;
-  const membership = await UserFirm.findOne({ userId, firmId, active: true }).select('role').lean();
-  if (!membership?.role) return false;
-  // Read the current firm role policy directly; the HTTP authorization cache is
-  // intentionally bypassed so a revoked task:view permission takes effect on
-  // the next scheduled delivery attempt.
-  const effective = await runWithTenant({ firmId }, () => RolePermission.getEffectivePermissions(membership.role));
-  return hasPermission(effective.permissions || [], 'task:view');
+// One query for every recipient in the batch. Reading the role policy directly
+// (rather than the HTTP authorization cache) keeps a revoked task:view
+// permission effective on the next scheduled delivery attempt.
+async function loadTaskViewRecipients(userIds, firmId) {
+  const ids = [...new Set(userIds.filter(Boolean).map(String))];
+  if (!ids.length || !firmId) return new Set();
+  const memberships = await UserFirm.find({ userId: { $in: ids }, firmId, active: true })
+    .select('userId role')
+    .lean();
+
+  const permittedRoles = new Map();
+  for (const role of new Set(memberships.map(m => m.role).filter(Boolean))) {
+    const effective = await runWithTenant({ firmId }, () => RolePermission.getEffectivePermissions(role));
+    permittedRoles.set(role, hasPermission(effective.permissions || [], 'task:view'));
+  }
+
+  return new Set(
+    memberships
+      .filter(m => permittedRoles.get(m.role))
+      .map(m => String(m.userId))
+  );
 }
 
 function emitToRecipient(io, userId, event, payload) {
@@ -38,10 +51,12 @@ async function checkOverdueTasksForCurrentFirm(io, firmId, firmSettings = {}) {
       assignedTo: { $ne: null }
     });
 
+    // Re-check membership at delivery time so removed/deactivated users do not
+    // continue receiving firm notifications after their access is revoked.
+    const overdueRecipients = await loadTaskViewRecipients(overdueTasks.map(task => task.assignedTo), firmId);
+
     for (const task of overdueTasks) {
-      // Re-check membership at delivery time so removed/deactivated users do not
-      // continue receiving firm notifications after their access is revoked.
-      if (!(await hasActiveFirmMembership(task.assignedTo, firmId))) continue;
+      if (!overdueRecipients.has(String(task.assignedTo))) continue;
       const dateStr = new Date(task.dueDate).toLocaleDateString('en-IN');
       const dueDateKey = new Date(task.dueDate).getTime();
       const dedupeKey = `task-overdue:${String(task._id)}:${String(task.assignedTo)}:${dueDateKey}`;
@@ -94,8 +109,10 @@ async function checkOverdueTasksForCurrentFirm(io, firmId, firmSettings = {}) {
       assignedBy: { $ne: null }
     });
 
+    const escalationRecipients = await loadTaskViewRecipients(escalationCandidates.map(task => task.assignedBy), firmId);
+
     for (const task of escalationCandidates) {
-      if (!(await hasActiveFirmMembership(task.assignedBy, firmId))) continue;
+      if (!escalationRecipients.has(String(task.assignedBy))) continue;
       if (policy.escalationRequiresDifferentRecipient &&
           String(task.assignedBy) === String(task.assignedTo)) continue;
 
@@ -158,9 +175,10 @@ async function checkOverdueTasks(io) {
 function startOverdueTaskChecker(io, intervalMs = 60 * 60 * 1000) {
   // Surface scheduler-level failures (for example, an unavailable Firm collection)
   // instead of silently losing the initial or recurring check.
-  const runCheck = () => checkOverdueTasks(io).catch(err => {
-    console.error('Overdue task reminder scheduler failed:', err.message);
-  });
+  const runCheck = () => withSchedulerLock('task-overdue-check', 15 * 60 * 1000, () => checkOverdueTasks(io))
+    .catch(err => {
+      console.error('Overdue task reminder scheduler failed:', err.message);
+    });
 
   // Execute initial check on startup
   runCheck();

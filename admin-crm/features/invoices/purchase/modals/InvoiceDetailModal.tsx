@@ -15,6 +15,7 @@ import { createStyles } from '../purchaseStyles';
 import { DetailItem } from '../../../../components/DetailItem';
 import { Money } from '../../../../components/Money';
 import { WorkspaceButton } from '../../../../components/WorkspaceButton';
+import { rowKey } from '../../../../utils/listKey';
 
 export default function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit, rawMaterials = [] }: { invoice: Invoice | null; visible: boolean; onClose: () => void; onDeleted: () => void; onEdit: (invoice: Invoice) => void; rawMaterials?: RawMaterial[] }) {
   const { colors } = useTheme();
@@ -223,7 +224,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
               const unitDisplay = item.unit || matchedRawMat?.unit || 'units';
 
               return (
-                <View key={idx} style={[styles.detailTableRow, { flexDirection: 'row', alignItems: 'center' }]}>
+                <View key={rowKey(item, idx)} style={[styles.detailTableRow, { flexDirection: 'row', alignItems: 'center' }]}>
                   <View style={styles.flex35}>
                     <Text style={[styles.detailTableCell, { ...Semibold, paddingRight: Spacing.xs }]} numberOfLines={2}>{item.name}</Text>
                     {(item.batchNo || item.expiryDate) ? (

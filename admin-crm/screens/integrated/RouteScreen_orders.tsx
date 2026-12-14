@@ -24,6 +24,7 @@ import { InlineAlert } from '../../components/InlineAlert'
 import { webFieldStyle } from '../../utils/webStyles';
 import { Money } from '../../components/Money';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
+import { rowKey } from '../../utils/listKey';
 
 export default function OrdersScreen() {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -461,7 +462,7 @@ export default function OrdersScreen() {
               <View style={styles.itemsBox}>
                 <Text style={styles.boxTitle}>Ordered Items Breakdown</Text>
                 {selectedOrder.items.map((item, index) => (
-                  <View key={index} style={styles.itemRow}>
+                  <View key={rowKey(item, index)} style={styles.itemRow}>
                     <Text style={styles.itemNameText}>• {item.name} ({item.size})</Text>
                     <Text style={styles.itemQtyPriceText}>x{item.qty}  @  {formatMoneyAuto(item.price)}</Text>
                   </View>

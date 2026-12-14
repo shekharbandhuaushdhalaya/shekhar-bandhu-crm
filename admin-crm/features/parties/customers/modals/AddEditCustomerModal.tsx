@@ -301,10 +301,10 @@ export default function AddEditCustomerModal({
         state: shippingSameAsBilling ? billingState.trim() : shippingState.trim()
       },
       shippingSameAsBilling,
-      regularBalance: isCash ? 0 : (parseInt(regularBalance) || 0),
-      cashBalance: canAccessCash ? (parseInt(cashBalance) || 0) : 0,
+      regularBalance: isCash ? 0 : (parseInt(regularBalance, 10) || 0),
+      cashBalance: canAccessCash ? (parseInt(cashBalance, 10) || 0) : 0,
 
-      salesVolume: parseInt(salesVolume) || 0,
+      salesVolume: parseInt(salesVolume, 10) || 0,
     };
 
     setSaving(true);

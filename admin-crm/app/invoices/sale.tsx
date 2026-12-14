@@ -120,7 +120,7 @@ const getOverdueText = (item: Invoice, customers: Customer[], colors: any) => {
     const customer = customers.find(c => (c.company || c.name) === item.customerName);
     const termsStr = customer?.paymentTerms || 'Net 30';
     const match = termsStr.match(/\d+/);
-    const termDays = match ? parseInt(match[0]) : 30;
+    const termDays = match ? parseInt(match[0], 10) : 30;
 
     const invoiceDate = new Date(item.date);
     dueDate = new Date(invoiceDate.getTime() + termDays * 24 * 60 * 60 * 1000);
@@ -204,11 +204,11 @@ export default function SaleInvoicesScreen() {
       setLoadingMore(false);
       setRefreshing(false);
     }
-  }, [debouncedSearch, modeFilter, page]);
+  }, [debouncedSearch, modeFilter, page, showToast]);
 
-  useEffect(() => { setPage(1); }, [debouncedSearch]);
+  useEffect(() => { setPage(1); }, [debouncedSearch, showToast, setPage]);
 
-  useFocusEffect(useCallback(() => { load(); }, [load]));
+  useFocusEffect(useCallback(() => { load(); }, [load, setPage]));
   useEffect(() => {
     const sub = DeviceEventEmitter.addListener('invoice_updated_event', () => { load(); });
     return () => sub.remove();

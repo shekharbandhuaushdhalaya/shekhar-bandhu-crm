@@ -133,7 +133,7 @@ export function useAddSaleInvoiceForm({ visible, onClose, onSaved, invoiceToEdit
       };
       loadData();
     }
-  }, [visible, invoiceToEdit]);
+  }, [visible, invoiceToEdit, showToast]);
 
   // When warehouseId changes, load warehouse inventory and reset items
   useEffect(() => {

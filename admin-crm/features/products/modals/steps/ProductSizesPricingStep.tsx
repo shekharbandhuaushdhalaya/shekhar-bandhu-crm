@@ -10,6 +10,7 @@ import { AppTextInput as TextInput } from '../../../../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
 import { WorkspaceButton } from '../../../../components/WorkspaceButton';
 import { InputShell } from '../../../../components/InputShell';
+import { rowKey } from '../../../../utils/listKey';
 
 interface Props {
   colors: any;
@@ -40,7 +41,7 @@ Add at least one size with a B2B price before continuing.
     )}
 
     {variantsList.map((variant, index) => (
-      <View key={index} style={styles.sizeVariantRow}>
+      <View key={rowKey(variant, index)} style={styles.sizeVariantRow}>
 <InputShell containerStyle={{ flex: 1, minWidth: 90 }}>
   <Text style={styles.affixLabel}>Size:</Text>
     <TextInput

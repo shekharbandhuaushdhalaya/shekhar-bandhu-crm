@@ -11,6 +11,7 @@ import { createStyles } from '../inventoryStyles';
 import { webFieldStyle } from '../../../utils/webStyles';
 import { InputShell } from '../../../components/InputShell';
 import { FormField } from '../../../components/FormField';
+import { rowKey } from '../../../utils/listKey';
 
 export default function AddTransferModal({ visible, onClose, onSaved, warehouses, products }: { visible: boolean; onClose: () => void; onSaved: () => void; warehouses: Warehouse[]; products: Product[] }) {
   const { colors } = useTheme();
@@ -112,7 +113,7 @@ export default function AddTransferModal({ visible, onClose, onSaved, warehouses
     >
       <Text style={styles.groupLabel}>Transfer Items *</Text>
       {items.map((item, idx) => (
-        <View key={idx} style={styles.rowGapSmCenterMarginBottomSm}>
+        <View key={rowKey(item, idx)} style={styles.rowGapSmCenterMarginBottomSm}>
           <View style={styles.flex2}>
             {Platform.OS === 'web' ? (
               <select

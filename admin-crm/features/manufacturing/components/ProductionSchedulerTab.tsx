@@ -9,6 +9,7 @@ import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../manufacturingStyles';
 import { Spacing } from '../../../constants/theme';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
+import { rowKey } from '../../../utils/listKey';
 
 interface Props {
   mfgAnalytics: any;
@@ -106,7 +107,7 @@ const ProductionSchedulerTab = React.memo(function ProductionSchedulerTab({
                         else if (isFailed) dotColor = colors.danger;
 
                         return (
-                          <View key={idx} style={styles.rowCenterTight}>
+                          <View key={rowKey(st, idx)} style={styles.rowCenterTight}>
                             <View style={[styles.statusDot, { backgroundColor: dotColor }]} />
                             <Text style={[styles.schedulerStageLabel, isCurrent && styles.schedulerStageLabelCurrent]}>
                               {st.name}

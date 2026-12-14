@@ -19,6 +19,7 @@ import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { webFieldStyle } from '../../utils/webStyles';
 import { unwrapList } from '../../utils/api/core';
 import { Money } from '../../components/Money';
+import { rowKey } from '../../utils/listKey';
 
 type CRMTab = 'complaints' | 'samples' | 'targets';
 
@@ -138,7 +139,7 @@ export default function SalesCRMScreen() {
       setUsers(results[3].value.filter((u: any) => u.role === 'agent' || u.role === 'manager'));
     }
     if (results[4].status === 'fulfilled') setCommission(results[4].value);
-  }, [cmpStatusFilter, cmpTypeFilter, targetMonth, targetYear, commissionRate, showToast]);
+  }, [cmpStatusFilter, cmpTypeFilter, targetMonth, targetYear, commissionRate]);
 
   const loadMoreActiveList = useCallback(async () => {
     const isComplaints = activeTab === 'complaints';
@@ -447,7 +448,7 @@ export default function SalesCRMScreen() {
                 </View>
                 <View style={styles.sampleItems}>
                   {smp.items.map((item, idx) => (
-                    <View key={idx} style={[styles.metaRow, idx === 0 && styles.metaRowFirst]}>
+                    <View key={rowKey(item, idx)} style={[styles.metaRow, idx === 0 && styles.metaRowFirst]}>
                       <Text style={styles.sampleItemName}>{item.productName}{item.size ? ` (${item.size})` : ''}</Text>
                       <Text style={styles.secondaryText}>× {item.qty}</Text>
                       <Money value={item.mrp} compact style={styles.sampleItemAmount} />
@@ -478,10 +479,10 @@ export default function SalesCRMScreen() {
                   <Text style={styles.periodLabel}>Period:</Text>
                   {Platform.OS === 'web' ? (
                     <>
-                      <select value={targetMonth} onChange={(e: any) => setTargetMonth(parseInt(e.target.value))} style={webFieldStyle(colors, { background: colors.bg.secondary }, { padding: '6px 10px' })}>
+                      <select value={targetMonth} onChange={(e: any) => setTargetMonth(parseInt(e.target.value, 10))} style={webFieldStyle(colors, { background: colors.bg.secondary }, { padding: '6px 10px' })}>
                         {MONTHS_FULL.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
                       </select>
-                      <select value={targetYear} onChange={(e: any) => setTargetYear(parseInt(e.target.value))} style={webFieldStyle(colors, { background: colors.bg.secondary }, { padding: '6px 10px' })}>
+                      <select value={targetYear} onChange={(e: any) => setTargetYear(parseInt(e.target.value, 10))} style={webFieldStyle(colors, { background: colors.bg.secondary }, { padding: '6px 10px' })}>
                         {[2024, 2025, 2026, 2027].map(y => <option key={y} value={y}>{y}</option>)}
                       </select>
                     </>
@@ -513,7 +514,7 @@ export default function SalesCRMScreen() {
                   const target = targets.find(t => t.agentName === ag.agentName);
                   const pct = target ? Math.min(100, Math.round((ag.totalSales / target.targetAmount) * 100)) : null;
                   return (
-                    <View key={i} style={[styles.tableRow, i % 2 === 1 && { backgroundColor: colors.bg.secondary }]}>
+                    <View key={rowKey(ag, i)} style={[styles.tableRow, i % 2 === 1 && { backgroundColor: colors.bg.secondary }]}>
                       <View style={styles.fillWide}>
                         <Text style={styles.bodyStrongText}>{ag.agentName}</Text>
                         {pct !== null && (
@@ -677,7 +678,7 @@ export default function SalesCRMScreen() {
           </FormField>
           <Text style={[styles.inputLabel, { marginTop: Spacing.sm }]}>Products Given:</Text>
           {smpItems.map((item, idx) => (
-            <View key={idx} style={styles.itemField}>
+            <View key={rowKey(item, idx)} style={styles.itemField}>
               <View style={styles.itemRow}>
                 <View style={styles.fillWide}>
                   <TextInput style={[styles.input, { marginBottom: 0 }]} value={item.productName} onChangeText={v => {
@@ -712,7 +713,7 @@ export default function SalesCRMScreen() {
                     </View>
                   )}
                 </View>
-                <TextInput style={[styles.input, { flex: 0.6, marginBottom: 0 }]} value={String(item.qty)} onChangeText={v => { const n = [...smpItems]; n[idx].qty = parseInt(v) || 1; setSmpItems(n); }} placeholder="Qty" keyboardType="numeric" placeholderTextColor={colors.text.muted} />
+                <TextInput style={[styles.input, { flex: 0.6, marginBottom: 0 }]} value={String(item.qty)} onChangeText={v => { const n = [...smpItems]; n[idx].qty = parseInt(v, 10) || 1; setSmpItems(n); }} placeholder="Qty" keyboardType="numeric" placeholderTextColor={colors.text.muted} />
                 <TextInput style={[styles.input, { flex: 0.8, marginBottom: 0 }]} value={String(item.mrp)} onChangeText={v => { const n = [...smpItems]; n[idx].mrp = parseFloat(v) || 0; setSmpItems(n); }} placeholder="MRP" keyboardType="numeric" placeholderTextColor={colors.text.muted} />
                 {smpItems.length > 1 && <TouchableOpacity onPress={() => { setSmpItems(smpItems.filter((_, i) => i !== idx)); setSmpProductDropdownIdx(null); }}><Ionicons name="remove-circle" size={20} color={colors.danger} /></TouchableOpacity>}
               </View>

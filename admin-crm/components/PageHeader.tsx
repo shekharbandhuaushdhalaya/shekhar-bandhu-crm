@@ -7,6 +7,7 @@ import { LightColors, Spacing, Radius, Typography, Semibold } from '../constants
 import { PressableOpacity as TouchableOpacity } from './PressableOpacity';
 import React from 'react';
 import { useRouter } from 'expo-router';
+import { rowKey } from '../utils/listKey';
 
 type Action = {
   key?: string;
@@ -134,7 +135,7 @@ export function PageHeader({ title, showTitle = false, subtitle, eyebrow, breadc
             {breadcrumbs && breadcrumbs.length > 0 ? (
               <View style={styles.breadcrumbsRow}>
                 {breadcrumbs.map((bc, i) => (
-                  <React.Fragment key={i}>
+                  <React.Fragment key={rowKey(bc, i)}>
                     <TouchableOpacity
                       style={styles.minHeight44Center}
                       disabled={!bc.onPress}

@@ -135,7 +135,7 @@ export default function AuditLogsScreen() {
     api.clearCache();
     setPage(1);
     await fetchLogs(1, searchVal);
-  }, [searchVal, fetchLogs]);
+  }, [searchVal, fetchLogs, setPage]);
 
   const handleSearchSubmit = () => {
     setPage(1);

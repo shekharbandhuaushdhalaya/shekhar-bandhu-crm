@@ -12,6 +12,7 @@ import { createStyles } from '../manufacturingStyles';
 import { HelpTooltip } from '../../../components/HelpTooltip';
 import { Spacing } from '../../../constants/theme';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
+import { rowKey } from '../../../utils/listKey';
 
 interface Props {
   batches: any[];
@@ -98,7 +99,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                   const pId = typeof py.productId === 'object' ? py.productId._id || py.productId : py.productId;
                   const prod = products.find(p => p._id === pId);
                   return (
-                    <View key={idx} style={styles.yieldChip}>
+                    <View key={rowKey(py, idx)} style={styles.yieldChip}>
                       <Text style={styles.yieldChipText}>
                         {prod ? `${prod.size || prod.name}` : '?'}: {py.plannedQty}
                       </Text>
@@ -250,7 +251,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                     {batch.stages
                       .filter((s: any) => s.status === 'completed' || s.status === 'skipped')
                       .map((s: any, idx: number) => (
-                        <Text key={idx} style={styles.logLine}>
+                        <Text key={rowKey(s, idx)} style={styles.logLine}>
                           • <Text style={styles.logStrong}>{s.name}</Text>: {s.status === 'completed' ? 'Completed' : 'Skipped'} by <Text style={styles.logOperator}>{s.completedBy || 'Operator'}</Text>
                           {s.notes ? ` — "${s.notes}"` : ''}
                         </Text>
@@ -262,7 +263,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                   <View style={styles.consumedList}>
                     <Text style={styles.drawerSectionTitle}>Raw Materials Consumed (FIFO):</Text>
                     {(batch.ingredientsConsumed || []).map((ing: any, idx: number) => (
-                      <Text key={idx} style={styles.logLine}>
+                      <Text key={rowKey(ing, idx)} style={styles.logLine}>
                         • {ing.rawMaterialId && typeof ing.rawMaterialId === 'object' ? ing.rawMaterialId.name : 'Material'} (Batch: {ing.batchNo}) — {(() => {
                           const r = ing.rawMaterialId && typeof ing.rawMaterialId === 'object' ? ing.rawMaterialId : null;
                           return r && isIntegerQty(r.unit, r.category) ? formatNumber(ing.qtyConsumed, { maxDecimals: 0 }) : formatNumber(ing.qtyConsumed, { minDecimals: 2, maxDecimals: 2 });

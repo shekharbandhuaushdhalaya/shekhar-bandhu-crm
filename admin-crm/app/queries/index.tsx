@@ -56,12 +56,12 @@ export default function QueriesScreen() {
     } finally {
       if (requestId === loadRequestSequence.current) setLoading(false);
     }
-  }, [debouncedSearch, activeTab]);
+  }, [debouncedSearch, activeTab, showToast]);
 
   useEffect(() => {
     load();
     return () => { loadRequestSequence.current += 1; };
-  }, [load]);
+  }, [load, showToast]);
   const loadMore = useCallback(async () => {
     if (!hasMore || loadingMore || loading) return;
     const requestId = loadRequestSequence.current;
@@ -83,7 +83,7 @@ export default function QueriesScreen() {
     } finally {
       if (requestId === loadRequestSequence.current) setLoadingMore(false);
     }
-  }, [hasMore, loadingMore, loading, page, debouncedSearch, activeTab, totalQueries]);
+  }, [hasMore, loadingMore, loading, page, debouncedSearch, activeTab, totalQueries, showToast]);
 
   const handleLoadMore = useInfiniteScrollTrigger(loadMore, loading || loadingMore, hasMore);
 

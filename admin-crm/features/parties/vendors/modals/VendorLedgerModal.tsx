@@ -140,11 +140,11 @@ export default function VendorLedgerModal({
     } finally {
       setLoading(false);
     }
-  }, [vendor, activeLedgerMode, startDate, endDate]);
+  }, [vendor, activeLedgerMode, startDate, endDate, showToast]);
 
   useEffect(() => {
     if (visible && vendor) load();
-  }, [visible, vendor, load]);
+  }, [visible, vendor, load, showToast]);
 
   if (!vendor) return null;
 

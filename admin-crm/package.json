@@ -11,7 +11,7 @@
     "build": "python3 -m venv /tmp/shekhar-bandhu-font-venv && /tmp/shekhar-bandhu-font-venv/bin/python -m pip install --disable-pip-version-check -r scripts/requirements-fonts.txt && /tmp/shekhar-bandhu-font-venv/bin/python scripts/generate-web-fonts.py && npx expo export --platform web",
     "typecheck": "tsc --noEmit",
     "test": "node scripts/test-frontend.cjs",
-    "lint": "eslint . --max-warnings 80"
+    "lint": "eslint . --max-warnings 49"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
@@ -25,6 +25,7 @@
     "expo-linking": "~8.0.12",
     "expo-print": "~15.0.8",
     "expo-router": "~6.0.24",
+    "expo-secure-store": "~15.0.8",
     "expo-sharing": "~14.0.8",
     "expo-splash-screen": "~31.0.13",
     "expo-status-bar": "~3.0.9",

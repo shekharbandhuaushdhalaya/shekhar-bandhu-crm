@@ -61,7 +61,7 @@ export default function AddStockModal({ visible, initialProductId, onClose, onSa
       setShowWarehouseDropdown(false);
       setShowVendorDropdown(false);
     }
-  }, [visible, warehouses]);
+  }, [visible, warehouses, setProductId]);
 
   const filteredProducts = productSearch
     ? products.filter(p => getProductSelectorDisplayName(p).toLowerCase().includes(productSearch.toLowerCase()) || p.sku.toLowerCase().includes(productSearch.toLowerCase()))

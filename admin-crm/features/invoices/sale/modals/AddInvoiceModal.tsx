@@ -17,6 +17,7 @@ import { InputShell } from '../../../../components/InputShell';
 import { FormField } from '../../../../components/FormField';
 import { FieldLayout } from '../../../../constants/layout';
 import { InvoiceTermsOverride } from './InvoiceTermsOverride';
+import { rowKey } from '../../../../utils/listKey';
 
 export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible: boolean; onClose: () => void; onSaved: () => void; invoiceToEdit?: Invoice | null }) {
   const {
@@ -308,7 +309,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
         const lineLabel = it.name || `line ${idx + 1}`;
 
         return (
-          <View key={idx} style={[styles.itemCardForm, { zIndex: isDropdownOpen ? 1000 : 100 - idx, position: 'relative' }]}>
+          <View key={rowKey(it, idx)} style={[styles.itemCardForm, { zIndex: isDropdownOpen ? 1000 : 100 - idx, position: 'relative' }]}>
             {/* Row Header/Top line: Product Selection */}
             <View style={[styles.dropdownAnchor, isDropdownOpen && styles.dropdownAnchorInline]}>
               <Text style={styles.itemSublabel}>Select Product (From Warehouse Stock) *</Text>
@@ -370,7 +371,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                   value={it.qty.toString()}
                   onChangeText={(v) => {
                     const next = [...items];
-                    const val = parseInt(v) || 0;
+                    const val = parseInt(v, 10) || 0;
                     next[idx].qty = val;
                     next[idx].boxes = val;
                     setItems(next);

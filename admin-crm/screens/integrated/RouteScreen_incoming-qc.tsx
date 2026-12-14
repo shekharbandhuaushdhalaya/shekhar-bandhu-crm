@@ -15,6 +15,7 @@ import { useToast } from '../../utils/ToastContext';
 import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
 import { Spacing, Typography, Radius, withAlpha, Semibold } from '../../constants/theme';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
+import { rowKey } from '../../utils/listKey';
 
 type InspectionValue = { result: string; outcome: 'pass' | 'fail'; evidenceRef: string };
 type QuarantineLot = {
@@ -436,7 +437,7 @@ export default function IncomingQcScreen() {
         <FormField label="Source note">
           <TextInput value={specForm.sourceNote} onChangeText={value => setSpecForm(prev => ({ ...prev, sourceNote: value }))} placeholder="Controlled source / internal approval reference" placeholderTextColor={colors.text.muted} style={styles.input} />
         </FormField>
-        {specTests.map((test, index) => <View key={index} style={styles.testCard}>
+        {specTests.map((test, index) => <View key={rowKey(test, index)} style={styles.testCard}>
           <View style={styles.row}>
             <Text style={styles.cardTitle}>Test {index + 1}</Text>
             {specTests.length > 1 ? <TouchableOpacity onPress={() => setSpecTests(prev => prev.filter((_, i) => i !== index))}><Text style={styles.warning}>Remove</Text></TouchableOpacity> : null}

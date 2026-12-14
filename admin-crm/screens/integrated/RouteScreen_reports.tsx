@@ -11,6 +11,7 @@ import UnauthorizedScreen from '../../components/UnauthorizedScreen';
 import { useReportsWorkspace } from '../../features/reports/useReportsWorkspace';
 import { Money } from '../../components/Money';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
+import { rowKey } from '../../utils/listKey';
 
 export default function ReportsScreen() {
   const {
@@ -464,7 +465,7 @@ export default function ReportsScreen() {
                     const isLow = item.efficiency < 95;
                     const barColor = isLow ? colors.warning : colors.success;
                     return (
-                      <View key={idx}>
+                      <View key={rowKey(item, idx)}>
                         <View style={styles.yieldHeaderRow}>
                           <View style={styles.yieldLabelBlock}>
                             <Text style={styles.bodyStrongText}>

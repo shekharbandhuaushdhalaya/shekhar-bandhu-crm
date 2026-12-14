@@ -13,6 +13,7 @@ import { createStyles } from '../manufacturingStyles';
 import { BatchProduction, Warehouse } from '../../../utils/api';
 import { Spacing } from '../../../constants/theme';
 import { webFieldStyle } from '../../../utils/webStyles';
+import { rowKey } from '../../../utils/listKey';
 
 interface QcYield { productId: string; actualYieldQty: string; packing: string; }
 
@@ -92,7 +93,7 @@ export default function QCSignoffModal({
                     const prodId = typeof py.productId === 'object' ? (py.productId as any)._id : py.productId;
                     const prod = products.find(p => p._id === prodId);
                     return (
-                      <View key={idx} style={styles.rowBetweenPaddingHorizontalXs}>
+                      <View key={rowKey(py, idx)} style={styles.rowBetweenPaddingHorizontalXs}>
                         <Text style={styles.captionSecondary2}>{prod ? `${prod.name} (${prod.size || 'Std'})` : prodId}</Text>
                         <Text style={styles.captionColorPrimary}>{py.plannedQty} units</Text>
                       </View>
@@ -124,7 +125,7 @@ export default function QCSignoffModal({
                   <View style={styles.mbMd}>
                     <Text style={[styles.formIngredientsTitle, { ...Typography.bodySm, marginBottom: Spacing.sm }]}>Split Quantities across Products:</Text>
                     {qcYields.map((item, idx) => (
-                      <View key={idx} style={[styles.bomIngredientInputRow, { gap: Spacing.sm }]}>
+                      <View key={rowKey(item, idx)} style={[styles.bomIngredientInputRow, { gap: Spacing.sm }]}>
                         <View style={[styles.pickerWrapper, { flex: 2, marginBottom: 0 }]}>
                           {Platform.OS === 'web' ? (
                             <select value={item.productId} onChange={(e: any) => onQcYieldChange(idx, 'productId', e.target.value)} style={webFieldStyle(colors, { flex: 1, padding: Spacing.sm, background: 'transparent', border: 'none', width: 'auto' }, { variant: 'caption' })}>

@@ -18,6 +18,7 @@ import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { useToast } from '../../utils/ToastContext';
 import { useLocalSearchParams } from 'expo-router';
 import { Money } from '../../components/Money';
+import { rowKey } from '../../utils/listKey';
 
 type ReturnCondition = 'saleable' | 'damaged' | 'expired' | 'other';
 type ModalMode = 'create' | 'qc' | 'reverse' | null;
@@ -224,7 +225,7 @@ export default function SalesReturnsPage() {
             </View>
             <Money value={Number(row.totalAmount || 0)} decimals={{ min: 0, max: 2 }} style={styles.amount} />
             {(row.items || []).map((item: any, index: number) => (
-              <View key={index} style={styles.itemRow}>
+              <View key={rowKey(item, index)} style={styles.itemRow}>
                 <View style={styles.flexFill}>
                   <Text style={styles.itemTitle}>{item.name} · {item.batchNo || 'Batch not recorded'}</Text>
                   <Text style={styles.muted}>Qty {item.qty} · {item.condition} · QC {item.qcDisposition || 'pending'}</Text>
@@ -296,7 +297,7 @@ export default function SalesReturnsPage() {
                   </TouchableOpacity>
                   <Text style={styles.fieldLabel}>Select returned item and batch</Text>
                   {(selectedChallan.items || []).map((item: any, index: number) => (
-                    <TouchableOpacity key={index} style={[styles.choice, selectedItem === item ? styles.choiceSelected : null]} onPress={() => setSelectedItem(item)}>
+                    <TouchableOpacity key={rowKey(item, index)} style={[styles.choice, selectedItem === item ? styles.choiceSelected : null]} onPress={() => setSelectedItem(item)}>
                       <Text style={styles.choiceTitle}>{item.name} · {item.batchNo || 'No batch recorded'}</Text>
                       <Text style={styles.muted}>Dispatched qty {item.qty} · rate {formatMoneyAuto(item.rate || 0)}</Text>
                     </TouchableOpacity>

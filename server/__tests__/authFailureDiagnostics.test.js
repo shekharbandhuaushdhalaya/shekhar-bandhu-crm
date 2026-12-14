@@ -20,7 +20,7 @@ const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const UserFirm = require('../models/UserFirm');
 const RolePermission = require('../models/RolePermission');
-const { authenticateJWT } = require('../middleware/authenticateJWT');
+const { authenticateJWT, invalidateAuthCache } = require('../middleware/authenticateJWT');
 const { authorize, clearPermissionCache } = require('../middleware/authorize');
 
 function buildApp() {
@@ -48,6 +48,7 @@ describe('authentication failure diagnostics', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     clearPermissionCache();
+    invalidateAuthCache();
     errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
   });
 
@@ -84,5 +85,35 @@ describe('authentication failure diagnostics', () => {
     expect(res.status).toBe(500);
     expect(errorSpy).toHaveBeenCalled();
     expect(JSON.stringify(errorSpy.mock.calls)).toContain('permission store offline');
+  });
+
+  it('reads the user and membership once for a burst of parallel requests', async () => {
+    jwt.verify.mockReturnValue({ id: 'u1', firmId: 'f1', iat: Math.floor(Date.now() / 1000) });
+    User.findById.mockReturnValue(leanUser({ _id: 'u1', role: 'admin' }));
+    UserFirm.findOne.mockReturnValue({ lean: async () => ({ role: 'admin', firmId: 'f1', active: true }) });
+
+    await Promise.all([
+      request(app).get('/protected').set('Authorization', 'Bearer token').set('x-firm-id', 'f1'),
+      request(app).get('/protected').set('Authorization', 'Bearer token').set('x-firm-id', 'f1'),
+      request(app).get('/protected').set('Authorization', 'Bearer token').set('x-firm-id', 'f1'),
+    ]);
+
+    expect(User.findById).toHaveBeenCalledTimes(1);
+    expect(UserFirm.findOne).toHaveBeenCalledTimes(1);
+  });
+
+  it('drops the cached identity so a revoked membership is refused on the next request', async () => {
+    jwt.verify.mockReturnValue({ id: 'u1', firmId: 'f1', iat: Math.floor(Date.now() / 1000) });
+    User.findById.mockReturnValue(leanUser({ _id: 'u1', role: 'admin' }));
+    UserFirm.findOne.mockReturnValue({ lean: async () => ({ role: 'admin', firmId: 'f1', active: true }) });
+
+    const allowed = await request(app).get('/protected').set('Authorization', 'Bearer token').set('x-firm-id', 'f1');
+    expect(allowed.status).toBe(200);
+
+    UserFirm.findOne.mockReturnValue({ lean: async () => null });
+    invalidateAuthCache('u1');
+
+    const refused = await request(app).get('/protected').set('Authorization', 'Bearer token').set('x-firm-id', 'f1');
+    expect(refused.status).toBe(403);
   });
 });

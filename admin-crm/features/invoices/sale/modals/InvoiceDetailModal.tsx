@@ -18,6 +18,7 @@ import { createStyles } from '../saleStyles';
 import { DetailItem } from '../../../../components/DetailItem';
 import { Money } from '../../../../components/Money';
 import { WorkspaceButton } from '../../../../components/WorkspaceButton';
+import { rowKey } from '../../../../utils/listKey';
 
 export default function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit }: { invoice: Invoice | null; visible: boolean; onClose: () => void; onDeleted: () => void; onEdit: (invoice: Invoice) => void }) {
   const { colors } = useTheme();
@@ -226,7 +227,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
           const packing = it.packing || 1;
           const sub = it.qty * rate * packing;
           return (
-            <View key={idx} style={[styles.itemRowDetail, idx < (invoice.items || []).length - 1 && styles.itemRowBorder]}>
+            <View key={rowKey(it, idx)} style={[styles.itemRowDetail, idx < (invoice.items || []).length - 1 && styles.itemRowBorder]}>
               <View style={styles.itemMainColumn}>
                 <Text style={styles.itemNameText}>{it.name}</Text>
                 <Text style={styles.itemSubTextDetail}>

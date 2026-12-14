@@ -227,8 +227,8 @@ export default function AddEditVendorModal({ visible, onClose, onSaved, vendor }
         phone: phone.trim(),
         email: email.trim(),
         productCategory: category || 'General',
-        regularBalance: parseInt(regularBalance) || 0,
-        cashBalance: parseInt(cashBalance) || 0,
+        regularBalance: parseInt(regularBalance, 10) || 0,
+        cashBalance: parseInt(cashBalance, 10) || 0,
         recordTracking,
 
         paymentTerms: terms,

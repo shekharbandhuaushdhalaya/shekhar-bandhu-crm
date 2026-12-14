@@ -9,6 +9,7 @@ import { EmptyState } from '../WorkspacePrimitives';
 import { Spacing, Radius, Typography, LightColors, withAlpha, Semibold } from '../../constants/theme';
 import type { Product, ExpiryAlert } from '../../utils/api';
 import { WorkspaceButton } from '../WorkspaceButton';
+import { rowKey } from '../../utils/listKey';
 
 const createDashboardWidgetStyles = (colors: typeof LightColors) => StyleSheet.create({
   chartCard: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.lg, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.lg },
@@ -49,7 +50,7 @@ export function LowStockAlerts({ products }: { products: Product[] }) {
       ) : (
         <ScrollView style={styles.scrollList} nestedScrollEnabled>
           {products.map((p, i) => (
-            <View key={i} style={[styles.listRow, i === products.length - 1 ? null : styles.rowDivider]}>
+            <View key={rowKey(p, i)} style={[styles.listRow, i === products.length - 1 ? null : styles.rowDivider]}>
               <View style={styles.rowText}>
                 <Text style={styles.rowTitle} numberOfLines={1}>{p.name}</Text>
                 <Text style={styles.rowMeta}>SKU: {p.sku}</Text>

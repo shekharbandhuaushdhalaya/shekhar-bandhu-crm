@@ -508,15 +508,22 @@ mongoose
       }
     }
     const { checkExpiriesAndReorders } = require('./utils/expiryAlertChecker');
-    checkExpiriesAndReorders();
-    setInterval(() => checkExpiriesAndReorders(), 6 * 60 * 60 * 1000);
+    const { withSchedulerLock } = require('./utils/schedulerLock');
+    const runExpiryAlerts = () => withSchedulerLock('expiry-alerts', 30 * 60 * 1000, () => checkExpiriesAndReorders())
+      .catch(err => console.error('❌ Expiry alert scheduler failed:', err.message));
+    runExpiryAlerts();
+    setInterval(runExpiryAlerts, 6 * 60 * 60 * 1000);
 
     const cron = require('node-cron');
     const { sendDailyDigest, sendDoctorGreetings } = require('./utils/digestScheduler');
     const digestSendHour = process.env.DIGEST_SEND_HOUR || 8;
     cron.schedule(`0 ${digestSendHour} * * *`, () => {
-      sendDailyDigest().catch(err => console.error('❌ Daily Executive Digest Cron Error:', err.message));
-      sendDoctorGreetings().catch(err => console.error('❌ Daily Doctor Greetings Cron Error:', err.message));
+      withSchedulerLock('daily-digest', 30 * 60 * 1000, async () => {
+        // Failures stay attributed to the job that failed, and one failing job
+        // must not stop the other from running.
+        await sendDailyDigest().catch(err => console.error('❌ Daily Executive Digest Cron Error:', err.message));
+        await sendDoctorGreetings().catch(err => console.error('❌ Daily Doctor Greetings Cron Error:', err.message));
+      }).catch(err => console.error('❌ Daily Digest Cron Error:', err.message));
     });
     if (process.env.RUN_STARTUP_MIGRATIONS === 'true') {
       if (config.isProduction) {

@@ -22,6 +22,7 @@ import AddEditProductModal from '../../features/products/modals/AddEditProductMo
 import { formatMoneyAuto } from '../../utils/format';
 import { useDetailTableStyles } from '../../components/DetailTable';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
+import { rowKey } from '../../utils/listKey';
 
 const normalizeTitleCase = (str?: string) => {
   if (!str) return '';
@@ -218,7 +219,7 @@ export default function ProductsScreen() {
         return (
           <View style={styles.rowFlexWrapWrapGapTightCenter}>
             {allVariants.map((v, idx) => (
-              <View key={idx} style={styles.smallChip}>
+              <View key={rowKey(v, idx)} style={styles.smallChip}>
                 <Text style={styles.eyebrowColorPrimary}>
                   {v.size || 'N/A'}{v.price !== undefined ? ` (${formatMoneyAuto(v.price)})` : ''}
                 </Text>

@@ -2,6 +2,7 @@ const express = require('express');
 const RolePermission = require('../../models/RolePermission');
 const UserFirm = require('../../models/UserFirm');
 const { authorize, clearPermissionCache } = require('../../middleware/authorize');
+const { invalidateAuthCache } = require('../../middleware/authenticateJWT');
 const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const idempotency = require('../../middleware/idempotency');
@@ -116,6 +117,9 @@ router.delete('/permissions/:role', authorize('rbac:manage'), idempotency, async
     // Reassign only memberships in the active firm. The global User role is a legacy fallback and must not change another firm's access.
     await UserFirm.updateMany({ firmId: req.user.firmId, role, active: true }, { $set: { role: 'agent' } });
     clearPermissionCache();
+    // Every membership in the firm may have just changed role, so the whole
+    // identity cache is stale rather than one user's entry.
+    invalidateAuthCache();
     if (req.io) {
       req.io.emit('rbac_updated', { type: 'updated' });
     }

@@ -11,6 +11,7 @@ import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../inventoryStyles';
 import { printTransferChallan } from '../printTransferChallan';
 import { useDetailTableStyles } from '../../../components/DetailTable';
+import { rowKey } from '../../../utils/listKey';
 
 interface Props {
   transfers: any[];
@@ -84,7 +85,7 @@ export default function TransfersTab({
                     render: (item: any) => (
                       <View>
                         {(item.items || []).map((it: any, i: number) => (
-                          <Text key={i} style={styles.eyebrowColorPrimary} numberOfLines={1}>
+                          <Text key={rowKey(it, i)} style={styles.eyebrowColorPrimary} numberOfLines={1}>
                             • {it.productName} ({it.qtyBoxes} Box{it.qtyBoxes !== 1 ? 'es' : ''})
                           </Text>
                         ))}
@@ -141,7 +142,7 @@ export default function TransfersTab({
                       <Text style={[detail.cellText, { ...Typography.caption, paddingLeft: 0 }]}>{item.fromWarehouseName} → {item.toWarehouseName}</Text>
                       <View>
                         {(item.items || []).map((it: any, i: number) => (
-                          <Text key={i} style={styles.eyebrowColorPrimary} numberOfLines={1}>
+                          <Text key={rowKey(it, i)} style={styles.eyebrowColorPrimary} numberOfLines={1}>
                             • {it.productName} ({it.qtyBoxes} Box{it.qtyBoxes !== 1 ? 'es' : ''})
                           </Text>
                         ))}

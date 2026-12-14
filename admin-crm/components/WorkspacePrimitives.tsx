@@ -12,6 +12,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { LightColors, Radius, Spacing, withAlpha, Typography, Medium, Semibold } from '../constants/theme';
 import { getStatusTone, StatusTone } from '../utils/status';
+import { rowKey } from '../utils/listKey';
 
 
 
@@ -27,7 +28,7 @@ export function WorkspaceBreadcrumbs({ items }: { items: { label: string; onPres
   return (
     <View style={styles.rowCenterFlexWrapWrapMarginBottomMd}>
       {items.map((item, index) => (
-        <React.Fragment key={index}>
+        <React.Fragment key={rowKey(item, index)}>
           {index > 0 && <Ionicons name="chevron-forward" size={14} color={colors.text.muted} style={styles.marginHorizontal6} />}
           <TouchableOpacity style={styles.minHeight44Center} onPress={item.onPress} disabled={!item.onPress} accessibilityRole={item.onPress ? 'link' : 'text'} accessibilityLabel={item.label}>
             <Text style={{ ...Typography.bodySm, ...(item.onPress ? Medium : Semibold), color: item.onPress ? colors.text.secondary : colors.text.primary }}>
@@ -197,9 +198,9 @@ export function WorkspaceLoading({ title = 'Loading workspace…', message = 'Fe
   return <View style={styles.stateCard} accessibilityRole="progressbar" accessibilityLabel={title} accessibilityState={{ busy: true }}>
     <View style={styles.width100MaxWidth680GapMd}>
       <View style={styles.rowGapMd}>
-        {[0, 1, 2].map(i => <View key={i} style={styles.fillGapSm}><Skeleton width="65%" height={12} /><Skeleton width="85%" height={28} /></View>)}
+        {[0, 1, 2].map(i => <View key={rowKey(i, i)} style={styles.fillGapSm}><Skeleton width="65%" height={12} /><Skeleton width="85%" height={28} /></View>)}
       </View>
-      {[0, 1, 2].map(i => <Skeleton key={i} width={i === 2 ? '70%' : '100%'} height={14} />)}
+      {[0, 1, 2].map(i => <Skeleton key={rowKey(i, i)} width={i === 2 ? '70%' : '100%'} height={14} />)}
     </View>
     <Text style={styles.stateTitle}>{title}</Text>
     <Text style={styles.stateMessage}>{message}</Text>

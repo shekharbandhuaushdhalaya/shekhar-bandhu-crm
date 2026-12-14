@@ -142,9 +142,33 @@ router.post('/resolve', authorize('pricing:view'), validate(schemas.pricingResol
       ? customer.tradeDiscountOverride
       : (tradeMatrix[tradeCategory] !== undefined ? tradeMatrix[tradeCategory] : (tradeMatrix.direct ?? 0));
 
-    const resolvedItems = [];
+    const productIds = items.filter(item => item.productId).map(item => item.productId);
+    const rawMaterialIds = items.filter(item => item.rawMaterialId).map(item => item.rawMaterialId);
 
-    for (const item of items) {
+    // One read per collection instead of two per line item: a fifty-line quote
+    // used to cost a hundred round trips.
+    const [products, rawMaterials, rules] = await Promise.all([
+      productIds.length ? Product.find({ _id: { $in: productIds } }).lean() : [],
+      rawMaterialIds.length ? RawMaterial.find({ _id: { $in: rawMaterialIds } }).lean() : [],
+      CustomerPricing.find({
+        customerId: { $eq: customerId },
+        $or: [
+          { productId: { $in: productIds } },
+          { rawMaterialId: { $in: rawMaterialIds } },
+        ],
+      }).lean(),
+    ]);
+
+    const productById = new Map(products.map(product => [String(product._id), product]));
+    const rawMaterialById = new Map(rawMaterials.map(rawMaterial => [String(rawMaterial._id), rawMaterial]));
+    const ruleByProduct = new Map();
+    const ruleByRawMaterial = new Map();
+    for (const rule of rules) {
+      if (rule.productId) ruleByProduct.set(String(rule.productId), rule);
+      if (rule.rawMaterialId) ruleByRawMaterial.set(String(rule.rawMaterialId), rule);
+    }
+
+    const resolvedItems = items.map(item => {
       const { productId, rawMaterialId, qty = 1 } = item;
       let rule = null;
       let standardPrice = 0;
@@ -153,8 +177,8 @@ router.post('/resolve', authorize('pricing:view'), validate(schemas.pricingResol
       let unit = '';
 
       if (productId) {
-        rule = await CustomerPricing.findOne({ customerId: { $eq: customerId }, productId: { $eq: productId } }).lean();
-        const prod = await Product.findOne({ _id: { $eq: productId } }).lean();
+        rule = ruleByProduct.get(String(productId)) || null;
+        const prod = productById.get(String(productId));
         if (prod) {
           standardPrice = prod.price || prod.mrp || 0;
           itemName = prod.name;
@@ -162,8 +186,8 @@ router.post('/resolve', authorize('pricing:view'), validate(schemas.pricingResol
           unit = prod.unit || 'pcs';
         }
       } else if (rawMaterialId) {
-        rule = await CustomerPricing.findOne({ customerId: { $eq: customerId }, rawMaterialId: { $eq: rawMaterialId } }).lean();
-        const rm = await RawMaterial.findOne({ _id: { $eq: rawMaterialId } }).lean();
+        rule = ruleByRawMaterial.get(String(rawMaterialId)) || null;
+        const rm = rawMaterialById.get(String(rawMaterialId));
         if (rm) {
           standardPrice = 0;
           itemName = rm.name;
@@ -184,7 +208,7 @@ router.post('/resolve', authorize('pricing:view'), validate(schemas.pricingResol
         }
       }
 
-      resolvedItems.push({
+      return {
         productId: productId || null,
         rawMaterialId: rawMaterialId || null,
         name: itemName,
@@ -199,8 +223,8 @@ router.post('/resolve', authorize('pricing:view'), validate(schemas.pricingResol
         pricingSource: pricing.pricingSource,
         appliedTier: pricing.appliedTier,
         appliedTradeCategory: tradeCategory
-      });
-    }
+      };
+    });
 
     res.json({
       customerId,

@@ -189,7 +189,7 @@ export default function InventoriesScreen() {
     } finally {
       if (requestId === loadRequestRef.current) setLoading(false);
     }
-  }, [selectedWarehouseId, debouncedSearch, showToast]);
+  }, [selectedWarehouseId, debouncedSearch, showToast, setPage]);
 
   const loadMoreInventory = useCallback(async () => {
     if (loading || inventoryLoadingMore || !inventoryHasMore) return;
@@ -223,7 +223,7 @@ export default function InventoriesScreen() {
     } finally {
       if (requestId === loadRequestRef.current) setInventoryLoadingMore(false);
     }
-  }, [loading, inventoryLoadingMore, inventoryHasMore, page, selectedWarehouseId, debouncedSearch, showToast]);
+  }, [loading, inventoryLoadingMore, inventoryHasMore, page, selectedWarehouseId, debouncedSearch, showToast, setPage]);
 
   const handleLoadMoreInventory = useInfiniteScrollTrigger(loadMoreInventory, loading || inventoryLoadingMore, inventoryHasMore);
   const loadMoreTransfers = useCallback(async () => {

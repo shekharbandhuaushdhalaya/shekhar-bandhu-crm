@@ -10,6 +10,7 @@ import { createBmrReportStyles } from './bmrReportStyles';
 import { FIRM_DETAILS } from '../../../constants/firm';
 import { withAlpha } from '../../../constants/theme';
 import { escapePrintHtml, getSafePrintImageUrl, withPrintContentSecurityPolicy } from '../../../utils/printHtmlSecurity';
+import { rowKey } from '../../../utils/listKey';
 
 interface Props {
   visible: boolean;
@@ -321,7 +322,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                   <Text style={bmrStyles.colHeaderNarrowRight}>Pharmacopoeia</Text>
                 </View>
                 {bmrReport.ingredients && bmrReport.ingredients.map((ing: any, idx: number) => (
-                  <View key={idx} style={bmrStyles.tableRow}>
+                  <View key={rowKey(ing, idx)} style={bmrStyles.tableRow}>
                     <View style={bmrStyles.flex2}>
                       <View style={bmrStyles.rowWrap}>
                         <Text style={bmrStyles.bodyStrongPrimary}>{ing.name}</Text>
@@ -373,7 +374,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                 {(bmrReport.stages || []).map((s: any, idx: number) => {
                   const isDone = s.status === 'completed';
                   return (
-                    <View key={idx} style={bmrStyles.tableRow}>
+                    <View key={rowKey(s, idx)} style={bmrStyles.tableRow}>
                       <Text style={bmrStyles.cellIndex}>{idx + 1}</Text>
                       <View style={bmrStyles.flex2}>
                         <Text style={bmrStyles.captionPrimary}>{s.name}</Text>
@@ -443,7 +444,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                     ))}
                   </View>
                   {bmrReport.labelReconciliation.map((rec: any, idx: number) => (
-                    <View key={idx} style={bmrStyles.tableRowCompact}>
+                    <View key={rowKey(rec, idx)} style={bmrStyles.tableRowCompact}>
                       <Text style={bmrStyles.cellWide}>{rec.name}</Text>
                       <Text style={bmrStyles.cellRight}>{rec.qtyIssued}</Text>
                       <Text style={bmrStyles.cellRight}>{rec.qtyUsed}</Text>
@@ -473,7 +474,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                     ))}
                   </View>
                   {bmrReport.retentionSamples.map((rs: any, idx: number) => (
-                    <View key={idx} style={bmrStyles.tableRowCompact}>
+                    <View key={rowKey(rs, idx)} style={bmrStyles.tableRowCompact}>
                       <Text style={bmrStyles.cellMedium}>{rs.productName}</Text>
                       <Text style={bmrStyles.cellUnit}>{rs.qtyRetained} {rs.unit || 'units'}</Text>
                       <Text style={bmrStyles.cellMedium}>{rs.storageLocation || 'QC Shelf'}</Text>

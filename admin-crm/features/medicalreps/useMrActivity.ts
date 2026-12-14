@@ -323,7 +323,7 @@ export function useMrActivity({ selectedMrId, activeTab, products, showToast, se
     if (!sampleProdId) return;
     const prod = products.find(p => p._id === sampleProdId);
     if (!prod) return;
-    const parsedQty = Math.max(1, parseInt(sampleQty) || 1);
+    const parsedQty = Math.max(1, parseInt(sampleQty, 10) || 1);
 
     setVisitForm(prev => {
       const existingIndex = prev.sampleDetails.findIndex(s => s.productId === sampleProdId);

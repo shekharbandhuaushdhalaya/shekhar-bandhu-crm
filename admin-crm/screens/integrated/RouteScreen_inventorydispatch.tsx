@@ -199,7 +199,7 @@ export default function InventoryDispatchScreen() {
     const body = {
       challanId: selectedChallan._id,
       transporter, lrNo, vehicleNo, courierName, trackingId, trackingUrl,
-      totalBoxes: parseInt(totalBoxes) || 0, totalWeight, freightCharge: parseFloat(freightCharge) || 0,
+      totalBoxes: parseInt(totalBoxes, 10) || 0, totalWeight, freightCharge: parseFloat(freightCharge) || 0,
       notes: dispNotes, status: 'dispatched' as const
     };
     try {

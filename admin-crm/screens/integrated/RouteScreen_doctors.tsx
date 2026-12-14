@@ -15,6 +15,7 @@ import { formatDate, formatMoneyAuto } from '../../utils/format';
 import { useStyles } from '../../utils/themeContext';
 import { createStyles } from '../../features/doctors/doctorStyles';
 import { useDoctorsWorkspace } from '../../features/doctors/useDoctorsWorkspace';
+import { rowKey } from '../../utils/listKey';
 
 type ViewTab = 'directory' | 'matrix' | 'events' | 'approvals' | 'my-requests';
 
@@ -285,7 +286,7 @@ export default function DoctorsScreen() {
               <Text style={styles.mutedNote}>No upcoming events recorded for doctors.</Text>
             ) : (
               eventsList.map((evt, idx) => (
-                <View key={idx} style={styles.eventRow}>
+                <View key={rowKey(evt, idx)} style={styles.eventRow}>
                   <View style={[styles.eventBadge, { backgroundColor: evt.eventType === 'Birthday' ? withAlpha(colors.primary, 0.082) : withAlpha(colors.warning, 0.082) }]}>
                     <Ionicons name={evt.eventType === 'Birthday' ? 'gift-outline' : 'heart-outline'} size={18} color={evt.eventType === 'Birthday' ? colors.primary : colors.warning} />
                   </View>

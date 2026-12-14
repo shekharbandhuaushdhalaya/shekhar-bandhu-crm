@@ -10,6 +10,7 @@ import { useAuth } from '../../../utils/auth';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { useToast } from '../../../utils/ToastContext';
 import { Radius, Spacing, Typography, withAlpha, Semibold } from '../../../constants/theme';
+import { rowKey } from '../../../utils/listKey';
 
 type TestValue = { result: string; status: 'pass' | 'fail'; remarks: string };
 interface Props { visible: boolean; batch: any | null; onClose: () => void; onCompleted: () => void; }
@@ -176,7 +177,7 @@ export default function FinishedProductQcModal({ visible, batch, onClose, onComp
           {mode === 'qa' ? <>
             <StatusPill label="Pending independent QA review" tone="warning" />
             <Text style={styles.muted}>QC analyst: {analystName}. Review actual results against the approved specification.</Text>
-            {recorded.map((test: any, index: number) => <Text key={index} style={styles.historyText}>{test.code} · {test.result || test.numericResult} {test.unit || ''} · {test.status} · {test.testedByName || '—'}</Text>)}
+            {recorded.map((test: any, index: number) => <Text key={rowKey(test, index)} style={styles.historyText}>{test.code} · {test.result || test.numericResult} {test.unit || ''} · {test.status} · {test.testedByName || '—'}</Text>)}
             <TextInput value={qaNotes} onChangeText={setQaNotes} placeholder="Independent QA review notes (required)" placeholderTextColor={colors.text.muted} style={[styles.input, { minHeight: 90, textAlignVertical: 'top' }]} multiline />
             {sameAnalyst ? <Text style={styles.error}>The QC analyst cannot approve their own disposition. Use a different QA account.</Text> : null}
           </> : null}

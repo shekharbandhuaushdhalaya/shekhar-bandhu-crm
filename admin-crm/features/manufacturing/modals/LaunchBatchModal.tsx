@@ -12,6 +12,7 @@ import { createStyles } from '../manufacturingStyles';
 import { RawMaterial, BillOfMaterials, Vendor, ManufacturingUnit } from '../../../utils/api';
 import { FormField } from '../../../components/FormField';
 import { withAlpha } from '../../../constants/theme';
+import { rowKey } from '../../../utils/listKey';
 
 interface PlannedYield { productId: string; plannedQty: string; size: string; enabled: boolean; }
 
@@ -424,7 +425,7 @@ export default function LaunchBatchModal({
                 {previewIngredients.map((item, idx) => {
                   const isShortage = item.available < item.qtyNeeded;
                   return (
-                    <View key={idx} style={[styles.previewRow, idx === previewIngredients.length - 1 && styles.previewRowLast]}>
+                    <View key={rowKey(item, idx)} style={[styles.previewRow, idx === previewIngredients.length - 1 && styles.previewRowLast]}>
                       <View style={styles.previewName}>
                         <Text style={styles.bodyText}>
                           {item.itemType === 'packaging' ? '' : ''} {item.name}{' '}

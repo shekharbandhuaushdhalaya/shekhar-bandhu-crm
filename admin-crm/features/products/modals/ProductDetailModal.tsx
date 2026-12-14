@@ -14,6 +14,7 @@ import { AppModal } from '../../../components/AppModal';
 import { formatMoneyAuto } from '../../../utils/format';
 import { Money } from '../../../components/Money';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
+import { rowKey } from '../../../utils/listKey';
 
 interface Props {
   product: Product | null;
@@ -75,7 +76,7 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.imageWrap} contentContainerStyle={{ flexDirection: 'row', gap: Spacing.md, alignSelf: 'center', paddingVertical: 5 }}>
               {product.image ? (
                 product.image.split(',').map((img, idx) => (
-                  <View key={idx} style={styles.imageFrame}>
+                  <View key={rowKey(img, idx)} style={styles.imageFrame}>
                     <Image source={{ uri: getImageUrl(img.trim()) }} style={styles.imageFill} resizeMode="cover" />
                   </View>
                 ))
@@ -187,7 +188,7 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
                 <Text style={styles.colValueNarrow}>Stock</Text>
               </View>
               {allVariants.map((v, idx) => (
-                <View key={idx} style={styles.variantRow}>
+                <View key={rowKey(v, idx)} style={styles.variantRow}>
                   <Text style={styles.cellWideStrong}>{v.size || 'N/A'}</Text>
                   <Money value={v.price} compact style={styles.cellMedium} />
                   <Text style={styles.cellMedium}>{v.mrp ? `${formatMoneyAuto(v.mrp)}` : '—'}</Text>

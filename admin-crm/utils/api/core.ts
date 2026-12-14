@@ -77,7 +77,16 @@ export function isApiError(error: unknown): error is ApiError {
   return error instanceof ApiError;
 }
 
-export let API_BASE = getBaseUrl();
+// Resolved once at import, but a build that cannot infer a host must not crash the
+// module graph: the first request reports the same actionable message instead, and
+// the operator can still repoint the build from Profile > Server URL.
+export let API_BASE = (() => {
+  try {
+    return getBaseUrl();
+  } catch {
+    return '';
+  }
+})();
 
 export function getApiBaseUrl(): string {
   return API_BASE;

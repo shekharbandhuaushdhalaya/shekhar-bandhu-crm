@@ -20,6 +20,7 @@ import { InlineAlert } from '../../components/InlineAlert';
 import CustomerLedgerModal from '../../features/parties/customers/modals/CustomerLedgerModal';
 import { Money } from '../../components/Money';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
+import { rowKey } from '../../utils/listKey';
 
 const BUCKET_LABEL: Record<AgeingBucket, string> = {
   notDue: 'not due',
@@ -103,7 +104,7 @@ export default function AgeingScreen() {
     } finally {
       if (requestId === loadRequestRef.current) setLoadingMore(false);
     }
-  }, [hasMore, loadingMore, loading, page, totalCustomers, dateRange, bucket]);
+  }, [hasMore, loadingMore, loading, page, totalCustomers, dateRange, bucket, showToast]);
 
   const handleLoadMore = useInfiniteScrollTrigger(loadMoreCustomers, loading || loadingMore, hasMore);
   useEffect(() => {
@@ -327,7 +328,7 @@ export default function AgeingScreen() {
       <Text style={styles.sectionTitle}>Breakdown By Customer ({totalCustomers})</Text>
       
       {data.customers.map((cust, idx) => (
-        <View key={idx} style={styles.customerBlock}>
+        <View key={rowKey(cust, idx)} style={styles.customerBlock}>
           <View style={styles.customerHeader}>
             <View>
               <Text style={styles.customerName}>{cust.customerName}</Text>

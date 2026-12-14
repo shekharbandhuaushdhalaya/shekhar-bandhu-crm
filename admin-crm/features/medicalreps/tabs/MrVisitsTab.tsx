@@ -11,6 +11,7 @@ import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import { formatCoordinate, formatDate, formatMoneyAuto } from '../../../utils/format';
 import { MrVisit, Doctor, Product } from '../../../utils/api';
+import { rowKey } from '../../../utils/listKey';
 interface Props {
   activityErrors: Partial<Record<'portfolio' | 'attendance' | 'visits' | 'expenses' | 'dashboard' | 'hierarchy', string>>;
   activityLoadingMore: boolean;
@@ -144,7 +145,7 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
                     </Text>
                     <View style={styles.sampleChips}>
                       {v.sampleDetails.map((s: any, idx: number) => (
-                        <View key={idx} style={styles.sampleChip}>
+                        <View key={rowKey(s, idx)} style={styles.sampleChip}>
                           <Text style={styles.chipText}>
                             {s.productId?.name || s.name || 'Sample Product'} × {s.qty || 1}
                           </Text>
@@ -312,7 +313,7 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
               <View style={styles.addedSamples}>
                 <Text style={styles.mutedCaptionSm}>ADDED SAMPLES LIST:</Text>
                 {visitForm.sampleDetails.map((s, idx) => (
-                  <View key={idx} style={styles.addedSampleRow}>
+                  <View key={rowKey(s, idx)} style={styles.addedSampleRow}>
                     <Text style={styles.addedSampleName}>{s.name}</Text>
                     <View style={styles.qtyControls}>
                       <TouchableOpacity style={styles.qtyButton} onPress={() => handleUpdateSampleQty(s.productId, -1)}>

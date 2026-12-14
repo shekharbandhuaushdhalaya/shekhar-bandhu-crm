@@ -18,6 +18,7 @@ import { InputShell } from '../../../components/InputShell';
 import { Money } from '../../../components/Money';
 import { FormField } from '../../../components/FormField';
 import { FieldLayout } from '../../../constants/layout';
+import { rowKey } from '../../../utils/listKey';
 
 interface ExtendedQuotationItem extends QuotationItem {
   maxQty?: number;
@@ -123,7 +124,7 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
       };
       loadData();
     }
-  }, [visible, invoiceToEdit]);
+  }, [visible, invoiceToEdit, showToast]);
 
   // When warehouseId changes, load warehouse inventory and reset items
   useEffect(() => {
@@ -529,7 +530,7 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
             const hasError = !!(it.productId && it.qty > maxQty);
 
             return (
-              <View key={idx} style={[styles.itemCardForm, { zIndex: isDropdownOpen ? 1000 : 100 - idx, position: 'relative' }]}>
+              <View key={rowKey(it, idx)} style={[styles.itemCardForm, { zIndex: isDropdownOpen ? 1000 : 100 - idx, position: 'relative' }]}>
                 {/* Row Header/Top line: Product Selection */}
                 <View style={[styles.dropdownAnchor, isDropdownOpen && styles.dropdownAnchorInline]}>
                   <Text style={styles.itemSublabel}>Select Product (From Warehouse Stock) *</Text>
@@ -590,7 +591,7 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
                       value={it.qty.toString()}
                       onChangeText={(v) => {
                         const next = [...items];
-                        const val = parseInt(v) || 0;
+                        const val = parseInt(v, 10) || 0;
                         next[idx].qty = val;
                         next[idx].boxes = val;
                         setItems(next);

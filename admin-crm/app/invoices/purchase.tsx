@@ -38,7 +38,7 @@ const getOverdueText = (item: Invoice, vendors: Vendor[], colors: any) => {
     const vendor = vendors.find(v => (v.company || v.name) === item.supplierName);
     const termsStr = vendor?.paymentTerms || 'Net 30';
     const match = termsStr.match(/\d+/);
-    const termDays = match ? parseInt(match[0]) : 30;
+    const termDays = match ? parseInt(match[0], 10) : 30;
 
     const invoiceDate = new Date(item.date);
     dueDate = new Date(invoiceDate.getTime() + termDays * 24 * 60 * 60 * 1000);
@@ -127,11 +127,11 @@ export default function PurchaseInvoicesScreen() {
       setLoadingMore(false);
       setRefreshing(false);
     }
-  }, [debouncedSearch, modeFilter, page]);
+  }, [debouncedSearch, modeFilter, page, showToast]);
 
-  useEffect(() => { setPage(1); }, [debouncedSearch, modeFilter]);
+  useEffect(() => { setPage(1); }, [debouncedSearch, modeFilter, showToast, setPage]);
 
-  useFocusEffect(useCallback(() => { load(); }, [load]));
+  useFocusEffect(useCallback(() => { load(); }, [load, setPage]));
   useEffect(() => {
     const sub = DeviceEventEmitter.addListener('invoice_updated_event', () => { load(); });
     return () => sub.remove();

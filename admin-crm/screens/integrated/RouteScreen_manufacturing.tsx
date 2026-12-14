@@ -256,7 +256,7 @@ export default function ManufacturingScreen() {
       const total = prodPlannedYields.filter(y => y.enabled).reduce((sum, y) => sum + (Number(y.plannedQty) || 0), 0);
       if (total > 0) setProdPlannedQty(String(total));
     }
-  }, [prodPlannedYields]);
+  }, [prodPlannedYields, setProdPlannedQty]);
 
   // Form States — Manufacturing Unit Definition
   
@@ -365,7 +365,7 @@ export default function ManufacturingScreen() {
       fetchTabData(activeTab);
       prevTabRef.current = activeTab;
     }
-  }, [activeTab, fetchTabData]);
+  }, [activeTab, fetchTabData, prevTabRef]);
 
   // Global search can deep-link directly to a batch number. Reload only the
   // batch dataset when that URL parameter changes, preserving other tab data.
@@ -384,7 +384,7 @@ export default function ManufacturingScreen() {
     loadedRef.current.delete('entries');
     fetchDataset('materials');
     fetchDataset('entries');
-  }, [mfgUnitFilter, fetchDataset]);
+  }, [mfgUnitFilter, fetchDataset, loadedRef]);
 
   const debouncedMaterialSearch = useDebouncedValue(materialSearch, 300);
   useEffect(() => {
@@ -392,7 +392,7 @@ export default function ManufacturingScreen() {
       loadedRef.current.delete('materials');
       fetchDataset('materials');
     }
-  }, [debouncedMaterialSearch, fetchDataset, activeTab]);
+  }, [debouncedMaterialSearch, fetchDataset, activeTab, loadedRef]);
 
   // Socket handlers — selective state updates
   
@@ -438,7 +438,7 @@ export default function ManufacturingScreen() {
     loadedRef.current.clear();
     api.clearCache();
     fetchTabData(activeTab);
-  }, [activeTab, fetchTabData]);
+  }, [activeTab, fetchTabData, loadedRef]);
 
   const handleRefresh = () => {
     refreshCurrentTab();

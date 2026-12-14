@@ -14,6 +14,7 @@ import { createStyles } from '../quotationStyles';
 import { DetailItem } from '../../../components/DetailItem';
 import { Money } from '../../../components/Money';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
+import { rowKey } from '../../../utils/listKey';
 
 export default function QuotationDetailModal({ invoice, visible, onClose, onDeleted, onEdit }: { invoice: Quotation | null; visible: boolean; onClose: () => void; onDeleted: () => void; onEdit: (invoice: Quotation) => void }) {
   const { colors } = useTheme();
@@ -110,7 +111,7 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
               const packing = it.packing || 1;
               const sub = it.qty * rate * packing;
               return (
-                <View key={idx} style={[styles.itemRowDetail, idx < (invoice.items || []).length - 1 && styles.itemRowBorder]}>
+                <View key={rowKey(it, idx)} style={[styles.itemRowDetail, idx < (invoice.items || []).length - 1 && styles.itemRowBorder]}>
                   <View style={styles.flex2}>
                     <Text style={styles.itemNameText}>{it.name}</Text>
                     <Text style={styles.itemSubTextDetail}>

@@ -9,6 +9,7 @@ import { DashboardDateRange } from '../../utils/dashboardDateRanges';
 import { MetricTile, Panel, EmptyState, WorkspaceLoading, FilterChip } from '../../components/WorkspacePrimitives';
 import { createStyles } from './dashboardStyles';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
+import { rowKey } from '../../utils/listKey';
 
 export default function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onRetry, dateRange, onDateRangeChange, snapshotDate, onSnapshotDateChange }: { mfgAnalytics: any; error?: string | null; onRetry?: () => void; dateRange: DashboardDateRange; onDateRangeChange: (range: DashboardDateRange) => void; snapshotDate: string | null; onSnapshotDateChange: (date: string | null) => void }) {
   const { colors } = useTheme();
@@ -235,7 +236,7 @@ export default function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onR
               const isLow = item.efficiency < 95;
               const barColor = isLow ? colors.warning : colors.success;
               return (
-                <View key={idx}>
+                <View key={rowKey(item, idx)}>
                   <View style={styles.yieldLabels}>
                     <View style={styles.yieldLabelBody}>
                       <Text style={styles.yieldTitle}>Batch: {item.batchNo} · {item.productName}</Text>

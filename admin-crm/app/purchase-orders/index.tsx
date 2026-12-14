@@ -15,6 +15,7 @@ import { usePermission } from '../../utils/permissions';
 import { useStyles, useTheme } from '../../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography, Semibold } from '../../constants/theme';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
+import { rowKey } from '../../utils/listKey';
 
 type PurchaseOrder = {
   _id: string; poNo: string; vendorName: string; status: string; orderDate?: string;
@@ -125,7 +126,7 @@ export default function PurchaseOrdersScreen() {
                 </View>
                 <Text style={styles.sectionTitle}>Items</Text>
                 {(selected?.items || []).map((line, index) => (
-                  <View key={index} style={styles.lineItem}>
+                  <View key={rowKey(line, index)} style={styles.lineItem}>
                     <View style={styles.flexFill}><Text style={styles.lineName}>{line.name}</Text><Text style={styles.meta}>{line.qtyReceived || 0} received of {line.qtyOrdered} {line.unit || ''}</Text></View>
                     <Text style={styles.metaValue}>{moneyLabel((line.qtyOrdered || 0) * (line.unitPrice || 0))}</Text>
                   </View>

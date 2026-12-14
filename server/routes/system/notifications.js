@@ -63,81 +63,63 @@ router.post('/read-all', async (req, res) => {
 // GET /api/notifications/alerts/check — Check and trigger alerts for low stock, expiring licenses, and expiring batches
 router.get('/alerts/check', authorize('report:view'), async (req, res) => {
   try {
-    const alertsCreated = [];
+    const [lowStockProducts, expiringCustomers, expiringVendors, expiringBatches] = await Promise.all([
+      Product.find({ $expr: { $lte: ['$stockLevel', '$minReorder'] } }).lean(),
+      Customer.find({ drugLicenseExpiry: { $ne: null, $lte: licenseThreshold() } }).lean(),
+      Vendor.find({ manufacturingLicenseExpiry: { $ne: null, $lte: licenseThreshold() } }).lean(),
+      InventoryEntry.find({
+        qtyBoxes: { $gt: 0 },
+        expiryDate: { $ne: null, $lte: batchThreshold() }
+      }).populate('productId', 'name').lean(),
+    ]);
 
-    // 1. Check low stock levels
-    const lowStockProducts = await Product.find({
-      $expr: { $lte: ['$stockLevel', '$minReorder'] }
-    }).lean();
+    const candidates = [
+      ...lowStockProducts.map(p => ({
+        title: 'Low Stock Warning',
+        message: `Product "${p.name}" (${p.sku || 'N/A'}) is running below minimum reorder point. Current: ${p.stockLevel}, Min: ${p.minReorder}`,
+        type: 'alert',
+        link: '/inventory',
+      })),
+      ...expiringCustomers.map(c => ({
+        title: 'Customer Drug License Expiry',
+        message: `Customer "${c.company || c.name}" license (${c.drugLicenseNo || 'N/A'}) is expiring soon on ${new Date(c.drugLicenseExpiry).toLocaleDateString('en-IN')}`,
+        type: 'compliance',
+        link: '/customers',
+      })),
+      ...expiringVendors.map(v => ({
+        title: 'Vendor License Expiry',
+        message: `Vendor "${v.company || v.name}" manufacturing license (${v.manufacturingLicenseNo || 'N/A'}) is expiring soon on ${new Date(v.manufacturingLicenseExpiry).toLocaleDateString('en-IN')}`,
+        type: 'compliance',
+        link: '/vendors',
+      })),
+      ...expiringBatches.map(entry => ({
+        title: 'Batch Expiry Warning',
+        message: `Batch "${entry.batchNo || 'N/A'}" of "${entry.productId ? entry.productId.name : entry.productType}" is expiring soon on ${new Date(entry.expiryDate).toLocaleDateString('en-IN')} (${entry.qtyBoxes} boxes left)`,
+        type: 'compliance',
+        link: '/inventory',
+      })),
+    ];
 
-    for (const p of lowStockProducts) {
-      const title = 'Low Stock Warning';
-      const message = `Product "${p.name}" (${p.sku || 'N/A'}) is running below minimum reorder point. Current: ${p.stockLevel}, Min: ${p.minReorder}`;
-      
-      const existing = await Notification.findOne({ title, message, isRead: false }).lean();
-      if (!existing) {
-        const notif = await Notification.create({ title, message, type: 'alert', link: '/inventory' });
-        alertsCreated.push(notif);
-      }
+    // One read for every open alert title, then one insert. The previous loop ran
+    // a findOne per product, customer, vendor and batch, which is thousands of
+    // round trips on a large catalogue.
+    const titles = [...new Set(candidates.map(c => c.title))];
+    let open = [];
+    if (titles.length) {
+      // unbounded-ok: four alert titles, unread only; the full set is needed so an alert already open is not re-created.
+      open = await Notification.find({ isRead: false, title: { $in: titles } }).select('title message').lean();
+    }
+    const seen = new Set(open.map(n => `${n.title}\u0000${n.message}`));
+
+    const fresh = [];
+    for (const candidate of candidates) {
+      const key = `${candidate.title}\u0000${candidate.message}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      fresh.push(candidate);
     }
 
-    // 2. Check expiring drug licenses
-    const licenseThreshold = new Date();
-    licenseThreshold.setDate(licenseThreshold.getDate() + 60);
-
-    const expiringCustomers = await Customer.find({
-      drugLicenseExpiry: { $ne: null, $lte: licenseThreshold }
-    }).lean();
-
-    for (const c of expiringCustomers) {
-      const title = 'Customer Drug License Expiry';
-      const expiryStr = new Date(c.drugLicenseExpiry).toLocaleDateString('en-IN');
-      const message = `Customer "${c.company || c.name}" license (${c.drugLicenseNo || 'N/A'}) is expiring soon on ${expiryStr}`;
-
-      const existing = await Notification.findOne({ title, message, isRead: false }).lean();
-      if (!existing) {
-        const notif = await Notification.create({ title, message, type: 'compliance', link: '/customers' });
-        alertsCreated.push(notif);
-      }
-    }
-
-    const expiringVendors = await Vendor.find({
-      manufacturingLicenseExpiry: { $ne: null, $lte: licenseThreshold }
-    }).lean();
-
-    for (const v of expiringVendors) {
-      const title = 'Vendor License Expiry';
-      const expiryStr = new Date(v.manufacturingLicenseExpiry).toLocaleDateString('en-IN');
-      const message = `Vendor "${v.company || v.name}" manufacturing license (${v.manufacturingLicenseNo || 'N/A'}) is expiring soon on ${expiryStr}`;
-
-      const existing = await Notification.findOne({ title, message, isRead: false }).lean();
-      if (!existing) {
-        const notif = await Notification.create({ title, message, type: 'compliance', link: '/vendors' });
-        alertsCreated.push(notif);
-      }
-    }
-
-    // 3. Check expiring inventory batches
-    const batchThreshold = new Date();
-    batchThreshold.setDate(batchThreshold.getDate() + 90);
-
-    const expiringBatches = await InventoryEntry.find({
-      qtyBoxes: { $gt: 0 },
-      expiryDate: { $ne: null, $lte: batchThreshold }
-    }).populate('productId', 'name').lean();
-
-    for (const entry of expiringBatches) {
-      const title = 'Batch Expiry Warning';
-      const expiryStr = new Date(entry.expiryDate).toLocaleDateString('en-IN');
-      const pName = entry.productId ? entry.productId.name : entry.productType;
-      const message = `Batch "${entry.batchNo || 'N/A'}" of "${pName}" is expiring soon on ${expiryStr} (${entry.qtyBoxes} boxes left)`;
-
-      const existing = await Notification.findOne({ title, message, isRead: false }).lean();
-      if (!existing) {
-        const notif = await Notification.create({ title, message, type: 'compliance', link: '/inventory' });
-        alertsCreated.push(notif);
-      }
-    }
+    const alertsCreated = fresh.length ? await Notification.insertMany(fresh) : [];
 
     res.json({
       success: true,
@@ -149,5 +131,17 @@ router.get('/alerts/check', authorize('report:view'), async (req, res) => {
     sendInternalError(err, req, res);
   }
 });
+
+function licenseThreshold() {
+  const threshold = new Date();
+  threshold.setDate(threshold.getDate() + 60);
+  return threshold;
+}
+
+function batchThreshold() {
+  const threshold = new Date();
+  threshold.setDate(threshold.getDate() + 90);
+  return threshold;
+}
 
 module.exports = router;

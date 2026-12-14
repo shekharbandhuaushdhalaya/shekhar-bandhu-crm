@@ -8,6 +8,7 @@ import { Spacing, Radius, Shadows, Typography, LightColors, Semibold, Bold } fro
 import { getMonthlySalesByFinancialYear } from '../../utils/dashboardFinancials';
 import type { Invoice } from '../../utils/api';
 import { formatMoneyCompact } from '../../utils/format';
+import { rowKey } from '../../utils/listKey';
 
 const createDashboardFinancialStyles = (colors: typeof LightColors) => StyleSheet.create({
   chartCard: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.lg, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.lg },
@@ -85,7 +86,7 @@ export function MonthlySalesWidget({ width, sales }: { width: number; sales: Inv
   ];
 
   const match = activeFY.match(/FY (\d{4})/);
-  const startYear = match ? parseInt(match[1]) : currentFYStart;
+  const startYear = match ? parseInt(match[1], 10) : currentFYStart;
   const invoiceSales = getMonthlySalesByFinancialYear(sales, startYear);
 
   const height = 250;
@@ -179,7 +180,7 @@ export function MonthlySalesWidget({ width, sales }: { width: number; sales: Inv
         {[0, 0.25, 0.5, 0.75, 1].map((ratio, i) => {
           const y = padY + gH - (ratio * gH);
           return (
-            <G key={i}>
+            <G key={rowKey(ratio, i)}>
               <SvgText x={padX - 8} y={y + 4} fill={colors.text.muted} fontSize={9} textAnchor="end">
                 {formatMoneyCompact(ratio * maxVal)}
               </SvgText>
@@ -199,7 +200,7 @@ export function MonthlySalesWidget({ width, sales }: { width: number; sales: Inv
           const invY = padY + gH - invH;
 
           return (
-            <G key={idx}>
+            <G key={rowKey(m, idx)}>
               {/* Invoice Rect */}
               {invVal > 0 && (
                 <Rect

@@ -22,6 +22,7 @@ import { InputShell } from '../../components/InputShell';
 import { Money } from '../../components/Money';
 import { FormField } from '../../components/FormField';
 import { DetailText, useDetailTableStyles } from '../../components/DetailTable';
+import { rowKey } from '../../utils/listKey';
 
 export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { contact: Contact | null; visible: boolean; onClose: () => void; onDeleted: () => void }) {
   const { colors } = useTheme();
@@ -128,7 +129,7 @@ export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { c
           {/* Timeline */}
           <Text style={[styles.sectionTitle, { marginTop: Spacing.xl }]}>Activity Timeline</Text>
           {currentContact.interactions.map((int, i) => (
-            <View key={i} style={styles.timelineItem}>
+            <View key={rowKey(int, i)} style={styles.timelineItem}>
               <View style={styles.timelineDot}>
                 <Ionicons name={int.type === 'Call' ? 'call' : int.type === 'Email' ? 'mail' : int.type === 'Meeting' ? 'calendar' : 'information-circle'} size={14} color={colors.primary} />
               </View>
@@ -170,7 +171,7 @@ export function AddContactModal({ visible, onClose, onSaved }: { visible: boolea
     if (!name.trim()) return;
     await api.createContact({
       name, company, email, phone,
-      dealValue: parseInt(dealValue) || 0,
+      dealValue: parseInt(dealValue, 10) || 0,
       stage,
       city,
       estimatedVolume,
@@ -204,7 +205,7 @@ export function AddContactModal({ visible, onClose, onSaved }: { visible: boolea
         { label: 'Estimated Volume', value: estimatedVolume, set: setEstimatedVolume, icon: 'cube', ph: 'e.g. 50k pcs' },
         { label: 'Est. Deal Value (₹)', value: dealValue, set: setDealValue, icon: 'cash', ph: '50000' },
           ].map((f, i) => (
-        <FormField key={i} label={f.label}>
+        <FormField key={rowKey(f, i)} label={f.label}>
           <InputShell icon={f.icon as any} placeholder={f.ph} placeholderTextColor={colors.text.muted} value={f.value} onChangeText={f.set} keyboardType={f.label.includes('Value') ? 'numeric' : 'default'} />
         </FormField>
           ))}

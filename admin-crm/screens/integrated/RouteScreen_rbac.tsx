@@ -81,7 +81,7 @@ export default function RbacScreen() {
       setLoading(false);
       setRefreshing(false);
     }
-  }, []);
+  }, [showToast]);
 
   // --- Fetch Permissions ---
   const fetchPermissions = useCallback(async () => {
@@ -102,11 +102,11 @@ export default function RbacScreen() {
     } finally {
       setPermLoading(false);
     }
-  }, [selectedRole]);
+  }, [selectedRole, showToast]);
 
   useEffect(() => {
     fetchUsers();
-  }, [fetchUsers]);
+  }, [fetchUsers, showToast]);
 
   useEffect(() => {
     if (activeTab === 'permissions') {

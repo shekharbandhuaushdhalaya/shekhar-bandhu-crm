@@ -124,7 +124,7 @@ export function useDoctorsWorkspace() {
     } finally {
       if (requestId === requestSequence.current) { setLoading(false); setLoadingMore(false); }
     }
-  }, [debouncedSearch, selectedCategory, showToast]);
+  }, [debouncedSearch, selectedCategory]);
 
   const loadMatrix = useCallback(async () => {
     try {

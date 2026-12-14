@@ -9,6 +9,7 @@ import { Typography, Semibold, Bold, Regular } from '../../../constants/theme';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import StockDisplay from './StockDisplay';
 import { DetailCell, DetailText, useDetailTableStyles } from '../../../components/DetailTable';
+import { rowKey } from '../../../utils/listKey';
 
 const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolidated, products, colors, styles, perm, onAddStock, onAdjustStock, onEditCost, onShowLedger, formatVendorDisplay, getDisplayName, currentWarehouseName }: any) => {
   const { width } = useWindowDimensions();
@@ -67,7 +68,7 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
         {isExpanded && (
           <View style={styles.rowMobileExpanded}>
             {item.vendorDetails.map((vd: any, idx: number) => (
-              <View key={idx} style={idx === item.vendorDetails.length - 1 ? styles.vendorBlockLast : styles.vendorBlock}>
+              <View key={rowKey(vd, idx)} style={idx === item.vendorDetails.length - 1 ? styles.vendorBlockLast : styles.vendorBlock}>
                 <Text style={styles.breakdownVendorText}>{formatVendorDisplay(vd.vendorName)}</Text>
                 <Text style={styles.vendorMeta}>
                   Batch: {vd.batchNo || 'N/A'} • Exp: {vd.expiryDate ? formatDate(vd.expiryDate, 'monthYear') : 'N/A'}
@@ -140,7 +141,7 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
         <DetailCell style={styles.cellWarehouses}>
           {isConsolidated ? (
             item.warehouses.map((w: any, idx: number) => (
-              <View key={idx} style={[styles.warehouseBadge, styles.warehouseBadgeInline]}>
+              <View key={rowKey(w, idx)} style={[styles.warehouseBadge, styles.warehouseBadgeInline]}>
                 <Text style={styles.warehouseBadgeText}>
                   {w.warehouseName}:
                 </Text>
@@ -193,7 +194,7 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
           ) : (
             item.vendorDetails.map((vd: any, idx: number) => (
               <View
-                key={idx}
+                key={rowKey(vd, idx)}
                 style={[
                   styles.expandedBreakdownRow,
                   idx !== item.vendorDetails.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.border }

@@ -80,9 +80,9 @@ export default function VendorsScreen() {
       setLoadingMore(false);
       setRefreshing(false);
     }
-  }, [debouncedSearch, page]);
+  }, [debouncedSearch, page, showToast]);
 
-  useEffect(() => { setPage(1); }, [debouncedSearch]);
+  useEffect(() => { setPage(1); }, [debouncedSearch, showToast]);
 
   useEffect(() => { load(); }, [load]);
 

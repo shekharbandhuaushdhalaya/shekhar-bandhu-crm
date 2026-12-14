@@ -12,6 +12,7 @@ import { AppModal } from '../../../components/AppModal';
 import { FormField } from '../../../components/FormField';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import { Spacing } from '../../../constants/theme';
+import { rowKey } from '../../../utils/listKey';
 
 interface Ingredient { rawMaterialId: string; qtyRequired: string; stageName?: string; itemType?: 'formulation' | 'packaging'; }
 interface Stage { name: string; targetDurationDays: string; }
@@ -176,7 +177,7 @@ export default function BOMModal({
               <View style={styles.rowNumber} />
             </View>
             {bomStages.map((stage, idx) => (
-              <View key={idx} style={styles.bomIngredientInputRow}>
+              <View key={rowKey(stage, idx)} style={styles.bomIngredientInputRow}>
                 <TextInput
                   style={[styles.input, { flex: 2, marginBottom: 0 }]}
                   placeholder="e.g. Kwath (Boiling)"
@@ -221,7 +222,7 @@ export default function BOMModal({
               <View style={styles.rowNumber} />
             </View>
             {bomIngredients.map((ing, idx) => (
-              <View key={idx} style={styles.bomIngredientInputRow}>
+              <View key={rowKey(ing, idx)} style={styles.bomIngredientInputRow}>
                 <View style={[styles.pickerWrapper, { flex: 2, marginBottom: 0 }]}>
                   {Platform.OS === 'web' ? (
                     <select

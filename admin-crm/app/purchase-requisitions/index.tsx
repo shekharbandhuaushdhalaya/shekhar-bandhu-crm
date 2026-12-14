@@ -12,6 +12,7 @@ import { LightColors, Radius, Spacing, Typography, Semibold } from '../../consta
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { AppModal } from '../../components/AppModal';
 import { FormField } from '../../components/FormField';
+import { rowKey } from '../../utils/listKey';
 
 type Requisition = {
   _id: string; requisitionNo: string; department: string; justification: string;
@@ -170,7 +171,7 @@ export default function PurchaseRequisitionsScreen() {
       <TextInput value={itemQty} onChangeText={setItemQty} keyboardType="decimal-pad" placeholder="Quantity required" placeholderTextColor={colors.text.muted} style={styles.input} />
       <Pressable onPress={addDraftLine} style={styles.action}><Text style={styles.actionText}>Add line</Text></Pressable>
       <Text style={styles.section}>Items ({draftLines.length})</Text>
-      {draftLines.map((line, index) => <View key={index} style={styles.line}><Text style={styles.body}>{line.name} · {line.qtyRequested} {line.unit}</Text><Pressable onPress={() => setDraftLines(draftLines.filter((_, i) => i !== index))}><Text style={styles.rejectText}>Remove</Text></Pressable></View>)}
+      {draftLines.map((line, index) => <View key={rowKey(line, index)} style={styles.line}><Text style={styles.body}>{line.name} · {line.qtyRequested} {line.unit}</Text><Pressable onPress={() => setDraftLines(draftLines.filter((_, i) => i !== index))}><Text style={styles.rejectText}>Remove</Text></Pressable></View>)}
       {createError ? <Text style={styles.error}>{createError}</Text> : null}
       <Pressable disabled={createBusy} onPress={saveDraft} style={styles.primary}>{createBusy ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.primaryText}>Save draft</Text>}</Pressable>
       <Text style={styles.meta}>A saved requisition remains a draft. Only the requester can submit it; a different authorised reviewer must approve it.</Text>
@@ -184,7 +185,7 @@ export default function PurchaseRequisitionsScreen() {
       bodyStyle={{ gap: Spacing.sm }}
       >
       <Text style={styles.section}>Department</Text><Text style={styles.body}>{selected?.department || '—'}</Text><Text style={styles.section}>Justification</Text><Text style={styles.body}>{selected?.justification || '—'}</Text><Text style={styles.section}>Requested items</Text>
-      {(selected?.items || []).map((line, index) => <View key={index} style={styles.line}><Text style={styles.body}>{line.name}</Text><Text style={styles.meta}>{line.qtyRequested} {line.unit} · {line.itemType.replaceAll('_', ' ')}</Text></View>)}
+      {(selected?.items || []).map((line, index) => <View key={rowKey(line, index)} style={styles.line}><Text style={styles.body}>{line.name}</Text><Text style={styles.meta}>{line.qtyRequested} {line.unit} · {line.itemType.replaceAll('_', ' ')}</Text></View>)}
       <Text style={styles.meta}>Requested by: {selected?.requestedByName || '—'}</Text><Text style={styles.meta}>Approved by: {selected?.approvedByName || '—'} · {dateLabel(selected?.approvedAt)}</Text>
       {selected?.status === 'draft' && user?.id && String(selected.requestedByUserId) === String(user.id) ? <Pressable onPress={() => runAction(() => api.submitPurchaseRequisition(selected._id))} style={styles.primary}><Text style={styles.primaryText}>Submit for approval</Text></Pressable> : null}
       {selected?.status === 'pending_approval' && canReview && !ownRequest ? <Pressable onPress={() => runAction(() => api.approvePurchaseRequisition(selected._id))} style={styles.primary}><Text style={styles.primaryText}>Approve requisition</Text></Pressable> : null}
