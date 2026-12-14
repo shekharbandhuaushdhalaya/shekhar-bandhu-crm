@@ -2,6 +2,58 @@ import { DeviceEventEmitter, Platform } from 'react-native';
 import { authStorage } from '../storage';
 import { API_BASE, ApiError } from './core';
 
+const REQUEST_TIMEOUT_MS = 30000;
+
+// One body read, shared by every caller of a cacheable GET.
+async function readBody(response: Response): Promise<unknown> {
+  const text = await response.text();
+  if (!text) return null;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return text;
+  }
+}
+
+// A cache hit answers with the shape callers use (json/text/clone) rather than a
+// real Response, whose body cannot be re-read by the next caller.
+function cachedResponse(data: unknown): Response {
+  const text = () => (typeof data === 'string' ? data : JSON.stringify(data));
+  return {
+    ok: true,
+    status: 200,
+    json: async () => JSON.parse(JSON.stringify(data)),
+    text: async () => text(),
+    clone: () => cachedResponse(data),
+  } as unknown as Response;
+}
+
+async function toApiError(res: Response): Promise<ApiError> {
+  let errMsg = 'API Error';
+  let errCode: string | undefined;
+  let errRequestId: string | undefined;
+  let errIssues: { path?: string; message?: string }[] | undefined;
+  try {
+    const errData = await res.json();
+    errMsg = errData.error || errData.message || res.statusText;
+    if (typeof errData.code === 'string') errCode = errData.code;
+    if (typeof errData.requestId === 'string') errRequestId = errData.requestId;
+    if (Array.isArray(errData.issues)) errIssues = errData.issues;
+    if (res.status === 429) errMsg = 'Too many requests. Please wait a moment and try again.';
+    if (Array.isArray(errData.issues) && errData.issues.length > 0) {
+      const details = errData.issues.map((i: { path?: string; message?: string }) => `${i.path || 'field'}: ${i.message}`).join(', ');
+      errMsg = `${errMsg} (${details})`;
+    } else if (errData.fields && typeof errData.fields === 'object') {
+      const details = Object.entries(errData.fields).map(([k, v]) => `${k}: ${v}`).join(', ');
+      if (details) errMsg = `${errMsg} (${details})`;
+    }
+  } catch {
+    errMsg = res.statusText;
+  }
+  if (errRequestId) console.error(`API error ${res.status} (${errCode || 'no code'}) requestId=${errRequestId}`);
+  return new ApiError(errMsg, { status: res.status, code: errCode, requestId: errRequestId, issues: errIssues });
+}
+
 // Transport layer: auth token lifecycle, SWR cache, in-flight dedupe and the
 // single fetch path every domain module calls through `this.request`.
 export class ApiClient {
@@ -18,12 +70,10 @@ export class ApiClient {
         // empty there and the browser sends the cookie itself.
         if (!refreshToken && Platform.OS !== 'web') return null;
         const base = API_BASE;
-        const res = await fetch(`${base}/auth/refresh`, {
+        const res = await this.fetchWithTimeout(`${base}/auth/refresh`, {
           method: 'POST',
-          credentials: 'include',
-          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(refreshToken ? { refreshToken } : {}),
-        });
+        }, { 'Content-Type': 'application/json' });
         if (!res.ok) return null;
         const data = await res.json();
         if (data.token) { this.authToken = data.token; await authStorage.setItem('vp_crm_token', data.token); }
@@ -59,7 +109,7 @@ export class ApiClient {
   // Mutations and realtime socket events still invalidate affected domains immediately.
   private readonly cacheTTL = 45000;
   private readonly maxCacheEntries = 80;
-  private inFlightRequests: Map<string, Promise<Response>> = new Map();
+  private inFlightRequests: Map<string, Promise<unknown>> = new Map();
 
   clearCache(pattern?: string) {
     this.cacheGeneration += 1;
@@ -97,6 +147,8 @@ export class ApiClient {
     }
   }
 
+  // Every cacheable GET resolves to parsed data exactly once, so concurrent callers
+  // share the payload instead of sharing a Response whose body can only be read once.
   async request(url: string, options: RequestInit = {}): Promise<Response> {
     if (!API_BASE) {
       throw new Error('API URL is not configured. Set EXPO_PUBLIC_API_URL, window.__CRM_CONFIG__.apiUrl, or the server URL under Profile > Server URL.');
@@ -105,178 +157,138 @@ export class ApiClient {
     const isGet = method.toUpperCase() === 'GET';
     const isMutating = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method.toUpperCase());
     const hasCacheBust = url.includes('_cb=') || url.includes('_t=');
+    const cacheable = isGet && !hasCacheBust;
 
-    // SWR memory cache lookup (skip if cache-bust param present)
-    if (isGet && !hasCacheBust) {
+    // SWR memory cache lookup
+    if (cacheable) {
       const cached = this.cacheStore.get(url);
       if (cached && (Date.now() - cached.timestamp < this.cacheTTL)) {
         // Touch the entry so the Map doubles as a tiny LRU cache.
         this.cacheStore.delete(url);
         this.cacheStore.set(url, cached);
-        return {
-          ok: true,
-          status: 200,
-          json: async () => JSON.parse(JSON.stringify(cached.data)),
-          text: async () => JSON.stringify(cached.data),
-          clone: () => ({
-            json: async () => JSON.parse(JSON.stringify(cached.data))
-          })
-        } as any;
+        return cachedResponse(cached.data);
       }
+    }
 
-      // Request deduplication: if request is already in flight, reuse its promise
-      if (this.inFlightRequests.has(url)) {
-        const inFlightRes = await this.inFlightRequests.get(url)!;
-        return inFlightRes.clone();
-      }
-    } else if (isMutating) {
+    if (isMutating) {
       // Do not flush the entire cache for every write. Invalidate the affected
       // domain plus dashboard aggregates, preserving unrelated screen data.
       this.invalidateMutation(url);
     }
 
-    const requestCacheGeneration = this.cacheGeneration;
-    const promise = (async () => {
-      const headers = {
-        ...(options.headers || {}),
-        'Content-Type': 'application/json',
-      } as Record<string, string>;
-
-      if (!this.authToken) {
-        try {
-          this.authToken = await authStorage.getItem('vp_crm_token');
-        } catch (e) { }
-      }
-
-      if (this.authToken) {
-        headers['Authorization'] = `Bearer ${this.authToken}`;
-      }
-
-      // Let the server/browser cache policy work normally. The client SWR cache
-      // above already handles freshness and socket-driven invalidation.
-      const fetchUrl = url;
-
-      let loaderStarted = false;
-      let getLoaderTimer: ReturnType<typeof setTimeout> | null = null;
-      const startLoader = () => {
-        if (loaderStarted) return;
-        loaderStarted = true;
-        this.activeRequests++;
-        DeviceEventEmitter.emit('global_loader', { isLoading: this.activeRequests > 0 });
-      };
-      if (isMutating) startLoader();
-      else if (isGet) getLoaderTimer = setTimeout(startLoader, 300);
-
-      try {
-        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        const timeout = setTimeout(() => controller?.abort(), 30000);
-        let res: Response;
-        try {
-          res = await fetch(fetchUrl, { ...options, headers, credentials: 'include', ...(controller ? { signal: controller.signal } : {}) });
-        } catch (netErr: any) {
-          const message = netErr?.name === 'AbortError'
-            ? 'The server took too long to respond. Please try again.'
-            : `Connection Error: Unable to reach backend server (${netErr?.message || 'Network Failure'}). Please check your connection and try again.`;
-          throw new Error(message);
-        } finally {
-          clearTimeout(timeout);
-        }
-        if (!res.ok && res.status === 401 && !url.includes('/auth/refresh') && !url.includes('/auth/login')) {
-          const nextToken = await this.refreshAccessToken();
-          if (nextToken) {
-            headers['Authorization'] = `Bearer ${nextToken}`;
-            const retry = await fetch(fetchUrl, { ...options, headers, credentials: 'include' });
-            if (retry.ok) {
-              return retry;
-            } else {
-              res = retry; 
-              if (retry.status === 401) {
-                DeviceEventEmitter.emit('auth_error');
-              } else if (retry.status === 403) {
-                DeviceEventEmitter.emit('auth_forbidden');
-              }
-            }
-          } else {
-            DeviceEventEmitter.emit('auth_error');
-          }
-        } else if (!res.ok && res.status === 403) {
-          DeviceEventEmitter.emit('auth_forbidden');
-        }
-        if (!res.ok) {
-          let errMsg = 'API Error';
-          let errCode: string | undefined;
-          let errRequestId: string | undefined;
-          let errIssues: { path?: string; message?: string }[] | undefined;
-          try {
-            const errData = await res.json();
-            errMsg = errData.error || errData.message || res.statusText;
-            if (typeof errData.code === 'string') errCode = errData.code;
-            if (typeof errData.requestId === 'string') errRequestId = errData.requestId;
-            if (Array.isArray(errData.issues)) errIssues = errData.issues;
-            if (res.status === 429) errMsg = 'Too many requests. Please wait a moment and try again.';
-            if (errData.issues && Array.isArray(errData.issues) && errData.issues.length > 0) {
-              const details = errData.issues.map((i: any) => `${i.path || 'field'}: ${i.message}`).join(', ');
-              errMsg = `${errMsg} (${details})`;
-            } else if (errData.fields && typeof errData.fields === 'object') {
-              const details = Object.entries(errData.fields).map(([k, v]) => `${k}: ${v}`).join(', ');
-              if (details) errMsg = `${errMsg} (${details})`;
-            }
-          } catch {
-            errMsg = res.statusText;
-          }
-          if (errRequestId) console.error(`API error ${res.status} (${errCode || 'no code'}) requestId=${errRequestId}`);
-          throw new ApiError(errMsg, { status: res.status, code: errCode, requestId: errRequestId, issues: errIssues });
-        }
-
-        // Populate memory cache on successful GET responses
-        if (isGet) {
-          try {
-            const resClone = res.clone();
-            const data = await resClone.json();
-            if (requestCacheGeneration === this.cacheGeneration) this.setCache(url, data);
-          } catch (e) {
-            // If clone fails, read directly and return custom response
-            try {
-              const data = await res.json();
-              if (requestCacheGeneration === this.cacheGeneration) this.setCache(url, data);
-              return {
-                ok: true,
-                status: res.status,
-                json: async () => data,
-                text: async () => JSON.stringify(data),
-                clone: () => ({
-                  json: async () => data
-                })
-              } as any;
-            } catch (errInner) { }
-          }
-        }
-
-        return res;
-      } finally {
-        // Invalidate again after the write settles so GETs started during the
-        // mutation cannot leave a pre-commit snapshot in the cache.
-        if (isMutating) this.invalidateMutation(url);
-        if (getLoaderTimer) clearTimeout(getLoaderTimer);
-        if (loaderStarted) {
-          this.activeRequests = Math.max(0, this.activeRequests - 1);
-          DeviceEventEmitter.emit('global_loader', { isLoading: this.activeRequests > 0 });
-        }
-      }
-    })();
-
-    if (isGet && !hasCacheBust) {
-      this.inFlightRequests.set(url, promise);
-      try {
-        return await promise;
-      } finally {
-        // An older request must not remove a newer request registered after
-        // an invalidation cleared the previous in-flight entry.
-        if (this.inFlightRequests.get(url) === promise) this.inFlightRequests.delete(url);
-      }
+    if (cacheable) {
+      const inFlight = this.inFlightRequests.get(url);
+      if (inFlight) return cachedResponse(await inFlight);
     }
 
-    return promise;
+    const requestCacheGeneration = this.cacheGeneration;
+    if (!cacheable) {
+      return this.perform(url, options, { isGet, isMutating });
+    }
+
+    const dataPromise = this.perform(url, options, { isGet, isMutating })
+      .then(response => readBody(response))
+      .then(data => {
+        if (requestCacheGeneration === this.cacheGeneration) this.setCache(url, data);
+        return data;
+      });
+    this.inFlightRequests.set(url, dataPromise);
+    try {
+      return cachedResponse(await dataPromise);
+    } finally {
+      // An older request must not remove a newer request registered after
+      // an invalidation cleared the previous in-flight entry.
+      if (this.inFlightRequests.get(url) === dataPromise) this.inFlightRequests.delete(url);
+    }
+  }
+
+  private async perform(url: string, options: RequestInit, flags: { isGet: boolean; isMutating: boolean }): Promise<Response> {
+    const { isGet, isMutating } = flags;
+    const headers = {
+      ...(options.headers || {}),
+      'Content-Type': 'application/json',
+    } as Record<string, string>;
+
+    if (!this.authToken) {
+      try {
+        this.authToken = await authStorage.getItem('vp_crm_token');
+      } catch { /* fall through to an unauthenticated request */ }
+    }
+
+    if (this.authToken) {
+      headers['Authorization'] = `Bearer ${this.authToken}`;
+    }
+
+    // Let the server/browser cache policy work normally. The client SWR cache
+    // above already handles freshness and socket-driven invalidation.
+    const fetchUrl = url;
+
+    let loaderStarted = false;
+    let getLoaderTimer: ReturnType<typeof setTimeout> | null = null;
+    const startLoader = () => {
+      if (loaderStarted) return;
+      loaderStarted = true;
+      this.activeRequests++;
+      DeviceEventEmitter.emit('global_loader', { isLoading: this.activeRequests > 0 });
+    };
+    if (isMutating) startLoader();
+    else if (isGet) getLoaderTimer = setTimeout(startLoader, 300);
+
+    try {
+      let res = await this.fetchWithTimeout(fetchUrl, options, headers);
+
+      if (!res.ok && res.status === 401 && !url.includes('/auth/refresh') && !url.includes('/auth/login')) {
+        const nextToken = await this.refreshAccessToken();
+        if (nextToken) {
+          headers['Authorization'] = `Bearer ${nextToken}`;
+          res = await this.fetchWithTimeout(fetchUrl, options, headers);
+          if (!res.ok) {
+            if (res.status === 401) DeviceEventEmitter.emit('auth_error');
+            else if (res.status === 403) DeviceEventEmitter.emit('auth_forbidden');
+          }
+        } else {
+          DeviceEventEmitter.emit('auth_error');
+        }
+      } else if (!res.ok && res.status === 403) {
+        DeviceEventEmitter.emit('auth_forbidden');
+      }
+
+      if (!res.ok) throw await toApiError(res);
+
+      return res;
+    } finally {
+      // Invalidate again after the write settles so GETs started during the
+      // mutation cannot leave a pre-commit snapshot in the cache.
+      if (isMutating) this.invalidateMutation(url);
+      if (getLoaderTimer) clearTimeout(getLoaderTimer);
+      if (loaderStarted) {
+        this.activeRequests = Math.max(0, this.activeRequests - 1);
+        DeviceEventEmitter.emit('global_loader', { isLoading: this.activeRequests > 0 });
+      }
+    }
+  }
+
+  // A retry that hangs would leave the global loader spinning forever, so every
+  // attempt carries its own abort timer.
+  private async fetchWithTimeout(url: string, options: RequestInit, headers: Record<string, string>): Promise<Response> {
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timeout = setTimeout(() => controller?.abort(), REQUEST_TIMEOUT_MS);
+    try {
+      return await fetch(url, {
+        ...options,
+        headers,
+        credentials: 'include',
+        ...(controller ? { signal: controller.signal } : {}),
+      });
+    } catch (netErr) {
+      const error = netErr as { name?: string; message?: string };
+      const message = error?.name === 'AbortError'
+        ? 'The server took too long to respond. Please try again.'
+        : `Connection Error: Unable to reach backend server (${error?.message || 'Network Failure'}). Please check your connection and try again.`;
+      throw new Error(message);
+    } finally {
+      clearTimeout(timeout);
+    }
   }
 
   async requestJson<T = any>(path: string, options: RequestInit = {}): Promise<T> {

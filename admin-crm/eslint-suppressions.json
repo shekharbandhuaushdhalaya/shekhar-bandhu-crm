@@ -837,10 +837,7 @@
   },
   "utils/api/client.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 9
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 3
+      "count": 5
     }
   },
   "utils/api/core.ts": {
