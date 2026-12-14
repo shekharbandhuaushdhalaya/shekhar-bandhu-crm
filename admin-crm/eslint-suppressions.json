@@ -404,11 +404,8 @@
     }
   },
   "features/manufacturing/hooks/useProductionRunActions.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 12
-    },
     "@typescript-eslint/no-unused-vars": {
-      "count": 2
+      "count": 1
     }
   },
   "features/manufacturing/manufacturingHelpers.ts": {

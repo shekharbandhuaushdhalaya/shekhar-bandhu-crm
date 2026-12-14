@@ -47,7 +47,6 @@
   "features/manufacturing/components/ProductionSchedulerTab.tsx": 4,
   "features/manufacturing/components/RawMaterialsTab.tsx": 10,
   "features/manufacturing/hooks/useManufacturingData.ts": 2,
-  "features/manufacturing/hooks/useProductionRunActions.ts": 12,
   "features/manufacturing/manufacturingHelpers.ts": 1,
   "features/manufacturing/modals/BatchLifecycleCockpitModal.tsx": 9,
   "features/manufacturing/modals/CoAModal.tsx": 3,

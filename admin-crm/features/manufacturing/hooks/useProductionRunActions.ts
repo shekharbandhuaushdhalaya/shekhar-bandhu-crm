@@ -1,6 +1,9 @@
 import type { Dispatch, SetStateAction } from 'react';
 
 import { api, RawMaterial, BatchProduction } from '../../../utils/api';
+import type { ConfirmFn } from '../../../utils/ConfirmContext';
+import type { ShowToast } from '../../../utils/ToastContext';
+import { messageOf } from '../../../utils/errorMessage';
 
 interface Deps {
   bomDefaultJobWorkMode: 'raw_materials_supplied' | 'direct_purchase' | 'none';
@@ -15,9 +18,8 @@ interface Deps {
   bomRecipeName: string;
   bomStages: { name: string; targetDurationDays: string }[];
   bomYield: string;
-  confirm: any;
-  enabledYields: any;
-  loadData: any;
+  confirm: ConfirmFn;
+  loadData: () => void | Promise<void>;
   materials: RawMaterial[];
   prodBatchNo: string;
   prodBomId: string;
@@ -100,7 +102,7 @@ interface Deps {
   setUnitPhone: Dispatch<SetStateAction<string>>;
   setUnitPincode: Dispatch<SetStateAction<string>>;
   setUnitState: Dispatch<SetStateAction<string>>;
-  showToast: any;
+  showToast: ShowToast;
   unitAddress: string;
   unitCity: string;
   unitCode: string;
@@ -111,7 +113,7 @@ interface Deps {
   unitState: string;
 }
 
-export function useProductionRunActions({ bomDefaultJobWorkMode, bomDefaultJobWorkerId, bomDefaultPackagingMode, bomDefaultProductionType, bomIngredients, bomIsActive, bomIsDefault, bomNotes, bomOverhead, bomRecipeName, bomStages, bomYield, confirm, enabledYields, loadData, materials, prodBatchNo, prodBomId, prodExpiryMonths, prodJobWorkMode, prodJobWorkerChallanRef, prodJobWorkerId, prodJobWorkerName, prodManufacturingUnitId, prodPackagingMode, prodPlannedQty, prodPlannedYields, prodProductId, prodProductionType, qcCoaDocumentRef, qcEnableSplit, qcJobWorkCharges, qcJobWorkerCertificateRef, qcNotes, qcPacking, qcWarehouseId, qcWasteQty, qcWasteReason, qcYieldQty, qcYields, selectedBatchRun, selectedProdId, setBomDefaultJobWorkMode, setBomDefaultJobWorkerId, setBomDefaultPackagingMode, setBomDefaultProductionType, setBomError, setBomIngredients, setBomIsActive, setBomIsDefault, setBomModalVisible, setBomNotes, setBomOverhead, setBomRecipeName, setBomStages, setBomYield, setEditingBomId, setProdBatchNo, setProdBomId, setProdError, setProdExpiryMonths, setProdJobWorkMode, setProdJobWorkerChallanRef, setProdJobWorkerId, setProdJobWorkerName, setProdManufacturingUnitId, setProdPackagingMode, setProdPlannedQty, setProdPlannedYields, setProdProductId, setProdProductionType, setProductionModalVisible, setQcCoaDocumentRef, setQcEnableSplit, setQcError, setQcJobWorkCharges, setQcJobWorkerCertificateRef, setQcModalVisible, setQcNotes, setQcPacking, setQcWarehouseId, setQcWasteQty, setQcWasteReason, setQcYieldQty, setQcYields, setSelectedBatchRun, setSelectedProdId, setUnitAddress, setUnitCity, setUnitCode, setUnitContact, setUnitError, setUnitModalVisible, setUnitName, setUnitPhone, setUnitPincode, setUnitState, showToast, unitAddress, unitCity, unitCode, unitContact, unitName, unitPhone, unitPincode, unitState }: Deps) {
+export function useProductionRunActions({ bomDefaultJobWorkMode, bomDefaultJobWorkerId, bomDefaultPackagingMode, bomDefaultProductionType, bomIngredients, bomIsActive, bomIsDefault, bomNotes, bomOverhead, bomRecipeName, bomStages, bomYield, confirm, loadData, materials, prodBatchNo, prodBomId, prodExpiryMonths, prodJobWorkMode, prodJobWorkerChallanRef, prodJobWorkerId, prodJobWorkerName, prodManufacturingUnitId, prodPackagingMode, prodPlannedQty, prodPlannedYields, prodProductId, prodProductionType, qcCoaDocumentRef, qcEnableSplit, qcJobWorkCharges, qcJobWorkerCertificateRef, qcNotes, qcPacking, qcWarehouseId, qcWasteQty, qcWasteReason, qcYieldQty, qcYields, selectedBatchRun, selectedProdId, setBomDefaultJobWorkMode, setBomDefaultJobWorkerId, setBomDefaultPackagingMode, setBomDefaultProductionType, setBomError, setBomIngredients, setBomIsActive, setBomIsDefault, setBomModalVisible, setBomNotes, setBomOverhead, setBomRecipeName, setBomStages, setBomYield, setEditingBomId, setProdBatchNo, setProdBomId, setProdError, setProdExpiryMonths, setProdJobWorkMode, setProdJobWorkerChallanRef, setProdJobWorkerId, setProdJobWorkerName, setProdManufacturingUnitId, setProdPackagingMode, setProdPlannedQty, setProdPlannedYields, setProdProductId, setProdProductionType, setProductionModalVisible, setQcCoaDocumentRef, setQcEnableSplit, setQcError, setQcJobWorkCharges, setQcJobWorkerCertificateRef, setQcModalVisible, setQcNotes, setQcPacking, setQcWarehouseId, setQcWasteQty, setQcWasteReason, setQcYieldQty, setQcYields, setSelectedBatchRun, setSelectedProdId, setUnitAddress, setUnitCity, setUnitCode, setUnitContact, setUnitError, setUnitModalVisible, setUnitName, setUnitPhone, setUnitPincode, setUnitState, showToast, unitAddress, unitCity, unitCode, unitContact, unitName, unitPhone, unitPincode, unitState }: Deps) {
   const handleSaveBOM = async () => {
     if (!selectedProdId || !bomYield) {
       setBomError('Finished product and standard batch size are required.');
@@ -174,8 +176,8 @@ export function useProductionRunActions({ bomDefaultJobWorkMode, bomDefaultJobWo
       setEditingBomId(null);
       setBomModalVisible(false);
       loadData();
-    } catch (err: any) {
-      setBomError(err.message || 'Failed to configure recipe');
+    } catch (err: unknown) {
+      setBomError(messageOf(err, 'Failed to configure recipe'));
     }
   };
 
@@ -194,7 +196,7 @@ export function useProductionRunActions({ bomDefaultJobWorkMode, bomDefaultJobWo
         seenIds.add(y.productId);
         return true;
       });
-      const payload: any = {
+      const payload: Parameters<typeof api.startBatchProduction>[0] = {
         productId: prodProductId,
         bomId: prodBomId || undefined,
         plannedQty: Number(prodPlannedQty),
@@ -206,7 +208,6 @@ export function useProductionRunActions({ bomDefaultJobWorkMode, bomDefaultJobWo
         jobWorkerId: prodProductionType === 'job_work' ? (prodJobWorkerId || null) : null,
         jobWorkerName: prodProductionType === 'job_work' ? prodJobWorkerName : '',
         jobWorkerChallanRef: prodProductionType === 'job_work' ? prodJobWorkerChallanRef : '',
-        shelfLifeMonths: parseInt(prodExpiryMonths, 10) || undefined,
         expiryDate: (() => {
           const months = parseInt(prodExpiryMonths, 10);
           if (!months || months <= 0) return undefined;
@@ -239,8 +240,8 @@ export function useProductionRunActions({ bomDefaultJobWorkMode, bomDefaultJobWo
       setProdPlannedYields([]);
       setProductionModalVisible(false);
       loadData();
-    } catch (err: any) {
-      setProdError(err.message || 'Failed to launch production batch');
+    } catch (err: unknown) {
+      setProdError(messageOf(err, 'Failed to launch production batch'));
     }
   };
 
@@ -271,8 +272,8 @@ export function useProductionRunActions({ bomDefaultJobWorkMode, bomDefaultJobWo
       setUnitPhone('');
       setUnitModalVisible(false);
       loadData();
-    } catch (err: any) {
-      setUnitError(err.message || 'Failed to save manufacturing unit');
+    } catch (err: unknown) {
+      setUnitError(messageOf(err, 'Failed to save manufacturing unit'));
     }
   };
 
@@ -331,7 +332,7 @@ export function useProductionRunActions({ bomDefaultJobWorkMode, bomDefaultJobWo
 
     setQcError('');
     try {
-      const payload: any = {
+      const payload: Parameters<typeof api.completeBatchProduction>[1] = {
         actualYieldQty: Number(qcYieldQty),
         packing: Number(qcPacking) || undefined,
         qcNotes: qcNotes.trim(),
@@ -345,7 +346,7 @@ export function useProductionRunActions({ bomDefaultJobWorkMode, bomDefaultJobWo
       if (qcWasteReason.trim()) payload.wasteReason = qcWasteReason.trim();
 
       const result = await api.completeBatchProduction(selectedBatchRun._id, payload);
-      const transferChallanNo = (result as any)?.challan?.challanNo;
+      const transferChallanNo = result.challan?.challanNo;
 
       setSelectedBatchRun(null);
       showToast(`Batch completed! Transfer Challan (${transferChallanNo || 'N/A'}) created from the production house.`, 'success');
@@ -362,8 +363,8 @@ export function useProductionRunActions({ bomDefaultJobWorkMode, bomDefaultJobWo
       setQcYields([{ productId: '', actualYieldQty: '', packing: '1' }]);
       setQcModalVisible(false);
       loadData();
-    } catch (err: any) {
-      setQcError(err.message || 'Failed to complete batch QC');
+    } catch (err: unknown) {
+      setQcError(messageOf(err, 'Failed to complete batch QC'));
     }
   };
 
@@ -377,8 +378,8 @@ export function useProductionRunActions({ bomDefaultJobWorkMode, bomDefaultJobWo
         try {
           await api.cancelBatchProduction(batchId);
           loadData();
-        } catch (err: any) {
-          showToast(err.message || 'Failed to cancel production run', 'error');
+        } catch (err: unknown) {
+          showToast(messageOf(err, 'Failed to cancel production run'), 'error');
         }
       }
     });
