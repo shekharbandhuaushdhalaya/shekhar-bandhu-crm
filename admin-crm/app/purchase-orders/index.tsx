@@ -10,19 +10,14 @@ import { ListToolbar } from '../../components/ListToolbar';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
 import UnauthorizedScreen from '../../components/UnauthorizedScreen';
-import { api } from '../../utils/api';
+import { api, PurchaseOrder } from '../../utils/api';
 import { usePermission } from '../../utils/permissions';
 import { useStyles, useTheme } from '../../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography, Semibold } from '../../constants/theme';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { rowKey } from '../../utils/listKey';
 
-type PurchaseOrder = {
-  _id: string; poNo: string; vendorName: string; status: string; orderDate?: string;
-  expectedDeliveryDate?: string; totalAmount?: number; notes?: string; approvedBy?: string;
-  approvedAt?: string; items?: Array<{ name: string; qtyOrdered: number; qtyReceived?: number; unit?: string; unitPrice?: number }>;
-};
-const dateLabel = (value?: string) => value ? formatDate(value) : '—';
+const dateLabel = (value?: string | null) => value ? formatDate(value) : '—';
 const moneyLabel = (value?: number) => formatMoney(Number(value || 0), { minDecimals: 0 });
 
 export default function PurchaseOrdersScreen() {

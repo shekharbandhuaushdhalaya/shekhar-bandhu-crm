@@ -1,6 +1,5 @@
 import { Platform } from 'react-native';
-import { Spacing, Radius, Shadows, LightColors, Typography, withAlpha, Bold, Medium, Semibold } from '../../constants/theme';
-import { PLATFORM_PREVIEW } from '../../constants/socialBrand';
+import { Spacing, Radius, Shadows, LightColors, Typography, withAlpha, Bold, Semibold } from '../../constants/theme';
 import { StyleSheet } from 'react-native';
 
 export const createStyles = (colors: typeof LightColors) =>
@@ -76,66 +75,6 @@ export const createStyles = (colors: typeof LightColors) =>
     platformSelectorChip: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, backgroundColor: colors.bg.primary },
     platformSelectorText: { ...Typography.caption, color: colors.text.secondary },
 
-    // Live preview styles
-    previewToggleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.lg, flexWrap: 'wrap', gap: Spacing.sm },
-    previewTitle: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
-    previewPills: { flexDirection: 'row', gap: Spacing.sm, backgroundColor: colors.bg.secondary, padding: 3, borderRadius: Radius.sm },
-    previewPill: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm },
-    previewPillActive: { backgroundColor: colors.bg.card, ...Shadows.card, },
-    previewPillText: { ...Typography.eyebrow, color: colors.text.secondary },
-
-    // Facebook mock styles
-    fbMockCard: { backgroundColor: PLATFORM_PREVIEW.facebook.surface, borderRadius: Radius.sm, borderWidth: 1, borderColor: PLATFORM_PREVIEW.facebook.border, padding: Spacing.md, width: '100%' },
-    mockHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: Spacing.md },
-    mockAvatar: { width: 36, height: 36, borderRadius: Radius.pill },
-    mockUserInfo: { flex: 1, marginLeft: Spacing.sm },
-    mockProfileName: { ...Typography.bodySm, ...Semibold, color: PLATFORM_PREVIEW.facebook.text },
-    mockLocation: { ...Typography.caption, color: PLATFORM_PREVIEW.facebook.muted, marginTop: 1 },
-    mockTimeRow: { flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 1 },
-    mockTime: { ...Typography.caption, color: PLATFORM_PREVIEW.facebook.muted },
-    mockText: { ...Typography.bodySm, color: PLATFORM_PREVIEW.facebook.text, marginBottom: Spacing.sm },
-    mockImage: { width: '100%', height: 180, borderRadius: Radius.sm, marginBottom: Spacing.sm },
-    mockStatsRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: Spacing.sm, borderBottomWidth: 0.5, borderBottomColor: PLATFORM_PREVIEW.facebook.divider },
-    mockStatsText: { ...Typography.caption, color: PLATFORM_PREVIEW.facebook.muted },
-    mockActionsRow: { flexDirection: 'row', justifyContent: 'space-around', paddingTop: Spacing.sm },
-    mockActionBtn: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.xs },
-    mockActionText: { ...Typography.bodySm, ...Semibold, color: PLATFORM_PREVIEW.facebook.muted },
-
-    // Instagram mock styles
-    igMockCard: { backgroundColor: PLATFORM_PREVIEW.instagram.surface, borderRadius: Radius.sm, borderWidth: 1, borderColor: PLATFORM_PREVIEW.instagram.border, paddingVertical: Spacing.md, width: '100%' },
-    mockImageIg: { width: '100%', height: 260 },
-    mockImagePlaceholderIg: { width: '100%', height: 260, backgroundColor: PLATFORM_PREVIEW.instagram.placeholder, alignItems: 'center', justifyContent: 'center' },
-    mockActionsIg: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: Spacing.md, paddingVertical: Spacing.md },
-    mockLikesIg: { ...Typography.bodySm, ...Semibold, color: PLATFORM_PREVIEW.instagram.text, paddingHorizontal: Spacing.md, marginBottom: Spacing.xs },
-    mockCaptionIg: { ...Typography.bodySm, color: PLATFORM_PREVIEW.instagram.text, paddingHorizontal: Spacing.md },
-
-    // Google Ad mock styles
-    googleMockCard: { backgroundColor: PLATFORM_PREVIEW.google.surface, borderRadius: Radius.sm, borderWidth: 1, borderColor: PLATFORM_PREVIEW.google.border, padding: Spacing.lg, width: '100%', gap: Spacing.sm },
-    googleMockHeader: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-    googleAdBadgeText: { ...Typography.eyebrow, color: PLATFORM_PREVIEW.google.text },
-    googleMockUrl: { ...Typography.caption, color: PLATFORM_PREVIEW.google.text, flex: 1 },
-    googleMockTitle: { ...Typography.h3, color: PLATFORM_PREVIEW.google.link, ...Medium },
-    googleMockDesc: { ...Typography.bodySm, color: PLATFORM_PREVIEW.google.body },
-
-    // Email mock styles
-    emailMockCard: { backgroundColor: PLATFORM_PREVIEW.email.surface, borderRadius: Radius.sm, borderWidth: 1, borderColor: PLATFORM_PREVIEW.email.border, width: '100%', height: 350, overflow: 'hidden' },
-    emailMockHeader: { backgroundColor: PLATFORM_PREVIEW.email.header, padding: Spacing.md, borderBottomWidth: 1, borderBottomColor: PLATFORM_PREVIEW.email.border, gap: Spacing.xs },
-    emailMockLabel: { ...Typography.eyebrow, color: PLATFORM_PREVIEW.email.label, ...Medium },
-    emailMockBody: { padding: Spacing.lg, backgroundColor: PLATFORM_PREVIEW.email.surface, flex: 1 },
-    emailMockLogo: { ...Typography.h3, ...Semibold, color: colors.primary, textAlign: 'center', marginVertical: Spacing.sm },
-    emailMockImage: { width: '100%', height: 120, borderRadius: Radius.sm, marginBottom: Spacing.md },
-    emailMockContentText: { ...Typography.bodySm, color: PLATFORM_PREVIEW.email.body, marginBottom: Spacing.lg },
-    emailMockBtn: { backgroundColor: colors.primary, paddingVertical: Spacing.sm, paddingHorizontal: Spacing.lg, borderRadius: Radius.sm, alignSelf: 'center', marginBottom: Spacing.lg },
-    emailMockBtnText: { ...Typography.bodySm, color: PLATFORM_PREVIEW.email.surface, ...Semibold },
-
-    // SMS mock styles
-    smsMockCard: { backgroundColor: PLATFORM_PREVIEW.sms.surface, borderRadius: Radius.sm, borderWidth: 1, borderColor: PLATFORM_PREVIEW.sms.border, padding: Spacing.md, width: '100%', gap: Spacing.md },
-    smsHeader: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, alignSelf: 'center', marginBottom: Spacing.xs },
-    smsAvatar: { width: 22, height: 22, borderRadius: Radius.md, backgroundColor: PLATFORM_PREVIEW.sms.bubble, alignItems: 'center', justifyContent: 'center' },
-    smsSender: { ...Typography.eyebrow, color: PLATFORM_PREVIEW.sms.muted },
-    smsBubble: { backgroundColor: PLATFORM_PREVIEW.sms.bubble, borderRadius: Radius.md, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, maxWidth: '85%', alignSelf: 'flex-start', position: 'relative' },
-    smsText: { ...Typography.bodySm, color: PLATFORM_PREVIEW.sms.text },
-    smsTime: { ...Typography.eyebrow, color: PLATFORM_PREVIEW.sms.muted, marginTop: Spacing.xs, alignSelf: 'flex-end' },
   loadErrorBox: { padding: Spacing.lg },
   dangerText: { color: colors.danger },
   statusFilterWrap: { zIndex: 1100, position: 'relative', marginBottom: Spacing.xs },
@@ -174,15 +113,6 @@ export const createStyles = (colors: typeof LightColors) =>
   multilineInput: { minHeight: 60 },
   publishPanel: { backgroundColor: colors.bg.secondary, padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.lg },
   publishRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.md },
-  bodyStrongText: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
-  previewPane: { flex: 1, padding: Spacing.xxl, backgroundColor: colors.bg.secondary },
-  previewPillsStrip: { flexGrow: 0, flexShrink: 0 },
-  centeredCaption: { ...Typography.caption, color: colors.text.secondary, textAlign: 'center' },
-  inlineRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
-  previewNotice: { ...Typography.caption, color: colors.text.muted, paddingHorizontal: Spacing.lg, textAlign: 'center' },
-  mockActionRow: { flexDirection: 'row', gap: Spacing.lg },
-  boldInline: { ...Semibold },
-  mockImageNotice: { ...Typography.eyebrow, color: colors.text.muted, textAlign: 'center', paddingHorizontal: Spacing.md },
   detailSectionTitle: { ...Typography.bodySm, ...Semibold, color: colors.text.primary, marginTop: Spacing.lg, marginBottom: Spacing.sm },
   analyticsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   metricTile: { backgroundColor: colors.bg.secondary, borderRadius: Radius.md, padding: Spacing.md, minWidth: 100, flex: 1 },
@@ -192,7 +122,5 @@ export const createStyles = (colors: typeof LightColors) =>
  filterLabel: { ...Typography.caption, color: colors.text.secondary },
   filterLabelActive: { ...Bold, color: colors.primary },
   platformEyebrow: { ...Typography.eyebrow },
-  previewCanvas: { padding: Spacing.md, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.sm, gap: Spacing.xs },
-  platformDot: { borderRadius: Radius.sm, width: 16, height: 16, alignItems: 'center', justifyContent: 'center' },
 });
 

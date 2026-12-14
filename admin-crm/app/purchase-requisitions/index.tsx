@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { AppText as Text } from '../../components/AppText';
 import { InfiniteScrollList } from '../../components/InfiniteScrollList';
-import { api } from '../../utils/api';
+import { api, PurchaseRequisition, SupplierQuotationList } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
 import { useStyles, useTheme } from '../../utils/themeContext';
@@ -14,33 +14,26 @@ import { AppModal } from '../../components/AppModal';
 import { FormField } from '../../components/FormField';
 import { rowKey } from '../../utils/listKey';
 
-type Requisition = {
-  _id: string; requisitionNo: string; department: string; justification: string;
-  status: string; requestedByName?: string; requestedByUserId?: string;
-  approvedByName?: string; approvedAt?: string; requiredByDate?: string;
-  items?: Array<{ name: string; qtyRequested: number; unit: string; itemType: string; notes?: string }>;
-  selectedQuotationId?: string;
-};
 const STATUSES = [
   { label: 'Pending approval', value: 'pending_approval' }, { label: 'Approved', value: 'approved' },
   { label: 'Rejected', value: 'rejected' }, { label: 'Converted', value: 'converted' },
   { label: 'Draft', value: 'draft' }, { label: 'All', value: 'all' },
 ];
-const dateLabel = (value?: string) => value ? formatDate(value) : '—';
+const dateLabel = (value?: string | null) => value ? formatDate(value) : '—';
 
 export default function PurchaseRequisitionsScreen() {
   const { colors } = useTheme(); const styles = useStyles(createStyles);
   const { user } = useAuth(); const permission = usePermission();
   const canView = permission.can('vendor:view'); const canReview = permission.can('vendor:edit');
-  const [items, setItems] = useState<Requisition[]>([]); const [status, setStatus] = useState('pending_approval');
+  const [items, setItems] = useState<PurchaseRequisition[]>([]); const [status, setStatus] = useState('pending_approval');
   const [loading, setLoading] = useState(true); const [refreshing, setRefreshing] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [page, setPage] = useState(1); const [totalPages, setTotalPages] = useState(1);
-  const [error, setError] = useState(''); const [selected, setSelected] = useState<Requisition | null>(null);
+  const [error, setError] = useState(''); const [selected, setSelected] = useState<PurchaseRequisition | null>(null);
   const loadRequestSequence = useRef(0);
   const quoteRequestSequence = useRef(0);
   const [rejectReason, setRejectReason] = useState(''); const [rejectOpen, setRejectOpen] = useState(false);
-  const [reviewBusy, setReviewBusy] = useState(false); const [quotes, setQuotes] = useState<any[]>([]);
+  const [reviewBusy, setReviewBusy] = useState(false); const [quotes, setQuotes] = useState<SupplierQuotationList['quotations']>([]);
   const [quotesBusy, setQuotesBusy] = useState(false); const [quoteNotes, setQuoteNotes] = useState('');
   const [quoteOpen, setQuoteOpen] = useState(false);
   const canCreate = permission.can('vendor:create');
@@ -69,7 +62,7 @@ export default function PurchaseRequisitionsScreen() {
         setItems(previous => {
           if (refresh || page === 1) return result.items || [];
           const merged = new Map(previous.map(item => [item._id, item]));
-          (result.items || []).forEach((item: Requisition) => merged.set(item._id, item));
+          (result.items || []).forEach((item: PurchaseRequisition) => merged.set(item._id, item));
           return Array.from(merged.values());
         });
         setTotalPages(Math.max(1, result.totalPages || 1));
@@ -89,7 +82,7 @@ export default function PurchaseRequisitionsScreen() {
     catch (e: any) { setError(e?.message || 'The requisition action failed'); }
     finally { setReviewBusy(false); }
   };
-  const openQuotes = async (item: Requisition) => {
+  const openQuotes = async (item: PurchaseRequisition) => {
     const requestId = ++quoteRequestSequence.current;
     setSelected(item); setQuoteOpen(true); setQuotesBusy(true); setQuoteNotes(''); setQuotes([]);
     try {
@@ -179,7 +172,7 @@ export default function PurchaseRequisitionsScreen() {
 <AppModal
       visible={Boolean(selected) && !quoteOpen && !rejectOpen}
       onClose={() => setSelected(null)}
-      title={selected?.requisitionNo || 'Requisition'}
+      title={selected?.requisitionNo || 'PurchaseRequisition'}
       subtitle={`${selected?.status ? selected.status.replaceAll('_', ' ') : ''} · ${selected?.department || ''}`}
       size="md"
       bodyStyle={{ gap: Spacing.sm }}

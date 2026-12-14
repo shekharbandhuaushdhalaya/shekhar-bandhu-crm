@@ -5,6 +5,7 @@ import { PressableOpacity as TouchableOpacity } from '../../../../components/Pre
 import { View } from 'react-native';
 import { InputShell } from '../../../../components/InputShell';
 import { FormField } from '../../../../components/FormField';
+import type { ProductStyles } from '../../productsStyles';
 
 interface Props {
   colors: any;
@@ -26,7 +27,7 @@ interface Props {
   shapes: string[];
   showShapeInput: boolean;
   showTypeInput: boolean;
-  styles: any;
+  styles: ProductStyles;
   types: string[];
   weight: string;
 }

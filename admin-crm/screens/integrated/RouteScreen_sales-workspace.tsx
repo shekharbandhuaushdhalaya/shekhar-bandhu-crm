@@ -1,25 +1,24 @@
 import { formatMoneyAuto, formatNumber } from '../../utils/format';
-import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocalSearchParams } from 'expo-router';
-import { View, ScrollView, StyleSheet, RefreshControl, Platform, FlatList } from 'react-native';
+import { View, ScrollView, RefreshControl, FlatList } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { messageOf } from '../../utils/errorMessage';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { api } from '../../utils/api';
-import { Layout, LightColors, NumericText, Radius, Semibold, Shadows, Spacing, Typography, getStatusTone, withAlpha } from '../../constants/theme';
+import { Spacing, getStatusTone, withAlpha } from '../../constants/theme';
 import { EmptyState, MetricTile, Panel, StatusPill, WorkspaceTransition, WorkspaceTabs, WorkspaceLoading, WorkspaceError } from '../../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { ListToolbar } from '../../components/ListToolbar';
 import { HelpTooltip } from '../../components/HelpTooltip';
-import { ResponsiveSelect } from '../../components/ResponsiveSelect';
 import { useConfirm } from '../../utils/ConfirmContext';
 import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
 import { useToast } from '../../utils/ToastContext';
-import { webFieldStyle } from '../../utils/webStyles';
 import { Money } from '../../components/Money';
+import { QuickSalePanel, SchemesPanel, ReturnsPanel, CommissionsPanel, SchemeDraft } from '../../features/sales-workspace/SalesWorkspacePanels';
+import { createStyles } from '../../features/sales-workspace/salesWorkspaceStyles';
 
 type Tab = 'dashboard' | 'orders' | 'challans' | 'schemes' | 'returns' | 'commissions';
 
@@ -68,12 +67,6 @@ export default function SalesWorkspace() {
   const [qsQty, setQsQty] = useState('1');
   const [qsBatch, setQsBatch] = useState('');
 
-  const [schemeName, setSchemeName] = useState('');
-  const [schemeCode, setSchemeCode] = useState('');
-  const [schemeProductId, setSchemeProductId] = useState('');
-  const [schemeMin, setSchemeMin] = useState('10');
-  const [schemeFree, setSchemeFree] = useState('1');
-  const [schemeDiscount, setSchemeDiscount] = useState('0');
 
   const load = useCallback(async () => {
     const requestId = ++loadRequestRef.current;
@@ -210,25 +203,14 @@ export default function SalesWorkspace() {
     } finally { setBusyAction(''); }
   };
 
-  const createScheme = async () => {
+  const createScheme = async (draft: SchemeDraft) => {
     if (busyAction) return;
     setBusyAction('scheme');
     try {
       await request('/sales-workflow/schemes', {
         method: 'POST',
-        body: JSON.stringify({
-          name: schemeName,
-          code: schemeCode,
-          productId: schemeProductId,
-          minQty: Number(schemeMin),
-          freeQty: Number(schemeFree),
-          discountPercent: Number(schemeDiscount),
-          active: true,
-        }),
+        body: JSON.stringify({ ...draft, active: true }),
       });
-      setSchemeName('');
-      setSchemeCode('');
-      setSchemeProductId('');
       await load();
     } catch (error: unknown) {
       showToast(`Scheme: ${messageOf(error, 'Request failed')}`, 'error');
@@ -405,61 +387,23 @@ export default function SalesWorkspace() {
       </View>
 
       {showQuickSale ? (
-        <View style={styles.inlinePanelWrap}>
-          <Panel title="Quick Sale" subtitle="Prepare a Sales Order and draft Sale Challan together. Stock moves only after Challan finalization.">
-            {Platform.OS === 'web' ? (
-              <View style={styles.formRow}>
-                <select value={qsCustomer} onChange={(e: any) => setQsCustomer(e.target.value)} style={webFieldStyle(colors, { minHeight: 42, minWidth: 220, width: 'auto', borderRadius: Radius.md }, { padding: '0 12px' })}>
-                  <option value="">Select customer</option>
-                  {customers.map((c) => <option key={c._id} value={c._id}>{c.name || c.company}</option>)}
-                </select>
-                <select value={qsWarehouse} onChange={(e: any) => setQsWarehouse(e.target.value)} style={webFieldStyle(colors, { minHeight: 42, minWidth: 190, width: 'auto', borderRadius: Radius.md }, { padding: '0 12px' })}>
-                  <option value="">Select warehouse</option>
-                  {warehouses.map((w) => <option key={w._id} value={w._id}>{w.name}</option>)}
-                </select>
-                <select value={qsProduct} onChange={(e: any) => setQsProduct(e.target.value)} style={webFieldStyle(colors, { minHeight: 42, minWidth: 230, width: 'auto', borderRadius: Radius.md }, { padding: '0 12px' })}>
-                  <option value="">Select product</option>
-                  {products.map((p) => <option key={p._id} value={p._id}>{p.name}</option>)}
-                </select>
-              </View>
-            ) : (
-              <View style={styles.gapSm}>
-                <ResponsiveSelect
-                  value={qsCustomer}
-                  onChange={setQsCustomer}
-                  options={customers.map((customer) => ({ value: customer._id, label: customer.name || customer.company || 'Unnamed customer', description: customer.phone || customer.email || '' }))}
-                  placeholder="Select customer"
-                  searchPlaceholder="Search customers..."
-                  searchable
-                  style={styles.fullWidth}
-                />
-                <ResponsiveSelect
-                  value={qsWarehouse}
-                  onChange={setQsWarehouse}
-                  options={warehouses.map((warehouse) => ({ value: warehouse._id, label: warehouse.name || 'Unnamed warehouse', description: warehouse.city || warehouse.addressLine1 || '' }))}
-                  placeholder="Select warehouse"
-                  searchPlaceholder="Search warehouses..."
-                  searchable
-                  style={styles.fullWidth}
-                />
-                <ResponsiveSelect
-                  value={qsProduct}
-                  onChange={setQsProduct}
-                  options={products.map((product) => ({ value: product._id, label: product.name || 'Unnamed product', description: product.productType || product.size || '' }))}
-                  placeholder="Select product"
-                  searchPlaceholder="Search products..."
-                  searchable
-                  style={styles.fullWidth}
-                />
-              </View>
-            )}
-            <View style={styles.formRow}>
-              <TextInput style={styles.input} placeholder="Quantity" placeholderTextColor={colors.text.muted} keyboardType="numeric" value={qsQty} onChangeText={setQsQty} />
-              <TextInput style={styles.input} placeholder="Batch (optional — blank uses FEFO)" placeholderTextColor={colors.text.muted} value={qsBatch} onChangeText={setQsBatch} />
-              <WorkspaceButton label="Prepare sale" onPress={createQuickSale} variant="primary" icon="document-text-outline" />
-            </View>
-          </Panel>
-        </View>
+        <QuickSalePanel
+          customers={customers}
+          warehouses={warehouses}
+          products={products}
+          customerId={qsCustomer}
+          onCustomerChange={setQsCustomer}
+          warehouseId={qsWarehouse}
+          onWarehouseChange={setQsWarehouse}
+          productId={qsProduct}
+          onProductChange={setQsProduct}
+          qty={qsQty}
+          onQtyChange={setQsQty}
+          batch={qsBatch}
+          onBatchChange={setQsBatch}
+          onPrepare={createQuickSale}
+          busy={busyAction === 'quick-sale'}
+        />
       ) : null}
 
       <ListToolbar
@@ -589,130 +533,14 @@ export default function SalesWorkspace() {
         ) : null}
 
         {tab === 'schemes' ? (
-          <View style={styles.twoColumn}>
-            <Panel title="Create sales scheme" subtitle="Configure Buy X Get Y or percentage discount rules." style={styles.columnPanel}>
-              <View style={styles.formRow}>
-                <TextInput style={styles.input} placeholder="Scheme name" placeholderTextColor={colors.text.muted} value={schemeName} onChangeText={setSchemeName} />
-                <TextInput style={styles.input} placeholder="Code" placeholderTextColor={colors.text.muted} value={schemeCode} onChangeText={setSchemeCode} />
-              </View>
-              <ResponsiveSelect
-                value={schemeProductId}
-                onChange={setSchemeProductId}
-                options={products.map((product) => ({ value: product._id, label: product.name || 'Unnamed product', description: product.productType || product.size || '' }))}
-                placeholder="Select scheme product"
-                searchPlaceholder="Search products..."
-                searchable
-                style={styles.width100MarginBottomSm}
-              />
-              <View style={styles.formRow}>
-                <TextInput style={styles.input} placeholder="Buy qty" placeholderTextColor={colors.text.muted} keyboardType="numeric" value={schemeMin} onChangeText={setSchemeMin} />
-                <TextInput style={styles.input} placeholder="Free qty" placeholderTextColor={colors.text.muted} keyboardType="numeric" value={schemeFree} onChangeText={setSchemeFree} />
-                <TextInput style={styles.input} placeholder="Discount %" placeholderTextColor={colors.text.muted} keyboardType="numeric" value={schemeDiscount} onChangeText={setSchemeDiscount} />
-              </View>
-              <WorkspaceButton label="Save scheme" onPress={createScheme} variant="primary" icon="save-outline" />
-            </Panel>
-            <Panel title="Active schemes" subtitle="Current promotional rules." style={styles.columnPanel}>
-              {!schemes.length ? <EmptyState icon="pricetags-outline" title="No schemes configured" /> : schemes.map((scheme) => (
-                <View style={styles.dataRow} key={scheme._id}>
-                  <View style={styles.flexFill}>
-                    <Text style={styles.rowMain}>{scheme.name}</Text>
-                    <Text style={styles.rowSub}>{scheme.code} • Buy {scheme.minQty}, free {scheme.freeQty} • {scheme.discountPercent}% off</Text>
-                  </View>
-                  <StatusPill label={scheme.active === false ? 'Inactive' : 'Active'} tone={scheme.active === false ? 'neutral' : 'success'} />
-                </View>
-              ))}
-            </Panel>
-          </View>
+          <SchemesPanel products={products} schemes={schemes} onCreate={createScheme} busy={busyAction === 'scheme'} />
         ) : null}
 
-        {tab === 'returns' ? (
-          <Panel title="Sales returns" subtitle="Controlled incoming stock transaction linked to the original Challan.">
-            {!returns.length ? <EmptyState icon="return-down-back-outline" title="No sales returns" message="Posted returns and credit-note resolutions will appear here." /> : returns.map((r) => (
-              <View style={styles.dataRow} key={r._id}>
-                <View style={styles.flexFill}>
-                  <View style={styles.orderTitleRow}><Text style={styles.rowMain}>{r.returnNo}</Text><StatusPill label={r.status || 'draft'} status={r.status || 'draft'} /></View>
-                  <Text style={styles.rowSub}>{r.customerName} • {r.resolution} • {r.items?.length || 0} items</Text>
-                </View>
-                <Money value={r.totalAmount} compact style={styles.money} />
-              </View>
-            ))}
-            {loadingMore ? <WorkspaceLoading title="Loading more returns…" /> : null}
-          </Panel>
-        ) : null}
+        {tab === 'returns' ? <ReturnsPanel returns={returns} loadingMore={loadingMore} /> : null}
 
-        {tab === 'commissions' ? (
-          <Panel title="MR / salesperson commissions" subtitle="Calculated from attributed business, not the operator who entered the order.">
-            {!commissions?.rows?.length ? <EmptyState icon="cash-outline" title="No commission rows yet" /> : commissions.rows.map((row: any) => (
-              <View style={styles.dataRow} key={row.orderId}>
-                <View style={styles.flexFill}>
-                  <Text style={styles.rowMain}>{row.personName || 'Unassigned'}</Text>
-                  <Text style={styles.rowSub}>{row.orderNo} • {formatMoneyAuto(row.netSales)} × {row.rate}%</Text>
-                </View>
-                <Money value={row.commission} compact style={styles.money} />
-              </View>
-            ))}
-            <View style={styles.totalRow}><Text style={styles.totalLabel}>Total commission</Text><Money value={commissions?.total} compact style={styles.totalValue} /></View>
-          </Panel>
-        ) : null}
+        {tab === 'commissions' ? <CommissionsPanel report={commissions} loadingMore={loadingMore} /> : null}
       </WorkspaceTransition></ScrollView>
       )) : null}
     </View>
   );
 }
-
-const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  sectionNavigation: { backgroundColor: colors.bg.card, borderBottomWidth: 1, borderBottomColor: colors.border, paddingHorizontal: Spacing.lg, minHeight: 46 },
-  inlinePanelWrap: { paddingHorizontal: Spacing.xxl, paddingBottom: Spacing.lg },
-  searchWrap: { paddingHorizontal: Spacing.xxl, paddingBottom: Spacing.sm },
-  searchBar: { minHeight: 44, maxWidth: 760, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card, borderRadius: Radius.md, paddingLeft: Spacing.md, paddingRight: 5, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, ...Shadows.card },
-  searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.bodySm, flex: 1, minHeight: 42, color: colors.text.primary },
-  iconButton: { width: 30, height: 30, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.sm },
-  searchButton: { minHeight: 34, paddingHorizontal: Spacing.md, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.md, backgroundColor: colors.primaryLight },
- searchButtonText: { ...Typography.caption, color: colors.primary },
-  searchResults: { gap: Spacing.sm, paddingHorizontal: Spacing.xxl, paddingBottom: Spacing.sm },
-  searchChip: { backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, width: 170 },
-  searchChipType: { ...Typography.eyebrow, color: colors.primary },
-  searchChipText: { ...Typography.bodySm, ...Semibold, color: colors.text.primary, marginTop: Spacing.xs },
-  content: { paddingHorizontal: Spacing.xxl, paddingTop: Spacing.lg, paddingBottom: Spacing.huge, gap: Spacing.lg, maxWidth: Layout.contentMaxWidth, width: '100%', alignSelf: 'center' },
-  orderListHeader: { paddingBottom: Spacing.sm },
-  panelListTitle: { ...Typography.h2, ...Semibold, color: colors.text.primary },
-  panelListSubtitle: { ...Typography.bodySm, color: colors.text.secondary, marginTop: 3 },
-  metricsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md },
-  twoColumn: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.lg, alignItems: 'flex-start' },
-  columnPanel: { flexGrow: 1, flexShrink: 1, flexBasis: 420, minWidth: 290 },
-  dataRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.md, paddingVertical: Spacing.md, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
-  rowLabelWrap: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flex: 1 },
-  dot: { width: 7, height: 7, borderRadius: Radius.sm, backgroundColor: colors.primary },
-  rowMain: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
-  rowSub: { ...NumericText, ...Typography.caption, color: colors.text.muted, marginTop: 3 },
-  customerName: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary, marginTop: 3 },
-  money: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
-  healthRow: { minHeight: 42, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
-  healthLabel: { ...Typography.bodySm, color: colors.text.secondary },
-  healthValue: { ...NumericText, ...Typography.body, ...Semibold, color: colors.text.primary },
-  ruleBox: { marginTop: Spacing.md, flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.sm, padding: Spacing.md, borderRadius: Radius.md, backgroundColor: colors.primaryLight },
-  ruleText: { ...Typography.caption, flex: 1, color: colors.text.secondary },
-  orderCard: { paddingVertical: Spacing.lg, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
-  orderTop: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.lg },
-  orderTitleRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flexWrap: 'wrap' },
-  orderAmount: { ...Typography.h3, ...Semibold, color: colors.text.primary },
-  fulfillmentTrack: { height: 5, borderRadius: Radius.pill, backgroundColor: colors.bg.secondary, overflow: 'hidden', marginTop: Spacing.md },
-  fulfillmentFill: { height: '100%', backgroundColor: colors.success, borderRadius: Radius.pill },
-  orderFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.md, marginTop: Spacing.sm, flexWrap: 'wrap' },
-  fulfillmentText: { ...Typography.eyebrow, color: colors.text.muted },
-  rowActions: { flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap' },
-  primarySmallButton: { minHeight: 32, paddingHorizontal: Spacing.md, borderRadius: Radius.sm, backgroundColor: colors.primary, flexDirection: 'row', alignItems: 'center', gap: 5 },
- primarySmallButtonText: { ...Typography.eyebrow, color: colors.onPrimary },
-  formRow: { flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap', marginBottom: Spacing.sm, alignItems: 'center' },
-  input: { ...Typography.bodySm, minWidth: 145, flexGrow: 1, flexShrink: 1, minHeight: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, color: colors.text.primary, backgroundColor: colors.bg.card },
-  inputWide: { ...Typography.bodySm, minHeight: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, color: colors.text.primary, backgroundColor: colors.bg.card, marginBottom: Spacing.sm },
-  totalRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: Spacing.lg, marginTop: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border },
-  totalLabel: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
-  totalValue: { ...Typography.h1, ...Semibold, color: colors.text.primary },
-  fillMinWidth220: { flex: 1, minWidth: 220 },
-  paddingHorizontalLgPaddingTopSmEnd: { paddingHorizontal: Spacing.xxl, paddingTop: Spacing.sm, alignItems: 'flex-end' },
-  gapSm: { gap: Spacing.sm },
-  fullWidth: { width: '100%' },
-  noShrink: { flexGrow: 0, flexShrink: 0 },
-  width100MarginBottomSm: { width: '100%', marginBottom: Spacing.sm }
-});

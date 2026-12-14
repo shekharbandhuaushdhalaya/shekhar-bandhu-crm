@@ -1,20 +1,29 @@
 import type { ApiClient } from '../client';
 import { API_BASE, createMutationKey, normalizePaginatedArray } from '../core';
 import type {
-  MedicalRepresentative,
-  MrDailyLog,
-  MrVisit,
-  MrAssignment,
-  Doctor,
-  MrExpense,
-  MrDashboardSummary,
   Campaign,
+  Doctor,
+  DoctorApprovalRequest,
+  DoctorEvent,
+  DoctorListResult,
+  DoctorMatrixRow,
+  DoctorNominationResult,
+  DoctorRxAnalytics,
+  MedicalRepresentative,
+  MrAssignment,
+  MrDailyLog,
+  MrDashboardSummary,
+  MrExpense,
+  MrSalesPerformance,
+  MrSampleIssueResult,
   MrSampleStock,
+  MrTransferResult,
+  MrVisit,
 } from '../types';
 
 
 // ─── Doctor API Methods ───
-export async function getDoctors(this: ApiClient, search?: string, category?: string, assignedMrId?: string, page?: number, limit?: number): Promise<any> {
+export async function getDoctors(this: ApiClient, search?: string, category?: string, assignedMrId?: string, page?: number, limit?: number): Promise<DoctorListResult> {
   const params = new URLSearchParams();
   if (search) params.set('search', search);
   if (category) params.set('category', category);
@@ -25,32 +34,32 @@ export async function getDoctors(this: ApiClient, search?: string, category?: st
   return res.json();
 }
 
-export async function submitDoctorForApproval(this: ApiClient, data: Partial<Doctor>): Promise<any> {
+export async function submitDoctorForApproval(this: ApiClient, data: Partial<Doctor>): Promise<DoctorNominationResult> {
   const res = await this.request(`${API_BASE}/mr-governance/doctors`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey('mr-doctor-nomination') }, body: JSON.stringify(data) });
   return res.json();
 }
 
-export async function getDoctorApprovalInbox(this: ApiClient): Promise<any[]> {
+export async function getDoctorApprovalInbox(this: ApiClient): Promise<DoctorApprovalRequest[]> {
   const res = await this.request(`${API_BASE}/mr-governance/approvals`);
   return res.json();
 }
 
-export async function getMyDoctorRequests(this: ApiClient): Promise<any[]> {
+export async function getMyDoctorRequests(this: ApiClient): Promise<DoctorApprovalRequest[]> {
   const res = await this.request(`${API_BASE}/mr-governance/my-doctor-requests`);
   return res.json();
 }
 
-export async function resubmitDoctorApproval(this: ApiClient, requestId: string, data: Partial<Doctor>): Promise<any> {
+export async function resubmitDoctorApproval(this: ApiClient, requestId: string, data: Partial<Doctor>): Promise<DoctorApprovalRequest> {
   const res = await this.request(`${API_BASE}/mr-governance/approvals/${requestId}/resubmit`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey(`doctor-resubmit-${requestId}`) }, body: JSON.stringify(data) });
   return res.json();
 }
 
-export async function decideDoctorApproval(this: ApiClient, requestId: string, decision: 'approve' | 'reject' | 'return', comments = ''): Promise<any> {
+export async function decideDoctorApproval(this: ApiClient, requestId: string, decision: 'approve' | 'reject' | 'return', comments = ''): Promise<DoctorApprovalRequest> {
   const res = await this.request(`${API_BASE}/mr-governance/approvals/${requestId}/decision`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey(`doctor-approval-${requestId}-${decision}`) }, body: JSON.stringify({ decision, comments }) });
   return res.json();
 }
 
-export async function reviewDoctorDuplicate(this: ApiClient, requestId: string, outcome: 'distinct' | 'duplicate', comments: string): Promise<any> {
+export async function reviewDoctorDuplicate(this: ApiClient, requestId: string, outcome: 'distinct' | 'duplicate', comments: string): Promise<DoctorApprovalRequest> {
   const res = await this.request(`${API_BASE}/mr-governance/approvals/${requestId}/duplicate-review`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey(`doctor-duplicate-${requestId}`) }, body: JSON.stringify({ outcome, comments }) });
   return res.json();
 }
@@ -79,19 +88,19 @@ export async function deleteDoctor(this: ApiClient, id: string): Promise<void> {
   await this.request(`${API_BASE}/doctors/${id}`, { method: 'DELETE', headers: { 'Idempotency-Key': createMutationKey(`doctor-delete-${id}`) } });
 }
 
-export async function getDoctorEvents(this: ApiClient): Promise<any[]> {
+export async function getDoctorEvents(this: ApiClient): Promise<DoctorEvent[]> {
   const res = await this.request(`${API_BASE}/doctors/events`);
   return res.json();
 }
 
-export async function getDoctorMatrix(this: ApiClient, mrId?: string): Promise<any[]> {
+export async function getDoctorMatrix(this: ApiClient, mrId?: string): Promise<DoctorMatrixRow[]> {
   const params = new URLSearchParams();
   if (mrId) params.set('mrId', mrId);
   const res = await this.request(`${API_BASE}/doctors/matrix?${params}`);
   return res.json();
 }
 
-export async function getDoctorRxAnalytics(this: ApiClient, id: string): Promise<any> {
+export async function getDoctorRxAnalytics(this: ApiClient, id: string): Promise<DoctorRxAnalytics> {
   const res = await this.request(`${API_BASE}/doctors/${id}/rx-analytics`);
   return res.json();
 }
@@ -101,7 +110,7 @@ export async function getMrSampleStock(this: ApiClient, mrId: string): Promise<M
   return res.json();
 }
 
-export async function issueMrSampleStock(this: ApiClient, mrId: string, items: { productId: string; qty: number }[]): Promise<any> {
+export async function issueMrSampleStock(this: ApiClient, mrId: string, items: { productId: string; qty: number }[]): Promise<MrSampleIssueResult> {
   const res = await this.request(`${API_BASE}/medical-reps/${mrId}/sample-stock/issue`, {
     method: 'POST',
     headers: { 'Idempotency-Key': createMutationKey(`sample-mr-${mrId}`) },
@@ -110,12 +119,12 @@ export async function issueMrSampleStock(this: ApiClient, mrId: string, items: {
   return res.json();
 }
 
-export async function getMrSalesPerformance(this: ApiClient, mrId: string): Promise<any> {
+export async function getMrSalesPerformance(this: ApiClient, mrId: string): Promise<MrSalesPerformance> {
   const res = await this.request(`${API_BASE}/medical-reps/${mrId}/sales-performance`);
   return res.json();
 }
 
-export async function transferMedicalRep(this: ApiClient, mrId: string, data: { territory?: string; territories?: string[]; reportingTo?: string | null; reason: string; doctorAssignments?: Array<{ doctorId: string; action: 'retain' | 'assign' | 'unassign'; targetMrId?: string }> }): Promise<any> {
+export async function transferMedicalRep(this: ApiClient, mrId: string, data: { territory?: string; territories?: string[]; reportingTo?: string | null; reason: string; doctorAssignments?: Array<{ doctorId: string; action: 'retain' | 'assign' | 'unassign'; targetMrId?: string }> }): Promise<MrTransferResult> {
   const res = await this.request(`${API_BASE}/mr-governance/mrs/${mrId}/transfer`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey(`mr-transfer-${mrId}`) }, body: JSON.stringify(data) });
   return res.json();
 }
@@ -347,25 +356,25 @@ export async function deleteCampaign(this: ApiClient, id: string): Promise<void>
 
 declare module '../client' {
   interface ApiClient {
-    getDoctors(search?: string, category?: string, assignedMrId?: string, page?: number, limit?: number): Promise<any>;
-    submitDoctorForApproval(data: Partial<Doctor>): Promise<any>;
-    getDoctorApprovalInbox(): Promise<any[]>;
-    getMyDoctorRequests(): Promise<any[]>;
-    resubmitDoctorApproval(requestId: string, data: Partial<Doctor>): Promise<any>;
-    decideDoctorApproval(requestId: string, decision: 'approve' | 'reject' | 'return', comments?: string): Promise<any>;
-    reviewDoctorDuplicate(requestId: string, outcome: 'distinct' | 'duplicate', comments: string): Promise<any>;
+    getDoctors(search?: string, category?: string, assignedMrId?: string, page?: number, limit?: number): Promise<DoctorListResult>;
+    submitDoctorForApproval(data: Partial<Doctor>): Promise<DoctorNominationResult>;
+    getDoctorApprovalInbox(): Promise<DoctorApprovalRequest[]>;
+    getMyDoctorRequests(): Promise<DoctorApprovalRequest[]>;
+    resubmitDoctorApproval(requestId: string, data: Partial<Doctor>): Promise<DoctorApprovalRequest>;
+    decideDoctorApproval(requestId: string, decision: 'approve' | 'reject' | 'return', comments?: string): Promise<DoctorApprovalRequest>;
+    reviewDoctorDuplicate(requestId: string, outcome: 'distinct' | 'duplicate', comments: string): Promise<DoctorApprovalRequest>;
     getDoctor(id: string): Promise<Doctor>;
     getDoctorCalls(id: string): Promise<MrVisit[]>;
     createDoctor(data: Partial<Doctor>): Promise<Doctor>;
     updateDoctor(id: string, data: Partial<Doctor>): Promise<Doctor>;
     deleteDoctor(id: string): Promise<void>;
-    getDoctorEvents(): Promise<any[]>;
-    getDoctorMatrix(mrId?: string): Promise<any[]>;
-    getDoctorRxAnalytics(id: string): Promise<any>;
+    getDoctorEvents(): Promise<DoctorEvent[]>;
+    getDoctorMatrix(mrId?: string): Promise<DoctorMatrixRow[]>;
+    getDoctorRxAnalytics(id: string): Promise<DoctorRxAnalytics>;
     getMrSampleStock(mrId: string): Promise<MrSampleStock[]>;
-    issueMrSampleStock(mrId: string, items: { productId: string; qty: number }[]): Promise<any>;
-    getMrSalesPerformance(mrId: string): Promise<any>;
-    transferMedicalRep(mrId: string, data: { territory?: string; territories?: string[]; reportingTo?: string | null; reason: string; doctorAssignments?: Array<{ doctorId: string; action: 'retain' | 'assign' | 'unassign'; targetMrId?: string }> }): Promise<any>;
+    issueMrSampleStock(mrId: string, items: { productId: string; qty: number }[]): Promise<MrSampleIssueResult>;
+    getMrSalesPerformance(mrId: string): Promise<MrSalesPerformance>;
+    transferMedicalRep(mrId: string, data: { territory?: string; territories?: string[]; reportingTo?: string | null; reason: string; doctorAssignments?: Array<{ doctorId: string; action: 'retain' | 'assign' | 'unassign'; targetMrId?: string }> }): Promise<MrTransferResult>;
     getMRs(search?: string, active?: string, page?: number, limit?: number): Promise<MedicalRepresentative[] | { items: MedicalRepresentative[]; total: number; page: number; limit: number; totalPages: number }>;
     createMR(data: Partial<MedicalRepresentative>): Promise<MedicalRepresentative>;
     getMR(id: string): Promise<MedicalRepresentative>;

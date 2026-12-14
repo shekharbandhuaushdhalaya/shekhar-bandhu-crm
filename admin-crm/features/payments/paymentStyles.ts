@@ -4,12 +4,6 @@ import { StyleSheet } from 'react-native';
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   innerContainer: { flex: 1, width: '100%' },
   
-  filterDropdownButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, minHeight: 44, gap: Spacing.sm },
-  filterDropdownButtonText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
-  filterDropdownPanel: { position: 'absolute', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, width: 160, zIndex: 9999, ...Shadows.floating },
-  filterDropdownItem: { paddingVertical: Spacing.md, paddingHorizontal: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
-  filterDropdownItemActive: { backgroundColor: withAlpha(colors.primary, 0.031) },
-  filterDropdownItemText: { ...Typography.bodySm, color: colors.text.primary },
   statCard: { flex: 1, minWidth: 130, backgroundColor: colors.bg.card, borderRadius: Radius.md, paddingVertical: Spacing.md, paddingHorizontal: Spacing.lg, borderWidth: 1, borderColor: colors.border },
   statLabel: { ...Typography.eyebrow },
   statValue: { ...Typography.h3, ...Semibold, marginTop: Spacing.xs },
@@ -60,11 +54,9 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   netDepositMeta: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xs },
   fieldBlockTight: { marginBottom: Spacing.md },
   bodyText: { ...Typography.bodySm, color: colors.text.primary },
-  bodyStrongText: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   mutedEyebrow: { ...Typography.eyebrow, color: colors.text.muted },
   secondaryText: { ...Typography.bodySm, color: colors.text.secondary },
   toolbarWrap: { zIndex: 1100, position: 'relative', marginBottom: Spacing.xs },
-  filterScroll: { maxHeight: 200 },
   headerActions: { flexDirection: 'row', gap: Spacing.sm, alignItems: 'center' },
   bankReviewCard: { marginHorizontal: Spacing.xxl, marginTop: Spacing.sm, marginBottom: Spacing.sm, padding: Spacing.lg, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
   bankReviewHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.sm },
@@ -96,7 +88,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   gatewayLabelSelected: { ...Bold, color: colors.primary },
 
   dropdownAnchor: { position: 'relative', zIndex: 1 },
-  dropdownAnchorRaised: { position: 'relative', zIndex: 1000 },
   rowAmount: { ...Typography.bodySm, ...Semibold },
   rowAmountIn: { color: colors.success },
   rowAmountOut: { color: colors.danger },

@@ -1,8 +1,5 @@
-import { formatMoney } from '../../../utils/format';
 import { AppModal } from '../../../components/AppModal';
-import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
-import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { AppText as Text } from '../../../components/AppText';
 import { useEffect, useState } from 'react';
 import { View, ScrollView, StyleSheet, Pressable } from 'react-native';
@@ -10,22 +7,15 @@ import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Typography } from '../../../constants/theme';
 import { api, Quotation, Product, Customer, Warehouse, InventoryEntry, QuotationItem } from '../../../utils/api';
 import { useTheme, useStyles } from '../../../utils/themeContext';
-import { FIRM_DETAILS } from '../../../constants/firm';
 import { useToast } from '../../../utils/ToastContext';
 import { createStyles } from '../quotationStyles';
 import { unwrapList } from '../../../utils/api/core';
 import { InputShell } from '../../../components/InputShell';
+import { InlineSelect } from '../../../components/InlineSelect';
 import { Money } from '../../../components/Money';
 import { FormField } from '../../../components/FormField';
 import { FieldLayout } from '../../../constants/layout';
-import { rowKey } from '../../../utils/listKey';
-
-interface ExtendedQuotationItem extends QuotationItem {
-  maxQty?: number;
-  rateText?: string;
-  mrpText?: string;
-  discountText?: string;
-}
+import { QuotationItemsEditor, ExtendedQuotationItem } from './QuotationItemsEditor';
 
 export default function AddQuotationModal({ visible, onClose, onSaved, invoiceToEdit }: { visible: boolean; onClose: () => void; onSaved: () => void; invoiceToEdit?: Quotation | null }) {
   const { showToast } = useToast();
@@ -170,97 +160,10 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
     setShowCustomerDropdown(false);
   };
 
-  const handleItemNameChange = (idx: number, text: string) => {
-    const next = [...items];
-    next[idx].name = text;
-    setItems(next);
-    setItemSearchText(text);
-    setActiveItemDropdownIdx(idx);
-  };
 
-  const handleItemFocus = (idx: number) => {
-    setActiveItemDropdownIdx(idx);
-    setItemSearchText(items[idx].name);
-  };
 
-  const getInventoryEntryDisplayName = (entry: InventoryEntry) => {
-    const product = products.find(p => p._id === entry.productId);
-    const name = product ? product.name : entry.productType || 'Unnamed Product';
-    const size = entry.size || '';
-    if (size && !name.toLowerCase().includes(size.toLowerCase())) {
-      return `${name} (${size})`;
-    }
-    return name;
-  };
 
-  const getFilteredInventoryEntries = (search: string) => {
-    const s = search ? search.toLowerCase() : '';
 
-    // Combine actual inventory entries with dummy zero-stock entries for unstocked products
-    const allDropdownItems: any[] = [...warehouseInventory];
-
-    // Add dummy entries for products that have NO inventory entries at all
-    products.forEach(p => {
-      const hasEntry = warehouseInventory.some(e => e.productId === p._id);
-      if (!hasEntry) {
-        allDropdownItems.push({
-          _id: p._id,
-          productId: p._id,
-          productType: p.productType || '',
-          size: p.size || '',
-          colour: p.colour || '',
-          shape: p.shape || '',
-          weight: p.weight || '',
-          hsnCode: p.hsnCode || '',
-          vendorId: '',
-          vendorName: '',
-          qtyBoxes: 0,
-          packing: 1,
-          warehouseId: warehouseId,
-          warehouseName: ''
-        });
-      }
-    });
-
-    if (!s) return allDropdownItems;
-
-    return allDropdownItems.filter(entry => {
-      const displayName = getInventoryEntryDisplayName(entry).toLowerCase();
-      const colour = (entry.colour || '').toLowerCase();
-      const shape = (entry.shape || '').toLowerCase();
-      return displayName.includes(s) || colour.includes(s) || shape.includes(s);
-    });
-  };
-
-  const handleSelectInventoryEntry = (idx: number, entry: InventoryEntry) => {
-    const next = [...items];
-    const product = products.find(p => p._id === entry.productId);
-    const price = product ? product.price : 0;
-    const gst = product ? (product.gstRate || FIRM_DETAILS.defaultGstRate) : FIRM_DETAILS.defaultGstRate;
-    const hsn = product ? (product.hsnCode || '') : '';
-
-    const productMrp = product ? (product.mrp || product.price || 0) : 0;
-
-    next[idx] = {
-      productId: entry.productId,
-      name: getInventoryEntryDisplayName(entry),
-      qty: 1,
-      boxes: 1,
-      mrp: productMrp,
-      mrpText: productMrp > 0 ? productMrp.toString() : '',
-      discountPercent: 0,
-      discountText: '',
-      rate: price,
-      rateText: price.toString(),
-      packing: entry.packing || 1,
-      gstRate: gst,
-      hsnCode: hsn,
-      maxQty: entry.qtyBoxes,
-      batchNo: entry.batchNo || ''
-    };
-    setItems(next);
-    setActiveItemDropdownIdx(null);
-  };
 
   const handleSave = async () => {
     if (saving) return;
@@ -291,7 +194,7 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
     // Quotations do not check stock levels
 
     // Strip UI-only fields before saving
-    const finalItems = validItems.map(({ maxQty, rateText, mrpText, discountText, ...rest }) => rest);
+    const finalItems = validItems.map(({ maxQty: _maxQty, rateText: _rateText, mrpText: _mrpText, discountText: _discountText, ...rest }) => rest);
 
     setSaving(true);
     try {
@@ -334,15 +237,6 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
     }
   };
 
-  const addItemRow = () => setItems([{ name: '', qty: 1, boxes: 1, rate: 0, packing: 1, rateText: '', mrp: 0, mrpText: '', discountPercent: 0, discountText: '', gstRate: 0, batchNo: '' }, ...items]);
-  const removeItemRow = (idx: number) => {
-    if (items.length > 1) {
-      setItems(items.filter((_, i) => i !== idx));
-    }
-    if (activeItemDropdownIdx === idx) {
-      setActiveItemDropdownIdx(null);
-    }
-  };
 
   const stateCheck = (customerState || 'Uttar Pradesh').trim().toLowerCase();
   const isIntraState = stateCheck === 'uttar pradesh' || stateCheck === 'up';
@@ -418,38 +312,20 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
 
           {/* Source Warehouse Selection */}
           <FormField label="Source Warehouse" required layer={1020}>
-            <View style={styles.customSearchSelectContainer}>
-              <InputShell
-                icon="business-outline"
-                accessibilityLabel="Source Warehouse"
-                onPress={() => setShowWarehouseDropdown(!showWarehouseDropdown)}
-                right={<Ionicons name={showWarehouseDropdown ? "chevron-up" : "chevron-down"} size={16} color={colors.text.muted} />}
-              >
-                <Text style={styles.formInputText} numberOfLines={1}>
-                  {warehouses.find(w => w._id === warehouseId)?.name || 'Select Source Warehouse...'}
-                </Text>
-              </InputShell>
-
-              {showWarehouseDropdown && (
-                <View style={styles.customSelectPanel}>
-                  <ScrollView nestedScrollEnabled style={styles.dropdownScrollShort} keyboardShouldPersistTaps="handled">
-                    {warehouses.map(w => (
-                      <TouchableOpacity
-                        key={w._id}
-                        style={styles.customSelectItem}
-                        onPress={() => {
-                          setWarehouseId(w._id);
-                          setShowWarehouseDropdown(false);
-                        }}
-                      >
-                        <Text style={styles.customSelectItemText}>{w.name}</Text>
-                        <Text style={styles.customSelectItemSubtext}>{w.city}, {w.state}</Text>
-                      </TouchableOpacity>
-                    ))}
-                  </ScrollView>
-                </View>
-              )}
-            </View>
+            <InlineSelect
+              icon="business-outline"
+              value={warehouseId}
+              onChange={setWarehouseId}
+              open={showWarehouseDropdown}
+              onToggleOpen={setShowWarehouseDropdown}
+              placeholder="Select Source Warehouse..."
+              accessibilityLabel="Source Warehouse"
+              options={warehouses.map(w => ({
+                value: w._id,
+                label: w.name,
+                sublabel: [w.city, w.state].filter(Boolean).join(', ') || undefined,
+              }))}
+            />
           </FormField>
 
           {/* Party Name Customer Search Input Selector */}
@@ -511,200 +387,13 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
             <InputShell icon="bus-outline" placeholder="Enter shipping address..." placeholderTextColor={colors.text.muted} value={shippingAddress} onChangeText={setShippingAddress} multiline />
           </FormField>
 
-          <View style={styles.sectionHeaderRow}>
-            <Text style={styles.sectionTitle}>Quotation Items</Text>
-            <WorkspaceButton label="Add Item" icon="add" onPress={addItemRow} variant="secondary" />
-          </View>
-
-          {items.map((it, idx) => {
-            const subtotal = it.qty * (it.rate || 0) * (it.packing || 1);
-            const isDropdownOpen = activeItemDropdownIdx === idx;
-            const filtered = getFilteredInventoryEntries(isDropdownOpen ? itemSearchText : '');
-
-            // Check stock limits
-            const matchedEntry = warehouseInventory.find(e =>
-              e.productId === it.productId &&
-              (e.packing || 1) === (it.packing || 1)
-            );
-            const maxQty = matchedEntry ? matchedEntry.qtyBoxes : 0;
-            const hasError = !!(it.productId && it.qty > maxQty);
-
-            return (
-              <View key={rowKey(it, idx)} style={[styles.itemCardForm, { zIndex: isDropdownOpen ? 1000 : 100 - idx, position: 'relative' }]}>
-                {/* Row Header/Top line: Product Selection */}
-                <View style={[styles.dropdownAnchor, isDropdownOpen && styles.dropdownAnchorInline]}>
-                  <Text style={styles.itemSublabel}>Select Product (From Warehouse Stock) *</Text>
-                  <InputShell icon="cube-outline" placeholder="Type to search product stock..." placeholderTextColor={colors.text.muted} value={it.name} onChangeText={(v) => handleItemNameChange(idx, v)} onFocus={() => handleItemFocus(idx)} right={it.name ? (
-                      <TouchableOpacity onPress={() => {
-                        const next = [...items];
-                        next[idx] = { name: '', qty: 1, boxes: 1, rate: 0, packing: 1, rateText: '', gstRate: 0 };
-                        setItems(next);
-                        setItemSearchText('');
-                        setActiveItemDropdownIdx(idx);
-                      }}>
-                        <Ionicons name="close-circle" size={16} color={colors.text.muted} />
-                      </TouchableOpacity>
-                    ) : null} />
-
-                  {isDropdownOpen && (
-                    <View style={styles.customSelectPanel}>
-                      <ScrollView nestedScrollEnabled style={styles.dropdownScrollShort} keyboardShouldPersistTaps="handled">
-                        {filtered.map(entry => (
-                          <TouchableOpacity
-                            key={entry._id}
-                            style={styles.customSelectItem}
-                            onPress={() => handleSelectInventoryEntry(idx, entry)}
-                          >
-                            <Text style={styles.customSelectItemText}>{getInventoryEntryDisplayName(entry)}</Text>
-                            <Text style={styles.customSelectItemSubtext}>
-                              Packing: {entry.packing} | Vendor: {entry.vendorName} | Available: {entry.qtyBoxes * (entry.packing || 1)} pcs
-                            </Text>
-                          </TouchableOpacity>
-                        ))}
-                        {filtered.length === 0 && (
-                          <View style={styles.emptyOptionBox}>
-                            <Text style={styles.emptyOptionText}>No available stock entries in this warehouse</Text>
-                          </View>
-                        )}
-                        <TouchableOpacity
-                          style={[styles.customSelectItem, { borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.bg.secondary }]}
-                          onPress={() => setActiveItemDropdownIdx(null)}
-                        >
-                          <Text style={[styles.customSelectItemText, { color: colors.primary, textAlign: 'center' }]}>
-                             Close list
-                          </Text>
-                        </TouchableOpacity>
-                      </ScrollView>
-                    </View>
-                  )}
-                </View>
-
-                {/* Bottom line: Qty, MRP, Disc %, Net Rate, Subtotal, Remove */}
-                <View style={styles.itemMetaRow}>
-                  <View style={styles.metaFieldNarrow}>
-                    <Text style={styles.itemSublabel}>Boxes</Text>
-                    <TextInput
-                      style={[styles.itemInput, hasError && { borderColor: colors.danger, borderWidth: 1 }]}
-                      placeholder="Qty"
-                      placeholderTextColor={colors.text.muted}
-                      keyboardType="numeric"
-                      value={it.qty.toString()}
-                      onChangeText={(v) => {
-                        const next = [...items];
-                        const val = parseInt(v, 10) || 0;
-                        next[idx].qty = val;
-                        next[idx].boxes = val;
-                        setItems(next);
-                      }}
-                    />
-                  </View>
-
-                  <View style={styles.metaFieldMedium}>
-                    <Text style={styles.itemSublabel}>MRP (₹)</Text>
-                    <TextInput
-                      style={styles.itemInput}
-                      placeholder="0.00"
-                      placeholderTextColor={colors.text.muted}
-                      keyboardType="numeric"
-                      value={it.mrpText !== undefined ? it.mrpText : (it.mrp || 0).toString()}
-                      onChangeText={(v) => {
-                        const next = [...items];
-                        const mrpVal = parseFloat(v) || 0;
-                        next[idx].mrpText = v;
-                        next[idx].mrp = mrpVal;
-                        const disc = next[idx].discountPercent || 0;
-                        const computedRate = mrpVal > 0 ? (disc > 0 ? mrpVal * (1 - disc / 100) : mrpVal) : (next[idx].rate || 0);
-                        next[idx].rate = computedRate;
-                        next[idx].rateText = computedRate > 0 ? computedRate.toString() : '';
-                        setItems(next);
-                      }}
-                    />
-                  </View>
-
-                  <View style={styles.metaFieldNarrow}>
-                    <Text style={styles.itemSublabel}>Disc (%)</Text>
-                    <TextInput
-                      style={styles.itemInput}
-                      placeholder="0%"
-                      placeholderTextColor={colors.text.muted}
-                      keyboardType="numeric"
-                      value={it.discountText !== undefined ? it.discountText : (it.discountPercent || 0).toString()}
-                      onChangeText={(v) => {
-                        const next = [...items];
-                        const discVal = parseFloat(v) || 0;
-                        next[idx].discountText = v;
-                        next[idx].discountPercent = discVal;
-                        const mrpVal = next[idx].mrp || next[idx].rate || 0;
-                        const computedRate = mrpVal > 0 ? mrpVal * (1 - discVal / 100) : (next[idx].rate || 0);
-                        next[idx].rate = computedRate;
-                        next[idx].rateText = computedRate > 0 ? computedRate.toString() : '';
-                        setItems(next);
-                      }}
-                    />
-                  </View>
-
-                  <View style={styles.metaFieldMedium}>
-                    <Text style={styles.itemSublabel}>Net Rate (₹)</Text>
-                    <TextInput
-                      style={styles.itemInput}
-                      placeholder="Rate"
-                      placeholderTextColor={colors.text.muted}
-                      keyboardType="numeric"
-                      value={it.rateText !== undefined ? it.rateText : (it.rate || 0).toString()}
-                      onChangeText={(v) => {
-                        const next = [...items];
-                        const netRate = parseFloat(v) || 0;
-                        next[idx].rateText = v;
-                        next[idx].rate = netRate;
-                        const mrpVal = next[idx].mrp || 0;
-                        if (mrpVal > 0 && mrpVal >= netRate) {
-                          const computedDisc = ((mrpVal - netRate) / mrpVal) * 100;
-                          next[idx].discountPercent = parseFloat(computedDisc.toFixed(1));
-                          next[idx].discountText = computedDisc > 0 ? computedDisc.toFixed(1) : '';
-                        }
-                        setItems(next);
-                      }}
-                    />
-                  </View>
-
-                  <View style={styles.amountCell}>
-                    <Text style={styles.amountLabel}>Amount</Text>
-                    <Text style={styles.amountValue}>
-                      {formatMoney(subtotal)}
-                    </Text>
-                  </View>
-
-                  {items.length > 1 && (
-                    <TouchableOpacity style={[styles.itemRemoveBtn, { marginTop: Spacing.lg }]} onPress={() => removeItemRow(idx)}>
-                      <Ionicons name="trash-outline" size={16} color={colors.danger} />
-                    </TouchableOpacity>
-                  )}
-                </View>
-
-                {it.productId ? (
-                  <View style={styles.stockRow}>
-                    <Text style={[styles.fieldEyebrow, hasError && styles.fieldEyebrowError]}>
-                      {hasError ? ` Exceeds stock: ${maxQty} boxes` : `Stock: ${maxQty} boxes (Pack: ${it.packing || 1})`}
-                    </Text>
-                    <View style={styles.inlineRow}>
-                      <Ionicons name="barcode-outline" size={11} color={colors.primary} />
-                      <TextInput
-                        style={styles.batchInput}
-                        placeholder="Batch No."
-                        placeholderTextColor={colors.text.muted}
-                        value={it.batchNo || ''}
-                        onChangeText={(v) => {
-                          const next = [...items];
-                          next[idx].batchNo = v;
-                          setItems(next);
-                        }}
-                      />
-                    </View>
-                  </View>
-                ) : null}
-              </View>
-            );
-          })}
+          <QuotationItemsEditor
+            items={items}
+            onChangeItems={setItems}
+            products={products}
+            warehouseInventory={warehouseInventory}
+            warehouseId={warehouseId}
+          />
 
           {mode === 'pakka' ? (
             <View style={[styles.grandTotalContainer, { flexDirection: 'column', alignItems: 'stretch', gap: Spacing.sm }]}>

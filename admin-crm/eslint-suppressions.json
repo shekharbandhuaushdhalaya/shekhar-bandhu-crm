@@ -6,7 +6,7 @@
   },
   "app/ageing/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 21
+      "count": 9
     }
   },
   "app/ai-analytics/index.tsx": {
@@ -165,7 +165,7 @@
   },
   "app/purchase-requisitions/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 8
+      "count": 7
     }
   },
   "app/queries/index.tsx": {
@@ -277,7 +277,7 @@
   },
   "features/doctors/useDoctorsWorkspace.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 15
+      "count": 11
     }
   },
   "features/inventories/components/InventoryModals.tsx": {
@@ -313,9 +313,6 @@
   "features/inventories/modals/AddStockModal.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 2
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
     }
   },
   "features/inventories/modals/AddTransferModal.tsx": {
@@ -384,9 +381,6 @@
     }
   },
   "features/invoices/sale/modals/InvoiceDetailModal.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 33
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 3
     }
@@ -429,7 +423,7 @@
   },
   "features/manufacturing/hooks/useManufacturingData.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 12
+      "count": 2
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 7
@@ -437,20 +431,15 @@
   },
   "features/manufacturing/hooks/useManufacturingDerived.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 25
+      "count": 2
     },
     "@typescript-eslint/no-unused-vars": {
-      "count": 218
+      "count": 217
     }
   },
   "features/manufacturing/hooks/useManufacturingState.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 10
-    }
-  },
-  "features/manufacturing/hooks/useMaterialEditor.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 10
+      "count": 2
     }
   },
   "features/manufacturing/hooks/useProductionRunActions.ts": {
@@ -459,14 +448,6 @@
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 2
-    }
-  },
-  "features/manufacturing/hooks/useTraceAndReports.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 19
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
     }
   },
   "features/manufacturing/manufacturingHelpers.ts": {
@@ -508,9 +489,6 @@
     }
   },
   "features/manufacturing/modals/LaunchBatchModal.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 23
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 2
     }
@@ -529,9 +507,6 @@
     }
   },
   "features/manufacturing/modals/RawMaterialModal.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 21
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 4
     }
@@ -576,7 +551,7 @@
   },
   "features/medicalreps/useMrHierarchy.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 6
+      "count": 5
     }
   },
   "features/medicalreps/useMrTransfer.tsx": {
@@ -586,7 +561,7 @@
   },
   "features/parties/customers/modals/AddEditCustomerModal.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 3
+      "count": 2
     }
   },
   "features/parties/customers/modals/CustomerDetailModal.tsx": {
@@ -635,12 +610,12 @@
   },
   "features/products/modals/steps/ProductClassificationStep.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 2
+      "count": 1
     }
   },
   "features/products/modals/steps/ProductCoreDetailsStep.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 2
+      "count": 1
     }
   },
   "features/products/modals/steps/ProductFormStepper.tsx": {
@@ -648,35 +623,24 @@
       "count": 1
     }
   },
-  "features/products/modals/steps/ProductFormulationStep.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 36
-    }
-  },
   "features/products/modals/steps/ProductPhysicalFormStep.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 6
-    }
-  },
-  "features/products/modals/steps/ProductSizesPricingStep.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 5
     }
   },
+  "features/products/modals/steps/ProductSizesPricingStep.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 4
+    }
+  },
   "features/products/modals/useProductForm.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 11
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 2
+      "count": 7
     }
   },
   "features/profile/CompanySettingsTab.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 16
-    },
-    "no-useless-escape": {
-      "count": 4
+      "count": 2
     }
   },
   "features/profile/ProfileFormsTab.tsx": {
@@ -694,10 +658,10 @@
   },
   "features/quotations/modals/AddQuotationModal.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 4
+      "count": 3
     },
     "@typescript-eslint/no-unused-vars": {
-      "count": 6
+      "count": 3
     }
   },
   "features/quotations/modals/QuotationDetailModal.tsx": {
@@ -723,7 +687,7 @@
   },
   "screens/integrated/RouteScreen_audit.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 4
+      "count": 3
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 2
@@ -741,7 +705,7 @@
   },
   "screens/integrated/RouteScreen_doctors.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 3
+      "count": 2
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 1
@@ -757,7 +721,7 @@
   },
   "screens/integrated/RouteScreen_gst-returns.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 14
+      "count": 5
     }
   },
   "screens/integrated/RouteScreen_incoming-qc.tsx": {
@@ -770,7 +734,7 @@
   },
   "screens/integrated/RouteScreen_inventories.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 21
+      "count": 18
     }
   },
   "screens/integrated/RouteScreen_inventorydispatch.tsx": {
@@ -780,10 +744,10 @@
   },
   "screens/integrated/RouteScreen_manufacturing.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 15
+      "count": 13
     },
     "@typescript-eslint/no-unused-vars": {
-      "count": 292
+      "count": 51
     }
   },
   "screens/integrated/RouteScreen_medicalreps.tsx": {
@@ -792,16 +756,13 @@
     }
   },
   "screens/integrated/RouteScreen_orders.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 30
-    },
     "@typescript-eslint/no-unused-vars": {
-      "count": 4
+      "count": 1
     }
   },
   "screens/integrated/RouteScreen_payments.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 12
+      "count": 9
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 2
@@ -824,15 +785,15 @@
   },
   "screens/integrated/RouteScreen_sales-workspace.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 34
+      "count": 30
     }
   },
   "screens/integrated/RouteScreen_salescrm.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 12
+      "count": 5
     },
     "@typescript-eslint/no-unused-vars": {
-      "count": 5
+      "count": 4
     }
   },
   "utils/api/client.ts": {
@@ -850,45 +811,30 @@
   },
   "utils/api/domains/crm.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 21
+      "count": 12
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 3
     }
   },
-  "utils/api/domains/fieldforce.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 26
-    }
-  },
   "utils/api/domains/finance.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 17
+      "count": 3
     }
   },
   "utils/api/domains/manufacturing.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 104
-    }
-  },
-  "utils/api/domains/purchasing.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 54
+      "count": 24
     }
   },
   "utils/api/domains/sales.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 23
-    }
-  },
-  "utils/api/domains/session.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 40
+      "count": 4
     }
   },
   "utils/api/types/commercial.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 2
+      "count": 1
     }
   },
   "utils/api/types/manufacturing.ts": {

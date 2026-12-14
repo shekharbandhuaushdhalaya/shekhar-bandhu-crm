@@ -1,4 +1,4 @@
-import { api, Doctor, MedicalRepresentative } from '../../utils/api';
+import { api, Doctor, DoctorApprovalRequest, DoctorEvent, DoctorMatrixRow, MedicalRepresentative } from '../../utils/api';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
 import { useState, useEffect, useCallback, useRef } from 'react';
@@ -41,10 +41,10 @@ export function useDoctorsWorkspace() {
   const refreshRequestSequence = useRef(0);
 
   // Classification Matrix & Events
-  const [matrixReport, setMatrixReport] = useState<any[]>([]);
-  const [eventsList, setEventsList] = useState<any[]>([]);
-  const [approvalInbox, setApprovalInbox] = useState<any[]>([]);
-  const [myDoctorRequests, setMyDoctorRequests] = useState<any[]>([]);
+  const [matrixReport, setMatrixReport] = useState<DoctorMatrixRow[]>([]);
+  const [eventsList, setEventsList] = useState<DoctorEvent[]>([]);
+  const [approvalInbox, setApprovalInbox] = useState<DoctorApprovalRequest[]>([]);
+  const [myDoctorRequests, setMyDoctorRequests] = useState<DoctorApprovalRequest[]>([]);
   const [approvalComments, setApprovalComments] = useState<Record<string, string>>({});
   const [resubmittingRequestId, setResubmittingRequestId] = useState<string | null>(null);
   const userRole = String(user?.firmRole || user?.role || '').toLowerCase();

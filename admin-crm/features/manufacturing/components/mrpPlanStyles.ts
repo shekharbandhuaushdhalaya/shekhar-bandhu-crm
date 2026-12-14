@@ -71,7 +71,6 @@ export const createMrpPlanStyles = (colors: typeof LightColors) =>
   tableMinWidth: { minWidth: 960, flex: 1 },
   divider: { borderBottomWidth: 1, borderBottomColor: colors.border },
   colWide: { flex: 2.5, paddingRight: Spacing.sm },
-  bodyStrongText: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   mutedCaptionSpaced: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
   colNarrowRight: { flex: 1.3, alignItems: 'flex-end', paddingHorizontal: Spacing.sm },
   warningStrong: { ...Typography.bodySm, ...Semibold, color: colors.warning },

@@ -2,7 +2,7 @@ import { EmptyState } from '../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
 import React, { useEffect, useState, useCallback, useRef } from 'react';
-import { View, ScrollView, StyleSheet, Platform, Image, Pressable, DeviceEventEmitter } from 'react-native';
+import { View, StyleSheet, Platform, Image, Pressable, DeviceEventEmitter } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
 import { Spacing, Radius, Semibold } from '../../constants/theme';
@@ -15,6 +15,7 @@ import { useListState } from '../../utils/useListState';
 import { DataTable, Column } from '../../components/DataTable';
 import { useLocalSearchParams } from 'expo-router';
 import { ListToolbar } from '../../components/ListToolbar';
+import { FilterDropdown } from '../../components/FilterDropdown';
 import PricingScreen from '../pricing';
 import { createStyles } from '../../features/products/productsStyles';
 import ProductDetailModal from '../../features/products/modals/ProductDetailModal';
@@ -302,45 +303,25 @@ export default function ProductsScreen() {
                   onPress: () => { setSelectedProd(null); setIsEditing(false); setAddVisible(true); }
                 } : undefined}
                 renderFilters={() => (
-                  <TouchableOpacity
-                    style={[styles.filterDropdownButton, { borderWidth: 0, backgroundColor: 'transparent', paddingHorizontal: Spacing.xs }]}
-                    onPress={() => setShowFilterDropdown(!showFilterDropdown)}
-                  >
-                    <Text style={styles.filterDropdownButtonText}>
-                      {selectedTypeFilter || 'All Types'}
-                    </Text>
-                    <Ionicons name={showFilterDropdown ? 'chevron-up' : 'chevron-down'} size={14} color={colors.text.muted} />
-                  </TouchableOpacity>
+                  <FilterDropdown
+                    label={selectedTypeFilter || 'All Types'}
+                    accessibilityLabel="Filter products by type"
+                    open={showFilterDropdown}
+                    onToggle={() => setShowFilterDropdown(!showFilterDropdown)}
+                    selectedId={selectedTypeFilter}
+                    onSelect={id => {
+                      setSelectedTypeFilter(id);
+                      setShowFilterDropdown(false);
+                    }}
+                    width={220}
+                    maxHeight={200}
+                    options={[
+                      { id: '', label: 'All Types' },
+                      ...availableTypes.map(t => ({ id: t, label: t })),
+                    ]}
+                  />
                 )}
               />
-
-              {showFilterDropdown && (
-                <View style={styles.filterDropdownPanel}>
-                  <ScrollView nestedScrollEnabled style={styles.maxHeight200}>
-                    <TouchableOpacity
-                      style={styles.filterDropdownItem}
-                      onPress={() => {
-                        setSelectedTypeFilter('');
-                        setShowFilterDropdown(false);
-                      }}
-                    >
-                      <Text style={styles.filterDropdownItemText}>All Types</Text>
-                    </TouchableOpacity>
-                    {availableTypes.map(t => (
-                      <TouchableOpacity
-                        key={t}
-                        style={styles.filterDropdownItem}
-                        onPress={() => {
-                          setSelectedTypeFilter(t);
-                          setShowFilterDropdown(false);
-                        }}
-                      >
-                        <Text style={styles.filterDropdownItemText}>{t}</Text>
-                      </TouchableOpacity>
-                    ))}
-                  </ScrollView>
-                </View>
-              )}
             </View>
 
             <View style={styles.flexFillGutter}>

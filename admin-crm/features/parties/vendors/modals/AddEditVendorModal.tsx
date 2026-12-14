@@ -1,9 +1,9 @@
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
 import { AppText as Text } from '../../../../components/AppText';
 import React, { useEffect, useState } from 'react';
-import { View, ScrollView, Platform, ActivityIndicator } from 'react-native';
+import { View, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Typography, withAlpha } from '../../../../constants/theme';
+import { withAlpha } from '../../../../constants/theme';
 import { api, Vendor } from '../../../../utils/api';
 import { useAuth } from '../../../../utils/auth';
 import { useTheme, useStyles } from '../../../../utils/themeContext';
@@ -11,6 +11,7 @@ import { isCompleteIfsc, isCompletePincode, lookupIfsc, lookupPincode } from '..
 import { validateGstinWithState } from '../../../../utils/gst';
 import { useToast } from '../../../../utils/ToastContext';
 import { InputShell } from '../../../../components/InputShell';
+import { InlineSelect } from '../../../../components/InlineSelect';
 import { ModalFormDialog, type ModalFormField } from '../../../../components/ModalForm';
 import { createStyles } from '../vendorStyles';
 
@@ -413,59 +414,25 @@ export default function AddEditVendorModal({ visible, onClose, onSaved, vendor }
       label: 'Payment Terms',
       layer: 1010,
       control: (
-        <>
-          <InputShell icon="time">{Platform.OS === 'web' ? React.createElement('select', {
-            value: selectedDropdownTerm,
-            onChange: (e: { target: { value: string } }) => handleDropdownTermChange(e.target.value),
-            style: { ...Typography.body, flex: 1, padding: Spacing.sm, border: 'none', outline: 'none', backgroundColor: 'transparent', color: colors.text.primary },
-          }, [
-            React.createElement('option', { value: 'Due on Receipt', key: 'receipt' }, 'Due on Receipt'),
-            React.createElement('option', { value: 'Net 15', key: '15' }, 'Net 15 (15 Days)'),
-            React.createElement('option', { value: 'Net 30', key: '30' }, 'Net 30 (30 Days)'),
-            React.createElement('option', { value: 'Net 45', key: '45' }, 'Net 45 (45 Days)'),
-            React.createElement('option', { value: 'Net 60', key: '60' }, 'Net 60 (60 Days)'),
-            React.createElement('option', { value: 'Net 90', key: '90' }, 'Net 90 (90 Days)'),
-            React.createElement('option', { value: 'Custom', key: 'custom' }, 'Custom...'),
-          ]) : (
-            <>
-              <TouchableOpacity style={styles.fillHeight100Center} onPress={() => setShowTermsDropdown(!showTermsDropdown)}>
-                <Text style={[styles.dropdownValue, selectedDropdownTerm && styles.dropdownValueFilled]}>
-                  {selectedDropdownTerm === 'Custom' ? 'Custom...' : (selectedDropdownTerm || 'Select Terms...')}
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Choose payment terms" onPress={() => setShowTermsDropdown(!showTermsDropdown)}>
-                <Ionicons name={showTermsDropdown ? 'chevron-up' : 'chevron-down'} size={16} color={colors.text.muted} />
-              </TouchableOpacity>
-            </>
-          )}</InputShell>
-
-          {showTermsDropdown && Platform.OS !== 'web' && (
-            <View style={styles.termsPanel}>
-              <ScrollView nestedScrollEnabled style={styles.maxHeight150} keyboardShouldPersistTaps="handled">
-                {[
-                  { val: 'Due on Receipt', label: 'Due on Receipt' },
-                  { val: 'Net 15', label: 'Net 15 (15 Days)' },
-                  { val: 'Net 30', label: 'Net 30 (30 Days)' },
-                  { val: 'Net 45', label: 'Net 45 (45 Days)' },
-                  { val: 'Net 60', label: 'Net 60 (60 Days)' },
-                  { val: 'Net 90', label: 'Net 90 (90 Days)' },
-                  { val: 'Custom', label: 'Custom...' },
-                ].map(t => (
-                  <TouchableOpacity
-                    key={t.val}
-                    style={styles.customSelectItem}
-                    onPress={() => {
-                      handleDropdownTermChange(t.val);
-                      setShowTermsDropdown(false);
-                    }}
-                  >
-                    <Text style={styles.customSelectItemText}>{t.label}</Text>
-                  </TouchableOpacity>
-                ))}
-              </ScrollView>
-            </View>
-          )}
-        </>
+        <InlineSelect
+          icon="time"
+          value={selectedDropdownTerm}
+          onChange={handleDropdownTermChange}
+          open={showTermsDropdown}
+          onToggleOpen={setShowTermsDropdown}
+          placeholder="Select Terms..."
+          accessibilityLabel="Choose payment terms"
+          maxHeight={150}
+          options={[
+            { value: 'Due on Receipt', label: 'Due on Receipt' },
+            { value: 'Net 15', label: 'Net 15 (15 Days)' },
+            { value: 'Net 30', label: 'Net 30 (30 Days)' },
+            { value: 'Net 45', label: 'Net 45 (45 Days)' },
+            { value: 'Net 60', label: 'Net 60 (60 Days)' },
+            { value: 'Net 90', label: 'Net 90 (90 Days)' },
+            { value: 'Custom', label: 'Custom...' },
+          ]}
+        />
       ),
     },
     ...(selectedDropdownTerm === 'Custom' ? [{

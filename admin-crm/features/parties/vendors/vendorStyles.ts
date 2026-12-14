@@ -5,7 +5,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   innerContainer: { flex: 1, width: '100%', maxWidth: Layout.contentMaxWidth, alignSelf: 'center' },
 
   // Text styles
-  primaryText: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   secondaryText: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 1 },
   monoText: { ...Typography.bodySm, color: colors.text.secondary },
   balanceText: { ...Typography.body, ...Semibold },
@@ -21,19 +20,15 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   infoGrid: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxl, gap: Spacing.lg },
   infoSectionHeader: { borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: Spacing.sm, marginTop: Spacing.md, marginBottom: Spacing.xs },
   infoSectionTitle: { ...Typography.bodySm, ...Semibold, color: colors.text.muted },
-  infoItem: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
   infoIcon: { width: 22, textAlign: 'center' },
  infoLabel: { ...Typography.eyebrow, color: colors.text.muted },
   infoValue: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
 
 
-  formSectionHeader: { borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: Spacing.sm, marginTop: Spacing.xl, marginBottom: Spacing.md },
-  formSectionTitle: { ...Typography.eyebrow, color: colors.text.muted, letterSpacing: 0.9, textTransform: 'uppercase' },
   formGroup: { marginBottom: Spacing.lg },
   groupLabel: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary, marginBottom: Spacing.sm },
 
   trackingRow: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.xs },
-  termsPanel: { position: 'absolute', top: 75, left: 0, right: 0 },
   typeSelectorBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, paddingVertical: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
   typeSelectorText: { ...Typography.bodySm, ...Semibold },
 
@@ -42,7 +37,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   ledgerHeaderRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: Spacing.md, marginTop: Spacing.md },
   ledgerHeaderCell: { ...Typography.caption, color: colors.text.muted, paddingRight: Spacing.sm },
   ledgerRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: withAlpha(colors.border, 0.502), paddingVertical: Spacing.md, alignItems: 'center' },
-  ledgerCell: { ...Typography.bodySm, color: colors.text.primary, paddingRight: Spacing.sm },
 
   // Avatar styles
   avatarCircle: { width: 30, height: 30, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
@@ -76,13 +70,10 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   h3FontWeight600ColorPrimaryMarginTopCompact: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginTop: Spacing.md },
   bodySmColorMutedMarginTopXsTextAlignCenter: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.xs, textAlign: 'center' },
   rowCenterGapSnugFill: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, flex: 1 },
-  rowCenterTight: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
  bodySmMedium: { ...Typography.bodySm, color: colors.text.primary },
   flexFillGutter: { flex: 1, marginHorizontal: Spacing.xxl, marginBottom: Spacing.lg },
   countBadge: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, backgroundColor: withAlpha(colors.primary, 0.082), borderRadius: Radius.sm, marginLeft: Spacing.sm },
   captionPrimary: { ...Typography.caption, color: colors.primary },
-  fillHeight100Center: { flex: 1, height: '100%', justifyContent: 'center' },
-  maxHeight150: { maxHeight: 150 },
   paddingVerticalAiryCenter: { paddingVertical: Spacing.lg, alignItems: 'center' },
   gapSnugMarginTopSm: { gap: Spacing.md, marginTop: Spacing.sm },
   mtComfortable: { marginTop: Spacing.xl },
@@ -92,7 +83,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   bodySmPrimaryAccent: { ...Typography.bodySm, color: colors.primary, ...Semibold },
   gapSmMarginTopSm: { gap: Spacing.sm, marginTop: Spacing.sm },
   listHeader: { flexDirection: 'row', gap: Spacing.md, paddingBottom: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },
-  flexFill2: { flex: 1 },
   captionColorPrimaryMarginTop3: { ...Typography.caption, color: colors.primary, marginTop: 3 },
   rowGapCompactMarginTopLooseMarginBottomMd: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.xl, marginBottom: Spacing.lg },
   tableHead: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.xxl },
@@ -104,6 +94,4 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   paddingWideCenterWidth670: { padding: Spacing.xxl, alignItems: 'center', width: 670 },
   bodySmColorMutedMarginTopSm: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.sm },
 
-  dropdownValue: { ...Typography.body, color: colors.text.muted },
-  dropdownValueFilled: { color: colors.text.primary },
 });

@@ -95,7 +95,7 @@ export default function SalesReturnsPage() {
     const body = {
       challanId: selectedChallan._id,
       warehouseId: selectedChallan.warehouseId,
-      resolution: 'credit_note',
+      resolution: 'credit_note' as const,
       items: [{
         productId: selectedItem.productId,
         name: selectedItem.name,

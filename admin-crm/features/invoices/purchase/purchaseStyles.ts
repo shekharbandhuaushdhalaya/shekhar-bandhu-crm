@@ -13,22 +13,16 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   formGroup: { marginBottom: Spacing.lg },
   groupLabel: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary, marginBottom: Spacing.sm },
-  statusSelector: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, marginTop: Spacing.sm },
   statusBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
-  statusBtnText: { ...Typography.caption, color: colors.text.secondary },
   modeSelector: { flexDirection: 'row', gap: Spacing.md, marginTop: 0, marginBottom: 0 },
   modeBtn: { flex: 1, minHeight: 44, justifyContent: 'center', alignItems: 'center', borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
-  modeBtnText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
 
-  gstCalculationPreview: { marginTop: Spacing.lg, padding: Spacing.lg, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.secondary },
-  previewTitle: { ...Typography.bodySm, ...Semibold, color: colors.text.primary, marginBottom: Spacing.sm },
 
   // Dropdown search panel selector additions
   customSearchSelectContainer: { position: 'relative', width: '100%' },
   customSelectPanel: { position: 'absolute', top: 50, left: 0, right: 0, backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, zIndex: 2000, ...Shadows.floating },
   customSelectItem: { padding: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
   customSelectItemText: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
-  customSelectItemSubtext: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xs },
 
   // New Tabular Items & Detail table styles
   
@@ -51,8 +45,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   detailTableHeaderCell: { ...Typography.caption, color: colors.text.muted },
   detailTableRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: withAlpha(colors.border, 0.314), paddingVertical: Spacing.md, paddingHorizontal: Spacing.md, alignItems: 'center' },
   detailTableCell: { ...Typography.bodySm, color: colors.text.primary },
-  printBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, backgroundColor: colors.primary, borderRadius: Radius.md, paddingVertical: Spacing.md, marginTop: Spacing.xl, marginBottom: Spacing.sm },
-  printBtnText: { ...Typography.body, color: colors.onPrimary, ...Semibold },
   dropdownScroll: { maxHeight: 180 },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   printTable: { width: '100%', minWidth: 1050, minHeight: 220 },
@@ -66,13 +58,10 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   warningChipText: { ...Typography.eyebrow, color: colors.warning },
   successChip: { backgroundColor: withAlpha(colors.success, 0.094), paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm, borderWidth: 0.5, borderColor: colors.success },
   successChipText: { ...Typography.eyebrow, color: colors.success },
-  emptyOptionBox: { padding: Spacing.md },
-  emptyOptionText: { ...Typography.bodySm, color: colors.text.muted, textAlign: 'center' },
   tableCardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.md, paddingBottom: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },
   tableCardTitleRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   tableCardTitle: { ...Typography.body, ...Semibold, color: colors.text.primary },
   lineCountChip: { backgroundColor: withAlpha(colors.primary, 0.071), paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, borderRadius: Radius.sm, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.145) },
-  primaryCaption: { ...Typography.caption, color: colors.primary },
   printHeaderRow: {
               flexDirection: 'row',
               alignItems: 'center',
@@ -110,7 +99,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   stateScreen: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg.primary, padding: Spacing.xl },
   h3FontWeight600ColorPrimaryMarginTopCompact: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginTop: Spacing.md },
   bodySmColorMutedMarginTopXsTextAlignCenter: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.xs, textAlign: 'center' },
-  aboveOverlay: { zIndex: 1100, position: 'relative' },
   positionRelativeZIndex2000: { position: 'relative', zIndex: 2000 },
   rowCenterGapTightPaddingHorizontalCompactPaddingVerticalSmBorderRadiusSmBackgroundColorSecondaryBorderWidth1BorderColorBorder: {
                     flexDirection: 'row',
@@ -123,7 +111,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
                     borderWidth: 1,
                     borderColor: colors.border
                   },
-  bodySmStrong: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   modalPositionAbsoluteTop40Right0MinWidth170BackgroundColorCardBorderRadiusSmBorderWidth1BorderColorBorderZIndex3000: {
                     position: 'absolute',
                     top: 40,
@@ -136,7 +123,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
                     zIndex: 3000,
                     ...Shadows.modal
                   },
-  flexFillGutter: { flex: 1, marginHorizontal: Spacing.xxl, marginBottom: Spacing.lg },
   rowCenterGapSmCenterMarginVerticalXs: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, justifyContent: 'center', marginVertical: Spacing.xs },
   backgroundColorSuccess15PaddingHorizontalSmPaddingVerticalXsBorderRadiusSmBorderWidth1BorderColorSuccessRowCenterGapXs: {
               backgroundColor: withAlpha(colors.success, 0.082),

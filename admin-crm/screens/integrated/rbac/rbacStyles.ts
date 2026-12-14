@@ -94,7 +94,6 @@ export const createRbacStyles = (colors: typeof LightColors) =>
     errorAlertText: { ...Typography.bodySm, color: colors.danger, ...Semibold, flex: 1 },
   marginTopTight: { marginTop: Spacing.sm },
   rowCenterGapTightMarginBottomXxs: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginBottom: Spacing.xs },
-  eyebrowMuted: { ...Typography.eyebrow, color: colors.text.muted },
   rowGapSm: { flexDirection: 'row', gap: Spacing.sm },
   permHint: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.md },
   rowCenterGapXs: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
