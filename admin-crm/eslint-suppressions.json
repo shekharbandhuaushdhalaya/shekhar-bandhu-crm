@@ -751,7 +751,7 @@
   },
   "screens/integrated/RouteScreen_gst-returns.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 10
+      "count": 5
     }
   },
   "screens/integrated/RouteScreen_incoming-qc.tsx": {
