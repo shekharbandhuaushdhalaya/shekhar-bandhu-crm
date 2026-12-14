@@ -32,6 +32,17 @@ jobs:
         with:
           languages: javascript-typescript
           build-mode: none
+          # Test fixtures build bare Express apps to exercise one middleware at a
+          # time, so they trip js/missing-rate-limiting on routes that never ship.
+          config: |
+            paths-ignore:
+              - '**/__tests__/**'
+              - '**/*.test.js'
+              - '**/*.test.ts'
+              - '**/*.test.tsx'
+              - '**/*.test.cjs'
+              - '**/*.spec.js'
+              - '**/*.spec.ts'
       - name: Perform CodeQL analysis
         uses: github/codeql-action/analyze@v4
       - name: Enforce zero open CodeQL alerts on this branch
