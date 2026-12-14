@@ -824,27 +824,12 @@
   },
   "utils/api/domains/manufacturing.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 24
+      "count": 22
     }
   },
   "utils/api/domains/sales.ts": {
     "@typescript-eslint/no-explicit-any": {
       "count": 4
-    }
-  },
-  "utils/api/types/commercial.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    }
-  },
-  "utils/api/types/manufacturing.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    }
-  },
-  "utils/api/types/operations.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 2
     }
   },
   "utils/auth.tsx": {

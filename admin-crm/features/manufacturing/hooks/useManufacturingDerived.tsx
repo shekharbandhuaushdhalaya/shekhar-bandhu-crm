@@ -6,10 +6,9 @@ import type { Dispatch, SetStateAction } from 'react';
 import { api, RawMaterial, RawMaterialEntry, BillOfMaterials, BatchProduction, Product } from '../../../utils/api';
 import type {
   BMRReport,
-  BatchGenealogy,
   BatchLifecycleCockpit,
   CertificateOfAnalysis,
-  RawMaterialGenealogy,
+  GenealogyView,
   TraceResult,
 } from '../../../utils/api';
 import { LightColors } from '../../../constants/theme';
@@ -130,7 +129,7 @@ interface Deps {
   setCurrentInProgressStage: Dispatch<SetStateAction<{ batchId: string; stageIndex: number } | null>>;
   setEditingBomId: Dispatch<SetStateAction<string | null>>;
   setEditingMaterialId: Dispatch<SetStateAction<string | null>>;
-  setGenealogyData: Dispatch<SetStateAction<BatchGenealogy | RawMaterialGenealogy | null>>;
+  setGenealogyData: Dispatch<SetStateAction<GenealogyView | null>>;
   setGenealogyLoading: Dispatch<SetStateAction<boolean>>;
   setGenealogyModalVisible: Dispatch<SetStateAction<boolean>>;
   setGenealogySearchError: Dispatch<SetStateAction<string>>;

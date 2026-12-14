@@ -42,6 +42,7 @@ import type {
   RawMaterial,
   RawMaterialEntry,
   RawMaterialGenealogy,
+  GenealogySearchResult,
   Sample,
   StabilityStudy,
   TraceResult,
@@ -275,7 +276,7 @@ export async function getRawMaterialGenealogy(this: ApiClient, id: string): Prom
   return res.json();
 }
 
-export async function searchGenealogy(this: ApiClient, query: string): Promise<{ type: 'batch' | 'material_batch'; data: any }> {
+export async function searchGenealogy(this: ApiClient, query: string): Promise<GenealogySearchResult> {
   const res = await this.request(`${API_BASE}/batch-productions/genealogy/search?q=${encodeURIComponent(query)}`);
   return res.json();
 }
@@ -591,7 +592,7 @@ declare module '../client' {
     cancelBatchProduction(id: string): Promise<BatchProduction>;
     getBatchGenealogy(id: string): Promise<BatchGenealogy>;
     getRawMaterialGenealogy(id: string): Promise<RawMaterialGenealogy>;
-    searchGenealogy(query: string): Promise<{ type: 'batch' | 'material_batch'; data: any }>;
+    searchGenealogy(query: string): Promise<GenealogySearchResult>;
     traceBatch(batchNo: string): Promise<TraceResult>;
     getBatchLifecycleCockpit(id: string): Promise<BatchLifecycleCockpit>;
     getBMRReport(id: string): Promise<BMRReport>;

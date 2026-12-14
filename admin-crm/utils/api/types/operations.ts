@@ -229,7 +229,7 @@ export type Doctor = {
   preferredTime?: string;
   preferredVisitDay?: string;
   monthlySampleQuota?: number | null;
-  assignedMrId?: any;
+  assignedMrId?: string | { _id: string; name?: string } | null;
   areaName?: string;
   linkedContactId?: string;
   linkedCustomerId?: string;
@@ -314,7 +314,14 @@ export type Campaign = {
 export type MrSampleStock = {
   _id: string;
   mrId: string;
-  productId: any;
+  productId: string | {
+    _id: string;
+    name?: string;
+    sku?: string;
+    productType?: string;
+    packing?: number;
+    stockLevel?: number;
+  };
   qty: number;
   lastIssuedAt?: string;
   createdAt?: string;

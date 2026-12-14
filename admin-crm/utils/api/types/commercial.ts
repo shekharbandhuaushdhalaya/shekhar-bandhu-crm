@@ -402,7 +402,14 @@ export type Invoice = {
   invoiceNo: string;
   customerName?: string;
   supplierName?: string;
-  prescribingDoctorId?: any;
+  prescribingDoctorId?: string | {
+    _id: string;
+    name?: string;
+    clinicName?: string;
+    specialization?: string;
+    category?: string;
+    city?: string;
+  } | null;
   doctorName?: string;
   partyAddress?: string;
   shippingAddress?: string;

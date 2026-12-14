@@ -5,10 +5,9 @@ import { Platform, Alert } from 'react-native';
 import { api } from '../../../utils/api';
 import type {
   BMRReport,
-  BatchGenealogy,
   BatchLifecycleCockpit,
   CertificateOfAnalysis,
-  RawMaterialGenealogy,
+  GenealogyView,
   TraceResult,
 } from '../../../utils/api';
 import type { ConfirmFn } from '../../../utils/ConfirmContext';
@@ -26,7 +25,7 @@ interface Deps {
   setBmrReport: Dispatch<SetStateAction<BMRReport | null>>;
   setCoaData: Dispatch<SetStateAction<CertificateOfAnalysis | null>>;
   setCoaModalVisible: Dispatch<SetStateAction<boolean>>;
-  setGenealogyData: Dispatch<SetStateAction<BatchGenealogy | RawMaterialGenealogy | null>>;
+  setGenealogyData: Dispatch<SetStateAction<GenealogyView | null>>;
   setGenealogyLoading: Dispatch<SetStateAction<boolean>>;
   setGenealogyModalVisible: Dispatch<SetStateAction<boolean>>;
   setGenealogySearchError: Dispatch<SetStateAction<string>>;

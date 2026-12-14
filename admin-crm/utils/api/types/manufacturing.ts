@@ -68,7 +68,7 @@ export type BillOfMaterials = {
   isActive?: boolean;
   productionNotes?: string;
   overheadCost?: number;
-  stages?: any[];
+  stages?: { name: string; targetDurationDays?: number }[];
   defaultProductionType?: 'in_house' | 'job_work';
   defaultJobWorkMode?: 'raw_materials_supplied' | 'direct_purchase' | 'none';
   defaultPackagingMode?: 'packed_by_vendor' | 'self_packed';
@@ -497,6 +497,30 @@ export type RawMaterialGenealogyBatch = {
   wasteQty: number;
   variancePercent: number;
 };
+
+export type MaterialBatchSearchResult = {
+  rawMaterialBatchNo: string;
+  rawMaterialName: string;
+  rawMaterialSku: string;
+  totalBatchesUsedIn: number;
+  batches: {
+    batchProductionId: string;
+    batchNo: string;
+    productName: string;
+    productSku: string;
+    status: string;
+    totalConsumed: number;
+    unit: string;
+  }[];
+};
+
+/** `GET /batch-productions/genealogy/search` returns one of two shapes, tagged by `type`. */
+export type GenealogySearchResult =
+  | { type: 'batch'; data: BatchGenealogy }
+  | { type: 'material_batch'; data: MaterialBatchSearchResult };
+
+/** Whatever the genealogy panel is currently showing: a traced batch, a traced material, or a search hit. */
+export type GenealogyView = BatchGenealogy | RawMaterialGenealogy | MaterialBatchSearchResult;
 
 export type RawMaterialGenealogy = {
   rawMaterial: { _id: string; name: string; sku: string; unit: string };

@@ -11,11 +11,10 @@ import { useConfirm } from '../../../utils/ConfirmContext';
 import { RawMaterial, RawMaterialEntry, BillOfMaterials, BatchProduction, Product, Vendor, Warehouse, ManufacturingUnit, MrpResponse } from '../../../utils/api';
 import type {
   BMRReport,
-  BatchGenealogy,
   BatchLifecycleCockpit,
   CertificateOfAnalysis,
   ManufacturingAnalytics,
-  RawMaterialGenealogy,
+  GenealogyView,
   TraceResult,
 } from '../../../utils/api';
 
@@ -79,7 +78,7 @@ const [qcModalVisible, setQcModalVisible] = useState(false);
 const [qcWorkflowBatch, setQcWorkflowBatch] = useState<BatchProduction | null>(null);
 const [qcWorkflowVisible, setQcWorkflowVisible] = useState(false);
 const [genealogyModalVisible, setGenealogyModalVisible] = useState(false);
-const [genealogyData, setGenealogyData] = useState<BatchGenealogy | RawMaterialGenealogy | null>(null);
+const [genealogyData, setGenealogyData] = useState<GenealogyView | null>(null);
 const [genealogyLoading, setGenealogyLoading] = useState(false);
 const [genealogyType, setGenealogyType] = useState<'batch' | 'material'>('batch');
 const [genealogySearchQuery, setGenealogySearchQuery] = useState('');
