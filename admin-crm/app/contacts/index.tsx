@@ -7,19 +7,20 @@ import { PressableOpacity as TouchableOpacity } from '../../components/Pressable
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { AppText as Text } from '../../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { View, ScrollView, StyleSheet, Platform, Pressable } from 'react-native';
+import { View, ScrollView, StyleSheet, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { DetailItem } from '../../components/DetailItem';
 import { createStyles } from './contactStyles';
 import { Spacing, STAGES, Stage, getStageColors, withAlpha, Semibold } from '../../constants/theme';
 import { api, Contact } from '../../utils/api';
-import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { ListToolbar } from '../../components/ListToolbar';
 import { FilterDropdown } from '../../components/FilterDropdown';
 import { AppModal } from '../../components/AppModal';
-import { InputShell } from '../../components/InputShell';
+import { InputShell, type InputIcon } from '../../components/InputShell';
+import { webFixedOverlay } from '../../utils/webStyles';
+import { messageOf } from '../../utils/errorMessage';
 import { Money } from '../../components/Money';
 import { FormField } from '../../components/FormField';
 import { DetailText, useDetailTableStyles } from '../../components/DetailTable';
@@ -35,7 +36,6 @@ export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { c
   const [logNote, setLogNote] = useState('');
   const [logVisible, setLogVisible] = useState(false);
   const [currentContact, setCurrentContact] = useState<Contact | null>(contact);
-  const { user } = useAuth();
   const perm = usePermission();
 
   useEffect(() => { setCurrentContact(contact); }, [contact]);
@@ -58,8 +58,8 @@ export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { c
         onDeleted();
         onClose();
       }
-    } catch (err: any) {
-      showToast(err.message || 'Failed to delete contact', 'error');
+    } catch (err: unknown) {
+      showToast(messageOf(err, 'Failed to delete contact'), 'error');
     }
   };
 
@@ -168,6 +168,18 @@ export function AddContactModal({ visible, onClose, onSaved }: { visible: boolea
   const availableInterests = ['PET Bottles', 'Glass Bottles', 'Caps / Closures', 'Holograms', 'Custom Molds'];
   const leadSources = ['IndiaMart', 'JustDial', 'TradeIndia', 'WhatsApp', 'Reference', 'Website', 'Direct Walk-in', 'Cold Call'];
 
+  const contactFields: {
+    label: string; value: string; set: (v: string) => void; icon: InputIcon; ph: string;
+  }[] = [
+    { label: 'Full Name', value: name, set: setName, icon: 'person', ph: 'e.g. Bruce Wayne' },
+    { label: 'Company', value: company, set: setCompany, icon: 'business', ph: 'e.g. Wayne Enterprises' },
+    { label: 'Email', value: email, set: setEmail, icon: 'mail', ph: 'bruce@example.com' },
+    { label: 'Phone', value: phone, set: setPhone, icon: 'call', ph: '+1 555 123 456' },
+    { label: 'City / Location', value: city, set: setCity, icon: 'location', ph: 'e.g. Mumbai' },
+    { label: 'Estimated Volume', value: estimatedVolume, set: setEstimatedVolume, icon: 'cube', ph: 'e.g. 50k pcs' },
+    { label: 'Est. Deal Value (₹)', value: dealValue, set: setDealValue, icon: 'cash', ph: '50000' },
+  ];
+
   const handleSave = async () => {
     if (!name.trim()) return;
     await api.createContact({
@@ -197,19 +209,11 @@ export function AddContactModal({ visible, onClose, onSaved }: { visible: boolea
         { label: 'Save Contact', variant: 'primary', onPress: handleSave },
       ]}
     >
-      {[
-        { label: 'Full Name', value: name, set: setName, icon: 'person', ph: 'e.g. Bruce Wayne' },
-        { label: 'Company', value: company, set: setCompany, icon: 'business', ph: 'e.g. Wayne Enterprises' },
-        { label: 'Email', value: email, set: setEmail, icon: 'mail', ph: 'bruce@example.com' },
-        { label: 'Phone', value: phone, set: setPhone, icon: 'call', ph: '+1 555 123 456' },
-        { label: 'City / Location', value: city, set: setCity, icon: 'location', ph: 'e.g. Mumbai' },
-        { label: 'Estimated Volume', value: estimatedVolume, set: setEstimatedVolume, icon: 'cube', ph: 'e.g. 50k pcs' },
-        { label: 'Est. Deal Value (₹)', value: dealValue, set: setDealValue, icon: 'cash', ph: '50000' },
-          ].map((f, i) => (
+      {contactFields.map((f, i) => (
         <FormField key={rowKey(f, i)} label={f.label}>
-          <InputShell icon={f.icon as any} placeholder={f.ph} placeholderTextColor={colors.text.muted} value={f.value} onChangeText={f.set} keyboardType={f.label.includes('Value') ? 'numeric' : 'default'} />
+          <InputShell icon={f.icon} placeholder={f.ph} placeholderTextColor={colors.text.muted} value={f.value} onChangeText={f.set} keyboardType={f.label.includes('Value') ? 'numeric' : 'default'} />
         </FormField>
-          ))}
+      ))}
 
           <Text style={[styles.groupLabel, { marginTop: Spacing.sm }]}>Product Interest</Text>
           <View style={styles.stageSelector}>
@@ -294,8 +298,8 @@ export default function ContactsScreen() {
         setContacts(prev => [...prev, ...list]);
       }
       setHasMore(targetPage < totalP || list.length === 25);
-    } catch (err: any) {
-      if (requestId === loadRequestRef.current) setLoadError(err?.message || 'Unable to load contacts. Please try again.');
+    } catch (err: unknown) {
+      if (requestId === loadRequestRef.current) setLoadError(messageOf(err, 'Unable to load contacts. Please try again.'));
     } finally {
       if (requestId === loadRequestRef.current) setLoading(false);
     }
@@ -320,8 +324,8 @@ export default function ContactsScreen() {
       setPage(nextPage);
       setHasMore(nextPage < totalP || list.length === 25);
       setLoadError('');
-    } catch (err: any) {
-      if (requestId === loadRequestRef.current) setLoadError(err?.message || 'Unable to load more contacts. Please try again.');
+    } catch (err: unknown) {
+      if (requestId === loadRequestRef.current) setLoadError(messageOf(err, 'Unable to load more contacts. Please try again.'));
     } finally {
       if (requestId === loadRequestRef.current) setLoadingMore(false);
     }
@@ -355,10 +359,7 @@ export default function ContactsScreen() {
             <Pressable
               style={[
                 StyleSheet.absoluteFill,
-                {
-                  zIndex: 900,
-                  ...(Platform.OS === 'web' ? { position: 'fixed' as any } : {})
-                }
+                webFixedOverlay(900)
               ]}
               onPress={() => setShowFilterDropdown(false)}
             />
@@ -409,7 +410,7 @@ export default function ContactsScreen() {
                 key: 'name',
                 title: 'Name',
                 flex: 1.5,
-                render: (item: any) => (
+                render: (item) => (
                   <View>
                     <Text style={styles.primaryText}>{item.name}</Text>
                     {item.company ? <Text style={styles.secondaryText}>{item.company}</Text> : null}
@@ -420,7 +421,7 @@ export default function ContactsScreen() {
                 key: 'company',
                 title: 'Company',
                 flex: 1.2,
-                render: (item: any) => (
+                render: (item) => (
                   <DetailText numberOfLines={1}>{item.company || 'N/A'}</DetailText>
                 )
               },
@@ -428,7 +429,7 @@ export default function ContactsScreen() {
                 key: 'stage',
                 title: 'Stage',
                 flex: 1,
-                render: (item: any) => {
+                render: (item) => {
                   const stageColor = stageColors[item.stage as Stage] || colors.text.muted;
                   return <StatusPill label={<>{item.stage.charAt(0).toUpperCase() + item.stage.slice(1)}</>} color={stageColor} />;
                 }
@@ -437,7 +438,7 @@ export default function ContactsScreen() {
                 key: 'dealValue',
                 title: 'Deal Value',
                 flex: 1,
-                render: (item: any) => (
+                render: (item) => (
                   <Money value={item.dealValue} compact style={[detail.cellText, { ...Semibold }]} />
                 )
               },
@@ -445,7 +446,7 @@ export default function ContactsScreen() {
                 key: 'leadSource',
                 title: 'Lead Source',
                 flex: 1,
-                render: (item: any) => (
+                render: (item) => (
                   <DetailText numberOfLines={1}>{item.leadSource}</DetailText>
                 )
               },
@@ -453,7 +454,7 @@ export default function ContactsScreen() {
                 key: 'contact',
                 title: 'Phone / Email',
                 flex: 1.5,
-                render: (item: any) => (
+                render: (item) => (
                   <View>
                     <Text style={styles.bodySmPrimary} numberOfLines={1}>{item.phone || 'N/A'}</Text>
                     {item.email ? <Text style={styles.secondaryText} numberOfLines={1}>{item.email}</Text> : null}
@@ -465,14 +466,14 @@ export default function ContactsScreen() {
                 title: 'Action',
                 width: 80,
                 align: 'center',
-                render: (item: any) => (
+                render: (item) => (
                   <TouchableOpacity style={styles.actionIconButton} onPress={() => { setSelectedContact(item); setDetailVisible(true); }}>
                     <Ionicons name="eye" size={16} color={colors.primary} />
                   </TouchableOpacity>
                 )
               }
             ]}
-            keyExtractor={(item: any, index: number) => item._id || String(index)}
+            keyExtractor={(item, index) => item._id || String(index)}
             minWidth={900}
             isLoading={loading}
             isRefreshing={refreshing}

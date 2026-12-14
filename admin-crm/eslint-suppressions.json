@@ -22,14 +22,6 @@
       "count": 4
     }
   },
-  "app/contacts/index.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 13
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
   "app/factory/batch/[id].tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 4
