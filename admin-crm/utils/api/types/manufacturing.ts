@@ -519,9 +519,6 @@ export type GenealogySearchResult =
   | { type: 'batch'; data: BatchGenealogy }
   | { type: 'material_batch'; data: MaterialBatchSearchResult };
 
-/** Whatever the genealogy panel is currently showing: a traced batch, a traced material, or a search hit. */
-export type GenealogyView = BatchGenealogy | RawMaterialGenealogy | MaterialBatchSearchResult;
-
 export type RawMaterialGenealogy = {
   rawMaterial: { _id: string; name: string; sku: string; unit: string };
   totalBatchesUsedIn: number;

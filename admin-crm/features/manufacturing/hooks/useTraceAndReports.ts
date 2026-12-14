@@ -7,7 +7,6 @@ import type {
   BMRReport,
   BatchLifecycleCockpit,
   CertificateOfAnalysis,
-  GenealogyView,
   TraceResult,
 } from '../../../utils/api';
 import type { ConfirmFn } from '../../../utils/ConfirmContext';
@@ -16,7 +15,6 @@ import { messageOf } from '../../../utils/errorMessage';
 
 interface Deps {
   confirm: ConfirmFn;
-  genealogySearchQuery: string;
   loadData: () => void;
   setBatchCockpitData: Dispatch<SetStateAction<BatchLifecycleCockpit | null>>;
   setBatchCockpitLoading: Dispatch<SetStateAction<boolean>>;
@@ -25,12 +23,6 @@ interface Deps {
   setBmrReport: Dispatch<SetStateAction<BMRReport | null>>;
   setCoaData: Dispatch<SetStateAction<CertificateOfAnalysis | null>>;
   setCoaModalVisible: Dispatch<SetStateAction<boolean>>;
-  setGenealogyData: Dispatch<SetStateAction<GenealogyView | null>>;
-  setGenealogyLoading: Dispatch<SetStateAction<boolean>>;
-  setGenealogyModalVisible: Dispatch<SetStateAction<boolean>>;
-  setGenealogySearchError: Dispatch<SetStateAction<string>>;
-  setGenealogySearchQuery: Dispatch<SetStateAction<string>>;
-  setGenealogyType: Dispatch<SetStateAction<'batch' | 'material'>>;
   setLoadingBmr: Dispatch<SetStateAction<boolean>>;
   setLoadingCoa: Dispatch<SetStateAction<boolean>>;
   setTraceLoading: Dispatch<SetStateAction<boolean>>;
@@ -40,46 +32,7 @@ interface Deps {
   traceBatchNo: string;
 }
 
-export function useTraceAndReports({ confirm, genealogySearchQuery, loadData, setBatchCockpitData, setBatchCockpitLoading, setBatchCockpitVisible, setBmrModalVisible, setBmrReport, setCoaData, setCoaModalVisible, setGenealogyData, setGenealogyLoading, setGenealogyModalVisible, setGenealogySearchError, setGenealogySearchQuery, setGenealogyType, setLoadingBmr, setLoadingCoa, setTraceLoading, setTraceModalVisible, setTraceResult, showToast, traceBatchNo }: Deps) {
-  const handleOpenGenealogy = async (type: 'batch' | 'material', id: string) => {
-    try {
-      setGenealogySearchQuery('');
-      setGenealogySearchError('');
-      setGenealogyType(type);
-      setGenealogyLoading(true);
-      setGenealogyModalVisible(true);
-      const data = type === 'batch'
-        ? await api.getBatchGenealogy(id)
-        : await api.getRawMaterialGenealogy(id);
-      setGenealogyData(data);
-    } catch (err) {
-      showToast(messageOf(err, 'Failed to load genealogy data'), 'error');
-      setGenealogyModalVisible(false);
-    } finally {
-      setGenealogyLoading(false);
-    }
-  };
-
-  const handleExecuteGenealogySearch = async () => {
-    if (!genealogySearchQuery.trim()) return;
-    try {
-      setGenealogyLoading(true);
-      setGenealogySearchError('');
-      const res = await api.searchGenealogy(genealogySearchQuery.trim());
-      if (res.type === 'batch') {
-        setGenealogyType('batch');
-        setGenealogyData(res.data);
-      } else {
-        setGenealogyType('material');
-        setGenealogyData(res.data);
-      }
-    } catch (err) {
-      setGenealogySearchError(messageOf(err, 'No genealogy record found matching that search query'));
-    } finally {
-      setGenealogyLoading(false);
-    }
-  };
-
+export function useTraceAndReports({ confirm, loadData, setBatchCockpitData, setBatchCockpitLoading, setBatchCockpitVisible, setBmrModalVisible, setBmrReport, setCoaData, setCoaModalVisible, setLoadingBmr, setLoadingCoa, setTraceLoading, setTraceModalVisible, setTraceResult, showToast, traceBatchNo }: Deps) {
   const handleUploadBatchDoc = async (batchId: string) => {
     if (Platform.OS === 'web') {
       const input = document.createElement('input');
@@ -213,5 +166,5 @@ export function useTraceAndReports({ confirm, genealogySearchQuery, loadData, se
       showToast('BMR Report formatted. Ready for printing!', 'success');
     }
   };
-  return { handleOpenGenealogy, handleExecuteGenealogySearch, handleUploadBatchDoc, handleDeleteBatchDoc, handleTrace, handleOpenBMR, handleOpenBatchCockpit, handleOpenCoA, handlePrintBMR };
+  return { handleUploadBatchDoc, handleDeleteBatchDoc, handleTrace, handleOpenBMR, handleOpenBatchCockpit, handleOpenCoA, handlePrintBMR };
 }
