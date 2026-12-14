@@ -10,6 +10,7 @@ import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../manufacturingStyles';
 import { api } from '../../../utils/api';
 import { useDebouncedValue } from '../../../utils/useDebouncedValue';
+import { WorkspaceButton } from '../../../components/WorkspaceButton';
 
 interface Props {
   visible: boolean;
@@ -180,7 +181,8 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
       title="Ayurvedic Pharmacopoeia Library (API / AFI)"
       subtitle="Official Ayurvedic Ingredients Master Monograph Database & Verification Review"
       size="lg"
-      bodyStyle={styles.phBody}
+      bodyPadding="tight"
+      bodyStyle={styles.phStack}
       footer={[{ label: 'Close Library', onPress: onClose }]}
       toolbar={(
         <>
@@ -314,36 +316,10 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
 
                 <View style={styles.phActions}>
                   {m.verified === false && (
-                    <TouchableOpacity
-                      style={[styles.phActionBtn, styles.phActionPrimary, verifyingId === m._id && styles.phActionBusy]}
-                      disabled={verifyingId === m._id}
-                      onPress={() => handleVerify(m)}
-                      accessibilityRole="button"
-                      accessibilityLabel={`Approve and verify ${m.ayurvedicName}`}
-                    >
-                      {verifyingId === m._id ? (
-                        <ActivityIndicator size="small" color={colors.onPrimary} />
-                      ) : (
-                        <Ionicons name="checkmark-circle-outline" size={16} color={colors.onPrimary} />
-                      )}
-                      <Text style={styles.phActionTextPrimary}>Approve & Verify</Text>
-                    </TouchableOpacity>
+                    <WorkspaceButton label="Approve & Verify" onPress={() => handleVerify(m)} variant="primary" icon="checkmark-circle-outline" disabled={verifyingId === m._id} />
                   )}
 
-                  <TouchableOpacity
-                    style={[styles.phActionBtn, styles.phActionSuccess, importingId === m._id && styles.phActionBusy]}
-                    disabled={importingId === m._id}
-                    onPress={() => handleImportSingle(m)}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Import ${m.ayurvedicName} to raw materials`}
-                  >
-                    {importingId === m._id ? (
-                      <ActivityIndicator size="small" color={colors.success} />
-                    ) : (
-                      <Ionicons name="add-circle-outline" size={16} color={colors.success} />
-                    )}
-                    <Text style={styles.phActionTextSuccess}>Import to Raw Materials</Text>
-                  </TouchableOpacity>
+                  <WorkspaceButton label="Import to Raw Materials" onPress={() => handleImportSingle(m)} variant="tint" color={colors.success} icon="add-circle-outline" disabled={importingId === m._id} />
                 </View>
               </View>
 
@@ -359,14 +335,7 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
                       value={refText}
                       onChangeText={setRefText}
                     />
-                    <TouchableOpacity
-                      onPress={() => handleVerify(m)}
-                      style={styles.phRefSave}
-                      accessibilityRole="button"
-                      accessibilityLabel="Save monograph reference"
-                    >
-                      <Text style={styles.phRefSaveText}>Save</Text>
-                    </TouchableOpacity>
+                    <WorkspaceButton label="Save" onPress={() => handleVerify(m)} variant="primary" color={colors.success} />
                   </View>
                 ) : (
                   <TouchableOpacity

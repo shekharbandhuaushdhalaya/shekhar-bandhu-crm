@@ -23,6 +23,9 @@ const EXEMPT_COLOURS = [
 // new raw Modal in these files still trips the rule.
 const RAW_MODAL_SHELL_ALLOWANCE = { 'app/_layout.tsx': 2, 'app/queries/index.tsx': 1 };
 
+// The RBAC card headers collapse to an icon-only 32-point control on phones, so
+// they cannot use WorkspaceButton's always-labelled shape.
+
 // Shell screens own the frame rather than a domain, so they stay at the app root.
 const SHELL_SCREENS = new Set(['_layout.tsx', 'index.tsx', 'login.tsx', 'more.tsx']);
 
@@ -90,12 +93,12 @@ const RULES = {
     count: t => (t.match(/(?<![.\w])fetch\(/g) || []).length,
   },
   'off-scale-spacing': {
-    message: 'Use Spacing tokens for layout spacing. A literal above 6px that is not a token value drifts from the scale; sub-6px nudges and print templates are allowed.',
+    message: 'Use Spacing tokens for layout spacing. The scale is 4, 8, 12, 16, 24, 32, 48, 64; a literal above 6px outside it drifts, and sub-6px nudges are allowed.',
     count: t => {
-      const tokens = new Set([0, 2, 4, 6, 8, 10, 12, 14, 16, 20, 24, 28, 32, 40, 60, 80]);
+      const tokens = new Set([0, 2, 4, 6, 8, 12, 16, 24, 32, 48, 64]);
       const values = [
-        ...(t.match(/(?:padding|margin)(?:Top|Bottom|Left|Right|Horizontal|Vertical)?:\s*(\d+)(?![\d.]*px)/g) || []),
-        ...(t.match(/\bgap:\s*(\d+)(?![\d.]*px)/g) || []),
+        ...(t.match(/(?:padding|margin)(?:Top|Bottom|Left|Right|Horizontal|Vertical)?:\s*(\d+)(?![\d.]*(?:px|mm|pt|em|rem|%))/g) || []),
+        ...(t.match(/\bgap:\s*(\d+)(?![\d.]*(?:px|mm|pt|em|rem|%))/g) || []),
       ].map(m => Number(m.replace(/[^0-9]/g, '')));
       return values.filter(n => n > 6 && !tokens.has(n)).length;
     },
@@ -118,16 +121,134 @@ const RULES = {
     message: 'Move the object into createStyles(colors) and reference it by name; a style literal in JSX cannot be themed, reviewed or reused.',
     count: t => (t.match(/style=\{\{/g) || []).length,
   },
+  'hand-form-shell': {
+    message: 'Use InputShell for the bordered form-control row; a local formInput style copy drifts in height, border and focus treatment.',
+    count: t => (t.match(/styles\.formInput[,}]/g) || []).length,
+  },
+  'alpha-concat': {
+    message: 'Use withAlpha(colour, alpha) instead of concatenating a hex suffix; a suffix only works on 6-digit hex and silently breaks the moment a token is rgba.',
+    count: t => (t.match(/\+ '[0-9A-Fa-f]{2}'/g) || []).length,
+  },
+  // A bare ₹ in copy - a column header such as "MRP (₹)" - is a unit label, not a formatted
+  // amount. Only a ₹ glued to an interpolation is re-implementing the symbol and grouping.
   'hard-coded-currency': {
-    message: 'Render money through <Money> or formatMoney; a literal ₹ re-implements the symbol, grouping and decimals.',
-    count: t => (t.match(/₹/g) || []).length,
+    message: 'Render money through <Money> or formatMoney; a literal ₹ before an interpolation re-implements the symbol and grouping.',
+    count: t => (t.match(/₹(?=[{$])/g) || []).length,
+  },
+  // Amounts printed as a JSX child are re-implementing the node: no tabular
+  // figures, no sign/tone handling, and they drift the moment the cell changes.
+  'hand-money-node': {
+    message: 'Render amounts through <Money value={...} /> instead of {formatMoney(...)} as a JSX child.',
+    count: t => (t.match(/>\{(?:formatMoney|formatMoneyAuto|formatMoneyCompact)\(/g) || []).length,
+  },
+  // A weight literal outside constants/theme.ts is a decision made per screen.
+  // Spread Regular/Medium/Semibold/Bold/Heavy instead.
+  'font-weight-literal': {
+    message: 'Spread a weight from constants/theme.ts instead of writing fontWeight.',
+    count: (t, file) => (file.endsWith('constants/theme.ts') ? 0 : (t.match(/fontWeight:\s*'[0-9a-z]+'/g) || []).length),
+    skip: f => f.endsWith('constants/theme.ts'),
+  },
+  // Dense-table chrome belongs to components/DetailTable.tsx. A local
+  // tableCellContainer/tableBodyRow copy is how nine sheets drifted apart.
+  'hand-table-chrome': {
+    message: 'Use <DetailRow>/<DetailCell>/<DetailHeaderCell> from components/DetailTable.tsx.',
+    count: t => (t.match(/styles\.(tableCellContainer|tableHeaderCellContainer|tableBodyRow|tableHeaderCell)\b/g) || []).length,
+  },
+  // AppModal owns the body inset: four named rhythms, one of which matches the footer's
+  // horizontal padding so fields and buttons share a left edge. A dialog that writes its
+  // own padding is inventing a fifth, and the two dialogs beside it will disagree.
+  'hand-modal-body-padding': {
+    message: 'Pass bodyPadding="normal" | "compact" | "tight" | "none" to AppModal instead of padding in bodyStyle.',
+    count: t => (t.match(/bodyStyle=\{[^}]*\bpadding(?:Horizontal|Vertical|Top|Bottom)?:/g) || []).length,
+  },
+  // A label Text sitting directly above an input is a hand-built field: no
+  // required marker, no error line, no aria-describedby. FormField owns all three.
+  'hand-form-label': {
+    message: 'Wrap the control in <FormField label="…" /> instead of a label Text above the input.',
+    count: t => {
+      const lines = t.split('\n');
+      let n = 0;
+      lines.forEach((line, i) => {
+        if (!/styles\.groupLabel/.test(line)) return;
+        for (let j = i + 1; j < Math.min(i + 6, lines.length); j += 1) {
+          if (/<InputShell/.test(lines[j])) { n += 1; break; }
+        }
+      });
+      return n;
+    },
+  },
+  // A touchable whose container is named like a button and whose only child is a
+  // Text label is a button. WorkspaceButton owns height, padding, variants and the
+  // busy state; a local copy is how 130 of them drifted apart. Navigation rows,
+  // chips, tabs and steppers are not buttons and stay out of scope.
+  'hand-action-button': {
+    message: 'Use <WorkspaceButton label="…" onPress={…} /> instead of a TouchableOpacity wrapping one Text label.',
+    count: (t, rel) => {
+      const blocks = t.match(/<TouchableOpacity\b[\s\S]{0,600}?<\/TouchableOpacity>/g) || [];
+      const found = blocks.filter(b => /accessibilityRole="button"/.test(b)
+        && /<Text\b[^>]*>[^<{]+<\/Text>/.test(b)
+        && !/<Text\b[^>]*>[^<{]+<\/Text>[\s\S]*<Text\b/.test(b)
+        && /styles\.\w*(?:[Bb]utton|[Bb]tn|[Aa]ction|[Ss]ubmit|[Cc]ancel|[Ss]ave|[Rr]etry|[Rr]efresh|[Ll]ink)\b/.test(b)
+        && !/styles\.\w*(?:chip|tab|row|qty|selector|card|icon)/i.test(b)).length;
+      return found;
+    },
+  },
+  'dead-style-key': {
+    message: 'Delete the style key: no importer of this sheet reads it. Attribution follows imports, so a key another module uses by the same name still counts as dead here.',
+    extensions: ['.ts'],
+    count: (t, rel) => (STYLE_KEY_INDEX.get(rel) || []).length,
   },
   'hard-coded-colour': {
     message: 'Use theme tokens from useTheme() instead of hard-coded colours (white/black text, print templates and third-party preview chrome are exempt).',
     count: t => t.split('\n').filter(l => !/<td|<tr|<div style=|font-family:|^\s*(\/\/|\*)|:\s*#[0-9A-Fa-f]{3,6}\s*;|\d+px\s+solid\s+#[0-9A-Fa-f]{3,6}/.test(l)) // CSS declarations end in ';' (print templates)
-      .reduce((n, l) => n + (l.match(/#[0-9A-Fa-f]{6}\b|#[0-9A-Fa-f]{3}\b/g) || []).filter(h => !EXEMPT_COLOURS.includes(h.toUpperCase())).length, 0),
+      .reduce((n, l) => n + (l.match(/#[0-9A-Fa-f]{8}\b|#[0-9A-Fa-f]{6}\b|#[0-9A-Fa-f]{3}\b/g) || []).filter(h => !EXEMPT_COLOURS.includes(h.toUpperCase())).length, 0),
   },
 };
+
+
+// A style key is dead when no module that imports its sheet mentions `.key`. Attribution has to
+// follow imports: every *Styles.ts exports the same `createStyles` name, so a corpus-wide scan
+// marks a key live as soon as any other module happens to use that word.
+const STYLE_KEY_INDEX = new Map();
+
+function styleSheetKeys(text) {
+  const start = text.indexOf('StyleSheet.create(');
+  if (start === -1) return [];
+  const body = text.slice(start);
+  return [...body.matchAll(/^\s{2}([A-Za-z0-9_]+):\s*\{/gm)].map(m => m[1]);
+}
+
+function buildStyleKeyIndex(files, read) {
+  STYLE_KEY_INDEX.clear();
+  const sheets = files.filter(f => f.endsWith('Styles.ts'));
+  const texts = new Map(files.map(f => [f, read(f)]));
+  const importers = new Map(sheets.map(f => [f, []]));
+  for (const [file, text] of texts) {
+    for (const m of text.matchAll(/from\s+'(\.[^']+)'/g)) {
+      const target = path.resolve(path.dirname(file), m[1]);
+      for (const ext of ['', '.ts', '.tsx']) {
+        const candidate = target + ext;
+        if (importers.has(candidate)) importers.get(candidate).push(text);
+      }
+    }
+  }
+  // Some files read `styles.foo` without importing the sheet: it arrives as an `any` prop or as a
+  // field of a hook's return value. Their text counts as a consumer of every sheet, which trades a
+  // few missed keys for never reporting a key that is in use.
+  // A file that reads `styles.foo` without importing a sheet gets its styles from an `any` prop or
+  // a hook's return value, so its text counts as a consumer of every sheet.
+  const opaque = [...texts.values()]
+    .filter(t => /\bstyles\./.test(t) && !/from\s+['"][^'"]*Styles['"]/.test(t))
+    .join('\n');
+  for (const sheet of sheets) {
+    const used = importers.get(sheet).join('\n') + opaque;
+    STYLE_KEY_INDEX.set(
+      path.relative(ROOT, sheet).split(path.sep).join('/'),
+      // A quoted mention counts too: `styles[GROW_STYLE[grow]]` reaches its keys through strings.
+      styleSheetKeys(texts.get(sheet)).filter(key => !new RegExp(`[.'"]${key}['"]?\\b`).test(used)),
+    );
+  }
+}
 
 // Routes live in app/, extracted sections and hooks in features/, and the lazy route
 // targets in screens/, so all three trees are in scope.
@@ -145,6 +266,7 @@ function measure() {
   const result = {};
   for (const rule of Object.keys(RULES)) result[rule] = {};
   const files = SOURCE_ROOTS.filter(dir => fs.existsSync(dir)).flatMap(dir => listScreens(dir));
+  buildStyleKeyIndex(files, file => fs.readFileSync(file, 'utf8'));
   for (const file of files) {
     const rel = path.relative(ROOT, file).split(path.sep).join('/');
     const text = fs.readFileSync(file, 'utf8');
@@ -166,4 +288,4 @@ if (require.main === module) {
   for (const rule of Object.keys(RULES)) console.log(rule.padEnd(20), Object.values(current[rule]).reduce((a, b) => a + b, 0), 'in', Object.keys(current[rule]).length, 'files');
 }
 
-module.exports = { RULES, measure, BASELINE };
+module.exports = { RULES, measure, BASELINE, STYLE_KEY_INDEX };

@@ -1,4 +1,4 @@
-import { formatDate, formatMoneyAuto, formatNumber } from '../utils/format';
+import { formatDate, formatMoneyAuto } from '../utils/format';
 import { AppText as Text } from './../components/AppText';
 import { lazy, Suspense, useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { FilterChip } from '../components/FilterChip';
@@ -429,7 +429,7 @@ export default function DashboardScreen() {
                 <DashboardPulseMetric
                   value={formatMoneyAuto(Number(stats.totalWebSales || 0))}
                   label="Website sales"
-                  accessibilityLabel={`Website sales ₹${formatNumber(Number(stats.totalWebSales || 0))}`}
+                  accessibilityLabel={`Website sales ${formatMoneyAuto(Number(stats.totalWebSales || 0))}`}
                   onPress={canViewOrders ? () => router.push('/orders') : undefined}
                 />
                 <View style={styles.pulseDivider} />
@@ -448,11 +448,11 @@ export default function DashboardScreen() {
                 />
                 {perm.can('report:view') && canViewInvoices ? <>
                   <View style={styles.pulseDivider} />
-                  <DashboardPulseMetric value={formatMoneyAuto(grossProfit)} label="Estimated invoice margin" accessibilityLabel={`Estimated invoice margin ₹${formatNumber(grossProfit)} for ${salesPeriodLabel}. Taxable sales less date-effective invoice-derived purchase-rate cost; not reconciled to stock ledger.`} helper={`Taxable sales less date-effective invoice-derived purchase-rate cost · ${salesPeriodLabel} · not reconciled to stock ledger`} onPress={() => router.push('/reports')} />
+                  <DashboardPulseMetric value={formatMoneyAuto(grossProfit)} label="Estimated invoice margin" accessibilityLabel={`Estimated invoice margin ${formatMoneyAuto(grossProfit)} for ${salesPeriodLabel}. Taxable sales less date-effective invoice-derived purchase-rate cost; not reconciled to stock ledger.`} helper={`Taxable sales less date-effective invoice-derived purchase-rate cost · ${salesPeriodLabel} · not reconciled to stock ledger`} onPress={() => router.push('/reports')} />
                 </> : null}
                 {perm.can('report:view') && canViewInvoices ? <>
                   <View style={styles.pulseDivider} />
-                  <DashboardPulseMetric value={formatMoneyAuto(assetValue)} label="Net purchase-cost estimate" accessibilityLabel={`Net purchase-cost estimate ₹${formatNumber(assetValue)}. All-time purchase invoices less estimated sold-product cost; excludes stock-ledger adjustments and production consumption.`} helper="Purchase invoices less estimated sold-product cost; excludes stock-ledger adjustments and production consumption" onPress={canViewInventory ? () => router.push('/inventories') : undefined} />
+                  <DashboardPulseMetric value={formatMoneyAuto(assetValue)} label="Net purchase-cost estimate" accessibilityLabel={`Net purchase-cost estimate ${formatMoneyAuto(assetValue)}. All-time purchase invoices less estimated sold-product cost; excludes stock-ledger adjustments and production consumption.`} helper="Purchase invoices less estimated sold-product cost; excludes stock-ledger adjustments and production consumption" onPress={canViewInventory ? () => router.push('/inventories') : undefined} />
                 </> : null}
               </View>
             </Panel> : null}

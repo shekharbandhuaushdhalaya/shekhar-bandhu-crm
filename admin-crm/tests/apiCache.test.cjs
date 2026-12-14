@@ -46,6 +46,40 @@ function jsonResponse(value) {
   });
 }
 
+test('concurrent identical GETs both receive the payload instead of racing on one body', async () => {
+  let calls = 0;
+  global.fetch = async () => {
+    calls += 1;
+    await new Promise(resolve => setTimeout(resolve, 10));
+    return jsonResponse({ value: 7 });
+  };
+
+  const [first, second] = await Promise.all([
+    api.requestJson('/inventory/items'),
+    api.requestJson('/inventory/items'),
+  ]);
+
+  assert.deepEqual(first, { value: 7 });
+  assert.deepEqual(second, { value: 7 });
+  assert.equal(calls, 1);
+});
+
+test('a cached payload is copied per caller so one screen cannot mutate another screen data', async () => {
+  global.fetch = async () => jsonResponse({ rows: [1, 2] });
+
+  const first = await api.requestJson('/inventory/items');
+  first.rows.push(3);
+
+  const second = await api.requestJson('/inventory/items');
+  assert.deepEqual(second, { rows: [1, 2] });
+});
+
+test('a bodyless GET resolves to null rather than throwing on an empty body', async () => {
+  global.fetch = async () => new Response(null, { status: 204 });
+
+  assert.equal(await api.requestJson('/inventory/items'), null);
+});
+
 test('reuses a successful GET response while its cache entry is fresh', async () => {
   let calls = 0;
   global.fetch = async () => jsonResponse({ call: ++calls });

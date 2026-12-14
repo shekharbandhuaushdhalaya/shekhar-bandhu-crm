@@ -1,11 +1,10 @@
-import { AppModal } from '../../../components/AppModal';
+import { ModalFormDialog } from '../../../components/ModalForm';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
-import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { AppText as Text } from '../../../components/AppText';
 import React, { useEffect, useState } from 'react';
 import { View, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, Typography } from '../../../constants/theme';
+import { Spacing, Radius, Typography, withAlpha } from '../../../constants/theme';
 import { api, createMutationKey, InventoryEntry, Product } from '../../../utils/api';
 import { useAuth } from '../../../utils/auth';
 import { useTheme, useStyles } from '../../../utils/themeContext';
@@ -13,6 +12,7 @@ import { createStyles } from '../inventoryStyles';
 import { formatStock } from '../inventoryFormat';
 import { submitOrQueue } from '../../../utils/offlineQueue';
 import { useToast } from '../../../utils/ToastContext';
+import { InputShell } from '../../../components/InputShell';
 
 export default function AdjustStockModal({ visible, entry, onClose, onSaved, products }: { visible: boolean; entry: InventoryEntry | null; onClose: () => void; onSaved: () => void; products: Product[] }) {
   const { colors } = useTheme();
@@ -110,112 +110,81 @@ export default function AdjustStockModal({ visible, entry, onClose, onSaved, pro
   };
 
   return (
-      <AppModal
-        visible={visible}
-        onClose={onClose}
-        title="Adjust Stock Level"
-        size="md"
-        keyboardAvoiding
-          bodyStyle={{ padding: Spacing.lg }}
-        footer={[
-          { label: 'Cancel', variant: 'secondary', onPress: onClose, disabled: loading },
-          { label: 'Apply adjustment', primary: true, onPress: handleSave, loading, disabled: loading },
-        ]}
-      >
-        <View style={styles.marginVerticalSm}>
-          {error ? <Text style={styles.errorText}>{error}</Text> : null}
-
-          {/* Adjustment Type Selector */}
-          <View style={styles.formGroup}>
-            <Text style={styles.formLabel}>Adjustment Type</Text>
+    <ModalFormDialog
+      visible={visible}
+      onClose={onClose}
+      title="Adjust Stock Level"
+      subtitle={entry ? `${entry.productType}${entry.size ? ` · ${entry.size}` : ''} · ${entry.warehouseName}${entry.batchNo ? ` · Batch ${entry.batchNo}` : ''}` : undefined}
+      size="md"
+      busy={loading}
+      error={error}
+      fields={[
+        {
+          key: 'type',
+          label: 'Adjustment Type',
+          wide: true,
+          control: (
             <View style={styles.adjustmentTypeContainer}>
               <TouchableOpacity
-                style={[styles.adjustmentTypeBtn, type === 'IN' && { backgroundColor: colors.success + '20', borderColor: colors.success }]}
+                style={[styles.adjustmentTypeBtn, type === 'IN' && { backgroundColor: withAlpha(colors.success, 0.125), borderColor: colors.success }]}
                 onPress={() => { setType('IN'); setQtyBoxes(''); setQtyPieces(''); }}
               >
                 <Ionicons name="add-circle" size={16} color={type === 'IN' ? colors.success : colors.text.muted} />
                 <Text style={[styles.adjustmentTypeBtnText, type === 'IN' && { color: colors.success }]}>Add (IN)</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={[styles.adjustmentTypeBtn, type === 'OUT' && { backgroundColor: colors.danger + '20', borderColor: colors.danger }]}
+                style={[styles.adjustmentTypeBtn, type === 'OUT' && { backgroundColor: withAlpha(colors.danger, 0.125), borderColor: colors.danger }]}
                 onPress={() => { setType('OUT'); setQtyBoxes(''); setQtyPieces(''); }}
               >
                 <Ionicons name="remove-circle" size={16} color={type === 'OUT' ? colors.danger : colors.text.muted} />
                 <Text style={[styles.adjustmentTypeBtnText, type === 'OUT' && { color: colors.danger }]}>Deduct (OUT)</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={[styles.adjustmentTypeBtn, type === 'ADJUSTMENT' && { backgroundColor: colors.primary + '20', borderColor: colors.primary }]}
+                style={[styles.adjustmentTypeBtn, type === 'ADJUSTMENT' && { backgroundColor: withAlpha(colors.primary, 0.125), borderColor: colors.primary }]}
                 onPress={() => {
                   setType('ADJUSTMENT');
-                  setQtyBoxes(entry.qtyBoxes.toString());
-                  setQtyPieces((entry.qtyBoxes * packSize).toString());
+                  setQtyBoxes(entry?.qtyBoxes.toString() ?? '');
+                  setQtyPieces(((entry?.qtyBoxes ?? 0) * packSize).toString());
                 }}
               >
                 <Ionicons name="options" size={16} color={type === 'ADJUSTMENT' ? colors.primary : colors.text.muted} />
                 <Text style={[styles.adjustmentTypeBtnText, type === 'ADJUSTMENT' && { color: colors.primary }]}>Set Total</Text>
               </TouchableOpacity>
             </View>
-          </View>
-
-          {/* Single Pcs input */}
-          <View style={styles.formGroup}>
-            <Text style={styles.formLabel}>
-              {type === 'IN' && 'Pcs to Add'}
-              {type === 'OUT' && 'Pcs to Deduct'}
-              {type === 'ADJUSTMENT' && 'New Total (Pcs)'} *
-            </Text>
-            <TextInput
-              style={styles.formInput}
-              placeholder={type === 'ADJUSTMENT' ? Math.round(entry.qtyBoxes * packSize).toString() : '0'}
-              placeholderTextColor={colors.text.muted}
-              keyboardType="numeric"
-              value={qtyPieces}
-              onChangeText={handlePiecesChange}
-            />
-          </View>
-
-          <View style={styles.formGroup}>
-            <Text style={styles.formLabel}>Date (Optional backdating)</Text>
-            {Platform.OS === 'web' ? (
-              React.createElement('input', {
-                type: 'date',
-                value: date,
-                onChange: (e: any) => setDate(e.target.value),
-                style: { ...Typography.body, padding: Spacing.sm, borderRadius: Radius.sm, border: `1px solid ${colors.border}` }
-              })
-            ) : (
-              <TextInput
-                style={styles.formInput}
-                placeholder="YYYY-MM-DD"
-                placeholderTextColor={colors.text.muted}
-                value={date}
-                onChangeText={setDate}
-              />
-            )}
-          </View>
-
-          <View style={styles.formGroup}>
-            <Text style={styles.formLabel}>Reference</Text>
-            <TextInput
-              style={styles.formInput}
-              placeholder="e.g. Audit, Damage, Correction"
-              placeholderTextColor={colors.text.muted}
-              value={reference}
-              onChangeText={setReference}
-            />
-          </View>
-
-          <View style={styles.formGroup}>
-            <Text style={styles.formLabel}>Reason / Note</Text>
-            <TextInput
-              style={styles.formInput}
-              placeholder="Explanation for stock level change"
-              placeholderTextColor={colors.text.muted}
-              value={note}
-              onChangeText={setNote}
-            />
-          </View>
-        </View>
-      </AppModal>
+          ),
+        },
+        {
+          key: 'qty',
+          label: type === 'IN' ? 'Pcs to Add' : type === 'OUT' ? 'Pcs to Deduct' : 'New Total (Pcs)',
+          required: true,
+          control: <InputShell placeholder={type === 'ADJUSTMENT' ? Math.round((entry?.qtyBoxes ?? 0) * packSize).toString() : '0'} placeholderTextColor={colors.text.muted} keyboardType="numeric" value={qtyPieces} onChangeText={handlePiecesChange} />,
+        },
+        {
+          key: 'date',
+          label: 'Date (Optional backdating)',
+          control: Platform.OS === 'web' ? React.createElement('input', {
+            type: 'date',
+            value: date,
+            onChange: (e: { target: { value: string } }) => setDate(e.target.value),
+            style: { ...Typography.body, padding: Spacing.sm, borderRadius: Radius.sm, border: `1px solid ${colors.border}` },
+          }) : <InputShell placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={date} onChangeText={setDate} />,
+        },
+        {
+          key: 'reference',
+          label: 'Reference',
+          control: <InputShell placeholder="e.g. Audit, Damage, Correction" placeholderTextColor={colors.text.muted} value={reference} onChangeText={setReference} />,
+        },
+        {
+          key: 'note',
+          label: 'Reason / Note',
+          wide: true,
+          control: <InputShell placeholder="Explanation for stock level change" placeholderTextColor={colors.text.muted} value={note} onChangeText={setNote} />,
+        },
+      ]}
+      footer={[
+        { label: 'Cancel', variant: 'secondary', onPress: onClose, disabled: loading },
+        { label: 'Apply adjustment', primary: true, onPress: handleSave, loading, disabled: loading },
+      ]}
+    />
   );
 }

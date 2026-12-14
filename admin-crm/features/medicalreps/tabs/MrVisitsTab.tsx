@@ -2,15 +2,16 @@ import { View, ScrollView, RefreshControl, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
-import { Spacing, Radius, Typography } from '../../../constants/theme';
+import { Spacing, Radius, Typography, withAlpha } from '../../../constants/theme';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../medicalRepStyles';
 import { AppModal } from '../../../components/AppModal';
 import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from '../../../components/WorkspacePrimitives';
 import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
-import { formatCoordinate, formatDate, formatNumber } from '../../../utils/format';
+import { formatCoordinate, formatDate, formatMoneyAuto } from '../../../utils/format';
 import { MrVisit, Doctor, Product } from '../../../utils/api';
+import { rowKey } from '../../../utils/listKey';
 interface Props {
   activityErrors: Partial<Record<'portfolio' | 'attendance' | 'visits' | 'expenses' | 'dashboard' | 'hierarchy', string>>;
   activityLoadingMore: boolean;
@@ -100,7 +101,7 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
             {visits.map(v => (
               <View key={v._id} style={styles.visitCard}>
                 <View style={styles.visitCardHeader}>
-                  <View style={[styles.avatarLarge, { backgroundColor: colors.success + '15', borderColor: colors.success }]}>
+                  <View style={[styles.avatarLarge, { backgroundColor: withAlpha(colors.success, 0.082), borderColor: colors.success }]}>
                     <Ionicons name="person-outline" size={18} color={colors.success} />
                   </View>
                   <View style={styles.fill}>
@@ -131,7 +132,7 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
                   ) : null}
 
                   {v.orderTaken ? (
-                    <StatusPill tone="success" label={`Order: ₹${formatNumber((v.orderAmount || 0))}`} />
+                    <StatusPill tone="success" label={`Order: ${formatMoneyAuto((v.orderAmount || 0))}`} />
                   ) : (
                     <StatusPill  label={<>No Order Taken</>} textStyle={{ ...Typography.caption, color: colors.text.muted }} />
                   )}
@@ -144,7 +145,7 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
                     </Text>
                     <View style={styles.sampleChips}>
                       {v.sampleDetails.map((s: any, idx: number) => (
-                        <View key={idx} style={styles.sampleChip}>
+                        <View key={rowKey(s, idx)} style={styles.sampleChip}>
                           <Text style={styles.chipText}>
                             {s.productId?.name || s.name || 'Sample Product'} × {s.qty || 1}
                           </Text>
@@ -186,8 +187,8 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
       >
         <View style={styles.formBody}>
           {/* Mandatory GPS Location Capture Section */}
-          <View style={{ backgroundColor: (visitForm.latitude && visitForm.longitude) ? colors.success + '10' : colors.primary + '10', padding: Spacing.compact, borderRadius: Radius.md, borderWidth: 1, borderColor: (visitForm.latitude && visitForm.longitude) ? colors.success + '30' : colors.primary + '30', marginBottom: Spacing.md }}>
-            <Text style={{ ...Typography.caption, color: (visitForm.latitude && visitForm.longitude) ? colors.success : colors.primary, marginBottom: Spacing.xs }}>
+          <View style={[styles.gpsNotice, (visitForm.latitude && visitForm.longitude) ? styles.gpsNoticeReady : styles.gpsNoticePending]}>
+            <Text style={[styles.gpsNoticeTitle, (visitForm.latitude && visitForm.longitude) ? styles.gpsNoticeTitleReady : styles.gpsNoticeTitlePending]}>
               CLINIC GPS LOCATION *
             </Text>
             <Text style={styles.gpsHint}>
@@ -195,15 +196,7 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
             </Text>
 
             <TouchableOpacity
-              style={{
-                height: 40,
-                borderRadius: Radius.md,
-                backgroundColor: (visitForm.latitude && visitForm.longitude) ? colors.success : colors.primary,
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: Spacing.tight
-              }}
+              style={[styles.gpsButton, (visitForm.latitude && visitForm.longitude) ? styles.gpsButtonReady : null]}
               onPress={handleLogVisitLocation}
               activeOpacity={0.8}
             >
@@ -277,7 +270,7 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
           </View>
 
           {/* Free Samples Distribution Dropdown Selector */}
-          <View style={[styles.formField, { backgroundColor: colors.bg.secondary, padding: Spacing.compact, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border }]}>
+          <View style={[styles.formField, { backgroundColor: colors.bg.secondary, padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border }]}>
             <Text style={styles.samplesLabel}>
               Add free samples (creates sample challan & deducts inventory)
             </Text>
@@ -320,7 +313,7 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
               <View style={styles.addedSamples}>
                 <Text style={styles.mutedCaptionSm}>ADDED SAMPLES LIST:</Text>
                 {visitForm.sampleDetails.map((s, idx) => (
-                  <View key={idx} style={styles.addedSampleRow}>
+                  <View key={rowKey(s, idx)} style={styles.addedSampleRow}>
                     <Text style={styles.addedSampleName}>{s.name}</Text>
                     <View style={styles.qtyControls}>
                       <TouchableOpacity style={styles.qtyButton} onPress={() => handleUpdateSampleQty(s.productId, -1)}>
@@ -346,10 +339,10 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
             )}
           </View>
 
-          <View style={[styles.formField, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.bg.secondary, padding: Spacing.snug, borderRadius: Radius.md }]}>
+          <View style={[styles.formField, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.bg.secondary, padding: Spacing.md, borderRadius: Radius.md }]}>
             <Text style={styles.bodyStrongText}>Was an order booked during this call?</Text>
             <TouchableOpacity style={[styles.chipPill, visitForm.orderTaken && { backgroundColor: colors.success }]} onPress={() => setVisitForm({ ...visitForm, orderTaken: !visitForm.orderTaken })}>
-              <Text style={{ ...Typography.bodySm, fontWeight: '600', color: visitForm.orderTaken ? colors.onPrimary : colors.text.primary }}>
+              <Text style={[styles.orderTakenLabel, visitForm.orderTaken && styles.orderTakenLabelOn]}>
                 {visitForm.orderTaken ? ' YES, ORDER BOOKED' : 'NO ORDER'}
               </Text>
             </TouchableOpacity>

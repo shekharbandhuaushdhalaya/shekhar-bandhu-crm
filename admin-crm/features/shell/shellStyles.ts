@@ -1,0 +1,206 @@
+import { Platform, StyleSheet } from 'react-native';
+import { LightColors, Spacing, Radius, Shadows, Typography, ControlHeight, Layout, Semibold } from '../../constants/theme';
+import { SIDEBAR_WIDTH } from '../../components/Sidebar';
+
+export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
+  wrapper: {
+    flex: 1,
+    backgroundColor: colors.bg.primary,
+  },
+  offlineBanner: {
+    minHeight: 44,
+    paddingHorizontal: Spacing.xxl,
+    paddingVertical: Spacing.sm,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    backgroundColor: colors.warningLight,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.warning,
+  },
+  offlineBannerText: {
+    ...Typography.bodySm,
+    color: colors.text.primary,
+    ...Semibold,
+    flex: 1,
+  },
+  offlineBannerDismiss: {
+    padding: Spacing.xs,
+  },
+  mainContainer: {
+    flex: 1,
+    minHeight: 0,
+  },
+  wrapperDesktop: {
+    // Web: lock the shell to the viewport so the page itself never scrolls; only the content column does.
+    ...(Platform.OS === 'web' ? ({ height: '100vh', overflow: 'hidden' } as unknown as object) : {}),
+  },
+  shell: {
+    flex: 1,
+    minHeight: 0,
+  },
+  shellDesktop: {
+    flexDirection: 'row',
+  },
+  fixedSidebar: {
+    width: SIDEBAR_WIDTH,
+    height: '100%',
+    flexShrink: 0,
+    backgroundColor: colors.bg.secondary,
+  },
+  sidebarBrand: {
+    height: 64,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.md,
+    paddingHorizontal: Spacing.lg,
+    backgroundColor: colors.bg.secondary,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+    borderRightWidth: 1,
+    borderRightColor: colors.border,
+  },
+  contentColumn: {
+    flex: 1,
+    minWidth: 0,
+    minHeight: 0,
+  },
+  loadingContainer: {
+    flex: 1,
+    backgroundColor: colors.bg.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  // Global Top Header Styles
+  topHeader: {
+    height: 64,
+    backgroundColor: colors.bg.secondary,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: Spacing.xxl,
+    ...Shadows.header,
+  },
+  headerBrand: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.md,
+  },
+  headerControls: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.md,
+  },
+  headerUser: {
+    minHeight: 44,
+    minWidth: 44,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.md,
+  },
+  headerAvatar: {
+    width: 34,
+    height: 34,
+    borderRadius: Radius.xl,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255,255,255,0.04)',
+  },
+  headerAvatarText: { ...Typography.body, ...Semibold, color: colors.text.primary },
+  headerUserInfo: {
+    justifyContent: 'center',
+  },
+  headerUserName: { ...Typography.bodySm, ...Semibold, color: colors.text.primary, marginBottom: Spacing.xs },
+  roleText: { ...Typography.caption },
+  headerBtn: {
+    width: 44,
+    height: 44,
+    minWidth: 44,
+    minHeight: 44,
+    borderRadius: Radius.sm,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'transparent',
+  },
+  badgeText: { ...Typography.caption, marginLeft: Spacing.sm },
+  hamburgerBtn: {
+    minWidth: 44,
+    minHeight: ControlHeight.buttonMd,
+    padding: Spacing.md,
+    marginRight: Spacing.xs,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  mobileTabBar: {
+    backgroundColor: colors.bg.secondary,
+    borderTopColor: colors.border,
+    borderTopWidth: 1,
+    paddingTop: Spacing.sm,
+    flexDirection: 'row',
+    alignItems: 'stretch',
+    ...Shadows.header,
+  },
+  mobileTabItem: {
+    flex: 1,
+    minHeight: ControlHeight.buttonMd,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.xs,
+  },
+  mobileTabLabel: { ...Typography.eyebrow, textTransform: 'none', letterSpacing: 0.1 },
+
+  // Submenu Styles
+
+  // Mobile Drawer Overlay
+  drawerOverlay: {
+    flex: 1,
+    flexDirection: 'row',
+  },
+  drawerBackdrop: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+  },
+  drawerContent: {
+    width: 272,
+    height: '100%',
+    flexDirection: 'column',
+    backgroundColor: colors.bg.primary,
+    ...Shadows.modal,
+    paddingTop: Spacing.md,
+  },
+  drawerHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: Spacing.xxl,
+    paddingVertical: Spacing.lg,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  drawerTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary },
+  drawerCloseBtn: {
+    minWidth: 44,
+    minHeight: ControlHeight.buttonMd,
+    padding: Spacing.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  rowCenterHeight100Fill: { flexDirection: 'row', alignItems: 'center', height: '100%', flex: 1 },
+  rowCenterSm: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
+  width36Height36BorderRadiusXs: { width: 36, height: 36, borderRadius: Radius.xs },
+  maxWidth190: { maxWidth: 190 },
+  paddingHorizontalComfortable: { paddingHorizontal: Spacing.xl },
+  scene: { width: '100%', maxWidth: Layout.contentMaxWidth, alignSelf: 'center' },
+  sceneFullBleed: { width: '100%' },
+  colCenter: { flexDirection: 'column', justifyContent: 'center' },
+  bodySmStrong: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
+  eyebrowColorPrimaryMarginTop1: { ...Typography.eyebrow, color: colors.primary, marginTop: 1 },
+  fillMinHeight0: { flex: 1, minHeight: 0 }
+});

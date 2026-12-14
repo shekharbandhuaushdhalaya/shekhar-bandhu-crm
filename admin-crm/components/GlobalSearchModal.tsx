@@ -6,10 +6,10 @@ import { AppText as Text } from './AppText';
 import { AppTextInput as TextInput } from './AppTextInput';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { usePermission } from '../utils/permissions';
-import { Typography, Spacing, Radius, Shadows, LightColors } from '../constants/theme';
+import { Typography, Spacing, Radius, Shadows, LightColors, Semibold } from '../constants/theme';
 import { APP_ROUTES } from '../constants/routes';
 import { api } from '../utils/api';
-import { SEARCH_SOURCE_PERMISSIONS, searchTarget } from '../utils/globalSearch';
+import { SEARCH_SOURCE_PERMISSIONS, searchTarget, type SearchItem } from '../utils/globalSearch';
 
 function useDebounceValue<T>(value: T, delay: number): T {
   const [debouncedValue, setDebouncedValue] = useState<T>(value);
@@ -29,6 +29,19 @@ interface Props {
   onClose: () => void;
 }
 
+interface SearchSection {
+  title: string;
+  data: SearchItem[];
+}
+
+type SearchResponse = { data?: unknown; items?: unknown; logs?: unknown };
+
+/** A source may answer with a bare array or one of three envelope shapes. */
+function extractItems(response: unknown, limit: number): SearchItem[] {
+  const rows = Array.isArray(response) ? response : (response as SearchResponse)?.data || (response as SearchResponse)?.items || (response as SearchResponse)?.logs || [];
+  return (Array.isArray(rows) ? rows : []).slice(0, limit) as SearchItem[];
+}
+
 
 
 export function GlobalSearchModal({ visible, onClose }: Props) {
@@ -38,7 +51,7 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
   const perm = usePermission();
   const [query, setQuery] = useState('');
   const debouncedQuery = useDebounceValue(query, 500);
-  const [sections, setSections] = useState<any[]>([]);
+  const [sections, setSections] = useState<SearchSection[]>([]);
   const [loading, setLoading] = useState(false);
   const [searchError, setSearchError] = useState('');
   const MAX_SEARCH_LENGTH = 100;
@@ -90,7 +103,7 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
       setLoading(true);
       setSearchError('');
       let failedRequests = 0;
-      const safe = (request: Promise<any>, fallback: any) => request.catch(() => {
+      const safe = (request: Promise<unknown>, fallback: unknown) => request.catch(() => {
         failedRequests += 1;
         return fallback;
       });
@@ -116,52 +129,52 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
 
         // Keep the rendered result set bounded even when a legacy endpoint returns
         // more rows than the newer paginated search endpoints.
-        const extract = (res: any) => (Array.isArray(res) ? res : res?.data || res?.items || res?.logs || []).slice(0, MAX_RESULTS_PER_CATEGORY);
+        const extract = (res: unknown) => extractItems(res, MAX_RESULTS_PER_CATEGORY);
         const routes = APP_ROUTES.filter(r =>
           r.title.toLowerCase().includes(debouncedQuery.toLowerCase()) &&
           (!r.permission || perm.can(r.permission))
-        ).map(r => ({ ...r, _type: 'route', name: r.title }));
+        ).map(r => ({ ...r, _type: 'route' as const, name: r.title }));
 
-        const newSections = [];
+        const newSections: SearchSection[] = [];
         if (routes.length > 0) newSections.push({ title: 'NAVIGATION', data: routes });
 
-        const cList = extract(customers).map((c: any) => ({ ...c, _type: 'customer' }));
+        const cList = extract(customers).map((c) => ({ ...c, _type: 'customer' as const }));
         if (cList.length > 0) newSections.push({ title: 'CUSTOMERS', data: cList });
 
-        const vList = extract(vendors).map((v: any) => ({ ...v, _type: 'vendor' }));
+        const vList = extract(vendors).map((v) => ({ ...v, _type: 'vendor' as const }));
         if (vList.length > 0) newSections.push({ title: 'VENDORS', data: vList });
 
-        const pList = extract(products).map((p: any) => ({ ...p, _type: 'product' }));
+        const pList = extract(products).map((p) => ({ ...p, _type: 'product' as const }));
         if (pList.length > 0) newSections.push({ title: 'PRODUCTS', data: pList });
 
-        const siList = extract(salesInvoices).map((si: any) => ({ ...si, _type: 'sale_invoice' }));
+        const siList = extract(salesInvoices).map((si) => ({ ...si, _type: 'sale_invoice' as const }));
         if (siList.length > 0) newSections.push({ title: 'SALES INVOICES', data: siList });
 
-        const piList = extract(purchaseInvoices).map((pi: any) => ({ ...pi, _type: 'purchase_invoice' }));
+        const piList = extract(purchaseInvoices).map((pi) => ({ ...pi, _type: 'purchase_invoice' as const }));
         if (piList.length > 0) newSections.push({ title: 'PURCHASE INVOICES', data: piList });
 
-        const payList = extract(payments).map((pay: any) => ({ ...pay, _type: 'payment' }));
+        const payList = extract(payments).map((pay) => ({ ...pay, _type: 'payment' as const }));
         if (payList.length > 0) newSections.push({ title: 'PAYMENTS', data: payList });
 
-        const mrList = extract(mrs).map((mr: any) => ({ ...mr, _type: 'mr' }));
+        const mrList = extract(mrs).map((mr) => ({ ...mr, _type: 'mr' as const }));
         if (mrList.length > 0) newSections.push({ title: 'MEDICAL REPRESENTATIVES', data: mrList });
 
-        const batchList = extract(batches).map((batch: any) => ({ ...batch, _type: 'batch' }));
+        const batchList = extract(batches).map((batch) => ({ ...batch, _type: 'batch' as const }));
         if (batchList.length > 0) newSections.push({ title: 'MANUFACTURING BATCHES', data: batchList });
 
-        const grnList = extract(grns).map((grn: any) => ({ ...grn, _type: 'grn' }));
+        const grnList = extract(grns).map((grn) => ({ ...grn, _type: 'grn' as const }));
         if (grnList.length > 0) newSections.push({ title: 'GOODS RECEIVED NOTES', data: grnList });
 
-        const dispatchList = extract(dispatches).map((dispatch: any) => ({ ...dispatch, _type: 'dispatch' }));
+        const dispatchList = extract(dispatches).map((dispatch) => ({ ...dispatch, _type: 'dispatch' as const }));
         if (dispatchList.length > 0) newSections.push({ title: 'DISPATCHES', data: dispatchList });
 
-        const salesReturnList = extract(salesReturns).map((salesReturn: any) => ({ ...salesReturn, _type: 'salesReturn' }));
+        const salesReturnList = extract(salesReturns).map((salesReturn) => ({ ...salesReturn, _type: 'salesReturn' as const }));
         if (salesReturnList.length > 0) newSections.push({ title: 'SALES RETURNS', data: salesReturnList });
 
-        const auditList = extract(auditLogs).map((log: any) => ({ ...log, _type: 'audit' }));
+        const auditList = extract(auditLogs).map((log) => ({ ...log, _type: 'audit' as const }));
         if (auditList.length > 0) newSections.push({ title: 'AUDIT RECORDS', data: auditList });
 
-        const purchaseOrderList = extract(purchaseOrders).map((purchaseOrder: any) => ({ ...purchaseOrder, _type: 'purchaseOrder' }));
+        const purchaseOrderList = extract(purchaseOrders).map((purchaseOrder) => ({ ...purchaseOrder, _type: 'purchaseOrder' as const }));
         if (purchaseOrderList.length > 0) newSections.push({ title: 'PURCHASE ORDERS', data: purchaseOrderList });
 
         setSections(newSections);
@@ -186,10 +199,10 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
     };
   }, [debouncedQuery, visible, canViewCustomers, canViewProducts, canViewSalesInvoices, canViewPurchaseInvoices, canViewPayments, canViewVendors, canViewMedicalReps, canViewManufacturing, canViewProcurement, canViewDispatches, canViewSalesReturns, canViewAudit, perm.permissions]);
 
-  const handleSelect = (item: any) => {
+  const handleSelect = (item: SearchItem) => {
     onClose();
     const target = searchTarget(item);
-    if (target) router.push(target as any);
+    if (target) router.push(target as Parameters<typeof router.push>[0]);
   };
 
   return (
@@ -251,12 +264,12 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
                   <Text style={styles.sectionTitle}>{title.toLowerCase().replace(/(^|\s)\S/g, (c: string) => c.toUpperCase())}</Text>
                 </View>
               )}
-              renderItem={({ item }) => {
-                let icon = 'cube';
+              renderItem={({ item }: { item: SearchItem }) => {
+                let icon: string = 'cube';
                 let label = 'Result';
-                let title = item.name || item.companyName || item.invoiceNumber || item.invoiceNo || item.receiptNo || item.action || item.poNo;
+                let title: string = item.name || item.companyName || item.invoiceNumber || item.invoiceNo || item.receiptNo || item.action || item.poNo || '';
                 
-                if (item._type === 'route') { icon = item.icon; label = 'Navigation'; title = item.name; }
+                if (item._type === 'route') { icon = item.icon ?? 'cube'; label = 'Navigation'; title = item.name ?? ''; }
                 else if (item._type === 'customer') { icon = 'people'; label = 'Customer'; }
                 else if (item._type === 'vendor') { icon = 'business'; label = 'Vendor'; }
                 else if (item._type === 'product') { icon = 'cube'; label = 'Product'; }
@@ -264,12 +277,12 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
                 else if (item._type === 'purchase_invoice') { icon = 'document-text'; label = 'Purchase Invoice'; }
                 else if (item._type === 'payment') { icon = 'cash'; label = 'Payment'; }
                 else if (item._type === 'mr') { icon = 'people-circle'; label = 'Medical Rep'; }
-                else if (item._type === 'batch') { icon = 'hammer'; label = 'Manufacturing Batch'; title = item.batchNo; }
-                else if (item._type === 'grn') { icon = 'receipt'; label = 'Goods Received Note'; title = item.grnNo; }
-                else if (item._type === 'dispatch') { icon = 'cube'; label = 'Dispatch'; title = item.dispatchNo; }
-                else if (item._type === 'salesReturn') { icon = 'return-up-back'; label = 'Sales Return'; title = item.returnNo; }
-                else if (item._type === 'audit') { icon = 'shield-checkmark'; label = 'Audit Record'; title = item.action; }
-                else if (item._type === 'purchaseOrder') { icon = 'cart'; label = 'Purchase Order'; title = item.poNo; }
+                else if (item._type === 'batch') { icon = 'hammer'; label = 'Manufacturing Batch'; title = item.batchNo ?? ''; }
+                else if (item._type === 'grn') { icon = 'receipt'; label = 'Goods Received Note'; title = item.grnNo ?? ''; }
+                else if (item._type === 'dispatch') { icon = 'cube'; label = 'Dispatch'; title = item.dispatchNo ?? ''; }
+                else if (item._type === 'salesReturn') { icon = 'return-up-back'; label = 'Sales Return'; title = item.returnNo ?? ''; }
+                else if (item._type === 'audit') { icon = 'shield-checkmark'; label = 'Audit Record'; title = item.action ?? ''; }
+                else if (item._type === 'purchaseOrder') { icon = 'cart'; label = 'Purchase Order'; title = item.poNo ?? ''; }
                 
                 return (
                   <TouchableOpacity
@@ -279,7 +292,7 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
                     accessibilityLabel={`${label}: ${title}`}
                   >
                     <View style={styles.resultIcon}>
-                      <Ionicons name={icon as any} size={16} color={colors.primary} />
+                      <Ionicons name={icon as React.ComponentProps<typeof Ionicons>['name']} size={16} color={colors.primary} />
                     </View>
                     <View style={styles.resultText}>
                       <Text style={styles.resultTitle}>{title}</Text>
@@ -316,31 +329,31 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   searchRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: Spacing.md,
+    padding: Spacing.lg,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
   searchInput: {
     flex: 1,
     height: 40,
-    marginLeft: Spacing.snug,
+    marginLeft: Spacing.md,
     borderWidth: 0,
     backgroundColor: 'transparent',
     ...Typography.body,
     color: colors.text.primary,
   },
-  escButton: { marginLeft: Spacing.md, padding: Spacing.xs },
+  escButton: { marginLeft: Spacing.lg, padding: Spacing.xs },
   escText: { ...Typography.caption, color: colors.text.secondary },
-  errorRow: { paddingHorizontal: Spacing.md, paddingTop: Spacing.sm },
+  errorRow: { paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm },
   errorText: { ...Typography.caption, color: colors.warning },
-  stateBlock: { padding: Spacing.xl, alignItems: 'center' },
+  stateBlock: { padding: Spacing.xxxl, alignItems: 'center' },
   stateHint: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.sm },
   stateHintTight: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
-  emptyTitle: { ...Typography.body, color: colors.text.primary, fontWeight: '600' },
-  listContent: { padding: Spacing.md },
+  emptyTitle: { ...Typography.body, color: colors.text.primary, ...Semibold },
+  listContent: { padding: Spacing.lg },
   sectionHeader: {
-    paddingHorizontal: Spacing.md,
-    paddingTop: Spacing.md,
+    paddingHorizontal: Spacing.lg,
+    paddingTop: Spacing.lg,
     paddingBottom: Spacing.xs,
     marginTop: Spacing.xs,
   },
@@ -348,7 +361,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   resultRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: Spacing.md,
+    padding: Spacing.lg,
     borderBottomWidth: 1,
     borderBottomColor: colors.bg.secondary,
   },
@@ -362,6 +375,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     marginRight: Spacing.sm,
   },
   resultText: { flex: 1 },
-  resultTitle: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+  resultTitle: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   resultLabel: { ...Typography.caption, color: colors.text.muted },
 });

@@ -46,8 +46,8 @@ router.get('/', authorize('mr:approveDoctors'), async (req, res) => {
       truncated: total > items.length,
       generatedAt: new Date().toISOString()
     });
-  } catch {
-    return sendInternalError(new Error('Unable to load reminder deliveries'), req, res, { message: 'Unable to load reminder deliveries', code: 'REMINDER_DELIVERIES_FAILED' });
+  } catch (error) {
+    return sendInternalError(error, req, res, { message: 'Unable to load reminder deliveries', code: 'REMINDER_DELIVERIES_FAILED' });
   }
 });
 
@@ -78,8 +78,8 @@ router.patch('/:id/requeue', authorize('mr:approveDoctors'), idempotency, valida
       req
     });
     return res.json({ id: String(previous._id), status: 'failed', requeued: true });
-  } catch {
-    return sendInternalError(new Error('Unable to requeue delivery'), req, res, { message: 'Unable to requeue delivery', code: 'REMINDER_DELIVERY_REQUEUE_FAILED' });
+  } catch (error) {
+    return sendInternalError(error, req, res, { message: 'Unable to requeue delivery', code: 'REMINDER_DELIVERY_REQUEUE_FAILED' });
   }
 });
 

@@ -1,14 +1,12 @@
 import { useToast } from '../../utils/ToastContext';
-import { formatDate, formatMoney, formatNumber, formatMoneyAuto } from '../../utils/format';
+import { formatDate, formatMoney } from '../../utils/format';
 import { TableSkeleton } from '../../components/TableSkeleton';
 import { StatusPill, EmptyState } from '../../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
-import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { View, StyleSheet, RefreshControl, Platform } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, LightColors, Typography, Shadows} from '../../constants/theme';
+import { Spacing, Radius, LightColors, Typography, Shadows, withAlpha, Semibold } from '../../constants/theme';
 import { api, CreditNote } from '../../utils/api';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { ResponsiveSelect } from '../../components/ResponsiveSelect';
@@ -22,6 +20,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { InlineAlert } from '../../components/InlineAlert'
 import { CreateCreditNoteModal } from '../../features/finance/creditNotes/CreateCreditNoteModal';
 import { escapePrintHtml, getSafePrintImageUrl, withPrintContentSecurityPolicy } from '../../utils/printHtmlSecurity';
+import { Money } from '../../components/Money';
 
 // ── Print CGST Rule 53 Compliant Credit / Debit Note ──────────────────────────
 const printCreditNote = (note: CreditNote, notify?: (message: string) => void) => {
@@ -53,7 +52,7 @@ const printCreditNote = (note: CreditNote, notify?: (message: string) => void) =
   const partyType = escapePrintHtml(note.partyType);
   const status = escapePrintHtml(note.status.toUpperCase());
   const signatureUrl = getSafePrintImageUrl(FIRM_DETAILS.signatureBase64 || FIRM_DETAILS.signatureUrl);
-  const qrPayload = encodeURIComponent(`GST ${docTitle} Verification | Seller: ${FIRM_DETAILS.name} | GSTIN: ${FIRM_DETAILS.gstin || ''} | Doc: ${note.noteNo} | InvRef: ${note.invoiceNo || 'N/A'} | Date: ${dateStr} | Amt: ₹${formatMoney(grandTotal)} | CGST Rule 53 Compliant`);
+  const qrPayload = encodeURIComponent(`GST ${docTitle} Verification | Seller: ${FIRM_DETAILS.name} | GSTIN: ${FIRM_DETAILS.gstin || ''} | Doc: ${note.noteNo} | InvRef: ${note.invoiceNo || 'N/A'} | Date: ${dateStr} | Amt: ${formatMoney(grandTotal)} | CGST Rule 53 Compliant`);
   const qrImageUrl = escapePrintHtml(`https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${qrPayload}`);
 
   const signatureBlock = signatureUrl ? `
@@ -140,7 +139,7 @@ const printCreditNote = (note: CreditNote, notify?: (message: string) => void) =
         ${igst > 0 ? `<tr><td colspan="3" style="text-align:right; padding:4px; border-right:1px solid #000;">IGST</td><td style="text-align:right; padding:4px;">${formatMoney(igst)}</td></tr>` : ''}
         <tr style="border-top:1px solid #000; font-weight:bold; background:#f9fafb;">
           <td colspan="3" style="text-align:right; padding:6px; border-right:1px solid #000;">Net Total Adjustment</td>
-          <td style="text-align:right; padding:6px; font-size:14px; color: ${isCredit ? '#15803d' : '#b91c1c'};">₹${formatMoney(grandTotal)}</td>
+          <td style="text-align:right; padding:6px; font-size:14px; color: ${isCredit ? '#15803d' : '#b91c1c'};">${formatMoney(grandTotal)}</td>
         </tr>
       </tfoot>
     </table>
@@ -318,13 +317,13 @@ export default function CreditNotesPage() {
 
         {/* Summary Stats */}
         <View style={styles.summaryRow}>
-          <View style={[styles.statCard, { backgroundColor: colors.success + '10', borderColor: colors.success + '30' }]}>
+          <View style={[styles.statCard, { backgroundColor: withAlpha(colors.success, 0.063), borderColor: withAlpha(colors.success, 0.188) }]}>
             <Text style={[styles.statLabel, { color: colors.success }]}>Loaded credit notes</Text>
-            <Text style={[styles.statValue, { color: colors.success }]}>{formatMoneyAuto(totalCreditAmt)}</Text>
+            <Money value={totalCreditAmt} compact style={[styles.statValue, { color: colors.success }]} />
           </View>
-          <View style={[styles.statCard, { backgroundColor: colors.danger + '10', borderColor: colors.danger + '30' }]}>
+          <View style={[styles.statCard, { backgroundColor: withAlpha(colors.danger, 0.063), borderColor: withAlpha(colors.danger, 0.188) }]}>
             <Text style={[styles.statLabel, { color: colors.danger }]}>Loaded debit notes</Text>
-            <Text style={[styles.statValue, { color: colors.danger }]}>{formatMoneyAuto(totalDebitAmt)}</Text>
+            <Money value={totalDebitAmt} compact style={[styles.statValue, { color: colors.danger }]} />
           </View>
         </View>
 
@@ -352,31 +351,22 @@ export default function CreditNotesPage() {
                 </Text>
                 {!!note.invoiceNo && <Text style={styles.metaText}>Linked Invoice: {note.invoiceNo}</Text>}
                 <Text style={[styles.cardAmount, { color: isCredit ? colors.success : colors.danger }]}>
-                  {isCredit ? '- ' : '+ '}₹{formatNumber((note.totalAmount || 0), { minDecimals: 2 })}
+                  {isCredit ? '- ' : '+ '}{formatMoney((note.totalAmount || 0))}
                 </Text>
                 {note.reason ? <Text style={styles.cardReason}>Reason: {note.reason}</Text> : null}
                 <View style={styles.cardActions}>
-                  <TouchableOpacity style={[styles.actionBtn, { backgroundColor: colors.primary }]} onPress={() => printCreditNote(note, message => showToast(message, 'info'))}>
-                    <Ionicons name="print-outline" size={14} color={colors.onPrimary} />
-                    <Text style={styles.actionBtnText}>Print Document</Text>
-                  </TouchableOpacity>
+                  <WorkspaceButton label="Print Document" onPress={() => printCreditNote(note, message => showToast(message, 'info'))} variant="primary" icon="print-outline" />
                   {note.status === 'draft' && (
-                    <TouchableOpacity style={[styles.actionBtn, { backgroundColor: colors.success }]} onPress={() => handleFinalize(note._id)}>
-                      <Ionicons name="checkmark-done" size={14} color={colors.onPrimary} />
-                      <Text style={styles.actionBtnText}>Finalize & Post Balance</Text>
-                    </TouchableOpacity>
+                    <WorkspaceButton label="Finalize & Post Balance" onPress={() => handleFinalize(note._id)} variant="primary" color={colors.success} icon="checkmark-done" />
                   )}
                   {note.status === 'finalized' && (
-                    <TouchableOpacity style={[styles.actionBtn, { backgroundColor: colors.danger }]} onPress={() => handleCancel(note._id)}>
-                      <Ionicons name="close-circle-outline" size={14} color={colors.onPrimary} />
-                      <Text style={styles.actionBtnText}>Cancel Note</Text>
-                    </TouchableOpacity>
+                    <WorkspaceButton label="Cancel Note" onPress={() => handleCancel(note._id)} variant="primary" color={colors.danger} icon="close-circle-outline" />
                   )}
                 </View>
               </View>
             );
           }}
-          contentContainerStyle={{ paddingHorizontal: Spacing.lg, paddingBottom: Spacing.xxxl, flexGrow: 1 }}
+          contentContainerStyle={{ paddingHorizontal: Spacing.xxl, paddingBottom: Spacing.huge, flexGrow: 1 }}
           refreshControl={<RefreshControl refreshing={loading && !loadingMore} onRefresh={() => fetchNotes(1)} tintColor={colors.primary} />}
           onLoadMore={loadMoreNotes}
             hasMore={hasMore}
@@ -396,7 +386,7 @@ export default function CreditNotesPage() {
           label="Add credit or debit note"
           icon="add"
           onPress={() => setShowModal(true)}
-          style={[styles.fab, { width: 'auto', height: 48, borderRadius: Radius.md, paddingHorizontal: Spacing.md }]}
+          style={[styles.fab, { width: 'auto', height: 48, borderRadius: Radius.md, paddingHorizontal: Spacing.lg }]}
         />
       </View>
 
@@ -406,34 +396,31 @@ export default function CreditNotesPage() {
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  actionBtn: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: Spacing.tight, paddingHorizontal: Spacing.airy, paddingVertical: Spacing.tight, borderRadius: Radius.sm },
-  actionBtnText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
-  card: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.md, marginBottom: Spacing.sm, borderWidth: 1, borderColor: colors.border },
+  card: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.lg, marginBottom: Spacing.sm, borderWidth: 1, borderColor: colors.border },
   cardActions: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.sm },
-  cardAmount: { ...Typography.h2, fontWeight: '600', marginBottom: Spacing.xs },
-  cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.tight },
-  cardReason: { ...Typography.bodySm, color: colors.text.muted, fontStyle: 'italic', marginBottom: Spacing.tight },
+  cardAmount: { ...Typography.h2, ...Semibold, marginBottom: Spacing.xs },
+  cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.sm },
+  cardReason: { ...Typography.bodySm, color: colors.text.muted, fontStyle: 'italic', marginBottom: Spacing.sm },
   cardSub: { ...Typography.bodySm, color: colors.text.secondary, marginBottom: Spacing.xs },
-  cardTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
+  cardTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary },
   dateField: { width: 140 },
   dateInput: {
                     backgroundColor: colors.bg.secondary,
                     borderColor: colors.border,
                     borderRadius: Radius.sm,
                     height: 34,
-                    paddingHorizontal: Spacing.snug,
+                    paddingHorizontal: Spacing.md,
                   },
   fab: { position: 'absolute', bottom: 24, right: 24, width: 56, height: 56, borderRadius: 28, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', ...Shadows.floating },
   filterBar: { zIndex: 1100, position: 'relative', marginBottom: Spacing.xs },
   inlineRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   innerContainer: { flex: 1, width: '100%' },
   metaText: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.xs },
-  pageInset: { marginHorizontal: Spacing.lg },
-  screen: { flex: 1, backgroundColor: colors.bg.primary },
-  skeletonPad: { paddingVertical: Spacing.md },
-  statCard: { flex: 1, backgroundColor: colors.bg.card, borderRadius: Radius.lg, paddingVertical: Spacing.compact, paddingHorizontal: Spacing.md, borderWidth: 1, borderColor: colors.border },
+  pageInset: { marginHorizontal: Spacing.xxl },
+  skeletonPad: { paddingVertical: Spacing.lg },
+  statCard: { flex: 1, backgroundColor: colors.bg.card, borderRadius: Radius.lg, paddingVertical: Spacing.md, paddingHorizontal: Spacing.lg, borderWidth: 1, borderColor: colors.border },
   statLabel: { ...Typography.eyebrow },
-  statValue: { ...Typography.h2, fontWeight: '600', marginTop: Spacing.xxs },
-  strongPrimary: { fontWeight: '600', color: colors.text.primary },
-  summaryRow: { flexDirection: 'row', gap: Spacing.md, paddingHorizontal: Spacing.lg, marginTop: Spacing.xs, marginBottom: Spacing.md },
+  statValue: { ...Typography.h2, ...Semibold, marginTop: Spacing.xs },
+  strongPrimary: { ...Semibold, color: colors.text.primary },
+  summaryRow: { flexDirection: 'row', gap: Spacing.lg, paddingHorizontal: Spacing.xxl, marginTop: Spacing.xs, marginBottom: Spacing.lg },
 });

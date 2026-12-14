@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { AppText as Text } from './AppText';
-import { Radius, Spacing, Typography } from '../constants/theme';
+import { Radius, Spacing, Typography, withAlpha, Semibold } from '../constants/theme';
 import { useTheme } from '../utils/themeContext';
 
 export type InvoiceTotalRow = {
@@ -30,7 +30,7 @@ export function InvoiceTotals({ rows, totalLabel, totalValue }: Props) {
         <View key={row.label} style={styles.row}>
           <Text style={[styles.label, { color: toneColour(row.tone) }]}>{row.label}</Text>
           {row.pill ? (
-            <View style={[styles.pill, { backgroundColor: colors.success + '18' }]}>
+            <View style={[styles.pill, { backgroundColor: withAlpha(colors.success, 0.094) }]}>
               <Text style={[styles.value, { color: colors.success }]}>{row.value}</Text>
             </View>
           ) : (
@@ -49,10 +49,10 @@ export function InvoiceTotals({ rows, totalLabel, totalValue }: Props) {
 const styles = StyleSheet.create({
   container: { flexDirection: 'column', alignItems: 'stretch', gap: Spacing.xs },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  label: { ...Typography.bodySm, fontWeight: '500' },
-  value: { ...Typography.bodySm, fontWeight: '500' },
+ label: { ...Typography.bodySm },
+ value: { ...Typography.bodySm },
   pill: { paddingHorizontal: 6, paddingVertical: 2, borderRadius: Radius.sm },
   total: { borderTopWidth: 1, paddingTop: Spacing.xs, marginTop: Spacing.xs },
-  totalLabel: { ...Typography.bodySm, fontWeight: '600' },
-  totalValue: { ...Typography.bodySm, fontWeight: '600' },
+  totalLabel: { ...Typography.bodySm, ...Semibold },
+  totalValue: { ...Typography.bodySm, ...Semibold },
 });

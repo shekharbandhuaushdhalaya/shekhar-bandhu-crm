@@ -9,7 +9,8 @@ import { api } from '../../../utils/api';
 import { useAuth } from '../../../utils/auth';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { useToast } from '../../../utils/ToastContext';
-import { Radius, Spacing, Typography } from '../../../constants/theme';
+import { Radius, Spacing, Typography, withAlpha, Semibold } from '../../../constants/theme';
+import { rowKey } from '../../../utils/listKey';
 
 type TestValue = { result: string; status: 'pass' | 'fail'; remarks: string };
 interface Props { visible: boolean; batch: any | null; onClose: () => void; onCompleted: () => void; }
@@ -119,7 +120,8 @@ export default function FinishedProductQcModal({ visible, batch, onClose, onComp
       title="Finished-product QC & market release"
       subtitle={`Batch ${batch?.batchNo || '—'} · ${batch?.productId?.name || 'Product'}`}
       size="lg"
-      bodyStyle={{ padding: Spacing.lg, gap: Spacing.sm }}
+      bodyPadding="normal"
+      bodyStyle={styles.bodyStackSm}
       footer={[
         { label: 'Close', variant: 'secondary', onPress: onClose },
         mode === 'tests'
@@ -175,7 +177,7 @@ export default function FinishedProductQcModal({ visible, batch, onClose, onComp
           {mode === 'qa' ? <>
             <StatusPill label="Pending independent QA review" tone="warning" />
             <Text style={styles.muted}>QC analyst: {analystName}. Review actual results against the approved specification.</Text>
-            {recorded.map((test: any, index: number) => <Text key={index} style={styles.historyText}>{test.code} · {test.result || test.numericResult} {test.unit || ''} · {test.status} · {test.testedByName || '—'}</Text>)}
+            {recorded.map((test: any, index: number) => <Text key={rowKey(test, index)} style={styles.historyText}>{test.code} · {test.result || test.numericResult} {test.unit || ''} · {test.status} · {test.testedByName || '—'}</Text>)}
             <TextInput value={qaNotes} onChangeText={setQaNotes} placeholder="Independent QA review notes (required)" placeholderTextColor={colors.text.muted} style={[styles.input, { minHeight: 90, textAlignVertical: 'top' }]} multiline />
             {sameAnalyst ? <Text style={styles.error}>The QC analyst cannot approve their own disposition. Use a different QA account.</Text> : null}
           </> : null}
@@ -191,17 +193,18 @@ export default function FinishedProductQcModal({ visible, batch, onClose, onComp
 }
 
 const createStyles = (colors: any) => StyleSheet.create({
+  bodyStackSm: { gap: Spacing.sm },
   muted: { ...Typography.caption, color: colors.text.secondary, marginTop: 3 },
   error: { ...Typography.bodySm, color: colors.danger },
-  fieldLabel: { ...Typography.caption, color: colors.text.secondary, fontWeight: '600' },
+ fieldLabel: { ...Typography.caption, color: colors.text.secondary },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flexWrap: 'wrap' },
-  choice: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.compact, paddingVertical: Spacing.sm },
-  choiceSelected: { borderColor: colors.primary, backgroundColor: colors.primary + '18' },
-  passSelected: { borderColor: colors.success, backgroundColor: colors.success + '18' },
-  failSelected: { borderColor: colors.danger, backgroundColor: colors.danger + '18' },
-  choiceText: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
-  testCard: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.md, gap: Spacing.sm },
-  testTitle: { ...Typography.body, color: colors.text.primary, fontWeight: '600', flex: 1 },
-  input: { minHeight: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.compact, paddingVertical: Spacing.snug, color: colors.text.primary, backgroundColor: colors.bg.secondary, ...Typography.body },
+  choice: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm },
+  choiceSelected: { borderColor: colors.primary, backgroundColor: withAlpha(colors.primary, 0.094) },
+  passSelected: { borderColor: colors.success, backgroundColor: withAlpha(colors.success, 0.094) },
+  failSelected: { borderColor: colors.danger, backgroundColor: withAlpha(colors.danger, 0.094) },
+  choiceText: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
+  testCard: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.lg, gap: Spacing.sm },
+  testTitle: { ...Typography.body, color: colors.text.primary, ...Semibold, flex: 1 },
+  input: { minHeight: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, paddingVertical: Spacing.md, color: colors.text.primary, backgroundColor: colors.bg.secondary, ...Typography.body },
   historyText: { ...Typography.caption, color: colors.text.primary, paddingVertical: Spacing.xs },
 });

@@ -15,7 +15,8 @@ import { useAuth } from '../../../utils/auth';
 import { usePermission } from '../../../utils/permissions';
 import { useToast } from '../../../utils/ToastContext';
 import { useTheme, useStyles } from '../../../utils/themeContext';
-import { LightColors, Radius, Spacing, Typography } from '../../../constants/theme';
+import { LightColors, Radius, Spacing, Typography, Semibold } from '../../../constants/theme';
+import { WorkspaceButton } from '../../../components/WorkspaceButton';
 
 const TOUCH_TARGET = 56;
 
@@ -204,14 +205,7 @@ export default function FactoryBatch() {
             <Text style={styles.queueText}>
               {pending.length} stage update{pending.length === 1 ? '' : 's'} waiting to sync
             </Text>
-            <TouchableOpacity
-              onPress={() => void sync()}
-              accessibilityRole="button"
-              accessibilityLabel="Sync queued stage updates now"
-              style={styles.queueAction}
-            >
-              <Text style={styles.queueActionLabel}>Sync now</Text>
-            </TouchableOpacity>
+            <WorkspaceButton label="Sync now" onPress={() => void sync()} variant="secondary" />
           </View>
         ) : null}
 
@@ -327,8 +321,7 @@ export default function FactoryBatch() {
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg.primary },
-  content: { padding: Spacing.lg, gap: Spacing.md, paddingBottom: Spacing.xl },
+  content: { padding: Spacing.xxl, gap: Spacing.lg, paddingBottom: Spacing.xxxl },
   queueBanner: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -339,32 +332,30 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: colors.warningLight,
   },
   queueText: { ...Typography.bodySm, color: colors.text.secondary, flex: 1 },
-  queueAction: { minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.sm },
-  queueActionLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.warning },
   summary: {
     backgroundColor: colors.bg.card,
     borderRadius: Radius.md,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: Spacing.lg,
+    padding: Spacing.xxl,
     gap: Spacing.sm,
   },
-  product: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
-  summaryRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.md },
+  product: { ...Typography.body, ...Semibold, color: colors.text.primary },
+  summaryRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.lg },
   meta: { ...Typography.caption, color: colors.text.secondary },
   stage: {
     backgroundColor: colors.bg.card,
     borderRadius: Radius.md,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: Spacing.lg,
+    padding: Spacing.xxl,
     gap: Spacing.sm,
   },
   stageActive: { borderColor: colors.primary },
   stageHeader: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: Spacing.sm },
-  stageTitleGroup: { flex: 1, gap: Spacing.xxs },
+  stageTitleGroup: { flex: 1, gap: Spacing.xs },
   stageIndex: { ...Typography.caption, color: colors.text.muted, textTransform: 'uppercase' },
-  stageName: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
+  stageName: { ...Typography.body, ...Semibold, color: colors.text.primary },
   completeButton: {
     minHeight: TOUCH_TARGET,
     borderRadius: Radius.md,
@@ -373,17 +364,17 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     justifyContent: 'center',
   },
   completeButtonBusy: { opacity: 0.6 },
-  completeLabel: { ...Typography.body, fontWeight: '600', color: colors.onPrimary },
+  completeLabel: { ...Typography.body, ...Semibold, color: colors.onPrimary },
   qcBanner: {
     backgroundColor: colors.warningLight,
     borderRadius: Radius.md,
-    padding: Spacing.md,
-    gap: Spacing.xxs,
+    padding: Spacing.lg,
+    gap: Spacing.xs,
   },
-  qcTitle: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+  qcTitle: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   qcBody: { ...Typography.caption, color: colors.text.secondary },
-  sheet: { gap: Spacing.md },
+  sheet: { gap: Spacing.lg },
   sheetRow: { flexDirection: 'row', gap: Spacing.sm },
-  lossLine: { ...Typography.bodySm, fontWeight: '600', color: colors.warning },
+  lossLine: { ...Typography.bodySm, ...Semibold, color: colors.warning },
   sheetError: { ...Typography.caption, color: colors.danger },
 });

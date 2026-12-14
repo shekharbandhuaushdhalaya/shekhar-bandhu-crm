@@ -4,18 +4,19 @@ import { Ionicons } from '@expo/vector-icons';
 import Svg, { Text as SvgText, Line, Rect, G } from 'react-native-svg';
 import { AppText as Text } from '../AppText';
 import { useTheme, useStyles } from '../../utils/themeContext';
-import { Spacing, Radius, Shadows, Typography, LightColors } from '../../constants/theme';
+import { Spacing, Radius, Shadows, Typography, LightColors, Semibold, Bold } from '../../constants/theme';
 import { getMonthlySalesByFinancialYear } from '../../utils/dashboardFinancials';
 import type { Invoice } from '../../utils/api';
 import { formatMoneyCompact } from '../../utils/format';
+import { rowKey } from '../../utils/listKey';
 
 const createDashboardFinancialStyles = (colors: typeof LightColors) => StyleSheet.create({
-  chartCard: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.md, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.md },
-  chartTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.md },
+  chartCard: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.lg, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.lg },
+  chartTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.lg },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   legendDot: { width: 10, height: 10, borderRadius: Radius.xs },
-  legendText: { ...Typography.caption, color: colors.text.secondary, fontWeight: '600' },
-  legendVal: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600', marginTop: 2 },
+ legendText: { ...Typography.caption, color: colors.text.secondary },
+  legendVal: { ...Typography.bodySm, color: colors.text.primary, ...Semibold, marginTop: 2 },
 });
 
 export function MonthlySalesWidget({ width, sales }: { width: number; sales: Invoice[] }) {
@@ -85,7 +86,7 @@ export function MonthlySalesWidget({ width, sales }: { width: number; sales: Inv
   ];
 
   const match = activeFY.match(/FY (\d{4})/);
-  const startYear = match ? parseInt(match[1]) : currentFYStart;
+  const startYear = match ? parseInt(match[1], 10) : currentFYStart;
   const invoiceSales = getMonthlySalesByFinancialYear(sales, startYear);
 
   const height = 250;
@@ -100,7 +101,7 @@ export function MonthlySalesWidget({ width, sales }: { width: number; sales: Inv
 
   return (
     <View style={[styles.chartCard, { zIndex: 10 }]}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.md, flexWrap: 'wrap', gap: Spacing.sm, zIndex: 100 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.lg, flexWrap: 'wrap', gap: Spacing.sm, zIndex: 100 }}>
         <Text style={styles.chartTitle}>Monthly Sales Breakdown</Text>
         
         {/* Dropdown Selector for Financial Year */}
@@ -163,7 +164,7 @@ export function MonthlySalesWidget({ width, sales }: { width: number; sales: Inv
                     borderBottomColor: colors.border,
                   })}
                 >
-                  <Text style={{ ...Typography.caption, fontWeight: activeFY === fy ? '700' : '600', color: activeFY === fy ? colors.primary : colors.text.secondary }}>
+                  <Text style={{ ...Typography.caption, ...(activeFY === fy ? Bold : Semibold), color: activeFY === fy ? colors.primary : colors.text.secondary }}>
                     {fy}
                   </Text>
                 </Pressable>
@@ -179,7 +180,7 @@ export function MonthlySalesWidget({ width, sales }: { width: number; sales: Inv
         {[0, 0.25, 0.5, 0.75, 1].map((ratio, i) => {
           const y = padY + gH - (ratio * gH);
           return (
-            <G key={i}>
+            <G key={rowKey(ratio, i)}>
               <SvgText x={padX - 8} y={y + 4} fill={colors.text.muted} fontSize={9} textAnchor="end">
                 {formatMoneyCompact(ratio * maxVal)}
               </SvgText>
@@ -199,7 +200,7 @@ export function MonthlySalesWidget({ width, sales }: { width: number; sales: Inv
           const invY = padY + gH - invH;
 
           return (
-            <G key={idx}>
+            <G key={rowKey(m, idx)}>
               {/* Invoice Rect */}
               {invVal > 0 && (
                 <Rect

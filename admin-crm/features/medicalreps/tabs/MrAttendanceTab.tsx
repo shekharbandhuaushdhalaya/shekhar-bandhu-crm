@@ -3,7 +3,6 @@ import { View, ScrollView, RefreshControl, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
-import { Spacing, Radius, Typography } from '../../../constants/theme';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../medicalRepStyles';
 import { AppModal } from '../../../components/AppModal';
@@ -11,6 +10,7 @@ import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from '../../
 import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { formatCoordinate, formatDate, formatPercent } from '../../../utils/format';
 import { MrDailyLog } from '../../../utils/api';
+import { WorkspaceButton } from '../../../components/WorkspaceButton';
 interface Props {
 activityErrors: Partial<Record<'portfolio' | 'attendance' | 'visits' | 'expenses' | 'dashboard' | 'hierarchy', string>>;
   activityLoadingMore: boolean;
@@ -75,20 +75,8 @@ activityErrors, activityLoadingMore, attendanceLogs, checkInForm, checkInModal, 
             <View style={styles.actionRow}>
               {perm.can('mr:attendance') && (
                 <>
-                  <TouchableOpacity
-                    style={[styles.primaryCtaBtn, { height: 32, paddingHorizontal: Spacing.snug, backgroundColor: colors.success }]}
-                    onPress={handleOpenCheckInModal}
-                  >
-                    <Ionicons name="enter-outline" size={15} color={colors.onPrimary} />
-                    <Text style={styles.onPrimaryStrong2}>Check-In</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={[styles.primaryCtaBtn, { height: 32, paddingHorizontal: Spacing.snug, backgroundColor: colors.warning }]}
-                    onPress={handleOpenCheckOutModal}
-                  >
-                    <Ionicons name="exit-outline" size={15} color={colors.onPrimary} />
-                    <Text style={styles.onPrimaryStrong2}>Check-Out</Text>
-                  </TouchableOpacity>
+                  <WorkspaceButton label="Check-In" onPress={handleOpenCheckInModal} variant="primary" color={colors.success} icon="enter-outline" />
+                  <WorkspaceButton label="Check-Out" onPress={handleOpenCheckOutModal} variant="primary" color={colors.warning} icon="exit-outline" />
                 </>
               )}
             </View>
@@ -220,17 +208,17 @@ activityErrors, activityLoadingMore, attendanceLogs, checkInForm, checkInModal, 
         onClose={() => setCheckInModal(false)}
         title="Record Field Check-In"
         size="md"
-        bodyStyle={{ padding: Spacing.lg }}
+        bodyPadding="normal"
         footer={[
           { label: 'Cancel', variant: 'secondary', onPress: () => setCheckInModal(false) },
           { label: 'Check in', primary: true, onPress: handleCheckInSubmit },
         ]}
       >
           {/* Auto GPS Status Badge */}
-          <View style={{ backgroundColor: (checkInForm.latitude && checkInForm.longitude) ? colors.success + '15' : colors.primary + '15', padding: Spacing.snug, borderRadius: Radius.md, borderWidth: 1, borderColor: (checkInForm.latitude && checkInForm.longitude) ? colors.success + '30' : colors.primary + '30', marginBottom: Spacing.compact, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <View style={[styles.gpsBanner, (checkInForm.latitude && checkInForm.longitude) ? styles.gpsBannerReady : styles.gpsBannerPending]}>
             <View style={styles.metaRow2}>
               <Ionicons name="location" size={16} color={(checkInForm.latitude && checkInForm.longitude) ? colors.success : colors.primary} />
-              <Text style={{ ...Typography.caption, color: (checkInForm.latitude && checkInForm.longitude) ? colors.success : colors.primary }}>
+              <Text style={[styles.gpsCaption, (checkInForm.latitude && checkInForm.longitude) ? styles.gpsCaptionReady : styles.gpsCaptionPending]}>
                 {(checkInForm.latitude && checkInForm.longitude)
                   ? `GPS acquired: ${formatCoordinate(checkInForm.latitude)}, ${formatCoordinate(checkInForm.longitude)}`
                   : 'Acquiring device GPS location...'}
@@ -263,17 +251,17 @@ activityErrors, activityLoadingMore, attendanceLogs, checkInForm, checkInModal, 
         onClose={() => setCheckOutModal(false)}
         title="Record Field Check-Out"
         size="md"
-        bodyStyle={{ padding: Spacing.lg }}
+        bodyPadding="normal"
         footer={[
           { label: 'Cancel', variant: 'secondary', onPress: () => setCheckOutModal(false) },
           { label: 'Check out', primary: true, onPress: handleCheckOutSubmit },
         ]}
       >
           {/* Auto GPS Status Badge */}
-          <View style={{ backgroundColor: (checkOutForm.latitude && checkOutForm.longitude) ? colors.success + '15' : colors.warning + '15', padding: Spacing.snug, borderRadius: Radius.md, borderWidth: 1, borderColor: (checkOutForm.latitude && checkOutForm.longitude) ? colors.success + '30' : colors.warning + '30', marginBottom: Spacing.compact, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <View style={[styles.gpsBanner, (checkOutForm.latitude && checkOutForm.longitude) ? styles.gpsBannerReady : styles.gpsBannerPendingWarning]}>
             <View style={styles.metaRow2}>
               <Ionicons name="location" size={16} color={(checkOutForm.latitude && checkOutForm.longitude) ? colors.success : colors.warning} />
-              <Text style={{ ...Typography.caption, color: (checkOutForm.latitude && checkOutForm.longitude) ? colors.success : colors.warning }}>
+              <Text style={[styles.gpsCaption, (checkOutForm.latitude && checkOutForm.longitude) ? styles.gpsCaptionReady : styles.gpsCaptionPendingWarning]}>
                 {(checkOutForm.latitude && checkOutForm.longitude)
                   ? `GPS acquired: ${formatCoordinate(checkOutForm.latitude)}, ${formatCoordinate(checkOutForm.longitude)}`
                   : 'Acquiring device GPS location...'}

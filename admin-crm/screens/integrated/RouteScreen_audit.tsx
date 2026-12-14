@@ -16,10 +16,11 @@ import { useTheme, useStyles } from '../../utils/themeContext';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
 import { api } from '../../utils/api';
-import { Spacing, Radius, LightColors, Typography } from '../../constants/theme';
+import { Spacing, Radius, LightColors, Typography, Semibold } from '../../constants/theme';
 import UnauthorizedScreen from '../../components/UnauthorizedScreen';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { AppModal } from '../../components/AppModal';
+import { WorkspaceButton } from '../../components/WorkspaceButton';
 
 type AuditLogItem = {
   _id: string;
@@ -134,7 +135,7 @@ export default function AuditLogsScreen() {
     api.clearCache();
     setPage(1);
     await fetchLogs(1, searchVal);
-  }, [searchVal, fetchLogs]);
+  }, [searchVal, fetchLogs, setPage]);
 
   const handleSearchSubmit = () => {
     setPage(1);
@@ -266,11 +267,11 @@ export default function AuditLogsScreen() {
           label: 'Search',
           onPress: handleSearchSubmit
         }}
-        containerStyle={{ paddingBottom: Spacing.md }}
+        containerStyle={{ paddingBottom: Spacing.lg }}
       />
 
       {/* Log Feed */}
-      {loadError ? <View style={styles.paddingMd}><Text accessibilityRole="alert" style={styles.colorDanger}>{loadError}</Text><TouchableOpacity onPress={() => fetchLogs(page, activeSearch)}><Text style={styles.colorPrimaryFontWeight600MarginTopTight}>Retry</Text></TouchableOpacity></View> : null}
+      {loadError ? <View style={styles.paddingMd}><Text accessibilityRole="alert" style={styles.colorDanger}>{loadError}</Text><WorkspaceButton label="Retry" onPress={() => fetchLogs(page, activeSearch)} variant="secondary" /></View> : null}
       {loading && !refreshing ? (
         <View style={styles.loadingContainer}>
           <TableSkeleton rows={8} columns={5} />
@@ -278,7 +279,7 @@ export default function AuditLogsScreen() {
       ) : (
         <ScrollView
           style={styles.flexFill}
-          contentContainerStyle={{ paddingBottom: Spacing.xl }}
+          contentContainerStyle={{ paddingBottom: Spacing.xxxl }}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
           scrollEventThrottle={300}
           onScroll={({ nativeEvent }) => {
@@ -311,8 +312,8 @@ export default function AuditLogsScreen() {
                       <Text style={styles.captionSecondary}>Action</Text>
                       {sortField === 'action' && <Ionicons name={sortDir === 'asc' ? 'arrow-up' : 'arrow-down'} size={10} color={colors.primary} style={styles.marginLeftXs} />}
                     </TouchableOpacity>
-                    <Text style={[styles.headerCell, { flex: 4, paddingHorizontal: Spacing.compact }]}>Description</Text>
-                    <Text style={[styles.headerCell, { flex: 1.5, textAlign: 'right', paddingHorizontal: Spacing.compact }]}>IP & Detail</Text>
+                    <Text style={[styles.headerCell, { flex: 4, paddingHorizontal: Spacing.md }]}>Description</Text>
+                    <Text style={[styles.headerCell, { flex: 1.5, textAlign: 'right', paddingHorizontal: Spacing.md }]}>IP & Detail</Text>
                   </View>
                 )} 
               />
@@ -335,7 +336,7 @@ export default function AuditLogsScreen() {
                 </View>
                 <View style={styles.detailRow}>
                   <Text style={styles.detailLabel}>Action Event</Text>
-                  <Text style={[styles.detailVal, { fontWeight: '600', color: colors.primary }]}>
+                  <Text style={[styles.detailVal, { ...Semibold, color: colors.primary }]}>
                     {selectedLog.action}
                   </Text>
                 </View>
@@ -381,18 +382,18 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: colors.bg.primary,
   },
   header: {
-    padding: Spacing.md,
+    padding: Spacing.lg,
     backgroundColor: colors.bg.card,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
-  title: { ...Typography.h1, fontWeight: '600', color: colors.text.primary },
+  title: { ...Typography.h1, ...Semibold, color: colors.text.primary },
   subtitle: { ...Typography.bodySm, color: colors.text.secondary, marginTop: Spacing.xs },
   deniedContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: Spacing.xl,
+    padding: Spacing.xxxl,
     backgroundColor: colors.bg.primary,
   },
   deniedCard: {
@@ -400,20 +401,20 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderRadius: Radius.lg,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: Spacing.xl,
+    padding: Spacing.xxxl,
     alignItems: 'center',
     maxWidth: 500,
-    gap: Spacing.md,
+    gap: Spacing.lg,
     ...Platform.select({
       web: {  }
     })
   },
-  deniedTitle: { ...Typography.h1, fontWeight: '600', color: colors.text.primary },
+  deniedTitle: { ...Typography.h1, ...Semibold, color: colors.text.primary },
   deniedText: { ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center' },
   searchBar: {
     flexDirection: 'row',
-    padding: Spacing.lg,
-    gap: Spacing.compact,
+    padding: Spacing.xxl,
+    gap: Spacing.md,
   },
   searchFieldContainer: {
     flex: 1,
@@ -423,32 +424,32 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: Radius.md,
-    paddingHorizontal: Spacing.compact,
+    paddingHorizontal: Spacing.md,
   },
   searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.bodySm, flex: 1, height: 40, color: colors.text.primary },
   searchBtn: {
     backgroundColor: colors.primary,
     borderRadius: Radius.md,
-    paddingHorizontal: Spacing.comfortable,
+    paddingHorizontal: Spacing.xl,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  searchBtnText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
-  dateInput: { ...Typography.bodySm, width: 110, height: 40, color: colors.text.primary, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.snug },
+  searchBtnText: { ...Typography.bodySm, color: colors.onPrimary, ...Semibold },
+  dateInput: { ...Typography.bodySm, width: 110, height: 40, color: colors.text.primary, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md },
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: Spacing.xl,
+    padding: Spacing.xxxl,
   },
   emptyContainer: {
-    padding: Spacing.xxl,
+    padding: Spacing.huge,
     alignItems: 'center',
-    gap: Spacing.compact,
+    gap: Spacing.md,
   },
   emptyText: { ...Typography.body, color: colors.text.muted },
   logsContainer: {
-    paddingHorizontal: Spacing.lg,
+    paddingHorizontal: Spacing.xxl,
   },
   table: {
     backgroundColor: colors.bg.card,
@@ -462,22 +463,22 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.02)',
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
-    paddingVertical: Spacing.compact,
-    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.md,
+    paddingHorizontal: Spacing.lg,
   },
   headerCell: { ...Typography.caption, color: colors.text.secondary },
   tableRow: {
     flexDirection: 'row',
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
-    paddingVertical: Spacing.airy,
-    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.lg,
+    paddingHorizontal: Spacing.lg,
     alignItems: 'center',
   },
   cell: { ...Typography.bodySm, color: colors.text.primary },
-  logUser: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+  logUser: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   logEmail: { ...Typography.caption, color: colors.text.secondary },
-  logIp: { ...Typography.bodySm, color: colors.text.secondary, fontWeight: '500' },
+ logIp: { ...Typography.bodySm, color: colors.text.secondary },
   actionBadge: {
     borderRadius: Radius.xs,
     paddingHorizontal: Spacing.sm,
@@ -489,8 +490,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderRadius: Radius.md,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: Spacing.md,
-    marginBottom: Spacing.compact,
+    padding: Spacing.lg,
+    marginBottom: Spacing.md,
     gap: Spacing.sm,
   },
   logCardHeader: {
@@ -514,7 +515,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: Spacing.lg,
+    padding: Spacing.xxl,
   },
   pagerBtn: {
     flexDirection: 'row',
@@ -524,30 +525,30 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderColor: colors.border,
     borderRadius: Radius.md,
     paddingVertical: Spacing.sm,
-    paddingHorizontal: Spacing.md,
-    gap: Spacing.tight,
+    paddingHorizontal: Spacing.lg,
+    gap: Spacing.sm,
   },
   pagerBtnDisabled: {
     borderColor: colors.border,
     opacity: 0.5,
   },
-  pagerText: { ...Typography.bodySm, fontWeight: '600', color: colors.primary },
+  pagerText: { ...Typography.bodySm, ...Semibold, color: colors.primary },
   pageLabel: { ...Typography.bodySm, color: colors.text.secondary },
   modalScroll: {
-    padding: Spacing.lg,
+    padding: Spacing.xxl,
   },
   detailRow: {
-    paddingVertical: Spacing.snug,
+    paddingVertical: Spacing.md,
     borderBottomWidth: 1,
     borderBottomColor: 'rgba(0,0,0,0.03)',
     flexDirection: 'row',
     justifyContent: 'space-between',
-    gap: Spacing.comfortable,
+    gap: Spacing.xl,
   },
-  detailLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, width: 120 },
+  detailLabel: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary, width: 120 },
   detailVal: { ...Typography.bodySm, flex: 1, color: colors.text.primary, textAlign: 'right' },
   jsonContainer: {
-    marginTop: Spacing.comfortable,
+    marginTop: Spacing.xl,
   },
   jsonLabel: { ...Typography.caption, color: colors.text.secondary, marginBottom: Spacing.sm },
   jsonBox: {
@@ -555,24 +556,22 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderRadius: Radius.md,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: Spacing.md,
+    padding: Spacing.lg,
   },
   jsonText: { ...Typography.bodySm, color: colors.text.primary },
-  cellCenterTight: { flex: 1, paddingVertical: Spacing.tight, justifyContent: 'center' },
+  cellCenterTight: { flex: 1, paddingVertical: Spacing.sm, justifyContent: 'center' },
   bodySmSecondary: { ...Typography.bodySm, color: colors.text.secondary },
-  fillPaddingVerticalTightCenterStart: { flex: 1, paddingVertical: Spacing.tight, justifyContent: 'center', alignItems: 'flex-start' },
+  fillPaddingVerticalTightCenterStart: { flex: 1, paddingVertical: Spacing.sm, justifyContent: 'center', alignItems: 'flex-start' },
   bodySmPrimary: { ...Typography.bodySm, color: colors.text.primary },
-  fillPaddingVerticalTightCenterEnd: { flex: 1, paddingVertical: Spacing.tight, justifyContent: 'center', alignItems: 'flex-end' },
-  eyebrowColorPrimaryFontWeight600MarginTopXxs: { ...Typography.eyebrow, color: colors.primary, fontWeight: '600', marginTop: Spacing.xxs },
+  fillPaddingVerticalTightCenterEnd: { flex: 1, paddingVertical: Spacing.sm, justifyContent: 'center', alignItems: 'flex-end' },
+ eyebrowColorPrimaryFontWeight600MarginTopXxs: { ...Typography.eyebrow, color: colors.primary, marginTop: Spacing.xs },
   rowGapSm: { flexDirection: 'row', gap: Spacing.sm },
-  paddingMd: { padding: Spacing.md },
+  paddingMd: { padding: Spacing.lg },
   colorDanger: { color: colors.danger },
-  colorPrimaryFontWeight600MarginTopTight: { color: colors.primary, fontWeight: '600', marginTop: Spacing.tight },
-  flexFill: { flex: 1 },
-  flex15RowCenterPaddingHorizontalCompact: { flex: 1.5, flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.compact },
+  flex15RowCenterPaddingHorizontalCompact: { flex: 1.5, flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.md },
   captionSecondary: { ...Typography.caption, color: colors.text.secondary },
   marginLeftXs: { marginLeft: Spacing.xs },
-  flex2RowCenterPaddingHorizontalCompact: { flex: 2, flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.compact },
-  padCompactCenter: { padding: Spacing.compact, alignItems: 'center' },
+  flex2RowCenterPaddingHorizontalCompact: { flex: 2, flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.md },
+  padCompactCenter: { padding: Spacing.md, alignItems: 'center' },
   captionMuted: { ...Typography.caption, color: colors.text.muted }
 });

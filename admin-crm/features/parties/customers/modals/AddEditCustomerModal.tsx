@@ -1,10 +1,9 @@
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
-import { AppTextInput as TextInput } from '../../../../components/AppTextInput';
 import { AppText as Text } from '../../../../components/AppText';
 import React, { useEffect, useState } from 'react';
 import { View, ScrollView, Platform, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, Typography } from '../../../../constants/theme';
+import { Spacing, Typography, withAlpha } from '../../../../constants/theme';
 import { api, Customer } from '../../../../utils/api';
 import { useAuth } from '../../../../utils/auth';
 import { useTheme, useStyles } from '../../../../utils/themeContext';
@@ -15,6 +14,8 @@ import { AppModal } from '../../../../components/AppModal';
 import { FormField } from '../../../../components/FormField';
 import { createStyles } from '../customerStyles';
 import { GST_STATE_CODES } from '../partyConstants';
+import { InputShell } from '../../../../components/InputShell';
+import { CustomerAddressFields } from './CustomerAddressFields';
 
 export default function AddEditCustomerModal({
   visible, onClose, onSaved, customer
@@ -300,10 +301,10 @@ export default function AddEditCustomerModal({
         state: shippingSameAsBilling ? billingState.trim() : shippingState.trim()
       },
       shippingSameAsBilling,
-      regularBalance: isCash ? 0 : (parseInt(regularBalance) || 0),
-      cashBalance: canAccessCash ? (parseInt(cashBalance) || 0) : 0,
+      regularBalance: isCash ? 0 : (parseInt(regularBalance, 10) || 0),
+      cashBalance: canAccessCash ? (parseInt(cashBalance, 10) || 0) : 0,
 
-      salesVolume: parseInt(salesVolume) || 0,
+      salesVolume: parseInt(salesVolume, 10) || 0,
     };
 
     setSaving(true);
@@ -330,7 +331,7 @@ export default function AddEditCustomerModal({
       subtitle={customer ? customer.company || customer.name || undefined : undefined}
       size="lg"
       keyboardAvoiding
-      bodyStyle={{ padding: Spacing.lg }}
+      bodyPadding="normal"
       footer={[
         { label: 'Cancel', onPress: onClose },
         { label: customer ? 'Save customer' : 'Add customer', primary: true, onPress: handleSave, loading: saving },
@@ -342,7 +343,7 @@ export default function AddEditCustomerModal({
           ) : (
             <View style={styles.rowGapSnugMarginBottomAiry}>
               {([{ value: 'b2c', label: 'B2C · Individual', icon: 'person-outline' }, { value: 'b2b', label: 'B2B · Business', icon: 'business-outline' }] as const).map(option => (
-                <TouchableOpacity key={option.value} onPress={() => { setCustomerSegment(option.value); if (option.value === 'b2c') { setCustomerType('cash'); setRecordTracking('cash_ledger'); } else { setCustomerType('gst'); setRecordTracking('invoice_ledger'); } }} style={[styles.typeSelectorBtn, { borderColor: customerSegment === option.value ? colors.primary : colors.border, backgroundColor: customerSegment === option.value ? colors.primary + '14' : colors.bg.card }]}>
+                <TouchableOpacity key={option.value} onPress={() => { setCustomerSegment(option.value); if (option.value === 'b2c') { setCustomerType('cash'); setRecordTracking('cash_ledger'); } else { setCustomerType('gst'); setRecordTracking('invoice_ledger'); } }} style={[styles.typeSelectorBtn, { borderColor: customerSegment === option.value ? colors.primary : colors.border, backgroundColor: customerSegment === option.value ? withAlpha(colors.primary, 0.078) : colors.bg.card }]}>
                   <Ionicons name={option.icon as any} size={16} color={customerSegment === option.value ? colors.primary : colors.text.muted} />
                   <Text style={[styles.typeSelectorText, { color: customerSegment === option.value ? colors.primary : colors.text.secondary }]}>{option.label}</Text>
                 </TouchableOpacity>
@@ -358,8 +359,8 @@ export default function AddEditCustomerModal({
                   ['retailer', 'Retailer'], ['pharmacy', 'Pharmacy'], ['hospital', 'Hospital'],
                   ['clinic', 'Clinic'], ['institution', 'Institution'], ['other', 'Other']
                 ] as const).map(([value, label]) => (
-                  <TouchableOpacity key={value} onPress={() => setPartySubType(value)} style={{ paddingHorizontal: Spacing.snug, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: partySubType === value ? colors.primary : colors.border, backgroundColor: partySubType === value ? colors.primary + '14' : colors.bg.card }}>
-                    <Text style={{ ...Typography.caption, color: partySubType === value ? colors.primary : colors.text.secondary }}>{label}</Text>
+                  <TouchableOpacity key={value} onPress={() => setPartySubType(value)} style={[styles.typeChip, partySubType === value && styles.typeChipActive]}>
+                    <Text style={[styles.typeChipLabel, partySubType === value && styles.typeChipLabelActive]}>{label}</Text>
                   </TouchableOpacity>
                 ))}
               </View>
@@ -375,7 +376,7 @@ export default function AddEditCustomerModal({
                   <TouchableOpacity
                     style={[
                       styles.typeSelectorBtn,
-                      customerType === 'gst' && { backgroundColor: colors.primary + '18', borderColor: colors.primary }
+                      customerType === 'gst' && { backgroundColor: withAlpha(colors.primary, 0.094), borderColor: colors.primary }
                     ]}
                     onPress={() => {
                       setCustomerType('gst');
@@ -390,7 +391,7 @@ export default function AddEditCustomerModal({
                   <TouchableOpacity
                     style={[
                       styles.typeSelectorBtn,
-                      customerType === 'cash' && { backgroundColor: colors.warning + '18', borderColor: colors.warning }
+                      customerType === 'cash' && { backgroundColor: withAlpha(colors.warning, 0.094), borderColor: colors.warning }
                     ]}
                     onPress={() => {
                       setCustomerType('cash');
@@ -412,7 +413,7 @@ export default function AddEditCustomerModal({
                   <TouchableOpacity
                     style={[
                       styles.typeSelectorBtn,
-                      recordTracking === 'invoice_ledger' && { backgroundColor: colors.primary + '18', borderColor: colors.primary },
+                      recordTracking === 'invoice_ledger' && { backgroundColor: withAlpha(colors.primary, 0.094), borderColor: colors.primary },
                       customerType === 'cash' && { opacity: 0.4 }
                     ]}
                     disabled={customerType === 'cash'}
@@ -426,7 +427,7 @@ export default function AddEditCustomerModal({
                   <TouchableOpacity
                     style={[
                       styles.typeSelectorBtn,
-                      recordTracking === 'cash_ledger' && { backgroundColor: colors.warning + '18', borderColor: colors.warning }
+                      recordTracking === 'cash_ledger' && { backgroundColor: withAlpha(colors.warning, 0.094), borderColor: colors.warning }
                     ]}
                     onPress={() => setRecordTracking('cash_ledger')}
                   >
@@ -444,39 +445,24 @@ export default function AddEditCustomerModal({
 
           {customerSegment === 'b2b' && customerType === 'gst' ? (
             <FormField label="Company / Business Name" required error={showErrors && !company.trim() ? 'Company Name is required' : undefined}>
-              <View style={styles.formInput}>
-                <Ionicons name="business" size={16} color={colors.text.muted} />
-                <TextInput style={styles.formInputText} placeholder="e.g. Acme Corp Pvt Ltd" placeholderTextColor={colors.text.muted} value={company} onChangeText={setCompany} />
-              </View>
+              <InputShell icon="business" placeholder="e.g. Acme Corp Pvt Ltd" placeholderTextColor={colors.text.muted} value={company} onChangeText={setCompany} />
             </FormField>
           ) : null}
 
           <FormField label={customerSegment === 'b2c' || customerType === 'cash' ? 'Customer Name' : 'Contact Person'} required={customerSegment === 'b2c' || customerType === 'cash'} error={showErrors && (customerSegment === 'b2c' || customerType === 'cash') && !contactPerson.trim() ? 'Customer Name is required' : undefined}>
-            <View style={styles.formInput}>
-              <Ionicons name="person" size={16} color={colors.text.muted} />
-              <TextInput style={styles.formInputText} placeholder="e.g. Clark Kent" placeholderTextColor={colors.text.muted} value={contactPerson} onChangeText={setContactPerson} />
-            </View>
+            <InputShell icon="person" placeholder="e.g. Clark Kent" placeholderTextColor={colors.text.muted} value={contactPerson} onChangeText={setContactPerson} />
           </FormField>
 
           <FormField label="Phone Number">
-            <View style={styles.formInput}>
-              <Ionicons name="call" size={16} color={colors.text.muted} />
-              <TextInput style={styles.formInputText} placeholder="e.g. +91 9876543210" placeholderTextColor={colors.text.muted} value={phone} onChangeText={setPhone} keyboardType="phone-pad" />
-            </View>
+            <InputShell icon="call" placeholder="e.g. +91 9876543210" placeholderTextColor={colors.text.muted} value={phone} onChangeText={setPhone} keyboardType="phone-pad" />
           </FormField>
 
           <FormField label="Email Address (Optional)">
-            <View style={styles.formInput}>
-              <Ionicons name="mail" size={16} color={colors.text.muted} />
-              <TextInput style={styles.formInputText} placeholder="e.g. billing@acme.com" placeholderTextColor={colors.text.muted} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
-            </View>
+            <InputShell icon="mail" placeholder="e.g. billing@acme.com" placeholderTextColor={colors.text.muted} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
           </FormField>
 
-          <View style={[styles.formGroup, { zIndex: 1010 }]}>
-            <Text style={styles.formLabel}>Payment Terms</Text>
-            <View style={styles.formInput}>
-              <Ionicons name="time" size={16} color={colors.text.muted} />
-              {Platform.OS === 'web' ? React.createElement('select', {
+          <FormField label="Payment Terms" layer={1010}>
+            <InputShell icon="time">{Platform.OS === 'web' ? React.createElement('select', {
                 value: selectedDropdownTerm,
                 onChange: (e: any) => handleDropdownTermChange(e.target.value),
                 style: { ...Typography.body, flex: 1, padding: Spacing.sm, border: 'none', outline: 'none', backgroundColor: 'transparent', color: colors.text.primary }
@@ -491,7 +477,7 @@ export default function AddEditCustomerModal({
               ]) : (
                 <>
                   <TouchableOpacity style={styles.fillHeight100Center} onPress={() => setShowTermsDropdown(!showTermsDropdown)}>
-                    <Text style={{ ...Typography.body, color: selectedDropdownTerm ? colors.text.primary : colors.text.muted }}>
+                    <Text style={[styles.dropdownValue, selectedDropdownTerm && styles.dropdownValueFilled]}>
                       {selectedDropdownTerm === 'Custom' ? 'Custom...' : (selectedDropdownTerm || 'Select Terms...')}
                     </Text>
                   </TouchableOpacity>
@@ -499,8 +485,7 @@ export default function AddEditCustomerModal({
                     <Ionicons name={showTermsDropdown ? "chevron-up" : "chevron-down"} size={16} color={colors.text.muted} />
                   </TouchableOpacity>
                 </>
-              )}
-            </View>
+              )}</InputShell>
 
             {showTermsDropdown && Platform.OS !== 'web' && (
               <View style={[styles.customSelectPanel, { top: 75 }]}>
@@ -528,122 +513,41 @@ export default function AddEditCustomerModal({
                 </ScrollView>
               </View>
             )}
-          </View>
+          </FormField>
 
           {selectedDropdownTerm === 'Custom' && (
-            <View style={styles.formGroup}>
-              <Text style={styles.formLabel}>Custom Payment Terms</Text>
-              <View style={styles.formInput}>
-                <Ionicons name="create-outline" size={16} color={colors.text.muted} />
-                <TextInput
-                  style={styles.formInputText}
-                  placeholder="e.g. Net 7 or 10 Days"
-                  placeholderTextColor={colors.text.muted}
-                  value={paymentTerms}
-                  onChangeText={setPaymentTerms}
-                />
-              </View>
-            </View>
+            <FormField label="Custom Payment Terms">
+              <InputShell icon="create-outline" placeholder="e.g. Net 7 or 10 Days" placeholderTextColor={colors.text.muted} value={paymentTerms} onChangeText={setPaymentTerms} />
+            </FormField>
           )}
 
-          <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Billing Address (Lookup)</Text></View>
-
-          <View style={styles.formGroup}>
-            <Text style={styles.formLabel}>Street Address</Text>
-            <View style={styles.formInput}>
-              <Ionicons name="home-outline" size={16} color={colors.text.muted} />
-              <TextInput style={styles.formInputText} placeholder="Shop/Office Number, Building, Area" placeholderTextColor={colors.text.muted} value={billingStreet} onChangeText={(val) => { setBillingStreet(val); if (shippingSameAsBilling) setShippingStreet(val); }} />
-            </View>
-          </View>
-
-          <View style={styles.formGroup}>
-            <Text style={styles.formLabel}>PIN Code</Text>
-            <View style={styles.formInput}>
-              <Ionicons name="location" size={16} color={colors.text.muted} />
-              <TextInput style={styles.formInputText} placeholder="6-digit PIN code" placeholderTextColor={colors.text.muted} value={billingPin} onChangeText={handleBillingPinChange} keyboardType="numeric" maxLength={6} />
-              {loadingBillingPin && <ActivityIndicator size="small" color={colors.primary} />}
-            </View>
-          </View>
-
-          <View style={styles.formGroup}>
-            <Text style={styles.formLabel}>City (Auto-filled)</Text>
-            <View style={styles.formInput}>
-              <Ionicons name="map" size={16} color={colors.text.muted} />
-              <TextInput style={styles.formInputText} placeholder="City name" placeholderTextColor={colors.text.muted} value={billingCity} onChangeText={(val) => { setBillingCity(val); if (shippingSameAsBilling) setShippingCity(val); }} />
-            </View>
-          </View>
-
-          <View style={styles.formGroup}>
-            <Text style={styles.formLabel}>State / UT (Auto-filled)</Text>
-            <View style={styles.formInput}>
-              <Ionicons name="map-outline" size={16} color={colors.text.muted} />
-              <TextInput style={styles.formInputText} placeholder="State name" placeholderTextColor={colors.text.muted} value={billingState} onChangeText={(val) => { setBillingState(val); if (shippingSameAsBilling) setShippingState(val); }} />
-            </View>
-          </View>
-
-          <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Shipping Address</Text></View>
-
-          <TouchableOpacity
-            style={styles.rowCenterMarginVerticalCompactGapSm}
-            onPress={() => handleCheckboxChange(!shippingSameAsBilling)}
-          >
-            <Ionicons
-              name={shippingSameAsBilling ? "checkbox" : "square-outline"}
-              size={24}
-              color={shippingSameAsBilling ? colors.primary : colors.text.muted}
-            />
-            <Text style={styles.bodyStrong}>
-              Shipping Address is same as Billing Address
-            </Text>
-          </TouchableOpacity>
-
-          {!shippingSameAsBilling && (
-            <View>
-              <View style={styles.formGroup}>
-                <Text style={styles.formLabel}>Street Address</Text>
-                <View style={styles.formInput}>
-                  <Ionicons name="home-outline" size={16} color={colors.text.muted} />
-                  <TextInput style={styles.formInputText} placeholder="Delivery address street details" placeholderTextColor={colors.text.muted} value={shippingStreet} onChangeText={setShippingStreet} />
-                </View>
-              </View>
-
-              <View style={styles.formGroup}>
-                <Text style={styles.formLabel}>PIN Code</Text>
-                <View style={styles.formInput}>
-                  <Ionicons name="location" size={16} color={colors.text.muted} />
-                  <TextInput style={styles.formInputText} placeholder="Shipping PIN Code" placeholderTextColor={colors.text.muted} value={shippingPin} onChangeText={handleShippingPinChange} keyboardType="numeric" maxLength={6} />
-                  {loadingShippingPin && <ActivityIndicator size="small" color={colors.primary} />}
-                </View>
-              </View>
-
-              <View style={styles.formGroup}>
-                <Text style={styles.formLabel}>City (Auto-filled)</Text>
-                <View style={styles.formInput}>
-                  <Ionicons name="map" size={16} color={colors.text.muted} />
-                  <TextInput style={styles.formInputText} placeholder="City name" placeholderTextColor={colors.text.muted} value={shippingCity} onChangeText={setShippingCity} />
-                </View>
-              </View>
-
-              <View style={styles.formGroup}>
-                <Text style={styles.formLabel}>State / UT (Auto-filled)</Text>
-                <View style={styles.formInput}>
-                  <Ionicons name="map-outline" size={16} color={colors.text.muted} />
-                  <TextInput style={styles.formInputText} placeholder="State name" placeholderTextColor={colors.text.muted} value={shippingState} onChangeText={setShippingState} />
-                </View>
-              </View>
-            </View>
-          )}
+          <CustomerAddressFields
+            billing={{ street: billingStreet, pin: billingPin, city: billingCity, state: billingState }}
+            shipping={{ street: shippingStreet, pin: shippingPin, city: shippingCity, state: shippingState }}
+            sameAsBilling={shippingSameAsBilling}
+            loadingBillingPin={loadingBillingPin}
+            loadingShippingPin={loadingShippingPin}
+            onChangeBilling={patch => {
+              if (patch.street !== undefined) { setBillingStreet(patch.street); if (shippingSameAsBilling) setShippingStreet(patch.street); }
+              if (patch.city !== undefined) { setBillingCity(patch.city); if (shippingSameAsBilling) setShippingCity(patch.city); }
+              if (patch.state !== undefined) { setBillingState(patch.state); if (shippingSameAsBilling) setShippingState(patch.state); }
+            }}
+            onChangeShipping={patch => {
+              if (patch.street !== undefined) setShippingStreet(patch.street);
+              if (patch.city !== undefined) setShippingCity(patch.city);
+              if (patch.state !== undefined) setShippingState(patch.state);
+            }}
+            onBillingPinChange={handleBillingPinChange}
+            onShippingPinChange={handleShippingPinChange}
+            onToggleSameAsBilling={handleCheckboxChange}
+          />
 
           {customerType === 'gst' ? (
             <>
               <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Tax & Statutory Information</Text></View>
 
-              <View style={styles.formGroup}>
-                <Text style={styles.formLabel}>GSTIN</Text>
-                <View style={styles.formInput}>
-                  <Ionicons name="finger-print" size={16} color={colors.text.muted} />
-                  <TextInput style={[styles.formInputText, { flex: 1 }]} placeholder="e.g. 27AAAAA1111A1Z1" placeholderTextColor={colors.text.muted} value={gstin} onChangeText={handleGstinChange} autoCapitalize="characters" />
-                  {loadingGst ? (
+              <FormField label="GSTIN">
+                <InputShell icon="finger-print" placeholder="e.g. 27AAAAA1111A1Z1" placeholderTextColor={colors.text.muted} value={gstin} onChangeText={handleGstinChange} autoCapitalize="characters" right={loadingGst ? (
                     <ActivityIndicator size="small" color={colors.primary} style={styles.marginLeftSm} />
                   ) : (
                     <TouchableOpacity
@@ -652,57 +556,36 @@ export default function AddEditCustomerModal({
                     >
                       <Text style={styles.captionPrimary}>Auto-Fill</Text>
                     </TouchableOpacity>
-                  )}
-                </View>
-              </View>
+                  )} />
+              </FormField>
 
-              <View style={styles.formGroup}>
-                <Text style={styles.formLabel}>PAN Card Number (Auto-extracted)</Text>
-                <View style={styles.formInput}>
-                  <Ionicons name="card" size={16} color={colors.text.muted} />
-                  <TextInput style={styles.formInputText} placeholder="PAN details" placeholderTextColor={colors.text.muted} value={pan} onChangeText={setPan} autoCapitalize="characters" />
-                </View>
-              </View>
+              <FormField label="PAN Card Number (Auto-extracted)">
+                <InputShell icon="card" placeholder="PAN details" placeholderTextColor={colors.text.muted} value={pan} onChangeText={setPan} autoCapitalize="characters" />
+              </FormField>
 
-              <View style={styles.formGroup}>
-                <Text style={styles.formLabel}>Place of Supply (GST State - Auto-extracted)</Text>
-                <View style={styles.formInput}>
-                  <Ionicons name="map" size={16} color={colors.text.muted} />
-                  <TextInput style={styles.formInputText} placeholder="State place of supply" placeholderTextColor={colors.text.muted} value={placeOfSupply} onChangeText={setPlaceOfSupply} />
-                </View>
-              </View>
+              <FormField label="Place of Supply (GST State - Auto-extracted)">
+                <InputShell icon="map" placeholder="State place of supply" placeholderTextColor={colors.text.muted} value={placeOfSupply} onChangeText={setPlaceOfSupply} />
+              </FormField>
             </>
           ) : null}
 
           <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Balances & Volumes</Text></View>
 
           {customerType === 'gst' ? (
-            <View style={styles.formGroup}>
-              <Text style={styles.formLabel}>Opening Invoice Balance (₹)</Text>
-              <View style={styles.formInput}>
-                <Ionicons name="cash" size={16} color={colors.text.muted} />
-                <TextInput style={styles.formInputText} placeholder="0" placeholderTextColor={colors.text.muted} value={regularBalance} onChangeText={setRegularBalance} keyboardType="numeric" />
-              </View>
-            </View>
+            <FormField label="Opening Invoice Balance (₹)">
+              <InputShell icon="cash" placeholder="0" placeholderTextColor={colors.text.muted} value={regularBalance} onChangeText={setRegularBalance} keyboardType="numeric" />
+            </FormField>
           ) : null}
 
           {canAccessCash ? (
-            <View style={styles.formGroup}>
-              <Text style={styles.formLabel}>Opening Cash/Challan Balance (₹)</Text>
-              <View style={styles.formInput}>
-                <Ionicons name="wallet-outline" size={16} color={colors.text.muted} />
-                <TextInput style={styles.formInputText} placeholder="0" placeholderTextColor={colors.text.muted} value={cashBalance} onChangeText={setCashBalance} keyboardType="numeric" />
-              </View>
-            </View>
+            <FormField label="Opening Cash/Challan Balance (₹)">
+              <InputShell icon="wallet-outline" placeholder="0" placeholderTextColor={colors.text.muted} value={cashBalance} onChangeText={setCashBalance} keyboardType="numeric" />
+            </FormField>
           ) : null}
 
-          <View style={styles.formGroup}>
-            <Text style={styles.formLabel}>Initial Sales Volume (₹)</Text>
-            <View style={styles.formInput}>
-              <Ionicons name="cart" size={16} color={colors.text.muted} />
-              <TextInput style={styles.formInputText} placeholder="0" placeholderTextColor={colors.text.muted} value={salesVolume} onChangeText={setSalesVolume} keyboardType="numeric" />
-            </View>
-          </View>
+          <FormField label="Initial Sales Volume (₹)">
+            <InputShell icon="cart" placeholder="0" placeholderTextColor={colors.text.muted} value={salesVolume} onChangeText={setSalesVolume} keyboardType="numeric" />
+          </FormField>
     </AppModal>
   );
 }

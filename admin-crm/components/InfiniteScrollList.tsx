@@ -50,6 +50,6 @@ export function InfiniteScrollList<T>({
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  footer: { padding: Spacing.airy, alignItems: 'center', justifyContent: 'center', gap: Spacing.tight },
+  footer: { padding: Spacing.lg, alignItems: 'center', justifyContent: 'center', gap: Spacing.sm },
   footerText: { ...Typography.caption, color: colors.text.muted },
 });

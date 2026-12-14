@@ -47,7 +47,9 @@ test('workspace tabs expose tab semantics, readable labels and selected state', 
 test('workspace breadcrumbs and empty-state actions expose accessible names and roles', () => {
   assert.match(source, /accessibilityRole={item\.onPress \? 'link' : 'text'} accessibilityLabel={item\.label}/);
   assert.match(source, /WorkspaceButton label={actionLabel} onPress={onAction}/);
-  assert.match(buttonSource, /accessibilityRole="button" accessibilityLabel={label}/);
+  // An icon-only button has no visible label, so the primitive names itself from
+  // the explicit `accessibilityLabel` and falls back to the visible one.
+  assert.match(buttonSource, /accessibilityRole="button" accessibilityLabel=\{accessibilityLabel \?\? label\}/);
 });
 
 test('workspace loading state exposes a labelled busy progress indicator', () => {
@@ -147,7 +149,7 @@ test('shared pressable controls expose a visible keyboard focus indicator and pr
 });
 
 test('global header dashboard and profile actions expose accessible names', () => {
-  const header = fs.readFileSync(path.join(__dirname, '../app/_layout.tsx'), 'utf8');
+  const header = fs.readFileSync(path.join(__dirname, '../features/shell/TopHeader.tsx'), 'utf8');
   assert.match(header, /accessibilityRole="button"\s+accessibilityLabel="Go to dashboard"/);
   assert.match(header, /accessibilityRole="button" accessibilityLabel={`Open profile for \$\{user\.name\}`}/);
 });
@@ -155,8 +157,8 @@ test('global header dashboard and profile actions expose accessible names', () =
 
 test('workspace tabs, breadcrumbs and empty-state actions provide 44-point touch targets', () => {
   assert.match(source, /tab: \{ minHeight: 44, minWidth: 44,/);
-  assert.match(source, /WorkspaceButton label={actionLabel} onPress={onAction} style=\{styles\.marginTopMdMinHeight44\}/);
-  assert.match(source, /marginTopMdMinHeight44: \{ marginTop: Spacing\.md, minHeight: 44 \}/);
+  assert.match(source, /WorkspaceButton label={actionLabel} onPress={onAction} style=\{styles\.emptyStateAction\}/);
+  assert.match(source, /emptyStateAction: \{ marginTop: Spacing\.lg, minHeight: 44 \}/);
   assert.match(buttonSource, /minHeight: 44/);
   assert.match(source, /style=\{styles\.minHeight44Center\} onPress=\{item\.onPress\}/);
   assert.match(source, /minHeight44Center: \{ minHeight: 44, justifyContent: 'center' \}/);
@@ -174,12 +176,19 @@ test('dispatch date controls expose selected state and minimum touch targets', (
 test('dashboard expiry navigation and retry controls expose names and 44-point targets', () => {
   const expiryWidget = fs.readFileSync(path.join(__dirname, '../components/dashboard/DashboardOverviewWidgets.tsx'), 'utf8');
   assert.match(expiryWidget, /accessibilityRole="button" accessibilityLabel="Open finished goods inventory for expiry alerts"/);
-  assert.match(expiryWidget, /accessibilityLabel="Retry loading finished goods expiry alerts"/);
-  assert.match(expiryWidget, /minHeight: 44, justifyContent: 'center'/);
+  // The retry control is a WorkspaceButton: the primitive supplies the accessible
+  // name and the 44-point target, so the widget only has to pass the label.
+  assert.match(expiryWidget, /<WorkspaceButton label="Retry" onPress=\{onRetry\}/);
+  assert.match(buttonSource, /accessibilityLabel=\{accessibilityLabel \?\? label\}/);
+  assert.match(buttonSource, /md: \{ minHeight: 44/);
+});
+
+test('the icon-only button keeps a 32-point target and names itself', () => {
+  assert.match(buttonSource, /icon: \{ minHeight: 32, paddingHorizontal: 0, icon: 15, width: 32 \}/);
 });
 
 test('global header search and profile controls meet minimum touch target dimensions', () => {
-  const header = fs.readFileSync(path.join(__dirname, '../app/_layout.tsx'), 'utf8');
+  const header = fs.readFileSync(path.join(__dirname, '../features/shell/shellStyles.ts'), 'utf8');
   assert.match(header, /headerBtn: \{\s*width: 44,\s*height: 44,\s*minWidth: 44,\s*minHeight: 44/);
   assert.match(header, /headerUser: \{\s*minHeight: 44,\s*minWidth: 44/);
 });
@@ -299,7 +308,7 @@ test('manufacturing workspace exposes a read-only batch lifecycle cockpit', () =
 
 
 test('mobile workspace switcher is not nested inside the dashboard press target', () => {
-  const header = fs.readFileSync(path.join(__dirname, '../app/_layout.tsx'), 'utf8');
+  const header = fs.readFileSync(path.join(__dirname, '../features/shell/TopHeader.tsx'), 'utf8');
   const dashboardLabelAt = header.indexOf('accessibilityLabel="Go to dashboard"');
   const dashboardPressStart = header.lastIndexOf('<TouchableOpacity', dashboardLabelAt);
   const dashboardPressEnd = header.indexOf('</TouchableOpacity>', dashboardLabelAt);

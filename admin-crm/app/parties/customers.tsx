@@ -6,7 +6,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { FilterChip } from '../../components/FilterChip';
 import { View, ScrollView, Pressable, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Typography } from '../../constants/theme';
+import { Spacing, Typography, withAlpha, Semibold } from '../../constants/theme';
 import { api, Customer } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
@@ -84,21 +84,21 @@ export default function CustomersScreen() {
     }
   }, [debouncedSearch, activeTab, page, customerSegmentFilter]);
 
-  useEffect(() => { setPage(1); }, [debouncedSearch, activeTab, customerSegmentFilter]);
+  useEffect(() => { setPage(1); }, [debouncedSearch, activeTab, customerSegmentFilter, setPage]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { load(); }, [load, setPage]);
 
   useEffect(() => {
     if (!canAccessCash && activeTab !== 'gst') {
       setActiveTab('gst');
     }
-  }, [canAccessCash, activeTab]);
+  }, [canAccessCash, activeTab, setActiveTab]);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
     api.clearCache();
     await load();
-  }, [load]);
+  }, [load, setActiveTab]);
   const columns: Column<Customer>[] = [
     {
       key: 'name',
@@ -136,7 +136,7 @@ export default function CustomersScreen() {
         const gstin = (c.gstin || '').trim();
         const isCash = c.customerType ? c.customerType === 'cash' : !gstin;
         return isCash ? (
-          <View style={[styles.gstinBadge, { backgroundColor: colors.warning + '0c', borderColor: colors.warning + '20' }]}>
+          <View style={[styles.gstinBadge, { backgroundColor: withAlpha(colors.warning, 0.047), borderColor: withAlpha(colors.warning, 0.125) }]}>
             <Ionicons name="cash" size={10} color={colors.warning} />
             <Text style={[styles.gstinText, { color: colors.warning }]}>Cash only</Text>
           </View>
@@ -146,7 +146,7 @@ export default function CustomersScreen() {
             <Text style={styles.gstinText} numberOfLines={1}>{gstin}</Text>
           </View>
         ) : (
-          <View style={[styles.gstinBadge, { backgroundColor: colors.text.muted + '0c', borderColor: colors.text.muted + '20' }]}>
+          <View style={[styles.gstinBadge, { backgroundColor: withAlpha(colors.text.muted, 0.047), borderColor: withAlpha(colors.text.muted, 0.125) }]}>
             <Ionicons name="alert-circle-outline" size={10} color={colors.text.muted} />
             <Text style={[styles.gstinText, { color: colors.text.muted }]}>GST · no number</Text>
           </View>
@@ -211,7 +211,7 @@ export default function CustomersScreen() {
         return (
           <StatusPill label={<>
             {label} {formatNumber(Math.abs(amount))}
-          </>} tone={amount > 0 ? (isCash ? 'warning' : 'success') : amount < 0 ? 'danger' : 'neutral'} textStyle={[styles.balanceText, { ...Typography.bodySm, fontWeight: '600' }]} />
+          </>} tone={amount > 0 ? (isCash ? 'warning' : 'success') : amount < 0 ? 'danger' : 'neutral'} textStyle={[styles.balanceText, { ...Typography.bodySm, ...Semibold }]} />
         );
       }
     },
@@ -221,10 +221,7 @@ export default function CustomersScreen() {
       width: 100,
       align: 'center',
       render: (c) => (
-        <TouchableOpacity style={styles.viewBtn} onPress={() => { setSelectedCust(c); setDetailVisible(true); }}>
-          <Ionicons name="eye-outline" size={13} color={colors.primary} />
-          <Text style={styles.viewBtnText}>View</Text>
-        </TouchableOpacity>
+        <WorkspaceButton label="View" onPress={() => { setSelectedCust(c); setDetailVisible(true); }} variant="secondary" icon="eye-outline" />
       )
     }
   ];
@@ -273,25 +270,25 @@ export default function CustomersScreen() {
                   <View style={[styles.filterDropdownPanel, { top: 40, right: 0, width: isDesktop ? 220 : 160 }]}>
                     <ScrollView nestedScrollEnabled style={styles.maxHeight200}>
                       <TouchableOpacity
-                        style={[styles.filterDropdownItem, activeTab === 'gst' && { backgroundColor: colors.primary + '08' }]}
+                        style={[styles.filterDropdownItem, activeTab === 'gst' && { backgroundColor: withAlpha(colors.primary, 0.031) }]}
                         onPress={() => {
                           setActiveTab('gst');
                           setShowFilterDropdown(false);
                         }}
                       >
-                        <Text style={[styles.filterDropdownItemText, activeTab === 'gst' && { fontWeight: '600', color: colors.primary }]}>
+                        <Text style={[styles.filterDropdownItemText, activeTab === 'gst' && { ...Semibold, color: colors.primary }]}>
                           GST Customers
                         </Text>
                       </TouchableOpacity>
                       {canAccessCash && (
                         <TouchableOpacity
-                          style={[styles.filterDropdownItem, activeTab === 'cash' && { backgroundColor: colors.primary + '08' }]}
+                          style={[styles.filterDropdownItem, activeTab === 'cash' && { backgroundColor: withAlpha(colors.primary, 0.031) }]}
                           onPress={() => {
                             setActiveTab('cash');
                             setShowFilterDropdown(false);
                           }}
                         >
-                          <Text style={[styles.filterDropdownItemText, activeTab === 'cash' && { fontWeight: '600', color: colors.warning }]}>
+                          <Text style={[styles.filterDropdownItemText, activeTab === 'cash' && { ...Semibold, color: colors.warning }]}>
                             Cash / Unregistered
                           </Text>
                         </TouchableOpacity>

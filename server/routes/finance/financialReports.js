@@ -116,8 +116,8 @@ router.get('/net-sales-reconciliation', authorize('report:view'), async (req, re
       ],
       generatedAt: new Date().toISOString()
     });
-  } catch {
-    return sendInternalError(new Error('Unable to reconcile net sales'), req, res, { message: 'Unable to reconcile net sales', code: 'NET_SALES_RECONCILIATION_FAILED' });
+  } catch (error) {
+    return sendInternalError(error, req, res, { message: 'Unable to reconcile net sales', code: 'NET_SALES_RECONCILIATION_FAILED' });
   }
 });
 

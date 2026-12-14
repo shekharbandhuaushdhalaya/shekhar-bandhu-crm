@@ -3,6 +3,7 @@ import { Invoice } from './api/types';
 import { LOGO_SRC } from './logo';
 import { FIRM_DETAILS } from '../constants/firm';
 import { getStateStrWithCode } from './gst';
+import { formatMoney } from './format';
 import { printHtmlInWeb } from './webPrint';
 
 const numberToWords = (num: number): string => {
@@ -352,7 +353,7 @@ export const printInvoice = (invoice: Invoice) => {
                 ✔ DIGITALLY SIGNED DOCUMENT
               </div>
               <div style="border: 1px dashed #16a34a; background-color: #f0fdf4; border-radius: 4px; padding: 5px; font-size: 8px; text-align: left; line-height: 1.3; display: flex; align-items: center; gap: 8px;">
-                <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${encodeURIComponent(`GST Digital Signature | Seller: ${FIRM_DETAILS.name} | GSTIN: ${FIRM_DETAILS.gstin || ''} | Inv: ${invoice.invoiceNo} | Date: ${new Date(invoice.date || Date.now()).toLocaleDateString('en-IN')} | Amt: ₹${finalGrandTotal.toFixed(2)} | Rule 46 CGST & Sec 5 IT Act Certified`)}" style="width: 48px; height: 48px; border: 1px solid #16a34a; padding: 2px; background: #fff; border-radius: 3px; flex-shrink: 0;" />
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${encodeURIComponent(`GST Digital Signature | Seller: ${FIRM_DETAILS.name} | GSTIN: ${FIRM_DETAILS.gstin || ''} | Inv: ${invoice.invoiceNo} | Date: ${new Date(invoice.date || Date.now()).toLocaleDateString('en-IN')} | Amt: ${formatMoney(finalGrandTotal)} | Rule 46 CGST & Sec 5 IT Act Certified`)}" style="width: 48px; height: 48px; border: 1px solid #16a34a; padding: 2px; background: #fff; border-radius: 3px; flex-shrink: 0;" />
                 <div style="flex: 1;">
                   <strong>Signed By:</strong> ${FIRM_DETAILS.name}<br/>
                   <strong>Signatory:</strong> ${FIRM_DETAILS.dscSignatoryName}<br/>

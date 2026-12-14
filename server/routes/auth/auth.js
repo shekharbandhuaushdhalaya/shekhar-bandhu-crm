@@ -15,7 +15,7 @@ const idempotency = require('../../middleware/idempotency');
 const { validate } = require('../../middleware/validate');
 const { z } = require('zod');
 const schemas = require('../../validation/schemas');
-const { authenticateJWT } = require('../../middleware/authenticateJWT');
+const { authenticateJWT, invalidateAuthCache } = require('../../middleware/authenticateJWT');
 const { sendWhatsAppNotification } = require('../../utils/whatsappService');
 const { setRefreshCookie, clearRefreshCookie, readRefreshCookie } = require('../../utils/refreshCookie');
 
@@ -366,6 +366,7 @@ router.put('/users/:id', authenticateToken, authorize('user:edit'), validate(sch
     if (role !== undefined) membership.role = role;
     await membership.save();
     if (canAccessCash !== undefined) await User.updateOne({ _id: req.params.id }, { $set: { canAccessCash } });
+    invalidateAuthCache(req.params.id);
     const user = await User.findById(req.params.id).select('-password').lean();
     res.json({ ...user, role: membership.role, firmId: req.user.firmId });
   } catch (err) {
@@ -384,6 +385,7 @@ router.delete('/users/:id', authenticateToken, authorize('user:delete'), idempot
     
     const membership = await UserFirm.findOneAndUpdate({ userId: req.params.id, firmId: req.user.firmId, active: true }, { $set: { active: false } }, { new: true });
     if (!membership) return res.status(404).json({ error: 'User is not a member of the active firm' });
+    invalidateAuthCache(req.params.id);
     res.json({ message: 'User removed from the active firm', userId: req.params.id, firmId: req.user.firmId });
   } catch (err) {
     if (!res.headersSent) sendInternalError(err, req, res, { message: 'Unable to complete authentication request' });
@@ -493,6 +495,7 @@ router.put('/update-profile', authenticateToken, validate(schemas.updateProfileS
 
     const user = await User.findByIdAndUpdate(req.user.id, updateFields, { new: true }).select('-password');
     if (!user) return res.status(404).json({ error: 'User not found' });
+    invalidateAuthCache(req.user.id);
     res.json(user);
 
     const { logAction } = require('../../utils/auditLogger');
@@ -525,6 +528,7 @@ router.put('/change-password', authenticateToken, validate(schemas.changePasswor
     user.password = await bcrypt.hash(newPassword, salt);
     user.passwordChangedAt = new Date();
     await user.save();
+    invalidateAuthCache(user._id);
     await RefreshSession.updateMany(
       { userId: user._id, revokedAt: null },
       { $set: { revokedAt: user.passwordChangedAt } }

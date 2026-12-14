@@ -52,7 +52,7 @@ interface Props {
   setShowYieldProductPicker: (value: boolean) => void;
   selectYieldProduct: (product: Product) => void;
   stageIngredients: StageIngredient[];
-  handleStageIngredientChange: (index: number, field: string, value: string) => void;
+  handleStageIngredientChange: (index: number, field: 'wastage' | 'actualQty', value: string) => void;
   stageLossReason: string;
   setStageLossReason: (value: string) => void;
   stageDispensings: DispensingRecord[];
@@ -114,7 +114,7 @@ export default function StageActionModal(props: Props) {
       title={stageAction === 'advance' ? 'Complete manufacturing stage' : 'Skip manufacturing stage'}
       size="md"
       keyboardAvoiding
-      bodyStyle={styles.saBody}
+      bodyPadding="normal"
       footer={[
         { label: 'Cancel', variant: 'secondary', onPress: onClose },
         {
@@ -370,14 +370,7 @@ export default function StageActionModal(props: Props) {
                 {(record.items || []).map(item => item.materialName + ' ' + item.qtyDispensed + ' ' + item.unit + (item.lotNo ? ' · ' + item.lotNo : '')).join(', ')}
               </Text>
               {record.status === 'pending_verification' && (
-                <TouchableOpacity
-                  style={styles.saVerifyBtn}
-                  onPress={() => handleVerifyMaterialDispensing(record._id)}
-                  accessibilityRole="button"
-                  accessibilityLabel="Verify as independent reviewer"
-                >
-                  <Text style={styles.saVerifyText}>Verify as independent reviewer</Text>
-                </TouchableOpacity>
+                <WorkspaceButton label="Verify as independent reviewer" onPress={() => handleVerifyMaterialDispensing(record._id)} variant="primary" />
               )}
               {record.status === 'verified' && (
                 <Text style={styles.saVerifiedText}>Verified by {record.verifiedByName || 'recorded reviewer'}</Text>

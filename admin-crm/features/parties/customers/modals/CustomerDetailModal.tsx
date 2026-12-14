@@ -1,4 +1,4 @@
-import { formatDate, formatNumber, formatMoneyAuto } from '../../../../utils/format';
+import { formatDate, formatMoneyAuto, formatMoney } from '../../../../utils/format';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
 import { AppText as Text } from '../../../../components/AppText';
 import React from 'react';
@@ -11,8 +11,11 @@ import { useToast } from '../../../../utils/ToastContext';
 import { AppModal } from '../../../../components/AppModal';
 import { useRouter } from 'expo-router';
 import { createStyles } from '../customerStyles';
+import { withAlpha } from '../../../../constants/theme';
+import { Money } from '../../../../components/Money';
+import { WorkspaceButton } from '../../../../components/WorkspaceButton';
 
-const statusPillStyle = (tone: string) => ({ borderColor: tone, backgroundColor: tone + '15' });
+const statusPillStyle = (tone: string) => ({ borderColor: tone, backgroundColor: withAlpha(tone, 0.082) });
 const statusTextStyle = (tone: string) => ({ color: tone });
 
 function DetailSection({ title, children }: { title: string; children: React.ReactNode }) {
@@ -169,7 +172,7 @@ export default function CustomerDetailModal({
       title="Customer Details"
       subtitle={customer.company || customer.name || undefined}
       size="lg"
-      bodyStyle={styles.cdBody}
+      bodyPadding="normal"
     >
           <View style={styles.profileHeader}>
             <View style={styles.profileAvatar}>
@@ -299,7 +302,7 @@ export default function CustomerDetailModal({
               <View>
                 <Text style={styles.infoLabel}>Invoice Balance (GST) {customer.recordTracking !== 'cash_ledger' ? '⭐ (Active Ledger)' : ''}</Text>
                 <Text style={[styles.infoValue, customer.regularBalance > 0 ? styles.cdBalanceSuccess : styles.cdBalanceMuted]}>
-                  ₹{formatNumber(customer.regularBalance, { minDecimals: 2, maxDecimals: 2 })}
+                  {formatMoney(customer.regularBalance)}
                 </Text>
               </View>
             </View>
@@ -309,7 +312,7 @@ export default function CustomerDetailModal({
               <View>
                 <Text style={styles.infoLabel}>Challan Balance (Cash/No GST) {customer.recordTracking === 'cash_ledger' ? '⭐ (Active Ledger)' : ''}</Text>
                 <Text style={[styles.infoValue, (customer.cashBalance || 0) > 0 ? styles.cdBalanceWarning : styles.cdBalanceMuted]}>
-                  ₹{formatNumber((customer.cashBalance || 0), { minDecimals: 2, maxDecimals: 2 })}
+                  {formatMoney((customer.cashBalance || 0))}
                 </Text>
               </View>
             </View>
@@ -318,7 +321,7 @@ export default function CustomerDetailModal({
               <Ionicons name="ribbon" size={16} color={colors.primary} style={styles.infoIcon} />
               <View>
                 <Text style={styles.infoLabel}>Sales Volume & Payment Terms</Text>
-                <Text style={styles.infoValue}>{formatMoneyAuto(customer.salesVolume)} | {customer.paymentTerms || 'Net 30'}</Text>
+                <Text style={styles.infoValue}><Money value={customer.salesVolume} compact style={styles.infoValue} /> | {customer.paymentTerms || 'Net 30'}</Text>
               </View>
             </View>
 
@@ -343,7 +346,7 @@ export default function CustomerDetailModal({
                           #{o._id.substring(o._id.length - 8).toUpperCase()}
                         </Text>
                         <Text style={styles.cdOrderMeta}>
-                          Date: {formatDate(o.createdAt)}  |  Amt: ₹{o.totalAmount}
+                          Date: {formatDate(o.createdAt)}  |  Amt: {formatMoneyAuto(o.totalAmount)}
                         </Text>
                       </View>
                       <View style={[styles.cdStatusPill, statusPillStyle(tone)]}>
@@ -359,14 +362,7 @@ export default function CustomerDetailModal({
           {customer360Error ? (
             <View style={styles.cdErrorBlock}>
               <Text accessibilityRole="alert" style={styles.cdErrorText}>{customer360Error}</Text>
-              <TouchableOpacity
-                onPress={() => setCustomer360RefreshKey(value => value + 1)}
-                accessibilityRole="button"
-                accessibilityLabel="Retry loading customer activity"
-                style={styles.cdRetryBtn}
-              >
-                <Text style={styles.cdRetryText}>Retry customer activity</Text>
-              </TouchableOpacity>
+              <WorkspaceButton label="Retry customer activity" onPress={() => setCustomer360RefreshKey(value => value + 1)} variant="secondary" />
             </View>
           ) : null}
 
@@ -376,10 +372,10 @@ export default function CustomerDetailModal({
                 <ActivityIndicator size="small" color={colors.primary} style={styles.cdSpinner} />
               ) : customerLedger ? (
                 <View style={styles.cdLedgerCard}>
-                  <LedgerRow label="Opening balance" value={`₹${formatNumber(Number(customerLedger.openingBalance || 0))}`} />
-                  <LedgerRow label="Finalized invoices (debit)" value={`₹${formatNumber(Number(customerLedger.periodDebit || 0))}`} />
-                  <LedgerRow label="Receipts / credits" value={`₹${formatNumber(Number(customerLedger.periodCredit || 0))}`} success />
-                  <LedgerRow label="Closing balance" value={`₹${formatNumber(Number(customerLedger.closingBalance || 0))}`} strong divider />
+                  <LedgerRow label="Opening balance" value={`${formatMoneyAuto(Number(customerLedger.openingBalance || 0))}`} />
+                  <LedgerRow label="Finalized invoices (debit)" value={`${formatMoneyAuto(Number(customerLedger.periodDebit || 0))}`} />
+                  <LedgerRow label="Receipts / credits" value={`${formatMoneyAuto(Number(customerLedger.periodCredit || 0))}`} success />
+                  <LedgerRow label="Closing balance" value={`${formatMoneyAuto(Number(customerLedger.closingBalance || 0))}`} strong divider />
                   <Text style={styles.cdLedgerNote}>Read-only posted ledger. Cash entries follow the user's existing cash-access permission.</Text>
                   {(customerLedger.entries || []).slice(-8).reverse().map((entry: any) => (
                     <View key={entry.id} style={styles.cdLedgerEntry}>
@@ -387,7 +383,7 @@ export default function CustomerDetailModal({
                         <Text style={styles.cdLedgerEntryTitle}>{entry.documentType} · {entry.documentNo || '—'}</Text>
                         <Text style={styles.cdLedgerEntryDate}>{entry.date ? formatDate(entry.date) : 'Date unavailable'}</Text>
                       </View>
-                      <Text style={styles.cdLedgerValuePlain}>{formatMoneyAuto(Number(entry.debit || entry.credit || 0))}</Text>
+                      <Money value={Number(entry.debit || entry.credit || 0)} compact style={styles.cdLedgerValuePlain} />
                     </View>
                   ))}
                 </View>
@@ -419,7 +415,7 @@ export default function CustomerDetailModal({
                         <Text style={styles.cdTimelineTitle}>{event.title} · {event.reference}</Text>
                         <Text style={styles.cdTimelineDate}>{formatDate(event.date)}</Text>
                       </View>
-                      <Text style={styles.cdTimelineDetail}>{event.detail}{event.amount > 0 ? ` · ₹${formatNumber(event.amount)}` : ''}</Text>
+                      <Text style={styles.cdTimelineDetail}>{event.detail}{event.amount > 0 ? ` · ${formatMoneyAuto(event.amount)}` : ''}</Text>
                       {event.route ? <Text style={styles.cdTimelineLink}>Open source workspace →</Text> : null}
                     </View>
                   </TouchableOpacity>
@@ -451,15 +447,9 @@ export default function CustomerDetailModal({
           ) : null}
 
           <View style={styles.cdFooterRow}>
-            <TouchableOpacity style={styles.editBtn} onPress={onEdit}>
-              <Ionicons name="create-outline" size={16} color={colors.onPrimary} />
-              <Text style={styles.editBtnText}>Edit Details</Text>
-            </TouchableOpacity>
+            <WorkspaceButton label="Edit Details" onPress={onEdit} variant="primary" icon="create-outline" />
             {perm.can('customer:delete') && (
-              <TouchableOpacity style={styles.deleteBtn} onPress={handleDelete}>
-                <Ionicons name="trash-outline" size={16} color={colors.onPrimary} />
-                <Text style={styles.deleteBtnText}>Delete</Text>
-              </TouchableOpacity>
+              <WorkspaceButton label="Delete" onPress={handleDelete} variant="danger" color={colors.danger} icon="trash-outline" />
             )}
           </View>
     </AppModal>

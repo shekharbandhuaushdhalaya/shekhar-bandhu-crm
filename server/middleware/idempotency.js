@@ -1,6 +1,7 @@
 const crypto = require('crypto');
 const IdempotencyKey = require('../models/IdempotencyKey');
 const { getFirmId } = require('../utils/tenantContext');
+const { logServerError } = require('../utils/sendInternalError');
 
 const PROCESSING_STALE_AFTER_MS = 15 * 60 * 1000;
 
@@ -40,6 +41,12 @@ function outcomeNeedsReview(res) {
     code: 'IDEMPOTENCY_OUTCOME_UNKNOWN',
     recoveryRequired: true
   });
+}
+
+function replay(res, existing) {
+  const statusCode = existing.statusCode || 200;
+  // A response recorded without a JSON body (204, res.end) must not be replayed as JSON.
+  return existing.bodyless ? res.status(statusCode).end() : res.status(statusCode).json(existing.response);
 }
 
 function outcomeResolved(res, existing) {
@@ -94,7 +101,7 @@ module.exports = async function idempotency(req, res, next) {
       }
 
       if (existing) {
-        if (existing.status === 'completed') return res.status(existing.statusCode || 200).json(existing.response);
+        if (existing.status === 'completed') return replay(res, existing);
         if (existing.status === 'needs_review') return outcomeNeedsReview(res);
         if (existing.status === 'resolved_committed' || existing.status === 'resolved_not_committed') return outcomeResolved(res, existing);
         return inProgress(res);
@@ -113,23 +120,65 @@ module.exports = async function idempotency(req, res, next) {
       if (error.code !== 11000) throw error;
       const raced = await IdempotencyKey.findOne(lookup).lean();
       if (raced && raced.fingerprint !== fingerprint) return conflict(res);
-      if (raced?.status === 'completed') return res.status(raced.statusCode || 200).json(raced.response);
+      if (raced?.status === 'completed') return replay(res, raced);
       if (raced?.status === 'needs_review') return outcomeNeedsReview(res);
       if (raced?.status === 'resolved_committed' || raced?.status === 'resolved_not_committed') return outcomeResolved(res, raced);
       return inProgress(res);
     }
 
-    const originalJson = res.json.bind(res);
-    res.json = body => Promise.resolve()
-      .then(() => IdempotencyKey.updateOne(
+    // A 5xx means the outcome is unknown: locking the caller out of the key would make
+    // a transient failure permanent, so the record is released and a retry may run.
+    // A 4xx is deterministic and safe to replay.
+    let settled = false;
+    const settle = (kind, body) => {
+      if (settled) return Promise.resolve();
+      settled = true;
+      const statusCode = res.statusCode || 200;
+      if (statusCode >= 500) {
+        return IdempotencyKey.deleteOne({ _id: record._id, status: 'processing' });
+      }
+      return IdempotencyKey.updateOne(
         { _id: record._id, status: 'processing' },
-        { $set: { status: 'completed', statusCode: res.statusCode, response: body, completedAt: new Date() } }
-      ))
-      .then(() => originalJson(body))
-      .catch(error => {
-        next(error);
-        return res;
-      });
+        {
+          $set: {
+            status: 'completed',
+            statusCode,
+            // A bodyless response (204, res.end) replays as an empty body, never as JSON.
+            response: kind === 'json' ? body : null,
+            bodyless: kind !== 'json',
+            completedAt: new Date(),
+          },
+        }
+      );
+    };
+    // Bookkeeping must never fail a write that already committed.
+    const settleQuietly = (kind, body) => {
+      Promise.resolve()
+        .then(() => settle(kind, body))
+        .catch(error => logServerError(error, req));
+    };
+
+    if (typeof res.json === 'function') {
+      const originalJson = res.json.bind(res);
+      res.json = body => Promise.resolve()
+        .then(() => settle('json', body))
+        .catch(error => logServerError(error, req))
+        .then(() => originalJson(body));
+    }
+    if (typeof res.send === 'function') {
+      const originalSend = res.send.bind(res);
+      res.send = body => {
+        settleQuietly('send', null);
+        return originalSend(body);
+      };
+    }
+    if (typeof res.end === 'function') {
+      const originalEnd = res.end.bind(res);
+      res.end = (...args) => {
+        settleQuietly('end', null);
+        return originalEnd(...args);
+      };
+    }
     return next();
   } catch (error) {
     return next(error);

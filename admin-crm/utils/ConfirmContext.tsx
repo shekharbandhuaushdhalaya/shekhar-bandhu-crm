@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, ReactNode, useCallback, use
 import { ConfirmDialog, ConfirmDialogProps } from '../components/ConfirmDialog';
 
 type ConfirmOptions = Omit<ConfirmDialogProps, 'visible' | 'onConfirm' | 'onCancel'>;
+export type ConfirmFn = (options: ConfirmOptions & { onConfirm: () => void | Promise<void>; onCancel?: () => void }) => void;
 
 interface ConfirmContextType {
   confirm: (options: ConfirmOptions & { onConfirm: () => void | Promise<void>; onCancel?: () => void }) => void;

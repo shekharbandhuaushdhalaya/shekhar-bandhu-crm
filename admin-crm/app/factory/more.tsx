@@ -5,7 +5,7 @@ import { AppText as Text } from '../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { useAuth } from '../../utils/auth';
 import { useTheme, useStyles } from '../../utils/themeContext';
-import { LightColors, Radius, Spacing, Typography } from '../../constants/theme';
+import { LightColors, Radius, Spacing, Typography, Semibold } from '../../constants/theme';
 
 export default function FactoryMore() {
   const { user, logout } = useAuth();
@@ -34,26 +34,25 @@ export default function FactoryMore() {
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg.primary },
-  content: { padding: Spacing.lg, gap: Spacing.md },
+  content: { padding: Spacing.xxl, gap: Spacing.lg },
   card: {
     backgroundColor: colors.bg.card,
     borderRadius: Radius.md,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: Spacing.lg,
+    padding: Spacing.xxl,
   },
-  name: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
-  meta: { ...Typography.bodySm, color: colors.text.secondary, marginTop: Spacing.xxs },
+  name: { ...Typography.body, ...Semibold, color: colors.text.primary },
+  meta: { ...Typography.bodySm, color: colors.text.secondary, marginTop: Spacing.xs },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.md,
+    gap: Spacing.lg,
     backgroundColor: colors.bg.card,
     borderRadius: Radius.md,
     borderWidth: 1,
     borderColor: colors.border,
-    paddingHorizontal: Spacing.lg,
+    paddingHorizontal: Spacing.xxl,
     minHeight: 56,
   },
   rowLabel: { flex: 1, ...Typography.body, color: colors.text.primary },

@@ -1,4 +1,4 @@
-import { formatDate, formatNumber } from '../../utils/format';
+import { formatDate } from '../../utils/format';
 import { StatusPill, EmptyState } from './../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../../components/PressableOpacity';
 import { AppText as Text } from './../../components/AppText';
@@ -6,7 +6,6 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { View, DeviceEventEmitter } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
-import { Spacing, Typography } from '../../constants/theme';
 import { unwrapList, unwrapPage } from '../../utils/api/core';
 import { api, Invoice, RawMaterial, Vendor } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
@@ -21,6 +20,10 @@ import { useLocalSearchParams } from 'expo-router';
 import { createStyles } from '../../features/invoices/purchase/purchaseStyles';
 import InvoiceDetailModal from '../../features/invoices/purchase/modals/InvoiceDetailModal';
 import AddInvoiceModal from '../../features/invoices/purchase/modals/AddInvoiceModal';
+import { Money } from '../../components/Money';
+import { DetailText, useDetailTableStyles } from '../../components/DetailTable';
+import { Semibold } from '../../constants/theme';
+import { WorkspaceButton } from '../../components/WorkspaceButton';
 
 const getOverdueText = (item: Invoice, vendors: Vendor[], colors: any) => {
   if (item.status === 'Cancelled') return { text: '-', color: colors.text.muted };
@@ -35,7 +38,7 @@ const getOverdueText = (item: Invoice, vendors: Vendor[], colors: any) => {
     const vendor = vendors.find(v => (v.company || v.name) === item.supplierName);
     const termsStr = vendor?.paymentTerms || 'Net 30';
     const match = termsStr.match(/\d+/);
-    const termDays = match ? parseInt(match[0]) : 30;
+    const termDays = match ? parseInt(match[0], 10) : 30;
 
     const invoiceDate = new Date(item.date);
     dueDate = new Date(invoiceDate.getTime() + termDays * 24 * 60 * 60 * 1000);
@@ -89,6 +92,7 @@ export default function PurchaseInvoicesScreen() {
   const { user } = useAuth();
   const perm = usePermission();
   const styles = useStyles(createStyles);
+  const detail = useDetailTableStyles();
   const canAccessCash = user?.canAccessCash ?? false;
 
   const [modeFilter, setModeFilter] = useState<'regular' | 'cash' | 'all'>('all');
@@ -123,11 +127,11 @@ export default function PurchaseInvoicesScreen() {
       setLoadingMore(false);
       setRefreshing(false);
     }
-  }, [debouncedSearch, modeFilter, page]);
+  }, [debouncedSearch, modeFilter, page, showToast]);
 
-  useEffect(() => { setPage(1); }, [debouncedSearch, modeFilter]);
+  useEffect(() => { setPage(1); }, [debouncedSearch, modeFilter, showToast, setPage]);
 
-  useFocusEffect(useCallback(() => { load(); }, [load]));
+  useFocusEffect(useCallback(() => { load(); }, [load, setPage]));
   useEffect(() => {
     const sub = DeviceEventEmitter.addListener('invoice_updated_event', () => { load(); });
     return () => sub.remove();
@@ -155,7 +159,7 @@ export default function PurchaseInvoicesScreen() {
       title: 'Invoice No',
       width: 160,
       render: (item) => (
-        <Text style={[styles.tableCell, { fontWeight: '600' }]} numberOfLines={1}>{item.invoiceNo}</Text>
+        <Text style={[detail.cellText, { ...Semibold }]} numberOfLines={1}>{item.invoiceNo}</Text>
       )
     },
     {
@@ -164,7 +168,7 @@ export default function PurchaseInvoicesScreen() {
       flex: 2,
       width: 200,
       render: (item) => (
-        <Text style={styles.tableCell} numberOfLines={1}>{item.supplierName || 'N/A'}</Text>
+        <DetailText numberOfLines={1}>{item.supplierName || 'N/A'}</DetailText>
       )
     },
     {
@@ -173,7 +177,7 @@ export default function PurchaseInvoicesScreen() {
       width: 120,
       hideOnMobile: true,
       render: (item) => (
-        <Text style={styles.tableCell}>{formatDate(item.date)}</Text>
+        <DetailText>{formatDate(item.date)}</DetailText>
       )
     },
     {
@@ -181,7 +185,7 @@ export default function PurchaseInvoicesScreen() {
       title: 'Amount',
       width: 120,
       render: (item) => (
-        <Text style={[styles.tableCell, { fontWeight: '600' }]}>₹{formatNumber(item.amount, { minDecimals: 2, maxDecimals: 2 })}</Text>
+        <Money value={item.amount} style={[detail.cellText, { ...Semibold }]} />
       )
     },
     {
@@ -205,7 +209,7 @@ export default function PurchaseInvoicesScreen() {
       render: (item) => {
         const overdueInfo = getOverdueText(item, vendors, colors);
         return (
-          <Text style={{ ...Typography.bodySm, fontWeight: '600', color: overdueInfo.color }}>
+          <Text style={[styles.overdueLabel, { color: overdueInfo.color }]}>
             {overdueInfo.text}
           </Text>
         );
@@ -217,12 +221,7 @@ export default function PurchaseInvoicesScreen() {
       width: 100,
       align: 'center',
       render: (item) => (
-        <TouchableOpacity 
-          style={styles.primaryTag} 
-          onPress={() => { setSelectedInv(item); setDetailVisible(true); }}
-        >
-          <Text style={styles.bodySmColorOnPrimaryFontWeightBold}>View</Text>
-        </TouchableOpacity>
+        <WorkspaceButton label="View" onPress={() => { setSelectedInv(item); setDetailVisible(true); }} variant="primary" size="sm" />
       )
     }
   ];
@@ -267,19 +266,13 @@ export default function PurchaseInvoicesScreen() {
                     ].map(f => (
                       <TouchableOpacity
                         key={f.id}
-                        style={{
-                          paddingVertical: Spacing.snug,
-                          paddingHorizontal: Spacing.compact,
-                          borderBottomWidth: f.id === 'cash' ? 0 : 1,
-                          borderBottomColor: colors.border + '60',
-                          backgroundColor: modeFilter === f.id ? colors.primary + '15' : 'transparent'
-                        }}
+                        style={[styles.modeFilterRow, f.id === 'cash' && styles.modeFilterRowLast, modeFilter === f.id && styles.modeFilterRowActive]}
                         onPress={() => {
                           setModeFilter(f.id as any);
                           setShowFilterDropdown(false);
                         }}
                       >
-                        <Text style={{ ...Typography.bodySm, fontWeight: modeFilter === f.id ? '700' : '500', color: modeFilter === f.id ? colors.primary : colors.text.primary }}>
+                        <Text style={[styles.modeFilterLabel, modeFilter === f.id && styles.modeFilterLabelActive]}>
                           {f.label}
                         </Text>
                       </TouchableOpacity>

@@ -728,8 +728,10 @@ router.post('/:mrId/visits', authorize('mr:visits'), requireMrScope, validate(sc
           await pjp.save();
         }
       }
-    } catch {
-      // Non-blocking PJP update catch
+    } catch (error) {
+      // Non-blocking: the visit is already saved, but a silent failure here
+      // means adherence silently drifts away from the recorded visits.
+      logger.warn('[medicalReps] PJP adherence update failed', { mrId: req.params.mrId, error: error.message });
     }
 
     if (req.io) {

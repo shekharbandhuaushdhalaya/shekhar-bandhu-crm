@@ -6,12 +6,15 @@ import { Invoice } from '../../../../utils/api';
 import { InvoiceTotals } from '../../../../components/InvoiceTotals';
 import { Ionicons } from '@expo/vector-icons';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
-import { Spacing, Typography } from '../../../../constants/theme';
+import { Spacing, Typography, withAlpha, Bold, Semibold } from '../../../../constants/theme';
 import { View, ScrollView, StyleSheet, Pressable } from 'react-native';
 import { WorkspaceButton } from '../../../../components/WorkspaceButton';
-import { formatNumber } from '../../../../utils/format';
+import { formatMoney } from '../../../../utils/format';
 import { rowTotal } from '../../../../utils/invoiceLineModel';
 import { useAddPurchaseInvoiceForm } from './useAddPurchaseInvoiceForm';
+import { InputShell } from '../../../../components/InputShell';
+import { FormField } from '../../../../components/FormField';
+import { FieldLayout } from '../../../../constants/layout';
 
 export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible: boolean; onClose: () => void; onSaved: () => void; invoiceToEdit?: Invoice | null }) {
   const {
@@ -83,7 +86,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
       subtitle={invoiceToEdit ? invoiceNo : undefined}
       size="full"
       keyboardAvoiding
-      bodyStyle={{ padding: Spacing.lg }}
+      bodyPadding="normal"
       footer={[
         { label: 'Cancel', onPress: onClose },
         { label: 'Save invoice', primary: true, onPress: handleSave },
@@ -107,28 +110,13 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
       {/* 1. Supplier Name & Destination Unit in 1 Row */}
       <View style={[styles.supplierRow, { zIndex: (showVendorDropdown || showWarehouseDropdown) ? 3000 : 100 }]}>
         {/* Supplier Name */}
-        <View style={[styles.formGroup, { flex: 1, zIndex: showVendorDropdown ? 3005 : 100, marginBottom: 0 }]}>
-          <Text style={styles.formLabel}>Supplier Name *</Text>
+        <FormField label="Supplier Name" required tight layer={showVendorDropdown ? 3005 : 100} style={FieldLayout.grow}>
           <View style={styles.customSearchSelectContainer}>
-            <View style={styles.formInput}>
-              <Ionicons name="person" size={16} color={colors.text.muted} />
-              <TextInput
-                style={styles.formInputText}
-                placeholder="Search and select supplier..."
-                placeholderTextColor={colors.text.muted}
-                value={supplierName}
-                onChangeText={(val) => {
-                  setSupplierName(val);
-                  setShowVendorDropdown(true);
-                }}
-                onFocus={() => setShowVendorDropdown(true)}
-              />
-              {supplierName ? (
+            <InputShell icon="person" placeholder="Search and select supplier..." placeholderTextColor={colors.text.muted} value={supplierName} onChangeText={(val) => { setSupplierName(val); setShowVendorDropdown(true); }} onFocus={() => setShowVendorDropdown(true)} right={supplierName ? (
                 <TouchableOpacity onPress={() => { setSupplierName(''); setShowVendorDropdown(true); }}>
                   <Ionicons name="close-circle" size={18} color={colors.text.muted} />
                 </TouchableOpacity>
-              ) : null}
-            </View>
+              ) : null} />
           </View>
 
           {showVendorDropdown && (
@@ -180,26 +168,12 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
               </ScrollView>
             </View>
           )}
-        </View>
+        </FormField>
 
         {/* Destination Manufacturing Unit */}
-        <View style={[styles.formGroup, { flex: 1, zIndex: showWarehouseDropdown ? 3005 : 100, marginBottom: 0 }]}>
-          <Text style={styles.formLabel}>Destination Manufacturing Unit *</Text>
+        <FormField label="Destination Manufacturing Unit" required tight layer={showWarehouseDropdown ? 3005 : 100} style={FieldLayout.grow}>
           <View style={styles.customSearchSelectContainer}>
-            <View style={styles.formInput}>
-              <Ionicons name="business" size={16} color={colors.text.muted} />
-              <TextInput
-                style={styles.formInputText}
-                placeholder="Search and select manufacturing unit..."
-                placeholderTextColor={colors.text.muted}
-                value={unitSearch}
-                onChangeText={(val) => {
-                  setUnitSearch(val);
-                  setShowWarehouseDropdown(true);
-                }}
-                onFocus={() => setShowWarehouseDropdown(true)}
-              />
-              {unitSearch ? (
+            <InputShell icon="business" placeholder="Search and select manufacturing unit..." placeholderTextColor={colors.text.muted} value={unitSearch} onChangeText={(val) => { setUnitSearch(val); setShowWarehouseDropdown(true); }} onFocus={() => setShowWarehouseDropdown(true)} right={unitSearch ? (
                 <TouchableOpacity onPress={() => { setUnitSearch(''); setWarehouseId(''); setShowWarehouseDropdown(true); }}>
                   <Ionicons name="close-circle" size={18} color={colors.text.muted} />
                 </TouchableOpacity>
@@ -207,8 +181,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                 <TouchableOpacity onPress={() => setShowWarehouseDropdown(!showWarehouseDropdown)}>
                   <Ionicons name={showWarehouseDropdown ? "chevron-up" : "chevron-down"} size={18} color={colors.text.muted} />
                 </TouchableOpacity>
-              )}
-            </View>
+              )} />
           </View>
 
           {showWarehouseDropdown && (
@@ -224,7 +197,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                       setShowWarehouseDropdown(false);
                     }}
                   >
-                    <Text style={[styles.customSelectItemText, { color: colors.primary, fontWeight: '600' }]}> {m.name}</Text>
+                    <Text style={[styles.customSelectItemText, { color: colors.primary, ...Semibold }]}> {m.name}</Text>
                     <Text style={styles.customSelectItemSubtext}>{m.city ? `${m.city}, ${m.state || ''}` : 'Factory Unit'}</Text>
                   </TouchableOpacity>
                 ))}
@@ -238,7 +211,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
               </ScrollView>
             </View>
           )}
-        </View>
+        </FormField>
       </View>
 
       {/* 2. Ledger Mode, Invoice Number, Date in 1 Row */}
@@ -249,13 +222,12 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
           const isNonGstVendor = selectedVend ? (!selectedVend.gstin || !selectedVend.gstin.trim() || (selectedVend as any).recordTracking === 'cash_ledger') : false;
 
           return (
-            <View style={[styles.formGroup, { flex: 1.2, marginBottom: 0 }]}>
-              <Text style={styles.formLabel}>Ledger Purchase Mode *</Text>
+            <FormField label="Ledger Purchase Mode" required tight style={FieldLayout.growWide}>
               <View style={[styles.modeSelector, { marginTop: 0, marginBottom: 0 }]}>
                 <TouchableOpacity
                   style={[
                     styles.modeBtn,
-                    mode === 'regular' && { backgroundColor: colors.primary + '18', borderColor: colors.primary },
+                    mode === 'regular' && { backgroundColor: withAlpha(colors.primary, 0.094), borderColor: colors.primary },
                     isNonGstVendor && { opacity: 0.5, backgroundColor: colors.bg.secondary }
                   ]}
                   onPress={() => {
@@ -267,44 +239,34 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                     setMode('regular');
                   }}
                 >
-                  <Text style={[styles.modeBtnText, { ...Typography.caption }, mode === 'regular' && { color: colors.primary, fontWeight: '600' }, isNonGstVendor && { color: colors.text.muted }]} numberOfLines={1}>
+ <Text style={[styles.modeBtnText, { ...Typography.caption }, mode === 'regular' && { color: colors.primary }, isNonGstVendor && { color: colors.text.muted }]} numberOfLines={1}>
                      Regular GST {isNonGstVendor ? '(Off)' : ''}
                   </Text>
                 </TouchableOpacity>
-                <TouchableOpacity
-                  style={[
-                    styles.modeBtn,
-                    mode === 'cash' && { backgroundColor: colors.warning + '18', borderColor: colors.warning }
-                  ]}
-                  onPress={() => setMode('cash')}
-                >
-                  <Text style={[styles.modeBtnText, { ...Typography.caption }, mode === 'cash' && { color: colors.warning, fontWeight: '600' }]} numberOfLines={1}>
-                     Non-GST / Cash
-                  </Text>
-                </TouchableOpacity>
+                <WorkspaceButton label="Non-GST / Cash" onPress={() => setMode('cash')} variant="secondary" />
               </View>
-            </View>
+            </FormField>
           );
         })()}
 
         {/* Invoice / Bill Ref No */}
-        <View style={[styles.formGroup, { flex: 1, marginBottom: 0 }]}>
-          <Text style={styles.formLabel}>{mode === 'regular' ? 'Invoice Number *' : 'Ref / Bill Number'}</Text>
-          <View style={styles.formInput}>
-            <Ionicons name="barcode" size={16} color={colors.text.muted} />
-            <TextInput style={styles.formInputText} placeholder={mode === 'regular' ? "e.g. INV-PURCH-8012" : "e.g. CASH-BILL-01"} placeholderTextColor={colors.text.muted} value={invoiceNo} onChangeText={setInvoiceNo} />
-          </View>
-        </View>
+        <FormField
+          label={mode === 'regular' ? 'Invoice Number' : 'Ref / Bill Number'}
+          required={mode === 'regular'}
+          tight
+          style={styles.fill}
+        >
+          <InputShell icon="barcode" placeholder={mode === 'regular' ? "e.g. INV-PURCH-8012" : "e.g. CASH-BILL-01"} placeholderTextColor={colors.text.muted} value={invoiceNo} onChangeText={setInvoiceNo} />
+        </FormField>
 
         {/* Purchase Date */}
-        <View style={[styles.formGroup, { flex: 1, marginBottom: 0 }]}>
-          <Text style={styles.formLabel}>Purchase Date *</Text>
+        <FormField label="Purchase Date" required tight style={FieldLayout.grow}>
           <CustomDatePicker
             value={date}
             onChange={setDate}
             placeholder="Select Date"
           />
-        </View>
+        </FormField>
       </View>
 
       {/* Items Breakdown Table Card */}
@@ -372,7 +334,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                   {/* Raw Material search */}
                   <View style={[styles.itemNameCell, { zIndex: row.showProductDropdown ? 5005 : 1 }]}>
                     <TextInput
-                      style={[styles.tableInput, { fontWeight: '600' }]}
+                      style={[styles.tableInput, { ...Semibold }]}
                       placeholder="Search material, packaging, SKU..."
                       placeholderTextColor={colors.text.muted}
                       value={row.productSearch}
@@ -418,7 +380,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                   {/* Qty (Unit) */}
                   <View style={styles.colUnit}>
                     <TextInput
-                      style={[styles.tableInput, { width: '100%', textAlign: 'center', fontWeight: '600', paddingRight: row.unit ? 42 : 8 }]}
+                      style={[styles.tableInput, { width: '100%', textAlign: 'center', ...Semibold, paddingRight: row.unit ? 42 : 8 }]}
                       placeholder="0"
                       placeholderTextColor={colors.text.muted}
                       accessibilityLabel={`Quantity for ${lineLabel}`}
@@ -447,7 +409,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
 
                   {/* Rate */}
                   <TextInput
-                    style={[styles.tableInput, { width: 95, textAlign: 'right', fontWeight: '600' }]}
+                    style={[styles.tableInput, { width: 95, textAlign: 'right', ...Semibold }]}
                     placeholder="0.00"
                     placeholderTextColor={colors.text.muted}
                     accessibilityLabel={`Rate for ${lineLabel}`}
@@ -460,7 +422,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
 
                   {/* Batch No */}
                   <TextInput
-                    style={[styles.tableInput, { width: 100, fontWeight: '600' }]}
+                    style={[styles.tableInput, { width: 100, ...Semibold }]}
                     placeholder="e.g. B-09"
                     placeholderTextColor={colors.text.muted}
                     accessibilityLabel={`Batch number for ${lineLabel}`}
@@ -487,12 +449,12 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                   {mode === 'regular' && (
                     <View style={styles.colTax}>
                       <TouchableOpacity
-                        style={[styles.tableInputBtn, { width: '100%', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: Spacing.xs, backgroundColor: colors.primary + '0a', borderColor: colors.primary + '30' }]}
+                        style={[styles.tableInputBtn, { width: '100%', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: Spacing.xs, backgroundColor: withAlpha(colors.primary, 0.039), borderColor: withAlpha(colors.primary, 0.188) }]}
                         onPress={() => {
                           setRows(prev => prev.map(r => r.id === row.id ? { ...r, showGstDropdown: !r.showGstDropdown, showProductDropdown: false } : { ...r, showGstDropdown: false }));
                         }}
                       >
-                        <Text style={[styles.tableInputBtnText, { color: colors.primary, fontWeight: '600' }]}>{row.gstRate}%</Text>
+                        <Text style={[styles.tableInputBtnText, { color: colors.primary, ...Semibold }]}>{row.gstRate}%</Text>
                         <Ionicons name={row.showGstDropdown ? "chevron-up" : "chevron-down"} size={12} color={colors.primary} />
                       </TouchableOpacity>
 
@@ -501,12 +463,12 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                           {[0, 5, 12, 18, 28].map(rateVal => (
                             <TouchableOpacity
                               key={rateVal}
-                              style={[styles.rowGstDropdownItem, row.gstRate === rateVal && { backgroundColor: colors.primary + '18' }]}
+                              style={[styles.rowGstDropdownItem, row.gstRate === rateVal && { backgroundColor: withAlpha(colors.primary, 0.094) }]}
                               onPress={() => {
                                 setRows(prev => prev.map(r => r.id === row.id ? { ...r, gstRate: rateVal, showGstDropdown: false } : r));
                               }}
                             >
-                              <Text style={[styles.rowGstDropdownItemText, row.gstRate === rateVal && { color: colors.primary, fontWeight: 'bold' }]}>
+                              <Text style={[styles.rowGstDropdownItemText, row.gstRate === rateVal && { color: colors.primary, ...Bold }]}>
                                 {rateVal}%
                               </Text>
                             </TouchableOpacity>
@@ -518,8 +480,8 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
 
                   {/* Row Subtotal */}
                   <View style={styles.lineTotalCell}>
-                     <Text style={[styles.tableRowSubtotal, { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary }]} numberOfLines={1}>
-                       ₹{formatNumber(totals.total, { minDecimals: 2, maxDecimals: 2 })}
+                     <Text style={[styles.tableRowSubtotal, { ...Typography.bodySm, ...Semibold, color: colors.text.primary }]} numberOfLines={1}>
+                       {formatMoney(totals.total)}
                      </Text>
                   </View>
 
@@ -549,51 +511,33 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
           Charges Added in Vendor's Bill (Taxable)
         </Text>
         <View style={styles.fieldRowWide}>
-          <View style={styles.fill}>
-            <Text style={styles.formLabel}>Freight / Forwarding</Text>
-            <View style={styles.formInput}>
-              <TextInput style={styles.formInputText} placeholder="0.00" keyboardType="numeric" value={freightAmount} onChangeText={setFreightAmount} />
-            </View>
-          </View>
-          <View style={styles.fill}>
-            <Text style={styles.formLabel}>Cartage / Loading</Text>
-            <View style={styles.formInput}>
-              <TextInput style={styles.formInputText} placeholder="0.00" keyboardType="numeric" value={cartageAmount} onChangeText={setCartageAmount} />
-            </View>
-          </View>
+          <FormField label="Freight / Forwarding" tight style={styles.fill}>
+            <InputShell placeholder="0.00" keyboardType="numeric" value={freightAmount} onChangeText={setFreightAmount} />
+          </FormField>
+          <FormField label="Cartage / Loading" tight style={styles.fill}>
+            <InputShell placeholder="0.00" keyboardType="numeric" value={cartageAmount} onChangeText={setCartageAmount} />
+          </FormField>
         </View>
 
         <Text style={styles.fieldLabelSpaced}>
           External Transport Details
         </Text>
         <View style={styles.fieldRow}>
-          <View style={styles.cellWide}>
-            <Text style={styles.formLabel}>Transporter Name</Text>
-            <View style={styles.formInput}>
-              <TextInput style={styles.formInputText} placeholder="Transport Name" value={transport} onChangeText={setTransport} />
-            </View>
-          </View>
-          <View style={styles.fill}>
-            <Text style={styles.formLabel}>Vehicle No.</Text>
-            <View style={styles.formInput}>
-              <TextInput style={styles.formInputText} placeholder="UP65..." value={vehicleNo} onChangeText={setVehicleNo} />
-            </View>
-          </View>
+          <FormField label="Transporter Name" tight style={styles.cellWide}>
+            <InputShell placeholder="Transport Name" value={transport} onChangeText={setTransport} />
+          </FormField>
+          <FormField label="Vehicle No." tight style={styles.fill}>
+            <InputShell placeholder="UP65..." value={vehicleNo} onChangeText={setVehicleNo} />
+          </FormField>
         </View>
 
         <View style={styles.formRow}>
-          <View style={styles.fill}>
-            <Text style={styles.formLabel}>E-way Bill / GR No.</Text>
-            <View style={styles.formInput}>
-              <TextInput style={styles.formInputText} placeholder="Doc No." value={ewayBillNo} onChangeText={setEwayBillNo} />
-            </View>
-          </View>
-          <View style={styles.fill}>
-            <Text style={styles.formLabel}>Freight Expense (Paid us)</Text>
-            <View style={styles.formInput}>
-              <TextInput style={styles.formInputText} placeholder="0.00" keyboardType="numeric" value={internalFreightExpense} onChangeText={setInternalFreightExpense} />
-            </View>
-          </View>
+          <FormField label="E-way Bill / GR No." tight style={styles.fill}>
+            <InputShell placeholder="Doc No." value={ewayBillNo} onChangeText={setEwayBillNo} />
+          </FormField>
+          <FormField label="Freight Expense (Paid us)" tight style={styles.fill}>
+            <InputShell placeholder="0.00" keyboardType="numeric" value={internalFreightExpense} onChangeText={setInternalFreightExpense} />
+          </FormField>
         </View>
       </View>
 
@@ -603,30 +547,30 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
           <Text style={styles.previewTitle}>Invoice Summary:</Text>
           <InvoiceTotals
             rows={[
-              { label: 'Items Base Total', value: `₹${formatNumber(itemsBaseTotal, { minDecimals: 2, maxDecimals: 2 })}` },
+              { label: 'Items Base Total', value: `${formatMoney(itemsBaseTotal)}` },
               ...(freightVal > 0
-                ? [{ label: 'Vendor Freight Added', value: `₹${formatNumber(freightVal, { minDecimals: 2, maxDecimals: 2 })}` }]
+                ? [{ label: 'Vendor Freight Added', value: `${formatMoney(freightVal)}` }]
                 : []),
               ...(cartageVal > 0
-                ? [{ label: 'Vendor Cartage Added', value: `₹${formatNumber(cartageVal, { minDecimals: 2, maxDecimals: 2 })}` }]
+                ? [{ label: 'Vendor Cartage Added', value: `${formatMoney(cartageVal)}` }]
                 : []),
               ...(totalGstAmount > 0
                 ? isIntraState
                   ? [
-                      { label: 'CGST (State Intra)', value: `₹${formatNumber(computedCGST, { minDecimals: 2, maxDecimals: 2 })}`, tone: 'muted' as const },
-                      { label: 'SGST (State Intra)', value: `₹${formatNumber(computedSGST, { minDecimals: 2, maxDecimals: 2 })}`, tone: 'muted' as const },
+                      { label: 'CGST (State Intra)', value: `${formatMoney(computedCGST)}`, tone: 'muted' as const },
+                      { label: 'SGST (State Intra)', value: `${formatMoney(computedSGST)}`, tone: 'muted' as const },
                     ]
-                  : [{ label: 'IGST (Inter State)', value: `₹${formatNumber(computedIGST, { minDecimals: 2, maxDecimals: 2 })}`, tone: 'muted' as const }]
+                  : [{ label: 'IGST (Inter State)', value: `${formatMoney(computedIGST)}`, tone: 'muted' as const }]
                 : []),
             ]}
             totalLabel="Grand Total"
-            totalValue={`₹${formatNumber(computedTotal, { minDecimals: 2, maxDecimals: 2 })}`}
+            totalValue={`${formatMoney(computedTotal)}`}
           />
         </View>
       )}
 
       {/* Status */}
-      <Text style={[styles.formLabel, { marginTop: Spacing.md }]}>Payment Status</Text>
+      <Text style={[styles.groupLabel, { marginTop: Spacing.lg }]}>Payment Status</Text>
       <View style={styles.statusSelector}>
         {['pending', 'paid'].map(s => (
           <TouchableOpacity key={s} style={[styles.statusBtn, status === s && { backgroundColor: colors.primary, borderColor: colors.primary }]} onPress={() => setStatus(s)}>

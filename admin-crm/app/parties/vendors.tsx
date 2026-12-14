@@ -1,11 +1,10 @@
 import { formatNumber } from '../../utils/format';
 import { StatusPill, EmptyState } from './../../components/WorkspacePrimitives';
-import { PressableOpacity as TouchableOpacity } from './../../components/PressableOpacity';
 import { AppText as Text } from './../../components/AppText';
 import React, { useEffect, useState, useCallback } from 'react';
 import { View, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Typography } from '../../constants/theme';
+import { Typography, withAlpha, Semibold } from '../../constants/theme';
 import { api, Vendor } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
@@ -24,6 +23,7 @@ import { ListToolbar } from '../../components/ListToolbar';
 import { useListState } from '../../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
 import { unwrapPage } from '../../utils/api/core';
+import { WorkspaceButton } from '../../components/WorkspaceButton';
 
 export default function VendorsScreen() {
 
@@ -80,9 +80,9 @@ export default function VendorsScreen() {
       setLoadingMore(false);
       setRefreshing(false);
     }
-  }, [debouncedSearch, page]);
+  }, [debouncedSearch, page, showToast]);
 
-  useEffect(() => { setPage(1); }, [debouncedSearch]);
+  useEffect(() => { setPage(1); }, [debouncedSearch, showToast]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -135,7 +135,7 @@ export default function VendorsScreen() {
       render: (v) => {
         const isUnregistered = !v.gstin || !v.gstin.trim();
         return isUnregistered ? (
-          <View style={[styles.gstinBadge, { backgroundColor: colors.warning + '0c', borderColor: colors.warning + '20' }]}>
+          <View style={[styles.gstinBadge, { backgroundColor: withAlpha(colors.warning, 0.047), borderColor: withAlpha(colors.warning, 0.125) }]}>
             <Ionicons name="cash" size={10} color={colors.warning} />
             <Text style={[styles.gstinText, { color: colors.warning }]}>Unregistered</Text>
           </View>
@@ -200,12 +200,12 @@ export default function VendorsScreen() {
         const amount = isCash ? (v.cashBalance || 0) : (v.regularBalance || 0);
         const label = amount > 0 ? 'CR.' : amount < 0 ? 'DR.' : '';
         const color = amount > 0 ? colors.danger : amount < 0 ? colors.success : colors.text.muted;
-        const bg = amount > 0 ? colors.danger + '12' : amount < 0 ? colors.success + '12' : colors.bg.secondary;
+        const bg = amount > 0 ? withAlpha(colors.danger, 0.071) : amount < 0 ? withAlpha(colors.success, 0.071) : colors.bg.secondary;
 
         return (
           <StatusPill label={<>
             {label} {formatNumber(Math.abs(amount))}
-          </>} textStyle={[styles.balanceText, { ...Typography.bodySm, color, fontWeight: '600' }]} />
+          </>} textStyle={[styles.balanceText, { ...Typography.bodySm, color, ...Semibold }]} />
         );
       }
     },
@@ -215,10 +215,7 @@ export default function VendorsScreen() {
       width: 100,
       align: 'center',
       render: (v) => (
-        <TouchableOpacity style={styles.viewBtn} onPress={() => { setSelectedVend(v); setDetailVisible(true); }}>
-          <Ionicons name="eye-outline" size={13} color={colors.primary} />
-          <Text style={styles.viewBtnText}>View</Text>
-        </TouchableOpacity>
+        <WorkspaceButton label="View" onPress={() => { setSelectedVend(v); setDetailVisible(true); }} variant="secondary" icon="eye-outline" />
       )
     }
   ];

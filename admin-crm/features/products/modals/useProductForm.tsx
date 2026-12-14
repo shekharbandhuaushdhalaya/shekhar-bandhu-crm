@@ -4,6 +4,20 @@ import { ScrollView, Platform, useWindowDimensions } from 'react-native';
 import { api, Product } from '../../../utils/api';
 import { createStyles } from '../productsStyles';
 import { normalizeTitleCase } from '../productFormUtils';
+import {
+  activeVariantRows,
+  bomFormFromBom,
+  getFormulaStandard,
+  splitBomIngredients,
+  variantSizeWithoutUnit,
+  type BomBomLike,
+  type MaterialLike,
+  buildChildPackagingBomPayload,
+  buildParentBomPayload,
+  buildProductPayload,
+  validateProductForm,
+  type ProductFormFields,
+} from '../productFormPayload';
 import { useConfirm } from '../../../utils/ConfirmContext';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { useToast } from '../../../utils/ToastContext';
@@ -114,23 +128,6 @@ export function useProductForm({ visible, onClose, onSaved, product, products }:
   const [bomStages, setBomStages] = useState<{ name: string; targetDurationDays: string }[]>([{ name: '', targetDurationDays: '1' }]);
   const [formulationBasis, setFormulationBasis] = useState('100');
 
-  // Map product type → default formulation standard (qty & unit label)
-  const getFormulaStandard = (type: string): { basis: number; unit: string; label: string } => {
-    const t = (type || '').toLowerCase();
-    if (t.includes('asava') || t.includes('arishta'))
-      return { basis: 450, unit: 'ml', label: 'per 450 ml' };
-    if (t.includes('syrup') || t.includes('kwath') || t.includes('oil') || t.includes('liquid') || t.includes('ark') || t.includes('tailam'))
-      return { basis: 100, unit: 'ml', label: 'per 100 ml' };
-    if (t.includes('tablet') || t.includes('vati') || t.includes('guggulu') || t.includes('bhasma'))
-      return { basis: 10, unit: 'pcs', label: 'per 10 pcs' };
-    if (t.includes('capsule'))
-      return { basis: 10, unit: 'caps', label: 'per 10 capsules' };
-    if (t.includes('powder') || t.includes('churn') || t.includes('churna') || t.includes('avaleha') || t.includes('lehyam') || t.includes('granule'))
-      return { basis: 100, unit: 'g', label: 'per 100 g' };
-    if (t.includes('ghee') || t.includes('ghrita') || t.includes('paste') || t.includes('cream') || t.includes('ointment') || t.includes('lepa'))
-      return { basis: 100, unit: 'g', label: 'per 100 g' };
-    return { basis: 100, unit: 'units', label: 'per 100 units' };
-  };
   const formulaStd = getFormulaStandard(productType);
   const formulationMaterials = useMemo(() => materials.filter(rm => {
     const materialType = String(rm.materialType || '').toLowerCase();
@@ -223,11 +220,9 @@ export function useProductForm({ visible, onClose, onSaved, product, products }:
       setOpenIngredientRow(null);
       try {
         api.clearCache();
-        const [rms, vends] = await Promise.all([
-          api.getRawMaterials(),
-          api.getVendors()
-        ]);
-        setMaterials(unwrapList(rms));
+        const [rms, vends] = await Promise.all([api.getRawMaterials(), api.getVendors()]);
+        const materialsList = unwrapList(rms) as MaterialLike[];
+        setMaterials(materialsList);
         setVendors(unwrapList(vends));
 
         if (product) {
@@ -240,114 +235,49 @@ export function useProductForm({ visible, onClose, onSaved, product, products }:
           setProductType(product.productType || '');
           setColour(product.colour || '');
           setShape(product.shape || '');
-          const weightVal = product.weight || '';
-          setWeight(weightVal.replace(/g$/i, '').trim());
+          setWeight((product.weight || '').replace(/g$/i, '').trim());
           setDescription(product.description || '');
           setDisease(product.disease || '');
           setIngredients(product.ingredients || '');
-          setSuggestedDosage((product as any).suggestedDosage || '');
-          setBenefits((product as any).benefits || '');
-          setImagesList(product.image ? product.image.split(',').map(s => s.trim()).filter(Boolean) : []);
+          setSuggestedDosage(product.suggestedDosage || '');
+          setBenefits(product.benefits || '');
+          setImagesList(product.image ? product.image.split(',').map(img => img.trim()).filter(Boolean) : []);
           setLocalNewImages([]);
 
-          // Find all variant children
           const children = products.filter(p => p.parentId === product._id);
-
-          // Fetch BOMs for parent and all child variants in parallel
           const [parentBom, ...childBoms] = await Promise.all([
             api.getBOMForProduct(product._id).catch(() => null),
-            ...children.map(c => api.getBOMForProduct(c._id).catch(() => null))
+            ...children.map(c => api.getBOMForProduct(c._id).catch(() => null)),
           ]);
 
-          // Helper to extract packaging ingredients from a BOM
-          const extractPackaging = (bomObj: any) => {
-            if (!bomObj || !bomObj.ingredients) return [{ rawMaterialId: '', qtyRequired: '1', stageName: '' }];
-            const pkgIngs = bomObj.ingredients.filter((ing: any) => {
-              const rId = ing.rawMaterialId?._id || ing.rawMaterialId;
-              const matchedMat = rms.find((r: any) => r._id === rId);
-              return ing.itemType === 'packaging' || (matchedMat && matchedMat.category === 'Packaging');
-            });
-            if (pkgIngs.length === 0) return [{ rawMaterialId: '', qtyRequired: '1', stageName: '' }];
-            return pkgIngs.map((ing: any) => ({
-              rawMaterialId: ing.rawMaterialId?._id || ing.rawMaterialId,
-              qtyRequired: ing.qtyRequired.toString(),
-              stageName: ing.stageName || ''
-            }));
+          const variantRow = (row: Product, bom: unknown) => {
+            const split = splitBomIngredients(bom as BomBomLike | null, materialsList);
+            return {
+              _id: row._id,
+              size: variantSizeWithoutUnit(row.size),
+              price: row.price !== undefined && row.price !== null ? row.price.toString() : '',
+              mrp: row.mrp !== undefined && row.mrp !== null ? row.mrp.toString() : '',
+              packaging: split.packaging,
+            };
           };
 
-          // Populate variantsList with their respective packaging items
           setVariantsList([
-            {
-              _id: product._id,
-              size: product.size ? product.size.replace(/\s*(ml|mm|pcs|Tablets|Capsules|g)$/i, '').trim() : '',
-              price: product.price !== undefined && product.price !== null ? product.price.toString() : '',
-              mrp: product.mrp !== undefined && product.mrp !== null ? product.mrp.toString() : '',
-              packaging: extractPackaging(parentBom)
-            },
-            ...children.map((c, idx) => ({
-              _id: c._id,
-              size: c.size ? c.size.replace(/\s*(ml|mm|pcs|Tablets|Capsules|g)$/i, '').trim() : '',
-              price: c.price !== undefined && c.price !== null ? c.price.toString() : '',
-              mrp: c.mrp !== undefined && c.mrp !== null ? c.mrp.toString() : '',
-              packaging: extractPackaging(childBoms[idx])
-            }))
+            variantRow(product, parentBom),
+            ...children.map((c, idx) => variantRow(c, childBoms[idx])),
           ]);
 
-          // Populate the formulation ingredients (non-packaging) for parent BOM tab
-          if (parentBom) {
-            setBomYield(parentBom.batchYieldSize ? parentBom.batchYieldSize.toString() : '100');
-            setBomOverhead(parentBom.overheadCost ? parentBom.overheadCost.toString() : '0');
-            setBomNotes(parentBom.productionNotes || '');
-            setBomIsActive(parentBom.isActive !== undefined ? parentBom.isActive : true);
-            setBomDefaultProductionType((parentBom as any).defaultProductionType || 'in_house');
-            setBomDefaultJobWorkMode((parentBom as any).defaultJobWorkMode || 'none');
-            setBomDefaultPackagingMode((parentBom as any).defaultPackagingMode || 'self_packed');
-            setBomDefaultJobWorkerId((parentBom as any).defaultJobWorkerId ? (((parentBom as any).defaultJobWorkerId as any)._id || (parentBom as any).defaultJobWorkerId) : '');
-
-            const formulationIngs = parentBom.ingredients.filter((ing: any) => {
-              const rId = ing.rawMaterialId?._id || ing.rawMaterialId;
-              const matchedMat = rms.find((r: any) => r._id === rId);
-              return ing.itemType !== 'packaging' && !(matchedMat && matchedMat.category === 'Packaging');
-            });
-            if (formulationIngs.length > 0) {
-              setBomIngredients(formulationIngs.map((ing: any) => ({
-                rawMaterialId: ing.rawMaterialId?._id || ing.rawMaterialId,
-                qtyRequired: ing.qtyRequired.toString(),
-                itemType: 'formulation',
-                stageName: ing.stageName || ''
-              })));
-            } else {
-              setBomIngredients([{ rawMaterialId: '', qtyRequired: '', itemType: 'formulation', stageName: '' }]);
-            }
-
-            if (parentBom.stages && parentBom.stages.length > 0) {
-              setBomStages(parentBom.stages.map((st: any) => ({
-                name: st.name,
-                targetDurationDays: (st.targetDurationHours || st.targetDurationDays || 1).toString()
-              })));
-            } else {
-              setBomStages([{ name: '', targetDurationDays: '1' }]);
-            }
-
-            // Restore formulationBasis
-            if ((parentBom as any).formulationBasis) {
-              setFormulationBasis((parentBom as any).formulationBasis.toString());
-            } else {
-              setFormulationBasis(getFormulaStandard(product.productType || '').basis.toString());
-            }
-          } else {
-            setBomYield('100');
-            setBomOverhead('0');
-            setBomNotes('');
-            setBomIsActive(true);
-            setBomDefaultProductionType('in_house');
-            setBomDefaultJobWorkMode('none');
-            setBomDefaultPackagingMode('self_packed');
-            setBomDefaultJobWorkerId('');
-            setBomIngredients([{ rawMaterialId: '', qtyRequired: '', itemType: 'formulation', stageName: '' }]);
-            setBomStages([{ name: '', targetDurationDays: '1' }]);
-            setFormulationBasis(getFormulaStandard(product.productType || '').basis.toString());
-          }
+          const parentForm = bomFormFromBom(parentBom as BomBomLike | null, product.productType || '');
+          setBomYield(parentForm.bomYield);
+          setBomOverhead(parentForm.bomOverhead);
+          setBomNotes(parentForm.bomNotes);
+          setBomIsActive(parentForm.bomIsActive);
+          setBomDefaultProductionType(parentForm.bomDefaultProductionType);
+          setBomDefaultJobWorkMode(parentForm.bomDefaultJobWorkMode);
+          setBomDefaultPackagingMode(parentForm.bomDefaultPackagingMode);
+          setBomDefaultJobWorkerId(parentForm.bomDefaultJobWorkerId);
+          setBomStages(parentForm.bomStages);
+          setFormulationBasis(parentForm.formulationBasis);
+          setBomIngredients(splitBomIngredients(parentBom as BomBomLike | null, materialsList).formulation);
 
           if (product.productType) {
             const norm = normalizeTitleCase(product.productType);
@@ -357,9 +287,9 @@ export function useProductForm({ visible, onClose, onSaved, product, products }:
           }
 
           if (product.shape) {
-            const s = product.shape.toLowerCase();
-            if (s && !shapes.includes(s)) {
-              setShapes(prev => [...prev, s]);
+            const shapeValue = product.shape.toLowerCase();
+            if (shapeValue && !shapes.includes(shapeValue)) {
+              setShapes(prev => [...prev, shapeValue]);
             }
           }
         } else {
@@ -380,23 +310,26 @@ export function useProductForm({ visible, onClose, onSaved, product, products }:
           setBenefits('');
           setImagesList([]);
           setLocalNewImages([]);
-          setBomYield('100');
-          setBomOverhead('0');
-          setBomNotes('');
-          setBomIsActive(true);
-          setBomDefaultProductionType('in_house');
-          setBomDefaultJobWorkMode('none');
-          setBomDefaultPackagingMode('self_packed');
-          setBomDefaultJobWorkerId('');
+
+          const emptyForm = bomFormFromBom(null, '');
+          setBomYield(emptyForm.bomYield);
+          setBomOverhead(emptyForm.bomOverhead);
+          setBomNotes(emptyForm.bomNotes);
+          setBomIsActive(emptyForm.bomIsActive);
+          setBomDefaultProductionType(emptyForm.bomDefaultProductionType);
+          setBomDefaultJobWorkMode(emptyForm.bomDefaultJobWorkMode);
+          setBomDefaultPackagingMode(emptyForm.bomDefaultPackagingMode);
+          setBomDefaultJobWorkerId(emptyForm.bomDefaultJobWorkerId);
+          setBomStages(emptyForm.bomStages);
+          setFormulationBasis(emptyForm.formulationBasis);
           setBomIngredients([{ rawMaterialId: '', qtyRequired: '', itemType: 'formulation' }]);
-          setBomStages([{ name: '', targetDurationDays: '1' }]);
         }
+
         setShowTypeInput(false);
         setNewTypeName('');
         setShowShapeInput(false);
         setNewShapeName('');
         setActiveStep('step1');
-        // Let the state updates apply, then set isDataLoaded
         setIsDataLoaded(true);
       } catch (err) {
         console.error('Failed to load raw materials, BOM, or product data in AddEditProductModal:', err);
@@ -546,222 +479,104 @@ export function useProductForm({ visible, onClose, onSaved, product, products }:
   };
 
   const handleSave = async () => {
-    const finalName = name.trim();
-    const finalCategory = productType || 'General';
-    const finalMinReorder = minReorder.trim() !== '' ? parseInt(minReorder) : 5;
-
     setShowErrors(true);
 
-    if (!finalName) {
-      setActiveStep('step1');
+    const fields: ProductFormFields = {
+      name, productType, minReorder, hsnCode, gstRate, colour, shape, weight,
+      description, disease, ingredients, suggestedDosage, benefits, sizeUnit: getSizeUnit(),
+    };
+
+    const issue = validateProductForm(fields, variantsList);
+    if (issue) {
+      setActiveStep(issue.step);
       setTimeout(() => scrollRef.current?.scrollTo({ y: 0, animated: true }), 100);
-      showToast('Ayurvedic Formulation Name is required!', 'error');
+      showToast(issue.message, 'error');
       return;
     }
 
-    const activeVariants = variantsList.filter(v => v.size.trim() && v.price.trim());
-    if (activeVariants.length === 0) {
-      setActiveStep('step2');
-      setTimeout(() => scrollRef.current?.scrollTo({ y: 0, animated: true }), 100);
-      showToast('At least one size and B2B price must be specified!', 'error');
-      return;
-    }
-
-    if (!hsnCode.trim()) {
-      setActiveStep('step2');
-      setTimeout(() => scrollRef.current?.scrollTo({ y: 0, animated: true }), 100);
-      showToast('HSN Code is mandatory!', 'error');
-      return;
-    }
-
-    if (!gstRate.trim()) {
-      setActiveStep('step2');
-      setTimeout(() => scrollRef.current?.scrollTo({ y: 0, animated: true }), 100);
-      showToast('Tax Slab is required!', 'error');
-      return;
-    }
-
-    const sizeUnit = getSizeUnit();
+    const activeVariants = activeVariantRows(variantsList);
     setIsSaving(true);
 
     try {
-      // Save Parent (First Variant in list)
-      const parentVar = activeVariants[0];
-      const parentSize = parentVar.size.trim();
-      const parentFormattedSize = parentSize.toLowerCase().endsWith(sizeUnit.toLowerCase())
-        ? parentSize
-        : `${parentSize} ${sizeUnit}`;
+      const [parentVar, ...childVars] = activeVariants;
+      const vendor = { vendorId: product?.vendorId || '', vendorName: product?.vendorName || '' };
 
-      const parentPayload = {
-        name: finalName,
-        sku: product ? product.sku : undefined,
-        price: parseFloat(parentVar.price) || 0,
-        mrp: parentVar.mrp ? parseFloat(parentVar.mrp) : undefined,
-        stockLevel: product ? product.stockLevel : 0,
-        category: finalCategory,
-        minReorder: finalMinReorder,
-        hsnCode: hsnCode.trim().toUpperCase(),
-        gstRate: parseInt(gstRate) || 18,
-        productType: productType,
-        size: parentFormattedSize,
-        colour: colour.trim(),
-        shape: shape.trim(),
-        weight: weight.trim(),
-        description: description.trim(),
-        disease: disease.trim(),
-        ingredients: ingredients.trim(),
-        suggestedDosage: suggestedDosage.trim(),
-        benefits: benefits.trim(),
-        vendorId: product?.vendorId || '',
-        vendorName: product?.vendorName || '',
-        parentId: null
-      };
+      let savedParent = product
+        ? await api.updateProduct(product._id, buildProductPayload(fields, {
+            variant: parentVar,
+            sku: product.sku,
+            stockLevel: product.stockLevel,
+            parentId: null,
+            ...vendor,
+          }))
+        : await api.createProduct(buildProductPayload(fields, {
+            variant: parentVar,
+            stockLevel: 0,
+            parentId: null,
+            ...vendor,
+          }));
 
-      let savedParent;
-      if (product) {
-        savedParent = await api.updateProduct(product._id, parentPayload);
-      } else {
-        savedParent = await api.createProduct(parentPayload);
+      if (!product) {
         for (const localImg of localNewImages) {
           savedParent = await api.appendProductImage(savedParent._id, localImg);
         }
       }
 
-      // Save Children
       const existingChildren = products.filter(p => p.parentId === savedParent._id);
       const activeChildIds = new Set<string>();
       const resolvedChildIds: string[] = [];
 
-      for (let i = 1; i < activeVariants.length; i++) {
-        const item = activeVariants[i];
-        const childSize = item.size.trim();
-        const childFormattedSize = childSize.toLowerCase().endsWith(sizeUnit.toLowerCase())
-          ? childSize
-          : `${childSize} ${sizeUnit}`;
-
-        const childPayload = {
-          name: finalName,
-          price: parseFloat(item.price) || 0,
-          mrp: item.mrp ? parseFloat(item.mrp) : undefined,
+      for (const item of childVars) {
+        const payload = buildProductPayload(fields, {
+          variant: item,
           stockLevel: item._id ? (products.find(p => p._id === item._id)?.stockLevel || 0) : 0,
-          category: finalCategory,
-          minReorder: finalMinReorder,
-          hsnCode: hsnCode.trim().toUpperCase(),
-          gstRate: parseInt(gstRate) || 18,
-          productType: productType,
-          size: childFormattedSize,
-          colour: colour.trim(),
-          shape: shape.trim(),
-          weight: weight.trim(),
-          description: description.trim(),
-          disease: disease.trim(),
-          ingredients: ingredients.trim(),
-          suggestedDosage: suggestedDosage.trim(),
-          benefits: benefits.trim(),
-          vendorId: product?.vendorId || '',
-          vendorName: product?.vendorName || '',
-          parentId: savedParent._id
-        };
-
-        let childId = item._id;
-        if (childId) {
-          activeChildIds.add(childId);
-          await api.updateProduct(childId, childPayload);
-        } else {
-          const newChild = await api.createProduct(childPayload);
-          childId = newChild._id;
-          activeChildIds.add(childId);
-        }
+          parentId: savedParent._id,
+          ...vendor,
+        });
+        const childId = item._id
+          ? (await api.updateProduct(item._id, payload), item._id)
+          : (await api.createProduct(payload))._id;
+        activeChildIds.add(childId);
         resolvedChildIds.push(childId);
       }
 
       for (const child of existingChildren) {
         if (!activeChildIds.has(child._id)) {
-          await api.deleteProduct(child._id).catch(e => console.error("Failed to delete removed variant:", e));
+          await api.deleteProduct(child._id).catch(e => console.error('Failed to delete removed variant:', e));
         }
       }
 
-      // Save Parent Product BOM
-      const parentPackagingIngs = (parentVar.packaging || [])
-        .filter(p => p.rawMaterialId && p.qtyRequired)
-        .map(p => ({
-          rawMaterialId: p.rawMaterialId,
-          qtyRequired: parseFloat(p.qtyRequired) || 1,
-          itemType: 'packaging' as const,
-          stageName: p.stageName || ''
-        }));
-
-      const mergedParentIngredients = [
-        ...bomIngredients
-          .filter(ing => ing.rawMaterialId && ing.qtyRequired)
-          .map(ing => ({
-            rawMaterialId: ing.rawMaterialId,
-            qtyRequired: parseFloat(ing.qtyRequired) || 0,
-            itemType: ing.itemType || 'formulation',
-            stageName: ing.stageName || ''
-          })),
-        ...parentPackagingIngs
-      ];
-
-      const filteredStages = bomStages
-        .filter(st => st.name.trim().length > 0)
-        .map(st => ({
-          name: st.name.trim(),
-          targetDurationDays: parseFloat(st.targetDurationDays) || 1
-        }));
-
-      if (mergedParentIngredients.length > 0 || filteredStages.length > 0 || bomNotes.trim() !== '') {
-        await api.configureBOM({
-          productId: savedParent._id,
-          batchYieldSize: Number(bomYield) || 100,
-          formulationBasis: Number(formulationBasis) || formulaStd.basis,
-          formulationBasisUnit: formulaStd.unit,
-          ingredients: mergedParentIngredients,
-          isActive: bomIsActive,
-          isDefault: true,
-          recipeName: 'Standard Recipe',
-          productionNotes: bomNotes.trim(),
-          overheadCost: parseFloat(bomOverhead) || 0,
-          stages: filteredStages,
-          defaultProductionType: bomDefaultProductionType,
-          defaultJobWorkMode: bomDefaultProductionType === 'job_work' ? bomDefaultJobWorkMode : 'none',
-          defaultPackagingMode: bomDefaultProductionType === 'job_work' ? bomDefaultPackagingMode : 'self_packed',
-          defaultJobWorkerId: bomDefaultProductionType === 'job_work' ? (bomDefaultJobWorkerId || null) : null
-        } as any);
+      const parentBom = buildParentBomPayload({
+        productId: savedParent._id,
+        batchYield: bomYield,
+        formulationBasis,
+        formulationBasisUnit: formulaStd.unit,
+        formulationBasisFallback: formulaStd.basis,
+        formulation: bomIngredients,
+        packaging: parentVar.packaging || [],
+        isActive: bomIsActive,
+        notes: bomNotes,
+        overhead: bomOverhead,
+        stages: bomStages,
+        defaults: {
+          productionType: bomDefaultProductionType,
+          jobWorkMode: bomDefaultJobWorkMode,
+          packagingMode: bomDefaultPackagingMode,
+          jobWorkerId: bomDefaultJobWorkerId,
+        },
+      });
+      if (!parentBom.isEmpty) {
+        const { isEmpty: _isEmpty, ...body } = parentBom;
+        await api.configureBOM(body as Parameters<typeof api.configureBOM>[0]);
       }
 
-      // Save Child Packaging BOMs
-      for (let i = 1; i < activeVariants.length; i++) {
-        const item = activeVariants[i];
-        const childId = resolvedChildIds[i - 1];
+      for (let i = 0; i < childVars.length; i++) {
+        const childId = resolvedChildIds[i];
         if (!childId) continue;
-
-        const childPackagingIngs = (item.packaging || [])
-          .filter(p => p.rawMaterialId && p.qtyRequired)
-          .map(p => ({
-            rawMaterialId: p.rawMaterialId,
-            qtyRequired: parseFloat(p.qtyRequired) || 1,
-            itemType: 'packaging' as const,
-            stageName: p.stageName || ''
-          }));
-
-        if (childPackagingIngs.length > 0) {
-          await api.configureBOM({
-            productId: childId,
-            batchYieldSize: 1,
-            ingredients: childPackagingIngs,
-            isActive: true,
-            isDefault: true,
-            recipeName: 'Packaging BOM',
-            productionNotes: 'Auto-configured packaging recipe',
-            overheadCost: 0,
-            stages: [],
-            defaultProductionType: 'in_house',
-            defaultJobWorkMode: 'none',
-            defaultPackagingMode: 'self_packed',
-            defaultJobWorkerId: null
-          });
-        }
+        const childBom = buildChildPackagingBomPayload(childId, childVars[i].packaging || []);
+        if (childBom.isEmpty) continue;
+        const { isEmpty: _isEmpty, ...body } = childBom;
+        await api.configureBOM(body);
       }
 
       setInitialFormState(null);

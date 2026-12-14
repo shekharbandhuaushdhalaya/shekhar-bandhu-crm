@@ -4,7 +4,7 @@ import { AppModal } from '../../components/AppModal';
 import { FormField } from '../../components/FormField';
 import { useLocalSearchParams } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+import { Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { AppText as Text } from '../../components/AppText';
 import { PageHeader } from '../../components/PageHeader';
@@ -14,7 +14,7 @@ import { api } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
 import { useStyles, useTheme } from '../../utils/themeContext';
-import { LightColors, Radius, Spacing, Typography } from '../../constants/theme';
+import { LightColors, Radius, Spacing, Typography, Semibold } from '../../constants/theme';
 
 type SupplierReturnAction = 'approve' | 'reject' | 'dispatch' | 'resolve';
 type SupplierReturnRecord = {
@@ -306,7 +306,7 @@ export default function GoodsReceivedNotesScreen() {
         title={selected?.grnNo || 'GRN details'}
         subtitle={selected?.vendorName || 'Supplier'}
         size="lg"
-        bodyStyle={{ gap: Spacing.md }}
+        bodyStyle={{ gap: Spacing.lg }}
       >
         {selected ? <View style={styles.gapMd}>
           <View style={styles.detailCard}>
@@ -379,15 +379,11 @@ export default function GoodsReceivedNotesScreen() {
         title="Request supplier return"
         subtitle={`${selected?.items?.[returnItemIndex]?.name || 'Rejected material'} · rejected ${selected?.items?.[returnItemIndex]?.qtyRejected || 0}`}
         size="md"
-        footer={
-          <>
-            <Pressable disabled={busy} onPress={() => setReturnOpen(false)} style={[styles.actionButton, styles.cancelButton]}><Text style={styles.cancelText}>Cancel</Text></Pressable>
-            <Pressable disabled={busy || !returnQty.trim() || !returnReason.trim()} onPress={submitSupplierReturn} style={[styles.actionButton, styles.approveButton, (busy || !returnQty.trim() || !returnReason.trim()) && styles.disabled]}>
-              {busy ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.actionText}>Submit request</Text>}
-            </Pressable>
-          </>
-        }
-        bodyStyle={{ gap: Spacing.md }}
+        footer={[
+          { label: 'Cancel', onPress: () => setReturnOpen(false), variant: 'secondary', disabled: busy },
+          { label: 'Submit request', onPress: submitSupplierReturn, variant: 'primary', loading: busy, disabled: !returnQty.trim() || !returnReason.trim() },
+        ]}
+        bodyStyle={{ gap: Spacing.lg }}
       >
         <FormField label="Return quantity *">
           <TextInput value={returnQty} onChangeText={setReturnQty} keyboardType="decimal-pad" placeholder="Quantity" placeholderTextColor={colors.text.muted} style={styles.textArea} />
@@ -407,13 +403,19 @@ export default function GoodsReceivedNotesScreen() {
         title={supplierReturnStepTitle}
         subtitle={`${activeSupplierReturn?.returnNo || ''} · ${activeSupplierReturn?.itemName || ''}`}
         size="md"
-        footer={<>
-          <Pressable disabled={busy} onPress={() => setSupplierReturnAction(null)} style={[styles.actionButton, styles.cancelButton]}><Text style={styles.cancelText}>Cancel</Text></Pressable>
-          <Pressable disabled={busy || ((supplierReturnAction === 'approve' || supplierReturnAction === 'reject') ? !supplierReturnNotes.trim() || (supplierReturnAction === 'reject' && !supplierReturnReason.trim()) : !supplierReturnReference.trim() || (supplierReturnAction === 'resolve' && activeSupplierReturn?.resolutionType === 'replacement_requested' && !replacementBatchNo.trim()))} onPress={submitSupplierReturnAction} style={[styles.actionButton, styles.approveButton]}>
-            {busy ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.actionText}>Save workflow step</Text>}
-          </Pressable>
-        </>}
-        bodyStyle={{ gap: Spacing.md }}
+        footer={[
+          { label: 'Cancel', onPress: () => setSupplierReturnAction(null), variant: 'secondary', disabled: busy },
+          {
+            label: 'Save workflow step',
+            onPress: submitSupplierReturnAction,
+            variant: 'primary',
+            loading: busy,
+            disabled: (supplierReturnAction === 'approve' || supplierReturnAction === 'reject')
+              ? !supplierReturnNotes.trim() || (supplierReturnAction === 'reject' && !supplierReturnReason.trim())
+              : !supplierReturnReference.trim() || (supplierReturnAction === 'resolve' && activeSupplierReturn?.resolutionType === 'replacement_requested' && !replacementBatchNo.trim()),
+          },
+        ]}
+        bodyStyle={{ gap: Spacing.lg }}
       >
         {supplierReturnAction === 'approve' || supplierReturnAction === 'reject' ? <>
           <FormField label="Independent review notes *">
@@ -435,13 +437,17 @@ export default function GoodsReceivedNotesScreen() {
         title={decision === 'verified' ? 'Verify GRN' : 'Reject GRN'}
         subtitle="The server enforces maker-checker separation and required CoA references."
         size="md"
-        footer={<>
-            <Pressable disabled={busy} onPress={() => setReviewOpen(false)} style={[styles.actionButton, styles.cancelButton]}><Text style={styles.cancelText}>Cancel</Text></Pressable>
-            <Pressable disabled={busy || !notes.trim() || (decision === 'rejected' && !rejectionReason.trim())} onPress={submitReview} style={[styles.actionButton, decision === 'verified' ? styles.approveButton : styles.rejectButton, (busy || !notes.trim() || (decision === 'rejected' && !rejectionReason.trim())) && styles.disabled]}>
-              {busy ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.actionText}>{decision === 'verified' ? 'Confirm verification' : 'Confirm rejection'}</Text>}
-            </Pressable>
-        </>}
-        bodyStyle={{ gap: Spacing.md }}
+        footer={[
+          { label: 'Cancel', onPress: () => setReviewOpen(false), variant: 'secondary', disabled: busy },
+          {
+            label: decision === 'verified' ? 'Confirm verification' : 'Confirm rejection',
+            onPress: submitReview,
+            variant: decision === 'verified' ? 'primary' : 'danger',
+            loading: busy,
+            disabled: !notes.trim() || (decision === 'rejected' && !rejectionReason.trim()),
+          },
+        ]}
+        bodyStyle={{ gap: Spacing.lg }}
       >
         <FormField label="Verification notes *">
           <TextInput multiline value={notes} onChangeText={setNotes} placeholder="Record checks performed and findings" placeholderTextColor={colors.text.muted} style={styles.textArea} />
@@ -458,44 +464,33 @@ export default function GoodsReceivedNotesScreen() {
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg.primary },
-  toolbar: { paddingHorizontal: Spacing.lg, paddingBottom: Spacing.sm, gap: Spacing.sm },
-  searchBox: { minHeight: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.compact, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, backgroundColor: colors.bg.card },
-  searchInput: { flex: 1, color: colors.text.primary, ...Typography.bodySm, paddingVertical: Spacing.sm, outlineStyle: 'none' as any },
+  toolbar: { paddingHorizontal: Spacing.xxl, paddingBottom: Spacing.sm, gap: Spacing.sm },
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
-  filterChip: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.xl, paddingHorizontal: Spacing.compact, paddingVertical: Spacing.tight },
+  filterChip: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.xl, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm },
   filterChipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   filterText: { color: colors.text.secondary, ...Typography.caption },
   filterTextActive: { color: colors.onPrimary },
-  countText: { color: colors.text.muted, ...Typography.caption },
-  listContent: { paddingHorizontal: Spacing.md, paddingBottom: Spacing.wide, gap: Spacing.snug },
-  card: { backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.lg, padding: Spacing.md, gap: Spacing.sm },
-  cardTop: { flexDirection: 'row', alignItems: 'center', gap: Spacing.snug },
-  grnNo: { color: colors.text.primary, ...Typography.body, fontWeight: '600' },
+  listContent: { paddingHorizontal: Spacing.lg, paddingBottom: Spacing.xxl, gap: Spacing.md },
+  card: { backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.lg, padding: Spacing.lg, gap: Spacing.sm },
+  cardTop: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
+  grnNo: { color: colors.text.primary, ...Typography.body, ...Semibold },
   vendor: { color: colors.text.secondary, ...Typography.bodySm, marginTop: 3 },
   metaRow: { flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: Spacing.sm },
   meta: { color: colors.text.muted, ...Typography.caption },
-  pagination: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: Spacing.airy },
-  pageButton: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, paddingHorizontal: Spacing.compact, paddingVertical: Spacing.sm },
-  pageButtonText: { color: colors.text.primary, ...Typography.caption },
-  disabled: { opacity: 0.45 },
-  loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  errorText: { color: colors.danger, paddingHorizontal: Spacing.lg, ...Typography.bodySm },
-  detailCard: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.md, gap: Spacing.tight, backgroundColor: colors.bg.card },
-  sectionTitle: { color: colors.text.primary, ...Typography.body, fontWeight: '600', marginBottom: Spacing.xxs },
+  errorText: { color: colors.danger, paddingHorizontal: Spacing.xxl, ...Typography.bodySm },
+  detailCard: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.lg, gap: Spacing.sm, backgroundColor: colors.bg.card },
+  sectionTitle: { color: colors.text.primary, ...Typography.body, ...Semibold, marginBottom: Spacing.xs },
   detailLine: { color: colors.text.secondary, ...Typography.bodySm },
-  lineCard: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.md, gap: 5 },
-  lineName: { color: colors.text.primary, ...Typography.bodySm, fontWeight: '600' },
-  actionRow: { flexDirection: 'row', gap: Spacing.snug, marginTop: Spacing.sm, flexWrap: 'wrap' },
-  actionButton: { minHeight: 42, paddingHorizontal: Spacing.airy, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center', flex: 1 },
+  lineCard: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.lg, gap: 5 },
+  lineName: { color: colors.text.primary, ...Typography.bodySm, ...Semibold },
+  actionRow: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.sm, flexWrap: 'wrap' },
+  actionButton: { minHeight: 42, paddingHorizontal: Spacing.lg, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center', flex: 1 },
   approveButton: { backgroundColor: colors.success },
   rejectButton: { backgroundColor: colors.danger },
-  cancelButton: { borderWidth: 1, borderColor: colors.border },
-  actionText: { color: colors.onPrimary, ...Typography.bodySm, fontWeight: '600' },
-  cancelText: { color: colors.text.primary, ...Typography.bodySm, fontWeight: '600' },
-  warningText: { color: colors.warning, ...Typography.bodySm, fontWeight: '600' },
-  disclaimer: { color: colors.text.muted, ...Typography.caption, lineHeight: 18, marginTop: Spacing.snug },
-  fieldLabel: { color: colors.text.primary, ...Typography.bodySm, fontWeight: '600' },
-  textArea: { minHeight: 76, maxHeight: 140, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, padding: Spacing.snug, color: colors.text.primary, ...Typography.bodySm, textAlignVertical: 'top' },
-  flexFill: { flex: 1 },
-  gapMd: { gap: Spacing.md }
+  actionText: { color: colors.onPrimary, ...Typography.bodySm, ...Semibold },
+  warningText: { color: colors.warning, ...Typography.bodySm, ...Semibold },
+  disclaimer: { color: colors.text.muted, ...Typography.caption, lineHeight: 18, marginTop: Spacing.md },
+  fieldLabel: { color: colors.text.primary, ...Typography.bodySm, ...Semibold },
+  textArea: { minHeight: 76, maxHeight: 140, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, padding: Spacing.md, color: colors.text.primary, ...Typography.bodySm, textAlignVertical: 'top' },
+  gapMd: { gap: Spacing.lg }
 });

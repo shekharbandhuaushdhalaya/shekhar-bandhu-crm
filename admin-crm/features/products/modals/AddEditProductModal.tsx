@@ -9,8 +9,8 @@ import { AppText as Text } from './../../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { PressableOpacity as TouchableOpacity } from './../../../components/PressableOpacity';
 import { Product, getImageUrl } from '../../../utils/api';
-import { Spacing, Radius } from '../../../constants/theme';
-import { View, ScrollView, Platform, Image, ActivityIndicator } from 'react-native';
+import { Spacing } from '../../../constants/theme';
+import { View, ScrollView, Platform, Image } from 'react-native';
 import { useProductForm } from './useProductForm';
 
 interface Props {
@@ -119,6 +119,28 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
     handleSave,
   } = useProductForm({ visible, onClose, onSaved, product, products });
 
+  const handleBack = () => {
+    if (activeStep === 'step4') setActiveStep('step3');
+    else if (activeStep === 'step3') setActiveStep('step2');
+    else if (activeStep === 'step2') setActiveStep('step1');
+  };
+
+  const handleAdvance = () => {
+    if (activeStep === 'step1') {
+      if (!name.trim()) { setShowErrors(true); return; }
+      setShowErrors(false);
+      setActiveStep('step2');
+    } else if (activeStep === 'step2') {
+      const activeVariants = variantsList.filter(v => v.size.trim() && v.price.trim());
+      if (activeVariants.length === 0 || !hsnCode.trim() || !gstRate.trim()) { setShowErrors(true); return; }
+      setShowErrors(false);
+      setActiveStep('step3');
+    } else if (activeStep === 'step3') {
+      setShowErrors(false);
+      setActiveStep('step4');
+    } else handleSave();
+  };
+
   return (
     <AppModal
       visible={visible}
@@ -129,54 +151,25 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
       keyboardAvoiding
       scrollable={false}
       bodyStyle={{ flex: 1 }}
-      footer={(
-      <View style={styles.footerRow}>
-      {activeStep !== 'step1' && (
-      <TouchableOpacity
-      style={styles.footerBack}
-      onPress={() => {
-      if (activeStep === 'step4') setActiveStep('step3');
-      else if (activeStep === 'step3') setActiveStep('step2');
-      else if (activeStep === 'step2') setActiveStep('step1');
-      }}
+      footer={[
+        ...(activeStep === 'step1' ? [] : [{
+          label: 'Back',
+          onPress: handleBack,
+          variant: 'secondary' as const,
+          disabled: isSaving,
+        }]),
+        {
+          label: activeStep === 'step4' ? 'Save Product' : 'Next Step',
+          onPress: handleAdvance,
+          variant: 'primary' as const,
+          loading: isSaving,
+        },
+      ]}
       >
-      <Text style={styles.footerBackText}>Back</Text>
-      </TouchableOpacity>
-      )}
-      <TouchableOpacity
-      disabled={isSaving}
-      style={{ flex: 1, minHeight: 44, justifyContent: 'center', paddingVertical: Spacing.snug, borderRadius: Radius.sm, backgroundColor: colors.primary, alignItems: 'center', opacity: isSaving ? 0.7 : 1 }}
-      onPress={() => {
-      if (activeStep === 'step1') {
-      if (!name.trim()) { setShowErrors(true); return; }
-      setShowErrors(false);
-      setActiveStep('step2');
-      } else if (activeStep === 'step2') {
-      const activeVariants = variantsList.filter(v => v.size.trim() && v.price.trim());
-      if (activeVariants.length === 0 || !hsnCode.trim() || !gstRate.trim()) { setShowErrors(true); return; }
-      setShowErrors(false);
-      setActiveStep('step3');
-      } else if (activeStep === 'step3') {
-      setShowErrors(false);
-      setActiveStep('step4');
-      } else handleSave();
-      }}
-      >
-      {isSaving ? (
-      <ActivityIndicator size="small" color={colors.onPrimary} />
-      ) : (
-      <Text style={styles.footerNextText}>
-      {activeStep === 'step4' ? 'Save Product' : 'Next Step'}
-      </Text>
-      )}
-      </TouchableOpacity>
-      </View>
-      )}
-      >
-      <ScrollView ref={scrollRef} contentContainerStyle={{ padding: Spacing.lg }}>
+      <ScrollView ref={scrollRef} contentContainerStyle={{ padding: Spacing.xxl }}>
       
       <View style={styles.galleryBlock}>
-      <Text style={styles.formLabel}>Product Gallery</Text>
+      <Text style={styles.groupLabel}>Product Gallery</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={true} style={styles.galleryScroll} contentContainerStyle={styles.galleryScrollContent}>
       {Platform.OS === 'web' && (
       <input

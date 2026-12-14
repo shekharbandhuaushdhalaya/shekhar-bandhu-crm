@@ -1,24 +1,26 @@
 import type { Dispatch, SetStateAction } from 'react';
 import type { StageIngredient } from '../manufacturingTypes';
 
-import { api, RawMaterial, RawMaterialEntry, BillOfMaterials, BatchProduction, Product } from '../../../utils/api';
+import { api, RawMaterial, RawMaterialEntry, BillOfMaterials, BatchProduction, MaterialDispensing, Product } from '../../../utils/api';
+import type { ShowToast } from '../../../utils/ToastContext';
+import { messageOf } from '../../../utils/errorMessage';
 import { unwrapList } from '../../../utils/api/core';
 
 interface Deps {
   batches: BatchProduction[];
   boms: BillOfMaterials[];
   entries: RawMaterialEntry[];
-  loadData: any;
+  loadData: () => void;
   materials: RawMaterial[];
   parseSizeMl: (sizeStr: string) => number;
   products: Product[];
-  productsForYield: any[];
+  productsForYield: Product[];
   setCurrentInProgressStage: Dispatch<SetStateAction<{ batchId: string; stageIndex: number } | null>>;
-  setProductsForYield: Dispatch<SetStateAction<any[]>>;
+  setProductsForYield: Dispatch<SetStateAction<Product[]>>;
   setShowYieldProductPicker: Dispatch<SetStateAction<boolean>>;
   setStageAction: Dispatch<SetStateAction<'advance' | 'skip' | 'fail' | null>>;
   setStageBatchId: Dispatch<SetStateAction<string | null>>;
-  setStageDispensings: Dispatch<SetStateAction<any[]>>;
+  setStageDispensings: Dispatch<SetStateAction<MaterialDispensing[]>>;
   setStageError: Dispatch<SetStateAction<string>>;
   setStageIndex: Dispatch<SetStateAction<number | null>>;
   setStageIngredients: Dispatch<SetStateAction<StageIngredient[]>>;
@@ -28,7 +30,7 @@ interface Deps {
   setStageOperator: Dispatch<SetStateAction<string>>;
   setStageOutputYield: Dispatch<SetStateAction<string>>;
   setStageYields: Dispatch<SetStateAction<{ productId: string; actualYieldQty: number; packing: number; size: string; productName?: string }[]>>;
-  showToast: any;
+  showToast: ShowToast;
   stageAction: 'advance' | 'skip' | 'fail' | null;
   stageBatchId: string | null;
   stageIndex: number | null;
@@ -51,8 +53,8 @@ export function useBatchStageActions({ batches, boms, entries, loadData, materia
     setStageLossReason('');
     setStageDispensings([]);
     api.getMaterialDispensings(batchId).then(records => {
-      setStageDispensings((records || []).filter((record: any) => Number(record.stageIndex) === idx));
-    }).catch((err: any) => showToast(err?.message || 'Unable to load material dispensing history.', 'error'));
+      setStageDispensings((records || []).filter((record) => Number(record.stageIndex) === idx));
+    }).catch((error: unknown) => showToast(messageOf(error, 'Unable to load material dispensing history.'), 'error'));
 
     const batch = batches.find(b => b._id === batchId);
     if (batch) {
@@ -62,32 +64,32 @@ export function useBatchStageActions({ batches, boms, entries, loadData, materia
       setStageOutputYield(isPacking ? (batch.plannedQty ? batch.plannedQty.toString() : '10') : '');
 
       if (isPacking) {
-        api.getProducts().then(prods => setProductsForYield(unwrapList(prods))).catch((err: any) => {
-          showToast(err?.message || 'Unable to load products for yield calculation.', 'error');
+        api.getProducts().then(prods => setProductsForYield(unwrapList(prods))).catch((error: unknown) => {
+          showToast(messageOf(error, 'Unable to load products for yield calculation.'), 'error');
         });
       } else {
         setStageYields([]);
       }
 
-      const formulationBasis = (batch.bomSnapshot as any)?.formulationBasis || 100;
-      const formulationBasisUnit = ((batch.bomSnapshot as any)?.formulationBasisUnit || 'ml').toLowerCase();
+      const formulationBasis = batch.bomSnapshot?.formulationBasis || 100;
+      const formulationBasisUnit = (batch.bomSnapshot?.formulationBasisUnit || 'ml').toLowerCase();
       const initialYields = (() => {
         if (!isPacking) return [];
-        const mainPid = typeof batch.productId === 'string' ? batch.productId : (batch.productId as any)?._id || '';
+        const mainPid = typeof batch.productId === 'string' ? batch.productId : batch.productId?._id || '';
         const allVariantPids = new Set<string>();
         if (mainPid) {
           allVariantPids.add(mainPid);
           (products || []).forEach(p => { if (p.parentId === mainPid) allVariantPids.add(p._id); });
         }
         const yieldMap = new Map<string, { actualYieldQty: number; packing: number; size: string }>();
-        if ((batch as any).yields && (batch as any).yields.length > 0) {
-          (batch as any).yields.forEach((y: any) => {
-            const pid = typeof y.productId === 'string' ? y.productId : (y.productId as any)?._id || '';
+        if (batch.yields && batch.yields.length > 0) {
+          batch.yields.forEach((y) => {
+            const pid = typeof y.productId === 'string' ? y.productId : y.productId?._id || '';
             yieldMap.set(pid, { actualYieldQty: y.actualYieldQty || 0, packing: y.packing || 1, size: y.size || '' });
           });
-        } else if ((batch as any).plannedYields && (batch as any).plannedYields.length > 0) {
-          (batch as any).plannedYields.forEach((y: any) => {
-            const pid = typeof y.productId === 'string' ? y.productId : (y.productId as any)?._id || '';
+        } else if (batch.plannedYields && batch.plannedYields.length > 0) {
+          batch.plannedYields.forEach((y) => {
+            const pid = typeof y.productId === 'string' ? y.productId : y.productId?._id || '';
             yieldMap.set(pid, { actualYieldQty: y.plannedQty || 0, packing: 1, size: y.size || '' });
           });
         }
@@ -100,7 +102,7 @@ export function useBatchStageActions({ batches, boms, entries, loadData, materia
       setStageYields(initialYields);
 
       let scale = (batch.plannedQty || 0) / formulationBasis;
-      const effectiveYields: any[] = isPacking ? initialYields : ((batch as any).plannedYields || []);
+      const effectiveYields: { size?: string; plannedQty?: number; actualYieldQty?: number }[] = isPacking ? initialYields : (batch.plannedYields || []);
       if (effectiveYields.length > 0 && !isPacking) {
         let totalBatchVolume = 0;
         let allHaveSizes = true;
@@ -115,19 +117,19 @@ export function useBatchStageActions({ batches, boms, entries, loadData, materia
         }
       }
 
-      const ingredients = (batch.bomSnapshot?.ingredients || []).filter((ingredient: any) =>
+      const ingredients = (batch.bomSnapshot?.ingredients || []).filter((ingredient) =>
         ingredient.stageName && ingredient.stageName.trim().toLowerCase() === stageName.trim().toLowerCase() &&
-        (ingredient.itemType !== 'packaging' || (batch as any).packagingMode === 'self_packed')
+        (ingredient.itemType !== 'packaging' || batch.packagingMode === 'self_packed')
       );
       const verifiedByMaterial = new Map<string, number>();
-      (batch.ingredientsConsumed || []).forEach((consumed: any) => {
+      (batch.ingredientsConsumed || []).forEach((consumed) => {
         if (consumed.stageIndex === null || consumed.stageIndex === undefined || Number(consumed.stageIndex) !== idx) return;
         const rmId = typeof consumed.rawMaterialId === 'string' ? consumed.rawMaterialId : consumed.rawMaterialId?._id || '';
         verifiedByMaterial.set(rmId, (verifiedByMaterial.get(rmId) || 0) + Number(consumed.qtyConsumed || 0));
       });
       const requiredByMaterial = new Map<string, any>();
       const totalOutputQty = initialYields.reduce((sum, yieldItem) => sum + Number(yieldItem.actualYieldQty || 0), 0) ||
-        Number((batch as any).actualYieldQty || batch.plannedQty || 0);
+        Number(batch.actualYieldQty || batch.plannedQty || 0);
       for (const ingredient of ingredients) {
         const rawMaterialId = typeof ingredient.rawMaterialId === 'string'
           ? ingredient.rawMaterialId
@@ -136,12 +138,12 @@ export function useBatchStageActions({ batches, boms, entries, loadData, materia
         const itemType = ingredient.itemType || 'formulation';
         const requiredQty = itemType === 'packaging'
           ? Number(ingredient.qtyRequired || 0) * totalOutputQty
-          : ((ingredient as any).qtyRequiredForBatch !== undefined && (ingredient as any).qtyRequiredForBatch !== null
-            ? Number((ingredient as any).qtyRequiredForBatch)
+          : (ingredient.qtyRequiredForBatch !== undefined && ingredient.qtyRequiredForBatch !== null
+            ? Number(ingredient.qtyRequiredForBatch)
             : Number(ingredient.qtyRequired || 0) * scale);
         const existing = requiredByMaterial.get(rawMaterialId) || {
-          rawMaterialId, itemType, name: materials.find((material: any) => material._id === rawMaterialId)?.name || 'Unknown',
-          unit: materials.find((material: any) => material._id === rawMaterialId)?.unit || 'kg',
+          rawMaterialId, itemType, name: materials.find((material) => material._id === rawMaterialId)?.name || 'Unknown',
+          unit: materials.find((material) => material._id === rawMaterialId)?.unit || 'kg',
           qtyRequiredPerUnit: Number(ingredient.qtyRequired || 0), requiredQty: 0
         };
         existing.requiredQty += requiredQty;
@@ -151,7 +153,7 @@ export function useBatchStageActions({ batches, boms, entries, loadData, materia
       const computed: StageIngredient[] = [];
       for (const required of requiredByMaterial.values()) {
         let remaining = Math.max(0, required.requiredQty - (verifiedByMaterial.get(required.rawMaterialId) || 0));
-        const reservations = ((batch as any).ingredientsReserved || []).filter((reservation: any) => {
+        const reservations = (batch.ingredientsReserved || []).filter((reservation) => {
           const reservedMaterialId = typeof reservation.rawMaterialId === 'string'
             ? reservation.rawMaterialId : reservation.rawMaterialId?._id || '';
           return reservedMaterialId === required.rawMaterialId &&
@@ -215,8 +217,8 @@ export function useBatchStageActions({ batches, boms, entries, loadData, materia
       setStageDispensings([]);
       setStageIngredients([]);
       await loadData();
-    } catch (err: any) {
-      setStageError(err.message || 'Unable to verify material dispensing. The reviewer must be different from the dispensing operator.');
+    } catch (error: unknown) {
+      setStageError(messageOf(error, 'Unable to verify material dispensing. The reviewer must be different from the dispensing operator.'));
     }
   };
 
@@ -286,16 +288,16 @@ export function useBatchStageActions({ batches, boms, entries, loadData, materia
       }, 0);
       const availableMl = (() => {
         if (!batch) return 0;
-        const py = (batch as any).plannedYields;
+        const py = batch.plannedYields;
         if (py && py.length > 0) {
-          return py.reduce((s: number, y: any) => {
+          return py.reduce((s: number, y) => {
             return s + parseSizeMl(y.size || '') * (y.plannedQty || 0);
           }, 0);
         }
         const qty = batch.plannedQty || 0;
-        const unit = ((batch.bomSnapshot as any)?.formulationBasisUnit || 'ml').toLowerCase();
+        const unit = (batch.bomSnapshot?.formulationBasisUnit || 'ml').toLowerCase();
         const basisVolMl = unit === 'l' ? qty * 1000 : qty;
-        const basis = (batch.bomSnapshot as any)?.formulationBasis || 100;
+        const basis = batch.bomSnapshot?.formulationBasis || 100;
         return basis > 0 ? (basisVolMl / basis) * basis : 0;
       })();
       if (availableMl > 0 && totalVolumeMl > availableMl * 1.02) {
@@ -320,9 +322,9 @@ export function useBatchStageActions({ batches, boms, entries, loadData, materia
 
       if (stageAction === 'advance') {
         const currentRecords = await api.getMaterialDispensings(stageBatchId);
-        const recordsForStage = (currentRecords || []).filter((record: any) => Number(record.stageIndex) === stageIndex);
+        const recordsForStage = (currentRecords || []).filter((record) => Number(record.stageIndex) === stageIndex);
         setStageDispensings(recordsForStage);
-        const pendingRecords = recordsForStage.filter((record: any) => record.status === 'pending_verification');
+        const pendingRecords = recordsForStage.filter((record) => record.status === 'pending_verification');
         if (pendingRecords.length > 0) {
           setStageError('Material dispensing is awaiting independent verification. A different authorized user must verify the pending record before this stage can be completed.');
           return;
@@ -343,7 +345,12 @@ export function useBatchStageActions({ batches, boms, entries, loadData, materia
             setStageError('Weighed quantity exceeds the remaining reserved quantity for lot ' + (overReserved.lotNo || '') + '.');
             return;
           }
-          const items = issueLines.map(si => ({
+          const dispenseLines = issueLines.filter((si): si is typeof si & { rawMaterialEntryId: string } => Boolean(si.rawMaterialEntryId));
+          if (dispenseLines.length !== issueLines.length) {
+            setStageError('A weighed material line has no stock lot attached. Re-select the material and try again.');
+            return;
+          }
+          const items = dispenseLines.map(si => ({
             rawMaterialId: si.rawMaterialId,
             rawMaterialEntryId: si.rawMaterialEntryId,
             qtyDispensed: Number((parseFloat(si.actualQty) || 0).toFixed(2)),
@@ -353,7 +360,7 @@ export function useBatchStageActions({ batches, boms, entries, loadData, materia
           }));
           await api.createMaterialDispensing(stageBatchId, stageIndex, items);
           const refreshed = await api.getMaterialDispensings(stageBatchId);
-          setStageDispensings((refreshed || []).filter((record: any) => Number(record.stageIndex) === stageIndex));
+          setStageDispensings((refreshed || []).filter((record) => Number(record.stageIndex) === stageIndex));
           showToast('Dispensing record submitted. Independent verification is required before stage completion.', 'success');
           return;
         }
@@ -383,9 +390,9 @@ export function useBatchStageActions({ batches, boms, entries, loadData, materia
       setCurrentInProgressStage(null);
       setStageModalVisible(false);
       loadData();
-    } catch (err: any) {
+    } catch (error: unknown) {
       setCurrentInProgressStage(null);
-      setStageError(err.message || 'Failed to update stage');
+      setStageError(messageOf(error, 'Failed to update stage'));
     }
   };
 
@@ -430,7 +437,7 @@ export function useBatchStageActions({ batches, boms, entries, loadData, materia
     return 0;
   }
 
-  function computePackagingFromYields(ylds: { productId: string; actualYieldQty: number; size?: string }[], batch: any, existingPkg: any[]) {
+  function computePackagingFromYields(ylds: { productId: string; actualYieldQty: number; size?: string }[], batch: BatchProduction, existingPkg: StageIngredient[]) {
     const pkgMap: Record<string, { rawMaterialId: string; name: string; unit: string; qtyTheoretical: number; qtyRequiredPerUnit: number; itemType: string; stockAvailable: number }> = {};
     for (const y of ylds) {
       if (!y.productId || !y.actualYieldQty) continue;
@@ -440,14 +447,14 @@ export function useBatchStageActions({ batches, boms, entries, loadData, materia
         return parseSizeMl(y.size || prod?.size || '');
       })();
       // Find BOM for this yield product
-      const bom = boms.find(b => b.productId === y.productId || (b.productId as any)?._id === y.productId);
+      const bom = boms.find(b => b.productId === y.productId || typeof b.productId === 'string' ? undefined : b.productId?._id === y.productId);
       if (!bom) {
         continue; // No BOM means no packaging requirement — user needs to set up BOM
       }
-      const bomIngs = (bom as any).ingredients || [];
-      const pkgIngs = bomIngs.filter((i: any) => i.itemType === 'packaging');
+      const bomIngs = bom.ingredients || [];
+      const pkgIngs = bomIngs.filter((i) => i.itemType === 'packaging');
       for (const ing of pkgIngs) {
-        const rmId = typeof ing.rawMaterialId === 'string' ? ing.rawMaterialId : (ing.rawMaterialId as any)?._id || '';
+        const rmId = typeof ing.rawMaterialId === 'string' ? ing.rawMaterialId : ing.rawMaterialId?._id || '';
         const rm = materials.find(r => r._id === rmId);
         // Try to match packaging material by size: only apply to yields that match
         const matSizeMl = parseSizeFromName(rm?.name || '');
@@ -462,7 +469,7 @@ export function useBatchStageActions({ batches, boms, entries, loadData, materia
           qtyTheoretical: (pkgMap[rmId]?.qtyTheoretical || 0) + (ing.qtyRequired || 0) * y.actualYieldQty,
           qtyRequiredPerUnit: ing.qtyRequired || 0,
           itemType: 'packaging',
-          stockAvailable: (rm as any)?.stockLevel || 0,
+          stockAvailable: rm?.stockLevel || 0,
         };
       }
     }
@@ -484,7 +491,7 @@ export function useBatchStageActions({ batches, boms, entries, loadData, materia
     return result;
   }
 
-  const recalcPkgFromYields = (ylds: { productId: string; actualYieldQty: number }[], batch: any) => {
+  const recalcPkgFromYields = (ylds: { productId: string; actualYieldQty: number }[], batch: BatchProduction) => {
     setStageIngredients(prev => computePackagingFromYields(ylds, batch, prev));
   };
 
@@ -503,7 +510,7 @@ export function useBatchStageActions({ batches, boms, entries, loadData, materia
     setShowYieldProductPicker(true);
   };
 
-  const selectYieldProduct = (prod: any) => {
+  const selectYieldProduct = (prod: Product) => {
     setShowYieldProductPicker(false);
     setStageYields(prev => {
       const updated = [...prev, { productId: prod._id, actualYieldQty: 0, packing: 1, size: prod.size || '', productName: prod.name }];

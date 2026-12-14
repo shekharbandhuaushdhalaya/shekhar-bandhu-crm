@@ -8,6 +8,7 @@ import { useTheme, useStyles } from '../../utils/themeContext';
 import { createStyles } from './profileStyles';
 import { FormField } from '../../components/FormField';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
+import { WorkspaceButton } from '../../components/WorkspaceButton';
 interface Props {
   confirmPassword: string;
   currentPassword: string;
@@ -54,13 +55,13 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
       <View style={styles.formContainer}>
         {/* Active Firm Selection Card */}
         {firmsList.length > 0 && (
-          <View style={[styles.card, { width: '100%', marginBottom: Spacing.md }]}>
+          <View style={[styles.card, { width: '100%', marginBottom: Spacing.lg }]}>
             <View style={styles.cardHeader}>
               <Ionicons name="business-outline" size={18} color={colors.primary} />
               <Text style={styles.cardTitle}>Active Business Entity / Firm Context</Text>
             </View>
             <View style={styles.cardContent}>
-              <Text style={[styles.label, { marginBottom: Spacing.snug, textTransform: 'none' }]}>
+              <Text style={[styles.label, { marginBottom: Spacing.md, textTransform: 'none' }]}>
                 Select the active firm context for processing invoices, orders, inventory, and reports:
               </Text>
               <View style={styles.tabList}>
@@ -136,21 +137,7 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
                 </View>
               </View>
 
-              <TouchableOpacity
-                style={[styles.btnPrimary, { marginTop: Spacing.comfortable }, (!isProfileChanged || profileLoading) && { opacity: 0.5 }]}
-                onPress={handleSaveProfile}
-                disabled={profileLoading || !isProfileChanged}
-                activeOpacity={0.8}
-              >
-                {profileLoading ? (
-                  <ActivityIndicator size="small" color={colors.onPrimary} />
-                ) : (
-                  <>
-                    <Ionicons name="checkmark-circle-outline" size={16} color={colors.onPrimary} />
-                    <Text style={styles.btnText}>Save Profile Details</Text>
-                  </>
-                )}
-              </TouchableOpacity>
+              <WorkspaceButton label="Save Profile Details" onPress={handleSaveProfile} variant="primary" icon="checkmark-circle-outline" disabled={profileLoading || !isProfileChanged} />
             </View>
           </View>
 
@@ -166,7 +153,7 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
                   <Text style={styles.label}>Current Password</Text>
                   <View style={styles.fieldWrap}>
                     <TextInput
-                      style={[styles.input, { paddingRight: Spacing.xl }]}
+                      style={[styles.input, { paddingRight: Spacing.xxxl }]}
                       value={currentPassword}
                       onChangeText={setCurrentPassword}
                       placeholder="Enter current password"
@@ -187,7 +174,7 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
                     <Text style={styles.label}>New Password</Text>
                     <View style={styles.fieldWrap}>
                       <TextInput
-                        style={[styles.input, { paddingRight: Spacing.xl }]}
+                        style={[styles.input, { paddingRight: Spacing.xxxl }]}
                         value={newPassword}
                         onChangeText={setNewPassword}
                         placeholder="Enter new password"
@@ -218,7 +205,7 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
                     <Text style={styles.label}>Confirm New Password</Text>
                     <View style={styles.fieldWrap}>
                       <TextInput
-                        style={[styles.input, { paddingRight: Spacing.xl }]}
+                        style={[styles.input, { paddingRight: Spacing.xxxl }]}
                         value={confirmPassword}
                         onChangeText={setConfirmPassword}
                         placeholder="Re-enter new password"
@@ -249,32 +236,18 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
                 </View>
               </View>
 
-              <TouchableOpacity
-                style={[styles.btnPrimary, { backgroundColor: colors.warning, marginTop: Spacing.comfortable }, (!isPasswordValid || passwordLoading) && { opacity: 0.5 }]}
-                onPress={handleChangePassword}
-                disabled={passwordLoading || !isPasswordValid}
-                activeOpacity={0.8}
-              >
-                {passwordLoading ? (
-                  <ActivityIndicator size="small" color={colors.onPrimary} />
-                ) : (
-                  <>
-                    <Ionicons name="lock-closed-outline" size={16} color={colors.onPrimary} />
-                    <Text style={styles.btnText}>Update Password</Text>
-                  </>
-                )}
-              </TouchableOpacity>
+              <WorkspaceButton label="Update Password" onPress={handleChangePassword} variant="primary" color={colors.warning} icon="lock-closed-outline" disabled={passwordLoading || !isPasswordValid} />
             </View>
           </View>
         </View>
 
         {/* Two-Factor Authentication (MFA) Card */}
-        <View style={[styles.card, { marginTop: Spacing.md }]}>
+        <View style={[styles.card, { marginTop: Spacing.lg }]}>
           <View style={styles.cardHeader}>
             <Ionicons name="shield-checkmark-outline" size={18} color={colors.primary} />
             <Text style={styles.cardTitle}>Two-Factor Authentication (2FA)</Text>
           </View>
-          <View style={[styles.cardContent, { flexDirection: isDesktop ? 'row' : 'column', justifyContent: 'space-between', alignItems: isDesktop ? 'center' : 'flex-start', gap: Spacing.md }]}>
+          <View style={[styles.cardContent, { flexDirection: isDesktop ? 'row' : 'column', justifyContent: 'space-between', alignItems: isDesktop ? 'center' : 'flex-start', gap: Spacing.lg }]}>
             <View style={styles.flexFill}>
               <Text style={styles.profileSectionTitle}>
                 {user?.mfaEnabled ? '2FA is Currently Enabled' : '2FA is Not Enabled'}
@@ -285,30 +258,9 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
             </View>
             <View>
               {user?.mfaEnabled ? (
-                <TouchableOpacity
-                  style={[styles.btnPrimary, { backgroundColor: colors.danger, minWidth: 160, marginTop: 0 }]}
-                  onPress={() => setMfaDisableModalVisible(true)}
-                  activeOpacity={0.8}
-                >
-                  <Ionicons name="shield-half-outline" size={16} color={colors.onPrimary} />
-                  <Text style={styles.btnText}>Disable 2FA</Text>
-                </TouchableOpacity>
+                <WorkspaceButton label="Disable 2FA" onPress={() => setMfaDisableModalVisible(true)} variant="primary" color={colors.danger} icon="shield-half-outline" />
               ) : (
-                <TouchableOpacity
-                  style={[styles.btnPrimary, { minWidth: 160, marginTop: 0 }]}
-                  onPress={handleSetupMfa}
-                  disabled={mfaLoading}
-                  activeOpacity={0.8}
-                >
-                  {mfaLoading ? (
-                    <ActivityIndicator size="small" color={colors.onPrimary} />
-                  ) : (
-                    <>
-                      <Ionicons name="shield-checkmark-outline" size={16} color={colors.onPrimary} />
-                      <Text style={styles.btnText}>Enable 2FA</Text>
-                    </>
-                  )}
-                </TouchableOpacity>
+                <WorkspaceButton label="Enable 2FA" onPress={handleSetupMfa} variant="primary" icon="shield-checkmark-outline" disabled={mfaLoading} />
               )}
             </View>
           </View>

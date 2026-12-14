@@ -1,17 +1,18 @@
 import { PressableOpacity as TouchableOpacity } from './../../../components/PressableOpacity';
 import { AppTextInput as TextInput } from './../../../components/AppTextInput';
 import { AppText as Text } from './../../../components/AppText';
-import { Typography } from './../../../constants/theme';
 import React from 'react';
 import { View, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../manufacturingStyles';
+import { ToggleChip } from '../../../components/ToggleChip';
 import { RawMaterial, Vendor } from '../../../utils/api';
 import { AppModal } from '../../../components/AppModal';
 import { FormField } from '../../../components/FormField';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
-import { Radius, Spacing } from '../../../constants/theme';
+import { Spacing } from '../../../constants/theme';
+import { rowKey } from '../../../utils/listKey';
 
 interface Ingredient { rawMaterialId: string; qtyRequired: string; stageName?: string; itemType?: 'formulation' | 'packaging'; }
 interface Stage { name: string; targetDurationDays: string; }
@@ -68,7 +69,7 @@ export default function BOMModal({
       visible={visible}
       onClose={onClose}
       title={editingBomId ? 'Edit Recipe / BOM' : 'Configure Recipe / BOM'}
-      bodyStyle={{ paddingHorizontal: Spacing.comfortable, paddingTop: Spacing.md, paddingBottom: Spacing.comfortable }}
+      bodyPadding="compact"
       footer={[
         { label: 'Cancel', onPress: onClose },
         { label: editingBomId ? 'Save Changes' : 'Save Recipe', onPress: onSave, primary: true },
@@ -176,7 +177,7 @@ export default function BOMModal({
               <View style={styles.rowNumber} />
             </View>
             {bomStages.map((stage, idx) => (
-              <View key={idx} style={styles.bomIngredientInputRow}>
+              <View key={rowKey(stage, idx)} style={styles.bomIngredientInputRow}>
                 <TextInput
                   style={[styles.input, { flex: 2, marginBottom: 0 }]}
                   placeholder="e.g. Kwath (Boiling)"
@@ -200,7 +201,7 @@ export default function BOMModal({
             <WorkspaceButton label="Add Process Stage" icon="add" onPress={onAddStage} variant="secondary" />
 
             {/* ── STEP 2: Ingredients mapped to stages ── */}
-            <Text style={[styles.formIngredientsTitle, { marginTop: Spacing.md }]}> Step 2: Formulation Ingredients *</Text>
+            <Text style={[styles.formIngredientsTitle, { marginTop: Spacing.lg }]}> Step 2: Formulation Ingredients *</Text>
             <Text style={styles.tableHint}>
               Enter each ingredient and the quantity per 100 output units. Then select which process stage it is added in. Unassigned ingredients are deducted at batch start.
             </Text>
@@ -221,7 +222,7 @@ export default function BOMModal({
               <View style={styles.rowNumber} />
             </View>
             {bomIngredients.map((ing, idx) => (
-              <View key={idx} style={styles.bomIngredientInputRow}>
+              <View key={rowKey(ing, idx)} style={styles.bomIngredientInputRow}>
                 <View style={[styles.pickerWrapper, { flex: 2, marginBottom: 0 }]}>
                   {Platform.OS === 'web' ? (
                     <select
@@ -295,24 +296,23 @@ export default function BOMModal({
 
             <View style={styles.toolbar}>
               <Text style={styles.inputLabel}>Mark as Active Recipe</Text>
-              <TouchableOpacity
+              <ToggleChip
+                active={bomIsActive}
                 onPress={() => setBomIsActive(!bomIsActive)}
-                style={{ minHeight: 44, justifyContent: 'center', flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, paddingVertical: Spacing.tight, paddingHorizontal: Spacing.compact, borderRadius: Radius.sm, borderWidth: 1, backgroundColor: bomIsActive ? colors.success : colors.bg.secondary, borderColor: bomIsActive ? colors.success : colors.border }}
-              >
-                <Ionicons name={bomIsActive ? 'checkmark-circle' : 'ellipse-outline'} size={16} color={bomIsActive ? colors.onPrimary : colors.text.muted} />
-                <Text style={{ ...Typography.bodySm, fontWeight: '600', color: bomIsActive ? colors.onPrimary : colors.text.secondary }}>{bomIsActive ? 'Active' : 'Inactive'}</Text>
-              </TouchableOpacity>
+                tone="success"
+                icon={{ on: 'checkmark-circle', off: 'ellipse-outline' }}
+                label={bomIsActive ? 'Active' : 'Inactive'}
+              />
             </View>
 
             <View style={styles.defaultRecipeRow}>
               <Text style={styles.inputLabel}>Set as Default Recipe</Text>
-              <TouchableOpacity
+              <ToggleChip
+                active={bomIsDefault}
                 onPress={() => setBomIsDefault(!bomIsDefault)}
-                style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, paddingVertical: Spacing.tight, paddingHorizontal: Spacing.compact, borderRadius: Radius.sm, borderWidth: 1, backgroundColor: bomIsDefault ? colors.primary : colors.bg.secondary, borderColor: bomIsDefault ? colors.primary : colors.border }}
-              >
-                <Ionicons name={bomIsDefault ? 'star' : 'star-outline'} size={16} color={bomIsDefault ? colors.onPrimary : colors.text.muted} />
-                <Text style={{ ...Typography.bodySm, fontWeight: '600', color: bomIsDefault ? colors.onPrimary : colors.text.secondary }}>{bomIsDefault ? 'Default' : 'Not Default'}</Text>
-              </TouchableOpacity>
+                icon={{ on: 'star', off: 'star-outline' }}
+                label={bomIsDefault ? 'Default' : 'Not Default'}
+              />
             </View>
       </>
     </AppModal>

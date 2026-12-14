@@ -1,5 +1,6 @@
 const RolePermission = require('../models/RolePermission');
 const { hasPermission } = require('../utils/permissions');
+const { logServerError } = require('../utils/sendInternalError');
 const { runWithTenant } = require('../utils/tenantContext');
 
 const permissionCache = new Map();
@@ -64,8 +65,9 @@ function authorize(...requiredPermissions) {
       }
 
       next();
-    } catch {
-      res.status(500).json({ error: 'Authorization check failed' });
+    } catch (error) {
+      logServerError(error, req);
+      return res.status(500).json({ error: 'Authorization check failed', requestId: req.requestId });
     }
   };
 }
@@ -97,8 +99,9 @@ function authorizeAny(...anyOfPermissions) {
         error: `Access denied. One of these permissions is required: ${anyOfPermissions.join(', ')}`,
         missing: anyOfPermissions,
       });
-    } catch {
-      res.status(500).json({ error: 'Authorization check failed' });
+    } catch (error) {
+      logServerError(error, req);
+      return res.status(500).json({ error: 'Authorization check failed', requestId: req.requestId });
     }
   };
 }

@@ -6,7 +6,7 @@ import { View, ScrollView, StyleSheet, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { api } from '../../utils/api';
 import { useTheme, useStyles } from '../../utils/themeContext';
-import { LightColors, Radius, Spacing, Typography, Layout } from '../../constants/theme';
+import { LightColors, Radius, Spacing, Typography, Layout, Semibold } from '../../constants/theme';
 import { EmptyState, MetricTile, Panel, StatusPill, WorkspaceTransition, WorkspaceTabs, WorkspaceLoading, WorkspaceError, WorkspaceBreadcrumbs } from '../../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { useToast } from '../../utils/ToastContext';
@@ -209,14 +209,14 @@ export default function SalesIntelligence() {
 
 const makeStyles = (c: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: c.bg.primary },
-  content: { padding: Spacing.md, paddingTop: Spacing.md, gap: Spacing.md, paddingBottom: Spacing.xxxl, maxWidth: Layout.contentMaxWidth, width: '100%', alignSelf: 'center' },
-  metrics: { flexDirection: 'row', gap: Spacing.snug, flexWrap: 'wrap' },
-  twoColumn: { flexDirection: 'row', gap: Spacing.md, flexWrap: 'wrap', alignItems: 'flex-start' },
+  content: { padding: Spacing.lg, paddingTop: Spacing.lg, gap: Spacing.lg, paddingBottom: Spacing.huge, maxWidth: Layout.contentMaxWidth, width: '100%', alignSelf: 'center' },
+  metrics: { flexDirection: 'row', gap: Spacing.md, flexWrap: 'wrap' },
+  twoColumn: { flexDirection: 'row', gap: Spacing.lg, flexWrap: 'wrap', alignItems: 'flex-start' },
   listPanel: { flexGrow: 1, flexShrink: 1, flexBasis: 430, minWidth: 290 },
-  row: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: Spacing.compact, paddingVertical: Spacing.snug, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border },
-  rowA: { ...Typography.bodySm, fontWeight: '600', color: c.text.primary },
+  row: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: Spacing.md, paddingVertical: Spacing.md, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border },
+  rowA: { ...Typography.bodySm, ...Semibold, color: c.text.primary },
   rowB: { ...Typography.caption, color: c.text.secondary, marginTop: 3 },
-  toolbar: { paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm, alignItems: 'flex-end' },
+  toolbar: { paddingHorizontal: Spacing.xxl, paddingTop: Spacing.sm, alignItems: 'flex-end' },
   rowFill: { flex: 1 },
-  input: { minHeight: 44, paddingHorizontal: Spacing.compact, borderWidth: 1, borderColor: c.border, borderRadius: Radius.md, color: c.text.primary, backgroundColor: c.bg.card, maxWidth: 440 },
+  input: { minHeight: 44, paddingHorizontal: Spacing.md, borderWidth: 1, borderColor: c.border, borderRadius: Radius.md, color: c.text.primary, backgroundColor: c.bg.card, maxWidth: 440 },
 });

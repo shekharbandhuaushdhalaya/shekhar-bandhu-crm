@@ -1,7 +1,7 @@
 import React, { useId } from 'react';
 import { View, Text, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '../utils/themeContext';
-import { Typography, Spacing } from '../constants/theme';
+import { Typography, Spacing, Semibold } from '../constants/theme';
 import { HelpTooltip } from './HelpTooltip';
 
 export interface FormFieldProps {
@@ -11,6 +11,10 @@ export interface FormFieldProps {
   error?: string;
   children: React.ReactNode;
   style?: StyleProp<ViewStyle>;
+  /** Drops the field's own bottom margin, for fields inside a spaced row. */
+  tight?: boolean;
+  /** Stacking order, for a dropdown that has to paint over the field below it. */
+  layer?: number;
   id?: string;
   /** Optional help tooltip shown inline next to the label */
   helpTooltip?: { title: string; description: string };
@@ -23,6 +27,8 @@ export const FormField: React.FC<FormFieldProps> = ({
   error,
   children,
   style,
+  tight,
+  layer,
   id: customId,
   helpTooltip,
 }) => {
@@ -52,7 +58,10 @@ export const FormField: React.FC<FormFieldProps> = ({
   });
 
   return (
-    <View style={[styles.container, style]} accessible={false}>
+    <View
+      style={[styles.container, tight && styles.tight, layer != null && { zIndex: layer }, style]}
+      accessible={false}
+    >
       <View style={styles.labelRow}>
         <Text nativeID={labelId} accessibilityRole="header" style={[styles.label, { color: colors.text.primary }]}>
           {label}
@@ -82,8 +91,9 @@ export const FormField: React.FC<FormFieldProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    marginBottom: Spacing.md,
+    marginBottom: Spacing.lg,
   },
+  tight: { marginBottom: 0 },
   labelRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -91,11 +101,11 @@ const styles = StyleSheet.create({
   },
   label: {
     ...Typography.bodySm,
-    fontWeight: '600',
+    ...Semibold,
   },
   asterisk: {
     ...Typography.bodySm,
-    fontWeight: '600',
+    ...Semibold,
     marginLeft: 2,
   },
   description: {
@@ -108,6 +118,6 @@ const styles = StyleSheet.create({
   error: {
     ...Typography.caption,
     marginTop: 6,
-    fontWeight: '600',
+    ...Semibold,
   },
 });

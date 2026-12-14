@@ -1,4 +1,4 @@
-import { formatDate, formatMoney } from '../../utils/format';
+import { formatDate, formatMoneyAuto } from '../../utils/format';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { AppModal } from '../../components/AppModal';
@@ -8,7 +8,7 @@ import { ListToolbar } from '../../components/ListToolbar';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
-import { Radius, Spacing, Typography } from '../../constants/theme';
+import { Radius, Spacing, Typography, withAlpha, Semibold } from '../../constants/theme';
 import { api, createMutationKey } from '../../utils/api';
 import { submitOrQueue } from '../../utils/offlineQueue';
 import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
@@ -17,6 +17,8 @@ import { FormField } from '../../components/FormField';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { useToast } from '../../utils/ToastContext';
 import { useLocalSearchParams } from 'expo-router';
+import { Money } from '../../components/Money';
+import { rowKey } from '../../utils/listKey';
 
 type ReturnCondition = 'saleable' | 'damaged' | 'expired' | 'other';
 type ModalMode = 'create' | 'qc' | 'reverse' | null;
@@ -213,7 +215,7 @@ export default function SalesReturnsPage() {
         onEndReachedThreshold={0.4}
         ListHeaderComponent={error ? <Text style={styles.error}>{error}</Text> : null}
         renderItem={({ item: row }) => (
-          <View style={[styles.card, String(params.returnId || '') === String(row._id) ? { borderColor: colors.primary, borderWidth: 2, backgroundColor: colors.primary + '08' } : null]}>
+          <View style={[styles.card, String(params.returnId || '') === String(row._id) ? { borderColor: colors.primary, borderWidth: 2, backgroundColor: withAlpha(colors.primary, 0.031) } : null]}>
             <View style={styles.row}>
               <View style={styles.flexFill}>
                 <Text style={styles.cardTitle}>{row.returnNo}</Text>
@@ -221,29 +223,23 @@ export default function SalesReturnsPage() {
               </View>
               <Text style={[styles.status, row.status === 'posted' ? styles.statusPosted : null]}>{String(row.status || '').toUpperCase()}</Text>
             </View>
-            <Text style={styles.amount}>{formatMoney(Number(row.totalAmount || 0), { minDecimals: 0, maxDecimals: 2 })}</Text>
+            <Money value={Number(row.totalAmount || 0)} decimals={{ min: 0, max: 2 }} style={styles.amount} />
             {(row.items || []).map((item: any, index: number) => (
-              <View key={index} style={styles.itemRow}>
+              <View key={rowKey(item, index)} style={styles.itemRow}>
                 <View style={styles.flexFill}>
                   <Text style={styles.itemTitle}>{item.name} · {item.batchNo || 'Batch not recorded'}</Text>
                   <Text style={styles.muted}>Qty {item.qty} · {item.condition} · QC {item.qcDisposition || 'pending'}</Text>
                 </View>
                 {row.status === 'posted' && (!item.qcDisposition || item.qcDisposition === 'pending') ? (
-                  <TouchableOpacity style={styles.smallButton} onPress={() => openQc(row, index)}>
-                    <Text style={styles.smallButtonText}>QA review</Text>
-                  </TouchableOpacity>
+                  <WorkspaceButton label="QA review" onPress={() => openQc(row, index)} variant="primary" size="sm" />
                 ) : null}
               </View>
             ))}
             {row.status === 'draft' ? (
-              <TouchableOpacity style={styles.actionButton} disabled={saving} onPress={() => postDraft(row)}>
-                <Text style={styles.actionText}>Post return and place stock on QC hold</Text>
-              </TouchableOpacity>
+              <WorkspaceButton label="Post return and place stock on QC hold" onPress={() => postDraft(row)} variant="primary" disabled={saving} />
             ) : null}
             {row.status === 'posted' ? (
-              <TouchableOpacity style={styles.dangerButton} disabled={saving} onPress={() => { setReviewReturn(row); setReason(''); setModal('reverse'); }}>
-                <Text style={styles.dangerText}>Reverse posted return</Text>
-              </TouchableOpacity>
+              <WorkspaceButton label="Reverse posted return" onPress={() => { setReviewReturn(row); setReason(''); setModal('reverse'); }} variant="secondary" disabled={saving} />
             ) : null}
           </View>
         )}
@@ -301,9 +297,9 @@ export default function SalesReturnsPage() {
                   </TouchableOpacity>
                   <Text style={styles.fieldLabel}>Select returned item and batch</Text>
                   {(selectedChallan.items || []).map((item: any, index: number) => (
-                    <TouchableOpacity key={index} style={[styles.choice, selectedItem === item ? styles.choiceSelected : null]} onPress={() => setSelectedItem(item)}>
+                    <TouchableOpacity key={rowKey(item, index)} style={[styles.choice, selectedItem === item ? styles.choiceSelected : null]} onPress={() => setSelectedItem(item)}>
                       <Text style={styles.choiceTitle}>{item.name} · {item.batchNo || 'No batch recorded'}</Text>
-                      <Text style={styles.muted}>Dispatched qty {item.qty} · rate ₹{item.rate || 0}</Text>
+                      <Text style={styles.muted}>Dispatched qty {item.qty} · rate {formatMoneyAuto(item.rate || 0)}</Text>
                     </TouchableOpacity>
                   ))}
                   {selectedItem ? (
@@ -359,45 +355,36 @@ export default function SalesReturnsPage() {
 }
 
 const createStyles = (colors: any) => StyleSheet.create({
-  skeletonPad: { paddingVertical: Spacing.md },
-  screen: { flex: 1, backgroundColor: colors.bg.primary },
-  toolbar: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, paddingHorizontal: Spacing.md, paddingTop: Spacing.sm },
-  content: { padding: Spacing.md, paddingBottom: Spacing.xl, gap: Spacing.md },
-  card: { backgroundColor: colors.bg.secondary, borderColor: colors.border, borderWidth: 1, borderRadius: Radius.lg, padding: Spacing.md, gap: Spacing.snug },
+  skeletonPad: { paddingVertical: Spacing.lg },
+  toolbar: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm },
+  content: { padding: Spacing.lg, paddingBottom: Spacing.xxxl, gap: Spacing.lg },
+  card: { backgroundColor: colors.bg.secondary, borderColor: colors.border, borderWidth: 1, borderRadius: Radius.lg, padding: Spacing.lg, gap: Spacing.md },
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm },
-  cardTitle: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
   muted: { ...Typography.caption, color: colors.text.secondary },
-  amount: { ...Typography.h3, color: colors.text.primary, fontWeight: '600' },
+  amount: { ...Typography.h3, color: colors.text.primary, ...Semibold },
   status: { ...Typography.caption, color: colors.text.secondary },
   statusPosted: { color: colors.success || colors.primary },
   itemRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.sm },
-  itemTitle: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
-  primaryButtonText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
-  secondaryButton: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.airy, paddingVertical: Spacing.snug, borderRadius: Radius.md, flexDirection: 'row', alignItems: 'center', gap: Spacing.tight },
-  secondaryButtonText: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
-  smallButton: { minHeight: 44, justifyContent: 'center', backgroundColor: colors.primaryLight, paddingHorizontal: Spacing.snug, paddingVertical: Spacing.tight, borderRadius: Radius.sm },
-  smallButtonText: { ...Typography.caption, color: colors.primary, fontWeight: '600' },
-  actionButton: { minHeight: 44, justifyContent: 'center', backgroundColor: colors.primaryLight, borderRadius: Radius.md, padding: Spacing.compact, alignItems: 'center' },
-  actionText: { ...Typography.bodySm, color: colors.primary, fontWeight: '600' },
-  dangerButton: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.danger, borderRadius: Radius.md, padding: Spacing.snug, alignItems: 'center' },
-  dangerText: { ...Typography.bodySm, color: colors.danger, fontWeight: '600' },
-  empty: { ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center', padding: Spacing.comfortable },
+  itemTitle: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
+  primaryButtonText: { ...Typography.bodySm, color: colors.onPrimary, ...Semibold },
+  secondaryButton: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.md, borderRadius: Radius.md, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
+  secondaryButtonText: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
+  empty: { ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center', padding: Spacing.xl },
   error: { ...Typography.bodySm, color: colors.danger },
-  modalBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center', padding: Spacing.md },
-  modalCard: { maxHeight: '90%', backgroundColor: colors.bg.secondary, borderRadius: Radius.lg, padding: Spacing.lg, gap: Spacing.compact },
-  modalTitle: { ...Typography.h3, color: colors.text.primary, fontWeight: '600' },
-  fieldLabel: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600', marginTop: Spacing.compact, marginBottom: Spacing.tight },
-  choice: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.snug, marginBottom: Spacing.sm },
+  modalBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center', padding: Spacing.lg },
+  modalCard: { maxHeight: '90%', backgroundColor: colors.bg.secondary, borderRadius: Radius.lg, padding: Spacing.xxl, gap: Spacing.md },
+  modalTitle: { ...Typography.h3, color: colors.text.primary, ...Semibold },
+  fieldLabel: { ...Typography.bodySm, color: colors.text.primary, ...Semibold, marginTop: Spacing.md, marginBottom: Spacing.sm },
+  choice: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.md, marginBottom: Spacing.sm },
   choiceSelected: { borderColor: colors.primary, backgroundColor: colors.primaryLight },
-  choiceTitle: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
-  linkText: { ...Typography.bodySm, color: colors.primary, marginBottom: Spacing.snug },
+  choiceTitle: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
+  linkText: { ...Typography.bodySm, color: colors.primary, marginBottom: Spacing.md },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
-  chip: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.compact, paddingVertical: Spacing.sm },
+  chip: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm },
   chipSelected: { borderColor: colors.primary, backgroundColor: colors.primaryLight },
   chipText: { ...Typography.caption, color: colors.text.secondary, textTransform: 'capitalize' },
-  chipTextSelected: { color: colors.primary, fontWeight: '600' },
+  chipTextSelected: { color: colors.primary, ...Semibold },
   modalActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: Spacing.sm, paddingTop: Spacing.sm },
-  flexFill: { flex: 1 },
-  padCompactCenter: { padding: Spacing.compact, alignItems: 'center' },
-  padLg: { padding: Spacing.lg }
+  padCompactCenter: { padding: Spacing.md, alignItems: 'center' },
+  padLg: { padding: Spacing.xxl }
 });

@@ -9,10 +9,15 @@ import { PressableOpacity as TouchableOpacity } from '../../../../components/Pre
 import { Spacing, Typography } from '../../../../constants/theme';
 import { View, ScrollView, StyleSheet, Platform, Pressable } from 'react-native';
 import { WorkspaceButton } from '../../../../components/WorkspaceButton';
-import { formatNumber } from '../../../../utils/format';
+import { formatMoney } from '../../../../utils/format';
 import { lineSubtotal, withDiscountPercent, withMrp, withNetRate } from '../../../../utils/invoiceLineModel';
 import { router } from 'expo-router';
 import { useAddSaleInvoiceForm } from './useAddSaleInvoiceForm';
+import { InputShell } from '../../../../components/InputShell';
+import { FormField } from '../../../../components/FormField';
+import { FieldLayout } from '../../../../constants/layout';
+import { InvoiceTermsOverride } from './InvoiceTermsOverride';
+import { rowKey } from '../../../../utils/listKey';
 
 export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible: boolean; onClose: () => void; onSaved: () => void; invoiceToEdit?: Invoice | null }) {
   const {
@@ -111,7 +116,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
       subtitle={invoiceToEdit ? invoiceNo : undefined}
       size="full"
       keyboardAvoiding
-      bodyStyle={{ padding: Spacing.lg }}
+      bodyPadding="normal"
       footer={[
         { label: 'Cancel', onPress: onClose },
         { label: 'Save invoice', primary: true, onPress: handleSave },
@@ -131,135 +136,53 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
         />
       )}
       <View style={styles.formRow}>
-        <View style={[styles.formGroup, { flex: 1 }]}>
-          <Text style={styles.formLabel}>Invoice Number</Text>
-          <View style={[styles.formInput, { backgroundColor: colors.bg.secondary, borderColor: colors.border }]}>
-            <Ionicons name="barcode-outline" size={16} color={colors.text.muted} />
-            <TextInput style={[styles.formInputText, { color: colors.text.muted }]} value={invoiceToEdit ? invoiceNo : "Auto-generated on Save"} editable={false} />
-          </View>
-        </View>
+        <FormField label="Invoice Number" style={FieldLayout.grow}>
+          <InputShell icon="barcode-outline" readOnly value={invoiceToEdit ? invoiceNo : "Auto-generated on Save"} editable={false} />
+        </FormField>
 
-        <View style={[styles.formGroup, { flex: 1 }]}>
-          <Text style={styles.formLabel}>Date</Text>
-          <View style={styles.formInput}>
-            <Ionicons name="calendar-outline" size={16} color={colors.text.muted} />
+        <FormField label="Date" style={FieldLayout.grow}>
+          <InputShell icon="calendar-outline">
             {Platform.OS === 'web' ? React.createElement('input', {
-              type: 'date',
-              value: date,
-              onChange: (e: any) => setDate(e.target.value),
-              style: { ...Typography.body, flex: 1, padding: Spacing.sm, border: 'none', outline: 'none', backgroundColor: 'transparent', color: colors.text.primary }
-            }) : (
-              <TextInput
-                style={styles.formInputText}
-                placeholder="YYYY-MM-DD"
-                accessibilityLabel="Invoice date"
-                value={date}
-                onChangeText={setDate}
-              />
-            )}
-          </View>
-        </View>
+                          type: 'date',
+                          value: date,
+                          onChange: (e: any) => setDate(e.target.value),
+                          style: { ...Typography.body, flex: 1, padding: Spacing.sm, border: 'none', outline: 'none', backgroundColor: 'transparent', color: colors.text.primary }
+                        }) : (
+                          <TextInput
+                            style={styles.formInputText}
+                            placeholder="YYYY-MM-DD"
+                            accessibilityLabel="Invoice date"
+                            value={date}
+                            onChangeText={setDate}
+                          />
+                        )}
+          </InputShell>
+        </FormField>
       </View>
 
-      {/* Option to override default customer payment terms */}
-      <TouchableOpacity
-        style={styles.overrideTermsRow}
-        onPress={() => setOverridePaymentTerms(!overridePaymentTerms)}
-      >
-        <Ionicons
-          name={overridePaymentTerms ? "checkbox" : "square-outline"}
-          size={18}
-          color={overridePaymentTerms ? colors.primary : colors.text.muted}
-        />
-        <Text style={styles.overrideTermsLabel}>
-          Override default customer payment terms
-        </Text>
-      </TouchableOpacity>
-
-      {overridePaymentTerms && (
-        <View style={styles.overrideTermsFields}>
-          <View style={[styles.formGroup, { flex: 1, zIndex: 1015 }]}>
-            <Text style={styles.formLabel}>Payment Terms</Text>
-            <View style={styles.formInput}>
-              <Ionicons name="time-outline" size={16} color={colors.text.muted} />
-              {Platform.OS === 'web' ? React.createElement('select', {
-                value: paymentTermsDays,
-                onChange: (e: any) => handlePaymentTermsChange(e.target.value),
-                style: { ...Typography.body, flex: 1, padding: Spacing.sm, border: 'none', outline: 'none', backgroundColor: 'transparent', color: colors.text.primary }
-              }, [
-                React.createElement('option', { value: '', key: 'none' }, 'Custom / Select...'),
-                React.createElement('option', { value: '0', key: '0' }, 'Due on Receipt'),
-                React.createElement('option', { value: '15', key: '15' }, '15 Days'),
-                React.createElement('option', { value: '30', key: '30' }, '30 Days'),
-                React.createElement('option', { value: '45', key: '45' }, '45 Days'),
-                React.createElement('option', { value: '60', key: '60' }, '60 Days'),
-                React.createElement('option', { value: '90', key: '90' }, '90 Days')
-              ]) : (
-                <>
-                  <TouchableOpacity style={styles.dropdownTrigger} onPress={() => setShowTermsDropdown(!showTermsDropdown)}>
-                    <Text style={{ ...Typography.body, color: paymentTermsDays ? colors.text.primary : colors.text.muted }}>
-                      {paymentTermsDays ? (paymentTermsDays === '0' ? 'Due on Receipt' : `${paymentTermsDays} Days`) : 'Select Terms...'}
-                    </Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity onPress={() => setShowTermsDropdown(!showTermsDropdown)}>
-                    <Ionicons name={showTermsDropdown ? "chevron-up" : "chevron-down"} size={16} color={colors.text.muted} />
-                  </TouchableOpacity>
-                </>
-              )}
-            </View>
-
-            {showTermsDropdown && Platform.OS !== 'web' && (
-              <View style={[styles.customSelectPanel, { top: 75 }]}>
-                <ScrollView nestedScrollEnabled style={styles.dropdownScrollShort} keyboardShouldPersistTaps="handled">
-                  {[
-                    { val: '', label: 'Custom / Select...' },
-                    { val: '0', label: 'Due on Receipt' },
-                    { val: '15', label: '15 Days' },
-                    { val: '30', label: '30 Days' },
-                    { val: '45', label: '45 Days' },
-                    { val: '60', label: '60 Days' },
-                    { val: '90', label: '90 Days' },
-                  ].map(t => (
-                    <TouchableOpacity
-                      key={t.val}
-                      style={styles.customSelectItem}
-                      onPress={() => {
-                        handlePaymentTermsChange(t.val);
-                        setShowTermsDropdown(false);
-                      }}
-                    >
-                      <Text style={styles.customSelectItemText}>{t.label}</Text>
-                    </TouchableOpacity>
-                  ))}
-                </ScrollView>
-              </View>
-            )}
-          </View>
-
-          <View style={[styles.formGroup, { flex: 1 }]}>
-            <Text style={styles.formLabel}>Calculated Due Date</Text>
-            <View style={[styles.formInput, { backgroundColor: colors.bg.secondary, borderColor: colors.border }]}>
-              <Ionicons name="calendar" size={16} color={colors.text.muted} />
-              <TextInput style={[styles.formInputText, { color: colors.text.muted }]} value={dueDate} editable={false} placeholder="Select terms..." />
-            </View>
-          </View>
-        </View>
-      )}
+      <InvoiceTermsOverride
+        enabled={overridePaymentTerms}
+        onToggleEnabled={setOverridePaymentTerms}
+        paymentTermsDays={paymentTermsDays}
+        onChangeTerms={handlePaymentTermsChange}
+        dueDate={dueDate}
+        dropdownOpen={showTermsDropdown}
+        onToggleDropdown={setShowTermsDropdown}
+      />
 
       {/* Source Warehouse Selection */}
-      <View style={[styles.formGroup, { zIndex: 1020 }]}>
-        <Text style={styles.formLabel}>Source Warehouse *</Text>
+      <FormField label="Source Warehouse" required layer={1020}>
         <View style={styles.customSearchSelectContainer}>
-          <TouchableOpacity
-            style={styles.formInput}
+          <InputShell
+            icon="business-outline"
+            accessibilityLabel="Source Warehouse"
             onPress={() => setShowWarehouseDropdown(!showWarehouseDropdown)}
+            right={<Ionicons name={showWarehouseDropdown ? "chevron-up" : "chevron-down"} size={16} color={colors.text.muted} />}
           >
-            <Ionicons name="business-outline" size={16} color={colors.text.muted} />
-            <Text style={[styles.formInputText, { paddingVertical: Spacing.compact, lineHeight: 20 }]}>
+            <Text style={styles.formInputText} numberOfLines={1}>
               {warehouses.find(w => w._id === warehouseId)?.name || 'Select Source Warehouse...'}
             </Text>
-            <Ionicons name={showWarehouseDropdown ? "chevron-up" : "chevron-down"} size={16} color={colors.text.muted} />
-          </TouchableOpacity>
+          </InputShell>
 
           {showWarehouseDropdown && (
             <View style={styles.customSelectPanel}>
@@ -281,32 +204,16 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
             </View>
           )}
         </View>
-      </View>
+      </FormField>
 
       {/* Party Name Customer Search Input Selector */}
-      <View style={[styles.formGroup, { zIndex: 1010 }]}>
-        <Text style={styles.formLabel}>Party Name (Customer) *</Text>
+      <FormField label="Party Name (Customer)" required layer={1010}>
         <View style={styles.customSearchSelectContainer}>
-          <View style={styles.formInput}>
-            <Ionicons name="person-outline" size={16} color={colors.text.muted} />
-            <TextInput
-              style={styles.formInputText}
-              placeholder="Search and select customer..."
-              placeholderTextColor={colors.text.muted}
-              accessibilityLabel="Customer"
-              value={customerName}
-              onChangeText={(val) => {
-                setPartyName(val);
-                setShowCustomerDropdown(true);
-              }}
-              onFocus={() => setShowCustomerDropdown(true)}
-            />
-            {customerName ? (
+          <InputShell icon="person-outline" placeholder="Search and select customer..." placeholderTextColor={colors.text.muted} accessibilityLabel="Customer" value={customerName} onChangeText={(val) => { setPartyName(val); setShowCustomerDropdown(true); }} onFocus={() => setShowCustomerDropdown(true)} right={customerName ? (
               <TouchableOpacity onPress={() => { setPartyName(''); setShowCustomerDropdown(true); }}>
                 <Ionicons name="close-circle" size={18} color={colors.text.muted} style={styles.clearIcon} />
               </TouchableOpacity>
-            ) : null}
-          </View>
+            ) : null} />
         </View>
 
         {showCustomerDropdown && (
@@ -346,83 +253,39 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
             </ScrollView>
           </View>
         )}
-      </View>
+      </FormField>
 
       {/* Billing Address Input */}
-      <View style={styles.formGroup}>
-        <Text style={styles.formLabel}>Billing Address (Party Address)</Text>
-        <View style={styles.formInput}>
-          <Ionicons name="location-outline" size={16} color={colors.text.muted} />
-          <TextInput
-            style={styles.formInputText}
-            placeholder="Enter billing address..."
-            placeholderTextColor={colors.text.muted}
-            accessibilityLabel="Billing address"
-            value={partyAddress}
-            onChangeText={setPartyAddress}
-            multiline
-          />
-        </View>
-      </View>
+      <FormField label="Billing Address (Party Address)">
+        <InputShell icon="location-outline" placeholder="Enter billing address..." placeholderTextColor={colors.text.muted} accessibilityLabel="Billing address" value={partyAddress} onChangeText={setPartyAddress} multiline />
+      </FormField>
 
       {/* Shipping Address Input */}
-      <View style={styles.formGroup}>
-        <Text style={styles.formLabel}>Shipping Address</Text>
-        <View style={styles.formInput}>
-          <Ionicons name="bus-outline" size={16} color={colors.text.muted} />
-          <TextInput
-            style={styles.formInputText}
-            placeholder="Enter shipping address..."
-            placeholderTextColor={colors.text.muted}
-            accessibilityLabel="Shipping address"
-            value={shippingAddress}
-            onChangeText={setShippingAddress}
-            multiline
-          />
-        </View>
-      </View>
+      <FormField label="Shipping Address">
+        <InputShell icon="bus-outline" placeholder="Enter shipping address..." placeholderTextColor={colors.text.muted} accessibilityLabel="Shipping address" value={shippingAddress} onChangeText={setShippingAddress} multiline />
+      </FormField>
 
       {/* Transport Details Row */}
       <View style={styles.transportRow}>
-        <View style={[styles.formGroup, { flex: 1 }]}>
-          <Text style={styles.formLabel}>Transport</Text>
-          <View style={styles.formInput}>
-            <Ionicons name="bus-outline" size={16} color={colors.text.muted} />
-            <TextInput style={styles.formInputText} placeholder="Transport name..." placeholderTextColor={colors.text.muted} accessibilityLabel="Transport name" value={transport} onChangeText={setTransport} />
-          </View>
-        </View>
-        <View style={[styles.formGroup, { flex: 1 }]}>
-          <Text style={styles.formLabel}>Vehicle No.</Text>
-          <View style={styles.formInput}>
-            <Ionicons name="car-outline" size={16} color={colors.text.muted} />
-            <TextInput style={styles.formInputText} placeholder="UP65..." placeholderTextColor={colors.text.muted} accessibilityLabel="Vehicle number" value={vehicleNo} onChangeText={setVehicleNo} />
-          </View>
-        </View>
+        <FormField label="Transport" style={FieldLayout.grow}>
+          <InputShell icon="bus-outline" placeholder="Transport name..." placeholderTextColor={colors.text.muted} accessibilityLabel="Transport name" value={transport} onChangeText={setTransport} />
+        </FormField>
+        <FormField label="Vehicle No." style={FieldLayout.grow}>
+          <InputShell icon="car-outline" placeholder="UP65..." placeholderTextColor={colors.text.muted} accessibilityLabel="Vehicle number" value={vehicleNo} onChangeText={setVehicleNo} />
+        </FormField>
       </View>
       <View style={styles.transportRow}>
-        <View style={[styles.formGroup, { flex: 1 }]}>
-          <Text style={styles.formLabel}>E-Way Bill No.</Text>
-          <View style={styles.formInput}>
-            <Ionicons name="document-text-outline" size={16} color={colors.text.muted} />
-            <TextInput style={styles.formInputText} placeholder="E-Way Bill..." placeholderTextColor={colors.text.muted} accessibilityLabel="E-Way Bill number" value={ewayBillNo} onChangeText={setEwayBillNo} keyboardType="numeric" />
-          </View>
-        </View>
-        <View style={[styles.formGroup, { flex: 1 }]}>
-          <Text style={styles.formLabel}>IRN</Text>
-          <View style={styles.formInput}>
-            <Ionicons name="qr-code-outline" size={16} color={colors.text.muted} />
-            <TextInput style={styles.formInputText} placeholder="IRN..." placeholderTextColor={colors.text.muted} accessibilityLabel="Invoice reference number (IRN)" value={irn} onChangeText={setIrn} />
-          </View>
-        </View>
+        <FormField label="E-Way Bill No." style={FieldLayout.grow}>
+          <InputShell icon="document-text-outline" placeholder="E-Way Bill..." placeholderTextColor={colors.text.muted} accessibilityLabel="E-Way Bill number" value={ewayBillNo} onChangeText={setEwayBillNo} keyboardType="numeric" />
+        </FormField>
+        <FormField label="IRN" style={FieldLayout.grow}>
+          <InputShell icon="qr-code-outline" placeholder="IRN..." placeholderTextColor={colors.text.muted} accessibilityLabel="Invoice reference number (IRN)" value={irn} onChangeText={setIrn} />
+        </FormField>
       </View>
       <View style={styles.transportRow}>
-        <View style={[styles.formGroup, { flex: 1 }]}>
-          <Text style={styles.formLabel}>Internal Freight Exp.</Text>
-          <View style={styles.formInput}>
-            <Ionicons name="cube" size={16} color={colors.text.muted} />
-            <TextInput style={styles.formInputText} placeholder="Paid by Us..." placeholderTextColor={colors.text.muted} accessibilityLabel="Internal freight expense" value={internalFreightExpense} onChangeText={setInternalFreightExpense} keyboardType="numeric" />
-          </View>
-        </View>
+        <FormField label="Internal Freight Exp." style={FieldLayout.grow}>
+          <InputShell icon="cube" placeholder="Paid by Us..." placeholderTextColor={colors.text.muted} accessibilityLabel="Internal freight expense" value={internalFreightExpense} onChangeText={setInternalFreightExpense} keyboardType="numeric" />
+        </FormField>
         <View style={[styles.formGroup, { flex: 1 }]} />
       </View>
 
@@ -446,22 +309,11 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
         const lineLabel = it.name || `line ${idx + 1}`;
 
         return (
-          <View key={idx} style={[styles.itemCardForm, { zIndex: isDropdownOpen ? 1000 : 100 - idx, position: 'relative' }]}>
+          <View key={rowKey(it, idx)} style={[styles.itemCardForm, { zIndex: isDropdownOpen ? 1000 : 100 - idx, position: 'relative' }]}>
             {/* Row Header/Top line: Product Selection */}
-            <View style={{ position: 'relative', zIndex: isDropdownOpen ? 10 : 1 }}>
+            <View style={[styles.dropdownAnchor, isDropdownOpen && styles.dropdownAnchorInline]}>
               <Text style={styles.itemSublabel}>Select Product (From Warehouse Stock) *</Text>
-              <View style={styles.formInput}>
-                <Ionicons name="cube-outline" size={14} color={colors.text.muted} />
-                <TextInput
-                  style={styles.formInputText}
-                  placeholder="Type to search product stock..."
-                  placeholderTextColor={colors.text.muted}
-                  value={it.name}
-                  accessibilityLabel={`Product for ${lineLabel}`}
-                  onChangeText={(v) => handleItemNameChange(idx, v)}
-                  onFocus={() => handleItemFocus(idx)}
-                />
-                {it.name ? (
+              <InputShell icon="cube-outline" placeholder="Type to search product stock..." placeholderTextColor={colors.text.muted} value={it.name} accessibilityLabel={`Product for ${lineLabel}`} onChangeText={(v) => handleItemNameChange(idx, v)} onFocus={() => handleItemFocus(idx)} right={it.name ? (
                   <TouchableOpacity onPress={() => {
                     const next = [...items];
                     next[idx] = { name: '', qty: 1, boxes: 1, rate: 0, packing: 1, rateText: '', gstRate: 0 };
@@ -471,8 +323,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                   }}>
                     <Ionicons name="close-circle" size={16} color={colors.text.muted} />
                   </TouchableOpacity>
-                ) : null}
-              </View>
+                ) : null} />
 
               {isDropdownOpen && (
                 <View style={styles.customSelectPanel}>
@@ -520,7 +371,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                   value={it.qty.toString()}
                   onChangeText={(v) => {
                     const next = [...items];
-                    const val = parseInt(v) || 0;
+                    const val = parseInt(v, 10) || 0;
                     next[idx].qty = val;
                     next[idx].boxes = val;
                     setItems(next);
@@ -582,12 +433,12 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
               <View style={styles.amountCell}>
                 <Text style={styles.amountLabel}>Amount</Text>
                 <Text style={styles.amountValue}>
-                  ₹{formatNumber(subtotal, { minDecimals: 2, maxDecimals: 2 })}
+                  {formatMoney(subtotal)}
                 </Text>
               </View>
 
               {items.length > 1 && (
-                <TouchableOpacity style={[styles.itemRemoveBtn, { marginTop: Spacing.airy }]} onPress={() => removeItemRow(idx)}>
+                <TouchableOpacity style={[styles.itemRemoveBtn, { marginTop: Spacing.lg }]} onPress={() => removeItemRow(idx)}>
                   <Ionicons name="trash-outline" size={16} color={colors.danger} />
                 </TouchableOpacity>
               )}
@@ -596,7 +447,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
             {it.productId ? (
               <View style={styles.stockInfoBlock}>
                 <View style={styles.stockRow}>
-                  <Text style={{ ...Typography.eyebrow, color: hasError ? colors.danger : colors.text.muted, fontWeight: '600' }}>
+                  <Text style={[styles.fieldEyebrow, hasError && styles.fieldEyebrowError]}>
                     {hasError ? ` Exceeds stock: ${maxQty} boxes` : `Stock: ${maxQty} boxes (Pack: ${it.packing || 1})`}
                   </Text>
                   <View style={styles.metaInputRow}>
@@ -674,29 +525,29 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
         <InvoiceTotals
           rows={[
             ...(totalMrpValue > 0
-              ? [{ label: 'Total Item MRP', value: `₹${formatNumber(totalMrpValue, { minDecimals: 2, maxDecimals: 2 })}` }]
+              ? [{ label: 'Total Item MRP', value: `${formatMoney(totalMrpValue)}` }]
               : []),
             ...(totalDiscountSaved > 0
               ? [{
                   label: 'Total Discount Saved',
-                  value: `- ₹${formatNumber(totalDiscountSaved, { minDecimals: 2, maxDecimals: 2 })}`,
+                  value: `- ${formatMoney(totalDiscountSaved)}`,
                   tone: 'success' as const,
                   pill: true,
                 }]
               : []),
-            { label: 'Taxable Base Amount', value: `₹${formatNumber(totalBase, { minDecimals: 2, maxDecimals: 2 })}` },
+            { label: 'Taxable Base Amount', value: `${formatMoney(totalBase)}` },
             ...(isIntraState
               ? [
-                  { label: 'CGST', value: `₹${formatNumber(cgst, { minDecimals: 2, maxDecimals: 2 })}`, tone: 'muted' as const },
-                  { label: 'SGST', value: `₹${formatNumber(sgst, { minDecimals: 2, maxDecimals: 2 })}`, tone: 'muted' as const },
+                  { label: 'CGST', value: `${formatMoney(cgst)}`, tone: 'muted' as const },
+                  { label: 'SGST', value: `${formatMoney(sgst)}`, tone: 'muted' as const },
                 ]
-              : [{ label: 'IGST', value: `₹${formatNumber(igst, { minDecimals: 2, maxDecimals: 2 })}`, tone: 'muted' as const }]),
+              : [{ label: 'IGST', value: `${formatMoney(igst)}`, tone: 'muted' as const }]),
           ]}
           totalLabel="Nett Total"
-          totalValue={`₹${formatNumber(nettTotal, { minDecimals: 2, maxDecimals: 2 })}`}
+          totalValue={`${formatMoney(nettTotal)}`}
         />
       ) : (
-        <InvoiceTotals rows={[]} totalLabel="Grand Total" totalValue={`₹${formatNumber(totalBase, { minDecimals: 2, maxDecimals: 2 })}`} />
+        <InvoiceTotals rows={[]} totalLabel="Grand Total" totalValue={`${formatMoney(totalBase)}`} />
       )}
     </AppModal>
   );

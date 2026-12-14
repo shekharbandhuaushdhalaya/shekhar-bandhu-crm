@@ -2,7 +2,7 @@ import { AppModal } from './../../../components/AppModal';
 import { PressableOpacity as TouchableOpacity } from './../../../components/PressableOpacity';
 import { AppTextInput as TextInput } from './../../../components/AppTextInput';
 import { AppText as Text } from './../../../components/AppText';
-import { Spacing } from '../../../constants/theme';
+import { Spacing, withAlpha, Semibold } from '../../../constants/theme';
 import React, { useState, useMemo, useEffect } from 'react';
 import { View, Switch } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -11,6 +11,7 @@ import { createStyles } from '../manufacturingStyles';
 import { lookupAyurvedicHerb, AYURVEDIC_HERB_DICTIONARY } from '../../../utils/ayurvedicHerbs';
 import { api } from '../../../utils/api';
 import { FormField } from '../../../components/FormField';
+import { rowKey } from '../../../utils/listKey';
 
 interface Props {
   visible: boolean;
@@ -269,7 +270,7 @@ export default function RawMaterialModal({
       title={editingMaterialId ? 'Edit Material / Item' : 'Define New Material / Item'}
       subtitle="Raw Materials Master • Supports Herbs, Packaging (Boxes/Bottles/Labels), Excipients (Sugar/Salt), Oils & Minerals"
       size="md"
-      bodyStyle={{ paddingHorizontal: Spacing.comfortable, paddingTop: Spacing.md, paddingBottom: Spacing.md }}
+      bodyPadding="compact"
       footer={[
         { label: 'Cancel', onPress: onClose },
         { label: editingMaterialId ? 'Save Material Changes' : 'Define Material', onPress: onSave, primary: true },
@@ -347,7 +348,7 @@ export default function RawMaterialModal({
                     { name: '100ML PET BOTTLE (AMBER)', category: 'Packaging', unit: 'pcs', std: 'House Standard' },
                     { name: 'FRONT BOTTLE LABEL STICKER', category: 'Packaging', unit: 'pcs', std: 'House Standard' },
                     { name: 'FLIP TOP BOTTLE CAP 28MM', category: 'Packaging', unit: 'pcs', std: 'House Standard' }
-                  ].map((preset, idx) => <TouchableOpacity key={idx} onPress={() => applyNonHerbPreset(preset)} style={styles.presetChip}><Text style={styles.presetChipText}> {preset.name}</Text></TouchableOpacity>)}
+                  ].map((preset, idx) => <TouchableOpacity key={rowKey(preset, idx)} onPress={() => applyNonHerbPreset(preset)} style={styles.presetChip}><Text style={styles.presetChipText}> {preset.name}</Text></TouchableOpacity>)}
                 </View>
               </View>
             )}
@@ -361,7 +362,7 @@ export default function RawMaterialModal({
                     { name: 'PURIFIED ROCK SALT (SAINDHAVA)', category: 'Excipient', unit: 'kg', std: 'API' },
                     { name: 'SODIUM BENZOATE (PRESERVATIVE)', category: 'Excipient', unit: 'kg', std: 'IP' },
                     { name: 'LIQUID GLUCOSE', category: 'Excipient', unit: 'kg', std: 'IP' }
-                  ].map((preset, idx) => <TouchableOpacity key={idx} onPress={() => applyNonHerbPreset(preset)} style={styles.presetChip}><Text style={styles.presetChipText}> {preset.name}</Text></TouchableOpacity>)}
+                  ].map((preset, idx) => <TouchableOpacity key={rowKey(preset, idx)} onPress={() => applyNonHerbPreset(preset)} style={styles.presetChip}><Text style={styles.presetChipText}> {preset.name}</Text></TouchableOpacity>)}
                 </View>
               </View>
             )}
@@ -370,7 +371,7 @@ export default function RawMaterialModal({
               <View style={styles.presetPanelSuccess}>
                 <Text style={styles.presetPanelTitleSuccess}>Suggested Ayurvedic matches</Text>
                 <View style={styles.chipRowPlain}>
-                  {suggestions.map((herb, idx) => <TouchableOpacity key={idx} onPress={() => applyHerbData(herb, herb.name)} style={styles.presetChipSuccess}><Text style={styles.presetChipTextSuccess}> {herb.name} <Text style={styles.chipTextMuted}>({herb.botanicalName})</Text></Text></TouchableOpacity>)}
+                  {suggestions.map((herb, idx) => <TouchableOpacity key={rowKey(herb, idx)} onPress={() => applyHerbData(herb, herb.name)} style={styles.presetChipSuccess}><Text style={styles.presetChipTextSuccess}> {herb.name} <Text style={styles.chipTextMuted}>({herb.botanicalName})</Text></Text></TouchableOpacity>)}
                 </View>
               </View>
             ) : (rmName.length >= 2 && !isPackaging ? <TouchableOpacity onPress={applyCustomHerbPreset} style={styles.quickSetupBanner}><Ionicons name="sparkles-outline" size={15} color={colors.success} /><Text style={styles.quickSetupBannerText}>Quick-setup “{rmName.toUpperCase()}” as an Ayurvedic herb</Text></TouchableOpacity> : null)}
@@ -388,14 +389,14 @@ export default function RawMaterialModal({
                 <FormField label="Grade / Specification">
                   <TextInput style={styles.input} placeholder="e.g. Amber PET, 300 GSM Duplex Board, Food Grade HDPE" placeholderTextColor={colors.text.muted} value={rmMaterialGrade} onChangeText={setRmMaterialGrade} />
                 </FormField>
-                <TextInput style={[styles.input, { marginTop: Spacing.tight }]} placeholder="Dimensions / print / pack details (optional)" placeholderTextColor={colors.text.muted} value={rmSpecification} onChangeText={setRmSpecification} />
+                <TextInput style={[styles.input, { marginTop: Spacing.sm }]} placeholder="Dimensions / print / pack details (optional)" placeholderTextColor={colors.text.muted} value={rmSpecification} onChangeText={setRmSpecification} />
               </>}
 
               <View style={styles.fieldLabelRow}>
                 <Text style={styles.inputLabel}>{isPackaging ? 'Material grade / spec code' : 'Botanical / Scientific Name'}</Text>
                 {autoFilledBadge && <View style={styles.badgeSoft}><Text style={styles.badgeSoftText}>Auto-matched</Text></View>}
               </View>
-              <TextInput style={[styles.input, autoFilledBadge ? { borderColor: colors.success, backgroundColor: colors.success + '05' } : null]} placeholder={isPackaging ? 'e.g. 300 GSM Duplex Board / Amber PET' : 'e.g. Withania somnifera (L.) Dunal'} placeholderTextColor={colors.text.muted} value={rmBotanicalName} onChangeText={(v) => { setRmBotanicalName(v); setAutoFilledBadge(null); }} />
+              <TextInput style={[styles.input, autoFilledBadge ? { borderColor: colors.success, backgroundColor: withAlpha(colors.success, 0.02) } : null]} placeholder={isPackaging ? 'e.g. 300 GSM Duplex Board / Amber PET' : 'e.g. Withania somnifera (L.) Dunal'} placeholderTextColor={colors.text.muted} value={rmBotanicalName} onChangeText={(v) => { setRmBotanicalName(v); setAutoFilledBadge(null); }} />
               <Text style={styles.fieldHint}>{isPackaging ? 'Physical material grade or thickness specification.' : 'Latin botanical binomial or mineral / chemical identity.'}</Text>
 
               <Text style={styles.inputLabel}>{isPackaging ? 'Form Factor / Part' : 'Plant Part Used'}</Text>
@@ -450,7 +451,7 @@ export default function RawMaterialModal({
                   <TextInput style={[styles.input, { backgroundColor: colors.bg.secondary, color: colors.text.muted }]} value={rmSku} editable={false} />
                 </FormField>
                 <FormField label={`Current Physical Stock (${rmUnit})`}>
-                  <TextInput style={[styles.input, { fontWeight: '600' }]} placeholder="Enter current physical stock qty" placeholderTextColor={colors.text.muted} value={rmStockLevel} onChangeText={setRmStockLevel} keyboardType="numeric" />
+                  <TextInput style={[styles.input, { ...Semibold }]} placeholder="Enter current physical stock qty" placeholderTextColor={colors.text.muted} value={rmStockLevel} onChangeText={setRmStockLevel} keyboardType="numeric" />
                 </FormField>
                 {setRmStockLevel && parseFloat(rmStockLevel) !== rmOriginalStockLevel && <View style={styles.inlineNote}><Text style={styles.warningLabel}>Reason for stock adjustment *</Text><TextInput style={styles.input} placeholder="e.g. Sorting loss, moisture, spillage" placeholderTextColor={colors.text.muted} value={rmAdjustmentReason} onChangeText={setRmAdjustmentReason} /></View>}
               </View>

@@ -1,4 +1,4 @@
-import { formatDate, formatNumber } from '../../utils/format';
+import { formatDate, formatMoney } from '../../utils/format';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
 import { View } from 'react-native';
@@ -8,6 +8,8 @@ import { useTheme, useStyles } from '../../utils/themeContext';
 import { DashboardDateRange } from '../../utils/dashboardDateRanges';
 import { MetricTile, Panel, EmptyState, WorkspaceLoading, FilterChip } from '../../components/WorkspacePrimitives';
 import { createStyles } from './dashboardStyles';
+import { WorkspaceButton } from '../../components/WorkspaceButton';
+import { rowKey } from '../../utils/listKey';
 
 export default function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onRetry, dateRange, onDateRangeChange, snapshotDate, onSnapshotDateChange }: { mfgAnalytics: any; error?: string | null; onRetry?: () => void; dateRange: DashboardDateRange; onDateRangeChange: (range: DashboardDateRange) => void; snapshotDate: string | null; onSnapshotDateChange: (date: string | null) => void }) {
   const { colors } = useTheme();
@@ -21,9 +23,7 @@ export default function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onR
         {error ? (
           <>
             <Text style={styles.errorText}>{error}</Text>
-            <TouchableOpacity onPress={onRetry} activeOpacity={0.7} style={styles.retryLink}>
-              <Text style={styles.retryLinkText}>Retry</Text>
-            </TouchableOpacity>
+            <WorkspaceButton label="Retry" onPress={onRetry} variant="secondary" />
           </>
         ) : (
           <>
@@ -39,9 +39,7 @@ export default function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onR
     <View style={styles.stack}>
       {error ? (
         <Panel title="Manufacturing analytics may be out of date" subtitle={error}>
-          <TouchableOpacity onPress={onRetry} activeOpacity={0.7} style={styles.inlineRetry}>
-            <Text style={styles.retryLinkText}>Retry</Text>
-          </TouchableOpacity>
+          <WorkspaceButton label="Retry" onPress={onRetry} variant="secondary" />
         </Panel>
       ) : null}
       <Text style={styles.valuationHeading}>Manufacturing Facility Financial & Asset Valuation</Text>
@@ -80,21 +78,21 @@ export default function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onR
       <View style={styles.kpiRow}>
         <MetricTile
           label="Raw stock valuation"
-          value={mfgAnalytics?.valuationHidden ? '—' : `₹${formatNumber((mfgAnalytics?.netRawMaterialValue || 0), { minDecimals: 2 })}`}
+          value={mfgAnalytics?.valuationHidden ? '—' : `${formatMoney((mfgAnalytics?.netRawMaterialValue || 0))}`}
           helper="Raw materials on hand"
           icon="leaf-outline"
           tone="success"
         />
         <MetricTile
           label="Finished goods value"
-          value={mfgAnalytics?.valuationHidden ? '—' : `₹${formatNumber((mfgAnalytics?.netFinishedGoodsValue || 0), { minDecimals: 2 })}`}
+          value={mfgAnalytics?.valuationHidden ? '—' : `${formatMoney((mfgAnalytics?.netFinishedGoodsValue || 0))}`}
           helper="Released and in-stock output"
           icon="cube-outline"
           tone="primary"
         />
         <MetricTile
           label="Total facility assets"
-          value={mfgAnalytics?.valuationHidden ? '—' : `₹${formatNumber(((mfgAnalytics?.netRawMaterialValue || 0) + (mfgAnalytics?.netFinishedGoodsValue || 0)), { minDecimals: 2 })}`}
+          value={mfgAnalytics?.valuationHidden ? '—' : `${formatMoney(((mfgAnalytics?.netRawMaterialValue || 0) + (mfgAnalytics?.netFinishedGoodsValue || 0)))}`}
           helper="Raw stock plus finished goods"
           icon="wallet-outline"
           tone="info"
@@ -238,7 +236,7 @@ export default function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onR
               const isLow = item.efficiency < 95;
               const barColor = isLow ? colors.warning : colors.success;
               return (
-                <View key={idx}>
+                <View key={rowKey(item, idx)}>
                   <View style={styles.yieldLabels}>
                     <View style={styles.yieldLabelBody}>
                       <Text style={styles.yieldTitle}>Batch: {item.batchNo} · {item.productName}</Text>

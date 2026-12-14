@@ -10,7 +10,9 @@ import type { Payment } from '../../utils/api/types';
 import { formatDate, formatMoneyAuto } from '../../utils/format';
 import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
-import { LightColors, Radius, Spacing, Typography } from '../../constants/theme';
+import { LightColors, Radius, Spacing, Typography, Semibold } from '../../constants/theme';
+import { Money } from '../../components/Money';
+import { WorkspaceButton } from '../../components/WorkspaceButton';
 
 const TOUCH_TARGET = 48;
 
@@ -100,9 +102,7 @@ export default function AccountsHome() {
         title="Oldest balances"
         subtitle="Where to chase first, heaviest 90+ balance on top."
         action={can('payment:view') ? (
-          <TouchableOpacity onPress={() => router.push('/ageing')} accessibilityRole="button" accessibilityLabel="Open receivable ageing">
-            <Text style={styles.link}>Full ageing</Text>
-          </TouchableOpacity>
+          <WorkspaceButton label="Full ageing" onPress={() => router.push('/ageing')} variant="secondary" />
         ) : undefined}
       >
         {data.overdue.length ? data.overdue.map(customer => (
@@ -121,7 +121,7 @@ export default function AccountsHome() {
                 {Number(customer.b90_plus || 0) > 0 ? ` · ${formatMoneyAuto(Number(customer.b90_plus))} over 90` : ''}
               </Text>
             </View>
-            <Text style={styles.rowValue}>{formatMoneyAuto(Number(customer.totalOutstanding || 0))}</Text>
+            <Money value={Number(customer.totalOutstanding || 0)} compact style={styles.rowValue} />
           </TouchableOpacity>
         )) : (
           <EmptyState icon="checkmark-done-outline" title="Nothing overdue" message="Every customer balance is inside its credit window." />
@@ -132,9 +132,7 @@ export default function AccountsHome() {
         title="Recent receipts"
         subtitle="Money received, newest first."
         action={can('payment:view') ? (
-          <TouchableOpacity onPress={() => router.push('/payments')} accessibilityRole="button" accessibilityLabel="Open payments">
-            <Text style={styles.link}>All payments</Text>
-          </TouchableOpacity>
+          <WorkspaceButton label="All payments" onPress={() => router.push('/payments')} variant="secondary" />
         ) : undefined}
       >
         {data.receipts.length ? data.receipts.map(receipt => (
@@ -144,7 +142,7 @@ export default function AccountsHome() {
               <Text style={styles.rowTitle} numberOfLines={1}>{receipt.partyName || 'Customer'}</Text>
               <Text style={styles.rowMeta}>{receipt.paymentMethod} · {formatDate(receipt.date)}</Text>
             </View>
-            <Text style={styles.rowValue}>{formatMoneyAuto(Number(receipt.amount || 0))}</Text>
+            <Money value={Number(receipt.amount || 0)} compact style={styles.rowValue} />
           </View>
         )) : (
           <EmptyState icon="cash-outline" title="No receipts recorded" message="Payments appear here as soon as they are recorded." />
@@ -185,8 +183,7 @@ export default function AccountsHome() {
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg.primary },
-  content: { padding: Spacing.lg, gap: Spacing.md, paddingBottom: Spacing.xl },
+  content: { padding: Spacing.xxl, gap: Spacing.lg, paddingBottom: Spacing.xxxl },
   metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.sm, minHeight: TOUCH_TARGET },
   rowIcon: {
@@ -198,10 +195,9 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     justifyContent: 'center',
   },
   rowBody: { flex: 1, gap: 1 },
-  rowTitle: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+  rowTitle: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   rowMeta: { ...Typography.caption, color: colors.text.secondary },
-  rowValue: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, fontVariant: ['tabular-nums'] },
-  link: { ...Typography.caption, fontWeight: '600', color: colors.primary },
-  action: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.md, minHeight: TOUCH_TARGET },
+  rowValue: { ...Typography.bodySm, ...Semibold, color: colors.text.primary, fontVariant: ['tabular-nums'] },
+  action: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.lg, minHeight: TOUCH_TARGET },
   actionDot: { width: 8, height: 8, borderRadius: Radius.xs },
 });

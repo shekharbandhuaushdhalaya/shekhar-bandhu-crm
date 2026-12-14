@@ -28,6 +28,7 @@ export const LightColors = {
   info: '#35606B',
   infoLight: 'rgba(53, 96, 107, 0.10)',
   purple: '#6B5A7E',
+  purpleLight: 'rgba(107, 90, 126, 0.10)',
   pipeline: {
     lead: '#A33D2E',
     contacted: '#367582',
@@ -63,6 +64,7 @@ export const DarkColors = {
   info: '#64A6B5',
   infoLight: 'rgba(100, 166, 181, 0.12)',
   purple: '#9886B8',
+  purpleLight: 'rgba(152, 134, 184, 0.15)',
   pipeline: {
     lead: '#E27A68',
     contacted: '#64A6B5',
@@ -76,21 +78,14 @@ export const DarkColors = {
 // The ladder steps by 2 below md because dense tables need 6, 10 and 12 far more often
 // than the coarse layout rhythm does. Existing keys keep their values.
 export const Spacing = {
-  xxs: 2,
   xs: 4,
-  tight: 6,
   sm: 8,
-  snug: 10,
-  compact: 12,
-  airy: 14,
-  md: 16,
-  comfortable: 20,
-  loose: 24,
-  lg: 28,
-  wide: 32,
-  xl: 40,
-  xxl: 60,
-  xxxl: 80,
+  md: 12,
+  lg: 16,
+  xl: 24,
+  xxl: 32,
+  xxxl: 48,
+  huge: 64,
 };
 
 export const ControlHeight = { input: 44, buttonSm: 40, buttonMd: 44 };
@@ -143,6 +138,25 @@ export const Typography = {
   caption: { fontFamily: 'Inter_600', fontSize: 11, lineHeight: 15, fontWeight: '600' },
   eyebrow: { fontFamily: 'Inter_600', fontSize: 11, lineHeight: 15, fontWeight: '600', letterSpacing: 0.1 },
 } satisfies Record<string, TextStyle>;
+
+// The only place a weight may be written. Style sheets spread one of these
+// instead of repeating the literal, so a role change reaches every surface.
+export const FontWeights = {
+  regular: '400',
+  medium: '500',
+  semibold: '600',
+  bold: '700',
+  heavy: '800',
+} as const;
+
+type FontWeightStyle = { fontWeight: TextStyle['fontWeight'] };
+
+export const Regular: FontWeightStyle = { fontWeight: FontWeights.regular };
+export const Medium: FontWeightStyle = { fontWeight: FontWeights.medium };
+export const Semibold: FontWeightStyle = { fontWeight: FontWeights.semibold };
+/** Display only — `heavy-weight` holds 700+ to the titles that declare it. */
+export const Bold: FontWeightStyle = { fontWeight: FontWeights.bold };
+export const Heavy: FontWeightStyle = { fontWeight: FontWeights.heavy };
 
 // Money and counts must align digit-to-digit in every table and KPI.
 export const NumericText = { fontVariant: ['tabular-nums'] } as TextStyle;

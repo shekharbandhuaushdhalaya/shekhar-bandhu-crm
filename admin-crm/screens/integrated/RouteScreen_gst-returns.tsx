@@ -1,4 +1,4 @@
-import { formatDate, formatMoney, formatMoneyAuto, formatNumber } from '../../utils/format';
+import { formatDate, formatMoney, formatMoneyAuto } from '../../utils/format';
 import { AppModal } from '../../components/AppModal';
 import { DataTable, Column } from '../../components/DataTable';
 import { WorkspaceTabs, EmptyState } from '../../components/WorkspacePrimitives';
@@ -9,12 +9,14 @@ import { AppText as Text } from '../../components/AppText';
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { View, ScrollView, StyleSheet, RefreshControl, Linking, Platform, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, LightColors, Typography } from '../../constants/theme';
+import { Spacing, Radius, LightColors, Typography, withAlpha, Semibold } from '../../constants/theme';
 import { api, getApiBaseUrl, GstFilingQueueRow } from '../../utils/api';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useToast } from '../../utils/ToastContext';
 import { InlineAlert } from '../../components/InlineAlert'
 import { FormField } from '../../components/FormField'
+import { Money } from '../../components/Money';
+import { DetailText, useDetailTableStyles } from '../../components/DetailTable';
 
 function GstReturnsPage() {
   const { colors } = useTheme();
@@ -380,6 +382,7 @@ function GstReturnsPage() {
 }
 
 function Gstr1View({ data, styles }: { data: any; styles: any }) {
+  const detail = useDetailTableStyles();
   const totalInvoices = data.totalInvoices || 0;
   const totalTaxable = data.totalTaxableValue || 0;
   const totalGst = data.totalGST || 0;
@@ -388,12 +391,12 @@ function Gstr1View({ data, styles }: { data: any; styles: any }) {
 
   const columns: Column<any>[] = [
     { key: 'invoiceNo', title: 'Invoice No', width: 140, render: inv => <View style={styles.cellWrap}><Text style={styles.tableCellStrong}>{inv.invoiceNo}</Text></View> },
-    { key: 'customerName', title: 'Customer Name', flex: 2, render: inv => <View style={styles.cellWrap}><Text style={styles.tableCell} numberOfLines={1}>{inv.customerName}</Text></View> },
-    { key: 'gstin', title: 'GSTIN', width: 140, render: inv => <View style={styles.cellWrap}><Text style={styles.tableCell}>{inv.gstin}</Text></View> },
-    { key: 'taxable', title: 'Taxable (₹)', width: 120, render: inv => <View style={styles.cellWrap}><Text style={styles.tableCell}>{formatMoneyAuto((inv.taxableValue || 0))}</Text></View> },
-    { key: 'cgst', title: 'CGST (₹)', width: 100, render: inv => <View style={styles.cellWrap}><Text style={styles.tableCell}>{formatMoneyAuto((inv.cgst || 0))}</Text></View> },
-    { key: 'sgst', title: 'SGST (₹)', width: 100, render: inv => <View style={styles.cellWrap}><Text style={styles.tableCell}>{formatMoneyAuto((inv.sgst || 0))}</Text></View> },
-    { key: 'igst', title: 'IGST (₹)', width: 100, render: inv => <View style={styles.cellWrap}><Text style={styles.tableCell}>{formatMoneyAuto((inv.igst || 0))}</Text></View> }
+    { key: 'customerName', title: 'Customer Name', flex: 2, render: inv => <View style={styles.cellWrap}><DetailText numberOfLines={1}>{inv.customerName}</DetailText></View> },
+    { key: 'gstin', title: 'GSTIN', width: 140, render: inv => <View style={styles.cellWrap}><DetailText>{inv.gstin}</DetailText></View> },
+    { key: 'taxable', title: 'Taxable (₹)', width: 120, render: inv => <View style={styles.cellWrap}><Money value={(inv.taxableValue || 0)} compact style={detail.cellText} /></View> },
+    { key: 'cgst', title: 'CGST (₹)', width: 100, render: inv => <View style={styles.cellWrap}><Money value={(inv.cgst || 0)} compact style={detail.cellText} /></View> },
+    { key: 'sgst', title: 'SGST (₹)', width: 100, render: inv => <View style={styles.cellWrap}><Money value={(inv.sgst || 0)} compact style={detail.cellText} /></View> },
+    { key: 'igst', title: 'IGST (₹)', width: 100, render: inv => <View style={styles.cellWrap}><Money value={(inv.igst || 0)} compact style={detail.cellText} /></View> }
   ];
 
   return (
@@ -406,11 +409,11 @@ function Gstr1View({ data, styles }: { data: any; styles: any }) {
         </View>
         <View style={[styles.statCard, styles.statCardInfo]}>
           <Text style={[styles.statLabel, styles.statLabelInfo]}>Net taxable value (after notes)</Text>
-          <Text style={styles.statValue}>₹{formatNumber(totalTaxable, { minDecimals: 2 })}</Text>
+          <Money value={totalTaxable} style={styles.statValue} />
         </View>
         <View style={[styles.statCard, styles.statCardSuccess]}>
           <Text style={[styles.statLabel, styles.statLabelSuccess]}>Net outward GST</Text>
-          <Text style={[styles.statValue, styles.valueSuccess]}>₹{formatNumber(totalGst, { minDecimals: 2 })}</Text>
+          <Money value={totalGst} style={[styles.statValue, styles.valueSuccess]} />
         </View>
       </View>
 
@@ -466,11 +469,11 @@ function Gstr1View({ data, styles }: { data: any; styles: any }) {
             </View>
             <View>
               <Text style={styles.label}>B2C Taxable Value</Text>
-              <Text style={styles.value}>{formatMoneyAuto((data.b2c.totalTaxableValue || 0))}</Text>
+              <Money value={(data.b2c.totalTaxableValue || 0)} compact style={styles.value} />
             </View>
             <View>
               <Text style={styles.label}>B2C Total GST</Text>
-              <Text style={[styles.value, styles.valueSuccess]}>{formatMoneyAuto((data.b2c.totalGST || 0))}</Text>
+              <Money value={(data.b2c.totalGST || 0)} compact style={[styles.value, styles.valueSuccess]} />
             </View>
           </View>
         </View>
@@ -489,8 +492,8 @@ function Gstr3bView({ data, colors, styles }: { data: any; colors: any; styles: 
       <View style={styles.summaryCard}>
         <Text style={styles.cardTitle}>3.1 Outward Taxable Supplies (Sales & Notes)</Text>
         <InfoRow label="Net Taxable Base (Gross Sales - Credit Notes + Debit Notes)" value={formatMoneyAuto((outward.taxableValue || 0))} />
-        <InfoRow label="Credit Notes Deductions (-)" value={`- ₹${formatNumber((outward.creditNoteDeduction || 0))} (${outward.creditNotesCount || 0} Notes)`} />
-        <InfoRow label="Debit Notes Additions (+)" value={`+ ₹${formatNumber((outward.debitNoteAddition || 0))} (${outward.debitNotesCount || 0} Notes)`} />
+        <InfoRow label="Credit Notes Deductions (-)" value={`- ${formatMoneyAuto((outward.creditNoteDeduction || 0))} (${outward.creditNotesCount || 0} Notes)`} />
+        <InfoRow label="Debit Notes Additions (+)" value={`+ ${formatMoneyAuto((outward.debitNoteAddition || 0))} (${outward.debitNotesCount || 0} Notes)`} />
         <InfoRow label="Net CGST Liability" value={formatMoneyAuto((outward.cgst || 0))} />
         <InfoRow label="Net SGST Liability" value={formatMoneyAuto((outward.sgst || 0))} />
         <InfoRow label="Net IGST Liability" value={formatMoneyAuto((outward.igst || 0))} />
@@ -499,7 +502,7 @@ function Gstr3bView({ data, colors, styles }: { data: any; colors: any; styles: 
         <InfoRow label="Sales / notes missing taxable base" value={String((outward.unquantifiedInvoiceBaseAmountCount || 0) + (outward.unquantifiedCreditDebitNoteBaseAmountCount || 0))} />
       </View>
 
-      <View style={[styles.summaryCard, { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.lg }]}>
+      <View style={[styles.summaryCard, { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxl }]}>
       <View style={styles.noticeBox}>
         <Text style={styles.noticeTitle}>Purchase GST shown here is recorded invoice tax only. It is not a determination of eligible ITC. Supplier filing status, invoice matching, blocked-credit rules and statutory conditions must be checked separately before any return is prepared or filed.</Text>
       </View>
@@ -535,107 +538,106 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderRadius: Radius.lg,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: Spacing.md,
-    marginBottom: Spacing.lg,
+    padding: Spacing.lg,
+    marginBottom: Spacing.xxl,
     gap: Spacing.xs,
   },
   queueHeader: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: Spacing.sm, marginBottom: Spacing.xs },
-  queueTitle: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+  queueTitle: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   queueMeta: { ...Typography.caption, color: colors.text.muted },
   queueRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, minHeight: 44 },
   queueDot: { width: 8, height: 8, borderRadius: Radius.xs },
-  queuePeriod: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600', width: 110 },
+  queuePeriod: { ...Typography.bodySm, color: colors.text.primary, ...Semibold, width: 110 },
   queueReturn: { ...Typography.caption, color: colors.text.secondary, width: 64 },
-  queueStatus: { ...Typography.caption, fontWeight: '600', flex: 1 },
+ queueStatus: { ...Typography.caption, flex: 1 },
   queueFootnote: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
-  screen: { flex: 1, backgroundColor: colors.bg.primary },
-  tabBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.md },
-  tabBtnText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
-  label: { ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600' },
-  value: { ...Typography.h2, fontWeight: '600', color: colors.text.primary, marginTop: Spacing.xs },
-  sectionTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.compact },
-  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.lg, paddingVertical: Spacing.airy, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  statCard: { flex: 1, minWidth: 200, backgroundColor: colors.bg.card, borderRadius: Radius.lg, paddingVertical: Spacing.compact, paddingHorizontal: Spacing.md, borderWidth: 1, borderColor: colors.border },
+  tabBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderRadius: Radius.md },
+  tabBtnText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
+ label: { ...Typography.eyebrow, color: colors.text.muted },
+  value: { ...Typography.h2, ...Semibold, color: colors.text.primary, marginTop: Spacing.xs },
+  sectionTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.md },
+  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
+  statCard: { flex: 1, minWidth: 200, backgroundColor: colors.bg.card, borderRadius: Radius.lg, paddingVertical: Spacing.md, paddingHorizontal: Spacing.lg, borderWidth: 1, borderColor: colors.border },
   statLabel: { ...Typography.eyebrow },
-  statValue: { ...Typography.h2, fontWeight: '600', marginTop: Spacing.xs, color: colors.text.primary },
+  statValue: { ...Typography.h2, ...Semibold, marginTop: Spacing.xs, color: colors.text.primary },
   table: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
   tableHeaderRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
   tableHeaderCell: { ...Typography.caption, color: colors.text.muted },
-  tableHeaderCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: Spacing.compact, paddingVertical: Spacing.compact, justifyContent: 'center' },
+  tableHeaderCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: Spacing.md, paddingVertical: Spacing.md, justifyContent: 'center' },
   tableBodyRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, alignItems: 'center' },
   tableCell: { ...Typography.bodySm, color: colors.text.primary },
-  tableCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: Spacing.compact, paddingVertical: Spacing.compact, justifyContent: 'center' },
-  summaryCard: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.lg },
+  tableCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: Spacing.md, paddingVertical: Spacing.md, justifyContent: 'center' },
+  summaryCard: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxl },
   scroll: { flex: 1 },
-  scrollContent: { padding: Spacing.lg },
-  toolbarRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.compact, marginBottom: Spacing.lg },
+  scrollContent: { padding: Spacing.xxl },
+  toolbarRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.md, marginBottom: Spacing.xxl },
   tabsShell: { flex: 1, minWidth: 280, backgroundColor: colors.bg.card, borderBottomWidth: 1, borderBottomColor: colors.border },
-  monthNav: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.sm, height: 42, gap: Spacing.compact },
+  monthNav: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.sm, height: 42, gap: Spacing.md },
   navArrow: { padding: Spacing.xs },
-  monthLabel: { ...Typography.body, fontWeight: '600', color: colors.text.primary, minWidth: 130, textAlign: 'center' },
-  exportRow: { flexDirection: 'row', gap: Spacing.snug, marginBottom: Spacing.lg, flexWrap: 'wrap' },
-  exportBtnPrimary: { borderColor: colors.primary, backgroundColor: colors.primary + '08' },
-  exportBtnSuccess: { borderColor: colors.success, backgroundColor: colors.success + '08' },
-  exportBtnTextPrimary: { ...Typography.bodySm, fontWeight: '600', color: colors.primary },
-  exportBtnTextSuccess: { ...Typography.bodySm, fontWeight: '600', color: colors.success },
-  statusCard: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.md, marginBottom: Spacing.lg, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.compact },
-  statusMain: { flexDirection: 'row', alignItems: 'center', gap: Spacing.snug },
-  statusIcon: { width: 36, height: 36, borderRadius: Radius.xl, backgroundColor: colors.warning + '15', alignItems: 'center', justifyContent: 'center' },
+  monthLabel: { ...Typography.body, ...Semibold, color: colors.text.primary, minWidth: 130, textAlign: 'center' },
+  exportRow: { flexDirection: 'row', gap: Spacing.md, marginBottom: Spacing.xxl, flexWrap: 'wrap' },
+  exportBtnPrimary: { borderColor: colors.primary, backgroundColor: withAlpha(colors.primary, 0.031) },
+  exportBtnSuccess: { borderColor: colors.success, backgroundColor: withAlpha(colors.success, 0.031) },
+  exportBtnTextPrimary: { ...Typography.bodySm, ...Semibold, color: colors.primary },
+  exportBtnTextSuccess: { ...Typography.bodySm, ...Semibold, color: colors.success },
+  statusCard: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.lg, marginBottom: Spacing.xxl, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.md },
+  statusMain: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
+  statusIcon: { width: 36, height: 36, borderRadius: Radius.xl, backgroundColor: withAlpha(colors.warning, 0.082), alignItems: 'center', justifyContent: 'center' },
   statusIconMuted: { backgroundColor: colors.border },
   statusBody: { flex: 1 },
-  statusTitle: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+  statusTitle: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   statusMeta: { ...Typography.caption, color: colors.text.muted, marginTop: 1 },
-  statusWarning: { ...Typography.caption, color: colors.warning, marginTop: 3, fontWeight: '600' },
-  receiptChip: { flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, backgroundColor: colors.primary + '15', paddingHorizontal: Spacing.snug, paddingVertical: Spacing.tight, borderRadius: Radius.xs },
+ statusWarning: { ...Typography.caption, color: colors.warning, marginTop: 3 },
+  receiptChip: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, backgroundColor: withAlpha(colors.primary, 0.082), paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.xs },
   receiptChipText: { ...Typography.caption, color: colors.primary },
-  receiptEmpty: { backgroundColor: colors.border, paddingHorizontal: Spacing.snug, paddingVertical: Spacing.tight, borderRadius: Radius.xs },
+  receiptEmpty: { backgroundColor: colors.border, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.xs },
   receiptEmptyText: { ...Typography.caption, color: colors.text.muted },
-  recordArnBtn: { backgroundColor: colors.primary, paddingHorizontal: Spacing.compact, paddingVertical: Spacing.tight, borderRadius: Radius.sm, flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
+  recordArnBtn: { backgroundColor: colors.primary, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.sm, flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
   recordArnText: { ...Typography.caption, color: colors.onPrimary },
-  modalBody: { padding: Spacing.lg },
-  noticeBox: { padding: Spacing.compact, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.warning, backgroundColor: colors.warning + '10', marginBottom: Spacing.md },
-  noticeTitle: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
+  modalBody: { padding: Spacing.xxl },
+  noticeBox: { padding: Spacing.md, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.warning, backgroundColor: withAlpha(colors.warning, 0.063), marginBottom: Spacing.lg },
+  noticeTitle: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
   noticeText: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
-  modalLabel: { ...Typography.caption, color: colors.text.muted, fontWeight: '600', marginBottom: Spacing.xs },
-  modalPeriod: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.airy },
-  fieldLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.xs },
-  modalInput: { ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, padding: Spacing.compact, color: colors.text.primary },
-  receiptRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.bg.secondary, padding: Spacing.compact, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.md },
-  receiptName: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600', flex: 1 },
-  attachBtn: { height: 45, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.primary, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary + '05', marginBottom: Spacing.md },
-  attachBtnText: { ...Typography.bodySm, color: colors.primary, fontWeight: '600' },
-  cellWrap: { flex: 1, paddingVertical: Spacing.snug, justifyContent: 'center' },
-  tableCellStrong: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
-  statRow: { flexDirection: 'row', gap: Spacing.compact, flexWrap: 'wrap', marginBottom: Spacing.lg },
-  statCardPrimary: { backgroundColor: colors.primary + '10', borderColor: colors.primary + '30' },
-  statCardInfo: { backgroundColor: colors.info + '10', borderColor: colors.info + '30' },
-  statCardSuccess: { backgroundColor: colors.success + '10', borderColor: colors.success + '30' },
+ modalLabel: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.xs },
+  modalPeriod: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.lg },
+  fieldLabel: { ...Typography.bodySm, ...Semibold, color: colors.text.primary, marginBottom: Spacing.xs },
+  modalInput: { ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, padding: Spacing.md, color: colors.text.primary },
+  receiptRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.bg.secondary, padding: Spacing.md, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.lg },
+  receiptName: { ...Typography.bodySm, color: colors.text.primary, ...Semibold, flex: 1 },
+  attachBtn: { height: 45, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.primary, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: withAlpha(colors.primary, 0.02), marginBottom: Spacing.lg },
+  attachBtnText: { ...Typography.bodySm, color: colors.primary, ...Semibold },
+  cellWrap: { flex: 1, paddingVertical: Spacing.md, justifyContent: 'center' },
+  tableCellStrong: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
+  statRow: { flexDirection: 'row', gap: Spacing.md, flexWrap: 'wrap', marginBottom: Spacing.xxl },
+  statCardPrimary: { backgroundColor: withAlpha(colors.primary, 0.063), borderColor: withAlpha(colors.primary, 0.188) },
+  statCardInfo: { backgroundColor: withAlpha(colors.info, 0.063), borderColor: withAlpha(colors.info, 0.188) },
+  statCardSuccess: { backgroundColor: withAlpha(colors.success, 0.063), borderColor: withAlpha(colors.success, 0.188) },
   statLabelPrimary: { color: colors.primary },
   statLabelInfo: { color: colors.info },
   statLabelSuccess: { color: colors.success },
   cardHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.sm },
-  table9bBadge: { paddingHorizontal: Spacing.snug, paddingVertical: Spacing.xs, borderRadius: Radius.md, backgroundColor: colors.primary + '15' },
+  table9bBadge: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, borderRadius: Radius.md, backgroundColor: withAlpha(colors.primary, 0.082) },
   table9bBadgeText: { ...Typography.caption, color: colors.primary },
-  noteRow: { flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: Spacing.md, marginTop: Spacing.xs },
-  noteCount: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xxs },
+  noteRow: { flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: Spacing.lg, marginTop: Spacing.xs },
+  noteCount: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
   valueDanger: { color: colors.danger },
   valueSuccess: { color: colors.success },
   valuePrimary: { color: colors.primary },
-  blockSpacer: { marginBottom: Spacing.lg },
-  stackLg: { gap: Spacing.lg },
-  cardTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.compact },
-  netBox: { padding: Spacing.lg, borderRadius: Radius.lg, borderWidth: 1 },
-  netBoxPositive: { backgroundColor: colors.warning + '15', borderColor: colors.warning },
-  netBoxNegative: { backgroundColor: colors.success + '15', borderColor: colors.success },
-  infoRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: Spacing.tight, borderBottomWidth: 1, borderBottomColor: colors.border },
+  blockSpacer: { marginBottom: Spacing.xxl },
+  stackLg: { gap: Spacing.xxl },
+  cardTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.md },
+  netBox: { padding: Spacing.xxl, borderRadius: Radius.lg, borderWidth: 1 },
+  netBoxPositive: { backgroundColor: withAlpha(colors.warning, 0.082), borderColor: colors.warning },
+  netBoxNegative: { backgroundColor: withAlpha(colors.success, 0.082), borderColor: colors.success },
+  infoRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },
   infoLabel: { ...Typography.bodySm, color: colors.text.secondary },
-  infoValue: { color: colors.text.primary, fontWeight: '600', fontSize: Typography.bodySm.fontSize },
-  infoValueBold: { color: colors.text.primary, fontWeight: '600', fontSize: Typography.body.fontSize },
+  infoValue: { color: colors.text.primary, ...Semibold, fontSize: Typography.bodySm.fontSize },
+  infoValueBold: { color: colors.text.primary, ...Semibold, fontSize: Typography.body.fontSize },
   exportBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.tight,
-    paddingHorizontal: Spacing.compact,
+    gap: Spacing.sm,
+    paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
     borderRadius: Radius.md,
     borderWidth: 1

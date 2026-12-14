@@ -7,8 +7,9 @@ import { View, StyleSheet, ActivityIndicator, KeyboardAvoidingView, Platform, Sc
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../utils/auth';
 import { api } from '../utils/api';
-import { Spacing, Radius, Shadows, LightColors, Typography } from '../constants/theme';
+import { Spacing, Radius, Shadows, LightColors, Typography, withAlpha, Medium, Semibold } from '../constants/theme';
 import { useTheme, useStyles } from '../utils/themeContext';
+import { WorkspaceButton } from '../components/WorkspaceButton';
 
 // Ayurvedic Heritage Themes for the Left Pane
 interface HeritageTheme {
@@ -289,9 +290,7 @@ export default function LoginScreen() {
                       </>
                     )}
                   </TouchableOpacity>
-                  <TouchableOpacity onPress={() => { setRecoveryStep('request'); setRecoveryNotice(null); setError(null); }} style={styles.textLink}>
-                    <Text style={styles.bodySmPrimaryAccent}>Forgot password?</Text>
-                  </TouchableOpacity>
+                  <WorkspaceButton label="Forgot password?" onPress={() => { setRecoveryStep('request'); setRecoveryNotice(null); setError(null); }} variant="secondary" />
                 </>
               ) : mfaStep ? (
                 <>
@@ -310,7 +309,7 @@ export default function LoginScreen() {
                     <View style={[styles.inputContainer, error ? styles.inputError : null]}>
                       <Ionicons name="keypad-outline" size={18} color={colors.primary} style={styles.inputIcon} />
                       <TextInput accessibilityLabel="Authenticator Code"
-                        style={[styles.input, { ...Typography.h2, fontWeight: '600' }]}
+                        style={[styles.input, { ...Typography.h2, ...Semibold }]}
                         placeholder="000000"
                         placeholderTextColor={colors.text.muted}
                         value={totpCode}
@@ -337,9 +336,7 @@ export default function LoginScreen() {
                     )}
                   </TouchableOpacity>
 
-                  <TouchableOpacity onPress={() => { setMfaStep(false); setTotpCode(''); setError(null); }} style={styles.textLink}>
-                    <Text style={styles.bodySmColorSecondaryFontWeight600}>← Back to Login</Text>
-                  </TouchableOpacity>
+                  <WorkspaceButton label="← Back to Login" onPress={() => { setMfaStep(false); setTotpCode(''); setError(null); }} variant="secondary" />
                 </>
               ) : (
                 <View>
@@ -350,9 +347,7 @@ export default function LoginScreen() {
                   </FormField>
                   {recoveryNotice ? <Text style={styles.bodySmColorSuccessMarginBottomCompactTextAlignCenter}>{recoveryNotice}</Text> : null}
                   {recoveryStep === 'request' ? (
-                    <TouchableOpacity style={styles.loginBtn} onPress={handleRequestPasswordReset} disabled={loading}>
-                      {loading ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.loginBtnText}>Send reset code</Text>}
-                    </TouchableOpacity>
+                    <WorkspaceButton label="Send reset code" onPress={handleRequestPasswordReset} variant="primary" disabled={loading} />
                   ) : (
                     <>
                       <FormField label="6-digit reset code" style={styles.formGroup}>
@@ -361,9 +356,7 @@ export default function LoginScreen() {
                       <FormField label="New password" style={styles.formGroup}>
                         <TextInput accessibilityLabel="New password" style={styles.input} value={newPassword} onChangeText={setNewPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} placeholder="At least 12 characters" />
                       </FormField>
-                      <TouchableOpacity style={styles.loginBtn} onPress={handleResetPassword} disabled={loading || resetCode.length !== 6 || newPassword.length < 12}>
-                        {loading ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.loginBtnText}>Reset password</Text>}
-                      </TouchableOpacity>
+                      <WorkspaceButton label="Reset password" onPress={handleResetPassword} variant="primary" disabled={loading || resetCode.length !== 6 || newPassword.length < 12} />
                     </>
                   )}
                   <TouchableOpacity onPress={() => { setRecoveryStep('login'); setRecoveryNotice(null); setError(null); }} style={styles.marginTopMdCenter}>
@@ -407,7 +400,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   artOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.25)',
-    padding: Spacing.xxl,
+    padding: Spacing.huge,
     justifyContent: 'space-between',
   },
   decoCircle1: {
@@ -429,20 +422,20 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.05)',
   },
   artContent: {
-    marginTop: Spacing.xxl,
+    marginTop: Spacing.huge,
     maxWidth: 440,
   },
-  artTitle: { ...Typography.display, fontFamily: 'NotoSansDevanagari_700', fontWeight: '600', color: colors.onPrimary },
-  artSubtitle: { ...Typography.bodySm, fontFamily: 'NotoSansDevanagari_700', fontWeight: '600', color: colors.onPrimary, opacity: 0.8, marginTop: Spacing.xs },
+  artTitle: { ...Typography.display, fontFamily: 'NotoSansDevanagari_700', ...Semibold, color: colors.onPrimary },
+  artSubtitle: { ...Typography.bodySm, fontFamily: 'NotoSansDevanagari_700', ...Semibold, color: colors.onPrimary, opacity: 0.8, marginTop: Spacing.xs },
   artDivider: {
     width: 50,
     height: 3,
     backgroundColor: colors.bg.card,
-    marginVertical: Spacing.comfortable,
+    marginVertical: Spacing.xl,
     borderRadius: Radius.xs,
   },
-  artDescription: { ...Typography.body, fontFamily: 'NotoSansDevanagari_400', color: colors.onPrimary, opacity: 0.9, fontWeight: '500' },
-  artFooter: { ...Typography.caption, color: colors.onPrimary, opacity: 0.7, fontWeight: '500' },
+ artDescription: { ...Typography.body, fontFamily: 'NotoSansDevanagari_400', color: colors.onPrimary, opacity: 0.9 },
+  artFooter: { ...Typography.caption, color: colors.onPrimary, opacity: 0.7, ...Medium },
   formPanel: {
     flex: 1,
     backgroundColor: colors.bg.primary,
@@ -451,24 +444,24 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   scrollContent: {
     flexGrow: 1,
     justifyContent: 'center',
-    padding: Spacing.lg,
+    padding: Spacing.xxl,
   },
   mobileHeader: {
     alignItems: 'center',
-    marginBottom: Spacing.lg,
+    marginBottom: Spacing.xxl,
   },
   heroLogo: {
     width: 110,
     height: 70,
-    marginBottom: Spacing.tight,
+    marginBottom: Spacing.sm,
   },
-  mobileTitle: { ...Typography.h1, fontWeight: '600', color: colors.text.primary },
-  mobileSubtitle: { ...Typography.eyebrow, color: colors.text.secondary, marginTop: Spacing.xxs },
+  mobileTitle: { ...Typography.h1, ...Semibold, color: colors.text.primary },
+  mobileSubtitle: { ...Typography.eyebrow, color: colors.text.secondary, marginTop: Spacing.xs },
   card: {
     backgroundColor: colors.bg.card,
     borderRadius: Radius.lg,
-    paddingHorizontal: Spacing.xl,
-    paddingVertical: Spacing.wide,
+    paddingHorizontal: Spacing.xxxl,
+    paddingVertical: Spacing.xxl,
     shadowColor: colors.primary,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.04,
@@ -480,10 +473,10 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  greetingText: { ...Typography.h1, fontWeight: '600', color: colors.text.primary, textAlign: 'center', marginBottom: Spacing.xs },
-  welcomeSub: { ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center', marginBottom: Spacing.loose },
+  greetingText: { ...Typography.h1, ...Semibold, color: colors.text.primary, textAlign: 'center', marginBottom: Spacing.xs },
+  welcomeSub: { ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center', marginBottom: Spacing.xl },
   formGroup: {
-    marginBottom: Spacing.lg,
+    marginBottom: Spacing.xxl,
   },
   label: { ...Typography.eyebrow, color: colors.text.secondary, marginBottom: Spacing.sm },
   inputContainer: {
@@ -493,7 +486,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderRadius: Radius.md,
     borderWidth: 1,
     borderColor: colors.border,
-    paddingHorizontal: Spacing.md,
+    paddingHorizontal: Spacing.lg,
     height: 46,
   },
   inputError: {
@@ -501,7 +494,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: colors.dangerLight,
   },
   inputIcon: {
-    marginRight: Spacing.snug,
+    marginRight: Spacing.md,
   },
   // borderWidth:0 + transparent bg opts this out of AppTextInput's own border/fill,
   // which would otherwise draw a second border inside the bordered `inputContainer`.
@@ -511,12 +504,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     minHeight: 44,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  textLink: {
-    minHeight: 44,
-    justifyContent: 'center',
-    marginTop: Spacing.airy,
-    alignItems: 'center',
   },
   loginBtn: {
     flexDirection: 'row',
@@ -532,7 +519,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     shadowRadius: 6,
     ...Shadows.card
   },
-  loginBtnText: { ...Typography.body, color: colors.onPrimary, fontWeight: '600' },
+  loginBtnText: { ...Typography.body, color: colors.onPrimary, ...Semibold },
   errorAlert: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -540,11 +527,11 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderColor: colors.danger,
     borderWidth: 1,
     borderRadius: Radius.md,
-    padding: Spacing.md,
-    marginBottom: Spacing.lg,
+    padding: Spacing.lg,
+    marginBottom: Spacing.xxl,
   },
-  errorText: { ...Typography.bodySm, color: colors.danger, fontWeight: '600', flex: 1 },
-  footerText: { ...Typography.caption, color: colors.text.muted, textAlign: 'center', marginTop: Spacing.loose, fontWeight: '500' },
+  errorText: { ...Typography.bodySm, color: colors.danger, ...Semibold, flex: 1 },
+  footerText: { ...Typography.caption, color: colors.text.muted, textAlign: 'center', marginTop: Spacing.xl, ...Medium },
   cardWidth140Height140BorderRadius70BackgroundColorCardCenterCenterMarginBottomLgBorderWidth3BorderColorRgba255: {
                   width: 140,
                   height: 140,
@@ -552,23 +539,22 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
                   backgroundColor: colors.bg.card,
                   alignItems: 'center',
                   justifyContent: 'center',
-                  marginBottom: Spacing.lg,
+                  marginBottom: Spacing.xxl,
                   ...Shadows.card, 
                   borderWidth: 3,
                   borderColor: 'rgba(255, 255, 255, 0.4)'
                 },
   width100Height75: { width: 100, height: 75 },
-  rowCenterGapSnugMarginBottomSm: { flexDirection: 'row', alignItems: 'center', gap: Spacing.snug, marginBottom: Spacing.sm },
-  warningTagline: { ...Typography.h3, fontFamily: 'NotoSansDevanagari_400', fontWeight: '600', color: colors.warning, fontStyle: 'italic', marginBottom: Spacing.compact },
+  rowCenterGapSnugMarginBottomSm: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, marginBottom: Spacing.sm },
+  warningTagline: { ...Typography.h3, fontFamily: 'NotoSansDevanagari_400', ...Semibold, color: colors.warning, fontStyle: 'italic', marginBottom: Spacing.md },
   mrSm: { marginRight: Spacing.sm },
-  bodySmColorSuccessMarginBottomCompactTextAlignCenter: { ...Typography.bodySm, color: colors.success, marginBottom: Spacing.compact, textAlign: 'center' },
-  marginLeftTight: { marginLeft: Spacing.tight },
-  bodySmPrimaryAccent: { ...Typography.bodySm, color: colors.primary, fontWeight: '600' },
-  centerMarginBottomComfortable: { alignItems: 'center', marginBottom: Spacing.comfortable },
-  brandBadge: { width: 60, height: 60, borderRadius: 30, backgroundColor: colors.primary + '18', alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.compact },
-  h3FontWeight600ColorPrimaryMarginBottomXs: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.xs },
+  bodySmColorSuccessMarginBottomCompactTextAlignCenter: { ...Typography.bodySm, color: colors.success, marginBottom: Spacing.md, textAlign: 'center' },
+  marginLeftTight: { marginLeft: Spacing.sm },
+  centerMarginBottomComfortable: { alignItems: 'center', marginBottom: Spacing.xl },
+  brandBadge: { width: 60, height: 60, borderRadius: 30, backgroundColor: withAlpha(colors.primary, 0.094), alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.md },
+  h3FontWeight600ColorPrimaryMarginBottomXs: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.xs },
   bodySmColorSecondaryTextAlignCenter: { ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center' },
-  bodySmColorSecondaryFontWeight600: { ...Typography.bodySm, color: colors.text.secondary, fontWeight: '600' },
-  marginTopMdCenter: { marginTop: Spacing.md, alignItems: 'center' },
-  captionColorMutedTextAlignCenterMarginTopMd: { ...Typography.caption, color: colors.text.muted, textAlign: 'center', marginTop: Spacing.md }
+  bodySmColorSecondaryFontWeight600: { ...Typography.bodySm, color: colors.text.secondary, ...Semibold },
+  marginTopMdCenter: { marginTop: Spacing.lg, alignItems: 'center' },
+  captionColorMutedTextAlignCenterMarginTopMd: { ...Typography.caption, color: colors.text.muted, textAlign: 'center', marginTop: Spacing.lg }
 });

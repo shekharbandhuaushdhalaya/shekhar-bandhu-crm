@@ -5,7 +5,7 @@ import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { View, ScrollView, StyleSheet, Platform, Image, Pressable, DeviceEventEmitter } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
-import { Spacing, Radius, Typography } from '../../constants/theme';
+import { Spacing, Radius, Semibold } from '../../constants/theme';
 import { api, Product, getImageUrl } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
@@ -19,6 +19,10 @@ import PricingScreen from '../pricing';
 import { createStyles } from '../../features/products/productsStyles';
 import ProductDetailModal from '../../features/products/modals/ProductDetailModal';
 import AddEditProductModal from '../../features/products/modals/AddEditProductModal';
+import { formatMoneyAuto } from '../../utils/format';
+import { useDetailTableStyles } from '../../components/DetailTable';
+import { WorkspaceButton } from '../../components/WorkspaceButton';
+import { rowKey } from '../../utils/listKey';
 
 const normalizeTitleCase = (str?: string) => {
   if (!str) return '';
@@ -66,6 +70,7 @@ export default function ProductsScreen() {
   const { user } = useAuth();
   const perm = usePermission();
   const styles = useStyles(createStyles);
+  const detail = useDetailTableStyles();
   const { showToast } = useToast();
 
   const [page, setPage] = useListState('products_page', 1);
@@ -198,7 +203,7 @@ export default function ProductsScreen() {
           {item.parentId ? (
             <Ionicons name="git-branch-outline" size={14} color={colors.text.muted} style={styles.marginRightTight} />
           ) : null}
-          <Text style={[styles.tableCell, { fontWeight: '600', flex: 1 }]} numberOfLines={1}>{item.name}</Text>
+          <Text style={[detail.cellText, { ...Semibold, flex: 1 }]} numberOfLines={1}>{item.name}</Text>
         </View>
       )
     },
@@ -214,9 +219,9 @@ export default function ProductsScreen() {
         return (
           <View style={styles.rowFlexWrapWrapGapTightCenter}>
             {allVariants.map((v, idx) => (
-              <View key={idx} style={styles.smallChip}>
+              <View key={rowKey(v, idx)} style={styles.smallChip}>
                 <Text style={styles.eyebrowColorPrimary}>
-                  {v.size || 'N/A'}{v.price !== undefined ? ` (₹${v.price})` : ''}
+                  {v.size || 'N/A'}{v.price !== undefined ? ` (${formatMoneyAuto(v.price)})` : ''}
                 </Text>
               </View>
             ))}
@@ -229,7 +234,7 @@ export default function ProductsScreen() {
       title: 'Type',
       flex: 1.5,
       hideOnMobile: true,
-      render: (item) => <Text style={[styles.tableCell, { color: colors.primary, fontWeight: '600' }]} numberOfLines={1}>{toTitleCase(item.productType)}</Text>
+      render: (item) => <Text style={[detail.cellText, { color: colors.primary, ...Semibold }]} numberOfLines={1}>{toTitleCase(item.productType)}</Text>
     },
     {
       key: 'action',
@@ -237,9 +242,7 @@ export default function ProductsScreen() {
       width: 100,
       align: 'center',
       render: (item) => (
-        <TouchableOpacity style={styles.viewBtn} onPress={() => { setSelectedProd(item); setDetailVisible(true); }}>
-          <Text style={styles.viewBtnText}>View</Text>
-        </TouchableOpacity>
+        <WorkspaceButton label="View" onPress={() => { setSelectedProd(item); setDetailVisible(true); }} variant="primary" />
       )
     }
   ];
@@ -250,20 +253,20 @@ export default function ProductsScreen() {
       {/* Top Sub-tab pills */}
       <View style={styles.listCard}>
         <TouchableOpacity
-          style={[{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.tight, paddingVertical: Spacing.sm, borderRadius: Radius.sm }, topTab === 'products' && { backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border }]}
+          style={[{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, paddingVertical: Spacing.sm, borderRadius: Radius.sm }, topTab === 'products' && { backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border }]}
           onPress={() => setTopTab('products')}
         >
           <Ionicons name="cube-outline" size={16} color={topTab === 'products' ? colors.primary : colors.text.secondary} />
-          <Text style={{ ...Typography.bodySm, fontWeight: '600', color: topTab === 'products' ? colors.primary : colors.text.secondary }}>
+          <Text style={[styles.tabLabel, topTab === 'products' && styles.tabLabelActive]}>
             Product Catalog
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
-          style={[{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.tight, paddingVertical: Spacing.sm, borderRadius: Radius.sm }, topTab === 'pricing' && { backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border }]}
+          style={[{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, paddingVertical: Spacing.sm, borderRadius: Radius.sm }, topTab === 'pricing' && { backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border }]}
           onPress={() => setTopTab('pricing')}
         >
           <Ionicons name="pricetag-outline" size={16} color={topTab === 'pricing' ? colors.primary : colors.text.secondary} />
-          <Text style={{ ...Typography.bodySm, fontWeight: '600', color: topTab === 'pricing' ? colors.primary : colors.text.secondary }}>
+          <Text style={[styles.tabLabel, topTab === 'pricing' && styles.tabLabelActive]}>
             Pricing &amp; Discounts
           </Text>
         </TouchableOpacity>

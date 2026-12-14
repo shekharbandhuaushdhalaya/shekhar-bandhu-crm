@@ -6,9 +6,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocalSearchParams } from 'expo-router';
 import { View, ScrollView, StyleSheet, RefreshControl, Platform, FlatList } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { messageOf } from '../../utils/errorMessage';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { api } from '../../utils/api';
-import { LightColors, Radius, Shadows, Spacing, Typography, getStatusTone, Layout } from '../../constants/theme';
+import { LightColors, Radius, Shadows, Spacing, Typography, getStatusTone, Layout, withAlpha, Semibold } from '../../constants/theme';
 import { EmptyState, MetricTile, Panel, StatusPill, WorkspaceTransition, WorkspaceTabs, WorkspaceLoading, WorkspaceError } from '../../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { ListToolbar } from '../../components/ListToolbar';
@@ -18,6 +19,7 @@ import { useConfirm } from '../../utils/ConfirmContext';
 import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
 import { useToast } from '../../utils/ToastContext';
 import { webFieldStyle } from '../../utils/webStyles';
+import { Money } from '../../components/Money';
 
 type Tab = 'dashboard' | 'orders' | 'challans' | 'schemes' | 'returns' | 'commissions';
 
@@ -107,9 +109,9 @@ export default function SalesWorkspace() {
       setCustomers(Array.isArray(cu) ? cu : cu.data || cu.customers || []);
       setProducts(Array.isArray(pr) ? pr : pr.data || pr.products || []);
       setWarehouses(Array.isArray(wh) ? wh : wh.data || wh.warehouses || []);
-    } catch (e: any) {
+    } catch (error: unknown) {
       if (requestId === loadRequestRef.current) {
-        setLoadError(e.message || 'Unable to load Sales Workspace');
+        setLoadError(messageOf(error, 'Unable to load Sales Workspace'));
       }
     } finally {
       if (requestId === loadRequestRef.current) setInitialLoading(false);
@@ -159,8 +161,8 @@ export default function SalesWorkspace() {
         setReturnPage(nextPage);
         setReturnHasMore(nextPage < (result.totalPages || nextPage));
       }
-    } catch (error: any) {
-      if (requestId === loadRequestRef.current) setLoadError(error.message || 'Unable to load more sales records');
+    } catch (error: unknown) {
+      if (requestId === loadRequestRef.current) setLoadError(messageOf(error, 'Unable to load more sales records'));
     } finally {
       if (requestId === loadRequestRef.current) {
         setLoadingMore(false);
@@ -192,8 +194,8 @@ export default function SalesWorkspace() {
     try {
       const results = await request(`/sales-workflow/search?q=${encodeURIComponent(search.trim())}`);
       if (requestId === searchRequestRef.current) setSearchResults(results);
-    } catch (e: any) {
-      if (requestId === searchRequestRef.current) showToast(`Search: ${e.message}`, 'error');
+    } catch (error: unknown) {
+      if (requestId === searchRequestRef.current) showToast(`Search: ${messageOf(error, 'Search failed')}`, 'error');
     }
   };
 
@@ -203,8 +205,8 @@ export default function SalesWorkspace() {
     try {
       await request(`/orders/${id}/approve`, { method: 'PATCH' });
       await load();
-    } catch (e: any) {
-      showToast(`Approval: ${e.message}`, 'error');
+    } catch (error: unknown) {
+      showToast(`Approval: ${messageOf(error, 'Request failed')}`, 'error');
     } finally { setBusyAction(''); }
   };
 
@@ -228,8 +230,8 @@ export default function SalesWorkspace() {
       setSchemeCode('');
       setSchemeProductId('');
       await load();
-    } catch (e: any) {
-      showToast(`Scheme: ${e.message}`, 'error');
+    } catch (error: unknown) {
+      showToast(`Scheme: ${messageOf(error, 'Request failed')}`, 'error');
     } finally { setBusyAction(''); }
   };
 
@@ -260,8 +262,8 @@ export default function SalesWorkspace() {
       setQsBatch('');
       await load();
       showToast(`Quick Sale: Draft Challan ${out.challan?.challanNo || ''} created. Finalize the Challan to move stock.`, 'success');
-    } catch (e: any) {
-      showToast(`Quick Sale: ${e.message}`, 'error');
+    } catch (error: unknown) {
+      showToast(`Quick Sale: ${messageOf(error, 'Request failed')}`, 'error');
     } finally { setBusyAction(''); }
   };
 
@@ -284,8 +286,8 @@ export default function SalesWorkspace() {
       });
       await load();
       showToast(`Challan prepared: ${out.challan.challanNo} is a draft. Review and finalize it to move stock.`, 'success');
-    } catch (e: any) {
-      showToast(`Fulfillment: ${e.message}`, 'error');
+    } catch (error: unknown) {
+      showToast(`Fulfillment: ${messageOf(error, 'Request failed')}`, 'error');
     } finally { setBusyAction(''); }
   };
 
@@ -319,7 +321,7 @@ export default function SalesWorkspace() {
     const ordered = (order.items || []).reduce((sum: number, item: any) => sum + Number(item.qty || 0) + Number(item.freeQty || 0), 0);
     const pendingApproval = order.approvalStatus === 'pending_approval';
     return (
-      <View style={[styles.orderCard, String(params.viewOrderId || '') === String(order._id) ? { borderColor: colors.primary, borderWidth: 2, backgroundColor: colors.primary + '08' } : null]}>
+      <View style={[styles.orderCard, String(params.viewOrderId || '') === String(order._id) ? { borderColor: colors.primary, borderWidth: 2, backgroundColor: withAlpha(colors.primary, 0.031) } : null]}>
         <View style={styles.orderTop}>
           <View style={styles.fillMinWidth220}>
             <View style={styles.orderTitleRow}>
@@ -329,14 +331,14 @@ export default function SalesWorkspace() {
             <Text style={styles.customerName}>{order.name || order.customerName || 'Customer'}</Text>
             <Text style={styles.rowSub}>{order.items?.length || 0} items • {order.sourcePersonName || order.mrName || order.sourceType || 'Direct'}</Text>
           </View>
-          <Text style={styles.orderAmount}>{formatMoneyAuto(order.totalAmount)}</Text>
+          <Money value={order.totalAmount} compact style={styles.orderAmount} />
         </View>
         <View style={styles.fulfillmentTrack}><View style={[styles.fulfillmentFill, { width: `${ordered ? Math.min(100, (fulfilled / ordered) * 100) : 0}%` }]} /></View>
         <View style={styles.orderFooter}>
           <Text style={styles.fulfillmentText}>Fulfilled {fulfilled} of {ordered}</Text>
           <View style={styles.rowActions}>
-            {pendingApproval ? <TouchableOpacity style={styles.secondaryButton} onPress={() => approve(order._id)}><Text style={styles.secondaryButtonText}>Approve</Text></TouchableOpacity> : null}
-            {!pendingApproval && !['fulfilled', 'cancelled', 'delivered'].includes(order.status) ? <TouchableOpacity style={styles.primarySmallButton} onPress={() => prepareRemainingChallan(order)}><Ionicons name="document-text-outline" size={14} color={colors.onPrimary} /><Text style={styles.primarySmallButtonText}>Prepare Challan</Text></TouchableOpacity> : null}
+            {pendingApproval ? <WorkspaceButton label="Approve" onPress={() => approve(order._id)} variant="secondary" /> : null}
+            {!pendingApproval && !['fulfilled', 'cancelled', 'delivered'].includes(order.status) ? <WorkspaceButton label="Prepare Challan" onPress={() => prepareRemainingChallan(order)} variant="primary" size="sm" icon="document-text-outline" /> : null}
           </View>
         </View>
       </View>
@@ -369,7 +371,7 @@ export default function SalesWorkspace() {
       }
       await load();
       showToast(`Challan: ${action === 'finalize' ? 'Challan finalized.' : 'Sale Invoice created from Challan.'}`, 'success');
-    } catch (e: any) { showToast(`Challan: ${e.message || `Unable to ${action} Challan`}`, 'error'); }
+    } catch (error: unknown) { showToast(`Challan: ${messageOf(error, `Unable to ${action} Challan`)}`, 'error'); }
     finally { setBusyAction(''); }
   };
 
@@ -454,10 +456,7 @@ export default function SalesWorkspace() {
             <View style={styles.formRow}>
               <TextInput style={styles.input} placeholder="Quantity" placeholderTextColor={colors.text.muted} keyboardType="numeric" value={qsQty} onChangeText={setQsQty} />
               <TextInput style={styles.input} placeholder="Batch (optional — blank uses FEFO)" placeholderTextColor={colors.text.muted} value={qsBatch} onChangeText={setQsBatch} />
-              <TouchableOpacity style={styles.primaryButton} onPress={createQuickSale} activeOpacity={0.8}>
-                <Ionicons name="document-text-outline" size={16} color={colors.onPrimary} />
-                <Text style={styles.primaryButtonText}>Prepare sale</Text>
-              </TouchableOpacity>
+              <WorkspaceButton label="Prepare sale" onPress={createQuickSale} variant="primary" icon="document-text-outline" />
             </View>
           </Panel>
         </View>
@@ -473,7 +472,7 @@ export default function SalesWorkspace() {
           label: 'Search',
           onPress: doSearch
         }}
-        containerStyle={{ paddingHorizontal: Spacing.lg, paddingBottom: Spacing.sm }}
+        containerStyle={{ paddingHorizontal: Spacing.xxl, paddingBottom: Spacing.sm }}
       />
 
       {resultGroups.length ? (
@@ -534,7 +533,7 @@ export default function SalesWorkspace() {
                       <View style={styles.dot} />
                       <Text style={styles.rowMain}>{name}</Text>
                     </View>
-                    <Text style={styles.money}>{formatMoneyAuto(val)}</Text>
+                    <Money value={val} compact style={styles.money} />
                   </View>
                 )) : <EmptyState icon="git-branch-outline" title="No attribution data yet" message="Attributed sales will appear here as orders are created." />}
               </Panel>
@@ -561,7 +560,7 @@ export default function SalesWorkspace() {
               const posted = ch.status === 'finalized' && ch.inventoryPostingStatus === 'posted';
               const sale = (ch.challanType || 'sale') === 'sale';
               return (
-                <View style={[styles.orderCard, String(params.viewChallanId || '') === String(ch._id) ? { borderColor: colors.primary, borderWidth: 2, backgroundColor: colors.primary + '08' } : null]} key={ch._id}>
+                <View style={[styles.orderCard, String(params.viewChallanId || '') === String(ch._id) ? { borderColor: colors.primary, borderWidth: 2, backgroundColor: withAlpha(colors.primary, 0.031) } : null]} key={ch._id}>
                   <View style={styles.orderTop}>
                     <View style={styles.fillMinWidth220}>
                       <View style={styles.orderTitleRow}>
@@ -572,14 +571,14 @@ export default function SalesWorkspace() {
                       <Text style={styles.customerName}>{ch.partyName || 'Internal transfer'}</Text>
                       <Text style={styles.rowSub}>{ch.items?.length || 0} items • {ch.warehouseName || 'Source warehouse'}{ch.destinationWarehouseName ? ` → ${ch.destinationWarehouseName}` : ''}</Text>
                     </View>
-                    <Text style={styles.orderAmount}>{formatMoneyAuto(ch.nettTotal || ch.amount)}</Text>
+                    <Money value={ch.nettTotal || ch.amount} compact style={styles.orderAmount} />
                   </View>
                   <View style={styles.orderFooter}>
                     <Text style={styles.fulfillmentText}>{ch.invoiceNo ? `Invoice ${ch.invoiceNo}` : posted && sale ? 'Ready for invoice' : posted ? 'Inventory posted' : 'No stock moved yet'}</Text>
                     <View style={styles.rowActions}>
                       {ch.status === 'draft' ? <TouchableOpacity disabled={!!busyAction} style={styles.primarySmallButton} onPress={() => actOnChallan(ch, 'finalize')}><Text style={styles.primarySmallButtonText}>{busyAction === `finalize:${ch._id}` ? 'Finalizing…' : 'Finalize'}</Text></TouchableOpacity> : null}
                       {posted && sale && !ch.invoiceId && !ch.convertedToInvoice ? <TouchableOpacity disabled={!!busyAction} style={styles.primarySmallButton} onPress={() => actOnChallan(ch, 'convert')}><Text style={styles.primarySmallButtonText}>{busyAction === `convert:${ch._id}` ? 'Creating…' : 'Create Invoice'}</Text></TouchableOpacity> : null}
-                      {posted && !ch.invoiceId ? <TouchableOpacity disabled={!!busyAction} style={styles.secondaryButton} onPress={() => actOnChallan(ch, 'reverse')}><Text style={styles.secondaryButtonText}>Reverse</Text></TouchableOpacity> : null}
+                      {posted && !ch.invoiceId ? <WorkspaceButton label="Reverse" onPress={() => actOnChallan(ch, 'reverse')} variant="secondary" disabled={!!busyAction} /> : null}
                     </View>
                   </View>
                 </View>
@@ -610,7 +609,7 @@ export default function SalesWorkspace() {
                 <TextInput style={styles.input} placeholder="Free qty" placeholderTextColor={colors.text.muted} keyboardType="numeric" value={schemeFree} onChangeText={setSchemeFree} />
                 <TextInput style={styles.input} placeholder="Discount %" placeholderTextColor={colors.text.muted} keyboardType="numeric" value={schemeDiscount} onChangeText={setSchemeDiscount} />
               </View>
-              <TouchableOpacity style={styles.primaryButton} onPress={createScheme}><Ionicons name="save-outline" size={16} color={colors.onPrimary} /><Text style={styles.primaryButtonText}>Save scheme</Text></TouchableOpacity>
+              <WorkspaceButton label="Save scheme" onPress={createScheme} variant="primary" icon="save-outline" />
             </Panel>
             <Panel title="Active schemes" subtitle="Current promotional rules." style={styles.columnPanel}>
               {!schemes.length ? <EmptyState icon="pricetags-outline" title="No schemes configured" /> : schemes.map((scheme) => (
@@ -634,7 +633,7 @@ export default function SalesWorkspace() {
                   <View style={styles.orderTitleRow}><Text style={styles.rowMain}>{r.returnNo}</Text><StatusPill label={r.status || 'draft'} status={r.status || 'draft'} /></View>
                   <Text style={styles.rowSub}>{r.customerName} • {r.resolution} • {r.items?.length || 0} items</Text>
                 </View>
-                <Text style={styles.money}>{formatMoneyAuto(r.totalAmount)}</Text>
+                <Money value={r.totalAmount} compact style={styles.money} />
               </View>
             ))}
             {loadingMore ? <WorkspaceLoading title="Loading more returns…" /> : null}
@@ -649,10 +648,10 @@ export default function SalesWorkspace() {
                   <Text style={styles.rowMain}>{row.personName || 'Unassigned'}</Text>
                   <Text style={styles.rowSub}>{row.orderNo} • {formatMoneyAuto(row.netSales)} × {row.rate}%</Text>
                 </View>
-                <Text style={styles.money}>{formatMoneyAuto(row.commission)}</Text>
+                <Money value={row.commission} compact style={styles.money} />
               </View>
             ))}
-            <View style={styles.totalRow}><Text style={styles.totalLabel}>Total commission</Text><Text style={styles.totalValue}>{formatMoneyAuto(commissions?.total)}</Text></View>
+            <View style={styles.totalRow}><Text style={styles.totalLabel}>Total commission</Text><Money value={commissions?.total} compact style={styles.totalValue} /></View>
           </Panel>
         ) : null}
       </WorkspaceTransition></ScrollView>
@@ -662,64 +661,58 @@ export default function SalesWorkspace() {
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg.primary },
-  sectionNavigation: { backgroundColor: colors.bg.card, borderBottomWidth: 1, borderBottomColor: colors.border, paddingHorizontal: Spacing.md, minHeight: 46 },
-  inlinePanelWrap: { paddingHorizontal: Spacing.lg, paddingBottom: Spacing.md },
-  searchWrap: { paddingHorizontal: Spacing.lg, paddingBottom: Spacing.sm },
-  searchBar: { minHeight: 44, maxWidth: 760, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card, borderRadius: Radius.md, paddingLeft: Spacing.compact, paddingRight: 5, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, ...Shadows.card },
+  sectionNavigation: { backgroundColor: colors.bg.card, borderBottomWidth: 1, borderBottomColor: colors.border, paddingHorizontal: Spacing.lg, minHeight: 46 },
+  inlinePanelWrap: { paddingHorizontal: Spacing.xxl, paddingBottom: Spacing.lg },
+  searchWrap: { paddingHorizontal: Spacing.xxl, paddingBottom: Spacing.sm },
+  searchBar: { minHeight: 44, maxWidth: 760, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card, borderRadius: Radius.md, paddingLeft: Spacing.md, paddingRight: 5, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, ...Shadows.card },
   searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.bodySm, flex: 1, minHeight: 42, color: colors.text.primary },
   iconButton: { width: 30, height: 30, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.sm },
-  searchButton: { minHeight: 34, paddingHorizontal: Spacing.compact, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.md, backgroundColor: colors.primaryLight },
-  searchButtonText: { ...Typography.caption, color: colors.primary, fontWeight: '600' },
-  searchResults: { gap: Spacing.sm, paddingHorizontal: Spacing.lg, paddingBottom: Spacing.sm },
-  searchChip: { backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.snug, paddingVertical: Spacing.sm, width: 170 },
+  searchButton: { minHeight: 34, paddingHorizontal: Spacing.md, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.md, backgroundColor: colors.primaryLight },
+ searchButtonText: { ...Typography.caption, color: colors.primary },
+  searchResults: { gap: Spacing.sm, paddingHorizontal: Spacing.xxl, paddingBottom: Spacing.sm },
+  searchChip: { backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, width: 170 },
   searchChipType: { ...Typography.eyebrow, color: colors.primary },
-  searchChipText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginTop: Spacing.xxs },
-  content: { paddingHorizontal: Spacing.lg, paddingTop: Spacing.md, paddingBottom: Spacing.xxl, gap: Spacing.md, maxWidth: Layout.contentMaxWidth, width: '100%', alignSelf: 'center' },
+  searchChipText: { ...Typography.bodySm, ...Semibold, color: colors.text.primary, marginTop: Spacing.xs },
+  content: { paddingHorizontal: Spacing.xxl, paddingTop: Spacing.lg, paddingBottom: Spacing.huge, gap: Spacing.lg, maxWidth: Layout.contentMaxWidth, width: '100%', alignSelf: 'center' },
   orderListHeader: { paddingBottom: Spacing.sm },
-  panelListTitle: { ...Typography.h2, fontWeight: '600', color: colors.text.primary },
+  panelListTitle: { ...Typography.h2, ...Semibold, color: colors.text.primary },
   panelListSubtitle: { ...Typography.bodySm, color: colors.text.secondary, marginTop: 3 },
-  metricsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.snug },
-  twoColumn: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md, alignItems: 'flex-start' },
+  metricsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md },
+  twoColumn: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.lg, alignItems: 'flex-start' },
   columnPanel: { flexGrow: 1, flexShrink: 1, flexBasis: 420, minWidth: 290 },
-  dataRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.compact, paddingVertical: Spacing.snug, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+  dataRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.md, paddingVertical: Spacing.md, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   rowLabelWrap: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flex: 1 },
   dot: { width: 7, height: 7, borderRadius: Radius.xs, backgroundColor: colors.primary },
-  rowMain: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+  rowMain: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   rowSub: { ...Typography.caption, color: colors.text.muted, marginTop: 3 },
-  customerName: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginTop: 3 },
-  money: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+  customerName: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary, marginTop: 3 },
+  money: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   healthRow: { minHeight: 42, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   healthLabel: { ...Typography.bodySm, color: colors.text.secondary },
-  healthValue: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
-  ruleBox: { marginTop: Spacing.compact, flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.sm, padding: Spacing.snug, borderRadius: Radius.md, backgroundColor: colors.primaryLight },
+  healthValue: { ...Typography.body, ...Semibold, color: colors.text.primary },
+  ruleBox: { marginTop: Spacing.md, flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.sm, padding: Spacing.md, borderRadius: Radius.md, backgroundColor: colors.primaryLight },
   ruleText: { ...Typography.caption, flex: 1, color: colors.text.secondary },
-  orderCard: { paddingVertical: Spacing.airy, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
-  orderTop: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.airy },
-  orderTitleRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, flexWrap: 'wrap' },
-  orderAmount: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
-  fulfillmentTrack: { height: 5, borderRadius: Radius.pill, backgroundColor: colors.bg.secondary, overflow: 'hidden', marginTop: Spacing.compact },
+  orderCard: { paddingVertical: Spacing.lg, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+  orderTop: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.lg },
+  orderTitleRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flexWrap: 'wrap' },
+  orderAmount: { ...Typography.h3, ...Semibold, color: colors.text.primary },
+  fulfillmentTrack: { height: 5, borderRadius: Radius.pill, backgroundColor: colors.bg.secondary, overflow: 'hidden', marginTop: Spacing.md },
   fulfillmentFill: { height: '100%', backgroundColor: colors.success, borderRadius: Radius.pill },
-  orderFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.compact, marginTop: Spacing.sm, flexWrap: 'wrap' },
+  orderFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.md, marginTop: Spacing.sm, flexWrap: 'wrap' },
   fulfillmentText: { ...Typography.eyebrow, color: colors.text.muted },
-  rowActions: { flexDirection: 'row', gap: Spacing.tight, flexWrap: 'wrap' },
-  primarySmallButton: { minHeight: 32, paddingHorizontal: Spacing.snug, borderRadius: Radius.sm, backgroundColor: colors.primary, flexDirection: 'row', alignItems: 'center', gap: 5 },
-  primarySmallButtonText: { ...Typography.eyebrow, color: colors.onPrimary, fontWeight: '600' },
-  secondaryButton: { minHeight: 32, paddingHorizontal: Spacing.snug, borderRadius: Radius.sm, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
-  secondaryButtonText: { ...Typography.eyebrow, color: colors.primary, fontWeight: '600' },
-  primaryButton: { minHeight: 42, paddingHorizontal: Spacing.airy, borderRadius: Radius.md, backgroundColor: colors.primary, flexDirection: 'row', gap: Spacing.tight, alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-start' },
-  primaryButtonText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
+  rowActions: { flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap' },
+  primarySmallButton: { minHeight: 32, paddingHorizontal: Spacing.md, borderRadius: Radius.sm, backgroundColor: colors.primary, flexDirection: 'row', alignItems: 'center', gap: 5 },
+ primarySmallButtonText: { ...Typography.eyebrow, color: colors.onPrimary },
   formRow: { flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap', marginBottom: Spacing.sm, alignItems: 'center' },
-  input: { ...Typography.bodySm, minWidth: 145, flexGrow: 1, flexShrink: 1, minHeight: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.snug, color: colors.text.primary, backgroundColor: colors.bg.card },
-  inputWide: { ...Typography.bodySm, minHeight: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.snug, color: colors.text.primary, backgroundColor: colors.bg.card, marginBottom: Spacing.sm },
-  totalRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: Spacing.airy, marginTop: Spacing.tight, borderTopWidth: 1, borderTopColor: colors.border },
-  totalLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
-  totalValue: { ...Typography.h1, fontWeight: '600', color: colors.text.primary },
+  input: { ...Typography.bodySm, minWidth: 145, flexGrow: 1, flexShrink: 1, minHeight: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, color: colors.text.primary, backgroundColor: colors.bg.card },
+  inputWide: { ...Typography.bodySm, minHeight: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, color: colors.text.primary, backgroundColor: colors.bg.card, marginBottom: Spacing.sm },
+  totalRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: Spacing.lg, marginTop: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border },
+  totalLabel: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
+  totalValue: { ...Typography.h1, ...Semibold, color: colors.text.primary },
   fillMinWidth220: { flex: 1, minWidth: 220 },
-  paddingHorizontalLgPaddingTopSmEnd: { paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm, alignItems: 'flex-end' },
+  paddingHorizontalLgPaddingTopSmEnd: { paddingHorizontal: Spacing.xxl, paddingTop: Spacing.sm, alignItems: 'flex-end' },
   gapSm: { gap: Spacing.sm },
   fullWidth: { width: '100%' },
   noShrink: { flexGrow: 0, flexShrink: 0 },
-  flexFill: { flex: 1 },
   width100MarginBottomSm: { width: '100%', marginBottom: Spacing.sm }
 });

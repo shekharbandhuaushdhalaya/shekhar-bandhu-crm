@@ -3,17 +3,17 @@ import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../../components/AppText';
-import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { PageHeader } from '../../../components/PageHeader';
 import { EmptyState, StatusPill, WorkspaceError, WorkspaceLoading } from '../../../components/WorkspacePrimitives';
 import { usePermission } from '../../../utils/permissions';
 import { api, Doctor, MrVisit } from '../../../utils/api';
 import { formatDate, formatMoneyAuto, formatTime } from '../../../utils/format';
 import { useTheme, useStyles } from '../../../utils/themeContext';
-import { LightColors, Radius, Spacing, Typography } from '../../../constants/theme';
+import { LightColors, Radius, Spacing, Typography, Semibold } from '../../../constants/theme';
+import { Money } from '../../../components/Money';
+import { WorkspaceButton } from '../../../components/WorkspaceButton';
 
 // The rep reads this between calls, so the primary action stays thumb-sized.
-const TOUCH_TARGET = 56;
 
 const OUTCOME_LABEL: Record<string, string> = {
   interested: 'Interested',
@@ -93,15 +93,7 @@ export default function MrDoctorDetail() {
         showTitle
         subtitle={subtitle || 'Call history'}
         renderActions={can('mr:visits') ? () => (
-          <TouchableOpacity
-            style={styles.primaryAction}
-            onPress={() => router.push('/mr/visits/new')}
-            accessibilityRole="button"
-            accessibilityLabel={`Log a visit for ${doctor?.name || 'this doctor'}`}
-          >
-            <Ionicons name="add" size={20} color={colors.onPrimary} />
-            <Text style={styles.primaryActionLabel}>Log visit</Text>
-          </TouchableOpacity>
+          <WorkspaceButton label="Log visit" onPress={() => router.push('/mr/visits/new')} variant="primary" icon="add" />
         ) : undefined}
       />
 
@@ -137,7 +129,7 @@ export default function MrDoctorDetail() {
               <Text style={styles.summaryLabel}>Orders</Text>
             </View>
             <View style={styles.summaryTile}>
-              <Text style={styles.summaryValue}>{formatMoneyAuto(summary.value)}</Text>
+              <Money value={summary.value} compact style={styles.summaryValue} />
               <Text style={styles.summaryLabel}>Order value</Text>
             </View>
           </View>
@@ -188,18 +180,7 @@ export default function MrDoctorDetail() {
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg.primary },
-  content: { padding: Spacing.lg, gap: Spacing.md, paddingBottom: Spacing.xl },
-  primaryAction: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.xs,
-    minHeight: TOUCH_TARGET,
-    paddingHorizontal: Spacing.lg,
-    borderRadius: Radius.md,
-    backgroundColor: colors.primary,
-  },
-  primaryActionLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.onPrimary },
+  content: { padding: Spacing.xxl, gap: Spacing.lg, paddingBottom: Spacing.xxxl },
   detailRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   detailText: { ...Typography.bodySm, color: colors.text.secondary, flex: 1 },
   summaryRow: { flexDirection: 'row', gap: Spacing.sm },
@@ -209,24 +190,24 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderRadius: Radius.md,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: Spacing.md,
-    gap: Spacing.xxs,
+    padding: Spacing.lg,
+    gap: Spacing.xs,
   },
   summaryValue: { ...Typography.h3, color: colors.text.primary },
   summaryLabel: { ...Typography.caption, color: colors.text.secondary },
-  sectionTitle: { ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600' },
+ sectionTitle: { ...Typography.eyebrow, color: colors.text.muted },
   card: {
     backgroundColor: colors.bg.card,
     borderRadius: Radius.md,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: Spacing.md,
+    padding: Spacing.lg,
     gap: Spacing.xs,
   },
   cardHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.sm },
-  cardTitleGroup: { flex: 1, gap: Spacing.xxs },
-  callDate: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+  cardTitleGroup: { flex: 1, gap: Spacing.xs },
+  callDate: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   meta: { ...Typography.caption, color: colors.text.secondary },
   notes: { ...Typography.caption, color: colors.text.secondary },
-  orderTag: { ...Typography.caption, fontWeight: '600', color: colors.success },
+ orderTag: { ...Typography.caption, color: colors.success },
 });

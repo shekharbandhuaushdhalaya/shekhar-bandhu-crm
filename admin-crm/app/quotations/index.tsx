@@ -1,4 +1,4 @@
-import { formatDate, formatMoneyAuto } from '../../utils/format';
+import { formatDate } from '../../utils/format';
 import { StatusPill, EmptyState } from '../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
@@ -17,6 +17,9 @@ import { InlineAlert } from '../../components/InlineAlert'
 import { createStyles } from '../../features/quotations/quotationStyles';
 import QuotationDetailModal from '../../features/quotations/modals/QuotationDetailModal';
 import AddQuotationModal from '../../features/quotations/modals/AddQuotationModal';
+import { Money } from '../../components/Money';
+import { DetailText, useDetailTableStyles } from '../../components/DetailTable';
+import { Semibold } from '../../constants/theme';
 
 // ── End Print ──
 
@@ -74,6 +77,7 @@ export default function QuotationsScreen() {
 
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
+  const detail = useDetailTableStyles();
 
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
@@ -150,7 +154,7 @@ export default function QuotationsScreen() {
       title: 'Quotation No',
       width: 140,
       render: (item) => (
-        <Text style={[styles.tableCell, { fontWeight: '600' }]}>{item.quotationNo}</Text>
+        <Text style={[detail.cellText, { ...Semibold }]}>{item.quotationNo}</Text>
       )
     },
     {
@@ -159,7 +163,7 @@ export default function QuotationsScreen() {
       flex: 2,
       width: 200,
       render: (item) => (
-        <Text style={styles.tableCell} numberOfLines={1}>{item.customerName || 'N/A'}</Text>
+        <DetailText numberOfLines={1}>{item.customerName || 'N/A'}</DetailText>
       )
     },
     {
@@ -169,7 +173,7 @@ export default function QuotationsScreen() {
       hideOnMobile: true,
       priority: 'secondary',
       render: (item) => (
-        <Text style={styles.tableCell}>{formatDate(item.date)}</Text>
+        <DetailText>{formatDate(item.date)}</DetailText>
       )
     },
     {
@@ -177,7 +181,7 @@ export default function QuotationsScreen() {
       title: 'Amount',
       width: 120,
       render: (item) => (
-        <Text style={[styles.tableCell, { fontWeight: '600' }]}>{formatMoneyAuto(item.amount)}</Text>
+        <Money value={item.amount} compact style={[detail.cellText, { ...Semibold }]} />
       )
     },
     {

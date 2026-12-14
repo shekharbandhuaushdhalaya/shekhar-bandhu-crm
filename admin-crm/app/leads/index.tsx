@@ -4,7 +4,7 @@ import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { AppText as Text } from '../../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { View, ScrollView, StyleSheet, RefreshControl, useWindowDimensions } from 'react-native';
-import { Spacing, Radius, STAGES, LightColors, Typography } from '../../constants/theme';
+import { Spacing, Radius, STAGES, LightColors, Typography, Semibold } from '../../constants/theme';
 import { api, Contact } from '../../utils/api';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { usePermission } from '../../utils/permissions';
@@ -13,7 +13,7 @@ import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { ListToolbar } from '../../components/ListToolbar';
 import { LeadPipelineColumn } from '../../components/LeadPipelineColumn';
 import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
-import { formatMoneyCompact } from '../../utils/format';
+import { Money } from '../../components/Money';
 
 export default function LeadsScreen() {
   const [contacts, setContacts] = useState<Contact[]>([]);
@@ -39,7 +39,7 @@ export default function LeadsScreen() {
   const perm = usePermission();
 
   // If winWidth is large (desktop), fit all columns side by side. Otherwise horizontal scroll.
-  const columnWidth = winWidth > 1100 ? (winWidth - 32 - (Spacing.md * 5)) / 6 : 280;
+  const columnWidth = winWidth > 1100 ? (winWidth - 32 - (Spacing.lg * 5)) / 6 : 280;
 
   const load = useCallback(async () => {
     const requestId = ++requestSequence.current;
@@ -120,12 +120,12 @@ export default function LeadsScreen() {
       <View style={styles.summaryBar}>
         <View style={styles.summaryItem}>
           <Text style={styles.summaryLabel}>Active Pipeline</Text>
-          <Text style={styles.summaryValue}>{formatMoneyCompact(totalPipeline)}</Text>
+          <Money value={totalPipeline} abbreviate style={styles.summaryValue} />
         </View>
         <View style={[styles.summaryDivider]} />
         <View style={styles.summaryItem}>
           <Text style={styles.summaryLabel}>Won Revenue</Text>
-          <Text style={[styles.summaryValue, { color: colors.success }]}>{formatMoneyCompact(wonTotal)}</Text>
+          <Money value={wonTotal} abbreviate style={[styles.summaryValue, { color: colors.success }]} />
         </View>
         <View style={[styles.summaryDivider]} />
         <View style={styles.summaryItem}>
@@ -145,7 +145,7 @@ export default function LeadsScreen() {
           icon: 'add',
           onPress: () => setAddVisible(true)
         } : undefined}
-        containerStyle={{ paddingHorizontal: Spacing.lg, paddingBottom: Spacing.md }}
+        containerStyle={{ paddingHorizontal: Spacing.xxl, paddingBottom: Spacing.lg }}
       />
 
       {/* Horizontal scrollable columns */}
@@ -162,7 +162,7 @@ export default function LeadsScreen() {
           onAction={!debouncedSearch && perm.can('contact:create') ? () => setAddVisible(true) : undefined}
         />
       ) : (
-        <ScrollView horizontal pagingEnabled={false} showsHorizontalScrollIndicator={winWidth <= 1100} style={styles.flexFill} contentContainerStyle={{ paddingHorizontal: Spacing.md, gap: Spacing.md, paddingBottom: Spacing.lg }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
+        <ScrollView horizontal pagingEnabled={false} showsHorizontalScrollIndicator={winWidth <= 1100} style={styles.flexFill} contentContainerStyle={{ paddingHorizontal: Spacing.lg, gap: Spacing.lg, paddingBottom: Spacing.xxl }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
           {STAGES.map(stage => (
             <LeadPipelineColumn key={stage} stage={stage} contacts={filteredContacts.filter(c => c.stage === stage)} onMoveContact={handleMove} onClickContact={(c) => { setSelectedContact(c); setDetailVisible(true); }} width={columnWidth} totalCount={summary.byStage?.[stage]?.count} totalValue={summary.byStage?.[stage]?.dealValue} hasMore={hasMore} loadingMore={loadingMore} onLoadMore={handleLoadMore} />
           ))}
@@ -176,39 +176,37 @@ export default function LeadsScreen() {
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg.primary },
-  summaryBar: { flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', backgroundColor: colors.bg.card, marginHorizontal: Spacing.lg, marginTop: Spacing.md, marginBottom: Spacing.md, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.lg },
+  summaryBar: { flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', backgroundColor: colors.bg.card, marginHorizontal: Spacing.xxl, marginTop: Spacing.lg, marginBottom: Spacing.lg, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxl },
   summaryItem: { alignItems: 'center' },
   summaryLabel: { ...Typography.eyebrow, color: colors.text.muted, marginBottom: Spacing.xs },
-  summaryValue: { ...Typography.h1, fontWeight: '600', color: colors.text.primary },
+  summaryValue: { ...Typography.h1, ...Semibold, color: colors.text.primary },
   summaryDivider: { width: 1, height: 30, backgroundColor: colors.border },
-  column: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, borderTopWidth: 3, paddingBottom: Spacing.md, marginTop: Spacing.sm },
-  columnHeader: { flexDirection: 'row', alignItems: 'center', padding: Spacing.lg, paddingBottom: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
-  columnTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
-  columnSub: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xxs },
+  column: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, borderTopWidth: 3, paddingBottom: Spacing.lg, marginTop: Spacing.sm },
+  columnHeader: { flexDirection: 'row', alignItems: 'center', padding: Spacing.xxl, paddingBottom: Spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.border },
+  columnTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary },
+  columnSub: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
   columnCount: { width: 30, height: 30, borderRadius: Radius.lg, alignItems: 'center', justifyContent: 'center' },
-  columnCountText: { ...Typography.bodySm, fontWeight: '600' },
-  dealCard: { backgroundColor: colors.bg.secondary, borderRadius: Radius.lg, marginHorizontal: Spacing.md, marginTop: Spacing.sm, padding: Spacing.md, borderWidth: 1, borderColor: colors.border },
-  dealTop: { flexDirection: 'row', alignItems: 'center', gap: Spacing.snug, marginBottom: Spacing.sm },
+  columnCountText: { ...Typography.bodySm, ...Semibold },
+  dealCard: { backgroundColor: colors.bg.secondary, borderRadius: Radius.lg, marginHorizontal: Spacing.lg, marginTop: Spacing.sm, padding: Spacing.lg, borderWidth: 1, borderColor: colors.border },
+  dealTop: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, marginBottom: Spacing.sm },
   dealAvatar: { width: 34, height: 34, borderRadius: Radius.xl, borderWidth: 2, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg.cardHover },
-  dealAvatarText: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
-  dealName: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+  dealAvatarText: { ...Typography.body, ...Semibold, color: colors.text.primary },
+  dealName: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   dealCompany: { ...Typography.caption, color: colors.text.secondary },
   dealMid: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, marginBottom: Spacing.sm },
-  dealValue: { ...Typography.bodySm, color: colors.success, fontWeight: '600' },
+  dealValue: { ...Typography.bodySm, color: colors.success, ...Semibold },
   moveRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  moveBtn: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: Spacing.snug, paddingVertical: 5, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
+  moveBtn: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: Spacing.md, paddingVertical: 5, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
   moveBtnText: { ...Typography.eyebrow, color: colors.text.muted },
-  emptyColumn: { alignItems: 'center', paddingTop: Spacing.lg },
-  emptyColText: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.tight },
+  emptyColumn: { alignItems: 'center', paddingTop: Spacing.xxl },
+  emptyColText: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.sm },
   
-  topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: Spacing.lg, marginBottom: Spacing.md },
-  searchBar: { flex: 1, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.compact, marginRight: Spacing.md },
+  topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: Spacing.xxl, marginBottom: Spacing.lg },
+  searchBar: { flex: 1, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md, marginRight: Spacing.lg },
   searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.body, flex: 1, height: 40, color: colors.text.primary, marginLeft: Spacing.sm },
-  addBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.primary, paddingHorizontal: Spacing.md, height: 40, borderRadius: Radius.md },
-  addBtnText: { ...Typography.body, color: colors.onPrimary, fontWeight: '600', marginLeft: Spacing.tight },
-  paddingHorizontalLgPaddingVerticalSmGapXs: { paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, gap: Spacing.xs },
+  addBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.primary, paddingHorizontal: Spacing.lg, height: 40, borderRadius: Radius.md },
+  addBtnText: { ...Typography.body, color: colors.onPrimary, ...Semibold, marginLeft: Spacing.sm },
+  paddingHorizontalLgPaddingVerticalSmGapXs: { paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.sm, gap: Spacing.xs },
   colorDanger: { color: colors.danger },
   alignSelfFlexstartPaddingHorizontal0: { alignSelf: 'flex-start', paddingHorizontal: 0 },
-  flexFill: { flex: 1 }
 });

@@ -6,31 +6,31 @@ import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../AppText';
 import { PressableOpacity as TouchableOpacity } from '../PressableOpacity';
 import { EmptyState } from '../WorkspacePrimitives';
-import { Spacing, Radius, Typography, LightColors } from '../../constants/theme';
+import { Spacing, Radius, Typography, LightColors, withAlpha, Semibold } from '../../constants/theme';
 import type { Product, ExpiryAlert } from '../../utils/api';
+import { WorkspaceButton } from '../WorkspaceButton';
+import { rowKey } from '../../utils/listKey';
 
 const createDashboardWidgetStyles = (colors: typeof LightColors) => StyleSheet.create({
-  chartCard: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.md, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.md },
-  sectionTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.md },
+  chartCard: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.lg, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.lg },
+  sectionTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.lg },
   activityItem: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: 14 },
   activityDot: { width: 9, height: 9, borderRadius: Radius.sm, marginTop: Spacing.xs },
-  activityText: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '500' },
+ activityText: { ...Typography.bodySm, color: colors.text.primary },
   activityTime: { ...Typography.caption, color: colors.text.muted, marginTop: 2 },
-  cardHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: Spacing.md },
+  cardHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: Spacing.lg },
   headerIcon: { marginRight: Spacing.sm },
   scrollList: { maxHeight: 240 },
-  listRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: Spacing.snug },
+  listRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: Spacing.md },
   rowDivider: { borderBottomWidth: 1, borderBottomColor: colors.border },
   rowText: { flex: 1, paddingRight: Spacing.sm },
-  rowTitle: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
-  rowMeta: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xxs },
+  rowTitle: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
+  rowMeta: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
   rowTrailing: { alignItems: 'flex-end' },
-  rowDanger: { ...Typography.bodySm, color: colors.danger, fontWeight: '600' },
+  rowDanger: { ...Typography.bodySm, color: colors.danger, ...Semibold },
   cardHeaderTap: { minHeight: 44, justifyContent: 'center' },
   errorBlock: { gap: Spacing.sm },
   errorText: { ...Typography.bodySm, color: colors.text.secondary },
-  retryButton: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center', paddingVertical: Spacing.tight },
-  retryText: { ...Typography.bodySm, color: colors.primary, fontWeight: '600' },
   emptyText: { color: colors.text.muted },
   statusPill: { paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.xs },
 });
@@ -50,7 +50,7 @@ export function LowStockAlerts({ products }: { products: Product[] }) {
       ) : (
         <ScrollView style={styles.scrollList} nestedScrollEnabled>
           {products.map((p, i) => (
-            <View key={i} style={[styles.listRow, i === products.length - 1 ? null : styles.rowDivider]}>
+            <View key={rowKey(p, i)} style={[styles.listRow, i === products.length - 1 ? null : styles.rowDivider]}>
               <View style={styles.rowText}>
                 <Text style={styles.rowTitle} numberOfLines={1}>{p.name}</Text>
                 <Text style={styles.rowMeta}>SKU: {p.sku}</Text>
@@ -95,9 +95,7 @@ export function ExpiryAlerts({ alerts, loading, error, onRetry }: { alerts: Expi
       {error ? (
         <View style={styles.errorBlock}>
           <Text style={styles.errorText}>{error}</Text>
-          <TouchableOpacity onPress={onRetry} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Retry loading finished goods expiry alerts" style={styles.retryButton}>
-            <Text style={styles.retryText}>Retry</Text>
-          </TouchableOpacity>
+          <WorkspaceButton label="Retry" onPress={onRetry} variant="secondary" />
         </View>
       ) : alerts.length === 0 ? (
         <Text style={styles.emptyText}>No near-expiry or expired finished goods.</Text>
@@ -113,7 +111,7 @@ export function ExpiryAlerts({ alerts, loading, error, onRetry }: { alerts: Expi
                   <Text style={styles.rowMeta}>Batch: {a.batchNo} • {a.warehouseName}</Text>
                   <Text style={styles.rowMeta}>Exp: {expDate} • {a.qtyBoxes} boxes</Text>
                 </View>
-                <View style={[styles.statusPill, { backgroundColor: isExpired ? colors.danger + '20' : colors.warning + '20' }]}>
+                <View style={[styles.statusPill, { backgroundColor: isExpired ? withAlpha(colors.danger, 0.125) : withAlpha(colors.warning, 0.125) }]}>
                   <Text style={{ ...Typography.caption, color: isExpired ? colors.danger : colors.warning }}>
                     {isExpired ? 'EXPIRED' : `${a.daysToExpiry}d left`}
                   </Text>

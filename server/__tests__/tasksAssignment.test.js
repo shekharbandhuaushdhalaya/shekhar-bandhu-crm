@@ -4,7 +4,7 @@ const Firm = require('../models/Firm');
 const { checkOverdueTasks } = require('../utils/taskOverdueChecker');
 
 jest.mock('../models/Notification');
-jest.mock('../models/UserFirm', () => ({ findOne: jest.fn() }));
+jest.mock('../models/UserFirm', () => ({ findOne: jest.fn(), find: jest.fn() }));
 jest.mock('../models/RolePermission', () => ({ getEffectivePermissions: jest.fn() }));
 const UserFirm = require('../models/UserFirm');
 const RolePermission = require('../models/RolePermission');
@@ -49,9 +49,9 @@ describe('Task Assignment and Overdue Detection Logic', () => {
       .mockResolvedValueOnce([]);
     const updateOne = jest.spyOn(Task, 'updateOne').mockResolvedValue({ modifiedCount: 1 });
     Notification.create.mockResolvedValue({ _id: 'notif_1' });
-    UserFirm.findOne.mockReturnValue({
+    UserFirm.find.mockReturnValue({
       select: jest.fn().mockReturnThis(),
-      lean: jest.fn().mockResolvedValue({ role: 'agent' })
+      lean: jest.fn().mockResolvedValue([{ userId: 'user_123', role: 'agent' }])
     });
     RolePermission.getEffectivePermissions.mockResolvedValue({ permissions: ['task:view'] });
     Firm.find.mockReturnValue({ select: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([{ _id: 'firm_1' }]) }) });

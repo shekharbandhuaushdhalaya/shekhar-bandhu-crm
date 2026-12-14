@@ -8,13 +8,13 @@ import { PageHeader } from '../../components/PageHeader';
 import { usePermission } from '../../utils/permissions';
 import type { Permission } from '../../utils/permissionKeys';
 import { api } from '../../utils/api';
-import { AppModal } from '../../components/AppModal';
+import { ModalFormDialog } from '../../components/ModalForm';
 import { AppTextInput } from '../../components/AppTextInput';
-import { FormField } from '../../components/FormField';
 import { reasonProblem } from '../../utils/approvalDecision';
 import type { ApprovalAction, ApprovalQueue, ApprovalQueueItem } from '../../utils/approvalDecision';
 import { useTheme, useStyles } from '../../utils/themeContext';
-import { LightColors, Radius, Spacing, Typography } from '../../constants/theme';
+import { LightColors, Radius, Spacing, Typography, withAlpha, Semibold } from '../../constants/theme';
+import { WorkspaceButton } from '../../components/WorkspaceButton';
 
 type Queue = {
   title: string;
@@ -124,9 +124,7 @@ export default function ApprovalCentreScreen() {
                   {!item.canDecide ? <Text style={styles.blocked}>You requested this record, so another approver must decide it.</Text> : null}
                 </View>
                 <View style={styles.recordActions}>
-                  <TouchableOpacity style={styles.linkButton} onPress={() => router.push(item.route as any)} accessibilityRole="button" accessibilityLabel={`Open ${item.title}`}>
-                    <Text style={styles.linkText}>Open</Text>
-                  </TouchableOpacity>
+                  <WorkspaceButton label="Open" onPress={() => router.push(item.route as any)} variant="secondary" />
                   {item.actions.map(action => (
                     <TouchableOpacity key={action.key} style={[styles.actionButton, action.key === 'reject' && styles.rejectButton]} onPress={() => startDecision(item, action)} accessibilityRole="button" accessibilityLabel={`${action.label} ${item.title}`}>
                       <Text style={[styles.actionText, action.key === 'reject' && styles.rejectText]}>{action.label}</Text>
@@ -169,55 +167,53 @@ export default function ApprovalCentreScreen() {
         ))}
         <Text style={styles.footer}>{summaryUnavailable ? 'Live queue counts are temporarily unavailable. Open a source workspace to view its current records.' : 'Counts are live, read-only summaries of pending source records. Each source workspace enforces its own authority checks, maker-checker rules and audit trail.'}</Text>
       </ScrollView>
-      <AppModal
+      <ModalFormDialog
         visible={!!pending}
         onClose={() => { if (!submitting) setPending(null); }}
         title={pending ? `${pending.action.label}: ${pending.item.reference || pending.item.title}` : ''}
         size="sm"
         dismissOnBackdrop={!submitting}
-        loading={submitting}
+        busy={submitting}
+        error={decisionError || undefined}
+        note={pending?.action.reasonField ? undefined : 'This is recorded in the audit trail under your name.'}
+        fields={pending?.action.reasonField ? [{
+          key: 'reason',
+          label: pending.action.key === 'reject' ? 'Reason for rejection' : 'Review notes',
+          required: true,
+          wide: true,
+          control: <AppTextInput value={reason} onChangeText={setReason} multiline numberOfLines={3} placeholder="Explain the decision" editable={!submitting} accessibilityLabel="Decision reason" />,
+        }] : []}
         footer={[
           { label: 'Cancel', onPress: () => setPending(null), variant: 'secondary', disabled: submitting },
           { label: pending?.action.label || 'Confirm', onPress: submitDecision, primary: true, variant: pending?.action.key === 'reject' ? 'danger' : 'primary', loading: submitting, disabled: submitting },
         ]}
-      >
-        {pending?.action.reasonField ? (
-          <FormField label={pending.action.key === 'reject' ? 'Reason for rejection' : 'Review notes'} required error={decisionError || undefined}>
-            <AppTextInput value={reason} onChangeText={setReason} multiline numberOfLines={3} placeholder="Explain the decision" editable={!submitting} accessibilityLabel="Decision reason" />
-          </FormField>
-        ) : (
-          <Text style={styles.queueDescription}>This is recorded in the audit trail under your name. {decisionError}</Text>
-        )}
-      </AppModal>
+      />
     </View>
   );
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg.primary },
-  content: { padding: Spacing.md, gap: Spacing.md },
-  notice: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.snug, padding: Spacing.airy, borderRadius: Radius.md, backgroundColor: colors.primary + '10', borderWidth: 1, borderColor: colors.primary + '30' },
+  content: { padding: Spacing.lg, gap: Spacing.lg },
+  notice: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.md, padding: Spacing.lg, borderRadius: Radius.md, backgroundColor: withAlpha(colors.primary, 0.063), borderWidth: 1, borderColor: withAlpha(colors.primary, 0.188) },
   noticeText: { ...Typography.bodySm, color: colors.text.secondary, flex: 1, lineHeight: 20 },
   group: { gap: Spacing.sm },
-  groupTitle: { ...Typography.eyebrow, color: colors.text.muted, fontWeight: '600', letterSpacing: 0.7 },
-  queueCard: { flexDirection: 'row', alignItems: 'center', gap: Spacing.compact, padding: Spacing.airy, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card, minHeight: 76 },
-  queueIcon: { width: 40, height: 40, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary + '12' },
+ groupTitle: { ...Typography.eyebrow, color: colors.text.muted, letterSpacing: 0.7 },
+  queueCard: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, padding: Spacing.lg, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card, minHeight: 76 },
+  queueIcon: { width: 40, height: 40, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: withAlpha(colors.primary, 0.071) },
   queueCopy: { flex: 1, gap: 3 },
-  countBadge: { minWidth: 30, height: 30, borderRadius: Radius.lg, paddingHorizontal: Spacing.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary + '12' },
-  countText: { ...Typography.bodySm, color: colors.primary, fontWeight: '600' },
-  queueTitle: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
+  countBadge: { minWidth: 30, height: 30, borderRadius: Radius.lg, paddingHorizontal: Spacing.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: withAlpha(colors.primary, 0.071) },
+  countText: { ...Typography.bodySm, color: colors.primary, ...Semibold },
+  queueTitle: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
   queueDescription: { ...Typography.caption, color: colors.text.secondary, lineHeight: 18 },
-  recordCard: { gap: Spacing.snug, padding: Spacing.airy, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
+  recordCard: { gap: Spacing.md, padding: Spacing.lg, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
   recordActions: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
-  actionButton: { minHeight: 36, paddingHorizontal: Spacing.airy, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary },
-  actionText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
+  actionButton: { minHeight: 36, paddingHorizontal: Spacing.lg, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary },
+  actionText: { ...Typography.bodySm, color: colors.onPrimary, ...Semibold },
   rejectButton: { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.border },
   rejectText: { color: colors.text.primary },
-  linkButton: { minHeight: 36, paddingHorizontal: Spacing.snug, alignItems: 'center', justifyContent: 'center' },
-  linkText: { ...Typography.bodySm, color: colors.primary, fontWeight: '600' },
   blocked: { ...Typography.caption, color: colors.text.muted, lineHeight: 18 },
-  empty: { alignItems: 'center', gap: Spacing.sm, padding: Spacing.lg, borderRadius: Radius.md, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border },
-  emptyTitle: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
+  empty: { alignItems: 'center', gap: Spacing.sm, padding: Spacing.xxl, borderRadius: Radius.md, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border },
+  emptyTitle: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
   emptyText: { ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center' },
   footer: { ...Typography.caption, color: colors.text.muted, lineHeight: 18 },
 });

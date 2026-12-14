@@ -9,7 +9,7 @@ import { StatusPill } from './WorkspacePrimitives';
 import { api, type RolePermissionConfig } from '../utils/api';
 import { useToast } from '../utils/ToastContext';
 import { useTheme, useStyles } from '../utils/themeContext';
-import { LightColors, Radius, Spacing, Typography } from '../constants/theme';
+import { LightColors, Radius, Spacing, Typography, Semibold } from '../constants/theme';
 
 const PROFILES = ['office', 'mr', 'factory', 'accounts'] as const;
 const PROFILE_LABELS: Record<(typeof PROFILES)[number], string> = {
@@ -148,10 +148,10 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderRadius: Radius.md,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: Spacing.lg,
-    gap: Spacing.md,
+    padding: Spacing.xxl,
+    gap: Spacing.lg,
   },
-  cardHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.md },
+  cardHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.lg },
   title: { ...Typography.h2, color: colors.text.primary },
   subtitle: { ...Typography.bodySm, color: colors.text.secondary, marginTop: 2 },
   toggle: {
@@ -162,26 +162,26 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderRadius: Radius.md,
     borderWidth: 1,
     borderColor: colors.border,
-    paddingHorizontal: Spacing.md,
+    paddingHorizontal: Spacing.lg,
     backgroundColor: colors.bg.secondary,
   },
   toggleOn: { backgroundColor: colors.primary, borderColor: colors.primary },
-  toggleLabel: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
+  toggleLabel: { ...Typography.body, ...Semibold, color: colors.text.primary },
   disabled: { opacity: 0.6 },
   roleRow: { gap: Spacing.sm, paddingTop: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border },
   roleHeading: { flexDirection: 'row', alignItems: 'baseline', gap: Spacing.sm },
-  roleName: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
+  roleName: { ...Typography.body, ...Semibold, color: colors.text.primary },
   roleMeta: { ...Typography.caption, color: colors.text.muted },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   chip: {
     minHeight: 40,
-    paddingHorizontal: Spacing.md,
+    paddingHorizontal: Spacing.lg,
     borderRadius: Radius.pill,
     borderWidth: 1,
     borderColor: colors.border,
     justifyContent: 'center',
   },
   chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  chipLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
+  chipLabel: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
   flexFill: { flex: 1 }
 });

@@ -6,7 +6,7 @@ import { AppText as Text } from './AppText';
 import { PressableOpacity as TouchableOpacity } from './PressableOpacity';
 import { usePermission } from '../utils/permissions';
 import { useTheme, useStyles } from '../utils/themeContext';
-import { LightColors, Radius, Shadows, Spacing, Typography } from '../constants/theme';
+import { LightColors, Radius, Shadows, Spacing, Typography, Semibold } from '../constants/theme';
 import { APP_NAV_GROUPS, getRouteTitle } from '../constants/routes';
 
 /**
@@ -101,7 +101,7 @@ export default function WorkspaceSwitcher() {
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  title: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
+  title: { ...Typography.h3, ...Semibold, color: colors.text.primary },
   trigger: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -121,18 +121,18 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: colors.bg.card,
     ...Shadows.card,
   },
-  panelLabel: { ...Typography.eyebrow, color: colors.text.muted, paddingHorizontal: Spacing.md, paddingTop: Spacing.sm, paddingBottom: 6 },
+  panelLabel: { ...Typography.eyebrow, color: colors.text.muted, paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm, paddingBottom: 6 },
   panelItem: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
     minHeight: 40,
-    paddingHorizontal: Spacing.md,
+    paddingHorizontal: Spacing.lg,
     marginHorizontal: Spacing.xs,
     borderRadius: Radius.sm,
   },
   panelItemActive: { backgroundColor: colors.primaryLight },
   panelItemText: { ...Typography.bodySm, color: colors.text.secondary, flex: 1 },
-  panelItemTextActive: { color: colors.text.primary, fontWeight: '600' },
+  panelItemTextActive: { color: colors.text.primary, ...Semibold },
   maxHeight420: { maxHeight: 420 }
 });

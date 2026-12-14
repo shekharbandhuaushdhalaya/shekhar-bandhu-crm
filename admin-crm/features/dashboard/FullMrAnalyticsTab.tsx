@@ -10,6 +10,8 @@ import { useTheme, useStyles } from '../../utils/themeContext';
 import { getDashboardDateBounds } from '../../utils/dashboardDateRanges';
 import { MetricTile, Panel, FilterChip } from '../../components/WorkspacePrimitives';
 import { createStyles } from './dashboardStyles';
+import { Money } from '../../components/Money';
+import { WorkspaceButton } from '../../components/WorkspaceButton';
 
 export default function FullMrAnalyticsTab() {
   const router = useRouter();
@@ -48,9 +50,7 @@ export default function FullMrAnalyticsTab() {
         {loadError ? (
           <>
             <Text style={styles.errorText}>{loadError}</Text>
-            <TouchableOpacity onPress={() => { void loadData(); }} activeOpacity={0.7} style={styles.retryLink}>
-              <Text style={styles.retryLinkText}>Retry</Text>
-            </TouchableOpacity>
+            <WorkspaceButton label="Retry" onPress={() => { void loadData(); }} variant="secondary" />
           </>
         ) : (
           <>
@@ -68,9 +68,7 @@ export default function FullMrAnalyticsTab() {
     <View style={styles.stack}>
       {loadError ? (
         <Panel title="MR field analytics may be out of date" subtitle={loadError}>
-          <TouchableOpacity onPress={() => { void loadData(); }} activeOpacity={0.7} style={styles.inlineRetry}>
-            <Text style={styles.retryLinkText}>Retry</Text>
-          </TouchableOpacity>
+          <WorkspaceButton label="Retry" onPress={() => { void loadData(); }} variant="secondary" />
         </Panel>
       ) : null}
       {/* Quick Navigation Banner to MR Attendance & Field Logs */}
@@ -122,8 +120,8 @@ export default function FullMrAnalyticsTab() {
       <View style={styles.kpiRow}>
         <MetricTile label="Doctor visits" value={String(totals.visits)} helper="Field visits logged" icon="people-outline" tone="primary" />
         <MetricTile label="Booked orders" value={String(totals.orders)} helper="Orders booked in window" icon="cart-outline" tone="success" />
-        <MetricTile label="Total order value" value={`₹${formatNumber(totals.orderValue || 0)}`} helper="Value of booked orders" icon="cash-outline" tone="warning" />
-        <MetricTile label="Expenses submitted" value={`₹${formatNumber(totals.expenses || 0)}`} helper="Claims raised" icon="receipt-outline" tone="danger" />
+        <MetricTile label="Total order value" value={`${formatMoneyAuto(totals.orderValue || 0)}`} helper="Value of booked orders" icon="cash-outline" tone="warning" />
+        <MetricTile label="Expenses submitted" value={`${formatMoneyAuto(totals.expenses || 0)}`} helper="Claims raised" icon="receipt-outline" tone="danger" />
         <MetricTile label="Distance covered" value={`${formatNumber(totals.distance || 0, { maxDecimals: 0 })} km`} helper="Odometer total" icon="speedometer-outline" tone="info" />
       </View>
 
@@ -178,11 +176,11 @@ export default function FullMrAnalyticsTab() {
                   <Text style={styles.metricCellLabel}>Orders</Text>
                 </View>
                 <View style={styles.metricCell}>
-                  <Text style={[styles.metricCellValue, styles.metricCellValueSuccess]}>{formatMoneyAuto((m.orderValue || 0))}</Text>
+                  <Money value={(m.orderValue || 0)} compact style={[styles.metricCellValue, styles.metricCellValueSuccess]} />
                   <Text style={styles.metricCellLabel}>Sales</Text>
                 </View>
                 <View style={styles.metricCell}>
-                  <Text style={[styles.metricCellValue, styles.metricCellValueDanger]}>{formatMoneyAuto((m.expenses || 0))}</Text>
+                  <Money value={(m.expenses || 0)} compact style={[styles.metricCellValue, styles.metricCellValueDanger]} />
                   <Text style={styles.metricCellLabel}>Expenses</Text>
                 </View>
                 <View style={styles.metricCell}>

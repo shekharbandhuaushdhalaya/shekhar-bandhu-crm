@@ -8,10 +8,11 @@ import { api } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
 import { useStyles, useTheme } from '../../utils/themeContext';
-import { LightColors, Radius, Spacing, Typography } from '../../constants/theme';
+import { LightColors, Radius, Spacing, Typography, Semibold } from '../../constants/theme';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { AppModal } from '../../components/AppModal';
 import { FormField } from '../../components/FormField';
+import { rowKey } from '../../utils/listKey';
 
 type Requisition = {
   _id: string; requisitionNo: string; department: string; justification: string;
@@ -170,7 +171,7 @@ export default function PurchaseRequisitionsScreen() {
       <TextInput value={itemQty} onChangeText={setItemQty} keyboardType="decimal-pad" placeholder="Quantity required" placeholderTextColor={colors.text.muted} style={styles.input} />
       <Pressable onPress={addDraftLine} style={styles.action}><Text style={styles.actionText}>Add line</Text></Pressable>
       <Text style={styles.section}>Items ({draftLines.length})</Text>
-      {draftLines.map((line, index) => <View key={index} style={styles.line}><Text style={styles.body}>{line.name} · {line.qtyRequested} {line.unit}</Text><Pressable onPress={() => setDraftLines(draftLines.filter((_, i) => i !== index))}><Text style={styles.rejectText}>Remove</Text></Pressable></View>)}
+      {draftLines.map((line, index) => <View key={rowKey(line, index)} style={styles.line}><Text style={styles.body}>{line.name} · {line.qtyRequested} {line.unit}</Text><Pressable onPress={() => setDraftLines(draftLines.filter((_, i) => i !== index))}><Text style={styles.rejectText}>Remove</Text></Pressable></View>)}
       {createError ? <Text style={styles.error}>{createError}</Text> : null}
       <Pressable disabled={createBusy} onPress={saveDraft} style={styles.primary}>{createBusy ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.primaryText}>Save draft</Text>}</Pressable>
       <Text style={styles.meta}>A saved requisition remains a draft. Only the requester can submit it; a different authorised reviewer must approve it.</Text>
@@ -184,7 +185,7 @@ export default function PurchaseRequisitionsScreen() {
       bodyStyle={{ gap: Spacing.sm }}
       >
       <Text style={styles.section}>Department</Text><Text style={styles.body}>{selected?.department || '—'}</Text><Text style={styles.section}>Justification</Text><Text style={styles.body}>{selected?.justification || '—'}</Text><Text style={styles.section}>Requested items</Text>
-      {(selected?.items || []).map((line, index) => <View key={index} style={styles.line}><Text style={styles.body}>{line.name}</Text><Text style={styles.meta}>{line.qtyRequested} {line.unit} · {line.itemType.replaceAll('_', ' ')}</Text></View>)}
+      {(selected?.items || []).map((line, index) => <View key={rowKey(line, index)} style={styles.line}><Text style={styles.body}>{line.name}</Text><Text style={styles.meta}>{line.qtyRequested} {line.unit} · {line.itemType.replaceAll('_', ' ')}</Text></View>)}
       <Text style={styles.meta}>Requested by: {selected?.requestedByName || '—'}</Text><Text style={styles.meta}>Approved by: {selected?.approvedByName || '—'} · {dateLabel(selected?.approvedAt)}</Text>
       {selected?.status === 'draft' && user?.id && String(selected.requestedByUserId) === String(user.id) ? <Pressable onPress={() => runAction(() => api.submitPurchaseRequisition(selected._id))} style={styles.primary}><Text style={styles.primaryText}>Submit for approval</Text></Pressable> : null}
       {selected?.status === 'pending_approval' && canReview && !ownRequest ? <Pressable onPress={() => runAction(() => api.approvePurchaseRequisition(selected._id))} style={styles.primary}><Text style={styles.primaryText}>Approve requisition</Text></Pressable> : null}
@@ -195,23 +196,21 @@ export default function PurchaseRequisitionsScreen() {
             title="Reject requisition"
             subtitle="A reason is required and will be retained in the record."
             size="sm"
-            footer={
-              <>
-                <Pressable onPress={() => setRejectOpen(false)} style={styles.action}><Text style={styles.actionText}>Cancel</Text></Pressable>
-                <Pressable
-                  disabled={!rejectReason.trim() || reviewBusy}
-                  onPress={async () => {
-                    if (selected) {
-                      await runAction(() => api.rejectPurchaseRequisition(selected._id, rejectReason.trim()));
-                      setRejectOpen(false);
-                    }
-                  }}
-                  style={styles.primary}
-                >
-                  <Text style={styles.primaryText}>Confirm rejection</Text>
-                </Pressable>
-              </>
-            }
+            footer={[
+              { label: 'Cancel', onPress: () => setRejectOpen(false), variant: 'secondary' },
+              {
+                label: 'Confirm rejection',
+                variant: 'danger',
+                loading: reviewBusy,
+                disabled: !rejectReason.trim(),
+                onPress: async () => {
+                  if (selected) {
+                    await runAction(() => api.rejectPurchaseRequisition(selected._id, rejectReason.trim()));
+                    setRejectOpen(false);
+                  }
+                },
+              },
+            ]}
           >
             <FormField label="Rejection reason">
               <TextInput multiline value={rejectReason} onChangeText={setRejectReason} placeholder="Rejection reason" placeholderTextColor={colors.text.muted} style={[styles.input, { minHeight: 84 }]} />
@@ -231,22 +230,20 @@ export default function PurchaseRequisitionsScreen() {
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.bg.primary, padding: Spacing.md },
+  container: { flex: 1, backgroundColor: colors.bg.primary, padding: Spacing.lg },
   filters: { gap: Spacing.sm, paddingVertical: Spacing.sm },
-  chip: { paddingHorizontal: Spacing.compact, paddingVertical: Spacing.sm, borderRadius: Radius.xl, borderWidth: 1, borderColor: colors.border },
+  chip: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.xl, borderWidth: 1, borderColor: colors.border },
   chipActive: { backgroundColor: colors.primaryLight, borderColor: colors.primary },
-  chipText: { ...Typography.caption, color: colors.text.secondary }, chipTextActive: { color: colors.primary, fontWeight: '600' },
+ chipText: { ...Typography.caption, color: colors.text.secondary }, chipTextActive: { color: colors.primary },
   count: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.sm },
-  list: { gap: Spacing.snug, paddingBottom: Spacing.lg }, card: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.md, gap: Spacing.sm },
-  cardTop: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.snug },
-  number: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' }, department: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
+  list: { gap: Spacing.md, paddingBottom: Spacing.xxl }, card: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.lg, gap: Spacing.sm },
+  cardTop: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.md },
+  number: { ...Typography.bodySm, color: colors.text.primary, ...Semibold }, department: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
   meta: { ...Typography.caption, color: colors.text.muted }, body: { ...Typography.bodySm, color: colors.text.primary },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, marginTop: Spacing.tight }, action: { borderWidth: 1, borderColor: colors.primary, borderRadius: Radius.md, paddingHorizontal: Spacing.compact, paddingVertical: Spacing.sm },
-  actionText: { ...Typography.caption, color: colors.primary, fontWeight: '600' }, rejectAction: { borderColor: colors.danger }, rejectText: { ...Typography.caption, color: colors.danger, fontWeight: '600' },
-  loading: { flex: 1, alignItems: 'center', justifyContent: 'center' }, error: { ...Typography.caption, color: colors.danger, marginVertical: Spacing.sm },
-  section: { ...Typography.caption, color: colors.text.muted, fontWeight: '600', textTransform: 'uppercase' }, line: { padding: Spacing.snug, borderRadius: Radius.md, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, gap: Spacing.xs },
-  primary: { backgroundColor: colors.primary, borderRadius: Radius.md, paddingHorizontal: Spacing.airy, paddingVertical: Spacing.snug, alignItems: 'center' }, primaryText: { ...Typography.caption, color: colors.onPrimary, fontWeight: '600' },
-  input: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.snug, minHeight: 44, color: colors.text.primary, backgroundColor: colors.bg.primary, textAlignVertical: 'top' },
-  flexFill: { flex: 1 }
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, marginTop: Spacing.sm }, action: { borderWidth: 1, borderColor: colors.primary, borderRadius: Radius.md, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm },
+ actionText: { ...Typography.caption, color: colors.primary }, rejectAction: { borderColor: colors.danger }, rejectText: { ...Typography.caption, color: colors.danger }, error: { ...Typography.caption, color: colors.danger, marginVertical: Spacing.sm },
+ section: { ...Typography.caption, color: colors.text.muted, textTransform: 'uppercase' }, line: { padding: Spacing.md, borderRadius: Radius.md, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, gap: Spacing.xs },
+ primary: { backgroundColor: colors.primary, borderRadius: Radius.md, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.md, alignItems: 'center' }, primaryText: { ...Typography.caption, color: colors.onPrimary },
+  input: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.md, minHeight: 44, color: colors.text.primary, backgroundColor: colors.bg.primary, textAlignVertical: 'top' },
 });
 

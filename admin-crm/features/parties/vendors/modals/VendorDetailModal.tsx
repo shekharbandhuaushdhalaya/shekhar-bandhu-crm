@@ -1,10 +1,9 @@
-import { formatDate, formatNumber, formatMoney } from '../../../../utils/format';
+import { formatDate, formatMoney, formatMoneyAuto } from '../../../../utils/format';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
 import { AppText as Text } from '../../../../components/AppText';
 import { useEffect, useState } from 'react';
 import { View, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing } from '../../../../constants/theme';
 import { api, Vendor } from '../../../../utils/api';
 import { useAuth } from '../../../../utils/auth';
 import { usePermission } from '../../../../utils/permissions';
@@ -13,6 +12,8 @@ import { useToast } from '../../../../utils/ToastContext';
 import { AppModal } from '../../../../components/AppModal';
 import { useRouter } from 'expo-router';
 import { createStyles } from '../vendorStyles';
+import { Money } from '../../../../components/Money';
+import { WorkspaceButton } from '../../../../components/WorkspaceButton';
 
 export default function VendorDetailModal({ vendor, visible, onClose, onDeleted, onEdit }: { vendor: Vendor | null; visible: boolean; onClose: () => void; onDeleted: () => void; onEdit: () => void }) {
   const { colors } = useTheme();
@@ -105,7 +106,7 @@ export default function VendorDetailModal({ vendor, visible, onClose, onDeleted,
       title="Vendor Details"
       subtitle={vendor.displayName || vendor.name || undefined}
       size="lg"
-      bodyStyle={{ padding: Spacing.lg }}
+      bodyPadding="normal"
     >
           <View style={styles.profileHeader}>
             <View style={styles.profileAvatar}>
@@ -224,7 +225,7 @@ export default function VendorDetailModal({ vendor, visible, onClose, onDeleted,
               <View>
                 <Text style={styles.infoLabel}>Invoice Balance (GST) {(vendor as any).recordTracking !== 'cash_ledger' ? '⭐ (Active Ledger)' : ''}</Text>
                 <Text style={[styles.infoValue, { color: vendor.regularBalance > 0 ? colors.success : colors.text.muted }]}>
-                  ₹{formatNumber(vendor.regularBalance, { minDecimals: 2, maxDecimals: 2 })}
+                  {formatMoney(vendor.regularBalance)}
                 </Text>
               </View>
             </View>
@@ -234,7 +235,7 @@ export default function VendorDetailModal({ vendor, visible, onClose, onDeleted,
               <View>
                 <Text style={styles.infoLabel}>Challan Balance (Cash/No GST) {(vendor as any).recordTracking === 'cash_ledger' ? '⭐ (Active Ledger)' : ''}</Text>
                 <Text style={[styles.infoValue, { color: (vendor.cashBalance || 0) > 0 ? colors.warning : colors.text.muted }]}>
-                  ₹{formatNumber((vendor.cashBalance || 0), { minDecimals: 2, maxDecimals: 2 })}
+                  {formatMoney((vendor.cashBalance || 0))}
                 </Text>
               </View>
             </View>
@@ -339,7 +340,7 @@ export default function VendorDetailModal({ vendor, visible, onClose, onDeleted,
                         {event.sourceRoute ? <Text style={styles.captionColorPrimaryMarginTop3}>Open source GRN →</Text> : null}
                       </View>
                       {event.amount != null ? (
-                        <Text style={[styles.infoValue, { textAlign: 'right' }]}>{formatMoney(Number(event.amount), { minDecimals: 0, maxDecimals: 2 })}</Text>
+                        <Money value={Number(event.amount)} decimals={{ min: 0, max: 2 }} style={[styles.infoValue, { textAlign: 'right' }]} />
                       ) : null}
                     </TouchableOpacity>
                   ))}
@@ -372,7 +373,7 @@ export default function VendorDetailModal({ vendor, visible, onClose, onDeleted,
                         <Text style={styles.infoLabel}>{entry.date ? formatDate(entry.date) : 'Date unavailable'} · View source</Text>
                       </View>
                       <Text style={[styles.infoValue, { textAlign: 'right' }]}>
-                        {entry.debit > 0 ? `Debit ₹${formatNumber(Number(entry.debit))}` : `Credit ₹${formatNumber(Number(entry.credit || 0))}`}
+                        {entry.debit > 0 ? `Debit ${formatMoneyAuto(Number(entry.debit))}` : `Credit ${formatMoneyAuto(Number(entry.credit || 0))}`}
                       </Text>
                     </TouchableOpacity>
                   ))}
@@ -382,15 +383,9 @@ export default function VendorDetailModal({ vendor, visible, onClose, onDeleted,
           ) : null}
 
           <View style={styles.rowGapCompactMarginTopLooseMarginBottomMd}>
-            <TouchableOpacity style={styles.editBtn} onPress={onEdit}>
-              <Ionicons name="create-outline" size={16} color={colors.onPrimary} />
-              <Text style={styles.editBtnText}>Edit Details</Text>
-            </TouchableOpacity>
+            <WorkspaceButton label="Edit Details" onPress={onEdit} variant="primary" icon="create-outline" />
             {perm.can('vendor:delete') && (
-              <TouchableOpacity style={styles.deleteBtn} onPress={handleDelete}>
-                <Ionicons name="trash-outline" size={16} color={colors.onPrimary} />
-                <Text style={styles.deleteBtnText}>Delete</Text>
-              </TouchableOpacity>
+              <WorkspaceButton label="Delete" onPress={handleDelete} variant="danger" color={colors.danger} icon="trash-outline" />
             )}
           </View>
     </AppModal>

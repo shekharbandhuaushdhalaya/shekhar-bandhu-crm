@@ -113,14 +113,20 @@ describe('tenant-scoped idempotency', () => {
     expect(next).not.toHaveBeenCalled();
   });
 
-  test('routes response persistence failures to Express error handling without sending success', async () => {
+  // Bookkeeping runs after the business write has committed. Turning a failed
+  // idempotency write into a 500 would tell the client the operation failed and
+  // invite a retry that duplicates it, so the response is delivered regardless.
+  test('delivers a committed response even when recording it fails', async () => {
     const failure = new Error('database unavailable');
     IdempotencyKey.updateOne.mockRejectedValueOnce(failure);
-    const originalJson = res.json;
+    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
     await idempotency(req, res, next);
-    await res.json({ ok: true });
-    expect(next).toHaveBeenCalledWith(failure);
-    expect(originalJson).not.toHaveBeenCalledWith({ ok: true });
+    const body = { ok: true };
+    await res.json(body);
+    expect(res.body).toEqual(body);
+    expect(next).not.toHaveBeenCalledWith(failure);
+    expect(errorSpy).toHaveBeenCalled();
+    errorSpy.mockRestore();
   });
 
   test('recovers a concurrent duplicate-key insert as in-progress or conflict', async () => {

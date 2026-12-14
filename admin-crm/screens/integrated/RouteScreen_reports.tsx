@@ -4,11 +4,14 @@ import { AppText as Text } from '../../components/AppText';
 import { EmptyState, StatusPill } from '../../components/WorkspacePrimitives';
 import { Ionicons } from '@expo/vector-icons';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
-import { Spacing, Radius, Typography } from '../../constants/theme';
+import { Spacing, Typography, withAlpha, Semibold } from '../../constants/theme';
 import { View, ScrollView, StyleSheet, RefreshControl, Pressable, Platform } from 'react-native';
-import { formatDate, formatNumber, formatMoneyAuto } from '../../utils/format';
+import { formatDate, formatMoneyAuto, formatMoney } from '../../utils/format';
 import UnauthorizedScreen from '../../components/UnauthorizedScreen';
 import { useReportsWorkspace } from '../../features/reports/useReportsWorkspace';
+import { Money } from '../../components/Money';
+import { WorkspaceButton } from '../../components/WorkspaceButton';
+import { rowKey } from '../../utils/listKey';
 
 export default function ReportsScreen() {
   const {
@@ -77,16 +80,14 @@ export default function ReportsScreen() {
         {dataError ? (
           <View style={styles.dataErrorBox}>
             <Text style={styles.dangerText}>{dataError}</Text>
-            <TouchableOpacity onPress={onRefresh} style={styles.retryButton}>
-              <Text style={styles.primaryActionText}>Retry loading report data</Text>
-            </TouchableOpacity>
+            <WorkspaceButton label="Retry loading report data" onPress={onRefresh} variant="secondary" />
           </View>
         ) : null}
         {/* ==================== TAB 1: Monthly Accounting ==================== */}
         {activeTab === 'accounting' && (
           <View>
             <View style={styles.sectionCard}>
-              <View style={[styles.sectionCardHeader, { flexWrap: 'wrap', gap: Spacing.compact }]}>
+              <View style={[styles.sectionCardHeader, { flexWrap: 'wrap', gap: Spacing.md }]}>
                 <View style={styles.sectionHeaderMain}>
                   <View style={styles.iconBadge}>
                     <Ionicons name="document-text" size={20} color={colors.primary} />
@@ -112,7 +113,7 @@ export default function ReportsScreen() {
 
                 <View style={[styles.controlsRow, { zIndex: 3000 }]}>
                   {/* Report Type */}
-                  <View style={{ position: 'relative', zIndex: showReportTypeDropdown ? 2000 : 1 }}>
+                  <View style={[styles.dropdownAnchor, showReportTypeDropdown && styles.dropdownAnchorTop]}>
                     <TouchableOpacity
                       style={[styles.dropdownTrigger, { width: 160 }]}
                       onPress={() => { setShowReportTypeDropdown(!showReportTypeDropdown); setShowMonthDropdown(false); setShowYearDropdown(false); }}
@@ -128,7 +129,7 @@ export default function ReportsScreen() {
                             style={[styles.dropdownItem, reportType === type && styles.dropdownItemActive]}
                             onPress={() => { setReportType(type as 'sale' | 'purchase'); setShowReportTypeDropdown(false); }}
                           >
-                            <Text style={[styles.dropdownItemText, reportType === type && { fontWeight: '600', color: colors.primary }]}>
+                            <Text style={[styles.dropdownItemText, reportType === type && { ...Semibold, color: colors.primary }]}>
                               {type === 'sale' ? 'Sale Report' : 'Purchase Report'}
                             </Text>
                           </TouchableOpacity>
@@ -138,7 +139,7 @@ export default function ReportsScreen() {
                   </View>
 
                   {/* Month */}
-                  <View style={{ position: 'relative', zIndex: showMonthDropdown ? 2000 : 1 }}>
+                  <View style={[styles.dropdownAnchor, showMonthDropdown && styles.dropdownAnchorTop]}>
                     <TouchableOpacity
                       style={[styles.dropdownTrigger, { width: 130 }]}
                       onPress={() => { setShowMonthDropdown(!showMonthDropdown); setShowYearDropdown(false); setShowReportTypeDropdown(false); }}
@@ -155,7 +156,7 @@ export default function ReportsScreen() {
                               style={[styles.dropdownItem, reportMonth === idx && styles.dropdownItemActive]}
                               onPress={() => { setReportMonth(idx); setShowMonthDropdown(false); }}
                             >
-                              <Text style={[styles.dropdownItemText, reportMonth === idx && { fontWeight: '600', color: colors.primary }]}>{m}</Text>
+                              <Text style={[styles.dropdownItemText, reportMonth === idx && { ...Semibold, color: colors.primary }]}>{m}</Text>
                             </TouchableOpacity>
                           ))}
                         </ScrollView>
@@ -164,7 +165,7 @@ export default function ReportsScreen() {
                   </View>
 
                   {/* Year */}
-                  <View style={{ position: 'relative', zIndex: showYearDropdown ? 2000 : 1 }}>
+                  <View style={[styles.dropdownAnchor, showYearDropdown && styles.dropdownAnchorTop]}>
                     <TouchableOpacity
                       style={[styles.dropdownTrigger, { width: 90 }]}
                       onPress={() => { setShowYearDropdown(!showYearDropdown); setShowMonthDropdown(false); setShowReportTypeDropdown(false); }}
@@ -181,7 +182,7 @@ export default function ReportsScreen() {
                               style={[styles.dropdownItem, reportYear === y && styles.dropdownItemActive]}
                               onPress={() => { setReportYear(y); setShowYearDropdown(false); }}
                             >
-                              <Text style={[styles.dropdownItemText, reportYear === y && { fontWeight: '600', color: colors.primary }]}>{y}</Text>
+                              <Text style={[styles.dropdownItemText, reportYear === y && { ...Semibold, color: colors.primary }]}>{y}</Text>
                             </TouchableOpacity>
                           ))}
                         </ScrollView>
@@ -190,10 +191,7 @@ export default function ReportsScreen() {
                   </View>
 
                   {/* Generate Button */}
-                  <TouchableOpacity style={styles.generateBtn} onPress={handlePrintReport}>
-                    <Ionicons name="print" size={16} color={colors.onPrimary} />
-                    <Text style={styles.generateBtnText}>Generate & Print PDF</Text>
-                  </TouchableOpacity>
+                  <WorkspaceButton label="Generate & Print PDF" onPress={handlePrintReport} variant="secondary" icon="print" />
                 </View>
               </View>
 
@@ -208,18 +206,18 @@ export default function ReportsScreen() {
                 const total = filtered.reduce((s, i) => s + (i.amount || 0), 0);
                 const totalTax = filtered.reduce((s, i) => s + (i.cgst || 0) + (i.sgst || 0) + (i.igst || 0), 0);
                 return (
-                  <View style={[styles.previewGrid, { marginTop: Spacing.comfortable }]}>
+                  <View style={[styles.previewGrid, { marginTop: Spacing.xl }]}>
                     <View style={styles.previewCell}>
                       <Text style={styles.previewCellLabel}>Invoices Found</Text>
                       <Text style={[styles.previewCellValue, { color: colors.primary }]}>{filtered.length}</Text>
                     </View>
                     <View style={styles.previewCell}>
                       <Text style={styles.previewCellLabel}>Total Value</Text>
-                      <Text style={[styles.previewCellValue, { color: colors.text.primary }]}>{formatMoneyAuto(total)}</Text>
+                      <Money value={total} compact style={[styles.previewCellValue, { color: colors.text.primary }]} />
                     </View>
                     <View style={styles.previewCell}>
                       <Text style={styles.previewCellLabel}>GST in Period</Text>
-                      <Text style={[styles.previewCellValue, { color: colors.warning }]}>{formatMoneyAuto(totalTax)}</Text>
+                      <Money value={totalTax} compact style={[styles.previewCellValue, { color: colors.warning }]} />
                     </View>
                     <View style={styles.previewCell}>
                       <Text style={styles.previewCellLabel}>Report Period</Text>
@@ -236,7 +234,7 @@ export default function ReportsScreen() {
         {activeTab === 'gst' && (
           <View>
             <View style={styles.sectionCard}>
-              <View style={[styles.sectionCardHeader, { flexWrap: 'wrap', gap: Spacing.compact }]}>
+              <View style={[styles.sectionCardHeader, { flexWrap: 'wrap', gap: Spacing.md }]}>
                 <View style={styles.sectionHeaderMain}>
                   <View style={styles.iconBadge}>
                     <Ionicons name="calculator" size={20} color={colors.success} />
@@ -253,30 +251,30 @@ export default function ReportsScreen() {
               <View style={[styles.gstGrid, { flexDirection: isDesktop ? 'row' : 'column' }]}>
                 <View style={[styles.gstGridItem, isDesktop && { borderRightWidth: 1, borderRightColor: colors.border }]}>
                   <Text style={styles.gstLabel}>GST Collected (Outward)</Text>
-                  <Text style={[styles.gstValue, { color: colors.primary }]}>{formatMoneyAuto(gstCollected)}</Text>
+                  <Money value={gstCollected} compact style={[styles.gstValue, { color: colors.primary }]} />
                   <Text style={styles.gstSubtext}>From sale invoices (CGST + SGST / IGST)</Text>
                 </View>
                 <View style={[styles.gstGridItem, isDesktop && { borderRightWidth: 1, borderRightColor: colors.border }]}>
                   <Text style={styles.gstLabel}>GST Paid / ITC (Inward)</Text>
-                  <Text style={[styles.gstValue, { color: colors.success }]}>{formatMoneyAuto(gstPaid)}</Text>
+                  <Money value={gstPaid} compact style={[styles.gstValue, { color: colors.success }]} />
                   <Text style={styles.gstSubtext}>From purchase invoices / input credit</Text>
                 </View>
                 <View style={styles.gstGridItem}>
                   {isItc ? (
-                    <View style={[styles.itcBanner, { backgroundColor: colors.success + '15', borderColor: colors.success }]}>
+                    <View style={[styles.itcBanner, { backgroundColor: withAlpha(colors.success, 0.082), borderColor: colors.success }]}>
                       <Ionicons name="checkmark-circle" size={22} color={colors.success} />
                       <View>
                         <Text style={[styles.itcBannerTitle, { color: colors.success }]}>Accumulated ITC</Text>
-                        <Text style={styles.itcBannerValue}>{formatMoneyAuto(Math.abs(netPayable))}</Text>
+                        <Money value={Math.abs(netPayable)} compact style={styles.itcBannerValue} />
                         <Text style={styles.itcBannerDesc}>Excess credits to offset liability.</Text>
                       </View>
                     </View>
                   ) : (
-                    <View style={[styles.itcBanner, { backgroundColor: colors.warning + '15', borderColor: colors.warning }]}>
+                    <View style={[styles.itcBanner, { backgroundColor: withAlpha(colors.warning, 0.082), borderColor: colors.warning }]}>
                       <Ionicons name="alert-circle" size={22} color={colors.warning} />
                       <View>
                         <Text style={[styles.itcBannerTitle, { color: colors.warning }]}>Net GST Payable</Text>
-                        <Text style={styles.itcBannerValue}>{formatMoneyAuto(netPayable)}</Text>
+                        <Money value={netPayable} compact style={styles.itcBannerValue} />
                         <Text style={styles.itcBannerDesc}>Tax exceeds inward credits.</Text>
                       </View>
                     </View>
@@ -286,7 +284,7 @@ export default function ReportsScreen() {
             </View>
 
             {/* Embedded Official GSTR-1 & GSTR-3B Return Generator */}
-            <View style={[styles.sectionCard, { marginTop: Spacing.md }]}>
+            <View style={[styles.sectionCard, { marginTop: Spacing.lg }]}>
               <View style={styles.sectionCardHeader}>
                 <View style={styles.iconBadge}>
                   <Ionicons name="document-attach" size={20} color={colors.primary} />
@@ -307,7 +305,7 @@ export default function ReportsScreen() {
         {activeTab === 'aging' && (
           <View>
             <View style={styles.sectionCard}>
-              <View style={[styles.sectionCardHeader, { flexWrap: 'wrap', gap: Spacing.compact }]}>
+              <View style={[styles.sectionCardHeader, { flexWrap: 'wrap', gap: Spacing.md }]}>
                 <View style={styles.sectionHeaderMain}>
                   <View style={styles.iconBadge}>
                     <Ionicons name="time" size={20} color={colors.warning} />
@@ -338,18 +336,18 @@ export default function ReportsScreen() {
                 ))}
               </View>
 
-              <View style={[styles.overdueAlert, { borderColor: colors.danger, backgroundColor: colors.danger + '10' }]}>
+              <View style={[styles.overdueAlert, { borderColor: colors.danger, backgroundColor: withAlpha(colors.danger, 0.063) }]}>
                 <Ionicons name="alert-circle" size={20} color={colors.danger} />
                 <View style={styles.flexFill}>
                   <Text style={[styles.overdueAlertTitle, { color: colors.danger }]}>Total Overdue Receivables</Text>
-                  <Text style={[styles.overdueAlertValue, { color: colors.danger }]}>{formatMoneyAuto(agingData.totalOverdue)}</Text>
+                  <Money value={agingData.totalOverdue} compact style={[styles.overdueAlertValue, { color: colors.danger }]} />
                   <Text style={styles.overdueAlertDesc}>Total outstanding cash flow tied up in overdue invoices.</Text>
                 </View>
               </View>
             </View>
 
             {/* Overdue Invoice Detail */}
-            <View style={[styles.sectionCard, { marginTop: Spacing.md }]}>
+            <View style={[styles.sectionCard, { marginTop: Spacing.lg }]}>
               <Text style={styles.sectionCardTitle}>Overdue Invoice Breakdown</Text>
               <View style={styles.divider} />
               {saleInvs.filter(inv => {
@@ -400,7 +398,7 @@ export default function ReportsScreen() {
           <View>
             {/* Asset Valuation */}
             <View style={styles.sectionCard}>
-              <View style={[styles.sectionCardHeader, { flexWrap: 'wrap', gap: Spacing.compact }]}>
+              <View style={[styles.sectionCardHeader, { flexWrap: 'wrap', gap: Spacing.md }]}>
                 <View style={styles.sectionHeaderMain}>
                   <View style={styles.iconBadge}>
                     <Ionicons name="analytics" size={20} color={colors.purple || colors.primary} />
@@ -421,7 +419,7 @@ export default function ReportsScreen() {
                   </View>
                   <Text style={styles.mfgValLabel}>Raw Stock Valuation</Text>
                   <Text style={[styles.mfgValValue, { color: colors.success }]}>
-                    {mfgAnalytics?.valuationHidden ? '—' : `₹${formatNumber((mfgAnalytics?.netRawMaterialValue || 0), { minDecimals: 2 })}`}
+                    {mfgAnalytics?.valuationHidden ? '—' : `${formatMoney((mfgAnalytics?.netRawMaterialValue || 0))}`}
                   </Text>
                   <Text style={styles.mfgValSub}>Active ingredient batches × purchase rate</Text>
                 </View>
@@ -431,17 +429,17 @@ export default function ReportsScreen() {
                   </View>
                   <Text style={styles.mfgValLabel}>Finished Goods Value</Text>
                   <Text style={[styles.mfgValValue, { color: colors.primary }]}>
-                    {mfgAnalytics?.valuationHidden ? '—' : `₹${formatNumber((mfgAnalytics?.netFinishedGoodsValue || 0), { minDecimals: 2 })}`}
+                    {mfgAnalytics?.valuationHidden ? '—' : `${formatMoney((mfgAnalytics?.netFinishedGoodsValue || 0))}`}
                   </Text>
                   <Text style={styles.mfgValSub}>Inventory boxes × product MRP</Text>
                 </View>
-                <View style={[styles.mfgValCard, { borderColor: colors.warning, backgroundColor: colors.primary + '03' }]}>
+                <View style={[styles.mfgValCard, { borderColor: colors.warning, backgroundColor: withAlpha(colors.primary, 0.012) }]}>
                   <View style={styles.mfgValIcon}>
                     <Ionicons name="wallet-outline" size={22} color={colors.warning} />
                   </View>
                   <Text style={styles.mfgValLabel}>Total Facility Assets</Text>
                   <Text style={[styles.mfgValValue, { color: colors.warning }]}>
-                    {mfgAnalytics?.valuationHidden ? '—' : `₹${formatNumber(((mfgAnalytics?.netRawMaterialValue || 0) + (mfgAnalytics?.netFinishedGoodsValue || 0)), { minDecimals: 2 })}`}
+                    {mfgAnalytics?.valuationHidden ? '—' : `${formatMoney(((mfgAnalytics?.netRawMaterialValue || 0) + (mfgAnalytics?.netFinishedGoodsValue || 0)))}`}
                   </Text>
                   <Text style={styles.mfgValSub}>Raw stock + finished goods combined</Text>
                 </View>
@@ -449,7 +447,7 @@ export default function ReportsScreen() {
             </View>
 
             {/* Yield Performance */}
-            <View style={[styles.sectionCard, { marginTop: Spacing.md }]}>
+            <View style={[styles.sectionCard, { marginTop: Spacing.lg }]}>
               <View style={styles.sectionCardHeader}>
                 <View style={styles.iconBadge}>
                   <Ionicons name="bar-chart" size={20} color={colors.success} />
@@ -467,7 +465,7 @@ export default function ReportsScreen() {
                     const isLow = item.efficiency < 95;
                     const barColor = isLow ? colors.warning : colors.success;
                     return (
-                      <View key={idx}>
+                      <View key={rowKey(item, idx)}>
                         <View style={styles.yieldHeaderRow}>
                           <View style={styles.yieldLabelBlock}>
                             <Text style={styles.bodyStrongText}>
@@ -477,10 +475,10 @@ export default function ReportsScreen() {
                               Yielded {item.actualYieldQty} / {item.plannedQty} planned units
                             </Text>
                           </View>
-                          <StatusPill  label={<>{item.efficiency}%</>} textStyle={{ ...Typography.bodySm, fontWeight: '600', color: barColor }} />
+                          <StatusPill  label={<>{item.efficiency}%</>} textStyle={{ ...Typography.bodySm, ...Semibold, color: barColor }} />
                         </View>
                         <View style={styles.progressTrack}>
-                          <View style={{ height: '100%', width: `${Math.min(100, item.efficiency)}%`, backgroundColor: barColor, borderRadius: Radius.xs }} />
+                          <View style={[styles.barFill, { width: `${Math.min(100, item.efficiency)}%`, backgroundColor: barColor }]} />
                         </View>
                       </View>
                     );
@@ -492,7 +490,7 @@ export default function ReportsScreen() {
             </View>
 
             {/* Production Timeline Summary */}
-            <View style={[styles.sectionCard, { marginTop: Spacing.md }]}>
+            <View style={[styles.sectionCard, { marginTop: Spacing.lg }]}>
               <View style={styles.sectionCardHeader}>
                 <View style={styles.iconBadge}>
                   <Ionicons name="calendar" size={20} color={colors.info || colors.primary} />

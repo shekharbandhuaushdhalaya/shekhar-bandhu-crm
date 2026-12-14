@@ -1,19 +1,14 @@
-import { AppModal } from '../../../components/AppModal';
-import { AppTextInput as TextInput } from '../../../components/AppTextInput';
-import { AppText as Text } from '../../../components/AppText';
+import { ModalFormDialog } from '../../../components/ModalForm';
 import { useEffect, useState, useRef } from 'react';
-import { View, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
-import { Spacing } from '../../../constants/theme';
 import { useToast } from '../../../utils/ToastContext';
 import { isCompletePincode, lookupPincode } from '../../../utils/lookup';
 import { useConfirm } from '../../../utils/ConfirmContext';
 import { api, Warehouse } from '../../../utils/api';
-import { useTheme, useStyles } from '../../../utils/themeContext';
-import { createStyles } from '../inventoryStyles';
+import { useTheme } from '../../../utils/themeContext';
+import { InputShell } from '../../../components/InputShell';
 
 export default function AddWarehouseModal({ visible, onClose, onSaved, warehouse }: { visible: boolean; onClose: () => void; onSaved: () => void; warehouse?: Warehouse | null }) {
   const { colors } = useTheme();
-  const styles = useStyles(createStyles);
   const { showToast } = useToast();
   const { confirm } = useConfirm();
 
@@ -124,67 +119,66 @@ export default function AddWarehouseModal({ visible, onClose, onSaved, warehouse
   };
 
   return (
-    <AppModal
+    <ModalFormDialog
       visible={visible}
       onClose={onClose}
       title={warehouse ? 'Edit Warehouse' : 'Add New Warehouse'}
       size="md"
-      scrollable={false}
-      loading={loading}
+      busy={loading}
+      error={error}
+      fields={[
+        {
+          key: 'name',
+          label: 'Warehouse Name',
+          required: true,
+          control: <InputShell placeholder="e.g. Gotham Depot A" placeholderTextColor={colors.text.muted} value={name} onChangeText={setName} />,
+        },
+        {
+          key: 'addressLine1',
+          label: 'Address Line 1',
+          required: true,
+          control: <InputShell placeholder="Street address, P.O. box" placeholderTextColor={colors.text.muted} value={addressLine1} onChangeText={setAddressLine1} />,
+        },
+        {
+          key: 'addressLine2',
+          label: 'Address Line 2 (Optional)',
+          wide: true,
+          control: <InputShell placeholder="Apartment, suite, unit, building" placeholderTextColor={colors.text.muted} value={addressLine2} onChangeText={setAddressLine2} />,
+        },
+        {
+          key: 'city',
+          label: 'City',
+          required: true,
+          control: <InputShell placeholder="City" placeholderTextColor={colors.text.muted} value={city} onChangeText={setCity} />,
+        },
+        {
+          key: 'state',
+          label: 'State',
+          required: true,
+          control: <InputShell placeholder="State" placeholderTextColor={colors.text.muted} value={state} onChangeText={setState} />,
+        },
+        {
+          key: 'pincode',
+          label: 'Pincode',
+          required: true,
+          control: <InputShell placeholder="Pincode" placeholderTextColor={colors.text.muted} keyboardType="numeric" value={pincode} onChangeText={handlePinChange} />,
+        },
+        {
+          key: 'contactPerson',
+          label: 'Contact Person',
+          control: <InputShell placeholder="Name" placeholderTextColor={colors.text.muted} value={contactPerson} onChangeText={setContactPerson} />,
+        },
+        {
+          key: 'phone',
+          label: 'Phone Number',
+          control: <InputShell placeholder="Phone" placeholderTextColor={colors.text.muted} keyboardType="phone-pad" value={phone} onChangeText={setPhone} />,
+        },
+      ]}
       footer={[
         ...(warehouse?._id ? [{ label: 'Delete', variant: 'danger' as const, onPress: handleDelete, disabled: loading }] : []),
         { label: 'Cancel', variant: 'secondary' as const, onPress: onClose, disabled: loading },
-        { label: loading ? 'Saving...' : 'Save', variant: 'primary' as const, onPress: handleSave, loading },
+        { label: loading ? 'Saving...' : 'Save', primary: true, onPress: handleSave, loading, disabled: loading },
       ]}
-    >
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.flexFill3}>
-            <ScrollView style={styles.maxHeight400MarginVerticalSm} showsVerticalScrollIndicator={true}>
-              {error ? <Text style={styles.errorText}>{error}</Text> : null}
-
-              <View style={styles.formGroup}>
-                <Text style={styles.formLabel}>Warehouse Name *</Text>
-                <TextInput style={styles.formInput} placeholder="e.g. Gotham Depot A" placeholderTextColor={colors.text.muted} value={name} onChangeText={setName} />
-              </View>
-
-              <View style={styles.formGroup}>
-                <Text style={styles.formLabel}>Address Line 1 *</Text>
-                <TextInput style={styles.formInput} placeholder="Street address, P.O. box" placeholderTextColor={colors.text.muted} value={addressLine1} onChangeText={setAddressLine1} />
-              </View>
-
-              <View style={styles.formGroup}>
-                <Text style={styles.formLabel}>Address Line 2 (Optional)</Text>
-                <TextInput style={styles.formInput} placeholder="Apartment, suite, unit, building" placeholderTextColor={colors.text.muted} value={addressLine2} onChangeText={setAddressLine2} />
-              </View>
-
-              <View style={styles.formRow}>
-                <View style={[styles.formGroup, { flex: 1 }]}>
-                  <Text style={styles.formLabel}>City *</Text>
-                  <TextInput style={styles.formInput} placeholder="City" placeholderTextColor={colors.text.muted} value={city} onChangeText={setCity} />
-                </View>
-                <View style={[styles.formGroup, { flex: 1, marginLeft: Spacing.snug }]}>
-                  <Text style={styles.formLabel}>State *</Text>
-                  <TextInput style={styles.formInput} placeholder="State" placeholderTextColor={colors.text.muted} value={state} onChangeText={setState} />
-                </View>
-              </View>
-
-              <View style={styles.formRow}>
-                <View style={[styles.formGroup, { flex: 1 }]}>
-                  <Text style={styles.formLabel}>Pincode *</Text>
-                  <TextInput style={styles.formInput} placeholder="Pincode" placeholderTextColor={colors.text.muted} keyboardType="numeric" value={pincode} onChangeText={handlePinChange} />
-                </View>
-                <View style={[styles.formGroup, { flex: 1, marginLeft: Spacing.snug }]}>
-                  <Text style={styles.formLabel}>Contact Person</Text>
-                  <TextInput style={styles.formInput} placeholder="Name" placeholderTextColor={colors.text.muted} value={contactPerson} onChangeText={setContactPerson} />
-                </View>
-              </View>
-
-              <View style={styles.formGroup}>
-                <Text style={styles.formLabel}>Phone Number</Text>
-                <TextInput style={styles.formInput} placeholder="Phone" placeholderTextColor={colors.text.muted} keyboardType="phone-pad" value={phone} onChangeText={setPhone} />
-              </View>
-            </ScrollView>
-
-          </KeyboardAvoidingView>
-    </AppModal>
+    />
   );
 }

@@ -158,13 +158,16 @@ describe('Compliance and Operations Features', () => {
       InventoryEntry.find.mockReturnValue({ populate: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([]) }) });
 
       // Mock finding no existing notifications
-      Notification.findOne.mockReturnValue({ lean: jest.fn().mockResolvedValue(null) });
-      Notification.create.mockResolvedValue({ title: 'Low Stock Warning', message: 'Test Alert' });
+      Notification.find.mockReturnValue({
+        select: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([]) })
+      });
+      Notification.insertMany.mockResolvedValue([{ title: 'Low Stock Warning', message: 'Test Alert' }]);
 
       const response = await request(app).get('/api/notifications/alerts/check');
       expect(response.status).toBe(200);
       expect(response.body.success).toBe(true);
-      expect(Notification.create).toHaveBeenCalled();
+      expect(Notification.insertMany).toHaveBeenCalled();
+      expect(Notification.insertMany.mock.calls[0][0]).toHaveLength(1);
     });
   });
 

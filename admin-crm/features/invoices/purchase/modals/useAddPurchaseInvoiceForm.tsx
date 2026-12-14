@@ -199,7 +199,7 @@ export function useAddPurchaseInvoiceForm({ visible, onClose, onSaved, invoiceTo
       };
       loadData();
     }
-  }, [visible, invoiceToEdit]);
+  }, [visible, invoiceToEdit, showToast]);
 
   const filteredVendors = supplierName
     ? vendors.filter(v =>

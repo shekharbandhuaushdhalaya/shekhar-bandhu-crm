@@ -8,7 +8,7 @@ import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { FilterChip } from '../../components/FilterChip';
 import { View, ScrollView, StyleSheet, RefreshControl, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, LightColors, Typography } from '../../constants/theme';
+import { Spacing, Radius, LightColors, Typography, withAlpha, Semibold } from '../../constants/theme';
 import { api, AgeingBucket, Customer } from '../../utils/api';
 import { getDashboardDateBounds } from '../../utils/dashboardDateRanges';
 import type { DashboardDateRange } from '../../utils/dashboardDateRanges';
@@ -18,6 +18,9 @@ import { AppModal } from '../../components/AppModal';
 import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
 import { InlineAlert } from '../../components/InlineAlert';
 import CustomerLedgerModal from '../../features/parties/customers/modals/CustomerLedgerModal';
+import { Money } from '../../components/Money';
+import { WorkspaceButton } from '../../components/WorkspaceButton';
+import { rowKey } from '../../utils/listKey';
 
 const BUCKET_LABEL: Record<AgeingBucket, string> = {
   notDue: 'not due',
@@ -101,7 +104,7 @@ export default function AgeingScreen() {
     } finally {
       if (requestId === loadRequestRef.current) setLoadingMore(false);
     }
-  }, [hasMore, loadingMore, loading, page, totalCustomers, dateRange, bucket]);
+  }, [hasMore, loadingMore, loading, page, totalCustomers, dateRange, bucket, showToast]);
 
   const handleLoadMore = useInfiniteScrollTrigger(loadMoreCustomers, loading || loadingMore, hasMore);
   useEffect(() => {
@@ -239,7 +242,7 @@ export default function AgeingScreen() {
   return (
     <ScrollView
       style={styles.container}
-      contentContainerStyle={{ padding: Spacing.lg }}
+      contentContainerStyle={{ padding: Spacing.xxl }}
       scrollEventThrottle={300}
       onScroll={({ nativeEvent }) => { const { layoutMeasurement, contentOffset, contentSize } = nativeEvent; if (layoutMeasurement.height + contentOffset.y >= contentSize.height - 220) handleLoadMore(); }}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
@@ -265,15 +268,7 @@ export default function AgeingScreen() {
             />
           ))}
           <View style={styles.flexFill} />
-          <TouchableOpacity
-            onPress={loadData}
-            style={styles.refreshButton}
-            accessibilityRole="button"
-            accessibilityLabel="Refresh receivable ageing"
-          >
-            <Ionicons name="refresh-outline" size={16} color={colors.text.secondary} />
-            <Text style={styles.refreshLabel}>Refresh</Text>
-          </TouchableOpacity>
+          <WorkspaceButton label="Refresh" onPress={loadData} variant="secondary" icon="refresh-outline" labelStyle={{ color: colors.text.primary }} />
         </View>
       </View>
       <View style={styles.periodNoteWrap}>
@@ -281,7 +276,7 @@ export default function AgeingScreen() {
       </View>
 
       {/* Summary Widget — each bracket is also the drill-down control for the list below. */}
-      <View style={[styles.grid, { flexDirection: isDesktop ? 'row' : 'column', gap: Spacing.compact, marginBottom: Spacing.comfortable }]}>
+      <View style={[styles.grid, { flexDirection: isDesktop ? 'row' : 'column', gap: Spacing.md, marginBottom: Spacing.xl }]}>
         {([
           { key: 'b0_30', label: '0 - 30 Days', color: colors.success },
           { key: 'b31_60', label: '31 - 60 Days', color: colors.info },
@@ -333,7 +328,7 @@ export default function AgeingScreen() {
       <Text style={styles.sectionTitle}>Breakdown By Customer ({totalCustomers})</Text>
       
       {data.customers.map((cust, idx) => (
-        <View key={idx} style={styles.customerBlock}>
+        <View key={rowKey(cust, idx)} style={styles.customerBlock}>
           <View style={styles.customerHeader}>
             <View>
               <Text style={styles.customerName}>{cust.customerName}</Text>
@@ -342,20 +337,16 @@ export default function AgeingScreen() {
             <View style={styles.customerActions}>
               <Text style={styles.customerOutstanding}>DR. {formatNumber(Math.round(cust.totalOutstanding))}</Text>
               {cust.partyId ? (
-                <TouchableOpacity
-                  style={styles.statementBtn}
+                <WorkspaceButton
+                  label="Statement"
                   onPress={() => setStatementCustomer({ _id: String(cust.partyId), name: cust.customerName, company: cust.customerName } as Customer)}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Open the statement for ${cust.customerName}`}
-                >
-                  <Ionicons name="document-text-outline" size={12} color={colors.text.primary} />
-                  <Text style={styles.strongCaption}>Statement</Text>
-                </TouchableOpacity>
+                  variant="secondary"
+                  size="sm"
+                  icon="document-text-outline"
+                  labelStyle={{ color: colors.text.primary }}
+                />
               ) : null}
-              <TouchableOpacity style={styles.allocateBtn} onPress={() => openAllocationModal(cust)}>
-                <Ionicons name="link-outline" size={12} color={colors.onPrimary} />
-                <Text style={styles.onPrimaryCaption}>Match Bill</Text>
-              </TouchableOpacity>
+              <WorkspaceButton label="Match Bill" onPress={() => openAllocationModal(cust)} variant="primary" icon="link-outline" />
             </View>
           </View>
 
@@ -364,7 +355,7 @@ export default function AgeingScreen() {
             columns={[
               { key: 'invoiceNo', title: 'Invoice', flex: 2, render: (inv: any) => <View><Text style={styles.invoiceNo}>{inv.invoiceNo || 'Draft Invoice'}</Text><Text style={styles.mutedCaption}>Date: {formatDate(inv.date)}</Text></View> },
               { key: 'age', title: 'Age', flex: 1.5, render: (inv: any) => <StatusPill label={`${inv.daysOld} days old`} color={inv.bracket.includes('90+') ? colors.danger : inv.bracket.includes('61-90') ? colors.warning : colors.success} /> },
-              { key: 'outstanding', title: 'Outstanding', flex: 1.5, align: 'right', render: (inv: any) => <View><Text style={styles.invoiceOut}>{formatMoneyAuto(Math.round(inv.outstanding))}</Text><Text style={styles.mutedCaption}>of {formatMoneyAuto(Math.round(inv.amount))}</Text></View> }
+              { key: 'outstanding', title: 'Outstanding', flex: 1.5, align: 'right', render: (inv: any) => <View><Money value={Math.round(inv.outstanding)} compact style={styles.invoiceOut} /><Text style={styles.mutedCaption}>of {formatMoneyAuto(Math.round(inv.amount))}</Text></View> }
             ]} />
         </View>
       ))}
@@ -403,12 +394,12 @@ export default function AgeingScreen() {
                 {availablePayments.map((p) => (
                   <TouchableOpacity 
                     key={p._id} 
-                    style={[styles.paymentSelectCard, selectedPayment?._id === p._id && { borderColor: colors.primary, backgroundColor: colors.primary + '08' }]}
+                    style={[styles.paymentSelectCard, selectedPayment?._id === p._id && { borderColor: colors.primary, backgroundColor: withAlpha(colors.primary, 0.031) }]}
                     onPress={() => setSelectedPayment(p)}
                   >
                     <View style={styles.paymentRow}>
                       <Text style={styles.strongBodySm}>Receipt No: {p.referenceNo || p._id.slice(-6).toUpperCase()}</Text>
-                      <Text style={styles.successAmount}>{formatMoneyAuto(p.amount)}</Text>
+                      <Money value={p.amount} compact style={styles.successAmount} />
                     </View>
                     <Text style={styles.paymentMeta}>Received Date: {formatDate(p.date)}</Text>
                   </TouchableOpacity>
@@ -437,15 +428,10 @@ export default function AgeingScreen() {
                         <Text style={styles.mutedEyebrow}>Outstanding: {formatMoneyAuto(Math.round(inv.outstanding))}</Text>
                       </View>
                       <View style={styles.flexFill}>
-                        <TouchableOpacity 
-                          style={styles.fullMatchBtn} 
-                          onPress={() => setAllocationAmounts(prev => ({ ...prev, [inv._id]: inv.outstanding.toString() }))}
-                        >
-                          <Text style={styles.primaryEyebrowStrong}>Match Full</Text>
-                        </TouchableOpacity>
+                        <WorkspaceButton label="Match Full" onPress={() => setAllocationAmounts(prev => ({ ...prev, [inv._id]: inv.outstanding.toString() }))} variant="secondary" size="sm" />
                       </View>
                       <View style={styles.flexOneHalfEnd}>
-                        <Text style={styles.allocatedAmount}>{formatMoney(allocatedVal)}</Text>
+                        <Money value={allocatedVal} style={styles.allocatedAmount} />
                       </View>
                     </View>
                   );
@@ -461,31 +447,20 @@ export default function AgeingScreen() {
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   cardHeaderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.xs },
   cardSelected: { borderWidth: 2, borderColor: colors.primary },
-  statementBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.xs,
-    minHeight: 44,
-    paddingHorizontal: Spacing.sm,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.bg.card,
-  },
   filterChipRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: Spacing.sm,
-    paddingHorizontal: Spacing.md,
+    paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.xs,
     borderRadius: Radius.md,
     backgroundColor: colors.bg.secondary,
-    marginBottom: Spacing.md,
+    marginBottom: Spacing.lg,
   },
-  filterChipText: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
+  filterChipText: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
   filterChipClear: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, minHeight: 44, paddingHorizontal: Spacing.sm },
-  filterChipClearText: { ...Typography.caption, color: colors.text.secondary, fontWeight: '600' },
+ filterChipClearText: { ...Typography.caption, color: colors.text.secondary },
   container: {
     flex: 1,
     backgroundColor: colors.bg.primary
@@ -496,18 +471,18 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colors.bg.primary
   },
-  title: { ...Typography.h1, fontWeight: '600', color: colors.text.primary },
+  title: { ...Typography.h1, ...Semibold, color: colors.text.primary },
   refreshBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.tight,
-    paddingHorizontal: Spacing.md,
+    gap: Spacing.sm,
+    paddingHorizontal: Spacing.lg,
     minHeight: 44,
-    paddingVertical: Spacing.tight,
+    paddingVertical: Spacing.sm,
     borderRadius: Radius.md,
     borderWidth: 1,
     borderColor: colors.primary,
-    backgroundColor: colors.primary + '08'
+    backgroundColor: withAlpha(colors.primary, 0.031)
   },
   grid: {
     flexDirection: 'row',
@@ -516,11 +491,11 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   card: {
     backgroundColor: colors.bg.card,
     borderRadius: Radius.lg,
-    padding: Spacing.airy,
+    padding: Spacing.lg,
     borderWidth: 1,
     borderColor: colors.border, },
   cardLabel: { ...Typography.caption, color: colors.text.muted },
-  cardValue: { ...Typography.h2, fontWeight: '600', marginTop: Spacing.xs, marginBottom: Spacing.sm },
+  cardValue: { ...Typography.h2, ...Semibold, marginTop: Spacing.xs, marginBottom: Spacing.sm },
   progressBg: {
     height: 4,
     backgroundColor: colors.border,
@@ -531,61 +506,51 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     height: '100%',
     borderRadius: Radius.xs
   },
-  sectionTitle: { ...Typography.body, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.snug },
   customerBlock: {
     backgroundColor: colors.bg.secondary,
     borderRadius: Radius.md,
     borderWidth: 1,
     borderColor: colors.border,
-    marginBottom: Spacing.compact,
+    marginBottom: Spacing.md,
     overflow: 'hidden'
   },
   customerHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: Spacing.compact,
+    padding: Spacing.md,
     backgroundColor: colors.bg.secondary,
     borderBottomWidth: 1,
     borderBottomColor: colors.border
   },
-  customerName: { ...Typography.body, fontWeight: '600', color: colors.text.primary },
-  customerOutstanding: { ...Typography.body, fontWeight: '600', color: colors.primary },
-  allocateBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.xs,
-    backgroundColor: colors.primary,
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: 5,
-    borderRadius: Radius.xs
-  },
+  customerName: { ...Typography.body, ...Semibold, color: colors.text.primary },
+  customerOutstanding: { ...Typography.body, ...Semibold, color: colors.primary },
   invoiceTable: {
-    backgroundColor: colors.bg.primary + '40'
+    backgroundColor: withAlpha(colors.bg.primary, 0.251)
   },
   invoiceRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: Spacing.snug,
-    paddingHorizontal: Spacing.compact,
+    paddingVertical: Spacing.md,
+    paddingHorizontal: Spacing.md,
     borderBottomWidth: 1,
-    borderBottomColor: colors.border + '40'
+    borderBottomColor: withAlpha(colors.border, 0.251)
   },
-  invoiceNo: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
-  invoiceOut: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
+  invoiceNo: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
+  invoiceOut: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   badge: {
     borderWidth: 1,
     borderRadius: Radius.xs,
-    paddingHorizontal: Spacing.tight,
-    paddingVertical: Spacing.xxs
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing.xs
   },
   paymentSelectCard: {
     backgroundColor: colors.bg.secondary,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: Radius.sm,
-    padding: Spacing.snug
+    padding: Spacing.md
   },
   autoBtn: {
     flexDirection: 'row',
@@ -593,7 +558,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     gap: Spacing.xs,
     borderWidth: 1,
     borderColor: colors.primary,
-    backgroundColor: colors.primary + '10',
+    backgroundColor: withAlpha(colors.primary, 0.063),
     paddingHorizontal: Spacing.sm,
     paddingVertical: Spacing.xs,
     borderRadius: Radius.sm
@@ -602,50 +567,35 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: Spacing.snug,
+    paddingVertical: Spacing.md,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
     backgroundColor: colors.bg.secondary,
-    paddingHorizontal: Spacing.snug,
+    paddingHorizontal: Spacing.md,
     borderRadius: Radius.sm,
-    marginBottom: Spacing.tight
+    marginBottom: Spacing.sm
   },
-  fullMatchBtn: {
-    alignSelf: 'center',
-    borderWidth: 1,
-    borderColor: colors.primary,
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: 3,
-    borderRadius: Radius.xs
-  }
-,
   calculatingNote: { marginTop: Spacing.sm, color: colors.text.muted },
-  periodHeader: { gap: Spacing.xs, marginBottom: Spacing.md },
-  periodLabel: { ...Typography.caption, color: colors.text.secondary, fontWeight: '600' },
+  periodHeader: { gap: Spacing.xs, marginBottom: Spacing.lg },
+ periodLabel: { ...Typography.caption, color: colors.text.secondary },
   periodChips: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.sm },
-  flexFill: { flex: 1 },
-  refreshButton: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, paddingHorizontal: Spacing.compact, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md },
-  refreshLabel: { ...Typography.bodySm, color: colors.text.primary, fontWeight: '600' },
   periodNoteWrap: { marginBottom: Spacing.sm },
   mutedCaption: { ...Typography.caption, color: colors.text.muted },
-  customerActions: { flexDirection: 'row', alignItems: 'center', gap: Spacing.snug },
-  strongCaption: { ...Typography.caption, color: colors.text.primary, fontWeight: '600' },
-  onPrimaryCaption: { ...Typography.caption, color: colors.onPrimary, fontWeight: '600' },
-  loadMoreBox: { padding: Spacing.airy, alignItems: 'center' },
-  allocationBody: { padding: Spacing.lg },
-  fieldLabel: { ...Typography.caption, color: colors.text.muted, fontWeight: '600' },
-  customerHeading: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.airy },
-  stepHeading: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.tight },
-  paymentList: { gap: Spacing.tight, marginBottom: Spacing.md },
+  customerActions: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
+  loadMoreBox: { padding: Spacing.lg, alignItems: 'center' },
+  allocationBody: { padding: Spacing.xxl },
+ fieldLabel: { ...Typography.caption, color: colors.text.muted },
+  customerHeading: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.lg },
+  stepHeading: { ...Typography.bodySm, ...Semibold, color: colors.text.primary, marginBottom: Spacing.sm },
+  paymentList: { gap: Spacing.sm, marginBottom: Spacing.lg },
   paymentRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  strongBodySm: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
-  successAmount: { ...Typography.bodySm, fontWeight: '600', color: colors.success },
-  paymentMeta: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xxs },
-  stepHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.snug },
+  strongBodySm: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
+  successAmount: { ...Typography.bodySm, ...Semibold, color: colors.success },
+  paymentMeta: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xs },
+  stepHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.md },
   primaryEyebrow: { ...Typography.eyebrow, color: colors.primary },
   flexTwo: { flex: 2 },
   mutedEyebrow: { ...Typography.eyebrow, color: colors.text.muted },
-  primaryEyebrowStrong: { ...Typography.eyebrow, color: colors.primary, fontWeight: '600' },
   flexOneHalfEnd: { flex: 1.5, alignItems: 'flex-end' },
-  allocatedAmount: { ...Typography.bodySm, color: colors.success, fontWeight: '600' }
+  allocatedAmount: { ...Typography.bodySm, color: colors.success, ...Semibold }
 });

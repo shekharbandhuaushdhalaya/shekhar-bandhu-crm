@@ -1,5 +1,4 @@
-import { formatDate, formatNumber } from '../../utils/format';
-import { SOCIAL_PLATFORMS } from '../../constants/socialBrand';
+import { formatDate, formatMoney } from '../../utils/format';
 import { StatusPill, EmptyState } from './../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../../components/PressableOpacity';
 import { AppText as Text } from './../../components/AppText';
@@ -7,7 +6,6 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { View, ScrollView, StyleSheet, Platform, Linking, Pressable, DeviceEventEmitter } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
-import { Spacing, Radius, Typography } from '../../constants/theme';
 import { unwrapList, unwrapPage } from '../../utils/api/core';
 import { api, Invoice, Customer } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
@@ -24,6 +22,9 @@ import AddInvoiceModal from '../../features/invoices/sale/modals/AddInvoiceModal
 
 import { useListState } from '../../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
+import { Money } from '../../components/Money';
+import { DetailText, useDetailTableStyles } from '../../components/DetailTable';
+import { Semibold } from '../../constants/theme';
 
 let invoicePrintModule: Promise<typeof import('../../utils/printInvoiceTemplate')> | null = null;
 
@@ -57,7 +58,7 @@ const shareInvoiceOnWhatsApp = (invoice: Invoice, customers: Customer[], notify?
   const amount = invoice.amount || invoice.baseAmount || 0;
   const dateStr = formatDate(invoice.date, 'day');
   const docType = 'Tax Invoice';
-  const message = `Dear ${invoice.customerName},\n\nPlease find attached your ${docType}.\n\n Invoice No: ${invoice.invoiceNo}\n Date: ${dateStr}\n Amount: ₹${formatNumber(amount, { minDecimals: 2, maxDecimals: 2 })}\n\nThank you for your business!\n\n— ${FIRM_DETAILS.name}`;
+  const message = `Dear ${invoice.customerName},\n\nPlease find attached your ${docType}.\n\n Invoice No: ${invoice.invoiceNo}\n Date: ${dateStr}\n Amount: ${formatMoney(amount)}\n\nThank you for your business!\n\n— ${FIRM_DETAILS.name}`;
 
   // First open the PDF in a new window
   if (Platform.OS === 'web') {
@@ -119,7 +120,7 @@ const getOverdueText = (item: Invoice, customers: Customer[], colors: any) => {
     const customer = customers.find(c => (c.company || c.name) === item.customerName);
     const termsStr = customer?.paymentTerms || 'Net 30';
     const match = termsStr.match(/\d+/);
-    const termDays = match ? parseInt(match[0]) : 30;
+    const termDays = match ? parseInt(match[0], 10) : 30;
 
     const invoiceDate = new Date(item.date);
     dueDate = new Date(invoiceDate.getTime() + termDays * 24 * 60 * 60 * 1000);
@@ -175,6 +176,7 @@ export default function SaleInvoicesScreen() {
   const { user } = useAuth();
   const perm = usePermission();
   const styles = useStyles(createStyles);
+  const detail = useDetailTableStyles();
   const canAccessCash = user?.canAccessCash ?? false;
 
   const modeFilter = 'regular';
@@ -202,11 +204,11 @@ export default function SaleInvoicesScreen() {
       setLoadingMore(false);
       setRefreshing(false);
     }
-  }, [debouncedSearch, modeFilter, page]);
+  }, [debouncedSearch, modeFilter, page, showToast]);
 
-  useEffect(() => { setPage(1); }, [debouncedSearch]);
+  useEffect(() => { setPage(1); }, [debouncedSearch, showToast, setPage]);
 
-  useFocusEffect(useCallback(() => { load(); }, [load]));
+  useFocusEffect(useCallback(() => { load(); }, [load, setPage]));
   useEffect(() => {
     const sub = DeviceEventEmitter.addListener('invoice_updated_event', () => { load(); });
     return () => sub.remove();
@@ -234,7 +236,7 @@ export default function SaleInvoicesScreen() {
       title: 'Invoice No',
       width: 160,
       render: (item) => (
-        <Text style={[styles.tableCell, { fontWeight: '600' }]} numberOfLines={1}>{item.invoiceNo}</Text>
+        <Text style={[detail.cellText, { ...Semibold }]} numberOfLines={1}>{item.invoiceNo}</Text>
       )
     },
     {
@@ -243,7 +245,7 @@ export default function SaleInvoicesScreen() {
       flex: 2,
       width: 200,
       render: (item) => (
-        <Text style={styles.tableCell} numberOfLines={1}>{item.customerName || 'N/A'}</Text>
+        <DetailText numberOfLines={1}>{item.customerName || 'N/A'}</DetailText>
       )
     },
     {
@@ -252,7 +254,7 @@ export default function SaleInvoicesScreen() {
       width: 120,
       hideOnMobile: true,
       render: (item) => (
-        <Text style={styles.tableCell}>{formatDate(item.date)}</Text>
+        <DetailText>{formatDate(item.date)}</DetailText>
       )
     },
     {
@@ -260,7 +262,7 @@ export default function SaleInvoicesScreen() {
       title: 'Amount',
       width: 120,
       render: (item) => (
-        <Text style={[styles.tableCell, { fontWeight: '600' }]}>₹{formatNumber(item.amount, { minDecimals: 2, maxDecimals: 2 })}</Text>
+        <Money value={item.amount} style={[detail.cellText, { ...Semibold }]} />
       )
     },
     {
@@ -281,7 +283,7 @@ export default function SaleInvoicesScreen() {
       render: (item) => {
         const overdueInfo = getOverdueText(item, customers, colors);
         return (
-          <Text style={{ ...Typography.bodySm, fontWeight: '600', color: overdueInfo.color }}>
+          <Text style={[styles.overdueLabel, { color: overdueInfo.color }]}>
             {overdueInfo.text}
           </Text>
         );
@@ -298,21 +300,17 @@ export default function SaleInvoicesScreen() {
             style={styles.rowCenterGapXsBackgroundColorPrimaryPaddingHorizontalSnugPaddingVerticalTightBorderRadiusXs}
             onPressIn={() => { void loadInvoicePrintModule().catch(() => undefined); }}
             onPress={(e) => { e.stopPropagation?.(); printInvoiceOnDemand(item, message => showToast(message, 'error')); }}
+            accessibilityRole="button"
+            accessibilityLabel="Print invoice"
           >
             <Ionicons name="print-outline" size={13} color={colors.onPrimary} />
             <Text style={styles.bodySmColorOnPrimaryFontWeightBold}>Print</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: Spacing.xs,
-              backgroundColor: SOCIAL_PLATFORMS.whatsapp.color,
-              paddingHorizontal: Spacing.snug,
-              paddingVertical: Spacing.tight,
-              borderRadius: Radius.xs
-            }}
+            style={styles.rowCenterGapXsBackgroundColorPrimaryPaddingHorizontalSnugPaddingVerticalTightBorderRadiusXs}
             onPress={(e) => { e.stopPropagation?.(); shareInvoiceOnWhatsApp(item, customers, message => showToast(message, 'error')); }}
+            accessibilityRole="button"
+            accessibilityLabel="Share invoice"
           >
             <Ionicons name="logo-whatsapp" size={13} color={colors.onPrimary} />
             <Text style={styles.bodySmColorOnPrimaryFontWeightBold}>Share</Text>
@@ -350,7 +348,7 @@ export default function SaleInvoicesScreen() {
               onPress: () => router.push('/sales-workspace?tab=challans')
             } : undefined}
             renderFilters={() => (
-              <View style={{ position: 'relative', zIndex: showFilterDropdown ? 1000 : 1 }}>
+              <View style={[styles.dropdownAnchor, showFilterDropdown && styles.dropdownAnchorRaised]}>
                 <TouchableOpacity
                   style={styles.filterDropdownButton}
                   onPress={() => setShowFilterDropdown(!showFilterDropdown)}
@@ -373,7 +371,7 @@ export default function SaleInvoicesScreen() {
                             setShowFilterDropdown(false);
                           }}
                         >
-                          <Text style={[styles.filterDropdownItemText, fyFilter === fy && { fontWeight: '600', color: colors.primary }]}>
+                          <Text style={[styles.filterDropdownItemText, fyFilter === fy && { ...Semibold, color: colors.primary }]}>
                             {fy === 'All' ? 'All Financial Years' : `FY ${fy}`}
                           </Text>
                         </TouchableOpacity>

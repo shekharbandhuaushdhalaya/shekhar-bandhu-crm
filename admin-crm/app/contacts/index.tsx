@@ -1,6 +1,5 @@
 import { useToast } from '../../utils/ToastContext';
 import { unwrapPage } from '../../utils/api/core';
-import { formatMoneyAuto } from '../../utils/format';
 import { DataTable } from '../../components/DataTable';
 import { StatusPill, EmptyState, WorkspaceError } from '../../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
@@ -10,13 +9,20 @@ import { AppText as Text } from '../../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { View, ScrollView, StyleSheet, Platform, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, Shadows, STAGES, Stage, getStageColors, LightColors, Typography, Layout } from '../../constants/theme';
+import { DetailItem } from '../../components/DetailItem';
+import { createStyles } from './contactStyles';
+import { Spacing, STAGES, Stage, getStageColors, withAlpha, Semibold } from '../../constants/theme';
 import { api, Contact } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { ListToolbar } from '../../components/ListToolbar';
 import { AppModal } from '../../components/AppModal';
+import { InputShell } from '../../components/InputShell';
+import { Money } from '../../components/Money';
+import { FormField } from '../../components/FormField';
+import { DetailText, useDetailTableStyles } from '../../components/DetailTable';
+import { rowKey } from '../../utils/listKey';
 
 export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { contact: Contact | null; visible: boolean; onClose: () => void; onDeleted: () => void }) {
   const { colors } = useTheme();
@@ -69,7 +75,7 @@ export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { c
       onClose={onClose}
       title="Contact Profile"
       size="full"
-      bodyStyle={{ padding: Spacing.lg }}
+      bodyPadding="normal"
       toolbar={(
         <View style={styles.rowEnd}>
           <WorkspaceButton
@@ -82,7 +88,7 @@ export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { c
       )}
     >
       {logVisible && (
-        <View style={[styles.logSheet, { marginBottom: Spacing.md }]}>
+        <View style={[styles.logSheet, { marginBottom: Spacing.lg }]}>
           <Text style={styles.logTitle}>Log Interaction</Text>
           <View style={styles.logTypes}>
             {['Call', 'Email', 'Meeting', 'Note'].map(t => (
@@ -93,12 +99,8 @@ export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { c
           </View>
           <TextInput style={styles.logInput} placeholder="What happened?" placeholderTextColor={colors.text.muted} value={logNote} onChangeText={setLogNote} />
           <View style={styles.logActions}>
-            <TouchableOpacity style={styles.logCancel} onPress={() => setLogVisible(false)}>
-              <Text style={styles.colorSecondary}>Cancel</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.logSave} onPress={handleLog}>
-              <Text style={styles.colorOnPrimaryFontWeight600}>Save</Text>
-            </TouchableOpacity>
+            <WorkspaceButton label="Cancel" onPress={() => setLogVisible(false)} variant="secondary" />
+            <WorkspaceButton label="Save" onPress={handleLog} variant="primary" />
           </View>
         </View>
       )}
@@ -115,75 +117,19 @@ export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { c
 
           {/* Info Grid */}
           <View style={styles.infoGrid}>
-            <View style={styles.infoItem}>
-              <View style={[styles.infoIcon, { backgroundColor: colors.primaryLight }]}>
-                <Ionicons name="mail" size={16} color={colors.primary} />
-              </View>
-              <View>
-                <Text style={styles.infoLabel}>Email</Text>
-                <Text style={styles.infoValue}>{currentContact.email || 'N/A'}</Text>
-              </View>
-            </View>
-            <View style={styles.infoItem}>
-              <View style={[styles.infoIcon, { backgroundColor: colors.successLight }]}>
-                <Ionicons name="call" size={16} color={colors.success} />
-              </View>
-              <View>
-                <Text style={styles.infoLabel}>Phone</Text>
-                <Text style={styles.infoValue}>{currentContact.phone || 'N/A'}</Text>
-              </View>
-            </View>
-            <View style={styles.infoItem}>
-              <View style={[styles.infoIcon, { backgroundColor: colors.warningLight }]}>
-                <Ionicons name="location" size={16} color={colors.warning} />
-              </View>
-              <View>
-                <Text style={styles.infoLabel}>City / Location</Text>
-                <Text style={styles.infoValue}>{currentContact.city || 'N/A'}</Text>
-              </View>
-            </View>
-            <View style={styles.infoItem}>
-              <View style={[styles.infoIcon, { backgroundColor: colors.purple + '20' }]}>
-                <Ionicons name="cube" size={16} color={colors.purple} />
-              </View>
-              <View>
-                <Text style={styles.infoLabel}>Product Interest</Text>
-                <Text style={styles.infoValue}>{(currentContact.productInterest && currentContact.productInterest.length > 0) ? currentContact.productInterest.join(', ') : 'N/A'}</Text>
-              </View>
-            </View>
-            <View style={styles.infoItem}>
-              <View style={[styles.infoIcon, { backgroundColor: colors.infoLight }]}>
-                <Ionicons name="podium" size={16} color={colors.info} />
-              </View>
-              <View>
-                <Text style={styles.infoLabel}>Estimated Volume</Text>
-                <Text style={styles.infoValue}>{currentContact.estimatedVolume || 'N/A'}</Text>
-              </View>
-            </View>
-            <View style={styles.infoItem}>
-              <View style={[styles.infoIcon, { backgroundColor: colors.dangerLight }]}>
-                <Ionicons name="cash" size={16} color={colors.danger} />
-              </View>
-              <View>
-                <Text style={styles.infoLabel}>Est. Deal Value</Text>
-                <Text style={styles.infoValue}>{formatMoneyAuto(currentContact.dealValue)}</Text>
-              </View>
-            </View>
-            <View style={styles.infoItem}>
-              <View style={[styles.infoIcon, { backgroundColor: colors.text.muted + '20' }]}>
-                <Ionicons name="megaphone" size={16} color={colors.text.secondary} />
-              </View>
-              <View>
-                <Text style={styles.infoLabel}>Lead Source</Text>
-                <Text style={styles.infoValue}>{currentContact.leadSource}</Text>
-              </View>
-            </View>
+            <DetailItem icon="mail" tone="primary" label="Email">{currentContact.email || 'N/A'}</DetailItem>
+            <DetailItem icon="call" tone="success" label="Phone">{currentContact.phone || 'N/A'}</DetailItem>
+            <DetailItem icon="location" tone="warning" label="City / Location">{currentContact.city || 'N/A'}</DetailItem>
+            <DetailItem icon="cube" tone="purple" label="Product Interest">{(currentContact.productInterest && currentContact.productInterest.length > 0) ? currentContact.productInterest.join(', ') : 'N/A'}</DetailItem>
+            <DetailItem icon="podium" tone="info" label="Estimated Volume">{currentContact.estimatedVolume || 'N/A'}</DetailItem>
+            <DetailItem icon="cash" tone="danger" label="Est. Deal Value"><Money value={currentContact.dealValue} compact /></DetailItem>
+            <DetailItem icon="megaphone" tone="neutral" label="Lead Source">{currentContact.leadSource}</DetailItem>
           </View>
 
           {/* Timeline */}
-          <Text style={[styles.sectionTitle, { marginTop: Spacing.loose }]}>Activity Timeline</Text>
+          <Text style={[styles.sectionTitle, { marginTop: Spacing.xl }]}>Activity Timeline</Text>
           {currentContact.interactions.map((int, i) => (
-            <View key={i} style={styles.timelineItem}>
+            <View key={rowKey(int, i)} style={styles.timelineItem}>
               <View style={styles.timelineDot}>
                 <Ionicons name={int.type === 'Call' ? 'call' : int.type === 'Email' ? 'mail' : int.type === 'Meeting' ? 'calendar' : 'information-circle'} size={14} color={colors.primary} />
               </View>
@@ -196,10 +142,7 @@ export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { c
           ))}
 
           {perm.can('contact:delete') && (
-            <TouchableOpacity style={styles.deleteContactBtn} onPress={handleDelete}>
-              <Ionicons name="trash-outline" size={16} color={colors.onPrimary} />
-              <Text style={styles.deleteContactBtnText}>Delete Contact</Text>
-            </TouchableOpacity>
+            <WorkspaceButton label="Delete Contact" onPress={handleDelete} variant="danger" color={colors.danger} icon="trash-outline" />
           )}
     </AppModal>
   );
@@ -228,7 +171,7 @@ export function AddContactModal({ visible, onClose, onSaved }: { visible: boolea
     if (!name.trim()) return;
     await api.createContact({
       name, company, email, phone,
-      dealValue: parseInt(dealValue) || 0,
+      dealValue: parseInt(dealValue, 10) || 0,
       stage,
       city,
       estimatedVolume,
@@ -247,7 +190,7 @@ export function AddContactModal({ visible, onClose, onSaved }: { visible: boolea
       title="New Contact"
       size="lg"
       keyboardAvoiding
-      bodyStyle={{ padding: Spacing.lg }}
+      bodyPadding="normal"
       footer={[
         { label: 'Cancel', variant: 'secondary', onPress: onClose },
         { label: 'Save Contact', variant: 'primary', onPress: handleSave },
@@ -262,23 +205,19 @@ export function AddContactModal({ visible, onClose, onSaved }: { visible: boolea
         { label: 'Estimated Volume', value: estimatedVolume, set: setEstimatedVolume, icon: 'cube', ph: 'e.g. 50k pcs' },
         { label: 'Est. Deal Value (₹)', value: dealValue, set: setDealValue, icon: 'cash', ph: '50000' },
           ].map((f, i) => (
-        <View key={i} style={styles.formGroup}>
-          <Text style={styles.formLabel}>{f.label}</Text>
-          <View style={styles.formInput}>
-            <Ionicons name={f.icon as any} size={16} color={colors.text.muted} />
-            <TextInput style={styles.formInputText} placeholder={f.ph} placeholderTextColor={colors.text.muted} value={f.value} onChangeText={f.set} keyboardType={f.label.includes('Value') ? 'numeric' : 'default'} />
-          </View>
-        </View>
+        <FormField key={rowKey(f, i)} label={f.label}>
+          <InputShell icon={f.icon as any} placeholder={f.ph} placeholderTextColor={colors.text.muted} value={f.value} onChangeText={f.set} keyboardType={f.label.includes('Value') ? 'numeric' : 'default'} />
+        </FormField>
           ))}
 
-          <Text style={[styles.formLabel, { marginTop: Spacing.sm }]}>Product Interest</Text>
+          <Text style={[styles.groupLabel, { marginTop: Spacing.sm }]}>Product Interest</Text>
           <View style={styles.stageSelector}>
         {availableInterests.map(int => {
           const isSelected = productInterests.includes(int);
           return (
             <TouchableOpacity
               key={int}
-              style={[styles.stageSelectorBtn, isSelected && { backgroundColor: colors.primary + '30', borderColor: colors.primary }]}
+              style={[styles.stageSelectorBtn, isSelected && { backgroundColor: withAlpha(colors.primary, 0.188), borderColor: colors.primary }]}
               onPress={() => {
                 if (isSelected) setProductInterests(productInterests.filter(i => i !== int));
                 else setProductInterests([...productInterests, int]);
@@ -290,19 +229,19 @@ export function AddContactModal({ visible, onClose, onSaved }: { visible: boolea
         })}
           </View>
 
-          <Text style={[styles.formLabel, { marginTop: Spacing.md }]}>Lead Source</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.noShrink} contentContainerStyle={{ gap: Spacing.sm, paddingBottom: Spacing.md }}>
+          <Text style={[styles.groupLabel, { marginTop: Spacing.lg }]}>Lead Source</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.noShrink} contentContainerStyle={{ gap: Spacing.sm, paddingBottom: Spacing.lg }}>
         {leadSources.map(s => (
-          <TouchableOpacity key={s} style={[styles.stageSelectorBtn, leadSource === s && { backgroundColor: colors.success + '30', borderColor: colors.success }]} onPress={() => setLeadSource(s)}>
+          <TouchableOpacity key={s} style={[styles.stageSelectorBtn, leadSource === s && { backgroundColor: withAlpha(colors.success, 0.188), borderColor: colors.success }]} onPress={() => setLeadSource(s)}>
             <Text style={[styles.stageSelectorText, leadSource === s && { color: colors.success }]}>{s}</Text>
           </TouchableOpacity>
         ))}
           </ScrollView>
 
-          <Text style={[styles.formLabel, { marginTop: Spacing.sm }]}>Stage</Text>
+          <Text style={[styles.groupLabel, { marginTop: Spacing.sm }]}>Stage</Text>
           <View style={styles.stageSelector}>
         {STAGES.filter(s => s !== 'won' && s !== 'lost').map(s => (
-          <TouchableOpacity key={s} style={[styles.stageSelectorBtn, stage === s && { backgroundColor: stageColors[s] + '30', borderColor: stageColors[s] }]} onPress={() => setStage(s)}>
+          <TouchableOpacity key={s} style={[styles.stageSelectorBtn, stage === s && { backgroundColor: withAlpha(stageColors[s], 0.188), borderColor: stageColors[s] }]} onPress={() => setStage(s)}>
             <Text style={[styles.stageSelectorText, stage === s && { color: stageColors[s] }]}>{s.charAt(0).toUpperCase() + s.slice(1)}</Text>
           </TouchableOpacity>
         ))}
@@ -324,6 +263,7 @@ export default function ContactsScreen() {
 
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
+  const detail = useDetailTableStyles();
   const stageColors = getStageColors(colors);
 
   const [page, setPage] = useState(1);
@@ -433,7 +373,7 @@ export default function ContactsScreen() {
               onPress: () => setAddVisible(true)
             } : undefined}
             renderFilters={() => (
-              <View style={{ position: 'relative', zIndex: showFilterDropdown ? 1000 : 1 }}>
+              <View style={[styles.dropdownAnchor, showFilterDropdown && styles.dropdownAnchorRaised]}>
                 <TouchableOpacity
                   style={[styles.filterDropdownButton, { borderWidth: 0, backgroundColor: 'transparent', paddingHorizontal: Spacing.xs }]}
                   onPress={() => setShowFilterDropdown(!showFilterDropdown)}
@@ -456,7 +396,7 @@ export default function ContactsScreen() {
                             setShowFilterDropdown(false);
                           }}
                         >
-                          <Text style={[styles.filterDropdownItemText, filterStage === s && { fontWeight: '600', color: colors.primary }]}>
+                          <Text style={[styles.filterDropdownItemText, filterStage === s && { ...Semibold, color: colors.primary }]}>
                             {s === 'all' ? 'All Stages' : s.charAt(0).toUpperCase() + s.slice(1)}
                           </Text>
                         </TouchableOpacity>
@@ -497,7 +437,7 @@ export default function ContactsScreen() {
                 title: 'Company',
                 flex: 1.2,
                 render: (item: any) => (
-                  <Text style={styles.tableCell} numberOfLines={1}>{item.company || 'N/A'}</Text>
+                  <DetailText numberOfLines={1}>{item.company || 'N/A'}</DetailText>
                 )
               },
               {
@@ -514,7 +454,7 @@ export default function ContactsScreen() {
                 title: 'Deal Value',
                 flex: 1,
                 render: (item: any) => (
-                  <Text style={[styles.tableCell, { fontWeight: '600' }]}>{formatMoneyAuto(item.dealValue)}</Text>
+                  <Money value={item.dealValue} compact style={[detail.cellText, { ...Semibold }]} />
                 )
               },
               {
@@ -522,7 +462,7 @@ export default function ContactsScreen() {
                 title: 'Lead Source',
                 flex: 1,
                 render: (item: any) => (
-                  <Text style={styles.tableCell} numberOfLines={1}>{item.leadSource}</Text>
+                  <DetailText numberOfLines={1}>{item.leadSource}</DetailText>
                 )
               },
               {
@@ -564,95 +504,3 @@ export default function ContactsScreen() {
     </View>
   );
 }
-
-const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg.primary },
-  innerContainer: { flex: 1, width: '100%', maxWidth: Layout.contentMaxWidth, alignSelf: 'center' },
-  searchBar: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, margin: Spacing.md, marginBottom: 0, paddingHorizontal: Spacing.airy, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, gap: Spacing.snug },
-  searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.body, flex: 1, height: 46, color: colors.text.primary },
-  addBtn: { width: 36, height: 36, borderRadius: Radius.xl, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
-  emptyText: { ...Typography.bodySm, color: colors.text.muted, textAlign: 'center', marginTop: Spacing.xl },
-
-  filterDropdownButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.compact, height: 36, gap: Spacing.tight },
-  filterDropdownButtonText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
-  filterDropdownPanel: { position: 'absolute', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, width: 220, zIndex: 9999, ...Shadows.floating },
-  filterDropdownItem: { paddingVertical: Spacing.snug, paddingHorizontal: Spacing.compact, borderBottomWidth: 1, borderBottomColor: colors.border },
-  filterDropdownItemActive: { backgroundColor: colors.primary + '08' },
-  filterDropdownItemText: { ...Typography.bodySm, color: colors.text.primary },
-
-  table: { flex: 1, backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, alignSelf: 'flex-start', marginVertical: Spacing.md, overflow: 'hidden' },
-  tableHeaderRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  tableHeaderCell: { ...Typography.caption, color: colors.text.muted },
-  tableHeaderCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: Spacing.compact, paddingVertical: Spacing.compact, justifyContent: 'center' },
-  tableBodyRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, alignItems: 'center' },
-  tableCell: { ...Typography.bodySm, color: colors.text.primary },
-  tableCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: Spacing.compact, paddingVertical: Spacing.compact, justifyContent: 'center' },
-  primaryText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
-  secondaryText: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 1 },
-  outstandingText: { ...Typography.bodySm, fontWeight: '600' },
-  actionIconButton: { width: 30, height: 30, borderRadius: Radius.lg, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
-  emptyTableContainer: { padding: Spacing.xl, alignItems: 'center', justifyContent: 'center' },
-
-  statusBadge: { paddingHorizontal: Spacing.snug, paddingVertical: Spacing.xs, borderRadius: Radius.md, borderWidth: 1, alignSelf: 'flex-start' },
-  statusText: { ...Typography.eyebrow },
-
-  // Modal Styles
-  profileHeader: { alignItems: 'center', marginBottom: Spacing.comfortable },
-  profileAvatar: { width: 72, height: 72, borderRadius: Radius.pill, borderWidth: 3, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.04)', marginBottom: Spacing.snug },
-  profileAvatarText: { ...Typography.display, fontWeight: '600', color: colors.text.primary },
-  profileName: { ...Typography.h1, fontWeight: '600', color: colors.text.primary },
-  profileCompany: { ...Typography.body, color: colors.text.secondary },
-  infoGrid: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.lg, gap: Spacing.md },
-  infoItem: { flexDirection: 'row', alignItems: 'center', gap: Spacing.compact },
-  infoIcon: { width: 36, height: 36, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
-  infoLabel: { ...Typography.caption, color: colors.text.muted, fontWeight: '600' },
-  infoValue: { ...Typography.body, color: colors.text.primary, fontWeight: '500' },
-  sectionTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.compact },
-  timelineItem: { flexDirection: 'row', gap: Spacing.compact, marginBottom: Spacing.md, paddingLeft: Spacing.xs },
-  timelineDot: { width: 28, height: 28, borderRadius: Radius.lg, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center', marginTop: Spacing.xxs },
-  timelineType: { ...Typography.bodySm, fontWeight: '600', color: colors.primary, marginBottom: Spacing.xxs },
-  timelineNote: { ...Typography.bodySm, color: colors.text.secondary },
-  timelineTime: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xxs },
-
-  // Log interaction
-  logSheet: { backgroundColor: colors.bg.secondary, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: Spacing.lg, paddingBottom: Spacing.wide },
-  logTitle: { ...Typography.h2, fontWeight: '600', color: colors.text.primary, marginBottom: Spacing.airy },
-  logTypes: { flexDirection: 'row', gap: Spacing.sm, marginBottom: Spacing.airy },
-  logTypeBtn: { paddingHorizontal: Spacing.airy, paddingVertical: Spacing.tight, borderRadius: Radius.xl, borderWidth: 1, borderColor: colors.border },
-  logTypeBtnText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
-  logInput: { ...Typography.body, backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: Spacing.airy, color: colors.text.primary, minHeight: 80, textAlignVertical: 'top' },
-  logActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: Spacing.compact, marginTop: Spacing.airy },
-  logCancel: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.snug, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border },
-  logSave: { paddingHorizontal: Spacing.comfortable, paddingVertical: Spacing.snug, borderRadius: Radius.md, backgroundColor: colors.primary },
-
-  // Add Contact Form
-  formGroup: { marginBottom: Spacing.md },
-  formLabel: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginBottom: Spacing.tight },
-  formInput: { flexDirection: 'row', alignItems: 'center', gap: Spacing.snug, backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.airy },
-  formInputText: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.body, flex: 1, height: 46, color: colors.text.primary },
-  stageSelector: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, marginTop: Spacing.sm },
-  stageSelectorBtn: { paddingHorizontal: Spacing.airy, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border },
-  stageSelectorText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
-  deleteContactBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: Spacing.sm,
-    backgroundColor: colors.danger,
-    borderRadius: Radius.md,
-    paddingVertical: Spacing.compact,
-    marginTop: Spacing.loose,
-    marginBottom: Spacing.md,
-  },
-  deleteContactBtnText: { ...Typography.body, color: colors.onPrimary, fontWeight: '600' },
-  rowEnd: { flexDirection: 'row', justifyContent: 'flex-end' },
-  colorSecondary: { color: colors.text.secondary },
-  colorOnPrimaryFontWeight600: { color: colors.onPrimary, fontWeight: '600' },
-  flexFill: { flex: 1 },
-  noShrink: { flexGrow: 0, flexShrink: 0 },
-  alertRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: Spacing.compact, marginBottom: Spacing.snug, borderRadius: Radius.md, backgroundColor: colors.dangerLight },
-  colorDangerFill: { color: colors.danger, flex: 1 },
-  aboveOverlay: { zIndex: 1100, position: 'relative' },
-  maxHeight250: { maxHeight: 250 },
-  bodySmPrimary: { ...Typography.bodySm, color: colors.text.primary }
-});

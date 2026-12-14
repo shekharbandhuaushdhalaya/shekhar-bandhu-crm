@@ -1,5 +1,5 @@
 import { AppText as Text } from '../../../components/AppText';
-import { Typography } from '../../../constants/theme';
+import { Typography, Semibold } from '../../../constants/theme';
 import { useTheme } from '../../../utils/themeContext';
 
 const StockDisplay = ({ qtyBoxes, packing = 1, showSign = false, textStyle = {} }: any) => {
@@ -9,7 +9,7 @@ const StockDisplay = ({ qtyBoxes, packing = 1, showSign = false, textStyle = {} 
   const sign = isNegative ? '-' : (showSign ? '+' : '');
   const color = isNegative ? colors.danger : (totalPcs === 0 ? colors.text.muted : colors.success);
   return (
-    <Text style={[textStyle, { color, fontWeight: '600' }]}>
+    <Text style={[textStyle, { color, ...Semibold }]}>
       {sign}{totalPcs} <Text style={Typography.caption}>Pcs</Text>
     </Text>
   );

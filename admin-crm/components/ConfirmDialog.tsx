@@ -59,10 +59,10 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
 };
 
 const styles = StyleSheet.create({
-  content: { alignItems: 'center', paddingHorizontal: Spacing.lg, paddingVertical: Spacing.lg },
+  content: { alignItems: 'center', paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.xxl },
   iconContainer: {
     width: 48, height: 48, borderRadius: 24,
-    justifyContent: 'center', alignItems: 'center', marginBottom: Spacing.lg,
+    justifyContent: 'center', alignItems: 'center', marginBottom: Spacing.xxl,
   },
   description: { textAlign: 'center' },
 });

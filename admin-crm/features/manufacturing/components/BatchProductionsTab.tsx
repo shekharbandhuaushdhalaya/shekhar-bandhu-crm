@@ -11,6 +11,8 @@ import { useToast } from '../../../utils/ToastContext';
 import { createStyles } from '../manufacturingStyles';
 import { HelpTooltip } from '../../../components/HelpTooltip';
 import { Spacing } from '../../../constants/theme';
+import { WorkspaceButton } from '../../../components/WorkspaceButton';
+import { rowKey } from '../../../utils/listKey';
 
 interface Props {
   batches: any[];
@@ -60,10 +62,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
     <View style={styles.tabContent}>
       <View style={styles.sectionHeaderRow}>
         <Text style={styles.sectionTitle}>Active & Finished Production Runs</Text>
-        <TouchableOpacity style={styles.primaryBtn} onPress={onStartProductionBatch}>
-          <Ionicons name="play-outline" size={16} color={colors.onPrimary} />
-          <Text style={styles.primaryBtnText}>Start Production Batch</Text>
-        </TouchableOpacity>
+        <WorkspaceButton label="Start Production Batch" onPress={onStartProductionBatch} variant="primary" icon="play-outline" />
       </View>
 
       {batches.map(batch => {
@@ -75,7 +74,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
         const hasUnitCost = isFinished && batch.unitProductionCost !== undefined && batch.unitProductionCost > 0;
 
         return (
-          <View key={batch._id} style={[styles.card, { marginBottom: Spacing.compact }]}>
+          <View key={batch._id} style={[styles.card, { marginBottom: Spacing.md }]}>
             <View style={styles.batchCardHeader}>
               <View>
                 <Text style={styles.batchTitle}>
@@ -100,7 +99,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                   const pId = typeof py.productId === 'object' ? py.productId._id || py.productId : py.productId;
                   const prod = products.find(p => p._id === pId);
                   return (
-                    <View key={idx} style={styles.yieldChip}>
+                    <View key={rowKey(py, idx)} style={styles.yieldChip}>
                       <Text style={styles.yieldChipText}>
                         {prod ? `${prod.size || prod.name}` : '?'}: {py.plannedQty}
                       </Text>
@@ -224,20 +223,8 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                           Complete: {activeStageName}
                         </Text>
                       </TouchableOpacity>
-                      <TouchableOpacity
-                        style={styles.stageActionWarn}
-                        onPress={() => onSkipStage(batch._id, activeIdx)}
-                      >
-                        <Ionicons name="play-forward-outline" size={14} color={colors.warning} />
-                        <Text style={styles.stageActionWarnText}>Skip</Text>
-                      </TouchableOpacity>
-                      <TouchableOpacity
-                        style={styles.stageActionDanger}
-                        onPress={() => onFailStage(batch._id, activeIdx)}
-                      >
-                        <Ionicons name="close-circle-outline" size={14} color={colors.danger} />
-                        <Text style={styles.stageActionDangerText}>Fail</Text>
-                      </TouchableOpacity>
+                      <WorkspaceButton label="Skip" onPress={() => onSkipStage(batch._id, activeIdx)} variant="tint" color={colors.warning} size="sm" icon="play-forward-outline" />
+                      <WorkspaceButton label="Fail" onPress={() => onFailStage(batch._id, activeIdx)} variant="tint" color={colors.danger} size="sm" icon="close-circle-outline" />
                     </View>
                   );
                 })()}
@@ -264,7 +251,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                     {batch.stages
                       .filter((s: any) => s.status === 'completed' || s.status === 'skipped')
                       .map((s: any, idx: number) => (
-                        <Text key={idx} style={styles.logLine}>
+                        <Text key={rowKey(s, idx)} style={styles.logLine}>
                           • <Text style={styles.logStrong}>{s.name}</Text>: {s.status === 'completed' ? 'Completed' : 'Skipped'} by <Text style={styles.logOperator}>{s.completedBy || 'Operator'}</Text>
                           {s.notes ? ` — "${s.notes}"` : ''}
                         </Text>
@@ -276,7 +263,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                   <View style={styles.consumedList}>
                     <Text style={styles.drawerSectionTitle}>Raw Materials Consumed (FIFO):</Text>
                     {(batch.ingredientsConsumed || []).map((ing: any, idx: number) => (
-                      <Text key={idx} style={styles.logLine}>
+                      <Text key={rowKey(ing, idx)} style={styles.logLine}>
                         • {ing.rawMaterialId && typeof ing.rawMaterialId === 'object' ? ing.rawMaterialId.name : 'Material'} (Batch: {ing.batchNo}) — {(() => {
                           const r = ing.rawMaterialId && typeof ing.rawMaterialId === 'object' ? ing.rawMaterialId : null;
                           return r && isIntegerQty(r.unit, r.category) ? formatNumber(ing.qtyConsumed, { maxDecimals: 0 }) : formatNumber(ing.qtyConsumed, { minDecimals: 2, maxDecimals: 2 });
@@ -329,7 +316,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
             )}
 
             {isFinished && !!batch.qcNotes && (
-              <View style={[styles.qcBox, { marginTop: Spacing.tight, marginBottom: Spacing.xs }]}>
+              <View style={[styles.qcBox, { marginTop: Spacing.sm, marginBottom: Spacing.xs }]}>
                 <Text style={styles.qcBoxText}>QC Note: {batch.qcNotes}</Text>
               </View>
             )}
@@ -348,37 +335,17 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
             <View style={styles.actionRow}>
               {/* Left Side: Report & Genealogy Actions */}
               <View style={styles.actionRowLeft}>
-                <TouchableOpacity
-                  style={[styles.outlineBtn, styles.outlineBtnPrimary]}
-                  onPress={() => onOpenCockpit(batch._id)}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Open lifecycle evidence for batch ${batch.batchNo}`}
-                >
-                  <Ionicons name="git-branch-outline" size={15} color={colors.primary} />
-                  <Text style={styles.outlineBtnText}>Lifecycle Cockpit</Text>
-                </TouchableOpacity>
+                <WorkspaceButton label="Lifecycle Cockpit" onPress={() => onOpenCockpit(batch._id)} variant="secondary" icon="git-branch-outline" />
                 {(isFinished || isQcHold) && (
                   <>
-                    <TouchableOpacity
-                      style={styles.outlineBtn}
-                      onPress={() => onOpenBMR(batch._id)}
-                    >
-                      <Ionicons name="document-text-outline" size={15} color={colors.primary} />
-                      <Text style={styles.outlineBtnText}>BMR Report</Text>
-                    </TouchableOpacity>
+                    <WorkspaceButton label="BMR Report" onPress={() => onOpenBMR(batch._id)} variant="secondary" icon="document-text-outline" />
                     <HelpTooltip
                       title="Batch Manufacturing Record (BMR)"
                       description="A BMR is the official regulatory document that records every step of a production batch — raw materials used, quantities, in-process checks, and personnel sign-offs. It is required by Schedule M of the Drugs & Cosmetics Act for licensed pharma manufacturers."
                     />
                     {onOpenCoA && (
                       <View style={styles.subLineRow}>
-                        <TouchableOpacity
-                          style={[styles.outlineBtn, styles.outlineBtnSuccess]}
-                          onPress={() => onOpenCoA(batch._id)}
-                        >
-                          <Ionicons name="ribbon-outline" size={15} color={colors.success} />
-                          <Text style={styles.outlineBtnTextSuccess}>AYUSH CoA</Text>
-                        </TouchableOpacity>
+                        <WorkspaceButton label="AYUSH CoA" onPress={() => onOpenCoA(batch._id)} variant="secondary" icon="ribbon-outline" />
                         <HelpTooltip
                           title="Certificate of Analysis (CoA)"
                           description="The CoA is the quality assurance document confirming that this batch was tested and meets all specified quality standards — potency, purity, physical attributes, and microbial limits. Required for AYUSH-licensed products before they can be released for sale."
@@ -389,20 +356,8 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                 )}
                 {!isCancelled && (
                   <>
-                    <TouchableOpacity
-                      style={[styles.outlineBtn, styles.outlineBtnPrimary]}
-                      onPress={() => onTraceBatch(batch.batchNo)}
-                    >
-                      <Ionicons name="list-outline" size={15} color={colors.primary} />
-                      <Text style={styles.outlineBtnText}>Stock Trace & Genealogy</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      style={[styles.outlineBtn, styles.outlineBtnSuccess]}
-                      onPress={() => onUploadBatchDoc(batch._id)}
-                    >
-                      <Ionicons name="cloud-upload-outline" size={15} color={colors.success} />
-                      <Text style={styles.outlineBtnTextSuccess}>Upload Doc</Text>
-                    </TouchableOpacity>
+                    <WorkspaceButton label="Stock Trace & Genealogy" onPress={() => onTraceBatch(batch.batchNo)} variant="secondary" icon="list-outline" />
+                    <WorkspaceButton label="Upload Doc" onPress={() => onUploadBatchDoc(batch._id)} variant="secondary" icon="cloud-upload-outline" />
                   </>
                 )}
               </View>
@@ -411,14 +366,8 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
               <View style={styles.actionRowRight}>
                 {isInProgress && (
                   <>
-                    <TouchableOpacity style={styles.cancelBatchBtn} onPress={() => onCancelProduction(batch._id)}>
-                      <Ionicons name="close-circle-outline" size={15} color={colors.danger} />
-                      <Text style={styles.cancelBatchBtnText}>Cancel & Revert Stock</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity style={styles.completeBatchBtn} onPress={() => onQcSignOff(batch)}>
-                      <Ionicons name="checkmark-done-circle-outline" size={15} color={colors.onPrimary} />
-                      <Text style={styles.completeBatchBtnText}>Complete Manufacturing & Transfer</Text>
-                    </TouchableOpacity>
+                    <WorkspaceButton label="Cancel & Revert Stock" onPress={() => onCancelProduction(batch._id)} variant="secondary" icon="close-circle-outline" />
+                    <WorkspaceButton label="Complete Manufacturing & Transfer" onPress={() => onQcSignOff(batch)} variant="primary" color={colors.success} icon="checkmark-done-circle-outline" />
                   </>
                 )}
                 {(isFinished || isQcHold) && !batch.releasedBy && (

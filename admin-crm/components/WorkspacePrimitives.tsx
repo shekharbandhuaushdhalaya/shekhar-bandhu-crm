@@ -1,15 +1,18 @@
 import { PressableOpacity as TouchableOpacity } from './PressableOpacity';
+import { Surface } from './Surface';
 import { AppText as Text } from './AppText';
 import { WorkspaceButton } from './WorkspaceButton';
 import { Skeleton } from './Skeleton';
 export { WorkspaceButton } from './WorkspaceButton';
+export { Surface } from './Surface';
 export { WorkspaceTransition } from './WorkspaceTransition';
 import React, { ReactNode, useCallback, useRef, useState } from 'react';
 import { View, StyleSheet, ScrollView, ViewStyle, StyleProp, TextStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../utils/themeContext';
-import { LightColors, Radius, Spacing, withAlpha, Typography } from '../constants/theme';
+import { LightColors, Radius, Spacing, withAlpha, Typography, Medium, Semibold } from '../constants/theme';
 import { getStatusTone, StatusTone } from '../utils/status';
+import { rowKey } from '../utils/listKey';
 
 
 
@@ -25,10 +28,10 @@ export function WorkspaceBreadcrumbs({ items }: { items: { label: string; onPres
   return (
     <View style={styles.rowCenterFlexWrapWrapMarginBottomMd}>
       {items.map((item, index) => (
-        <React.Fragment key={index}>
+        <React.Fragment key={rowKey(item, index)}>
           {index > 0 && <Ionicons name="chevron-forward" size={14} color={colors.text.muted} style={styles.marginHorizontal6} />}
           <TouchableOpacity style={styles.minHeight44Center} onPress={item.onPress} disabled={!item.onPress} accessibilityRole={item.onPress ? 'link' : 'text'} accessibilityLabel={item.label}>
-            <Text style={{ ...Typography.bodySm, fontWeight: item.onPress ? '500' : '600', color: item.onPress ? colors.text.secondary : colors.text.primary }}>
+            <Text style={{ ...Typography.bodySm, ...(item.onPress ? Medium : Semibold), color: item.onPress ? colors.text.secondary : colors.text.primary }}>
               {item.label}
             </Text>
           </TouchableOpacity>
@@ -152,7 +155,7 @@ export function MetricTile({ label, value, icon, tone = 'primary', helper, loadi
 export function Panel({ title, subtitle, action, children, style }: { title?: string; subtitle?: string; action?: ReactNode; children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const styles = useStyles(createStyles);
   return (
-    <View style={[styles.panel, style]}>
+    <Surface style={[styles.panel, style]}>
       {(title || subtitle || action) ? (
         <View style={styles.panelHeader}>
           <View style={styles.flexFill}>
@@ -163,7 +166,7 @@ export function Panel({ title, subtitle, action, children, style }: { title?: st
         </View>
       ) : null}
       {children}
-    </View>
+    </Surface>
   );
 }
 
@@ -184,7 +187,7 @@ export function EmptyState({ icon = 'file-tray-outline', title, message, actionL
       <Text style={styles.emptyTitle}>{title}</Text>
       {message ? <Text style={styles.emptyMessage}>{message}</Text> : null}
       {actionLabel && onAction ? (
-        <WorkspaceButton label={actionLabel} onPress={onAction} style={styles.marginTopMdMinHeight44} />
+        <WorkspaceButton label={actionLabel} onPress={onAction} style={styles.emptyStateAction} />
       ) : null}
     </View>
   );
@@ -195,9 +198,9 @@ export function WorkspaceLoading({ title = 'Loading workspace…', message = 'Fe
   return <View style={styles.stateCard} accessibilityRole="progressbar" accessibilityLabel={title} accessibilityState={{ busy: true }}>
     <View style={styles.width100MaxWidth680GapMd}>
       <View style={styles.rowGapMd}>
-        {[0, 1, 2].map(i => <View key={i} style={styles.fillGapSm}><Skeleton width="65%" height={12} /><Skeleton width="85%" height={28} /></View>)}
+        {[0, 1, 2].map(i => <View key={rowKey(i, i)} style={styles.fillGapSm}><Skeleton width="65%" height={12} /><Skeleton width="85%" height={28} /></View>)}
       </View>
-      {[0, 1, 2].map(i => <Skeleton key={i} width={i === 2 ? '70%' : '100%'} height={14} />)}
+      {[0, 1, 2].map(i => <Skeleton key={rowKey(i, i)} width={i === 2 ? '70%' : '100%'} height={14} />)}
     </View>
     <Text style={styles.stateTitle}>{title}</Text>
     <Text style={styles.stateMessage}>{message}</Text>
@@ -255,16 +258,16 @@ export function StatusPill({ label, status, tone, color, style, textStyle, acces
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', gap: 20, paddingHorizontal: Spacing.lg, paddingTop: Spacing.lg, paddingBottom: Spacing.md },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', gap: 20, paddingHorizontal: Spacing.xxl, paddingTop: Spacing.xxl, paddingBottom: Spacing.lg },
   headerCopy: { flex: 1, maxWidth: 760 },
   eyebrow: { ...Typography.eyebrow, color: colors.text.muted, marginBottom: 5 },
-  title: { ...Typography.h1, fontWeight: '600', color: colors.text.primary },
+  title: { ...Typography.h1, ...Semibold, color: colors.text.primary },
   subtitle: { ...Typography.bodySm, color: colors.text.secondary, marginTop: 5, maxWidth: 680 },
   headerActions: { flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap', justifyContent: 'flex-end' },
   action: { minHeight: 44, paddingHorizontal: 14, borderRadius: Radius.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, borderWidth: 1 },
   actionPrimary: { backgroundColor: colors.primary, borderColor: colors.primary },
   actionSecondary: { backgroundColor: colors.bg.card, borderColor: colors.border },
-  actionText: { ...Typography.bodySm, fontWeight: '600' },
+  actionText: { ...Typography.bodySm, ...Semibold },
   actionTextPrimary: { color: colors.onPrimary },
   actionTextSecondary: { color: colors.primary },
   // ScrollView defaults to flexGrow:1 on web when no `style` is given, which lets
@@ -273,11 +276,11 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   // below) — producing a large blank gap above the tabs. Pin it to its content
   // height instead.
   tabsScrollView: { flexGrow: 0, flexShrink: 0 },
-  tabs: { paddingHorizontal: Spacing.md, paddingBottom: 0, gap: 6, minHeight: 44, alignItems: 'center' },
+  tabs: { paddingHorizontal: Spacing.lg, paddingBottom: 0, gap: 6, minHeight: 44, alignItems: 'center' },
   tab: { minHeight: 44, minWidth: 44, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 6, borderBottomWidth: 2, borderBottomColor: 'transparent' },
   tabActive: { borderBottomColor: colors.primary },
-  tabText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary },
-  tabTextActive: { color: colors.text.primary, fontWeight: '600' },
+  tabText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
+  tabTextActive: { color: colors.text.primary, ...Semibold },
   tabBadge: { minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg.secondary },
   tabBadgeActive: { backgroundColor: colors.primaryLight },
   tabBadgeText: { ...Typography.caption, color: colors.text.muted },
@@ -287,29 +290,29 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   metricLabel: { ...Typography.eyebrow, color: colors.text.muted, textTransform: 'uppercase', letterSpacing: 0.7 },
   metricIcon: { width: 26, height: 26, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center' },
   metricValue: { ...Typography.display, fontSize: 28, lineHeight: 34, letterSpacing: -0.8, color: colors.text.primary, fontVariant: ['tabular-nums'] },
-  metricHelper: { ...Typography.caption, color: colors.text.muted, marginTop: 6, fontWeight: '500' },
-  chip: { minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.compact, borderRadius: Radius.sm, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border },
+  metricHelper: { ...Typography.caption, color: colors.text.muted, marginTop: 6, ...Medium },
+  chip: { minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.md, borderRadius: Radius.sm, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border },
   chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
-  chipText: { ...Typography.caption, color: colors.text.secondary, fontWeight: '600' },
+ chipText: { ...Typography.caption, color: colors.text.secondary },
   chipTextSelected: { color: colors.onPrimary },
-  panel: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: 20 },
-  panelHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginBottom: Spacing.md },
-  panelTitle: { ...Typography.h3, fontWeight: '600', color: colors.text.primary },
+  panel: { padding: 20 },
+  panelHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginBottom: Spacing.lg },
+  panelTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary },
   panelSubtitle: { ...Typography.caption, color: colors.text.secondary, marginTop: 2 },
   empty: { alignItems: 'center', justifyContent: 'center', paddingVertical: 36, paddingHorizontal: 20, minHeight: 180 },
-  emptyCompact: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.md, paddingHorizontal: Spacing.md },
+  emptyCompact: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.lg, paddingHorizontal: Spacing.lg },
   emptyCompactText: { ...Typography.caption, color: colors.text.muted, flex: 1 },
   emptyIcon: { width: 38, height: 38, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg.secondary, marginBottom: 10 },
-  emptyTitle: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary, textAlign: 'center' },
+  emptyTitle: { ...Typography.bodySm, ...Semibold, color: colors.text.primary, textAlign: 'center' },
   emptyMessage: { ...Typography.caption, color: colors.text.muted, textAlign: 'center', maxWidth: 360, marginTop: Spacing.xs },
-  stateCard: { margin: Spacing.lg, backgroundColor: colors.bg.card, borderWidth: 0, borderRadius: Radius.md, padding: Spacing.lg, alignItems: 'center', justifyContent: 'center', minHeight: 180 },
-  stateTitle: { ...Typography.body, fontWeight: '600', color: colors.text.primary, marginTop: 10, textAlign: 'center' },
+  stateCard: { margin: Spacing.xxl, backgroundColor: colors.bg.card, borderWidth: 0, borderRadius: Radius.md, padding: Spacing.xxl, alignItems: 'center', justifyContent: 'center', minHeight: 180 },
+  stateTitle: { ...Typography.body, ...Semibold, color: colors.text.primary, marginTop: 10, textAlign: 'center' },
   stateMessage: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs, textAlign: 'center', maxWidth: 420 },
   retryButton: { marginTop: 14, minHeight: 44, paddingHorizontal: 14, borderRadius: Radius.md, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
-  retryText: { ...Typography.bodySm, color: colors.onPrimary, fontWeight: '600' },
+  retryText: { ...Typography.bodySm, color: colors.onPrimary, ...Semibold },
   statusPill: { paddingHorizontal: 9, paddingVertical: 5, borderRadius: Radius.md, alignSelf: 'flex-start' },
   statusText: { ...Typography.caption },
-  rowCenterFlexWrapWrapMarginBottomMd: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', marginBottom: Spacing.md },
+  rowCenterFlexWrapWrapMarginBottomMd: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', marginBottom: Spacing.lg },
   marginHorizontal6: { marginHorizontal: 6 },
   minHeight44Center: { minHeight: 44, justifyContent: 'center' },
   rowCenterWidth100: { flexDirection: 'row', alignItems: 'center', width: '100%' },
@@ -317,10 +320,10 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   scrollButtonLeft: { width: 36, minWidth: 36, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderLeftWidth: 1, borderLeftColor: colors.border, backgroundColor: colors.bg.secondary },
   mtSm: { marginTop: Spacing.sm },
   flexFill: { flex: 1 },
-  marginTopMdMinHeight44: { marginTop: Spacing.md, minHeight: 44 },
-  width100MaxWidth680GapMd: { width: '100%', maxWidth: 680, gap: Spacing.md },
-  rowGapMd: { flexDirection: 'row', gap: Spacing.md },
+  emptyStateAction: { marginTop: Spacing.lg, minHeight: 44 },
+  width100MaxWidth680GapMd: { width: '100%', maxWidth: 680, gap: Spacing.lg },
+  rowGapMd: { flexDirection: 'row', gap: Spacing.lg },
   fillGapSm: { flex: 1, gap: Spacing.sm },
-  marginTopMd: { marginTop: Spacing.md },
+  marginTopMd: { marginTop: Spacing.lg },
   rowFlexWrapWrapGapSm: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm }
 });

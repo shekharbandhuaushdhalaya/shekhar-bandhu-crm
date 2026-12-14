@@ -3,7 +3,6 @@ import { AppText as Text } from '../../components/AppText';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { FormField } from '../../components/FormField';
 import { PageHeader } from '../../components/PageHeader';
-import { Spacing } from '../../constants/theme';
 import { View, ScrollView, ActivityIndicator, RefreshControl } from 'react-native';
 import { WorkspaceTabs } from '../../components/WorkspacePrimitives';
 import { useProfileWorkspace } from '../../features/profile/useProfileWorkspace';
@@ -91,7 +90,7 @@ export default function ProfileScreen() {
           title={editingUnitId ? 'Edit Manufacturing Unit' : 'Define New Manufacturing Unit'}
           size="md"
           keyboardAvoiding
-          bodyStyle={{ padding: Spacing.lg }}
+          bodyPadding="normal"
           footer={[
             { label: 'Cancel', variant: 'secondary', onPress: () => setUnitModalVisible(false), disabled: savingUnit },
             { label: 'Save unit', primary: true, onPress: handleSaveUnit, loading: savingUnit, disabled: savingUnit },
@@ -153,7 +152,7 @@ export default function ProfileScreen() {
         onClose={() => setMfaSetupModalVisible(false)}
         title="Set Up Two-Factor Authentication"
         size="sm"
-        bodyStyle={{ padding: Spacing.xl }}
+        bodyPadding="normal"
         footer={[
           { label: 'Cancel', variant: 'secondary', onPress: () => setMfaSetupModalVisible(false) },
           { label: 'Verify & enable', primary: true, onPress: handleVerifyMfa, loading: mfaLoading, disabled: mfaLoading || mfaCode.length !== 6 },
@@ -204,7 +203,7 @@ export default function ProfileScreen() {
         onClose={() => setMfaDisableModalVisible(false)}
         title="Disable Two-Factor Auth"
         size="sm"
-        bodyStyle={{ padding: Spacing.lg }}
+        bodyPadding="normal"
         footer={[
           { label: 'Cancel', variant: 'secondary', onPress: () => setMfaDisableModalVisible(false) },
           { label: 'Disable 2FA', variant: 'danger', onPress: handleDisableMfa, loading: mfaLoading, disabled: mfaLoading || !mfaPassword || mfaCode.length !== 6 },

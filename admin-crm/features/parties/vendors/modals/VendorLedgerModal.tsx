@@ -6,7 +6,7 @@ import { AppText as Text } from '../../../../components/AppText';
 import React, { useEffect, useState, useCallback } from 'react';
 import { View, ScrollView, Platform, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Typography } from '../../../../constants/theme';
+import { Spacing, Typography, withAlpha, Semibold, Bold, Regular } from '../../../../constants/theme';
 import { api, Vendor } from '../../../../utils/api';
 import { unwrapList } from '../../../../utils/api/core';
 import { useAuth } from '../../../../utils/auth';
@@ -140,11 +140,11 @@ export default function VendorLedgerModal({
     } finally {
       setLoading(false);
     }
-  }, [vendor, activeLedgerMode, startDate, endDate]);
+  }, [vendor, activeLedgerMode, startDate, endDate, showToast]);
 
   useEffect(() => {
     if (visible && vendor) load();
-  }, [visible, vendor, load]);
+  }, [visible, vendor, load, showToast]);
 
   if (!vendor) return null;
 
@@ -300,7 +300,6 @@ export default function VendorLedgerModal({
         title="Party Ledger"
         subtitle={vendor.company || vendor.displayName || vendor.name}
         size="xl"
-        bodyStyle={{ padding: 0 }}
         footer={[
           ...(Platform.OS === 'web' ? [{ label: 'Print', onPress: printLedger }] : []),
           { label: 'Make payment', primary: true, onPress: () => setShowPaymentModal(true) },
@@ -312,22 +311,22 @@ export default function VendorLedgerModal({
               <TouchableOpacity
                 onPress={() => setActiveLedgerMode('regular')}
                 style={[
-                  { paddingVertical: Spacing.compact, marginRight: Spacing.loose, borderBottomWidth: 2, borderBottomColor: 'transparent', flexDirection: 'row', alignItems: 'center', gap: Spacing.tight },
-                  activeLedgerMode === 'regular' && { borderColor: colors.primary, backgroundColor: colors.primary + '0a' }
+                  { paddingVertical: Spacing.md, marginRight: Spacing.xl, borderBottomWidth: 2, borderBottomColor: 'transparent', flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
+                  activeLedgerMode === 'regular' && { borderColor: colors.primary, backgroundColor: withAlpha(colors.primary, 0.039) }
                 ]}
               >
                 <Ionicons name="business" size={16} color={activeLedgerMode === 'regular' ? colors.primary : colors.text.muted} />
-                <Text style={[{ ...Typography.bodySm, fontWeight: '600', color: colors.text.muted }, activeLedgerMode === 'regular' && { color: colors.primary }]}>Invoice (GST) Ledger</Text>
+                <Text style={[{ ...Typography.bodySm, ...Semibold, color: colors.text.muted }, activeLedgerMode === 'regular' && { color: colors.primary }]}>Invoice (GST) Ledger</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={() => setActiveLedgerMode('cash')}
                 style={[
-                  { paddingVertical: Spacing.compact, borderBottomWidth: 2, borderBottomColor: 'transparent', flexDirection: 'row', alignItems: 'center', gap: Spacing.tight },
-                  activeLedgerMode === 'cash' && { borderColor: colors.warning, backgroundColor: colors.warning + '0a' }
+                  { paddingVertical: Spacing.md, borderBottomWidth: 2, borderBottomColor: 'transparent', flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
+                  activeLedgerMode === 'cash' && { borderColor: colors.warning, backgroundColor: withAlpha(colors.warning, 0.039) }
                 ]}
               >
                 <Ionicons name="cash" size={16} color={activeLedgerMode === 'cash' ? colors.warning : colors.text.muted} />
-                <Text style={[{ ...Typography.bodySm, fontWeight: '600', color: colors.text.muted }, activeLedgerMode === 'cash' && { color: colors.warning }]}>Cash Ledger</Text>
+                <Text style={[{ ...Typography.bodySm, ...Semibold, color: colors.text.muted }, activeLedgerMode === 'cash' && { color: colors.warning }]}>Cash Ledger</Text>
               </TouchableOpacity>
             </View>
           )}
@@ -383,11 +382,11 @@ export default function VendorLedgerModal({
                 {rows.length > 0 && (
                   <View style={[styles.ledgerRow, { backgroundColor: colors.bg.secondary, borderBottomWidth: 2, borderBottomColor: colors.border }]}>
                     <Text style={[styles.ledgerCell, { width: 100 }]}></Text>
-                    <Text style={[styles.ledgerCell, { width: 160, fontWeight: '600', color: colors.text.primary }]}>Closing Balance</Text>
+                    <Text style={[styles.ledgerCell, { width: 160, ...Semibold, color: colors.text.primary }]}>Closing Balance</Text>
                     <Text style={[styles.ledgerCell, { width: 80 }]}></Text>
                     <Text style={[styles.ledgerCell, { width: 80 }]}></Text>
                     <Text style={[styles.ledgerCell, { width: 120 }]}></Text>
-                    <Text style={[styles.ledgerCell, { ...Typography.body, width: 130, textAlign: 'right', fontWeight: '600', color: bal.color }]}>
+                    <Text style={[styles.ledgerCell, { ...Typography.body, width: 130, textAlign: 'right', ...Semibold, color: bal.color }]}>
                       {bal.label} {fmt(closingBalance)}
                     </Text>
                   </View>
@@ -431,22 +430,22 @@ export default function VendorLedgerModal({
                   return (
                     <View key={row._id} style={styles.ledgerRow}>
                       <Text style={[styles.ledgerCell, { ...Typography.caption, width: 100 }]}>{d}</Text>
-                      <Text style={[styles.ledgerCell, { width: 160, fontWeight: '600' }]} numberOfLines={1}>{row.no}</Text>
+                      <Text style={[styles.ledgerCell, { width: 160, ...Semibold }]} numberOfLines={1}>{row.no}</Text>
                       <View style={[{ width: 80, paddingRight: Spacing.sm, justifyContent: 'center' }]}>
                         <StatusPill tone={row.mode === 'regular' ? 'primary' : 'warning'} label={row.mode === 'regular' ? 'GST' : 'Cash'} />
                       </View>
                       <Text style={[styles.ledgerCell, {
-                        ...Typography.caption, width: 80, fontWeight: isOverdue ? 'bold' : 'normal', color: row.status === 'paid' ? colors.success
+                        ...Typography.caption, width: 80, ...(isOverdue ? Bold : Regular), color: row.status === 'paid' ? colors.success
                           : isOverdue ? colors.danger
                             : row.status === 'Paid' ? colors.success
                               : colors.text.muted
                       }]}>
                         {displayStatus}
                       </Text>
-                      <Text style={[styles.ledgerCell, { width: 120, textAlign: 'right', fontWeight: '600', color: row.amount > 0 ? colors.danger : colors.success }]}>
+                      <Text style={[styles.ledgerCell, { width: 120, textAlign: 'right', ...Semibold, color: row.amount > 0 ? colors.danger : colors.success }]}>
                         {row.amount > 0 ? '+' : ''}{fmt(row.amount)}
                       </Text>
-                      <Text style={[styles.ledgerCell, { width: 130, textAlign: 'right', fontWeight: '600', color: bDC.color }]}>
+                      <Text style={[styles.ledgerCell, { width: 130, textAlign: 'right', ...Semibold, color: bDC.color }]}>
                         {bDC.label} {fmt(row.balance)}
                       </Text>
                     </View>
@@ -460,7 +459,7 @@ export default function VendorLedgerModal({
                   <Text style={[styles.ledgerCell, { width: 80 }]}></Text>
                   <Text style={[styles.ledgerCell, { width: 80 }]}></Text>
                   <Text style={[styles.ledgerCell, { width: 120 }]}></Text>
-                  <Text style={[styles.ledgerCell, { width: 130, textAlign: 'right', fontWeight: '600', color: startBal.color }]}>
+                  <Text style={[styles.ledgerCell, { width: 130, textAlign: 'right', ...Semibold, color: startBal.color }]}>
                     {startBal.label} {fmt(initialBalance)}
                   </Text>
                 </View>

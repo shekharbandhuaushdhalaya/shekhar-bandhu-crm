@@ -8,8 +8,9 @@ import * as Print from 'expo-print';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createBmrReportStyles } from './bmrReportStyles';
 import { FIRM_DETAILS } from '../../../constants/firm';
-import { Spacing } from '../../../constants/theme';
+import { withAlpha } from '../../../constants/theme';
 import { escapePrintHtml, getSafePrintImageUrl, withPrintContentSecurityPolicy } from '../../../utils/printHtmlSecurity';
+import { rowKey } from '../../../utils/listKey';
 
 interface Props {
   visible: boolean;
@@ -211,7 +212,8 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
       title="Batch Manufacturing Record (BMR)"
       subtitle="Internal batch record preview — not a statutory form or certificate"
       size="lg"
-      bodyStyle={{ padding: Spacing.md, gap: Spacing.md }}
+      bodyPadding="tight"
+      bodyStyle={bmrStyles.bodyStackLg}
       footer={[
         { label: 'Close', variant: 'secondary', onPress: onClose },
         ...(bmrReport ? [{ label: 'Print internal BMR record', primary: true, onPress: handlePrintPdf }] : []),
@@ -320,7 +322,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                   <Text style={bmrStyles.colHeaderNarrowRight}>Pharmacopoeia</Text>
                 </View>
                 {bmrReport.ingredients && bmrReport.ingredients.map((ing: any, idx: number) => (
-                  <View key={idx} style={bmrStyles.tableRow}>
+                  <View key={rowKey(ing, idx)} style={bmrStyles.tableRow}>
                     <View style={bmrStyles.flex2}>
                       <View style={bmrStyles.rowWrap}>
                         <Text style={bmrStyles.bodyStrongPrimary}>{ing.name}</Text>
@@ -372,14 +374,14 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                 {(bmrReport.stages || []).map((s: any, idx: number) => {
                   const isDone = s.status === 'completed';
                   return (
-                    <View key={idx} style={bmrStyles.tableRow}>
+                    <View key={rowKey(s, idx)} style={bmrStyles.tableRow}>
                       <Text style={bmrStyles.cellIndex}>{idx + 1}</Text>
                       <View style={bmrStyles.flex2}>
                         <Text style={bmrStyles.captionPrimary}>{s.name}</Text>
                         {s.notes ? <Text style={bmrStyles.eyebrowMutedSpaced}>{s.notes}</Text> : null}
                       </View>
                       <View style={bmrStyles.flexFill}>
-                        <View style={[bmrStyles.stagePill, { backgroundColor: isDone ? colors.success + '15' : colors.warning + '15' }]}>
+                        <View style={[bmrStyles.stagePill, { backgroundColor: isDone ? withAlpha(colors.success, 0.082) : withAlpha(colors.warning, 0.082) }]}>
                           <Text style={[bmrStyles.stagePillText, { color: isDone ? colors.success : colors.warning }]}>
                             {(s.status || 'pending').toUpperCase()}
                           </Text>
@@ -442,7 +444,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                     ))}
                   </View>
                   {bmrReport.labelReconciliation.map((rec: any, idx: number) => (
-                    <View key={idx} style={bmrStyles.tableRowCompact}>
+                    <View key={rowKey(rec, idx)} style={bmrStyles.tableRowCompact}>
                       <Text style={bmrStyles.cellWide}>{rec.name}</Text>
                       <Text style={bmrStyles.cellRight}>{rec.qtyIssued}</Text>
                       <Text style={bmrStyles.cellRight}>{rec.qtyUsed}</Text>
@@ -472,7 +474,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                     ))}
                   </View>
                   {bmrReport.retentionSamples.map((rs: any, idx: number) => (
-                    <View key={idx} style={bmrStyles.tableRowCompact}>
+                    <View key={rowKey(rs, idx)} style={bmrStyles.tableRowCompact}>
                       <Text style={bmrStyles.cellMedium}>{rs.productName}</Text>
                       <Text style={bmrStyles.cellUnit}>{rs.qtyRetained} {rs.unit || 'units'}</Text>
                       <Text style={bmrStyles.cellMedium}>{rs.storageLocation || 'QC Shelf'}</Text>

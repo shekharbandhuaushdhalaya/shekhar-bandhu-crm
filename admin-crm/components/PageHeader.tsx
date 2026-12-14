@@ -3,10 +3,11 @@ import { WorkspaceButton } from './WorkspaceButton';
 import { View, StyleSheet, ViewStyle, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../utils/themeContext';
-import { LightColors, Spacing, Radius, Typography } from '../constants/theme';
+import { LightColors, Spacing, Radius, Typography, Semibold } from '../constants/theme';
 import { PressableOpacity as TouchableOpacity } from './PressableOpacity';
 import React from 'react';
 import { useRouter } from 'expo-router';
+import { rowKey } from '../utils/listKey';
 
 type Action = {
   key?: string;
@@ -36,10 +37,10 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: Spacing.md,
-    paddingHorizontal: Spacing.lg,
+    gap: Spacing.lg,
+    paddingHorizontal: Spacing.xxl,
     paddingTop: 24,
-    paddingBottom: Spacing.md,
+    paddingBottom: Spacing.lg,
     backgroundColor: colors.bg.primary,
   },
   leftGroup: {
@@ -67,7 +68,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   eyebrow: {
     ...Typography.eyebrow,
     color: colors.text.muted,
-    fontWeight: '600',
+    ...Semibold,
     marginBottom: Spacing.xs,
   },
   breadcrumbsRow: {
@@ -83,11 +84,11 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   breadcrumbActive: {
     color: colors.primary,
-    fontWeight: '600',
+    ...Semibold,
   },
   title: {
     ...Typography.h1,
-    fontWeight: '600',
+    ...Semibold,
     color: colors.text.primary,
     letterSpacing: -0.5,
   },
@@ -122,7 +123,7 @@ export function PageHeader({ title, showTitle = false, subtitle, eyebrow, breadc
   };
 
   return (
-    <View style={[styles.container, width < 768 && { flexDirection: 'column', alignItems: 'stretch', paddingHorizontal: Spacing.md, paddingTop: Spacing.md, paddingBottom: Spacing.md }, style]}>
+    <View style={[styles.container, width < 768 && { flexDirection: 'column', alignItems: 'stretch', paddingHorizontal: Spacing.lg, paddingTop: Spacing.lg, paddingBottom: Spacing.lg }, style]}>
       {(backButton || showTitle || subtitle || eyebrow || (breadcrumbs && breadcrumbs.length > 0)) ? (
         <View style={styles.leftGroup}>
           {backButton ? (
@@ -134,7 +135,7 @@ export function PageHeader({ title, showTitle = false, subtitle, eyebrow, breadc
             {breadcrumbs && breadcrumbs.length > 0 ? (
               <View style={styles.breadcrumbsRow}>
                 {breadcrumbs.map((bc, i) => (
-                  <React.Fragment key={i}>
+                  <React.Fragment key={rowKey(bc, i)}>
                     <TouchableOpacity
                       style={styles.minHeight44Center}
                       disabled={!bc.onPress}

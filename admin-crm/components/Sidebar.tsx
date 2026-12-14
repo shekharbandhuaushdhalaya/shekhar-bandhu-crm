@@ -7,7 +7,7 @@ import { memo, useState } from 'react';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { usePermission } from '../utils/permissions';
 import { useAuth } from '../utils/auth';
-import { LightColors, Spacing, Radius, Typography, ControlHeight } from '../constants/theme';
+import { LightColors, Spacing, Radius, Typography, ControlHeight, Medium, Semibold } from '../constants/theme';
 import { APP_NAV_GROUPS } from '../constants/routes';
 import { isRouteAllowedForProfile } from '../utils/workspaceProfile';
 import { useWorkspaceProfile } from '../utils/useWorkspaceProfile';
@@ -168,7 +168,7 @@ const createSidebarStyles = (colors: typeof LightColors) =>
     navGroupRow: { flexDirection: 'row', alignItems: 'center', marginHorizontal: Spacing.xs },
     scrollFlex: { flex: 1 },
     userTextBlock: { flex: 1, minWidth: 0 },
-    statusRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.snug, width: '100%' },
+    statusRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, width: '100%' },
     scrollContent: {
       paddingTop: 10,
       paddingBottom: Spacing.sm,
@@ -189,10 +189,10 @@ const createSidebarStyles = (colors: typeof LightColors) =>
       backgroundColor: colors.primaryLight,
       paddingLeft: 5,
     },
-    dashboardText: { ...Typography.bodySm, fontWeight: '600', color: colors.text.secondary, marginLeft: 10 },
+    dashboardText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary, marginLeft: 10 },
     dashboardTextActive: {
       color: colors.text.primary,
-      fontWeight: '600',
+      ...Semibold,
     },
     // Hover effect style
     itemHovered: {
@@ -214,17 +214,17 @@ const createSidebarStyles = (colors: typeof LightColors) =>
       backgroundColor: colors.primaryLight,
       paddingLeft: 7,
     },
-    navItemText: { ...Typography.bodySm, fontWeight: '500', color: colors.text.secondary, marginLeft: 10, flex: 1, flexShrink: 1 },
+ navItemText: { ...Typography.bodySm, color: colors.text.secondary, marginLeft: 10, flex: 1, flexShrink: 1 },
     navItemTextActive: {
       color: colors.text.primary,
-      fontWeight: '600',
+      ...Semibold,
     },
     // ── Footer Controls ──
     footer: {
       borderTopWidth: 1,
       borderTopColor: colors.border,
       paddingVertical: 12,
-      paddingHorizontal: Spacing.md,
+      paddingHorizontal: Spacing.lg,
     },
     footerIconBtn: {
       flex: 1,
@@ -283,7 +283,7 @@ const createSidebarStyles = (colors: typeof LightColors) =>
       marginHorizontal: Spacing.xs,
       borderRadius: Radius.md,
     },
-    quickRowText: { ...Typography.bodySm, fontWeight: '500', color: colors.text.secondary, marginLeft: 10 },
+ quickRowText: { ...Typography.bodySm, color: colors.text.secondary, marginLeft: 10 },
     userRow: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -305,15 +305,15 @@ const createSidebarStyles = (colors: typeof LightColors) =>
       borderColor: colors.border,
     },
     userInitials: { ...Typography.caption, color: colors.primary },
-    userName: { ...Typography.bodySm, fontWeight: '600', color: colors.text.primary },
-    userRole: { ...Typography.caption, fontWeight: '500', color: colors.text.muted, letterSpacing: 0.6, marginTop: 1 },
+    userName: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
+    userRole: { ...Typography.caption, ...Medium, color: colors.text.muted, letterSpacing: 0.6, marginTop: 1 },
   });
 
 function Sidebar({ onNavigate, isOnline, logout }: { onNavigate?: () => void; isOnline?: boolean; logout?: () => void }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useGlobalSearchParams<{ tab?: string }>();
-  const { colors, themeMode, toggleTheme } = useTheme();
+  const { colors, themeMode, toggleTheme, density, toggleDensity } = useTheme();
   const perm = usePermission();
   const { profile } = useWorkspaceProfile();
   const { user } = useAuth();
@@ -456,7 +456,12 @@ function Sidebar({ onNavigate, isOnline, logout }: { onNavigate?: () => void; is
             <Ionicons name={themeMode === 'dark' ? 'sunny-outline' : 'moon-outline'} size={17} color={colors.text.secondary} />
           </TouchableOpacity>
 
-          {/* 3. Logout Icon */}
+          {/* 3. Row density: compact fits about a third more ledger rows */}
+          <TouchableOpacity onPress={toggleDensity} style={styles.footerIconBtn} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={density === 'compact' ? 'Switch to comfortable rows' : 'Switch to compact rows'}>
+            <Ionicons name={density === 'compact' ? 'list-outline' : 'reorder-three-outline'} size={17} color={colors.text.secondary} />
+          </TouchableOpacity>
+
+          {/* 4. Logout Icon */}
           {logout && (
             <TouchableOpacity onPress={logout} style={styles.footerLogoutIconBtn} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Log out">
               <Ionicons name="log-out-outline" size={17} color={colors.danger} />

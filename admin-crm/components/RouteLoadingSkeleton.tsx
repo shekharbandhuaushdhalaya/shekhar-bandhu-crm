@@ -31,8 +31,8 @@ export function RouteLoadingSkeleton() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, minHeight: 0, padding: Spacing.md },
-  heading: { gap: Spacing.sm, marginBottom: Spacing.lg },
+  container: { flex: 1, minHeight: 0, padding: Spacing.lg },
+  heading: { gap: Spacing.sm, marginBottom: Spacing.xxl },
   subtitle: { marginTop: 2 },
-  metrics: { flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.sm, marginBottom: Spacing.md },
+  metrics: { flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.sm, marginBottom: Spacing.lg },
 });

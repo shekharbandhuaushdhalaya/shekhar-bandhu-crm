@@ -5,7 +5,7 @@ import { ResponsiveSelect } from '../../components/ResponsiveSelect';
 import { View, useWindowDimensions, Platform } from 'react-native';
 import { api, Invoice, ManufacturingAnalytics, RawMaterial, RawMaterialEntry } from '../../utils/api';
 import { createStyles } from '../../features/reports/reportStyles';
-import { formatDate, formatNumber } from '../../utils/format';
+import { formatDate, formatNumber, formatMoney } from '../../utils/format';
 import { isIntegerQty } from '../../features/reports/isIntegerQty';
 import { useAuth } from '../../utils/auth';
 import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
@@ -391,7 +391,7 @@ export function useReportsWorkspace() {
           <td class="right">${isIntegerQty(rm.unit, rm.category) ? formatNumber(stock, { minDecimals: 0, maxDecimals: 0 }) : formatNumber(stock, { minDecimals: 2, maxDecimals: 2 })}</td>
           <td>${rm.unit}</td>
           <td class="right">${rm.minReorder}</td>
-          <td class="right">₹${formatNumber(value, { minDecimals: 2 })}</td>
+          <td class="right">${formatMoney(value)}</td>
           <td style="text-align:center; color:${isLow ? colors.danger : colors.success}; font-weight:700">${isLow ? ' LOW' : ' OK'}</td>
         </tr>
       `;
@@ -417,8 +417,8 @@ export function useReportsWorkspace() {
           <td>${e.batchNo}</td>
           <td class="right">${e.rawMaterialId && typeof e.rawMaterialId === 'object' && isIntegerQty(e.rawMaterialId.unit, e.rawMaterialId.category) ? formatNumber(e.qty, { minDecimals: 0, maxDecimals: 0 }) : formatNumber(e.qty, { minDecimals: 2, maxDecimals: 2 })}</td>
           <td>${rmUnit}</td>
-          <td class="right">₹${money(e.purchaseRate || 0)}</td>
-          <td class="right">₹${formatNumber(batchValue, { minDecimals: 2 })}</td>
+          <td class="right">${formatMoney((e.purchaseRate || 0))}</td>
+          <td class="right">${formatMoney(batchValue)}</td>
           <td>${e.vendorName || '-'}</td>
           <td style="${isNearExpiry ? `color:${colors.danger};font-weight:700` : ''}">${expiry}</td>
         </tr>
@@ -469,7 +469,7 @@ export function useReportsWorkspace() {
               ${summaryRows || '<tr><td colspan="8" style="text-align:center">No raw materials defined.</td></tr>'}
               <tr class="total-row">
                 <td colspan="6" style="text-align:right">Total stock value</td>
-                <td class="right">₹${formatNumber(totalValue, { minDecimals: 2 })}</td>
+                <td class="right">${formatMoney(totalValue)}</td>
                 <td></td>
               </tr>
             </tbody>
@@ -530,7 +530,7 @@ export function useReportsWorkspace() {
   ];
 
   const renderReportSelector = () => (
-    <View style={{ width: isDesktop ? 260 : '100%', minWidth: 190 }}>
+    <View style={[styles.filterPanel, isDesktop && styles.filterPanelDesktop]}>
       <ResponsiveSelect
         options={[
           { label: 'Monthly Accounting Register', value: 'accounting' },

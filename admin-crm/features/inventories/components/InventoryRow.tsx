@@ -1,21 +1,24 @@
-import { formatDate } from '../../../utils/format';
+import { formatDate, formatMoneyAuto } from '../../../utils/format';
 import { StatusPill } from '../../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { AppText as Text } from '../../../components/AppText';
 import React from 'react';
 import { View, Pressable, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Typography } from '../../../constants/theme';
+import { Typography, Semibold, Bold, Regular } from '../../../constants/theme';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import StockDisplay from './StockDisplay';
+import { DetailCell, DetailText, useDetailTableStyles } from '../../../components/DetailTable';
+import { rowKey } from '../../../utils/listKey';
 
 const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolidated, products, colors, styles, perm, onAddStock, onAdjustStock, onEditCost, onShowLedger, formatVendorDisplay, getDisplayName, currentWarehouseName }: any) => {
   const { width } = useWindowDimensions();
+  const detail = useDetailTableStyles();
   const uniqueVendors = Array.from(new Set(item.vendorDetails.map((v: any) => v.vendorName))) as string[];
   const prodMatch = products.find((p: any) => p._id === item.productId);
   const minReorderVal = prodMatch ? (prodMatch.minReorder || 0) : 0;
   const isLowStock = minReorderVal > 0 ? item.totalBoxes <= minReorderVal : item.totalBoxes <= 0;
-  const stockQtyText = { ...Typography.bodySm, fontWeight: '600' as const };
+  const stockQtyText = { ...Typography.bodySm, ...Semibold };
   const warehouseQtyText = { ...Typography.eyebrow, color: colors.text.primary };
 
   if (width < 768) {
@@ -65,13 +68,13 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
         {isExpanded && (
           <View style={styles.rowMobileExpanded}>
             {item.vendorDetails.map((vd: any, idx: number) => (
-              <View key={idx} style={idx === item.vendorDetails.length - 1 ? styles.vendorBlockLast : styles.vendorBlock}>
+              <View key={rowKey(vd, idx)} style={idx === item.vendorDetails.length - 1 ? styles.vendorBlockLast : styles.vendorBlock}>
                 <Text style={styles.breakdownVendorText}>{formatVendorDisplay(vd.vendorName)}</Text>
                 <Text style={styles.vendorMeta}>
                   Batch: {vd.batchNo || 'N/A'} • Exp: {vd.expiryDate ? formatDate(vd.expiryDate, 'monthYear') : 'N/A'}
                 </Text>
                 <View style={styles.vendorMoneyRow}>
-                  <Text style={styles.vendorMoney}>MRP: ₹{vd.mrp}</Text>
+                  <Text style={styles.vendorMoney}>MRP: {formatMoneyAuto(vd.mrp)}</Text>
                   <Text style={styles.vendorQty}>Stock: {vd.qtyBoxes} Box</Text>
                 </View>
                 <View style={styles.vendorActions}>
@@ -91,10 +94,7 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
                 </View>
               </View>
             ))}
-            <TouchableOpacity style={[styles.btnSmall, styles.btnSecondaryPrimary]} onPress={() => onShowLedger({ id: item.productId, name: getDisplayName(item), packing: item.vendorDetails[0]?.packing, vendorId: item.vendorDetails[0]?.vendorId })}>
-              <Ionicons name="list" size={14} color={colors.text.primary} />
-              <Text style={styles.btnLabelSurface}>View Ledger</Text>
-            </TouchableOpacity>
+            <WorkspaceButton label="View Ledger" onPress={() => onShowLedger({ id: item.productId, name: getDisplayName(item), packing: item.vendorDetails[0]?.packing, vendorId: item.vendorDetails[0]?.vendorId })} variant="secondary" size="sm" icon="list" />
           </View>
         )}
       </View>
@@ -105,20 +105,20 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
     <View style={styles.rowCard}>
       <Pressable
         style={({ pressed }) => [
-          styles.tableBodyRow,
+          detail.row,
           isLowStock ? styles.rowLowStock : (pressed ? styles.rowPressed : null),
         ]}
         onPress={onToggleExpand}
       >
-        <View style={[styles.tableCellContainer, styles.cellIcon]}>
+        <DetailCell style={styles.cellIcon}>
           <Ionicons
             name={isExpanded ? 'chevron-down-circle' : 'chevron-forward-circle'}
             size={18}
             color={colors.primary}
           />
-        </View>
+        </DetailCell>
 
-        <View style={[styles.tableCellContainer, styles.cellProduct]}>
+        <DetailCell style={styles.cellProduct}>
           <Text style={styles.primaryText}>{getDisplayName(item)}</Text>
           <View style={styles.productMetaRow}>
             <Text style={styles.rowHsnInline}>HSN: {item.hsnCode}</Text>
@@ -130,18 +130,18 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
               </View>
             )}
           </View>
-        </View>
+        </DetailCell>
 
-        <View style={[styles.tableCellContainer, styles.cellVendors]}>
-          <Text style={styles.tableCell} numberOfLines={1}>
+        <DetailCell style={styles.cellVendors}>
+          <DetailText>
             {uniqueVendors.map(v => formatVendorDisplay(v)).join(', ')}
-          </Text>
-        </View>
+          </DetailText>
+        </DetailCell>
 
-        <View style={[styles.tableCellContainer, styles.cellWarehouses]}>
+        <DetailCell style={styles.cellWarehouses}>
           {isConsolidated ? (
             item.warehouses.map((w: any, idx: number) => (
-              <View key={idx} style={[styles.warehouseBadge, styles.warehouseBadgeInline]}>
+              <View key={rowKey(w, idx)} style={[styles.warehouseBadge, styles.warehouseBadgeInline]}>
                 <Text style={styles.warehouseBadgeText}>
                   {w.warehouseName}:
                 </Text>
@@ -153,9 +153,9 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
           ) : (
             <StatusPill label={currentWarehouseName} textStyle={styles.warehouseBadgeText} />
           )}
-        </View>
+        </DetailCell>
 
-        <View style={[styles.tableCellContainer, styles.cellTotal]}>
+        <DetailCell style={styles.cellTotal} last>
           <StockDisplay
             qtyBoxes={item.totalBoxes}
             packing={item.vendorDetails[0]?.packing || 1}
@@ -164,7 +164,7 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
           <Text style={styles.totalCaption}>
             across {item.vendorDetails.length} batch{item.vendorDetails.length !== 1 ? 'es' : ''}
           </Text>
-        </View>
+        </DetailCell>
       </Pressable>
 
       {isExpanded && (
@@ -194,7 +194,7 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
           ) : (
             item.vendorDetails.map((vd: any, idx: number) => (
               <View
-                key={idx}
+                key={rowKey(vd, idx)}
                 style={[
                   styles.expandedBreakdownRow,
                   idx !== item.vendorDetails.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.border }
@@ -237,7 +237,7 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
                       : daysLeft <= 90 ? ` (${daysLeft}d)`
                       : '';
                     return (
-                      <Text style={[styles.breakdownExpiryText, { color: expiryColor, fontWeight: daysLeft !== null && daysLeft <= 30 ? '700' : '400' }]}>
+                      <Text style={[styles.breakdownExpiryText, { color: expiryColor, ...(daysLeft !== null && daysLeft <= 30 ? Bold : Regular) }]}>
                         {vd.mfgDate ? `Mfg: ${formatDate(vd.mfgDate)}` : ''}
                         {vd.mfgDate && vd.expiryDate ? ' | ' : ''}
                         {vd.expiryDate ? `Exp: ${formatDate(vd.expiryDate)}${expiryLabel}` : ''}
@@ -266,22 +266,10 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
                         <StatusPill key={wIdx} label={wh.warehouseName} textStyle={styles.warehouseBadgeText} />
                       ))}
                       {perm.can('inventory:edit') && (
-                        <TouchableOpacity
-                          style={styles.actionBtnSecondary}
-                          onPress={() => onAdjustStock(vd)}
-                        >
-                          <Ionicons name="options-outline" size={14} color={colors.primary} />
-                          <Text style={styles.actionBtnSecondaryText}>Adjust Stock</Text>
-                        </TouchableOpacity>
+                        <WorkspaceButton label="Adjust Stock" onPress={() => onAdjustStock(vd)} variant="secondary" icon="options-outline" />
                       )}
                       {perm.can('inventory:edit') && vd._id && (
-                        <TouchableOpacity
-                          style={styles.actionBtnSecondary}
-                          onPress={() => onEditCost(vd)}
-                        >
-                          <Ionicons name="calculator-outline" size={14} color={colors.primary} />
-                          <Text style={styles.actionBtnSecondaryText}>Cost Basis</Text>
-                        </TouchableOpacity>
+                        <WorkspaceButton label="Cost Basis" onPress={() => onEditCost(vd)} variant="secondary" icon="calculator-outline" />
                       )}
                     </>
                   )}

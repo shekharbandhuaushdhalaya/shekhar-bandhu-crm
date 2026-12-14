@@ -93,18 +93,18 @@ describe('Tiered Trade Pricing & Stockist Category Discount Matrices Suite', () 
       })
     });
 
-    CustomerPricing.findOne.mockReturnValue({
-      lean: jest.fn().mockResolvedValue(null) // No specific product override rule
+    CustomerPricing.find.mockReturnValue({
+      lean: jest.fn().mockResolvedValue([]) // No specific product override rule
     });
 
-    Product.findOne.mockReturnValue({
-      lean: jest.fn().mockResolvedValue({
+    Product.find.mockReturnValue({
+      lean: jest.fn().mockResolvedValue([{
         _id: '507f1f77bcf86cd799439037',
         name: 'Chyawanprash 1kg',
         price: 500,
         mrp: 500,
         sku: 'CHW-1K'
-      })
+      }])
     });
 
     const res = await request(app)
@@ -131,20 +131,21 @@ describe('Tiered Trade Pricing & Stockist Category Discount Matrices Suite', () 
       })
     });
 
-    CustomerPricing.findOne.mockReturnValue({
-      lean: jest.fn().mockResolvedValue({
+    CustomerPricing.find.mockReturnValue({
+      lean: jest.fn().mockResolvedValue([{
+        productId: '507f1f77bcf86cd799439037',
         customRate: 200, // Special rate 200 overrides 45% matrix discount
         discountPercent: 0
-      })
+      }])
     });
 
-    Product.findOne.mockReturnValue({
-      lean: jest.fn().mockResolvedValue({
+    Product.find.mockReturnValue({
+      lean: jest.fn().mockResolvedValue([{
         _id: '507f1f77bcf86cd799439037',
         name: 'Chyawanprash 1kg',
         price: 500,
         mrp: 500
-      })
+      }])
     });
 
     const res = await request(app)
@@ -186,9 +187,9 @@ describe('Tiered Trade Pricing & Stockist Category Discount Matrices Suite', () 
       })
     });
 
-    CustomerPricing.findOne.mockReturnValue({ lean: jest.fn().mockResolvedValue(null) });
-    Product.findOne.mockReturnValue({
-      lean: jest.fn().mockResolvedValue({ _id: '507f1f77bcf86cd799439037', name: 'Chyawanprash 1kg', price: 500, mrp: 500 })
+    CustomerPricing.find.mockReturnValue({ lean: jest.fn().mockResolvedValue([]) });
+    Product.find.mockReturnValue({
+      lean: jest.fn().mockResolvedValue([{ _id: '507f1f77bcf86cd799439037', name: 'Chyawanprash 1kg', price: 500, mrp: 500 }])
     });
 
     const res = await request(app)

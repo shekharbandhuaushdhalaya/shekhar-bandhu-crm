@@ -3,14 +3,16 @@ import { View, ScrollView, RefreshControl } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
-import { Spacing, Typography } from '../../../constants/theme';
+import { Spacing, Typography, withAlpha } from '../../../constants/theme';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import type { MedicalRepresentative, MrExpense } from '../../../utils/api';
 import { createStyles } from '../medicalRepStyles';
 import { AppModal } from '../../../components/AppModal';
 import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from '../../../components/WorkspacePrimitives';
 import { AppTextInput as TextInput } from '../../../components/AppTextInput';
-import { formatDate, formatMoneyAuto } from '../../../utils/format';
+import { formatDate } from '../../../utils/format';
+import { Money } from '../../../components/Money';
+import { WorkspaceButton } from '../../../components/WorkspaceButton';
 
 interface Props {
   activityErrors: Partial<Record<'portfolio' | 'attendance' | 'visits' | 'expenses' | 'dashboard' | 'hierarchy', string>>;
@@ -77,17 +79,17 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
             const pending = expenses.filter(e => e.status === 'pending').reduce((a, b) => a + (b.amount || 0), 0);
             return (
               <View style={styles.rowGapSnugMarginBottomCompact}>
-                <View style={[styles.kpiCard, { flex: 1, padding: Spacing.compact, backgroundColor: colors.bg.card }]}>
+                <View style={[styles.kpiCard, { flex: 1, padding: Spacing.md, backgroundColor: colors.bg.card }]}>
                   <Text style={styles.kpiLabel}>Total claimed</Text>
-                  <Text style={[styles.kpiValue, { ...Typography.h3, color: colors.primary }]}>{formatMoneyAuto(total)}</Text>
+                  <Money value={total} compact style={[styles.kpiValue, { ...Typography.h3, color: colors.primary }]} />
                 </View>
-                <View style={[styles.kpiCard, { flex: 1, padding: Spacing.compact, backgroundColor: colors.bg.card }]}>
+                <View style={[styles.kpiCard, { flex: 1, padding: Spacing.md, backgroundColor: colors.bg.card }]}>
                   <Text style={styles.kpiLabel}>Approved</Text>
-                  <Text style={[styles.kpiValue, { ...Typography.h3, color: colors.success }]}>{formatMoneyAuto(approved)}</Text>
+                  <Money value={approved} compact style={[styles.kpiValue, { ...Typography.h3, color: colors.success }]} />
                 </View>
-                <View style={[styles.kpiCard, { flex: 1, padding: Spacing.compact, backgroundColor: colors.bg.card }]}>
+                <View style={[styles.kpiCard, { flex: 1, padding: Spacing.md, backgroundColor: colors.bg.card }]}>
                   <Text style={styles.kpiLabel}>Pending approval</Text>
-                  <Text style={[styles.kpiValue, { ...Typography.h3, color: colors.warning }]}>{formatMoneyAuto(pending)}</Text>
+                  <Money value={pending} compact style={[styles.kpiValue, { ...Typography.h3, color: colors.warning }]} />
                 </View>
               </View>
             );
@@ -121,14 +123,14 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
               return (
                 <View key={e._id} style={styles.expenseCard}>
                   <View style={styles.expenseCardHeader}>
-                    <View style={[styles.avatarLarge, { backgroundColor: colors.primary + '15', borderColor: colors.primary }]}>
+                    <View style={[styles.avatarLarge, { backgroundColor: withAlpha(colors.primary, 0.082), borderColor: colors.primary }]}>
                       <Ionicons name={iconName} size={18} color={colors.primary} />
                     </View>
 
                     <View style={styles.flexFill3}>
                       <View style={styles.rowCenterBetween2}>
                         <Text style={styles.bodyFontWeight600ColorPrimaryTextTransformCapitalize}>{e.category} Claim</Text>
-                        <Text style={styles.h3FontWeight600ColorPrimary}>{formatMoneyAuto(e.amount)}</Text>
+                        <Money value={e.amount} compact style={styles.h3FontWeight600ColorPrimary} />
                       </View>
                       {mrName ? (
                         <Text style={styles.captionColorPrimaryMarginTopXxs}>
@@ -145,28 +147,16 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
                     <StatusPill label={e.status.toUpperCase()} color={statusFg} />
 
                     {e.status === 'approved' && perm.can('mr:approveExpenses') && (
-                      <TouchableOpacity
-                        style={[styles.miniApproveBtn, { backgroundColor: colors.text.muted }]}
-                        onPress={() => {
+                      <WorkspaceButton label="Reverse" onPress={() => {
                           setExpenseReversalId(e._id);
                           setExpenseReversalReason('');
                           setExpenseReversalReference('');
-                        }}
-                      >
-                        <Ionicons name="repeat" size={14} color={colors.onPrimary} />
-                        <Text style={styles.captionColorOnPrimaryFontWeight600}>Reverse</Text>
-                      </TouchableOpacity>
+                        }} variant="primary" color={colors.text.muted} size="sm" icon="repeat" />
                     )}
                     {e.status === 'pending' && perm.can('mr:approveExpenses') && (
                       <View style={styles.rowGapTight}>
-                        <TouchableOpacity style={[styles.miniApproveBtn, { backgroundColor: colors.success }]} onPress={() => handleApproveExpense(e._id, 'approved')}>
-                          <Ionicons name="checkmark" size={14} color={colors.onPrimary} />
-                          <Text style={styles.captionColorOnPrimaryFontWeight600}>Approve</Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity style={[styles.miniApproveBtn, { backgroundColor: colors.danger }]} onPress={() => handleApproveExpense(e._id, 'rejected')}>
-                          <Ionicons name="close" size={14} color={colors.onPrimary} />
-                          <Text style={styles.captionColorOnPrimaryFontWeight600}>Reject</Text>
-                        </TouchableOpacity>
+                        <WorkspaceButton label="Approve" onPress={() => handleApproveExpense(e._id, 'approved')} variant="primary" color={colors.success} size="sm" icon="checkmark" />
+                        <WorkspaceButton label="Reject" onPress={() => handleApproveExpense(e._id, 'rejected')} variant="primary" color={colors.danger} size="sm" icon="close" />
                       </View>
                     )}
                   </View>
@@ -276,7 +266,7 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
             placeholderTextColor={colors.text.muted}
             accessibilityLabel="Finance reversal reference"
           />
-          <Text style={[styles.fieldLabelText, { marginTop: Spacing.md }]}>Reversal reason *</Text>
+          <Text style={[styles.fieldLabelText, { marginTop: Spacing.lg }]}>Reversal reason *</Text>
           <TextInput
             style={[styles.fieldInput, { minHeight: 96, textAlignVertical: 'top', paddingTop: Spacing.sm }]}
             value={expenseReversalReason}
