@@ -87,7 +87,7 @@ export default function QCSignoffModal({
             {/* Planned Sizes summary (multi-size batches) */}
             {selectedBatchRun && (selectedBatchRun as any).plannedYields?.length > 0 && (
               <View style={styles.subCard}>
-                <Text style={styles.captionColorPrimaryMarginBottomTight}>Planned Sizes at Launch:</Text>
+                <Text style={styles.captionSpacedTight}>Planned Sizes at Launch:</Text>
                 <View style={styles.gapXs}>
                   {((selectedBatchRun as any).plannedYields as any[]).map((py: any, idx: number) => {
                     const prodId = typeof py.productId === 'object' ? (py.productId as any)._id : py.productId;
@@ -106,7 +106,7 @@ export default function QCSignoffModal({
             {/* Split Yield Toggle (Only for multi-size variant batches) */}
             {selectedBatchRun && (selectedBatchRun as any).plannedYields?.length > 1 && (
               <>
-                <View style={styles.rowCenterBetweenMarginVerticalCompact}>
+                <View style={styles.rowBetweenSpaced}>
                   <Text style={[styles.inputLabel, { marginBottom: 0 }]}>Split Yield into Multiple Sizes / Packages?</Text>
                   <View style={styles.rowGapTight}>
                     {[{ val: true, label: 'Yes' }, { val: false, label: 'No' }].map(({ val, label }) => (
@@ -171,7 +171,7 @@ export default function QCSignoffModal({
 
             {selectedBatchRun && selectedBatchRun.productionType === 'job_work' && (
               <View style={styles.noteCard}>
-                <Text style={styles.bodySmFontWeight600ColorPrimaryMarginBottomSm}>Job-work completion references</Text>
+                <Text style={styles.labelSemiboldTight}>Job-work completion references</Text>
                 <FormField label="Job Worker Batch Certificate No. *">
                   <TextInput style={styles.input} placeholder="e.g. JW-CERT-88762" placeholderTextColor={colors.text.muted} value={qcJobWorkerCertificateRef} onChangeText={setQcJobWorkerCertificateRef} />
                 </FormField>

@@ -138,7 +138,7 @@ export default function TransfersTab({
                       </View>
                       <StatusPill  label={<>{item.status.toUpperCase()}</>} status={item.status} />
                     </View>
-                    <View style={styles.backgroundColorSecondaryPaddingSmBorderRadiusSmGapXs}>
+                    <View style={styles.secondaryPanel}>
                       <Text style={[detail.cellText, { ...Typography.caption, paddingLeft: 0 }]}>{item.fromWarehouseName} → {item.toWarehouseName}</Text>
                       <View>
                         {(item.items || []).map((it: any, i: number) => (
@@ -168,7 +168,7 @@ export default function TransfersTab({
                   )}
 
                   {perm.can('inventory:edit') && (
-                    <WorkspaceButton label="Request Stock Transfer" icon="add-circle" onPress={() => setAddTransferVisible(true)} style={styles.alignSelfCenterMarginVerticalMdWidth200MarginTopMd} />
+                    <WorkspaceButton label="Request Stock Transfer" icon="add-circle" onPress={() => setAddTransferVisible(true)} style={styles.centeredWidth200} />
                   )}
             </View>
   );

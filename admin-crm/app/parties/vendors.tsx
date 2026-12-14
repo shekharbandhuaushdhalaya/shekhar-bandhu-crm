@@ -96,8 +96,8 @@ export default function VendorsScreen() {
     return (
       <View style={styles.stateScreen}>
         <Ionicons name="lock-closed" size={48} color={colors.danger} />
-        <Text style={styles.h3FontWeight600ColorPrimaryMarginTopCompact}>Access Denied</Text>
-        <Text style={styles.bodySmColorMutedMarginTopXsTextAlignCenter}>You do not have permission to access vendor data.</Text>
+        <Text style={styles.vendorHeadingSpaced}>Access Denied</Text>
+        <Text style={styles.vendorHintCentered}>You do not have permission to access vendor data.</Text>
       </View>
     );
   }

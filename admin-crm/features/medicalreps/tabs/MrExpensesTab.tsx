@@ -58,7 +58,7 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
   return (
 
     <View style={styles.flexFill3}>
-      <View style={styles.rowBetweenCenterMarginBottomTight}>
+      <View style={styles.rowBetweenTight}>
         <View style={styles.flexFill3}>
           {mrSelector(setSelectedMrId, selectedMrId)}
         </View>
@@ -129,7 +129,7 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
 
                     <View style={styles.flexFill3}>
                       <View style={styles.rowCenterBetween2}>
-                        <Text style={styles.bodyFontWeight600ColorPrimaryTextTransformCapitalize}>{e.category} Claim</Text>
+                        <Text style={styles.bodySemiboldCapitalized}>{e.category} Claim</Text>
                         <Money value={e.amount} compact style={styles.h3FontWeight600ColorPrimary} />
                       </View>
                       {mrName ? (
@@ -220,7 +220,7 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
         ]}
       >
         <View style={styles.padLg}>
-          <Text style={styles.bodySmColorSecondaryMarginBottomSm}>
+          <Text style={styles.bodySecondarySpaced}>
             Record a clear reason. The claim and its review history will be retained.
           </Text>
           <TextInput
@@ -254,7 +254,7 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
         ]}
       >
         <View style={styles.padLg}>
-          <Text style={styles.bodySmColorSecondaryMarginBottomSm}>
+          <Text style={styles.bodySecondarySpaced}>
             Use this only after the matching finance journal or settlement adjustment has been posted. This records the claim reversal and audit reference; it does not move money automatically.
           </Text>
           <Text style={styles.fieldLabelText}>Finance journal / settlement reference *</Text>

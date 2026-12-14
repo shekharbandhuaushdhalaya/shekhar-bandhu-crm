@@ -292,7 +292,7 @@ export default function OrdersScreen() {
       title: 'Status',
       width: 130,
       render: (o) => (
-        <View style={styles.fillPaddingVerticalTightCenterStart}>
+        <View style={styles.cellStart}>
           <StatusPill label={<>{o.status.charAt(0).toUpperCase() + o.status.slice(1)}</>} status={o.status} />
         </View>
       )
@@ -302,7 +302,7 @@ export default function OrdersScreen() {
       title: 'Action',
       width: 200,
       render: (o) => (
-        <View style={styles.fillPaddingVerticalTightRowGapTightCenterStart}>
+        <View style={styles.cellRowStart}>
           <TouchableOpacity
             style={[styles.actionPillBtn, { backgroundColor: withAlpha(colors.primary, 0.082), borderColor: colors.primary }]}
             onPress={() => setSelectedOrder(o)}
@@ -366,7 +366,7 @@ export default function OrdersScreen() {
                   value={activeTab}
                   onChange={val => { if (isOrderFilter(val)) setActiveTab(val); }}
                   options={filterOptions}
-                  style={styles.backgroundColorSecondaryBorderColorBorderBorderRadiusSmHeight38PaddingHorizontalSnug}
+                  style={styles.inputShell38}
                 />
               </View>
             )}
@@ -475,7 +475,7 @@ export default function OrdersScreen() {
             <View style={styles.formGroup}>
               <FormField label="Shipping Address">
                 <TextInput
-                  style={styles.height60TextAlignVerticalTopPaddingTopSnug}                  value={editAddress}
+                  style={styles.notesArea}                  value={editAddress}
                   onChangeText={setEditAddress}
                   placeholder="Shipping Address"
                   placeholderTextColor={colors.text.muted}
@@ -524,7 +524,7 @@ export default function OrdersScreen() {
             <View style={styles.formGroup}>
               <FormField label="Internal Admin Notes">
                 <TextInput
-                  style={styles.height60TextAlignVerticalTopPaddingTopSnug}                  value={editAdminNotes}
+                  style={styles.notesArea}                  value={editAdminNotes}
                   onChangeText={setEditAdminNotes}
                   placeholder="Admin comments/delivery details..."
                   placeholderTextColor={colors.text.muted}

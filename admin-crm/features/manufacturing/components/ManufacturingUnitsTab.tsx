@@ -20,10 +20,10 @@ const ManufacturingUnitsTab = React.memo(function ManufacturingUnitsTab({
 
   return (
     <View style={styles.tabContent}>
-      <View style={styles.rowBetweenCenterMarginBottomCompact}>
+      <View style={styles.sectionHeaderRowSpaced}>
         <View>
           <Text style={styles.h3Strong}>Manufacturing Facilities & Units</Text>
-          <Text style={styles.captionColorSecondaryMarginTopXxs}>
+          <Text style={styles.captionSpaced}>
             Directory of manufacturing factories, units, and plant facilities ({manufacturingUnits.length} configured)
           </Text>
         </View>
@@ -42,7 +42,7 @@ const ManufacturingUnitsTab = React.memo(function ManufacturingUnitsTab({
                   </View>
                   <View>
                     <Text style={styles.h3Strong}>{unit.name}</Text>
-                    <Text style={styles.captionColorSecondaryMarginTopXxs}>
+                    <Text style={styles.captionSpaced}>
                       Code: <Text style={styles.fontWeight600ColorPrimary}>{unit.code || 'N/A'}</Text>
                     </Text>
                   </View>
@@ -56,7 +56,7 @@ const ManufacturingUnitsTab = React.memo(function ManufacturingUnitsTab({
               <View style={styles.noteRow}>
                 <View style={styles.fillMinWidth140}>
                   <Text style={styles.eyebrowMuted}>Location / address</Text>
-                  <Text style={styles.bodySmFontWeight600ColorPrimaryMarginTopXxs}>
+                  <Text style={styles.labelSemibold}>
                     {[unit.addressLine1, unit.city, unit.state, unit.pincode].filter(Boolean).join(', ') || 'No address specified'}
                   </Text>
                 </View>
@@ -64,7 +64,7 @@ const ManufacturingUnitsTab = React.memo(function ManufacturingUnitsTab({
                 {unit.contactPerson ? (
                   <View style={styles.fillMinWidth120}>
                     <Text style={styles.eyebrowMuted}>Facility contact</Text>
-                    <Text style={styles.bodySmFontWeight600ColorPrimaryMarginTopXxs}>
+                    <Text style={styles.labelSemibold}>
                        {unit.contactPerson} {unit.phone ? `(${unit.phone})` : ''}
                     </Text>
                   </View>

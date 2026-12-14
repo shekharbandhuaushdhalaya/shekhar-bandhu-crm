@@ -48,11 +48,11 @@ const ProductionSchedulerTab = React.memo(function ProductionSchedulerTab({
                 <View style={styles.itemRow}>
                   <View>
                     <Text style={styles.eyebrowColorSecondaryFontWeight600}>Planned qty</Text>
-                    <Text style={styles.bodyFontWeight600ColorPrimaryMarginTopXxs}>{run.plannedQty} units</Text>
+                    <Text style={styles.bodySemiboldSpaced}>{run.plannedQty} units</Text>
                   </View>
                   <View>
                     <Text style={styles.eyebrowColorSecondaryFontWeight600}>Actual yield</Text>
-                    <Text style={styles.bodyFontWeight600ColorPrimaryMarginTopXxs}>{run.actualYieldQty || '-'} units</Text>
+                    <Text style={styles.bodySemiboldSpaced}>{run.actualYieldQty || '-'} units</Text>
                   </View>
                   <View>
                     <Text style={styles.eyebrowColorSecondaryFontWeight600}>Timeframe</Text>
@@ -95,7 +95,7 @@ const ProductionSchedulerTab = React.memo(function ProductionSchedulerTab({
                 {/* Mini Visual Process Flow Stepper */}
                 {run.stages && run.stages.length > 0 && (
                   <View style={styles.sectionSeparator}>
-                    <Text style={styles.eyebrowColorSecondaryMarginBottomTight}>PROCESS FLOW STAGES:</Text>
+                    <Text style={styles.eyebrowLabel}>PROCESS FLOW STAGES:</Text>
                     <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.noShrink} contentContainerStyle={{ gap: Spacing.sm, paddingBottom: Spacing.xs }}>
                       {run.stages.map((st: any, idx: number) => {
                         const isDone = st.status === 'completed' || st.status === 'skipped';

@@ -94,7 +94,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   dateInput: { ...Typography.eyebrow, color: colors.text.secondary, borderBottomWidth: 1, borderBottomColor: colors.border, minWidth: 85, paddingVertical: 1, paddingHorizontal: Spacing.xs },
   expiryInput: { ...Typography.eyebrow, color: colors.danger, borderBottomWidth: 1, borderBottomColor: withAlpha(colors.danger, 0.314), minWidth: 85, paddingVertical: 1, paddingHorizontal: Spacing.xs },
   rowGapTightCenterCenter: { flexDirection: 'row', gap: Spacing.sm, alignItems: 'center', justifyContent: 'center' },
-  rowCenterGapXsBackgroundColorPrimaryPaddingHorizontalSnugPaddingVerticalTightBorderRadiusXs: {
+  primaryPill: {
               flexDirection: 'row',
               alignItems: 'center',
               gap: Spacing.xs,
@@ -103,7 +103,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
               paddingVertical: Spacing.sm,
               borderRadius: Radius.sm
             },
-  bodySmColorOnPrimaryFontWeightBold: { ...Typography.bodySm, color: colors.onPrimary, ...Bold },
+  onPrimaryBold: { ...Typography.bodySm, color: colors.onPrimary, ...Bold },
 
   overdueLabel: { ...Typography.bodySm, ...Semibold },
   dropdownAnchor: { position: 'relative', zIndex: 1 },

@@ -340,7 +340,7 @@ export default function AddEditCustomerModal({
     >
           <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Business Segment</Text></View>
           {customer?.customerSegment === 'doctor' ? (
-            <Text style={styles.bodySmColorMutedMarginBottomCompact}>Doctor / Healthcare Professional records are managed through the MR approval workflow and are read-only in this customer form.</Text>
+            <Text style={styles.customerHint}>Doctor / Healthcare Professional records are managed through the MR approval workflow and are read-only in this customer form.</Text>
           ) : (
             <View style={styles.rowGapSnugMarginBottomAiry}>
               {([{ value: 'b2c', label: 'B2C · Individual', icon: 'person-outline' }, { value: 'b2b', label: 'B2B · Business', icon: 'business-outline' }] as const).map(option => (

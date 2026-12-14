@@ -205,7 +205,7 @@ editMr, handleDeleteMr, handleLoadMoreMrs, handleOpenNewMrModal, handleSaveMr, h
           {transferDoctors.length === 0 ? <EmptyState title="No approved doctors currently assigned to this MR" /> : (
             <>
               <Text style={styles.sectionSubtitle}>Move selected doctors to:</Text>
-              <View style={styles.rowFlexWrapWrapGapTightMarginVerticalSm}>
+              <View style={styles.chipWrapTight}>
                 {mrs.filter(item => item.isActive && item._id !== transferMr?._id).map(item => (
                   <TouchableOpacity key={item._id} onPress={() => setTransferTargetMrId(item._id)} style={[styles.chipPill, transferTargetMrId === item._id && styles.chipPillActive]}>
                     <Text style={[styles.chipPillText, transferTargetMrId === item._id && styles.chipPillTextActive]}>{item.name}</Text>

@@ -51,7 +51,7 @@ export default function RawMaterialsReportTab({
               {/* Header card */}
               <View style={styles.sectionCard}>
                 <View style={[styles.sectionCardHeader, { flexWrap: 'wrap', gap: Spacing.md }]}>
-                  <View style={styles.rowCenterGapCompactFillMinWidth260}>
+                  <View style={styles.reportFilterRow}>
                     <View style={styles.iconBadge}>
                       <Ionicons name="leaf" size={20} color={colors.success} />
                     </View>
@@ -154,7 +154,7 @@ export default function RawMaterialsReportTab({
 
               {/* View toggle + Search */}
               <View style={[styles.sectionCard, { marginTop: Spacing.lg }]}>
-                <View style={styles.rowBetweenCenterMarginBottomAiryFlexWrapWrapGapSnug}>
+                <View style={styles.reportToolbar}>
                   {/* Toggle */}
                   <View style={styles.toggleGroup}>
                     {(['summary', 'batches'] as const).map(mode => (
@@ -183,7 +183,7 @@ export default function RawMaterialsReportTab({
                       onChangeText={setRmSearchText}
                       placeholder="Search materials..."
                       placeholderTextColor={colors.text.muted}
-                      style={styles.bodySmColorPrimaryFillPaddingVerticalXxs}
+                      style={styles.reportCellText}
                     />
                   </View>
                 </View>
@@ -255,7 +255,7 @@ export default function RawMaterialsReportTab({
                     {/* Total row */}
                     {filteredMaterials.length > 0 && (
                       <View style={[styles.rmSummaryRow, { backgroundColor: withAlpha(colors.primary, 0.031), borderTopWidth: 2, borderTopColor: colors.primary }]}>
-                        <Text style={styles.bodySmFlex25FontWeight600ColorPrimary}>TOTAL</Text>
+                        <Text style={styles.reportCellEmphasis}>TOTAL</Text>
                         <Text style={styles.flexFill2} />
                         <Text style={styles.flexFill2} />
                         <Text style={[styles.rmTd, { ...Typography.body, flex: 1.3, textAlign: 'right', color: colors.primary, ...Semibold }]}>

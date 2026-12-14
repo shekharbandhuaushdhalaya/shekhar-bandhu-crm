@@ -422,7 +422,7 @@ export function useProfileWorkspace() {
           <View style={styles.gapCompact}>
             {manufacturingUnits.map((unit: any) => (
               <View key={unit._id} style={styles.formCard}>
-                <View style={styles.rowBetweenCenterMarginBottomTight}>
+                <View style={styles.profileRowBetween}>
                   <View style={styles.rowCenterSm}>
                     <Text style={styles.bodyStrong}>{unit.name}</Text>
                     {unit.code ? (
@@ -447,7 +447,7 @@ export function useProfileWorkspace() {
                   </View>
                 </View>
 
-                <View style={styles.rowFlexWrapWrapGapCompactMarginTopTight}>
+                <View style={styles.profileChipRow}>
                   <View style={styles.fillMinWidth120}>
                     <Text style={styles.eyebrowMuted}>Location</Text>
                     <Text style={styles.captionColorPrimaryMarginTopXxs}>

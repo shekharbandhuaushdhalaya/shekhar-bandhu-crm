@@ -134,10 +134,10 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
         <View style={styles.profileAvatar}>
           <Ionicons name="receipt" size={36} color={colors.purple} />
         </View>
-        <View style={styles.rowCenterGapSmCenterMarginVerticalXs}>
+        <View style={styles.rowCenteredSpaced}>
           <Text style={styles.profileName}>{invoice.invoiceNo}</Text>
           <TouchableOpacity
-            style={styles.backgroundColorSuccess15PaddingHorizontalSmPaddingVerticalXsBorderRadiusSmBorderWidth1BorderColorSuccessRowCenterGapXs}
+            style={styles.successPill}
             onPress={handleUploadInvoiceDoc}
           >
             <Ionicons name="cloud-upload-outline" size={13} color={colors.success} />
@@ -228,7 +228,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
                   <View style={styles.flex35}>
                     <Text style={[styles.detailTableCell, { ...Semibold, paddingRight: Spacing.xs }]} numberOfLines={2}>{item.name}</Text>
                     {(item.batchNo || item.expiryDate) ? (
-                      <Text style={styles.eyebrowColorSecondaryMarginTopXxs}>
+                      <Text style={styles.eyebrowSpaced}>
                         {item.batchNo ? `Batch: ${item.batchNo}` : ''}
                         {item.batchNo && item.expiryDate ? ' | ' : ''}
                         {item.expiryDate ? `Exp: ${formatDate(item.expiryDate)}` : ''}
@@ -254,7 +254,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
           <View style={styles.gapTightMarginTopXs}>
             {invoice.supportingDocuments.map((doc: any, docIdx: number) => (
               <View key={docIdx} style={styles.metaBar}>
-                <TouchableOpacity onPress={() => Platform.OS === 'web' ? window.open(doc.url, '_blank') : Linking.openURL(doc.url).catch(() => showToast('Unable to open the supporting document.', 'error'))} style={styles.rowCenterGapTightFillMarginRightSm}>
+                <TouchableOpacity onPress={() => Platform.OS === 'web' ? window.open(doc.url, '_blank') : Linking.openURL(doc.url).catch(() => showToast('Unable to open the supporting document.', 'error'))} style={styles.rowGrowSpaced}>
                   <Ionicons name="document-attach" size={15} color={colors.primary} />
                   <Text style={styles.bodySmPrimaryStrong} numberOfLines={1}>{doc.name}</Text>
                 </TouchableOpacity>
@@ -265,12 +265,12 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
             ))}
           </View>
         ) : (
-          <Text style={styles.captionColorMutedFontStyleItalicMarginTopXxs}>No supporting documents uploaded.</Text>
+          <Text style={styles.captionItalic}>No supporting documents uploaded.</Text>
         )}
       </View>
 
       {/* Action Buttons Row (Single row layout for Desktop) */}
-      <View style={styles.rowFlexWrapWrapGapSnugMarginTopLooseMarginBottomMd}>
+      <View style={styles.chipWrapSpaced}>
         {/* Finalize Button */}
         {!invoice.isFinalized && (
           <TouchableOpacity
@@ -300,7 +300,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
 
         {/* Payment status is driven by recorded payment allocations, not manual invoice edits. */}
         {invoice.isFinalized && invoice.status?.toLowerCase() !== 'paid' && (
-          <Text style={styles.captionColorSecondaryAlignSelfCenterPaddingHorizontalSm}>
+          <Text style={styles.captionCentered}>
             Record supplier payments in the Payments module; the invoice balance updates from payment allocations.
           </Text>
         )}

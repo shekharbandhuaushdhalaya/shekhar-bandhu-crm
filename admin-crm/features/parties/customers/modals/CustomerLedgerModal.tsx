@@ -372,7 +372,7 @@ export default function CustomerLedgerModal({
                   onChange: (e: any) => setStartDate(e.target.value),
                   style: { ...Typography.bodySm, flex: 1, padding: Spacing.sm, border: 'none', outline: 'none', backgroundColor: 'transparent', color: colors.text.primary }
                 }) : (
-                  <TextInput style={styles.bodySmFillHeight36ColorPrimaryPaddingLeftSm} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={startDate} onChangeText={setStartDate} />
+                  <TextInput style={styles.customerRowLabel} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={startDate} onChangeText={setStartDate} />
                 )}
               </View>
             </View>
@@ -386,7 +386,7 @@ export default function CustomerLedgerModal({
                   onChange: (e: any) => setEndDate(e.target.value),
                   style: { ...Typography.bodySm, flex: 1, padding: Spacing.sm, border: 'none', outline: 'none', backgroundColor: 'transparent', color: colors.text.primary }
                 }) : (
-                  <TextInput style={styles.bodySmFillHeight36ColorPrimaryPaddingLeftSm} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={endDate} onChangeText={setEndDate} />
+                  <TextInput style={styles.customerRowLabel} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={endDate} onChangeText={setEndDate} />
                 )}
               </View>
             </View>

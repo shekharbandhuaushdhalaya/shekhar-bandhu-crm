@@ -147,8 +147,8 @@ export default function PurchaseInvoicesScreen() {
     return (
       <View style={styles.stateScreen}>
         <Ionicons name="lock-closed" size={48} color={colors.danger} />
-        <Text style={styles.h3FontWeight600ColorPrimaryMarginTopCompact}>Access Denied</Text>
-        <Text style={styles.bodySmColorMutedMarginTopXsTextAlignCenter}>You do not have permission to access purchase invoices.</Text>
+        <Text style={styles.headingSpaced}>Access Denied</Text>
+        <Text style={styles.mutedHintCentered}>You do not have permission to access purchase invoices.</Text>
       </View>
     );
   }
@@ -243,7 +243,7 @@ export default function PurchaseInvoicesScreen() {
             renderFilters={() => canAccessCash ? (
               <View style={styles.positionRelativeZIndex2000}>
                 <TouchableOpacity
-                  style={styles.rowCenterGapTightPaddingHorizontalCompactPaddingVerticalSmBorderRadiusSmBackgroundColorSecondaryBorderWidth1BorderColorBorder}
+                  style={styles.chipSurface}
                   onPress={() => setShowFilterDropdown(!showFilterDropdown)}
                 >
                   <Ionicons 
@@ -258,7 +258,7 @@ export default function PurchaseInvoicesScreen() {
                 </TouchableOpacity>
 
                 {showFilterDropdown && (
-                  <View style={styles.modalPositionAbsoluteTop40Right0MinWidth170BackgroundColorCardBorderRadiusSmBorderWidth1BorderColorBorderZIndex3000}>
+                  <View style={styles.dropdownPanel}>
                     {[
                       { id: 'all', label: ' All Bills' },
                       { id: 'regular', label: ' GST Invoices' },

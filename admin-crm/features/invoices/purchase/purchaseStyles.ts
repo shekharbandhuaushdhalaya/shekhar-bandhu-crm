@@ -88,10 +88,10 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   fieldRow: { flexDirection: 'row', gap: Spacing.md, marginBottom: Spacing.md },
   formRow: { flexDirection: 'row', gap: Spacing.md },
   stateScreen: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg.primary, padding: Spacing.xl },
-  h3FontWeight600ColorPrimaryMarginTopCompact: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginTop: Spacing.md },
-  bodySmColorMutedMarginTopXsTextAlignCenter: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.xs, textAlign: 'center' },
+  headingSpaced: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginTop: Spacing.md },
+  mutedHintCentered: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.xs, textAlign: 'center' },
   positionRelativeZIndex2000: { position: 'relative', zIndex: 2000 },
-  rowCenterGapTightPaddingHorizontalCompactPaddingVerticalSmBorderRadiusSmBackgroundColorSecondaryBorderWidth1BorderColorBorder: {
+  chipSurface: {
                     flexDirection: 'row',
                     alignItems: 'center',
                     gap: Spacing.sm,
@@ -102,7 +102,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
                     borderWidth: 1,
                     borderColor: colors.border
                   },
-  modalPositionAbsoluteTop40Right0MinWidth170BackgroundColorCardBorderRadiusSmBorderWidth1BorderColorBorderZIndex3000: {
+  dropdownPanel: {
                     position: 'absolute',
                     top: 40,
                     right: 0,
@@ -114,8 +114,8 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
                     zIndex: 3000,
                     ...Shadows.modal
                   },
-  rowCenterGapSmCenterMarginVerticalXs: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, justifyContent: 'center', marginVertical: Spacing.xs },
-  backgroundColorSuccess15PaddingHorizontalSmPaddingVerticalXsBorderRadiusSmBorderWidth1BorderColorSuccessRowCenterGapXs: {
+  rowCenteredSpaced: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, justifyContent: 'center', marginVertical: Spacing.xs },
+  successPill: {
               backgroundColor: withAlpha(colors.success, 0.082),
               paddingHorizontal: Spacing.sm,
               paddingVertical: Spacing.xs,
@@ -129,17 +129,17 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
  eyebrowColorSuccessFontWeight600: { ...Typography.eyebrow, color: colors.success },
   mtComfortable: { marginTop: Spacing.xl },
   flex35: { flex: 3.5 },
-  eyebrowColorSecondaryMarginTopXxs: { ...Typography.eyebrow, color: colors.text.secondary, marginTop: Spacing.xs },
+  eyebrowSpaced: { ...Typography.eyebrow, color: colors.text.secondary, marginTop: Spacing.xs },
   sectionDivider: { gap: Spacing.sm, marginVertical: Spacing.lg, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.lg },
   bodySmStrong2: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   gapTightMarginTopXs: { gap: Spacing.sm, marginTop: Spacing.xs },
   metaBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border },
-  rowCenterGapTightFillMarginRightSm: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flex: 1, marginRight: Spacing.sm },
+  rowGrowSpaced: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flex: 1, marginRight: Spacing.sm },
   bodySmPrimaryStrong: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
   paddingXs: { padding: Spacing.xs },
-  captionColorMutedFontStyleItalicMarginTopXxs: { ...Typography.caption, color: colors.text.muted, fontStyle: 'italic', marginTop: Spacing.xs },
-  rowFlexWrapWrapGapSnugMarginTopLooseMarginBottomMd: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md, marginTop: Spacing.xl, marginBottom: Spacing.lg },
-  captionColorSecondaryAlignSelfCenterPaddingHorizontalSm: { ...Typography.caption, color: colors.text.secondary, alignSelf: 'center', paddingHorizontal: Spacing.sm },
+  captionItalic: { ...Typography.caption, color: colors.text.muted, fontStyle: 'italic', marginTop: Spacing.xs },
+  chipWrapSpaced: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md, marginTop: Spacing.xl, marginBottom: Spacing.lg },
+  captionCentered: { ...Typography.caption, color: colors.text.secondary, alignSelf: 'center', paddingHorizontal: Spacing.sm },
   supplierRow: { flexDirection: 'row', gap: Spacing.md, marginBottom: Spacing.lg },
   itemsCard: {
     backgroundColor: colors.bg.card,

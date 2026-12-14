@@ -382,7 +382,7 @@ export default function VendorDetailModal({ vendor, visible, onClose, onDeleted,
             </View>
           ) : null}
 
-          <View style={styles.rowGapCompactMarginTopLooseMarginBottomMd}>
+          <View style={styles.vendorActionRow}>
             <WorkspaceButton label="Edit Details" onPress={onEdit} variant="primary" icon="create-outline" />
             {perm.can('vendor:delete') && (
               <WorkspaceButton label="Delete" onPress={handleDelete} variant="danger" color={colors.danger} icon="trash-outline" />

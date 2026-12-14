@@ -106,7 +106,7 @@ export const createRbacStyles = (colors: typeof LightColors) =>
   permSearchInput: { ...Typography.body, flex: 1, color: colors.text.primary, paddingVertical: Spacing.md },
   centerPaddingXl: { alignItems: 'center', padding: Spacing.xxxl },
   flex12CenterPaddingRightSnug: { flex: 1.2, justifyContent: 'center', paddingRight: Spacing.md },
-  flex25RowFlexWrapWrapGapCompactCenter: { flex: 2.5, flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md, alignItems: 'center' },
+  permissionChipRow: { flex: 2.5, flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md, alignItems: 'center' },
   paddingXs: { padding: Spacing.xs },
   width60CenterCenter: { width: 60, alignItems: 'center', justifyContent: 'center' },
   permActions: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.xl, marginBottom: Spacing.xxxl },

@@ -230,7 +230,7 @@ export default function CustomersScreen() {
     <View style={styles.screen}>
       <View style={styles.innerContainer}>
 
-        <View style={styles.rowGapSmPaddingHorizontalLgPaddingTopSm}>
+        <View style={styles.customerTabRow}>
           {([{ value: 'b2c', label: 'B2C' }, { value: 'b2b', label: 'B2B' }, { value: 'doctor', label: 'Doctors / HCPs' }] as const).map(item => (
             <FilterChip
               key={item.value}
@@ -283,7 +283,7 @@ export default function CustomersScreen() {
           ) : (
             <>
               {loadError && customers.length > 0 ? (
-                <View style={styles.rowCenterBetweenPaddingHorizontalSmPaddingVerticalXs}>
+                <View style={styles.customerRowBetween}>
                   <Text style={styles.bodySmColorDangerFill} numberOfLines={2}>{loadError}</Text>
                   <WorkspaceButton label="Retry" variant="secondary" onPress={load} />
                 </View>

@@ -378,7 +378,7 @@ export default function SalesWorkspace() {
         <WorkspaceTabs tabs={tabs} value={tab} onChange={setTab} />
       </View>
 
-      <View style={styles.paddingHorizontalLgPaddingTopSmEnd}>
+      <View style={styles.tabBarEnd}>
         <WorkspaceButton
           label={showQuickSale ? 'Close quick sale' : 'New sale'}
           icon={showQuickSale ? 'close' : 'add'}

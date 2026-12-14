@@ -45,7 +45,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   totalLabel: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
   totalValue: { ...Typography.h1, ...Semibold, color: colors.text.primary },
   fillMinWidth220: { flex: 1, minWidth: 220 },
-  paddingHorizontalLgPaddingTopSmEnd: { paddingHorizontal: Spacing.xxl, paddingTop: Spacing.sm, alignItems: 'flex-end' },
+  tabBarEnd: { paddingHorizontal: Spacing.xxl, paddingTop: Spacing.sm, alignItems: 'flex-end' },
   gapSm: { gap: Spacing.sm },
   fullWidth: { width: '100%' },
   noShrink: { flexGrow: 0, flexShrink: 0 },

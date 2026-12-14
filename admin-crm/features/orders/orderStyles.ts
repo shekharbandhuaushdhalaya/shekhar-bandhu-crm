@@ -39,10 +39,10 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   sectionHeaderTitle: { ...Typography.bodySm, ...Semibold, color: colors.primary, borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: Spacing.xs },
   formGroup: { gap: Spacing.xs },
   cellCenterTight: { flex: 1, paddingVertical: Spacing.sm, justifyContent: 'center' },
-  fillPaddingVerticalTightCenterStart: { flex: 1, paddingVertical: Spacing.sm, justifyContent: 'center', alignItems: 'flex-start' },
-  fillPaddingVerticalTightRowGapTightCenterStart: { flex: 1, paddingVertical: Spacing.sm, flexDirection: 'row', gap: Spacing.sm, alignItems: 'center', justifyContent: 'flex-start' },
+  cellStart: { flex: 1, paddingVertical: Spacing.sm, justifyContent: 'center', alignItems: 'flex-start' },
+  cellRowStart: { flex: 1, paddingVertical: Spacing.sm, flexDirection: 'row', gap: Spacing.sm, alignItems: 'center', justifyContent: 'flex-start' },
   width160: { width: 160 },
-  backgroundColorSecondaryBorderColorBorderBorderRadiusSmHeight38PaddingHorizontalSnug: {
+  inputShell38: {
                     backgroundColor: colors.bg.secondary,
                     borderColor: colors.border,
                     borderRadius: Radius.sm,
@@ -52,11 +52,11 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   fillPaddingLgPaddingBottomXl: { flex: 1, padding: Spacing.xxl, paddingBottom: Spacing.xxxl },
   gapCompact: { gap: Spacing.md },
   summaryBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.bg.primary, padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border },
-  bodySmFontWeight600ColorSecondary: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
+  labelSecondary: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
  eyebrowColorPrimaryFontWeight600: { ...Typography.eyebrow, color: colors.primary },
-  rowBetweenCenterMarginBottomTight: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.sm },
+  orderRowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.sm },
   fontWeight600: { ...Semibold },
   fontWeight600FontFamilyMonospace: { ...Semibold, fontFamily: 'monospace' },
-  rowGapSmFlexWrapWrapMarginTopTight: { flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap', marginTop: Spacing.sm },
-  height60TextAlignVerticalTopPaddingTopSnug: { height: 60, textAlignVertical: 'top', paddingTop: Spacing.md }
+  chipRowTight: { flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap', marginTop: Spacing.sm },
+  notesArea: { height: 60, textAlignVertical: 'top', paddingTop: Spacing.md }
 });
