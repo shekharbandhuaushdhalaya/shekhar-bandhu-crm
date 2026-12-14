@@ -1154,3 +1154,128 @@ and neither can be.
 
 Gates after the pass: `npx tsc --noEmit` clean, 308 client tests pass, ESLint 0
 errors / 49 warnings, conformance gate 0 across every rule.
+
+## 2026-12-10 (whole-project re-measurement) — the list to work from
+
+Measured on the whole tree, client and server, not on a diff. The numbers below
+are the ones to trust over any earlier section.
+
+### Gates, measured
+
+| Gate | Value |
+|---|---|
+| `npx tsc --noEmit` | clean |
+| client tests | 309 pass, 0 fail |
+| server tests | 328 test files under `server/__tests__` |
+| ESLint | 0 errors, 49 warnings — all 49 are `react-hooks/exhaustive-deps` |
+| UI conformance | 0 across all 31 rules |
+| `any` in the client | 536 across 108 files |
+| dead style keys, hard-coded colours, off-scale spacing, radius literals | 0 |
+
+The tree is 363 TypeScript files and ~73k lines: 61 route files under `app/`,
+19 integrated screens, and the server's 579 route paths. The gates that exist are
+green; everything below is a gate that does not exist yet, or a gate that looks
+green because it cannot see the thing it should catch.
+
+### Closed since the previous section
+
+| File | Was | Now | What the casts were hiding |
+|---|---|---|---|
+| `parties/vendors/modals/VendorDetailModal.tsx` | 14 | 0 | Scorecard, ledger and activity feed as `any`; `vendor.manufacturingLicenseExpiry` and `vendor.recordTracking` cast although both are on `Vendor` |
+| `app/contacts/index.tsx` | 13 | 0 | `item: any` on all seven table columns, severing `DataTable`'s own generic inference; icon names widened to `string` in an inline array |
+| `app/products/index.tsx`, `app/invoices/sale.tsx`, `screens/integrated/RouteScreen_reports.tsx`, `app/contacts/index.tsx` | 4 casts | 0 | The same `{ position: 'fixed' as any }` backdrop, now `webFixedOverlay(zIndex)` in `utils/webOverlay.ts` |
+
+`VendorActivityEvent` is new: the domain function declared the activity row
+without `sourceRoute`, which `GET /purchase-orders/vendor-activity/:vendorId` has
+always sent on goods receipts and supplier returns. The modal read that field to
+decide whether a row was tappable, so the type said a field the code depended on
+did not exist. This is the third shape of the same failure this week, after the
+QC release fields on `BatchProduction` and the GBIF half of `HerbDetails`.
+
+### Missing or misaligned code — ranked by cost of leaving it
+
+1. **536 `any` across 108 screen files.** The cast is almost never standing in
+   for unknown data; it is standing in for a type nobody wrote down, and in three
+   cases out of three this week, the type was missing because the *server field*
+   was missing from the client type. Ranked order to continue: `BMRReportModal`,
+   `BOMModal`, `FinishedProductQcModal`, `MrExpensesTab`,
+   `RouteScreen_incoming-qc` (13 each), then `app/index.tsx`,
+   `useProductionRunActions`, `RouteScreen_manufacturing` (12 each). Expect a
+   server type fix behind roughly one file in five.
+
+2. **49 `exhaustive-deps` warnings, 12 files, worst `RouteScreen_manufacturing`
+   (5).** These are not style. An effect that calls `load` without depending on it
+   keeps the search string and filter from the render that created it, which is
+   the same class of bug as the paged-envelope one below: the screen looks right
+   and shows yesterday's data. Fixing them means either `useCallback` on the
+   loader or reading through a ref, and each one needs a check that the intended
+   behaviour is "refetch on filter change" and not "refetch once".
+
+3. **12 raw DOM form controls in 7 files bypass the design system.** They are
+   `React.createElement('input' | 'select', …)` for `type="date"` and friends, in
+   `AdjustStockModal`, `AddStockModal`, `StockLedgerModal`, `PaymentModals`,
+   `VendorLedgerModal`, `CustomerLedgerModal` and `AddInvoiceModal`. Each one
+   loses the focus ring (`outline: 'none'`, with no shell drawing one), the label
+   association `FormField` provides, the error announcement, and types its change
+   handler as `(e: any)`. The `raw-textinput` conformance rule cannot see them
+   because it matches RN `<TextInput>`. Either extend that rule to the DOM tag or
+   route these through `InputShell`.
+
+4. **Nothing compares the client's endpoint inventory with the server's.** The
+   client's domain modules hold about 170 call sites; the server declares 579
+   route paths. `apiRegistry` proves
+   every domain method is merged onto the client, and
+   `routeValidationCoverage` proves every server mutation validates its body, but
+   no gate proves a client path exists on the server. A rename on either side
+   fails at runtime, on the screen, for the user. This is testable: walk
+   `app._router.stack` in a server test and diff it against a manifest the client
+   tests emit.
+
+5. **`listEnvelope` is tested but not enforced.** `useReportsWorkspace` was
+   storing `{ data, total }` envelopes into four array states; `toRows` existed
+   and was covered the whole time. A rule that flags an API result assigned
+   straight into array state would have caught it, and would catch the next one.
+
+6. **Client types are hand-maintained against 579 server routes.** Every drift
+   found this week was found by accident, while typing something else. The
+   structural fix is generating the response types from the models or from the
+   zod schemas the routes already parse, and diffing in CI; the typing pass is
+   the manual version of the same job and will keep finding these one at a time
+   until that exists.
+
+### UI: modern and minimal — the remaining moves, in order
+
+The conformance gate is at zero on 31 rules and the design tokens are already
+the right shape: one 4-point spacing scale, three radii, three motion durations,
+eight type roles, `NumericText` for tabular figures, `Money` as the only way to
+print an amount. So the work left is not "add a design system". It is the four
+things the gate cannot measure:
+
+1. **Focus visibility on web.** 12 `outline: 'none'` across 9 files, 7 of them
+   the raw controls above. `AppTextInput` and `PressableOpacity` both handle
+   focus properly — border colour on native, a 2px ring on web — so the fix is
+   to make the raw controls use those components, then add a rule that forbids
+   `outline: 'none'` outside a component that draws a ring. `UI_STANDARDS.md`
+   already requires keyboard focus; nothing enforces it.
+
+2. **One loading vocabulary.** 32 files still render `ActivityIndicator`, 30
+   carry a skeleton or shimmer. Pick by surface class rather than by author:
+   skeleton for a table or a card whose shape is known, spinner only for an
+   action inside a button, and nothing that flashes for a request already cached.
+   `LoaderOverlay` exists; the inconsistency is which one a screen reaches for.
+
+3. **Density, as a setting rather than a taste.** The app is table-heavy and the
+   row height is fixed everywhere. A compact mode at ~36px rows with the same
+   44px hit area on the controls that matter would make the dense screens
+   (inventory, ledgers, manufacturing) feel current without shrinking type.
+
+4. **Motion where it explains a change.** `Motion.fast` and `Motion.base` are
+   referenced 9 times in the whole app, and `PressableOpacity` already honours
+   reduced-motion. The cheap wins are the surfaces that currently appear
+   instantly: dropdown open, filter chip applied, row added to a list. Not a
+   page transition.
+
+5. **Empty and error states at the same quality as the happy path.** `EmptyState`
+   and `WorkspaceError` exist and the rule enforces their use, but the copy is
+   uneven: several screens say "No data" where one sentence and one action would
+   do. This is a copy pass over `EmptyState` call sites, not a component change.
