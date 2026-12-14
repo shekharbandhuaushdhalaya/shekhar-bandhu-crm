@@ -49,7 +49,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
                     height: 38,
                     paddingHorizontal: Spacing.md,
                   },
-  fillPaddingLgPaddingBottomXl: { flex: 1, padding: Spacing.xxl, paddingBottom: Spacing.xxxl },
+  screenBody: { flex: 1, padding: Spacing.xxl, paddingBottom: Spacing.xxxl },
   gapCompact: { gap: Spacing.md },
   summaryBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.bg.primary, padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border },
   labelSecondary: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },

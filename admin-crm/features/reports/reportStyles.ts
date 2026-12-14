@@ -301,7 +301,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   mutedEyebrow: { ...Typography.eyebrow, color: colors.text.muted },
   scrollTail: { height: 40 },
   reportFilterRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, flex: 1, minWidth: 260 },
-  rowCenterGapSmFlexWrapWrap: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flexWrap: 'wrap' },
+  reportChipRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flexWrap: 'wrap' },
   fontWeight600: { ...Semibold },
   alignEnd2: { alignItems: 'flex-end' },
   reportToolbar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.lg, flexWrap: 'wrap', gap: Spacing.md },
@@ -312,7 +312,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   width56Center: { width: 56, alignItems: 'center' },
   reportCellEmphasis: { ...Typography.bodySm, flex: 2.5, ...Semibold, color: colors.primary },
   width56: { width: 56 },
-  rowCenterGapTightMarginTopXxs: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginTop: Spacing.xs },
+  reportMetaRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginTop: Spacing.xs },
   height38BorderColorPrimary: { height: 38, borderColor: colors.primary },
 
   dropdownAnchor: { position: 'relative', zIndex: 1 },

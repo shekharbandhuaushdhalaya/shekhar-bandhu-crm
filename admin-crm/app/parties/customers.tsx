@@ -108,7 +108,7 @@ export default function CustomersScreen() {
         const compName = toTitleCase(c.company || c.name) || 'N/A';
         const avatar = getAvatarColor(compName, colors);
         return (
-          <Pressable style={styles.rowCenterGapSnugFill} onPress={() => { setSelectedCust(c); if (c.customerSegment === 'doctor') setDetailVisible(true); else setLedgerVisible(true); }}>
+          <Pressable style={styles.customerListRow} onPress={() => { setSelectedCust(c); if (c.customerSegment === 'doctor') setDetailVisible(true); else setLedgerVisible(true); }}>
             <View style={[styles.avatarCircle, { backgroundColor: avatar.bg }]}>
               <Text style={[styles.avatarCircleText, { color: avatar.text }]}>
                 {compName.charAt(0).toUpperCase()}

@@ -60,7 +60,7 @@ export default function RawMaterialsReportTab({
                       <Text style={styles.sectionCardSubtitle}>Live inventory, batch register & expiry alerts</Text>
                     </View>
                   </View>
-                  <View style={styles.rowCenterGapSmFlexWrapWrap}>
+                  <View style={styles.reportChipRow}>
                     <WorkspaceButton label="Print PDF" onPress={handlePrintRawMaterialReport} variant="primary" icon="print" />
                     {renderReportSelector()}
                   </View>
@@ -315,7 +315,7 @@ export default function RawMaterialsReportTab({
                             >
                               <View style={styles.flex2}>
                                 <Text style={styles.rmMaterialName} numberOfLines={1}>{rmName}</Text>
-                                <View style={styles.rowCenterGapTightMarginTopXxs}>
+                                <View style={styles.reportMetaRow}>
                                   <StatusPill  label={<>{entry.batchNo}</>} textStyle={{ ...Typography.eyebrow, color: colors.primary }} />
                                   {entry.vendorName ? (
                                     <Text style={styles.rmSkuLabel}>{entry.vendorName}</Text>

@@ -40,7 +40,7 @@ export const TopHeader = memo(function TopHeader({ user, toggleSidebar }: { user
       }
     ]}>
       {/* Left section: Logo & Page Name */}
-      <View style={styles.rowCenterHeight100Fill}>
+      <View style={styles.headerInner}>
         {!isDesktop && (
         <View style={[
           styles.headerBrand,
@@ -65,7 +65,7 @@ export const TopHeader = memo(function TopHeader({ user, toggleSidebar }: { user
           >
             <Image 
               source={require('../../assets/logo.png')} 
-              style={styles.width36Height36BorderRadiusXs}
+              style={styles.brandLogo}
               resizeMode="contain"
             />
           </TouchableOpacity>

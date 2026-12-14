@@ -396,12 +396,12 @@ export default function VendorLedgerModal({
                 {loading ? (
                   <View style={styles.paddingWideCenterWidth670}>
                     <ActivityIndicator color={colors.primary} />
-                    <Text style={styles.bodySmColorMutedMarginTopSm}>Loading transactions…</Text>
+                    <Text style={styles.vendorLedgerLoading}>Loading transactions…</Text>
                   </View>
                 ) : rows.length === 0 ? (
                   <View style={styles.paddingWideCenterWidth670}>
                     <Ionicons name="receipt-outline" size={32} color={colors.text.muted} />
-                    <Text style={styles.bodySmColorMutedMarginTopSm}>No transactions found for this vendor</Text>
+                    <Text style={styles.vendorLedgerLoading}>No transactions found for this vendor</Text>
                   </View>
                 ) : rows.map((row) => {
                   const d = formatDate(row.date, 'dayShortYear');

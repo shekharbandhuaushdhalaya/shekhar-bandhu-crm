@@ -398,7 +398,7 @@ export default function DashboardScreen() {
               </Panel>
             ) : null}
             {canViewReports && canViewInvoices ? (
-              <View style={styles.rowCenterFlexWrapWrapGapSm}>
+              <View style={styles.wrapRowCentered}>
                 <Text style={styles.captionColorSecondaryFontWeight600}>Financial period (sales & payments):</Text>
                 {([
                   { id: 'thisMonth', label: 'This Month' },
@@ -415,7 +415,7 @@ export default function DashboardScreen() {
                 ))}
               </View>
             ) : null}
-            <View style={styles.rowFlexWrapWrapGapMd}>
+            <View style={styles.wrapRowWideGap}>
               {canViewReports && canViewInvoices ? <MetricTile label="Sales revenue" value={formatMoneyAuto(financialSummary.revenue)} helper={`Finalized sales invoices · ${salesPeriodLabel}`} icon="trending-up-outline" tone="success" onPress={() => router.push('/invoices/sale')} /> : null}
               {canViewReports && canViewPayments ? <MetricTile label="Collections" value={paymentSummary ? formatMoneyAuto(paymentSummary.received) : '—'} helper={paymentSummaryError || `Active customer receipts · ${salesPeriodLabel}`} icon="wallet-outline" tone="success" onPress={() => router.push('/payments')} /> : null}
               {canViewReports && canViewPayments ? <MetricTile label="Vendor payments" value={paymentSummary ? formatMoneyAuto(paymentSummary.made) : '—'} helper={paymentSummaryError || `Active vendor payments · ${salesPeriodLabel}`} icon="cash-outline" tone="info" onPress={() => router.push('/payments')} /> : null}

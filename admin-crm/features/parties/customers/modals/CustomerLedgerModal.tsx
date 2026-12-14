@@ -422,12 +422,12 @@ export default function CustomerLedgerModal({
                 {loading ? (
                   <View style={styles.paddingWideCenterWidth670}>
                     <ActivityIndicator color={colors.primary} />
-                    <Text style={styles.bodySmColorMutedMarginTopSm}>Loading transactions…</Text>
+                    <Text style={styles.ledgerLoading}>Loading transactions…</Text>
                   </View>
                 ) : rows.length === 0 ? (
                   <View style={styles.paddingWideCenterWidth670}>
                     <Ionicons name="receipt-outline" size={32} color={colors.text.muted} />
-                    <Text style={styles.bodySmColorMutedMarginTopSm}>No transactions found for this customer</Text>
+                    <Text style={styles.ledgerLoading}>No transactions found for this customer</Text>
                   </View>
                 ) : rows.map((row) => {
                   const d = formatDate(row.date, 'dayShortYear');
@@ -457,7 +457,7 @@ export default function CustomerLedgerModal({
                     <View key={row._id} style={styles.ledgerRow}>
                       <Text style={[styles.ledgerCell, { ...Typography.caption, width: 100 }]}>{d}</Text>
                       <Text style={[styles.ledgerCell, { width: 160, ...Semibold }]} numberOfLines={1}>{row.no}</Text>
-                      <View style={styles.width80PaddingRightSmCenter}>
+                      <View style={styles.ledgerDateColumn}>
                         <StatusPill tone={row.mode === 'regular' ? 'primary' : 'warning'} label={row.mode === 'regular' ? 'GST' : 'Cash'} />
                       </View>
                       <Text style={[styles.ledgerCell, {

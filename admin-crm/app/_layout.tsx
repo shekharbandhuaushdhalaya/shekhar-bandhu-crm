@@ -309,10 +309,10 @@ function MainLayout() {
             accessibilityLabel="Go to dashboard"
             style={styles.sidebarBrand}
           >
-            <Image source={require('../assets/logo.png')} style={styles.width36Height36BorderRadiusXs} resizeMode="contain" />
+            <Image source={require('../assets/logo.png')} style={styles.brandLogo} resizeMode="contain" />
             <View style={styles.colCenter}>
               <Text style={styles.bodySmStrong}>SHEKHAR BANDHU</Text>
-              <Text style={styles.eyebrowColorPrimaryMarginTop1}>AUSHADHALAYA</Text>
+              <Text style={styles.brandWordmark}>AUSHADHALAYA</Text>
             </View>
           </TouchableOpacity>
           <View style={styles.fillMinHeight0}>

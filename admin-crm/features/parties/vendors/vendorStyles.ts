@@ -51,7 +51,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
       stateScreen: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg.primary, padding: Spacing.xl },
   vendorHeadingSpaced: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginTop: Spacing.md },
   vendorHintCentered: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.xs, textAlign: 'center' },
-  rowCenterGapSnugFill: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, flex: 1 },
+  vendorListRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, flex: 1 },
  bodySmMedium: { ...Typography.bodySm, color: colors.text.primary },
   flexFillGutter: { flex: 1, marginHorizontal: Spacing.xxl, marginBottom: Spacing.lg },
   countBadge: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, backgroundColor: withAlpha(colors.primary, 0.082), borderRadius: Radius.sm, marginLeft: Spacing.sm },
@@ -65,7 +65,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   bodySmPrimaryAccent: { ...Typography.bodySm, color: colors.primary, ...Semibold },
   gapSmMarginTopSm: { gap: Spacing.sm, marginTop: Spacing.sm },
   listHeader: { flexDirection: 'row', gap: Spacing.md, paddingBottom: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },
-  captionColorPrimaryMarginTop3: { ...Typography.caption, color: colors.primary, marginTop: 3 },
+  sourceLink: { ...Typography.caption, color: colors.primary, marginTop: 3 },
   vendorActionRow: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.xl, marginBottom: Spacing.lg },
   tableHead: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.xxl },
   tableToolbar: { flexDirection: 'row', paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.md, gap: Spacing.md, backgroundColor: colors.bg.primary, borderBottomWidth: 1, borderBottomColor: colors.border },
@@ -74,6 +74,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   chipControl: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md },
   vendorRowLabel: { ...Typography.bodySm, flex: 1, height: 36, color: colors.text.primary, paddingLeft: Spacing.sm },
   paddingWideCenterWidth670: { padding: Spacing.xxl, alignItems: 'center', width: 670 },
-  bodySmColorMutedMarginTopSm: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.sm },
+  vendorLedgerLoading: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.sm },
 
 });

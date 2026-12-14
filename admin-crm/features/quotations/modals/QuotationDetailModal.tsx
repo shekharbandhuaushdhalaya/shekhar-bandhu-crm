@@ -118,7 +118,7 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
                       {it.hsnCode ? `HSN: ${it.hsnCode} | ` : ''}Rate: {formatMoney(rate)}/pc | Qty: {it.qty} boxes {it.packing !== undefined && it.packing > 1 ? `(${it.packing} pcs/box)` : ''}
                     </Text>
                     {(it as any).batchNo ? (
-                      <View style={styles.rowCenterGapXsMarginTop3}>
+                      <View style={styles.quotationMetaRow}>
                         <Ionicons name="barcode-outline" size={11} color={colors.primary} />
                         <Text style={styles.eyebrowColorPrimary}>
                           Batch: {(it as any).batchNo}

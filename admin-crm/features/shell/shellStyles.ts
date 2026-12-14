@@ -185,14 +185,14 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  rowCenterHeight100Fill: { flexDirection: 'row', alignItems: 'center', height: '100%', flex: 1 },
+  headerInner: { flexDirection: 'row', alignItems: 'center', height: '100%', flex: 1 },
   rowCenterSm: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-  width36Height36BorderRadiusXs: { width: 36, height: 36, borderRadius: Radius.sm },
+  brandLogo: { width: 36, height: 36, borderRadius: Radius.sm },
   maxWidth190: { maxWidth: 190 },
   paddingHorizontalComfortable: { paddingHorizontal: Spacing.xl },
   scene: { width: '100%', maxWidth: Layout.contentMaxWidth, alignSelf: 'center' },
   sceneFullBleed: { width: '100%' },
   colCenter: { flexDirection: 'column', justifyContent: 'center' },
-  eyebrowColorPrimaryMarginTop1: { ...Typography.eyebrow, color: colors.primary, marginTop: 1 },
+  brandWordmark: { ...Typography.eyebrow, color: colors.primary, marginTop: 1 },
   fillMinHeight0: { flex: 1, minHeight: 0 }
 });

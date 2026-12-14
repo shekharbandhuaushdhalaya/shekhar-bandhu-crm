@@ -142,7 +142,7 @@ export default function QCSignoffModal({
                         </TouchableOpacity>
                       </View>
                     ))}
-                    <WorkspaceButton label="Add Split Package" icon="add" variant="secondary" onPress={onAddQcYieldRow} style={styles.marginTopSmAlignSelfFlexstart} />
+                    <WorkspaceButton label="Add Split Package" icon="add" variant="secondary" onPress={onAddQcYieldRow} style={styles.loadingSpinner} />
                   </View>
                 )}
               </>

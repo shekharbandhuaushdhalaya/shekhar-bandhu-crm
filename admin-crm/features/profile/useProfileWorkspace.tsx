@@ -408,7 +408,7 @@ export function useProfileWorkspace() {
   const renderManufacturingUnits = () => (
     <View style={styles.formContainer}>
       <View style={[styles.card, { padding: Spacing.lg }]}>
-        <View style={styles.rowBetweenCenterMarginBottomMd}>
+        <View style={styles.profileHeaderRow}>
           <View style={styles.rowCenterSm}>
             <Ionicons name="business-outline" size={20} color={colors.primary} />
             <Text style={styles.h3Strong}>Manufacturing Facilities & Units</Text>
@@ -450,14 +450,14 @@ export function useProfileWorkspace() {
                 <View style={styles.profileChipRow}>
                   <View style={styles.fillMinWidth120}>
                     <Text style={styles.eyebrowMuted}>Location</Text>
-                    <Text style={styles.captionColorPrimaryMarginTopXxs}>
+                    <Text style={styles.profileCaption}>
                       {[unit.addressLine1, unit.city, unit.state, unit.pincode].filter(Boolean).join(', ') || 'No address specified'}
                     </Text>
                   </View>
                   {unit.contactPerson ? (
                     <View style={styles.fillMinWidth120}>
                       <Text style={styles.eyebrowMuted}>Contact</Text>
-                      <Text style={styles.captionColorPrimaryMarginTopXxs}>
+                      <Text style={styles.profileCaption}>
                          {unit.contactPerson} {unit.phone ? `(${unit.phone})` : ''}
                       </Text>
                     </View>

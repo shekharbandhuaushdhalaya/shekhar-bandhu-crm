@@ -337,7 +337,7 @@ export default function VendorDetailModal({ vendor, visible, onClose, onDeleted,
                       <View style={styles.flexFill2}>
                         <Text style={styles.infoValue}>{event.type} · {event.reference || 'Reference unavailable'}</Text>
                         <Text style={styles.infoLabel}>{event.detail || 'Status unavailable'} · {event.date ? formatDate(event.date) : 'Date unavailable'}</Text>
-                        {event.sourceRoute ? <Text style={styles.captionColorPrimaryMarginTop3}>Open source GRN →</Text> : null}
+                        {event.sourceRoute ? <Text style={styles.sourceLink}>Open source GRN →</Text> : null}
                       </View>
                       {event.amount != null ? (
                         <Money value={Number(event.amount)} decimals={{ min: 0, max: 2 }} style={[styles.infoValue, { textAlign: 'right' }]} />

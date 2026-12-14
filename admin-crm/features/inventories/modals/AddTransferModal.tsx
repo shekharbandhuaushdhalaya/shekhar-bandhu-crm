@@ -147,7 +147,7 @@ export default function AddTransferModal({ visible, onClose, onSaved, warehouses
         </View>
       ))}
 
-      <WorkspaceButton label="Add Line Item" icon="add-circle" onPress={() => setItems([...items, { productId: '', qtyBoxes: '1', packing: '1', batchNo: '' }])} variant="secondary" style={styles.marginTopXsMarginBottomCompact} />
+      <WorkspaceButton label="Add Line Item" icon="add-circle" onPress={() => setItems([...items, { productId: '', qtyBoxes: '1', packing: '1', batchNo: '' }])} variant="secondary" style={styles.addLineButton} />
 
       <FormField label="Notes">
         <InputShell placeholder="Additional transfer notes..." placeholderTextColor={colors.text.muted} value={notes} onChangeText={setNotes} />

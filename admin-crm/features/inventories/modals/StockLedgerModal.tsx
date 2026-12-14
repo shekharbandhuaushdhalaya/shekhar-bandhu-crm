@@ -64,7 +64,7 @@ export default function StockLedgerModal({ visible, productInfo, warehouseId, on
       >
         <View style={styles.panelHeaderRow}>
           <View style={styles.filterControl}>
-            <Text style={styles.bodySmColorMutedMarginRightTight}>From:</Text>
+            <Text style={styles.fieldLabelMuted}>From:</Text>
             {Platform.OS === 'web' ? (
               React.createElement('input', {
                 type: 'date',
@@ -82,7 +82,7 @@ export default function StockLedgerModal({ visible, productInfo, warehouseId, on
             )}
           </View>
           <View style={styles.filterControl}>
-            <Text style={styles.bodySmColorMutedMarginRightTight}>To:</Text>
+            <Text style={styles.fieldLabelMuted}>To:</Text>
             {Platform.OS === 'web' ? (
               React.createElement('input', {
                 type: 'date',
@@ -165,7 +165,7 @@ export default function StockLedgerModal({ visible, productInfo, warehouseId, on
                       {log.reference ? <Text style={styles.ledgerRefText}>Ref: {log.reference}</Text> : null}
                       {log.note ? <Text style={styles.ledgerNoteText}>{log.note}</Text> : null}
                       {log.manufacturingUnitName ? (
-                        <Text style={styles.eyebrowColorPrimaryMarginTop1}>
+                        <Text style={styles.brandEyebrow}>
                            {log.manufacturingUnitName}
                         </Text>
                       ) : null}
@@ -191,7 +191,7 @@ export default function StockLedgerModal({ visible, productInfo, warehouseId, on
 
               {ledger.length >= LEDGER_FETCH_CAP && (
                 <View style={styles.padXlCenter}>
-                  <Text style={styles.bodySmColorMutedMarginTopTight}>
+                  <Text style={styles.mutedBodySpaced}>
                     Only the newest {LEDGER_FETCH_CAP} entries are kept. Narrow the date range for older movements.
                   </Text>
                 </View>
@@ -200,7 +200,7 @@ export default function StockLedgerModal({ visible, productInfo, warehouseId, on
               {ledger.length === 0 && (
                 <View style={styles.padXlCenter}>
                   <Ionicons name="clipboard-outline" size={24} color={colors.text.muted} />
-                  <Text style={styles.bodySmColorMutedMarginTopTight}>No ledger actions recorded yet</Text>
+                  <Text style={styles.mutedBodySpaced}>No ledger actions recorded yet</Text>
                 </View>
               )}
             </View>

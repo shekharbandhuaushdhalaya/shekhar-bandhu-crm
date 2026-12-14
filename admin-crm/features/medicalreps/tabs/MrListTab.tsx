@@ -102,11 +102,11 @@ editMr, handleDeleteMr, handleLoadMoreMrs, handleOpenNewMrModal, handleSaveMr, h
                   <Text style={[styles.avatarLargeText, { color: m.isActive ? colors.primary : colors.text.muted }]}>{m.name.charAt(0)}</Text>
                 </View>
                 <View style={styles.flexFill5}>
-                  <View style={styles.rowCenterGapTightFlexWrapWrap}>
+                  <View style={styles.mrCardChipRow}>
                     <Text style={styles.mrDirectoryName}>{m.name}</Text>
                     {m.code ? <StatusPill  label={<>{m.code}</>} textStyle={styles.codePillText} /> : null}
                   </View>
-                  <View style={styles.rowCenterGapTightMarginTopXxs}>
+                  <View style={styles.mrCardMetaRow}>
                     <View style={[styles.statusDot, { backgroundColor: m.isActive ? colors.success : colors.danger }]} />
                     <Text style={[styles.statusCaption, m.isActive ? styles.statusActive : styles.statusInactive]}>
                       {m.isActive ? 'Active' : 'Inactive'}
@@ -162,7 +162,7 @@ editMr, handleDeleteMr, handleLoadMoreMrs, handleOpenNewMrModal, handleSaveMr, h
             </View>
         )}
         ListHeaderComponent={mrLoadError && mrs.length > 0 ? (
-          <View style={styles.rowCenterGapSmPaddingVerticalXs}>
+          <View style={styles.mrCardFooterRow}>
             <Text style={styles.bodySmColorDangerFill}>{mrLoadError}</Text>
             <WorkspaceButton label="Retry" variant="secondary" onPress={loadMrs} />
           </View>
@@ -218,7 +218,7 @@ editMr, handleDeleteMr, handleLoadMoreMrs, handleOpenNewMrModal, handleSaveMr, h
                   <View key={doctor._id} style={styles.listRowHeader}>
                     <Text style={styles.mrDirectoryName}>{doctor.name}</Text>
                     <Text style={styles.sectionSubtitle}>{doctor.clinicName || 'Clinic not recorded'} · {doctor.specialization || 'Specialty not recorded'}</Text>
-                    <View style={styles.rowFlexWrapWrapGapTight}>
+                    <View style={styles.mrCardTagRow}>
                       {([
                         ['retain', 'Keep here'], ['assign', 'Move to selected MR'], ['unassign', 'Unassign']
                       ] as const).map(([value, label]) => (

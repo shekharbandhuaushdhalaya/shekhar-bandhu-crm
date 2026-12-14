@@ -144,7 +144,7 @@ activityErrors, dashboard, dateRange, loadDashboard, onRefresh, refreshing, setD
 
                   {/* Target Achievement Progress Bar */}
                   <View style={styles.spacedVertically}>
-                    <View style={styles.rowBetweenMarginBottomXs}>
+                    <View style={styles.summaryHeaderRow}>
                       <Text style={styles.captionMuted}>Monthly target progress</Text>
                       <Text style={styles.captionPrimary}>{targetAchievement === null ? 'Not configured' : `${targetAchievement}% Achieved`}</Text>
                     </View>

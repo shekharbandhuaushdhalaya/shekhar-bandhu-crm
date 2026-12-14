@@ -35,7 +35,7 @@ const ManufacturingUnitsTab = React.memo(function ManufacturingUnitsTab({
         <View style={styles.gapCompact}>
           {manufacturingUnits.map(unit => (
             <View key={unit._id} style={[styles.card, { padding: Spacing.lg }]}>
-              <View style={styles.rowBetweenCenterMarginBottomSm}>
+              <View style={styles.unitHeaderRow}>
                 <View style={styles.rowCenterGapSnug}>
                   <View style={styles.iconCircleAccent}>
                     <Ionicons name="business" size={18} color={colors.primary} />

@@ -93,7 +93,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   dateRow: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.xs, alignItems: 'center' },
   dateInput: { ...Typography.eyebrow, color: colors.text.secondary, borderBottomWidth: 1, borderBottomColor: colors.border, minWidth: 85, paddingVertical: 1, paddingHorizontal: Spacing.xs },
   expiryInput: { ...Typography.eyebrow, color: colors.danger, borderBottomWidth: 1, borderBottomColor: withAlpha(colors.danger, 0.314), minWidth: 85, paddingVertical: 1, paddingHorizontal: Spacing.xs },
-  rowGapTightCenterCenter: { flexDirection: 'row', gap: Spacing.sm, alignItems: 'center', justifyContent: 'center' },
+  centeredRow: { flexDirection: 'row', gap: Spacing.sm, alignItems: 'center', justifyContent: 'center' },
   primaryPill: {
               flexDirection: 'row',
               alignItems: 'center',

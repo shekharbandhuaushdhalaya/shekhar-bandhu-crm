@@ -374,7 +374,7 @@ export default function OrdersScreen() {
         )}
       />
 
-      <View style={styles.fillPaddingLgPaddingBottomXl}>
+      <View style={styles.screenBody}>
         {loadError ? <InlineAlert message={loadError} onRetry={load} /> : null}
         <DataTable
           data={filteredOrders || []}

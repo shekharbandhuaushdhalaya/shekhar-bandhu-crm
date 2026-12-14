@@ -296,7 +296,7 @@ export default function SaleInvoicesScreen() {
       width: 160,
       align: 'center',
       render: (item) => (
-        <View style={styles.rowGapTightCenterCenter}>
+        <View style={styles.centeredRow}>
           <TouchableOpacity
             style={styles.primaryPill}
             onPressIn={() => { void loadInvoicePrintModule().catch(() => undefined); }}

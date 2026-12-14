@@ -187,7 +187,7 @@ export default function ProductsScreen() {
       align: 'center',
       render: (item) => (
         item.image ? (
-          <Image source={{ uri: getImageUrl(item.image) }} style={styles.width36Height36BorderRadiusPill} />
+          <Image source={{ uri: getImageUrl(item.image) }} style={styles.productThumb} />
         ) : (
           <View style={styles.iconCircle}>
             <Ionicons name="cube" size={18} color={colors.primary} />
@@ -218,7 +218,7 @@ export default function ProductsScreen() {
         const children = products.filter(p => p.parentId === item._id);
         const allVariants = [item, ...children];
         return (
-          <View style={styles.rowFlexWrapWrapGapTightCenter}>
+          <View style={styles.productTagRow}>
             {allVariants.map((v, idx) => (
               <View key={rowKey(v, idx)} style={styles.smallChip}>
                 <Text style={styles.eyebrowColorPrimary}>

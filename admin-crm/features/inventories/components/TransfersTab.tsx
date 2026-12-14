@@ -149,7 +149,7 @@ export default function TransfersTab({
                       </View>
                     </View>
                     {['pending', 'in_transit'].includes(item.status) && perm.can('inventory:edit') && (
-                      <View style={styles.rowGapSmMarginTopXsEnd}>
+                      <View style={styles.transferActions}>
                         {item.status === 'pending' && (
                           <WorkspaceButton label="Dispatch" onPress={() => handleShipTransfer(item._id)} variant="primary" size="sm" />
                         )}

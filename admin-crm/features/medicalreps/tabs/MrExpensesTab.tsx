@@ -78,7 +78,7 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
             const approved = expenses.filter(e => e.status === 'approved').reduce((a, b) => a + (b.amount || 0), 0);
             const pending = expenses.filter(e => e.status === 'pending').reduce((a, b) => a + (b.amount || 0), 0);
             return (
-              <View style={styles.rowGapSnugMarginBottomCompact}>
+              <View style={styles.expenseTotals}>
                 <View style={[styles.kpiCard, { flex: 1, padding: Spacing.md, backgroundColor: colors.bg.card }]}>
                   <Text style={styles.kpiLabel}>Total claimed</Text>
                   <Money value={total} compact style={[styles.kpiValue, { ...Typography.h3, color: colors.primary }]} />
@@ -130,14 +130,14 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
                     <View style={styles.flexFill3}>
                       <View style={styles.rowCenterBetween2}>
                         <Text style={styles.bodySemiboldCapitalized}>{e.category} Claim</Text>
-                        <Money value={e.amount} compact style={styles.h3FontWeight600ColorPrimary} />
+                        <Money value={e.amount} compact style={styles.amountValue} />
                       </View>
                       {mrName ? (
-                        <Text style={styles.captionColorPrimaryMarginTopXxs}>
+                        <Text style={styles.expenseCaption}>
                           {mrName}
                         </Text>
                       ) : null}
-                      <Text style={styles.bodySmColorSecondaryMarginTopXxs}>
+                      <Text style={styles.expenseNote}>
                         Submitted on {formatDate(e.date)} {e.description ? `• ${e.description}` : ''}
                       </Text>
                     </View>
@@ -188,7 +188,7 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
         <View style={styles.padLg}>
           <View style={styles.formField}>
             <Text style={styles.fieldLabelText}>Expense Category *</Text>
-            <View style={styles.rowGapTightFlexWrapWrap}>
+            <View style={styles.expenseChipRow}>
               {['travel', 'food', 'stay', 'conveyance', 'stationery', 'mobile', 'misc'].map(c => (
                 <TouchableOpacity key={c} style={[styles.chipPill, expenseForm.category === c && styles.chipPillActive]} onPress={() => setExpenseForm({ ...expenseForm, category: c })}>
                   <Text style={[styles.chipPillText, expenseForm.category === c && styles.chipPillTextActive]}>{c.toUpperCase()}</Text>

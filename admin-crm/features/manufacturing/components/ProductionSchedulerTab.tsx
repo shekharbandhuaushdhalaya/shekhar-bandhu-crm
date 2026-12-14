@@ -37,10 +37,10 @@ const ProductionSchedulerTab = React.memo(function ProductionSchedulerTab({
             const statusColor = getStatusColor(run.status);
             return (
               <View key={run.id} style={[styles.card, { padding: Spacing.lg }]}>
-                <View style={styles.rowBetweenMarginBottomSmCenter}>
+                <View style={styles.schedulerHeaderRow}>
                   <View style={styles.fillMarginRightSm}>
                     <Text style={styles.h3Strong2}>Batch: {run.batchNo}</Text>
-                    <Text style={styles.bodySmColorSecondaryMarginTopXxs}>{run.productName}</Text>
+                    <Text style={styles.runName}>{run.productName}</Text>
                   </View>
  <StatusPill label={<>{run.status.toUpperCase()}</>} textStyle={{ ...Typography.eyebrow, color: statusColor }} />
                 </View>
@@ -56,7 +56,7 @@ const ProductionSchedulerTab = React.memo(function ProductionSchedulerTab({
                   </View>
                   <View>
                     <Text style={styles.eyebrowColorSecondaryFontWeight600}>Timeframe</Text>
-                    <Text style={styles.captionColorPrimaryMarginTopXxs}>{start}  {end}</Text>
+                    <Text style={styles.runWindow}>{start}  {end}</Text>
                   </View>
                 </View>
 
@@ -78,7 +78,7 @@ const ProductionSchedulerTab = React.memo(function ProductionSchedulerTab({
                           Active Stage: <Text style={styles.colorPrimary}>{activeStage.name}</Text>
                         </Text>
                         {targetDate && (
-                          <Text style={styles.eyebrowColorMutedMarginTopXxs}>
+                          <Text style={styles.runMeta}>
                             Target Completion: {formatDate(targetDate)} ({activeStage.targetDurationDays} day{activeStage.targetDurationDays > 1 ? 's' : ''})
                           </Text>
                         )}

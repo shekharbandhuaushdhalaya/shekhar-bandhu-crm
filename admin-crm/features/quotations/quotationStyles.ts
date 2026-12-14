@@ -54,7 +54,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   batchInput: { ...Typography.eyebrow, color: colors.primary, borderBottomWidth: 1, borderBottomColor: withAlpha(colors.primary, 0.314), minWidth: 80, paddingVertical: 1 },
   summaryRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: Spacing.xs },
   summaryTotalRow: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.sm, marginTop: Spacing.xs, flexDirection: 'row', justifyContent: 'space-between' },
-  rowCenterGapXsMarginTop3: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, marginTop: 3 },
+  quotationMetaRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, marginTop: 3 },
   eyebrowColorPrimary: { ...Typography.eyebrow, color: colors.primary },
   fillEndCenter: { flex: 1, alignItems: 'flex-end', justifyContent: 'center' },
   totalsDivider: { borderTopWidth: 2, borderTopColor: colors.border, paddingTop: Spacing.md, marginTop: Spacing.xs, gap: Spacing.sm, paddingBottom: Spacing.md },

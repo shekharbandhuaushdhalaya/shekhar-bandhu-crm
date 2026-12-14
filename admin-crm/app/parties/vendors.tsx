@@ -112,7 +112,7 @@ export default function VendorsScreen() {
         const subName = (v.displayName && v.displayName !== compName) ? toTitleCase(v.displayName) : (v.name && v.name !== compName) ? toTitleCase(v.name) : '';
         const avatar = getAvatarColor(compName, colors);
         return (
-          <Pressable style={styles.rowCenterGapSnugFill} onPress={() => { setSelectedVend(v); setLedgerVisible(true); }}>
+          <Pressable style={styles.vendorListRow} onPress={() => { setSelectedVend(v); setLedgerVisible(true); }}>
             <View style={[styles.avatarCircle, { backgroundColor: avatar.bg }]}>
               <Text style={[styles.avatarCircleText, { color: avatar.text }]}>
                 {compName.charAt(0).toUpperCase()}

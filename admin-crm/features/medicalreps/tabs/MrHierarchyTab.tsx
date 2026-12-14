@@ -91,7 +91,7 @@ activityErrors, editHierarchyNode, handleOpenNewMrModal, handleSaveHierarchy, hi
           <FormField label="Managed territories (comma separated)">
             <TextInput style={styles.fieldInput} value={hierarchyTerritories} onChangeText={setHierarchyTerritories} placeholder="Varanasi North, Jaunpur, Ghazipur" placeholderTextColor={colors.text.muted} />
           </FormField>
-          <View style={styles.rowGapSmFlexWrapWrap}>
+          <View style={styles.hierarchyRow}>
             <WorkspaceButton label="Save hierarchy seat" icon="save-outline" onPress={handleSaveHierarchy} loading={hierarchySaving} />
             <WorkspaceButton label="Clear form" icon="refresh-outline" variant="secondary" onPress={resetHierarchyForm} />
           </View>
