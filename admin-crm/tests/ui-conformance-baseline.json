@@ -7,7 +7,6 @@
   "alert-alert": {},
   "screen-too-long": {
     "features/products/modals/useProductForm.tsx": 1,
-    "features/profile/CompanySettingsTab.tsx": 1,
     "screens/integrated/RouteScreen_compliance.tsx": 1,
     "screens/integrated/RouteScreen_inventories.tsx": 1,
     "screens/integrated/RouteScreen_manufacturing.tsx": 1,
