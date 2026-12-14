@@ -54,7 +54,6 @@
   "features/manufacturing/modals/BatchLifecycleCockpitModal.tsx": 9,
   "features/manufacturing/modals/CoAModal.tsx": 3,
   "features/manufacturing/modals/ConfirmDeleteModal.tsx": 3,
-  "features/manufacturing/modals/FinishedProductQcModal.tsx": 13,
   "features/manufacturing/modals/PharmacopoeiaModal.tsx": 8,
   "features/medicalreps/tabs/MrAttendanceTab.tsx": 10,
   "features/medicalreps/tabs/MrDashboardTab.tsx": 2,

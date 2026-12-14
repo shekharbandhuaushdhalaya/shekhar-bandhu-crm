@@ -444,11 +444,6 @@
       "count": 3
     }
   },
-  "features/manufacturing/modals/FinishedProductQcModal.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 15
-    }
-  },
   "features/manufacturing/modals/LaunchBatchModal.tsx": {
     "@typescript-eslint/no-unused-vars": {
       "count": 2

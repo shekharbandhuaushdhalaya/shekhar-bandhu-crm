@@ -221,6 +221,12 @@ export type BatchProduction = {
   releasedByName?: string;
   releasedAt?: string | null;
   qcStatus?: 'pending' | 'pending_qa_review' | 'approved' | 'rejected';
+  qcTests?: BatchQcTest[];
+  qcSpecificationId?: string | null;
+  qcSpecificationVersion?: string;
+  qcPassedByUser?: string | null;
+  qcApprovedByName?: string;
+  qcApprovedAt?: string | null;
 };
 
 export type Complaint = {
@@ -452,7 +458,7 @@ export type BmrLineClearance = {
   verifiedAt: string | null;
 };
 
-export type BmrQcTest = {
+export type BatchQcTest = {
   code: string;
   name: string;
   category?: string;
@@ -465,6 +471,7 @@ export type BmrQcTest = {
   testedByName?: string;
   testedAt?: string | null;
   remarks?: string;
+  attemptNo?: number;
 };
 
 export type BmrLabelReconciliationRow = {
@@ -585,7 +592,7 @@ export type BMRReport = {
     approvedBy: string | null;
     approvedAt: string | null;
   } | null;
-  qcTests: BmrQcTest[];
+  qcTests: BatchQcTest[];
   rawMaterialCost: number | null;
   overheadCost: number | null;
   unitProductionCost: number | null;
