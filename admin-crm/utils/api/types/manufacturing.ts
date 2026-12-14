@@ -388,25 +388,6 @@ export type DeadStockItem = {
   daysSinceMovement: number;
 };
 
-export type BMRReportIngredient = {
-  name: string;
-  code: string;
-  batchNo: string;
-  qtyConsumed: number;
-  unit: string;
-  purchaseRate: number;
-  itemCost: number;
-};
-
-export type BMRReportYield = {
-  productId: string;
-  plannedQty?: number;
-  actualYieldQty?: number;
-  packing?: number;
-  size: string;
-  productName: string;
-};
-
 export type ExpiryAlert = {
   _id: string;
   warehouseName: string;
@@ -419,43 +400,202 @@ export type ExpiryAlert = {
   status: 'expired' | 'expiring_soon';
 };
 
-export type BOMSnapshotIngredient = {
+/** One consumed material on the BMR, enriched with its pharmacopoeia reference. */
+export type BmrIngredient = {
+  name: string | null;
+  botanicalName: string | null;
+  partUsed: string | null;
+  pharmacopoeialStandard: string | null;
+  monographRef: string | null;
+  pharmacopoeiaReference: {
+    source: string | null;
+    verified: boolean;
+    standard: string | null;
+    monographRef: string | null;
+  } | null;
+  isScheduleE1: boolean;
+  code: string | null;
+  rawMaterialId: string | null;
+  rawMaterialEntryId: string | null;
+  stockLotNo: string | null;
+  batchNo: string | null;
+  qtyConsumed: number | null;
+  qtyWasted: number;
+  wastageReason: string | null;
+  unit: string | null;
+  purchaseRate: number | null;
+  itemCost: number | null;
+  stageIndex: number | null;
+  dispensingNo: string | null;
+};
+
+export type BmrYield = {
+  productId: string | null;
+  plannedQty?: number | null;
+  actualYieldQty?: number | null;
+  packing?: number | null;
+  size: string | null;
+  productName: string | null;
+};
+
+export type BmrLineClearance = {
+  _id?: string;
+  phase: 'manufacturing' | 'filling' | 'packing';
+  cleared: boolean;
+  previousBatchNo: string;
+  notes: string;
+  submittedByName: string;
+  submittedAt: string | null;
+  clearedByName: string;
+  clearedAt: string | null;
+  verifiedByName: string;
+  verifiedAt: string | null;
+};
+
+export type BmrQcTest = {
+  code: string;
+  name: string;
+  category?: string;
+  specification?: string;
+  unit?: string;
+  methodReference?: string;
+  result?: string | null;
+  numericResult?: number | null;
+  status: 'not_tested' | 'pending' | 'pass' | 'fail';
+  testedByName?: string;
+  testedAt?: string | null;
+  remarks?: string;
+};
+
+export type BmrLabelReconciliationRow = {
   rawMaterialId: string;
-  itemType: string;
-  qtyRequired: number;
+  name: string;
+  qtyIssued: number;
+  qtyUsed: number;
+  qtyDamaged: number;
+  qtyReturnedToStore: number;
+  unaccountedQty: number;
+  discrepancyPct: number;
+  discrepancyFlagged: boolean;
+  auditStatus: 'passed' | 'flagged' | 'pending';
+  reconciled: boolean;
+  reconciledAt?: string | null;
 };
 
-export type BOMSnapshot = {
-  recipeName: string;
-  recipeVersion: string;
-  ingredients: BOMSnapshotIngredient[];
-  overheadCost: number;
-  stages: { name: string; targetDurationDays: number }[];
-};
-
-export type BMRReport = {
+export type BmrRetentionSample = {
+  _id?: string;
   batchNo: string;
   productName: string;
-  productSku: string;
-  productPrice: number;
-  productSize?: string;
-  plannedQty: number;
-  actualYieldQty: number;
-  plannedYields: BMRReportYield[];
-  yields: BMRReportYield[];
-  wasteQty: number;
-  wasteReason: string;
-  variancePercent: number;
-  status: string;
-  startDate: string;
-  endDate?: string;
-  qcNotes: string;
-  qcPassedBy: string;
-  rawMaterialCost: number;
-  unitProductionCost: number;
+  qtyRetained: number;
+  unit: string;
+  storageLocation: string;
+  retainedByName: string;
+  retainedAt: string;
+  retentionUntil: string;
+  status: 'stored' | 'disposed' | 'used_for_investigation';
+};
+
+export type BmrBatchVerificationQr = {
+  qrImageDataUrl?: string;
+  verifyUrl?: string;
+  scanCount?: number;
+};
+
+/** The pinned formula the batch was executed against, copied at creation. */
+export type BmrBomSnapshot = {
+  recipeName: string;
+  recipeVersion: string;
+  formulationBasis: number;
+  formulationBasisUnit: string;
+  formulationOutputQty: number | null;
+  formulationOutputUnit: string;
+  ingredients: {
+    rawMaterialId: string;
+    itemType: string;
+    qtyRequired: number;
+    qtyRequiredForBatch: number | null;
+    stageName: string;
+  }[];
+  overheadCost: number;
+  stages: { name: string; targetDurationDays?: number; targetDurationHours?: number }[];
+};
+
+/**
+ * `GET /batch-productions/:id/bmr-report`. Deliberately not a certificate: every
+ * identity and signature field is a value the system recorded, and a missing one
+ * is `null` rather than an invented default.
+ */
+export type BMRReport = {
+  documentType: string;
+  title: string;
+  notice: string;
+  officialStatutoryForm: boolean;
+  documentStatus: 'READY_FOR_QA_REVIEW' | 'DRAFT_INCOMPLETE';
+  bmrComplete: boolean;
+  missingEvidence: string[];
+  generatedAt: string;
+  batchNo: string | null;
+  batchVerificationQr: BmrBatchVerificationQr | null;
+  hasUnverifiedReferences: boolean;
+  unverifiedIngredients: {
+    rawMaterialId: string | null;
+    name: string | null;
+    botanicalName: string | null;
+    monographRef: string | null;
+    source: string | null;
+  }[];
+  missingPharmacopoeiaReferences: { rawMaterialId: string | null; name: string | null }[];
+  organizationDetails: {
+    firmName: string | null;
+    firmAddress: string | null;
+    manufacturingLicenseNo: string | null;
+    gmpCertificateNo: string | null;
+    stateUtCode: string | null;
+  };
+  productDetails: {
+    name: string | null;
+    sku: string | null;
+    price: number | null;
+    size: string | null;
+    category: string | null;
+  };
+  plannedQty: number | null;
+  actualYieldQty: number | null;
+  mfgDate: string | null;
+  expiryDate: string | null;
+  shelfLifeMonths: number | null;
+  bmrApproval: { userId: string | null; name: string | null; approvedAt: string | null };
+  independentQaRelease: { userId: string; name: string; releasedAt: string } | null;
+  plannedYields: BmrYield[];
+  yields: BmrYield[];
+  wasteQty: number | null;
+  wasteReason: string | null;
+  variancePercent: number | null;
+  batchStatus: string | null;
+  startDate: string | null;
+  endDate: string | null;
+  qcNotes: string | null;
+  qcPassedBy: string | null;
+  qcStatus: string | null;
+  qcParameters: Record<string, unknown> | null;
+  qcSpecification: {
+    id: string;
+    version: string | null;
+    status: string | null;
+    approvedBy: string | null;
+    approvedAt: string | null;
+  } | null;
+  qcTests: BmrQcTest[];
+  rawMaterialCost: number | null;
+  overheadCost: number | null;
+  unitProductionCost: number | null;
   stages: ManufacturingStage[];
-  ingredients: BMRReportIngredient[];
-  bomSnapshot?: BOMSnapshot | null;
+  ingredients: BmrIngredient[];
+  bomSnapshot: BmrBomSnapshot | null;
+  materialDispensingRecords: unknown[];
+  lineClearance: BmrLineClearance[];
+  labelReconciliation: BmrLabelReconciliationRow[];
+  retentionSamples: BmrRetentionSample[];
 };
 
 export type BatchGenealogyIngredient = {

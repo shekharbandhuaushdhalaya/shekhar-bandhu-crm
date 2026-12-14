@@ -424,11 +424,6 @@
       "count": 1
     }
   },
-  "features/manufacturing/modals/BMRReportModal.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 13
-    }
-  },
   "features/manufacturing/modals/BOMModal.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 13
