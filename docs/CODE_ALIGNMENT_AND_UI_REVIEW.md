@@ -973,8 +973,10 @@ style key names. Each is a place where two screens can disagree.
 ## 2026-12-10 — route-auth guard, `any` ratchet widened, two screens typed
 
 Re-measured on `feat/api-types`: frontend `tsc` clean, 308 tests pass, 0 lint
-errors / 49 warnings, `expo export --platform web` succeeds; conformance gate 0
-for every rule except `screen-too-long` (12 files).
+errors / 49 warnings, `expo export --platform web` succeeds, conformance gate 0
+for every rule except `screen-too-long` (12 files); server 322 suites / 1,680
+tests pass under `NODE_OPTIONS=--max-old-space-size=4096 npm run test:ci` (the
+default heap aborts with exit 134 on this box).
 
 ### What changed
 
