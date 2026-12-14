@@ -1,5 +1,6 @@
 import React from 'react';
-import type { InventoryEntry, Product, Warehouse } from '../../../utils/api';
+import type { Product, Warehouse } from '../../../utils/api';
+import type { StockEntryRef } from '../groupInventoryItems';
 import AddWarehouseModal from '../modals/AddWarehouseModal';
 import AddStockModal from '../modals/AddStockModal';
 import AdjustStockModal from '../modals/AdjustStockModal';
@@ -20,8 +21,8 @@ interface Props {
   ledgerVisible: boolean;
   addTransferVisible: boolean;
   editingWarehouse: Warehouse | null;
-  selectedEntry: InventoryEntry | null;
-  selectedCostEntry: InventoryEntry | null;
+  selectedEntry: StockEntryRef | null;
+  selectedCostEntry: StockEntryRef | null;
   selectedLedgerProduct: { id: string; name: string; packing?: number; vendorId?: string } | null;
   setAddWarehouseVisible: (visible: boolean) => void;
   setEditingWarehouse: (warehouse: Warehouse | null) => void;
@@ -30,8 +31,8 @@ interface Props {
   setCostBasisVisible: (visible: boolean) => void;
   setLedgerVisible: (visible: boolean) => void;
   setAddTransferVisible: (visible: boolean) => void;
-  setSelectedEntry: (entry: InventoryEntry | null) => void;
-  setSelectedCostEntry: (entry: InventoryEntry | null) => void;
+  setSelectedEntry: (entry: StockEntryRef | null) => void;
+  setSelectedCostEntry: (entry: StockEntryRef | null) => void;
   setSelectedLedgerProduct: (product: Props['selectedLedgerProduct']) => void;
   loadData: () => void;
 }

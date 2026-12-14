@@ -1,12 +1,54 @@
 import { compareSizes } from './inventoryFormat';
+import type { ConsolidatedInventory, InventoryEntry, Product } from '../../utils/api';
+
+export type GroupedWarehouseStock = { warehouseId: string; warehouseName: string; qtyBoxes: number };
+
+/** The subset of a stored inventory entry the adjust and cost-basis modals act on. */
+export type StockEntryRef = {
+  _id: string;
+  qtyBoxes: number;
+  packing: number;
+  productType?: string;
+  size?: string;
+  warehouseName?: string;
+  batchNo?: string;
+  purchaseRate?: number;
+  purchaseRateBasis?: 'unknown' | 'per_box' | 'per_piece';
+};
+
+/** One vendor line under a product card. Consolidated rows span several entries, so they
+ *  carry no `_id` and the per-entry actions (adjust, cost basis) stay hidden for them. */
+export type GroupedVendorDetail = Omit<StockEntryRef, '_id'> & {
+  _id?: string;
+  vendorId: string;
+  vendorName: string;
+  warehouses: GroupedWarehouseStock[];
+  mfgDate?: string;
+  expiryDate?: string;
+  manufacturingUnitName?: string;
+};
+
+export type GroupedInventoryItem = {
+  productId: string;
+  productType: string;
+  size?: string;
+  colour: string;
+  shape: string;
+  weight: string;
+  hsnCode: string;
+  totalBoxes: number;
+  vendorName: string;
+  warehouses: GroupedWarehouseStock[];
+  vendorDetails: GroupedVendorDetail[];
+};
 
 type GroupArgs = {
-  consolidatedItems: any[];
-  warehouseEntries: any[];
+  consolidatedItems: ConsolidatedInventory[];
+  warehouseEntries: InventoryEntry[];
   selectedWarehouseId: string;
   selectedVendorId: string;
   showZero: boolean;
-  products: any[];
+  products: Product[];
 };
 
 /** Groups the warehouse rows into the product cards the stock table renders, one shape per view mode. */
@@ -17,33 +59,10 @@ export function groupInventoryItems({
   selectedVendorId,
   showZero,
   products,
-}: GroupArgs) {
+}: GroupArgs): GroupedInventoryItem[] {
   // 1. Grouping Consolidated view
   if (selectedWarehouseId === 'all') {
-    const map: Record<string, {
-      productId: string;
-      productType: string;
-      size?: string;
-      colour: string;
-      shape: string;
-      weight: string;
-      hsnCode: string;
-      totalBoxes: number;
-      vendorName: string;
-      warehouses: { warehouseId: string; warehouseName: string; qtyBoxes: number }[];
-      vendorDetails: {
-        vendorId: string;
-        vendorName: string;
-        packing: number;
-        qtyBoxes: number;
-        warehouses: { warehouseId: string; warehouseName: string; qtyBoxes: number }[];
-        batchNo?: string;
-        mfgDate?: string;
-        expiryDate?: string;
-        _id?: string;
-        manufacturingUnitName?: string;
-      }[];
-    }> = {};
+    const map: Record<string, GroupedInventoryItem> = {};
 
     consolidatedItems.forEach(item => {
       if (selectedVendorId !== 'all' && item.vendorId !== selectedVendorId) {
@@ -69,7 +88,7 @@ export function groupInventoryItems({
       g.totalBoxes += item.totalBoxes;
       
       // Merge warehouses
-      (item.warehouses || []).forEach((w: any) => {
+      (item.warehouses || []).forEach((w) => {
         const existingW = g.warehouses.find(x => x.warehouseId === w.warehouseId);
         if (existingW) {
           existingW.qtyBoxes += w.qtyBoxes;
@@ -85,6 +104,7 @@ export function groupInventoryItems({
         packing: item.packing,
         qtyBoxes: item.totalBoxes,
         warehouses: item.warehouses,
+        productType: item.productType,
         batchNo: item.batchNo || '',
         mfgDate: item.mfgDate || '',
         expiryDate: item.expiryDate || ''
@@ -114,39 +134,14 @@ export function groupInventoryItems({
 
     const consolidatedResult = Object.values(map);
     const filtered = showZero
-      ? consolidatedResult.filter(item => (item as any).totalBoxes === 0)
-      : consolidatedResult.filter(item => (item as any).totalBoxes > 0);
+      ? consolidatedResult.filter(item => item.totalBoxes === 0)
+      : consolidatedResult.filter(item => item.totalBoxes > 0);
     return filtered.sort((a, b) => compareSizes(a.size, b.size));
   } 
   
   // 2. Grouping single godown entries
   else {
-    const map: Record<string, {
-      productId: string;
-      productType: string;
-      size?: string;
-      colour: string;
-      shape: string;
-      weight: string;
-      hsnCode: string;
-      totalBoxes: number;
-      vendorName: string;
-      warehouses: { warehouseId: string; warehouseName: string; qtyBoxes: number }[];
-      vendorDetails: {
-        vendorId: string;
-        vendorName: string;
-        packing: number;
-        qtyBoxes: number;
-        warehouses: { warehouseId: string; warehouseName: string; qtyBoxes: number }[];
-        _id: string;
-        purchaseRate?: number;
-        purchaseRateBasis?: 'unknown' | 'per_box' | 'per_piece';
-        batchNo?: string;
-        mfgDate?: string;
-        expiryDate?: string;
-        manufacturingUnitName?: string;
-      }[];
-    }> = {};
+    const map: Record<string, GroupedInventoryItem> = {};
 
     warehouseEntries.forEach(entry => {
       if (selectedVendorId !== 'all' && entry.vendorId !== selectedVendorId) {
@@ -185,6 +180,8 @@ export function groupInventoryItems({
         qtyBoxes: entry.qtyBoxes,
         warehouses: [{ warehouseId: entry.warehouseId, warehouseName: entry.warehouseName, qtyBoxes: entry.qtyBoxes }],
         _id: entry._id,
+        productType: entry.productType,
+        warehouseName: entry.warehouseName,
         purchaseRate: entry.purchaseRate || 0,
         purchaseRateBasis: entry.purchaseRateBasis || 'unknown',
         batchNo: entry.batchNo || '',
@@ -217,8 +214,8 @@ export function groupInventoryItems({
 
     const result = Object.values(map);
     const filtered = showZero
-      ? result.filter(item => (item as any).totalBoxes === 0)
-      : result.filter(item => (item as any).totalBoxes > 0);
+      ? result.filter(item => item.totalBoxes === 0)
+      : result.filter(item => item.totalBoxes > 0);
     return filtered.sort((a, b) => compareSizes(a.size, b.size));
   }
 }

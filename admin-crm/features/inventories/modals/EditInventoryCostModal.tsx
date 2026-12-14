@@ -3,12 +3,13 @@ import { PressableOpacity as TouchableOpacity } from '../../../components/Pressa
 import { AppText as Text } from '../../../components/AppText';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
-import { api, InventoryEntry } from '../../../utils/api';
+import { api } from '../../../utils/api';
+import type { StockEntryRef } from '../groupInventoryItems';
 import { useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../inventoryStyles';
 import { InputShell } from '../../../components/InputShell';
 
-export default function EditInventoryCostModal({ visible, entry, onClose, onSaved }: { visible: boolean; entry: InventoryEntry | null; onClose: () => void; onSaved: () => void }) {
+export default function EditInventoryCostModal({ visible, entry, onClose, onSaved }: { visible: boolean; entry: StockEntryRef | null; onClose: () => void; onSaved: () => void }) {
   const styles = useStyles(createStyles);
   const [purchaseRate, setPurchaseRate] = useState('');
   const [basis, setBasis] = useState<'unknown' | 'per_box' | 'per_piece'>('unknown');

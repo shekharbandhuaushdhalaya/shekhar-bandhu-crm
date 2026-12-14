@@ -292,11 +292,6 @@
       "count": 7
     }
   },
-  "features/inventories/groupInventoryItems.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 8
-    }
-  },
   "features/inventories/modals/AddStockModal.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 2
@@ -711,7 +706,7 @@
   },
   "screens/integrated/RouteScreen_inventories.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 18
+      "count": 1
     }
   },
   "screens/integrated/RouteScreen_inventorydispatch.tsx": {
