@@ -75,6 +75,8 @@ export type BillOfMaterials = {
   defaultJobWorkerId?: string | null;
   recipeName?: string;
   isDefault?: boolean;
+  formulationBasis?: number;
+  formulationBasisUnit?: string;
 };
 
 export type ManufacturingStage = {

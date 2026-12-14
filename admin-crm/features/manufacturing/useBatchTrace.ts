@@ -1,12 +1,15 @@
 import { useCallback } from 'react';
+import type { Dispatch, SetStateAction } from 'react';
 import { api, RawMaterial } from '../../utils/api';
+import type { TraceResult } from '../../utils/api';
+import type { ShowToast } from '../../utils/ToastContext';
 
 export interface BatchTraceSetters {
   setTraceBatchNo: (value: string) => void;
   setTraceModalVisible: (visible: boolean) => void;
   setTraceLoading: (loading: boolean) => void;
-  setTraceResult: (result: unknown) => void;
-  showToast: (message: string, tone: 'error' | 'success' | 'warning' | 'info') => void;
+  setTraceResult: Dispatch<SetStateAction<TraceResult | null>>;
+  showToast: ShowToast;
 }
 
 /** Trace lookups from the materials and batches lists. Both open the same trace modal. */
@@ -23,7 +26,7 @@ export function useBatchTrace({
     setTraceModalVisible(true);
     setTraceLoading(true);
     setTraceResult(null);
-    const stampSku = (data: { materialSku?: string } | null) => {
+    const stampSku = (data: TraceResult) => {
       if (data && !data.materialSku && material.sku) data.materialSku = material.sku;
       return data;
     };

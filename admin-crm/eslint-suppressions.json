@@ -431,15 +431,15 @@
   },
   "features/manufacturing/hooks/useManufacturingDerived.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 25
+      "count": 2
     },
     "@typescript-eslint/no-unused-vars": {
-      "count": 218
+      "count": 217
     }
   },
   "features/manufacturing/hooks/useManufacturingState.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 10
+      "count": 2
     }
   },
   "features/manufacturing/hooks/useMaterialEditor.ts": {
