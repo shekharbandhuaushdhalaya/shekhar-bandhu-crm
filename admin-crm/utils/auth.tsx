@@ -67,7 +67,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             try {
               const me = await api.getMe();
               if (me) {
-                const profile: UserProfile = { ...me, id: String(me.id || me._id) };
+                const profile: UserProfile = { ...me, id: String(me._id) };
                 storedUser = JSON.stringify(profile);
                 await authStorage.setItem('vp_crm_user', storedUser);
               }
@@ -106,7 +106,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       // MFA required — return mfaToken for the caller to handle step 2
       if (response?.mfaRequired) {
-        return { mfaRequired: true as const, mfaToken: response.mfaToken, user: response.user };
+        if (!response.mfaToken) throw new Error('MFA challenge is missing its token');
+        return { mfaRequired: true as const, mfaToken: response.mfaToken, user: response.user ?? {} };
       }
 
       if (!response || !response.token || !response.user) {
@@ -125,7 +126,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (config) updateActiveFirmDetails(config);
       }).catch(console.error);
 
-      return { user: response.user as UserProfile };
+      return { user: response.user };
     } catch (err: any) {
       throw err;
     }

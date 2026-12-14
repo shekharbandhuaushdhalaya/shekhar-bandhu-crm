@@ -11,6 +11,7 @@ import { PressableOpacity as TouchableOpacity } from '../../../../components/Pre
 import { WorkspaceButton } from '../../../../components/WorkspaceButton';
 import { InputShell } from '../../../../components/InputShell';
 import { rowKey } from '../../../../utils/listKey';
+import type { ProductStyles } from '../../productsStyles';
 
 interface Props {
   colors: any;
@@ -21,7 +22,7 @@ interface Props {
   setHsnCode: React.Dispatch<React.SetStateAction<string>>;
   setVariantsList: React.Dispatch<React.SetStateAction<ProductVariant[]>>;
   showErrors: boolean;
-  styles: any;
+  styles: ProductStyles;
   variantsList: ProductVariant[];
 }
 

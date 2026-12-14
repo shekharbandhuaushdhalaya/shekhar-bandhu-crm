@@ -178,7 +178,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   actionGroup: { flexDirection: 'row', gap: Spacing.xs },
   tagsRow: { marginTop: Spacing.sm, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   tagChip: { backgroundColor: withAlpha(colors.primary, 0.082), paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.xs, flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
-  primaryCaption: { ...Typography.caption, color: colors.primary },
   centeredBox: { padding: Spacing.md, alignItems: 'center' },
   amountColumn: { alignItems: 'flex-end', width: 140 },
   mutedNote: { marginTop: Spacing.sm, color: colors.text.muted },

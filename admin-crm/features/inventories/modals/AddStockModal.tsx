@@ -12,6 +12,7 @@ import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../inventoryStyles';
 import { getProductSelectorDisplayName, toTitleCase } from '../inventoryFormat';
 import { InputShell } from '../../../components/InputShell';
+import { InlineSelect } from '../../../components/InlineSelect';
 
 export default function AddStockModal({ visible, initialProductId, onClose, onSaved, warehouses, products, vendors }: { visible: boolean; initialProductId?: string; onClose: () => void; onSaved: () => void; warehouses: Warehouse[]; products: Product[]; vendors: any[] }) {
   const { colors } = useTheme();
@@ -25,7 +26,6 @@ export default function AddStockModal({ visible, initialProductId, onClose, onSa
   const [note, setNote] = useState('');
   const [vendorId, setVendorId] = useState('');
   const [vendorName, setVendorName] = useState('');
-  const [packing, setPacking] = useState('1');
   const [date, setDate] = useState('');
   const [batchNo, setBatchNo] = useState('');
   const [mfgDate, setMfgDate] = useState('');
@@ -51,7 +51,6 @@ export default function AddStockModal({ visible, initialProductId, onClose, onSa
       setVendorId('');
       setVendorName('');
       setVendorSearch('');
-      setPacking('1');
       setDate(new Date().toISOString().split('T')[0]);
       setBatchNo('');
       setMfgDate('');
@@ -120,7 +119,6 @@ export default function AddStockModal({ visible, initialProductId, onClose, onSa
   };
 
   const selectedProductObj = products.find(p => p._id === productId);
-  const selectedWarehouseObj = warehouses.find(w => w._id === warehouseId);
 
   return (
     <ModalFormDialog
@@ -137,33 +135,27 @@ export default function AddStockModal({ visible, initialProductId, onClose, onSa
           required: true,
           layer: 1010,
           control: (
-            <>
-              <TouchableOpacity style={styles.customSelectTrigger} onPress={() => { setShowWarehouseDropdown(!showWarehouseDropdown); setShowProductDropdown(false); setShowVendorDropdown(false); }}>
-                <Text style={[styles.warehouseValue, selectedWarehouseObj && styles.warehouseValueFilled]}>
-                  {selectedWarehouseObj ? selectedWarehouseObj.name : 'Select Warehouse'}
-                </Text>
-                <Ionicons name={showWarehouseDropdown ? 'chevron-up' : 'chevron-down'} size={16} color={colors.text.muted} />
-              </TouchableOpacity>
-
-              {showWarehouseDropdown && (
-                <View style={styles.customSelectPanel}>
-                  <ScrollView nestedScrollEnabled style={styles.maxHeight150}>
-                    {warehouses.map(w => (
-                      <TouchableOpacity
-                        key={w._id}
-                        style={styles.customSelectItem}
-                        onPress={() => {
-                          setWarehouseId(w._id);
-                          setShowWarehouseDropdown(false);
-                        }}
-                      >
-                        <Text style={styles.customSelectItemText}>{w.name}</Text>
-                      </TouchableOpacity>
-                    ))}
-                  </ScrollView>
-                </View>
-              )}
-            </>
+            <InlineSelect
+              icon="business"
+              value={warehouseId}
+              onChange={id => {
+                setWarehouseId(id);
+                setShowProductDropdown(false);
+                setShowVendorDropdown(false);
+              }}
+              open={showWarehouseDropdown}
+              onToggleOpen={next => {
+                setShowWarehouseDropdown(next);
+                if (next) {
+                  setShowProductDropdown(false);
+                  setShowVendorDropdown(false);
+                }
+              }}
+              placeholder="Select Warehouse"
+              accessibilityLabel="Destination warehouse"
+              maxHeight={150}
+              options={warehouses.map(w => ({ value: w._id, label: w.name }))}
+            />
           ),
         },
         {

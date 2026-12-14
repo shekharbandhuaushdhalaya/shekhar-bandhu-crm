@@ -1,4 +1,4 @@
-import { formatDate, formatMoney, formatMoneyAuto, formatNumber } from '../../utils/format';
+import { formatDate, formatMoneyAuto, formatNumber } from '../../utils/format';
 import { DataTable } from '../../components/DataTable';
 import { EmptyState, WorkspaceError, StatusPill } from '../../components/WorkspacePrimitives';
 import { TableSkeleton } from '../../components/TableSkeleton';
@@ -14,10 +14,10 @@ import { getDashboardDateBounds } from '../../utils/dashboardDateRanges';
 import type { DashboardDateRange } from '../../utils/dashboardDateRanges';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useToast } from '../../utils/ToastContext';
-import { AppModal } from '../../components/AppModal';
 import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
 import { InlineAlert } from '../../components/InlineAlert';
 import CustomerLedgerModal from '../../features/parties/customers/modals/CustomerLedgerModal';
+import { BillMatchingModal, AgeingCustomerRow } from '../../features/ageing/BillMatchingModal';
 import { Money } from '../../components/Money';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { rowKey } from '../../utils/listKey';
@@ -54,15 +54,9 @@ export default function AgeingScreen() {
     customers: []
   });
 
-  // Allocation modal state
-  const [selectedCustomer, setSelectedCustomer] = useState<any | null>(null);
+  const [selectedCustomer, setSelectedCustomer] = useState<AgeingCustomerRow | null>(null);
   const [allocationModalVisible, setAllocationModalVisible] = useState(false);
-  const [availablePayments, setAvailablePayments] = useState<any[]>([]);
-  const [selectedPayment, setSelectedPayment] = useState<any | null>(null);
-  const [allocationAmounts, setAllocationAmounts] = useState<Record<string, string>>({}); // invoiceId -> amount string
-  const [savingAllocation, setSavingAllocation] = useState(false);
   const loadRequestRef = useRef(0);
-  const allocationRequestRef = useRef(0);
 
   const loadData = useCallback(async () => {
     const requestId = ++loadRequestRef.current;
@@ -111,7 +105,6 @@ export default function AgeingScreen() {
     loadData();
     return () => {
       loadRequestRef.current += 1;
-      allocationRequestRef.current += 1;
     };
   }, [loadData]);
 
@@ -124,101 +117,9 @@ export default function AgeingScreen() {
     }
   }, [loadData]);
 
-  const openAllocationModal = async (cust: any) => {
-    const requestId = ++allocationRequestRef.current;
+  const openAllocationModal = (cust: AgeingCustomerRow) => {
     setSelectedCustomer(cust);
-    setAllocationAmounts({});
-    setSelectedPayment(null);
-    try {
-      // Fetch payments for this specific customer
-      const allPayments = await api.getPayments();
-      if (requestId !== allocationRequestRef.current) return;
-      // Filter out payments that are customer receipts, match the customer's name, and have unallocated amounts
-      const custPayments = allPayments.filter((p: any) => 
-        p.partyType === 'Customer' && 
-        p.type === 'receive' &&
-        (p.partyName?.toLowerCase() === cust.customerName.toLowerCase())
-      );
-      setAvailablePayments(custPayments);
-      setAllocationModalVisible(true);
-    } catch (err: any) {
-      if (requestId === allocationRequestRef.current) showToast(err?.message || 'Unable to fetch customer payments. Please retry.', 'error');
-    }
-  };
-
-  const autoDistributePayment = () => {
-    if (!selectedPayment || !selectedCustomer) return;
-    const totalToAllocate = selectedPayment.amount;
-    let remaining = totalToAllocate;
-    const newAllocations: Record<string, string> = {};
-
-    // Sort customer's invoices oldest first (highest daysOld first)
-    const sortedInvoices = [...selectedCustomer.invoices].sort((a: any, b: any) => b.daysOld - a.daysOld);
-
-    for (const inv of sortedInvoices) {
-      if (remaining <= 0) break;
-      const invOutstanding = Math.max(0, Number(inv.outstanding) || 0);
-      const allocAmount = Math.min(remaining, invOutstanding);
-      newAllocations[inv._id] = allocAmount.toFixed(2);
-      remaining -= allocAmount;
-    }
-
-    setAllocationAmounts(newAllocations);
-  };
-
-  const handleSaveAllocation = async () => {
-    if (!selectedPayment) {
-      showToast('Please select a payment receipt first.', 'error');
-      return;
-    }
-
-    if (savingAllocation) return;
-    const invoiceById = new Map((selectedCustomer?.invoices || []).map((invoice: any) => [invoice._id, invoice]));
-    const payloadAllocations: { invoiceId: string; amount: number }[] = [];
-    for (const [invoiceId, amountText] of Object.entries(allocationAmounts)) {
-      const rawAmount = amountText.trim();
-      if (!rawAmount) continue;
-      const amount = Number(rawAmount);
-      if (!Number.isFinite(amount) || amount < 0) {
-        showToast('Enter a valid, non-negative amount for each invoice.', 'error');
-        return;
-      }
-      if (amount === 0) continue;
-      const invoice: any = invoiceById.get(invoiceId);
-      if (!invoice) {
-        showToast('One of the selected invoices is no longer available. Please reopen bill matching.', 'error');
-        return;
-      }
-      const outstanding = Number(invoice.outstanding) || 0;
-      if (amount > outstanding + 0.005) {
-        showToast(`Allocation for ${invoice.invoiceNo || 'an invoice'} exceeds its outstanding balance (${formatMoney(outstanding)}).`, 'error');
-        return;
-      }
-      payloadAllocations.push({ invoiceId, amount: Math.round(amount * 100) / 100 });
-    }
-
-    if (payloadAllocations.length === 0) {
-      showToast('Please allocate a non-zero amount to at least one invoice.', 'error');
-      return;
-    }
-
-    const totalAllocated = payloadAllocations.reduce((sum, allocation) => sum + allocation.amount, 0);
-    const paymentAmount = Number(selectedPayment.amount) || 0;
-    if (!Number.isFinite(paymentAmount) || paymentAmount <= 0 || totalAllocated > paymentAmount + 0.005) {
-      showToast(`Allocated total (${formatMoney(totalAllocated)}) exceeds payment receipt amount (${formatMoney(paymentAmount)}).`, 'error');
-      return;
-    }
-
-    setSavingAllocation(true);
-    try {
-      await api.allocatePayment(selectedPayment._id, payloadAllocations);
-      setAllocationModalVisible(false);
-      await loadData();
-    } catch (err: any) {
-      showToast(err?.message || 'Unable to allocate payment. Please retry.', 'error');
-    } finally {
-      setSavingAllocation(false);
-    }
+    setAllocationModalVisible(true);
   };
 
   const formatCurrency = (val: number) => {
@@ -372,74 +273,12 @@ export default function AgeingScreen() {
         onClose={() => { setStatementCustomer(null); void loadData(); }}
       />
 
-      {/* Bill-Wise Allocation Modal */}
-      <AppModal
+      <BillMatchingModal
+        customer={selectedCustomer}
         visible={allocationModalVisible}
-        onClose={() => { allocationRequestRef.current += 1; setAllocationModalVisible(false); }}
-        title="Bill-Wise Matching"
-        size="md"
-        loading={savingAllocation}
-        footer={[
-          { label: 'Cancel', variant: 'secondary', onPress: () => { allocationRequestRef.current += 1; setAllocationModalVisible(false); } },
-          { label: 'Save Allocation', variant: 'primary', onPress: handleSaveAllocation, loading: savingAllocation },
-        ]}
-      >
-        <View style={styles.allocationBody}>
-            <Text style={styles.fieldLabel}>Customer</Text>
-            <Text style={styles.customerHeading}>{selectedCustomer?.customerName}</Text>
-
-            <Text style={styles.stepHeading}>1. Select Customer Payment Receipt Record</Text>
-            {availablePayments.length > 0 ? (
-              <View style={styles.paymentList}>
-                {availablePayments.map((p) => (
-                  <TouchableOpacity 
-                    key={p._id} 
-                    style={[styles.paymentSelectCard, selectedPayment?._id === p._id && { borderColor: colors.primary, backgroundColor: withAlpha(colors.primary, 0.031) }]}
-                    onPress={() => setSelectedPayment(p)}
-                  >
-                    <View style={styles.paymentRow}>
-                      <Text style={styles.strongBodySm}>Receipt No: {p.referenceNo || p._id.slice(-6).toUpperCase()}</Text>
-                      <Money value={p.amount} compact style={styles.successAmount} />
-                    </View>
-                    <Text style={styles.paymentMeta}>Received Date: {formatDate(p.date)}</Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-            ) : (
-              <EmptyState compact icon="receipt-outline" title="No unallocated receipts" message="Record a payment receipt to match it against this customer's bills." />
-            )}
-
-            {selectedPayment && (
-              <>
-                <View style={styles.stepHeaderRow}>
-                  <Text style={styles.strongBodySm}>2. Distribute Receipt Amount</Text>
-                  <TouchableOpacity style={styles.autoBtn} onPress={autoDistributePayment}>
-                    <Ionicons name="flash-outline" size={12} color={colors.primary} />
-                    <Text style={styles.primaryEyebrow}>Auto-Distribute (FIFO)</Text>
-                  </TouchableOpacity>
-                </View>
-
-                {selectedCustomer?.invoices.map((inv: any) => {
-                  const allocatedVal = parseFloat(allocationAmounts[inv._id] || '0') || 0;
-                  return (
-                    <View key={inv._id} style={styles.allocRow}>
-                      <View style={styles.flexTwo}>
-                        <Text style={styles.strongBodySm}>{inv.invoiceNo}</Text>
-                        <Text style={styles.mutedEyebrow}>Outstanding: {formatMoneyAuto(Math.round(inv.outstanding))}</Text>
-                      </View>
-                      <View style={styles.flexFill}>
-                        <WorkspaceButton label="Match Full" onPress={() => setAllocationAmounts(prev => ({ ...prev, [inv._id]: inv.outstanding.toString() }))} variant="secondary" size="sm" />
-                      </View>
-                      <View style={styles.flexOneHalfEnd}>
-                        <Money value={allocatedVal} style={styles.allocatedAmount} />
-                      </View>
-                    </View>
-                  );
-                })}
-              </>
-            )}
-        </View>
-      </AppModal>
+        onClose={() => setAllocationModalVisible(false)}
+        onSaved={() => { setAllocationModalVisible(false); void loadData(); }}
+      />
     </ScrollView>
   );
 }

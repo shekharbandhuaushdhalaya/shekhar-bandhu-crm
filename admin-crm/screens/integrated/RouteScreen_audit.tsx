@@ -1,4 +1,5 @@
 import { formatDate } from '../../utils/format';
+import type { AuditLogEntry } from '../../utils/api/types';
 import { DataTable, Column } from '../../components/DataTable';
 import { useLocalSearchParams } from 'expo-router';
 import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
@@ -22,18 +23,7 @@ import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { AppModal } from '../../components/AppModal';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 
-type AuditLogItem = {
-  _id: string;
-  userId: string | null;
-  userName: string;
-  userEmail: string;
-  action: string;
-  description: string;
-  ipAddress: string;
-  deviceInfo: string;
-  details: any;
-  createdAt: string;
-};
+
 
 export default function AuditLogsScreen() {
   const params = useLocalSearchParams<{ search?: string }>();
@@ -44,7 +34,7 @@ export default function AuditLogsScreen() {
   const { width: winWidth } = useWindowDimensions();
   const isDesktop = winWidth > 768;
 
-  const [logs, setLogs] = useState<AuditLogItem[]>([]);
+  const [logs, setLogs] = useState<AuditLogEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -68,12 +58,12 @@ export default function AuditLogsScreen() {
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
 
   // Selected Log detail Modal
-  const [selectedLog, setSelectedLog] = useState<AuditLogItem | null>(null);
+  const [selectedLog, setSelectedLog] = useState<AuditLogEntry | null>(null);
 
   const sortedLogs = (() => {
     const sorted = [...logs].sort((a, b) => {
       let cmp = 0;
-      if (sortField === 'timestamp') cmp = new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+      if (sortField === 'timestamp') cmp = new Date(a.createdAt || 0).getTime() - new Date(b.createdAt || 0).getTime();
       else if (sortField === 'user') cmp = (a.userName || '').localeCompare(b.userName || '');
       else if (sortField === 'action') cmp = a.action.localeCompare(b.action);
       return sortDir === 'desc' ? -cmp : cmp;
@@ -91,7 +81,7 @@ export default function AuditLogsScreen() {
       setLogs(previous => {
         if (pageNum === 1) return data.logs || [];
         const merged = new Map(previous.map(item => [item._id, item]));
-        (data.logs || []).forEach((item: AuditLogItem) => merged.set(item._id, item));
+        (data.logs || []).forEach((item: AuditLogEntry) => merged.set(item._id, item));
         return Array.from(merged.values());
       });
       setTotalPages(data.pages || 1);
@@ -359,7 +349,7 @@ export default function AuditLogsScreen() {
                   <Text style={styles.detailVal}>{selectedLog.description}</Text>
                 </View>
 
-                {selectedLog.details && (
+                {selectedLog.details != null && (
                   <View style={styles.jsonContainer}>
                     <Text style={styles.jsonLabel}>Payload Metadata</Text>
                     <View style={styles.jsonBox}>

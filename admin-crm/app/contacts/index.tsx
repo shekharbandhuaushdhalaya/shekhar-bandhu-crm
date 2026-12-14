@@ -17,6 +17,7 @@ import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { ListToolbar } from '../../components/ListToolbar';
+import { FilterDropdown } from '../../components/FilterDropdown';
 import { AppModal } from '../../components/AppModal';
 import { InputShell } from '../../components/InputShell';
 import { Money } from '../../components/Money';
@@ -373,38 +374,21 @@ export default function ContactsScreen() {
               onPress: () => setAddVisible(true)
             } : undefined}
             renderFilters={() => (
-              <View style={[styles.dropdownAnchor, showFilterDropdown && styles.dropdownAnchorRaised]}>
-                <TouchableOpacity
-                  style={[styles.filterDropdownButton, { borderWidth: 0, backgroundColor: 'transparent', paddingHorizontal: Spacing.xs }]}
-                  onPress={() => setShowFilterDropdown(!showFilterDropdown)}
-                >
-                  <Text style={styles.filterDropdownButtonText}>
-                    {filterStage === 'all' ? 'All Stages' : filterStage.charAt(0).toUpperCase() + filterStage.slice(1)}
-                  </Text>
-                  <Ionicons name={showFilterDropdown ? 'chevron-up' : 'chevron-down'} size={14} color={colors.text.muted} />
-                </TouchableOpacity>
-
-                {showFilterDropdown && (
-                  <View style={[styles.filterDropdownPanel, { top: 40, right: 0 }]}>
-                    <ScrollView nestedScrollEnabled style={styles.maxHeight250}>
-                      {['all', ...STAGES].map(s => (
-                        <TouchableOpacity
-                          key={s}
-                          style={[styles.filterDropdownItem, filterStage === s && styles.filterDropdownItemActive]}
-                          onPress={() => {
-                            setFilterStage(s);
-                            setShowFilterDropdown(false);
-                          }}
-                        >
-                          <Text style={[styles.filterDropdownItemText, filterStage === s && { ...Semibold, color: colors.primary }]}>
-                            {s === 'all' ? 'All Stages' : s.charAt(0).toUpperCase() + s.slice(1)}
-                          </Text>
-                        </TouchableOpacity>
-                      ))}
-                    </ScrollView>
-                  </View>
-                )}
-              </View>
+              <FilterDropdown
+                label={filterStage === 'all' ? 'All Stages' : filterStage.charAt(0).toUpperCase() + filterStage.slice(1)}
+                accessibilityLabel="Filter contacts by stage"
+                open={showFilterDropdown}
+                onToggle={() => setShowFilterDropdown(!showFilterDropdown)}
+                selectedId={filterStage}
+                onSelect={id => {
+                  setFilterStage(id);
+                  setShowFilterDropdown(false);
+                }}
+                options={['all', ...STAGES].map(stage => ({
+                  id: stage,
+                  label: stage === 'all' ? 'All Stages' : stage.charAt(0).toUpperCase() + stage.slice(1),
+                }))}
+              />
             )}
           />
         </View>

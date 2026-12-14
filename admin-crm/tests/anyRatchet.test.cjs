@@ -3,10 +3,12 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-// `any` ratchet for the screens. Every escape hatch in app/ and features/ is listed,
-// mostly prop bags and untyped API rows; typing them is per-site work against a
-// server shape. The baseline records today's count per file so no file can get
-// worse, and the total can only fall. Regenerate after a cleanup with:
+// `any` ratchet for the screens. Every escape hatch in app/, features/ and
+// screens/ is listed — annotations (`: any`), casts (`as any`) and generic
+// arguments (`<any>`) — mostly prop bags and untyped API rows; typing them is
+// per-site work against a server shape. The baseline records today's count per
+// file so no file can get worse, and the total can only fall. Regenerate after a
+// cleanup with:
 //   node scripts/any-baseline.cjs
 const { measure } = require('../scripts/any-baseline.cjs');
 

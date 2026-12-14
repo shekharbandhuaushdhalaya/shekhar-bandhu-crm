@@ -7,19 +7,20 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import { View, ScrollView, StyleSheet, RefreshControl, useWindowDimensions, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Typography, Layout, withAlpha, Semibold } from '../../constants/theme';
-import { api, Complaint, Sample, SampleItem, SalesTarget, CommissionReport, Product } from '../../utils/api';
+import { api, Complaint, Sample, SalesTarget, CommissionReport } from '../../utils/api';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useAuth } from '../../utils/auth';
 import { useToast } from '../../utils/ToastContext';
 import { useConfirm } from '../../utils/ConfirmContext';
 import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
-import { AppModal } from '../../components/AppModal';
-import { FormField } from '../../components/FormField';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { webFieldStyle } from '../../utils/webStyles';
-import { unwrapList } from '../../utils/api/core';
 import { Money } from '../../components/Money';
 import { rowKey } from '../../utils/listKey';
+import { ComplaintModal } from '../../features/sales-crm/ComplaintModal';
+import { ResolveComplaintModal } from '../../features/sales-crm/ResolveComplaintModal';
+import { SampleModal } from '../../features/sales-crm/SampleModal';
+import { TargetModal, TargetAgent } from '../../features/sales-crm/TargetModal';
 
 type CRMTab = 'complaints' | 'samples' | 'targets';
 
@@ -51,49 +52,20 @@ export default function SalesCRMScreen() {
   const [cmpStatusFilter, setCmpStatusFilter] = useState('all');
   const [cmpTypeFilter, setCmpTypeFilter] = useState('all');
   const [showCmpModal, setShowCmpModal] = useState(false);
-  const [editingCmp, setEditingCmp] = useState<Complaint | null>(null);
-  const [cmpCustomerName, setCmpCustomerName] = useState('');
-  const [cmpCustomerPhone, setCmpCustomerPhone] = useState('');
-  const [cmpType, setCmpType] = useState<'complaint' | 'return' | 'exchange'>('complaint');
-  const [cmpInvoiceNo, setCmpInvoiceNo] = useState('');
-  const [cmpProductName, setCmpProductName] = useState('');
-  const [cmpDescription, setCmpDescription] = useState('');
-  const [cmpPriority, setCmpPriority] = useState<'low' | 'medium' | 'high'>('medium');
-  const [cmpError, setCmpError] = useState('');
-  const [showResolveModal, setShowResolveModal] = useState(false);
+  const [showSampleModal, setShowSampleModal] = useState(false);
+  const [showTargetModal, setShowTargetModal] = useState(false);
   const [resolvingCmp, setResolvingCmp] = useState<Complaint | null>(null);
-  const [resolutionText, setResolutionText] = useState('');
-  const [resolvedBy, setResolvedBy] = useState('');
 
   // ── Samples ──
   const [samples, setSamples] = useState<Sample[]>([]);
-  const [showSampleModal, setShowSampleModal] = useState(false);
-  const [smpGivenTo, setSmpGivenTo] = useState('');
-  const [smpDesignation, setSmpDesignation] = useState('');
-  const [smpPhone, setSmpPhone] = useState('');
-  const [smpLocation, setSmpLocation] = useState('');
-  const [smpPurpose, setSmpPurpose] = useState('');
-  const [smpGivenBy, setSmpGivenBy] = useState(user?.name || '');
-  const [smpDate, setSmpDate] = useState(new Date().toISOString().split('T')[0]);
-  const [smpFollowUp, setSmpFollowUp] = useState('');
-  const [smpNotes, setSmpNotes] = useState('');
-  const [smpItems, setSmpItems] = useState<SampleItem[]>([{ productName: '', qty: 1, mrp: 0 }]);
-  const [smpError, setSmpError] = useState('');
-  const [smpProductResults, setSmpProductResults] = useState<Product[]>([]);
-  const [smpProductDropdownIdx, setSmpProductDropdownIdx] = useState<number | null>(null);
 
   // ── Targets / Commission ──
   const [targets, setTargets] = useState<SalesTarget[]>([]);
   const [commission, setCommission] = useState<CommissionReport | null>(null);
-  const [users, setUsers] = useState<any[]>([]);
+  const [users, setUsers] = useState<TargetAgent[]>([]);
   const [targetMonth, setTargetMonth] = useState(new Date().getMonth() + 1);
   const [targetYear, setTargetYear] = useState(new Date().getFullYear());
   const [commissionRate, setCommissionRate] = useState('5');
-  const [showTargetModal, setShowTargetModal] = useState(false);
-  const [tgtAgentId, setTgtAgentId] = useState('');
-  const [tgtAgentName, setTgtAgentName] = useState('');
-  const [tgtAmount, setTgtAmount] = useState('');
-  const [tgtError, setTgtError] = useState('');
 
   const loadRequestRef = useRef(0);
   const refreshRequestRef = useRef(0);
@@ -136,7 +108,7 @@ export default function SalesCRMScreen() {
     }
     if (results[2].status === 'fulfilled') setTargets(results[2].value);
     if (results[3].status === 'fulfilled') {
-      setUsers(results[3].value.filter((u: any) => u.role === 'agent' || u.role === 'manager'));
+      setUsers(results[3].value.filter((u: TargetAgent) => u.role === 'agent' || u.role === 'manager'));
     }
     if (results[4].status === 'fulfilled') setCommission(results[4].value);
   }, [cmpStatusFilter, cmpTypeFilter, targetMonth, targetYear, commissionRate]);
@@ -195,35 +167,8 @@ export default function SalesCRMScreen() {
   }, [load]);
 
   // ── Complaint handlers ──
-  const resetCmpForm = () => {
-    setCmpCustomerName(''); setCmpCustomerPhone(''); setCmpType('complaint');
-    setCmpInvoiceNo(''); setCmpProductName(''); setCmpDescription('');
-    setCmpPriority('medium'); setCmpError(''); setEditingCmp(null);
-  };
 
-  const handleSaveComplaint = async () => {
-    if (!cmpCustomerName.trim() || !cmpDescription.trim()) {
-      setCmpError('Customer name and description are required.'); return;
-    }
-    try {
-      await api.createComplaint({
-        customerName: cmpCustomerName, customerPhone: cmpCustomerPhone,
-        type: cmpType, invoiceNo: cmpInvoiceNo, productName: cmpProductName,
-        description: cmpDescription, priority: cmpPriority,
-      });
-      setShowCmpModal(false); resetCmpForm(); load();
-    } catch (e: any) { setCmpError(e.message); }
-  };
 
-  const handleResolve = async () => {
-    if (!resolvingCmp) return;
-    try {
-      await api.updateComplaint(resolvingCmp._id, {
-        status: 'resolved', resolution: resolutionText, resolvedBy,
-      });
-      setShowResolveModal(false); setResolvingCmp(null); setResolutionText(''); setResolvedBy(''); load();
-    } catch (e: any) { showToast(e?.message || 'Unable to load the sales target.', 'error'); }
-  };
 
   const handleDeleteComplaint = async (id: string) => {
     confirm({
@@ -245,34 +190,9 @@ export default function SalesCRMScreen() {
   };
 
   // ── Sample handlers ──
-  const resetSampleForm = () => {
-    setSmpGivenTo(''); setSmpDesignation(''); setSmpPhone(''); setSmpLocation('');
-    setSmpPurpose(''); setSmpGivenBy(user?.name || ''); setSmpDate(new Date().toISOString().split('T')[0]);
-    setSmpFollowUp(''); setSmpNotes(''); setSmpItems([{ productName: '', qty: 1, mrp: 0 }]); setSmpError('');
-    setSmpProductResults([]); setSmpProductDropdownIdx(null);
-  };
 
-  const handleSaveSample = async () => {
-    if (!smpGivenTo.trim()) { setSmpError('Recipient name is required.'); return; }
-    if (smpItems.some(i => !i.productName.trim())) { setSmpError('All items must have a product name.'); return; }
-    try {
-      await api.createSample({
-        givenTo: smpGivenTo, designation: smpDesignation, phone: smpPhone,
-        location: smpLocation, purpose: smpPurpose, givenBy: smpGivenBy,
-        date: smpDate, followUpDate: smpFollowUp || undefined, notes: smpNotes, items: smpItems,
-      });
-      setShowSampleModal(false); resetSampleForm(); load();
-    } catch (e: any) { setSmpError(e.message); }
-  };
 
   // ── Target handlers ──
-  const handleSaveTarget = async () => {
-    if (!tgtAgentId || !tgtAmount) { setTgtError('Select an agent and enter target amount.'); return; }
-    try {
-      await api.setSalesTarget({ agentId: tgtAgentId, agentName: tgtAgentName, month: targetMonth, year: targetYear, targetAmount: parseFloat(tgtAmount) });
-      setShowTargetModal(false); setTgtAgentId(''); setTgtAgentName(''); setTgtAmount(''); setTgtError(''); load();
-    } catch (e: any) { setTgtError(e.message); }
-  };
 
   const statusColors: Record<string, string> = {
     open: colors.danger, in_progress: colors.warning, resolved: colors.success, closed: colors.text.muted,
@@ -337,7 +257,7 @@ export default function SalesCRMScreen() {
                     </TouchableOpacity>
                   ))}
                 </View>
-                <WorkspaceButton label="Log Complaint" icon="add" onPress={() => { resetCmpForm(); setShowCmpModal(true); }} variant="secondary" />
+                <WorkspaceButton label="Log Complaint" icon="add" onPress={() => setShowCmpModal(true)} variant="secondary" />
               </View>
             </View>
 
@@ -359,7 +279,7 @@ export default function SalesCRMScreen() {
                   </View>
                   <View style={styles.cardActions}>
                     {(cmp.status === 'open' || cmp.status === 'in_progress') && (
-                      <TouchableOpacity style={[styles.iconBtn, { backgroundColor: withAlpha(colors.success, 0.082) }]} onPress={() => { setResolvingCmp(cmp); setResolutionText(''); setResolvedBy(''); setShowResolveModal(true); }}>
+                      <TouchableOpacity style={[styles.iconBtn, { backgroundColor: withAlpha(colors.success, 0.082) }]} onPress={() => setResolvingCmp(cmp)}>
                         <Ionicons name="checkmark-circle-outline" size={16} color={colors.success} />
                       </TouchableOpacity>
                     )}
@@ -403,7 +323,7 @@ export default function SalesCRMScreen() {
 
             <View style={styles.card}>
               <View style={styles.rowEnd}>
-                <WorkspaceButton label="Log Sample" icon="add" onPress={() => { resetSampleForm(); setShowSampleModal(true); }} variant="secondary" />
+                <WorkspaceButton label="Log Sample" icon="add" onPress={() => setShowSampleModal(true)} variant="secondary" />
               </View>
             </View>
 
@@ -494,7 +414,7 @@ export default function SalesCRMScreen() {
                     <TextInput style={[styles.smallInput, { width: 60 }]} value={commissionRate} onChangeText={setCommissionRate} keyboardType="numeric" placeholder="5" />
                   </View>
                 </View>
-                <WorkspaceButton label="Set Target" icon="add" onPress={() => { setTgtAgentId(''); setTgtAgentName(''); setTgtAmount(''); setTgtError(''); setShowTargetModal(true); }} variant="secondary" />
+                <WorkspaceButton label="Set Target" icon="add" onPress={() => setShowTargetModal(true)} variant="secondary" />
               </View>
             </View>
 
@@ -568,189 +488,18 @@ export default function SalesCRMScreen() {
         {(activeTab === 'complaints' && complaintLoadingMore) || (activeTab === 'samples' && sampleLoadingMore) ? <Text style={styles.loadingMoreText}>Loading more…</Text> : null}
       </ScrollView>
 
-      {/* ===== MODAL: ADD COMPLAINT ===== */}
-      <AppModal
-        visible={showCmpModal}
-        onClose={() => setShowCmpModal(false)}
-        title="Log Complaint / Return"
-        size="md"
-        footer={[
-          { label: 'Cancel', variant: 'secondary', onPress: () => setShowCmpModal(false) },
-          { label: 'Save', variant: 'primary', onPress: handleSaveComplaint },
-        ]}
-      >
-            {cmpError ? <Text style={styles.modalError}>{cmpError}</Text> : null}
-        <View style={styles.modalForm}>
-          <Text style={styles.inputLabel}>Type *</Text>
-          <View style={styles.formRow}>
-            {(['complaint','return','exchange'] as const).map(t => (
-              <TouchableOpacity key={t} style={[styles.filterChip, cmpType === t && { backgroundColor: colors.primary, borderColor: colors.primary }]} onPress={() => setCmpType(t)}>
-                <Text style={[styles.filterChipText, cmpType === t && { color: colors.onPrimary }]}>{t}</Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-          <FormField label="Customer Name" required>
-            <TextInput value={cmpCustomerName} onChangeText={setCmpCustomerName} placeholder="Customer name" placeholderTextColor={colors.text.muted} />
-          </FormField>
-          <FormField label="Phone">
-            <TextInput value={cmpCustomerPhone} onChangeText={setCmpCustomerPhone} placeholder="Phone number" placeholderTextColor={colors.text.muted} keyboardType="phone-pad" />
-          </FormField>
-          <FormField label="Invoice No.">
-            <TextInput value={cmpInvoiceNo} onChangeText={setCmpInvoiceNo} placeholder="e.g. INV-001" placeholderTextColor={colors.text.muted} />
-          </FormField>
-          <FormField label="Product">
-            <TextInput value={cmpProductName} onChangeText={setCmpProductName} placeholder="Product name" placeholderTextColor={colors.text.muted} />
-          </FormField>
-          <Text style={styles.inputLabel}>Priority</Text>
-          <View style={styles.formRow}>
-            {(['low','medium','high'] as const).map(p => (
-              <TouchableOpacity key={p} style={[styles.filterChip, cmpPriority === p && { backgroundColor: priorityColors[p], borderColor: priorityColors[p] }]} onPress={() => setCmpPriority(p)}>
-                <Text style={[styles.filterChipText, cmpPriority === p && { color: colors.onPrimary }]}>{p}</Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-          <FormField label="Description" required>
-            <TextInput style={styles.textareaTall}value={cmpDescription} onChangeText={setCmpDescription} placeholder="Describe the issue..." placeholderTextColor={colors.text.muted} multiline />
-          </FormField>
-        </View>
-      </AppModal>
-
-      {/* ===== MODAL: RESOLVE COMPLAINT ===== */}
-      <AppModal
-        visible={showResolveModal}
-        onClose={() => setShowResolveModal(false)}
-        title={`Resolve ${resolvingCmp?.complaintNo}`}
-        size="md"
-        footer={[
-          { label: 'Cancel', variant: 'secondary', onPress: () => setShowResolveModal(false) },
-          { label: 'Mark Resolved', variant: 'primary', onPress: handleResolve },
-        ]}
-      >
-        <View style={styles.modalForm}>
-          <FormField label="Resolution Details" required>
-            <TextInput style={styles.textareaTall}value={resolutionText} onChangeText={setResolutionText} placeholder="What action was taken?" placeholderTextColor={colors.text.muted} multiline />
-          </FormField>
-          <FormField label="Resolved By">
-            <TextInput value={resolvedBy} onChangeText={setResolvedBy} placeholder="Staff name" placeholderTextColor={colors.text.muted} />
-          </FormField>
-        </View>
-      </AppModal>
-
-      {/* ===== MODAL: ADD SAMPLE ===== */}
-      <AppModal
-        visible={showSampleModal}
-        onClose={() => setShowSampleModal(false)}
-        title="Log Sample Distribution"
-        size="md"
-        footer={[
-          { label: 'Cancel', variant: 'secondary', onPress: () => setShowSampleModal(false) },
-          { label: 'Save Sample', variant: 'primary', onPress: handleSaveSample },
-        ]}
-      >
-            {smpError ? <Text style={styles.modalError}>{smpError}</Text> : null}
-        <View style={styles.modalForm}>
-          <FormField label="Given To" required>
-            <TextInput value={smpGivenTo} onChangeText={setSmpGivenTo} placeholder="Doctor/Distributor name" placeholderTextColor={colors.text.muted} />
-          </FormField>
-          <FormField label="Designation">
-            <TextInput value={smpDesignation} onChangeText={setSmpDesignation} placeholder="e.g. Doctor, Distributor" placeholderTextColor={colors.text.muted} />
-          </FormField>
-          <FormField label="Phone">
-            <TextInput value={smpPhone} onChangeText={setSmpPhone} placeholder="Contact number" placeholderTextColor={colors.text.muted} keyboardType="phone-pad" />
-          </FormField>
-          <FormField label="Location">
-            <TextInput value={smpLocation} onChangeText={setSmpLocation} placeholder="City / Area" placeholderTextColor={colors.text.muted} />
-          </FormField>
-          <FormField label="Purpose">
-            <TextInput value={smpPurpose} onChangeText={setSmpPurpose} placeholder="e.g. Demo, Trial, New Launch" placeholderTextColor={colors.text.muted} />
-          </FormField>
-          <FormField label="Given By">
-            <TextInput value={smpGivenBy} onChangeText={setSmpGivenBy} placeholder="Your name" placeholderTextColor={colors.text.muted} />
-          </FormField>
-          <FormField label="Date">
-            <TextInput value={smpDate} onChangeText={setSmpDate} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} />
-          </FormField>
-          <FormField label="Follow-up Date (optional)">
-            <TextInput value={smpFollowUp} onChangeText={setSmpFollowUp} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} />
-          </FormField>
-          <FormField label="Notes">
-            <TextInput style={styles.textareaShort}value={smpNotes} onChangeText={setSmpNotes} placeholder="Additional notes..." placeholderTextColor={colors.text.muted} multiline />
-          </FormField>
-          <Text style={[styles.inputLabel, { marginTop: Spacing.sm }]}>Products Given:</Text>
-          {smpItems.map((item, idx) => (
-            <View key={rowKey(item, idx)} style={styles.itemField}>
-              <View style={styles.itemRow}>
-                <View style={styles.fillWide}>
-                  <TextInput style={[styles.input, { marginBottom: 0 }]} value={item.productName} onChangeText={v => {
-                    const n = [...smpItems];
-                    n[idx].productName = v;
-                    n[idx].productId = undefined;
-                    n[idx].mrp = 0;
-                    n[idx].size = undefined;
-                    setSmpItems(n);
-                    if (v.length >= 2) {
-                      api.getProducts(v).then(res => { setSmpProductResults(unwrapList(res)); setSmpProductDropdownIdx(idx); }).catch(() => {});
-                    } else { setSmpProductResults([]); setSmpProductDropdownIdx(null); }
-                  }} placeholder="Search product..." placeholderTextColor={colors.text.muted} />
-                  {smpProductDropdownIdx === idx && smpProductResults.length > 0 && (
-                    <View style={styles.productDropdown}>
-                      {smpProductResults.slice(0, 8).map(p => (
-                        <TouchableOpacity key={p._id} style={styles.productOption}
-                          onPress={() => {
-                            const n = [...smpItems];
-                            n[idx].productName = p.name;
-                            n[idx].productId = p._id;
-                            n[idx].mrp = p.price;
-                            n[idx].size = p.size;
-                            setSmpItems(n);
-                            setSmpProductResults([]);
-                            setSmpProductDropdownIdx(null);
-                          }}>
-                          <Text style={styles.primaryText}>{p.name}</Text>
-                          <Text style={styles.mutedEyebrow}>MRP: {formatMoneyAuto(p.price)} | {p.size || 'N/A'}</Text>
-                        </TouchableOpacity>
-                      ))}
-                    </View>
-                  )}
-                </View>
-                <TextInput style={[styles.input, { flex: 0.6, marginBottom: 0 }]} value={String(item.qty)} onChangeText={v => { const n = [...smpItems]; n[idx].qty = parseInt(v, 10) || 1; setSmpItems(n); }} placeholder="Qty" keyboardType="numeric" placeholderTextColor={colors.text.muted} />
-                <TextInput style={[styles.input, { flex: 0.8, marginBottom: 0 }]} value={String(item.mrp)} onChangeText={v => { const n = [...smpItems]; n[idx].mrp = parseFloat(v) || 0; setSmpItems(n); }} placeholder="MRP" keyboardType="numeric" placeholderTextColor={colors.text.muted} />
-                {smpItems.length > 1 && <TouchableOpacity onPress={() => { setSmpItems(smpItems.filter((_, i) => i !== idx)); setSmpProductDropdownIdx(null); }}><Ionicons name="remove-circle" size={20} color={colors.danger} /></TouchableOpacity>}
-              </View>
-            </View>
-          ))}
-          <WorkspaceButton label="Add Product" icon="add-circle-outline" onPress={() => setSmpItems([...smpItems, { productName: '', qty: 1, mrp: 0 }])} variant="secondary" style={styles.addProductButton} />
-        </View>
-      </AppModal>
-
-      {/* ===== MODAL: SET TARGET ===== */}
-      <AppModal
+      <ComplaintModal visible={showCmpModal} onClose={() => setShowCmpModal(false)} onSaved={load} />
+      <ResolveComplaintModal complaint={resolvingCmp} onClose={() => setResolvingCmp(null)} onSaved={load} />
+      <SampleModal visible={showSampleModal} givenByDefault={user?.name || ''} onClose={() => setShowSampleModal(false)} onSaved={load} />
+      <TargetModal
         visible={showTargetModal}
+        agents={users}
+        month={targetMonth}
+        year={targetYear}
+        monthLabel={MONTHS_FULL[targetMonth - 1]}
         onClose={() => setShowTargetModal(false)}
-        title="Set Sales Target"
-        size="md"
-        footer={[
-          { label: 'Cancel', variant: 'secondary', onPress: () => setShowTargetModal(false) },
-          { label: 'Save Target', variant: 'primary', onPress: handleSaveTarget },
-        ]}
-      >
-            {tgtError ? <Text style={styles.modalError}>{tgtError}</Text> : null}
-        <View style={styles.modalForm}>
-          <Text style={styles.inputLabel}>Select Agent *</Text>
-          {Platform.OS === 'web' ? (
-            <select value={tgtAgentId} onChange={(e: any) => { setTgtAgentId(e.target.value); setTgtAgentName(users.find(u => u._id === e.target.value)?.name || ''); }} style={webFieldStyle(colors, { background: colors.bg.secondary, marginBottom: Spacing.md })}>
-              <option value="">-- Select Agent --</option>
-              {users.map(u => <option key={u._id} value={u._id}>{u.name} ({u.role})</option>)}
-            </select>
-          ) : (
-            <TextInput style={styles.input} value={tgtAgentName} onChangeText={setTgtAgentName} placeholder="Agent name" placeholderTextColor={colors.text.muted} />
-          )}
-          <FormField label="Target Amount (₹)" required>
-            <TextInput value={tgtAmount} onChangeText={setTgtAmount} placeholder="e.g. 100000" keyboardType="numeric" placeholderTextColor={colors.text.muted} />
-          </FormField>
-          <Text style={styles.periodNote}>Period: {MONTHS_FULL[targetMonth - 1]} {targetYear}</Text>
-        </View>
-      </AppModal>
+        onSaved={load}
+      />
     </View>
   );
 }

@@ -321,11 +321,11 @@ export default function DoctorsScreen() {
                     <StatusPill tone={request.isOverdue ? 'danger' : 'warning'} label={request.isOverdue ? 'SLA overdue' : 'Pending'} />
                   </View>
                   <Text style={styles.specText}>{doctor.clinicName || request.doctorSnapshot?.clinicName || 'Clinic not supplied'} · {doctor.specialization || request.doctorSnapshot?.specialization || 'Specialty not supplied'}</Text>
-                  <Text style={styles.specText}>Request {request.requestNo} · MR {request.mrId?.name || 'Unknown'} · Current approver: {step?.roleTitle || 'Administrator'}</Text>
+                  <Text style={styles.specText}>Request {request.requestNo} · MR {typeof request.mrId === 'object' ? request.mrId?.name || 'Unknown' : 'Unknown'} · Current approver: {step?.roleTitle || 'Administrator'}</Text>
                   {request.duplicateCheckStatus === 'possible_match' ? (
                     <View style={styles.warningNote}>
                       <Text style={styles.warningStrong}>Possible duplicate: {request.duplicateCandidates?.length || 0} matching record(s). Resolve before approval.</Text>
-                      {(request.duplicateCandidates || []).map((candidate: any) => <Text key={candidate._id} style={styles.specText}>{candidate.name} · {candidate.clinicName || 'Clinic unknown'} · {candidate.phone || 'No phone'}</Text>)}
+                      {(request.duplicateCandidates || []).map(candidate => typeof candidate === 'string' ? null : <Text key={candidate._id} style={styles.specText}>{candidate.name} · {candidate.clinicName || 'Clinic unknown'} · {candidate.phone || 'No phone'}</Text>)}
                     </View>
                   ) : null}
                   <TextInput value={approvalComments[request._id] || ''} onChangeText={value => setApprovalComments(prev => ({ ...prev, [request._id]: value }))} placeholder="Approval / return / duplicate review comments" placeholderTextColor={colors.text.muted} />

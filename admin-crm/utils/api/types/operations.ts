@@ -105,6 +105,22 @@ export type Order = {
   dispatchNo?: string | null;
 };
 
+/** `PUT /orders/:id` body. The route validates against `orderSchema.partial()` and
+ *  applies only supplied keys, so every field is optional. */
+export type OrderUpdatePayload = {
+  name?: string;
+  email?: string;
+  phone?: string;
+  shippingAddress?: string;
+  items?: OrderItem[];
+  totalAmount?: number;
+  status?: Order['status'];
+  courierName?: string;
+  trackingId?: string;
+  courierLink?: string;
+  adminNotes?: string;
+};
+
 export type MrAssignment = {
   _id: string;
   mrId: string;

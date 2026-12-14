@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { api } from '../../utils/api';
+import { api, SalesHierarchyNode } from '../../utils/api';
 
 type Params = {
   isOrgAdmin: boolean;
@@ -10,7 +10,7 @@ type Params = {
 
 /** The sales reporting hierarchy: the org chart seats the admin edits, plus the user directory they pick from. */
 export function useMrHierarchy({ isOrgAdmin, showToast, setActivityErrors }: Params) {
-  const [hierarchyNodes, setHierarchyNodes] = useState<any[]>([]);
+  const [hierarchyNodes, setHierarchyNodes] = useState<SalesHierarchyNode[]>([]);
   const [orgUsers, setOrgUsers] = useState<any[]>([]);
   const [hierarchyUserId, setHierarchyUserId] = useState('');
   const [hierarchyParentUserId, setHierarchyParentUserId] = useState('');

@@ -9,7 +9,7 @@ import { View, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../manufacturingStyles';
-import { RawMaterial, BillOfMaterials, Vendor, ManufacturingUnit } from '../../../utils/api';
+import { RawMaterial, BillOfMaterials, Vendor, ManufacturingUnit, Product } from '../../../utils/api';
 import { FormField } from '../../../components/FormField';
 import { withAlpha } from '../../../constants/theme';
 import { rowKey } from '../../../utils/listKey';
@@ -18,7 +18,7 @@ interface PlannedYield { productId: string; plannedQty: string; size: string; en
 
 interface Props {
   visible: boolean;
-  products: any[];
+  products: Product[];
   vendors: Vendor[];
   manufacturingUnits: ManufacturingUnit[];
   boms: BillOfMaterials[];
@@ -110,7 +110,7 @@ export default function LaunchBatchModal({
 
   // Recipes available for the selected product
   const productRecipes = boms.filter(b => {
-    const bPid = b.productId && typeof b.productId === 'object' ? (b.productId as any)._id : b.productId;
+    const bPid = typeof b.productId === 'object' ? b.productId._id : b.productId;
     return bPid === prodProductId;
   });
 
@@ -143,19 +143,19 @@ export default function LaunchBatchModal({
               onChange={(val) => {
                 setProdProductId(val);
                 const productBoms = boms.filter(b => {
-                  const bPid = b.productId && typeof b.productId === 'object' ? (b.productId as any)._id : b.productId;
+                  const bPid = typeof b.productId === 'object' ? b.productId._id : b.productId;
                   return bPid === val;
                 });
                 const activeBom = productBoms.find(b => b.isDefault) || productBoms[0];
                 setProdBomId(activeBom ? activeBom._id : '');
                 if (activeBom) {
-                  setProdProductionType((activeBom as any).defaultProductionType || 'in_house');
-                  setProdJobWorkMode((activeBom as any).defaultJobWorkMode || 'none');
-                  setProdPackagingMode((activeBom as any).defaultPackagingMode || 'self_packed');
-                  const jwId = (activeBom as any).defaultJobWorkerId ? ((activeBom as any).defaultJobWorkerId._id || (activeBom as any).defaultJobWorkerId) : '';
+                  setProdProductionType(activeBom.defaultProductionType || 'in_house');
+                  setProdJobWorkMode(activeBom.defaultJobWorkMode || 'none');
+                  setProdPackagingMode(activeBom.defaultPackagingMode || 'self_packed');
+                  const jwId = activeBom.defaultJobWorkerId || '';
                   setProdJobWorkerId(jwId);
                   const matchV = vendors.find(v => v._id === jwId);
-                  setProdJobWorkerName(matchV ? ((matchV as any).company || matchV.name) : '');
+                  setProdJobWorkerName(matchV ? (matchV.company || matchV.name) : '');
                 } else {
                   setProdProductionType('in_house');
                   setProdJobWorkMode('none');
@@ -247,11 +247,11 @@ export default function LaunchBatchModal({
               {Platform.OS === 'web' ? (
                 <select
                   value={prodManufacturingUnitId}
-                  onChange={(e: any) => setProdManufacturingUnitId(e.target.value)}
+                  onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setProdManufacturingUnitId(e.target.value)}
                   style={styles.transparentInput}
                 >
                   <option value="">-- Select Manufacturing Unit --</option>
-                  {manufacturingUnits.map(m => <option key={m._id} value={m._id}>{m.name} ({(m as any).city || 'Default'})</option>)}
+                  {manufacturingUnits.map(m => <option key={m._id} value={m._id}>{m.name} ({m.city || 'Default'})</option>)}
                 </select>
               ) : (
                 <TextInput style={styles.input} placeholder="Manufacturing Unit ID" value={prodManufacturingUnitId} onChangeText={setProdManufacturingUnitId} />
@@ -263,8 +263,8 @@ export default function LaunchBatchModal({
               {Platform.OS === 'web' ? (
                 <select
                   value={prodProductionType}
-                  onChange={(e: any) => {
-                    const val = e.target.value;
+                  onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
+                    const val = e.target.value as 'in_house' | 'job_work';
                     setProdProductionType(val);
                     if (val === 'in_house') setProdJobWorkMode('none');
                     else setProdJobWorkMode('raw_materials_supplied');
@@ -275,7 +275,7 @@ export default function LaunchBatchModal({
                   <option value="job_work">Third-Party Job Work (Outsourced)</option>
                 </select>
               ) : (
-                <TextInput style={styles.input} placeholder="in_house or job_work" value={prodProductionType} onChangeText={(val: any) => setProdProductionType(val)} />
+                <TextInput style={styles.input} placeholder="in_house or job_work" value={prodProductionType} onChangeText={(val) => setProdProductionType(val as 'in_house' | 'job_work')} />
               )}
             </View>
 
@@ -286,17 +286,17 @@ export default function LaunchBatchModal({
                   {Platform.OS === 'web' ? (
                     <select
                       value={prodJobWorkerId}
-                      onChange={(e: any) => {
+                      onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
                         const val = e.target.value;
                         setProdJobWorkerId(val);
                         const matchingV = vendors.find(v => v._id === val);
-                        setProdJobWorkerName(matchingV ? ((matchingV as any).company || matchingV.name) : '');
+                        setProdJobWorkerName(matchingV ? (matchingV.company || matchingV.name) : '');
                       }}
                       style={styles.transparentInput}
                     >
                       <option value="">-- Choose Job Worker Vendor --</option>
                       {vendors.map(v => (
-                        <option key={v._id} value={v._id}>{(v as any).company || v.name} {(v as any).manufacturingLicenseNo ? `(Lic: ${(v as any).manufacturingLicenseNo})` : ''}</option>
+                        <option key={v._id} value={v._id}>{v.company || v.name} {v.manufacturingLicenseNo ? `(Lic: ${v.manufacturingLicenseNo})` : ''}</option>
                       ))}
                     </select>
                   ) : (
@@ -309,14 +309,14 @@ export default function LaunchBatchModal({
                   {Platform.OS === 'web' ? (
                     <select
                       value={prodJobWorkMode}
-                      onChange={(e: any) => setProdJobWorkMode(e.target.value)}
+                      onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setProdJobWorkMode(e.target.value as 'raw_materials_supplied' | 'direct_purchase' | 'none')}
                       style={styles.transparentInput}
                     >
                       <option value="raw_materials_supplied">Raw Materials Supplied (We Provide Ingredients)</option>
                       <option value="direct_purchase">Direct Purchase of Finished Bulk (Vendor Raw Materials)</option>
                     </select>
                   ) : (
-                    <TextInput style={styles.input} placeholder="raw_materials_supplied or direct_purchase" value={prodJobWorkMode} onChangeText={(val: any) => setProdJobWorkMode(val)} />
+                    <TextInput style={styles.input} placeholder="raw_materials_supplied or direct_purchase" value={prodJobWorkMode} onChangeText={(val) => setProdJobWorkMode(val as 'raw_materials_supplied' | 'direct_purchase' | 'none')} />
                   )}
                 </View>
 
@@ -339,14 +339,14 @@ export default function LaunchBatchModal({
                   {Platform.OS === 'web' ? (
                     <select
                       value={prodPackagingMode}
-                      onChange={(e: any) => setProdPackagingMode(e.target.value)}
+                      onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setProdPackagingMode(e.target.value as 'packed_by_vendor' | 'self_packed')}
                       style={styles.transparentInput}
                     >
                       <option value="self_packed">Self-Packed (Deduct Bottles/Labels/Caps from our Stock)</option>
                       <option value="packed_by_vendor">Packed by Vendor (Finished Goods Received fully Boxed)</option>
                     </select>
                   ) : (
-                    <TextInput style={styles.input} placeholder="self_packed or packed_by_vendor" value={prodPackagingMode} onChangeText={(val: any) => setProdPackagingMode(val)} />
+                    <TextInput style={styles.input} placeholder="self_packed or packed_by_vendor" value={prodPackagingMode} onChangeText={(val) => setProdPackagingMode(val as 'packed_by_vendor' | 'self_packed')} />
                   )}
                 </View>
               </>

@@ -2,13 +2,16 @@ import type { Dispatch, SetStateAction } from 'react';
 import { isPackagingMaterial } from '../manufacturingHelpers';
 
 import { api, RawMaterial } from '../../../utils/api';
+import type { ConfirmFn } from '../../../utils/ConfirmContext';
+import type { ShowToast } from '../../../utils/ToastContext';
+import { messageOf } from '../../../utils/errorMessage';
 
 interface Deps {
   bomIngredients: { rawMaterialId: string; qtyRequired: string; stageName?: string; itemType?: 'formulation' | 'packaging' }[];
   bomStages: { name: string; targetDurationDays: string }[];
-  confirm: any;
+  confirm: ConfirmFn;
   editingMaterialId: string | null;
-  loadData: any;
+  loadData: () => void;
   rmAcceptedScientificName: string;
   rmAdjustmentReason: string;
   rmBotanicalAuthority: string;
@@ -84,7 +87,7 @@ interface Deps {
   setRmUnit: Dispatch<SetStateAction<string>>;
   setRmVipaka: Dispatch<SetStateAction<string>>;
   setRmVirya: Dispatch<SetStateAction<string>>;
-  showToast: any;
+  showToast: ShowToast;
 }
 
 export function useMaterialEditor({ bomIngredients, bomStages, confirm, editingMaterialId, loadData, rmAcceptedScientificName, rmAdjustmentReason, rmBotanicalAuthority, rmBotanicalDescription, rmBotanicalName, rmBotanicalSynonyms, rmCategory, rmCleaningLossPercent, rmCommonNames, rmDosage, rmFamily, rmGenus, rmGuna, rmIsScheduleE1, rmMaterialGrade, rmMaterialType, rmMinReorder, rmMonographRef, rmName, rmOriginalStockLevel, rmPackagingType, rmPartUsed, rmPharmacopoeialStandard, rmRasa, rmSku, rmSpecies, rmSpecification, rmStockLevel, rmTaxonomicRank, rmTaxonomicStatus, rmTaxonomySource, rmTherapeuticUses, rmUnit, rmVipaka, rmVirya, setBomIngredients, setBomStages, setEditingMaterialId, setMaterialModalVisible, setRmAcceptedScientificName, setRmAdjustmentReason, setRmBotanicalAuthority, setRmBotanicalDescription, setRmBotanicalName, setRmBotanicalSynonyms, setRmCategory, setRmCleaningLossPercent, setRmCommonNames, setRmDosage, setRmError, setRmFamily, setRmGenus, setRmGuna, setRmIsScheduleE1, setRmMaterialGrade, setRmMaterialType, setRmMinReorder, setRmMonographRef, setRmName, setRmOriginalStockLevel, setRmPackagingType, setRmPartUsed, setRmPharmacopoeialStandard, setRmRasa, setRmSku, setRmSpecies, setRmSpecification, setRmStockLevel, setRmTaxonomicRank, setRmTaxonomicStatus, setRmTaxonomySource, setRmTherapeuticUses, setRmUnit, setRmVipaka, setRmVirya, showToast }: Deps) {
@@ -140,18 +143,18 @@ export function useMaterialEditor({ bomIngredients, bomStages, confirm, editingM
       }
       handleCloseMaterialModal();
       loadData();
-    } catch (err: any) {
-      setRmError(err.message || 'Failed to save material definition');
+    } catch (err) {
+      setRmError(messageOf(err, 'Failed to save material definition'));
     }
   };
 
   const handleEditMaterial = (rm: RawMaterial) => {
     setEditingMaterialId(rm._id);
     setRmName(rm.name);
-    setRmMaterialType((rm as any).materialType || ((isPackagingMaterial(rm) || rm.category === 'Packaging Material') ? 'packaging' : (rm.category === 'Excipient' ? 'excipient' : 'raw_material')));
-    setRmPackagingType((rm as any).packagingType || '');
-    setRmMaterialGrade((rm as any).materialGrade || '');
-    setRmSpecification((rm as any).specification || '');
+    setRmMaterialType(rm.materialType || ((isPackagingMaterial(rm) || rm.category === 'Packaging Material') ? 'packaging' : (rm.category === 'Excipient' ? 'excipient' : 'raw_material')));
+    setRmPackagingType(rm.packagingType || '');
+    setRmMaterialGrade(rm.materialGrade || '');
+    setRmSpecification(rm.specification || '');
     setRmBotanicalName(rm.botanicalName || '');
     setRmAcceptedScientificName(rm.acceptedScientificName || ''); setRmFamily(rm.family || ''); setRmGenus(rm.genus || ''); setRmSpecies(rm.species || ''); setRmBotanicalAuthority(rm.botanicalAuthority || ''); setRmTaxonomicRank(rm.taxonomicRank || ''); setRmTaxonomicStatus(rm.taxonomicStatus || ''); setRmBotanicalSynonyms(rm.botanicalSynonyms || []); setRmCommonNames(rm.commonNames || []); setRmTaxonomySource(rm.taxonomySource || ''); setRmTherapeuticUses(rm.therapeuticUses || []); setRmRasa(rm.rasa || []); setRmVirya(rm.virya || ''); setRmVipaka(rm.vipaka || ''); setRmGuna(rm.guna || []); setRmDosage(rm.dosage || ''); setRmBotanicalDescription(rm.botanicalDescription || '');
     setRmPartUsed(rm.partUsed || '');
@@ -163,7 +166,7 @@ export function useMaterialEditor({ bomIngredients, bomStages, confirm, editingM
     setRmIsScheduleE1(!!rm.isScheduleE1);
     setRmMinReorder(rm.minReorder !== undefined ? rm.minReorder.toString() : '0');
     setRmCleaningLossPercent(rm.cleaningLossPercent !== undefined ? rm.cleaningLossPercent.toString() : '0');
-    const currentStock = (rm as any).stockLevel || 0;
+    const currentStock = rm.stockLevel || 0;
     setRmStockLevel(currentStock.toString());
     setRmOriginalStockLevel(currentStock);
     setRmAdjustmentReason('');
@@ -206,8 +209,8 @@ export function useMaterialEditor({ bomIngredients, bomStages, confirm, editingM
         try {
           await api.deleteRawMaterialEntry(entryId);
           loadData();
-        } catch (err: any) {
-          showToast(err.message || 'Failed to void stock entry', 'error');
+        } catch (err) {
+          showToast(messageOf(err, 'Failed to void stock entry'), 'error');
         }
       }
     });

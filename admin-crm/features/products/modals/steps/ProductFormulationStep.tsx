@@ -5,38 +5,40 @@ import type { ProductVariant } from './types';
 import { FormField } from '../../../../components/FormField';
 import { Ionicons } from '@expo/vector-icons';
 import { View, ScrollView, Platform } from 'react-native';
-import { Spacing } from '../../../../constants/theme';
+import { LightColors, Spacing } from '../../../../constants/theme';
 import { AppTextInput as TextInput } from '../../../../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
 import { WorkspaceButton } from '../../../../components/WorkspaceButton';
 import { formatNumber, formatPercent } from '../../../../utils/format';
 import { InputShell } from '../../../../components/InputShell';
 import { FieldLayout } from '../../../../constants/layout';
+import type { BomIngredientRow, BomStageRow, FormulaStandard, ProductVariantRow } from '../../productFormPayload';
+import type { ProductStyles } from '../../productsStyles';
 
 interface Props {
   bomDefaultJobWorkMode: 'raw_materials_supplied' | 'direct_purchase' | 'none';
   bomDefaultJobWorkerId: string;
   bomDefaultPackagingMode: 'packed_by_vendor' | 'self_packed';
   bomDefaultProductionType: 'in_house' | 'job_work';
-  bomIngredients: { rawMaterialId: string; qtyRequired: string; itemType: 'formulation' | 'packaging'; stageName?: string }[];
+  bomIngredients: BomIngredientRow[];
   bomIsActive: boolean;
   bomNotes: string;
   bomOverhead: string;
-  bomStages: { name: string; targetDurationDays: string }[];
-  colors: any;
-  formulaStd: any;
+  bomStages: BomStageRow[];
+  colors: typeof LightColors;
+  formulaStd: FormulaStandard;
   formulationBasis: string;
   formulationMaterials: RawMaterial[];
-  getSizeUnit: (...args: any[]) => any;
-  handleAddIngredientRow: (...args: any[]) => any;
-  handleAddStageRow: (...args: any[]) => any;
-  handleAddVariantPackagingRow: (...args: any[]) => any;
-  handleIngredientChange: (...args: any[]) => any;
-  handleRemoveIngredientRow: (...args: any[]) => any;
-  handleRemoveStageRow: (...args: any[]) => any;
-  handleRemoveVariantPackagingRow: (...args: any[]) => any;
-  handleStageChange: (...args: any[]) => any;
-  handleVariantPackagingChange: (...args: any[]) => any;
+  getSizeUnit: () => string;
+  handleAddIngredientRow: (itemType?: BomIngredientRow['itemType']) => void;
+  handleAddStageRow: () => void;
+  handleAddVariantPackagingRow: (variantIndex: number) => void;
+  handleIngredientChange: (index: number, field: keyof BomIngredientRow, value: string) => void;
+  handleRemoveIngredientRow: (index: number) => void;
+  handleRemoveStageRow: (index: number) => void;
+  handleRemoveVariantPackagingRow: (variantIndex: number, packagingIndex: number) => void;
+  handleStageChange: (index: number, field: keyof BomStageRow, value: string) => void;
+  handleVariantPackagingChange: (variantIndex: number, packagingIndex: number, field: keyof ProductVariantRow['packaging'][number], value: string) => void;
   ingredientSearch: Record<number, string>;
   materials: RawMaterial[];
   openIngredientRow: number | null;
@@ -51,8 +53,8 @@ interface Props {
   setIngredientSearch: React.Dispatch<React.SetStateAction<Record<number, string>>>;
   setOpenIngredientRow: React.Dispatch<React.SetStateAction<number | null>>;
   showErrors: boolean;
-  styles: any;
-  totalFormulaQty: any;
+  styles: ProductStyles;
+  totalFormulaQty: number;
   variantsList: ProductVariant[];
   vendors: Vendor[];}
 
@@ -90,14 +92,14 @@ bomDefaultJobWorkMode, bomDefaultJobWorkerId, bomDefaultPackagingMode, bomDefaul
         {Platform.OS === 'web' ? (
           <select
             value={bomDefaultProductionType}
-            onChange={(e: any) => setBomDefaultProductionType(e.target.value)}
+            onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setBomDefaultProductionType(e.target.value as 'in_house' | 'job_work')}
             style={styles.borderlessInput}
           >
             <option value="in_house">In-House Manufacturing</option>
             <option value="job_work">Third-Party Job Work (Outsourced)</option>
           </select>
         ) : (
-          <TextInput style={styles.formInputText} value={bomDefaultProductionType} onChangeText={(val: any) => setBomDefaultProductionType(val)} />
+          <TextInput style={styles.formInputText} value={bomDefaultProductionType} onChangeText={(val) => setBomDefaultProductionType(val as 'in_house' | 'job_work')} />
         )}
       </InputShell>
     </FormField>
@@ -109,7 +111,7 @@ bomDefaultJobWorkMode, bomDefaultJobWorkerId, bomDefaultPackagingMode, bomDefaul
     {Platform.OS === 'web' ? (
           <select
             value={bomDefaultJobWorkerId}
-            onChange={(e: any) => setBomDefaultJobWorkerId(e.target.value)}
+            onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setBomDefaultJobWorkerId(e.target.value)}
             style={styles.borderlessInput}
           >
             <option value="">-- Choose Default Contract Manufacturer --</option>
@@ -128,14 +130,14 @@ bomDefaultJobWorkMode, bomDefaultJobWorkerId, bomDefaultPackagingMode, bomDefaul
     {Platform.OS === 'web' ? (
           <select
             value={bomDefaultJobWorkMode}
-            onChange={(e: any) => setBomDefaultJobWorkMode(e.target.value)}
+            onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setBomDefaultJobWorkMode(e.target.value as 'raw_materials_supplied' | 'direct_purchase' | 'none')}
             style={styles.borderlessInput}
           >
             <option value="raw_materials_supplied">Raw Materials Supplied (We Provide Ingredients)</option>
             <option value="direct_purchase">Direct Purchase of Finished Bulk (Vendor Raw Materials)</option>
           </select>
         ) : (
-          <TextInput style={styles.formInputText} value={bomDefaultJobWorkMode} onChangeText={(val: any) => setBomDefaultJobWorkMode(val)} />
+          <TextInput style={styles.formInputText} value={bomDefaultJobWorkMode} onChangeText={(val) => setBomDefaultJobWorkMode(val as 'raw_materials_supplied' | 'direct_purchase' | 'none')} />
         )}
   </InputShell>
 </FormField>
@@ -145,14 +147,14 @@ bomDefaultJobWorkMode, bomDefaultJobWorkerId, bomDefaultPackagingMode, bomDefaul
     {Platform.OS === 'web' ? (
           <select
             value={bomDefaultPackagingMode}
-            onChange={(e: any) => setBomDefaultPackagingMode(e.target.value)}
+            onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setBomDefaultPackagingMode(e.target.value as 'packed_by_vendor' | 'self_packed')}
             style={styles.borderlessInput}
           >
             <option value="self_packed">Self-Packed (Deduct Bottles/Labels/Caps from our Stock)</option>
             <option value="packed_by_vendor">Packed by Vendor (Finished Goods Received fully Boxed)</option>
           </select>
         ) : (
-          <TextInput style={styles.formInputText} value={bomDefaultPackagingMode} onChangeText={(val: any) => setBomDefaultPackagingMode(val)} />
+          <TextInput style={styles.formInputText} value={bomDefaultPackagingMode} onChangeText={(val) => setBomDefaultPackagingMode(val as 'packed_by_vendor' | 'self_packed')} />
         )}
   </InputShell>
 </FormField>
@@ -294,8 +296,8 @@ return [rm.name, rm.sku, rm.category, rm.botanicalName]
     <InputShell containerStyle={{ flex: 1.5 }}>
       {Platform.OS === 'web' ? (
               <select
-                value={(item as any).stageName || ''}
-                onChange={(e: any) => handleIngredientChange(idx, 'stageName', e.target.value)}
+                value={item.stageName || ''}
+                onChange={(e: React.ChangeEvent<HTMLSelectElement>) => handleIngredientChange(idx, 'stageName', e.target.value)}
                 style={styles.transparentInput}
               >
                 <option value="">-- At batch start --</option>
@@ -308,7 +310,7 @@ return [rm.name, rm.sku, rm.category, rm.botanicalName]
                 style={styles.formInputText}
                 placeholder="Stage"
                 placeholderTextColor={colors.text.muted}
-                value={(item as any).stageName || ''}
+                value={item.stageName || ''}
                 onChangeText={(val) => handleIngredientChange(idx, 'stageName', val)}
               />
             )}
@@ -345,7 +347,7 @@ return [rm.name, rm.sku, rm.category, rm.botanicalName]
         {Platform.OS === 'web' ? (
                   <select
                     value={pkg.rawMaterialId}
-                    onChange={(e: any) => handleVariantPackagingChange(vIdx, pIdx, 'rawMaterialId', e.target.value)}
+                    onChange={(e: React.ChangeEvent<HTMLSelectElement>) => handleVariantPackagingChange(vIdx, pIdx, 'rawMaterialId', e.target.value)}
                     style={styles.transparentInput}
                   >
                     <option value="">-- Select Packaging Material --</option>
@@ -369,7 +371,7 @@ return [rm.name, rm.sku, rm.category, rm.botanicalName]
           {Platform.OS === 'web' ? (
                       <select
                         value={pkg.stageName || ''}
-                        onChange={(e: any) => handleVariantPackagingChange(vIdx, pIdx, 'stageName', e.target.value)}
+                        onChange={(e: React.ChangeEvent<HTMLSelectElement>) => handleVariantPackagingChange(vIdx, pIdx, 'stageName', e.target.value)}
                         style={styles.transparentInput}
                       >
                         <option value="">-- At batch start --</option>

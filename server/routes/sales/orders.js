@@ -160,7 +160,9 @@ router.put('/:id', authorize('order:edit'), validate(schemas.orderSchema.partial
     if (req.body.status && ['shipped','delivered','cancelled'].includes(req.body.status)) {
       return res.status(409).json({ error: 'Shipment/delivery is controlled by Dispatch; cancellation uses the cancel endpoint.', code: 'ORDER_STATUS_PROTECTED' });
     }
-    const allowed = ['email','phone','shippingAddress','billingAddress','customerPoNo','expectedDeliveryDate','priority','adminNotes','courierName','trackingId','courierLink','status'];
+    // orderSchema.partial() strips anything it does not declare, so billingAddress,
+    // customerPoNo, expectedDeliveryDate and priority never reach this handler.
+    const allowed = ['email','phone','shippingAddress','adminNotes','courierName','trackingId','courierLink','status'];
     for (const field of allowed) if (Object.prototype.hasOwnProperty.call(req.body, field)) order[field] = req.body[field];
     await order.save();
     if (req.io) req.io.emit('order_updated', { type: 'updated', id: order._id });

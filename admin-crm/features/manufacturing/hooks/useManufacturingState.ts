@@ -9,6 +9,15 @@ import { useToast } from '../../../utils/ToastContext';
 import { useConfirm } from '../../../utils/ConfirmContext';
 
 import { RawMaterial, RawMaterialEntry, BillOfMaterials, BatchProduction, Product, Vendor, Warehouse, ManufacturingUnit, MrpResponse } from '../../../utils/api';
+import type {
+  BMRReport,
+  BatchGenealogy,
+  BatchLifecycleCockpit,
+  CertificateOfAnalysis,
+  ManufacturingAnalytics,
+  RawMaterialGenealogy,
+  TraceResult,
+} from '../../../utils/api';
 
 import type { StageIngredient } from '../../manufacturing/manufacturingTypes';
 
@@ -50,34 +59,34 @@ const [qcWarehouseId, setQcWarehouseId] = useState('');
 const [manufacturingUnits, setManufacturingUnits] = useState<ManufacturingUnit[]>([]);
 const [prodManufacturingUnitId, setProdManufacturingUnitId] = useState('');
 const [expiryAlerts, setExpiryAlerts] = useState<RawMaterialEntry[]>([]);
-const [mfgAnalytics, setMfgAnalytics] = useState<any>(null);
-const [bmrReport, setBmrReport] = useState<any>(null);
+const [mfgAnalytics, setMfgAnalytics] = useState<ManufacturingAnalytics | null>(null);
+const [bmrReport, setBmrReport] = useState<BMRReport | null>(null);
 const [bmrModalVisible, setBmrModalVisible] = useState(false);
 const [loadingBmr, setLoadingBmr] = useState(false);
-const [coaData, setCoaData] = useState<any>(null);
+const [coaData, setCoaData] = useState<CertificateOfAnalysis | null>(null);
 const [coaModalVisible, setCoaModalVisible] = useState(false);
 const [loadingCoa, setLoadingCoa] = useState(false);
-const [batchCockpitData, setBatchCockpitData] = useState<any>(null);
+const [batchCockpitData, setBatchCockpitData] = useState<BatchLifecycleCockpit | null>(null);
 const [batchCockpitVisible, setBatchCockpitVisible] = useState(false);
 const [batchCockpitLoading, setBatchCockpitLoading] = useState(false);
 const [materialModalVisible, setMaterialModalVisible] = useState(false);
 const [deleteConfirmModalVisible, setDeleteConfirmModalVisible] = useState(false);
-const [materialToDelete, setMaterialToDelete] = useState<any>(null);
+const [materialToDelete, setMaterialToDelete] = useState<RawMaterial | null>(null);
 const [pharmacopoeiaModalVisible, setPharmacopoeiaModalVisible] = useState(false);
 const [bomModalVisible, setBomModalVisible] = useState(false);
 const [productionModalVisible, setProductionModalVisible] = useState(false);
 const [qcModalVisible, setQcModalVisible] = useState(false);
-const [qcWorkflowBatch, setQcWorkflowBatch] = useState<any>(null);
+const [qcWorkflowBatch, setQcWorkflowBatch] = useState<BatchProduction | null>(null);
 const [qcWorkflowVisible, setQcWorkflowVisible] = useState(false);
 const [genealogyModalVisible, setGenealogyModalVisible] = useState(false);
-const [genealogyData, setGenealogyData] = useState<any>(null);
+const [genealogyData, setGenealogyData] = useState<BatchGenealogy | RawMaterialGenealogy | null>(null);
 const [genealogyLoading, setGenealogyLoading] = useState(false);
 const [genealogyType, setGenealogyType] = useState<'batch' | 'material'>('batch');
 const [genealogySearchQuery, setGenealogySearchQuery] = useState('');
 const [genealogySearchError, setGenealogySearchError] = useState('');
 const [traceModalVisible, setTraceModalVisible] = useState(false);
 const [traceBatchNo, setTraceBatchNo] = useState('');
-const [traceResult, setTraceResult] = useState<any>(null);
+const [traceResult, setTraceResult] = useState<TraceResult | null>(null);
 const [traceLoading, setTraceLoading] = useState(false);
 const [traceSubTab, setTraceSubTab] = useState<'in' | 'out'>('in');
 const [traceSearch, setTraceSearch] = useState('');

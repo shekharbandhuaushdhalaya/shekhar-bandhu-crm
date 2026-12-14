@@ -3,7 +3,7 @@ import { StatusPill, EmptyState } from './../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../../components/PressableOpacity';
 import { AppText as Text } from './../../components/AppText';
 import React, { useEffect, useState, useCallback } from 'react';
-import { View, ScrollView, StyleSheet, Platform, Linking, Pressable, DeviceEventEmitter } from 'react-native';
+import { View, StyleSheet, Platform, Linking, Pressable, DeviceEventEmitter } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { unwrapList, unwrapPage } from '../../utils/api/core';
@@ -16,6 +16,7 @@ import { useToast } from '../../utils/ToastContext';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { DataTable, Column } from '../../components/DataTable';
 import { ListToolbar } from '../../components/ListToolbar';
+import { FilterDropdown } from '../../components/FilterDropdown';
 import { createStyles } from '../../features/invoices/sale/saleStyles';
 import InvoiceDetailModal from '../../features/invoices/sale/modals/InvoiceDetailModal';
 import AddInvoiceModal from '../../features/invoices/sale/modals/AddInvoiceModal';
@@ -348,38 +349,24 @@ export default function SaleInvoicesScreen() {
               onPress: () => router.push('/sales-workspace?tab=challans')
             } : undefined}
             renderFilters={() => (
-              <View style={[styles.dropdownAnchor, showFilterDropdown && styles.dropdownAnchorRaised]}>
-                <TouchableOpacity
-                  style={styles.filterDropdownButton}
-                  onPress={() => setShowFilterDropdown(!showFilterDropdown)}
-                >
-                  <Text style={styles.filterDropdownButtonText}>
-                    {fyFilter === 'All' ? 'All FYs' : `FY ${fyFilter}`}
-                  </Text>
-                  <Ionicons name={showFilterDropdown ? 'chevron-up' : 'chevron-down'} size={14} color={colors.text.muted} />
-                </TouchableOpacity>
-
-                {showFilterDropdown && (
-                  <View style={[styles.filterDropdownPanel, { top: 40, right: 0 }]}>
-                    <ScrollView nestedScrollEnabled style={styles.maxHeight200}>
-                      {availableFYs.map(fy => (
-                        <TouchableOpacity
-                          key={fy}
-                          style={[styles.filterDropdownItem, fyFilter === fy && styles.filterDropdownItemActive]}
-                          onPress={() => {
-                            setFyFilter(fy);
-                            setShowFilterDropdown(false);
-                          }}
-                        >
-                          <Text style={[styles.filterDropdownItemText, fyFilter === fy && { ...Semibold, color: colors.primary }]}>
-                            {fy === 'All' ? 'All Financial Years' : `FY ${fy}`}
-                          </Text>
-                        </TouchableOpacity>
-                      ))}
-                    </ScrollView>
-                  </View>
-                )}
-              </View>
+              <FilterDropdown
+                variant="bordered"
+                label={fyFilter === 'All' ? 'All FYs' : `FY ${fyFilter}`}
+                accessibilityLabel="Filter invoices by financial year"
+                open={showFilterDropdown}
+                onToggle={() => setShowFilterDropdown(!showFilterDropdown)}
+                selectedId={fyFilter}
+                onSelect={id => {
+                  setFyFilter(id);
+                  setShowFilterDropdown(false);
+                }}
+                width={240}
+                maxHeight={200}
+                options={availableFYs.map(fy => ({
+                  id: fy,
+                  label: fy === 'All' ? 'All Financial Years' : `FY ${fy}`,
+                }))}
+              />
             )}
           />
         </View>
