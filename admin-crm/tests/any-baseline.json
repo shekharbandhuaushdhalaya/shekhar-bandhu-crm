@@ -72,7 +72,6 @@
   "features/medicalreps/useMrHierarchy.tsx": 4,
   "features/medicalreps/useMrTransfer.tsx": 3,
   "features/parties/customers/modals/AddEditCustomerModal.tsx": 2,
-  "features/parties/customers/modals/CustomerDetailModal.tsx": 18,
   "features/parties/customers/modals/CustomerLedgerModal.tsx": 6,
   "features/parties/vendors/modals/AddEditVendorModal.tsx": 3,
   "features/parties/vendors/modals/VendorDetailModal.tsx": 14,

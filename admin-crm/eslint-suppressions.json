@@ -551,11 +551,6 @@
       "count": 2
     }
   },
-  "features/parties/customers/modals/CustomerDetailModal.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 20
-    }
-  },
   "features/parties/customers/modals/CustomerLedgerModal.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 7

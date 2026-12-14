@@ -259,7 +259,8 @@ test('customer and supplier ledger entries navigate to exact payment and credit/
   const creditNotes = fs.readFileSync(path.join(__dirname, '../screens/integrated/RouteScreen_credit-notes.tsx'), 'utf8');
   const paymentRoute = fs.readFileSync(path.join(__dirname, '../../server/routes/finance/payments.js'), 'utf8');
   assert.match(customers, /sourceType === 'payment'.*paymentId=/);
-  assert.match(customers, /sourceType === 'credit-note' \|\| row\.sourceType === 'debit-note'/);
+  assert.match(customers, /sourceType === 'credit-note' \|\| entry\.sourceType === 'debit-note'/);
+  assert.match(customers, /credit-notes\?noteId=\$\{encodeURIComponent\(entry\.id\)\}/);
   assert.match(vendors, /sourceType === 'payment'.*paymentId=/);
   assert.match(vendors, /sourceType === 'credit-note' \|\| entry\.sourceType === 'debit-note'/);
   assert.match(payments, /paymentId\?: string/);
