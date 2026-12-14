@@ -3,7 +3,9 @@ import * as Sharing from 'expo-sharing';
 import { FIRM_DETAILS } from '../../constants/firm';
 import { ResponsiveSelect } from '../../components/ResponsiveSelect';
 import { View, useWindowDimensions, Platform } from 'react-native';
-import { api, Invoice, ManufacturingAnalytics, RawMaterial, RawMaterialEntry } from '../../utils/api';
+import { api, AiAnalyticsAnswer, Customer, Invoice, ManufacturingAnalytics, RawMaterial, RawMaterialEntry } from '../../utils/api';
+import { unwrapList } from '../../utils/api/core';
+import { messageOf } from '../../utils/errorMessage';
 import { createStyles } from '../../features/reports/reportStyles';
 import { formatDate, formatNumber, formatMoney } from '../../utils/format';
 import { isIntegerQty } from '../../features/reports/isIntegerQty';
@@ -12,7 +14,7 @@ import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useToast } from '../../utils/ToastContext';
-import { money, type ReportTab } from './reportHelpers';
+import { isTaxableInvoiceMode, money, rawMaterialRef, type ReportTab } from './reportHelpers';
 import { withPrintContentSecurityPolicy } from '../../utils/printHtmlSecurity';
 
 export function useReportsWorkspace() {
@@ -31,7 +33,7 @@ export function useReportsWorkspace() {
   // --- AI Analytics ---
   const [aiPrompt, setAiPrompt] = useState('');
   const [aiLoading, setAiLoading] = useState(false);
-  const [aiResponse, setAiResponse] = useState<any>(null);
+  const [aiResponse, setAiResponse] = useState<AiAnalyticsAnswer | null>(null);
   const aiRequestIdRef = useRef(0);
 
   const handleAskAi = async () => {
@@ -42,10 +44,10 @@ export function useReportsWorkspace() {
       setAiLoading(true);
       const res = await api.askAiAnalytics(prompt);
       if (requestId === aiRequestIdRef.current) setAiResponse(res);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('AI Analytics Error:', err);
       if (requestId === aiRequestIdRef.current) {
-        setAiResponse({ answer: err.message || 'Failed to get response from AI Analytics.' });
+        setAiResponse({ answer: messageOf(err, 'Failed to get response from AI Analytics.') });
       }
     } finally {
       if (requestId === aiRequestIdRef.current) setAiLoading(false);
@@ -55,13 +57,13 @@ export function useReportsWorkspace() {
   // --- Accounting / GST / Aging data ---
   const [saleInvs, setSaleInvs] = useState<Invoice[]>([]);
   const [purchInvs, setPurchInvs] = useState<Invoice[]>([]);
-  const [customers, setCustomers] = useState<any[]>([]);
+  const [customers, setCustomers] = useState<Customer[]>([]);
   const gstCollected = useMemo(() => saleInvs.reduce((sum, i) => {
-    if (i.mode === 'regular' || (i.mode as any) === 'pakka') return sum + (i.cgst || 0) + (i.sgst || 0) + (i.igst || 0);
+    if (isTaxableInvoiceMode(i.mode)) return sum + (i.cgst || 0) + (i.sgst || 0) + (i.igst || 0);
     return sum;
   }, 0), [saleInvs]);
   const gstPaid = useMemo(() => purchInvs.reduce((sum, i) => {
-    if (i.mode === 'regular' || (i.mode as any) === 'pakka') return sum + (i.cgst || 0) + (i.sgst || 0) + (i.igst || 0);
+    if (isTaxableInvoiceMode(i.mode)) return sum + (i.cgst || 0) + (i.sgst || 0) + (i.igst || 0);
     return sum;
   }, 0), [purchInvs]);
 
@@ -91,10 +93,10 @@ export function useReportsWorkspace() {
     const requestId = ++tabLoadRequestRef.current;
     const failures: string[] = [];
     const tasks: Promise<void>[] = [];
-    const loadResource = async (
+    const loadResource = async <T,>(
       key: string,
-      loader: () => Promise<any>,
-      setter: (data: any) => void,
+      loader: () => Promise<T>,
+      setter: (data: T) => void,
       label: string,
     ) => {
       if (loadedRef.current.has(key)) return;
@@ -103,25 +105,25 @@ export function useReportsWorkspace() {
         if (requestId !== tabLoadRequestRef.current) return;
         setter(data);
         loadedRef.current.add(key);
-      } catch (error: any) {
+      } catch (error: unknown) {
         if (requestId === tabLoadRequestRef.current) {
-          failures.push(`${label}: ${error?.message || 'Unable to load data'}`);
+          failures.push(`${label}: ${messageOf(error, 'Unable to load data')}`);
         }
       }
     };
 
     if (tab === 'accounting' || tab === 'gst' || tab === 'aging') {
-      tasks.push(loadResource('customers', () => api.getCustomers(), setCustomers, 'Customers'));
-      tasks.push(loadResource('saleInvs', () => api.getSaleInvoices('', 'all'), setSaleInvs, 'Sales invoices'));
+      tasks.push(loadResource('customers', () => api.getCustomers(), data => setCustomers(unwrapList(data)), 'Customers'));
+      tasks.push(loadResource('saleInvs', () => api.getSaleInvoices('', 'all'), data => setSaleInvs(unwrapList(data)), 'Sales invoices'));
       if (tab !== 'aging') {
-        tasks.push(loadResource('purchInvs', () => api.getPurchaseInvoices('', 'all'), setPurchInvs, 'Purchase invoices'));
+        tasks.push(loadResource('purchInvs', () => api.getPurchaseInvoices('', 'all'), data => setPurchInvs(unwrapList(data)), 'Purchase invoices'));
       }
     }
     if (tab === 'manufacturing') {
       tasks.push(loadResource('mfgAnalytics', () => api.getManufacturingAnalytics(), setMfgAnalytics, 'Manufacturing analytics'));
     }
     if (tab === 'rawmaterials') {
-      tasks.push(loadResource('rawMaterials', () => api.getRawMaterials(), setRawMaterials, 'Raw materials'));
+      tasks.push(loadResource('rawMaterials', () => api.getRawMaterials(), data => setRawMaterials(unwrapList(data)), 'Raw materials'));
       tasks.push(loadResource('rawEntries', () => api.getRawMaterialEntries(), setRawEntries, 'Raw-material entries'));
       tasks.push(loadResource('expiryAlerts', () => api.getRawMaterialExpiryAlerts(), setExpiryAlerts, 'Expiry alerts'));
     }
@@ -179,7 +181,7 @@ export function useReportsWorkspace() {
     const filtered = invs.filter(i => {
       if (!i.date) return false;
       const d = new Date(i.date);
-      return d.getMonth() === reportMonth && d.getFullYear() === reportYear && (i.mode === 'regular' || (i.mode as any) === 'pakka');
+      return d.getMonth() === reportMonth && d.getFullYear() === reportYear && isTaxableInvoiceMode(i.mode);
     }).sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 
     const hsnSet = new Set<string>();
@@ -360,9 +362,9 @@ export function useReportsWorkspace() {
         const { uri } = await Print.printToFileAsync({ html });
         if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(uri);
       }
-    } catch (e: any) {
+    } catch (e: unknown) {
       console.error('Failed to export report:', e);
-      showToast(`Report export failed: ${e?.message || 'Unable to generate or share the report. Please retry.'}`, 'error');
+      showToast(`Report export failed: ${messageOf(e, 'Unable to generate or share the report. Please retry.')}`, 'error');
     }
   };
 
@@ -377,7 +379,7 @@ export function useReportsWorkspace() {
       const stock = rm.stockLevel || 0;
       // Sum value across all active entries for this material
       const matEntries = rawEntries.filter(e => {
-        const rmId = typeof e.rawMaterialId === 'object' ? (e.rawMaterialId as any)._id : e.rawMaterialId;
+        const rmId = rawMaterialRef(e.rawMaterialId)?._id ?? e.rawMaterialId;
         return rmId === rm._id && e.qty > 0;
       });
       const value = matEntries.reduce((s, e) => s + e.qty * (e.purchaseRate || 0), 0);
@@ -400,13 +402,13 @@ export function useReportsWorkspace() {
     // Build batch register rows
     let batchRows = '';
     const sortedEntries = [...rawEntries].filter(e => e.qty > 0).sort((a, b) => {
-      const nA = typeof a.rawMaterialId === 'object' ? (a.rawMaterialId as any).name : '';
-      const nB = typeof b.rawMaterialId === 'object' ? (b.rawMaterialId as any).name : '';
+      const nA = rawMaterialRef(a.rawMaterialId)?.name ?? '';
+      const nB = rawMaterialRef(b.rawMaterialId)?.name ?? '';
       return nA.localeCompare(nB);
     });
     sortedEntries.forEach((e, idx) => {
-      const rmName = typeof e.rawMaterialId === 'object' ? (e.rawMaterialId as any).name : 'Unknown';
-      const rmUnit = typeof e.rawMaterialId === 'object' ? (e.rawMaterialId as any).unit : '';
+      const rmName = rawMaterialRef(e.rawMaterialId)?.name ?? 'Unknown';
+      const rmUnit = rawMaterialRef(e.rawMaterialId)?.unit ?? '';
       const expiry = e.expiryDate ? formatDate(e.expiryDate) : '-';
       const isNearExpiry = e.expiryDate && (new Date(e.expiryDate).getTime() - Date.now()) < 90 * 86400000;
       const batchValue = e.qty * (e.purchaseRate || 0);
@@ -509,9 +511,9 @@ export function useReportsWorkspace() {
         const { uri } = await Print.printToFileAsync({ html });
         if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(uri);
       }
-    } catch (e: any) {
+    } catch (e: unknown) {
       console.error('Failed to export report:', e);
-      showToast(`Report export failed: ${e?.message || 'Unable to generate or share the report. Please retry.'}`, 'error');
+      showToast(`Report export failed: ${messageOf(e, 'Unable to generate or share the report. Please retry.')}`, 'error');
     }
   };
 
