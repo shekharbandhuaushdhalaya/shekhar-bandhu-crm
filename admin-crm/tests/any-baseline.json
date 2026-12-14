@@ -51,7 +51,6 @@
   "features/manufacturing/hooks/useManufacturingData.ts": 2,
   "features/manufacturing/hooks/useProductionRunActions.ts": 12,
   "features/manufacturing/manufacturingHelpers.ts": 1,
-  "features/manufacturing/modals/BOMModal.tsx": 13,
   "features/manufacturing/modals/BatchLifecycleCockpitModal.tsx": 9,
   "features/manufacturing/modals/CoAModal.tsx": 3,
   "features/manufacturing/modals/ConfirmDeleteModal.tsx": 3,

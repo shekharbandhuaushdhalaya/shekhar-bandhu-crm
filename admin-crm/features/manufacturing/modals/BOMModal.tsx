@@ -7,7 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../manufacturingStyles';
 import { ToggleChip } from '../../../components/ToggleChip';
-import { RawMaterial, Vendor } from '../../../utils/api';
+import { Product, RawMaterial, Vendor } from '../../../utils/api';
 import { AppModal } from '../../../components/AppModal';
 import { FormField } from '../../../components/FormField';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
@@ -37,7 +37,7 @@ interface Props {
   setBomDefaultPackagingMode: (v: 'packed_by_vendor' | 'self_packed') => void;
   bomDefaultJobWorkerId: string; setBomDefaultJobWorkerId: (v: string) => void;
   bomStages: Stage[];
-  products: any[];
+  products: Product[];
   materials: RawMaterial[];
   vendors: Vendor[];
   onClose: () => void;
@@ -83,7 +83,7 @@ export default function BOMModal({
               {Platform.OS === 'web' ? (
                 <select
                   value={selectedProdId}
-                  onChange={(e: any) => setSelectedProdId(e.target.value)}
+                  onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setSelectedProdId(e.target.value)}
                   style={styles.transparentInput}
                 >
                   <option value="">-- Choose Product --</option>
@@ -113,8 +113,8 @@ export default function BOMModal({
               {Platform.OS === 'web' ? (
                 <select
                   value={bomDefaultProductionType}
-                  onChange={(e: any) => {
-                    setBomDefaultProductionType(e.target.value);
+                  onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
+                    setBomDefaultProductionType(e.target.value === 'job_work' ? 'job_work' : 'in_house');
                     if (e.target.value === 'in_house') setBomDefaultJobWorkMode('none');
                   }}
                   style={styles.transparentInput}
@@ -123,7 +123,7 @@ export default function BOMModal({
                   <option value="job_work">Third-Party Job Work (Outsourced)</option>
                 </select>
               ) : (
-                <TextInput style={styles.input} value={bomDefaultProductionType} onChangeText={(v: any) => setBomDefaultProductionType(v)} />
+                <TextInput style={styles.input} value={bomDefaultProductionType} onChangeText={(v) => setBomDefaultProductionType(v === 'job_work' ? 'job_work' : 'in_house')} />
               )}
             </View>
 
@@ -134,14 +134,14 @@ export default function BOMModal({
                   {Platform.OS === 'web' ? (
                     <select
                       value={bomDefaultJobWorkMode}
-                      onChange={(e: any) => setBomDefaultJobWorkMode(e.target.value)}
+                      onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setBomDefaultJobWorkMode(e.target.value === 'direct_purchase' ? 'direct_purchase' : 'raw_materials_supplied')}
                       style={styles.transparentInput}
                     >
                       <option value="raw_materials_supplied">Raw Materials Supplied</option>
                       <option value="direct_purchase">Direct Purchase of Finished Bulk</option>
                     </select>
                   ) : (
-                    <TextInput style={styles.input} value={bomDefaultJobWorkMode} onChangeText={(v: any) => setBomDefaultJobWorkMode(v)} />
+                    <TextInput style={styles.input} value={bomDefaultJobWorkMode} onChangeText={(v) => setBomDefaultJobWorkMode(v === 'direct_purchase' ? 'direct_purchase' : 'raw_materials_supplied')} />
                   )}
                 </View>
 
@@ -150,12 +150,12 @@ export default function BOMModal({
                   {Platform.OS === 'web' ? (
                     <select
                       value={bomDefaultJobWorkerId}
-                      onChange={(e: any) => setBomDefaultJobWorkerId(e.target.value)}
+                      onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setBomDefaultJobWorkerId(e.target.value)}
                       style={styles.transparentInput}
                     >
                       <option value="">-- No Preferred Vendor --</option>
                       {vendors.map(v => (
-                        <option key={v._id} value={v._id}>{v.company || v.name} {(v as any).manufacturingLicenseNo ? `(Lic: ${(v as any).manufacturingLicenseNo})` : ''}</option>
+                        <option key={v._id} value={v._id}>{v.company || v.name} {v.manufacturingLicenseNo ? `(Lic: ${v.manufacturingLicenseNo})` : ''}</option>
                       ))}
                     </select>
                   ) : (
@@ -227,7 +227,7 @@ export default function BOMModal({
                   {Platform.OS === 'web' ? (
                     <select
                       value={ing.rawMaterialId}
-                      onChange={(e: any) => onIngredientChange(idx, 'rawMaterialId', e.target.value)}
+                      onChange={(e: React.ChangeEvent<HTMLSelectElement>) => onIngredientChange(idx, 'rawMaterialId', e.target.value)}
                       style={styles.transparentInput}
                     >
                       <option value="">-- Choose Ingredient --</option>
@@ -247,19 +247,19 @@ export default function BOMModal({
                 />
                 <View style={[styles.pickerWrapper, { flex: 1, marginBottom: 0 }]}>
                   {Platform.OS === 'web' ? (
-                    <select value={ing.itemType || 'formulation'} onChange={(e: any) => onIngredientChange(idx, 'itemType', e.target.value)} style={styles.transparentInput}>
+                    <select value={ing.itemType || 'formulation'} onChange={(e: React.ChangeEvent<HTMLSelectElement>) => onIngredientChange(idx, 'itemType', e.target.value === 'packaging' ? 'packaging' : 'formulation')} style={styles.transparentInput}>
                       <option value="formulation"> Ingredient</option>
                       <option value="packaging"> Packaging</option>
                     </select>
                   ) : (
-                    <TextInput style={styles.input} placeholder="ingredient/packaging" value={ing.itemType || 'formulation'} onChangeText={(v) => onIngredientChange(idx, 'itemType', v as any)} />
+                    <TextInput style={styles.input} placeholder="ingredient/packaging" value={ing.itemType || 'formulation'} onChangeText={(v) => onIngredientChange(idx, 'itemType', v === 'packaging' ? 'packaging' : 'formulation')} />
                   )}
                 </View>
                 <View style={[styles.pickerWrapper, { flex: 1.5, marginBottom: 0 }]}>
                   {Platform.OS === 'web' ? (
                     <select
                       value={ing.stageName || ''}
-                      onChange={(e: any) => onIngredientChange(idx, 'stageName', e.target.value)}
+                      onChange={(e: React.ChangeEvent<HTMLSelectElement>) => onIngredientChange(idx, 'stageName', e.target.value)}
                       style={styles.transparentInput}
                     >
                       <option value="">-- At batch start --</option>
