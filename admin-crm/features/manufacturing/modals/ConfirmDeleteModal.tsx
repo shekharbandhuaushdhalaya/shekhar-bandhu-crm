@@ -6,12 +6,14 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { AppModal } from '../../../components/AppModal';
 import { LightColors, Radius, Spacing, withAlpha, Semibold } from '../../../constants/theme';
+import { messageOf } from '../../../utils/errorMessage';
+import type { RawMaterial } from '../../../utils/api';
 
 interface ConfirmDeleteModalProps {
   visible: boolean;
-  rawMaterial: any | null;
+  rawMaterial: RawMaterial | null;
   onClose: () => void;
-  onConfirmDelete: (rawMaterial: any) => Promise<void>;
+  onConfirmDelete: (rawMaterial: RawMaterial) => Promise<void>;
 }
 
 export default function ConfirmDeleteModal({
@@ -37,8 +39,8 @@ export default function ConfirmDeleteModal({
     try {
       await onConfirmDelete(rawMaterial);
       onClose();
-    } catch (err: any) {
-      setErrorMessage(err.message || 'Failed to delete raw material');
+    } catch (err: unknown) {
+      setErrorMessage(messageOf(err, 'Failed to delete raw material'));
     } finally {
       setSubmitting(false);
     }

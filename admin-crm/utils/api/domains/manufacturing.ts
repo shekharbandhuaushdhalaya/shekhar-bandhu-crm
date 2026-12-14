@@ -384,7 +384,7 @@ export async function getUnverifiedPharmacopoeia(this: ApiClient): Promise<Pharm
   return res.json();
 }
 
-export async function verifyPharmacopoeia(this: ApiClient, id: string, data?: any): Promise<PharmacopoeiaEntry> {
+export async function verifyPharmacopoeia(this: ApiClient, id: string, data?: { monographRef?: string }): Promise<PharmacopoeiaEntry> {
   const res = await this.request(`${API_BASE}/pharmacopoeia/${id}/verify`, {
     method: 'PUT', headers: { 'Idempotency-Key': createMutationKey(`pharmacopoeia-verify-${id}`) }, body: JSON.stringify(data || {})
   });
@@ -614,7 +614,7 @@ declare module '../client' {
     searchPharmacopoeia(query: string): Promise<PharmacopoeiaEntry[]>;
     importPharmacopoeiaToRawMaterials(data: { monographId?: string; importAll?: boolean }): Promise<PharmacopoeiaImportResult>;
     getUnverifiedPharmacopoeia(): Promise<PharmacopoeiaEntry[]>;
-    verifyPharmacopoeia(id: string, data?: any): Promise<PharmacopoeiaEntry>;
+    verifyPharmacopoeia(id: string, data?: { monographRef?: string }): Promise<PharmacopoeiaEntry>;
     issueSampleToDoctor(data: { mrId: string; doctorId: string; productId: string; qty: number; unitCost?: number; date?: string }): Promise<MrSampleIssuance>;
     getDoctorSampleROI(doctorId: string): Promise<{ totalSampleCost: number; totalRxRevenue: number; roiRatio: number; invoiceCount: number }>;
     getMRSampleROI(mrId: string): Promise<{ mrId: string; mrName: string; doctorCount: number; totalSampleCost: number; totalRxRevenue: number; roiRatio: number; invoiceCount: number }>;

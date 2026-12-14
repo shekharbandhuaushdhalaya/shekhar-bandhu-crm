@@ -359,16 +359,6 @@
       "count": 6
     }
   },
-  "features/manufacturing/components/ManufacturingUnitsTab.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    }
-  },
-  "features/manufacturing/components/ProductionSchedulerTab.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 4
-    }
-  },
   "features/manufacturing/hooks/useBatchStageActions.ts": {
     "@typescript-eslint/no-explicit-any": {
       "count": 1
@@ -378,9 +368,6 @@
     }
   },
   "features/manufacturing/hooks/useManufacturingData.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 2
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 7
     }
@@ -403,34 +390,14 @@
       "count": 1
     }
   },
-  "features/manufacturing/manufacturingHelpers.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    }
-  },
   "features/manufacturing/modals/BOMModal.tsx": {
     "@typescript-eslint/no-unused-vars": {
       "count": 2
     }
   },
-  "features/manufacturing/modals/CoAModal.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 3
-    }
-  },
-  "features/manufacturing/modals/ConfirmDeleteModal.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 3
-    }
-  },
   "features/manufacturing/modals/LaunchBatchModal.tsx": {
     "@typescript-eslint/no-unused-vars": {
       "count": 2
-    }
-  },
-  "features/manufacturing/modals/PharmacopoeiaModal.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 9
     }
   },
   "features/manufacturing/modals/QCSignoffModal.tsx": {
@@ -727,7 +694,7 @@
   },
   "utils/api/domains/manufacturing.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 22
+      "count": 20
     }
   },
   "utils/api/domains/sales.ts": {

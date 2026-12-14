@@ -10,9 +10,10 @@ import { createStyles } from '../manufacturingStyles';
 import { Spacing } from '../../../constants/theme';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import { rowKey } from '../../../utils/listKey';
+import type { ManufacturingAnalytics } from '../../../utils/api';
 
 interface Props {
-  mfgAnalytics: any;
+  mfgAnalytics: ManufacturingAnalytics | null;
   onOpenBMR: (id: string) => void;
   getStatusColor: (status: string) => string;
 }
@@ -31,10 +32,11 @@ const ProductionSchedulerTab = React.memo(function ProductionSchedulerTab({
 
       {mfgAnalytics?.timeline && mfgAnalytics.timeline.length > 0 ? (
         <View style={styles.gapCompact2}>
-          {mfgAnalytics.timeline.map((run: any) => {
+          {mfgAnalytics.timeline.map((run) => {
             const start = formatDate(run.startDate, 'dayNumeric');
             const end = run.endDate ? formatDate(run.endDate, 'dayNumeric') : 'In Progress';
             const statusColor = getStatusColor(run.status);
+            const stages = run.stages || [];
             return (
               <View key={run.id} style={[styles.card, { padding: Spacing.lg }]}>
                 <View style={styles.schedulerHeaderRow}>
@@ -62,7 +64,7 @@ const ProductionSchedulerTab = React.memo(function ProductionSchedulerTab({
 
                 {/* Current Active Stage & Timeline Warnings */}
                 {run.status === 'in_progress' && (() => {
-                  const activeStage = run.stages?.find((s: any) => s.status === 'in_progress');
+                  const activeStage = run.stages?.find((s) => s.status === 'in_progress');
                   if (!activeStage) return null;
                   const targetDate = activeStage.targetCompletionDate ? new Date(activeStage.targetCompletionDate) : null;
                   const isOverdue = targetDate ? new Date() > targetDate : false;
@@ -79,7 +81,7 @@ const ProductionSchedulerTab = React.memo(function ProductionSchedulerTab({
                         </Text>
                         {targetDate && (
                           <Text style={styles.runMeta}>
-                            Target Completion: {formatDate(targetDate)} ({activeStage.targetDurationDays} day{activeStage.targetDurationDays > 1 ? 's' : ''})
+                            Target Completion: {formatDate(targetDate)} ({activeStage.targetDurationDays ?? 1} day{(activeStage.targetDurationDays ?? 1) > 1 ? 's' : ''})
                           </Text>
                         )}
                       </View>
@@ -93,11 +95,11 @@ const ProductionSchedulerTab = React.memo(function ProductionSchedulerTab({
                 })()}
 
                 {/* Mini Visual Process Flow Stepper */}
-                {run.stages && run.stages.length > 0 && (
+                {stages.length > 0 && (
                   <View style={styles.sectionSeparator}>
                     <Text style={styles.eyebrowLabel}>PROCESS FLOW STAGES:</Text>
                     <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.noShrink} contentContainerStyle={{ gap: Spacing.sm, paddingBottom: Spacing.xs }}>
-                      {run.stages.map((st: any, idx: number) => {
+                      {stages.map((st, idx) => {
                         const isDone = st.status === 'completed' || st.status === 'skipped';
                         const isCurrent = st.status === 'in_progress';
                         const isFailed = st.status === 'failed';
@@ -112,7 +114,7 @@ const ProductionSchedulerTab = React.memo(function ProductionSchedulerTab({
                             <Text style={[styles.schedulerStageLabel, isCurrent && styles.schedulerStageLabelCurrent]}>
                               {st.name}
                             </Text>
-                            {idx < run.stages.length - 1 && (
+                            {idx < stages.length - 1 && (
                               <Ionicons name="arrow-forward" size={8} color={colors.text.muted} />
                             )}
                           </View>

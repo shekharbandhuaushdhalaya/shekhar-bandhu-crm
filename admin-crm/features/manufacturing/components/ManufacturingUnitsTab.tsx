@@ -6,9 +6,10 @@ import { useTheme, useStyles } from '../../../utils/themeContext';
 import { Spacing } from '../../../constants/theme';
 import { createStyles } from '../manufacturingStyles';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
+import type { ManufacturingUnit } from '../../../utils/api';
 
 interface Props {
-  manufacturingUnits: any[];
+  manufacturingUnits: ManufacturingUnit[];
   onAddUnit: () => void;
 }
 

@@ -85,6 +85,11 @@ export type ManufacturingStage = {
   startedAt?: string;
   completedAt?: string;
   completedBy?: string;
+  performedByName?: string;
+  verifiedByName?: string;
+  targetDurationDays?: number;
+  targetDurationHours?: number;
+  targetCompletionDate?: string | null;
   notes?: string;
   inputQty?: number;
   outputQty?: number;
@@ -1021,12 +1026,18 @@ export interface PharmacopoeiaEntry {
   partUsed: string;
   pharmacopoeialStandard: string;
   monographRef: string;
+  synonyms?: string[];
+  therapeuticUses?: string[];
+  rasa?: string[];
+  guna?: string[];
   virya: string;
   vipaka: string;
   dosage: string;
   description: string;
   source: string;
   verified: boolean;
+  /** Optional: lean reads of records created before the flag existed omit it. */
+  isScheduleE1?: boolean;
 }
 
 export interface HerbDetails {
@@ -1084,6 +1095,54 @@ export interface CertificateOfAnalysis {
   expiryDate: string | null;
   testingDate: string | null;
   sampleQuantityTested: string;
+  organolepticTests: { color: string; odor: string; taste: string; appearance: string; passed: boolean };
+  physicochemicalTests: {
+    lossOnDryingPercent: number | null;
+    lossOnDryingLimit: string;
+    totalAshPercent: number | null;
+    totalAshLimit: string;
+    acidInsolubleAshPercent: number | null;
+    acidInsolubleAshLimit: string;
+    alcoholSolubleExtractivePercent: number | null;
+    waterSolubleExtractivePercent: number | null;
+    phValue: number | null;
+    phLimit: string;
+    disintegrationTimeMinutes: number | null;
+    disintegrationLimit: string;
+    specificGravity: number | null;
+    brix: number | null;
+    passed: boolean;
+  };
+  heavyMetalTests: { leadPpm: number | null; cadmiumPpm: number | null; mercuryPpm: number | null; arsenicPpm: number | null; passed: boolean };
+  microbialTests: {
+    totalPlateCountCfu: number | null;
+    totalPlateCountLimit: string;
+    yeastMoldCfu: number | null;
+    yeastMoldLimit: string;
+    eColi: string;
+    salmonella: string;
+    staphylococcusAureus: string;
+    pseudomonasAeruginosa: string;
+    passed: boolean;
+  };
+  aflatoxinsAndPesticides: { aflatoxins: string; pesticideResidues: string; passed: boolean };
+  tests: Array<{
+    code: string;
+    name: string;
+    category?: string;
+    mandatory: boolean;
+    specification?: string;
+    unit?: string;
+    methodReference?: string;
+    result?: string;
+    numericResult?: number;
+    status: 'not_tested' | 'pending' | 'pass' | 'fail';
+    testedByName?: string;
+    testedAt?: string;
+    remarks?: string;
+  }>;
+  /** Optional pre-rendered result table; the print template falls back to the default panel set. */
+  testResults?: Array<{ parameter: string; specification: string; result: string; status: string }>;
   overallResult: string;
   status: string;
   testedBy: string;

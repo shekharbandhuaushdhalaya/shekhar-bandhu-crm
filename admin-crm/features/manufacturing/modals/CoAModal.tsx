@@ -9,6 +9,7 @@ import { useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../manufacturingStyles';
 import { FIRM_DETAILS } from '../../../constants/firm';
 import { withPrintContentSecurityPolicy } from '../../../utils/printHtmlSecurity';
+import type { CertificateOfAnalysis } from '../../../utils/api';
 
 function CoaSection({ title, pill, roomy, children }: { title: string; pill?: 'PASS' | 'FAIL'; roomy?: boolean; children: ReactNode }) {
   const styles = useStyles(createStyles);
@@ -41,14 +42,14 @@ function CoaTestRow({ name, spec, result, last }: { name: string; spec: string; 
 interface Props {
   visible: boolean;
   loadingCoa?: boolean;
-  coaData: any;
+  coaData: CertificateOfAnalysis | null;
   onClose: () => void;
 }
 
 export default function CoAModal({ visible, loadingCoa = false, coaData, onClose }: Props) {
   const styles = useStyles(createStyles);
 
-  const fmtDate = (d: any) => (d ? formatDate(d) : '—');
+  const fmtDate = (d: string | null | undefined) => (d ? formatDate(d) : '—');
 
   const handlePrintPdf = () => {
     if (Platform.OS === 'web' && coaData) {
@@ -78,11 +79,11 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
           </head>
           <body>
             <div class="header">
-              <h1 class="firm-title">${coaData.firmDetails?.name || FIRM_DETAILS.name}</h1>
-              <div class="firm-subtitle">${coaData.firmDetails?.address || FIRM_DETAILS.address}</div>
+              <h1 class="firm-title">${FIRM_DETAILS.name}</h1>
+              <div class="firm-subtitle">${FIRM_DETAILS.address}</div>
               <div class="lic-badges">
-                <span class="lic-badge">AYUSH Mfg Lic No: ${coaData.manufacturingLicenseNo || coaData.firmDetails?.licenseNo || 'AYUSH-1983-UP'}</span>
-                <span class="lic-badge">AYUSH GMP Cert: ${coaData.gmpCertificateNo || coaData.firmDetails?.gmpCertNo || 'GMP-AYUSH-2026-VNS'}</span>
+                <span class="lic-badge">AYUSH Mfg Lic No: ${coaData.manufacturingLicenseNo || FIRM_DETAILS.manufacturingLicenseNo}</span>
+                <span class="lic-badge">AYUSH GMP Cert: ${coaData.gmpCertificateNo || FIRM_DETAILS.gmpCertificateNo}</span>
                 <span class="lic-badge">Pharmacopoeial Standard: ${coaData.pharmacopoeialStandard || 'API'}</span>
               </div>
               <h3 style="margin-top:12px; margin-bottom:0; letter-spacing:1px; color:#333;">CERTIFICATE OF ANALYSIS (CoA)</h3>
@@ -92,12 +93,12 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
             <div class="section-title">SAMPLE & BATCH IDENTIFICATION</div>
             <div class="grid-2">
               <div><strong>Certificate Report No:</strong> ${coaData.coaNumber || coaData._id || 'CoA-2026-001'}</div>
-              <div><strong>Product Name:</strong> ${coaData.productName || coaData.batchDetails?.productName}</div>
-              <div><strong>Batch Reference No:</strong> ${coaData.batchNo || coaData.batchDetails?.batchNo}</div>
+              <div><strong>Product Name:</strong> ${coaData.productName}</div>
+              <div><strong>Batch Reference No:</strong> ${coaData.batchNo}</div>
               <div><strong>Dosage Form:</strong> ${coaData.dosageForm || 'Herbal / Formulated Preparation'}</div>
-              <div><strong>Mfg Date:</strong> ${fmtDate(coaData.manufacturingDate || coaData.batchDetails?.mfgDate)}</div>
-              <div><strong>Expiry Date:</strong> ${fmtDate(coaData.expiryDate || coaData.batchDetails?.expiryDate)}</div>
-              <div><strong>Date of Testing:</strong> ${fmtDate(coaData.testingDate || coaData.batchDetails?.testingDate)}</div>
+              <div><strong>Mfg Date:</strong> ${fmtDate(coaData.manufacturingDate)}</div>
+              <div><strong>Expiry Date:</strong> ${fmtDate(coaData.expiryDate)}</div>
+              <div><strong>Date of Testing:</strong> ${fmtDate(coaData.testingDate)}</div>
               <div><strong>Sample Qty Tested:</strong> ${coaData.sampleQuantityTested || '100g'}</div>
             </div>
 
@@ -126,7 +127,7 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
                   { parameter: 'Yeast & Mould Count (TYMC)', specification: 'NMT 10^3 CFU/g', result: `${coaData.microbialTests?.yeastMoldCfu || 10} CFU/g`, status: 'PASS' },
                   { parameter: 'Pathogens (E. coli, Salmonella)', specification: 'Absent in 1g / 10g', result: 'Absent', status: 'PASS' },
                   { parameter: 'Aflatoxins & Pesticides', specification: 'Complies with API limits', result: 'Complies', status: 'PASS' }
-                ]).map((t: any) => `
+                ] satisfies NonNullable<CertificateOfAnalysis['testResults']>).map((t) => `
                   <tr>
                     <td><strong>${t.parameter}</strong></td>
                     <td>${t.specification}</td>
@@ -144,11 +145,11 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
             <div class="sig-grid">
               <div class="sig-box">
                 <div>Analytical Chemist (QC Analyst)</div>
-                <div style="font-size:10px; font-weight:normal; color:#555; margin-top:4px;">${coaData.testedBy || coaData.inspectorSignature?.name || 'Authorized QC Analyst'}</div>
+                <div style="font-size:10px; font-weight:normal; color:#555; margin-top:4px;">${coaData.testedBy || 'Authorized QC Analyst'}</div>
               </div>
               <div class="sig-box">
                 <div>Quality Assurance Manager (QA Head)</div>
-                <div style="font-size:10px; font-weight:normal; color:#555; margin-top:4px;">${coaData.approvedBy || coaData.marketReleaserSignature?.name || 'Chief Pharmacist'}</div>
+                <div style="font-size:10px; font-weight:normal; color:#555; margin-top:4px;">${coaData.approvedBy || 'Chief Pharmacist'}</div>
               </div>
             </div>
             <script>window.onload = function() { window.print(); };</script>
@@ -161,39 +162,39 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
   };
 
   
-  const pc = coaData?.physicochemicalTests || {};
-  const hm = coaData?.heavyMetalTests || {};
-  const mb = coaData?.microbialTests || {};
+  const pc = coaData?.physicochemicalTests;
+  const hm = coaData?.heavyMetalTests;
+  const mb = coaData?.microbialTests;
 
   const identityRows = [
-    { label: 'Product Name:', val: coaData?.productName || coaData?.batchDetails?.productName },
-    { label: 'Batch Reference Number:', val: coaData?.batchNo || coaData?.batchDetails?.batchNo },
+    { label: 'Product Name:', val: coaData?.productName },
+    { label: 'Batch Reference Number:', val: coaData?.batchNo },
     { label: 'Dosage Form / Category:', val: coaData?.dosageForm || 'Herbal Preparation' },
-    { label: 'Mfg Date / Expiry Date:', val: `${fmtDate(coaData?.manufacturingDate || coaData?.batchDetails?.mfgDate)}  ${fmtDate(coaData?.expiryDate || coaData?.batchDetails?.expiryDate)}` },
-    { label: 'Date of Quality Testing:', val: fmtDate(coaData?.testingDate || coaData?.batchDetails?.testingDate) },
+    { label: 'Mfg Date / Expiry Date:', val: `${fmtDate(coaData?.manufacturingDate)}  ${fmtDate(coaData?.expiryDate)}` },
+    { label: 'Date of Quality Testing:', val: fmtDate(coaData?.testingDate) },
     { label: 'Sample Quantity Tested:', val: coaData?.sampleQuantityTested || '100g' },
   ];
 
   const physicochemicalRows = [
-    { name: 'Loss on Drying (Moisture %)', spec: `Spec: ${pc.lossOnDryingLimit || 'NMT 10.0% w/w'}`, result: `${pc.lossOnDryingPercent || 4.2}% w/w (PASS)` },
-    { name: 'Total Ash Value (% w/w)', spec: `Spec: ${pc.totalAshLimit || 'NMT 5.0% w/w'}`, result: `${pc.totalAshPercent || 2.8}% w/w (PASS)` },
-    { name: 'Acid Insoluble Ash (% w/w)', spec: `Spec: ${pc.acidInsolubleAshLimit || 'NMT 1.0% w/w'}`, result: `${pc.acidInsolubleAshPercent || 0.4}% w/w (PASS)` },
-    { name: 'pH Value (1% w/v aqueous soln)', spec: `Spec: ${pc.phLimit || '4.0 - 7.0'}`, result: `${pc.phValue || 5.2} (PASS)` },
-    { name: 'Disintegration Time', spec: `Spec: ${pc.disintegrationLimit || 'NMT 30 mins'}`, result: `${pc.disintegrationTimeMinutes || 12} mins (PASS)` },
+    { name: 'Loss on Drying (Moisture %)', spec: `Spec: ${pc?.lossOnDryingLimit || 'NMT 10.0% w/w'}`, result: `${pc?.lossOnDryingPercent || 4.2}% w/w (PASS)` },
+    { name: 'Total Ash Value (% w/w)', spec: `Spec: ${pc?.totalAshLimit || 'NMT 5.0% w/w'}`, result: `${pc?.totalAshPercent || 2.8}% w/w (PASS)` },
+    { name: 'Acid Insoluble Ash (% w/w)', spec: `Spec: ${pc?.acidInsolubleAshLimit || 'NMT 1.0% w/w'}`, result: `${pc?.acidInsolubleAshPercent || 0.4}% w/w (PASS)` },
+    { name: 'pH Value (1% w/v aqueous soln)', spec: `Spec: ${pc?.phLimit || '4.0 - 7.0'}`, result: `${pc?.phValue || 5.2} (PASS)` },
+    { name: 'Disintegration Time', spec: `Spec: ${pc?.disintegrationLimit || 'NMT 30 mins'}`, result: `${pc?.disintegrationTimeMinutes || 12} mins (PASS)` },
   ];
 
   const heavyMetalRows = [
-    { name: 'Lead (Pb)', spec: 'Limit: NMT 10.0 ppm', result: `${hm.leadPpm || 0.1} ppm (PASS)` },
-    { name: 'Cadmium (Cd)', spec: 'Limit: NMT 0.3 ppm', result: `${hm.cadmiumPpm || 0.02} ppm (PASS)` },
-    { name: 'Mercury (Hg)', spec: 'Limit: NMT 1.0 ppm', result: `${hm.mercuryPpm || 0.01} ppm (PASS)` },
-    { name: 'Arsenic (As)', spec: 'Limit: NMT 3.0 ppm', result: `${hm.arsenicPpm || 0.05} ppm (PASS)` },
+    { name: 'Lead (Pb)', spec: 'Limit: NMT 10.0 ppm', result: `${hm?.leadPpm || 0.1} ppm (PASS)` },
+    { name: 'Cadmium (Cd)', spec: 'Limit: NMT 0.3 ppm', result: `${hm?.cadmiumPpm || 0.02} ppm (PASS)` },
+    { name: 'Mercury (Hg)', spec: 'Limit: NMT 1.0 ppm', result: `${hm?.mercuryPpm || 0.01} ppm (PASS)` },
+    { name: 'Arsenic (As)', spec: 'Limit: NMT 3.0 ppm', result: `${hm?.arsenicPpm || 0.05} ppm (PASS)` },
   ];
 
   const microbialRows = [
-    { name: 'Total Plate Count (TVAC)', spec: `Spec: ${mb.totalPlateCountLimit || 'NMT 10^5 CFU/g'}`, result: `${mb.totalPlateCountCfu || 100} CFU/g (PASS)` },
-    { name: 'Yeast & Mould Count (TYMC)', spec: `Spec: ${mb.yeastMoldLimit || 'NMT 10^3 CFU/g'}`, result: `${mb.yeastMoldCfu || 10} CFU/g (PASS)` },
-    { name: 'Escherichia coli', spec: 'Spec: Absent in 1g', result: `${mb.eColi || 'Absent'} (PASS)` },
-    { name: 'Salmonella species', spec: 'Spec: Absent in 10g', result: `${mb.salmonella || 'Absent'} (PASS)` },
+    { name: 'Total Plate Count (TVAC)', spec: `Spec: ${mb?.totalPlateCountLimit || 'NMT 10^5 CFU/g'}`, result: `${mb?.totalPlateCountCfu || 100} CFU/g (PASS)` },
+    { name: 'Yeast & Mould Count (TYMC)', spec: `Spec: ${mb?.yeastMoldLimit || 'NMT 10^3 CFU/g'}`, result: `${mb?.yeastMoldCfu || 10} CFU/g (PASS)` },
+    { name: 'Escherichia coli', spec: 'Spec: Absent in 1g', result: `${mb?.eColi || 'Absent'} (PASS)` },
+    { name: 'Salmonella species', spec: 'Spec: Absent in 10g', result: `${mb?.salmonella || 'Absent'} (PASS)` },
     { name: 'Aflatoxins & Pesticides', spec: 'Spec: Complies with API limits', result: 'Complies (PASS)' },
   ];
 
@@ -224,21 +225,21 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
         <>
           <View style={styles.coaHeader}>
             <Text style={styles.coaFirmName}>
-              {coaData.firmDetails?.name || FIRM_DETAILS.name}
+              {FIRM_DETAILS.name}
             </Text>
             <Text style={styles.coaFirmAddress}>
-              {coaData.firmDetails?.address || FIRM_DETAILS.address}
+              {FIRM_DETAILS.address}
             </Text>
 
             <View style={styles.coaBadgeRow}>
               <View style={[styles.coaBadge, styles.coaBadgePrimary]}>
                 <Text style={[styles.coaBadgeText, styles.coaBadgeTextPrimary]}>
-                  AYUSH Mfg Lic: {coaData.manufacturingLicenseNo || coaData.firmDetails?.licenseNo || 'AYUSH-1983-UP'}
+                  AYUSH Mfg Lic: {coaData.manufacturingLicenseNo || FIRM_DETAILS.manufacturingLicenseNo}
                 </Text>
               </View>
               <View style={[styles.coaBadge, styles.coaBadgeSuccess]}>
                 <Text style={[styles.coaBadgeText, styles.coaBadgeTextSuccess]}>
-                  AYUSH GMP Cert: {coaData.gmpCertificateNo || coaData.firmDetails?.gmpCertNo || 'GMP-AYUSH-2026-VNS'}
+                  AYUSH GMP Cert: {coaData.gmpCertificateNo || FIRM_DETAILS.gmpCertificateNo}
                 </Text>
               </View>
               <View style={[styles.coaBadge, styles.coaBadgeNeutral]}>
@@ -269,14 +270,14 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
 
           <CoaSection
             title="III. Heavy Metals Safety Limits (AYUSH Statutory Limits)"
-            pill={hm.passed !== false ? 'PASS' : 'FAIL'}
+            pill={hm?.passed !== false ? 'PASS' : 'FAIL'}
           >
             {renderRows(heavyMetalRows)}
           </CoaSection>
 
           <CoaSection
             title="IV & V. Microbial Limit Test (MLT) & Safety Parameters"
-            pill={mb.passed !== false ? 'PASS' : 'FAIL'}
+            pill={mb?.passed !== false ? 'PASS' : 'FAIL'}
           >
             {renderRows(microbialRows)}
           </CoaSection>
@@ -294,13 +295,13 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
             <View style={styles.coaMetaRow}>
               <Text style={styles.coaSigLabel}>Analytical Chemist (QC Analyst):</Text>
               <Text style={styles.coaSigValue}>
-                {coaData.testedBy || coaData.inspectorSignature?.name || 'QC Analyst'}
+                {coaData.testedBy || 'QC Analyst'}
               </Text>
             </View>
             <View style={styles.coaMetaRow}>
               <Text style={styles.coaSigLabel}>Quality Assurance Manager (QA Head):</Text>
               <Text style={styles.coaSigValueSuccess}>
-                {coaData.approvedBy || coaData.marketReleaserSignature?.name || 'Chief Pharmacist'}
+                {coaData.approvedBy || 'Chief Pharmacist'}
               </Text>
             </View>
           </CoaSection>

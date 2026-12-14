@@ -1,4 +1,4 @@
-import type { MaterialConsumptionReconciliation, TraceChallan, TraceFinishedGood, TraceProductionBatch, TraceRawMaterialEntry } from './manufacturing';
+import type { ManufacturingStage, MaterialConsumptionReconciliation, TraceChallan, TraceFinishedGood, TraceProductionBatch, TraceRawMaterialEntry } from './manufacturing';
 
 export type TraceInvoice = {
   _id: string; invoiceNo: string; customerName: string;
@@ -102,7 +102,7 @@ export type ManufacturingAnalytics = {
     status: string;
     startDate: string;
     endDate?: string;
-    stages?: { name: string; status?: string }[];
+    stages?: ManufacturingStage[];
   }[];
 };
 

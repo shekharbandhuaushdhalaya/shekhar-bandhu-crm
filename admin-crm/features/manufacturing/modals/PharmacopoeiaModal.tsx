@@ -9,6 +9,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../manufacturingStyles';
 import { api } from '../../../utils/api';
+import type { PharmacopoeiaEntry } from '../../../utils/api';
+import { messageOf } from '../../../utils/errorMessage';
 import { useDebouncedValue } from '../../../utils/useDebouncedValue';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 
@@ -32,7 +34,7 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
   const [search, setSearch] = useState<string>('');
   const debouncedSearch = useDebouncedValue(search, 300);
   const [selectedStandard, setSelectedStandard] = useState<string>('all');
-  const [monographs, setMonographs] = useState<any[]>([]);
+  const [monographs, setMonographs] = useState<PharmacopoeiaEntry[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [isSearching, setIsSearching] = useState<boolean>(false);
   const [page, setPage] = useState<number>(1);
@@ -50,8 +52,8 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
           setMonographs(list);
         }
       }
-    } catch (error: any) {
-      showToast(error?.message || 'Unable to load the unverified monograph count.', 'error');
+    } catch (error: unknown) {
+      showToast(messageOf(error, 'Unable to load the unverified monograph count.'), 'error');
     }
   };
 
@@ -93,9 +95,9 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
             setHasMore(list.length === 50);
           }
         }
-      } catch (err: any) {
+      } catch (err: unknown) {
         if (active) {
-          showToast(err.message || 'Failed to load Ayurvedic pharmacopoeia monographs', 'error');
+          showToast(messageOf(err, 'Failed to load Ayurvedic pharmacopoeia monographs'), 'error');
         }
       } finally {
         if (active) {
@@ -122,21 +124,21 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
       setMonographs(prev => [...prev, ...list]);
       setPage(nextPage);
       setHasMore(list.length === 50);
-    } catch (err: any) {
-      showToast(err.message || 'Failed to load more monographs', 'error');
+    } catch (err: unknown) {
+      showToast(messageOf(err, 'Failed to load more monographs'), 'error');
     } finally {
       setLoadingMore(false);
     }
   };
 
-  const handleImportSingle = async (monograph: any) => {
+  const handleImportSingle = async (monograph: PharmacopoeiaEntry) => {
     try {
       setImportingId(monograph._id);
       const res = await api.importPharmacopoeiaToRawMaterials({ monographId: monograph._id });
       showToast(res.message || `Imported ${monograph.ayurvedicName} into Raw Materials`, 'success');
       onRefreshMaterials();
-    } catch (err: any) {
-      showToast(err.message || `Failed to import ${monograph.ayurvedicName}`, 'error');
+    } catch (err: unknown) {
+      showToast(messageOf(err, `Failed to import ${monograph.ayurvedicName}`), 'error');
     } finally {
       setImportingId(null);
     }
@@ -148,14 +150,14 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
       const res = await api.importPharmacopoeiaToRawMaterials({ importAll: true });
       showToast(res.message || 'Imported all Ayurvedic ingredients!', 'success');
       onRefreshMaterials();
-    } catch (err: any) {
-      showToast(err.message || 'Failed to import all ingredients', 'error');
+    } catch (err: unknown) {
+      showToast(messageOf(err, 'Failed to import all ingredients'), 'error');
     } finally {
       setImportingAll(false);
     }
   };
 
-  const handleVerify = async (monograph: any) => {
+  const handleVerify = async (monograph: PharmacopoeiaEntry) => {
     try {
       setVerifyingId(monograph._id);
       const updatedRef = editingRefId === monograph._id ? refText : monograph.monographRef;
@@ -167,8 +169,8 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
       if (viewTab === 'unverified') {
         setMonographs(prev => prev.filter(m => m._id !== monograph._id));
       }
-    } catch (err: any) {
-      showToast(err.message || `Failed to verify ${monograph.ayurvedicName}`, 'error');
+    } catch (err: unknown) {
+      showToast(messageOf(err, `Failed to verify ${monograph.ayurvedicName}`), 'error');
     } finally {
       setVerifyingId(null);
     }
@@ -357,11 +359,11 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
                 )}
               </View>
 
-              {(m.rasa?.length > 0 || m.virya || m.vipaka) && (
+              {((m.rasa?.length ?? 0) > 0 || m.virya || m.vipaka) && (
                 <View style={styles.phAttrRow}>
-                  {m.rasa?.length > 0 && (
+                  {(m.rasa?.length ?? 0) > 0 && (
                     <View style={styles.phAttrChip}>
-                      <Text style={styles.phAttrText}>Rasa: <Text style={styles.phMetaStrong}>{m.rasa.join(', ')}</Text></Text>
+                      <Text style={styles.phAttrText}>Rasa: <Text style={styles.phMetaStrong}>{m.rasa?.join(', ')}</Text></Text>
                     </View>
                   )}
                   {m.virya && (
@@ -377,10 +379,10 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
                 </View>
               )}
 
-              {m.therapeuticUses?.length > 0 && (
+              {(m.therapeuticUses?.length ?? 0) > 0 && (
                 <View style={styles.phUseRow}>
                   <Text style={styles.phUseLabel}>Therapeutic Uses:</Text>
-                  {m.therapeuticUses.map((use: string, uIdx: number) => (
+                  {m.therapeuticUses?.map((use, uIdx) => (
                     <View key={uIdx} style={styles.phUseChip}>
                       <Text style={styles.phUseChipText}>{use}</Text>
                     </View>

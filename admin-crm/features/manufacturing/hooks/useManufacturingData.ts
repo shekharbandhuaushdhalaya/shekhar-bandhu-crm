@@ -22,11 +22,11 @@ interface Deps {
   loading: boolean;
   loadingBatchesRef: MutableRefObject<boolean>;
   loadingMoreMaterials: boolean;
-  loadingMoreMaterialsRef: MutableRefObject<any>;
+  loadingMoreMaterialsRef: MutableRefObject<boolean>;
   materialSearch: string;
   materials: RawMaterial[];
   materialsPage: number;
-  materialsRequestRef: MutableRefObject<any>;
+  materialsRequestRef: MutableRefObject<number>;
   mfgUnitFilter: string;
   products: Product[];
   setBatchPageError: Dispatch<SetStateAction<string>>;
