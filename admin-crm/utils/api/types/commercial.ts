@@ -581,6 +581,23 @@ export interface SupplierScorecardResponse {
   scoringPolicy: string;
 }
 
+/** One row of `GET /purchase-orders/vendor-activity/:vendorId`. */
+export interface VendorActivityEvent {
+  id: string;
+  type: string;
+  date: string;
+  reference: string;
+  detail: string;
+  amount: number | null;
+  /** Only goods receipts and supplier returns have a source screen to open. */
+  sourceRoute?: string | null;
+}
+
+export interface VendorActivityTimeline {
+  events: VendorActivityEvent[];
+  counts: Record<string, number>;
+}
+
 /** A connected social profile; `accessToken` is never returned. */
 export interface SocialAccount {
   _id: string;

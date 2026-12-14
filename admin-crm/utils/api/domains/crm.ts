@@ -2,7 +2,7 @@ import { authStorage } from '../../storage';
 import { Platform, DeviceEventEmitter } from 'react-native';
 import type { ApiClient } from '../client';
 import { API_BASE, createMutationKey, normalizePaginatedArray } from '../core';
-import type { Activity, Contact, ContactSummary, Paginated, Task, DashboardStats, Customer, Vendor, Product, ProductQuery, Order, AiAnalyticsAnswer, SupplierScorecardResponse, SocialAccount, DocumentAttachment, OrderUpdatePayload, ManuallyAssignableOrderStatus } from '../types';
+import type { Activity, Contact, ContactSummary, Paginated, Task, DashboardStats, Customer, Vendor, Product, ProductQuery, Order, AiAnalyticsAnswer, SupplierScorecardResponse, SocialAccount, DocumentAttachment, OrderUpdatePayload, ManuallyAssignableOrderStatus, VendorActivityTimeline } from '../types';
 
 
 // --- Contacts ---
@@ -166,7 +166,7 @@ export async function deleteVendor(this: ApiClient, id: string): Promise<boolean
   return res.ok;
 }
 
-export async function getVendorActivityTimeline(this: ApiClient, vendorId: string): Promise<{ events: Array<{ id: string; type: string; date: string; reference: string; detail: string; amount: number | null }>; counts: Record<string, number> }> {
+export async function getVendorActivityTimeline(this: ApiClient, vendorId: string): Promise<VendorActivityTimeline> {
   const res = await this.request(`${API_BASE}/purchase-orders/vendor-activity/${encodeURIComponent(vendorId)}`);
   return res.json();
 }
@@ -638,7 +638,7 @@ declare module '../client' {
     createVendor(data: Partial<Vendor>): Promise<Vendor>;
     updateVendor(id: string, data: Partial<Vendor>): Promise<Vendor>;
     deleteVendor(id: string): Promise<boolean>;
-    getVendorActivityTimeline(vendorId: string): Promise<{ events: Array<{ id: string; type: string; date: string; reference: string; detail: string; amount: number | null }>; counts: Record<string, number> }>;
+    getVendorActivityTimeline(vendorId: string): Promise<VendorActivityTimeline>;
     getSupplierScorecard(id: string): Promise<SupplierScorecardResponse>;
     verifyGSTIN(gstin: string): Promise<{ companyName: string; billingAddress: string; state: string; placeOfSupply: string }>;
     getProducts(search?: string, vendorId?: string | number, page?: number, limit?: number): Promise<Product[] | Paginated<Product>>;

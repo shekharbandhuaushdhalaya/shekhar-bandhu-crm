@@ -4,13 +4,14 @@ import { AppText as Text } from '../../../../components/AppText';
 import { useEffect, useState } from 'react';
 import { View, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { api, Vendor } from '../../../../utils/api';
+import { api, PartyLedger, SupplierScorecard, Vendor, VendorActivityEvent } from '../../../../utils/api';
+import { messageOf } from '../../../../utils/errorMessage';
 import { useAuth } from '../../../../utils/auth';
 import { usePermission } from '../../../../utils/permissions';
 import { useTheme, useStyles } from '../../../../utils/themeContext';
 import { useToast } from '../../../../utils/ToastContext';
 import { AppModal } from '../../../../components/AppModal';
-import { useRouter } from 'expo-router';
+import { useRouter, type Href } from 'expo-router';
 import { createStyles } from '../vendorStyles';
 import { Money } from '../../../../components/Money';
 import { WorkspaceButton } from '../../../../components/WorkspaceButton';
@@ -23,13 +24,13 @@ export default function VendorDetailModal({ vendor, visible, onClose, onDeleted,
   const { user } = useAuth();
   const perm = usePermission();
   const canAccessCash = user?.canAccessCash ?? false;
-  const [scorecard, setScorecard] = useState<any>(null);
+  const [scorecard, setScorecard] = useState<SupplierScorecard | null>(null);
   const [scorecardLoading, setScorecardLoading] = useState(false);
   const [scorecardError, setScorecardError] = useState('');
-  const [supplierLedger, setSupplierLedger] = useState<any>(null);
+  const [supplierLedger, setSupplierLedger] = useState<PartyLedger | null>(null);
   const [supplierLedgerLoading, setSupplierLedgerLoading] = useState(false);
   const [supplierLedgerError, setSupplierLedgerError] = useState('');
-  const [supplierActivity, setSupplierActivity] = useState<any[]>([]);
+  const [supplierActivity, setSupplierActivity] = useState<VendorActivityEvent[]>([]);
   const [supplierActivityLoading, setSupplierActivityLoading] = useState(false);
   const [supplierActivityError, setSupplierActivityError] = useState('');
   const [supplierActivityRetry, setSupplierActivityRetry] = useState(0);
@@ -41,10 +42,10 @@ export default function VendorDetailModal({ vendor, visible, onClose, onDeleted,
     let active = true;
     setScorecardLoading(true);
     setScorecardError('');
-    api.getSupplierScorecard(vendor._id).then((result: any) => {
+    api.getSupplierScorecard(vendor._id).then((result) => {
       if (active) setScorecard(result?.scorecard || null);
-    }).catch((error: any) => {
-      if (active) setScorecardError(error?.message || 'Unable to load supplier performance evidence');
+    }).catch((error: unknown) => {
+      if (active) setScorecardError(messageOf(error, 'Unable to load supplier performance evidence'));
     }).finally(() => {
       if (active) setScorecardLoading(false);
     });
@@ -62,7 +63,7 @@ export default function VendorDetailModal({ vendor, visible, onClose, onDeleted,
     setSupplierLedgerLoading(true);
     setSupplierLedgerError('');
     api.requestJson(`/payments/ledger/Vendor/${encodeURIComponent(vendor._id)}?page=1&limit=20`)
-      .then((result: any) => { if (active) setSupplierLedger(result); })
+      .then((result: PartyLedger) => { if (active) setSupplierLedger(result); })
       .catch(() => { if (active) setSupplierLedgerError('Supplier financial activity could not be loaded.'); })
       .finally(() => { if (active) setSupplierLedgerLoading(false); });
     return () => { active = false; };
@@ -79,7 +80,7 @@ export default function VendorDetailModal({ vendor, visible, onClose, onDeleted,
     setSupplierActivityLoading(true);
     setSupplierActivityError('');
     api.getVendorActivityTimeline(vendor._id)
-      .then((result: any) => { if (active) setSupplierActivity(result?.events || []); })
+      .then((result) => { if (active) setSupplierActivity(result?.events || []); })
       .catch(() => { if (active) setSupplierActivityError('Supplier procurement history could not be loaded.'); })
       .finally(() => { if (active) setSupplierActivityLoading(false); });
     return () => { active = false; };
@@ -94,8 +95,8 @@ export default function VendorDetailModal({ vendor, visible, onClose, onDeleted,
         onDeleted();
         onClose();
       }
-    } catch (err: any) {
-      showToast(err.message || 'Failed to delete vendor', 'error');
+    } catch (err: unknown) {
+      showToast(messageOf(err, 'Failed to delete vendor'), 'error');
     }
   };
 
@@ -166,12 +167,12 @@ export default function VendorDetailModal({ vendor, visible, onClose, onDeleted,
                 <Text style={styles.infoValue}>{vendor.manufacturingLicenseNo || 'N/A'}</Text>
               </View>
             </View>
-            {(vendor as any).manufacturingLicenseExpiry ? (
+            {vendor.manufacturingLicenseExpiry ? (
               <View style={styles.infoItem}>
                 <Ionicons name="calendar" size={16} color={colors.danger} style={styles.infoIcon} />
                 <View>
                   <Text style={styles.infoLabel}>License Expiry Date</Text>
-                  <Text style={styles.infoValue}>{formatDate(((vendor as any).manufacturingLicenseExpiry), 'dayNumeric')}</Text>
+                  <Text style={styles.infoValue}>{formatDate(vendor.manufacturingLicenseExpiry, 'dayNumeric')}</Text>
                 </View>
               </View>
             ) : null}
@@ -223,7 +224,7 @@ export default function VendorDetailModal({ vendor, visible, onClose, onDeleted,
             <View style={styles.infoItem}>
               <Ionicons name="cash" size={16} color={colors.success} style={styles.infoIcon} />
               <View>
-                <Text style={styles.infoLabel}>Invoice Balance (GST) {(vendor as any).recordTracking !== 'cash_ledger' ? '⭐ (Active Ledger)' : ''}</Text>
+                <Text style={styles.infoLabel}>Invoice Balance (GST) {vendor.recordTracking !== 'cash_ledger' ? '⭐ (Active Ledger)' : ''}</Text>
                 <Text style={[styles.infoValue, { color: vendor.regularBalance > 0 ? colors.success : colors.text.muted }]}>
                   {formatMoney(vendor.regularBalance)}
                 </Text>
@@ -233,7 +234,7 @@ export default function VendorDetailModal({ vendor, visible, onClose, onDeleted,
             <View style={styles.infoItem}>
               <Ionicons name="wallet-outline" size={16} color={colors.warning} style={styles.infoIcon} />
               <View>
-                <Text style={styles.infoLabel}>Challan Balance (Cash/No GST) {(vendor as any).recordTracking === 'cash_ledger' ? '⭐ (Active Ledger)' : ''}</Text>
+                <Text style={styles.infoLabel}>Challan Balance (Cash/No GST) {vendor.recordTracking === 'cash_ledger' ? '⭐ (Active Ledger)' : ''}</Text>
                 <Text style={[styles.infoValue, { color: (vendor.cashBalance || 0) > 0 ? colors.warning : colors.text.muted }]}>
                   {formatMoney((vendor.cashBalance || 0))}
                 </Text>
@@ -325,11 +326,11 @@ export default function VendorDetailModal({ vendor, visible, onClose, onDeleted,
                 <Text style={styles.infoLabel}>No purchase orders, goods receipts or supplier returns are recorded for this vendor.</Text>
               ) : (
                 <View style={styles.gapSmMarginTopSm}>
-                  {supplierActivity.slice(0, 15).map((event: any) => (
+                  {supplierActivity.slice(0, 15).map((event) => (
                     <TouchableOpacity
                       key={`${event.type}-${event.id}`}
                       disabled={!event.sourceRoute}
-                      onPress={() => event.sourceRoute && router.push(event.sourceRoute as any)}
+                      onPress={() => event.sourceRoute && router.push(event.sourceRoute as Href)}
                       accessibilityRole={event.sourceRoute ? 'button' : undefined}
                       accessibilityLabel={event.sourceRoute ? `Open source record for ${event.reference}` : undefined}
                       style={styles.listHeader}
@@ -362,7 +363,7 @@ export default function VendorDetailModal({ vendor, visible, onClose, onDeleted,
                 <Text style={styles.infoLabel}>No posted supplier ledger activity is available.</Text>
               ) : (
                 <View style={styles.gapSmMarginTopSm}>
-                  {(supplierLedger.entries || []).slice(0, 10).map((entry: any) => (
+                  {(supplierLedger?.entries || []).slice(0, 10).map((entry) => (
                     <TouchableOpacity key={entry.id} onPress={() => {
                       if (entry.sourceType === 'payment') router.push(`/payments?paymentId=${encodeURIComponent(entry.id)}`);
                       else if (entry.sourceType === 'credit-note' || entry.sourceType === 'debit-note') router.push(`/credit-notes?noteId=${encodeURIComponent(entry.id)}`);
