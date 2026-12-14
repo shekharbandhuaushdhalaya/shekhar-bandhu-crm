@@ -1142,7 +1142,7 @@ in for a type that had never been written down.
 | `hooks/useMaterialEditor.ts` | 11 | 0 | `materialType`, `packagingType`, `materialGrade`, `specification`, `stockLevel`, all on `RawMaterial` |
 | `hooks/useManufacturingData.ts` | 9 | 0 | Search param, batch-loading ref, analytics setter, toast |
 
-Client total: **931 → 741 across 124 files**. The two server shapes that had to
+Client total: **931 → 741 across 121 files**. The two server shapes that had to
 be declared first were `BillOfMaterials.formulationBasis`/`formulationBasisUnit`
 and the GBIF half of `HerbDetails`; both exist in the models and in the route
 responses, and neither was in the client type.
