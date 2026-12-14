@@ -2,7 +2,7 @@ import { authStorage } from '../../storage';
 import { Platform, DeviceEventEmitter } from 'react-native';
 import type { ApiClient } from '../client';
 import { API_BASE, createMutationKey, normalizePaginatedArray } from '../core';
-import type { Activity, Contact, ContactSummary, Paginated, Task, DashboardStats, Customer, Vendor, Product, ProductQuery, Order, AiAnalyticsAnswer, SupplierScorecardResponse, SocialAccount, DocumentAttachment } from '../types';
+import type { Activity, Contact, ContactSummary, Paginated, Task, DashboardStats, Customer, Vendor, Product, ProductQuery, Order, AiAnalyticsAnswer, SupplierScorecardResponse, SocialAccount, DocumentAttachment, OrderUpdatePayload } from '../types';
 
 
 // --- Contacts ---
@@ -467,7 +467,7 @@ export async function updateOrderStatus(this: ApiClient, id: string, status: 'pe
   return res.json();
 }
 
-export async function updateOrderDetails(this: ApiClient, id: string, data: { name?: string; email?: string; phone?: string; shippingAddress?: string; status?: string; totalAmount?: number }): Promise<Order> {
+export async function updateOrderDetails(this: ApiClient, id: string, data: OrderUpdatePayload): Promise<Order> {
   const res = await this.request(`${API_BASE}/orders/${id}`, {
     method: 'PUT',
     headers: { 'Idempotency-Key': createMutationKey(`order-update-${id}`) },
@@ -661,7 +661,7 @@ declare module '../client' {
     convertQueryToLead(id: string): Promise<{ message: string; lead: Contact; query: ProductQuery }>;
     getOrders(page?: number, limit?: number, customerId?: string, status?: string): Promise<Order[] | Paginated<Order>>;
     updateOrderStatus(id: string, status: 'pending' | 'processing' | 'shipped' | 'delivered'): Promise<Order>;
-    updateOrderDetails(id: string, data: { name?: string; email?: string; phone?: string; shippingAddress?: string; status?: string; totalAmount?: number }): Promise<Order>;
+    updateOrderDetails(id: string, data: OrderUpdatePayload): Promise<Order>;
     getLeads(search?: string, stage?: string, page?: number, limit?: number): Promise<Contact[] | Paginated<Contact>>;
     uploadFile(fileUri: string, filename?: string): Promise<{ name: string, url: string }>;
     addDocument<T = unknown>(type: 'batch' | 'invoice' | 'challan', id: string, doc: DocumentAttachment): Promise<T>;

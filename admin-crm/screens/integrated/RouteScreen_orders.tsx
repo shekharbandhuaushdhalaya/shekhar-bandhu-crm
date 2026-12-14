@@ -25,6 +25,14 @@ import { webFieldStyle } from '../../utils/webStyles';
 import { Money } from '../../components/Money';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { rowKey } from '../../utils/listKey';
+import { messageOf } from '../../utils/errorMessage';
+
+const ORDER_FILTERS = ['all', 'pending', 'processing', 'shipped', 'delivered'] as const;
+type OrderFilter = (typeof ORDER_FILTERS)[number];
+const FILTER_LABELS: Record<OrderFilter, string> = {
+  all: 'All Statuses', pending: 'Pending', processing: 'Processing', shipped: 'Shipped', delivered: 'Delivered',
+};
+const isOrderFilter = (value: string): value is OrderFilter => (ORDER_FILTERS as readonly string[]).includes(value);
 
 export default function OrdersScreen() {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -38,7 +46,7 @@ export default function OrdersScreen() {
   }, [params.search]);
 
   const debouncedSearch = useDebouncedValue(search, 300);
-  const [activeTab, setActiveTab] = useListState<'all' | 'pending' | 'processing' | 'shipped' | 'delivered'>('orders_statusFilter', 'all');
+  const [activeTab, setActiveTab] = useListState<OrderFilter>('orders_statusFilter', 'all');
   const [showFilterDropdown, setShowFilterDropdown] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -107,11 +115,11 @@ export default function OrdersScreen() {
         setTotalPages(1);
       }
       setLoadError('');
-    } catch (err: any) {
+    } catch (err) {
       if (requestId === loadRequestRef.current) {
-        setLoadError(err.message || 'Unable to load orders. Please retry.');
+        setLoadError(messageOf(err, 'Unable to load orders. Please retry.'));
         console.error(err);
-        showToast('Failed to load orders: ' + err.message, 'error');
+        showToast('Failed to load orders: ' + messageOf(err, 'unknown error'), 'error');
       }
     } finally {
       if (requestId === loadRequestRef.current) {
@@ -153,8 +161,8 @@ export default function OrdersScreen() {
         setSelectedOrder(prev => prev ? { ...prev, status: newStatus } : null);
       }
       showToast(`Order status updated to ${newStatus.toUpperCase()}`, 'success');
-    } catch (err: any) {
-      showToast('Failed to update order status: ' + err.message, 'error');
+    } catch (err) {
+      showToast('Failed to update order status: ' + messageOf(err, 'unknown error'), 'error');
     } finally {
       setActionLoading(null);
     }
@@ -166,10 +174,10 @@ export default function OrdersScreen() {
     setEditEmail(order.email);
     setEditPhone(order.phone);
     setEditAddress(order.shippingAddress);
-    setEditCourierName((order as any).courierName || '');
-    setEditTrackingId((order as any).trackingId || '');
-    setEditCourierLink((order as any).courierLink || '');
-    setEditAdminNotes((order as any).adminNotes || '');
+    setEditCourierName(order.courierName || '');
+    setEditTrackingId(order.trackingId || '');
+    setEditCourierLink(order.courierLink || '');
+    setEditAdminNotes(order.adminNotes || '');
   };
 
   const handleSaveEdit = async () => {
@@ -181,7 +189,7 @@ export default function OrdersScreen() {
 
     setSavingEdit(true);
     try {
-      await (api as any).updateOrderDetails(editingOrder._id, {
+      await api.updateOrderDetails(editingOrder._id, {
         name: editName,
         email: editEmail,
         phone: editPhone,
@@ -204,11 +212,11 @@ export default function OrdersScreen() {
           trackingId: editTrackingId,
           courierLink: editCourierLink,
           adminNotes: editAdminNotes
-        } as any : null);
+        } : null);
       }
       showToast('Order details updated successfully.', 'success');
-    } catch (err: any) {
-      showToast('Failed to save order details: ' + err.message, 'error');
+    } catch (err) {
+      showToast('Failed to save order details: ' + messageOf(err, 'unknown error'), 'error');
     } finally {
       setSavingEdit(false);
     }
@@ -224,11 +232,16 @@ export default function OrdersScreen() {
       o.email.toLowerCase().includes(lower) ||
       o.phone.toLowerCase().includes(lower) ||
       o.shippingAddress.toLowerCase().includes(lower) ||
-      ((o as any).courierName && (o as any).courierName.toLowerCase().includes(lower)) ||
-      ((o as any).trackingId && (o as any).trackingId.toLowerCase().includes(lower)) ||
+      (o.courierName && o.courierName.toLowerCase().includes(lower)) ||
+      (o.trackingId && o.trackingId.toLowerCase().includes(lower)) ||
       o._id.toLowerCase().includes(lower)
     );
   });
+
+  const filterOptions = ORDER_FILTERS.map(value => ({
+    value,
+    label: `${FILTER_LABELS[value]} (${value === 'all' ? orders.length : orders.filter(o => o.status === value).length})`,
+  }));
 
   const columns: Column<Order>[] = [
     {
@@ -344,27 +357,17 @@ export default function OrdersScreen() {
             {Platform.OS === 'web' ? (
               <select
                 value={activeTab}
-                onChange={(e: any) => setActiveTab(e.target.value)}
+                onChange={e => { if (isOrderFilter(e.target.value)) setActiveTab(e.target.value); }}
                 style={webFieldStyle(colors, { background: colors.bg.secondary, ...Semibold, minHeight: 38, height: 38, cursor: 'pointer' }, { padding: '6px 12px' })}
               >
-                <option value="all">All Statuses ({orders.length})</option>
-                <option value="pending">Pending ({orders.filter(o => o.status === 'pending').length})</option>
-                <option value="processing">Processing ({orders.filter(o => o.status === 'processing').length})</option>
-                <option value="shipped">Shipped ({orders.filter(o => o.status === 'shipped').length})</option>
-                <option value="delivered">Delivered ({orders.filter(o => o.status === 'delivered').length})</option>
+                {filterOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
               </select>
             ) : (
               <View style={styles.width160}>
                 <ResponsiveSelect
                   value={activeTab}
-                  onChange={(val) => setActiveTab(val as any)}
-                  options={[
-                    { label: `All Statuses (${orders.length})`, value: 'all' },
-                    { label: `Pending (${orders.filter(o => o.status === 'pending').length})`, value: 'pending' },
-                    { label: `Processing (${orders.filter(o => o.status === 'processing').length})`, value: 'processing' },
-                    { label: `Shipped (${orders.filter(o => o.status === 'shipped').length})`, value: 'shipped' },
-                    { label: `Delivered (${orders.filter(o => o.status === 'delivered').length})`, value: 'delivered' },
-                  ]}
+                  onChange={val => { if (isOrderFilter(val)) setActiveTab(val); }}
+                  options={filterOptions}
                   style={styles.backgroundColorSecondaryBorderColorBorderBorderRadiusSmHeight38PaddingHorizontalSnug}
                 />
               </View>
@@ -378,12 +381,12 @@ export default function OrdersScreen() {
         <DataTable
           data={filteredOrders || []}
           columns={columns}
-          keyExtractor={(item: any, index: number) => item._id || String(index)}
+          keyExtractor={(item, index) => item._id || String(index)}
           minWidth={1100}
           embedded
           containerStyle={{ flex: 1, height: '100%' }}
-          onRowPress={(o: any) => setSelectedOrder(o)}
-          rowStyle={(o: any) => {
+          onRowPress={o => setSelectedOrder(o)}
+          rowStyle={o => {
             const tone = getStatusTone(o.status);
             const color = tone === 'neutral' ? colors.text.secondary : colors[tone];
             return {
@@ -424,12 +427,9 @@ export default function OrdersScreen() {
               <View style={styles.summaryBar}>
                 <View>
                   <Text style={styles.bodySmFontWeight600ColorSecondary}>Order status</Text>
-                  <View style={styles.rowCenterGap5MarginTopXxs}>
-                    <Ionicons name="business-outline" size={13} color={colors.primary} />
-                    <Text style={styles.eyebrowColorPrimaryFontWeight600}>
-                      Routed to: {(selectedOrder as any).paymentMethod === 'COD' ? 'Courier COD Clearing' : 'Razorpay Online Clearing'}
-                    </Text>
-                  </View>
+                  <Text style={styles.eyebrowColorPrimaryFontWeight600}>
+                    {selectedOrder.items.length} {selectedOrder.items.length === 1 ? 'item' : 'items'} · {formatMoneyAuto(selectedOrder.totalAmount)}
+                  </Text>
                 </View>
                 <StatusPill  label={<>
                     {selectedOrder.status.charAt(0).toUpperCase() + selectedOrder.status.slice(1)}
@@ -448,13 +448,13 @@ export default function OrdersScreen() {
               </View>
 
               {/* Logistics & Tracking */}
-              {((selectedOrder as any).courierName || (selectedOrder as any).trackingId || (selectedOrder as any).adminNotes) ? (
+              {(selectedOrder.courierName || selectedOrder.trackingId || selectedOrder.adminNotes) ? (
                 <View style={styles.courierBox}>
                   <Text style={styles.boxTitle}>Courier &amp; Delivery Tracking Details</Text>
-                  {(selectedOrder as any).courierName ? <Text style={styles.courierInfoText}>Courier Service: <Text style={styles.fontWeight600}>{(selectedOrder as any).courierName}</Text></Text> : null}
-                  {(selectedOrder as any).trackingId ? <Text style={styles.courierInfoText}>Tracking / AWB No: <Text style={styles.fontWeight600FontFamilyMonospace}>{(selectedOrder as any).trackingId}</Text></Text> : null}
-                  {(selectedOrder as any).courierLink ? <Text style={[styles.courierInfoText, { color: colors.primary }]} numberOfLines={1}>Link: {(selectedOrder as any).courierLink}</Text> : null}
-                  {(selectedOrder as any).adminNotes ? <Text style={[styles.courierInfoText, { fontStyle: 'italic', color: colors.text.secondary, marginTop: Spacing.xs }]}>Notes: {(selectedOrder as any).adminNotes}</Text> : null}
+                  {selectedOrder.courierName ? <Text style={styles.courierInfoText}>Courier Service: <Text style={styles.fontWeight600}>{selectedOrder.courierName}</Text></Text> : null}
+                  {selectedOrder.trackingId ? <Text style={styles.courierInfoText}>Tracking / AWB No: <Text style={styles.fontWeight600FontFamilyMonospace}>{selectedOrder.trackingId}</Text></Text> : null}
+                  {selectedOrder.courierLink ? <Text style={[styles.courierInfoText, { color: colors.primary }]} numberOfLines={1}>Link: {selectedOrder.courierLink}</Text> : null}
+                  {selectedOrder.adminNotes ? <Text style={[styles.courierInfoText, { fontStyle: 'italic', color: colors.text.secondary, marginTop: Spacing.xs }]}>Notes: {selectedOrder.adminNotes}</Text> : null}
                 </View>
               ) : null}
 

@@ -789,9 +789,6 @@
     }
   },
   "screens/integrated/RouteScreen_orders.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 30
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 4
     }
