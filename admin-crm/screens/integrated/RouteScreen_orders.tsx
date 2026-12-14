@@ -1,4 +1,4 @@
-import { formatDate, formatNumber } from '../../utils/format';
+import { formatDate, formatMoneyAuto } from '../../utils/format';
 import { AppModal } from '../../components/AppModal';
 import { ListToolbar } from '../../components/ListToolbar';
 import { useListState } from '../../utils/useListState';
@@ -269,7 +269,7 @@ export default function OrdersScreen() {
       width: 120,
       render: (o) => (
         <View style={styles.cellCenterTight}>
-          <Text style={[styles.primaryText, { color: colors.success, fontWeight: '600' }]}>₹{formatNumber((o.totalAmount || 0))}</Text>
+          <Text style={[styles.primaryText, { color: colors.success, fontWeight: '600' }]}>{formatMoneyAuto((o.totalAmount || 0))}</Text>
         </View>
       )
     },
@@ -469,7 +469,7 @@ export default function OrdersScreen() {
                 ))}
                 <View style={styles.totalRow}>
                   <Text style={styles.totalLabel}>Total Payment Amount:</Text>
-                  <Text style={styles.totalValue}>₹{formatNumber((selectedOrder.totalAmount || 0))}</Text>
+                  <Text style={styles.totalValue}>{formatMoneyAuto((selectedOrder.totalAmount || 0))}</Text>
                 </View>
               </View>
 

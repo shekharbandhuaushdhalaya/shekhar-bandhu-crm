@@ -1,4 +1,4 @@
-import { formatDate, formatNumber } from '../../../../utils/format';
+import { formatDate, formatNumber, formatMoney } from '../../../../utils/format';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
 import { AppText as Text } from '../../../../components/AppText';
 import { useEffect, useState } from 'react';
@@ -264,7 +264,7 @@ export default function VendorDetailModal({ vendor, visible, onClose, onDeleted,
                 <Ionicons name="cart-outline" size={16} color={colors.primary} style={styles.infoIcon} />
                 <View>
                   <Text style={styles.infoLabel}>Purchase orders / value</Text>
-                  <Text style={styles.infoValue}>{scorecard.purchaseOrderCount} orders · ₹{formatNumber(Number(scorecard.totalPurchaseOrderValue || 0), { maxDecimals: 2 })}</Text>
+                  <Text style={styles.infoValue}>{scorecard.purchaseOrderCount} orders · {formatMoney(Number(scorecard.totalPurchaseOrderValue || 0), { minDecimals: 0, maxDecimals: 2 })}</Text>
                 </View>
               </View>
               <View style={styles.infoItem}>
@@ -339,7 +339,7 @@ export default function VendorDetailModal({ vendor, visible, onClose, onDeleted,
                         {event.sourceRoute ? <Text style={styles.captionColorPrimaryMarginTop3}>Open source GRN →</Text> : null}
                       </View>
                       {event.amount != null ? (
-                        <Text style={[styles.infoValue, { textAlign: 'right' }]}>₹{formatNumber(Number(event.amount), { maxDecimals: 2 })}</Text>
+                        <Text style={[styles.infoValue, { textAlign: 'right' }]}>{formatMoney(Number(event.amount), { minDecimals: 0, maxDecimals: 2 })}</Text>
                       ) : null}
                     </TouchableOpacity>
                   ))}

@@ -8,6 +8,7 @@ const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { respondWithError } = require('../../utils/httpErrors');
 
 const deviationSchemas = {
   signoff: z.object({
@@ -106,7 +107,7 @@ router.post('/', authorize('manufacturing:edit'), validate(schemas.deviationCapa
 
     res.status(201).json(dev);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the deviation request' });
   }
 });
 
@@ -159,7 +160,7 @@ router.put('/:id/signoff', authorize('manufacturing:edit'), idempotency, validat
     if (req.io) req.io.emit('deviation_updated', { type: status === 'resolved' ? 'resolved' : 'investigation_updated', id: dev._id });
     res.json(updated);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the deviation request' });
   }
 });
 
@@ -201,7 +202,7 @@ router.patch('/:id/verify-closure', authorize('manufacturing:edit'), idempotency
     if (req.io) req.io.emit('deviation_updated', { type: 'closed', id: dev._id });
     res.json(updated);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the deviation request' });
   }
 });
 

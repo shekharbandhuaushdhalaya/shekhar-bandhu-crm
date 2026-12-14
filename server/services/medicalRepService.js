@@ -8,6 +8,7 @@ const Invoice = require('../models/Invoice');
 const CreditNote = require('../models/CreditNote');
 const MrSampleIssuance = require('../models/MrSampleIssuance');
 const MrTourPlan = require('../models/MrTourPlan');
+const { BusinessError } = require('../utils/httpErrors');
 
 /**
  * Calculates Haversine GPS straight-line distance in meters between two lat/lng coordinates.
@@ -156,8 +157,8 @@ async function getMRInvoicedSalesSummary({ mrIds = [], startDate, endDate } = {}
  * Compiles a single-day Daily Call Report (DCR) for an MR.
  */
 async function compileMRDailyCallReport(mrId, targetDate) {
-  if (typeof mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(mrId)) throw new Error('A valid medical representative identifier is required');
-  if (targetDate !== undefined && (typeof targetDate !== 'string' && !(targetDate instanceof Date))) throw new Error('A valid report date is required');
+  if (typeof mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(mrId)) throw new BusinessError('A valid medical representative identifier is required');
+  if (targetDate !== undefined && (typeof targetDate !== 'string' && !(targetDate instanceof Date))) throw new BusinessError('A valid report date is required');
   const dateObj = targetDate ? new Date(targetDate) : new Date();
   const startOfDay = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate(), 0, 0, 0);
   const endOfDay = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate(), 23, 59, 59, 999);
@@ -221,7 +222,7 @@ async function calculateMRLeaderboard(month, year) {
   const qMonth = String(month || (now.getMonth() + 1).toString().padStart(2, '0')).padStart(2, '0');
   const qYear = Number.parseInt(year, 10) || now.getFullYear();
   if (!/^(0[1-9]|1[0-2])$/.test(qMonth) || !Number.isInteger(qYear) || qYear < 2000 || qYear > 2199) {
-    throw new Error('Invalid MR leaderboard month or year');
+    throw new BusinessError('Invalid MR leaderboard month or year');
   }
 
   const startOfMonth = new Date(qYear, Number.parseInt(qMonth, 10) - 1, 1);
@@ -334,7 +335,7 @@ async function calculateTourPlanCompliance(mrId, month, year) {
 
   if (typeof mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(mrId) ||
       typeof qMonth !== 'string' || !/^(0[1-9]|1[0-2])$/.test(qMonth) ||
-      !Number.isInteger(qYear) || qYear < 2000 || qYear > 2199) throw new Error('Invalid MR tour-plan report filters');
+      !Number.isInteger(qYear) || qYear < 2000 || qYear > 2199) throw new BusinessError('Invalid MR tour-plan report filters');
   const [tourPlan, visits] = await Promise.all([
     MrTourPlan.findOne({ mrId: { $eq: mrId }, month: { $eq: qMonth }, year: { $eq: qYear } }).lean(),
     MrVisit.find({ mrId: { $eq: mrId }, date: { $gte: startOfMonth, $lte: endOfMonth }, status: { $ne: 'cancelled' } }).lean()
@@ -406,12 +407,12 @@ async function calculateMRProfitability(mrId, month, year) {
   const qYear = Number.parseInt(year, 10) || now.getFullYear();
 
   if (!/^(0[1-9]|1[0-2])$/.test(qMonth) || !Number.isInteger(qYear) || qYear < 2000 || qYear > 2199) {
-    throw new Error('Invalid MR profitability month or year');
+    throw new BusinessError('Invalid MR profitability month or year');
   }
   const startOfMonth = new Date(qYear, Number.parseInt(qMonth, 10) - 1, 1);
   const endOfMonth = new Date(qYear, Number.parseInt(qMonth, 10), 0, 23, 59, 59, 999);
 
-  if (mrId !== undefined && mrId !== null && (typeof mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(mrId))) throw new Error('Invalid medical representative identifier');
+  if (mrId !== undefined && mrId !== null && (typeof mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(mrId))) throw new BusinessError('Invalid medical representative identifier');
   const mrs = mrId
     ? [await MedicalRepresentative.findById(new mongoose.Types.ObjectId(mrId)).lean()].filter(Boolean)
     : await MedicalRepresentative.find({ isActive: true }).lean();

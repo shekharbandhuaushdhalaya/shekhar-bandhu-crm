@@ -159,9 +159,13 @@ describe('Features 3, 7, 8: Sample E-Sign, Customer Portal Tracking & Retention 
     test('GET /api/portal/orders lists customer orders', async () => {
       Order.find.mockReturnValue({
         sort: jest.fn().mockReturnValue({
-          lean: jest.fn().mockResolvedValue([
-            { _id: 'ord_1', orderNo: 'ORD-1001', customerId: 'cust_999', totalAmount: 15000 }
-          ])
+          skip: jest.fn().mockReturnValue({
+            limit: jest.fn().mockReturnValue({
+              lean: jest.fn().mockResolvedValue([
+                { _id: 'ord_1', orderNo: 'ORD-1001', customerId: 'cust_999', totalAmount: 15000 }
+              ])
+            })
+          })
         })
       });
 

@@ -22,6 +22,7 @@ const ProductQualitySpecification = require('../../models/ProductQualitySpecific
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { respondWithError } = require('../../utils/httpErrors');
 
 router.get('/', authorize('quality:view'), async (req, res) => {
   try {
@@ -88,7 +89,7 @@ router.post('/', authorize('quality:create'), idempotency, validate(qualitySpecS
       approvedBy: null, approvedByName: '', approvedAt: null
     });
     res.status(201).json(spec);
-  } catch (err) { res.status(400).json({ error: err.message }); }
+  } catch (err) { respondWithError(res, err, req, { message: 'Unable to complete the quality specification request' }); }
 });
 
 router.patch('/:id/approve', authorize('quality:approve'), idempotency, async (req, res) => {
@@ -126,7 +127,7 @@ router.patch('/:id/approve', authorize('quality:approve'), idempotency, async (r
       return res.status(409).json({ error: 'Specification was changed or approved by another reviewer; reload before retrying' });
     }
     res.json(approved);
-  } catch (err) { res.status(400).json({ error: err.message }); }
+  } catch (err) { respondWithError(res, err, req, { message: 'Unable to complete the quality specification request' }); }
 });
 
 module.exports = router;

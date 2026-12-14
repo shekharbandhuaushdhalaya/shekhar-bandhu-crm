@@ -9,6 +9,7 @@ const schemas = require('../../validation/schemas');
 const idempotency = require('../../middleware/idempotency');
 const { escapeRegex } = require('../../utils/escapeRegex');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { respondWithError } = require('../../utils/httpErrors');
 
 const contactExtraSchemas = {
   merge: z.object({
@@ -101,7 +102,7 @@ router.post('/', authorize('contact:create'), validate(schemas.contactSchema), i
     }
     res.status(201).json(contact);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the contact request' });
   }
 });
 
@@ -131,7 +132,7 @@ router.put('/:id', authorize('contact:edit'), validate(schemas.contactSchema.par
     await contact.save();
     res.json(contact);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the contact request' });
   }
 });
 
@@ -153,7 +154,7 @@ router.post('/:id/interactions', authorize('contact:edit'), validate(schemas.int
 
     res.json(contact);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the contact request' });
   }
 });
 

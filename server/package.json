@@ -20,7 +20,8 @@
     "test:ci": "jest --runInBand --detectOpenHandles",
     "verify:backup": "node scripts/verify-backup.js",
     "migrate:remove-legacy-settings-secrets": "node scripts/remove-legacy-settings-secrets.js",
-    "prune:backups": "node scripts/prune-backups.js"
+    "prune:backups": "node scripts/prune-backups.js",
+    "test:coverage": "jest --coverage --maxWorkers=2"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",

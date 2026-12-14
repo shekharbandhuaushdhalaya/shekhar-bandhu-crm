@@ -9,6 +9,7 @@ const idempotency = require('../../middleware/idempotency');
 const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { respondWithError } = require('../../utils/httpErrors');
 
 const auditSchemas = {
   create: z.object({
@@ -135,7 +136,7 @@ router.patch('/internal-audits/:id', authorize('manufacturing:audit'), idempoten
     }
     await audit.save();
     res.json(audit);
-  } catch (err) { res.status(400).json({ error: err.message }); }
+  } catch (err) { respondWithError(res, err, req, { message: 'Unable to complete the quality audit request' }); }
 });
 
 // --- Training Records (legacy quality-audit API; same evidence requirements as the canonical endpoint) ---

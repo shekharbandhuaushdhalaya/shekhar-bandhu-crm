@@ -1,4 +1,4 @@
-import { formatDate, formatNumber } from '../../utils/format';
+import { formatDate, formatNumber, formatMoneyAuto } from '../../utils/format';
 import { StatusPill, EmptyState, WorkspaceTabs, WorkspaceError } from '../../components/WorkspacePrimitives';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
@@ -423,7 +423,7 @@ export default function SalesCRMScreen() {
                     </Text>
                   </View>
                   <View style={styles.amountColumn}>
-                    <Text style={[styles.cardTitle, { color: colors.success }]}>₹{formatNumber(smp.totalMrpValue)}</Text>
+                    <Text style={[styles.cardTitle, { color: colors.success }]}>{formatMoneyAuto(smp.totalMrpValue)}</Text>
                     <TouchableOpacity 
                       style={[styles.iconBtn, { backgroundColor: colors.danger + '15' }]} 
                       onPress={() => {
@@ -517,7 +517,7 @@ export default function SalesCRMScreen() {
                         <Text style={styles.bodyStrongText}>{ag.agentName}</Text>
                         {pct !== null && (
                           <View>
-                            <Text style={styles.metaSpaced}>Target: ₹{formatNumber(target!.targetAmount)} ({pct}%)</Text>
+                            <Text style={styles.metaSpaced}>Target: {formatMoneyAuto(target!.targetAmount)} ({pct}%)</Text>
                             <View style={styles.progressTrack}>
                               <View style={{ height: '100%', width: `${pct}%`, backgroundColor: pct >= 100 ? colors.success : pct >= 75 ? colors.warning : colors.danger, borderRadius: Radius.xs }} />
                             </View>
@@ -525,16 +525,16 @@ export default function SalesCRMScreen() {
                         )}
                       </View>
                       <Text style={[styles.td, { flex: 1, textAlign: 'right' }]}>{ag.invoiceCount}</Text>
-                      <Text style={[styles.td, { flex: 1.2, textAlign: 'right', color: colors.primary, fontWeight: '600' }]}>₹{formatNumber(ag.totalSales)}</Text>
-                      <Text style={[styles.td, { flex: 1.2, textAlign: 'right', color: colors.success, fontWeight: '600' }]}>₹{formatNumber(ag.commission)}</Text>
+                      <Text style={[styles.td, { flex: 1.2, textAlign: 'right', color: colors.primary, fontWeight: '600' }]}>{formatMoneyAuto(ag.totalSales)}</Text>
+                      <Text style={[styles.td, { flex: 1.2, textAlign: 'right', color: colors.success, fontWeight: '600' }]}>{formatMoneyAuto(ag.commission)}</Text>
                     </View>
                   );
                 })}
                 <View style={[styles.tableRow, { backgroundColor: colors.primary + '08', borderTopWidth: 2, borderTopColor: colors.primary }]}>
                   <Text style={styles.totalLabel}>TOTAL</Text>
                   <Text style={[styles.td, { flex: 1, textAlign: 'right', fontWeight: '600', color: colors.primary }]}>{commission.agents.reduce((s, a) => s + a.invoiceCount, 0)}</Text>
-                  <Text style={[styles.td, { flex: 1.2, textAlign: 'right', fontWeight: '600', color: colors.primary }]}>₹{formatNumber(commission.agents.reduce((s, a) => s + a.totalSales, 0))}</Text>
-                  <Text style={[styles.td, { flex: 1.2, textAlign: 'right', fontWeight: '600', color: colors.success }]}>₹{formatNumber(commission.agents.reduce((s, a) => s + a.commission, 0))}</Text>
+                  <Text style={[styles.td, { flex: 1.2, textAlign: 'right', fontWeight: '600', color: colors.primary }]}>{formatMoneyAuto(commission.agents.reduce((s, a) => s + a.totalSales, 0))}</Text>
+                  <Text style={[styles.td, { flex: 1.2, textAlign: 'right', fontWeight: '600', color: colors.success }]}>{formatMoneyAuto(commission.agents.reduce((s, a) => s + a.commission, 0))}</Text>
                 </View>
               </View>
             )}
@@ -550,7 +550,7 @@ export default function SalesCRMScreen() {
                   <View key={t._id} style={[{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: Spacing.compact }, i > 0 && { borderTopWidth: 1, borderTopColor: colors.border }]}>
                     <Text style={styles.bodyStrongText}>{t.agentName}</Text>
                     <View style={styles.targetActions}>
-                      <Text style={styles.targetAmount}>₹{formatNumber(t.targetAmount)}</Text>
+                      <Text style={styles.targetAmount}>{formatMoneyAuto(t.targetAmount)}</Text>
                       <TouchableOpacity onPress={async () => { await api.deleteSalesTarget(t._id); load(); }}>
                         <Ionicons name="trash-outline" size={14} color={colors.danger} />
                       </TouchableOpacity>

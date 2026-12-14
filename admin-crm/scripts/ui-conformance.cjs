@@ -76,6 +76,15 @@ const RULES = {
       return /lazy\(\(\)\s*=>\s*import\('\.\.\/screens\//.test(t) ? 0 : 1;
     },
   },
+  'unescaped-print-html': {
+    // Every printed document must reach the browser through printHtmlInWeb, which injects a
+    // Content-Security-Policy, and values must be escaped with printHtml/escapePrintHtml.
+    // A direct document.write bypasses both. Baseline ratchets down as the builders migrate.
+    message: 'Build printed HTML with printHtml/escapePrintHtml and print it through printHtmlInWeb, not document.write.',
+    // The print builders are plain .ts modules, so this rule looks at them too.
+    extensions: ['.tsx', '.ts'],
+    count: (t, rel) => (rel === 'utils/webPrint.ts' ? 0 : (t.match(/document\.write\((?!withPrintContentSecurityPolicy)/g) || []).length),
+  },
   'direct-fetch': {
     message: 'Call the API through utils/api so requests share auth, timeout, retry, caching and error handling.',
     count: t => (t.match(/(?<![.\w])fetch\(/g) || []).length,
@@ -109,6 +118,10 @@ const RULES = {
     message: 'Move the object into createStyles(colors) and reference it by name; a style literal in JSX cannot be themed, reviewed or reused.',
     count: t => (t.match(/style=\{\{/g) || []).length,
   },
+  'hard-coded-currency': {
+    message: 'Render money through <Money> or formatMoney; a literal ₹ re-implements the symbol, grouping and decimals.',
+    count: t => (t.match(/₹/g) || []).length,
+  },
   'hard-coded-colour': {
     message: 'Use theme tokens from useTheme() instead of hard-coded colours (white/black text, print templates and third-party preview chrome are exempt).',
     count: t => t.split('\n').filter(l => !/<td|<tr|<div style=|font-family:|^\s*(\/\/|\*)|:\s*#[0-9A-Fa-f]{3,6}\s*;|\d+px\s+solid\s+#[0-9A-Fa-f]{3,6}/.test(l)) // CSS declarations end in ';' (print templates)
@@ -124,7 +137,7 @@ function listScreens(dir = path.join(ROOT, 'app')) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => {
     const p = path.join(dir, e.name);
     if (e.isDirectory()) return listScreens(p);
-    return e.name.endsWith('.tsx') ? [p] : [];
+    return e.name.endsWith('.tsx') || e.name.endsWith('.ts') ? [p] : [];
   });
 }
 
@@ -136,6 +149,7 @@ function measure() {
     const rel = path.relative(ROOT, file).split(path.sep).join('/');
     const text = fs.readFileSync(file, 'utf8');
     for (const [rule, def] of Object.entries(RULES)) {
+      if (!(def.extensions || ['.tsx']).some(ext => rel.endsWith(ext))) continue;
       const n = def.count(text, rel);
       if (n > 0) result[rule][rel] = n;
     }

@@ -26,6 +26,7 @@ const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { respondWithError } = require('../../utils/httpErrors');
 
 const escapeRegex = value => Array.from(String(value), char => ['.', '*', '+', '?', '^', '$', '{', '}', '(', ')', '|', '[', ']', String.fromCharCode(92)].includes(char) ? String.fromCharCode(92) + char : char).join('');
 const isObjectId = value => /^[a-f0-9]{24}$/i.test(String(value || ''));
@@ -139,7 +140,7 @@ router.post('/', authorize('quality:create'), idempotency, validate(coaSchemas.c
     response.missingTests = missingTests.map(test => test.code);
     return res.status(201).json(response);
   } catch (err) {
-    return res.status(400).json({ error: err.message });
+    return respondWithError(res, err, req, { message: 'Unable to complete the certificate of analysis request' });
   }
 });
 

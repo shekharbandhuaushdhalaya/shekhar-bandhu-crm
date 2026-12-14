@@ -8,6 +8,7 @@ const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const idempotency = require('../../middleware/idempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { respondWithError } = require('../../utils/httpErrors');
 
 // GET all targets (optionally filtered by month/year)
 router.get('/', authorize('report:view'), async (req, res) => {
@@ -116,7 +117,7 @@ router.post('/', authorize('settings:edit'), validate(schemas.salesTargetSchema)
     }
     res.status(201).json(target);
   } catch (e) {
-    res.status(400).json({ error: e.message });
+    respondWithError(res, e, req, { message: 'Unable to complete the sales target request' });
   }
 });
 

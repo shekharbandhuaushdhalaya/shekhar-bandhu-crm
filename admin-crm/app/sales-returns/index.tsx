@@ -1,4 +1,4 @@
-import { formatDate, formatNumber } from '../../utils/format';
+import { formatDate, formatMoney } from '../../utils/format';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { AppModal } from '../../components/AppModal';
@@ -221,7 +221,7 @@ export default function SalesReturnsPage() {
               </View>
               <Text style={[styles.status, row.status === 'posted' ? styles.statusPosted : null]}>{String(row.status || '').toUpperCase()}</Text>
             </View>
-            <Text style={styles.amount}>₹{formatNumber(Number(row.totalAmount || 0), { maxDecimals: 2 })}</Text>
+            <Text style={styles.amount}>{formatMoney(Number(row.totalAmount || 0), { minDecimals: 0, maxDecimals: 2 })}</Text>
             {(row.items || []).map((item: any, index: number) => (
               <View key={index} style={styles.itemRow}>
                 <View style={styles.flexFill}>

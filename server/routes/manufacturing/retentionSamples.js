@@ -7,6 +7,7 @@ const BatchProduction = require('../../models/BatchProduction');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { respondWithError } = require('../../utils/httpErrors');
 
 const numeric = z.union([z.number(), z.string()]);
 const retentionSchemas = {
@@ -88,7 +89,7 @@ router.post('/', authorize('manufacturing:edit'), idempotency, validate(retentio
 
     res.status(201).json(sample);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the retention sample request' });
   }
 });
 
@@ -154,7 +155,7 @@ router.patch('/:id/dispose', authorize('manufacturing:edit'), idempotency, valid
     if (req.io) req.io.emit('retention_sample_updated', { type: 'disposed', id: updated._id });
     return res.json(updated);
   } catch (err) {
-    return res.status(400).json({ error: err.message });
+    return respondWithError(res, err, req, { message: 'Unable to complete the retention sample request' });
   }
 });
 

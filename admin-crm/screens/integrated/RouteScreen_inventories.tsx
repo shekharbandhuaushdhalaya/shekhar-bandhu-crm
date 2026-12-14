@@ -1,4 +1,4 @@
-import { formatNumber } from '../../utils/format';
+import { formatNumber, formatMoneyAuto } from '../../utils/format';
 import { PendingWritesBanner } from '../../components/PendingWritesBanner';
 import { ListToolbar } from '../../components/ListToolbar';
 import { DataTable } from '../../components/DataTable';
@@ -704,7 +704,7 @@ export default function InventoriesScreen() {
                     flex: 1.5,
                     align: 'right',
                     render: (item: any) => (
-                      <Text style={[styles.tableCell, { color: colors.success, fontWeight: '600' }]}>₹{formatNumber(item.stockValue)}</Text>
+                      <Text style={[styles.tableCell, { color: colors.success, fontWeight: '600' }]}>{formatMoneyAuto(item.stockValue)}</Text>
                     )
                   },
                   {
@@ -738,7 +738,7 @@ export default function InventoriesScreen() {
                       </View>
                       <View style={[styles.tableCellContainer, styles.deadStockValueCell]}>
                         <Text style={styles.deadStockSummaryValue}>
-                          ₹{formatNumber(deadStockItems.reduce((s, a) => s + a.stockValue, 0))}
+                          {formatMoneyAuto(deadStockItems.reduce((s, a) => s + a.stockValue, 0))}
                         </Text>
                       </View>
                       <View style={[styles.tableCellContainer, styles.deadStockTailCell]} />

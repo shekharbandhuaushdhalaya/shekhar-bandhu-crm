@@ -208,6 +208,19 @@ async function finalizePurchaseInvoice(invoiceId, actor = {}) {
     if (!invoice) throw businessError('INVOICE_NOT_FOUND', 'Purchase invoice not found');
     if (invoice.isFinalized) throw businessError('INVOICE_ALREADY_FINALIZED', 'Invoice is already finalized');
 
+    // A draft that already carries payment state was never produced by a valid
+    // create request. Finalizing it would add the full amount to the vendor
+    // balance while keeping the client-supplied amountPaid, leaving an invoice
+    // marked paid with no payment record behind it.
+    const paidBeforeFinalize = Number(invoice.amountPaid || 0);
+    const paymentRecords = Array.isArray(invoice.payments) ? invoice.payments.length : 0;
+    if (paidBeforeFinalize > 0 || paymentRecords > 0) {
+      throw businessError(
+        'INVOICE_PAYMENT_STATE_INCONSISTENT',
+        'This purchase invoice carries payment state before finalization. Remove the draft and recreate it, then record the payment against the finalized invoice.'
+      );
+    }
+
     const [warehouse, vendor] = await Promise.all([
       resolvePurchaseWarehouse(invoice, session),
       resolvePurchaseVendor(invoice, session),

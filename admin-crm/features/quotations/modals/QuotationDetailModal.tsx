@@ -1,4 +1,4 @@
-import { formatDate, formatMoney, formatNumber } from '../../../utils/format';
+import { formatDate, formatMoney, formatNumber, formatMoneyAuto } from '../../../utils/format';
 import { AppModal } from '../../../components/AppModal';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { AppText as Text } from '../../../components/AppText';
@@ -94,7 +94,7 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
               </View>
               <View>
                 <Text style={styles.infoLabel}>Total Amount</Text>
-                <Text style={styles.infoValue}>₹{formatNumber(invoice.amount)}</Text>
+                <Text style={styles.infoValue}>{formatMoneyAuto(invoice.amount)}</Text>
               </View>
             </View>
 
@@ -111,11 +111,11 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
                     </Text>
                     {invoice.igst && invoice.igst > 0 ? (
                       <Text style={styles.captionSecondary}>
-                        IGST: ₹{formatNumber(invoice.igst)} (Inter-state)
+                        IGST: {formatMoneyAuto(invoice.igst)} (Inter-state)
                       </Text>
                     ) : (
                       <Text style={styles.captionSecondary}>
-                        CGST: ₹{formatNumber((invoice.cgst || 0))} | SGST: ₹{formatNumber((invoice.sgst || 0))} (Intra-state)
+                        CGST: {formatMoneyAuto((invoice.cgst || 0))} | SGST: {formatMoneyAuto((invoice.sgst || 0))} (Intra-state)
                       </Text>
                     )}
                   </View>

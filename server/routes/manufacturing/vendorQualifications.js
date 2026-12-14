@@ -8,6 +8,7 @@ const RawMaterial = require('../../models/RawMaterial');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { respondWithError } = require('../../utils/httpErrors');
 
 const numeric = z.union([z.number(), z.string()]);
 const qualificationSchemas = {
@@ -146,7 +147,7 @@ router.post('/', authorize('manufacturing:qcApprove'), idempotency, validate(qua
     req.io?.emit('vendor_qualification_updated', { type: 'created', id: record._id });
     res.status(201).json(record);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the vendor qualification request' });
   }
 });
 
@@ -197,7 +198,7 @@ router.patch('/:id/verify', authorize('manufacturing:qcApprove'), idempotency, v
     req.io?.emit('vendor_qualification_updated', { type: 'verified', id: verified._id });
     return res.json(verified);
   } catch (err) {
-    return res.status(400).json({ error: err.message });
+    return respondWithError(res, err, req, { message: 'Unable to complete the vendor qualification request' });
   }
 });
 

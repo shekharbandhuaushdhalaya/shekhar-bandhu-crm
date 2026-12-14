@@ -1,6 +1,7 @@
 const RawMaterial = require('../models/RawMaterial');
 const RawMaterialEntry = require('../models/RawMaterialEntry');
 const { calculateFormulationOutput, normalizeUnit } = require('../utils/productionFormula');
+const { BusinessError } = require('../utils/httpErrors');
 
 /**
  * Parses size strings like "200ml", "450 ml", "1 L", "500g" to numeric value in ml/grams.
@@ -54,13 +55,13 @@ async function releaseAllReservations(batch, session) {
 async function deductPackagingMaterials(batch, outputQtyOrYields) {
   if (batch.packagingDeducted) return;
   if (!batch.bomSnapshot || !Array.isArray(batch.bomSnapshot.ingredients)) {
-    throw new Error('BATCH_BOM_SNAPSHOT_REQUIRED: packaging reconciliation requires the batch-pinned formula snapshot');
+    throw new BusinessError('BATCH_BOM_SNAPSHOT_REQUIRED: packaging reconciliation requires the batch-pinned formula snapshot');
   }
   const itemsToProcess = Array.isArray(outputQtyOrYields)
     ? outputQtyOrYields
     : [{ actualYieldQty: Number(outputQtyOrYields) || 0 }];
   const totalActualOutput = itemsToProcess.reduce((sum, item) => sum + Math.max(0, Number(item.actualYieldQty) || 0), 0);
-  if (totalActualOutput <= 0) throw new Error('ACTUAL_PACKAGING_OUTPUT_REQUIRED: record actual packed output before packaging reconciliation');
+  if (totalActualOutput <= 0) throw new BusinessError('ACTUAL_PACKAGING_OUTPUT_REQUIRED: record actual packed output before packaging reconciliation');
   const packagingIngredients = batch.bomSnapshot.ingredients.filter(ingredient =>
     ingredient.itemType === 'packaging'
   );
@@ -71,7 +72,7 @@ async function deductPackagingMaterials(batch, outputQtyOrYields) {
       ? (batch.stages || []).findIndex(stage => String(stage.name || '').trim().toLowerCase() === stageName)
       : -1;
     if (stageIndex < 0) {
-      throw new Error('PACKAGING_STAGE_ASSIGNMENT_REQUIRED: packaging material ' +
+      throw new BusinessError('PACKAGING_STAGE_ASSIGNMENT_REQUIRED: packaging material ' +
         String(ingredient.rawMaterialId) + ' must be assigned to a batch manufacturing stage before reconciliation');
     }
     const dispensedQty = (batch.ingredientsConsumed || [])
@@ -79,7 +80,7 @@ async function deductPackagingMaterials(batch, outputQtyOrYields) {
         Number(consumed.stageIndex) === stageIndex && Boolean(consumed.dispensingNo))
       .reduce((sum, consumed) => sum + Number(consumed.qtyConsumed || 0), 0);
     if (dispensedQty + 0.0001 < requiredQty) {
-      throw new Error('PACKAGING_DISPENSING_REQUIRED: packaging material ' + String(ingredient.rawMaterialId) +
+      throw new BusinessError('PACKAGING_DISPENSING_REQUIRED: packaging material ' + String(ingredient.rawMaterialId) +
         ' requires ' + requiredQty.toFixed(2) + ' units verified through the independent dispensing workflow; ' +
         dispensedQty.toFixed(2) + ' verified');
     }

@@ -11,6 +11,7 @@ const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const { logAction } = require('../../utils/auditLogger');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { respondWithError } = require('../../utils/httpErrors');
 
 const orderSchemas = {
   status: z.object({ status: z.string().optional() }).passthrough().default({}),
@@ -164,7 +165,7 @@ router.put('/:id', authorize('order:edit'), validate(schemas.orderSchema.partial
     await order.save();
     if (req.io) req.io.emit('order_updated', { type: 'updated', id: order._id });
     res.json(order);
-  } catch (error) { res.status(400).json({ error: error.message }); }
+  } catch (error) { respondWithError(res, error, req, { message: 'Unable to complete the order request' }); }
 });
 
 router.patch('/:id/approve', authorize('order:approve'), idempotency, async (req, res) => {

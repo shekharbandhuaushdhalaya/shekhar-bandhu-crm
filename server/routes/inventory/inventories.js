@@ -17,6 +17,7 @@ const { canSeeInventoryValue } = require('../../utils/valueVisibility');
 const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { respondWithError } = require('../../utils/httpErrors');
 
 const router = express.Router();
 
@@ -111,7 +112,7 @@ router.post('/consignment/dispatch', authorize('inventory:create'), validate(sch
     const posted = await postChallanInventory(challan, { userId: req.user?.id, createdBy: req.user?.name || 'System' });
     if (req.io) { req.io.emit('challan_updated', { type: 'finalized', id: posted._id }); req.io.emit('inventory_updated', { type: 'consignment_transfer', challanId: posted._id }); }
     res.status(201).json({ message: 'Consignment stock transferred by posted Transfer Challan', dealerWarehouse: dealerWh, challan: posted });
-  } catch (err) { res.status(400).json({ error: err.message, code: err.code || 'CONSIGNMENT_DISPATCH_FAILED' }); }
+  } catch (err) { respondWithError(res, err, req, { message: 'Unable to complete the inventory request', code: 'CONSIGNMENT_DISPATCH_FAILED' }); }
 });
 
 // GET /api/inventories/consignment/dealer-stock — View live unsold stock sitting at each dealer location
@@ -270,7 +271,7 @@ router.post('/consignment/settle', authorize('inventory:edit', 'order:create', '
       message: saleChallan ? 'Consignment settled. Sold stock is now a posted Sale Challan; create/finalize its invoice from the Sales Workspace.' : 'Consignment return posted.',
       soldItemsCount: soldItems.length, returnedItemsCount: returnedItems.length, saleChallan, returnChallan, salesOrderId: saleChallan?.salesOrderId || null, invoice: null,
     });
-  } catch (err) { res.status(400).json({ error: err.message, code: err.code || 'CONSIGNMENT_SETTLEMENT_FAILED' }); }
+  } catch (err) { respondWithError(res, err, req, { message: 'Unable to complete the inventory request', code: 'CONSIGNMENT_SETTLEMENT_FAILED' }); }
 });
 
 // GET /api/inventories/alerts/expiry — Fetch expiring raw material & finished goods batches (30/60/90 days)

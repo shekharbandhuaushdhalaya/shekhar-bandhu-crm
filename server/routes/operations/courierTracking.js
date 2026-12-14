@@ -9,6 +9,7 @@ const { publicTenant } = require('../../middleware/publicTenant');
 const { runWithTenant } = require('../../utils/tenantContext');
 const { recomputeOrderLogisticsFromChallan } = require('../../services/dispatchService');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const logger = require('../../utils/logger');
 
 const courierSchemas = {
   webhook: z.object({
@@ -66,7 +67,20 @@ router.post('/webhook', validate(courierSchemas.webhook), async (req, res) => {
     if (!trackingId || !allowedStatuses.has(status)) return res.status(400).json({ error: 'Valid trackingId and status are required' });
 
     // Resolve tenant ownership from the physical dispatch record without running an unscoped model query.
-    const rawDispatch = await Dispatch.collection.findOne({ $or: [{ trackingId }, { lrNo: trackingId }] }, { projection: { _id: 1, firmId: 1 } });
+    // Tracking and LR numbers are unique per firm, not globally, so a match in more than one firm is
+    // ambiguous: updating either one would let one carrier's event move another firm's shipment.
+    const candidates = await Dispatch.collection
+      .find({ $or: [{ trackingId }, { lrNo: trackingId }] }, { projection: { _id: 1, firmId: 1 }, limit: 2 })
+      .toArray();
+    if (candidates.length > 1) {
+      const hashed = crypto.createHash('sha256').update(trackingId).digest('hex').slice(0, 12);
+      logger.warn('[courier-webhook] ambiguous tracking id', hashed, 'matched', candidates.length, 'shipments');
+      return res.status(409).json({
+        error: 'This tracking id matches shipments in more than one firm. Send a firm reference with the event.',
+        code: 'AMBIGUOUS_TRACKING_ID',
+      });
+    }
+    const rawDispatch = candidates[0];
     if (!rawDispatch?.firmId) return res.status(404).json({ error: 'Shipment record not found' });
     const firmId = String(rawDispatch.firmId);
     const eventId = String(req.headers['x-event-id'] || crypto.createHash('sha256').update(raw).digest('hex'));

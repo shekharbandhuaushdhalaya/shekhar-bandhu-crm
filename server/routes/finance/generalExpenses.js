@@ -6,6 +6,7 @@ const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { respondWithError } = require('../../utils/httpErrors');
 
 const numeric = z.union([z.number(), z.string()]);
 const EXPENSE_CATEGORIES = ['rent', 'utilities', 'office_supplies', 'logistics', 'salaries', 'maintenance', 'marketing', 'other'];
@@ -89,7 +90,7 @@ router.post('/', authorize('payment:create'), idempotency, validate(expenseSchem
 
     res.status(201).json(exp);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the expense request' });
   }
 });
 

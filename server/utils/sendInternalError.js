@@ -1,4 +1,5 @@
 const config = require('../src/config');
+const { reportError } = require('./errorTracking');
 
 /**
  * Log an unexpected server error without exposing implementation details to clients.
@@ -16,6 +17,7 @@ function sendInternalError(err, req, res, extra = {}) {
     error: err?.message || String(err),
     stack: config.isProduction ? undefined : err?.stack,
   }));
+  reportError(err, req);
   const body = {
     ...(extra.success === false ? { success: false } : {}),
     error: extra.message || 'Internal server error',

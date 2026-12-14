@@ -1,3 +1,4 @@
+const { BusinessError } = require('../utils/httpErrors');
 
 const money = value => {
   const amount = Number(value);
@@ -5,7 +6,7 @@ const money = value => {
 };
 
 function buildPartyLedger({ partyType, partyId, invoices = [], payments = [], notes = [], from = null, to = null, page = 1, limit = 50, includeCash = true }) {
-  if (partyType !== 'Customer' && partyType !== 'Vendor') throw new Error('Invalid party type');
+  if (partyType !== 'Customer' && partyType !== 'Vendor') throw new BusinessError('Invalid party type');
   const customer = partyType === 'Customer';
   const invoiceById = new Map(invoices.map(row => [String(row._id), row]));
   const events = [];

@@ -5,6 +5,7 @@ const DrugLicense = require('../../models/DrugLicense');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { respondWithError } = require('../../utils/httpErrors');
 
 const drugLicenceSchemas = {
   create: z.object({
@@ -72,7 +73,7 @@ router.post('/', authorize('manufacturing:create'), idempotency, validate(drugLi
 
     res.status(201).json(lic);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the drug licence request' });
   }
 });
 

@@ -4,6 +4,7 @@ import { Quotation } from '../../utils/api';
 import { getStateStrWithCode } from '../../utils/gst';
 import { LOGO_SRC } from '../../utils/logo';
 import { FIRM_DETAILS } from '../../constants/firm';
+import { withPrintContentSecurityPolicy } from '../../utils/printHtmlSecurity';
 
 // Printed tables carry no currency symbol, so money keeps the screen's grouping without the mark.
 const money = (value: number) => formatMoney(value, { symbol: '' });
@@ -362,7 +363,7 @@ export const printQuotation = (invoice: Quotation, notify?: (message: string) =>
 
   const win = printWindow || window.open('', '_blank', 'width=800,height=900');
   if (win) {
-    win.document.write(html);
+    win.document.write(withPrintContentSecurityPolicy(html));
     win.document.close();
   }
 };

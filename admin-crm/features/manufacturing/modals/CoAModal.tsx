@@ -8,6 +8,7 @@ import { View, Platform } from 'react-native';
 import { useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../manufacturingStyles';
 import { FIRM_DETAILS } from '../../../constants/firm';
+import { withPrintContentSecurityPolicy } from '../../../utils/printHtmlSecurity';
 
 function CoaSection({ title, pill, roomy, children }: { title: string; pill?: 'PASS' | 'FAIL'; roomy?: boolean; children: ReactNode }) {
   const styles = useStyles(createStyles);
@@ -53,7 +54,7 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
     if (Platform.OS === 'web' && coaData) {
       const printWindow = window.open('', '_blank');
       if (printWindow) {
-        printWindow.document.write(`
+        printWindow.document.write(withPrintContentSecurityPolicy(`
           <!DOCTYPE html>
           <html>
           <head>
@@ -153,7 +154,7 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
             <script>window.onload = function() { window.print(); };</script>
           </body>
           </html>
-        `);
+        `));
         printWindow.document.close();
       }
     }

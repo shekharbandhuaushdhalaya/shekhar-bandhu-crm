@@ -1,4 +1,4 @@
-import { formatNumber } from '../../utils/format';
+import { formatNumber, formatMoneyAuto } from '../../utils/format';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
@@ -146,7 +146,7 @@ export default function FullMrAnalyticsTab() {
                   </View>
                   <View>
                     <Text style={styles.repName}>{m.name}</Text>
-                    <Text style={styles.repMeta}>{m.territory || 'Headquarters'} • Target: ₹{formatNumber((m.monthlyTarget || 0))}</Text>
+                    <Text style={styles.repMeta}>{m.territory || 'Headquarters'} • Target: {formatMoneyAuto((m.monthlyTarget || 0))}</Text>
                   </View>
                 </View>
                 <View style={[styles.roiPill, Number(roi) > 0 && styles.roiPillPositive]}>
@@ -178,11 +178,11 @@ export default function FullMrAnalyticsTab() {
                   <Text style={styles.metricCellLabel}>Orders</Text>
                 </View>
                 <View style={styles.metricCell}>
-                  <Text style={[styles.metricCellValue, styles.metricCellValueSuccess]}>₹{formatNumber((m.orderValue || 0))}</Text>
+                  <Text style={[styles.metricCellValue, styles.metricCellValueSuccess]}>{formatMoneyAuto((m.orderValue || 0))}</Text>
                   <Text style={styles.metricCellLabel}>Sales</Text>
                 </View>
                 <View style={styles.metricCell}>
-                  <Text style={[styles.metricCellValue, styles.metricCellValueDanger]}>₹{formatNumber((m.expenses || 0))}</Text>
+                  <Text style={[styles.metricCellValue, styles.metricCellValueDanger]}>{formatMoneyAuto((m.expenses || 0))}</Text>
                   <Text style={styles.metricCellLabel}>Expenses</Text>
                 </View>
                 <View style={styles.metricCell}>

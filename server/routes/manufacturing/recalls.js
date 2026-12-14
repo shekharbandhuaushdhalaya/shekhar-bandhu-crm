@@ -14,6 +14,7 @@ const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { respondWithError } = require('../../utils/httpErrors');
 
 const numeric = z.union([z.number(), z.string()]);
 const recallSchemas = {
@@ -249,7 +250,7 @@ router.post('/', authorize('manufacturing:edit'), idempotency, validate(recallSc
     if (req.io) req.io.emit('recall_initiated', recall);
     res.status(201).json(recall);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the recall request' });
   }
 });
 

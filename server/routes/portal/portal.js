@@ -13,6 +13,8 @@ const { createSalesOrder } = require('../../services/salesOrderService');
 const idempotency = require('../../middleware/idempotency');
 const { escapeRegex } = require('../../utils/escapeRegex');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { parsePagination } = require('../../utils/pagination');
+const { respondWithError } = require('../../utils/httpErrors');
 
 const portalSchemas = {
   orderCreate: z.object({
@@ -58,7 +60,18 @@ function publicProduct(product) {
 
 router.get('/invoices', async (req, res) => {
   try {
-    res.json(await Invoice.find({ type: 'sale', customerId: req.customer._id }).sort({ date: -1 }).lean());
+    // A customer keeps every invoice they have ever been issued; the portal shows
+    // one page at a time instead of the whole history.
+    let pagination;
+    try {
+      pagination = parsePagination(req.query, { defaultLimit: 200, maxLimit: 500 });
+    } catch (error) {
+      return respondWithError(res, error, req, { message: 'Unable to complete portal request' });
+    }
+    const invoices = await Invoice.find({ type: 'sale', customerId: req.customer._id })
+      .sort({ date: -1 }).skip(pagination.skip).limit(pagination.limit).lean();
+    res.set('X-Page-Limit', String(pagination.limit));
+    res.json(invoices);
   } catch (error) { sendInternalError(error, req, res, { message: 'Unable to complete portal request' }); }
 });
 
@@ -98,8 +111,18 @@ router.get('/receivables-ageing', async (req, res) => {
 });
 
 router.get('/orders', async (req, res) => {
-  try { res.json(await Order.find({ customerId: req.customer._id }).sort({ createdAt: -1 }).lean()); }
-  catch (error) { sendInternalError(error, req, res, { message: 'Unable to complete portal request' }); }
+  try {
+    let pagination;
+    try {
+      pagination = parsePagination(req.query, { defaultLimit: 200, maxLimit: 500 });
+    } catch (error) {
+      return respondWithError(res, error, req, { message: 'Unable to complete portal request' });
+    }
+    const orders = await Order.find({ customerId: req.customer._id })
+      .sort({ createdAt: -1 }).skip(pagination.skip).limit(pagination.limit).lean();
+    res.set('X-Page-Limit', String(pagination.limit));
+    res.json(orders);
+  } catch (error) { sendInternalError(error, req, res, { message: 'Unable to complete portal request' }); }
 });
 
 router.get('/orders/:id/track', async (req, res) => {

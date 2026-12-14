@@ -1,4 +1,4 @@
-import { formatDate, formatNumber } from '../../utils/format';
+import { formatDate, formatMoneyAuto } from '../../utils/format';
 import { StatusPill, EmptyState } from '../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
@@ -177,7 +177,7 @@ export default function QuotationsScreen() {
       title: 'Amount',
       width: 120,
       render: (item) => (
-        <Text style={[styles.tableCell, { fontWeight: '600' }]}>₹{formatNumber(item.amount)}</Text>
+        <Text style={[styles.tableCell, { fontWeight: '600' }]}>{formatMoneyAuto(item.amount)}</Text>
       )
     },
     {

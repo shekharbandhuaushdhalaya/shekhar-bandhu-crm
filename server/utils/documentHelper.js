@@ -1,4 +1,5 @@
 const path = require('path');
+const { BusinessError } = require('../utils/httpErrors');
 
 function getRenamedFilename(originalName, type, referenceNo) {
   const ext = path.extname(originalName) || '.jpg';
@@ -20,7 +21,7 @@ function getRenamedFilename(originalName, type, referenceNo) {
 async function appendDocument(Model, id, docName, docUrl) {
   const doc = await Model.findById(id);
   if (!doc) {
-    throw new Error('Document not found');
+    throw new BusinessError('Document not found');
   }
   
   if (!doc.supportingDocuments) {
@@ -40,7 +41,7 @@ async function appendDocument(Model, id, docName, docUrl) {
 async function removeDocument(Model, id, docUrl) {
   const doc = await Model.findById(id);
   if (!doc) {
-    throw new Error('Document not found');
+    throw new BusinessError('Document not found');
   }
   
   if (doc.supportingDocuments) {

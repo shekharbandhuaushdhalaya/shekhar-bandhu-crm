@@ -1,6 +1,6 @@
 import { useToast } from '../../utils/ToastContext';
 import { unwrapPage } from '../../utils/api/core';
-import { formatNumber } from '../../utils/format';
+import { formatMoneyAuto } from '../../utils/format';
 import { DataTable } from '../../components/DataTable';
 import { StatusPill, EmptyState, WorkspaceError } from '../../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
@@ -166,7 +166,7 @@ export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { c
               </View>
               <View>
                 <Text style={styles.infoLabel}>Est. Deal Value</Text>
-                <Text style={styles.infoValue}>₹{formatNumber(currentContact.dealValue)}</Text>
+                <Text style={styles.infoValue}>{formatMoneyAuto(currentContact.dealValue)}</Text>
               </View>
             </View>
             <View style={styles.infoItem}>
@@ -514,7 +514,7 @@ export default function ContactsScreen() {
                 title: 'Deal Value',
                 flex: 1,
                 render: (item: any) => (
-                  <Text style={[styles.tableCell, { fontWeight: '600' }]}>₹{formatNumber(item.dealValue)}</Text>
+                  <Text style={[styles.tableCell, { fontWeight: '600' }]}>{formatMoneyAuto(item.dealValue)}</Text>
                 )
               },
               {

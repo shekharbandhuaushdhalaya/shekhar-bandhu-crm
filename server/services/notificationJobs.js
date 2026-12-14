@@ -1,10 +1,11 @@
 const BroadcastCampaign = require('../models/BroadcastCampaign');
 const { sendMultiChannelNotification } = require('./smsFallbackService');
 const { registerJobHandler } = require('./jobQueue');
+const { BusinessError } = require('../utils/httpErrors');
 
 registerJobHandler('whatsapp.broadcast', async ({ broadcastId }) => {
   const campaign = await BroadcastCampaign.findById(broadcastId);
-  if (!campaign) throw new Error('Broadcast campaign not found');
+  if (!campaign) throw new BusinessError('Broadcast campaign not found');
   campaign.status = 'processing';
   await campaign.save();
 

@@ -9,6 +9,7 @@ const schemas = require('../../validation/schemas');
 const idempotency = require('../../middleware/idempotency');
 const { getVendorReferenceCounts, hasReferences } = require('../../utils/partyReferenceCounts');
 const { logAction } = require('../../utils/auditLogger');
+const { respondWithError } = require('../../utils/httpErrors');
 
 const router = express.Router();
 
@@ -91,7 +92,7 @@ router.post('/', authorize('vendor:create'), validate(schemas.vendorSchema), ide
       req
     });
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the vendor request' });
   }
 });
 
@@ -133,7 +134,7 @@ router.put('/:id', authorize('vendor:edit'), validate(schemas.vendorSchema.parti
       req
     });
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the vendor request' });
   }
 });
 

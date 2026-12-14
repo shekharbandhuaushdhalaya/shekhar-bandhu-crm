@@ -12,6 +12,7 @@ const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const idempotency = require('../../middleware/idempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { respondWithError } = require('../../utils/httpErrors');
 
 const taskSchemas = {
   reminderPolicy: z.object({ enabled: z.boolean().optional(), escalationAfterHours: z.number().optional() }).passthrough(),
@@ -252,7 +253,7 @@ router.put('/:id/assign', authorize('task:edit'), idempotency, validate(taskSche
     }
     res.json(task);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the task request' });
   }
 });
 
@@ -274,7 +275,7 @@ router.patch('/:id/status', authorize('task:edit'), idempotency, validate(taskSc
     if (req.io) req.io.emit('task_updated', { type: 'status_changed', id: task._id, status });
     res.json(task);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the task request' });
   }
 });
 
@@ -292,7 +293,7 @@ router.put('/:id/toggle', authorize('task:edit'), idempotency, async (req, res) 
     if (req.io) req.io.emit('task_updated', { type: 'toggled', id: task._id, completed: task.completed });
     res.json(task);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the task request' });
   }
 });
 

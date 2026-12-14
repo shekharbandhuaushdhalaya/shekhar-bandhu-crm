@@ -16,6 +16,9 @@ const Invoice = require('../../models/Invoice');
 const SystemSettings = require('../../models/SystemSettings');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { withTransaction } = require('../../utils/withTransaction');
+const { financialYearIST } = require('../../utils/istDate');
+const logger = require('../../utils/logger');
+const { respondWithError } = require('../../utils/httpErrors');
 
 const challanDocSchemas = {
   addDocument: z.object({
@@ -189,7 +192,7 @@ router.post('/', authorize('challan:create'), validate(schemas.challanSchema), i
       req
     });
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the challan request' });
   }
 });
 
@@ -275,7 +278,7 @@ router.put('/:id', authorize('challan:edit'), validate(schemas.challanSchema.par
       req
     });
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the challan request' });
   }
 });
 
@@ -312,7 +315,7 @@ router.patch('/:id/finalize', authorize('challan:finalize'), idempotency, async 
 
     res.json(posted);
   } catch (err) {
-    console.error('Challan finalization failed:', err);
+    logger.error('Challan finalization failed:', err);
     const status = ['INSUFFICIENT_STOCK','CHALLAN_NOT_POSTABLE','SAME_WAREHOUSE_TRANSFER','DESTINATION_WAREHOUSE_REQUIRED','SOURCE_WAREHOUSE_REQUIRED','PRODUCT_NOT_FOUND','INVALID_QUANTITY','SALES_ORDER_REQUIRED','ORDER_NOT_FOUND','ORDER_NOT_FULFILLABLE','ORDER_APPROVAL_REQUIRED','ORDER_CUSTOMER_REQUIRED','ORDER_CUSTOMER_MISMATCH','FULFILLMENT_EXCEEDS_REMAINING','ORDER_ITEM_NOT_FOUND'].includes(err.code) ? 409 : 500;
     res.status(status).json({ error: err.message, code: err.code || 'INVENTORY_TRANSACTION_FAILED', details: err.details || undefined });
   }
@@ -361,9 +364,7 @@ router.delete('/:id', authorize('challan:delete'), idempotency, async (req, res)
 
 // Helper to get financial year string
 function getFinancialYearString(date = new Date()) {
-  const year = date.getFullYear();
-  const month = date.getMonth();
-  return month >= 3 ? `${year}-${(year + 1).toString().slice(-2)}` : `${year - 1}-${year.toString().slice(-2)}`;
+  return financialYearIST(date);
 }
 
 // POST /api/challans/:id/convert — Create the financial invoice derived from a posted Sale Challan.

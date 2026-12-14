@@ -17,6 +17,7 @@ const { loadProductionPlanApprovalReadData } = require('../../services/productio
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { BusinessError, respondWithError } = require('../../utils/httpErrors');
 
 const planSchemas = {
   create: z.object({
@@ -259,7 +260,7 @@ router.post('/', authorize('manufacturing:create'), idempotency, validate(planSc
 
     res.status(201).json(plan);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the production plan request' });
   }
 });
 
@@ -413,11 +414,19 @@ router.patch('/:id/status', authorize('manufacturing:edit'), idempotency, valida
         plan.shortageDetails = err.shortageDetails || [];
         await plan.save();
       }
-      return res.status(409).json({ error: err.message, code: err.code, shortageDetails: err.shortageDetails || [] });
+      return respondWithError(
+        res,
+        new BusinessError(err.message, { status: 409, code: err.code, extra: { shortageDetails: err.shortageDetails || [] } }),
+        req,
+        { message: 'Unable to complete the production plan request' }
+      );
     }
     const statusCode = err.code === 'PLAN_NOT_FOUND' ? 404
       : ['INVALID_PLAN_TRANSITION', 'PLAN_MAKER_CHECKER_REQUIRED', 'PLAN_WAREHOUSE_UNAVAILABLE', 'PLAN_RECIPE_UNAVAILABLE', 'PLAN_RECIPE_SNAPSHOT_REQUIRED', 'PLAN_RECIPE_INVALID', 'RESERVATION_RELEASE_CONFLICT', 'PLAN_BATCHES_ALREADY_CREATED', 'PLAN_BATCHES_NOT_CREATED', 'PLAN_BATCHES_NOT_COMPLETED'].includes(err.code) ? 409
       : err.code === 'APPROVER_REQUIRED' ? 403 : 500;
+    if (statusCode >= 500) {
+      return respondWithError(res, err, req, { message: 'Unable to complete the production plan request', code: err.code });
+    }
     res.status(statusCode).json({ error: err.message, code: err.code });
   }
 });

@@ -13,6 +13,7 @@ const Customer = require('../../models/Customer');
 const Warehouse = require('../../models/Warehouse');
 const { createSalesOrder, createDraftFulfillment } = require('../../services/salesOrderService');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { respondWithError } = require('../../utils/httpErrors');
 
 const router = express.Router();
 
@@ -97,7 +98,7 @@ router.post('/', authorize('quotation:create'), validate(schemas.quotationSchema
       req
     });
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the quotation request' });
   }
 });
 
@@ -126,7 +127,7 @@ router.put('/:id', authorize('quotation:edit'), validate(schemas.quotationSchema
       req
     });
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the quotation request' });
   }
 });
 
@@ -155,7 +156,7 @@ router.patch('/:id/finalize', authorize('quotation:edit'), idempotency, async (r
     await logAction({ action: 'FINALIZE_QUOTATION', description: `Finalized quotation ${finalized.quotationNo}`, details: { quotationId: finalized._id }, req });
     res.json(finalized);
   } catch (err) {
-    res.status(400).json({ error: err.message, code: err.code || 'QUOTATION_FINALIZE_FAILED' });
+    respondWithError(res, err, req, { message: 'Unable to complete the quotation request', code: 'QUOTATION_FINALIZE_FAILED' });
   }
 });
 

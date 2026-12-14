@@ -7,6 +7,7 @@ const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const { escapeRegex } = require('../../utils/escapeRegex');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { respondWithError } = require('../../utils/httpErrors');
 
 const router = express.Router();
 const LEAD_STAGES = ['lead', 'qualification', 'proposal', 'negotiation', 'won', 'lost'];
@@ -102,7 +103,7 @@ router.post('/', authorize('contact:create'), validate(schemas.leadSchema), idem
     if (req.io) req.io.emit('lead_updated', { type: 'created', lead });
     res.status(201).json(lead);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the lead request' });
   }
 });
 
@@ -125,7 +126,7 @@ router.patch('/:id/stage', authorize('contact:edit'), validate(schemas.leadStage
     if (req.io) req.io.emit('lead_updated', { type: 'stage_changed', lead });
     res.json(lead);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the lead request' });
   }
 });
 

@@ -1,4 +1,5 @@
 const isProduction = process.env.NODE_ENV === 'production';
+const { findPartialIntegrations } = require('./integrationKeys');
 
 function matchesWildcardOrigin(origin, wildcard) {
   const domain = wildcard.slice(2).toLowerCase();
@@ -52,6 +53,12 @@ if (isProduction) {
   }
   if (origins.some(origin => !/^https:\/\/[^/]+(?::\d+)?$/i.test(origin))) {
     throw new Error('ALLOWED_ORIGINS must contain exact HTTPS origins in production');
+  }
+}
+
+if (isProduction) {
+  for (const { name, missing } of findPartialIntegrations(process.env)) {
+    throw new Error(`${name} is partially configured in production; missing ${missing.join(', ')}`);
   }
 }
 

@@ -8,6 +8,7 @@ const { createSalesOrder } = require('../../services/salesOrderService');
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { respondWithError } = require('../../utils/httpErrors');
 
 const recurringSchemas = {
   create: z.object({
@@ -93,7 +94,7 @@ router.post('/', authorize('invoice:create'), idempotency, validate(recurringSch
 
     res.status(201).json(template);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the recurring invoice request' });
   }
 });
 
@@ -134,7 +135,7 @@ router.post('/:id/generate-now', authorize('order:create'), idempotency, validat
       recurringTemplate: template,
     });
   } catch (err) {
-    res.status(err.status || 400).json({ error: err.message, code: err.code || 'RECURRING_ORDER_FAILED' });
+    respondWithError(res, err, req, { message: 'Unable to complete the recurring invoice request', code: 'RECURRING_ORDER_FAILED' });
   }
 });
 

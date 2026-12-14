@@ -1,0 +1,10 @@
+# Every change needs a review from the repository owner. Tighten the per-path
+# entries as the team grows.
+* @shekharbandhuaushdhalaya
+
+# Security-relevant surfaces: auth, tenancy, payments, deploy config.
+/server/routes/auth/ @shekharbandhuaushdhalaya
+/server/middleware/ @shekharbandhuaushdhalaya
+/server/models/ @shekharbandhuaushdhalaya
+/render.yaml @shekharbandhuaushdhalaya
+/.github/workflows/ @shekharbandhuaushdhalaya

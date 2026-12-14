@@ -1,4 +1,4 @@
-import { formatDate, formatNumber } from '../../../../utils/format';
+import { formatDate, formatNumber, formatMoneyAuto } from '../../../../utils/format';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
 import { AppText as Text } from '../../../../components/AppText';
 import React from 'react';
@@ -318,7 +318,7 @@ export default function CustomerDetailModal({
               <Ionicons name="ribbon" size={16} color={colors.primary} style={styles.infoIcon} />
               <View>
                 <Text style={styles.infoLabel}>Sales Volume & Payment Terms</Text>
-                <Text style={styles.infoValue}>₹{formatNumber(customer.salesVolume)} | {customer.paymentTerms || 'Net 30'}</Text>
+                <Text style={styles.infoValue}>{formatMoneyAuto(customer.salesVolume)} | {customer.paymentTerms || 'Net 30'}</Text>
               </View>
             </View>
 
@@ -387,7 +387,7 @@ export default function CustomerDetailModal({
                         <Text style={styles.cdLedgerEntryTitle}>{entry.documentType} · {entry.documentNo || '—'}</Text>
                         <Text style={styles.cdLedgerEntryDate}>{entry.date ? formatDate(entry.date) : 'Date unavailable'}</Text>
                       </View>
-                      <Text style={styles.cdLedgerValuePlain}>₹{formatNumber(Number(entry.debit || entry.credit || 0))}</Text>
+                      <Text style={styles.cdLedgerValuePlain}>{formatMoneyAuto(Number(entry.debit || entry.credit || 0))}</Text>
                     </View>
                   ))}
                 </View>

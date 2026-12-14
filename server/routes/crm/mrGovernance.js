@@ -14,6 +14,7 @@ const DoctorAssignmentAudit = require('../../models/DoctorAssignmentAudit');
 const { validate } = require('../../middleware/validate');
 const { z } = require('zod');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { BusinessError, respondWithError } = require('../../utils/httpErrors');
 
 // Shape-only schemas. Authority, approval-chain and duplicate rules stay in the
 // handlers so SAMPLE_QUOTA_POLICY_AUTHORITY_REQUIRED and friends still surface.
@@ -255,7 +256,7 @@ router.put('/hierarchy/:userId', authorize('mr:manageHierarchy'), idempotency, v
     );
     res.json(node);
     await logAction({ action: 'MR_HIERARCHY_UPDATED', description: 'Updated sales reporting hierarchy', details: { userId, parentUserId: parentUserId || null, title, levelKey, levelOrder }, req });
-  } catch (err) { res.status(400).json({ error: err.message }); }
+  } catch (err) { respondWithError(res, err, req, { message: 'Unable to complete the medical representative governance request' }); }
 });
 
 router.get('/approvals', authorize('mr:view'), async (req, res) => {
@@ -333,7 +334,7 @@ router.post('/approvals/:requestId/duplicate-review', authorize('mr:approveDocto
     request.events.push({ action: 'duplicate_reviewed', actorId: actorId(req), actorName: actorName(req), roleTitle: step?.roleTitle || 'Administrator', comments: clean(comments) });
     await request.save();
     res.json(request);
-  } catch (err) { res.status(400).json({ error: err.message }); }
+  } catch (err) { respondWithError(res, err, req, { message: 'Unable to complete the medical representative governance request' }); }
 });
 
 router.post('/approvals/:requestId/decision', authorize('mr:approveDoctors'), idempotency, validate(govSchemas.decision), async (req, res) => {
@@ -370,7 +371,7 @@ router.post('/approvals/:requestId/decision', authorize('mr:approveDoctors'), id
         request.status = 'approved'; request.completedAt = at;
         request.events.push({ action: 'admin_override', actorId: actorId(req), actorName: actorName(req), roleTitle: 'Administrator', comments: note || 'Final approval override', at });
         const doctor = await Doctor.findById(request.doctorId).session(session);
-        if (!doctor) throw new Error('Doctor record not found');
+        if (!doctor) throw new BusinessError('Doctor record not found');
         doctor.approvalStatus = 'approved'; doctor.isActive = true; doctor.approvedAt = at; doctor.approvedBy = actorId(req); doctor.monthlySampleQuota = null;
         await doctor.save({ session });
         await ensureDoctorCustomer(doctor, session);
@@ -383,7 +384,7 @@ router.post('/approvals/:requestId/decision', authorize('mr:approveDoctors'), id
         } else {
           request.status = 'approved'; request.completedAt = at;
           const doctor = await Doctor.findById(request.doctorId).session(session);
-          if (!doctor) throw new Error('Doctor record not found');
+          if (!doctor) throw new BusinessError('Doctor record not found');
           doctor.approvalStatus = 'approved'; doctor.isActive = true; doctor.approvedAt = at; doctor.approvedBy = actorId(req); doctor.monthlySampleQuota = null;
           await doctor.save({ session });
           await ensureDoctorCustomer(doctor, session);
@@ -438,7 +439,7 @@ router.post('/approvals/:requestId/delegate', authorize('mr:approveDoctors'), id
     request.events.push({ action: 'delegated', actorId: actorId(req), actorName: actorName(req), roleTitle: step.roleTitle, comments: 'Delegated to an approved peer.', toApproverId: delegate.userId });
     await request.save();
     res.json(request);
-  } catch (err) { res.status(400).json({ error: err.message }); }
+  } catch (err) { respondWithError(res, err, req, { message: 'Unable to complete the medical representative governance request' }); }
 });
 
 // A superior may transfer an MR's territory, reporting line and selected doctor book.
@@ -501,17 +502,17 @@ router.post('/mrs/:mrId/transfer', authorize('mr:transferTerritory'), idempotenc
       }
       const changed = [];
       for (const item of doctorAssignments || []) {
-        if (!item || !ID.test(item.doctorId || '') || !['retain', 'assign', 'unassign'].includes(item.action)) throw new Error('Invalid doctor assignment operation');
+        if (!item || !ID.test(item.doctorId || '') || !['retain', 'assign', 'unassign'].includes(item.action)) throw new BusinessError('Invalid doctor assignment operation');
         const doctor = await Doctor.findById(new mongoose.Types.ObjectId(item.doctorId)).session(session);
-        if (!doctor || String(doctor.assignedMrId || '') !== String(mr._id)) throw new Error('A doctor is not currently assigned to this MR');
+        if (!doctor || String(doctor.assignedMrId || '') !== String(mr._id)) throw new BusinessError('A doctor is not currently assigned to this MR');
         if (item.action === 'assign') {
-          if (!ID.test(item.targetMrId || '')) throw new Error('A target MR is required for reassignment');
+          if (!ID.test(item.targetMrId || '')) throw new BusinessError('A target MR is required for reassignment');
           const targetMr = await MedicalRepresentative.findById(new mongoose.Types.ObjectId(item.targetMrId)).session(session);
-          if (!targetMr || !targetMr.isActive) throw new Error('Target MR is not active');
-          if (!await canManageMr(req, targetMr)) throw new Error('Target MR is outside your reporting authority');
+          if (!targetMr || !targetMr.isActive) throw new BusinessError('Target MR is not active');
+          if (!await canManageMr(req, targetMr)) throw new BusinessError('Target MR is outside your reporting authority');
           if (!isAdmin(req)) {
-            if (actorNode?.territories?.length && !actorNode.territories.includes(targetMr.territory || '')) throw new Error('Target MR is outside your assigned territory scope');
-            if (!actorNode?.territories?.length && (targetMr.territory || '') !== (mr.territory || '')) throw new Error('An administrator must assign territory scope before moving doctors across territories');
+            if (actorNode?.territories?.length && !actorNode.territories.includes(targetMr.territory || '')) throw new BusinessError('Target MR is outside your assigned territory scope');
+            if (!actorNode?.territories?.length && (targetMr.territory || '') !== (mr.territory || '')) throw new BusinessError('An administrator must assign territory scope before moving doctors across territories');
           }
           doctor.assignmentHistory.push({ mrId: targetMr._id, previousMrId: mr._id, territory: targetMr.territory || '', changedBy: actorId(req), reason: clean(reason), effectiveAt: new Date() });
           doctor.assignedMrId = targetMr._id;
@@ -532,7 +533,7 @@ router.post('/mrs/:mrId/transfer', authorize('mr:transferTerritory'), idempotenc
     });
     res.json({ mr, previous: old, reason: clean(reason) });
     await logAction({ action: 'MR_TERRITORY_OR_DOCTOR_TRANSFER', description: 'Superior changed MR territory/reporting/doctor assignments', details: { mrId: mr._id, previous: old, territory: mr.territory, reportingTo: mr.reportingTo, doctorAssignmentCount: (doctorAssignments || []).length, reason }, req });
-  } catch (err) { res.status(400).json({ error: err.message }); }
+  } catch (err) { respondWithError(res, err, req, { message: 'Unable to complete the medical representative governance request' }); }
   finally { await session.endSession(); }
 });
 

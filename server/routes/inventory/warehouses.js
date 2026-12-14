@@ -13,6 +13,7 @@ const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const idempotency = require('../../middleware/idempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { respondWithError } = require('../../utils/httpErrors');
 const router = express.Router();
 
 const warehouseReferenceChecks = [
@@ -48,7 +49,7 @@ router.post('/', authorize('inventory:create'), validate(schemas.warehouseSchema
     }
     res.status(201).json(warehouse);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the warehouse request' });
   }
 });
 
@@ -70,7 +71,7 @@ router.put('/:id', authorize('inventory:edit'), validate(schemas.warehouseSchema
     }
     res.json(warehouse);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the warehouse request' });
   }
 });
 

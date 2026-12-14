@@ -1,5 +1,5 @@
 import { useToast } from '../../utils/ToastContext';
-import { formatDate, formatMoney, formatNumber } from '../../utils/format';
+import { formatDate, formatMoney, formatNumber, formatMoneyAuto } from '../../utils/format';
 import { TableSkeleton } from '../../components/TableSkeleton';
 import { StatusPill, EmptyState } from '../../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
@@ -18,10 +18,10 @@ import { ListToolbar } from '../../components/ListToolbar';
 import { useConfirm } from '../../utils/ConfirmContext';
 import { usePermission } from '../../utils/permissions';
 import { InfiniteScrollList } from '../../components/InfiniteScrollList';
-import { escapePrintHtml, getSafePrintImageUrl } from '../../utils/printHtmlSecurity';
 import { useLocalSearchParams } from 'expo-router';
 import { InlineAlert } from '../../components/InlineAlert'
 import { CreateCreditNoteModal } from '../../features/finance/creditNotes/CreateCreditNoteModal';
+import { escapePrintHtml, getSafePrintImageUrl, withPrintContentSecurityPolicy } from '../../utils/printHtmlSecurity';
 
 // ── Print CGST Rule 53 Compliant Credit / Debit Note ──────────────────────────
 const printCreditNote = (note: CreditNote, notify?: (message: string) => void) => {
@@ -160,7 +160,7 @@ const printCreditNote = (note: CreditNote, notify?: (message: string) => void) =
 </html>`;
 
   const win = window.open('', '_blank', 'width=800,height=900');
-  if (win) { win.document.write(html); win.document.close(); }
+  if (win) { win.document.write(withPrintContentSecurityPolicy(html)); win.document.close(); }
 };
 
 export default function CreditNotesPage() {
@@ -320,11 +320,11 @@ export default function CreditNotesPage() {
         <View style={styles.summaryRow}>
           <View style={[styles.statCard, { backgroundColor: colors.success + '10', borderColor: colors.success + '30' }]}>
             <Text style={[styles.statLabel, { color: colors.success }]}>Loaded credit notes</Text>
-            <Text style={[styles.statValue, { color: colors.success }]}>₹{formatNumber(totalCreditAmt)}</Text>
+            <Text style={[styles.statValue, { color: colors.success }]}>{formatMoneyAuto(totalCreditAmt)}</Text>
           </View>
           <View style={[styles.statCard, { backgroundColor: colors.danger + '10', borderColor: colors.danger + '30' }]}>
             <Text style={[styles.statLabel, { color: colors.danger }]}>Loaded debit notes</Text>
-            <Text style={[styles.statValue, { color: colors.danger }]}>₹{formatNumber(totalDebitAmt)}</Text>
+            <Text style={[styles.statValue, { color: colors.danger }]}>{formatMoneyAuto(totalDebitAmt)}</Text>
           </View>
         </View>
 

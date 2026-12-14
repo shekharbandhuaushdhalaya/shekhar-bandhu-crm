@@ -10,6 +10,7 @@ const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { respondWithError } = require('../../utils/httpErrors');
 
 const numeric = z.union([z.number(), z.string()]);
 const prSchemas = {
@@ -120,7 +121,7 @@ router.post('/', authorize('vendor:create'), idempotency, validate(prSchemas.cre
     }]);
     req.io?.emit('purchase_requisition_updated', { type: 'created', id: record._id });
     res.status(201).json(record);
-  } catch (err) { res.status(400).json({ error: err.message }); }
+  } catch (err) { respondWithError(res, err, req, { message: 'Unable to complete the purchase requisition request' }); }
 });
 
 router.patch('/:id/submit', authorize('vendor:edit'), idempotency, async (req, res) => {
@@ -137,7 +138,7 @@ router.patch('/:id/submit', authorize('vendor:edit'), idempotency, async (req, r
     await record.save();
     req.io?.emit('purchase_requisition_updated', { type: 'submitted', id: record._id });
     res.json(record);
-  } catch (err) { res.status(400).json({ error: err.message }); }
+  } catch (err) { respondWithError(res, err, req, { message: 'Unable to complete the purchase requisition request' }); }
 });
 
 router.patch('/:id/approve', authorize('vendor:edit'), idempotency, async (req, res) => {
@@ -158,7 +159,7 @@ router.patch('/:id/approve', authorize('vendor:edit'), idempotency, async (req, 
     if (!approved) return res.status(409).json({ error: 'Requisition changed while approval was being prepared; reload and review it again', code: 'REQUISITION_APPROVAL_CONFLICT' });
     req.io?.emit('purchase_requisition_updated', { type: 'approved', id: approved._id });
     res.json(approved);
-  } catch (err) { res.status(400).json({ error: err.message }); }
+  } catch (err) { respondWithError(res, err, req, { message: 'Unable to complete the purchase requisition request' }); }
 });
 
 router.patch('/:id/reject', authorize('vendor:edit'), idempotency, validate(prSchemas.reject), async (req, res) => {
@@ -184,7 +185,7 @@ router.patch('/:id/reject', authorize('vendor:edit'), idempotency, validate(prSc
     if (!rejected) return res.status(409).json({ error: 'Requisition changed while rejection was being prepared; reload and review it again', code: 'REQUISITION_REVIEW_CONFLICT' });
     req.io?.emit('purchase_requisition_updated', { type: 'rejected', id: rejected._id });
     res.json(rejected);
-  } catch (err) { res.status(400).json({ error: err.message }); }
+  } catch (err) { respondWithError(res, err, req, { message: 'Unable to complete the purchase requisition request' }); }
 });
 
 
@@ -254,7 +255,7 @@ router.post('/:id/quotations', authorize('vendor:create'), idempotency, validate
     }]);
     req.io?.emit('supplier_quotation_updated', { type: 'submitted', id: quotation._id, requisitionId: requisition._id });
     res.status(201).json(quotation);
-  } catch (err) { res.status(400).json({ error: err.message }); }
+  } catch (err) { respondWithError(res, err, req, { message: 'Unable to complete the purchase requisition request' }); }
 });
 
 router.patch('/:id/quotations/:quotationId/select', authorize('vendor:edit'), idempotency, validate(prSchemas.quotationSelect), async (req, res) => {
@@ -296,7 +297,7 @@ router.patch('/:id/quotations/:quotationId/reject', authorize('vendor:edit'), id
     await quotation.save();
     req.io?.emit('supplier_quotation_updated', { type: 'rejected', id: quotation._id, requisitionId: req.params.id });
     res.json(quotation);
-  } catch (err) { res.status(400).json({ error: err.message }); }
+  } catch (err) { respondWithError(res, err, req, { message: 'Unable to complete the purchase requisition request' }); }
 });
 
 module.exports = router;

@@ -85,7 +85,7 @@ activityErrors, dashboard, dateRange, loadDashboard, onRefresh, refreshing, setD
             </View>
             <View>
               <Text style={styles.kpiLabel}>Net invoiced sales</Text>
-              <Text style={[styles.kpiValue, { color: colors.warning }]}>₹{formatNumber((totals.orderValue || 0))}</Text>
+              <Text style={[styles.kpiValue, { color: colors.warning }]}>{formatMoneyAuto((totals.orderValue || 0))}</Text>
             </View>
           </View>
 
@@ -95,7 +95,7 @@ activityErrors, dashboard, dateRange, loadDashboard, onRefresh, refreshing, setD
             </View>
             <View>
               <Text style={styles.kpiLabel}>Approved expenses</Text>
-              <Text style={[styles.kpiValue, { color: colors.danger }]}>₹{formatNumber((totals.expenses || 0))}</Text>
+              <Text style={[styles.kpiValue, { color: colors.danger }]}>{formatMoneyAuto((totals.expenses || 0))}</Text>
             </View>
           </View>
 
@@ -162,11 +162,11 @@ activityErrors, dashboard, dateRange, loadDashboard, onRefresh, refreshing, setD
                       <Text style={styles.statGridLabel}>Orders</Text>
                     </View>
                     <View style={styles.statGridCell}>
-                      <Text style={[styles.statGridValue, { color: colors.success }]}>₹{formatNumber((m.orderValue || 0))}</Text>
+                      <Text style={[styles.statGridValue, { color: colors.success }]}>{formatMoneyAuto((m.orderValue || 0))}</Text>
                       <Text style={styles.statGridLabel}>Net invoiced sales</Text>
                     </View>
                     <View style={styles.statGridCell}>
-                      <Text style={[styles.statGridValue, { color: colors.danger }]}>₹{formatNumber((m.expenses || 0))}</Text>
+                      <Text style={[styles.statGridValue, { color: colors.danger }]}>{formatMoneyAuto((m.expenses || 0))}</Text>
                       <Text style={styles.statGridLabel}>Expenses</Text>
                     </View>
                     <View style={styles.statGridCell}>

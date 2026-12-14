@@ -8,6 +8,7 @@ const {authorize}=require('../../middleware/authorize');
 const idempotency=require('../../middleware/idempotency');
 const {logAction}=require('../../utils/auditLogger');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { respondWithError } = require('../../utils/httpErrors');
 const rmQualitySpecSchemas = {
   create: z.object({
     rawMaterialId: z.string().optional(),
@@ -78,6 +79,6 @@ router.patch('/:id/approve',authorize('quality:approve'),idempotency,async(req,r
   spec.status='approved';spec.approvedByUserId=reviewerId;spec.approvedByName=reviewerName;spec.approvedAt=new Date();await spec.save();
   await logAction({action:'RAW_MATERIAL_QC_SPECIFICATION_APPROVED',description:'Approved incoming QC specification '+spec.specificationVersion,details:{specificationId:spec._id,rawMaterialId:spec.rawMaterialId},req});
   res.json(spec);
- }catch(err){res.status(400).json({error:err.message});}
+ }catch(err){respondWithError(res, err, req, { message: 'Unable to complete the raw material specification request' });}
 });
 module.exports=router;

@@ -26,6 +26,7 @@ const { logAction } = require('../../utils/auditLogger');
 const idempotency = require('../../middleware/idempotency');
 const { escapeRegex } = require('../../utils/escapeRegex');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { respondWithError } = require('../../utils/httpErrors');
 
 const ALLOWED_IMAGE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024, files: 1 }, fileFilter: (_req, file, cb) => cb(null, ALLOWED_IMAGE_MIME_TYPES.includes(file.mimetype)) });
@@ -180,7 +181,7 @@ router.post('/', authorize('product:create'), validate(schemas.productSchema), i
       req
     });
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the product request' });
   }
 });
 
@@ -261,7 +262,7 @@ router.put('/:id', authorize('product:edit'), validate(schemas.productSchema.par
       req
     });
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the product request' });
   }
 });
 
@@ -410,7 +411,7 @@ router.patch('/:id/pricing', authorize('product:editPricing'), validate(z.object
       req
     });
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    respondWithError(res, err, req, { message: 'Unable to complete the product request' });
   }
 });
 

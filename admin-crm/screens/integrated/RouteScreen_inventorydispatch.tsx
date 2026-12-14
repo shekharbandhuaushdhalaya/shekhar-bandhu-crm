@@ -1,4 +1,4 @@
-import { formatDate, formatNumber } from '../../utils/format';
+import { formatDate, formatMoneyAuto } from '../../utils/format';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
@@ -364,7 +364,7 @@ export default function InventoryDispatchScreen() {
                       {disp.trackingId ? <Text style={styles.detailsItem}>Tracking ID: <Text style={styles.detailValue}>{disp.trackingId}</Text></Text> : null}
                       <Text style={styles.detailsItem}>Boxes: <Text style={styles.detailValue}>{disp.totalBoxes}</Text></Text>
                       {disp.totalWeight ? <Text style={styles.detailsItem}>Weight: <Text style={styles.detailValue}>{disp.totalWeight}</Text></Text> : null}
-                      {disp.freightCharge ? <Text style={styles.detailsItem}>Freight Charge: <Text style={styles.detailAmount}>₹{formatNumber(disp.freightCharge)}</Text></Text> : null}
+                      {disp.freightCharge ? <Text style={styles.detailsItem}>Freight Charge: <Text style={styles.detailAmount}>{formatMoneyAuto(disp.freightCharge)}</Text></Text> : null}
                     </View>
 
                     {disp.notes ? <Text style={[styles.metaText, { marginTop: Spacing.tight, fontStyle: 'italic' }]}>Note: {disp.notes}</Text> : null}

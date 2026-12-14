@@ -127,6 +127,29 @@ function main() {
       'B gzip=' + module.gzipBytes + 'B\n');
   }
   for (const mapFile of sourceMaps) fs.unlinkSync(mapFile);
+  return report;
 }
-if (require.main === module) main();
-module.exports = { main, walk };
+function checkBudget(report) {
+  const budgetPath = path.join(ROOT, '..', 'performance-budget.json');
+  const budget = JSON.parse(fs.readFileSync(budgetPath, 'utf8'));
+  const failures = [];
+  const initial = budget.budgets?.initialJavaScriptGzipBytes;
+  if (typeof initial === 'number' && report.entryJavaScriptGzipBytes > initial) {
+    failures.push('initial JavaScript gzip ' + report.entryJavaScriptGzipBytes + 'B exceeds ' + initial + 'B');
+  }
+  const total = budget.budgets?.totalExportBytes;
+  if (typeof total === 'number' && report.totalExportBytes > total) {
+    failures.push('total export ' + report.totalExportBytes + 'B exceeds ' + total + 'B');
+  }
+  for (const failure of failures) process.stderr.write('BUDGET_FAIL ' + failure + '\n');
+  if (!failures.length) process.stdout.write('BUDGET_OK\n');
+  return failures.length === 0;
+}
+
+if (require.main === module) {
+  const report = main();
+  if (process.argv.includes('--check') && report && !checkBudget(report)) {
+    process.exitCode = 1;
+  }
+}
+module.exports = { main, walk, checkBudget };

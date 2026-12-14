@@ -6,6 +6,7 @@ const idempotency = require('../../middleware/idempotency');
 const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { respondWithError } = require('../../utils/httpErrors');
 const router = express.Router();
 
 const MAX_TOPIC = 160;
@@ -59,7 +60,7 @@ router.post('/', authorize('manufacturing:edit'), validate(schemas.trainingRecor
       trainedByUser: req.user.id, certificateRef: certificateRef.trim(), status: 'pending_verification'
     });
     res.status(201).json(record);
-  } catch (err) { res.status(400).json({ error: err.message }); }
+  } catch (err) { respondWithError(res, err, req, { message: 'Unable to complete the training record request' }); }
 });
 
 router.patch('/:id/verify', authorize('manufacturing:edit'), validate(schemas.trainingVerificationSchema), idempotency, async (req, res) => {
@@ -83,7 +84,7 @@ router.patch('/:id/verify', authorize('manufacturing:edit'), validate(schemas.tr
     record.verificationNotes = (req.body.notes || '').trim();
     await record.save();
     res.json(record);
-  } catch (err) { res.status(400).json({ error: err.message }); }
+  } catch (err) { respondWithError(res, err, req, { message: 'Unable to complete the training record request' }); }
 });
 
 module.exports = router;

@@ -7,6 +7,7 @@ const idempotency = require('../../middleware/idempotency');
 const PharmacopoeiaEntry = require('../../models/PharmacopoeiaEntry');
 const { PHARMACOPOEIA_SEED_DATA } = require('../../utils/pharmacopoeiaSeedData');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const logger = require('../../utils/logger');
 const pharmaSchemas = {
   importToRawMaterials: z.object({ monographId: z.string().optional(), importAll: z.boolean().optional() }).passthrough().default({}),
   create: z.object({ ayurvedicName: z.string().optional(), botanicalName: z.string().optional() }).passthrough(),
@@ -74,7 +75,7 @@ async function ensureSeedSynced() {
       isSeedSynced = true;
     }
   } catch (err) {
-    console.error('Error syncing pharmacopoeia seed data:', err.message);
+    logger.error('Error syncing pharmacopoeia seed data:', err.message);
   }
 }
 
@@ -134,13 +135,13 @@ async function checkDuplicatePharmacopoeiaEntries() {
     ]);
 
     if (duplicates.length > 0) {
-      console.warn('⚠️ WARNING: Duplicate Pharmacopoeia entries detected in database:');
+      logger.warn('⚠️ WARNING: Duplicate Pharmacopoeia entries detected in database:');
       duplicates.forEach(dup => {
-        console.warn(` - Name "${dup._id}": ${dup.count} duplicates found (${dup.docs.map(d => d.id).join(', ')})`);
+        logger.warn(` - Name "${dup._id}": ${dup.count} duplicates found (${dup.docs.map(d => d.id).join(', ')})`);
       });
     }
   } catch (err) {
-    console.error('Error checking duplicate pharmacopoeia entries:', err.message);
+    logger.error('Error checking duplicate pharmacopoeia entries:', err.message);
   }
 }
 

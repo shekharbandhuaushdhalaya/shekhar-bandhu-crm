@@ -1,4 +1,5 @@
 const Invoice = require('../models/Invoice');
+const { financialYearBoundsIST } = require('./istDate');
 
 const TCS_THRESHOLD_AMOUNT = 5000000; // ₹50 Lakhs
 const TCS_STANDARD_RATE = 0.001; // 0.1%
@@ -7,13 +8,8 @@ const TCS_STANDARD_RATE = 0.001; // 0.1%
  * Returns financial year boundaries (April 1 to March 31) for a given date
  */
 function getFinancialYearBounds(date = new Date()) {
-  const d = new Date(date);
-  const year = d.getFullYear();
-  const month = d.getMonth(); // 0 = Jan, 3 = Apr
-  const fyStartYear = month >= 3 ? year : year - 1;
-  const fyStart = new Date(fyStartYear, 3, 1, 0, 0, 0, 0); // April 1
-  const fyEnd = new Date(fyStartYear + 1, 2, 31, 23, 59, 59, 999); // March 31
-  return { fyStart, fyEnd };
+  const { start, end } = financialYearBoundsIST(date);
+  return { fyStart: start, fyEnd: end };
 }
 
 /**

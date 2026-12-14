@@ -1,4 +1,5 @@
 import { formatDate } from '../../utils/format';
+import { withPrintContentSecurityPolicy } from '../../utils/printHtmlSecurity';
 
                               export const printTransferChallan = (t: any) => {
                                 const dateStr = t.createdAt ? formatDate(t.createdAt, 'numeric') : '';
@@ -67,5 +68,5 @@ import { formatDate } from '../../utils/format';
                               </html>`;
 
                                 const win = window.open('', '_blank', 'width=800,height=900');
-                                if (win) { win.document.write(html); win.document.close(); }
+                                if (win) { win.document.write(withPrintContentSecurityPolicy(html)); win.document.close(); }
                               };

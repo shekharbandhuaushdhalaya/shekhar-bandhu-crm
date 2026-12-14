@@ -7,7 +7,7 @@ import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { FormField } from '../../../components/FormField';
 import { LightColors, Radius, Shadows, Spacing, Typography } from '../../../constants/theme';
 import { api } from '../../../utils/api';
-import { formatDate, formatMoney, formatNumber } from '../../../utils/format';
+import { formatDate, formatMoney, formatMoneyAuto } from '../../../utils/format';
 import { useStyles, useTheme } from '../../../utils/themeContext';
 import { webFieldStyle } from '../../../utils/webStyles';
 
@@ -259,7 +259,7 @@ export function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; 
                     <TouchableOpacity key={p._id} style={styles.dropdownItem} onPress={() => handleSelectParty(p)}>
                       <Text style={styles.dropdownItemText}>{p.company || p.name}</Text>
                       <Text style={styles.dropdownItemSub}>
-                        Outstanding Balance: ₹{formatNumber((p.regularBalance || 0))}
+                        Outstanding Balance: {formatMoneyAuto((p.regularBalance || 0))}
                       </Text>
                     </TouchableOpacity>
                   ))}
@@ -317,7 +317,7 @@ export function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; 
                   <option value="">-- Select Linked Invoice --</option>
                   {customerInvoices.map((inv) => (
                     <option key={inv._id} value={inv.invoiceNo}>
-                      {inv.invoiceNo} | {formatDate((inv.date || Date.now()))} | ₹{formatNumber((inv.amount || 0))}
+                      {inv.invoiceNo} | {formatDate((inv.date || Date.now()))} | {formatMoneyAuto((inv.amount || 0))}
                     </option>
                   ))}
                 </select>
