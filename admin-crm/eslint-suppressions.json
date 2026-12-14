@@ -521,11 +521,6 @@
       "count": 2
     }
   },
-  "features/medicalreps/tabs/MrListTab.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 17
-    }
-  },
   "features/medicalreps/tabs/MrPortfolioTab.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 11
