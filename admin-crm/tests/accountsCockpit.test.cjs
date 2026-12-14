@@ -56,9 +56,18 @@ test('queued writes stay visible and replayable from the screens that create the
   assert.match(banner, /if \(pending\.length === 0\) return null;/);
   assert.match(banner, /await sync\(\)/);
   assert.match(banner, /result\.discarded\.length > 0/);
-  for (const file of ['screens/integrated/RouteScreen_inventories.tsx', 'app/sales-returns/index.tsx', 'screens/integrated/RouteScreen_inventorydispatch.tsx']) {
+  for (const file of [
+    'features/inventories/components/InventoryControlsBar.tsx',
+    'app/sales-returns/index.tsx',
+    'screens/integrated/RouteScreen_inventorydispatch.tsx',
+  ]) {
     assert.match(read(file), /<PendingWritesBanner \/>/, `${file} should mount the banner`);
   }
+  assert.match(
+    read('screens/integrated/RouteScreen_inventories.tsx'),
+    /<InventoryControlsBar/,
+    'the inventories screen should render the bar that carries the banner',
+  );
 });
 
 test('the busiest tables keep the decision columns on a tablet', () => {

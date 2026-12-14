@@ -1,13 +1,9 @@
-import { formatNumber } from '../../utils/format';
-import { PendingWritesBanner } from '../../components/PendingWritesBanner';
-import { ListToolbar } from '../../components/ListToolbar';
 import { DataTable } from '../../components/DataTable';
 import { useListState } from '../../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
-import { WorkspaceTabs, WorkspaceError, FilterChip } from '../../components/WorkspacePrimitives';
-import { AppText as Text } from '../../components/AppText';
+import { WorkspaceTabs, WorkspaceError } from '../../components/WorkspacePrimitives';
 import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
-import { View, StyleSheet, Platform, Pressable, DeviceEventEmitter } from 'react-native';
+import { View, DeviceEventEmitter } from 'react-native';
 import { useToast } from '../../utils/ToastContext';
 import { useConfirm } from '../../utils/ConfirmContext';
 import { api, Warehouse, InventoryEntry, ConsolidatedInventory, Product, DeadStockItem } from '../../utils/api';
@@ -15,18 +11,18 @@ import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
-import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { createStyles } from '../../features/inventories/inventoryStyles';
-import { toTitleCase, formatVendorDisplay } from '../../features/inventories/inventoryFormat';
+import { formatVendorDisplay } from '../../features/inventories/inventoryFormat';
 import { groupInventoryItems } from '../../features/inventories/groupInventoryItems';
 import InventoryRow from '../../features/inventories/components/InventoryRow';
-import { FilterDropdown } from '../../components/FilterDropdown';
 import { DeadStockTable } from '../../features/inventories/components/DeadStockTable';
 import StockMobileCard from '../../features/inventories/components/StockMobileCard';
 import TransfersTab from '../../features/inventories/components/TransfersTab';
 import WarehousesTab from '../../features/inventories/components/WarehousesTab';
 import LedgerTab from '../../features/inventories/components/LedgerTab';
 import InventoryModals from '../../features/inventories/components/InventoryModals';
+import { InventoryControlsBar } from '../../features/inventories/components/InventoryControlsBar';
+import { InventorySummaryBar } from '../../features/inventories/components/InventorySummaryBar';
 import { unwrapList } from '../../utils/api/core';
 import { DetailHeaderCell, DetailRow } from '../../components/DetailTable';
 
@@ -410,175 +406,47 @@ export default function InventoriesScreen() {
           />
         </View>
 
-        {/* Compact inventory summary */}
-        <View style={styles.summaryBar}>
-          <View style={styles.summaryItem}>
-            <Text style={styles.summaryLabel}>Total Warehouses</Text>
-            <Text style={styles.summaryValue}>{totalWarehouses}</Text>
-          </View>
-          <View style={styles.summaryDivider} />
-          <View style={styles.summaryItem}>
-            <Text style={styles.summaryLabel}>Active Stock</Text>
-            <Text style={[styles.summaryValue, { color: totalStockPieces < 0 ? colors.danger : colors.success }]}>
-              {formatNumber(totalStockPieces)} Pcs
-            </Text>
-          </View>
-          <View style={styles.summaryDivider} />
-          <View style={styles.summaryItem}>
-            <Text style={styles.summaryLabel}>Unique Items</Text>
-            <Text style={styles.summaryValue}>{uniqueItemsCount}</Text>
-          </View>
-        </View>
+        <InventorySummaryBar
+          totalWarehouses={totalWarehouses}
+          totalStockPieces={totalStockPieces}
+          uniqueItemsCount={uniqueItemsCount}
+        />
 
-        {/* Controls Action & Filter Bar */}
-        <View style={styles.controlsWrap}>
-          {(showWarehouseFilterDropdown || showVendorFilterDropdown) && (
-            <Pressable
-              style={[
-                StyleSheet.absoluteFill,
-                { 
-                  zIndex: 900,
-                  ...(Platform.OS === 'web' ? { position: 'fixed' as any } : { position: 'absolute' as any })
-                }
-              ]}
-              onPress={() => {
-                setShowWarehouseFilterDropdown(false);
-                setShowVendorFilterDropdown(false);
-              }}
-            />
-          )}
-
-          {activeTab === 'stock' && (
-            <>
-              <PendingWritesBanner />
-            <ListToolbar
-              containerStyle={styles.toolbarInset}
-              searchPlaceholder="Search items..."
-              itemCount={processedItems ? processedItems.length : 0}
-              searchValue={search}
-              onSearchChange={setSearch}
-              renderFilters={() => (
-                <View style={styles.filterRow}>
-                  <View style={styles.chipGroup}>
-                    <FilterChip
-                      label="In-Stock"
-                      selected={!showZero && !showDeadStock}
-                      accessibilityLabel="Show in-stock items"
-                      onPress={() => {
-                        setShowZero(false);
-                        setShowDeadStock(false);
-                      }}
-                    />
-                    <FilterChip
-                      label="Zero Stock"
-                      selected={showZero}
-                      accessibilityLabel="Show zero-stock items"
-                      onPress={() => {
-                        setShowZero(true);
-                        setShowDeadStock(false);
-                      }}
-                    />
-                    <FilterChip
-                      label="Dead Stock"
-                      selected={showDeadStock}
-                      accessibilityLabel="Show dead-stock items"
-                      onPress={() => {
-                        setShowDeadStock(true);
-                        setShowZero(false);
-                      }}
-                    />
-                  </View>
-
-                  <FilterDropdown
-                    variant="bordered"
-                    icon="business-outline"
-                    iconColor={colors.success}
-                    label={currentVendorName}
-                    accessibilityLabel="Filter stock by vendor"
-                    open={showVendorFilterDropdown}
-                    onToggle={() => {
-                      setShowVendorFilterDropdown(!showVendorFilterDropdown);
-                      setShowWarehouseFilterDropdown(false);
-                    }}
-                    selectedId={selectedVendorId}
-                    onSelect={id => { setSelectedVendorId(id); setShowVendorFilterDropdown(false); }}
-                    options={[
-                      { id: 'all', label: 'All Vendors' },
-                      ...vendors.map(v => ({
-                        id: v._id,
-                        label: toTitleCase(v.displayName || v.name),
-                        meta: v.company || undefined,
-                      })),
-                    ]}
-                  />
-
-                  <FilterDropdown
-                    variant="bordered"
-                    icon="location"
-                    iconColor={colors.primary}
-                    label={currentWarehouseName}
-                    accessibilityLabel="Filter stock by godown"
-                    open={showWarehouseFilterDropdown}
-                    onToggle={() => {
-                      setShowWarehouseFilterDropdown(!showWarehouseFilterDropdown);
-                      setShowVendorFilterDropdown(false);
-                    }}
-                    selectedId={selectedWarehouseId}
-                    onSelect={id => { setSelectedWarehouseId(id); setShowWarehouseFilterDropdown(false); }}
-                    options={[
-                      { id: 'all', label: 'All Warehouses (Consolidated)' },
-                      ...warehouses.map(w => ({
-                        id: w._id,
-                        label: w.name,
-                        meta: [w.city, w.state].filter(Boolean).join(', ') || undefined,
-                      })),
-                    ]}
-                  />
-                </View>
-              )}
-              {...(perm.can('inventory:edit') ? {
-                primaryAction: {
-                  label: 'Add Stock',
-                  icon: 'add-circle' as any,
-                  onPress: () => {
-                    setAddStockInitialProductId('');
-                    setAddStockVisible(true);
-                  }
-                }
-              } : {})}
-            />
-            </>
-          )}
-
-          {activeTab === 'transfers' && (
-            <View style={[styles.controlsBar, { justifyContent: 'space-between', paddingHorizontal: 0 }]}>
-              <View style={styles.flexSpacer} />
-              {perm.can('inventory:edit') && (
-                <WorkspaceButton label="Request Transfer" icon="add-circle" onPress={() => setAddTransferVisible(true)} style={styles.tabActionBtn} />
-              )}
-            </View>
-          )}
-          
-          {activeTab === 'warehouses' && (
-            <View style={[styles.controlsBar, { justifyContent: 'space-between', paddingHorizontal: 0 }]}>
-              <View style={styles.flexSpacer} />
-              {perm.can('inventory:edit') && (
-                <WorkspaceButton label="Add Warehouse" icon="add-circle" onPress={() => {
-                    setEditingWarehouse(null);
-                    setAddWarehouseVisible(true);
-                  }} style={styles.tabActionBtn} />
-              )}
-            </View>
-          )}
-
-          {activeTab === 'ledger' && (
-            <View style={[styles.controlsBar, { justifyContent: 'space-between', paddingHorizontal: 0 }]}>
-              <View style={styles.flexSpacer}>
-                <Text style={styles.hintText}>Click Ledger button on any stock item to view its history here.</Text>
-              </View>
-            </View>
-          )}
-        </View>
+        <InventoryControlsBar
+          activeTab={activeTab}
+          canEdit={perm.can('inventory:edit')}
+          onAddStock={() => { setAddStockInitialProductId(''); setAddStockVisible(true); }}
+          onAddTransfer={() => setAddTransferVisible(true)}
+          onAddWarehouse={() => { setEditingWarehouse(null); setAddWarehouseVisible(true); }}
+          stock={{
+            search,
+            onSearchChange: setSearch,
+            itemCount: processedItems.length,
+            stockMode: showDeadStock ? 'dead' : showZero ? 'zero' : 'in-stock',
+            onSelectStockMode: mode => {
+              setShowZero(mode === 'zero');
+              setShowDeadStock(mode === 'dead');
+            },
+            vendors,
+            selectedVendorId,
+            onSelectVendor: id => { setSelectedVendorId(id); setShowVendorFilterDropdown(false); },
+            currentVendorName,
+            warehouses,
+            selectedWarehouseId,
+            onSelectWarehouse: id => { setSelectedWarehouseId(id); setShowWarehouseFilterDropdown(false); },
+            currentWarehouseName,
+            vendorDropdownOpen: showVendorFilterDropdown,
+            warehouseDropdownOpen: showWarehouseFilterDropdown,
+            onToggleVendorDropdown: () => {
+              setShowVendorFilterDropdown(!showVendorFilterDropdown);
+              setShowWarehouseFilterDropdown(false);
+            },
+            onToggleWarehouseDropdown: () => {
+              setShowWarehouseFilterDropdown(!showWarehouseFilterDropdown);
+              setShowVendorFilterDropdown(false);
+            },
+          }}
+        />
 
         {/* Inventory List / Table */}
         <View style={styles.listContainer}>
