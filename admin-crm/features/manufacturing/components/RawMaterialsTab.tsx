@@ -8,23 +8,26 @@ import { Ionicons } from '@expo/vector-icons';
 import { EmptyState } from '../../../components/WorkspacePrimitives';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles, webSelectStyle, webNoOutlineStyle } from '../manufacturingStyles';
+import { populated } from '../../../utils/api/refs';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
+import type { ManufacturingUnit, RawMaterial, RawMaterialEntry } from '../../../utils/api';
 
 interface Props {
-  expiryAlerts: any[];
-  manufacturingUnits: any[];
+  /** Raw material lots whose expiry falls inside the warning window. */
+  expiryAlerts: RawMaterialEntry[];
+  manufacturingUnits: ManufacturingUnit[];
   mfgUnitFilter: string;
   setMfgUnitFilter: (v: string) => void;
   materialSearch: string;
   setMaterialSearch: (v: string) => void;
   stockFilter: 'all' | 'low' | 'in_stock';
   setStockFilter: (v: 'all' | 'low' | 'in_stock') => void;
-  filteredMaterials: any[];
+  filteredMaterials: RawMaterial[];
   isDesktop: boolean;
   isIntegerQty: (unit: string, category: string) => boolean;
-  onEditMaterial: (rm: any) => void;
-  onTraceMaterial: (rm: any) => void;
-  onDeleteMaterial: (rm: any) => void;
+  onEditMaterial: (rm: RawMaterial) => void;
+  onTraceMaterial: (rm: RawMaterial) => void;
+  onDeleteMaterial: (rm: RawMaterial) => void;
   hasMore?: boolean;
   loadingMore?: boolean;
   materialsPage?: number;
@@ -61,13 +64,13 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
           {expiryAlerts.map(alert => (
             <View key={alert._id} style={styles.rmExpiryRow}>
               <Text style={styles.rmExpiryName}>
-                {alert.rawMaterialId && typeof alert.rawMaterialId === 'object' ? alert.rawMaterialId.name : 'Unknown Material'}
+                {populated(alert.rawMaterialId)?.name || 'Unknown Material'}
               </Text>
               <Text style={styles.rmExpiryMeta}>
                 Batch: <Text style={styles.rmExpiryMetaStrong}>{alert.batchNo}</Text> • Stock: {(() => {
-                  const r = alert.rawMaterialId && typeof alert.rawMaterialId === 'object' ? alert.rawMaterialId : null;
-                  return r && isIntegerQty(r.unit, r.category) ? formatNumber(alert.qty, { maxDecimals: 0 }) : formatNumber(alert.qty, { minDecimals: 2, maxDecimals: 2 });
-                })()} {alert.rawMaterialId && typeof alert.rawMaterialId === 'object' ? alert.rawMaterialId.unit : ''} • Expires on: <Text style={styles.rmExpiryMetaDanger}>{formatDate(alert.expiryDate!)}</Text>
+                  const r = populated(alert.rawMaterialId);
+                  return r && isIntegerQty(r.unit || '', r.category || '') ? formatNumber(alert.qty, { maxDecimals: 0 }) : formatNumber(alert.qty, { minDecimals: 2, maxDecimals: 2 });
+                })()} {populated(alert.rawMaterialId)?.unit || ''} • Expires on: <Text style={styles.rmExpiryMetaDanger}>{formatDate(alert.expiryDate || '')}</Text>
               </Text>
             </View>
           ))}
@@ -76,18 +79,18 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
 
       {/* Values follow the active unit, search and status filters. */}
       <View style={styles.rmStatsRow}>
-        {[
+        {([
           { label: 'Materials', value: filteredMaterials.length, icon: 'layers-outline', color: colors.primary },
           { label: 'Low stock', value: filteredMaterials.filter(rm => (rm.stockLevel || 0) < (rm.minReorder || 0)).length, icon: 'alert-circle-outline', color: colors.warning },
           { label: 'In stock', value: filteredMaterials.filter(rm => (rm.stockLevel || 0) > 0).length, icon: 'checkmark-circle-outline', color: colors.success },
           { label: 'Near expiry', value: expiryAlerts.length, icon: 'time-outline', color: expiryAlerts.length ? colors.danger : colors.text.muted },
-        ].map(item => (
+        ] satisfies { label: string; value: number; icon: keyof typeof Ionicons.glyphMap; color: string }[]).map(item => (
           <View
             key={item.label}
             style={[styles.rmStatTile, isDesktop ? styles.rmStatTileWide : styles.rmStatTileNarrow]}
           >
             <View style={styles.rmStatTop}>
-              <Ionicons name={item.icon as any} size={15} color={item.color} />
+              <Ionicons name={item.icon} size={15} color={item.color} />
               <Text style={styles.rmStatLabel}>{item.label}</Text>
             </View>
             <Text style={[styles.rmStatValue, { color: item.color }]}>{item.value}</Text>
@@ -103,7 +106,7 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
               {Platform.OS === 'web' ? (
                 <select
                   value={mfgUnitFilter}
-                  onChange={(e: any) => setMfgUnitFilter(e.target.value)}
+                  onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setMfgUnitFilter(e.target.value)}
                   style={webSelectStyle(colors)}
                 >
                   <option value="all">All Units</option>
@@ -149,7 +152,7 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
               {Platform.OS === 'web' ? (
                 <select
                   value={stockFilter}
-                  onChange={(e: any) => setStockFilter(e.target.value)}
+                  onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setStockFilter(e.target.value === 'low' ? 'low' : e.target.value === 'in_stock' ? 'in_stock' : 'all')}
                   style={webSelectStyle(colors)}
                 >
                   <option value="all">All Stocks</option>
@@ -198,7 +201,7 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
                       <Text numberOfLines={1} ellipsizeMode="tail" style={styles.rmItemName}>{rm.name}</Text>
                       <View style={styles.rmTag}>
                         <Text style={styles.rmTagText}>
-                          {(rm as any).materialType === 'packaging' || rm.category === 'Packaging' || rm.category === 'Packaging Material' ? ' Pkg' : (rm.category === 'Excipient' ? ' Base' : (rm.category === 'General' ? ' Gen' : ' ' + (rm.category || 'Herb')))}
+                          {rm.materialType === 'packaging' || rm.category === 'Packaging' || rm.category === 'Packaging Material' ? ' Pkg' : (rm.category === 'Excipient' ? ' Base' : (rm.category === 'General' ? ' Gen' : ' ' + (rm.category || 'Herb')))}
                         </Text>
                       </View>
                       {rm.pharmacopoeialStandard ? (
@@ -232,7 +235,7 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
                       <View style={[styles.rmStockPill, lowStock ? styles.rmStockPillLow : styles.rmStockPillOk]}>
                         <Ionicons name={lowStock ? 'alert-circle' : 'checkmark-circle'} size={13} color={lowStock ? colors.danger : colors.success} />
                         <Text style={lowStock ? styles.rmStockPillTextLow : styles.rmStockPillTextOk}>
-                          {rm.stockLevel !== undefined ? (isIntegerQty(rm.unit, rm.category) ? formatNumber(rm.stockLevel, { maxDecimals: 0 }) : formatNumber(rm.stockLevel, { minDecimals: 1, maxDecimals: 1 })) : (isIntegerQty(rm.unit, rm.category) ? '0' : '0.0')} {rm.unit}
+                          {rm.stockLevel !== undefined ? (isIntegerQty(rm.unit || '', rm.category || '') ? formatNumber(rm.stockLevel, { maxDecimals: 0 }) : formatNumber(rm.stockLevel, { minDecimals: 1, maxDecimals: 1 })) : (isIntegerQty(rm.unit || '', rm.category || '') ? '0' : '0.0')} {rm.unit}
                         </Text>
                       </View>
                     </View>

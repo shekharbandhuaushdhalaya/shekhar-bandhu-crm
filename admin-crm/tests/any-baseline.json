@@ -45,7 +45,6 @@
   "features/invoices/sale/modals/useAddSaleInvoiceForm.tsx": 9,
   "features/manufacturing/components/ManufacturingUnitsTab.tsx": 1,
   "features/manufacturing/components/ProductionSchedulerTab.tsx": 4,
-  "features/manufacturing/components/RawMaterialsTab.tsx": 10,
   "features/manufacturing/hooks/useManufacturingData.ts": 2,
   "features/manufacturing/manufacturingHelpers.ts": 1,
   "features/manufacturing/modals/BatchLifecycleCockpitModal.tsx": 9,
