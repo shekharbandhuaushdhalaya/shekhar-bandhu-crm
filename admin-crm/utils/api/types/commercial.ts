@@ -159,7 +159,7 @@ export type ChallanItem = {
   productId?: string;
   name: string;
   qty: number;
-  billableQty?: number;
+  billableQty?: number | null;
   freeQty?: number;
   rate?: number;
   packing?: number;
@@ -167,6 +167,10 @@ export type ChallanItem = {
   vendorName?: string;
   gstRate?: number;
   hsnCode?: string;
+  batchNo?: string;
+  qcStatus?: 'under_test' | 'approved' | 'rejected';
+  mfgDate?: string | null;
+  expiryDate?: string | null;
 };
 
 export type Challan = {
@@ -200,6 +204,8 @@ export type Challan = {
   convertedToInvoice?: boolean;
   invoiceId?: string;
   invoiceNo?: string;
+  createdAt?: string;
+  updatedAt?: string;
 };
 
 /** `GET /challans` paginates under a `pagination` key rather than the flat `Paginated` shape. */

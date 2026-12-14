@@ -8,8 +8,10 @@ import { ListToolbar } from '../../components/ListToolbar';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
-import { NumericText, Radius, Semibold, Spacing, Typography, withAlpha } from '../../constants/theme';
+import { LightColors, NumericText, Radius, Semibold, Spacing, Typography, withAlpha } from '../../constants/theme';
 import { api, createMutationKey } from '../../utils/api';
+import type { Challan, ChallanItem, SalesReturn, SalesReturnCreateInput, SalesReturnPage } from '../../utils/api';
+import { messageOf } from '../../utils/errorMessage';
 import { submitOrQueue } from '../../utils/offlineQueue';
 import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
 import { useStyles, useTheme } from '../../utils/themeContext';
@@ -28,22 +30,22 @@ export default function SalesReturnsPage() {
   const params = useLocalSearchParams<{ returnId?: string }>();
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
-  const [returns, setReturns] = useState<any[]>([]);
+  const [returns, setReturns] = useState<SalesReturn[]>([]);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [loadingMore, setLoadingMore] = useState(false);
-  const [challans, setChallans] = useState<any[]>([]);
+  const [challans, setChallans] = useState<Challan[]>([]);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [modal, setModal] = useState<ModalMode>(null);
-  const [selectedChallan, setSelectedChallan] = useState<any>(null);
-  const [selectedItem, setSelectedItem] = useState<any>(null);
+  const [selectedChallan, setSelectedChallan] = useState<Challan | null>(null);
+  const [selectedItem, setSelectedItem] = useState<ChallanItem | null>(null);
   const [qty, setQty] = useState('1');
   const [condition, setCondition] = useState<ReturnCondition>('saleable');
   const [reason, setReason] = useState('');
-  const [reviewReturn, setReviewReturn] = useState<any>(null);
+  const [reviewReturn, setReviewReturn] = useState<SalesReturn | null>(null);
   const [reviewIndex, setReviewIndex] = useState(0);
   const [disposition, setDisposition] = useState<'approved' | 'rejected'>('approved');
   const [reviewNotes, setReviewNotes] = useState('');
@@ -54,17 +56,22 @@ export default function SalesReturnsPage() {
     try {
       if (page === 1) setLoading(true); else setLoadingMore(true);
       setError('');
-      const [result, challanRows] = await Promise.all([params.returnId ? api.requestJson(`/sales-returns?returnId=${encodeURIComponent(params.returnId)}&page=${page}&limit=25`) : api.getSalesReturns('all', page, 25), api.getChallans()]);
+      const [result, challanRows] = await Promise.all([
+        params.returnId
+          ? api.requestJson<SalesReturnPage | SalesReturn[]>(`/sales-returns?returnId=${encodeURIComponent(params.returnId)}&page=${page}&limit=25`)
+          : api.getSalesReturns('all', page, 25),
+        api.getChallans(),
+      ]);
       if (requestId !== loadRequestSequence.current) return;
-      // Accept both the paginated shape and a plain array (older API deployments).
-      const rows = Array.isArray(result) ? result : (result?.items || []);
-      setReturns(previous => page === 1 ? rows : [...previous, ...rows.filter((row: any) => !previous.some(existing => existing._id === row._id))]);
-      setTotalPages(Math.max(1, result?.totalPages || 1));
-      setChallans((Array.isArray(challanRows) ? challanRows : []).filter((c: any) =>
+      // The returnId deep link can still answer with a bare array on older deployments.
+      const rows = Array.isArray(result) ? result : result.items;
+      setReturns(previous => page === 1 ? rows : [...previous, ...rows.filter((row) => !previous.some(existing => existing._id === row._id))]);
+      setTotalPages(Math.max(1, (Array.isArray(result) ? 1 : result.totalPages) || 1));
+      setChallans(challanRows.filter((c) =>
         c.challanType === 'sale' && c.status === 'finalized' && c.inventoryPostingStatus === 'posted'
       ));
-    } catch (e: any) {
-      if (requestId === loadRequestSequence.current) setError(e?.message || 'Unable to load sales returns');
+    } catch (e: unknown) {
+      if (requestId === loadRequestSequence.current) setError(messageOf(e, 'Unable to load sales returns'));
     } finally {
       if (requestId === loadRequestSequence.current) { setLoading(false); setLoadingMore(false); }
     }
@@ -92,7 +99,11 @@ export default function SalesReturnsPage() {
       showToast(`Missing return details: Select a posted Challan and item, then enter a positive quantity and reason.`, 'warning');
       return;
     }
-    const body = {
+    if (!selectedItem.productId) {
+      showToast(`Unsupported line: this Challan line has no product reference, so a return cannot be raised against it.`, 'warning');
+      return;
+    }
+    const body: SalesReturnCreateInput = {
       challanId: selectedChallan._id,
       warehouseId: selectedChallan.warehouseId,
       resolution: 'credit_note' as const,
@@ -125,20 +136,20 @@ export default function SalesReturnsPage() {
         return;
       }
       await load();
-    } catch (e: any) { showToast(`Could not create return: ${e?.message || 'Please retry'}`, 'error'); }
+    } catch (e: unknown) { showToast(`Could not create return: ${messageOf(e, 'Please retry')}`, 'error'); }
     finally { setSaving(false); }
   };
 
-  const postDraft = async (row: any) => {
+  const postDraft = async (row: SalesReturn) => {
     try {
       setSaving(true);
       await api.postSalesReturn(row._id);
       await load();
-    } catch (e: any) { showToast(`Could not post return: ${e?.message || 'Please retry'}`, 'error'); }
+    } catch (e: unknown) { showToast(`Could not post return: ${messageOf(e, 'Please retry')}`, 'error'); }
     finally { setSaving(false); }
   };
 
-  const openQc = (row: any, index: number) => {
+  const openQc = (row: SalesReturn, index: number) => {
     setReviewReturn(row);
     setReviewIndex(index);
     setDisposition('approved');
@@ -153,10 +164,11 @@ export default function SalesReturnsPage() {
     }
     try {
       setSaving(true);
+      if (!reviewReturn) return;
       await api.dispositionSalesReturnItem(reviewReturn._id, reviewIndex, { disposition, notes: reviewNotes.trim() });
       setModal(null);
       await load();
-    } catch (e: any) { showToast(`Could not record QA disposition: ${e?.message || 'Please retry'}`, 'error'); }
+    } catch (e: unknown) { showToast(`Could not record QA disposition: ${messageOf(e, 'Please retry')}`, 'error'); }
     finally { setSaving(false); }
   };
 
@@ -167,10 +179,11 @@ export default function SalesReturnsPage() {
     }
     try {
       setSaving(true);
+      if (!reviewReturn) return;
       await api.reverseSalesReturn(reviewReturn._id, reason.trim());
       setModal(null);
       await load();
-    } catch (e: any) { showToast(`Could not reverse return: ${e?.message || 'Please retry'}`, 'error'); }
+    } catch (e: unknown) { showToast(`Could not reverse return: ${messageOf(e, 'Please retry')}`, 'error'); }
     finally { setSaving(false); }
   };
 
@@ -224,7 +237,7 @@ export default function SalesReturnsPage() {
               <Text style={[styles.status, row.status === 'posted' ? styles.statusPosted : null]}>{String(row.status || '').toUpperCase()}</Text>
             </View>
             <Money value={Number(row.totalAmount || 0)} decimals={{ min: 0, max: 2 }} style={styles.amount} />
-            {(row.items || []).map((item: any, index: number) => (
+            {(row.items || []).map((item, index) => (
               <View key={rowKey(item, index)} style={styles.itemRow}>
                 <View style={styles.flexFill}>
                   <Text style={styles.itemTitle}>{item.name} · {item.batchNo || 'Batch not recorded'}</Text>
@@ -285,7 +298,7 @@ export default function SalesReturnsPage() {
                   {postedChallans.map(c => (
                     <TouchableOpacity key={c._id} style={styles.choice} onPress={() => setSelectedChallan(c)}>
                       <Text style={styles.choiceTitle}>{c.challanNo || c._id}</Text>
-                      <Text style={styles.muted}>{c.customerName || c.partyName || 'Customer'} · {formatDate(c.date || c.createdAt)}</Text>
+                      <Text style={styles.muted}>{c.partyName || 'Customer'} · {formatDate(c.date || c.createdAt)}</Text>
                     </TouchableOpacity>
                   ))}
                   {postedChallans.length === 0 ? <Text style={styles.empty}>No posted sale Challans available.</Text> : null}
@@ -296,7 +309,7 @@ export default function SalesReturnsPage() {
                     <Text style={styles.linkText}>← Choose a different Challan ({selectedChallan.challanNo || selectedChallan._id})</Text>
                   </TouchableOpacity>
                   <Text style={styles.fieldLabel}>Select returned item and batch</Text>
-                  {(selectedChallan.items || []).map((item: any, index: number) => (
+                  {(selectedChallan.items || []).map((item, index) => (
                     <TouchableOpacity key={rowKey(item, index)} style={[styles.choice, selectedItem === item ? styles.choiceSelected : null]} onPress={() => setSelectedItem(item)}>
                       <Text style={styles.choiceTitle}>{item.name} · {item.batchNo || 'No batch recorded'}</Text>
                       <Text style={styles.muted}>Dispatched qty {item.qty} · rate {formatMoneyAuto(item.rate || 0)}</Text>
@@ -354,7 +367,7 @@ export default function SalesReturnsPage() {
   );
 }
 
-const createStyles = (colors: any) => StyleSheet.create({
+const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     toolbar: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm },
   content: { padding: Spacing.lg, paddingBottom: Spacing.xxxl, gap: Spacing.lg },
   card: { backgroundColor: colors.bg.secondary, borderColor: colors.border, borderWidth: 1, borderRadius: Radius.md, padding: Spacing.lg, gap: Spacing.md },

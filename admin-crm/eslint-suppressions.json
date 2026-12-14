@@ -181,11 +181,6 @@
       "count": 3
     }
   },
-  "app/sales-returns/index.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 17
-    }
-  },
   "app/stockmovements/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 1
