@@ -413,11 +413,6 @@
       "count": 2
     }
   },
-  "features/manufacturing/modals/BatchLifecycleCockpitModal.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 9
-    }
-  },
   "features/manufacturing/modals/CoAModal.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 3

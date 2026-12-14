@@ -842,11 +842,11 @@ export interface BatchLifecycleCockpit {
     qr: { issued: boolean; issuedAt: string | null; revoked: boolean; revokedAt: string | null };
   };
   qualityEvidence: {
-    lineClearances: unknown[];
+    lineClearances: Array<{ phase: string; complete: boolean; submittedAt: string | null; verifiedAt: string | null; clearedAt: string | null }>;
     dispensing: { total: number; verified: number; pending: number; rejected: number };
     retentionSamples: { total: number; currentlyValid: number; issues: string[] };
-    openDeviations: unknown[];
-    recalls: unknown[];
+    openDeviations: Array<{ id: string; deviationNo: string; deviationType: string; status: string; description: string }>;
+    recalls: Array<{ id: string; recallNo: string; status: string; severity: string; initiatedAt: string | null }>;
   };
   traceability: {
     consumedMaterialLots: number;
@@ -862,6 +862,18 @@ export interface BatchLifecycleCockpit {
       destination: string;
       partyName: string;
     }>;
+    physicalDispatches: Array<{
+      id: string;
+      dispatchNo: string;
+      challanNo: string;
+      invoiceNo: string;
+      customerName: string;
+      status: string;
+      dispatchDate: string | null;
+      deliveredAt: string | null;
+      totalBoxes: number;
+    }>;
+    saleInvoices: Array<{ id: string; invoiceNo: string; date: string | null; customerName: string; amount: number; status: string }>;
   };
   releaseReadiness: { ready: boolean; blockers: string[] };
 }
