@@ -89,7 +89,7 @@ jobs:
           } >> "$GITHUB_OUTPUT"
       - name: Create or retain one production health alert
         if: always() && steps.probe.outputs.healthy != 'true'
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         env:
           ALERT_DETAILS: ${{ steps.probe.outputs.details }}
         with:
@@ -132,7 +132,7 @@ jobs:
             }
       - name: Close the production health alert after recovery
         if: always() && steps.probe.outputs.healthy == 'true'
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         env:
           ALERT_DETAILS: ${{ steps.probe.outputs.details }}
         with:
@@ -166,7 +166,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Create or retain deployment-blocked alert
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         env:
           FAILED_WORKFLOW: ${{ github.event.workflow_run.name }}
           FAILED_BRANCH: ${{ github.event.workflow_run.head_branch }}
@@ -214,7 +214,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Close alert only when every required check passes
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const owner = context.repo.owner;
