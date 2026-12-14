@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { EmptyState, StatusPill, WorkspaceError, WorkspaceLoading } from '../../components/WorkspacePrimitives';
-import { api } from '../../utils/api';
+import { api, BatchProduction } from '../../utils/api';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography, Semibold } from '../../constants/theme';
 
@@ -18,19 +18,12 @@ const STATUS_LABELS: Record<string, string> = {
   rejected: 'Rejected',
 };
 
-type Batch = {
-  _id: string;
-  batchNo?: string;
-  status?: string;
-  plannedQty?: number;
-  productId?: { name?: string; sku?: string; packing?: string } | null;
-};
 
 export default function FactoryTasks() {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const { search } = useLocalSearchParams<{ search?: string }>();
-  const [batches, setBatches] = useState<Batch[]>([]);
+  const [batches, setBatches] = useState<BatchProduction[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
@@ -81,7 +74,9 @@ export default function FactoryTasks() {
         />
       ) : null}
 
-      {batches.map((batch) => (
+      {batches.map((batch) => {
+        const product = typeof batch.productId === 'object' ? batch.productId : null;
+        return (
         <TouchableOpacity
           key={batch._id}
           style={styles.card}
@@ -93,14 +88,15 @@ export default function FactoryTasks() {
             <Text style={styles.batchNo}>{batch.batchNo || 'Batch'}</Text>
             <StatusPill label={STATUS_LABELS[batch.status || ''] || batch.status || 'Unknown'} status={batch.status} />
           </View>
-          <Text style={styles.product}>{batch.productId?.name || 'Unassigned product'}</Text>
+          <Text style={styles.product}>{product?.name || 'Unassigned product'}</Text>
           <View style={styles.metaRow}>
-            {batch.productId?.sku ? <Text style={styles.meta}>{batch.productId.sku}</Text> : null}
-            {batch.productId?.packing ? <Text style={styles.meta}>{batch.productId.packing}</Text> : null}
+            {product?.sku ? <Text style={styles.meta}>{product.sku}</Text> : null}
+            {product?.packing ? <Text style={styles.meta}>{product.packing}</Text> : null}
             {batch.plannedQty ? <Text style={styles.meta}>Planned {batch.plannedQty}</Text> : null}
           </View>
         </TouchableOpacity>
-      ))}
+        );
+      })}
     </ScrollView>
   );
 }

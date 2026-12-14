@@ -429,7 +429,7 @@
   },
   "features/manufacturing/hooks/useManufacturingData.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 12
+      "count": 11
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 7
@@ -863,7 +863,7 @@
   },
   "utils/api/domains/manufacturing.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 104
+      "count": 24
     }
   },
   "utils/api/domains/sales.ts": {

@@ -96,7 +96,7 @@ export function useManufacturingData({ batchSearchParam, batches, batchesPage, b
         case 'batches': {
           const batchSearch = typeof batchSearchParam === 'string' ? batchSearchParam.trim() : '';
           const res = await api.getBatchProductions(1, 50, batchSearch || undefined);
-          if (res && res.data) {
+          if (!Array.isArray(res) && res && res.data) {
             setBatches(res.data);
             setBatchesTotalPages(Math.ceil((res.total || 0) / 50) || 1);
             setBatchesPage(1);
@@ -109,7 +109,7 @@ export function useManufacturingData({ batchSearchParam, batches, batchesPage, b
         }
         case 'boms': {
           const data = await api.getBOMs();
-          setBoms(data);
+          setBoms(Array.isArray(data) ? data : data.data);
           break;
         }
         case 'products': {
@@ -171,10 +171,10 @@ export function useManufacturingData({ batchSearchParam, batches, batchesPage, b
       const nextPage = batchesPage + 1;
       const batchSearch = typeof batchSearchParam === 'string' ? batchSearchParam.trim() : '';
       const res = await api.getBatchProductions(nextPage, 50, batchSearch || undefined);
-      if (res && res.data) {
+      if (!Array.isArray(res) && res && res.data) {
         setBatches(prev => {
           const existingIds = new Set(prev.map(b => b._id));
-          const newBatches = res.data.filter((b: any) => !existingIds.has(b._id));
+          const newBatches = res.data.filter(b => !existingIds.has(b._id));
           return [...prev, ...newBatches];
         });
         setBatchesPage(nextPage);

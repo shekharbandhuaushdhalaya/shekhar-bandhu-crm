@@ -538,3 +538,492 @@ export type TraceChallan = {
   status: string; date: string; warehouseName: string;
   items: { name: string; qty: number; packing: number }[];
 };
+
+// --- Batch, pack-serial and QC payloads ---
+export interface BillOfMaterialsPage {
+  data: BillOfMaterials[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+/** The batch list skips `page`-style counters and reports `skip` instead. */
+export interface BatchProductionPage {
+  data: BatchProduction[];
+  total: number;
+  limit: number;
+  skip: number;
+}
+
+export interface PackSerial {
+  _id: string;
+  batchId: string;
+  productId: string;
+  packIndex: number;
+  serial: string;
+  batchNo: string;
+  status: 'active' | 'revoked';
+  issuedAt: string;
+  scanCount: number;
+  lastScannedAt: string | null;
+  revokedAt: string | null;
+  revocationReason: string;
+}
+
+export interface PackSerialPage {
+  batchId: string;
+  batchNo: string;
+  items: PackSerial[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+export interface PackSerialGeneration {
+  batchId: string;
+  batchNo: string;
+  inserted: number;
+  total: number;
+  sourceStockRows: number;
+  expectedPackCount: number;
+}
+
+export interface PackSerialRevocation {
+  success: boolean;
+  serial: string;
+  revokedAt: string;
+}
+
+export interface BatchQcApprovalResult {
+  batch: BatchProduction;
+  message: string;
+}
+
+export interface BatchCompletionChallan {
+  _id: string;
+  challanNo: string;
+  status: string;
+  challanType: string;
+  sourceWarehouseId: string;
+  sourceWarehouseName: string;
+  destinationWarehouseId: string;
+  destinationWarehouseName: string;
+}
+
+export interface BatchCompletionResult {
+  batch: BatchProduction;
+  challan: BatchCompletionChallan | null;
+}
+
+export interface BatchQcTestResult {
+  code: string;
+  result: string;
+  status: 'pass' | 'fail';
+}
+
+export interface BatchQcDeviationRef {
+  id: string;
+  deviationNo: string;
+  sourceTestCode: string;
+}
+
+export interface BatchQcTestsResult {
+  batch: BatchProduction;
+  qcStatus: string;
+  mandatoryTests: number;
+  recordedTests: number;
+  mandatoryTestsPassed: boolean;
+  /** True when a recorded test failed and the batch is now on QC hold. */
+  deviationRequired: boolean;
+  deviations: BatchQcDeviationRef[];
+  message: string;
+}
+
+export interface BatchLifecycleCockpit {
+  batch: {
+    id: string;
+    batchNo: string;
+    product: { _id: string; name?: string; sku?: string } | string | null;
+    status: string;
+    plannedQty: number;
+    actualYieldQty: number;
+    mfgDate: string | null;
+    expiryDate: string | null;
+  };
+  lifecycle: {
+    bmr: { approved: boolean; approvedBy: string | null; approvedAt: string | null };
+    production: {
+      totalStages: number;
+      completedStages: number;
+      skippedStages: number;
+      pendingStages: number;
+      failedStages: number;
+      qcStageStatus: string;
+    };
+    qc: { status: string; specificationVersion: string; mandatoryTestCount: number; missingTests: string[]; failedTestCount: number };
+    qa: { approved: boolean; approvedBy: string; approvedAt: string | null };
+    marketRelease: { released: boolean; releasedBy: string; releasedAt: string | null };
+    qr: { issued: boolean; issuedAt: string | null; revoked: boolean; revokedAt: string | null };
+  };
+  qualityEvidence: {
+    lineClearances: unknown[];
+    dispensing: { total: number; verified: number; pending: number; rejected: number };
+    retentionSamples: { total: number; currentlyValid: number; issues: string[] };
+    openDeviations: unknown[];
+    recalls: unknown[];
+  };
+  traceability: {
+    consumedMaterialLots: number;
+    reservedMaterialLots: number;
+    finishedStock: { entryCount: number; quantityBoxes: number; blockedEntryCount: number };
+    dispatchDocuments: Array<{
+      id: string;
+      challanNo: string;
+      type: string;
+      status: string;
+      inventoryPostingStatus: string;
+      date: string | null;
+      destination: string;
+      partyName: string;
+    }>;
+  };
+  releaseReadiness: { ready: boolean; blockers: string[] };
+}
+
+// --- Quality specifications, equipment, deviations and post-market records ---
+export interface ProductQualitySpecificationTest {
+  code: string;
+  name: string;
+  category: string;
+  specification: string;
+  unit: string;
+  methodReference: string;
+  mandatory: boolean;
+}
+
+export interface ProductQualitySpecification {
+  _id: string;
+  productId: string | { _id: string; name?: string; sku?: string; size?: string };
+  systemOfMedicine: string;
+  dosageForm: string;
+  pharmacopoeialStandard: string;
+  monographReference: string;
+  specificationVersion: string;
+  effectiveDate: string;
+  status: 'draft' | 'approved' | 'superseded';
+  createdByName: string;
+  tests: ProductQualitySpecificationTest[];
+  approvedByName: string;
+  approvedAt: string | null;
+  sourceNote: string;
+  createdAt?: string;
+}
+
+export interface ManufacturingEquipment {
+  _id: string;
+  code: string;
+  name: string;
+  category: string;
+  manufacturingUnitId: string | null;
+  calibrationDueDate: string | null;
+  lastMaintenanceDate: string | null;
+  status: string;
+  notes: string;
+  calibrationFrequencyDays: number;
+  /** Route-computed: whether `calibrationDueDate` has already passed. */
+  calibrationOverdue?: boolean;
+}
+
+export interface ManufacturingDeviation {
+  _id: string;
+  deviationNo: string;
+  batchId: string | null;
+  recallId: string | null;
+  batchNo: string;
+  stageId: string;
+  stageName: string;
+  deviationType: string;
+  description: string;
+  rootCause: string;
+  correctiveAction: string;
+  preventiveAction: string;
+  status: string;
+  reportedBy: string;
+  sourceTestCode: string;
+  sourceSpecificationVersion: string;
+  signedOffByName: string;
+  signedOffAt: string | null;
+  effectivenessCheck: string;
+  effectivenessEvidenceRef: string;
+  closureVerifiedByName: string;
+  closureVerifiedAt: string | null;
+  closedAt: string | null;
+  createdAt?: string;
+}
+
+export interface StabilityStudy {
+  _id: string;
+  productId: string | { _id: string; name?: string };
+  batchId: string | { _id: string; batchNo?: string };
+  studyType: 'accelerated' | 'real_time';
+  durationMonthsStudied: number;
+  grantedShelfLifeYears: number;
+  reportRef: string;
+  reportSubmittedAt: string | null;
+  submittedToLicensingAuthority: boolean;
+  realTimeFollowUpDueBy: string | null;
+  status: 'open' | 'follow_up_due' | 'closed';
+  notes: string;
+  createdAt?: string;
+}
+
+export interface RecallAffectedDispatch {
+  challanNo?: string;
+  partyName?: string;
+  qty?: number;
+  date?: string;
+}
+
+export interface ProductRecall {
+  _id: string;
+  recallNo: string;
+  batchNo: string;
+  batchId: string | null;
+  stockHoldApplied: boolean;
+  heldStockEntryCount: number;
+  heldStockBoxes: number;
+  containmentAppliedAt: string | null;
+  productId: string | null;
+  productName: string;
+  reason: string;
+  severity: 'class_I' | 'class_II' | 'class_III';
+  affectedDispatches: RecallAffectedDispatch[];
+  totalAffectedQty: number;
+  recalledQty: number;
+  status: 'initiated' | 'in_progress' | 'completed' | 'closed';
+  initiatedBy: string;
+  statusUpdatedByName: string;
+  statusUpdatedAt: string | null;
+  closureNotes: string;
+  createdAt?: string;
+}
+
+export interface VendorQualification {
+  _id: string;
+  vendorId: string;
+  vendorName: string;
+  qualificationStatus: string;
+  auditDate: string | null;
+  nextAuditDue: string | null;
+  auditorName: string;
+  proposedQualificationStatus: 'approved' | 'conditional' | 'disqualified';
+  verifiedByName: string;
+  verifiedAt: string | null;
+  verificationNotes: string;
+  gmpComplianceScore: number | null;
+  findings: string;
+  createdAt?: string;
+}
+
+export interface PharmacopoeiaEntry {
+  _id: string;
+  ayurvedicName: string;
+  botanicalName: string;
+  family: string;
+  partUsed: string;
+  pharmacopoeialStandard: string;
+  monographRef: string;
+  virya: string;
+  vipaka: string;
+  dosage: string;
+  description: string;
+  source: string;
+  verified: boolean;
+}
+
+export interface HerbDetails {
+  query: string;
+  matchedName: string;
+  scientificName: string;
+  botanicalName: string;
+  partUsed: string;
+  pharmacopoeialStandard: string;
+  category: string;
+  synonyms: string[];
+  family?: string;
+  acceptedScientificName?: string;
+  commonNames?: string[];
+  botanicalSynonyms?: string[];
+  therapeuticUses?: string[];
+  rasa?: string[];
+  virya?: string;
+  vipaka?: string;
+  dosage?: string;
+  guna?: string[];
+  description?: string;
+  /** Which taxonomy source answered: monograph DB, GBIF or the LLM fallback. */
+  taxonomySource?: string;
+  taxonomyVerifiedAt?: string | null;
+  source?: string;
+}
+
+export interface PharmacopoeiaImportResult {
+  message: string;
+  importedCount: number;
+  skippedCount: number;
+  createdItems: Array<{ _id: string; name: string }>;
+}
+
+export interface CertificateOfAnalysis {
+  _id: string;
+  coaNumber: string;
+  documentType: string;
+  officialCertificate: boolean;
+  batchNo: string;
+  productName: string;
+  manufacturingLicenseNo: string;
+  gmpCertificateNo: string;
+  pharmacopoeialStandard: string;
+  specificationVersion: string;
+  specificationSource: string;
+  dosageForm: string;
+  manufacturingDate: string | null;
+  expiryDate: string | null;
+  testingDate: string | null;
+  sampleQuantityTested: string;
+  overallResult: string;
+  status: string;
+  testedBy: string;
+  approvedBy: string;
+  approvedAt: string | null;
+  remarks: string;
+  qcCompleted: boolean;
+  qaReviewedByName: string;
+}
+
+// --- Computed reconciliation, job-work and e-signature payloads ---
+export interface MaterialConsumptionReconciliation {
+  ok: boolean;
+  checkedBatches: number;
+  reconciledBatches: number;
+  discrepancyBatches: number;
+  discrepancyCount: number;
+  consumptionVariances: Array<{ batchNo: string; lines: Array<{ name: string; status: string }> }>;
+  varianceLineCount: number;
+  truncated: boolean;
+  discrepancies: Array<{ batchNo: string; issueCount: number }>;
+}
+
+export interface PackagingReconciliationItem {
+  rawMaterialId: string;
+  materialName: string;
+  qtyIssued: number;
+  qtyUsed: number;
+  qtyDamaged: number;
+  qtyReturnedToStore: number;
+  unaccountedQty: number;
+  discrepancyPct: number;
+  discrepancyFlagged: boolean;
+  auditStatus: string;
+  reconciled: boolean;
+  reconciledByName: string;
+  reconciledAt: string | null;
+  discrepancyNote: string;
+}
+
+export interface PackagingReconciliationResult {
+  success: boolean;
+  batchId: string;
+  overallAuditStatus: string;
+  reconciledItems: PackagingReconciliationItem[];
+}
+
+export interface PackagingReconciliationReport {
+  documentType: string;
+  title: string;
+  notice: string;
+  officialRegulatoryReport: boolean;
+  firmDetails: { name: string | null; address: string | null; manufacturingLicenseNo: string | null; gmpCertificateNo: string | null };
+  batchDetails: { batchNo: string | null; productName: string | null; status: string | null; manufacturingDate: string | null; expiryDate: string | null };
+  auditSummary: { totalPackagingItems: number; auditResult: string; maxDiscrepancyPct: number | null };
+  reconciliationItems: PackagingReconciliationItem[];
+}
+
+export interface JobWorkOrderSummary {
+  batchNo: string;
+  productName: string;
+  jobWorkerName: string;
+  dispatchedQty: number;
+  receivedQty: number;
+  conversionLossPct: number;
+  jobWorkCharges: number;
+  status: string;
+}
+
+export interface JobWorkSummary {
+  totalJobWorkOrders: number;
+  totalJobWorkCharges: number;
+  averageConversionLossPct: number;
+  orders: JobWorkOrderSummary[];
+}
+
+export interface JobWorkDispatchResult {
+  success: boolean;
+  message: string;
+  challanNo: string;
+  batch: BatchProduction;
+}
+
+export interface JobWorkReceiveResult {
+  success: boolean;
+  message: string;
+  batch: BatchProduction;
+}
+
+export interface BmrDualEsignResult {
+  success: boolean;
+  auditRecorded: boolean;
+  stage: { name: string; status: string };
+  message: string;
+}
+
+export interface BatchComplaintCluster {
+  _id: string;
+  complaintCount: number;
+  productName: string;
+  lastComplaintDate: string;
+  complaints: Array<{ id: string; complaintNo: string; customerName: string; description: string }>;
+  autoCapaTriggered: boolean;
+}
+
+export interface RawMaterialPage {
+  data: RawMaterial[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+/** Result of a manual stock correction; `diff` is signed (negative = written off). */
+export interface RawMaterialStockAdjustment {
+  message: string;
+  diff?: number;
+  currentStock?: number;
+  newStock?: number;
+  stockLevel?: number;
+}
+
+/** One MR-to-doctor sample handover, costed from the MR bag's purchase-rate basis. */
+export interface MrSampleIssuance {
+  _id: string;
+  mrId: string;
+  visitId: string | null;
+  doctorId: string;
+  productId: string;
+  qty: number;
+  unitCost: number | null;
+  costStatus: string;
+  date: string;
+}

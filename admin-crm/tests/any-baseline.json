@@ -54,7 +54,7 @@
   "features/manufacturing/components/ManufacturingUnitsTab.tsx": 1,
   "features/manufacturing/components/ProductionSchedulerTab.tsx": 4,
   "features/manufacturing/components/RawMaterialsTab.tsx": 8,
-  "features/manufacturing/hooks/useManufacturingData.ts": 8,
+  "features/manufacturing/hooks/useManufacturingData.ts": 7,
   "features/manufacturing/hooks/useManufacturingDerived.tsx": 8,
   "features/manufacturing/hooks/useMaterialEditor.ts": 5,
   "features/manufacturing/hooks/useProductionRunActions.ts": 11,
