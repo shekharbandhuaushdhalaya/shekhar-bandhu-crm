@@ -94,7 +94,7 @@ export type ManufacturingStage = {
 };
 
 export type BatchProductionIngredient = {
-  rawMaterialId: string | { _id: string; name: string; sku: string; unit: string };
+  rawMaterialId: string | { _id: string; name: string; sku: string; unit: string; category?: string };
   rawMaterialEntryId: string | { _id: string };
   qtyConsumed: number;
   batchNo: string;
@@ -217,6 +217,10 @@ export type BatchProduction = {
   ingredientsReserved?: BatchIngredientReservation[];
   packagingDeducted?: boolean;
   jobWorkerId?: string;
+  releasedBy?: string | null;
+  releasedByName?: string;
+  releasedAt?: string | null;
+  qcStatus?: 'pending' | 'pending_qa_review' | 'approved' | 'rejected';
 };
 
 export type Complaint = {

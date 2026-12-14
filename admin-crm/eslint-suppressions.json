@@ -375,11 +375,6 @@
       "count": 6
     }
   },
-  "features/manufacturing/components/BatchProductionsTab.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 14
-    }
-  },
   "features/manufacturing/components/ManufacturingUnitsTab.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 1
