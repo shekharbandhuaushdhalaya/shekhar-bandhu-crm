@@ -12,7 +12,8 @@ import { View, ScrollView, ActivityIndicator, RefreshControl, Pressable, Platfor
 import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from '../../components/WorkspacePrimitives';
 import { useStyles } from '../../utils/themeContext';
 import { createStyles } from '../../features/campaigns/campaignStyles';
-import { SOCIAL_PLATFORMS, CONNECTED_SOCIAL_PLATFORMS, PLATFORM_PREVIEW } from '../../constants/socialBrand';
+import { CampaignPreviewPane } from '../../features/campaigns/CampaignPreviewPane';
+import { SOCIAL_PLATFORMS, CONNECTED_SOCIAL_PLATFORMS } from '../../constants/socialBrand';
 import type { SocialPlatformId } from '../../constants/socialBrand';
 import { useCampaignsWorkspace } from '../../features/campaigns/useCampaignsWorkspace';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
@@ -46,8 +47,6 @@ export default function CampaignsScreen() {
     socialPosts,
     previewPlatform,
     setPreviewPlatform,
-    imageLoadError,
-    setImageLoadError,
     publishSocialNow,
     setPublishSocialNow,
     campaignSelectedPlatforms,
@@ -401,201 +400,12 @@ export default function CampaignsScreen() {
             )}
           </ScrollView>
 
-          {/* Live Preview Side Panel */}
-          <ScrollView style={styles.previewPane} contentContainerStyle={{ gap: Spacing.md }}>
-            <View style={styles.previewToggleRow}>
-              <Text style={styles.previewTitle}>Live Platform Preview</Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.previewPillsStrip} contentContainerStyle={styles.previewPills}>
-                <TouchableOpacity 
-                  style={[styles.previewPill, previewPlatform === 'facebook' && styles.previewPillActive]}
-                  onPress={() => setPreviewPlatform('facebook')}
-                >
-                  <Ionicons name="logo-facebook" size={12} color={previewPlatform === 'facebook' ? SOCIAL_PLATFORMS.facebook.color : colors.text.secondary} />
-                  <Text style={[styles.previewPillText, previewPlatform === 'facebook' && { color: SOCIAL_PLATFORMS.facebook.color }]}>Facebook</Text>
-                </TouchableOpacity>
-                <TouchableOpacity 
-                  style={[styles.previewPill, previewPlatform === 'instagram' && styles.previewPillActive]}
-                  onPress={() => setPreviewPlatform('instagram')}
-                >
-                  <Ionicons name="logo-instagram" size={12} color={previewPlatform === 'instagram' ? SOCIAL_PLATFORMS.instagram.color : colors.text.secondary} />
-                  <Text style={[styles.previewPillText, previewPlatform === 'instagram' && { color: SOCIAL_PLATFORMS.instagram.color }]}>Instagram</Text>
-                </TouchableOpacity>
-                <TouchableOpacity 
-                  style={[styles.previewPill, previewPlatform === 'google' && styles.previewPillActive]}
-                  onPress={() => setPreviewPlatform('google')}
-                >
-                  <Ionicons name="logo-google" size={12} color={previewPlatform === 'google' ? SOCIAL_PLATFORMS.google.color : colors.text.secondary} />
-                  <Text style={[styles.previewPillText, previewPlatform === 'google' && { color: SOCIAL_PLATFORMS.google.color }]}>Google Ad</Text>
-                </TouchableOpacity>
-                <TouchableOpacity 
-                  style={[styles.previewPill, previewPlatform === 'email' && styles.previewPillActive]}
-                  onPress={() => setPreviewPlatform('email')}
-                >
-                  <Ionicons name="mail" size={12} color={previewPlatform === 'email' ? colors.primary : colors.text.secondary} />
-                  <Text style={[styles.previewPillText, previewPlatform === 'email' && { color: colors.primary }]}>Email</Text>
-                </TouchableOpacity>
-                <TouchableOpacity 
-                  style={[styles.previewPill, previewPlatform === 'sms' && styles.previewPillActive]}
-                  onPress={() => setPreviewPlatform('sms')}
-                >
-                  <Ionicons name="chatbox-ellipses" size={12} color={previewPlatform === 'sms' ? SOCIAL_PLATFORMS.sms.color : colors.text.secondary} />
-                  <Text style={[styles.previewPillText, previewPlatform === 'sms' && { color: SOCIAL_PLATFORMS.sms.color }]}>SMS</Text>
-                </TouchableOpacity>
-              </ScrollView>
-            </View>
-
-            {previewPlatform === 'facebook' && (
-              <View style={styles.fbMockCard}>
-                <View style={styles.mockHeader}>
-                  <Image source={require('../../assets/logo.png')} style={styles.mockAvatar} />
-                  <View style={styles.mockUserInfo}>
-                    <Text style={styles.mockProfileName}>Shekhar Bandhu Aushadhalaya</Text>
-                    <View style={styles.mockTimeRow}>
-                      <Text style={styles.mockTime}>Just now</Text>
-                      <Ionicons name="earth" size={12} color={PLATFORM_PREVIEW.facebook.subtle} />
-                    </View>
-                  </View>
-                  <Ionicons name="ellipsis-horizontal" size={16} color={PLATFORM_PREVIEW.facebook.muted} />
-                </View>
-                <Text style={styles.mockText}>
-                  {form.content || 'Write your campaign content message to preview here...'}
-                </Text>
-                {campaignSocialImage ? (
-                  imageLoadError ? (
-                    <View style={[styles.previewCanvas, { backgroundColor: PLATFORM_PREVIEW.facebook.canvas }]}>
-                      <Ionicons name="warning-outline" size={20} color={colors.warning} />
-                      <Text style={styles.centeredCaption}>Not a direct image URL</Text>
-                    </View>
-                  ) : (
-                    <Image source={{ uri: campaignSocialImage }} style={styles.mockImage} resizeMode="cover" onError={() => setImageLoadError(true)} />
-                  )
-                ) : null}
-                <View style={styles.mockStatsRow}>
-                  <View style={styles.inlineRow}>
-                    <View style={[styles.platformDot, { backgroundColor: SOCIAL_PLATFORMS.facebook.color }]}>
-                      <Ionicons name="thumbs-up" size={10} color={colors.onPrimary} />
-                    </View>
-                    <Text style={styles.mockStatsText}>1</Text>
-                  </View>
-                  <Text style={styles.mockStatsText}>0 comments • 0 shares</Text>
-                </View>
-                <View style={styles.mockActionsRow}>
-                  <View style={styles.mockActionBtn}>
-                    <Ionicons name="thumbs-up-outline" size={16} color={PLATFORM_PREVIEW.facebook.muted} />
-                    <Text style={styles.mockActionText}>Like</Text>
-                  </View>
-                  <View style={styles.mockActionBtn}>
-                    <Ionicons name="chatbubble-outline" size={16} color={PLATFORM_PREVIEW.facebook.muted} />
-                    <Text style={styles.mockActionText}>Comment</Text>
-                  </View>
-                  <View style={styles.mockActionBtn}>
-                    <Ionicons name="share-social-outline" size={16} color={PLATFORM_PREVIEW.facebook.muted} />
-                    <Text style={styles.mockActionText}>Share</Text>
-                  </View>
-                </View>
-              </View>
-            )}
-
-            {previewPlatform === 'instagram' && (
-              <View style={styles.igMockCard}>
-                <View style={styles.mockHeader}>
-                  <Image source={require('../../assets/logo.png')} style={styles.mockAvatar} />
-                  <View style={styles.mockUserInfo}>
-                    <Text style={styles.mockProfileName}>shekhar_bandhu_official</Text>
-                    <Text style={styles.mockLocation}>Sponsored</Text>
-                  </View>
-                  <Ionicons name="ellipsis-horizontal" size={16} color={PLATFORM_PREVIEW.instagram.text} />
-                </View>
-                {campaignSocialImage ? (
-                  imageLoadError ? (
-                    <View style={[styles.mockImagePlaceholderIg, { gap: Spacing.sm }]}>
-                      <Ionicons name="warning-outline" size={24} color={colors.warning} />
-                      <Text style={styles.previewNotice}>Not a direct image URL</Text>
-                    </View>
-                  ) : (
-                    <Image source={{ uri: campaignSocialImage }} style={styles.mockImageIg} resizeMode="cover" onError={() => setImageLoadError(true)} />
-                  )
-                ) : (
-                  <View style={styles.mockImagePlaceholderIg}>
-                    <Ionicons name="image-outline" size={40} color={colors.text.muted} />
-                  </View>
-                )}
-                <View style={styles.mockActionsIg}>
-                  <View style={styles.mockActionRow}>
-                    <Ionicons name="heart-outline" size={22} color={PLATFORM_PREVIEW.instagram.text} />
-                    <Ionicons name="chatbubble-outline" size={22} color={PLATFORM_PREVIEW.instagram.text} />
-                    <Ionicons name="paper-plane-outline" size={22} color={PLATFORM_PREVIEW.instagram.text} />
-                  </View>
-                  <Ionicons name="bookmark-outline" size={22} color={PLATFORM_PREVIEW.instagram.text} />
-                </View>
-                <Text style={styles.mockLikesIg}>1 like</Text>
-                <Text style={styles.mockCaptionIg} numberOfLines={3}>
-                  <Text style={styles.boldInline}>shekhar_bandhu_official </Text>
-                  {form.content || 'Write your campaign content message to preview here...'}
-                </Text>
-              </View>
-            )}
-
-            {previewPlatform === 'google' && (
-              <View style={styles.googleMockCard}>
-                <View style={styles.googleMockHeader}>
-                  <StatusPill  label={<>Sponsored</>} textStyle={styles.googleAdBadgeText} />
-                  <Text style={styles.googleMockUrl} numberOfLines={1}>https://www.shekharbandhu.com/products</Text>
-                </View>
-                <Text style={styles.googleMockTitle} numberOfLines={1}>
-                  Shekhar Bandhu Aushadhalaya - Ayurvedic Medicine
-                </Text>
-                <Text style={styles.googleMockDesc} numberOfLines={3}>
-                  {form.content || 'Experience the purity of traditional wellness formulas. Certified natural ingredients, direct shipping nationwide. Order online now.'}
-                </Text>
-              </View>
-            )}
-
-            {previewPlatform === 'email' && (
-              <View style={styles.emailMockCard}>
-                <View style={styles.emailMockHeader}>
-                  <Text style={styles.emailMockLabel} numberOfLines={1}>From: Shekhar Bandhu &lt;info@shekharbandhu.com&gt;</Text>
-                  <Text style={styles.emailMockLabel} numberOfLines={1}>Subject: Monsoon Wellness Special - 15% Off</Text>
-                </View>
-                <ScrollView style={styles.emailMockBody} nestedScrollEnabled>
-                  <Text style={styles.emailMockLogo}>SHEKHAR BANDHU</Text>
-                  {campaignSocialImage ? (
-                    imageLoadError ? (
-                      <View style={[styles.emailMockImage, { backgroundColor: PLATFORM_PREVIEW.email.header, alignItems: 'center', justifyContent: 'center', gap: Spacing.sm }]}>
-                        <Ionicons name="warning-outline" size={20} color={colors.warning} />
-                        <Text style={styles.mockImageNotice}>Not a direct image URL</Text>
-                      </View>
-                    ) : (
-                      <Image source={{ uri: campaignSocialImage }} style={styles.emailMockImage} resizeMode="cover" onError={() => setImageLoadError(true)} />
-                    )
-                  ) : null}
-                  <Text style={styles.emailMockContentText}>
-                    {form.content || 'Experience the purity of traditional wellness formulas. Certified natural ingredients, direct shipping nationwide. Order online now.'}
-                  </Text>
-                  <View style={styles.emailMockBtn}>
-                    <Text style={styles.emailMockBtnText}>Shop Now</Text>
-                  </View>
-                </ScrollView>
-              </View>
-            )}
-
-            {previewPlatform === 'sms' && (
-              <View style={styles.smsMockCard}>
-                <View style={styles.smsHeader}>
-                  <View style={styles.smsAvatar}>
-                    <Ionicons name="person" size={14} color={PLATFORM_PREVIEW.sms.muted} />
-                  </View>
-                  <Text style={styles.smsSender}>Shekhar Bandhu</Text>
-                </View>
-                <View style={styles.smsBubble}>
-                  <Text style={styles.smsText}>
-                    {form.content || 'Experience the purity of traditional wellness formulas. Certified natural ingredients, direct shipping nationwide. Order online now.'}
-                  </Text>
-                  <Text style={styles.smsTime}>Just now</Text>
-                </View>
-              </View>
-            )}
-          </ScrollView>
+          <CampaignPreviewPane
+            content={form.content}
+            imageUri={campaignSocialImage}
+            platform={previewPlatform}
+            onSelectPlatform={setPreviewPlatform}
+          />
         </View>
       </AppModal>
 
