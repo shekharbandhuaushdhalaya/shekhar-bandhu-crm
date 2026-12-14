@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { AppText } from './AppText';
 import { AppModal } from './AppModal';
 import { useTheme } from '../utils/themeContext';
-import { Spacing } from '../constants/theme';
+import { Radius, Spacing } from '../constants/theme';
 
 export interface ConfirmDialogProps {
   visible: boolean;
@@ -61,7 +61,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
 const styles = StyleSheet.create({
   content: { alignItems: 'center', paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.xxl },
   iconContainer: {
-    width: 48, height: 48, borderRadius: 24,
+    width: 48, height: 48, borderRadius: Radius.pill,
     justifyContent: 'center', alignItems: 'center', marginBottom: Spacing.xxl,
   },
   description: { textAlign: 'center' },

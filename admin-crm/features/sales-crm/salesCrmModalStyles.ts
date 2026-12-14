@@ -7,7 +7,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   modalForm: { padding: Spacing.lg, maxHeight: 420 },
   inputLabel: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary, marginBottom: Spacing.sm },
   formRow: { flexDirection: 'row', gap: Spacing.sm, marginBottom: Spacing.md },
-  filterChip: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.secondary },
+  filterChip: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.secondary },
   filterChipText: { ...Typography.caption, color: colors.text.secondary },
   textareaTall: { height: 80, textAlignVertical: 'top' },
   textareaShort: { height: 60, textAlignVertical: 'top' },

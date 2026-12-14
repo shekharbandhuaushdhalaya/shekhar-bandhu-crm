@@ -57,11 +57,11 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   mobileOverlay: { padding: 0, justifyContent: 'flex-end', alignItems: 'stretch' },
   panel: {
     width: '100%', maxHeight: '90%', backgroundColor: colors.bg.card,
-    borderRadius: Radius.xl, borderWidth: 1, borderColor: colors.border,
+    borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border,
     overflow: 'hidden', ...Shadows.modal,
   },
   mobilePanel: {
-    maxHeight: '92%', borderTopLeftRadius: Radius.xl, borderTopRightRadius: Radius.xl,
+    maxHeight: '92%', borderTopLeftRadius: Radius.md, borderTopRightRadius: Radius.md,
     borderBottomLeftRadius: 0, borderBottomRightRadius: 0,
   },
   fullMobilePanel: { height: '100%', maxHeight: '100%', borderRadius: 0 },

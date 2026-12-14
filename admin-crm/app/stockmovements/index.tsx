@@ -133,7 +133,7 @@ export default function StockMovementsArchive() {
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   toolbar: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, paddingHorizontal: Spacing.xxl, paddingBottom: Spacing.lg, flexWrap: 'wrap' },
-  searchBox: { flex: 1, minWidth: 260, maxWidth: 620, minHeight: 42, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.lg, paddingHorizontal: Spacing.md, backgroundColor: colors.bg.card },
+  searchBox: { flex: 1, minWidth: 260, maxWidth: 620, minHeight: 42, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, backgroundColor: colors.bg.card },
   // borderWidth:0 + transparent bg opts this out of AppTextInput's own border/fill,
   // which would otherwise draw a second border inside the bordered `searchBox` wrapper.
   input: { ...Typography.bodySm, flex: 1, minHeight: 40, color: colors.text.primary, borderWidth: 0, backgroundColor: 'transparent' },

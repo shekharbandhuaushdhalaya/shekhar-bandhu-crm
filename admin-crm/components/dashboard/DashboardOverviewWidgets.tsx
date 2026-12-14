@@ -12,7 +12,7 @@ import { WorkspaceButton } from '../WorkspaceButton';
 import { rowKey } from '../../utils/listKey';
 
 const createDashboardWidgetStyles = (colors: typeof LightColors) => StyleSheet.create({
-  chartCard: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.lg, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.lg },
+  chartCard: { backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: Spacing.lg, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.lg },
   sectionTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.lg },
   activityItem: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: 14 },
   activityDot: { width: 9, height: 9, borderRadius: Radius.sm, marginTop: Spacing.xs },
@@ -32,7 +32,7 @@ const createDashboardWidgetStyles = (colors: typeof LightColors) => StyleSheet.c
   errorBlock: { gap: Spacing.sm },
   errorText: { ...Typography.bodySm, color: colors.text.secondary },
   emptyText: { color: colors.text.muted },
-  statusPill: { paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.xs },
+  statusPill: { paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm },
 });
 
 export function LowStockAlerts({ products }: { products: Product[] }) {

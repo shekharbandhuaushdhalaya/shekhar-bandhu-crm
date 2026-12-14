@@ -257,7 +257,7 @@ const createSidebarStyles = (colors: typeof LightColors) =>
     dot: {
       width: 6,
       height: 6,
-      borderRadius: Radius.xs,
+      borderRadius: Radius.sm,
     },
     badgeText: { ...Typography.caption, marginLeft: 6 },
     section: { marginTop: 6 },
@@ -297,7 +297,7 @@ const createSidebarStyles = (colors: typeof LightColors) =>
     userAvatar: {
       width: 32,
       height: 32,
-      borderRadius: Radius.lg,
+      borderRadius: Radius.md,
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: colors.primaryLight,

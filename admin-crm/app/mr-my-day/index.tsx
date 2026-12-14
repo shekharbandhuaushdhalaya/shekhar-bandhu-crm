@@ -198,7 +198,7 @@ const createStyles = (c: typeof LightColors) => StyleSheet.create({
   twoColumn: { flexDirection: 'row', gap: Spacing.lg, flexWrap: 'wrap', alignItems: 'flex-start' },
   columnPanel: { flexGrow: 1, flexShrink: 1, flexBasis: 430, minWidth: 290 },
   nextVisit: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
-  nextIcon: { width: 44, height: 44, borderRadius: Radius.lg, alignItems: 'center', justifyContent: 'center', backgroundColor: c.primaryLight },
+  nextIcon: { width: 44, height: 44, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: c.primaryLight },
   main: { ...Typography.h3, ...Semibold, color: c.text.primary },
   muted: { ...Typography.caption, color: c.text.secondary, marginTop: Spacing.xs },
   line: { minHeight: 50, flexDirection: 'row', alignItems: 'center', gap: Spacing.md, paddingVertical: Spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border },

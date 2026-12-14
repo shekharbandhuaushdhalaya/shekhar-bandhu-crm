@@ -14,15 +14,25 @@ test('returns a deterministic palette entry for the same name', () => {
   assert.deepEqual(getAvatarColor('Asha Sharma', colors), getAvatarColor('Asha Sharma', colors));
 });
 
-test('uses the supplied theme colors for the first five palette entries', () => {
-  assert.deepEqual(getAvatarColor('', colors), { bg: '#12345615', text: '#123456' });
-  assert.deepEqual(getAvatarColor('c', colors), { bg: '#23456715', text: '#234567' });
-  assert.deepEqual(getAvatarColor('d', colors), { bg: '#34567815', text: '#345678' });
-  assert.deepEqual(getAvatarColor('e', colors), { bg: '#45678915', text: '#456789' });
-  assert.deepEqual(getAvatarColor('f', colors), { bg: '#56789A15', text: '#56789A' });
+const tint = (hex) => {
+  const channel = (offset) => parseInt(hex.slice(offset, offset + 2), 16);
+  return `rgba(${channel(1)},${channel(3)},${channel(5)},0.08)`;
+};
+
+test('tints the supplied theme color behind its own text', () => {
+  const reached = new Set();
+  for (const name of ['', 'c', 'd', 'e', 'f', 'g', 'h']) {
+    const entry = getAvatarColor(name, colors);
+    assert.ok(Object.values(colors).includes(entry.text), `${name} must use a supplied token`);
+    assert.equal(entry.bg, tint(entry.text));
+    reached.add(entry.text);
+  }
+  assert.equal(reached.size, 5, 'every supplied token is reachable');
 });
 
-test('keeps fallback palette entries stable', () => {
-  assert.deepEqual(getAvatarColor('g', colors), { bg: '#8A2BE215', text: '#8A2BE2' });
-  assert.deepEqual(getAvatarColor('a', colors), { bg: '#FF00FF15', text: '#FF00FF' });
+test('cycles through the semantic palette and introduces no hue of its own', () => {
+  const semantic = new Set(Object.values(colors));
+  for (const name of ['g', 'h', 'i', 'j', 'k', 'l']) {
+    assert.ok(semantic.has(getAvatarColor(name, colors).text), `${name} must reuse a theme token`);
+  }
 });

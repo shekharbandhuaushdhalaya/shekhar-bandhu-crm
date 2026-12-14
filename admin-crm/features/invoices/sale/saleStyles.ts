@@ -8,8 +8,10 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
 
   profileHeader: { alignItems: 'center', marginBottom: Spacing.xl, marginTop: Spacing.md },
-  profileAvatar: { width: 72, height: 72, borderRadius: Radius.xl, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.md },
+  profileAvatar: { width: 72, height: 72, borderRadius: Radius.md, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.md },
+  profileName: { ...Typography.h1, ...Semibold, color: colors.text.primary },
   profileCustomer: { ...Typography.body, color: colors.text.secondary },
+  infoGrid: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxl, gap: Spacing.lg },
 
   formGroup: { marginBottom: Spacing.lg },
   groupLabel: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary, marginBottom: Spacing.sm },
@@ -31,7 +33,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   itemSubTextDetail: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
 
   sectionTitle: { ...Typography.body, ...Semibold, color: colors.text.primary, marginBottom: Spacing.sm },
-  itemsCard: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.xxl },
+  itemsCard: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.xxl },
   itemRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: Spacing.md },
   itemRowBorder: { borderBottomWidth: 1, borderBottomColor: colors.border },
  itemNameText: { ...Typography.bodySm, color: colors.text.primary },
@@ -106,7 +108,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
               backgroundColor: colors.primary,
               paddingHorizontal: Spacing.md,
               paddingVertical: Spacing.sm,
-              borderRadius: Radius.xs
+              borderRadius: Radius.sm
             },
   bodySmColorOnPrimaryFontWeightBold: { ...Typography.bodySm, color: colors.onPrimary, ...Bold },
 

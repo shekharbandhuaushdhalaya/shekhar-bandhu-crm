@@ -30,7 +30,7 @@ export const createCommonStyles = (colors: typeof LightColors) => StyleSheet.cre
   formSectionHeader: { borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: Spacing.sm, marginTop: Spacing.xl, marginBottom: Spacing.md },
   formSectionTitle: { ...Typography.eyebrow, color: colors.text.muted, letterSpacing: 0.9, textTransform: 'uppercase' },
   gstCalculationPreview: { marginTop: Spacing.lg, padding: Spacing.lg, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.secondary },
-  infoGrid: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxl, gap: Spacing.lg },
+  infoGrid: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxl, gap: Spacing.lg },
   infoItem: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
   ledgerCell: { ...Typography.bodySm, color: colors.text.primary, paddingRight: Spacing.sm },
   modeBtnText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },

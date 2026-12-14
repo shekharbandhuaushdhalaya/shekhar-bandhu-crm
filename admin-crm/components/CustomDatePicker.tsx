@@ -271,7 +271,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     padding: Spacing.lg,
     zIndex: 999999,
     backgroundColor: colors.bg.card,
-    borderRadius: Radius.lg,
+    borderRadius: Radius.md,
     borderWidth: 1,
     borderColor: colors.border,
     ...(Platform.OS === 'web' ? { boxShadow: '0px 10px 30px rgba(0,0,0,0.2)' } : { ...Shadows.modal }),

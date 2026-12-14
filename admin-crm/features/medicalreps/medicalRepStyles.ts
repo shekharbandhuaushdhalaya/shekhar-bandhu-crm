@@ -117,7 +117,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   avatarLarge: {
     width: 44,
     height: 44,
-    borderRadius: Radius.xl,
+    borderRadius: Radius.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -127,13 +127,13 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   roiBadgeText: { ...Typography.eyebrow },
   progressBarTrack: {
     height: 6,
-    borderRadius: Radius.xs,
+    borderRadius: Radius.sm,
     backgroundColor: colors.bg.secondary,
     overflow: 'hidden',
   },
   progressBarFill: {
     height: '100%',
-    borderRadius: Radius.xs,
+    borderRadius: Radius.sm,
   },
   statsGrid: {
     flexDirection: 'row',
@@ -172,12 +172,12 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   statusDot: {
     width: 6,
     height: 6,
-    borderRadius: Radius.xs,
+    borderRadius: Radius.sm,
   },
   circleActionBtn: {
     width: 30,
     height: 30,
-    borderRadius: Radius.lg,
+    borderRadius: Radius.md,
     backgroundColor: 'transparent',
     alignItems: 'center',
     justifyContent: 'center',
@@ -280,7 +280,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   expenseCard: {
     backgroundColor: colors.bg.card,
-    borderRadius: Radius.lg,
+    borderRadius: Radius.md,
     borderWidth: 1,
     borderColor: colors.border,
     padding: Spacing.lg,
@@ -354,7 +354,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   assignmentIcon: {
     width: 34,
     height: 34,
-    borderRadius: Radius.xl,
+    borderRadius: Radius.md,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.primaryLight,
@@ -370,7 +370,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   choicePill: {
     paddingVertical: Spacing.sm,
     paddingHorizontal: Spacing.md,
-    borderRadius: Radius.lg,
+    borderRadius: Radius.md,
     backgroundColor: colors.bg.secondary,
     borderWidth: 1,
     borderColor: colors.border,

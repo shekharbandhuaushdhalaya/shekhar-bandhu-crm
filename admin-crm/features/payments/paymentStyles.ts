@@ -4,7 +4,7 @@ import { StyleSheet } from 'react-native';
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   innerContainer: { flex: 1, width: '100%' },
   
-  statCard: { flex: 1, minWidth: 130, backgroundColor: colors.bg.card, borderRadius: Radius.lg, paddingVertical: Spacing.md, paddingHorizontal: Spacing.lg, borderWidth: 1, borderColor: colors.border },
+  statCard: { flex: 1, minWidth: 130, backgroundColor: colors.bg.card, borderRadius: Radius.md, paddingVertical: Spacing.md, paddingHorizontal: Spacing.lg, borderWidth: 1, borderColor: colors.border },
   statLabel: { ...Typography.eyebrow },
   statValue: { ...Typography.h3, ...Semibold, marginTop: Spacing.xs },
   actionPillBtn: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, minHeight: 44, borderRadius: Radius.md, borderWidth: 1, backgroundColor: withAlpha(colors.primary, 0.082), borderColor: withAlpha(colors.primary, 0.251) },
@@ -30,7 +30,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   balancePreview: { backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, padding: Spacing.md, marginBottom: Spacing.lg, borderWidth: 1, borderColor: colors.border, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
  balanceLabel: { ...Typography.eyebrow, color: colors.text.muted },
   balanceValue: { ...Typography.bodySm, ...Semibold, color: colors.text.primary, marginTop: Spacing.xs },
-  fillBalanceButton: { backgroundColor: withAlpha(colors.primary, 0.082), borderColor: withAlpha(colors.primary, 0.251), borderWidth: 1, paddingHorizontal: Spacing.md, paddingVertical: 5, borderRadius: Radius.xs },
+  fillBalanceButton: { backgroundColor: withAlpha(colors.primary, 0.082), borderColor: withAlpha(colors.primary, 0.251), borderWidth: 1, paddingHorizontal: Spacing.md, paddingVertical: 5, borderRadius: Radius.sm },
   fillBalanceText: { ...Typography.caption, color: colors.primary },
   fieldBlock: { marginBottom: Spacing.lg },
   currencyPrefix: { paddingLeft: Spacing.md, paddingRight: Spacing.xs, color: colors.text.secondary, ...Semibold },

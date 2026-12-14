@@ -18,7 +18,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   columnPanel: { flexGrow: 1, flexShrink: 1, flexBasis: 420, minWidth: 290 },
   dataRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.md, paddingVertical: Spacing.md, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   rowLabelWrap: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flex: 1 },
-  dot: { width: 7, height: 7, borderRadius: Radius.xs, backgroundColor: colors.primary },
+  dot: { width: 7, height: 7, borderRadius: Radius.sm, backgroundColor: colors.primary },
   rowMain: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   rowSub: { ...Typography.caption, color: colors.text.muted, marginTop: 3 },
   customerName: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary, marginTop: 3 },

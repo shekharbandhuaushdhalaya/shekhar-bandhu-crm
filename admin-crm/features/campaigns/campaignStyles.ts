@@ -7,7 +7,7 @@ export const createStyles = (colors: typeof LightColors) =>
     loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg.primary },
     loadingText: { ...Typography.body, marginTop: Spacing.md, color: colors.text.secondary, ...Semibold },
     statsRow: { flexDirection: 'row', gap: Spacing.sm, paddingHorizontal: Spacing.xxl, paddingTop: Spacing.lg, paddingBottom: 0 },
-    statBox: { flex: 1, backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.md, alignItems: 'center' },
+    statBox: { flex: 1, backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: Spacing.md, alignItems: 'center' },
     statValue: { ...Typography.h1, ...Semibold },
  statLabel: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xs },
     searchRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, padding: Spacing.xxl, paddingBottom: 0 },
@@ -15,11 +15,11 @@ export const createStyles = (colors: typeof LightColors) =>
     filterChip: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
     filterChipText: { ...Typography.eyebrow, color: colors.text.secondary, textTransform: 'capitalize' },
     scrollContent: { padding: Spacing.lg, gap: Spacing.md },
-    card: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.lg, position: 'relative' },
+    card: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: Spacing.lg, position: 'relative' },
     cardTop: { marginBottom: Spacing.sm },
     cardTitleRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
     cardTitle: { ...Typography.body, ...Semibold, color: colors.text.primary, flex: 1 },
-    statusBadge: { borderWidth: 1, borderRadius: Radius.xs, paddingHorizontal: Spacing.sm, paddingVertical: 1.5 },
+    statusBadge: { borderWidth: 1, borderRadius: Radius.sm, paddingHorizontal: Spacing.sm, paddingVertical: 1.5 },
     statusText: { ...Typography.eyebrow },
     cardPlatform: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
     cardMeta: { flexDirection: 'row', gap: Spacing.lg, marginBottom: Spacing.sm },
@@ -34,7 +34,7 @@ export const createStyles = (colors: typeof LightColors) =>
     actionBtnPause: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, backgroundColor: colors.warning, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.sm },
     actionBtnComplete: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, backgroundColor: colors.info, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.sm },
  actionBtnText: { ...Typography.caption, color: colors.onPrimary },
-    rowOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(255,255,255,0.6)', justifyContent: 'center', alignItems: 'center', borderRadius: Radius.lg },
+    rowOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(255,255,255,0.6)', justifyContent: 'center', alignItems: 'center', borderRadius: Radius.md },
     emptyContainer: { alignItems: 'center', justifyContent: 'center', paddingVertical: Spacing.huge, gap: Spacing.md },
     emptyText: { ...Typography.body, color: colors.text.muted, ...Semibold },
 
@@ -57,9 +57,9 @@ export const createStyles = (colors: typeof LightColors) =>
     errorAlertText: { ...Typography.bodySm, color: colors.danger, ...Semibold, flex: 1 },
 
     // Social feed card styles
-    socialFeedCard: { backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.lg, padding: Spacing.lg, gap: Spacing.md, marginBottom: Spacing.md },
+    socialFeedCard: { backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.lg, gap: Spacing.md, marginBottom: Spacing.md },
     feedCardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-    feedCardImageThumb: { width: 36, height: 36, borderRadius: Radius.xs },
+    feedCardImageThumb: { width: 36, height: 36, borderRadius: Radius.sm },
     feedCardContentTextCol: { marginLeft: Spacing.xs, justifyContent: 'center' },
     feedCardText: { ...Typography.bodySm, ...Semibold, color: colors.text.primary, maxWidth: 200 },
     feedCardTime: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xs },
@@ -75,17 +75,6 @@ export const createStyles = (colors: typeof LightColors) =>
     platformSelectorChip: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, backgroundColor: colors.bg.primary },
     platformSelectorText: { ...Typography.caption, color: colors.text.secondary },
 
-    // Live preview styles
-
-    // Facebook mock styles
-
-    // Instagram mock styles
-
-    // Google Ad mock styles
-
-    // Email mock styles
-
-    // SMS mock styles
   loadErrorBox: { padding: Spacing.lg },
   dangerText: { color: colors.danger },
   statusFilterWrap: { zIndex: 1100, position: 'relative', marginBottom: Spacing.xs },

@@ -57,7 +57,7 @@ const styles = StyleSheet.create({
   sublineSkeleton: { marginTop: Spacing.sm },
   container: {
     flex: 1,
-    borderRadius: Radius.lg,
+    borderRadius: Radius.md,
     borderWidth: 1,
     overflow: 'hidden',
     margin: Spacing.xxl,

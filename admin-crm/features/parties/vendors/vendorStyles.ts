@@ -15,6 +15,9 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   profileHeader: { alignItems: 'center', marginBottom: Spacing.xl, marginTop: Spacing.md },
   profileAvatar: { width: 72, height: 72, borderRadius: Radius.pill, backgroundColor: withAlpha(colors.purple, 0.082), alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.md },
   profileAvatarText: { ...Typography.display, ...Semibold, color: colors.purple },
+  profileName: { ...Typography.h1, ...Semibold, color: colors.text.primary },
+  profileCompany: { ...Typography.body, color: colors.text.secondary },
+  infoGrid: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxl, gap: Spacing.lg },
   infoSectionHeader: { borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: Spacing.sm, marginTop: Spacing.md, marginBottom: Spacing.xs },
   infoSectionTitle: { ...Typography.bodySm, ...Semibold, color: colors.text.muted },
   infoIcon: { width: 22, textAlign: 'center' },
@@ -36,7 +39,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   ledgerRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: withAlpha(colors.border, 0.502), paddingVertical: Spacing.md, alignItems: 'center' },
 
   // Avatar styles
-  avatarCircle: { width: 30, height: 30, borderRadius: Radius.lg, alignItems: 'center', justifyContent: 'center' },
+  avatarCircle: { width: 30, height: 30, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
   avatarCircleText: { ...Typography.bodySm, ...Semibold },
 
   // GSTIN Pill Badge
@@ -68,7 +71,9 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   bodySmColorMutedMarginTopXsTextAlignCenter: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.xs, textAlign: 'center' },
   rowCenterGapSnugFill: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, flex: 1 },
  bodySmMedium: { ...Typography.bodySm, color: colors.text.primary },
-  countBadge: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, backgroundColor: withAlpha(colors.primary, 0.082), borderRadius: Radius.xs, marginLeft: Spacing.sm },
+  flexFillGutter: { flex: 1, marginHorizontal: Spacing.xxl, marginBottom: Spacing.lg },
+  countBadge: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, backgroundColor: withAlpha(colors.primary, 0.082), borderRadius: Radius.sm, marginLeft: Spacing.sm },
+  captionPrimary: { ...Typography.caption, color: colors.primary },
   paddingVerticalAiryCenter: { paddingVertical: Spacing.lg, alignItems: 'center' },
   gapSnugMarginTopSm: { gap: Spacing.md, marginTop: Spacing.sm },
   mtComfortable: { marginTop: Spacing.xl },

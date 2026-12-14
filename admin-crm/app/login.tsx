@@ -409,7 +409,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     right: '-10%',
     width: 320,
     height: 320,
-    borderRadius: 160,
+    borderRadius: Radius.pill,
     backgroundColor: 'rgba(255,255,255,0.08)',
   },
   decoCircle2: {
@@ -418,7 +418,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     left: '-5%',
     width: 260,
     height: 260,
-    borderRadius: 130,
+    borderRadius: Radius.pill,
     backgroundColor: 'rgba(255,255,255,0.05)',
   },
   artContent: {
@@ -432,7 +432,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     height: 3,
     backgroundColor: colors.bg.card,
     marginVertical: Spacing.xl,
-    borderRadius: Radius.xs,
+    borderRadius: Radius.sm,
   },
  artDescription: { ...Typography.body, fontFamily: 'NotoSansDevanagari_400', color: colors.onPrimary, opacity: 0.9 },
   artFooter: { ...Typography.caption, color: colors.onPrimary, opacity: 0.7, ...Medium },
@@ -459,7 +459,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   mobileSubtitle: { ...Typography.eyebrow, color: colors.text.secondary, marginTop: Spacing.xs },
   card: {
     backgroundColor: colors.bg.card,
-    borderRadius: Radius.lg,
+    borderRadius: Radius.md,
     paddingHorizontal: Spacing.xxxl,
     paddingVertical: Spacing.xxl,
     shadowColor: colors.primary,
@@ -535,7 +535,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   cardWidth140Height140BorderRadius70BackgroundColorCardCenterCenterMarginBottomLgBorderWidth3BorderColorRgba255: {
                   width: 140,
                   height: 140,
-                  borderRadius: 70,
+                  borderRadius: Radius.pill,
                   backgroundColor: colors.bg.card,
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -551,7 +551,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   bodySmColorSuccessMarginBottomCompactTextAlignCenter: { ...Typography.bodySm, color: colors.success, marginBottom: Spacing.md, textAlign: 'center' },
   marginLeftTight: { marginLeft: Spacing.sm },
   centerMarginBottomComfortable: { alignItems: 'center', marginBottom: Spacing.xl },
-  brandBadge: { width: 60, height: 60, borderRadius: 30, backgroundColor: withAlpha(colors.primary, 0.094), alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.md },
+  brandBadge: { width: 60, height: 60, borderRadius: Radius.pill, backgroundColor: withAlpha(colors.primary, 0.094), alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.md },
   h3FontWeight600ColorPrimaryMarginBottomXs: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.xs },
   bodySmColorSecondaryTextAlignCenter: { ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center' },
   bodySmColorSecondaryFontWeight600: { ...Typography.bodySm, color: colors.text.secondary, ...Semibold },

@@ -293,7 +293,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   yieldHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: Spacing.sm, alignItems: 'center' },
   yieldLabelBlock: { flex: 1, marginRight: Spacing.sm },
   captionSpaced: { ...Typography.caption, color: colors.text.secondary, marginTop: Spacing.xs },
-  progressTrack: { height: 8, backgroundColor: colors.border, borderRadius: Radius.xs, overflow: 'hidden' },
+  progressTrack: { height: 8, backgroundColor: colors.border, borderRadius: Radius.sm, overflow: 'hidden' },
   timelineList: { gap: Spacing.md },
   batchTitleRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   bodyMutedSpaced: { ...Typography.bodySm, color: colors.text.secondary, marginTop: Spacing.xs },
@@ -317,7 +317,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   dropdownAnchor: { position: 'relative', zIndex: 1 },
   dropdownAnchorTop: { position: 'relative', zIndex: 2000 },
-  barFill: { height: '100%', borderRadius: Radius.xs },
+  barFill: { height: '100%', borderRadius: Radius.sm },
   filterPanel: { width: '100%', minWidth: 190 },
   filterPanelDesktop: { width: 260 },
 

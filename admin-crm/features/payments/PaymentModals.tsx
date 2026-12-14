@@ -5,7 +5,7 @@ import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { FormField } from '../../components/FormField';
 import { Ionicons } from '@expo/vector-icons';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
-import { Spacing, Typography } from '../../constants/theme';
+import { Radius, Spacing, Typography } from '../../constants/theme';
 import { View, ScrollView, Platform } from 'react-native';
 import { api, Payment } from '../../utils/api';
 import { formatDate, formatMoneyAuto, formatMoney } from '../../utils/format';
@@ -289,7 +289,7 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
                   key={m}
                   style={[
                     styles.toggleBtn, 
-                    { marginRight: Spacing.sm, paddingHorizontal: Spacing.lg, borderRadius: 9999 },
+                    { marginRight: Spacing.sm, paddingHorizontal: Spacing.lg, borderRadius: Radius.pill },
                     method === m && { backgroundColor: colors.primary, borderColor: colors.primary }
                   ]}
                   onPress={() => setMethod(m as any)}

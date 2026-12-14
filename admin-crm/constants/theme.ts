@@ -29,14 +29,6 @@ export const LightColors = {
   infoLight: 'rgba(53, 96, 107, 0.10)',
   purple: '#6B5A7E',
   purpleLight: 'rgba(107, 90, 126, 0.10)',
-  pipeline: {
-    lead: '#A33D2E',
-    contacted: '#367582',
-    proposal: '#B58A4A',
-    negotiation: '#6E5C8C',
-    won: '#2B7A4B',
-    lost: '#8A7F76',
-  },
 };
 
 export const DarkColors = {
@@ -65,14 +57,6 @@ export const DarkColors = {
   infoLight: 'rgba(100, 166, 181, 0.12)',
   purple: '#9886B8',
   purpleLight: 'rgba(152, 134, 184, 0.15)',
-  pipeline: {
-    lead: '#E27A68',
-    contacted: '#64A6B5',
-    proposal: '#D0AA67',
-    negotiation: '#9886B8',
-    won: '#5FB37B',
-    lost: '#9A9188',
-  },
 };
 
 // The ladder steps by 2 below md because dense tables need 6, 10 and 12 far more often
@@ -94,7 +78,8 @@ export const ControlHeight = { input: 44, buttonSm: 40, buttonMd: 44 };
 // One canvas width for page content. The dashboard is the only full-bleed screen.
 export const Layout = { contentMaxWidth: 1440 };
 
-export const Radius = { xs: 4, sm: 8, md: 10, lg: 14, xl: 20, pill: 999 };
+// Three steps: a control, a surface, a capsule. Anything else was drift.
+export const Radius = { sm: 6, md: 12, pill: 999 };
 
 // One motion vocabulary: 160ms for state changes, 240ms for surfaces entering.
 export const Motion = {
@@ -115,13 +100,16 @@ export const Shadows = {
 
 export type Stage = 'lead' | 'contacted' | 'proposal' | 'negotiation' | 'won' | 'lost';
 export const STAGES: Stage[] = ['lead', 'contacted', 'proposal', 'negotiation', 'won', 'lost'];
-export const getStageColors = (colors: typeof LightColors) => ({
-  lead: colors.pipeline.lead,
-  contacted: colors.pipeline.contacted,
-  proposal: colors.pipeline.proposal,
-  negotiation: colors.pipeline.negotiation,
-  won: colors.pipeline.won,
-  lost: colors.pipeline.lost,
+// A stage is a position in a sequence, not a kind, so it carries no hue: the
+// column order and the label say which stage it is. Only the two outcomes keep a
+// colour, because those are the only two a reader acts on.
+export const getStageColors = (colors: typeof LightColors): Record<Stage, string> => ({
+  lead: colors.text.secondary,
+  contacted: colors.text.secondary,
+  proposal: colors.text.secondary,
+  negotiation: colors.text.secondary,
+  won: colors.success,
+  lost: colors.danger,
 });
 
 

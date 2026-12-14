@@ -5,7 +5,7 @@ import { PressableOpacity as TouchableOpacity } from '../../../components/Pressa
 import { AppText as Text } from '../../../components/AppText';
 import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { FormField } from '../../../components/FormField';
-import { LightColors, Radius, Shadows, Spacing, Typography, withAlpha, Semibold } from '../../../constants/theme';
+import { LightColors, NumericText, Radius, Semibold, Shadows, Spacing, Typography, withAlpha } from '../../../constants/theme';
 import { api } from '../../../utils/api';
 import { formatDate, formatMoney, formatMoneyAuto } from '../../../utils/format';
 import { useStyles, useTheme } from '../../../utils/themeContext';
@@ -405,7 +405,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   cardSurface: { backgroundColor: colors.bg.card },
   chipRow: { flexDirection: 'row', gap: Spacing.md, marginBottom: Spacing.sm },
   dropdownItem: { padding: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
-  dropdownItemSub: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
+  dropdownItemSub: { ...NumericText, ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
   dropdownItemText: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   dropdownList: { position: 'absolute', top: '100%', left: 0, right: 0, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, marginTop: Spacing.xs, maxHeight: 150, zIndex: 9999, ...Shadows.floating },
   fieldRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, height: 44 },
@@ -415,7 +415,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   modalBody: { padding: Spacing.xxl },
   modalError: { ...Typography.bodySm, padding: Spacing.md, backgroundColor: withAlpha(colors.danger, 0.082), borderRadius: Radius.sm, color: colors.danger, ...Semibold, marginBottom: Spacing.lg },
   mutedBody: { ...Typography.bodySm, color: colors.text.muted },
-  mutedCaption: { ...Typography.caption, color: colors.text.muted },
+  mutedCaption: { ...NumericText, ...Typography.caption, color: colors.text.muted },
   panel: { backgroundColor: colors.bg.secondary, borderRadius: Radius.md, padding: Spacing.md, marginBottom: Spacing.lg, borderWidth: 1, borderColor: colors.border },
   panelFooter: { marginTop: Spacing.xs, paddingTop: Spacing.sm, borderTopWidth: 1, borderTopColor: colors.border, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   panelTitle: { ...Typography.caption, color: colors.primary, marginBottom: Spacing.sm },

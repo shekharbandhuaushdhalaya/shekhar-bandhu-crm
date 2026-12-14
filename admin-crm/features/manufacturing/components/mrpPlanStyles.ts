@@ -6,7 +6,7 @@ export const createMrpPlanStyles = (colors: typeof LightColors) =>
 
   card: {
     padding: Spacing.lg,
-    borderRadius: Radius.lg,
+    borderRadius: Radius.md,
     borderWidth: 1,
   },
   iconBadge: {

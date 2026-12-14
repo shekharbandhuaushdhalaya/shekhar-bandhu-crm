@@ -225,11 +225,11 @@ export default function PurchaseRequisitionsScreen() {
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg.primary, padding: Spacing.lg },
   filters: { gap: Spacing.sm, paddingVertical: Spacing.sm },
-  chip: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.xl, borderWidth: 1, borderColor: colors.border },
+  chip: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border },
   chipActive: { backgroundColor: colors.primaryLight, borderColor: colors.primary },
  chipText: { ...Typography.caption, color: colors.text.secondary }, chipTextActive: { color: colors.primary },
   count: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.sm },
-  list: { gap: Spacing.md, paddingBottom: Spacing.xxl }, card: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.lg, gap: Spacing.sm },
+  list: { gap: Spacing.md, paddingBottom: Spacing.xxl }, card: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: Spacing.lg, gap: Spacing.sm },
   cardTop: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.md },
   number: { ...Typography.bodySm, color: colors.text.primary, ...Semibold }, department: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
   meta: { ...Typography.caption, color: colors.text.muted }, body: { ...Typography.bodySm, color: colors.text.primary },

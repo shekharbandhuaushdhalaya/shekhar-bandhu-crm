@@ -43,7 +43,7 @@ export function Surface({
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  base: { borderRadius: Radius.lg },
+  base: { borderRadius: Radius.md },
   card: { backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border },
   muted: { backgroundColor: colors.bg.secondary },
   raised: { backgroundColor: colors.bg.card, ...Shadows.hover },

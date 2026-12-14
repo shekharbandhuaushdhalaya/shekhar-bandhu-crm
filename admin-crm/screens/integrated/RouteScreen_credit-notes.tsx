@@ -396,7 +396,7 @@ export default function CreditNotesPage() {
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  card: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, padding: Spacing.lg, marginBottom: Spacing.sm, borderWidth: 1, borderColor: colors.border },
+  card: { backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: Spacing.lg, marginBottom: Spacing.sm, borderWidth: 1, borderColor: colors.border },
   cardActions: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.sm },
   cardAmount: { ...Typography.h2, ...Semibold, marginBottom: Spacing.xs },
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.sm },
@@ -411,14 +411,14 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
                     height: 34,
                     paddingHorizontal: Spacing.md,
                   },
-  fab: { position: 'absolute', bottom: 24, right: 24, width: 56, height: 56, borderRadius: 28, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', ...Shadows.floating },
+  fab: { position: 'absolute', bottom: 24, right: 24, width: 56, height: 56, borderRadius: Radius.pill, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', ...Shadows.floating },
   filterBar: { zIndex: 1100, position: 'relative', marginBottom: Spacing.xs },
   inlineRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   innerContainer: { flex: 1, width: '100%' },
   metaText: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.xs },
   pageInset: { marginHorizontal: Spacing.xxl },
   skeletonPad: { paddingVertical: Spacing.lg },
-  statCard: { flex: 1, backgroundColor: colors.bg.card, borderRadius: Radius.lg, paddingVertical: Spacing.md, paddingHorizontal: Spacing.lg, borderWidth: 1, borderColor: colors.border },
+  statCard: { flex: 1, backgroundColor: colors.bg.card, borderRadius: Radius.md, paddingVertical: Spacing.md, paddingHorizontal: Spacing.lg, borderWidth: 1, borderColor: colors.border },
   statLabel: { ...Typography.eyebrow },
   statValue: { ...Typography.h2, ...Semibold, marginTop: Spacing.xs },
   strongPrimary: { ...Semibold, color: colors.text.primary },

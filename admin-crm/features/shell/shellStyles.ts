@@ -97,7 +97,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   headerAvatar: {
     width: 34,
     height: 34,
-    borderRadius: Radius.xl,
+    borderRadius: Radius.md,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -187,7 +187,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   rowCenterHeight100Fill: { flexDirection: 'row', alignItems: 'center', height: '100%', flex: 1 },
   rowCenterSm: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-  width36Height36BorderRadiusXs: { width: 36, height: 36, borderRadius: Radius.xs },
+  width36Height36BorderRadiusXs: { width: 36, height: 36, borderRadius: Radius.sm },
   maxWidth190: { maxWidth: 190 },
   paddingHorizontalComfortable: { paddingHorizontal: Spacing.xl },
   scene: { width: '100%', maxWidth: Layout.contentMaxWidth, alignSelf: 'center' },

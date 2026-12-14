@@ -5,7 +5,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   innerContainer: { flex: 1, width: '100%', maxWidth: Layout.contentMaxWidth, alignSelf: 'center' },
 
   // Avatar styles
-  avatarCircle: { width: 30, height: 30, borderRadius: Radius.lg, alignItems: 'center', justifyContent: 'center' },
+  avatarCircle: { width: 30, height: 30, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
   avatarCircleText: { ...Typography.bodySm, ...Semibold },
 
   // GSTIN Pill Badge
@@ -25,6 +25,9 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   profileHeader: { alignItems: 'center', marginBottom: Spacing.xl, marginTop: Spacing.md },
   profileAvatar: { width: 72, height: 72, borderRadius: Radius.pill, backgroundColor: withAlpha(colors.purple, 0.082), alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.md },
   profileAvatarText: { ...Typography.display, ...Semibold, color: colors.purple },
+  profileName: { ...Typography.h1, ...Semibold, color: colors.text.primary },
+  profileCompany: { ...Typography.body, color: colors.text.secondary },
+  infoGrid: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxl, gap: Spacing.lg },
   infoSectionHeader: { borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: Spacing.sm, marginTop: Spacing.md, marginBottom: Spacing.xs },
   infoSectionTitle: { ...Typography.bodySm, ...Semibold, color: colors.text.muted },
   infoIcon: { width: 22, textAlign: 'center' },
@@ -92,7 +95,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   cdOrderBody: { flex: 1 },
   cdOrderRef: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   cdOrderMeta: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
-  cdStatusPill: { paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.xs, borderWidth: 1 },
+  cdStatusPill: { paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm, borderWidth: 1 },
   cdStatusText: { ...Typography.eyebrow },
 
   cdErrorBlock: { marginTop: Spacing.md, gap: Spacing.sm },
@@ -114,7 +117,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   cdTimelineRow: { flexDirection: 'row', gap: Spacing.md, alignItems: 'flex-start' },
   cdTimelineRowDim: { opacity: 0.82 },
-  cdTimelineDot: { width: 8, height: 8, borderRadius: Radius.xs, marginTop: Spacing.sm, backgroundColor: colors.primary },
+  cdTimelineDot: { width: 8, height: 8, borderRadius: Radius.sm, marginTop: Spacing.sm, backgroundColor: colors.primary },
   cdTimelineBody: { flex: 1, paddingBottom: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },
   cdTimelineTop: { flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.sm },
   cdTimelineTitle: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
@@ -141,7 +144,8 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   rowCenterMarginVerticalCompactGapSm: { flexDirection: 'row', alignItems: 'center', marginVertical: Spacing.md, gap: Spacing.sm },
   bodyStrong: { ...Typography.body, ...Semibold, color: colors.text.primary },
   marginLeftSm: { marginLeft: Spacing.sm },
-  countBadge: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, backgroundColor: withAlpha(colors.primary, 0.082), borderRadius: Radius.xs, marginLeft: Spacing.sm },
+  countBadge: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, backgroundColor: withAlpha(colors.primary, 0.082), borderRadius: Radius.sm, marginLeft: Spacing.sm },
+  captionPrimary: { ...Typography.caption, color: colors.primary },
   tableHead: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.xxl },
   tableToolbar: { flexDirection: 'row', paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.md, gap: Spacing.md, backgroundColor: colors.bg.primary, borderBottomWidth: 1, borderBottomColor: colors.border },
   eyebrowMutedBottomXs: { ...Typography.eyebrow, color: colors.text.muted, marginBottom: Spacing.xs },

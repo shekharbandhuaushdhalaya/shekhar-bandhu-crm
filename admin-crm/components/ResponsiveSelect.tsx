@@ -294,8 +294,8 @@ const baseStyles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.5)',
   },
   modalContent: {
-    borderTopLeftRadius: Radius.xl,
-    borderTopRightRadius: Radius.xl,
+    borderTopLeftRadius: Radius.md,
+    borderTopRightRadius: Radius.md,
     maxHeight: '80%',
     ...Shadows.hover,
   },

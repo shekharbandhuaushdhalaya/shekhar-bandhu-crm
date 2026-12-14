@@ -6,16 +6,19 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   innerContainer: { flex: 1, width: '100%', maxWidth: Layout.contentMaxWidth, alignSelf: 'center' },
 
   secondaryText: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 1 },
-  actionIconButton: { width: 30, height: 30, borderRadius: Radius.lg, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
+  actionIconButton: { width: 30, height: 30, borderRadius: Radius.md, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
 
 
   // Modal Styles
   profileHeader: { alignItems: 'center', marginBottom: Spacing.xl },
   profileAvatar: { width: 72, height: 72, borderRadius: Radius.pill, borderWidth: 3, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.04)', marginBottom: Spacing.md },
   profileAvatarText: { ...Typography.display, ...Semibold, color: colors.text.primary },
+  profileName: { ...Typography.h1, ...Semibold, color: colors.text.primary },
+  profileCompany: { ...Typography.body, color: colors.text.secondary },
+  infoGrid: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxl, gap: Spacing.lg },
   sectionTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.md },
   timelineItem: { flexDirection: 'row', gap: Spacing.md, marginBottom: Spacing.lg, paddingLeft: Spacing.xs },
-  timelineDot: { width: 28, height: 28, borderRadius: Radius.lg, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center', marginTop: Spacing.xs },
+  timelineDot: { width: 28, height: 28, borderRadius: Radius.md, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center', marginTop: Spacing.xs },
   timelineType: { ...Typography.bodySm, ...Semibold, color: colors.primary, marginBottom: Spacing.xs },
   timelineNote: { ...Typography.bodySm, color: colors.text.secondary },
   timelineTime: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
@@ -24,7 +27,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   logSheet: { backgroundColor: colors.bg.secondary, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: Spacing.xxl, paddingBottom: Spacing.xxl },
   logTitle: { ...Typography.h2, ...Semibold, color: colors.text.primary, marginBottom: Spacing.lg },
   logTypes: { flexDirection: 'row', gap: Spacing.sm, marginBottom: Spacing.lg },
-  logTypeBtn: { paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderRadius: Radius.xl, borderWidth: 1, borderColor: colors.border },
+  logTypeBtn: { paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border },
   logTypeBtnText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
   logInput: { ...Typography.body, backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: Spacing.lg, color: colors.text.primary, minHeight: 80, textAlignVertical: 'top' },
   logActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: Spacing.md, marginTop: Spacing.lg },

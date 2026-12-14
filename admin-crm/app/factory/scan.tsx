@@ -51,7 +51,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   iconWrap: {
     width: 72,
     height: 72,
-    borderRadius: Radius.lg,
+    borderRadius: Radius.md,
     backgroundColor: colors.bg.card,
     borderWidth: 1,
     borderColor: colors.border,

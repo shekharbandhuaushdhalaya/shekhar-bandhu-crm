@@ -31,8 +31,14 @@ test('light semantic text colors meet WCAG AA contrast against workspace surface
     const foreground = color(light, new RegExp('^  ' + token + ': \'(#[0-9A-Fa-f]{6})\'', 'm'));
     assert.ok(contrast(foreground, background) >= 4.5, `light ${token} contrast must be at least 4.5:1`);
   }
-  const contacted = color(light, /contacted:\s*'(#[0-9A-Fa-f]{6})'/);
-  assert.ok(contrast(contacted, background) >= 4.5, 'light contacted-stage contrast must be at least 4.5:1');
+  const secondary = color(light, /text:\s*\{\s*primary:\s*'#[0-9A-Fa-f]{6}',\s*secondary:\s*'(#[0-9A-Fa-f]{6})'/);
+  assert.ok(contrast(secondary, background) >= 4.5, 'stage text (text.secondary) contrast must be at least 4.5:1');
+});
+
+test('pipeline stages draw no colour of their own', () => {
+  const stages = source.split('export const getStageColors')[1].split('});')[0];
+  assert.equal(/#[0-9A-Fa-f]{3,6}/.test(stages), false, 'a stage colour must be a token, not a literal');
+  assert.equal(/pipeline/.test(source), false, 'the palette no longer carries a per-stage hue');
 });
 
 test('dark semantic text colors meet WCAG AA contrast against cards', () => {
