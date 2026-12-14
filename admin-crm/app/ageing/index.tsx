@@ -8,7 +8,7 @@ import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { FilterChip } from '../../components/FilterChip';
 import { View, ScrollView, StyleSheet, RefreshControl, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, LightColors, Typography, withAlpha, Semibold } from '../../constants/theme';
+import { LightColors, NumericText, Radius, Semibold, Spacing, Typography, withAlpha } from '../../constants/theme';
 import { api, AgeingBucket, Customer } from '../../utils/api';
 import { getDashboardDateBounds } from '../../utils/dashboardDateRanges';
 import type { DashboardDateRange } from '../../utils/dashboardDateRanges';
@@ -490,7 +490,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   card: {
     backgroundColor: colors.bg.card,
-    borderRadius: Radius.lg,
+    borderRadius: Radius.md,
     padding: Spacing.lg,
     borderWidth: 1,
     borderColor: colors.border, },
@@ -499,12 +499,12 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   progressBg: {
     height: 4,
     backgroundColor: colors.border,
-    borderRadius: Radius.xs,
+    borderRadius: Radius.sm,
     overflow: 'hidden'
   },
   progressBar: {
     height: '100%',
-    borderRadius: Radius.xs
+    borderRadius: Radius.sm
   },
   customerBlock: {
     backgroundColor: colors.bg.secondary,
@@ -524,7 +524,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderBottomColor: colors.border
   },
   customerName: { ...Typography.body, ...Semibold, color: colors.text.primary },
-  customerOutstanding: { ...Typography.body, ...Semibold, color: colors.primary },
+  customerOutstanding: { ...NumericText, ...Typography.body, ...Semibold, color: colors.primary },
   invoiceTable: {
     backgroundColor: withAlpha(colors.bg.primary, 0.251)
   },
@@ -541,7 +541,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   invoiceOut: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   badge: {
     borderWidth: 1,
-    borderRadius: Radius.xs,
+    borderRadius: Radius.sm,
     paddingHorizontal: Spacing.sm,
     paddingVertical: Spacing.xs
   },
@@ -580,7 +580,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
  periodLabel: { ...Typography.caption, color: colors.text.secondary },
   periodChips: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.sm },
   periodNoteWrap: { marginBottom: Spacing.sm },
-  mutedCaption: { ...Typography.caption, color: colors.text.muted },
+  mutedCaption: { ...NumericText, ...Typography.caption, color: colors.text.muted },
   customerActions: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
   loadMoreBox: { padding: Spacing.lg, alignItems: 'center' },
   allocationBody: { padding: Spacing.xxl },
@@ -595,7 +595,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   stepHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.md },
   primaryEyebrow: { ...Typography.eyebrow, color: colors.primary },
   flexTwo: { flex: 2 },
-  mutedEyebrow: { ...Typography.eyebrow, color: colors.text.muted },
+  mutedEyebrow: { ...NumericText, ...Typography.eyebrow, color: colors.text.muted },
   flexOneHalfEnd: { flex: 1.5, alignItems: 'flex-end' },
   allocatedAmount: { ...Typography.bodySm, color: colors.success, ...Semibold }
 });

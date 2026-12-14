@@ -115,7 +115,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     position: 'absolute',
     minWidth: 268,
     paddingVertical: Spacing.xs,
-    borderRadius: Radius.lg,
+    borderRadius: Radius.md,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.bg.card,

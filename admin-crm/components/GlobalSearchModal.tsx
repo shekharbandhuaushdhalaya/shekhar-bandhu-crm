@@ -323,7 +323,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     maxWidth: 600,
     maxHeight: '80%',
     backgroundColor: colors.bg.card,
-    borderRadius: Radius.lg,
+    borderRadius: Radius.md,
     ...Shadows.modal,
   },
   searchRow: {

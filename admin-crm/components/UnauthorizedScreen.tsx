@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
   cardContainer: {
     width: '100%',
     maxWidth: 520,
-    borderRadius: Radius.xl || 24,
+    borderRadius: Radius.md || 24,
     borderWidth: 1,
     padding: Spacing.xxxl || 24,
     alignItems: 'center',
@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 5,
-    borderRadius: Radius.xl,
+    borderRadius: Radius.md,
     borderWidth: 1,
     marginTop: Spacing.lg,
     marginBottom: 10,

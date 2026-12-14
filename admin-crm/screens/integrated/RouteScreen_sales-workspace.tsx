@@ -9,7 +9,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { messageOf } from '../../utils/errorMessage';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { api } from '../../utils/api';
-import { LightColors, Radius, Shadows, Spacing, Typography, getStatusTone, Layout, withAlpha, Semibold } from '../../constants/theme';
+import { Layout, LightColors, NumericText, Radius, Semibold, Shadows, Spacing, Typography, getStatusTone, withAlpha } from '../../constants/theme';
 import { EmptyState, MetricTile, Panel, StatusPill, WorkspaceTransition, WorkspaceTabs, WorkspaceLoading, WorkspaceError } from '../../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { ListToolbar } from '../../components/ListToolbar';
@@ -682,14 +682,14 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   columnPanel: { flexGrow: 1, flexShrink: 1, flexBasis: 420, minWidth: 290 },
   dataRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.md, paddingVertical: Spacing.md, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   rowLabelWrap: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flex: 1 },
-  dot: { width: 7, height: 7, borderRadius: Radius.xs, backgroundColor: colors.primary },
+  dot: { width: 7, height: 7, borderRadius: Radius.sm, backgroundColor: colors.primary },
   rowMain: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
-  rowSub: { ...Typography.caption, color: colors.text.muted, marginTop: 3 },
+  rowSub: { ...NumericText, ...Typography.caption, color: colors.text.muted, marginTop: 3 },
   customerName: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary, marginTop: 3 },
   money: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   healthRow: { minHeight: 42, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   healthLabel: { ...Typography.bodySm, color: colors.text.secondary },
-  healthValue: { ...Typography.body, ...Semibold, color: colors.text.primary },
+  healthValue: { ...NumericText, ...Typography.body, ...Semibold, color: colors.text.primary },
   ruleBox: { marginTop: Spacing.md, flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.sm, padding: Spacing.md, borderRadius: Radius.md, backgroundColor: colors.primaryLight },
   ruleText: { ...Typography.caption, flex: 1, color: colors.text.secondary },
   orderCard: { paddingVertical: Spacing.lg, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },

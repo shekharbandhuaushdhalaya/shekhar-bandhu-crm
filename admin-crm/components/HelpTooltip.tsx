@@ -66,7 +66,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   popover: {
     width: '100%',
     maxWidth: 380,
-    borderRadius: Radius.lg,
+    borderRadius: Radius.md,
     borderWidth: 1,
     padding: Spacing.xxl,
     ...Shadows.modal,

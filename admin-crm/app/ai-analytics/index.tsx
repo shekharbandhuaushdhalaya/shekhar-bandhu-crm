@@ -291,13 +291,13 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center'
   },
-  aiIconBadge: { width: 40, height: 40, borderRadius: Radius.xl, alignItems: 'center', justifyContent: 'center' },
+  aiIconBadge: { width: 40, height: 40, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
   headerTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary },
   headerSubtitle: { ...Typography.caption, color: colors.text.muted, marginTop: 1 },
   keyConfigBtn: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: Spacing.sm, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.sm, backgroundColor: withAlpha(colors.primary, 0.071), borderWidth: 1, borderColor: withAlpha(colors.primary, 0.188) },
   keyConfigBtnText: { ...Typography.bodySm, ...Semibold, color: colors.primary },
 
-  keyCard: { margin: Spacing.xxl, padding: Spacing.lg, backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border },
+  keyCard: { margin: Spacing.xxl, padding: Spacing.lg, backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border },
   keyCardTitle: { ...Typography.body, ...Semibold, color: colors.text.primary },
   keyCardSubtitle: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.xs },
   keyInput: { ...Typography.bodySm, flex: 1, minHeight: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, backgroundColor: colors.bg.primary, color: colors.text.primary },
@@ -312,10 +312,10 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   metricDefinitionTitle: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
   metricDefinitionText: { ...Typography.caption, color: colors.text.secondary },
   metricDefinitionNote: { ...Typography.caption, color: colors.text.muted },
-  promptChip: { paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderRadius: Radius.xl, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border },
+  promptChip: { paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderRadius: Radius.md, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border },
   promptChipText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
 
-  msgBubble: { maxWidth: '85%', padding: Spacing.lg, borderRadius: Radius.lg },
+  msgBubble: { maxWidth: '85%', padding: Spacing.lg, borderRadius: Radius.md },
   userBubble: { alignSelf: 'flex-end', backgroundColor: colors.primary, borderBottomRightRadius: 2 },
   aiBubble: { alignSelf: 'flex-start', backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderBottomLeftRadius: 2 },
   msgSender: { ...Typography.caption },

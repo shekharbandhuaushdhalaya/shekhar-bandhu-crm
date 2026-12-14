@@ -18,7 +18,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   profileAvatarText: { ...Typography.display, ...Semibold, color: colors.purple },
   profileName: { ...Typography.h1, ...Semibold, color: colors.text.primary },
   profileCompany: { ...Typography.body, color: colors.text.secondary },
-  infoGrid: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxl, gap: Spacing.lg },
+  infoGrid: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxl, gap: Spacing.lg },
   infoSectionHeader: { borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: Spacing.sm, marginTop: Spacing.md, marginBottom: Spacing.xs },
   infoSectionTitle: { ...Typography.bodySm, ...Semibold, color: colors.text.muted },
   infoItem: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
@@ -45,7 +45,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   ledgerCell: { ...Typography.bodySm, color: colors.text.primary, paddingRight: Spacing.sm },
 
   // Avatar styles
-  avatarCircle: { width: 30, height: 30, borderRadius: Radius.lg, alignItems: 'center', justifyContent: 'center' },
+  avatarCircle: { width: 30, height: 30, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
   avatarCircleText: { ...Typography.bodySm, ...Semibold },
 
   // GSTIN Pill Badge
@@ -79,7 +79,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   rowCenterTight: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
  bodySmMedium: { ...Typography.bodySm, color: colors.text.primary },
   flexFillGutter: { flex: 1, marginHorizontal: Spacing.xxl, marginBottom: Spacing.lg },
-  countBadge: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, backgroundColor: withAlpha(colors.primary, 0.082), borderRadius: Radius.xs, marginLeft: Spacing.sm },
+  countBadge: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, backgroundColor: withAlpha(colors.primary, 0.082), borderRadius: Radius.sm, marginLeft: Spacing.sm },
   captionPrimary: { ...Typography.caption, color: colors.primary },
   fillHeight100Center: { flex: 1, height: '100%', justifyContent: 'center' },
   maxHeight150: { maxHeight: 150 },

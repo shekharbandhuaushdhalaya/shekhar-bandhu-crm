@@ -505,7 +505,7 @@ const createStyles = (colors: any) => StyleSheet.create({
   content: { padding: Spacing.xxl, gap: Spacing.sm, paddingBottom: Spacing.huge },
   sectionHeader: { gap: Spacing.xs, marginBottom: Spacing.sm },
   sectionTitle: { ...Typography.h3, color: colors.text.primary },
-  card: { backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.lg, padding: Spacing.lg, marginBottom: Spacing.sm },
+  card: { backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.lg, marginBottom: Spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm, flexWrap: 'wrap' },
   muted: { ...Typography.caption, color: colors.text.secondary, marginTop: 3 },
   warning: { ...Typography.caption, color: colors.warning, marginTop: Spacing.sm },

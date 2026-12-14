@@ -10,7 +10,7 @@ import type { Payment } from '../../utils/api/types';
 import { formatDate, formatMoneyAuto } from '../../utils/format';
 import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
-import { LightColors, Radius, Spacing, Typography, Semibold } from '../../constants/theme';
+import { LightColors, NumericText, Radius, Semibold, Spacing, Typography } from '../../constants/theme';
 import { Money } from '../../components/Money';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 
@@ -196,8 +196,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   rowBody: { flex: 1, gap: 1 },
   rowTitle: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
-  rowMeta: { ...Typography.caption, color: colors.text.secondary },
+  rowMeta: { ...NumericText, ...Typography.caption, color: colors.text.secondary },
   rowValue: { ...Typography.bodySm, ...Semibold, color: colors.text.primary, fontVariant: ['tabular-nums'] },
   action: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.lg, minHeight: TOUCH_TARGET },
-  actionDot: { width: 8, height: 8, borderRadius: Radius.xs },
+  actionDot: { width: 8, height: 8, borderRadius: Radius.sm },
 });

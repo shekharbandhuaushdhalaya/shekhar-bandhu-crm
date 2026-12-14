@@ -502,7 +502,7 @@ function Gstr3bView({ data, colors, styles }: { data: any; colors: any; styles: 
         <InfoRow label="Sales / notes missing taxable base" value={String((outward.unquantifiedInvoiceBaseAmountCount || 0) + (outward.unquantifiedCreditDebitNoteBaseAmountCount || 0))} />
       </View>
 
-      <View style={[styles.summaryCard, { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxl }]}>
+      <View style={[styles.summaryCard, { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxl }]}>
       <View style={styles.noticeBox}>
         <Text style={styles.noticeTitle}>Purchase GST shown here is recorded invoice tax only. It is not a determination of eligible ITC. Supplier filing status, invoice matching, blocked-credit rules and statutory conditions must be checked separately before any return is prepared or filed.</Text>
       </View>
@@ -535,7 +535,7 @@ function InfoRow({ label, value, isBold }: { label: string; value: string; isBol
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   queueCard: {
     backgroundColor: colors.bg.card,
-    borderRadius: Radius.lg,
+    borderRadius: Radius.md,
     borderWidth: 1,
     borderColor: colors.border,
     padding: Spacing.lg,
@@ -546,7 +546,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   queueTitle: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   queueMeta: { ...Typography.caption, color: colors.text.muted },
   queueRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, minHeight: 44 },
-  queueDot: { width: 8, height: 8, borderRadius: Radius.xs },
+  queueDot: { width: 8, height: 8, borderRadius: Radius.sm },
   queuePeriod: { ...Typography.bodySm, color: colors.text.primary, ...Semibold, width: 110 },
   queueReturn: { ...Typography.caption, color: colors.text.secondary, width: 64 },
  queueStatus: { ...Typography.caption, flex: 1 },
@@ -557,17 +557,17 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   value: { ...Typography.h2, ...Semibold, color: colors.text.primary, marginTop: Spacing.xs },
   sectionTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.md },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  statCard: { flex: 1, minWidth: 200, backgroundColor: colors.bg.card, borderRadius: Radius.lg, paddingVertical: Spacing.md, paddingHorizontal: Spacing.lg, borderWidth: 1, borderColor: colors.border },
+  statCard: { flex: 1, minWidth: 200, backgroundColor: colors.bg.card, borderRadius: Radius.md, paddingVertical: Spacing.md, paddingHorizontal: Spacing.lg, borderWidth: 1, borderColor: colors.border },
   statLabel: { ...Typography.eyebrow },
   statValue: { ...Typography.h2, ...Semibold, marginTop: Spacing.xs, color: colors.text.primary },
-  table: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
+  table: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
   tableHeaderRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
   tableHeaderCell: { ...Typography.caption, color: colors.text.muted },
   tableHeaderCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: Spacing.md, paddingVertical: Spacing.md, justifyContent: 'center' },
   tableBodyRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, alignItems: 'center' },
   tableCell: { ...Typography.bodySm, color: colors.text.primary },
   tableCellContainer: { borderRightWidth: 1, borderRightColor: colors.border, paddingHorizontal: Spacing.md, paddingVertical: Spacing.md, justifyContent: 'center' },
-  summaryCard: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxl },
+  summaryCard: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxl },
   scroll: { flex: 1 },
   scrollContent: { padding: Spacing.xxl },
   toolbarRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.md, marginBottom: Spacing.xxl },
@@ -580,17 +580,17 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   exportBtnSuccess: { borderColor: colors.success, backgroundColor: withAlpha(colors.success, 0.031) },
   exportBtnTextPrimary: { ...Typography.bodySm, ...Semibold, color: colors.primary },
   exportBtnTextSuccess: { ...Typography.bodySm, ...Semibold, color: colors.success },
-  statusCard: { backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.lg, marginBottom: Spacing.xxl, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.md },
+  statusCard: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: Spacing.lg, marginBottom: Spacing.xxl, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.md },
   statusMain: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
-  statusIcon: { width: 36, height: 36, borderRadius: Radius.xl, backgroundColor: withAlpha(colors.warning, 0.082), alignItems: 'center', justifyContent: 'center' },
+  statusIcon: { width: 36, height: 36, borderRadius: Radius.md, backgroundColor: withAlpha(colors.warning, 0.082), alignItems: 'center', justifyContent: 'center' },
   statusIconMuted: { backgroundColor: colors.border },
   statusBody: { flex: 1 },
   statusTitle: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   statusMeta: { ...Typography.caption, color: colors.text.muted, marginTop: 1 },
  statusWarning: { ...Typography.caption, color: colors.warning, marginTop: 3 },
-  receiptChip: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, backgroundColor: withAlpha(colors.primary, 0.082), paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.xs },
+  receiptChip: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, backgroundColor: withAlpha(colors.primary, 0.082), paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.sm },
   receiptChipText: { ...Typography.caption, color: colors.primary },
-  receiptEmpty: { backgroundColor: colors.border, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.xs },
+  receiptEmpty: { backgroundColor: colors.border, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.sm },
   receiptEmptyText: { ...Typography.caption, color: colors.text.muted },
   recordArnBtn: { backgroundColor: colors.primary, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.sm, flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
   recordArnText: { ...Typography.caption, color: colors.onPrimary },
@@ -626,7 +626,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   blockSpacer: { marginBottom: Spacing.xxl },
   stackLg: { gap: Spacing.xxl },
   cardTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.md },
-  netBox: { padding: Spacing.xxl, borderRadius: Radius.lg, borderWidth: 1 },
+  netBox: { padding: Spacing.xxl, borderRadius: Radius.md, borderWidth: 1 },
   netBoxPositive: { backgroundColor: withAlpha(colors.warning, 0.082), borderColor: colors.warning },
   netBoxNegative: { backgroundColor: withAlpha(colors.success, 0.082), borderColor: colors.success },
   infoRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },

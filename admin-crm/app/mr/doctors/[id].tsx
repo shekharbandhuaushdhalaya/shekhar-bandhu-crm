@@ -9,7 +9,7 @@ import { usePermission } from '../../../utils/permissions';
 import { api, Doctor, MrVisit } from '../../../utils/api';
 import { formatDate, formatMoneyAuto, formatTime } from '../../../utils/format';
 import { useTheme, useStyles } from '../../../utils/themeContext';
-import { LightColors, Radius, Spacing, Typography, Semibold } from '../../../constants/theme';
+import { LightColors, NumericText, Radius, Semibold, Spacing, Typography } from '../../../constants/theme';
 import { Money } from '../../../components/Money';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 
@@ -209,5 +209,5 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   callDate: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   meta: { ...Typography.caption, color: colors.text.secondary },
   notes: { ...Typography.caption, color: colors.text.secondary },
- orderTag: { ...Typography.caption, color: colors.success },
+ orderTag: { ...NumericText, ...Typography.caption, color: colors.success },
 });

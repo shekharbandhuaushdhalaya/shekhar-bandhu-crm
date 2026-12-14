@@ -4,10 +4,10 @@ import { Spacing, Radius, LightColors, Typography, withAlpha, Semibold } from '.
 export const createBmrReportStyles = (colors: typeof LightColors) =>
   StyleSheet.create({
     bodyStackLg: { gap: Spacing.lg },
-    badgeDanger: { backgroundColor: withAlpha(colors.danger, 0.082), paddingHorizontal: Spacing.xs, paddingVertical: 1, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.danger },
-    badgeNeutral: { backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.sm, paddingVertical: 3, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: colors.border },
-    badgePrimary: { backgroundColor: withAlpha(colors.primary, 0.082), paddingHorizontal: Spacing.sm, paddingVertical: 3, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: withAlpha(colors.primary, 0.251) },
-    badgeSuccess: { backgroundColor: withAlpha(colors.success, 0.082), paddingHorizontal: Spacing.sm, paddingVertical: 3, borderRadius: Radius.xs, borderWidth: 0.5, borderColor: withAlpha(colors.success, 0.251) },
+    badgeDanger: { backgroundColor: withAlpha(colors.danger, 0.082), paddingHorizontal: Spacing.xs, paddingVertical: 1, borderRadius: Radius.sm, borderWidth: 0.5, borderColor: colors.danger },
+    badgeNeutral: { backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.sm, paddingVertical: 3, borderRadius: Radius.sm, borderWidth: 0.5, borderColor: colors.border },
+    badgePrimary: { backgroundColor: withAlpha(colors.primary, 0.082), paddingHorizontal: Spacing.sm, paddingVertical: 3, borderRadius: Radius.sm, borderWidth: 0.5, borderColor: withAlpha(colors.primary, 0.251) },
+    badgeSuccess: { backgroundColor: withAlpha(colors.success, 0.082), paddingHorizontal: Spacing.sm, paddingVertical: 3, borderRadius: Radius.sm, borderWidth: 0.5, borderColor: withAlpha(colors.success, 0.251) },
     bodySecondary: { ...Typography.bodySm, color: colors.text.secondary },
     bodyStrongAccent: { ...Typography.bodySm, ...Semibold, color: colors.primary },
     bodyStrongPrimary: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
@@ -74,7 +74,7 @@ export const createBmrReportStyles = (colors: typeof LightColors) =>
   cellUnit: { ...Typography.caption, flex: 1, color: colors.text.primary },
  cellUnitPrimary: { ...Typography.caption, flex: 1, color: colors.primary },
   valueStrong: { ...Typography.bodySm, ...Semibold },
-  stagePill: { paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.xs, alignSelf: 'flex-start' },
+  stagePill: { paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm, alignSelf: 'flex-start' },
   stagePillText: { ...Typography.eyebrow },
  tableHead: { ...Typography.eyebrow, color: colors.text.secondary },
   tableHeadWide: { flex: 2 },
@@ -83,7 +83,7 @@ export const createBmrReportStyles = (colors: typeof LightColors) =>
   tableHeadRight: { textAlign: 'right' },
   tableHeadLeft: { textAlign: 'left' },
  reconcileText: { ...Typography.caption, flex: 1 },
-  qcPill: { paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.xs },
+  qcPill: { paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm },
   qcStatusText: { ...Typography.eyebrow },
   releaseText: { ...Typography.caption },
 });

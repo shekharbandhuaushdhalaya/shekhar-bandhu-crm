@@ -398,7 +398,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   deniedCard: {
     backgroundColor: colors.bg.card,
-    borderRadius: Radius.lg,
+    borderRadius: Radius.md,
     borderWidth: 1,
     borderColor: colors.border,
     padding: Spacing.xxxl,
@@ -453,7 +453,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   table: {
     backgroundColor: colors.bg.card,
-    borderRadius: Radius.lg,
+    borderRadius: Radius.md,
     borderWidth: 1,
     borderColor: colors.border,
     overflow: 'hidden',
@@ -480,7 +480,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   logEmail: { ...Typography.caption, color: colors.text.secondary },
  logIp: { ...Typography.bodySm, color: colors.text.secondary },
   actionBadge: {
-    borderRadius: Radius.xs,
+    borderRadius: Radius.sm,
     paddingHorizontal: Spacing.sm,
     paddingVertical: 3,
   },

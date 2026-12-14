@@ -13,7 +13,7 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import { View, StyleSheet, DeviceEventEmitter, Platform, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { Spacing, Radius, LightColors, Typography, getStatusTone, withAlpha, Semibold } from '../../constants/theme';
+import { LightColors, NumericText, Radius, Semibold, Spacing, Typography, getStatusTone, withAlpha } from '../../constants/theme';
 import { api, Order } from '../../utils/api';
 import { unwrapPage } from '../../utils/api/core';
 import { useTheme, useStyles } from '../../utils/themeContext';
@@ -660,7 +660,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   itemsBox: { backgroundColor: colors.bg.primary, padding: Spacing.md, borderRadius: Radius.sm, marginBottom: Spacing.xs },
   itemRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: Spacing.xs },
   itemNameText: { ...Typography.bodySm, color: colors.text.primary, flex: 1 },
-  itemQtyPriceText: { ...Typography.bodySm, color: colors.text.secondary, marginLeft: Spacing.sm },
+  itemQtyPriceText: { ...NumericText, ...Typography.bodySm, color: colors.text.secondary, marginLeft: Spacing.sm },
   totalRow: { flexDirection: 'row', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: colors.border, marginTop: Spacing.sm, paddingTop: Spacing.sm },
   totalLabel: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   totalValue: { ...Typography.body, ...Semibold, color: colors.primary },

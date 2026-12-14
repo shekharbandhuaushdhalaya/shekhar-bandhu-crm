@@ -199,7 +199,7 @@ export default function VendorLedgerModal({
     .details div { width: 48%; }
     h2 { font-size: 16px; margin-bottom: 10px; border-bottom: 1px solid #ccc; padding-bottom: 5px; color: #000; }
     table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
-    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; font-variant-numeric: tabular-nums; }
     th { background-color: #f4f4f4; color: #000; }
     td:nth-child(4), td:nth-child(5), td:nth-child(6) { text-align: right; }
     th:nth-child(4), th:nth-child(5), th:nth-child(6) { text-align: right; }

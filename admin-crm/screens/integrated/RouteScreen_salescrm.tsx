@@ -6,7 +6,7 @@ import { AppText as Text } from '../../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { View, ScrollView, StyleSheet, RefreshControl, useWindowDimensions, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radius, LightColors, Typography, Layout, withAlpha, Semibold } from '../../constants/theme';
+import { Layout, LightColors, NumericText, Radius, Semibold, Spacing, Typography, withAlpha } from '../../constants/theme';
 import { api, Complaint, Sample, SampleItem, SalesTarget, CommissionReport, Product } from '../../utils/api';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useAuth } from '../../utils/auth';
@@ -766,7 +766,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   statValue: { ...Typography.h1, ...Semibold },
   statLabel: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xs, textAlign: 'center' },
   addBtnText: { ...Typography.bodySm, color: colors.onPrimary, ...Semibold },
-  filterChip: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.secondary },
+  filterChip: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.secondary },
   filterChipText: { ...Typography.caption, color: colors.text.secondary },
   cardSubTitle: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
   metaText: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
@@ -775,7 +775,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   badgeText: { ...Typography.eyebrow },
   dateText: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.sm },
   resolutionBox: { padding: Spacing.md, borderRadius: Radius.sm, borderWidth: 1, marginTop: Spacing.sm },
-  iconBtn: { width: 30, height: 30, borderRadius: Radius.lg, alignItems: 'center', justifyContent: 'center' },
+  iconBtn: { width: 30, height: 30, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
   emptyBox: { alignItems: 'center', padding: Spacing.xxxl, gap: Spacing.sm },
   emptyText: { ...Typography.bodySm, color: colors.text.muted },
   sectionTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.sm },
@@ -804,7 +804,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   cardActions: { flexDirection: 'row', gap: Spacing.sm },
   resolutionLabel: { ...Typography.caption, color: colors.success },
   resolutionBody: { ...Typography.bodySm, color: colors.text.primary, marginTop: Spacing.xs },
-  metaSpaced: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xs },
+  metaSpaced: { ...NumericText, ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xs },
   amountColumn: { alignItems: 'flex-end', gap: Spacing.sm },
   sampleItems: { marginTop: Spacing.md, gap: Spacing.xs },
   sampleItemName: { ...Typography.bodySm, color: colors.text.primary, flex: 2 },
@@ -817,7 +817,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   commissionField: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   reportCaption: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.md },
   bodyStrongText: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
-  progressTrack: { height: 4, backgroundColor: colors.border, borderRadius: Radius.xs, marginTop: Spacing.xs, overflow: 'hidden' },
+  progressTrack: { height: 4, backgroundColor: colors.border, borderRadius: Radius.sm, marginTop: Spacing.xs, overflow: 'hidden' },
   totalLabel: { ...Typography.bodySm, flex: 2, ...Semibold, color: colors.primary },
   targetActions: { flexDirection: 'row', gap: Spacing.md, alignItems: 'center' },
   targetAmount: { ...Typography.body, ...Semibold, color: colors.primary },
@@ -828,13 +828,13 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   productDropdown: { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, marginTop: Spacing.xs },
   productOption: { paddingHorizontal: Spacing.sm, paddingVertical: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },
   primaryText: { ...Typography.bodySm, color: colors.text.primary },
-  mutedEyebrow: { ...Typography.eyebrow, color: colors.text.muted },
+  mutedEyebrow: { ...NumericText, ...Typography.eyebrow, color: colors.text.muted },
   addProductButton: { marginTop: Spacing.xs },
   periodNote: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
 
   metaRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: Spacing.xs, borderTopWidth: 1, borderTopColor: colors.border },
   metaRowFirst: { borderTopWidth: 0 },
-  barFill: { height: '100%', borderRadius: Radius.xs },
+  barFill: { height: '100%', borderRadius: Radius.sm },
   barFull: { backgroundColor: colors.success },
   barNear: { backgroundColor: colors.warning },
   barLow: { backgroundColor: colors.danger },

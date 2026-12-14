@@ -252,7 +252,7 @@ export function StatusPill({ label, status, tone, color, style, textStyle, acces
   const resolvedTone = tone ?? (status ? getStatusTone(status) : 'neutral');
   const fg = color || StyleSheet.flatten(textStyle)?.color || (resolvedTone === 'neutral' ? colors.text.secondary : colors[resolvedTone]);
   return <View accessible={!!accessibilityLabel} accessibilityRole="text" accessibilityLabel={accessibilityLabel} style={[styles.statusPill, style, { backgroundColor: withAlpha(String(fg), 0.06), flexDirection: 'row', alignItems: 'center', gap: 6 }]}>
-    <View style={{ width: 6, height: 6, borderRadius: Radius.xs, backgroundColor: fg }} />
+    <View style={{ width: 6, height: 6, borderRadius: Radius.sm, backgroundColor: fg }} />
     <Text style={[styles.statusText, { color: fg }]}>{label}</Text>
   </View>;
 }
@@ -285,7 +285,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   tabBadgeActive: { backgroundColor: colors.primaryLight },
   tabBadgeText: { ...Typography.caption, color: colors.text.muted },
   tabBadgeTextActive: { color: colors.primary },
-  metric: { flexGrow: 1, flexShrink: 1, flexBasis: 180, minWidth: 155, minHeight: 132, backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, paddingVertical: 18, paddingHorizontal: 18 },
+  metric: { flexGrow: 1, flexShrink: 1, flexBasis: 180, minWidth: 155, minHeight: 132, backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingVertical: 18, paddingHorizontal: 18 },
   metricTop: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10, minHeight: 32 },
   metricLabel: { ...Typography.eyebrow, color: colors.text.muted, textTransform: 'uppercase', letterSpacing: 0.7 },
   metricIcon: { width: 26, height: 26, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center' },

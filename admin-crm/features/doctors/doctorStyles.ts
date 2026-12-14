@@ -56,7 +56,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   avatarCircle: {
     width: 36,
     height: 36,
-    borderRadius: Radius.xl,
+    borderRadius: Radius.md,
     backgroundColor: withAlpha(colors.primary, 0.082),
     alignItems: 'center',
     justifyContent: 'center',
@@ -107,13 +107,13 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   progressBarTrack: {
     width: '100%',
     height: 6,
-    borderRadius: Radius.xs,
+    borderRadius: Radius.sm,
     backgroundColor: colors.border,
     overflow: 'hidden',
   },
   progressBarFill: {
     height: '100%',
-    borderRadius: Radius.xs,
+    borderRadius: Radius.sm,
   },
   eventRow: {
     flexDirection: 'row',
@@ -126,7 +126,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   eventBadge: {
     width: 34,
     height: 34,
-    borderRadius: Radius.xl,
+    borderRadius: Radius.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -177,7 +177,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   inlineRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   actionGroup: { flexDirection: 'row', gap: Spacing.xs },
   tagsRow: { marginTop: Spacing.sm, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-  tagChip: { backgroundColor: withAlpha(colors.primary, 0.082), paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.xs, flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
+  tagChip: { backgroundColor: withAlpha(colors.primary, 0.082), paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm, flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
   primaryCaption: { ...Typography.caption, color: colors.primary },
   centeredBox: { padding: Spacing.md, alignItems: 'center' },
   amountColumn: { alignItems: 'flex-end', width: 140 },

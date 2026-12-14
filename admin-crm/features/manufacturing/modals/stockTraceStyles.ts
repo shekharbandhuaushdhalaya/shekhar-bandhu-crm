@@ -24,7 +24,7 @@ export const createStockTraceStyles = (colors: typeof LightColors) => StyleSheet
     backgroundColor: withAlpha(colors.primary, 0.125),
     paddingHorizontal: Spacing.sm,
     paddingVertical: Spacing.xs,
-    borderRadius: Radius.xs,
+    borderRadius: Radius.sm,
     borderWidth: 1,
     borderColor: withAlpha(colors.primary, 0.251),
   },

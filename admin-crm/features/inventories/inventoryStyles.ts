@@ -6,13 +6,13 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   
 
   sectionNavigation: { backgroundColor: colors.bg.card, borderBottomWidth: 1, borderBottomColor: colors.border, paddingHorizontal: Spacing.lg, minHeight: 46 },
-  summaryBar: { flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', backgroundColor: colors.bg.card, marginHorizontal: Spacing.xxl, marginTop: Spacing.lg, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, paddingVertical: Spacing.md, paddingHorizontal: Spacing.lg },
+  summaryBar: { flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', backgroundColor: colors.bg.card, marginHorizontal: Spacing.xxl, marginTop: Spacing.lg, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingVertical: Spacing.md, paddingHorizontal: Spacing.lg },
   summaryItem: { alignItems: 'center' },
   summaryLabel: { ...Typography.eyebrow, color: colors.text.muted, marginBottom: Spacing.xs },
   summaryValue: { ...Typography.h2, ...Semibold, color: colors.text.primary },
   summaryDivider: { width: 1, height: 26, backgroundColor: colors.border },
   
-  controlsBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', backgroundColor: colors.bg.card, marginHorizontal: Spacing.xxl, marginVertical: Spacing.lg, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.md, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, gap: Spacing.md, zIndex: 1100 },
+  controlsBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', backgroundColor: colors.bg.card, marginHorizontal: Spacing.xxl, marginVertical: Spacing.lg, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, gap: Spacing.md, zIndex: 1100 },
 
   filterDropdownButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, height: 36, gap: Spacing.sm },
   filterDropdownButtonText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
@@ -102,7 +102,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   dropdownScroll: { maxHeight: 250 },
   dropdownOptionMeta: { ...Typography.eyebrow, color: colors.text.muted },
   deadStockSku: { ...Typography.eyebrow, color: colors.text.muted },
-  panelCard: { flex: 1, marginTop: Spacing.lg, backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxxl, alignItems: 'center', justifyContent: 'center' },
+  panelCard: { flex: 1, marginTop: Spacing.lg, backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxxl, alignItems: 'center', justifyContent: 'center' },
   h3ColorPrimaryMarginTopMd: { ...Typography.h3, color: colors.text.primary, marginTop: Spacing.lg },
   emptyCaption: { ...Typography.bodySm, color: colors.text.secondary, marginTop: Spacing.sm, textAlign: 'center', maxWidth: 400 },
   fillMarginTopMd: { flex: 1, marginTop: Spacing.lg },

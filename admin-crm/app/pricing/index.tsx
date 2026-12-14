@@ -478,7 +478,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   productName: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   skuText: { ...Typography.eyebrow, color: colors.text.muted },
   catBadge: {
-    borderRadius: Radius.xs,
+    borderRadius: Radius.sm,
     paddingHorizontal: 5,
     paddingVertical: 1,
   },

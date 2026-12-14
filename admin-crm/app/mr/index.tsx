@@ -245,6 +245,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   rowMeta: { ...Typography.caption, color: colors.text.secondary },
   coverageHeader: { flexDirection: 'row', alignItems: 'baseline', gap: Spacing.sm },
   coverageValue: { ...Typography.display, color: colors.text.primary },
-  progressTrack: { height: 8, borderRadius: Radius.xs, backgroundColor: colors.bg.secondary, overflow: 'hidden', marginTop: Spacing.sm },
-  progressFill: { height: 8, borderRadius: Radius.xs, backgroundColor: colors.primary },
+  progressTrack: { height: 8, borderRadius: Radius.sm, backgroundColor: colors.bg.secondary, overflow: 'hidden', marginTop: Spacing.sm },
+  progressFill: { height: 8, borderRadius: Radius.sm, backgroundColor: colors.primary },
 });

@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { EmptyState } from './WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './PressableOpacity';
 import { AppText as Text } from './AppText';
-import { Spacing, Radius, STAGES, Stage, getStageColors, Typography, LightColors, withAlpha, Semibold } from '../constants/theme';
+import { LightColors, NumericText, Radius, STAGES, Semibold, Spacing, Stage, Typography, getStageColors, withAlpha } from '../constants/theme';
 import { Contact } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { Money } from '../components/Money';
@@ -105,7 +105,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     marginTop: Spacing.sm,
     paddingBottom: Spacing.lg,
     backgroundColor: colors.bg.card,
-    borderRadius: Radius.lg,
+    borderRadius: Radius.md,
     borderWidth: 1,
     borderColor: colors.border,
     borderTopWidth: 3,
@@ -119,11 +119,11 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderBottomColor: colors.border,
   },
   columnTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary },
-  columnMeta: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
+  columnMeta: { ...NumericText, ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
   countBadge: {
     width: 30,
     height: 30,
-    borderRadius: Radius.lg,
+    borderRadius: Radius.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -140,7 +140,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   avatar: {
     width: 34,
     height: 34,
-    borderRadius: Radius.xl,
+    borderRadius: Radius.md,
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',

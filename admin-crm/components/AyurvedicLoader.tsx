@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
   card: {
     paddingVertical: Spacing.xxl,
     paddingHorizontal: 24,
-    borderRadius: Radius.lg,
+    borderRadius: Radius.md,
     alignItems: 'center',
     justifyContent: 'center',
     maxWidth: 380,

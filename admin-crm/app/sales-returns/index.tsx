@@ -8,7 +8,7 @@ import { ListToolbar } from '../../components/ListToolbar';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
-import { Radius, Spacing, Typography, withAlpha, Semibold } from '../../constants/theme';
+import { NumericText, Radius, Semibold, Spacing, Typography, withAlpha } from '../../constants/theme';
 import { api, createMutationKey } from '../../utils/api';
 import { submitOrQueue } from '../../utils/offlineQueue';
 import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
@@ -358,9 +358,9 @@ const createStyles = (colors: any) => StyleSheet.create({
   skeletonPad: { paddingVertical: Spacing.lg },
   toolbar: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm },
   content: { padding: Spacing.lg, paddingBottom: Spacing.xxxl, gap: Spacing.lg },
-  card: { backgroundColor: colors.bg.secondary, borderColor: colors.border, borderWidth: 1, borderRadius: Radius.lg, padding: Spacing.lg, gap: Spacing.md },
+  card: { backgroundColor: colors.bg.secondary, borderColor: colors.border, borderWidth: 1, borderRadius: Radius.md, padding: Spacing.lg, gap: Spacing.md },
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm },
-  muted: { ...Typography.caption, color: colors.text.secondary },
+  muted: { ...NumericText, ...Typography.caption, color: colors.text.secondary },
   amount: { ...Typography.h3, color: colors.text.primary, ...Semibold },
   status: { ...Typography.caption, color: colors.text.secondary },
   statusPosted: { color: colors.success || colors.primary },
@@ -372,7 +372,7 @@ const createStyles = (colors: any) => StyleSheet.create({
   empty: { ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center', padding: Spacing.xl },
   error: { ...Typography.bodySm, color: colors.danger },
   modalBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center', padding: Spacing.lg },
-  modalCard: { maxHeight: '90%', backgroundColor: colors.bg.secondary, borderRadius: Radius.lg, padding: Spacing.xxl, gap: Spacing.md },
+  modalCard: { maxHeight: '90%', backgroundColor: colors.bg.secondary, borderRadius: Radius.md, padding: Spacing.xxl, gap: Spacing.md },
   modalTitle: { ...Typography.h3, color: colors.text.primary, ...Semibold },
   fieldLabel: { ...Typography.bodySm, color: colors.text.primary, ...Semibold, marginTop: Spacing.md, marginBottom: Spacing.sm },
   choice: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.md, marginBottom: Spacing.sm },

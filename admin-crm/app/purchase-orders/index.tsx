@@ -141,7 +141,7 @@ export default function PurchaseOrdersScreen() {
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   list: { padding: Spacing.lg, gap: Spacing.lg, flexGrow: 1 },
-  card: { padding: Spacing.lg, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card, gap: Spacing.sm },
+  card: { padding: Spacing.lg, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card, gap: Spacing.sm },
   cardTop: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   cardTitle: { flex: 1 },
   poNo: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
