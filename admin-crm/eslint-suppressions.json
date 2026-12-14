@@ -474,11 +474,6 @@
       "count": 2
     }
   },
-  "features/medicalreps/tabs/MrExpensesTab.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 13
-    }
-  },
   "features/medicalreps/tabs/MrHierarchyTab.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 6

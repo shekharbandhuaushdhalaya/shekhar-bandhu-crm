@@ -1,11 +1,13 @@
 import React from 'react';
-import { View, ScrollView, RefreshControl } from 'react-native';
+import { View, ScrollView, RefreshControl, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { Spacing, Typography, withAlpha } from '../../../constants/theme';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import type { MedicalRepresentative, MrExpense } from '../../../utils/api';
+import type { MrExpenseForm } from '../mrRequests';
+import type { usePermission } from '../../../utils/permissions';
 import { createStyles } from '../medicalRepStyles';
 import { AppModal } from '../../../components/AppModal';
 import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from '../../../components/WorkspacePrimitives';
@@ -17,9 +19,9 @@ import { WorkspaceButton } from '../../../components/WorkspaceButton';
 interface Props {
   activityErrors: Partial<Record<'portfolio' | 'attendance' | 'visits' | 'expenses' | 'dashboard' | 'hierarchy', string>>;
   activityLoadingMore: boolean;
-  categoryIcons: any;
+  categoryIcons: Record<string, keyof typeof Ionicons.glyphMap>;
   expenseFilter: string;
-  expenseForm: any;
+  expenseForm: MrExpenseForm;
   expenseModal: boolean;
   expenseRejectionId: string | null;
   expenseRejectionReason: string;
@@ -27,20 +29,20 @@ interface Props {
   expenseReversalReason: string;
   expenseReversalReference: string;
   expenses: MrExpense[];
-  handleApproveExpense: (id: string, status: 'approved' | 'rejected') => Promise<any>;
-  handleConfirmExpenseRejection: () => Promise<any>;
-  handleConfirmExpenseReversal: () => Promise<any>;
-  handleSaveExpense: () => Promise<any>;
-  loadExpenses: any;
-  loadMoreMrActivity: any;
-  mrSelector: any;
+  handleApproveExpense: (id: string, status: 'approved' | 'rejected') => void | Promise<void>;
+  handleConfirmExpenseRejection: () => void | Promise<void>;
+  handleConfirmExpenseReversal: () => void | Promise<void>;
+  handleSaveExpense: () => void | Promise<void>;
+  loadExpenses: (mrId: string) => void | Promise<void>;
+  loadMoreMrActivity: () => void;
+  mrSelector: (onSelect: (id: string) => void, selectedId?: string) => React.ReactNode;
   mrs: MedicalRepresentative[];
-  onRefresh: any;
-  perm: any;
+  onRefresh: () => void;
+  perm: ReturnType<typeof usePermission>;
   refreshing: boolean;
   selectedMrId: string;
   setExpenseFilter: (value: string) => void;
-  setExpenseForm: (value: any) => void;
+  setExpenseForm: (value: MrExpenseForm) => void;
   setExpenseModal: (value: boolean) => void;
   setExpenseRejectionId: (value: string | null) => void;
   setExpenseRejectionReason: (value: string) => void;
@@ -66,7 +68,7 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
 
       {selectedMrId ? (
         <ScrollView showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
-          onScroll={(event: any) => {
+          onScroll={(event: NativeSyntheticEvent<NativeScrollEvent>) => {
             const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
             if (contentOffset.y + layoutMeasurement.height >= contentSize.height - 280) loadMoreMrActivity();
           }}
