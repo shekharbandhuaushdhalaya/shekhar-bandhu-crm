@@ -1279,3 +1279,55 @@ things the gate cannot measure:
    and `WorkspaceError` exist and the rule enforces their use, but the copy is
    uneven: several screens say "No data" where one sentence and one action would
    do. This is a copy pass over `EmptyState` call sites, not a component change.
+
+## 2026-12-10 (after the manufacturing typing pass) — re-measured on `work/pending-pass`
+
+Measured at `0344ff1a`. This pass took the manufacturing surface — the
+concentration the previous section named first — from 25 `any` to zero, and the
+client total from 883 to 387. Every fix was a missing or wrong payload shape,
+not a local annotation.
+
+### Gates, measured
+
+| Gate | Result |
+|---|---|
+| `npx tsc --noEmit` (client) | clean |
+| `npm test` (client) | 309 pass, 0 fail |
+| `npm run lint` (client) | 0 errors, 48 warnings (ceiling 80) |
+| `node scripts/ui-conformance.cjs` | every rule at zero |
+| `node scripts/any-baseline.cjs` | 387 across 90 files (was 883 across 128) |
+| `npx jest __tests__/pharmacopoeia*.test.js __tests__/bmrPharmacopoeiaReadService.test.js` (server) | 14 pass, 0 fail |
+
+### Closed since the previous section
+
+| Was | Now |
+|---|---|
+| `BatchLifecycleCockpit` declared three evidence lists as `unknown[]` and stopped before the two traceability lists the route also sends | Typed to the route's projection; the modal body is its own component over a non-null payload |
+| The cockpit derived `lifecycle`, `qualityEvidence` and `traceability` with `|| {}` **before** the null guard, so every section read off an empty object | Derived inside the guarded body; each field read is now checked |
+| `startBatchProduction` declared `expiryDate` only on the implementation, not the interface, and sent `shelfLifeMonths` that no schema reads | `expiryDate?: string \| null` on both; `shelfLifeMonths` dropped from the payload |
+| `CertificateOfAnalysis` stopped at the flat fields, so the modal took the whole document as `any` | All four test blocks plus `tests` declared from the model |
+| The CoA print template read `firmDetails`, `batchDetails`, `inspectorSignature` and `marketReleaserSignature`, none of which any route sends, and used `FIRM_DETAILS.licenseNo` / `.gmpCertNo`, which are not fields of `FirmDetails` | Dead fallbacks removed; the constants now use `manufacturingLicenseNo` / `gmpCertificateNo` |
+| `PharmacopoeiaEntry` omitted `synonyms`, `rasa`, `guna` and `therapeuticUses`, which the modal renders | Declared, optional, because a lean read of an older record omits them |
+| `ManufacturingStage` omitted `targetCompletionDate`, `targetDurationDays/Hours` and the performer names the scheduler reads | Declared; the analytics timeline reuses the type instead of an anonymous shape |
+| `RawMaterialsTab`, `ManufacturingUnitsTab`, `ProductionSchedulerTab`, `PharmacopoeiaModal`, `CoAModal`, `ConfirmDeleteModal`, `useManufacturingData`, `manufacturingHelpers` | 25 `any` → 0 |
+
+### New misalignments found while typing them
+
+| # | Finding | Evidence | Fix |
+|---|---|---|---|
+| 12 | **The Schedule E1 warning could never appear.** `PUT /pharmacopoeia/:id` accepts `isScheduleE1` in the body, the client modal renders a red "Schedule E1 Toxic Herb" badge from it, and `models/PharmacopoeiaEntry.js` had no such path — so Mongoose dropped the value on save (strict mode) and every entry read back `undefined`. | `server/routes/manufacturing/pharmacopoeia.js` ~107 vs `server/models/PharmacopoeiaEntry.js` | Fixed: the schema declares the boolean. Existing documents read `false` on hydration, so no migration is needed; `PharmacopoeiaEntry.isScheduleE1` stays optional because lean reads of older rows omit it. |
+| 13 | **The CoA prints measured values the lab never measured.** `coaData.physicochemicalTests?.phValue \|\| 5.2` and eleven siblings substitute a plausible number when the field is `null`, and every row in the printed table is stamped `status: 'PASS'` regardless of `overallResult` or `tests[].status`. A rejected batch still prints a certificate of passing results. | `features/manufacturing/modals/CoAModal.tsx` `handlePrintPdf`, `physicochemicalRows` | **Recorded, not changed.** Printing "not tested" instead of a number, and deriving each row's status from `tests[]`, changes what a controlled document asserts — that is a QA decision, not a typing fix. It is the highest-severity item in this document. |
+| 14 | The raw materials tab took `expiryAlerts: any[]` while the state hook fills it with raw material lots. Reading it as `ExpiryAlert[]` (finished goods) hid that the card reads `rawMaterialId`, `qty` and `expiryDate` — `RawMaterialEntry` fields. | `features/manufacturing/components/RawMaterialsTab.tsx` | Fixed: the prop is `RawMaterialEntry[]`; three reads that assumed a populated reference was an object now go through `populated()`. |
+
+The pattern held again: in every file the `any` was standing in for a shape the
+server does send, and typing it surfaced one field the server silently drops
+(#12) and one document that states something untrue (#13).
+
+### Missing or misaligned code — what is left
+
+| # | Finding | Evidence | Fix |
+|---|---|---|---|
+| 1 | 387 screen-level `any` across 90 files. The manufacturing concentration is gone; the largest remaining files are 11 each (`useDoctorsWorkspace`, `MrPortfolioTab`, `RawMaterialsReportTab`, `RouteScreen_rbac`) | `node scripts/any-baseline.cjs` | One file per pass, top of the list first |
+| 2 | The CoA prints fabricated values and a hard-coded `PASS` (finding 13) | `features/manufacturing/modals/CoAModal.tsx` | Decide the document's policy first: "not tested" placeholders, and per-row status from `tests[]` |
+| 3 | 229 awaited `Model.find({…})` calls still carry no `limit()` | scan of `routes/**/*.js` | Pay down per route as it is touched; an aggregating report is the case where a limit is wrong |
+| 4 | `GET /system/openapi.json` is served without auth | `server/routes/system/swaggerDoc.js` | Recorded, not changed: gate it in production or publish it as static docs |
