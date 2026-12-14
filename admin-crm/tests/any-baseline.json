@@ -104,7 +104,7 @@
   "screens/integrated/RouteScreen_audit.tsx": 2,
   "screens/integrated/RouteScreen_compliance.tsx": 7,
   "screens/integrated/RouteScreen_credit-notes.tsx": 4,
-  "screens/integrated/RouteScreen_doctors.tsx": 3,
+  "screens/integrated/RouteScreen_doctors.tsx": 2,
   "screens/integrated/RouteScreen_grn.tsx": 5,
   "screens/integrated/RouteScreen_gst-returns.tsx": 8,
   "screens/integrated/RouteScreen_incoming-qc.tsx": 13,

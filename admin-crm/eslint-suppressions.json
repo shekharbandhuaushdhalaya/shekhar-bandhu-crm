@@ -277,7 +277,7 @@
   },
   "features/doctors/useDoctorsWorkspace.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 15
+      "count": 11
     }
   },
   "features/inventories/components/InventoryModals.tsx": {
@@ -741,7 +741,7 @@
   },
   "screens/integrated/RouteScreen_doctors.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 3
+      "count": 2
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 1
@@ -854,11 +854,6 @@
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 3
-    }
-  },
-  "utils/api/domains/fieldforce.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 26
     }
   },
   "utils/api/domains/finance.ts": {
