@@ -1,14 +1,21 @@
 import type { ApiClient } from '../client';
 import { API_BASE, createMutationKey, normalizePaginatedArray } from '../core';
 import type {
-  Paginated,
   Challan,
-  Invoice,
-  Quotation,
-  SalesTarget,
   CommissionReport,
-  Dispatch,
   CreditNote,
+  Dispatch,
+  Invoice,
+  Paginated,
+  Quotation,
+  QuotationConversionResult,
+  SalesHierarchyNode,
+  SalesReturn,
+  SalesReturnCreateInput,
+  SalesReturnPage,
+  SalesReturnPostResult,
+  SalesTarget,
+  TradeDiscountMatrixUpdateResult,
 } from '../types';
 
 
@@ -133,7 +140,7 @@ export async function deleteQuotation(this: ApiClient, id: string): Promise<bool
   return res.ok;
 }
 
-export async function convertQuotationToChallan(this: ApiClient, id: string): Promise<any> {
+export async function convertQuotationToChallan(this: ApiClient, id: string): Promise<QuotationConversionResult> {
   const res = await this.request(`${API_BASE}/quotations/${id}/convert-to-challan`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey(`quotation-convert-${id}`) } });
   return res.json();
 }
@@ -179,7 +186,7 @@ export async function cancelCreditNote(this: ApiClient, id: string): Promise<Cre
 
 
 // --- Sales Returns ---
-export async function getSalesReturns(this: ApiClient, status = 'all', page = 1, limit = 25, search?: string): Promise<any> {
+export async function getSalesReturns(this: ApiClient, status = 'all', page = 1, limit = 25, search?: string): Promise<SalesReturnPage> {
   const params = new URLSearchParams();
   if (status !== 'all') params.set('status', status);
   if (search?.trim()) params.set('search', search.trim());
@@ -190,22 +197,22 @@ export async function getSalesReturns(this: ApiClient, status = 'all', page = 1,
   return page !== undefined ? normalizePaginatedArray(payload, page, limit || 25) : payload;
 }
 
-export async function createSalesReturn(this: ApiClient, data: any, idempotencyKey?: string): Promise<any> {
+export async function createSalesReturn(this: ApiClient, data: SalesReturnCreateInput, idempotencyKey?: string): Promise<SalesReturn> {
   const res = await this.request(`${API_BASE}/sales-returns`, { method: 'POST', headers: { 'Idempotency-Key': idempotencyKey || createMutationKey('sales-return') }, body: JSON.stringify(data) });
   return res.json();
 }
 
-export async function postSalesReturn(this: ApiClient, id: string): Promise<any> {
+export async function postSalesReturn(this: ApiClient, id: string): Promise<SalesReturnPostResult> {
   const res = await this.request(`${API_BASE}/sales-returns/${id}/post`, { method: 'PATCH', headers: { 'Idempotency-Key': `sales-return-post-${id}` } });
   return res.json();
 }
 
-export async function dispositionSalesReturnItem(this: ApiClient, id: string, itemIndex: number, data: { disposition: 'approved' | 'rejected'; notes: string }): Promise<any> {
+export async function dispositionSalesReturnItem(this: ApiClient, id: string, itemIndex: number, data: { disposition: 'approved' | 'rejected'; notes: string }): Promise<SalesReturn> {
   const res = await this.request(`${API_BASE}/sales-returns/${id}/items/${itemIndex}/disposition`, { method: 'PATCH', headers: { 'Idempotency-Key': `sales-return-qc-${id}-${itemIndex}-${data.disposition}` }, body: JSON.stringify(data) });
   return res.json();
 }
 
-export async function reverseSalesReturn(this: ApiClient, id: string, reason: string): Promise<any> {
+export async function reverseSalesReturn(this: ApiClient, id: string, reason: string): Promise<SalesReturn> {
   const res = await this.request(`${API_BASE}/sales-returns/${id}/reverse`, { method: 'PATCH', headers: { 'Idempotency-Key': `sales-return-reverse-${id}` }, body: JSON.stringify({ reason }) });
   return res.json();
 }
@@ -273,7 +280,7 @@ export async function getTradeDiscountMatrix(this: ApiClient): Promise<Record<st
   return res.json();
 }
 
-export async function updateTradeDiscountMatrix(this: ApiClient, matrix: Record<string, number>): Promise<any> {
+export async function updateTradeDiscountMatrix(this: ApiClient, matrix: Record<string, number>): Promise<TradeDiscountMatrixUpdateResult> {
   const res = await this.request(`${API_BASE}/customer-pricing/trade-matrix`, {
     method: 'POST',
     headers: { 'Idempotency-Key': createMutationKey('trade-discount-matrix-update') },
@@ -284,12 +291,12 @@ export async function updateTradeDiscountMatrix(this: ApiClient, matrix: Record<
 
 
 // ─── MR API Methods ───
-export async function getSalesHierarchy(this: ApiClient): Promise<any[]> {
+export async function getSalesHierarchy(this: ApiClient): Promise<SalesHierarchyNode[]> {
   const res = await this.request(`${API_BASE}/mr-governance/hierarchy`);
   return res.json();
 }
 
-export async function updateSalesHierarchy(this: ApiClient, userId: string, data: { title: string; levelKey: string; levelOrder: number; parentUserId?: string | null; region?: string; zone?: string; territories?: string[] }): Promise<any> {
+export async function updateSalesHierarchy(this: ApiClient, userId: string, data: { title: string; levelKey: string; levelOrder: number; parentUserId?: string | null; region?: string; zone?: string; territories?: string[] }): Promise<SalesHierarchyNode> {
   const res = await this.request(`${API_BASE}/mr-governance/hierarchy/${userId}`, { method: 'PUT', headers: { 'Idempotency-Key': createMutationKey(`sales-hierarchy-${userId}`) }, body: JSON.stringify(data) });
   return res.json();
 }
@@ -312,18 +319,18 @@ declare module '../client' {
     createQuotation(data: Partial<Quotation>): Promise<Quotation>;
     updateQuotation(id: string, data?: Partial<Quotation>): Promise<Quotation>;
     deleteQuotation(id: string): Promise<boolean>;
-    convertQuotationToChallan(id: string): Promise<any>;
+    convertQuotationToChallan(id: string): Promise<QuotationConversionResult>;
     getCreditNotes(search?: string, type?: string): Promise<CreditNote[]>;
     getCreditNotes(search: string | undefined, type: string | undefined, pagination: { page: number; limit: number }): Promise<{ items: CreditNote[]; total: number; page: number; limit: number; totalPages: number }>;
     getCreditNotes(search?: string, type?: string, pagination?: { page: number; limit: number }): Promise<CreditNote[] | { items: CreditNote[]; total: number; page: number; limit: number; totalPages: number }>;
     createCreditNote(data: Partial<CreditNote>): Promise<CreditNote>;
     finalizeCreditNote(id: string): Promise<CreditNote>;
     cancelCreditNote(id: string): Promise<CreditNote>;
-    getSalesReturns(status?: string, page?: number, limit?: number, search?: string): Promise<any>;
-    createSalesReturn(data: any, idempotencyKey?: string): Promise<any>;
-    postSalesReturn(id: string): Promise<any>;
-    dispositionSalesReturnItem(id: string, itemIndex: number, data: { disposition: 'approved' | 'rejected'; notes: string }): Promise<any>;
-    reverseSalesReturn(id: string, reason: string): Promise<any>;
+    getSalesReturns(status?: string, page?: number, limit?: number, search?: string): Promise<SalesReturnPage>;
+    createSalesReturn(data: SalesReturnCreateInput, idempotencyKey?: string): Promise<SalesReturn>;
+    postSalesReturn(id: string): Promise<SalesReturnPostResult>;
+    dispositionSalesReturnItem(id: string, itemIndex: number, data: { disposition: 'approved' | 'rejected'; notes: string }): Promise<SalesReturn>;
+    reverseSalesReturn(id: string, reason: string): Promise<SalesReturn>;
     getSalesTargets(month?: number, year?: number): Promise<SalesTarget[]>;
     setSalesTarget(data: Partial<SalesTarget>): Promise<SalesTarget>;
     deleteSalesTarget(id: string): Promise<boolean>;
@@ -333,9 +340,9 @@ declare module '../client' {
     updateDispatch(id: string, data: Partial<Dispatch>): Promise<Dispatch>;
     deleteDispatch(id: string): Promise<boolean>;
     getTradeDiscountMatrix(): Promise<Record<string, number>>;
-    updateTradeDiscountMatrix(matrix: Record<string, number>): Promise<any>;
+    updateTradeDiscountMatrix(matrix: Record<string, number>): Promise<TradeDiscountMatrixUpdateResult>;
     getSalesHierarchy(): Promise<any[]>;
-    updateSalesHierarchy(userId: string, data: { title: string; levelKey: string; levelOrder: number; parentUserId?: string | null; region?: string; zone?: string; territories?: string[] }): Promise<any>;
+    updateSalesHierarchy(userId: string, data: { title: string; levelKey: string; levelOrder: number; parentUserId?: string | null; region?: string; zone?: string; territories?: string[] }): Promise<SalesHierarchyNode>;
   }
 }
 

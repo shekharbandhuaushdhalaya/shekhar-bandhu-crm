@@ -576,7 +576,7 @@
   },
   "features/medicalreps/useMrHierarchy.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 6
+      "count": 5
     }
   },
   "features/medicalreps/useMrTransfer.tsx": {
@@ -878,7 +878,7 @@
   },
   "utils/api/domains/sales.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 23
+      "count": 4
     }
   },
   "utils/api/types/commercial.ts": {
