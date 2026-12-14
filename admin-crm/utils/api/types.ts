@@ -3,3 +3,4 @@
 export * from './types/commercial';
 export * from './types/manufacturing';
 export * from './types/operations';
+export * from './types/session';

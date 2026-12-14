@@ -29,8 +29,8 @@ export type FirmDetails = {
   dscCertificateName: string;
   manufacturingLicenseNo: string;
   gmpCertificateNo: string;
-  licenseValidTill: string;
-  gmpValidTill: string;
+  licenseValidTill: string | null;
+  gmpValidTill: string | null;
 };
 
 const DEFAULT_FIRM_DETAILS: FirmDetails = {

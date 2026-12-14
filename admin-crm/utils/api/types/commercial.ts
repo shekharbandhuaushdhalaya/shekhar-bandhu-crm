@@ -491,3 +491,63 @@ export type MockDataType = {
   payments?: Payment[];
   queries?: ProductQuery[];
 };
+
+/** `POST /analytics/ask` — a prose answer plus the rows it was derived from. */
+export interface AiAnalyticsAnswer {
+  answer?: string;
+  message?: string;
+  data?: unknown[];
+}
+
+export interface DeliveryEvidence {
+  poNo: string;
+  expectedDeliveryDate: string;
+  actualFinalReceiptDate: string;
+  onTime: boolean;
+}
+
+/** `buildSupplierScorecard` — raw evidence, no composite rating. */
+export interface SupplierScorecard {
+  period: { from?: string; to?: string };
+  purchaseOrderCount: number;
+  totalPurchaseOrderValue: number;
+  completedOrdersWithPromisedDate: number;
+  onTimeDeliveryCount: number;
+  lateDeliveryCount: number;
+  onTimeDeliveryRate: number | null;
+  receivedQuantity: number;
+  acceptedQuantity: number;
+  rejectedQuantity: number;
+  acceptanceRate: number | null;
+  rejectionRate: number | null;
+  supplierReturnRequestCount: number;
+  supplierReturnQuantity: number;
+  supplierReturnRate: number | null;
+  rawMaterialsOnPurchaseOrders: number;
+  currentlyQualifiedRawMaterials: number;
+  currentQualificationCoverage: number;
+  qualifiedRawMaterialIds: string[];
+  deliveryEvidence: DeliveryEvidence[];
+}
+
+export interface SupplierScorecardResponse {
+  vendor: { _id: string; name: string };
+  scorecard: SupplierScorecard;
+  scoringPolicy: string;
+}
+
+/** A connected social profile; `accessToken` is never returned. */
+export interface SocialAccount {
+  _id: string;
+  platform: string;
+  accountId: string;
+  accountName?: string;
+  followersCount?: string;
+  isActive?: boolean;
+  connectedAt?: string;
+}
+
+export interface DocumentAttachment {
+  name: string;
+  url: string;
+}

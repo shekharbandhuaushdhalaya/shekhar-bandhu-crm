@@ -60,11 +60,11 @@ export function useProfileAccount({ showToast, user, updateUser, colors }: Param
     }
     setProfileLoading(true);
     try {
-      const updatedUser = await api.updateProfile({
+      const { _id, ...updatedUser } = await api.updateProfile({
         name: name.trim(),
         email: email.trim().toLowerCase(),
       });
-      await updateUser(updatedUser);
+      await updateUser({ ...updatedUser, id: String(_id) });
       showToast('Profile updated successfully!', 'success');
     } catch (error: unknown) {
       const message = (error as { message?: string } | null)?.message;

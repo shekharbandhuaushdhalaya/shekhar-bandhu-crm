@@ -723,7 +723,7 @@
   },
   "screens/integrated/RouteScreen_audit.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 4
+      "count": 3
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 2
@@ -850,7 +850,7 @@
   },
   "utils/api/domains/crm.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 21
+      "count": 12
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 3
@@ -879,11 +879,6 @@
   "utils/api/domains/sales.ts": {
     "@typescript-eslint/no-explicit-any": {
       "count": 23
-    }
-  },
-  "utils/api/domains/session.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 40
     }
   },
   "utils/api/types/commercial.ts": {

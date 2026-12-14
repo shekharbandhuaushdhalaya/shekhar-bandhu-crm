@@ -3,6 +3,17 @@ import { API_BASE, createMutationKey } from '../core';
 import type {
   RolePermissionConfig,
   RBACPermissionsResponse,
+  AuthUser,
+  MeProfile,
+  LoginResponse,
+  MfaSetupResponse,
+  MfaVerifyResponse,
+  MfaToggleResponse,
+  FirmSummary,
+  SwitchFirmResponse,
+  UserRemovalResponse,
+  SystemSettings,
+  AuditLogPage,
 } from '../types';
 
 
@@ -15,7 +26,7 @@ export async function resetPassword(this: ApiClient, email: string, code: string
   return this.requestJson('/auth/reset-password', { method: 'POST', body: JSON.stringify({ email, code, newPassword }) });
 }
 
-export async function login(this: ApiClient, email: string, password: string): Promise<{ token?: string; refreshToken?: string; user?: any; mfaRequired?: boolean; mfaToken?: string }> {
+export async function login(this: ApiClient, email: string, password: string): Promise<LoginResponse> {
   const res = await this.request(`${API_BASE}/auth/login`, {
     method: 'POST',
     body: JSON.stringify({ email, password }),
@@ -23,12 +34,12 @@ export async function login(this: ApiClient, email: string, password: string): P
   return res.json();
 }
 
-export async function getUsers(this: ApiClient): Promise<any[]> {
+export async function getUsers(this: ApiClient): Promise<AuthUser[]> {
   const res = await this.request(`${API_BASE}/auth/users`);
   return res.json();
 }
 
-export async function register(this: ApiClient, data: any): Promise<any> {
+export async function register(this: ApiClient, data: Partial<AuthUser> & { password: string }): Promise<AuthUser> {
   const res = await this.request(`${API_BASE}/auth/register`, {
     method: 'POST',
     body: JSON.stringify(data),
@@ -36,7 +47,7 @@ export async function register(this: ApiClient, data: any): Promise<any> {
   return res.json();
 }
 
-export async function updateUserPermissions(this: ApiClient, id: string, data: { role?: string; canAccessCash?: boolean }): Promise<any> {
+export async function updateUserPermissions(this: ApiClient, id: string, data: { role?: string; canAccessCash?: boolean }): Promise<AuthUser> {
   const res = await this.request(`${API_BASE}/auth/users/${id}`, {
     method: 'PUT',
     headers: { 'Idempotency-Key': createMutationKey(`user-update-${id}`) },
@@ -45,7 +56,7 @@ export async function updateUserPermissions(this: ApiClient, id: string, data: {
   return res.json();
 }
 
-export async function deleteUser(this: ApiClient, id: string): Promise<any> {
+export async function deleteUser(this: ApiClient, id: string): Promise<UserRemovalResponse> {
   const res = await this.request(`${API_BASE}/auth/users/${id}`, {
     method: 'DELETE',
     headers: { 'Idempotency-Key': createMutationKey(`user-delete-${id}`) },
@@ -53,17 +64,17 @@ export async function deleteUser(this: ApiClient, id: string): Promise<any> {
   return res.json();
 }
 
-export async function getMe(this: ApiClient): Promise<any> {
+export async function getMe(this: ApiClient): Promise<MeProfile> {
   const res = await this.request(`${API_BASE}/auth/me`);
   return res.json();
 }
 
-export async function getSystemSettings(this: ApiClient): Promise<any> {
+export async function getSystemSettings(this: ApiClient): Promise<SystemSettings> {
   const res = await this.request(`${API_BASE}/system/settings`);
   return res.json();
 }
 
-export async function updateSystemSettings(this: ApiClient, data: any): Promise<any> {
+export async function updateSystemSettings(this: ApiClient, data: Partial<SystemSettings>): Promise<SystemSettings> {
   const res = await this.request(`${API_BASE}/system/settings`, {
     method: 'PUT',
     headers: { 'Idempotency-Key': createMutationKey('system-settings-update') },
@@ -72,23 +83,23 @@ export async function updateSystemSettings(this: ApiClient, data: any): Promise<
   return res.json();
 }
 
-export async function getFirms(this: ApiClient): Promise<any[]> { const res = await this.request(`${API_BASE}/auth/firms`); return res.json(); }
+export async function getFirms(this: ApiClient): Promise<FirmSummary[]> { const res = await this.request(`${API_BASE}/auth/firms`); return res.json(); }
 
-export async function switchFirm(this: ApiClient, firmId: string): Promise<any> { const res = await this.request(`${API_BASE}/auth/firms/switch`, { method: 'POST', body: JSON.stringify({ firmId }) }); return res.json(); }
+export async function switchFirm(this: ApiClient, firmId: string): Promise<SwitchFirmResponse> { const res = await this.request(`${API_BASE}/auth/firms/switch`, { method: 'POST', body: JSON.stringify({ firmId }) }); return res.json(); }
 
-export async function logout(this: ApiClient, refreshToken?: string): Promise<any> {
+export async function logout(this: ApiClient, refreshToken?: string): Promise<{ success: boolean }> {
   const res = await this.request(`${API_BASE}/auth/logout`, { method: 'POST', body: JSON.stringify({ refreshToken }) });
   return res.json();
 }
 
 
 // --- MFA (TOTP) ---
-export async function setupMfa(this: ApiClient): Promise<{ secret: string; qrCode: string; otpauthUrl: string }> {
+export async function setupMfa(this: ApiClient): Promise<MfaSetupResponse> {
   const res = await this.request(`${API_BASE}/auth/mfa/setup`, { method: 'POST' });
   return res.json();
 }
 
-export async function verifyMfaSetup(this: ApiClient, token: string): Promise<any> {
+export async function verifyMfaSetup(this: ApiClient, token: string): Promise<MfaToggleResponse> {
   const res = await this.request(`${API_BASE}/auth/mfa/verify-setup`, {
     method: 'POST',
     body: JSON.stringify({ token }),
@@ -96,7 +107,7 @@ export async function verifyMfaSetup(this: ApiClient, token: string): Promise<an
   return res.json();
 }
 
-export async function verifyMfaLogin(this: ApiClient, mfaToken: string, totpCode: string): Promise<{ token: string; refreshToken?: string; user: any }> {
+export async function verifyMfaLogin(this: ApiClient, mfaToken: string, totpCode: string): Promise<MfaVerifyResponse> {
   const res = await this.request(`${API_BASE}/auth/mfa/verify`, {
     method: 'POST',
     body: JSON.stringify({ mfaToken, totpCode }),
@@ -104,7 +115,7 @@ export async function verifyMfaLogin(this: ApiClient, mfaToken: string, totpCode
   return res.json();
 }
 
-export async function disableMfa(this: ApiClient, password: string, totpCode: string): Promise<any> {
+export async function disableMfa(this: ApiClient, password: string, totpCode: string): Promise<MfaToggleResponse> {
   const res = await this.request(`${API_BASE}/auth/mfa/disable`, {
     method: 'POST',
     body: JSON.stringify({ password, totpCode }),
@@ -112,12 +123,12 @@ export async function disableMfa(this: ApiClient, password: string, totpCode: st
   return res.json();
 }
 
-export async function adminDisableMfa(this: ApiClient, userId: string): Promise<any> {
+export async function adminDisableMfa(this: ApiClient, userId: string): Promise<MfaToggleResponse> {
   const res = await this.request(`${API_BASE}/auth/mfa/admin-disable/${userId}`, { method: 'PUT' });
   return res.json();
 }
 
-export async function getAuditLogs(this: ApiClient, search: string = '', page: number = 1, limit: number = 50, dateFrom?: string, dateTo?: string): Promise<any> {
+export async function getAuditLogs(this: ApiClient, search: string = '', page: number = 1, limit: number = 50, dateFrom?: string, dateTo?: string): Promise<AuditLogPage> {
 
   const params: Record<string, string> = {
     search,
@@ -131,7 +142,7 @@ export async function getAuditLogs(this: ApiClient, search: string = '', page: n
   return res.json();
 }
 
-export async function updateProfile(this: ApiClient, data: { name: string; email: string }): Promise<any> {
+export async function updateProfile(this: ApiClient, data: { name: string; email: string }): Promise<AuthUser> {
   const res = await this.request(`${API_BASE}/auth/update-profile`, {
     method: 'PUT',
     headers: { 'Idempotency-Key': createMutationKey('profile-update') },
@@ -140,7 +151,7 @@ export async function updateProfile(this: ApiClient, data: { name: string; email
   return res.json();
 }
 
-export async function changePassword(this: ApiClient, data: { currentPassword: string; newPassword: string }): Promise<any> {
+export async function changePassword(this: ApiClient, data: { currentPassword: string; newPassword: string }): Promise<{ message: string }> {
   const res = await this.request(`${API_BASE}/auth/change-password`, {
     method: 'PUT',
     body: JSON.stringify(data),
@@ -211,25 +222,25 @@ declare module '../client' {
   interface ApiClient {
     requestPasswordReset(email: string): Promise<{ message: string }>;
     resetPassword(email: string, code: string, newPassword: string): Promise<{ message: string }>;
-    login(email: string, password: string): Promise<{ token?: string; refreshToken?: string; user?: any; mfaRequired?: boolean; mfaToken?: string }>;
-    getUsers(): Promise<any[]>;
-    register(data: any): Promise<any>;
-    updateUserPermissions(id: string, data: { role?: string; canAccessCash?: boolean }): Promise<any>;
-    deleteUser(id: string): Promise<any>;
-    getMe(): Promise<any>;
-    getSystemSettings(): Promise<any>;
-    updateSystemSettings(data: any): Promise<any>;
-    getFirms(): Promise<any[]>;
-    switchFirm(firmId: string): Promise<any>;
-    logout(refreshToken?: string): Promise<any>;
-    setupMfa(): Promise<{ secret: string; qrCode: string; otpauthUrl: string }>;
-    verifyMfaSetup(token: string): Promise<any>;
-    verifyMfaLogin(mfaToken: string, totpCode: string): Promise<{ token: string; refreshToken?: string; user: any }>;
-    disableMfa(password: string, totpCode: string): Promise<any>;
-    adminDisableMfa(userId: string): Promise<any>;
-    getAuditLogs(search?: string, page?: number, limit?: number, dateFrom?: string, dateTo?: string): Promise<any>;
-    updateProfile(data: { name: string; email: string }): Promise<any>;
-    changePassword(data: { currentPassword: string; newPassword: string }): Promise<any>;
+    login(email: string, password: string): Promise<LoginResponse>;
+    getUsers(): Promise<AuthUser[]>;
+    register(data: Partial<AuthUser> & { password: string }): Promise<AuthUser>;
+    updateUserPermissions(id: string, data: { role?: string; canAccessCash?: boolean }): Promise<AuthUser>;
+    deleteUser(id: string): Promise<UserRemovalResponse>;
+    getMe(): Promise<MeProfile>;
+    getSystemSettings(): Promise<SystemSettings>;
+    updateSystemSettings(data: Partial<SystemSettings>): Promise<SystemSettings>;
+    getFirms(): Promise<FirmSummary[]>;
+    switchFirm(firmId: string): Promise<SwitchFirmResponse>;
+    logout(refreshToken?: string): Promise<{ success: boolean }>;
+    setupMfa(): Promise<MfaSetupResponse>;
+    verifyMfaSetup(token: string): Promise<MfaToggleResponse>;
+    verifyMfaLogin(mfaToken: string, totpCode: string): Promise<MfaVerifyResponse>;
+    disableMfa(password: string, totpCode: string): Promise<MfaToggleResponse>;
+    adminDisableMfa(userId: string): Promise<MfaToggleResponse>;
+    getAuditLogs(search?: string, page?: number, limit?: number, dateFrom?: string, dateTo?: string): Promise<AuditLogPage>;
+    updateProfile(data: { name: string; email: string }): Promise<AuthUser>;
+    changePassword(data: { currentPassword: string; newPassword: string }): Promise<{ message: string }>;
     getRBACPermissions(): Promise<RBACPermissionsResponse>;
     updateRolePermissions(role: string, permissions: string[], mfaPermissions?: string[]): Promise<RolePermissionConfig>;
     createRole(data: { role: string; permissions?: string[]; label?: string; description?: string }): Promise<RolePermissionConfig>;

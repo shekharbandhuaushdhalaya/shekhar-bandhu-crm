@@ -2,19 +2,7 @@ import { authStorage } from '../../storage';
 import { Platform, DeviceEventEmitter } from 'react-native';
 import type { ApiClient } from '../client';
 import { API_BASE, createMutationKey, normalizePaginatedArray } from '../core';
-import type {
-  Activity,
-  Contact,
-  ContactSummary,
-  Paginated,
-  Task,
-  DashboardStats,
-  Customer,
-  Vendor,
-  Product,
-  ProductQuery,
-  Order,
-} from '../types';
+import type { Activity, Contact, ContactSummary, Paginated, Task, DashboardStats, Customer, Vendor, Product, ProductQuery, Order, AiAnalyticsAnswer, SupplierScorecardResponse, SocialAccount, DocumentAttachment } from '../types';
 
 
 // --- Contacts ---
@@ -106,7 +94,7 @@ export async function getActivities(this: ApiClient): Promise<Activity[]> {
   return res.json();
 }
 
-export async function askAiAnalytics(this: ApiClient, prompt: string): Promise<any> {
+export async function askAiAnalytics(this: ApiClient, prompt: string): Promise<AiAnalyticsAnswer> {
   const res = await this.request(`${API_BASE}/analytics/ask`, { method: "POST", body: JSON.stringify({ prompt }) });
   return res.json();
 }
@@ -183,7 +171,7 @@ export async function getVendorActivityTimeline(this: ApiClient, vendorId: strin
   return res.json();
 }
 
-export async function getSupplierScorecard(this: ApiClient, id: string): Promise<any> {
+export async function getSupplierScorecard(this: ApiClient, id: string): Promise<SupplierScorecardResponse> {
   const res = await this.request(`${API_BASE}/purchase-orders/supplier-scorecards/${id}`);
   return res.json();
 }
@@ -394,7 +382,7 @@ export async function deleteProductImage(this: ApiClient, id: string, imageUrl: 
 
 
 // --- Social Media Integration ---
-export async function getSocialAccounts(this: ApiClient): Promise<any[]> {
+export async function getSocialAccounts(this: ApiClient): Promise<SocialAccount[]> {
   const res = await this.request(`${API_BASE}/social/accounts`);
   return res.json();
 }
@@ -605,7 +593,7 @@ export async function uploadFile(this: ApiClient, fileUri: string, filename = 'd
   }
 }
 
-export async function addDocument(this: ApiClient, type: 'batch' | 'invoice' | 'challan', id: string, doc: { name: string, url: string }): Promise<any> {
+export async function addDocument<T = unknown>(this: ApiClient, type: 'batch' | 'invoice' | 'challan', id: string, doc: DocumentAttachment): Promise<T> {
   const route = type === 'batch' ? 'batch-productions' : type === 'invoice' ? 'invoices' : 'challans';
   const res = await this.request(`${API_BASE}/${route}/${id}/documents`, {
     method: 'PATCH',
@@ -615,7 +603,7 @@ export async function addDocument(this: ApiClient, type: 'batch' | 'invoice' | '
   return res.json();
 }
 
-export async function deleteDocument(this: ApiClient, type: 'batch' | 'invoice' | 'challan', id: string, url: string): Promise<any> {
+export async function deleteDocument<T = unknown>(this: ApiClient, type: 'batch' | 'invoice' | 'challan', id: string, url: string): Promise<T> {
   const route = type === 'batch' ? 'batch-productions' : type === 'invoice' ? 'invoices' : 'challans';
   const res = await this.request(`${API_BASE}/${route}/${id}/documents`, {
     method: 'DELETE',
@@ -639,7 +627,7 @@ declare module '../client' {
     deleteTask(id: string): Promise<boolean>;
     getStats(): Promise<DashboardStats>;
     getActivities(): Promise<Activity[]>;
-    askAiAnalytics(prompt: string): Promise<any>;
+    askAiAnalytics(prompt: string): Promise<AiAnalyticsAnswer>;
     getCustomers(search?: string, mode?: string, page?: number, limit?: number, segment?: 'all' | 'b2c' | 'b2b' | 'doctor'): Promise<Customer[] | Paginated<Customer>>;
     getCustomer(id: string): Promise<Customer | null>;
     createCustomer(data: Partial<Customer>): Promise<Customer>;
@@ -651,7 +639,7 @@ declare module '../client' {
     updateVendor(id: string, data: Partial<Vendor>): Promise<Vendor>;
     deleteVendor(id: string): Promise<boolean>;
     getVendorActivityTimeline(vendorId: string): Promise<{ events: Array<{ id: string; type: string; date: string; reference: string; detail: string; amount: number | null }>; counts: Record<string, number> }>;
-    getSupplierScorecard(id: string): Promise<any>;
+    getSupplierScorecard(id: string): Promise<SupplierScorecardResponse>;
     verifyGSTIN(gstin: string): Promise<{ companyName: string; billingAddress: string; state: string; placeOfSupply: string }>;
     getProducts(search?: string, vendorId?: string | number, page?: number, limit?: number): Promise<Product[] | Paginated<Product>>;
     getProduct(id: string): Promise<Product | null>;
@@ -676,8 +664,8 @@ declare module '../client' {
     updateOrderDetails(id: string, data: { name?: string; email?: string; phone?: string; shippingAddress?: string; status?: string; totalAmount?: number }): Promise<Order>;
     getLeads(search?: string, stage?: string, page?: number, limit?: number): Promise<Contact[] | Paginated<Contact>>;
     uploadFile(fileUri: string, filename?: string): Promise<{ name: string, url: string }>;
-    addDocument(type: 'batch' | 'invoice' | 'challan', id: string, doc: { name: string, url: string }): Promise<any>;
-    deleteDocument(type: 'batch' | 'invoice' | 'challan', id: string, url: string): Promise<any>;
+    addDocument<T = unknown>(type: 'batch' | 'invoice' | 'challan', id: string, doc: DocumentAttachment): Promise<T>;
+    deleteDocument<T = unknown>(type: 'batch' | 'invoice' | 'challan', id: string, url: string): Promise<T>;
   }
 }
 
