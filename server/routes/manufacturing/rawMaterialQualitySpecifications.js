@@ -9,6 +9,7 @@ const idempotency=require('../../middleware/idempotency');
 const {logAction}=require('../../utils/auditLogger');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const { respondWithError } = require('../../utils/httpErrors');
+const { LIST_CAP } = require('../../utils/queryLimits');
 const rmQualitySpecSchemas = {
   create: z.object({
     rawMaterialId: z.string().optional(),
@@ -40,7 +41,7 @@ router.get('/',authorize('quality:view'),async(req,res)=>{
   if(rawMaterialId!==undefined&&(typeof rawMaterialId!=='string'||!/^[a-fA-F0-9]{24}$/.test(rawMaterialId)))return res.status(400).json({error:'Invalid raw material identifier'});
   if(status!==undefined&&(typeof status!=='string'||!['all','draft','approved','superseded'].includes(status)))return res.status(400).json({error:'Invalid specification status'});
   const filter={};if(rawMaterialId)filter.rawMaterialId={$eq:new mongoose.Types.ObjectId(rawMaterialId)};if(status&&status!=='all')filter.status={$eq:status};
-  res.json(await RawMaterialQualitySpecification.find(filter).sort({effectiveDate:-1,createdAt:-1}).lean());
+  res.json(await RawMaterialQualitySpecification.find(filter).sort({effectiveDate:-1,createdAt:-1}).limit(LIST_CAP).lean());
  }
  catch(err){sendInternalError(err, req, res);}
 });

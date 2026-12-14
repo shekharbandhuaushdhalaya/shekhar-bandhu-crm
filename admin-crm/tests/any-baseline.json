@@ -80,7 +80,7 @@
   "features/parties/vendors/modals/AddEditVendorModal.tsx": 3,
   "features/parties/vendors/modals/VendorDetailModal.tsx": 14,
   "features/parties/vendors/modals/VendorLedgerModal.tsx": 5,
-  "features/payments/PaymentModals.tsx": 9,
+  "features/payments/PaymentModals.tsx": 8,
   "features/products/modals/ProductDetailModal.tsx": 5,
   "features/products/modals/steps/ProductClassificationStep.tsx": 1,
   "features/products/modals/steps/ProductCoreDetailsStep.tsx": 1,

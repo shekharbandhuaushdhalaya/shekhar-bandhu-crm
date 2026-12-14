@@ -105,8 +105,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     flexWrap: 'wrap',
     justifyContent: 'flex-end',
   },
-  minHeight44Center: { minHeight: 44, justifyContent: 'center' }
-});
+  });
 
 export function PageHeader({ title, showTitle = false, subtitle, eyebrow, breadcrumbs, actions, renderActions, backButton, backDisabled = false, style }: PageHeaderProps) {
   const { colors } = useTheme();

@@ -53,6 +53,7 @@ function reconcilePartyBalances({ customers = [], vendors = [], invoices = [], p
   for (const payment of payments) {
     if (payment.status === 'reversed') continue;
     if (!includeCash && payment.mode === 'cash') continue;
+    if (payment.partyType === 'Clearing') continue;
     const type = payment.partyType;
     const direction = type === 'Customer'
       ? (payment.type === 'receive' ? -1 : payment.type === 'make' ? 1 : null)

@@ -92,7 +92,11 @@ function adjustPartyBalance(party, { partyType, type, mode, amount, reverse = fa
 async function createPaymentInSession({ paymentData, allocations = [], session }) {
   const amount = money(paymentData.amount);
   if (!(amount > 0)) throw paymentError('INVALID_PAYMENT_AMOUNT', 'Payment amount must be greater than zero');
-  const party = await loadParty({ partyType: paymentData.partyType, partyId: paymentData.partyId, session });
+  const isClearing = paymentData.partyType === 'Clearing';
+  if (isClearing && consolidateInvoiceAllocations(allocations).length) {
+    throw paymentError('CLEARING_CANNOT_ALLOCATE', 'A gateway clearing settlement cannot be allocated to an invoice');
+  }
+  const party = isClearing ? null : await loadParty({ partyType: paymentData.partyType, partyId: paymentData.partyId, session });
 
   const cleanAllocations = [];
   let allocated = 0;
@@ -115,7 +119,7 @@ async function createPaymentInSession({ paymentData, allocations = [], session }
     ...paymentData,
     status: 'active',
     amount,
-    partyName: paymentData.partyName || party.company || party.name,
+    partyName: paymentData.partyName || (party ? (party.company || party.name) : 'Gateway clearing account'),
     unallocatedAmount: money(amount - allocated),
     allocations: [],
   }], { session });
@@ -130,8 +134,10 @@ async function createPaymentInSession({ paymentData, allocations = [], session }
     payment.allocations.push({ invoiceId: invoice._id, invoiceNo: invoice.invoiceNo, amountAllocated: row.amount, amountApplied: row.amount, allocatedAt: new Date(), allocatedByUserId: paymentData.createdByUserId || null, allocatedByName: paymentData.createdByName || '' });
   }
   await payment.save({ session });
-  adjustPartyBalance(party, { partyType: payment.partyType, type: payment.type, mode: payment.mode, amount });
-  await party.save({ session });
+  if (party) {
+    adjustPartyBalance(party, { partyType: payment.partyType, type: payment.type, mode: payment.mode, amount });
+    await party.save({ session });
+  }
   return { payment, party };
 }
 
@@ -194,9 +200,11 @@ async function reversePayment(paymentId, actor = {}, reason = '') {
       invoice.payments = (invoice.payments || []).filter(p => String(p.paymentId) !== String(payment._id));
       await invoice.save({ session });
     }
-    const party = await loadParty({ partyType: payment.partyType, partyId: payment.partyId, session });
-    adjustPartyBalance(party, { partyType: payment.partyType, type: payment.type, mode: payment.mode, amount: Number(payment.amount), reverse: true });
-    await party.save({ session });
+    if (payment.partyType !== 'Clearing') {
+      const party = await loadParty({ partyType: payment.partyType, partyId: payment.partyId, session });
+      adjustPartyBalance(party, { partyType: payment.partyType, type: payment.type, mode: payment.mode, amount: Number(payment.amount), reverse: true });
+      await party.save({ session });
+    }
     // Preserve the original receipt as an immutable audit record. Reversal is
     // represented as a state transition rather than destructive deletion.
     payment.status = 'reversed';

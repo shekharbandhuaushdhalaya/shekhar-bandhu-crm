@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { Spacing, Radius, Shadows, LightColors, Typography, Layout, withAlpha, Semibold } from '../../constants/theme';
+import { Spacing, Radius, LightColors, Typography, Layout, withAlpha, Semibold } from '../../constants/theme';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   innerContainer: { flex: 1, width: '100%', maxWidth: Layout.contentMaxWidth, alignSelf: 'center' },
@@ -29,12 +29,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   groupLabel: { ...Typography.caption, color: colors.text.secondary, marginBottom: Spacing.xs },
 
   // Custom Selector Dropdowns inside Modals
-  customSearchSelectContainer: { flexDirection: 'row', alignItems: 'center', position: 'relative' },
-  clearProductSelection: { position: 'absolute', right: 12 },
-  customSelectPanel: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, marginTop: Spacing.xs, overflow: 'hidden', ...Shadows.floating },
-  customSelectItem: { paddingVertical: Spacing.md, paddingHorizontal: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
-  customSelectItemText: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
-
+        
   // Adjustment Type
   adjustmentTypeContainer: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.xs },
   adjustmentTypeBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card, borderRadius: Radius.md, paddingVertical: Spacing.sm, gap: Spacing.xs },
@@ -108,9 +103,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   gapSm2: { gap: Spacing.sm },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between' },
   captionSecondary: { ...Typography.caption, color: colors.text.secondary },
-  maxHeight150: { maxHeight: 150 },
-  maxHeight180: { maxHeight: 180 },
-  rowGapSmCenterMarginBottomSm: { flexDirection: 'row', gap: Spacing.sm, alignItems: 'center', marginBottom: Spacing.sm },
+      rowGapSmCenterMarginBottomSm: { flexDirection: 'row', gap: Spacing.sm, alignItems: 'center', marginBottom: Spacing.sm },
   flex1: { flex: 1 },
   flex1Point2: { flex: 1.2 },
   marginTopXsMarginBottomCompact: { marginTop: Spacing.xs, marginBottom: Spacing.md },

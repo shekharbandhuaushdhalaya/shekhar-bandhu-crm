@@ -23,7 +23,6 @@
   "routes/sales/quotations.js": 1,
   "routes/sales/salesFlex.js": 7,
   "routes/sales/salesIntelligence.js": 3,
-  "routes/sales/salesReturns.js": 1,
   "routes/sales/salesTargets.js": 1,
   "routes/system/trace.js": 3
 }

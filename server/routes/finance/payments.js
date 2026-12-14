@@ -243,7 +243,8 @@ router.get('/', authorize('payment:view'), async (req, res) => {
 router.post('/', authorize('payment:create'), validate(schemas.paymentSchema), idempotency, async (req, res) => {
   try {
     const { type, partyType, partyId, amount, mode, allocations = [] } = req.body;
-    if (!type || !partyType || !partyId || !(Number(amount) > 0)) {
+    const needsParty = partyType !== 'Clearing';
+    if (!type || !partyType || (needsParty && !partyId) || !(Number(amount) > 0)) {
       return res.status(400).json({ error: 'Missing or invalid required fields' });
     }
     if (mode === 'cash' && (!req.user || !req.user.canAccessCash)) {

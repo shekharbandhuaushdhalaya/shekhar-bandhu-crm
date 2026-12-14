@@ -21,6 +21,7 @@ const { sendInternalError } = require('../../utils/sendInternalError');
 const { validate } = require('../../middleware/validate');
 const { z } = require('zod');
 const { respondWithError } = require('../../utils/httpErrors');
+const { LIST_CAP } = require('../../utils/queryLimits');
 
 // Shape-only schemas: the sales services own the business rules and their codes
 // (TENDERS_REQUIRED, RETURN_ITEMS_REQUIRED, ORDER_CREATE_FAILED, ...).
@@ -181,7 +182,7 @@ router.get('/returns', authorize('salesreturn:view'), async (req, res) => {
   } catch (error) { sendInternalError(error, req, res); }
 });
 
-router.get('/schemes', authorize('pricing:view'), async (req, res) => res.json(await SalesScheme.find({}).sort({ createdAt: -1 }).lean()));
+router.get('/schemes', authorize('pricing:view'), async (req, res) => res.json(await SalesScheme.find({}).sort({ createdAt: -1 }).limit(LIST_CAP).lean()));
 router.post('/schemes', authorize('pricing:edit'), idempotency, validate(flexSchemas.scheme), async (req, res) => {
   try {
     const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {};
@@ -333,7 +334,7 @@ router.put('/schemes/:id', authorize('pricing:edit'), idempotency, validate(flex
   }
 });
 
-router.get('/commission-rules', authorize('report:view'), async (req, res) => res.json(await CommissionRule.find({}).sort({ createdAt: -1 }).lean()));
+router.get('/commission-rules', authorize('report:view'), async (req, res) => res.json(await CommissionRule.find({}).sort({ createdAt: -1 }).limit(LIST_CAP).lean()));
 router.post('/commission-rules', authorize('settings:edit'), idempotency, validate(flexSchemas.commissionRule), async (req, res) => { try { res.status(201).json(await CommissionRule.create(req.body)); } catch (error) { respondWithError(res, error, req, { message: 'Unable to complete the sales request' }); } });
 router.get('/commissions', authorize('report:view'), async (req, res) => {
   try {

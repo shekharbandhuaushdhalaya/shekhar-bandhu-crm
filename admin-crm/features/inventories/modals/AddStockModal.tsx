@@ -1,22 +1,17 @@
 import { ModalFormDialog } from '../../../components/ModalForm';
-import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
-import { AppText as Text } from '../../../components/AppText';
 import React, { useEffect, useState } from 'react';
-import { View, ScrollView, Platform } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Platform } from 'react-native';
 import { Spacing, Radius, Typography } from '../../../constants/theme';
-import { EmptyState } from '../../../components/WorkspacePrimitives';
 import { api, Warehouse, Product } from '../../../utils/api';
 import { useAuth } from '../../../utils/auth';
-import { useTheme, useStyles } from '../../../utils/themeContext';
-import { createStyles } from '../inventoryStyles';
+import { useTheme } from '../../../utils/themeContext';
 import { getProductSelectorDisplayName, toTitleCase } from '../inventoryFormat';
 import { InputShell } from '../../../components/InputShell';
+import { SearchableSelect } from '../../../components/SearchableSelect';
 import { InlineSelect } from '../../../components/InlineSelect';
 
 export default function AddStockModal({ visible, initialProductId, onClose, onSaved, warehouses, products, vendors }: { visible: boolean; initialProductId?: string; onClose: () => void; onSaved: () => void; warehouses: Warehouse[]; products: Product[]; vendors: any[] }) {
   const { colors } = useTheme();
-  const styles = useStyles(createStyles);
   const { user } = useAuth();
 
   const [warehouseId, setWarehouseId] = useState('');
@@ -165,41 +160,37 @@ export default function AddStockModal({ visible, initialProductId, onClose, onSa
           layer: 1000,
           control: (
             <>
-              <View style={styles.customSearchSelectContainer}>
-                <InputShell placeholder="Search by name, type, SKU..." placeholderTextColor={colors.text.muted} value={productSearch || (selectedProductObj ? getProductSelectorDisplayName(selectedProductObj) : '')} onChangeText={(val) => { setProductSearch(val); setShowProductDropdown(true); setShowWarehouseDropdown(false); setShowVendorDropdown(false); if (productId) setProductId(''); }} onFocus={() => { setShowProductDropdown(true); setShowWarehouseDropdown(false); setShowVendorDropdown(false); }} />
-                {productId ? (
-                  <TouchableOpacity style={styles.clearProductSelection} onPress={() => { setProductId(''); setProductSearch(''); setVendorId(''); setVendorName(''); }}>
-                    <Ionicons name="close-circle" size={18} color={colors.text.muted} />
-                  </TouchableOpacity>
-                ) : null}
-              </View>
-
-              {showProductDropdown && (
-                <View style={styles.customSelectPanel}>
-                  <ScrollView nestedScrollEnabled style={styles.maxHeight180}>
-                    {filteredProducts.map(p => (
-                      <TouchableOpacity
-                        key={p._id}
-                        style={styles.customSelectItem}
-                        onPress={() => {
-                          setProductId(p._id);
-                          setProductSearch(getProductSelectorDisplayName(p));
-                          if (p.vendorId) setVendorId(p.vendorId);
-                          if (p.vendorName) setVendorName(p.vendorName);
-                          setVendorSearch('');
-                          setShowProductDropdown(false);
-                        }}
-                      >
-                        <Text style={styles.customSelectItemText}>{getProductSelectorDisplayName(p)}</Text>
-                        <Text style={styles.customSelectItemSubtext}>SKU: {p.sku} | Default Vendor: {toTitleCase(p.vendorName) || 'None'}</Text>
-                      </TouchableOpacity>
-                    ))}
-                    {filteredProducts.length === 0 && (
-                      <EmptyState compact icon="search-outline" title="No products match that search" />
-                    )}
-                  </ScrollView>
-                </View>
-              )}
+              <SearchableSelect
+                options={filteredProducts.map(p => ({
+                  value: p._id,
+                  label: getProductSelectorDisplayName(p),
+                  sublabel: `SKU: ${p.sku} | Default Vendor: ${toTitleCase(p.vendorName) || 'None'}`,
+                }))}
+                query={productSearch || (selectedProductObj ? getProductSelectorDisplayName(selectedProductObj) : '')}
+                onQueryChange={val => {
+                  setProductSearch(val);
+                  if (productId) setProductId('');
+                }}
+                onSelect={option => {
+                  const chosen = filteredProducts.find(p => p._id === option.value);
+                  if (!chosen) return;
+                  setProductId(chosen._id);
+                  setProductSearch(getProductSelectorDisplayName(chosen));
+                  if (chosen.vendorId) setVendorId(chosen.vendorId);
+                  if (chosen.vendorName) setVendorName(chosen.vendorName);
+                  setVendorSearch('');
+                }}
+                onClear={() => { setProductId(''); setProductSearch(''); setVendorId(''); setVendorName(''); }}
+                open={showProductDropdown}
+                onToggleOpen={next => {
+                  setShowProductDropdown(next);
+                  if (next) { setShowWarehouseDropdown(false); setShowVendorDropdown(false); }
+                }}
+                placeholder="Search by name, type, SKU..."
+                emptyTitle="No products match that search"
+                maxHeight={180}
+                accessibilityLabel="Select product"
+              />
             </>
           ),
         },
@@ -209,39 +200,36 @@ export default function AddStockModal({ visible, initialProductId, onClose, onSa
           layer: 990,
           control: (
             <>
-              <View style={styles.customSearchSelectContainer}>
-                <InputShell placeholder="Search vendor or type custom..." placeholderTextColor={colors.text.muted} value={vendorSearch || toTitleCase(vendorName)} onChangeText={(val) => { setVendorSearch(val); setVendorName(val); setShowVendorDropdown(true); setShowProductDropdown(false); setShowWarehouseDropdown(false); if (vendorId) setVendorId(''); }} onFocus={() => { setShowVendorDropdown(true); setShowProductDropdown(false); setShowWarehouseDropdown(false); }} />
-                {vendorId || vendorName ? (
-                  <TouchableOpacity style={styles.clearProductSelection} onPress={() => { setVendorId(''); setVendorName(''); setVendorSearch(''); }}>
-                    <Ionicons name="close-circle" size={18} color={colors.text.muted} />
-                  </TouchableOpacity>
-                ) : null}
-              </View>
-
-              {showVendorDropdown && (
-                <View style={styles.customSelectPanel}>
-                  <ScrollView nestedScrollEnabled style={styles.maxHeight150}>
-                    {filteredVendors.map(v => (
-                      <TouchableOpacity
-                        key={v._id}
-                        style={styles.customSelectItem}
-                        onPress={() => {
-                          setVendorId(v._id);
-                          setVendorName(v.displayName || v.name || '');
-                          setVendorSearch('');
-                          setShowVendorDropdown(false);
-                        }}
-                      >
-                        <Text style={styles.customSelectItemText}>{v.displayName || v.name}</Text>
-                        {v.company ? <Text style={styles.customSelectItemSubtext}>{v.company}</Text> : null}
-                      </TouchableOpacity>
-                    ))}
-                    {filteredVendors.length === 0 && (
-                      <EmptyState compact icon="business-outline" title="No vendors match that search" />
-                    )}
-                  </ScrollView>
-                </View>
-              )}
+              <SearchableSelect
+                options={filteredVendors.map(v => ({
+                  value: v._id,
+                  label: v.displayName || v.name,
+                  sublabel: v.company || undefined,
+                }))}
+                query={vendorSearch || toTitleCase(vendorName)}
+                onQueryChange={val => {
+                  setVendorSearch(val);
+                  setVendorName(val);
+                  if (vendorId) setVendorId('');
+                }}
+                onSelect={option => {
+                  const chosen = filteredVendors.find(v => v._id === option.value);
+                  if (!chosen) return;
+                  setVendorId(chosen._id);
+                  setVendorName(chosen.displayName || chosen.name || '');
+                  setVendorSearch('');
+                }}
+                onClear={() => { setVendorId(''); setVendorName(''); setVendorSearch(''); }}
+                open={showVendorDropdown}
+                onToggleOpen={next => {
+                  setShowVendorDropdown(next);
+                  if (next) { setShowProductDropdown(false); setShowWarehouseDropdown(false); }
+                }}
+                placeholder="Search vendor or type custom..."
+                emptyTitle="No vendors match that search"
+                maxHeight={150}
+                accessibilityLabel="Select vendor"
+              />
             </>
           ),
         },

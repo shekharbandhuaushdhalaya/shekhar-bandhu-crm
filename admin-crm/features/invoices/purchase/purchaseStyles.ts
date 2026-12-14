@@ -19,11 +19,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
 
   // Dropdown search panel selector additions
-  customSearchSelectContainer: { position: 'relative', width: '100%' },
-  customSelectPanel: { position: 'absolute', top: 50, left: 0, right: 0, backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, zIndex: 2000, ...Shadows.floating },
-  customSelectItem: { padding: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
-  customSelectItemText: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
-
+      
   // New Tabular Items & Detail table styles
   
   tableInput: { ...Typography.bodySm, minHeight: 44, backgroundColor: colors.bg.card, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.sm, color: colors.text.primary },
@@ -46,19 +42,14 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   detailTableRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: withAlpha(colors.border, 0.314), paddingVertical: Spacing.md, paddingHorizontal: Spacing.md, alignItems: 'center' },
   detailTableCell: { ...Typography.bodySm, color: colors.text.primary },
   dropdownScroll: { maxHeight: 180 },
-  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  printTable: { width: '100%', minWidth: 1050, minHeight: 220 },
+    printTable: { width: '100%', minWidth: 1050, minHeight: 220 },
   colNarrow: { width: 36 },
   colUnit: { width: 110, position: 'relative', justifyContent: 'center' },
   colIcon: { width: 44, justifyContent: 'center', alignItems: 'center' },
   colTax: { width: 75, position: 'relative' },
   fill: { flex: 1 },
   cellWide: { flex: 1.5 },
-  warningChip: { backgroundColor: withAlpha(colors.warning, 0.094), paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm, borderWidth: 0.5, borderColor: colors.warning },
-  warningChipText: { ...Typography.eyebrow, color: colors.warning },
-  successChip: { backgroundColor: withAlpha(colors.success, 0.094), paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm, borderWidth: 0.5, borderColor: colors.success },
-  successChipText: { ...Typography.eyebrow, color: colors.success },
-  tableCardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.md, paddingBottom: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },
+          tableCardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.md, paddingBottom: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },
   tableCardTitleRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   tableCardTitle: { ...Typography.body, ...Semibold, color: colors.text.primary },
   lineCountChip: { backgroundColor: withAlpha(colors.primary, 0.071), paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, borderRadius: Radius.sm, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.145) },

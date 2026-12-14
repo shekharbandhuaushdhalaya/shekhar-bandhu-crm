@@ -355,8 +355,7 @@ export default function SalesReturnsPage() {
 }
 
 const createStyles = (colors: any) => StyleSheet.create({
-  skeletonPad: { paddingVertical: Spacing.lg },
-  toolbar: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm },
+    toolbar: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm },
   content: { padding: Spacing.lg, paddingBottom: Spacing.xxxl, gap: Spacing.lg },
   card: { backgroundColor: colors.bg.secondary, borderColor: colors.border, borderWidth: 1, borderRadius: Radius.md, padding: Spacing.lg, gap: Spacing.md },
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm },
@@ -385,6 +384,4 @@ const createStyles = (colors: any) => StyleSheet.create({
   chipText: { ...Typography.caption, color: colors.text.secondary, textTransform: 'capitalize' },
   chipTextSelected: { color: colors.primary, ...Semibold },
   modalActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: Spacing.sm, paddingTop: Spacing.sm },
-  padCompactCenter: { padding: Spacing.md, alignItems: 'center' },
-  padLg: { padding: Spacing.xxl }
-});
+    });

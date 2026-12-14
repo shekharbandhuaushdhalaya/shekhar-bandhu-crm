@@ -37,7 +37,7 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
   };
 
   const [type, setType] = useState<'receive' | 'make'>(initialType);
-  const [partyType, setPartyType] = useState<'Customer' | 'Vendor' | 'Gateway Clearing'>(initialType === 'receive' ? 'Customer' : 'Vendor');
+  const [partyType, setPartyType] = useState<'Customer' | 'Vendor' | 'Clearing'>(initialType === 'receive' ? 'Customer' : 'Vendor');
   const [parties, setParties] = useState<any[]>([]);
   const [partyId, setPartyId] = useState('');
   const [partyName, setPartyName] = useState('');
@@ -108,7 +108,7 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
   };
 
   const handleSave = async () => {
-    if (!partyId || !amount || isNaN(Number(amount)) || Number(amount) <= 0) {
+    if ((partyType !== 'Clearing' && !partyId) || !amount || isNaN(Number(amount)) || Number(amount) <= 0) {
       showToast('Please select a party and enter a valid amount.', 'error');
       return;
     }
@@ -122,8 +122,8 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
     try {
       await api.createPayment({
         type,
-        partyType: partyType as any,
-        partyId,
+        partyType,
+        partyId: partyType === 'Clearing' ? '' : partyId,
         partyName,
         amount: Number(amount),
         mode,
@@ -420,8 +420,8 @@ export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boo
     try {
       await api.createPayment({
         type: 'receive',
-        partyType: 'Customer',
-        partyId: gatewayAccount._id,
+        partyType: 'Clearing',
+        partyId: '',
         partyName: gatewayAccount.name,
         amount: gross - fee,
         mode: 'regular',

@@ -333,15 +333,13 @@ export default function QueriesScreen() {
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  skeletonPad: { paddingVertical: Spacing.lg },
-  topBar: { paddingHorizontal: Spacing.xxl, paddingTop: Spacing.lg, paddingBottom: Spacing.sm },
+    topBar: { paddingHorizontal: Spacing.xxl, paddingTop: Spacing.lg, paddingBottom: Spacing.sm },
   searchBar: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md, height: 44 },
   searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.body, flex: 1, height: '100%', color: colors.text.primary, marginLeft: Spacing.sm },
   tabsContainer: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, paddingHorizontal: Spacing.xxl, paddingBottom: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },
   tabBtn: { flexDirection: 'row', alignItems: 'center', minHeight: 44, justifyContent: 'center', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.lg, borderRadius: Radius.md, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border },
   tabBtnActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  tabBtnText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
-  tabBtnTextActive: { color: colors.onPrimary, ...Semibold },
+    tabBtnTextActive: { color: colors.onPrimary, ...Semibold },
   badge: { marginLeft: Spacing.sm, paddingHorizontal: Spacing.sm, paddingVertical: 1, borderRadius: Radius.md },
   badgeText: { ...Typography.eyebrow },
   queryCard: { backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: Spacing.xxl, borderWidth: 1, borderColor: colors.border, ...Shadows.card },
@@ -373,8 +371,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   overlayImage: { width: '90%', height: '80%' },
   overlayCloseBtn: { position: 'absolute', top: 40, right: 24, zIndex: 10 },
   width180: { width: 180 },
-  marginRightTight: { marginRight: Spacing.sm },
-  marginVerticalSm: { marginVertical: Spacing.sm },
+    marginVerticalSm: { marginVertical: Spacing.sm },
   paddingAiryCenter: { padding: Spacing.lg, alignItems: 'center' },
   captionColorMutedMarginTopTight: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.sm },
 

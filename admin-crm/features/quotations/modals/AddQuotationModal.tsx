@@ -1,9 +1,7 @@
 import { AppModal } from '../../../components/AppModal';
-import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { AppText as Text } from '../../../components/AppText';
 import { useEffect, useState } from 'react';
-import { View, ScrollView, StyleSheet, Pressable } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { View, StyleSheet, Pressable } from 'react-native';
 import { Spacing, Typography } from '../../../constants/theme';
 import { api, Quotation, Product, Customer, Warehouse, InventoryEntry, QuotationItem } from '../../../utils/api';
 import { useTheme, useStyles } from '../../../utils/themeContext';
@@ -11,6 +9,7 @@ import { useToast } from '../../../utils/ToastContext';
 import { createStyles } from '../quotationStyles';
 import { unwrapList } from '../../../utils/api/core';
 import { InputShell } from '../../../components/InputShell';
+import { SearchableSelect } from '../../../components/SearchableSelect';
 import { InlineSelect } from '../../../components/InlineSelect';
 import { Money } from '../../../components/Money';
 import { FormField } from '../../../components/FormField';
@@ -330,51 +329,28 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
 
           {/* Party Name Customer Search Input Selector */}
           <FormField label="Party Name (Customer/Vendor)" required layer={1010}>
-            <View style={styles.customSearchSelectContainer}>
-              <InputShell icon="person-outline" placeholder="Search and select customer..." placeholderTextColor={colors.text.muted} value={customerName} onChangeText={(val) => { setPartyName(val); setShowCustomerDropdown(true); }} onFocus={() => setShowCustomerDropdown(true)} right={customerName ? (
-                  <TouchableOpacity onPress={() => { setPartyName(''); setShowCustomerDropdown(true); }}>
-                    <Ionicons name="close-circle" size={18} color={colors.text.muted} style={styles.clearIcon} />
-                  </TouchableOpacity>
-                ) : null} />
-            </View>
-
-            {showCustomerDropdown && (
-              <View style={styles.customSelectPanel}>
-                <ScrollView nestedScrollEnabled style={styles.dropdownScrollTall} keyboardShouldPersistTaps="handled">
-                  {filteredCustomers.map(c => {
-                    const cName = c.company || c.name;
-                    return (
-                      <TouchableOpacity
-                        key={c._id}
-                        style={styles.customSelectItem}
-                        onPress={() => handleSelectCustomer(c)}
-                      >
-                        <Text style={styles.customSelectItemText}>{cName}</Text>
-                        <Text style={styles.customSelectItemSubtext}>
-                          {c.gstin ? `GSTIN: ${c.gstin}` : 'Cash / Unregistered'}
-                          {c.phone ? ` | Phone: ${c.phone}` : ''}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                  {filteredCustomers.length === 0 && (
-                    <View style={styles.emptyOptionBox}>
-                      <Text style={styles.emptyOptionText}>
-                        No customers found (typing custom name)
-                      </Text>
-                    </View>
-                  )}
-                  <TouchableOpacity
-                    style={[styles.customSelectItem, { borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.bg.secondary }]}
-                    onPress={() => setShowCustomerDropdown(false)}
-                  >
-                    <Text style={[styles.customSelectItemText, { color: colors.primary, textAlign: 'center' }]}>
-                       Use typed custom name
-                    </Text>
-                  </TouchableOpacity>
-                </ScrollView>
-              </View>
-            )}
+            <SearchableSelect
+              icon="person-outline"
+              options={filteredCustomers.map(c => ({
+                value: c._id,
+                label: c.company || c.name,
+                sublabel: `${c.gstin ? `GSTIN: ${c.gstin}` : 'Cash / Unregistered'}${c.phone ? ` | Phone: ${c.phone}` : ''}`,
+              }))}
+              query={customerName}
+              onQueryChange={val => setPartyName(val)}
+              onSelect={option => {
+                const chosen = filteredCustomers.find(c => c._id === option.value);
+                if (chosen) handleSelectCustomer(chosen);
+              }}
+              onClear={() => setPartyName('')}
+              open={showCustomerDropdown}
+              onToggleOpen={setShowCustomerDropdown}
+              placeholder="Search and select customer..."
+              emptyTitle="No customers found (typing custom name)"
+              maxHeight={260}
+              footer={{ label: 'Use typed custom name', onPress: () => setShowCustomerDropdown(false) }}
+              accessibilityLabel="Party name"
+            />
           </FormField>
 
           {/* Billing Address Input */}

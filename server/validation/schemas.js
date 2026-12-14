@@ -1,10 +1,16 @@
 const z = require('zod');
 
+// Optional reference: a form that has not picked a record yet sends '' or null,
+// which means "no reference" rather than "invalid id".
 const objectId = z.union([
   z.string().regex(/^[0-9a-fA-F]{24}$/, 'Invalid ObjectId'),
   z.literal(''),
   z.null()
 ]).transform(val => (val === '' || val === null) ? undefined : val);
+
+// Required reference: an empty value is a missing id, not an absent field, so it
+// is rejected here instead of failing later inside a database call.
+const requiredObjectId = z.string().regex(/^[0-9a-fA-F]{24}$/, 'Invalid ObjectId');
 
 // ── Shared field types ──────────────────────────────────────
 const phone = z.string().max(20).default('');
@@ -271,7 +277,7 @@ const stockMovementSchema = z.object({
 
 // ── Order ────────────────────────────────────────────────────
 const orderItem = z.object({
-  productId: objectId,
+  productId: requiredObjectId,
   name: z.string().min(1),
   qty: z.number().int().min(1),
   price: z.number().min(0),
@@ -360,9 +366,9 @@ const vendorSchema = z.object({
 
 // ── InventoryEntry ───────────────────────────────────────────
 const inventoryEntrySchema = z.object({
-  warehouseId: objectId,
+  warehouseId: requiredObjectId,
   warehouseName: z.string().min(1),
-  productId: objectId,
+  productId: requiredObjectId,
   productType: z.string().default(''),
   size: z.string().default(''),
   colour: z.string().default(''),
@@ -382,7 +388,7 @@ const inventoryEntrySchema = z.object({
 
 // ── Payment & Allocation ──────────────────────────────────────
 const allocationItemSchema = z.object({
-  invoiceId: objectId,
+  invoiceId: requiredObjectId,
   amount: z.number().nonnegative().optional(),
   amountAllocated: z.number().nonnegative().optional(),
   amountApplied: z.number().nonnegative().optional(),
@@ -390,8 +396,8 @@ const allocationItemSchema = z.object({
 
 const paymentSchema = z.object({
   type: z.enum(['receive', 'make']),
-  partyType: z.enum(['Customer', 'Vendor']),
-  partyId: objectId,
+  partyType: z.enum(['Customer', 'Vendor', 'Clearing']),
+  partyId: objectId.optional(),
   partyName: z.string().min(1),
   amount: z.number().min(0),
   mode: z.enum(['regular', 'cash']).default('regular'),
@@ -400,7 +406,10 @@ const paymentSchema = z.object({
   notes: z.string().default(''),
   date: z.string().or(z.date()).optional(),
   allocations: z.array(allocationItemSchema).optional().default([]),
-});
+}).refine(
+  value => value.partyType === 'Clearing' || Boolean(value.partyId),
+  { path: ['partyId'], message: 'partyId is required unless partyType is Clearing' },
+);
 
 // ── Credit / Debit Note ──────────────────────────────────────
 const creditNoteItem = z.object({
@@ -419,7 +428,7 @@ const creditNoteSchema = z.object({
   invoiceId: objectId.optional(),
   invoiceNo: z.string().default(''),
   partyType: z.enum(['Customer', 'Vendor']),
-  partyId: objectId,
+  partyId: requiredObjectId,
   partyName: z.string().min(1),
   date: z.string().or(z.date()).optional(),
   reason: z.string().default(''),
@@ -461,7 +470,7 @@ const sampleSchema = z.object({
 
 // ── BatchProduction ──────────────────────────────────────────
 const plannedYieldSchema = z.object({
-  productId: objectId,
+  productId: requiredObjectId,
   plannedQty: z.number().int().positive(),
   size: z.string().optional().default('')
 });
@@ -470,10 +479,10 @@ const batchProductionSchema = z.object({
   batchNo: z.string().min(1),
   productionPlanId: objectId.optional(),
   plannedBatchIndex: z.number().int().nonnegative().optional(),
-  productId: objectId,
+  productId: requiredObjectId,
   bomId: objectId.optional().nullable(),
   plannedQty: z.number().int().positive(),
-  manufacturingUnitId: objectId,
+  manufacturingUnitId: requiredObjectId,
   startDate: z.string().or(z.date()).optional(),
   productionType: z.enum(['in_house', 'job_work']).default('in_house'),
   jobWorkMode: z.enum(['raw_materials_supplied', 'direct_purchase', 'none']).default('none'),
@@ -486,7 +495,7 @@ const batchProductionSchema = z.object({
 });
 
 const yieldItemSchema = z.object({
-  productId: objectId,
+  productId: requiredObjectId,
   actualYieldQty: z.number().int().min(0),
   packing: z.number().int().min(1).default(1),
   size: z.string().optional(),
@@ -500,7 +509,7 @@ const batchCompleteSchema = z.object({
   packing: z.number().int().min(1).default(1),
   yields: z.array(yieldItemSchema).optional(),
   qcStatus: z.enum(['pending', 'approved', 'rejected']).default('pending'),
-  warehouseId: objectId,
+  warehouseId: requiredObjectId,
   jobWorkerCertificateRef: z.string().optional().default(''),
   coaDocumentRef: z.string().optional().default(''),
   jobWorkCharges: z.number().nonnegative().optional().default(0)
@@ -590,7 +599,7 @@ const rawMaterialSchema = z.object({
 });
 
 const rawMaterialEntrySchema = z.object({
-  rawMaterialId: objectId,
+  rawMaterialId: requiredObjectId,
   batchNo: z.string().min(1),
   qty: z.number().positive(),
   purchaseRate: z.number().min(0),
@@ -603,7 +612,7 @@ const rawMaterialEntrySchema = z.object({
 
 // ── BOM ──────────────────────────────────────────────────────
 const bomIngredient = z.object({
-  rawMaterialId: objectId,
+  rawMaterialId: requiredObjectId,
   qtyRequired: z.number().positive(),
   itemType: z.enum(['formulation', 'packaging']).default('formulation').optional(),
   stageName: z.string().optional().default(''),
@@ -615,7 +624,7 @@ const bomStage = z.object({
 });
 
 const bomSchema = z.object({
-  productId: objectId,
+  productId: requiredObjectId,
   recipeName: z.string().default('Standard Recipe'),
   isDefault: z.boolean().default(false),
   batchYieldSize: z.number().int().positive(),
@@ -771,7 +780,7 @@ const mrTourPlanSchema = z.object({
 });
 
 const mrSampleIssueSchema = z.object({
-  productId: objectId,
+  productId: requiredObjectId,
   warehouseId: objectId.optional().nullable(),
   batchNo: z.string().optional().default(''),
   expiryDate: z.string().or(z.date()).optional().nullable(),
@@ -779,7 +788,7 @@ const mrSampleIssueSchema = z.object({
 });
 
 const mrLeaveSchema = z.object({
-  mrId: objectId,
+  mrId: requiredObjectId,
   startDate: z.string().or(z.date()),
   endDate: z.string().or(z.date()),
   leaveType: z.enum(['casual', 'sick', 'earned', 'off_territory']).default('casual'),
@@ -809,13 +818,13 @@ const pricingResolveItemSchema = z.object({
 });
 
 const pricingResolveSchema = z.object({
-  customerId: objectId,
+  customerId: requiredObjectId,
   items: z.array(pricingResolveItemSchema).min(1, 'At least one item required')
 });
 
 // ── Dealer Consignment Stock & Settlement ───────────────────────
 const consignmentDispatchItemSchema = z.object({
-  productId: objectId,
+  productId: requiredObjectId,
   qtyBoxes: z.number().int().positive(),
   packing: z.number().int().min(1).default(1),
   batchNo: z.string().optional().default(''),
@@ -823,15 +832,15 @@ const consignmentDispatchItemSchema = z.object({
 });
 
 const consignmentDispatchSchema = z.object({
-  sourceWarehouseId: objectId,
-  customerId: objectId,
+  sourceWarehouseId: requiredObjectId,
+  customerId: requiredObjectId,
   dealerName: z.string().optional().default(''),
   items: z.array(consignmentDispatchItemSchema).min(1, 'At least one item required'),
   notes: z.string().optional().default(''),
 });
 
 const consignmentSettleSoldItemSchema = z.object({
-  productId: objectId,
+  productId: requiredObjectId,
   qtyBoxes: z.number().int().positive(),
   rate: z.number().nonnegative(),
   packing: z.number().int().min(1).default(1),
@@ -841,15 +850,15 @@ const consignmentSettleSoldItemSchema = z.object({
 });
 
 const consignmentSettleReturnedItemSchema = z.object({
-  productId: objectId,
+  productId: requiredObjectId,
   qtyBoxes: z.number().int().positive(),
   packing: z.number().int().min(1).default(1),
   batchNo: z.string().optional().default(''),
 });
 
 const consignmentSettleSchema = z.object({
-  dealerWarehouseId: objectId,
-  destinationWarehouseId: objectId,
+  dealerWarehouseId: requiredObjectId,
+  destinationWarehouseId: requiredObjectId,
   soldItems: z.array(consignmentSettleSoldItemSchema).optional().default([]),
   returnedItems: z.array(consignmentSettleReturnedItemSchema).optional().default([]),
   notes: z.string().optional().default(''),
@@ -857,7 +866,7 @@ const consignmentSettleSchema = z.object({
 
 // ── Bill-Wise Payment Allocation ─────────────────────────────
 const paymentAllocateSchema = z.object({
-  paymentId: objectId,
+  paymentId: requiredObjectId,
   allocations: z.array(allocationItemSchema).min(1, 'At least one allocation required')
 });
 
@@ -876,7 +885,7 @@ const poItemInputSchema = z.object({
 const purchaseOrderSchema = z.object({
   requisitionId: objectId.optional(),
   procurementExceptionReason: z.string().optional().default(''),
-  vendorId: objectId,
+  vendorId: requiredObjectId,
   vendorName: z.string().optional().default(''),
   items: z.array(poItemInputSchema).min(1, 'At least one item required'),
   notes: z.string().optional().default('')
@@ -902,8 +911,8 @@ const grnItemInputSchema = z.object({
 });
 
 const grnSchema = z.object({
-  poId: objectId,
-  warehouseId: objectId,
+  poId: requiredObjectId,
+  warehouseId: requiredObjectId,
   items: z.array(grnItemInputSchema).min(1, 'At least one GRN item required'),
   notes: z.string().optional().default(''),
   gateEntryNo: z.string().trim().max(80).optional().default(''),
@@ -942,7 +951,7 @@ const productionPlanSchema = z.object({
   name: z.string().min(1),
   startDate: z.string().or(z.date()),
   endDate: z.string().or(z.date()),
-  manufacturingUnitId: objectId,
+  manufacturingUnitId: requiredObjectId,
   batchIds: z.array(objectId).optional().default([]),
   notes: z.string().optional().default('')
 });
@@ -951,13 +960,13 @@ const equipmentSchema = z.object({
   code: z.string().min(1),
   name: z.string().min(1),
   category: z.enum(['mixer', 'drier', 'pulverizer', 'tableting', 'filling', 'packaging', 'qc_instrument', 'other']),
-  manufacturingUnitId: objectId,
+  manufacturingUnitId: requiredObjectId,
   calibrationFrequencyDays: z.number().int().positive().optional(),
   notes: z.string().optional().default('')
 });
 
 const deviationCapaSchema = z.object({
-  batchId: objectId,
+  batchId: requiredObjectId,
   batchNo: z.string().optional().default(''),
   stageId: z.string().optional().default(''),
   stageName: z.string().optional().default(''),
@@ -993,7 +1002,7 @@ const leadStageSchema = z.object({
 
 // ── Training record ──────────────────────────────────────────
 const trainingRecordSchema = z.object({
-  userId: objectId,
+  userId: requiredObjectId,
   userName: z.string().max(160).optional().default(''),
   topic: z.string().trim().min(1, 'Training topic is required').max(160, 'Training topic must be 1–160 characters'),
   trainedOn: z.coerce.date({ message: 'Training date must be a valid date' }),

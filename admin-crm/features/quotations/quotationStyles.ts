@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { Spacing, Radius, LightColors, Typography, Shadows, withAlpha, Semibold } from '../../constants/theme';
+import { Spacing, Radius, LightColors, Typography, withAlpha, Semibold } from '../../constants/theme';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   innerContainer: { flex: 1, width: '100%' },
@@ -25,11 +25,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   previewValue: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
 
   // Missing from earlier migration
-  customSearchSelectContainer: { position: 'relative', width: '100%' },
-  customSelectPanel: { position: 'absolute', top: 50, left: 0, right: 0, backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, zIndex: 2000, ...Shadows.floating },
-  customSelectItem: { padding: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
-  customSelectItemText: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
-  itemCardForm: { backgroundColor: colors.bg.secondary, padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.md },
+        itemCardForm: { backgroundColor: colors.bg.secondary, padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.md },
   itemSublabel: { ...Typography.eyebrow, color: colors.text.secondary, marginBottom: Spacing.xs },
   grandTotalContainer: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.bg.secondary, padding: Spacing.lg, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, marginVertical: Spacing.md },
   grandTotalLabel: { ...Typography.body, ...Semibold, color: colors.text.primary },
@@ -46,10 +42,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   itemInput: { ...Typography.bodySm, backgroundColor: colors.bg.card, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md, height: 40, color: colors.text.primary },
   itemRemoveBtn: { width: 40, height: 40, borderRadius: Radius.sm, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.188), backgroundColor: withAlpha(colors.danger, 0.031), alignItems: 'center', justifyContent: 'center' },
   headerRow: { flexDirection: 'row', gap: Spacing.md },
-  dropdownScrollShort: { maxHeight: 150 },
-  clearIcon: { paddingLeft: Spacing.sm },
-  dropdownScrollTall: { maxHeight: 180 },
-  sectionHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: Spacing.md, marginBottom: Spacing.sm },
+        sectionHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: Spacing.md, marginBottom: Spacing.sm },
   itemMetaRow: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.sm, alignItems: 'center', flexWrap: 'wrap' },
   metaFieldNarrow: { flex: 1, minWidth: 70 },
   metaFieldMedium: { flex: 1.2, minWidth: 80 },

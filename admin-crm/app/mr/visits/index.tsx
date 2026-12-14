@@ -230,16 +230,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   queueActionLabel: { ...Typography.bodySm, ...Semibold, color: colors.primary },
   content: { padding: Spacing.xxl, gap: Spacing.lg, paddingBottom: Spacing.xxxl },
   summaryRow: { flexDirection: 'row', gap: Spacing.sm },
-  summaryTile: {
-    flex: 1,
-    backgroundColor: colors.bg.card,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: Spacing.lg,
-    gap: Spacing.xs,
-  },
-  summaryValue: { ...Typography.h3, color: colors.text.primary },
+    summaryValue: { ...Typography.h3, color: colors.text.primary },
   summaryLabel: { ...Typography.caption, color: colors.text.secondary },
   card: {
     backgroundColor: colors.bg.card,
@@ -250,9 +241,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     gap: Spacing.sm,
   },
   cardHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.sm },
-  cardTitleGroup: { flex: 1, gap: Spacing.xs },
-  doctorName: { ...Typography.body, ...Semibold, color: colors.text.primary },
-  meta: { ...Typography.caption, color: colors.text.secondary },
+      meta: { ...Typography.caption, color: colors.text.secondary },
   cardFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
  orderTag: { ...Typography.caption, color: colors.success },
 });

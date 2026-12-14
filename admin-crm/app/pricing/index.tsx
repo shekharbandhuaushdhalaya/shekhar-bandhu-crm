@@ -397,9 +397,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderBottomColor: colors.border,
     backgroundColor: colors.bg.secondary,
   },
-  pageTitle: { ...Typography.h2, ...Semibold, color: colors.text.primary },
-  pageSubtitle: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.xs },
-  saveAllBtn: {
+      saveAllBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.sm,
@@ -482,8 +480,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     paddingHorizontal: 5,
     paddingVertical: 1,
   },
-  catBadgeText: { ...Typography.eyebrow },
-
+  
   numInput: { ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.sm, ...Semibold, color: colors.text.primary, textAlign: 'center' },
   discountActive: {
     borderColor: colors.warning,
@@ -518,5 +515,4 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   readOnlyText: { ...Typography.bodySm, color: colors.warning, ...Semibold },
   rowGapTightMarginTopXxs: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.xs },
   stickyHeader: { zIndex: 1100, position: 'relative', marginBottom: Spacing.xs, marginHorizontal: Spacing.xxl },
-  flexFillGutter: { flex: 1, marginHorizontal: Spacing.xxl, marginBottom: Spacing.lg }
-});
+  });

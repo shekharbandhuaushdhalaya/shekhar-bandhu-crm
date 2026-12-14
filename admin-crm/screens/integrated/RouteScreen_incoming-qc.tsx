@@ -506,7 +506,4 @@ const createStyles = (colors: any) => StyleSheet.create({
   choiceButton: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm },
   choiceSelected: { borderColor: colors.success, backgroundColor: withAlpha(colors.success, 0.094) },
   choiceFailed: { borderColor: colors.danger, backgroundColor: withAlpha(colors.danger, 0.094) },
-  choiceText: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
-  marginTopTight: { marginTop: Spacing.sm },
-  padCompactCenter: { padding: Spacing.md, alignItems: 'center' }
-});
+      });

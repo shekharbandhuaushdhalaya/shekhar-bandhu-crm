@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { AppText as Text } from '../../../components/AppText';
-import { InputShell } from '../../../components/InputShell';
+import { SearchableSelect } from '../../../components/SearchableSelect';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import { FIRM_DETAILS } from '../../../constants/firm';
@@ -171,49 +171,33 @@ export function QuotationItemsEditor({
                   {/* Row Header/Top line: Product Selection */}
                   <View style={[styles.dropdownAnchor, isDropdownOpen && styles.dropdownAnchorInline]}>
                     <Text style={styles.itemSublabel}>Select Product (From Warehouse Stock) *</Text>
-                    <InputShell icon="cube-outline" placeholder="Type to search product stock..." placeholderTextColor={colors.text.muted} value={it.name} onChangeText={(v) => handleItemNameChange(idx, v)} onFocus={() => handleItemFocus(idx)} right={it.name ? (
-                        <TouchableOpacity onPress={() => {
-                          const next = [...items];
-                          next[idx] = { name: '', qty: 1, boxes: 1, rate: 0, packing: 1, rateText: '', gstRate: 0 };
-                          setItems(next);
-                          setItemSearchText('');
-                          setActiveItemDropdownIdx(idx);
-                        }}>
-                          <Ionicons name="close-circle" size={16} color={colors.text.muted} />
-                        </TouchableOpacity>
-                      ) : null} />
-
-                    {isDropdownOpen && (
-                      <View style={styles.customSelectPanel}>
-                        <ScrollView nestedScrollEnabled style={styles.dropdownScrollShort} keyboardShouldPersistTaps="handled">
-                          {filtered.map(entry => (
-                            <TouchableOpacity
-                              key={entry._id}
-                              style={styles.customSelectItem}
-                              onPress={() => handleSelectInventoryEntry(idx, entry)}
-                            >
-                              <Text style={styles.customSelectItemText}>{getInventoryEntryDisplayName(entry)}</Text>
-                              <Text style={styles.customSelectItemSubtext}>
-                                Packing: {entry.packing} | Vendor: {entry.vendorName} | Available: {entry.qtyBoxes * (entry.packing || 1)} pcs
-                              </Text>
-                            </TouchableOpacity>
-                          ))}
-                          {filtered.length === 0 && (
-                            <View style={styles.emptyOptionBox}>
-                              <Text style={styles.emptyOptionText}>No available stock entries in this warehouse</Text>
-                            </View>
-                          )}
-                          <TouchableOpacity
-                            style={[styles.customSelectItem, { borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.bg.secondary }]}
-                            onPress={() => setActiveItemDropdownIdx(null)}
-                          >
-                            <Text style={[styles.customSelectItemText, { color: colors.primary, textAlign: 'center' }]}>
-                               Close list
-                            </Text>
-                          </TouchableOpacity>
-                        </ScrollView>
-                      </View>
-                    )}
+                    <SearchableSelect
+                      icon="cube-outline"
+                      options={filtered.map(entry => ({
+                        value: entry._id,
+                        label: getInventoryEntryDisplayName(entry),
+                        sublabel: `Packing: ${entry.packing} | Vendor: ${entry.vendorName} | Available: ${entry.qtyBoxes * (entry.packing || 1)} pcs`,
+                      }))}
+                      query={it.name}
+                      onQueryChange={v => handleItemNameChange(idx, v)}
+                      onSelect={option => {
+                        const chosen = filtered.find(entry => entry._id === option.value);
+                        if (chosen) handleSelectInventoryEntry(idx, chosen);
+                      }}
+                      onClear={() => {
+                        const next = [...items];
+                        next[idx] = { name: '', qty: 1, boxes: 1, rate: 0, packing: 1, rateText: '', gstRate: 0 };
+                        setItems(next);
+                        setItemSearchText('');
+                      }}
+                      open={isDropdownOpen}
+                      onToggleOpen={next => (next ? handleItemFocus(idx) : setActiveItemDropdownIdx(null))}
+                      placeholder="Type to search product stock..."
+                      emptyTitle="No available stock entries in this warehouse"
+                      maxHeight={200}
+                      footer={{ label: 'Close list', onPress: () => setActiveItemDropdownIdx(null) }}
+                      accessibilityLabel={`Product for item ${idx + 1}`}
+                    />
                   </View>
 
                   {/* Bottom line: Qty, MRP, Disc %, Net Rate, Subtotal, Remove */}

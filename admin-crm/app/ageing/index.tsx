@@ -421,20 +421,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   periodNoteWrap: { marginBottom: Spacing.sm },
   mutedCaption: { ...NumericText, ...Typography.caption, color: colors.text.muted },
   customerActions: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
-  loadMoreBox: { padding: Spacing.lg, alignItems: 'center' },
-  allocationBody: { padding: Spacing.xxl },
- fieldLabel: { ...Typography.caption, color: colors.text.muted },
-  customerHeading: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.lg },
-  stepHeading: { ...Typography.bodySm, ...Semibold, color: colors.text.primary, marginBottom: Spacing.sm },
-  paymentList: { gap: Spacing.sm, marginBottom: Spacing.lg },
-  paymentRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  strongBodySm: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
-  successAmount: { ...Typography.bodySm, ...Semibold, color: colors.success },
-  paymentMeta: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xs },
-  stepHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.md },
-  primaryEyebrow: { ...Typography.eyebrow, color: colors.primary },
-  flexTwo: { flex: 2 },
-  mutedEyebrow: { ...NumericText, ...Typography.eyebrow, color: colors.text.muted },
-  flexOneHalfEnd: { flex: 1.5, alignItems: 'flex-end' },
-  allocatedAmount: { ...Typography.bodySm, color: colors.success, ...Semibold }
-});
+     fieldLabel: { ...Typography.caption, color: colors.text.muted },
+                      mutedEyebrow: { ...NumericText, ...Typography.eyebrow, color: colors.text.muted },
+    });

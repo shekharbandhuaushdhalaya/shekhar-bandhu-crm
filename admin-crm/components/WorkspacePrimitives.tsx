@@ -314,16 +314,12 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   statusText: { ...Typography.caption },
   rowCenterFlexWrapWrapMarginBottomMd: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', marginBottom: Spacing.lg },
   marginHorizontal6: { marginHorizontal: 6 },
-  minHeight44Center: { minHeight: 44, justifyContent: 'center' },
-  rowCenterWidth100: { flexDirection: 'row', alignItems: 'center', width: '100%' },
+    rowCenterWidth100: { flexDirection: 'row', alignItems: 'center', width: '100%' },
   scrollButtonRight: { width: 36, minWidth: 36, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRightWidth: 1, borderRightColor: colors.border, backgroundColor: colors.bg.secondary },
   scrollButtonLeft: { width: 36, minWidth: 36, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderLeftWidth: 1, borderLeftColor: colors.border, backgroundColor: colors.bg.secondary },
   mtSm: { marginTop: Spacing.sm },
-  flexFill: { flex: 1 },
-  emptyStateAction: { marginTop: Spacing.lg, minHeight: 44 },
+    emptyStateAction: { marginTop: Spacing.lg, minHeight: 44 },
   width100MaxWidth680GapMd: { width: '100%', maxWidth: 680, gap: Spacing.lg },
   rowGapMd: { flexDirection: 'row', gap: Spacing.lg },
   fillGapSm: { flex: 1, gap: Spacing.sm },
-  marginTopMd: { marginTop: Spacing.lg },
-  rowFlexWrapWrapGapSm: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm }
-});
+    });

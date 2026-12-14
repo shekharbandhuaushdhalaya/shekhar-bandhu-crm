@@ -22,6 +22,7 @@ const readScreen = routeFile => {
 };
 
 
+const commonStyles = fs.readFileSync(path.join(__dirname, '../constants/commonStyles.ts'), 'utf8');
 const source = fs.readFileSync(path.join(__dirname, '../components/WorkspacePrimitives.tsx'), 'utf8');
 const appModalSource = fs.readFileSync(path.join(__dirname, '../components/AppModal.tsx'), 'utf8');
 
@@ -161,7 +162,7 @@ test('workspace tabs, breadcrumbs and empty-state actions provide 44-point touch
   assert.match(source, /emptyStateAction: \{ marginTop: Spacing\.lg, minHeight: 44 \}/);
   assert.match(buttonSource, /minHeight: 44/);
   assert.match(source, /style=\{styles\.minHeight44Center\} onPress=\{item\.onPress\}/);
-  assert.match(source, /minHeight44Center: \{ minHeight: 44, justifyContent: 'center' \}/);
+  assert.match(commonStyles, /minHeight44Center: \{ minHeight: 44, justifyContent: 'center' \}/);
 });
 
 test('dispatch date controls expose selected state and minimum touch targets', () => {

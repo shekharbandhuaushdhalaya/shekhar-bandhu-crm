@@ -130,6 +130,5 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   item: { padding: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
   itemText: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
-  itemTextActive: { ...Semibold, color: colors.primary },
-  itemSublabel: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xs },
+    itemSublabel: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xs },
 });

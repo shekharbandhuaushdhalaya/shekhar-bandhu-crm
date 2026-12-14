@@ -216,8 +216,8 @@ export type GstFilingQueueRow = {
 export type Payment = {
   _id: string;
   type: 'receive' | 'make';
-  partyType: 'Customer' | 'Vendor';
-  partyId: string;
+  partyType: 'Customer' | 'Vendor' | 'Clearing';
+  partyId?: string;
   partyName: string;
   amount: number;
   mode: 'regular' | 'cash';

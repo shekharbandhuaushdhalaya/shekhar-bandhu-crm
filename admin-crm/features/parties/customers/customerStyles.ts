@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { Spacing, Radius, Shadows, LightColors, Typography, Layout, withAlpha, Semibold } from '../../../constants/theme';
+import { Spacing, Radius, LightColors, Typography, Layout, withAlpha, Semibold } from '../../../constants/theme';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   innerContainer: { flex: 1, width: '100%', maxWidth: Layout.contentMaxWidth, alignSelf: 'center' },
@@ -52,25 +52,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   ledgerHeaderCell: { ...Typography.caption, color: colors.text.muted, paddingRight: Spacing.sm },
   ledgerRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: withAlpha(colors.border, 0.502), paddingVertical: Spacing.md, alignItems: 'center' },
 
-  customSelectPanel: {
-    position: 'absolute',
-    top: 60,
-    left: 0,
-    right: 0,
-    backgroundColor: colors.bg.card,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    zIndex: 9999,
-    ...Shadows.floating
-  },
-  customSelectItem: {
-    padding: Spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border
-  },
-  customSelectItemText: { ...Typography.body, color: colors.text.primary },
-
+      
   // Customer detail: one section wrapper, one ledger line, one status pill.
   cdSection: { marginTop: Spacing.xl },
   cdSpinner: { marginVertical: Spacing.md },
