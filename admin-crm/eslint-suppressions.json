@@ -659,10 +659,7 @@
   },
   "features/products/modals/useProductForm.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 11
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 2
+      "count": 7
     }
   },
   "features/profile/CompanySettingsTab.tsx": {

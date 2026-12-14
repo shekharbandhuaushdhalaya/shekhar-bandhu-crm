@@ -94,7 +94,7 @@
   "features/products/modals/steps/ProductFormulationStep.tsx": 26,
   "features/products/modals/steps/ProductPhysicalFormStep.tsx": 4,
   "features/products/modals/steps/ProductSizesPricingStep.tsx": 4,
-  "features/products/modals/useProductForm.tsx": 9,
+  "features/products/modals/useProductForm.tsx": 5,
   "features/profile/CompanySettingsTab.tsx": 2,
   "features/profile/ProfileFormsTab.tsx": 10,
   "features/profile/useProfileWorkspace.tsx": 7,
