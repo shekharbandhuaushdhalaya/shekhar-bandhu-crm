@@ -757,7 +757,7 @@
   },
   "screens/integrated/RouteScreen_gst-returns.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 14
+      "count": 10
     }
   },
   "screens/integrated/RouteScreen_incoming-qc.tsx": {
@@ -801,7 +801,7 @@
   },
   "screens/integrated/RouteScreen_payments.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 12
+      "count": 10
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 2
@@ -863,7 +863,7 @@
   },
   "utils/api/domains/finance.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 17
+      "count": 3
     }
   },
   "utils/api/domains/manufacturing.ts": {

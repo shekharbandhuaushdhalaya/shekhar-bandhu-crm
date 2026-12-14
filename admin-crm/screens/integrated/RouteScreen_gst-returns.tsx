@@ -10,7 +10,7 @@ import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { View, ScrollView, StyleSheet, RefreshControl, Linking, Platform, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Typography, withAlpha, Semibold } from '../../constants/theme';
-import { api, getApiBaseUrl, GstFilingQueueRow } from '../../utils/api';
+import { api, getApiBaseUrl, GstFilingQueueRow, GstFilingStatus, Gstr1Summary, Gstr3bSummary } from '../../utils/api';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useToast } from '../../utils/ToastContext';
 import { InlineAlert } from '../../components/InlineAlert'
@@ -25,12 +25,12 @@ function GstReturnsPage() {
   const [view, setView] = useState<'gstr1' | 'gstr3b'>('gstr1');
   const [month, setMonth] = useState(new Date().getMonth() + 1);
   const [year, setYear] = useState(new Date().getFullYear());
-  const [data, setData] = useState<any>(null);
+  const [data, setData] = useState<Gstr1Summary | Gstr3bSummary | null>(null);
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState('');
   const [filingSaving, setFilingSaving] = useState(false);
   const fetchRequestRef = useRef(0);
-  const [filingStatus, setFilingStatus] = useState<any>(null);
+  const [filingStatus, setFilingStatus] = useState<GstFilingStatus | null>(null);
   const [arnModalVisible, setArnModalVisible] = useState(false);
   const [arnInput, setArnInput] = useState('');
   const [acknowledgementUrl, setAcknowledgementUrl] = useState('');
@@ -39,13 +39,18 @@ function GstReturnsPage() {
 
   const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
+  const filing = filingStatus?.filing;
+  const filingRecorded = Boolean(filingStatus?.evidenceRecorded || filingStatus?.filed);
+
   const fetchData = useCallback(async () => {
     const requestId = ++fetchRequestRef.current;
     try {
       setLoading(true);
       setLoadError('');
       api.clearCache();
-      const res = await api.getGstReturn(view, month, year);
+      const res = view === 'gstr1'
+        ? await api.getGstReturn('gstr1', month, year)
+        : await api.getGstReturn('gstr3b', month, year);
       if (requestId !== fetchRequestRef.current) return;
       setData(res);
       const periodStr = `${year}-${month.toString().padStart(2, '0')}`;
@@ -207,17 +212,17 @@ function GstReturnsPage() {
         {/* Filing status card */}
         <View style={styles.statusCard}>
           <View style={styles.statusMain}>
-            <View style={[styles.statusIcon, !(filingStatus?.evidenceRecorded || filingStatus?.filed) && styles.statusIconMuted]}>
+            <View style={[styles.statusIcon, !filingRecorded && styles.statusIconMuted]}>
               <Ionicons name="alert-circle" size={20} color={colors.warning} />
             </View>
             <View style={styles.statusBody}>
               <Text style={styles.statusTitle}>
-                {filingStatus?.evidenceRecorded || filingStatus?.filed ? 'FILING EVIDENCE RECORDED' : 'NO FILING EVIDENCE RECORDED'}
+                {filingRecorded ? 'FILING EVIDENCE RECORDED' : 'NO FILING EVIDENCE RECORDED'}
               </Text>
-              {filingStatus?.evidenceRecorded || filingStatus?.filed ? (
+              {filingRecorded ? (
                 <>
                   <Text style={styles.statusMeta}>
-                    ARN: {filingStatus.filing.arn} | Recorded: {formatDate(filingStatus.filing.filedDate)} by {filingStatus.filing.filedBy}
+                    ARN: {filing?.arn} | Recorded: {formatDate(filing?.filedDate)} by {filing?.filedBy}
                   </Text>
                   <Text style={styles.statusWarning}>
                     Not verified against the GST portal. Confirm filing independently on the portal.
@@ -229,11 +234,11 @@ function GstReturnsPage() {
             </View>
           </View>
           
-          {filingStatus?.evidenceRecorded || filingStatus?.filed ? (
-            filingStatus.filing.supportingDocuments?.length > 0 ? (
+          {filingRecorded ? (
+            filing && filing.supportingDocuments.length > 0 ? (
               <TouchableOpacity 
                 style={styles.receiptChip}
-                onPress={() => Platform.OS === 'web' ? window.open(filingStatus.filing.supportingDocuments[0].url, '_blank') : Linking.openURL(filingStatus.filing.supportingDocuments[0].url).catch(() => showToast('Unable to open the receipt.', 'error'))}
+                onPress={() => Platform.OS === 'web' ? window.open(filing.supportingDocuments[0].url, '_blank') : Linking.openURL(filing.supportingDocuments[0].url).catch(() => showToast('Unable to open the receipt.', 'error'))}
               >
                 <Ionicons name="document-attach" size={13} color={colors.primary} />
                 <Text style={styles.receiptChipText}>View Receipt</Text>
@@ -260,9 +265,9 @@ function GstReturnsPage() {
 
         {loading ? (
           <TableSkeleton rows={7} columns={7} />
-        ) : data && view === 'gstr1' ? (
+        ) : data && 'b2b' in data ? (
           <Gstr1View data={data} styles={styles} />
-        ) : data && view === 'gstr3b' ? (
+        ) : data ? (
           <Gstr3bView data={data} colors={colors} styles={styles} />
         ) : (
           <EmptyState
@@ -381,7 +386,7 @@ function GstReturnsPage() {
   );
 }
 
-function Gstr1View({ data, styles }: { data: any; styles: any }) {
+function Gstr1View({ data, styles }: { data: Gstr1Summary; styles: any }) {
   const detail = useDetailTableStyles();
   const totalInvoices = data.totalInvoices || 0;
   const totalTaxable = data.totalTaxableValue || 0;
@@ -482,7 +487,7 @@ function Gstr1View({ data, styles }: { data: any; styles: any }) {
   );
 }
 
-function Gstr3bView({ data, colors, styles }: { data: any; colors: any; styles: any }) {
+function Gstr3bView({ data, colors, styles }: { data: Gstr3bSummary; colors: any; styles: any }) {
   const outward = data.outwardSupplies || {};
   const inward = data.inwardSupplies || {};
   const netPayable = data.netGSTPayable || 0;

@@ -106,7 +106,7 @@
   "screens/integrated/RouteScreen_credit-notes.tsx": 4,
   "screens/integrated/RouteScreen_doctors.tsx": 3,
   "screens/integrated/RouteScreen_grn.tsx": 5,
-  "screens/integrated/RouteScreen_gst-returns.tsx": 10,
+  "screens/integrated/RouteScreen_gst-returns.tsx": 8,
   "screens/integrated/RouteScreen_incoming-qc.tsx": 13,
   "screens/integrated/RouteScreen_inventories.tsx": 16,
   "screens/integrated/RouteScreen_inventorydispatch.tsx": 10,

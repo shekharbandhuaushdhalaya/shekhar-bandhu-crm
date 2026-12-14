@@ -7,7 +7,7 @@ import { Spacing, withAlpha, Semibold } from '../../constants/theme';
 import { StatusPill, EmptyState } from '../../components/WorkspacePrimitives';
 import { View, ScrollView, DeviceEventEmitter } from 'react-native';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
-import { api, Payment } from '../../utils/api';
+import { api, BankMatchSuggestion, BankStatementReviewRow, Payment } from '../../utils/api';
 import { formatDate, formatMoney } from '../../utils/format';
 import { useAuth } from '../../utils/auth';
 import { useConfirm } from '../../utils/ConfirmContext';
@@ -76,8 +76,8 @@ export default function PaymentsScreen() {
   const [showFilterDropdown, setShowFilterDropdown] = useState(false);
   
   const [filterType, setFilterType] = useState<'all' | 'receive' | 'make'>('all');
-  const [bankReviewEntries, setBankReviewEntries] = useState<any[]>([]);
-  const [bankReviewMatches, setBankReviewMatches] = useState<any[]>([]);
+  const [bankReviewEntries, setBankReviewEntries] = useState<BankStatementReviewRow[]>([]);
+  const [bankReviewMatches, setBankReviewMatches] = useState<BankMatchSuggestion[]>([]);
   const [bankReviewStats, setBankReviewStats] = useState({ pending: 0, exceptions: 0, verified: 0, complete: true });
   const [bankReviewLoading, setBankReviewLoading] = useState(false);
   const [bankReviewVisibleCount, setBankReviewVisibleCount] = useState(30);

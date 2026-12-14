@@ -2,15 +2,23 @@ import type { ApiClient } from '../client';
 import { API_BASE, createMutationKey, normalizePaginatedArray } from '../core';
 import type {
   AgeingBucket,
+  BankReconciliationReview,
+  BankStatementReviewRow,
   GstFilingQueueRow,
+  GstFilingStatus,
+  Gstr1Summary,
+  Gstr3bSummary,
   Payment,
+  PaymentAllocationResult,
   PaymentOrderResponse,
   PaymentVerifyResponse,
 } from '../types';
 
 
 // --- GST Returns ---
-export async function getGstReturn(this: ApiClient, view: string, month: number, year: number): Promise<any> {
+export async function getGstReturn(this: ApiClient, view: 'gstr1', month: number, year: number): Promise<Gstr1Summary>;
+export async function getGstReturn(this: ApiClient, view: 'gstr3b', month: number, year: number): Promise<Gstr3bSummary>;
+export async function getGstReturn(this: ApiClient, view: 'gstr1' | 'gstr3b', month: number, year: number): Promise<Gstr1Summary | Gstr3bSummary> {
   const res = await this.request(`${API_BASE}/gst/${view}?month=${month}&year=${year}`);
   return res.json();
 }
@@ -40,12 +48,12 @@ export async function getPayments(this: ApiClient, partyId?: string, mode?: stri
   return { ...normalizePaginatedArray(payload, page, limit || 50), summary };
 }
 
-export async function getBankReconciliationReview(this: ApiClient): Promise<any> {
+export async function getBankReconciliationReview(this: ApiClient): Promise<BankReconciliationReview> {
   const res = await this.request(`${API_BASE}/bank-reconciliations`);
   return res.json();
 }
 
-export async function verifyBankStatementLine(this: ApiClient, statementId: string, paymentId: string, reviewNotes: string): Promise<any> {
+export async function verifyBankStatementLine(this: ApiClient, statementId: string, paymentId: string, reviewNotes: string): Promise<BankStatementReviewRow> {
   const res = await this.request(`${API_BASE}/bank-reconciliations/${encodeURIComponent(statementId)}/match`, {
     method: 'PATCH',
     headers: { 'Idempotency-Key': createMutationKey('bank-statement-review') },
@@ -54,7 +62,7 @@ export async function verifyBankStatementLine(this: ApiClient, statementId: stri
   return res.json();
 }
 
-export async function markBankStatementException(this: ApiClient, statementId: string, reviewNotes: string): Promise<any> {
+export async function markBankStatementException(this: ApiClient, statementId: string, reviewNotes: string): Promise<BankStatementReviewRow> {
   const res = await this.request(`${API_BASE}/bank-reconciliations/${encodeURIComponent(statementId)}/review`, {
     method: 'PATCH',
     headers: { 'Idempotency-Key': createMutationKey('bank-statement-exception') },
@@ -105,7 +113,7 @@ export async function getReceivableAgeing(this: ApiClient, page?: number, limit?
   return res.json();
 }
 
-export async function allocatePayment(this: ApiClient, paymentId: string, allocations: Array<{ invoiceId: string, amount: number }>, idempotencyKey?: string): Promise<any> {
+export async function allocatePayment(this: ApiClient, paymentId: string, allocations: Array<{ invoiceId: string, amount: number }>, idempotencyKey?: string): Promise<PaymentAllocationResult> {
   const res = await this.request(`${API_BASE}/payments/allocate`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey || createMutationKey(`payment-allocation-${paymentId}`) },
@@ -114,7 +122,7 @@ export async function allocatePayment(this: ApiClient, paymentId: string, alloca
   return res.json();
 }
 
-export async function getGstFilingStatus(this: ApiClient, period: string, returnType: 'gstr1' | 'gstr3b'): Promise<any> {
+export async function getGstFilingStatus(this: ApiClient, period: string, returnType: 'gstr1' | 'gstr3b'): Promise<GstFilingStatus> {
   const res = await this.request(`${API_BASE}/gst/filing-status?period=${period}&returnType=${returnType}`);
   return res.json();
 }
@@ -125,7 +133,7 @@ export async function getGstFilingQueue(this: ApiClient, months?: number): Promi
   return res.json();
 }
 
-export async function recordGstFiling(this: ApiClient, payload: { period: string, returnType: 'gstr1' | 'gstr3b', arn: string, url?: string, name?: string }): Promise<any> {
+export async function recordGstFiling(this: ApiClient, payload: { period: string, returnType: 'gstr1' | 'gstr3b', arn: string, url?: string, name?: string }): Promise<GstFilingStatus> {
   const res = await this.request(`${API_BASE}/gst/filing-status`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'Idempotency-Key': createMutationKey('gst-filing-record') },
@@ -136,23 +144,24 @@ export async function recordGstFiling(this: ApiClient, payload: { period: string
 
 declare module '../client' {
   interface ApiClient {
-    getGstReturn(view: string, month: number, year: number): Promise<any>;
+    getGstReturn(view: 'gstr1', month: number, year: number): Promise<Gstr1Summary>;
+    getGstReturn(view: 'gstr3b', month: number, year: number): Promise<Gstr3bSummary>;
     getPayments(partyId?: string, mode?: string, partyType?: string, type?: string, search?: string): Promise<Payment[]>;
     getPayments(partyId: string | undefined, mode: string | undefined, partyType: string | undefined, type: string | undefined, search: string | undefined, page: number, limit: number): Promise<{ items: Payment[]; total: number; page: number; limit: number; totalPages: number; summary: { receive: number; make: number } }>;
     getPayments(partyId?: string, mode?: string, partyType?: string, type?: string, search?: string, page?: number, limit?: number): Promise<Payment[] | { items: Payment[]; total: number; page: number; limit: number; totalPages: number; summary: { receive: number; make: number } }>;
-    getBankReconciliationReview(): Promise<any>;
-    verifyBankStatementLine(statementId: string, paymentId: string, reviewNotes: string): Promise<any>;
-    markBankStatementException(statementId: string, reviewNotes: string): Promise<any>;
+    getBankReconciliationReview(): Promise<BankReconciliationReview>;
+    verifyBankStatementLine(statementId: string, paymentId: string, reviewNotes: string): Promise<BankStatementReviewRow>;
+    markBankStatementException(statementId: string, reviewNotes: string): Promise<BankStatementReviewRow>;
     getPaymentSummary(startDate: string, endDate: string): Promise<{ received: number; made: number }>;
     createPayment(data: Partial<Payment>, idempotencyKey?: string): Promise<Payment>;
     deletePayment(id: string, reason?: string): Promise<boolean>;
     createPaymentOrder(invoiceId: string): Promise<PaymentOrderResponse>;
     verifyPayment(data: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string; invoiceId: string }): Promise<PaymentVerifyResponse>;
     getReceivableAgeing(page?: number, limit?: number, from?: string, to?: string, bucket?: AgeingBucket): Promise<{ summary: { notDue?: number; b0_30: number; b31_60: number; b61_90: number; b90_plus: number; totalOutstanding?: number }; customers: any[]; total?: number; page?: number; limit?: number; totalPages?: number; bucket?: AgeingBucket }>;
-    allocatePayment(paymentId: string, allocations: Array<{ invoiceId: string, amount: number }>, idempotencyKey?: string): Promise<any>;
-    getGstFilingStatus(period: string, returnType: 'gstr1' | 'gstr3b'): Promise<any>;
+    allocatePayment(paymentId: string, allocations: Array<{ invoiceId: string, amount: number }>, idempotencyKey?: string): Promise<PaymentAllocationResult>;
+    getGstFilingStatus(period: string, returnType: 'gstr1' | 'gstr3b'): Promise<GstFilingStatus>;
     getGstFilingQueue(months?: number): Promise<{ months: number; periods: string[]; rows: GstFilingQueueRow[] }>;
-    recordGstFiling(payload: { period: string, returnType: 'gstr1' | 'gstr3b', arn: string, url?: string, name?: string }): Promise<any>;
+    recordGstFiling(payload: { period: string, returnType: 'gstr1' | 'gstr3b', arn: string, url?: string, name?: string }): Promise<GstFilingStatus>;
   }
 }
 
