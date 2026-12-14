@@ -86,7 +86,6 @@
   "screens/integrated/RouteScreen_doctors.tsx": 2,
   "screens/integrated/RouteScreen_grn.tsx": 5,
   "screens/integrated/RouteScreen_gst-returns.tsx": 5,
-  "screens/integrated/RouteScreen_incoming-qc.tsx": 13,
   "screens/integrated/RouteScreen_inventorydispatch.tsx": 10,
   "screens/integrated/RouteScreen_manufacturing.tsx": 12,
   "screens/integrated/RouteScreen_payments.tsx": 9,

@@ -154,7 +154,9 @@ export interface RawMaterialQualitySpecification {
   status: 'draft' | 'approved' | 'superseded';
   tests: RawMaterialQualitySpecificationTest[];
   sourceNote: string;
+  createdByUserId: string | null;
   createdByName: string;
+  approvedByUserId: string | null;
   approvedByName: string;
   approvedAt: string | null;
   createdAt?: string;
