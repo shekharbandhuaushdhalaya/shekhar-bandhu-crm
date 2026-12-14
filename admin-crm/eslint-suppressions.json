@@ -820,10 +820,10 @@
   },
   "screens/integrated/RouteScreen_salescrm.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 12
+      "count": 5
     },
     "@typescript-eslint/no-unused-vars": {
-      "count": 5
+      "count": 4
     }
   },
   "utils/api/client.ts": {
