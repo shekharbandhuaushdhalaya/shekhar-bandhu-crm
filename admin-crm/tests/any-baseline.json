@@ -111,7 +111,7 @@
   "screens/integrated/RouteScreen_incoming-qc.tsx": 13,
   "screens/integrated/RouteScreen_inventories.tsx": 16,
   "screens/integrated/RouteScreen_inventorydispatch.tsx": 10,
-  "screens/integrated/RouteScreen_manufacturing.tsx": 14,
+  "screens/integrated/RouteScreen_manufacturing.tsx": 12,
   "screens/integrated/RouteScreen_payments.tsx": 9,
   "screens/integrated/RouteScreen_profile.tsx": 1,
   "screens/integrated/RouteScreen_rbac.tsx": 11,

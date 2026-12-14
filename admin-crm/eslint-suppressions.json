@@ -768,10 +768,10 @@
   },
   "screens/integrated/RouteScreen_manufacturing.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 15
+      "count": 13
     },
     "@typescript-eslint/no-unused-vars": {
-      "count": 292
+      "count": 51
     }
   },
   "screens/integrated/RouteScreen_medicalreps.tsx": {
