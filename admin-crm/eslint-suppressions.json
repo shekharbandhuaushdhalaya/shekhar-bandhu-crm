@@ -476,9 +476,6 @@
     }
   },
   "features/manufacturing/modals/QCSignoffModal.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 14
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 2
     }

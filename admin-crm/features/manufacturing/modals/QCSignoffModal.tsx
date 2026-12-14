@@ -10,18 +10,22 @@ import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../manufacturingStyles';
-import { BatchProduction, Warehouse } from '../../../utils/api';
+import { BatchProduction, BatchProductionPlannedYield, Product, Warehouse } from '../../../utils/api';
 import { Spacing } from '../../../constants/theme';
 import { webFieldStyle } from '../../../utils/webStyles';
 import { rowKey } from '../../../utils/listKey';
 
 interface QcYield { productId: string; actualYieldQty: string; packing: string; }
 
+/** A planned yield carries either the product id or the populated product. */
+const plannedYieldProductId = (planned: BatchProductionPlannedYield) =>
+  typeof planned.productId === 'object' ? planned.productId._id : planned.productId;
+
 interface Props {
   visible: boolean;
   selectedBatchRun: BatchProduction | null;
   warehouses: Warehouse[];
-  products: any[];
+  products: Product[];
   qcYieldQty: string; setQcYieldQty: (v: string) => void;
   qcPacking: string; setQcPacking: (v: string) => void;
   qcWasteQty: string; setQcWasteQty: (v: string) => void;
@@ -56,11 +60,8 @@ export default function QCSignoffModal({
   const styles = useStyles(createStyles);
 
   // Only show products that were planned at batch launch (from plannedYields)
-  const plannedProductIds = selectedBatchRun && (selectedBatchRun as any).plannedYields?.length > 0
-    ? (selectedBatchRun as any).plannedYields.map((y: any) =>
-        typeof y.productId === 'object' ? (y.productId as any)._id || y.productId : y.productId
-      )
-    : null;
+  const plannedYields = selectedBatchRun?.plannedYields ?? [];
+  const plannedProductIds = plannedYields.length > 0 ? plannedYields.map(plannedYieldProductId) : null;
   const splitProducts = plannedProductIds
     ? products.filter(p => plannedProductIds.includes(p._id))
     : products;
@@ -85,12 +86,12 @@ export default function QCSignoffModal({
             </FormField>
 
             {/* Planned Sizes summary (multi-size batches) */}
-            {selectedBatchRun && (selectedBatchRun as any).plannedYields?.length > 0 && (
+            {plannedYields.length > 0 && (
               <View style={styles.subCard}>
                 <Text style={styles.captionSpacedTight}>Planned Sizes at Launch:</Text>
                 <View style={styles.gapXs}>
-                  {((selectedBatchRun as any).plannedYields as any[]).map((py: any, idx: number) => {
-                    const prodId = typeof py.productId === 'object' ? (py.productId as any)._id : py.productId;
+                  {plannedYields.map((py, idx) => {
+                    const prodId = plannedYieldProductId(py);
                     const prod = products.find(p => p._id === prodId);
                     return (
                       <View key={rowKey(py, idx)} style={styles.rowBetweenPaddingHorizontalXs}>
@@ -104,7 +105,7 @@ export default function QCSignoffModal({
             )}
 
             {/* Split Yield Toggle (Only for multi-size variant batches) */}
-            {selectedBatchRun && (selectedBatchRun as any).plannedYields?.length > 1 && (
+            {plannedYields.length > 1 && (
               <>
                 <View style={styles.rowBetweenSpaced}>
                   <Text style={[styles.inputLabel, { marginBottom: 0 }]}>Split Yield into Multiple Sizes / Packages?</Text>
@@ -128,7 +129,7 @@ export default function QCSignoffModal({
                       <View key={rowKey(item, idx)} style={[styles.bomIngredientInputRow, { gap: Spacing.sm }]}>
                         <View style={[styles.pickerWrapper, { flex: 2, marginBottom: 0 }]}>
                           {Platform.OS === 'web' ? (
-                            <select value={item.productId} onChange={(e: any) => onQcYieldChange(idx, 'productId', e.target.value)} style={webFieldStyle(colors, { flex: 1, padding: Spacing.sm, background: 'transparent', border: 'none', width: 'auto' }, { variant: 'caption' })}>
+                            <select value={item.productId} onChange={(e: React.ChangeEvent<HTMLSelectElement>) => onQcYieldChange(idx, 'productId', e.target.value)} style={webFieldStyle(colors, { flex: 1, padding: Spacing.sm, background: 'transparent', border: 'none', width: 'auto' }, { variant: 'caption' })}>
                               <option value="">-- Choose Product/Size --</option>
                               {splitProducts.map(p => <option key={p._id} value={p._id}>{p.name} ({p.size || 'Std'})</option>)}
                             </select>
@@ -151,9 +152,9 @@ export default function QCSignoffModal({
             <FormField label="Target Storage Warehouse (Finished Goods) *">
             <View style={styles.pickerWrapper}>
               {Platform.OS === 'web' ? (
-                <select value={qcWarehouseId} onChange={(e: any) => setQcWarehouseId(e.target.value)} style={webFieldStyle(colors, { flex: 1, padding: Spacing.sm, background: 'transparent', border: 'none', width: 'auto' })}>
+                <select value={qcWarehouseId} onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setQcWarehouseId(e.target.value)} style={webFieldStyle(colors, { flex: 1, padding: Spacing.sm, background: 'transparent', border: 'none', width: 'auto' })}>
                   <option value="">-- Choose Warehouse --</option>
-                  {warehouses.map(w => <option key={w._id} value={w._id}>{w.name} ({(w as any).city || 'Default'})</option>)}
+                  {warehouses.map(w => <option key={w._id} value={w._id}>{w.name} ({w.city || 'Default'})</option>)}
                 </select>
               ) : (
                 <TextInput style={styles.input} placeholder="Warehouse ID" value={qcWarehouseId} onChangeText={setQcWarehouseId} />
