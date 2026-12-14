@@ -10,7 +10,7 @@ import { AppText as Text } from '../../components/AppText';
 import { PageHeader } from '../../components/PageHeader';
 import { ListToolbar } from '../../components/ListToolbar';
 import { InfiniteScrollList } from '../../components/InfiniteScrollList';
-import { api } from '../../utils/api';
+import { api, GoodsReceivedNote as Grn } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
 import { useStyles, useTheme } from '../../utils/themeContext';
@@ -24,33 +24,6 @@ type SupplierReturnRecord = {
   replacementBatchNo?: string; supplierDebitNoteRef?: string; reviewNotes?: string; rejectionReason?: string;
 };
 
-type Grn = {
-  _id: string;
-  grnNo: string;
-  poNo?: string;
-  poId?: string;
-  vendorName?: string;
-  receivedDate?: string;
-  gateEntryNo?: string;
-  vehicleNo?: string;
-  driverName?: string;
-  transporterName?: string;
-  eWayBillNo?: string;
-  gateInAt?: string;
-  grossWeight?: number | null;
-  tareWeight?: number | null;
-  netWeight?: number | null;
-  weightUnit?: string;
-  weighmentSlipRef?: string;
-  status: 'draft' | 'pending_verification' | 'verified' | 'rejected';
-  receivedByUserId?: string;
-  receivedByName?: string;
-  verifiedByName?: string;
-  verifiedAt?: string;
-  verificationNotes?: string;
-  rejectionReason?: string;
-  items?: Array<{ name?: string; qtyReceived?: number; qtyAccepted?: number; qtyRejected?: number; unit?: string; batchNo?: string; supplierCoaRef?: string; supplierCoaNo?: string; supplierCoaDate?: string; supplierCoaLabName?: string; supplierCoaBatchNo?: string; supplierCoaDocumentRef?: string; supplierCoaReviewStatus?: 'not_reviewed' | 'reviewed'; supplierCoaReviewedByName?: string; supplierCoaReviewedAt?: string; rawMaterialId?: string }>;
-};
 
 const STATUS_OPTIONS = [
   { label: 'Pending', value: 'pending_verification' },
@@ -59,7 +32,7 @@ const STATUS_OPTIONS = [
   { label: 'All', value: 'all' },
 ];
 
-const formatDate = (value?: string) => value ? formatDateShared(value, 'day') : '—';
+const formatDate = (value?: string | null) => value ? formatDateShared(value, 'day') : '—';
 
 const supplierReturnStepTitles: Record<string, string> = {
   approve: 'Approve supplier return',
@@ -330,7 +303,7 @@ export default function GoodsReceivedNotesScreen() {
           {(selected.items || []).map((line, index) => (
             <View key={String(index)} style={styles.lineCard}>
               <Text style={styles.lineName}>{line.name || 'Unnamed item'}</Text>
-              <Text style={styles.detailLine}>Received: {line.qtyReceived ?? '—'} {line.unit || ''} · Accepted: {line.qtyAccepted ?? '—'} · Rejected: {line.qtyRejected ?? '—'}</Text>
+              <Text style={styles.detailLine}>Received: {line.qtyReceived ?? '—'} · Accepted: {line.qtyAccepted ?? '—'} · Rejected: {line.qtyRejected ?? '—'}</Text>
               <Text style={styles.detailLine}>Supplier lot: {line.batchNo || '—'}</Text>
               {line.rawMaterialId ? <><Text style={styles.detailLine}>Supplier CoA reference / number: {line.supplierCoaRef || 'Missing'} / {line.supplierCoaNo || 'Missing'}</Text><Text style={styles.detailLine}>CoA date / laboratory: {formatDate(line.supplierCoaDate)} · {line.supplierCoaLabName || 'Not recorded'}</Text><Text style={styles.detailLine}>CoA batch / received batch: {line.supplierCoaBatchNo || 'Missing'} / {line.batchNo || 'Missing'}</Text><Text style={styles.detailLine}>Source document reference: {line.supplierCoaDocumentRef || 'Missing'}</Text><Text style={styles.detailLine}>Independent CoA review: {line.supplierCoaReviewStatus === 'reviewed' ? `Reviewed by ${line.supplierCoaReviewedByName || 'reviewer'} on ${formatDate(line.supplierCoaReviewedAt)}` : 'Pending'}</Text></> : null}
             </View>
@@ -339,7 +312,7 @@ export default function GoodsReceivedNotesScreen() {
             <Text style={styles.sectionTitle}>Supplier rejection / return traceability</Text>
             {(selected.items || []).map((line, index) => Number(line.qtyRejected || 0) > 0 ? <View key={String(index)} style={styles.lineCard}>
               <Text style={styles.lineName}>{line.name || 'Rejected material'} · {line.batchNo || 'No batch'}</Text>
-              <Text style={styles.detailLine}>Rejected quantity: {line.qtyRejected} {line.unit || ''}</Text>
+              <Text style={styles.detailLine}>Rejected quantity: {line.qtyRejected}</Text>
               {canRequestSupplierReturn ? <Pressable onPress={() => { setReturnItemIndex(index); setReturnOpen(true); }} style={[styles.actionButton, styles.approveButton]}><Text style={styles.actionText}>Request supplier return / replacement</Text></Pressable> : null}
             </View> : null)}
             {supplierReturns.map(row => <View key={String(row._id)} style={styles.lineCard}>

@@ -5,5 +5,6 @@ export * from './types/fieldforce';
 export * from './types/finance';
 export * from './types/manufacturing';
 export * from './types/operations';
+export * from './types/purchasing';
 export * from './types/sales';
 export * from './types/session';

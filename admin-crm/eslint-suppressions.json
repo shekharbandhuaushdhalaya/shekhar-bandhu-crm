@@ -165,7 +165,7 @@
   },
   "app/purchase-requisitions/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 8
+      "count": 7
     }
   },
   "app/queries/index.tsx": {
@@ -864,11 +864,6 @@
   "utils/api/domains/manufacturing.ts": {
     "@typescript-eslint/no-explicit-any": {
       "count": 104
-    }
-  },
-  "utils/api/domains/purchasing.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 54
     }
   },
   "utils/api/domains/sales.ts": {

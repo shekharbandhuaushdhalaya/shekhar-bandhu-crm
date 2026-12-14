@@ -7,7 +7,7 @@ import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { AppText as Text } from '../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { WorkspaceLoading, WorkspaceError, StatusPill } from '../../components/WorkspacePrimitives';
-import { api } from '../../utils/api';
+import { api, RawMaterialQuarantineLot as QuarantineLot } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
@@ -18,17 +18,6 @@ import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { rowKey } from '../../utils/listKey';
 
 type InspectionValue = { result: string; outcome: 'pass' | 'fail'; evidenceRef: string };
-type QuarantineLot = {
-  _id: string; rawMaterialEntryId?: string; quarantineLotNo: string; herbName: string; botanicalName?: string;
-  batchNo: string; supplierName: string; qty: number; unit: string; expiryDate: string;
-  quarantineStatus: 'under_testing' | 'released' | 'rejected';
-  qcSpecificationVersion?: string;
-  qcSpecificationTests?: Array<{ code: string; name: string; specification: string; unit?: string; methodReference: string; mandatory?: boolean }>;
-  inspectionResults?: Array<{ testCode: string; outcome: 'pass' | 'fail'; result: string }>;
-  inspectionRecordedByUserId?: string; inspectionRecordedByName?: string; inspectionRecordedAt?: string;
-  rawMaterialId?: string;
-  testReportNo?: string; remarks?: string;
-};
 type RawEntry = {
   _id: string; rawMaterialId: string | { _id: string; name: string; sku?: string; unit?: string; botanicalName?: string };
   batchNo: string; qty: number; reservedQty?: number; vendorName?: string; expiryDate?: string; qcStatus?: string;
