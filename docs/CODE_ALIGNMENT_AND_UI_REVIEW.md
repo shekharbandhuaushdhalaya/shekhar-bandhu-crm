@@ -1064,3 +1064,61 @@ which serves *every* row when the caller omits `page`: for example
 means choosing a ceiling per collection and honouring the existing
 `X-Results-Truncated` convention, which is a design decision per route, not a
 sweep.
+
+## 2026-12-10 (after the screen decomposition pass) — re-measured on `feat/api-types`
+
+Measured at `934ea113`. This pass took the ranked row 1 of the previous section
+to zero: every file the ceiling flagged was split by concern rather than
+restyled. Nothing here changes behaviour — each move names a block that already
+existed and hands it the props it was already reading from the closure.
+
+### Gates, measured
+
+| Gate | Result |
+|---|---|
+| `npx tsc --noEmit` (client) | clean |
+| `npm test` (client) | 308 pass, 0 fail |
+| `npm run lint` (client) | 0 errors, 49 warnings (ceiling 80) |
+| `node scripts/ui-conformance.cjs` | every rule at zero, `screen-too-long` included; its baseline entry and the `dead-style-key` entry are both `{}` |
+| `node scripts/any-baseline.cjs` | 883 across 128 files (was 921 across 119) |
+
+### Closed since the previous section
+
+| Was | Now |
+|---|---|
+| 12 files over the 600-line ceiling | 0. `RouteScreen_salescrm` 841 → 590, `AddQuotationModal` 751 → 440, `CompanySettingsTab` 728 → split, `RouteScreen_sales-workspace` 718 → 546, `RouteScreen_inventories` 717 → 587, `useProductForm` 706 → 530, `RouteScreen_orders` 697 → 539, `RouteScreen_manufacturing` 693 → 575, `RouteScreen_compliance` 670 → 473, `RouteScreen_campaigns` 664 → 474, `RouteScreen_gst-returns` 652 → 465, `app/ageing` 601 → 440 |
+| `useProductForm` held state, the 120-line prefill effect, the save orchestration and the row mutators | `productFormSave.ts` (create or update the parent, sync the size variants, drop the removed ones, configure both BOMs), `productFormPrefill.ts` (one typed snapshot instead of forty `setState` calls inside a `try`), `productFormRows.ts` (pure row edits; the `as any` copies are gone), `productFormPayload.ts` (types and payload builders, already pure) |
+| `CompanySettingsTab` 728 lines mixed firm identity, licences, bank/UPI and gateway credentials | `CompanyGeneralTab` holds the identity block; the props contract is `company/companyTabProps.ts`, typed, so the tab no longer takes `any` |
+| The orders screen carried its detail drawer, its style sheet and three pieces of state it never read | `features/orders/OrderDetailDrawer.tsx` plus `orderStyles.ts`, shared by the drawer and the screen |
+| The compliance screen carried three modal bodies that each repeated the same label-plus-input block | `features/compliance/ComplianceModals.tsx` with a local `Field`, and typed equipment, calibration and deviation drafts |
+| The manufacturing screen carried five tab bodies and two copies of the trace-lookup logic | `ManufacturingTabContent` takes the same grouped hook returns the modal host already took; `useBatchTrace` serves both the material and the batch path. Removing the tab bodies left 288 of the 330 names the screen destructured from `state` unused, and they are gone |
+| The sales workspace, the inventories screen and the product form each rendered their panels inline | `features/sales-workspace/`, `features/inventories/components/`, `features/products/` — each screen now composes named regions and keeps its state |
+
+### Missing or misaligned code — what is left
+
+| # | Finding | Evidence | Fix |
+|---|---|---|---|
+| 1 | 883 screen-level `any` across 128 files, concentrated in the product formulation step (26), the manufacturing derived hook and launch dialog (23 each) and the sales workspace (22) | `node scripts/any-baseline.cjs` | One file per pass, top of the list first. The two wins so far were both one missing server shape, so start by checking whether the field is declared at all |
+| 2 | 229 awaited `Model.find({…})` calls still carry no `limit()` | scan of `routes/**/*.js` | Pay down per route as it is touched; an aggregating report is the case where a limit is wrong |
+| 3 | `GET /system/openapi.json` is served without auth | `server/routes/system/swaggerDoc.js` | Recorded, not changed: gate it in production or publish it as static docs |
+
+### UI: modern and minimal — where the structure now stands
+
+Every substitution-level move is done and gated, and the structural one — the
+600-line ceiling — is now empty. What that buys is not a new visual language but
+a reviewable one: each screen is a list of named regions, so the next visual
+change has somewhere to land.
+
+1. **Rename the generated style keys as each file is opened (#4 above).** 231
+   keys; the sheets are now small enough that a rename is a local diff.
+2. **Collapse the two dropdown implementations.** `filterDropdown*` and
+   `customSelect*` are six keys each across ~10 screens while `FilterDropdown`
+   and `InlineSelect` already exist.
+3. **`variant` props on `card` and `emptyText`.** 84 names doing six jobs; the
+   difference is a radius or a margin, not a component.
+4. **Type one `any` file per pass.** The ratchet fails on growth and on stale
+   entries, so a typed file must be re-baselined in the same commit.
+
+What to delete rather than restyle is unchanged: the second table
+implementation, the per-dialog bodies, the local `card`/`emptyText` variants and
+the generated style key names.
