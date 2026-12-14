@@ -14,12 +14,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   
   controlsBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', backgroundColor: colors.bg.card, marginHorizontal: Spacing.xxl, marginVertical: Spacing.lg, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.md, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, gap: Spacing.md, zIndex: 1100 },
 
-  filterDropdownButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, height: 36, gap: Spacing.sm },
-  filterDropdownButtonText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
-  filterDropdownPanel: { position: 'absolute', top: 42, right: 0, backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, width: 280, zIndex: 9999, ...Shadows.floating },
-  filterDropdownItem: { paddingVertical: Spacing.md, paddingHorizontal: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
-  filterDropdownItemActive: { backgroundColor: withAlpha(colors.primary, 0.031) },
-  filterDropdownItemText: { ...Typography.bodySm, color: colors.text.primary },
 
   // Control sub bar & vendor filter
 
@@ -35,7 +29,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   groupLabel: { ...Typography.caption, color: colors.text.secondary, marginBottom: Spacing.xs },
 
   // Custom Selector Dropdowns inside Modals
-  customSelectTrigger: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md, height: 42 },
   customSearchSelectContainer: { flexDirection: 'row', alignItems: 'center', position: 'relative' },
   clearProductSelection: { position: 'absolute', right: 12 },
   customSelectPanel: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, marginTop: Spacing.xs, overflow: 'hidden', ...Shadows.floating },
@@ -99,8 +92,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
  mobileActionPrimaryText: { ...Typography.eyebrow, color: colors.primary },
  mobileActionSecondaryText: { ...Typography.eyebrow, color: colors.text.secondary },
   controlsWrap: { zIndex: 1100, position: 'relative', marginTop: Spacing.md, paddingHorizontal: Spacing.xxl },
-  dropdownScroll: { maxHeight: 250 },
-  dropdownOptionMeta: { ...Typography.eyebrow, color: colors.text.muted },
   deadStockSku: { ...Typography.eyebrow, color: colors.text.muted },
   panelCard: { flex: 1, marginTop: Spacing.lg, backgroundColor: colors.bg.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxxl, alignItems: 'center', justifyContent: 'center' },
   h3ColorPrimaryMarginTopMd: { ...Typography.h3, color: colors.text.primary, marginTop: Spacing.lg },
@@ -148,6 +139,4 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   basisChipActive: { borderColor: colors.primary, backgroundColor: withAlpha(colors.primary, 0.071) },
   basisChipLabel: { ...Typography.caption, color: colors.text.secondary },
   basisChipLabelActive: { color: colors.primary },
-  warehouseValue: { color: colors.text.muted },
-  warehouseValueFilled: { color: colors.text.primary },
 });

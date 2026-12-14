@@ -49,11 +49,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   // Tab filter styles
 
   // Dropdown filter styles
-  filterDropdownButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, height: 36, gap: Spacing.sm },
-  filterDropdownButtonText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
-  filterDropdownPanel: { position: 'absolute', top: 52, right: 50, backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, width: 250, zIndex: 9999, ...Shadows.floating },
-  filterDropdownItem: { paddingVertical: Spacing.md, paddingHorizontal: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
-  filterDropdownItemText: { ...Typography.bodySm, color: colors.text.primary },
 
   // Ledger modal
   ledgerTable: { paddingHorizontal: Spacing.xxl, paddingBottom: Spacing.xxl },
@@ -147,8 +142,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
  bodySmMedium: { ...Typography.bodySm, color: colors.text.primary },
   rowGapSmPaddingHorizontalLgPaddingTopSm: { flexDirection: 'row', gap: Spacing.sm, paddingHorizontal: Spacing.xxl, paddingTop: Spacing.sm },
   aboveOverlay: { zIndex: 1100, position: 'relative' },
-  positionRelativeZIndex1200: { position: 'relative', zIndex: 1200 },
-  maxHeight200: { maxHeight: 200 },
   flexFillGutter: { flex: 1, marginHorizontal: Spacing.xxl, marginBottom: Spacing.lg },
   rowCenterBetweenPaddingHorizontalSmPaddingVerticalXs: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs },
   bodySmColorDangerFill: { ...Typography.bodySm, color: colors.danger, flex: 1 },
@@ -156,8 +149,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   rowGapSnugMarginBottomAiry: { flexDirection: 'row', gap: Spacing.md, marginBottom: Spacing.lg },
   rowFlexWrapWrapGapSm: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   rowGapCompactMarginTopXs: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.xs },
-  fillHeight100Center: { flex: 1, height: '100%', justifyContent: 'center' },
-  maxHeight150: { maxHeight: 150 },
   rowCenterMarginVerticalCompactGapSm: { flexDirection: 'row', alignItems: 'center', marginVertical: Spacing.md, gap: Spacing.sm },
   bodyStrong: { ...Typography.body, ...Semibold, color: colors.text.primary },
   marginLeftSm: { marginLeft: Spacing.sm },
@@ -177,6 +168,4 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   typeChipActive: { borderColor: colors.primary, backgroundColor: withAlpha(colors.primary, 0.078) },
   typeChipLabel: { ...Typography.caption, color: colors.text.secondary },
   typeChipLabelActive: { color: colors.primary },
-  dropdownValue: { ...Typography.body, color: colors.text.muted },
-  dropdownValueFilled: { color: colors.text.primary },
 });

@@ -33,7 +33,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   groupLabel: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary, marginBottom: Spacing.sm },
 
   trackingRow: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.xs },
-  termsPanel: { position: 'absolute', top: 75, left: 0, right: 0 },
   typeSelectorBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, paddingVertical: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
   typeSelectorText: { ...Typography.bodySm, ...Semibold },
 
@@ -81,8 +80,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   flexFillGutter: { flex: 1, marginHorizontal: Spacing.xxl, marginBottom: Spacing.lg },
   countBadge: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, backgroundColor: withAlpha(colors.primary, 0.082), borderRadius: Radius.xs, marginLeft: Spacing.sm },
   captionPrimary: { ...Typography.caption, color: colors.primary },
-  fillHeight100Center: { flex: 1, height: '100%', justifyContent: 'center' },
-  maxHeight150: { maxHeight: 150 },
   paddingVerticalAiryCenter: { paddingVertical: Spacing.lg, alignItems: 'center' },
   gapSnugMarginTopSm: { gap: Spacing.md, marginTop: Spacing.sm },
   mtComfortable: { marginTop: Spacing.xl },
@@ -104,6 +101,4 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   paddingWideCenterWidth670: { padding: Spacing.xxl, alignItems: 'center', width: 670 },
   bodySmColorMutedMarginTopSm: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.sm },
 
-  dropdownValue: { ...Typography.body, color: colors.text.muted },
-  dropdownValueFilled: { color: colors.text.primary },
 });

@@ -20,7 +20,7 @@ import { createStyles } from '../../features/inventories/inventoryStyles';
 import { toTitleCase, formatVendorDisplay } from '../../features/inventories/inventoryFormat';
 import { groupInventoryItems } from '../../features/inventories/groupInventoryItems';
 import InventoryRow from '../../features/inventories/components/InventoryRow';
-import { FilterDropdown } from '../../features/inventories/components/FilterDropdown';
+import { FilterDropdown } from '../../components/FilterDropdown';
 import { DeadStockTable } from '../../features/inventories/components/DeadStockTable';
 import StockMobileCard from '../../features/inventories/components/StockMobileCard';
 import TransfersTab from '../../features/inventories/components/TransfersTab';
@@ -490,6 +490,7 @@ export default function InventoriesScreen() {
                   </View>
 
                   <FilterDropdown
+                    variant="bordered"
                     icon="business-outline"
                     iconColor={colors.success}
                     label={currentVendorName}
@@ -512,6 +513,7 @@ export default function InventoriesScreen() {
                   />
 
                   <FilterDropdown
+                    variant="bordered"
                     icon="location"
                     iconColor={colors.primary}
                     label={currentWarehouseName}

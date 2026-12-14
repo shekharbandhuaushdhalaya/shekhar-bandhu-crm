@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { Spacing, Radius, Shadows, Typography, withAlpha, Bold, Regular, Semibold } from '../../constants/theme';
+import { Spacing, Radius, Typography, withAlpha, Bold, Regular, Semibold } from '../../constants/theme';
 import { LightColors } from '../../constants/theme';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
@@ -32,11 +32,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   inputAddon: { backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.lg, height: '100%', justifyContent: 'center', borderRightWidth: 1, borderRightColor: colors.border },
   inputAddonText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
 
-  filterDropdownButton: { minHeight: 44, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, gap: Spacing.sm },
-  filterDropdownButtonText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
-  filterDropdownPanel: { position: 'absolute', top: 52, right: 50, backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, width: 220, zIndex: 9999, ...Shadows.floating },
-  filterDropdownItem: { paddingVertical: Spacing.md, paddingHorizontal: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
-  filterDropdownItemText: { ...Typography.bodySm, color: colors.text.primary },
   statusRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginVertical: Spacing.md },
   statusToggleGroup: { flexDirection: 'row', gap: Spacing.sm },
   borderlessInput: { ...Typography.body, flex: 1, padding: Spacing.sm, borderWidth: 0, outlineWidth: 0, backgroundColor: 'transparent', color: colors.text.primary },
@@ -112,7 +107,6 @@ borderColor: withAlpha(colors.primary, 0.251)
   eyebrowColorPrimary: { ...Typography.eyebrow, color: colors.text.primary },
   listCard: { flexDirection: 'row', backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.xs, marginHorizontal: Spacing.xxl, marginTop: Spacing.lg },
   aboveOverlay: { zIndex: 1100, position: 'relative' },
-  maxHeight200: { maxHeight: 200 },
   flexFillGutter: { flex: 1, marginHorizontal: Spacing.xxl, marginBottom: Spacing.lg },
   galleryBlock: { marginBottom: Spacing.xxl },
   galleryScroll: { flexGrow: 0, flexShrink: 0 },

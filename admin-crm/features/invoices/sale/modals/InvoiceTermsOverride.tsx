@@ -1,11 +1,10 @@
-import React from 'react';
-import { View, ScrollView, Platform } from 'react-native';
+import { View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
 import { FormField } from '../../../../components/FormField';
 import { InputShell } from '../../../../components/InputShell';
-import { Spacing, Typography } from '../../../../constants/theme';
+import { InlineSelect } from '../../../../components/InlineSelect';
 import { FieldLayout } from '../../../../constants/layout';
 import { useStyles, useTheme } from '../../../../utils/themeContext';
 import { createStyles } from '../saleStyles';
@@ -36,9 +35,6 @@ export function InvoiceTermsOverride({
 }: InvoiceTermsOverrideProps) {
   const styles = useStyles(createStyles);
   const { colors } = useTheme();
-  const selectedLabel = paymentTermsDays
-    ? (paymentTermsDays === '0' ? 'Due on Receipt' : `${paymentTermsDays} Days`)
-    : 'Select Terms...';
 
   return (
     <>
@@ -50,34 +46,16 @@ export function InvoiceTermsOverride({
       {enabled && (
         <View style={styles.overrideTermsFields}>
           <FormField label="Payment Terms" layer={1015} style={FieldLayout.grow}>
-            <InputShell icon="time-outline">
-              {Platform.OS === 'web' ? React.createElement('select', {
-                value: paymentTermsDays,
-                onChange: (e: { target: { value: string } }) => onChangeTerms(e.target.value),
-                style: { ...Typography.body, flex: 1, padding: Spacing.sm, border: 'none', outline: 'none', backgroundColor: 'transparent', color: colors.text.primary },
-              }, TERM_OPTIONS.map(t => React.createElement('option', { value: t.val, key: t.val || 'none' }, t.label))) : (
-                <>
-                  <TouchableOpacity style={styles.dropdownTrigger} onPress={() => onToggleDropdown(!dropdownOpen)}>
-                    <Text style={[styles.hintText, paymentTermsDays && styles.hintTextFilled]}>{selectedLabel}</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity onPress={() => onToggleDropdown(!dropdownOpen)}>
-                    <Ionicons name={dropdownOpen ? 'chevron-up' : 'chevron-down'} size={16} color={colors.text.muted} />
-                  </TouchableOpacity>
-                </>
-              )}
-            </InputShell>
-
-            {dropdownOpen && Platform.OS !== 'web' && (
-              <View style={[styles.customSelectPanel, { top: 75 }]}>
-                <ScrollView nestedScrollEnabled style={styles.dropdownScrollShort} keyboardShouldPersistTaps="handled">
-                  {TERM_OPTIONS.map(t => (
-                    <TouchableOpacity key={t.val} style={styles.customSelectItem} onPress={() => { onChangeTerms(t.val); onToggleDropdown(false); }}>
-                      <Text style={styles.customSelectItemText}>{t.label}</Text>
-                    </TouchableOpacity>
-                  ))}
-                </ScrollView>
-              </View>
-            )}
+            <InlineSelect
+              icon="time-outline"
+              value={paymentTermsDays}
+              onChange={onChangeTerms}
+              open={dropdownOpen}
+              onToggleOpen={next => onToggleDropdown(next)}
+              placeholder="Select Terms..."
+              accessibilityLabel="Payment terms"
+              options={TERM_OPTIONS.map(t => ({ value: t.val, label: t.label }))}
+            />
           </FormField>
 
           <FormField label="Calculated Due Date" style={FieldLayout.grow}>

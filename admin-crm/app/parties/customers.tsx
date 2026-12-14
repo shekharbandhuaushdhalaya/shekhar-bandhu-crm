@@ -1,12 +1,11 @@
 import { formatNumber } from '../../utils/format';
 import { StatusPill, EmptyState, WorkspaceError, WorkspaceButton } from './../../components/WorkspacePrimitives';
-import { PressableOpacity as TouchableOpacity } from './../../components/PressableOpacity';
 import { AppText as Text } from './../../components/AppText';
 import React, { useEffect, useState, useCallback } from 'react';
 import { FilterChip } from '../../components/FilterChip';
-import { View, ScrollView, Pressable, useWindowDimensions } from 'react-native';
+import { View, Pressable, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Typography, withAlpha, Semibold } from '../../constants/theme';
+import { Typography, withAlpha, Semibold } from '../../constants/theme';
 import { api, Customer } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
@@ -22,6 +21,7 @@ import { useListState } from '../../utils/useListState';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { DataTable, Column } from '../../components/DataTable';
 import { ListToolbar } from '../../components/ListToolbar';
+import { FilterDropdown } from '../../components/FilterDropdown';
 import { useLocalSearchParams } from 'expo-router';
 import { unwrapPage } from '../../utils/api/core';
 
@@ -254,49 +254,25 @@ export default function CustomersScreen() {
               onPress: () => { setSelectedCust(null); setIsEditing(false); setAddVisible(true); }
             } : undefined}
             renderFilters={() => customerSegmentFilter === 'doctor' ? null : (
-              <View style={styles.positionRelativeZIndex1200}>
-                <TouchableOpacity
-                  style={[styles.filterDropdownButton, { borderWidth: 0, backgroundColor: 'transparent', paddingHorizontal: Spacing.xs }]}
-                  onPress={() => setShowFilterDropdown(!showFilterDropdown)}
-                >
-                  <Ionicons name={activeTab === 'gst' ? "business" : "cash"} size={14} color={activeTab === 'gst' ? colors.primary : colors.warning} />
-                  <Text style={styles.filterDropdownButtonText}>
-                    {activeTab === 'gst' ? (isDesktop ? 'GST Customers' : 'GST') : (isDesktop ? 'Cash / Unreg' : 'Cash')}
-                  </Text>
-                  <Ionicons name={showFilterDropdown ? 'chevron-up' : 'chevron-down'} size={14} color={colors.text.muted} />
-                </TouchableOpacity>
-
-                {showFilterDropdown && (
-                  <View style={[styles.filterDropdownPanel, { top: 40, right: 0, width: isDesktop ? 220 : 160 }]}>
-                    <ScrollView nestedScrollEnabled style={styles.maxHeight200}>
-                      <TouchableOpacity
-                        style={[styles.filterDropdownItem, activeTab === 'gst' && { backgroundColor: withAlpha(colors.primary, 0.031) }]}
-                        onPress={() => {
-                          setActiveTab('gst');
-                          setShowFilterDropdown(false);
-                        }}
-                      >
-                        <Text style={[styles.filterDropdownItemText, activeTab === 'gst' && { ...Semibold, color: colors.primary }]}>
-                          GST Customers
-                        </Text>
-                      </TouchableOpacity>
-                      {canAccessCash && (
-                        <TouchableOpacity
-                          style={[styles.filterDropdownItem, activeTab === 'cash' && { backgroundColor: withAlpha(colors.primary, 0.031) }]}
-                          onPress={() => {
-                            setActiveTab('cash');
-                            setShowFilterDropdown(false);
-                          }}
-                        >
-                          <Text style={[styles.filterDropdownItemText, activeTab === 'cash' && { ...Semibold, color: colors.warning }]}>
-                            Cash / Unregistered
-                          </Text>
-                        </TouchableOpacity>
-                      )}
-                    </ScrollView>
-                  </View>
-                )}
-              </View>
+              <FilterDropdown
+                icon={activeTab === 'gst' ? 'business' : 'cash'}
+                iconColor={activeTab === 'gst' ? colors.primary : colors.warning}
+                label={activeTab === 'gst' ? (isDesktop ? 'GST Customers' : 'GST') : (isDesktop ? 'Cash / Unreg' : 'Cash')}
+                accessibilityLabel="Filter customers by registration type"
+                open={showFilterDropdown}
+                onToggle={() => setShowFilterDropdown(!showFilterDropdown)}
+                selectedId={activeTab}
+                onSelect={id => {
+                  setActiveTab(id);
+                  setShowFilterDropdown(false);
+                }}
+                width={isDesktop ? 220 : 160}
+                maxHeight={200}
+                options={[
+                  { id: 'gst', label: 'GST Customers' },
+                  ...(canAccessCash ? [{ id: 'cash' as const, label: 'Cash / Unregistered' }] : []),
+                ]}
+              />
             )}
           />
         </View>

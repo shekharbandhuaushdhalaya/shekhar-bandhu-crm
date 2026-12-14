@@ -15,6 +15,7 @@ import { useToast } from '../../../utils/ToastContext';
 import { createStyles } from '../quotationStyles';
 import { unwrapList } from '../../../utils/api/core';
 import { InputShell } from '../../../components/InputShell';
+import { InlineSelect } from '../../../components/InlineSelect';
 import { Money } from '../../../components/Money';
 import { FormField } from '../../../components/FormField';
 import { FieldLayout } from '../../../constants/layout';
@@ -418,38 +419,20 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
 
           {/* Source Warehouse Selection */}
           <FormField label="Source Warehouse" required layer={1020}>
-            <View style={styles.customSearchSelectContainer}>
-              <InputShell
-                icon="business-outline"
-                accessibilityLabel="Source Warehouse"
-                onPress={() => setShowWarehouseDropdown(!showWarehouseDropdown)}
-                right={<Ionicons name={showWarehouseDropdown ? "chevron-up" : "chevron-down"} size={16} color={colors.text.muted} />}
-              >
-                <Text style={styles.formInputText} numberOfLines={1}>
-                  {warehouses.find(w => w._id === warehouseId)?.name || 'Select Source Warehouse...'}
-                </Text>
-              </InputShell>
-
-              {showWarehouseDropdown && (
-                <View style={styles.customSelectPanel}>
-                  <ScrollView nestedScrollEnabled style={styles.dropdownScrollShort} keyboardShouldPersistTaps="handled">
-                    {warehouses.map(w => (
-                      <TouchableOpacity
-                        key={w._id}
-                        style={styles.customSelectItem}
-                        onPress={() => {
-                          setWarehouseId(w._id);
-                          setShowWarehouseDropdown(false);
-                        }}
-                      >
-                        <Text style={styles.customSelectItemText}>{w.name}</Text>
-                        <Text style={styles.customSelectItemSubtext}>{w.city}, {w.state}</Text>
-                      </TouchableOpacity>
-                    ))}
-                  </ScrollView>
-                </View>
-              )}
-            </View>
+            <InlineSelect
+              icon="business-outline"
+              value={warehouseId}
+              onChange={setWarehouseId}
+              open={showWarehouseDropdown}
+              onToggleOpen={setShowWarehouseDropdown}
+              placeholder="Select Source Warehouse..."
+              accessibilityLabel="Source Warehouse"
+              options={warehouses.map(w => ({
+                value: w._id,
+                label: w.name,
+                sublabel: [w.city, w.state].filter(Boolean).join(', ') || undefined,
+              }))}
+            />
           </FormField>
 
           {/* Party Name Customer Search Input Selector */}

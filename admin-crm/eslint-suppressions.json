@@ -313,9 +313,6 @@
   "features/inventories/modals/AddStockModal.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 2
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
     }
   },
   "features/inventories/modals/AddTransferModal.tsx": {
@@ -583,7 +580,7 @@
   },
   "features/parties/customers/modals/AddEditCustomerModal.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 3
+      "count": 2
     }
   },
   "features/parties/customers/modals/CustomerDetailModal.tsx": {
@@ -795,7 +792,7 @@
   },
   "screens/integrated/RouteScreen_payments.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 10
+      "count": 9
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 2

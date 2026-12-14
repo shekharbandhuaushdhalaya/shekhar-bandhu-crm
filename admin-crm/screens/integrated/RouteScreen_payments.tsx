@@ -1,9 +1,9 @@
 import { AppText as Text } from '../../components/AppText';
 import { DataTable, Column } from '../../components/DataTable';
-import { Ionicons } from '@expo/vector-icons';
 import { ListToolbar } from '../../components/ListToolbar';
+import { FilterDropdown } from '../../components/FilterDropdown';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
-import { Spacing, withAlpha, Semibold } from '../../constants/theme';
+import { withAlpha } from '../../constants/theme';
 import { StatusPill, EmptyState } from '../../components/WorkspacePrimitives';
 import { View, ScrollView, DeviceEventEmitter } from 'react-native';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
@@ -305,42 +305,22 @@ export default function PaymentsScreen() {
             itemCount={sortedPayments ? sortedPayments.length : 0}
             searchPlaceholder="Search by party or reference..."
             renderFilters={() => (
-              <View style={[styles.dropdownAnchor, showFilterDropdown && styles.dropdownAnchorRaised]}>
-                <TouchableOpacity
-                  style={[styles.filterDropdownButton, { borderWidth: 0, backgroundColor: 'transparent', paddingHorizontal: Spacing.xs }]}
-                  onPress={() => setShowFilterDropdown(!showFilterDropdown)}
-                >
-                  <Text style={styles.filterDropdownButtonText}>
-                    {filterType === 'all' ? 'All Types' : filterType === 'receive' ? 'Received' : 'Made'}
-                  </Text>
-                  <Ionicons name={showFilterDropdown ? 'chevron-up' : 'chevron-down'} size={14} color={colors.text.muted} />
-                </TouchableOpacity>
-
-                {showFilterDropdown && (
-                  <View style={[styles.filterDropdownPanel, { top: 40, right: 0 }]}>
-                    <ScrollView nestedScrollEnabled style={styles.filterScroll}>
-                      {[
-                        { id: 'all', label: 'All Types' },
-                        { id: 'receive', label: 'Received' },
-                        { id: 'make', label: 'Made' }
-                      ].map(t => (
-                        <TouchableOpacity
-                          key={t.id}
-                          style={[styles.filterDropdownItem, filterType === t.id && styles.filterDropdownItemActive]}
-                          onPress={() => {
-                            setFilterType(t.id as any);
-                            setShowFilterDropdown(false);
-                          }}
-                        >
-                          <Text style={[styles.filterDropdownItemText, filterType === t.id && { ...Semibold, color: colors.primary }]}>
-                            {t.label}
-                          </Text>
-                        </TouchableOpacity>
-                      ))}
-                    </ScrollView>
-                  </View>
-                )}
-              </View>
+              <FilterDropdown
+                label={filterType === 'all' ? 'All Types' : filterType === 'receive' ? 'Received' : 'Made'}
+                accessibilityLabel="Filter payments by type"
+                open={showFilterDropdown}
+                onToggle={() => setShowFilterDropdown(!showFilterDropdown)}
+                selectedId={filterType}
+                onSelect={id => {
+                  setFilterType(id);
+                  setShowFilterDropdown(false);
+                }}
+                options={[
+                  { id: 'all', label: 'All Types' },
+                  { id: 'receive', label: 'Received' },
+                  { id: 'make', label: 'Made' },
+                ]}
+              />
             )}
             renderActions={() => (
               <View style={styles.headerActions}>

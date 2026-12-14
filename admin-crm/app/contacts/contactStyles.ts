@@ -1,16 +1,10 @@
 import { StyleSheet } from 'react-native';
-import { Layout, LightColors, Radius, Shadows, Spacing, Typography, withAlpha, Semibold } from '../../constants/theme';
+import { Layout, LightColors, Radius, Spacing, Typography, Semibold } from '../../constants/theme';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg.primary },
   innerContainer: { flex: 1, width: '100%', maxWidth: Layout.contentMaxWidth, alignSelf: 'center' },
 
-  filterDropdownButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, height: 36, gap: Spacing.sm },
-  filterDropdownButtonText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
-  filterDropdownPanel: { position: 'absolute', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, width: 220, zIndex: 9999, ...Shadows.floating },
-  filterDropdownItem: { paddingVertical: Spacing.md, paddingHorizontal: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
-  filterDropdownItemActive: { backgroundColor: withAlpha(colors.primary, 0.031) },
-  filterDropdownItemText: { ...Typography.bodySm, color: colors.text.primary },
   primaryText: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   secondaryText: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 1 },
   actionIconButton: { width: 30, height: 30, borderRadius: Radius.lg, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
@@ -51,9 +45,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   alertRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: Spacing.md, marginBottom: Spacing.md, borderRadius: Radius.md, backgroundColor: colors.dangerLight },
   colorDangerFill: { color: colors.danger, flex: 1 },
   aboveOverlay: { zIndex: 1100, position: 'relative' },
-  maxHeight250: { maxHeight: 250 },
   bodySmPrimary: { ...Typography.bodySm, color: colors.text.primary },
 
   dropdownAnchor: { position: 'relative', zIndex: 1 },
-  dropdownAnchorRaised: { position: 'relative', zIndex: 1000 },
 });

@@ -4,12 +4,6 @@ import { Spacing, Radius, Shadows, LightColors, Typography, withAlpha, Bold, Sem
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   innerContainer: { flex: 1, width: '100%' },
 
-  filterDropdownButton: { minHeight: 44, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, gap: Spacing.sm },
-  filterDropdownButtonText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
-  filterDropdownPanel: { position: 'absolute', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, width: 200, zIndex: 9999, ...Shadows.floating },
-  filterDropdownItem: { paddingVertical: Spacing.md, paddingHorizontal: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
-  filterDropdownItemActive: { backgroundColor: withAlpha(colors.primary, 0.031) },
-  filterDropdownItemText: { ...Typography.bodySm, color: colors.text.primary },
 
 
 
@@ -130,15 +124,11 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
             },
   bodySmColorOnPrimaryFontWeightBold: { ...Typography.bodySm, color: colors.onPrimary, ...Bold },
   aboveOverlay: { zIndex: 1100, position: 'relative' },
-  maxHeight200: { maxHeight: 200 },
   flexFillGutter: { flex: 1, marginHorizontal: Spacing.xxl, marginBottom: Spacing.lg },
 
   overdueLabel: { ...Typography.bodySm, ...Semibold },
   dropdownAnchor: { position: 'relative', zIndex: 1 },
-  dropdownAnchorRaised: { position: 'relative', zIndex: 1000 },
   dropdownAnchorInline: { position: 'relative', zIndex: 10 },
-  hintText: { ...Typography.body, color: colors.text.muted },
-  hintTextFilled: { color: colors.text.primary },
  fieldEyebrow: { ...Typography.eyebrow, color: colors.text.muted },
   fieldEyebrowError: { color: colors.danger },
 });
