@@ -5,6 +5,7 @@ const User = require('../models/User');
 const UserFirm = require('../models/UserFirm');
 const { runWithTenant } = require('../utils/tenantContext');
 const { trackAgentActivity } = require('../utils/agentTracker');
+const { logServerError } = require('../utils/sendInternalError');
 
 // Apply a per-user quota after JWT and active firm membership validation. The key
 // includes the selected firm so switching firms cannot consume another firm's quota.
@@ -68,6 +69,15 @@ async function authenticateJWT(req, res, next) {
     return runWithTenant({ firmId, userId: String(dbUser._id) }, () =>
       authenticatedUserRateLimiter(req, res, () => firmRateLimiter(req, res, next))
     );
-  } catch { return res.status(403).json({ error: 'Forbidden: Invalid or expired token' }); }
+  } catch (error) {
+    // A malformed or expired token is the caller's problem; anything else (a
+    // database outage, a membership query failing) is ours and must not be
+    // reported as an authentication failure.
+    if (error instanceof jwt.JsonWebTokenError) {
+      return res.status(403).json({ error: 'Forbidden: Invalid or expired token', requestId: req.requestId });
+    }
+    logServerError(error, req);
+    return res.status(503).json({ error: 'Authentication is temporarily unavailable', requestId: req.requestId });
+  }
 }
 module.exports = { authenticateJWT };

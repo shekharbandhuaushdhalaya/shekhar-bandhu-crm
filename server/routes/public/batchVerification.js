@@ -73,8 +73,8 @@ router.get('/:token', async (req, res) => {
         manufacturingLicenseNo: settings ? settings.manufacturingLicenseNo || null : null
       }
     });
-  } catch {
-    return sendInternalError(new Error('Batch verification is temporarily unavailable'), req, res, { message: 'Batch verification is temporarily unavailable' });
+  } catch (error) {
+    return sendInternalError(error, req, res, { message: 'Batch verification is temporarily unavailable' });
   }
 });
 module.exports = router;
