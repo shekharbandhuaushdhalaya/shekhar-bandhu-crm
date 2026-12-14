@@ -6,9 +6,12 @@ import { useCallback } from 'react';
 import { useInfiniteScrollTrigger } from '../../../utils/useInfiniteScrollTrigger';
 import { api, RawMaterial, RawMaterialEntry, BillOfMaterials, BatchProduction, Product, Vendor, Warehouse, ManufacturingUnit, MrpResponse } from '../../../utils/api';
 import { unwrapList } from '../../../utils/api/core';
+import type { ManufacturingAnalytics } from '../../../utils/api';
+import type { ShowToast } from '../../../utils/ToastContext';
+import { messageOf } from '../../../utils/errorMessage';
 
 interface Deps {
-  batchSearchParam: any;
+  batchSearchParam: string | undefined;
   batches: BatchProduction[];
   batchesPage: number;
   batchesTotalPages: number;
@@ -17,7 +20,7 @@ interface Deps {
   hasMoreMaterials: boolean;
   loadedRef: MutableRefObject<Set<string>>;
   loading: boolean;
-  loadingBatchesRef: MutableRefObject<any>;
+  loadingBatchesRef: MutableRefObject<boolean>;
   loadingMoreMaterials: boolean;
   loadingMoreMaterialsRef: MutableRefObject<any>;
   materialSearch: string;
@@ -42,7 +45,7 @@ interface Deps {
   setMaterials: Dispatch<SetStateAction<RawMaterial[]>>;
   setMaterialsPage: Dispatch<SetStateAction<number>>;
   setMaterialsTotalPages: Dispatch<SetStateAction<number>>;
-  setMfgAnalytics: Dispatch<SetStateAction<any>>;
+  setMfgAnalytics: Dispatch<SetStateAction<ManufacturingAnalytics | null>>;
   setMrpData: Dispatch<SetStateAction<MrpResponse | null>>;
   setMrpLoading: Dispatch<SetStateAction<boolean>>;
   setProdManufacturingUnitId: Dispatch<SetStateAction<string>>;
@@ -50,7 +53,7 @@ interface Deps {
   setRefreshing: Dispatch<SetStateAction<boolean>>;
   setVendors: Dispatch<SetStateAction<Vendor[]>>;
   setWarehouses: Dispatch<SetStateAction<Warehouse[]>>;
-  showToast: any;
+  showToast: ShowToast;
   tabDataRequirements: Record<string, string[]>;
   vendors: Vendor[];
   warehouses: Warehouse[];
@@ -142,18 +145,18 @@ export function useManufacturingData({ batchSearchParam, batches, batchesPage, b
           try {
             const data = await api.getMaterialRequirementsPlan();
             setMrpData(data);
-          } catch (err: any) {
-            showToast(err.message || 'Failed to calculate Material Requirements Plan', 'error');
+          } catch (err) {
+            showToast(messageOf(err, 'Failed to calculate Material Requirements Plan'), 'error');
           } finally {
             setMrpLoading(false);
           }
           break;
         }
       }
-    } catch (err: any) {
+    } catch (err) {
       if (key === 'materials' && materialsRequestId !== materialsRequestRef.current) return;
       loadedRef.current.delete(key); // allow retry on failure
-      setDatasetErrors(previous => ({ ...previous, [key]: err?.message || `Unable to load manufacturing data: ${key}. Please retry.` }));
+      setDatasetErrors(previous => ({ ...previous, [key]: messageOf(err, `Unable to load manufacturing data: ${key}. Please retry.`) }));
     }
   }, [mfgUnitFilter, materialSearch, showToast, batchSearchParam]);
 
@@ -180,8 +183,8 @@ export function useManufacturingData({ batchSearchParam, batches, batchesPage, b
         setBatchesPage(nextPage);
         setBatchPageError('');
       }
-    } catch (err: any) {
-      setBatchPageError(err?.message || 'Unable to load more production batches. Please retry.');
+    } catch (err) {
+      setBatchPageError(messageOf(err, 'Unable to load more production batches. Please retry.'));
     } finally {
       loadingBatchesRef.current = false;
     }
@@ -206,15 +209,15 @@ export function useManufacturingData({ batchSearchParam, batches, batchesPage, b
       const totalP = res && !Array.isArray(res) && res.totalPages ? res.totalPages : 1;
       setMaterials(prev => {
         const existingIds = new Set(prev.map(m => String(m._id)));
-        const nextItems = list.filter((m: any) => m && m._id && !existingIds.has(String(m._id)));
+        const nextItems = list.filter(m => m && m._id && !existingIds.has(String(m._id)));
         return [...prev, ...nextItems];
       });
       setMaterialsPage(nextPage);
       setMaterialsTotalPages(totalP);
       setHasMoreMaterials(nextPage < totalP || list.length === 50);
       setMaterialPageError('');
-    } catch (err: any) {
-      if (requestId === materialsRequestRef.current) setMaterialPageError(err?.message || 'Unable to load more raw materials. Please retry.');
+    } catch (err) {
+      if (requestId === materialsRequestRef.current) setMaterialPageError(messageOf(err, 'Unable to load more raw materials. Please retry.'));
     } finally {
       loadingMoreMaterialsRef.current = false;
       setLoadingMoreMaterials(false);

@@ -423,7 +423,7 @@
   },
   "features/manufacturing/hooks/useManufacturingData.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 11
+      "count": 2
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 7
@@ -440,11 +440,6 @@
   "features/manufacturing/hooks/useManufacturingState.ts": {
     "@typescript-eslint/no-explicit-any": {
       "count": 2
-    }
-  },
-  "features/manufacturing/hooks/useMaterialEditor.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 10
     }
   },
   "features/manufacturing/hooks/useProductionRunActions.ts": {
