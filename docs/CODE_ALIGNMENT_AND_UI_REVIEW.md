@@ -982,6 +982,8 @@ for every rule except `screen-too-long` (12 files); server 322 suites / 1,680
 tests pass under `NODE_OPTIONS=--max-old-space-size=4096 npm run test:ci` (the
 default heap aborts with exit 134 on this box).
 
+Screen-level `any` is 931 across 128 files.
+
 ### What changed
 
 - **The route-auth gap is attributed, not fixed, and now guarded.**
@@ -1010,7 +1012,7 @@ default heap aborts with exit 134 on this box).
 | # | Finding | Evidence | Fix |
 |---|---|---|---|
 | 9 | The order detail panel read `selectedOrder.paymentMethod === 'COD'` to choose between "Courier COD Clearing" and "Razorpay Online Clearing". An order has no `paymentMethod` — the model has `paymentTerms` — so the comparison was always `undefined === 'COD'` and **every** order, COD included, claimed to be routed through Razorpay. | `models/Order.js` has no `paymentMethod`; `screens/integrated/RouteScreen_orders.tsx` | Fixed: the line now shows item count and total. Payment routing belongs to the payment record, which is where it is recorded. |
-| 10 | `PUT /orders/:id` advertises `billingAddress`, `customerPoNo`, `expectedDeliveryDate` and `priority` in its `allowed` list, but `schemas.orderSchema` does not declare them, so zod strips them before the handler and those four can never be updated. | `server/routes/sales/orders.js` `allowed` array vs `server/validation/schemas.js` `orderSchema` | Add the four fields to `orderSchema` if they are meant to be editable, otherwise delete them from `allowed` so the route stops implying a capability it does not have. Not done here: it changes what the endpoint accepts. |
+| 10 | `PUT /orders/:id` advertised `billingAddress`, `customerPoNo`, `expectedDeliveryDate` and `priority` in its `allowed` list, but `schemas.orderSchema` does not declare them, so zod stripped them before the handler and those four could never be updated. | `server/routes/sales/orders.js` `allowed` array vs `server/validation/schemas.js` `orderSchema` | Fixed by deleting them from `allowed`: no client sends them (`RouteScreen_orders` sends only courier, tracking and notes), so the entries described a capability that did not exist. Adding them to `orderSchema` would be a feature, and the model fields stay at their defaults until someone asks for it. |
 | 11 | `GET /system/openapi.json` is served without auth. It is a schema disclosure rather than a data leak, but it names every route and field for anyone who asks. | `server/routes/system/swaggerDoc.js` | Keep it public in development, gate it behind `authenticateJWT` in production, or publish it as static docs at build time. Recorded, not changed. |
 
 The first one is the pattern to watch for: a cast around a field the server does
@@ -1018,9 +1020,47 @@ not send is not a typing problem, it is a UI statement that is always false. Bot
 screens' `any`s were of that shape, which is why they came out in one pass each
 rather than thirty small ones.
 
+### One dropdown, one select
+
+The duplicated-dropdown item is done, and it is worth recording what it was
+because the same shape will recur.
+
+Six toolbar filters (contacts, customers, products, sale invoices, payments,
+inventories) and four in-dialog form pickers (payment terms in the customer,
+vendor and invoice-override forms; source warehouse in the quotation, sale
+invoice and stock-entry forms) were copies of one button-panel-item markup.
+Each copy carried its own six style keys and its own hand-placed panel offset.
+
+- `components/FilterDropdown` replaces the six toolbar copies. It is generic
+  over the option id, so `setFilterType(t.id as any)` and
+  `setActiveTab(id as 'gst' | 'cash')` are gone. The panel anchors to its
+  trigger instead of `{ top: 40, right: 0 }`, which also fixed the products
+  filter: its panel sat 50px off and its selected row was never highlighted.
+- `components/InlineSelect` replaces the four form pickers. The web branch is a
+  native `<select>`, native renders the shell as the tap target, and the panel
+  follows the field at `top: '100%'` instead of `top: 75` / `top: 50`.
+- 58 dead style keys deleted. Keys declared in three or more modules: 84 → 74.
+  Screen-level `any`: 933 → 931.
+
+Left alone on purpose: the searchable party and vendor pickers
+(`AddInvoiceModal` both variants, `AddQuotationModal`, `AddStockModal`). They
+accept free text as the value — "use typed custom name" — so they are
+comboboxes, not selects, and folding them into a select would delete a
+behaviour. They are the next candidate for a shared component, and it is a
+different component.
+
 ### What is still open
 
-Rows 1, 2, 3 and 7 of the ranked table above, in that order: 12 files over 600
-lines, 84 duplicated style names (starting with the two dropdowns), 921
-screen-level `any` one file at a time, and 229 unbounded `find()` calls per
-route as each is touched. Rows 5 and 8 are closed; row 6 needs no work.
+Rows 1, 3 and 7 of the ranked table above: 12 files over 600 lines, 931
+screen-level `any` one file at a time, and the unbounded `find()` calls per
+route as each is touched. Rows 2, 5 and 8 are closed; row 6 needs no work.
+
+The `find()` count needs a caveat before anyone acts on it. A grep for
+`.find(` without `.limit(` reports 392 in `server/routes`, but that counts
+array methods and endpoints that already paginate behind
+`if (!hasPagination)`. The real pattern is the `!hasPagination` early return,
+which serves *every* row when the caller omits `page`: for example
+`GET /medical-reps/:mrId/assignments` in `routes/crm/medicalReps.js`. Fixing it
+means choosing a ceiling per collection and honouring the existing
+`X-Results-Truncated` convention, which is a design decision per route, not a
+sweep.
