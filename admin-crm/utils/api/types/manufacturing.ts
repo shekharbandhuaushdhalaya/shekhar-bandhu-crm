@@ -69,9 +69,9 @@ export type BillOfMaterials = {
   productionNotes?: string;
   overheadCost?: number;
   stages?: any[];
-  defaultProductionType?: string;
-  defaultJobWorkMode?: string;
-  defaultPackagingMode?: string;
+  defaultProductionType?: 'in_house' | 'job_work';
+  defaultJobWorkMode?: 'raw_materials_supplied' | 'direct_purchase' | 'none';
+  defaultPackagingMode?: 'packed_by_vendor' | 'self_packed';
   defaultJobWorkerId?: string | null;
   recipeName?: string;
   isDefault?: boolean;

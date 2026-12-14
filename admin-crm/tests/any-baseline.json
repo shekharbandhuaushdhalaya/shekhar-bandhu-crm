@@ -65,7 +65,6 @@
   "features/manufacturing/modals/CoAModal.tsx": 3,
   "features/manufacturing/modals/ConfirmDeleteModal.tsx": 3,
   "features/manufacturing/modals/FinishedProductQcModal.tsx": 13,
-  "features/manufacturing/modals/LaunchBatchModal.tsx": 23,
   "features/manufacturing/modals/PharmacopoeiaModal.tsx": 8,
   "features/manufacturing/modals/QCSignoffModal.tsx": 14,
   "features/manufacturing/modals/RawMaterialModal.tsx": 20,
