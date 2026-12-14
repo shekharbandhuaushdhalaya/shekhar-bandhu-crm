@@ -66,7 +66,6 @@
   "features/manufacturing/modals/FinishedProductQcModal.tsx": 13,
   "features/manufacturing/modals/PharmacopoeiaModal.tsx": 8,
   "features/manufacturing/modals/QCSignoffModal.tsx": 14,
-  "features/manufacturing/modals/RawMaterialModal.tsx": 20,
   "features/medicalreps/tabs/MrAttendanceTab.tsx": 10,
   "features/medicalreps/tabs/MrDashboardTab.tsx": 2,
   "features/medicalreps/tabs/MrExpensesTab.tsx": 13,

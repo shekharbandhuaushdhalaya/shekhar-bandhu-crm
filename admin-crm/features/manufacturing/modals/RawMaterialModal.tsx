@@ -10,14 +10,27 @@ import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../manufacturingStyles';
 import { lookupAyurvedicHerb, AYURVEDIC_HERB_DICTIONARY } from '../../../utils/ayurvedicHerbs';
 import { api } from '../../../utils/api';
+import type { HerbDetails, PharmacopoeiaEntry, RawMaterial } from '../../../utils/api';
+import { messageOf } from '../../../utils/errorMessage';
 import { FormField } from '../../../components/FormField';
 import { rowKey } from '../../../utils/listKey';
+
+type HerbSuggestion = {
+  name: string;
+  botanicalName: string;
+  partUsed?: string;
+  category?: string;
+  monographRef?: string;
+  isScheduleE1?: boolean;
+};
+
+type HerbProfile = Partial<HerbDetails> & Omit<HerbSuggestion, 'name'> & { name?: string; ayurvedicName?: string };
 
 interface Props {
   visible: boolean;
   editingMaterialId: string | null;
   rmName: string; setRmName: (v: string) => void;
-  rmMaterialType: string; setRmMaterialType: (v: any) => void;
+  rmMaterialType: RawMaterial['materialType']; setRmMaterialType: (v: NonNullable<RawMaterial['materialType']>) => void;
   rmPackagingType: string; setRmPackagingType: (v: string) => void;
   rmMaterialGrade: string; setRmMaterialGrade: (v: string) => void;
   rmSpecification: string; setRmSpecification: (v: string) => void;
@@ -85,7 +98,7 @@ export default function RawMaterialModal({
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const [autoFilledBadge, setAutoFilledBadge] = useState<string | null>(null);
-  const [dbSuggestions, setDbSuggestions] = useState<any[]>([]);
+  const [dbSuggestions, setDbSuggestions] = useState<PharmacopoeiaEntry[]>([]);
   const [botanicalLookupLoading, setBotanicalLookupLoading] = useState(false);
   const [botanicalLookupMessage, setBotanicalLookupMessage] = useState('');
 
@@ -154,12 +167,12 @@ export default function RawMaterialModal({
     };
   }, [rmName, isPackaging]);
 
-  const applyHerbData = (entry: { commonNames?: string[]; synonyms?: string[]; ayurvedicName?: string; botanicalName: string; partUsed?: string; category?: string; monographRef?: string; isScheduleE1?: boolean }, nameToSet?: string) => {
+  const applyHerbData = (entry: HerbProfile, nameToSet?: string) => {
     const finalName = nameToSet || entry.ayurvedicName || (entry.commonNames ? entry.commonNames[0] : '');
     if (finalName) setRmName(finalName.toUpperCase());
     setRmBotanicalName(entry.botanicalName);
-    setRmAcceptedScientificName((entry as any).acceptedScientificName || entry.botanicalName || '');
-    setRmFamily((entry as any).family || ''); setRmGenus((entry as any).genus || ''); setRmSpecies((entry as any).species || ''); setRmBotanicalAuthority((entry as any).botanicalAuthority || ''); setRmTaxonomicRank((entry as any).taxonomicRank || ''); setRmTaxonomicStatus((entry as any).taxonomicStatus || ''); setRmBotanicalSynonyms((entry as any).botanicalSynonyms || entry.synonyms || []); setRmCommonNames((entry as any).commonNames || entry.commonNames || []); setRmTaxonomySource((entry as any).taxonomySource || ''); setRmTherapeuticUses((entry as any).therapeuticUses || []); setRmRasa((entry as any).rasa || []); setRmVirya((entry as any).virya || ''); setRmVipaka((entry as any).vipaka || ''); setRmGuna((entry as any).guna || []); setRmDosage((entry as any).dosage || ''); setRmBotanicalDescription((entry as any).description || '');
+    setRmAcceptedScientificName(entry.acceptedScientificName || entry.botanicalName || '');
+    setRmFamily(entry.family || ''); setRmGenus(entry.genus || ''); setRmSpecies(entry.species || ''); setRmBotanicalAuthority(entry.botanicalAuthority || ''); setRmTaxonomicRank(entry.taxonomicRank || ''); setRmTaxonomicStatus(entry.taxonomicStatus || ''); setRmBotanicalSynonyms(entry.botanicalSynonyms || entry.synonyms || []); setRmCommonNames(entry.commonNames || entry.commonNames || []); setRmTaxonomySource(entry.taxonomySource || ''); setRmTherapeuticUses(entry.therapeuticUses || []); setRmRasa(entry.rasa || []); setRmVirya(entry.virya || ''); setRmVipaka(entry.vipaka || ''); setRmGuna(entry.guna || []); setRmDosage(entry.dosage || ''); setRmBotanicalDescription(entry.description || '');
     if (entry.partUsed) setRmPartUsed(entry.partUsed);
     if (entry.category) setRmCategory(entry.category);
     if (entry.monographRef) setRmMonographRef(entry.monographRef);
@@ -216,7 +229,7 @@ export default function RawMaterialModal({
     // 1. Static Dictionary
     const staticMatches = AYURVEDIC_HERB_DICTIONARY.filter(h =>
       h.commonNames.some(cn => cn.includes(search))
-    ).map(h => ({
+    ).map((h): HerbSuggestion => ({
       name: h.commonNames[0],
       botanicalName: h.botanicalName,
       partUsed: h.partUsed,
@@ -226,18 +239,17 @@ export default function RawMaterialModal({
     }));
 
     // 2. Database Pharmacopoeia Matches
-    const dbMatches = dbSuggestions.map(d => ({
+    const dbMatches = dbSuggestions.map((d): HerbSuggestion => ({
       name: d.ayurvedicName,
       botanicalName: d.botanicalName,
       partUsed: d.partUsed,
       category: d.pharmacopoeialStandard === 'AFI' ? 'Metallic/Mineral' : 'Dry Herb',
-      monographRef: d.monographRef,
-      isScheduleE1: d.isScheduleE1
+      monographRef: d.monographRef
     }));
 
     // Merge and deduplicate by botanicalName
     const seen = new Set<string>();
-    const merged: any[] = [];
+    const merged: HerbSuggestion[] = [];
     for (const item of [...staticMatches, ...dbMatches]) {
       if (!seen.has(item.botanicalName.toLowerCase())) {
         seen.add(item.botanicalName.toLowerCase());
@@ -258,8 +270,8 @@ export default function RawMaterialModal({
       } else {
         setBotanicalLookupMessage('No reliable botanical match found. You can enter the scientific name manually.');
       }
-    } catch (e: any) {
-      setBotanicalLookupMessage(e?.message || 'Botanical lookup failed');
+    } catch (e) {
+      setBotanicalLookupMessage(messageOf(e, 'Botanical lookup failed'));
     } finally { setBotanicalLookupLoading(false); }
   };
 
@@ -298,10 +310,10 @@ export default function RawMaterialModal({
 
               <Text style={styles.inputLabel}>Material Type *</Text>
               <View style={styles.chipRow}>
-                {[
+                {([
                   ['raw_material', ' Raw / Ingredient'], ['packaging', ' Packaging'], ['excipient', ' Excipient'],
                   ['consumable', ' Consumable'], ['semi_finished', ' Semi-finished'], ['other', 'Other']
-                ].map(([key, label]) => (
+                ] as const).map(([key, label]) => (
                   <TouchableOpacity key={key} onPress={() => { setRmMaterialType(key); if (key === 'packaging') setRmCategory('Packaging'); else if (rmCategory === 'Packaging' || rmCategory === 'Packaging Material') setRmCategory(key === 'excipient' ? 'Excipient' : 'General'); }}
                     style={[styles.chip, rmMaterialType === key && styles.chipSelectedSoft]}>
                     <Text style={[styles.chipText, rmMaterialType === key && styles.chipTextSelectedSoft]}>{label}</Text>

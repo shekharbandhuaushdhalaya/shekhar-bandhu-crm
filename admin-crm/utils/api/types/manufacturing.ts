@@ -855,6 +855,11 @@ export interface HerbDetails {
   category: string;
   synonyms: string[];
   family?: string;
+  genus?: string;
+  species?: string;
+  botanicalAuthority?: string;
+  taxonomicRank?: string;
+  taxonomicStatus?: string;
   acceptedScientificName?: string;
   commonNames?: string[];
   botanicalSynonyms?: string[];
