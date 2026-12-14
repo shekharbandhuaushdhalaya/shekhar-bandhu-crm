@@ -1092,7 +1092,7 @@ export interface MaterialConsumptionReconciliation {
   consumptionVariances: Array<{ batchNo: string; lines: Array<{ name: string; status: string }> }>;
   varianceLineCount: number;
   truncated: boolean;
-  discrepancies: Array<{ batchNo: string; issueCount: number }>;
+  discrepancies: Array<{ batchNo: string; issueCodes: string[]; issueCount: number }>;
 }
 
 export interface PackagingReconciliationItem {

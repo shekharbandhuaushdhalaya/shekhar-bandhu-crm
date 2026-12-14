@@ -1,4 +1,4 @@
-import type { TraceChallan, TraceFinishedGood, TraceProductionBatch, TraceRawMaterialEntry } from './manufacturing';
+import type { MaterialConsumptionReconciliation, TraceChallan, TraceFinishedGood, TraceProductionBatch, TraceRawMaterialEntry } from './manufacturing';
 
 export type TraceInvoice = {
   _id: string; invoiceNo: string; customerName: string;
@@ -49,11 +49,42 @@ export type PaymentVerifyResponse = {
   invoice: { _id: string; invoiceNo: string; status: string; paymentTransactionId: string };
 };
 
+/** A recorded daily stock valuation. Money fields are omitted when the caller cannot see value. */
+export type ManufacturingStockSnapshot = {
+  dateString: string;
+  netRawMaterialValue?: number | null;
+  netFinishedGoodsValue?: number | null;
+  totalValuation?: number | null;
+};
+
 export type ManufacturingAnalytics = {
   netRawMaterialValue: number | null;
   netFinishedGoodsValue: number | null;
   /** Set when the caller lacks inventory:viewValue; the valuation figures are null. */
   valuationHidden?: boolean;
+  stockSnapshotDate?: string;
+  stockSnapshots?: ManufacturingStockSnapshot[];
+  batchesCount?: { total: number; completed: number; rejected: number; inProgress: number; qcHold: number };
+  yieldStats?: { totalYield: number; totalWaste: number };
+  productSummary?: {
+    productId: string;
+    productName: string;
+    sku: string;
+    batchCount: number;
+    completedCount: number;
+    totalYield: number;
+    totalWaste: number;
+  }[];
+  teamSummary?: {
+    manufacturingUnitId: string | null;
+    manufacturingUnitName: string;
+    batchCount: number;
+    completedCount: number;
+    totalYield: number;
+  }[];
+  qcSummary?: { pending: number; pendingQaReview: number; approved: number; rejected: number };
+  /** Attached by the dashboard once the reconciliation report has been fetched. */
+  materialConsumptionReconciliation?: MaterialConsumptionReconciliation | { error: string };
   yieldPerformance: {
     batchNo: string;
     productName: string;
@@ -65,11 +96,13 @@ export type ManufacturingAnalytics = {
     id: string;
     batchNo: string;
     productName: string;
+    productSku?: string;
     plannedQty: number;
     actualYieldQty: number;
     status: string;
     startDate: string;
     endDate?: string;
+    stages?: { name: string; status?: string }[];
   }[];
 };
 
