@@ -6,6 +6,7 @@ import { AppTextInput as TextInput } from '../../../../components/AppTextInput';
 import { View } from 'react-native';
 import { InputShell } from '../../../../components/InputShell';
 import { FieldLayout } from '../../../../constants/layout';
+import type { ProductStyles } from '../../productsStyles';
 
 interface Props {
   colors: any;
@@ -15,7 +16,7 @@ interface Props {
   setName: (value: string) => void;
   showErrors: boolean;
   sku: string;
-  styles: any;
+  styles: ProductStyles;
 }
 
 export default function ProductCoreDetailsStep({

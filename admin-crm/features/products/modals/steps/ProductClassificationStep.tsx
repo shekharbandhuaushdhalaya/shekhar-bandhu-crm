@@ -4,6 +4,7 @@ import { Spacing } from '../../../../constants/theme';
 import { AppTextInput as TextInput } from '../../../../components/AppTextInput';
 import { InputShell } from '../../../../components/InputShell';
 import { FormField } from '../../../../components/FormField';
+import type { ProductStyles } from '../../productsStyles';
 
 interface Props {
   benefits: string;
@@ -15,7 +16,7 @@ interface Props {
   setDescription: React.Dispatch<React.SetStateAction<string>>;
   setDisease: React.Dispatch<React.SetStateAction<string>>;
   setSuggestedDosage: React.Dispatch<React.SetStateAction<string>>;
-  styles: any;
+  styles: ProductStyles;
   suggestedDosage: string;
 }
 

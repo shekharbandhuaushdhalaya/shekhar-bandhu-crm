@@ -1,6 +1,7 @@
 import { StyleSheet } from 'react-native';
 import { Spacing, Radius, Typography, withAlpha, Bold, Regular, Semibold } from '../../constants/theme';
 import { LightColors } from '../../constants/theme';
+import type { CommonStyles } from '../../constants/commonStyles';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   innerContainer: { flex: 1, width: '100%', maxWidth: 1200, alignSelf: 'center' },
@@ -150,3 +151,5 @@ borderColor: withAlpha(colors.primary, 0.251)
   variantStock: { ...Typography.bodySm, flex: 1, color: colors.text.primary, ...Regular },
   variantStockLow: { color: colors.danger, ...Bold },
 });
+
+export type ProductStyles = ReturnType<typeof createStyles> & CommonStyles;

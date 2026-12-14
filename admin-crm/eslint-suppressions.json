@@ -629,12 +629,12 @@
   },
   "features/products/modals/steps/ProductClassificationStep.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 2
+      "count": 1
     }
   },
   "features/products/modals/steps/ProductCoreDetailsStep.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 2
+      "count": 1
     }
   },
   "features/products/modals/steps/ProductFormStepper.tsx": {
@@ -642,19 +642,14 @@
       "count": 1
     }
   },
-  "features/products/modals/steps/ProductFormulationStep.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 36
-    }
-  },
   "features/products/modals/steps/ProductPhysicalFormStep.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 6
+      "count": 5
     }
   },
   "features/products/modals/steps/ProductSizesPricingStep.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 5
+      "count": 4
     }
   },
   "features/products/modals/useProductForm.tsx": {
