@@ -6,7 +6,6 @@
   "inline-locale-format": {},
   "alert-alert": {},
   "screen-too-long": {
-    "screens/integrated/RouteScreen_compliance.tsx": 1,
     "screens/integrated/RouteScreen_manufacturing.tsx": 1
   },
   "unlabelled-icon-control": {},

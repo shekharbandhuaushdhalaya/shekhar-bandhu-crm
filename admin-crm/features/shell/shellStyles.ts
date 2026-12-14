@@ -65,12 +65,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     minWidth: 0,
     minHeight: 0,
   },
-  loadingContainer: {
-    flex: 1,
-    backgroundColor: colors.bg.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   // Global Top Header Styles
   topHeader: {
     height: 64,
@@ -125,7 +119,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     alignItems: 'center',
     backgroundColor: 'transparent',
   },
-  badgeText: { ...Typography.caption, marginLeft: Spacing.sm },
   hamburgerBtn: {
     minWidth: 44,
     minHeight: ControlHeight.buttonMd,
