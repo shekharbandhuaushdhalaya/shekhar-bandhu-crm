@@ -1,4 +1,4 @@
-import type { Challan, Customer, Invoice, Product } from './commercial';
+import type { Challan, Customer, Invoice, Payment, Product } from './commercial';
 import type { CreditNote, Order } from './operations';
 
 export interface SalesReturnItem {
@@ -167,4 +167,126 @@ export interface SalesWorkspaceSearch {
   challans: Challan[];
   invoices: Invoice[];
   products: Product[];
+}
+
+export interface PaymentPromise {
+  _id: string;
+  customerId: string;
+  customerName: string;
+  invoiceId?: string | null;
+  invoiceNo?: string;
+  amount: number;
+  promisedDate: string;
+  status: 'pending' | 'kept' | 'missed' | 'cancelled';
+  assignedMrId?: string | null;
+  assignedMrName?: string;
+  notes?: string;
+  resolvedAt?: string | null;
+  createdBy?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+/** Invoices carry their own outstanding balance in the collections views. */
+export interface InvoiceWithBalance extends Invoice {
+  balance: number;
+}
+
+/** `GET /sales-intelligence/collections`. */
+export interface SalesCollectionsReport {
+  buckets: {
+    dueToday: number;
+    days1to30: number;
+    days31to60: number;
+    days60plus: number;
+  };
+  rows: (InvoiceWithBalance & { daysOverdue: number })[];
+  promises: PaymentPromise[];
+}
+
+/** `GET /sales-intelligence/action-center`. */
+export interface SalesActionCenter {
+  counts: {
+    partialOrders: number;
+    pendingApprovals: number;
+    paymentPromises: number;
+    dormantCustomers: number;
+    overdueInvoices: number;
+  };
+  partialOrders: Order[];
+  pendingApprovals: Order[];
+  promises: PaymentPromise[];
+  dormantCustomers: Array<Pick<Customer, '_id' | 'name' | 'company' | 'phone'>>;
+  overdueInvoices: InvoiceWithBalance[];
+}
+
+export interface LostSale {
+  _id: string;
+  customerId?: string | null;
+  customerName?: string;
+  productId: string;
+  productName: string;
+  requestedQty: number;
+  estimatedValue?: number;
+  reason: 'out_of_stock' | 'price' | 'competitor' | 'delivery_time' | 'customer_cancelled' | 'other';
+  notes?: string;
+  mrId?: string | null;
+  source?: 'sales' | 'mr' | 'website' | 'phone' | 'other';
+  occurredAt?: string;
+}
+
+/** `GET /sales-intelligence/lost-sales`, grouped by reason and product on the server. */
+export interface LostSalesReport {
+  totalLostValue: number;
+  rows: LostSale[];
+  byReason: Record<string, number>;
+  byProduct: Record<string, number>;
+}
+
+/** `GET /sales-intelligence/margin-report` — margin is estimated from purchase rates. */
+export interface OrderMarginRow {
+  orderId: string;
+  orderNo?: string;
+  customer?: string;
+  revenue: number;
+  estimatedCogs: number;
+  margin: number;
+  marginPercent: number;
+}
+
+export interface CreditHealth {
+  label: 'GOOD' | 'WATCH' | 'RISK';
+  score: number;
+  totalOutstanding: number;
+  overdueValue: number;
+  creditLimit: number;
+  availableCredit: number | null;
+  utilizationPercent: number | null;
+  missedPromises: number;
+}
+
+export interface CustomerActivityRow {
+  type: 'order' | 'challan' | 'invoice' | 'payment';
+  date?: string;
+  label: string;
+  amount?: number;
+  status?: string;
+}
+
+/** `GET /sales-intelligence/customers/:id/360`. */
+export interface Customer360 {
+  customer: Customer;
+  summary: {
+    monthSales: number;
+    lastSale: string | null;
+    openOrders: number;
+    creditHealth: CreditHealth;
+  };
+  orders: Order[];
+  challans: Challan[];
+  invoices: Invoice[];
+  payments: Payment[];
+  visits: Array<{ _id: string; date?: string; doctorName?: string; [key: string]: unknown }>;
+  promises: PaymentPromise[];
+  activity: CustomerActivityRow[];
 }

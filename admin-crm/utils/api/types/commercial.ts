@@ -423,6 +423,7 @@ export type Invoice = {
   date: string;
   dueDate?: string;
   amount: number;
+  amountPaid?: number;
   status: string;
   mode: 'regular' | 'cash';
   baseAmount?: number;
