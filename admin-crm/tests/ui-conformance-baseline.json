@@ -9,8 +9,7 @@
     "features/products/modals/useProductForm.tsx": 1,
     "screens/integrated/RouteScreen_compliance.tsx": 1,
     "screens/integrated/RouteScreen_manufacturing.tsx": 1,
-    "screens/integrated/RouteScreen_orders.tsx": 1,
-    "screens/integrated/RouteScreen_sales-workspace.tsx": 1
+    "screens/integrated/RouteScreen_orders.tsx": 1
   },
   "unlabelled-icon-control": {},
   "stray-console-log": {},
