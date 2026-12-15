@@ -119,3 +119,38 @@ export type JournalDraft = {
   reference?: string;
   lines: { accountCode: string; debitMinor: number; creditMinor: number; memo?: string }[];
 };
+
+/** One measure, read twice: from the posted journals and from the documents behind them. */
+export type ReconciliationMeasure = {
+  label: string;
+  ledgerMinor: number;
+  documentMinor: number;
+  deltaMinor: number;
+  reconciled: boolean;
+  documentCount: number;
+  /** True where the document type has no posting rule yet, so a delta is expected, not a fault. */
+  postingGap: boolean;
+};
+
+export type UnpostedDocument = {
+  id: string;
+  documentType: string;
+  documentNo: string;
+  date: string;
+  partyName: string;
+  amountMinor: number;
+  expectedSourceType: string;
+};
+
+export type Reconciliation = {
+  from: string | null;
+  to: string | null;
+  sales: ReconciliationMeasure;
+  purchases: ReconciliationMeasure;
+  outputTax: ReconciliationMeasure;
+  inputTax: ReconciliationMeasure;
+  expenses: ReconciliationMeasure;
+  unposted: { total: number; documents: UnpostedDocument[]; truncated: boolean };
+  generatedAt: string;
+  notes: string[];
+};

@@ -10,7 +10,9 @@ import type {
   LedgerAccountType,
   LedgerPeriod,
   ProfitAndLoss,
+  Reconciliation,
   TrialBalance,
+  UnpostedDocument,
 } from '../types';
 
 function rangeQuery(from?: string, to?: string, extra?: Record<string, string | undefined>): string {
@@ -116,11 +118,26 @@ declare module '../client' {
     getJournalEntries(query?: JournalEntryQuery): Promise<JournalEntry[]>;
     postJournalEntry(draft: JournalDraft): Promise<JournalEntry>;
     reverseJournalEntry(entryId: string, reason: string): Promise<JournalEntry>;
+    getReconciliation(from?: string, to?: string): Promise<Reconciliation>;
+    getUnpostedDocuments(from?: string, to?: string, limit?: number): Promise<{ total: number; documents: UnpostedDocument[]; truncated: boolean }>;
     getLedgerPeriod(): Promise<LedgerPeriod>;
     lockLedgerPeriod(through: string, note?: string): Promise<LedgerPeriod>;
     closeFiscalYear(body: { through: string; label: string; note?: string }): Promise<{ label: string; through: string; netProfitMinor: number; entry: JournalEntry; lockedThrough: string }>;
     reopenFiscalYear(body: { label: string; reason: string }): Promise<{ label: string; reversal: JournalEntry; lockedThrough: string | null }>;
   }
+}
+
+export async function getReconciliation(this: ApiClient, from?: string, to?: string): Promise<Reconciliation> {
+  return (await this.request(`${API_BASE}/accounting/reconciliation${rangeQuery(from, to)}`)).json();
+}
+
+export async function getUnpostedDocuments(
+  this: ApiClient,
+  from?: string,
+  to?: string,
+  limit?: number,
+): Promise<{ total: number; documents: UnpostedDocument[]; truncated: boolean }> {
+  return (await this.request(`${API_BASE}/accounting/unposted${rangeQuery(from, to, { limit: limit ? String(limit) : undefined })}`)).json();
 }
 
 export const accountingMethods = {
@@ -132,6 +149,8 @@ export const accountingMethods = {
   getJournalEntries,
   postJournalEntry,
   reverseJournalEntry,
+  getReconciliation,
+  getUnpostedDocuments,
   getLedgerPeriod,
   lockLedgerPeriod,
   closeFiscalYear,

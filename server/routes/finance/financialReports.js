@@ -138,12 +138,12 @@ router.get('/pnl', authorize('report:view'), async (req, res) => {
     const noteQuery = { status: 'finalized', ...dateQuery };
 
     const [salesInvoices, purchaseInvoices, customerNotes, vendorNotes, generalExpenses, approvedMrExpenses] = await Promise.all([
-      Invoice.find({ ...invoiceQuery, type: 'sale' }).lean(),
-      Invoice.find({ ...invoiceQuery, type: 'purchase' }).lean(),
-      CreditNote.find({ ...noteQuery, partyType: 'Customer' }).lean(),
-      CreditNote.find({ ...noteQuery, partyType: 'Vendor' }).lean(),
-      GeneralExpense.find(dateQuery).lean(),
-      MrExpense.find({ ...dateQuery, status: 'approved' }).lean()
+      Invoice.find({ ...invoiceQuery, type: 'sale' }).select('baseAmount amount').limit(20000).lean(),
+      Invoice.find({ ...invoiceQuery, type: 'purchase' }).select('baseAmount amount').limit(20000).lean(),
+      CreditNote.find({ ...noteQuery, partyType: 'Customer' }).select('type baseAmount').limit(20000).lean(),
+      CreditNote.find({ ...noteQuery, partyType: 'Vendor' }).select('type baseAmount').limit(20000).lean(),
+      GeneralExpense.find(dateQuery).select('amount').limit(20000).lean(),
+      MrExpense.find({ ...dateQuery, status: 'approved' }).select('amount').limit(20000).lean()
     ]);
 
     const sales = sumRecordedBaseAmount(salesInvoices);
@@ -189,7 +189,8 @@ router.get('/pnl', authorize('report:view'), async (req, res) => {
         'This summary is not a statutory return or a complete accounting profit-and-loss statement.',
         'Purchase invoices are not treated as cost of goods sold; opening/closing inventory and batch-level consumption valuation are not reconciled here.',
         'Only recorded base amounts are included; records without a base amount are counted as unquantified rather than substituting tax-inclusive totals.',
-        'Only approved medical-representative expenses are included; other unrecorded accruals, depreciation, payroll and tax adjustments are outside this report.'
+        'Only approved medical-representative expenses are included; other unrecorded accruals, depreciation, payroll and tax adjustments are outside this report.',
+        'This reads documents, not journals. For the posted double-entry profit and loss, and for the deltas between the two, use GET /api/accounting/profit-and-loss and GET /api/accounting/reconciliation.'
       ]
     });
   } catch (err) {

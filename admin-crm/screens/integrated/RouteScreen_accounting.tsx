@@ -18,15 +18,17 @@ import { BalanceSheetView } from '../../features/accounting/BalanceSheetView';
 import { GstBooksView } from '../../features/accounting/GstBooksView';
 import { JournalsView } from '../../features/accounting/JournalsView';
 import { PeriodView } from '../../features/accounting/PeriodView';
+import { ReconciliationView } from '../../features/accounting/ReconciliationView';
 
-type BooksTab = 'trialBalance' | 'profitAndLoss' | 'balanceSheet' | 'gst' | 'journals' | 'period';
+type BooksTab = 'trialBalance' | 'profitAndLoss' | 'balanceSheet' | 'gst' | 'journals' | 'reconciliation' | 'period';
 
-const TABS: { id: BooksTab; label: string; icon: 'list-outline' | 'trending-up-outline' | 'business-outline' | 'receipt-outline' | 'book-outline' | 'lock-closed-outline' }[] = [
+const TABS: { id: BooksTab; label: string; icon: 'list-outline' | 'trending-up-outline' | 'business-outline' | 'receipt-outline' | 'book-outline' | 'git-compare-outline' | 'lock-closed-outline' }[] = [
   { id: 'trialBalance', label: 'Trial balance', icon: 'list-outline' },
   { id: 'profitAndLoss', label: 'Profit & loss', icon: 'trending-up-outline' },
   { id: 'balanceSheet', label: 'Balance sheet', icon: 'business-outline' },
   { id: 'gst', label: 'GST', icon: 'receipt-outline' },
   { id: 'journals', label: 'Journals', icon: 'book-outline' },
+  { id: 'reconciliation', label: 'Reconciliation', icon: 'git-compare-outline' },
   { id: 'period', label: 'Period', icon: 'lock-closed-outline' },
 ];
 
@@ -41,7 +43,7 @@ export default function AccountingPage() {
   const [preset, setPreset] = useState<BooksRangePreset>('fiscalYear');
   const [asOf, setAsOf] = useState(today);
   const range = resolveBooksRange(preset);
-  const usesRange = tab === 'trialBalance' || tab === 'profitAndLoss' || tab === 'gst' || tab === 'journals';
+  const usesRange = tab === 'trialBalance' || tab === 'profitAndLoss' || tab === 'gst' || tab === 'journals' || tab === 'reconciliation';
 
   if (!canView) return <UnauthorizedScreen requiredPermission="accounting:view" />;
 
@@ -85,6 +87,7 @@ export default function AccountingPage() {
         {tab === 'balanceSheet' ? <BalanceSheetView asOf={asOf} /> : null}
         {tab === 'gst' ? <GstBooksView from={range.from} to={range.to} /> : null}
         {tab === 'journals' ? <JournalsView from={range.from} to={range.to} /> : null}
+        {tab === 'reconciliation' ? <ReconciliationView from={range.from} to={range.to} /> : null}
         {tab === 'period' ? <PeriodView /> : null}
       </ScrollView>
     </Screen>

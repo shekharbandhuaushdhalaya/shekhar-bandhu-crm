@@ -5,6 +5,7 @@ const LedgerAccount = require('../../models/LedgerAccount');
 const JournalEntry = require('../../models/JournalEntry');
 const LedgerPeriod = require('../../models/LedgerPeriod');
 const ledgerService = require('../../services/ledgerService');
+const reconciliationService = require('../../services/ledgerReconciliationService');
 const { authorize } = require('../../middleware/authorize');
 const { sendInternalError } = require('../../utils/sendInternalError');
 
@@ -210,6 +211,33 @@ router.post('/period/reopen', authorize('accounting:manage'), validate(reopenSch
     return res.json({ label: result.label, reversal: result.reversal, lockedThrough: result.lockedThrough });
   } catch (error) {
     return handleLedgerError(error, req, res, 'The year could not be reopened');
+  }
+});
+
+// The ledger and the documents are two records of the same trade. This is where an
+// accountant sees them side by side and learns which documents never reached the books.
+router.get('/reconciliation', authorize('accounting:view'), async (req, res) => {
+  try {
+    const result = await reconciliationService.reconciliation({
+      from: req.query.from ? String(req.query.from) : undefined,
+      to: req.query.to ? String(req.query.to) : undefined,
+    });
+    return res.json(result);
+  } catch (error) {
+    return sendInternalError(error, req, res, { message: 'Unable to reconcile the books against the documents' });
+  }
+});
+
+router.get('/unposted', authorize('accounting:view'), async (req, res) => {
+  try {
+    const result = await reconciliationService.unpostedDocuments({
+      from: req.query.from ? String(req.query.from) : undefined,
+      to: req.query.to ? String(req.query.to) : undefined,
+      limit: Math.min(Number(req.query.limit) || 100, 500),
+    });
+    return res.json(result);
+  } catch (error) {
+    return sendInternalError(error, req, res, { message: 'Unable to list the documents that never reached the books' });
   }
 });
 

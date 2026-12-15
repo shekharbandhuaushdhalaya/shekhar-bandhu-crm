@@ -384,12 +384,40 @@
         "x-permission": "accounting:view"
       }
     },
+    "/accounting/reconciliation": {
+      "get": {
+        "tags": [
+          "accounting"
+        ],
+        "summary": "accountant sees them side by side and learns which documents never reached the books.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "accounting:view"
+      }
+    },
     "/accounting/trial-balance": {
       "get": {
         "tags": [
           "accounting"
         ],
         "summary": "GET /accounting/trial-balance",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "accounting:view"
+      }
+    },
+    "/accounting/unposted": {
+      "get": {
+        "tags": [
+          "accounting"
+        ],
+        "summary": "GET /accounting/unposted",
         "responses": {
           "200": {
             "description": "OK"

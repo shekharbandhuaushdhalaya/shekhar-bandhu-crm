@@ -16,7 +16,12 @@ const MrExpense = require('../models/MrExpense');
 const router = require('../routes/finance/financialReports');
 
 function queryResult(value) {
-  return { lean: jest.fn().mockResolvedValue(value) };
+  const chain = {
+    select: jest.fn(() => chain),
+    limit: jest.fn(() => chain),
+    lean: jest.fn().mockResolvedValue(value),
+  };
+  return chain;
 }
 
 describe('Finance management summary', () => {

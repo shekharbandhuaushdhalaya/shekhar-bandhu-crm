@@ -63,6 +63,17 @@ export const createAccountingStyles = (colors: typeof LightColors) => StyleSheet
   lineCode: { ...Typography.caption, color: colors.text.muted, marginTop: 2 },
   lineAmount: { ...Typography.bodySm, color: colors.text.primary },
 
+  tableHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.lg,
+    paddingBottom: Spacing.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  tableHeadCell: { ...Typography.eyebrow, color: colors.text.muted },
+  measureCell: { width: 120, alignItems: 'flex-end' },
+
   note: {
     ...Typography.caption,
     color: colors.text.muted,
@@ -70,6 +81,7 @@ export const createAccountingStyles = (colors: typeof LightColors) => StyleSheet
     borderRadius: Radius.sm,
     backgroundColor: colors.bg.secondary,
   },
+  noteText: { ...Typography.caption, color: colors.text.muted },
   balanceFlag: {
     flexDirection: 'row',
     alignItems: 'center',
