@@ -30,7 +30,7 @@ type PaymentParty = Pick<Customer, '_id' | 'name'> & {
   cashBalance?: number;
 };
 
-export const GATEWAY_CLEARING_ACCOUNTS = [
+const GATEWAY_CLEARING_ACCOUNTS = [
   { _id: 'clearing_razorpay', name: 'Razorpay Online Gateway Clearing Account', code: 'RAZORPAY', type: 'online_gateway' },
   { _id: 'clearing_cod_courier', name: 'Courier COD Clearing Account (Delhivery/Shiprocket)', code: 'COD_COURIER', type: 'cod_courier' },
   { _id: 'clearing_cash_box', name: 'Store Counter Cash Box Clearing Account', code: 'CASH_BOX', type: 'counter_cash' },

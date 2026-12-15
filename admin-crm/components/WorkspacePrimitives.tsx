@@ -16,7 +16,7 @@ import { rowKey } from '../utils/listKey';
 
 
 
-export function selectedIcon(icon: keyof typeof Ionicons.glyphMap, active: boolean): keyof typeof Ionicons.glyphMap {
+function selectedIcon(icon: keyof typeof Ionicons.glyphMap, active: boolean): keyof typeof Ionicons.glyphMap {
   const filled = icon.toString().replace(/-outline$/, '') as keyof typeof Ionicons.glyphMap;
   return active && filled in Ionicons.glyphMap ? filled : icon;
 }

@@ -26,7 +26,7 @@ export function resolveHomePath(profile: WorkspaceProfile | null | undefined): s
   return WORKSPACE_HOME[normalizeWorkspaceProfile(profile)];
 }
 
-export function normalizePath(pathname: string): string {
+function normalizePath(pathname: string): string {
   const withoutQuery = String(pathname || '/').split('?')[0];
   const trimmed = withoutQuery.replace(/\/+$/, '');
   return trimmed === '' ? '/' : trimmed;

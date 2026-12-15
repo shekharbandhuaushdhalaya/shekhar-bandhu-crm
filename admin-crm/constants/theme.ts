@@ -134,7 +134,7 @@ export const Typography = {
 
 // The only place a weight may be written. Style sheets spread one of these
 // instead of repeating the literal, so a role change reaches every surface.
-export const FontWeights = {
+const FontWeights = {
   regular: '400',
   medium: '500',
   semibold: '600',

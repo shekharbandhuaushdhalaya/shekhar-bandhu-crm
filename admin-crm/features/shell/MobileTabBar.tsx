@@ -9,7 +9,7 @@ import { createStyles } from './shellStyles';
 
 export type MobileTabConfig = { name: string; label: string; outline: string; filled: string; permission?: string };
 
-export const MOBILE_TAB_CONFIG: readonly MobileTabConfig[] = [
+const MOBILE_TAB_CONFIG: readonly MobileTabConfig[] = [
   { name: 'index', label: 'Dashboard', outline: 'grid-outline', filled: 'grid' },
   { name: 'orders', label: 'Orders', outline: 'cart-outline', filled: 'cart' },
   { name: 'sales-workspace', label: 'Sales', outline: 'options-outline', filled: 'options' },

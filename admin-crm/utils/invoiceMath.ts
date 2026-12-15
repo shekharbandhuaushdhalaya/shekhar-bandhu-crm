@@ -5,10 +5,10 @@
 export type InvoiceMode = string;
 
 /** Modes where line prices carry GST. */
-export const GST_MODES: readonly string[] = ['regular', 'pakka'];
+const GST_MODES: readonly string[] = ['regular', 'pakka'];
 
 /** Freight and cartage are taxed at the standard service rate. */
-export const CHARGE_GST_RATE = 18;
+const CHARGE_GST_RATE = 18;
 
 export const isGstActive = (mode: InvoiceMode): boolean => GST_MODES.includes(mode);
 
@@ -42,7 +42,7 @@ export function lineAmounts(line: LineInput, gstActive: boolean): LineAmounts {
 
 export type Totals = { base: number; tax: number; mrpValue: number; discount: number };
 
-export const emptyTotals = (): Totals => ({ base: 0, tax: 0, mrpValue: 0, discount: 0 });
+const emptyTotals = (): Totals => ({ base: 0, tax: 0, mrpValue: 0, discount: 0 });
 
 export function sumLines(lines: LineAmounts[]): Totals {
   return lines.reduce<Totals>(

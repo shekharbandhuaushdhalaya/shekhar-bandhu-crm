@@ -28,7 +28,7 @@ export type FlushResult = {
   discarded: { write: QueuedWrite; error: string }[];
 };
 
-export const OFFLINE_QUEUE_KEY = 'vp_crm_offline_writes';
+const OFFLINE_QUEUE_KEY = 'vp_crm_offline_writes';
 export const MAX_ATTEMPTS = 5;
 export const MAX_QUEUED_WRITES = 200;
 
@@ -45,7 +45,7 @@ export function isRetryableWrite(error: unknown): boolean {
   return status === 408 || status === 429 || status >= 500;
 }
 
-export function createDefaultQueueStorage(): QueueStorage {
+function createDefaultQueueStorage(): QueueStorage {
   if (Platform.OS === 'web') {
     const store = (globalThis as { localStorage?: Storage }).localStorage;
     if (store) {

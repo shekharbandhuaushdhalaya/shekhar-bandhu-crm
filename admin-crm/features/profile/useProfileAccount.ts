@@ -7,7 +7,7 @@ import type { UserProfile } from '../../utils/auth';
 type StrengthColors = { text: { muted: string }; danger: string; warning: string; primary: string; success: string };
 type Strength = { score: number; label: string; color: string };
 
-export function passwordStrength(pass: string, colors: StrengthColors): Strength {
+function passwordStrength(pass: string, colors: StrengthColors): Strength {
   if (!pass) return { score: 0, label: '', color: colors.text.muted };
   let score = 0;
   if (pass.length >= 6) score += 25;
