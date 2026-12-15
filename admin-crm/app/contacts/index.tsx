@@ -115,13 +115,13 @@ export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { c
 
           {/* Info Grid */}
           <View style={styles.infoGrid}>
-            <DetailItem icon="mail" tone="primary" label="Email">{currentContact.email || 'N/A'}</DetailItem>
-            <DetailItem icon="call" tone="success" label="Phone">{currentContact.phone || 'N/A'}</DetailItem>
-            <DetailItem icon="location" tone="warning" label="City / Location">{currentContact.city || 'N/A'}</DetailItem>
-            <DetailItem icon="cube" tone="purple" label="Product Interest">{(currentContact.productInterest && currentContact.productInterest.length > 0) ? currentContact.productInterest.join(', ') : 'N/A'}</DetailItem>
-            <DetailItem icon="podium" tone="info" label="Estimated Volume">{currentContact.estimatedVolume || 'N/A'}</DetailItem>
-            <DetailItem icon="cash" tone="danger" label="Est. Deal Value"><Money value={currentContact.dealValue} compact /></DetailItem>
-            <DetailItem icon="megaphone" tone="neutral" label="Lead Source">{currentContact.leadSource}</DetailItem>
+            <DetailItem icon="mail" label="Email">{currentContact.email || 'N/A'}</DetailItem>
+            <DetailItem icon="call" label="Phone">{currentContact.phone || 'N/A'}</DetailItem>
+            <DetailItem icon="location" label="City / Location">{currentContact.city || 'N/A'}</DetailItem>
+            <DetailItem icon="cube" label="Product Interest">{(currentContact.productInterest && currentContact.productInterest.length > 0) ? currentContact.productInterest.join(', ') : 'N/A'}</DetailItem>
+            <DetailItem icon="podium" label="Estimated Volume">{currentContact.estimatedVolume || 'N/A'}</DetailItem>
+            <DetailItem icon="cash" label="Est. Deal Value"><Money value={currentContact.dealValue} compact /></DetailItem>
+            <DetailItem icon="megaphone" label="Lead Source">{currentContact.leadSource}</DetailItem>
           </View>
 
           {/* Timeline */}

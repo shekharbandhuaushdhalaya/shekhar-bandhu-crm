@@ -10,26 +10,26 @@ export type DetailTone = 'primary' | 'success' | 'warning' | 'danger' | 'info' |
 export type DetailItemProps = {
   icon: keyof typeof Ionicons.glyphMap;
   label: string;
-  /** Tints the icon badge. */
-  tone?: DetailTone;
-  /** Tints the value; omit for body ink. */
+  /** Tints the value. Reserve it for state — an amount owed, a draft, a failure. */
   valueTone?: DetailTone;
   /** A second, quieter line under the value. */
   caption?: React.ReactNode;
   children: React.ReactNode;
 };
 
-/** One icon, label and value in a `DetailGrid`. */
-export function DetailItem({ icon, label, tone = 'primary', valueTone, caption, children }: DetailItemProps) {
+/**
+ * One icon, label and value in a `DetailGrid`. The icon is neutral: a grid of six
+ * differently tinted badges said nothing, because the tints followed the field
+ * order rather than the data. Colour belongs on the value, and only when the
+ * value is a state.
+ */
+export function DetailItem({ icon, label, valueTone, caption, children }: DetailItemProps) {
   const styles = useStyles(createStyles);
   const { colors } = useTheme();
-  const accent = tone === 'neutral' ? null : tone;
-  const ink = accent ? colors[accent] : colors.text.secondary;
-  const badge = accent ? colors[`${accent}Light`] : colors.bg.secondary;
   return (
     <View style={styles.item}>
-      <View style={[styles.icon, { backgroundColor: badge }]}>
-        <Ionicons name={icon} size={16} color={ink} />
+      <View style={styles.icon}>
+        <Ionicons name={icon} size={16} color={colors.text.muted} />
       </View>
       <View style={styles.body}>
         <AppText style={styles.label}>{label}</AppText>
@@ -44,7 +44,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   item: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
   icon: { width: 36, height: 36, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
   body: { flex: 1 },
- label: { ...Typography.caption, color: colors.text.muted },
- value: { ...Typography.body, color: colors.text.primary },
+  label: { ...Typography.caption, color: colors.text.muted },
+  value: { ...Typography.body, color: colors.text.primary },
   caption: { ...Typography.caption, color: colors.text.secondary, marginTop: 2 },
 });

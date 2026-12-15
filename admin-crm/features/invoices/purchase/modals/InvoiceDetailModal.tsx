@@ -143,14 +143,13 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
       />
 
       <View style={styles.infoGrid}>
-        <DetailItem icon="pricetag" tone="success" valueTone="success" label="Billing Mode">INVOICE</DetailItem>
-        <DetailItem icon="cash" tone="warning" label="Outstanding Balance"><Money value={invoice.amount} /></DetailItem>
+        <DetailItem icon="pricetag" label="Billing Mode">INVOICE</DetailItem>
+        <DetailItem icon="cash" valueTone="warning" label="Outstanding Balance"><Money value={invoice.amount} /></DetailItem>
 
         {((invoice.gstRate || 0) > 0 || invoice.mode === 'regular' || (invoice.mode as string) === 'pakka') && (
           <>
             <DetailItem
               icon="calculator-outline"
-              tone="primary"
               label="GST Breakdown"
               caption={invoice.igst && invoice.igst > 0
                 ? `IGST: ${formatMoney(invoice.igst)} (Inter-state)`
@@ -158,16 +157,16 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
             >
               Base: {formatMoney(invoice.baseAmount) || '0.00'} | Rate: {invoice.gstRate || 0}%
             </DetailItem>
-            <DetailItem icon="map-outline" tone="info" label="State of Supply & Party GSTIN">State: {invoice.stateOfSupply || 'Uttar Pradesh'} | GSTIN: {invoice.gstin || 'None'}</DetailItem>
+            <DetailItem icon="map-outline" label="State of Supply & Party GSTIN">State: {invoice.stateOfSupply || 'Uttar Pradesh'} | GSTIN: {invoice.gstin || 'None'}</DetailItem>
           </>
         )}
 
         {invoice.warehouseName ? (
-          <DetailItem icon="business" tone="info" label="Destination Warehouse">{invoice.warehouseName}</DetailItem>
+          <DetailItem icon="business" label="Destination Warehouse">{invoice.warehouseName}</DetailItem>
         ) : null}
 
         {((invoice.freightAmount || 0) > 0 || (invoice.cartageAmount || 0) > 0) && (
-          <DetailItem icon="car-outline" tone="info" label="Bill Freight & Cartage">
+          <DetailItem icon="car-outline" label="Bill Freight & Cartage">
             {(invoice.freightAmount || 0) > 0 ? `Freight: ${formatMoney((invoice.freightAmount || 0))}` : ''}
             {(invoice.freightAmount || 0) > 0 && (invoice.cartageAmount || 0) > 0 ? ' | ' : ''}
             {(invoice.cartageAmount || 0) > 0 ? `Cartage: ${formatMoney((invoice.cartageAmount || 0))}` : ''}
@@ -175,11 +174,11 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
         )}
 
         {(invoice.internalFreightExpense || 0) > 0 && (
-          <DetailItem icon="bus-outline" tone="warning" label="Internal Freight Expense (Paid by Us)"><Money value={invoice.internalFreightExpense || 0} /></DetailItem>
+          <DetailItem icon="bus-outline" label="Internal Freight Expense (Paid by Us)"><Money value={invoice.internalFreightExpense || 0} /></DetailItem>
         )}
 
         {(invoice.transport || invoice.vehicleNo || invoice.ewayBillNo) && (
-          <DetailItem icon="document-text-outline" tone="primary" label="Transport & E-way Bill Details">
+          <DetailItem icon="document-text-outline" label="Transport & E-way Bill Details">
             {invoice.transport ? `Transporter: ${invoice.transport}` : ''}
             {invoice.transport && (invoice.vehicleNo || invoice.ewayBillNo) ? ' | ' : ''}
             {invoice.vehicleNo ? `Vehicle: ${invoice.vehicleNo}` : ''}
@@ -188,9 +187,9 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
           </DetailItem>
         )}
 
-        <DetailItem icon="calendar" tone="primary" label="Invoice Date">{formatDate(invoice.date)} {formatDate(invoice.date, 'time')}</DetailItem>
-        <DetailItem icon="shield-checkmark" tone={isPending ? 'warning' : 'success'} valueTone={isPending ? 'warning' : 'success'} label="Payment Status">{invoice.status.toUpperCase()}</DetailItem>
-        <DetailItem icon={invoice.isFinalized ? "lock-closed" : "document-text"} tone={invoice.isFinalized ? 'success' : 'warning'} valueTone={invoice.isFinalized ? 'success' : 'warning'} label="Document Status">{invoice.isFinalized ? 'FINALIZED' : 'DRAFT'}</DetailItem>
+        <DetailItem icon="calendar" label="Invoice Date">{formatDate(invoice.date)} {formatDate(invoice.date, 'time')}</DetailItem>
+        <DetailItem icon="shield-checkmark" valueTone={isPending ? 'warning' : 'success'} label="Payment Status">{invoice.status.toUpperCase()}</DetailItem>
+        <DetailItem icon={invoice.isFinalized ? "lock-closed" : "document-text"} valueTone={invoice.isFinalized ? 'success' : 'warning'} label="Document Status">{invoice.isFinalized ? 'FINALIZED' : 'DRAFT'}</DetailItem>
       </View>
 
       {invoice.items && invoice.items.length > 0 && (

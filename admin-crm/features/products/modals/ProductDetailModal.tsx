@@ -82,9 +82,9 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
           <EntityHeader title={product.name} />
 
           <View style={styles.infoGrid}>
-            <DetailItem icon="finger-print" tone="primary" label="HSN Code">{product.hsnCode || 'N/A'}</DetailItem>
+            <DetailItem icon="finger-print" label="HSN Code">{product.hsnCode || 'N/A'}</DetailItem>
 
-            <DetailItem icon="cash" tone="success" label="GST Rate (Tax Slab)">{product.gstRate !== undefined ? `${product.gstRate}%` : '18%'}</DetailItem>
+            <DetailItem icon="cash" label="GST Rate (Tax Slab)">{product.gstRate !== undefined ? `${product.gstRate}%` : '18%'}</DetailItem>
 
             {product.ingredients ? (
               <View style={styles.infoItem}>
@@ -101,18 +101,18 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
             ) : null}
 
             {product.productType ? (
-              <DetailItem icon="options" tone="info" label="Product Type">{product.productType}</DetailItem>
+              <DetailItem icon="options" label="Product Type">{product.productType}</DetailItem>
             ) : null}
 
             {product.colour ? (
-              <DetailItem icon="color-palette" tone="warning" label="Colour">{product.colour}</DetailItem>
+              <DetailItem icon="color-palette" label="Colour">{product.colour}</DetailItem>
             ) : null}
 
             {product.shape ? (
-              <DetailItem icon="shapes" tone="purple" label="Shape">{product.shape.toUpperCase()}</DetailItem>
+              <DetailItem icon="shapes" label="Shape">{product.shape.toUpperCase()}</DetailItem>
             ) : null}
 
-            <DetailItem icon="speedometer" tone="danger" label="Weight">{product.weight || 'N/A'}</DetailItem>
+            <DetailItem icon="speedometer" label="Weight">{product.weight || 'N/A'}</DetailItem>
 
             {product.description ? (
               <View style={[styles.infoItem, { width: '100%' }]}>
@@ -163,7 +163,7 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
             ) : null}
 
             {product.vendorName ? (
-              <DetailItem icon="business" tone="success" label="Preferred Vendor">{product.vendorName}</DetailItem>
+              <DetailItem icon="business" label="Preferred Vendor">{product.vendorName}</DetailItem>
             ) : null}
           </View>
 
