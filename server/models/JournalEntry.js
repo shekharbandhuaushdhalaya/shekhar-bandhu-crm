@@ -37,7 +37,12 @@ const journalEntrySchema = new mongoose.Schema({
 
 journalEntrySchema.index({ entryNo: 1 }, { unique: true });
 // One posting per source document; a retried webhook cannot double-post an invoice.
-journalEntrySchema.index({ sourceType: 1, sourceId: 1 }, { unique: true, sparse: true });
+// Only documents carry a source id. Manual journals leave it empty and must not collide
+// with each other, so the uniqueness applies to real source ids only.
+journalEntrySchema.index(
+  { sourceType: 1, sourceId: 1 },
+  { unique: true, partialFilterExpression: { sourceId: { $type: 'string', $gt: '' } } },
+);
 journalEntrySchema.index({ date: 1, status: 1 });
 journalEntrySchema.index({ 'lines.accountCode': 1, date: 1 });
 

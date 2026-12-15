@@ -124,7 +124,7 @@ async function postJournal(input) {
   }
   if (debitTotal === 0) throw new LedgerError('JOURNAL_EMPTY', 'A journal entry must move money');
 
-  await assertPeriodOpen(date, session);
+  if (!input.ignorePeriodLock) await assertPeriodOpen(date, session);
 
   const accounts = await accountsByCode([...new Set(lines.map(line => line.accountCode))], session);
   const unknown = lines.filter(line => !accounts.has(line.accountCode)).map(line => line.accountCode);
@@ -164,18 +164,20 @@ async function postJournal(input) {
 }
 
 /** Posts the mirror image of an entry. The original stays exactly as it was. */
-async function reverseJournal(entryId, { reason, postedBy, session = null } = {}) {
+async function reverseJournal(entryId, { reason, postedBy, session = null, date = null, ignorePeriodLock = false } = {}) {
   const original = await JournalEntry.findById(entryId).session(session).lean();
   if (!original) throw new LedgerError('ENTRY_MISSING', 'That journal entry does not exist', 404);
   if (original.status === 'reversed') throw new LedgerError('ENTRY_REVERSED', 'That journal entry is already reversed', 409);
 
   const reversal = await postJournal({
-    date: new Date(),
+    // Undoing a close has to land in the closed year, so the caller may pin the date.
+    date: date || new Date(),
     narration: `Reversal of ${original.entryNo}${reason ? `: ${reason}` : ''}`,
     sourceType: 'reversal',
     sourceId: String(original._id),
     postedBy,
     session,
+    ignorePeriodLock,
     lines: original.lines.map(line => ({
       accountCode: line.accountCode,
       debitMinor: line.creditMinor,
@@ -329,6 +331,133 @@ async function balanceSheet({ asOf } = {}) {
   };
 }
 
+/**
+ * Closes a fiscal year: every income and expense balance is moved to retained earnings,
+ * so next year's P&L starts from zero and the balance sheet stops carrying an ever-growing
+ * "profit so far". The closing entry is dated on the year end and is allowed through the
+ * lock it then sets; the lock exists to stop document postings, not the close itself.
+ */
+async function closeFiscalYear({ through, label, note = '', closedBy = null, session = null } = {}) {
+  const end = through ? new Date(through) : null;
+  if (!end || Number.isNaN(end.getTime())) throw new LedgerError('DATE_INVALID', 'Give the date the year ends', 400);
+  const yearLabel = String(label || end.toISOString().slice(0, 4)).slice(0, 40);
+
+  const period = await LedgerPeriod.findOne().session(session);
+  const existing = (period?.closes || []).find(close => close.label === yearLabel && !close.reopenedAt);
+  if (existing) throw new LedgerError('YEAR_ALREADY_CLOSED', `${yearLabel} is already closed`, 409, { entryId: existing.entryId });
+
+  const rows = await balances({ to: end });
+  const profitAndLossRows = rows.filter(row => ['income', 'expense'].includes(row.type) && row.signedMinor !== 0);
+  const netProfitMinor = profitAndLossRows.reduce(
+    (sum, row) => sum + (row.type === 'income' ? row.signedMinor : -row.signedMinor),
+    0,
+  );
+
+  const retained = await accountByKey('retained_earnings', session);
+  const lines = profitAndLossRows.map(row => ({
+    accountCode: row.code,
+    debitMinor: row.signedMinor > 0 && row.type === 'income' ? row.signedMinor : 0,
+    creditMinor: row.signedMinor > 0 && row.type === 'expense' ? row.signedMinor : 0,
+    memo: `Close ${yearLabel}`,
+  })).map(line => (line.debitMinor === 0 && line.creditMinor === 0 ? null : line)).filter(Boolean);
+
+  // Negative balances (a credit balance on an expense account, say) are handled by
+  // reversing the sides, which keeps the closing entry honest instead of dropping them.
+  for (const row of profitAndLossRows) {
+    const flipped = row.signedMinor < 0;
+    if (!flipped) continue;
+    const amount = Math.abs(row.signedMinor);
+    const line = row.type === 'income'
+      ? { accountCode: row.code, creditMinor: amount, memo: `Close ${yearLabel}` }
+      : { accountCode: row.code, debitMinor: amount, memo: `Close ${yearLabel}` };
+    const index = lines.findIndex(existingLine => existingLine.accountCode === row.code);
+    if (index >= 0) lines.splice(index, 1);
+    lines.push(line);
+  }
+
+  if (netProfitMinor !== 0) {
+    lines.push(netProfitMinor > 0
+      ? { accountCode: retained.code, creditMinor: netProfitMinor, memo: `Profit for ${yearLabel}` }
+      : { accountCode: retained.code, debitMinor: Math.abs(netProfitMinor), memo: `Loss for ${yearLabel}` });
+  }
+
+  // A reopened year is closed again with a fresh entry; the attempt suffix keeps the
+  // source id unique while still making a retry of the same attempt a replay.
+  const attempt = (period?.closes || []).filter(close => close.label === yearLabel).length + 1;
+  const sourceId = attempt === 1 ? yearLabel : `${yearLabel}#${attempt}`;
+
+  let entry = null;
+  if (lines.length) {
+    const posted = await postJournal({
+      date: end,
+      narration: `Year end close ${yearLabel}`,
+      sourceType: 'year_close',
+      sourceId,
+      lines,
+      postedBy: closedBy,
+      session,
+      ignorePeriodLock: true,
+    });
+    entry = posted.entry;
+  }
+
+  const updated = await LedgerPeriod.findOneAndUpdate(
+    {},
+    {
+      $set: {
+        lockedThrough: end,
+        lockedAt: new Date(),
+        lockedBy: closedBy,
+        note: String(note || '').slice(0, 300),
+      },
+      $push: {
+        closes: {
+          label: yearLabel,
+          through: end,
+          closedBy,
+          entryId: entry?._id || null,
+          netProfitMinor,
+          previousLockedThrough: period?.lockedThrough || null,
+        },
+      },
+    },
+    { returnDocument: 'after', upsert: true, setDefaultsOnInsert: true, session },
+  ).lean();
+
+  return { label: yearLabel, through: end, entry, netProfitMinor, period: updated };
+}
+
+/** Undoes a close: the closing entry is reversed and the lock goes back to where it was. */
+async function reopenFiscalYear({ label, reason, reopenedBy = null, session = null } = {}) {
+  const yearLabel = String(label || '').slice(0, 40);
+  const period = await LedgerPeriod.findOne().session(session);
+  if (!period) throw new LedgerError('YEAR_NOT_CLOSED', 'Nothing has been closed yet', 404);
+  const index = (period.closes || []).findIndex(close => close.label === yearLabel && !close.reopenedAt);
+  if (index < 0) throw new LedgerError('YEAR_NOT_CLOSED', `${yearLabel || 'That year'} is not closed`, 404);
+
+  const close = period.closes[index];
+  let reversal = null;
+  if (close.entryId) {
+    reversal = await reverseJournal(close.entryId, {
+      reason: reason || `Reopen ${yearLabel}`,
+      postedBy: reopenedBy,
+      session,
+      date: close.through,
+      ignorePeriodLock: true,
+    });
+  }
+
+  period.closes[index].reopenedAt = new Date();
+  period.closes[index].reopenedBy = reopenedBy;
+  period.closes[index].reopenReason = String(reason || '').slice(0, 500);
+  period.lockedThrough = close.previousLockedThrough || null;
+  period.lockedAt = period.lockedThrough ? new Date() : null;
+  period.lockedBy = reopenedBy;
+  await period.save({ session });
+
+  return { label: yearLabel, reversal, lockedThrough: period.lockedThrough };
+}
+
 const GST_KEYS = ['output_cgst', 'output_sgst', 'output_igst', 'input_cgst', 'input_sgst', 'input_igst'];
 
 /**
@@ -398,5 +527,7 @@ module.exports = {
   profitAndLoss,
   balanceSheet,
   gstSummary,
+  closeFiscalYear,
+  reopenFiscalYear,
   accountByKey,
 };

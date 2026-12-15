@@ -28,7 +28,13 @@ const reversalSchema = z.object({ reason: z.string().min(1).max(500) });
 
 const closeSchema = z.object({
   through: z.string().min(1).max(40),
+  label: z.string().min(1).max(40).optional(),
   note: z.string().max(300).optional(),
+});
+
+const reopenSchema = z.object({
+  label: z.string().min(1).max(40),
+  reason: z.string().min(10).max(500),
 });
 
 const handleLedgerError = (error, req, res, fallback) => {
@@ -140,22 +146,29 @@ router.post('/journal-entries/:id/reverse', authorize('accounting:post'), valida
 
 router.get('/period', authorize('accounting:view'), async (req, res) => {
   try {
-    const period = await LedgerPeriod.findOne().select('lockedThrough lockedAt note').lean();
+    const period = await LedgerPeriod.findOne().select('lockedThrough lockedAt note closes').lean();
     return res.json({
       lockedThrough: period?.lockedThrough || null,
       lockedAt: period?.lockedAt || null,
       note: period?.note || '',
+      closes: (period?.closes || []).map(close => ({
+        label: close.label,
+        through: close.through,
+        closedAt: close.closedAt,
+        netProfitMinor: close.netProfitMinor,
+        reopenedAt: close.reopenedAt || null,
+      })),
     });
   } catch (error) {
     return sendInternalError(error, req, res, { message: 'Unable to read the ledger period' });
   }
 });
 
-router.post('/period/close', authorize('accounting:manage'), validate(closeSchema), async (req, res) => {
+router.post('/period/lock', authorize('accounting:manage'), validate(closeSchema), async (req, res) => {
   try {
     const through = req.body?.through ? new Date(req.body.through) : null;
     if (!through || Number.isNaN(through.getTime())) {
-      return res.status(400).json({ error: 'Give the date the books are closed through', code: 'DATE_INVALID' });
+      return res.status(400).json({ error: 'Give the date the books are locked through', code: 'DATE_INVALID' });
     }
     const period = await LedgerPeriod.findOneAndUpdate(
       {},
@@ -171,7 +184,40 @@ router.post('/period/close', authorize('accounting:manage'), validate(closeSchem
     ).lean();
     return res.json({ lockedThrough: period.lockedThrough, lockedAt: period.lockedAt, note: period.note });
   } catch (error) {
-    return sendInternalError(error, req, res, { message: 'The period could not be closed' });
+    return sendInternalError(error, req, res, { message: 'The period could not be locked' });
+  }
+});
+
+router.post('/period/close', authorize('accounting:manage'), validate(closeSchema), async (req, res) => {
+  try {
+    const result = await ledgerService.closeFiscalYear({
+      through: req.body.through,
+      label: req.body.label,
+      note: req.body.note,
+      closedBy: req.user?.id || req.user?._id,
+    });
+    return res.status(201).json({
+      label: result.label,
+      through: result.through,
+      netProfitMinor: result.netProfitMinor,
+      entry: result.entry,
+      lockedThrough: result.period?.lockedThrough || result.through,
+    });
+  } catch (error) {
+    return handleLedgerError(error, req, res, 'The year could not be closed');
+  }
+});
+
+router.post('/period/reopen', authorize('accounting:manage'), validate(reopenSchema), async (req, res) => {
+  try {
+    const result = await ledgerService.reopenFiscalYear({
+      label: req.body.label,
+      reason: req.body.reason,
+      reopenedBy: req.user?.id || req.user?._id,
+    });
+    return res.json({ label: result.label, reversal: result.reversal, lockedThrough: result.lockedThrough });
+  } catch (error) {
+    return handleLedgerError(error, req, res, 'The year could not be reopened');
   }
 });
 

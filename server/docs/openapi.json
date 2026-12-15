@@ -342,6 +342,34 @@
         "x-permission": "accounting:manage"
       }
     },
+    "/accounting/period/lock": {
+      "post": {
+        "tags": [
+          "accounting"
+        ],
+        "summary": "POST /accounting/period/lock",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "accounting:manage"
+      }
+    },
+    "/accounting/period/reopen": {
+      "post": {
+        "tags": [
+          "accounting"
+        ],
+        "summary": "POST /accounting/period/reopen",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "accounting:manage"
+      }
+    },
     "/accounting/profit-and-loss": {
       "get": {
         "tags": [

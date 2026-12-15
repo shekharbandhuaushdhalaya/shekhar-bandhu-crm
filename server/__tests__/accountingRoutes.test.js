@@ -97,6 +97,52 @@ test('the three statements answer and agree with each other', async () => {
   expect(sheet.body.retainedEarningsMinor).toBe(118000);
 });
 
+test('an interim lock stops postings without closing the year', async () => {
+  const locked = await request(app).post('/api/accounting/period/lock').send({ through: '2026-01-31', note: 'January signed' });
+  expect(locked.status).toBe(200);
+  expect(locked.body.lockedThrough).toBeTruthy();
+
+  const period = await request(app).get('/api/accounting/period');
+  expect(period.body.closes).toEqual([]);
+});
+
+test('a fiscal year close posts the closing entry and can be reopened', async () => {
+  await request(app).post('/api/accounting/journal-entries')
+    .send(post([
+      { accountCode: '1110', debitMinor: 118000 },
+      { accountCode: '4010', creditMinor: 100000 },
+      { accountCode: '2021', creditMinor: 9000 },
+      { accountCode: '2022', creditMinor: 9000 },
+    ], { reference: 'CLOSE-1', date: '2025-06-01' }));
+
+  const closed = await request(app).post('/api/accounting/period/close')
+    .send({ through: '2026-03-31', label: 'FY2025-26' });
+  expect(closed.status).toBe(201);
+  expect(closed.body.netProfitMinor).toBe(100000);
+
+  const period = await request(app).get('/api/accounting/period');
+  expect(period.body.closes).toHaveLength(1);
+  expect(period.body.closes[0].label).toBe('FY2025-26');
+
+  const pnl = await request(app).get('/api/accounting/profit-and-loss');
+  expect(pnl.body.netProfitMinor).toBe(0);
+
+  const reopened = await request(app).post('/api/accounting/period/reopen')
+    .send({ label: 'FY2025-26', reason: 'Freight bill arrived late' });
+  expect(reopened.status).toBe(200);
+  expect(reopened.body.reversal).toBeTruthy();
+
+  const afterReopen = await request(app).get('/api/accounting/profit-and-loss');
+  expect(afterReopen.body.netProfitMinor).toBe(100000);
+});
+
+test('reopening a year that is not closed answers 404', async () => {
+  const res = await request(app).post('/api/accounting/period/reopen')
+    .send({ label: 'FY2099-00', reason: 'nothing to reopen here' });
+  expect(res.status).toBe(404);
+  expect(res.body.code).toBe('YEAR_NOT_CLOSED');
+});
+
 test('the GST summary splits output and input tax by component', async () => {
   await request(app).post('/api/accounting/journal-entries')
     .send(post([
@@ -136,8 +182,8 @@ test('a journal can be reversed through the API', async () => {
 });
 
 test('closing the period blocks back-dated postings', async () => {
-  const closed = await request(app).post('/api/accounting/period/close').send({ through: '2026-03-31' });
-  expect(closed.status).toBe(200);
+  const closed = await request(app).post('/api/accounting/period/close').send({ through: '2026-03-31', label: 'FY2025-26' });
+  expect(closed.status).toBe(201);
 
   const period = await request(app).get('/api/accounting/period');
   expect(period.body.lockedThrough).toContain('2026-03-31');
