@@ -307,6 +307,20 @@ function buildStyleKeyIndex(files, read) {
       }
     }
   }
+  // A composed sheet owns no keys of its own: it spreads the per-surface modules. Its importers
+  // are therefore readers of those modules, and without this a barrel would report every key in
+  // every module it composes as dead.
+  for (const sheet of sheets) {
+    if (texts.get(sheet).includes('StyleSheet.create(')) continue;
+    for (const m of texts.get(sheet).matchAll(/from\s+'(\.[^']+)'/g)) {
+      const target = path.resolve(path.dirname(sheet), m[1]);
+      for (const ext of ['', '.ts', '.tsx']) {
+        const candidate = target + ext;
+        if (importers.has(candidate) && candidate !== sheet) importers.get(candidate).push(...importers.get(sheet));
+      }
+    }
+  }
+
   // Some files read `styles.foo` without importing the sheet: it arrives as an `any` prop or as a
   // field of a hook's return value. Their text counts as a consumer of every sheet, which trades a
   // few missed keys for never reporting a key that is in use.
