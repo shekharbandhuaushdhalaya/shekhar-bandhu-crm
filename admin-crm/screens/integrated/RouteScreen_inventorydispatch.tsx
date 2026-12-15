@@ -3,7 +3,7 @@ import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { View, ScrollView, StyleSheet, RefreshControl, Platform } from 'react-native';
+import { View, ScrollView, StyleSheet, RefreshControl, Platform, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Typography, Layout, withAlpha, Semibold } from '../../constants/theme';
 import { api, createMutationKey, Dispatch, Challan } from '../../utils/api';
@@ -25,6 +25,11 @@ import { webFieldStyle } from '../../utils/webStyles';
 import { Money } from '../../components/Money';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { messageOf } from '../../utils/errorMessage';
+
+const DISPATCH_STATUSES: ReadonlyArray<Dispatch['status']> = ['pending', 'dispatched', 'in_transit', 'out_for_delivery', 'delivered', 'returned'];
+
+const isDispatchStatus = (value: string): value is Dispatch['status'] =>
+  DISPATCH_STATUSES.some(status => status === value);
 
 export default function InventoryDispatchScreen() {
   const { colors } = useTheme();
@@ -271,7 +276,7 @@ export default function InventoryDispatchScreen() {
       {!loading && loadError && dispatches.length === 0 ? <WorkspaceError message={loadError} onRetry={load} /> : null}
       {!loading && (dispatches.length > 0 || !loadError) ? <ScrollView style={styles.flexFill} contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
-        onScroll={(event: any) => {
+        onScroll={(event: NativeSyntheticEvent<NativeScrollEvent>) => {
           const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
           if (contentOffset.y + layoutMeasurement.height >= contentSize.height - 320) handleLoadMoreDispatches();
         }}
@@ -427,7 +432,7 @@ export default function InventoryDispatchScreen() {
             <ScrollView
               keyboardShouldPersistTaps="handled"
               scrollEventThrottle={250}
-              onScroll={(event: any) => {
+              onScroll={(event: NativeSyntheticEvent<NativeScrollEvent>) => {
                 const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
                 if (contentOffset.y + layoutMeasurement.height >= contentSize.height - 48) {
                   loadEligibleChallans(false);
@@ -518,13 +523,13 @@ export default function InventoryDispatchScreen() {
         <View style={styles.modalForm}>
           <Text style={styles.inputLabel}>Status *</Text>
           {Platform.OS === 'web' ? (
-            <select value={statusVal} onChange={(e: any) => setStatusVal(e.target.value)} style={webFieldStyle(colors, { background: colors.bg.secondary })}>
-              {(['pending', 'dispatched', 'in_transit', 'out_for_delivery', 'delivered', 'returned'] as const).map(s => (
+            <select value={statusVal} onChange={(e: React.ChangeEvent<HTMLSelectElement>) => { const next = e.target.value; if (isDispatchStatus(next)) setStatusVal(next); }} style={webFieldStyle(colors, { background: colors.bg.secondary })}>
+              {DISPATCH_STATUSES.map(s => (
                 <option key={s} value={s}>{s.replace('_',' ').toUpperCase()}</option>
               ))}
             </select>
           ) : (
-            <TextInput style={styles.input} value={statusVal} onChangeText={(v: any) => setStatusVal(v)} placeholder="Status" />
+            <TextInput style={styles.input} value={statusVal} onChangeText={(v: string) => { if (isDispatchStatus(v)) setStatusVal(v); }} placeholder="Status" />
           )}
         </View>
       </AppModal>
