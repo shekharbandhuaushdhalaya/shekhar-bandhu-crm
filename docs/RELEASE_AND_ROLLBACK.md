@@ -14,12 +14,14 @@ This procedure applies to the Render API and Vercel admin frontend described by 
 4. Run `npm run preflight:production` and `npm run verify:indexes` from `server/` against the intended deployment configuration. Do not print or attach secret values.
 5. Confirm the most recent database backup and its checksum are available outside the application host and MongoDB failure domain. A local archive or a green backup-script test is not off-site backup evidence.
 6. Confirm the latest restore drill, RPO/RTO, on-call owner, rollback owner and incident channel are recorded.
-7. Review the migration diff and run migrations as a separately approved, backward-compatible release step. Keep `RUN_STARTUP_MIGRATIONS=false`; do not make application startup run production migrations.
-8. Complete the deployed UAT and manufacturing rehearsal in `production-readiness-uat-and-batch-rehearsal.md`, including a QC-approved and independently released test batch, its printed BMR QR label, public scan result, and QR revocation behavior.
+7. **Take a fresh backup immediately before the release, and verify it.** `npm run backup:database` with `BACKUP_CONFIRM=YES`, then `npm run verify:backup -- <archive>` must exit 0. The nightly backup is up to 24 h old; a release that changes a schema deserves a backup taken minutes ago. Record the archive name and checksum in the release record.
+8. Review the migration diff and run migrations as a separately approved, backward-compatible release step. Keep `RUN_STARTUP_MIGRATIONS=false`; do not make application startup run production migrations.
+9. Rehearse the release on staging: deploy the same tag there, run the migration, and repeat the smoke test in the deployment sequence. Staging shares no database with production.
+10. Complete the deployed UAT and manufacturing rehearsal in `production-readiness-uat-and-batch-rehearsal.md`, including a QC-approved and independently released test batch, its printed BMR QR label, public scan result, and QR revocation behavior.
 
 ## Deployment sequence
 
-1. Confirm Render's production service is configured to deploy the approved `main` SHA only after checks pass (`autoDeployTrigger: checksPass`).
+1. Promote the approved commit by hand. Render's production service runs with `autoDeployTrigger: "off"`, so merging to `main` does not deploy: a green pipeline says the commit compiles, not that the release was approved. Deploy the annotated tag (or manually promote the exact SHA that passed checks) from the Render dashboard or API, and record the deployment ID. Staging is the only service that deploys automatically on a green pipeline.
 2. Confirm Vercel's production deployment is restricted to `main` and that its report-only CSP response header is present.
 3. Deploy the API and frontend using the platform's reviewed deployment controls. Do not paste credentials, DSNs or deployment tokens into Git or CI logs.
 4. Wait for Render's `/api/ready` health check. Independently verify:
@@ -30,6 +32,12 @@ This procedure applies to the Render API and Vercel admin frontend described by 
 5. Inspect browser CSP report-only violations on both hosting targets. Only move to enforced CSP after reviewing real production traffic and validating all required script, style, image, font, API and WebSocket origins.
 6. Confirm the scheduled production-health workflow can open a deduplicated alert for a failed probe and close it after recovery. Verify the on-call account receives repository notifications; configure provider-native paging separately if required.
 7. Record deployment IDs, app version, SHA, migration IDs, health responses, smoke-test evidence and approver.
+
+## Deploy guard
+
+`preDeployCommand` runs `node scripts/pre-deploy-guard.js` before `migrate:production`. The guard is inert unless `REQUIRE_RECENT_BACKUP=true`; with it set, the deploy is refused when `LAST_VERIFIED_BACKUP_AT` (written by the backup workflow) is older than `MAX_BACKUP_AGE_HOURS` (default 26) or missing entirely. A refused deploy fails before any migration runs, which is the point: it converts "we took a backup, I think" into a gate.
+
+Turning it on is a dashboard change, not a code change: set `REQUIRE_RECENT_BACKUP=true` on the production service once the backup workflow reliably publishes `LAST_VERIFIED_BACKUP_AT`. Leave it off until then — an unset timestamp would block every deploy.
 
 ## Frontend API endpoint resolution
 

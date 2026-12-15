@@ -6,11 +6,16 @@ services:
     name: shekhar-bandhu-crm-api
     env: docker
     branch: main
-    autoDeployTrigger: checksPass
+    # Production is promoted by hand from a tag, not by every merge that goes green.
+    # A green pipeline says the commit compiles; it does not say the release was
+    # approved. See docs/RELEASE_AND_ROLLBACK.md.
+    autoDeployTrigger: "off"
     dockerfilePath: ./server/Dockerfile
     # The app refuses to serve against a schema it has not migrated, and /api/ready
-    # only checks the connection, so migrations must gate the deploy itself.
-    preDeployCommand: npm run migrate:production && npm run verify:indexes
+    # only checks the connection, so migrations must gate the deploy itself. The
+    # guard is a no-op unless REQUIRE_RECENT_BACKUP=true, so enabling it is a
+    # dashboard change rather than a redeploy.
+    preDeployCommand: node scripts/pre-deploy-guard.js && npm run migrate:production && npm run verify:indexes
     # Rate limits live in MemoryStore; more than one instance multiplies the budget.
     numInstances: 1
     healthCheckPath: /api/ready
@@ -81,4 +86,47 @@ services:
       - key: META_APP_SECRET
         sync: false
       - key: META_REDIRECT_URI
+        sync: false
+
+  - type: web
+    name: shekhar-bandhu-crm-api-staging
+    env: docker
+    branch: main
+    # Staging is the one service that may deploy on a green pipeline: it exists to
+    # be broken. It shares no database with production.
+    autoDeployTrigger: checksPass
+    dockerfilePath: ./server/Dockerfile
+    preDeployCommand: npm run migrate:production && npm run verify:indexes
+    numInstances: 1
+    healthCheckPath: /api/ready
+    envVars:
+      # Same code path as production, including the production-only config checks,
+      # but pointed at a database that may be reset.
+      - key: NODE_ENV
+        value: production
+      - key: TZ
+        value: Asia/Kolkata
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: PUBLIC_FIRM_ID
+        sync: false
+      - key: PUBLIC_APP_URL
+        sync: false
+      - key: ENFORCE_TENANCY
+        value: "true"
+      - key: TRUST_PROXY
+        value: "true"
+      # Never mock OTP outside tests: staging must exercise the real path or it
+      # proves nothing about production.
+      - key: ALLOW_MOCK_OTP
+        value: "false"
+      - key: ERROR_TRACKING_WEBHOOK
+        sync: false
+      - key: ERROR_TRACKING_TOKEN
+        sync: false
+      - key: APP_VERSION
         sync: false

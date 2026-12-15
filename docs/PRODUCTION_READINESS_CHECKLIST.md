@@ -67,12 +67,14 @@ and the repository scaffolding.
   *Change:* declare which integrations are enabled and validate those keys in the
   production block beside `JWT_SECRET`.
 
-- [ ] **Put a gate between CI and production.** `autoDeployTrigger: checksPass` plus
-  `previews: generation: off` means every `main` merge deploys, and CI never exercises
+- [x] **Put a gate between CI and production.** `autoDeployTrigger: checksPass` plus
+  `previews: generation: off` meant every `main` merge deployed, and CI never exercises
   a real database or the migrated schema.
-  *Evidence:* `render.yaml`.
-  *Change:* enable previews or add a staging service; promote deliberately. At minimum,
-  deploy from a tag rather than from `main`.
+  *Evidence:* `render.yaml` — production is `autoDeployTrigger: "off"` (promoted by hand
+  from a tag) and `shekhar-bandhu-crm-api-staging` runs the production code path against
+  its own database with `ALLOW_MOCK_OTP=false`. `server/__tests__/renderBlueprint.test.js`
+  fails if either flips back.
+  *Remaining owner action:* provision the staging service and its database in Render.
 
 - [x] **Make rate limiting shared, or pin the instance count.** `express-rate-limit` uses
   MemoryStore: counters reset on each deploy and N instances allow N times the budget.
