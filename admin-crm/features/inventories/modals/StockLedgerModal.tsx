@@ -70,7 +70,7 @@ export default function StockLedgerModal({ visible, productInfo, warehouseId, on
               React.createElement('input', {
                 type: 'date',
                 value: startDate,
-                onChange: (e: any) => setStartDate(e.target.value),
+                onChange: (e: React.ChangeEvent<HTMLInputElement>) => setStartDate(e.target.value),
                 style: { ...Typography.bodySm, border: 'none', outline: 'none', background: 'transparent', color: colors.text.primary }
               })
             ) : (
@@ -88,7 +88,7 @@ export default function StockLedgerModal({ visible, productInfo, warehouseId, on
               React.createElement('input', {
                 type: 'date',
                 value: endDate,
-                onChange: (e: any) => setEndDate(e.target.value),
+                onChange: (e: React.ChangeEvent<HTMLInputElement>) => setEndDate(e.target.value),
                 style: { ...Typography.bodySm, border: 'none', outline: 'none', background: 'transparent', color: colors.text.primary }
               })
             ) : (

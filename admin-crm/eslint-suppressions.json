@@ -9,11 +9,6 @@
       "count": 3
     }
   },
-  "app/approval-centre/index.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 2
-    }
-  },
   "app/factory/batch/[id].tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 1
@@ -33,9 +28,6 @@
     }
   },
   "app/invoices/purchase.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 2
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 2
     }
@@ -102,9 +94,6 @@
     }
   },
   "app/pricing/index.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 2
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 1
     }
@@ -154,7 +143,7 @@
   },
   "components/ResponsiveSelect.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 3
+      "count": 1
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 1
@@ -183,15 +172,7 @@
       "count": 1
     }
   },
-  "features/campaigns/campaignHelpers.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 2
-    }
-  },
   "features/campaigns/useCampaignsWorkspace.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 4
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 1
     }
@@ -217,15 +198,7 @@
     }
   },
   "features/inventories/modals/StockLedgerModal.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 2
-    },
     "@typescript-eslint/no-unused-vars": {
-      "count": 2
-    }
-  },
-  "features/inventories/printTransferChallan.ts": {
-    "@typescript-eslint/no-explicit-any": {
       "count": 2
     }
   },

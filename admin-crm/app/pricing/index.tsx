@@ -6,7 +6,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { View, StyleSheet, Switch, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../utils/themeContext';
-import { api } from '../../utils/api';
+import { api, Product } from '../../utils/api';
 import { LightColors, Spacing, Radius, Shadows, Typography, withAlpha, Semibold } from '../../constants/theme';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
@@ -37,7 +37,7 @@ type PricingRow = {
   saving: boolean;
 };
 
-const toPricingRow = (p: any): PricingRow => ({
+const toPricingRow = (p: Product): PricingRow => ({
   _id: p._id, name: p.name, sku: p.sku, size: p.size || '', category: p.category || 'General',
   price: p.price ?? 0, discount: p.discount ?? 0, discountLabel: p.discountLabel ?? '', websitePromoActive: p.websitePromoActive ?? false,
   editPrice: String(p.price ?? 0), editDiscount: String(p.discount ?? 0), editLabel: p.discountLabel ?? '', editPromo: p.websitePromoActive ?? false,
@@ -139,7 +139,7 @@ export default function PricingScreen() {
 
     setRows(prev => prev.map(r => r._id === row._id ? { ...r, saving: true } : r));
     try {
-      const updated = await (api as any).updateProductPricing(row._id, {
+      const updated = await api.updateProductPricing(row._id, {
         price: priceVal,
         discount: discVal,
         discountLabel: row.editLabel,

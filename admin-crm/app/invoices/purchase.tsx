@@ -22,11 +22,17 @@ import InvoiceDetailModal from '../../features/invoices/purchase/modals/InvoiceD
 import AddInvoiceModal from '../../features/invoices/purchase/modals/AddInvoiceModal';
 import { Money } from '../../components/Money';
 import { DetailText, useDetailTableStyles } from '../../components/DetailTable';
-import { Semibold } from '../../constants/theme';
+import { LightColors, Semibold } from '../../constants/theme';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { messageOf } from '../../utils/errorMessage';
 
-const getOverdueText = (item: Invoice, vendors: Vendor[], colors: any) => {
+const MODE_FILTERS: ReadonlyArray<{ id: 'all' | 'regular' | 'cash'; label: string }> = [
+  { id: 'all', label: ' All Bills' },
+  { id: 'regular', label: ' GST Invoices' },
+  { id: 'cash', label: ' Non-GST / Cash' },
+];
+
+const getOverdueText = (item: Invoice, vendors: Vendor[], colors: typeof LightColors) => {
   if (item.status === 'Cancelled') return { text: '-', color: colors.text.muted };
   if (!item.isFinalized) return { text: 'Draft', color: colors.text.muted };
   if (item.status?.toLowerCase() === 'paid') return { text: 'Paid', color: colors.success };
@@ -260,16 +266,12 @@ export default function PurchaseInvoicesScreen() {
 
                 {showFilterDropdown && (
                   <View style={styles.dropdownPanel}>
-                    {[
-                      { id: 'all', label: ' All Bills' },
-                      { id: 'regular', label: ' GST Invoices' },
-                      { id: 'cash', label: ' Non-GST / Cash' },
-                    ].map(f => (
+                    {MODE_FILTERS.map(f => (
                       <TouchableOpacity
                         key={f.id}
                         style={[styles.modeFilterRow, f.id === 'cash' && styles.modeFilterRowLast, modeFilter === f.id && styles.modeFilterRowActive]}
                         onPress={() => {
-                          setModeFilter(f.id as any);
+                          setModeFilter(f.id);
                           setShowFilterDropdown(false);
                         }}
                       >

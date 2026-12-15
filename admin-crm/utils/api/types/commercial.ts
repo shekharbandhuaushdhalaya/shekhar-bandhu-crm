@@ -165,6 +165,9 @@ export type Product = {
   price: number;
   mrp?: number;
   discount?: number;
+  /** Website promo, set by `updateProductPricing`; see `models/Product.js:9-11`. */
+  discountLabel?: string;
+  websitePromoActive?: boolean;
   stockLevel: number;
   category: string;
   minReorder: number;

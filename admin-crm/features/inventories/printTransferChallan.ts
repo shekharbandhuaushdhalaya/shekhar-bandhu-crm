@@ -1,9 +1,10 @@
 import { formatDate } from '../../utils/format';
 import { withPrintContentSecurityPolicy } from '../../utils/printHtmlSecurity';
+import type { StockTransfer } from '../../utils/api';
 
-                              export const printTransferChallan = (t: any) => {
+                              export const printTransferChallan = (t: StockTransfer) => {
                                 const dateStr = t.createdAt ? formatDate(t.createdAt, 'numeric') : '';
-                                const itemRows = (t.items || []).map((it: any, i: number) => `
+                                const itemRows = (t.items || []).map((it, i) => `
                                   <tr>
                                     <td style="border:1px solid #000;padding:6px;text-align:center;">${i + 1}</td>
                                     <td style="border:1px solid #000;padding:6px;">${it.productName}</td>

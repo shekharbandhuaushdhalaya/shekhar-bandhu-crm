@@ -1,5 +1,5 @@
-import { toSocialPosts } from '../../features/campaigns/campaignHelpers';
-import { api, Campaign } from '../../utils/api';
+import { toSocialPosts, type SocialPost } from '../../features/campaigns/campaignHelpers';
+import { api, Campaign, SocialAccount } from '../../utils/api';
 import { formatDate as formatDateShared, formatMoneyAuto } from '../../utils/format';
 import { useConfirm } from '../../utils/ConfirmContext';
 import { useEffect, useState, useCallback, useRef } from 'react';
@@ -10,6 +10,17 @@ import { useTheme, useStyles } from '../../utils/themeContext';
 import { useToast } from '../../utils/ToastContext';
 import { createStyles } from './campaignStyles';
 import { messageOf } from '../../utils/errorMessage';
+
+type CampaignForm = {
+  name: string;
+  platform: Campaign['platform'];
+  startDate: string;
+  endDate: string;
+  budget: string;
+  targetAudience: string;
+  content: string;
+  notes: string;
+};
 
 export function useCampaignsWorkspace() {
   const { colors } = useTheme();
@@ -37,7 +48,7 @@ export function useCampaignsWorkspace() {
   // Create/Edit modal
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [form, setForm] = useState({
+  const [form, setForm] = useState<CampaignForm>({
     name: '', platform: 'social_media', startDate: '', endDate: '',
     budget: '', targetAudience: '', content: '', notes: '',
   });
@@ -48,8 +59,8 @@ export function useCampaignsWorkspace() {
   const [detailCampaign, setDetailCampaign] = useState<Campaign | null>(null);
 
   // Social Promotions States
-  const [socialPosts, setSocialPosts] = useState<any[]>([]);
-  const [socialAccounts, setSocialAccounts] = useState<any[]>([]);
+  const [socialPosts, setSocialPosts] = useState<SocialPost[]>([]);
+  const [socialAccounts, setSocialAccounts] = useState<SocialAccount[]>([]);
   const [previewPlatform, setPreviewPlatform] = useState<'facebook' | 'instagram' | 'google' | 'email' | 'sms'>('facebook');
   const [imageLoadError, setImageLoadError] = useState(false);
   const [publishSocialNow, setPublishSocialNow] = useState(false);
@@ -163,7 +174,7 @@ export function useCampaignsWorkspace() {
     setModalSubmitting(true);
     setModalError('');
     try {
-      const payload: any = {
+      const payload: Partial<Campaign> = {
         name: form.name.trim(), platform: form.platform,
         startDate: form.startDate || null, endDate: form.endDate || null,
         budget: parseFloat(form.budget) || 0, targetAudience: form.targetAudience.trim(),
@@ -211,7 +222,7 @@ export function useCampaignsWorkspace() {
           setSocialPosts(prev => [newPost, ...prev]);
 
           if (response.errors && response.errors.length > 0) {
-            const errDetails = response.errors.map((e: any) => `${e.platform}: ${e.error}`).join('\n');
+            const errDetails = response.errors.map(e => `${e.platform}: ${e.error}`).join('\n');
             showToast(`Campaign created/updated, but social media publishing completed with some errors:\n\n${errDetails}`, 'error');
           } else {
             showToast('Campaign created and promotion successfully posted to your social pages!', 'success');

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, Modal, TouchableOpacity, FlatList, Platform, Pressable, TextInput } from 'react-native';
+import { View, Text, StyleSheet, Modal, TouchableOpacity, FlatList, Platform, Pressable, TextInput, StyleProp, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { Typography, Spacing, Radius, Shadows, ControlHeight, LightColors, withAlpha, Semibold } from '../constants/theme';
@@ -11,6 +11,9 @@ export interface SelectOption {
   description?: string;
 }
 
+/** A grouped list is flattened into one row stream; the header rows carry a title instead of an option. */
+type GroupRow = { _type: 'header'; title: string } | ({ _type: 'item' } & SelectOption);
+
 export interface ResponsiveSelectProps {
   options?: SelectOption[]; // Optional if groups are provided
   groups?: { title: string; options: SelectOption[] }[];
@@ -21,7 +24,7 @@ export interface ResponsiveSelectProps {
   disabled?: boolean;
   searchable?: boolean;
   searchPlaceholder?: string;
-  style?: any;
+  style?: StyleProp<ViewStyle>;
 }
 
 export const ResponsiveSelect: React.FC<ResponsiveSelectProps> = ({
@@ -164,14 +167,14 @@ export const ResponsiveSelect: React.FC<ResponsiveSelectProps> = ({
 
             {filteredGroups ? (
               <FlatList
-                data={filteredGroups.flatMap(g => [{ _type: 'header' as const, title: g.title }, ...g.options.map(o => ({ _type: 'item' as const, ...o }))])}
-                keyExtractor={(item, index) => item._type === 'header' ? `header-${item.title}` : (item as SelectOption).value}
+                data={filteredGroups.flatMap<GroupRow>(g => [{ _type: 'header', title: g.title }, ...g.options.map(o => ({ _type: 'item' as const, ...o }))])}
+                keyExtractor={(item, index) => item._type === 'header' ? `header-${item.title}` : item.value}
                 contentContainerStyle={{ padding: Spacing.lg, gap: Spacing.xs }}
                 renderItem={({ item }) => {
                   if (item._type === 'header') {
                     return <Text style={styles.groupHeader}>{item.title.toUpperCase()}</Text>;
                   }
-                  const opt = item as any;
+                  const opt = item;
                   const isSelected = opt.value === value;
                   return (
                     <TouchableOpacity
