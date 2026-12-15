@@ -4,6 +4,7 @@ const RawMaterial = require('../models/RawMaterial');
 const Notification = require('../models/Notification');
 const Firm = require('../models/Firm');
 const { runWithTenant } = require('./tenantContext');
+const logger = require('./logger');
 
 async function checkExpiriesAndReordersForCurrentFirm() {
   try {
@@ -184,7 +185,7 @@ async function checkExpiriesAndReordersForCurrentFirm() {
       }
     }
   } catch (err) {
-    console.error('Error running expiry & reorder checker:', err.message);
+    logger.error('Error running expiry & reorder checker:', err.message);
   }
 }
 

@@ -1,4 +1,5 @@
 const config = require('../src/config');
+const logger = require('./logger');
 
 /**
  * Escapes regex special characters safely.
@@ -15,7 +16,7 @@ async function sendWhatsAppNotification(toPhone, messageText) {
   try {
     if (!config.twilio.accountSid || !config.twilio.authToken || !config.twilio.whatsappNumber) {
       if (config.isProduction) return { success: false, simulated: false, error: 'WhatsApp provider is not configured' };
-      console.log(`[WhatsApp Simulated Push to ${toPhone}]: ${messageText}`);
+      logger.info(`[WhatsApp Simulated Push to ${toPhone}]: ${messageText}`);
       return { success: true, simulated: true };
     }
 
@@ -30,7 +31,7 @@ async function sendWhatsAppNotification(toPhone, messageText) {
 
     return { success: true, sid: res.sid };
   } catch (err) {
-    console.error('WhatsApp Push Error:', err.message);
+    logger.error('WhatsApp Push Error:', err.message);
     return { success: false, error: err.message };
   }
 }

@@ -25,6 +25,15 @@ module.exports = [
     },
   },
   {
+    // console.* bypasses LOG_LEVEL and the one logging seam. Services and utils
+    // go through utils/logger. The three exceptions are the seam itself, a
+    // deliberately machine-readable stderr line, and a CLI whose stdout is its
+    // interface.
+    files: ['services/**/*.js', 'utils/**/*.js'],
+    ignores: ['utils/logger.js', 'utils/sendInternalError.js', 'utils/seed.js'],
+    rules: { 'no-console': 'error' },
+  },
+  {
     // Seed data is transcribed from the pharmacopoeia sources as JSON-shaped
     // literals; quoting style there is data, not code, and rewriting it buries
     // real changes in a multi-thousand-line diff.

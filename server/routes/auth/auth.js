@@ -400,12 +400,15 @@ router.post('/whatsapp/send-otp', validate(authSchemas.whatsappOtpSend), async (
     const cleanPhone = phone.trim().replace(/[^0-9+]/g, '');
     if (cleanPhone.length < 10) return res.status(400).json({ error: 'Please enter a valid phone number' });
 
-    const allowMock = process.env.ALLOW_MOCK_OTP === 'true' || config.isProduction === false;
+    // `!config.isProduction` used to enable the mock, which meant any deployment
+    // whose NODE_ENV was unset, mistyped or "staging" echoed a working OTP in the
+    // response. The mock now needs the flag and a test process, both explicit.
+    const allowMock = process.env.ALLOW_MOCK_OTP === 'true' && process.env.NODE_ENV === 'test';
     if (config.isProduction && (!config.twilio.accountSid || !config.twilio.authToken || !config.twilio.whatsappNumber)) {
       return res.status(503).json({ error: 'WhatsApp OTP provider is not configured', code: 'OTP_PROVIDER_NOT_CONFIGURED' });
     }
 
-    const code = allowMock && process.env.NODE_ENV === 'test'
+    const code = allowMock
       ? '123456'
       : String(crypto.randomInt(100000, 1000000));
     const delivery = await sendWhatsAppNotification(cleanPhone, `Your Shekhar Bandhu Aushadhalaya verification code is ${code}. It expires in 5 minutes.`);
@@ -419,7 +422,7 @@ router.post('/whatsapp/send-otp', validate(authSchemas.whatsappOtpSend), async (
       { upsert: true, new: true }
     );
 
-    res.status(200).json({ message: 'Verification code sent to WhatsApp', ...(config.isProduction ? {} : { devOtp: code }) });
+    res.status(200).json({ message: 'Verification code sent to WhatsApp', ...(allowMock ? { devOtp: code } : {}) });
   } catch (err) {
     if (!res.headersSent) sendInternalError(err, req, res, { message: 'Unable to complete authentication request' });
   }

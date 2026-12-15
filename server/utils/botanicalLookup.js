@@ -22,6 +22,7 @@ const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const ALIAS_MAP = new Map();
 const HERB_DATABASE = [];
 const VERNACULAR_TO_LATIN = {};
+const logger = require('./logger');
 
 function toTitleCase(str) {
   if (!str) return '';
@@ -378,7 +379,7 @@ Do NOT include any extra text, markdown formatting or backticks outside the JSON
       }
     }
   } catch (err) {
-    console.error('Herb Resolution AI Lookup Error:', err.message);
+    logger.error('Herb Resolution AI Lookup Error:', err.message);
   }
 
   const fallback = {

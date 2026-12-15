@@ -1361,7 +1361,8 @@ router.post('/sample-otp/send', authorize('mr:visits'), idempotency, validate(mr
     if (!doctorId && !doctorPhone && !doctorName) return res.status(400).json({ error: 'doctorId, doctorPhone, or doctorName is required' });
     const otpKey = String(doctorId || doctorPhone || doctorName).trim().toLowerCase();
     const keyHash = crypto.createHash('sha256').update(otpKey).digest('hex');
-    const isMock = process.env.ALLOW_MOCK_OTP === 'true' || process.env.NODE_ENV === 'test' || process.env.NODE_ENV === 'development';
+    const isMock = process.env.ALLOW_MOCK_OTP === 'true'
+      && ['test', 'development'].includes(process.env.NODE_ENV);
     if (config.isProduction && isMock) return res.status(503).json({ error: 'Mock OTP is disabled in production' });
     if (config.isProduction && (!config.twilio?.accountSid || !config.twilio?.authToken || !config.twilio?.whatsappNumber || !doctorPhone)) {
       return res.status(503).json({ error: 'Production sample OTP requires a configured WhatsApp provider and doctor phone number' });
