@@ -37,6 +37,7 @@ const QUEUES: Queue[] = [
   { title: 'Manufacturing and BMR sign-offs', description: 'Open production plans, batch records, QC checkpoints and release controls.', route: '/manufacturing', permission: 'manufacturing:approveBmr', icon: 'hammer-outline', group: 'Quality & Manufacturing' },
   { title: 'Sales returns and disposition', description: 'Review return drafts, physical receipt, quality disposition and posting status.', route: '/sales-returns', permission: 'quality:approve', countKey: 'salesReturns', icon: 'return-up-back-outline', group: 'Sales & Finance' },
   { title: 'Bank statement verification', description: 'Verify each statement line against an existing posted ledger payment or record a reasoned exception.', route: '/payments', permission: 'payment:create', countKey: 'bankVerification', icon: 'wallet-outline', group: 'Sales & Finance' },
+  { title: 'Approval policies', description: 'Who approves what by value, when a request approves itself, and when it escalates.', route: '/approval-centre/policies', permission: 'decision:view', icon: 'options-outline', group: 'Governance' },
   { title: 'Quality, CAPA and compliance', description: 'Review controlled quality records, deviations, CAPA and compliance evidence.', route: '/compliance', permission: 'quality:approve', icon: 'shield-checkmark-outline', group: 'Quality & Manufacturing' },
 ];
 
@@ -101,6 +102,7 @@ export default function ApprovalCentreScreen() {
       loadQueue();
     }
   };
+  const canApproveDecisions = can('decision:approve');
   const visibleQueues = QUEUES.filter(queue => can(queue.permission));
   const groups = Array.from(new Set(visibleQueues.map(queue => queue.group)));
 
@@ -122,11 +124,17 @@ export default function ApprovalCentreScreen() {
                   <Text style={styles.queueDescription}>
                     {[item.sourceLabel, item.subtitle, item.requestedBy ? `Requested by ${item.requestedBy}` : '', item.amount != null ? `Amount ${item.amount}` : ''].filter(Boolean).join(' · ')}
                   </Text>
-                  {!item.canDecide ? <Text style={styles.blocked}>You requested this record, so another approver must decide it.</Text> : null}
+                  {!item.canDecide ? (
+                    <Text style={styles.blocked}>
+                      {item.blockedReason === 'MAKER_CHECKER_SELF'
+                        ? 'You raised this record, so another approver must decide it.'
+                        : 'Another approver is next in line for this record.'}
+                    </Text>
+                  ) : null}
                 </View>
                 <View style={styles.recordActions}>
                   <WorkspaceButton label="Open" onPress={() => router.push(item.route)} variant="secondary" />
-                  {item.actions.map(action => (
+                  {item.actions.filter(_action => item.sourceType !== 'decision' || canApproveDecisions).map(action => (
                     <TouchableOpacity key={action.key} style={[styles.actionButton, action.key === 'reject' && styles.rejectButton]} onPress={() => startDecision(item, action)} accessibilityRole="button" accessibilityLabel={`${action.label} ${item.title}`}>
                       <Text style={[styles.actionText, action.key === 'reject' && styles.rejectText]}>{action.label}</Text>
                     </TouchableOpacity>
