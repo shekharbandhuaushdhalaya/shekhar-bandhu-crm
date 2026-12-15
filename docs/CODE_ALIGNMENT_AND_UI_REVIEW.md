@@ -1836,3 +1836,41 @@ Quotation*, not "No quotations yet" alone. If `EmptyState` does not take an
 action, add one; it is a prop, not a redesign.
 
 Ordered by payoff per hour: 1, then 4, then 2, then 3.
+
+## 2026-12-10 (after the suppressions drain) — `eslint-suppressions.json` is deleted
+
+Two commits on `work/pending-pass`: `97f87e37` (372 `no-unused-vars`) and
+`9588d6b1` (the remaining 71 entries). The file that parked 443 messages is
+gone; there is no allowance left in any rule.
+
+| Gate | Result |
+|---|---|
+| `npx tsc --noEmit` (client) | 0 errors |
+| `npx eslint .` (client) | 0 errors, **0 warnings** — no suppressions file |
+| `npm test` (client) | 313 pass, 0 fail |
+| `node scripts/ui-conformance.cjs` | 0 violations |
+| `node scripts/any-baseline.cjs` | 0 across 0 files |
+
+`npm run lint` (`eslint . --max-warnings 0`) now passes with nothing to hide
+behind, which is what makes `tests/lintGate.test.cjs` a real gate rather than a
+ratchet.
+
+### The `any` drain found one contract that was wrong, not just untyped
+
+`normalizePaginatedArray(value: any): any` had 20 call sites and returned
+`{ items, total, page, limit, totalPages }`, while the type it was implicitly
+standing in for, `Paginated<T>`, is `{ data, total, … }`. Every caller happened
+to read `.items` and every caller was typed by hand, so nothing failed; the two
+shapes simply disagreed. It is now `NormalizedPage<T>`, named for the shape it
+actually returns, and each call site states its row type. The same pass turned
+up a second one: `EquipmentDraft.category` was `string` while
+`POST /manufacturing/equipment` validates a `z.enum` of eight categories, so the
+picker could offer a value the server rejects. The draft now carries the union.
+
+### What is left
+
+The three remaining findings from the previous section are unchanged and are
+still the work: 171 unbounded `Model.find({…})` calls in `routes/**/*.js`, 42
+raw `<select>` elements in 16 files, and `outline: none` in 10 places across 6
+files. None of them is a type or lint problem, so nothing in this pass touched
+them.
