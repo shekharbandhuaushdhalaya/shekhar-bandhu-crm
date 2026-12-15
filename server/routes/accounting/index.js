@@ -166,24 +166,16 @@ router.get('/period', authorize('accounting:view'), async (req, res) => {
 
 router.post('/period/lock', authorize('accounting:manage'), validate(closeSchema), async (req, res) => {
   try {
-    const through = req.body?.through ? new Date(req.body.through) : null;
-    if (!through || Number.isNaN(through.getTime())) {
-      return res.status(400).json({ error: 'Give the date the books are locked through', code: 'DATE_INVALID' });
-    }
-    const period = await LedgerPeriod.findOneAndUpdate(
-      {},
-      {
-        $set: {
-          lockedThrough: through,
-          lockedAt: new Date(),
-          lockedBy: req.user?.id || req.user?._id,
-          note: String(req.body?.note || '').slice(0, 300),
-        },
-      },
-      { returnDocument: 'after', upsert: true, setDefaultsOnInsert: true },
-    ).lean();
+    const period = await ledgerService.lockPeriod({
+      through: req.body?.through,
+      note: req.body?.note,
+      lockedBy: req.user?.id || req.user?._id,
+    });
     return res.json({ lockedThrough: period.lockedThrough, lockedAt: period.lockedAt, note: period.note });
   } catch (error) {
+    if (error instanceof ledgerService.LedgerError) {
+      return handleLedgerError(error, req, res, 'The period could not be locked');
+    }
     return sendInternalError(error, req, res, { message: 'The period could not be locked' });
   }
 });

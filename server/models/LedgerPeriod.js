@@ -19,6 +19,8 @@ const closeSchema = new mongoose.Schema({
 }, { _id: false });
 
 const ledgerPeriodSchema = new mongoose.Schema({
+  // Declared here so the plugin does not add a second, non-unique index on the same key.
+  firmId: { type: mongoose.Schema.Types.ObjectId, ref: 'Firm', default: null },
   lockedThrough: { type: Date, default: null },
   lockedAt: { type: Date, default: null },
   lockedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
@@ -27,6 +29,10 @@ const ledgerPeriodSchema = new mongoose.Schema({
   // where it was instead of guessing.
   closes: { type: [closeSchema], default: [] },
 }, { timestamps: true });
+
+// One row per firm: two concurrent closes must not each create a lock that the other
+// never sees.
+ledgerPeriodSchema.index({ firmId: 1 }, { unique: true });
 
 ledgerPeriodSchema.plugin(tenantPlugin);
 

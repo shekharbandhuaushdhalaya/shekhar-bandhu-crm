@@ -78,7 +78,7 @@ async function assertPeriodOpen(date, session = null) {
   }
 }
 
-async function nextEntryNo(date, session = null) {
+async function nextEntryNo(date, session = null, floor = 0) {
   const year = new Date(date).getUTCFullYear();
   const prefix = `JV-${year}-`;
   const last = await JournalEntry.findOne({ entryNo: { $regex: `^${prefix}` } })
@@ -87,8 +87,16 @@ async function nextEntryNo(date, session = null) {
     .session(session)
     .lean();
   const lastSerial = last ? Number.parseInt(last.entryNo.slice(prefix.length), 10) : 0;
-  const serial = Number.isFinite(lastSerial) ? lastSerial + 1 : 1;
+  const serial = Math.max(Number.isFinite(lastSerial) ? lastSerial : 0, floor) + 1;
   return `${prefix}${String(serial).padStart(5, '0')}`;
+}
+
+/** The serial a duplicate-key error reports, so a retry can step past it. */
+function collidedSerial(error, prefix) {
+  const entryNo = error?.keyValue?.entryNo;
+  if (typeof entryNo !== 'string' || !entryNo.startsWith(prefix)) return null;
+  const serial = Number.parseInt(entryNo.slice(prefix.length), 10);
+  return Number.isFinite(serial) ? serial : null;
 }
 
 /**
@@ -136,9 +144,7 @@ async function postJournal(input) {
     throw new LedgerError('ACCOUNT_IS_GROUP', `Cannot post to a group account: ${[...new Set(groupCodes)].join(', ')}`, 422);
   }
 
-  const entryNo = await nextEntryNo(date, session);
-  const body = {
-    entryNo,
+  const base = {
     date,
     narration: String(input.narration || '').slice(0, 500),
     sourceType: String(input.sourceType || 'manual'),
@@ -150,17 +156,55 @@ async function postJournal(input) {
     postedAt: new Date(),
   };
 
-  try {
-    const [entry] = await JournalEntry.create([{ ...body, hash: hashEntry(body) }], session ? { session } : undefined);
-    return { entry: entry.toObject(), replayed: false };
-  } catch (error) {
-    // A concurrent retry of the same source document lost the unique index race.
-    if (error?.code === 11000 && input.sourceType && input.sourceId) {
-      const existing = await JournalEntry.findOne({ sourceType: input.sourceType, sourceId: String(input.sourceId) }).session(session).lean();
-      if (existing) return { entry: existing, replayed: true };
+  // The serial comes from a read-then-increment, so two posts racing in the same year
+  // compute the same number and one loses on the unique index. Step past the number the
+  // loser collided with and try again: that is a retry, not a conflict.
+  const year = new Date(date).getUTCFullYear();
+  const prefix = `JV-${year}-`;
+  let floor = 0;
+  for (let attempt = 1; ; attempt += 1) {
+    const body = { ...base, entryNo: await nextEntryNo(date, session, floor) };
+    try {
+      const [entry] = await JournalEntry.create([{ ...body, hash: hashEntry(body) }], session ? { session } : undefined);
+      return { entry: entry.toObject(), replayed: false };
+    } catch (error) {
+      if (error?.code === 11000 && input.sourceType && input.sourceId) {
+        // A concurrent retry of the same source document lost the unique index race.
+        const existing = await JournalEntry.findOne({ sourceType: input.sourceType, sourceId: String(input.sourceId) }).session(session).lean();
+        if (existing) return { entry: existing, replayed: true };
+      }
+      const collided = error?.code === 11000 ? collidedSerial(error, prefix) : null;
+      if (collided !== null && attempt < 20) {
+        floor = collided;
+        continue;
+      }
+      throw error;
     }
-    throw error;
   }
+}
+
+/**
+ * Moves the lock forward. The lock never moves back: an interim close that lands before
+ * the current one would silently reopen a period that was already signed off.
+ */
+async function lockPeriod({ through, note = '', lockedBy = null, session = null } = {}) {
+  const at = through ? new Date(through) : null;
+  if (!at || Number.isNaN(at.getTime())) {
+    throw new LedgerError('DATE_INVALID', 'Give the date the books are locked through', 400);
+  }
+  const period = await LedgerPeriod.findOneAndUpdate(
+    {},
+    {
+      $set: {
+        lockedThrough: at,
+        lockedAt: new Date(),
+        lockedBy,
+        note: String(note || '').slice(0, 300),
+      },
+    },
+    { returnDocument: 'after', upsert: true, setDefaultsOnInsert: true, session },
+  ).lean();
+  return period;
 }
 
 /** Posts the mirror image of an entry. The original stays exactly as it was. */
@@ -529,5 +573,6 @@ module.exports = {
   gstSummary,
   closeFiscalYear,
   reopenFiscalYear,
+  lockPeriod,
   accountByKey,
 };

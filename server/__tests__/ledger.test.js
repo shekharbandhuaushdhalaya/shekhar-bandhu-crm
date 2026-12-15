@@ -17,6 +17,8 @@ const asFirm = (fn) => runWithTenant({ firmId }, fn);
 beforeAll(async () => {
   mongoServer = await MongoMemoryServer.create();
   await mongoose.connect(mongoServer.getUri());
+  // Production builds these at boot; without them the concurrency tests race on nothing.
+  await Promise.all([JournalEntry.createIndexes(), LedgerPeriod.createIndexes(), LedgerAccount.createIndexes()]);
 });
 
 afterAll(async () => {
@@ -246,5 +248,27 @@ describe('immutability', () => {
     const stored = await asFirm(() => JournalEntry.findById(entry._id));
     stored.narration = 'rewritten history';
     await expect(stored.save()).rejects.toThrow(/immutable/);
+  });
+});
+
+describe('concurrency', () => {
+  test('two posts racing for the same serial both land with distinct entry numbers', async () => {
+    const lines = [{ accountCode: '1010', debitMinor: 500 }, { accountCode: '4010', creditMinor: 500 }];
+    const posted = await asFirm(() => Promise.all(
+      Array.from({ length: 6 }, (_, i) => ledger.postJournal({ date: '2026-04-01', narration: `Race ${i}`, lines })),
+    ));
+    const numbers = posted.map(result => result.entry.entryNo);
+    expect(new Set(numbers).size).toBe(6);
+    const stored = await asFirm(() => JournalEntry.countDocuments({}));
+    expect(stored).toBe(6);
+  });
+
+  test('a firm has exactly one period row however many locks are written', async () => {
+    await asFirm(() => Promise.all([
+      ledger.lockPeriod({ through: '2026-01-31' }),
+      ledger.lockPeriod({ through: '2026-02-28' }),
+    ]));
+    const rows = await asFirm(() => LedgerPeriod.countDocuments({}));
+    expect(rows).toBe(1);
   });
 });
