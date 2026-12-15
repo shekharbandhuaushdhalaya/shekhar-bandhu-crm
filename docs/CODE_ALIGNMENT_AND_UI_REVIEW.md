@@ -1413,9 +1413,10 @@ pattern.
 
 ## 2026-12-10 (after the prop-derivation pass) — re-measured on `work/pending-pass`
 
-Two commits on top of `51abf096`: `ec333d88` (stock row styles restored, three
-tab prop bags derived) and `e26265b3` (analytics screens typed, `PackSerial`
-corrected).
+Four commits on top of `51abf096`: `ec333d88` (stock row styles restored, three
+tab prop bags derived), `e26265b3` (analytics screens typed, `PackSerial`
+corrected), `3b3742c8` (hierarchy seats typed) and `1535065a` (payment party
+picker typed).
 
 | Gate | Result |
 |---|---|
@@ -1423,7 +1424,7 @@ corrected).
 | `npx eslint . --prune-suppressions` (client) | 0 errors, 48 warnings |
 | `npm test` (client) | 313 pass, 0 fail |
 | `node scripts/ui-conformance.cjs` | `money-format-import` 38 in 38 files, every other rule at zero |
-| `node scripts/any-baseline.cjs` | 138 across 65 files (was 387 across 90) |
+| `node scripts/any-baseline.cjs` | 125 across 62 files (was 387 across 90) |
 | `npx eslint` (server) | clean |
 
 ### The headline finding: an `any` prop hid a component from the purge
@@ -1477,10 +1478,10 @@ took a string.
 
 | # | Finding | Evidence | Fix |
 |---|---|---|---|
-| 1 | 138 screen-level `any` across 65 files, down from 387 across 90 | `node scripts/any-baseline.cjs` | One file per pass, top of the list first. Six of the last eight passes found a field the client read and the server never sent, so read the route before the screen |
+| 1 | 125 screen-level `any` across 62 files, down from 387 across 90 | `node scripts/any-baseline.cjs` | One file per pass, top of the list first. Six of the last eight passes found a field the client read and the server never sent, so read the route before the screen |
 | 2 | 38 files still import a money formatter; every remaining use is a string context | `node scripts/ui-conformance.cjs` | Convert as each file is opened; the ratchet blocks a new import |
 | 3 | 229 awaited `Model.find({…})` calls carry no `limit()` | scan of `routes/**/*.js` | Pay down per route as it is touched |
-| 4 | `useAddSaleInvoiceForm`, `PaymentModals`, `MrHierarchyTab`, `RouteScreen_compliance`, the two ledger modals (6/6/6/5/5) | `node scripts/any-baseline.cjs` | Next in the queue; each is the same `Pick` or payload-type job |
+| 4 | `useAddSaleInvoiceForm` and `useAddPurchaseInvoiceForm` (6 each) lead the tail; then `RouteScreen_compliance` (5) and the two ledger modals (5/4) | `node scripts/any-baseline.cjs` | Next in the queue; each is the same `Pick` or payload-type job |
 
 ### UI: modern and minimal — what this pass changed, and what is left
 
