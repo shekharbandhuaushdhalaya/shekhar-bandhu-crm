@@ -117,19 +117,9 @@
       "count": 4
     }
   },
-  "app/purchase-orders/index.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 3
-    }
-  },
   "app/purchase-requisitions/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 2
-    }
-  },
-  "app/queries/index.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 3
     }
   },
   "app/quotations/index.tsx": {
@@ -386,16 +376,6 @@
       "count": 1
     }
   },
-  "features/products/modals/steps/ProductPhysicalFormStep.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 5
-    }
-  },
-  "features/products/modals/steps/ProductSizesPricingStep.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 4
-    }
-  },
   "features/products/modals/useProductForm.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 4
@@ -407,9 +387,6 @@
     }
   },
   "features/profile/useProfileWorkspace.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 3
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 2
     }
@@ -420,9 +397,6 @@
     }
   },
   "features/quotations/modals/QuotationDetailModal.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 3
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 1
     }
@@ -532,7 +506,7 @@
   },
   "utils/api/domains/crm.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 12
+      "count": 11
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 3

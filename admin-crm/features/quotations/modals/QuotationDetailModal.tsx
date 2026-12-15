@@ -118,11 +118,11 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
                     <Text style={styles.itemSubTextDetail}>
                       {it.hsnCode ? `HSN: ${it.hsnCode} | ` : ''}Rate: {formatMoney(rate)}/pc | Qty: {it.qty} boxes {it.packing !== undefined && it.packing > 1 ? `(${it.packing} pcs/box)` : ''}
                     </Text>
-                    {(it as any).batchNo ? (
+                    {it.batchNo ? (
                       <View style={styles.quotationMetaRow}>
                         <Ionicons name="barcode-outline" size={11} color={colors.primary} />
                         <Text style={styles.eyebrowColorPrimary}>
-                          Batch: {(it as any).batchNo}
+                          Batch: {it.batchNo}
                         </Text>
                       </View>
                     ) : null}
@@ -210,7 +210,7 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
           )}
 
           {/* Convert through the authoritative Sales Order → Sale Challan flow */}
-          {!(invoice as any).convertedToChallan && (
+          {!invoice.convertedToChallan && (
             <TouchableOpacity
               style={[styles.printBtn, { marginTop: Spacing.md, backgroundColor: colors.purple }]}
               onPress={async () => {

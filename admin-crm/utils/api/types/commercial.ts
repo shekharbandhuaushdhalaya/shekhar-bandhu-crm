@@ -550,6 +550,8 @@ export type Quotation = {
   mode?: string;
   isFinalized?: boolean;
   warehouseId?: string;
+  /** Set once the quotation has been converted into a Sales Order + Sale Challan. */
+  convertedToChallan?: boolean;
 };
 
 export type MockDataType = {

@@ -209,7 +209,7 @@ export function useProfileWorkspace() {
     name: string;
     page: string;
     followers: string;
-    icon: any;
+    icon: React.ComponentProps<typeof Ionicons>['name'];
     connected: boolean;
     color: string;
     dbId?: string;
@@ -225,7 +225,7 @@ export function useProfileWorkspace() {
     try {
       const connectedList = await api.getSocialAccounts();
       setSocialAccounts(prev => prev.map(acc => {
-        const match = connectedList.find((c: any) => c.platform === acc.id);
+        const match = connectedList.find(c => c.platform === acc.id);
         if (match) {
           return {
             ...acc,
@@ -422,7 +422,7 @@ export function useProfileWorkspace() {
 
         {manufacturingUnits.length > 0 ? (
           <View style={styles.gapCompact}>
-            {manufacturingUnits.map((unit: any) => (
+            {manufacturingUnits.map(unit => (
               <View key={unit._id} style={styles.formCard}>
                 <View style={styles.profileRowBetween}>
                   <View style={styles.rowCenterSm}>

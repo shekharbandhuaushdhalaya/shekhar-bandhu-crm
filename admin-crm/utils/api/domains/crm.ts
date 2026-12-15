@@ -650,7 +650,7 @@ declare module '../client' {
     uploadProductImage(id: string, imageUri: string): Promise<Product>;
     appendProductImage(id: string, imageUri: string): Promise<Product>;
     deleteProductImage(id: string, imageUrl: string): Promise<Product>;
-    getSocialAccounts(): Promise<any[]>;
+    getSocialAccounts(): Promise<SocialAccount[]>;
     getSocialAuthUrl(): Promise<{ url: string }>;
     disconnectSocialAccount(id: string): Promise<boolean>;
     publishSocialPost(platforms: string[], text: string, imageUrl?: string): Promise<{ results: any[]; errors: any[] }>;

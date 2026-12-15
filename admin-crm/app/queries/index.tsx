@@ -15,13 +15,23 @@ import { ResponsiveSelect } from '../../components/ResponsiveSelect';
 import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
 import { useToast } from '../../utils/ToastContext';
 import { messageOf } from '../../utils/errorMessage';
+import { webFieldStyle } from '../../utils/webStyles';
+
+type QueryTab = 'all' | 'pending' | 'contacted' | 'converted' | 'closed';
+
+const QUERY_TABS: ReadonlyArray<QueryTab> = ['all', 'pending', 'contacted', 'converted', 'closed'];
+
+const isQueryTab = (value: string): value is QueryTab => QUERY_TABS.some(tab => tab === value);
+
+const queryTabLabel = (tab: QueryTab, count: number): string =>
+  `${tab === 'all' ? 'All Statuses' : tab.charAt(0).toUpperCase() + tab.slice(1)} (${count})`;
 
 export default function QueriesScreen() {
   const { showToast } = useToast();
   const [queries, setQueries] = useState<ProductQuery[]>([]);
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebouncedValue(search, 300);
-  const [activeTab, setActiveTab] = useState<'all' | 'pending' | 'contacted' | 'converted' | 'closed'>('all');
+  const [activeTab, setActiveTab] = useState<QueryTab>('all');
   const [refreshing, setRefreshing] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -161,27 +171,22 @@ export default function QueriesScreen() {
           Platform.OS === 'web' ? (
             <select
               value={activeTab}
-              onChange={(e: any) => setActiveTab(e.target.value)}
-              style={styles.statusSelect}
+              onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
+                const next = e.target.value;
+                if (isQueryTab(next)) setActiveTab(next);
+              }}
+              style={webFieldStyle(colors, { height: 34, cursor: 'pointer' })}
             >
-              <option value="all">All Statuses ({statusCounts.all || 0})</option>
-              <option value="pending">Pending ({statusCounts.pending || 0})</option>
-              <option value="contacted">Contacted ({statusCounts.contacted || 0})</option>
-              <option value="converted">Converted ({statusCounts.converted || 0})</option>
-              <option value="closed">Closed ({statusCounts.closed || 0})</option>
+              {QUERY_TABS.map(tab => (
+                <option key={tab} value={tab}>{queryTabLabel(tab, statusCounts[tab] || 0)}</option>
+              ))}
             </select>
           ) : (
             <View style={styles.width180}>
               <ResponsiveSelect
-                options={[
-                  { label: `All Statuses (${queries.length})`, value: 'all' },
-                  { label: `Pending (${queries.filter(q => q.status === 'pending').length})`, value: 'pending' },
-                  { label: `Contacted (${queries.filter(q => q.status === 'contacted').length})`, value: 'contacted' },
-                  { label: `Converted (${queries.filter(q => q.status === 'converted').length})`, value: 'converted' },
-                  { label: `Closed (${queries.filter(q => q.status === 'closed').length})`, value: 'closed' },
-                ]}
+                options={QUERY_TABS.map(tab => ({ label: queryTabLabel(tab, statusCounts[tab] || 0), value: tab }))}
                 value={activeTab}
-                onChange={(val) => setActiveTab(val as any)}
+                onChange={(val) => { if (isQueryTab(val)) setActiveTab(val); }}
                 placeholder="Filter Status"
               />
             </View>
@@ -376,5 +381,4 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   paddingAiryCenter: { padding: Spacing.lg, alignItems: 'center' },
   captionColorMutedMarginTopTight: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.sm },
 
-  statusSelect: ({ ...Typography.bodySm, padding: '6px 12px', borderRadius: Radius.sm, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.secondary, color: colors.text.primary, ...Semibold, outline: 'none', height: 34, cursor: 'pointer' } as any),
 });

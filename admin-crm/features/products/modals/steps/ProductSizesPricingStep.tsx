@@ -5,7 +5,7 @@ import { FormField } from '../../../../components/FormField';
 import { HelpTooltip } from '../../../../components/HelpTooltip';
 import { Ionicons } from '@expo/vector-icons';
 import { View, Platform } from 'react-native';
-import { Spacing } from '../../../../constants/theme';
+import { LightColors, Spacing } from '../../../../constants/theme';
 import { AppTextInput as TextInput } from '../../../../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
 import { WorkspaceButton } from '../../../../components/WorkspaceButton';
@@ -14,8 +14,8 @@ import { rowKey } from '../../../../utils/listKey';
 import type { ProductStyles } from '../../productsStyles';
 
 interface Props {
-  colors: any;
-  getSizeUnit: (...args: any[]) => any;
+  colors: typeof LightColors;
+  getSizeUnit: () => string;
   gstRate: string;
   hsnCode: string;
   setGstRate: React.Dispatch<React.SetStateAction<string>>;
@@ -121,7 +121,7 @@ Add at least one size with a B2B price before continuing.
         {Platform.OS === 'web' ? (
           <select
             value={gstRate}
-            onChange={(e: any) => setGstRate(e.target.value)}
+            onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setGstRate(e.target.value)}
             style={styles.gstSelect}
           >
             <option value="0">0% (Exempt)</option>
