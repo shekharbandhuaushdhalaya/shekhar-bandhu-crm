@@ -315,6 +315,63 @@ call site cannot reintroduce a decorative tint without failing `tsc`. `valueTone
 survives and is used only where the value is a state: payment status, document
 status, and the purchase invoice's outstanding balance.
 
+## Phase 11 — the types file, and what is actually dead
+
+`admin-crm/utils/api/types/manufacturing.ts` was the largest file in the client at
+1364 lines and 89 exported types with three section comments and no consumers inside
+it. It is now four modules behind the same barrel: `core` 719, `quality` 270, `recon`
+209, `batch` 163. The four type references that crossed a section boundary are
+imported from `core`. `utils/api/types.ts` still exports the same specifier, so no
+importer changed.
+
+`utils/webStyles.ts` is deleted. Nothing imported it, and it set `outline: 'none'` on
+a text field — the exact suppression `no-outline-none` forbids, sitting outside the
+rule's scan roots. A rule only protects the files it reads.
+
+The rest of the dead code is inventoried rather than deleted: 76 exports nothing
+calls, 59 of them API client pass-throughs, in `docs/CLIENT_DEAD_CODE.md`. The same
+document lists the eight things that a name-based scan reports as dead and that are
+not: Expo Router files, `React.lazy` imports, side-effect imports, and `.web.ts`
+platform extensions.
+
+## Phase 12 — the module that cannot be read in one sitting
+
+`server/routes/manufacturing/batchProductions.js` is 3744 lines with 32 routes.
+`docs/BATCH_PRODUCTIONS_MODULE_BOUNDARY.md` proposes the split by line range, with
+the largest resulting module at about 960 lines. The cost is named there too: 8 of
+the 23 batch test files read that file as text and assert on its contents, so the
+split and those assertions have to move in the same commit. Not done in this phase.
+
+## Phase 13 — the report query that had no bound
+
+`POST /api/analytics/custom-reports/query` read the entire product catalogue and
+returned one row per product. A characterisation test was written first
+(`__tests__/customReportQueryCharacterisation.test.js`, 4 tests, green against the
+unbounded code), then the read took `LIST_CAP`. The response shape is unchanged, and
+a fifth test asserts the cap is applied. The invoice branch of the same endpoint is
+deliberately still unbounded and carries an `unbounded-ok:` marker: its rows are
+folded into groups, so a cap would silently drop a group's amount.
+
+Both ratchets moved down with it: the unbounded-read baseline 88 → 87 sites, and
+`queryBoundsRatchet.test.js` 174 → 173.
+
+## Phase 14 — two documents and a CSP summariser
+
+`docs/AUTH_TOKEN_MODEL.md` records where each of the three tokens lives and why: an
+access JWT in memory on web and the keychain on native, a refresh token in an
+httpOnly cookie scoped to `/api/auth`, and no CSRF token at all, because the access
+token travels in a header and `SameSite=Lax` blocks the only cookie-authenticated
+POST. The tests that pin each claim are named in it.
+
+`server/scripts/csp-summary.cjs` prints the policy the product serves, directive by
+directive, and fails if the API, Vercel and nginx copies disagree. `docs/DEPENDENCY_TRIAGE.md`
+triages the twelve open Dependabot PRs: two merge today (168, 169), one is green but
+wrong (172 installs an SDK 58 package into an SDK 54 app), two are one Expo SDK
+upgrade wearing two hats (170, 173), two are a lint decision (171, 174), and one is
+red for a flaky test that is not its fault (167). `.github/dependabot.yml` now
+ignores `react-native` minor updates and every `expo-*` major, which is how 170 and
+172 got in.
+
 ## Gate state at the tip
 
 Measured on `38ffc1b4`, in this checkout.

@@ -30,10 +30,19 @@ updates:
         update-types: ["minor", "patch"]
     ignore:
       # The Expo SDK moves as one unit; see the F8 item in the readiness checklist.
+      # React Native is 0.x, where a minor release is a breaking one, so a minor
+      # update of it or of any expo-* package is an SDK upgrade in disguise and must
+      # arrive as one deliberate branch rather than inside the client-minor group.
       - dependency-name: expo
         update-types: ["version-update:semver-major"]
-      - dependency-name: react-native
+      - dependency-name: "expo-*"
         update-types: ["version-update:semver-major"]
+      - dependency-name: babel-preset-expo
+        update-types: ["version-update:semver-major"]
+      - dependency-name: react-native
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "react-native-*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
 
   - package-ecosystem: github-actions
     directory: /
