@@ -1,0 +1,385 @@
+# Full operation scope
+
+What this system must cover to run an Ayurvedic manufacturer end to end: raw material
+purchase, stores, manufacturing, quality, sales and distribution, the medical
+representative field force, finance, people and statutory compliance.
+
+Status is checked against `server/models`, `server/routes` and `admin-crm/app`:
+
+- **exists** — modelled, routed and tested; may still need depth
+- **partial** — data exists but a workflow, enforcement or document is missing
+- **absent** — nothing in the codebase
+
+Each module ends with a *done means* line. A module is not finished because the screen
+exists; it is finished when that line is true.
+
+---
+
+## 1. Operating model in scope
+
+One company (one or more firms), one or more plants, job work or contract manufacturing
+where it applies, distribution through stockists to chemists, a field force calling on
+doctors, GST-registered sales. Multi-firm is handled by the tenant plugin, multi-plant by
+`ManufacturingUnit`.
+
+---
+
+## 2. Module map
+
+| # | Module | Status |
+|---|--------|--------|
+| M1 | Masters and foundation data | partial |
+| M2 | Procurement: requisition to payment | partial |
+| M3 | Stores and inventory | partial |
+| M4 | Production planning | partial |
+| M5 | Production execution | partial |
+| M6 | Quality management | partial |
+| M7 | Maintenance, calibration and utilities | partial |
+| M8 | Sales and distribution: order to cash | partial |
+| M9 | Field force and doctors | exists |
+| M10 | Finance and controlling | partial |
+| M11 | People and plant administration | absent |
+| M12 | Compliance and documents | partial |
+| M13 | Analytics and management reporting | partial |
+| M14 | Platform and integrations | partial |
+
+---
+
+## 3. Module catalogue
+
+### M1 Masters and foundation data — partial
+
+- Company, firm, plant, department, cost centre, shift calendar
+- **Unit of measure with conversions** (kg/g/mg, L/ml, pcs/box/carton/shipper), and a
+  bulk-versus-packed quantity on every stock record
+- Item master by type: raw material, packing material, semi-finished bulk, finished good,
+  consumable, spare; with HSN, GST rate, shelf life, storage condition, licence class
+- **Multi-level BOM**: bulk manufactured, then packed, with routing (operations, work
+  centre, standard time) per level
+- Parties: customer with trade category and credit terms, vendor with TDS section and MSME
+  status, transporter, stockist, chemist, doctor, employee
+- Price lists by channel and scheme, tax masters, licence register with expiry alerts
+
+Status: items, parties, single-level BOM and pricing exist. UOM, multi-level BOM, routing,
+cost centres, transporter and employee masters do not.
+
+Done means: a new firm is created with masters imported from a spreadsheet, and a batch of
+a two-level product can be planned and costed without a single free-text unit.
+
+### M2 Procurement — partial
+
+- Rate contracts and approved vendor list per material
+- Requisition → RFQ → quotation comparison → PO → GRN → QC → invoice
+- **Three-way match** (PO, GRN, invoice) with quantity and rate tolerance
+- **Landed cost**: freight, duty, clearing, forex on import POs
+- Vendor returns, debit notes, replacement tracking
+- **Payment run**: due-date selection, approval matrix, payment advice, **vendor TDS**
+  (194C/194Q) and 26Q data
+- Vendor performance: on-time, rejection rate, price trend
+
+Status: PR, PO, GRN, quarantine, quotations, qualification, scorecard and supplier returns
+exist. Rate contracts, three-way match, landed cost, payment run and vendor TDS are absent.
+
+Done means: a PO is raised against a contract, received, partly QC-rejected, invoiced,
+matched within tolerance, paid in a run with TDS deducted, and the vendor ledger agrees to
+the GL to the rupee.
+
+### M3 Stores and inventory — partial
+
+- Bin and rack locations, putaway and picking rules, **FEFO enforcement** on issue
+- Quarantine, approved, rejected and hold statuses that move only through QC
+- Cycle-count plan, count sheets, variance approval, adjustment with reason
+- Write-off for damage, breakage and expiry with approval
+- Transfers between warehouses and plants, in-transit tracking
+- Returnable packaging (drums, carboys) ledger
+- Barcode/QR printing and scanning at receipt, putaway, issue and dispatch
+
+Status: multi-warehouse stock, ledger, movements, transfers, stocktake and reconciliation
+exist. Bins, cycle-count planning, write-off workflow, in-transit and barcode-directed
+movement are absent.
+
+Done means: a physical count is scheduled, executed on a handheld, reconciled with an
+approved variance, and the ledger explains every unit difference by reason code.
+
+### M4 Production planning — partial
+
+- Demand forecast from history and field-force input
+- **MRP**: net requirement from plan, on-hand, WIP, open PO and safety stock; suggested POs
+  and batch orders
+- Rough-cut capacity against line and shift calendars, with overload warnings
+- Batch sizing, changeover and cleaning time between products
+- Plan approval, revision history, plan-versus-actual
+
+Status: `demandForecasting` and `materialRequirementsPlan` compute requirement, and
+`ProductionPlan` stores a formulation snapshot per batch. Capacity, calendars, safety stock
+and approval workflow are absent.
+
+Done means: a monthly plan is generated, capacity-checked, approved, and converted to batch
+orders and purchase requisitions in one action, every number traceable to a source.
+
+### M5 Production execution — partial
+
+- Batch order release, material issue against the BOM, FEFO batch selection
+- **Weighing and dispensing** with barcode verification and dual witness
+- Stage-wise in-process controls with limits, recorded on the floor
+- Equipment and line clearance per batch, cleaning records
+- Yield per stage, process loss, rework, by-product
+- Packing order: packing BOM, shipper and carton configuration, pallet aggregation
+- Downtime capture and OEE
+- **Batch cost close**: actual material, labour, overhead, variance to standard
+- Electronic batch record: who did what, when, with signature meaning
+
+Status: batch production, dispensing, line clearance, stage yields, deviations and three
+cost fields exist. IPC capture, weighing integration, packing order, downtime, OEE and a
+cost close that posts to the ledger are absent.
+
+Done means: a batch is executed from a tablet on the floor, and at close the cost sheet
+reconciles to material issues and posts to WIP and finished goods in the GL.
+
+### M6 Quality management — partial
+
+- Specification and test method masters, sampling plans
+- Incoming, in-process and finished QC with results against limits
+- CoA generation and a release-to-market gate per market
+- **OOS/OOT investigation** with phase I/II, hypothesis testing, conclusion
+- Deviation and CAPA with effectiveness check, **change control**
+- Complaints linked to batch, recall with mock-recall drills and timing
+- Stability programme with pull schedule and trend
+- Vendor qualification and audit schedule, internal audit and self-inspection
+- **APQR** data pack per product per year
+- Retention samples and reference standards
+- Environmental monitoring: HVAC, water system, pest control
+
+Status: specs, CoA, deviation/CAPA, internal audit, stability, retention, recall, vendor
+qualification and training records exist. OOS/OOT, change control, APQR, mock recall,
+environmental monitoring and effectiveness checks are absent.
+
+Done means: an inspector asks for any batch's quality record and gets a complete, signed,
+immutable pack without anyone assembling it by hand.
+
+### M7 Maintenance, calibration and utilities — partial
+
+- Asset register with depreciation and book value
+- Equipment master with criticality, spares list, AMC contracts
+- **Preventive maintenance that generates work orders** with due-date escalation
+- Breakdown logging with downtime feeding OEE
+- Calibration schedule, certificates, and a gate that blocks an out-of-calibration
+  instrument
+- Utility monitoring: power, steam, compressed air, chilled water, HVAC differential
+  pressure, temperature and humidity logs
+
+Status: `Equipment` holds calibration due dates, calibration logs and maintenance logs, and a
+calibration gate exists in manufacturing. Asset register, work orders, spares and utility
+logs are absent.
+
+Done means: no batch is released on equipment that is out of calibration or past its
+preventive maintenance date, and the maintenance team works from a generated schedule.
+
+### M8 Sales and distribution — partial
+
+- Quotation, order, credit check, allocation, dispatch, invoice, e-way bill, e-invoice
+- **Credit control that blocks**: limit, overdue days, expired drug licence, party on hold
+- Price lists, schemes, channel discounts, and **scheme claim settlement**
+- **Stockist and CFA stock ledger with secondary sales** from stock statements
+- Near-expiry and expiry return policy with approval and credit note
+- Transporter master, freight bills, freight reconciliation
+- Collections: ageing ladder, dunning, PDC/cheque register, promises with follow-up tasks
+- Customer portal: order, invoice, ledger, complaint, product query
+- Returns with reason codes and a replacement-or-credit decision
+
+Status: orders, invoices, challans, dispatch, courier tracking, returns, credit/debit notes,
+schemes, targets, pricing, portal, payment gateway, e-way and GST filing exist. Credit
+enforcement, secondary sales, claim settlement, dunning, PDC, transporter and freight are
+absent.
+
+Done means: an order above the credit limit, or for a party with an expired licence, cannot
+be dispatched, and month-end stockist claim reconciliation is a report rather than an Excel
+exercise.
+
+### M9 Field force and doctors — exists
+
+The strongest module.
+
+Present: MR master and hierarchy, territory assignment, doctor and chemist masters, doctor
+matrix and coverage targets, daily call report, geo-tagged visits, tour programme and
+permanent journey plan with approval, leaves, expenses, sample bag, issuance, OTP
+confirmation, return and stock, gifts and inputs, commission rules, targets and leaderboard,
+field intelligence, sample conversion, campaigns.
+
+Still needed:
+
+- **Doctor consent capture and DPDP data-principal rights** (access, correction, erasure,
+  withdrawal) — no consent field exists anywhere today
+- **SMS/WhatsApp DLT template registration** — mandatory in India, unmodelled
+- Incentive payout ledger with approval and settlement, not just calculation
+- Expense settlement into accounts payable
+- CME and event spend
+- Geo-fence policy and offline conflict policy documented and enforced
+
+Done means: a doctor's consent state is recorded and enforced on every message, and an MR's
+monthly incentive is calculated, approved, paid and visible in the ledger.
+
+### M10 Finance and controlling — partial
+
+- **Double-entry general ledger** with auto-posting from every document
+- Chart of accounts, cost centres, budgets, budget-versus-actual
+- AR and AP ageing, dunning, payment runs
+- Bank reconciliation, multi-bank, PDC, cheque printing
+- Fixed assets, depreciation, disposal
+- GST returns with **GSTR-2B reconciliation**, TDS/TCS on both sides, statutory calendar
+- Batch and product costing, overhead absorption, variance analysis
+- Cash book, petty cash, loans and interest
+- Financial statements: trial balance, P&L, balance sheet, cash flow
+- Auditor pack: ledger extract, audit-trail export, confirmations
+
+Status: party subledgers, ageing, payments, gateway, bank reconciliation, GST filing, sales
+TCS summary, expenses and financial reports exist. The GL, cost centres, budgets, fixed
+assets, vendor TDS, 2B reconciliation and statements are absent. This is the largest single
+gap in the system.
+
+Done means: the accountant closes a month in the system, not in Tally, and every figure in
+the P&L drills down to a document.
+
+### M11 People and plant administration — absent
+
+- Employee master, department, designation, reporting line
+- Shift roster, attendance and biometric integration, overtime
+- Payroll with PF, ESI, PT and TDS, payslips, full-and-final settlement
+- Contractor and labour management with statutory registers
+- Training matrix tied to job role, with competency sign-off before a person may sign a
+  batch record
+- Gate entry, visitor log, security rounds
+- Leave and holiday calendar shared with production planning
+
+Done means: labour cost per batch comes from attendance, and nobody can sign a
+manufacturing step they are not trained and authorised for.
+
+### M12 Compliance and documents — partial
+
+- Document control: SOP master, versioning, approval, distribution, read-and-acknowledge
+- **Statutory registers as printable, signed, page-numbered documents**: raw material
+  register, analytical record, BMR, BPR, distribution record, complaint register, recall
+  register, calibration register
+- Validation lifecycle: URS, IQ, OQ, PQ, revalidation triggers
+- Data integrity: immutable audit trail with reason for change, no hard delete, signature
+  manifest (who, what, when, meaning), retention class per record
+- Licence register with renewal alerts (drug, factory, pollution, fire, boiler, weights and
+  measures)
+- Inspection binder export per plant
+- DPDP Act 2023: consent, notice, data-principal requests, breach log, retention policy
+
+Status: audit log with before/after and reason, dual e-signature on some manufacturing
+flows, drug licences and internal audit exist. Document control, statutory register
+printing, validation, licence alerts and DPDP are absent.
+
+Done means: a factory inspector is handed a binder produced by the system, and every
+electronic signature carries a defensible manifest.
+
+### M13 Analytics and management reporting — partial
+
+- Plant: OEE, OTIF, yield variance, batch cost variance, QC turnaround, deviation trend,
+  complaint and recall trend, capacity utilisation
+- Commercial: primary and secondary sales, product and territory profitability, scheme
+  cost, claim ageing, MR productivity, doctor coverage and conversion, sample cost per
+  prescription
+- Finance: cash-flow forecast, working capital, receivable, payable and inventory days,
+  budget variance
+- Compliance: training compliance, calibration compliance, deviation closure time, APQR
+  readiness
+- Board pack export, scheduled digests, drill-down from every figure to source documents
+
+Status: dashboards, custom reports, digests, forecasting, sales intelligence, MR leaderboard
+and workspace summary exist. Cost, plant and compliance analytics are absent.
+
+Done means: every number on the owner's monthly pack is clickable down to the transaction.
+
+### M14 Platform and integrations — partial
+
+- RBAC with role templates per plant and department, approval limits, segregation of duties
+- SSO, MFA, session policy
+- Integrations: GST e-invoice and e-way, payment gateway, bank statement, SMS with DLT,
+  WhatsApp Business, email, Tally export or bridge, biometric device, weighing scale,
+  barcode printers and handhelds
+- Offline-first shop floor and field app with deterministic conflict resolution
+- Observability: error tracking, structured logs, alerting, uptime checks
+- Backup, restore drill, DR runbook, retention and purge jobs
+- Performance budgets and accessibility checks in CI
+- Multi-plant and multi-firm isolation proven by test
+
+Status: RBAC, MFA, CSP reporting, idempotency, notifications, Tally sync, payment gateway,
+e-way, offline writes and performance budgets exist. SSO, device integrations, observability
+wiring, accessibility checks and a DR drill in CI are partial or absent.
+
+Done means: a new plant goes live with its own roles and data isolation, proven by a test
+that fails if isolation breaks.
+
+---
+
+## 4. Cross-cutting requirements
+
+- **Data integrity**: append-only audit for every regulated record, reason for change, no
+  hard delete, retention class per record, export for auditors.
+- **Segregation of duties**: whoever creates a batch cannot release it; whoever raises a PO
+  cannot pay it. Enforced by role, not convention.
+- **Numbers**: one money type, one quantity type, one rounding policy, no float arithmetic
+  in totals.
+- **Time**: one timezone policy for plant records, IST for statutory documents.
+- **Offline**: defined for shop floor and field, never for finance postings.
+- **Security**: least privilege, secrets in a manager, no PII in logs, CSP enforced.
+
+---
+
+## 5. Who uses what
+
+| Role | Modules |
+|------|---------|
+| Owner / director | M13, M10, approvals in M2 and M8 |
+| Plant head | M4, M5, M7, M13 |
+| QC / QA head | M6, M12, release gates in M5 |
+| Stores | receiving in M2, M3, barcode |
+| Production supervisor | M5 on handheld |
+| Accounts | payment run in M2, collections in M8, M10 |
+| Sales and distribution | M8, secondary sales |
+| MR | M9 mobile |
+| Area manager | approvals in M9, M13 |
+| Auditor / inspector | read-only packs in M12 |
+
+---
+
+## 6. Sequencing
+
+1. **Foundation** — M1 UOM and multi-level BOM, M10 GL with auto-posting, onboarding and
+   master import. Nothing else is trustworthy before this.
+2. **Money in and out** — M8 credit enforcement and dunning, M2 payment run with vendor TDS,
+   M10 GST 2B and statutory calendar.
+3. **Distribution depth** — stockist ledger, secondary sales, scheme claim settlement.
+4. **Plant depth** — M5 IPC and packing, batch cost close, M7 work orders.
+5. **Quality and compliance** — M6 OOS/OOT, change control, APQR; M12 document control,
+   registers, DPDP, DLT.
+6. **People** — M11 attendance and payroll, or integration with an existing payroll product.
+7. **Intelligence** — M13 plant, cost and compliance analytics.
+
+Dependencies: batch cost close needs M1 UOM and M10 GL. Credit enforcement needs M8 ageing
+from M10. Scheme claims need secondary sales. APQR needs complete M5 and M6 records.
+
+---
+
+## 7. Explicitly out of scope
+
+- Finite-capacity scheduling and advanced planning and scheduling
+- MES beyond IPC and OEE (machine telemetry, SCADA)
+- A payroll statutory filing engine if an external payroll product is retained
+- Export documentation beyond commercial invoice and certificate of origin
+- E-pharmacy marketplace integration
+- Any feature that requires holding patient health records
+
+---
+
+## 8. Definition of done, project level
+
+The system runs a plant when: a purchase is raised, received, QC-released, invoiced, matched
+and paid; a batch is planned, executed on the floor, released by QA, costed and posted; a
+sale is dispatched within credit control, invoiced, e-invoiced, delivered and collected; a
+stockist claim is settled; an MR is paid an incentive; and the month closes with a P&L that
+agrees to the documents underneath it — with every regulated record signed, immutable and
+printable.
