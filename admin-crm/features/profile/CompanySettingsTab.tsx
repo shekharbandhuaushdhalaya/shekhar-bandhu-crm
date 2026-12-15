@@ -14,6 +14,16 @@ import { WorkspaceButton } from '../../components/WorkspaceButton';
 
 
 
+const COMPANY_SUB_TABS: ReadonlyArray<{
+  id: 'general' | 'integrations' | 'billing';
+  label: string;
+  icon: keyof typeof Ionicons.glyphMap;
+}> = [
+  { id: 'general', label: 'General Info', icon: 'business-outline' },
+  { id: 'integrations', label: 'Integrations & AI', icon: 'logo-instagram' },
+  { id: 'billing', label: 'Billing & Server', icon: 'options-outline' },
+];
+
 export default function CompanySettingsTab(props: Props) {
   const {
     canEdit,
@@ -57,17 +67,13 @@ export default function CompanySettingsTab(props: Props) {
 
       {/* Company Sub-Tab Selector */}
       <View style={styles.subTabRow}>
-        {[
-          { id: 'general', label: 'General Info', icon: 'business-outline' },
-          { id: 'integrations', label: 'Integrations & AI', icon: 'logo-instagram' },
-          { id: 'billing', label: 'Billing & Server', icon: 'options-outline' },
-        ].map(tab => (
+        {COMPANY_SUB_TABS.map(tab => (
           <TouchableOpacity
             key={tab.id}
             style={[styles.subTab, companySubTab === tab.id && styles.subTabActive]}
-            onPress={() => setCompanySubTab(tab.id as any)}
+            onPress={() => setCompanySubTab(tab.id)}
           >
-            <Ionicons name={tab.icon as any} size={14} color={companySubTab === tab.id ? colors.primary : colors.text.secondary} />
+            <Ionicons name={tab.icon} size={14} color={companySubTab === tab.id ? colors.primary : colors.text.secondary} />
             <Text style={[styles.subTabText, companySubTab === tab.id && styles.subTabTextActive]} numberOfLines={1}>
               {tab.label}
             </Text>

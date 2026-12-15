@@ -72,8 +72,8 @@ export default function WorkspaceSwitcher() {
                     style={[styles.panelItem, isActive && styles.panelItemActive]}
                     onPress={() => {
                       setAnchor(null);
-                      if (item.params) router.push({ pathname: item.path, params: item.params } as any);
-                      else router.push(item.path as any);
+                      if (item.params) router.push({ pathname: item.path, params: item.params });
+                      else router.push(item.path);
                     }}
                     activeOpacity={0.75}
                     accessibilityRole="button"

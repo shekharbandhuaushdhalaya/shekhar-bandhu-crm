@@ -162,11 +162,6 @@
       "count": 1
     }
   },
-  "components/WorkspaceSwitcher.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 2
-    }
-  },
   "constants/firm.ts": {
     "@typescript-eslint/no-explicit-any": {
       "count": 1
@@ -208,9 +203,6 @@
     }
   },
   "features/invoices/purchase/modals/InvoiceDetailModal.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 2
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 2
     }
@@ -289,11 +281,6 @@
       "count": 4
     }
   },
-  "features/medicalreps/tabs/MrDashboardTab.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 2
-    }
-  },
   "features/medicalreps/tabs/MrHierarchyTab.tsx": {
     "@typescript-eslint/no-unused-vars": {
       "count": 2
@@ -349,16 +336,6 @@
       "count": 1
     }
   },
-  "features/products/modals/useProductForm.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 4
-    }
-  },
-  "features/profile/CompanySettingsTab.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 2
-    }
-  },
   "features/profile/useProfileWorkspace.tsx": {
     "@typescript-eslint/no-unused-vars": {
       "count": 2
@@ -400,11 +377,6 @@
   "screens/integrated/RouteScreen_grn.tsx": {
     "@typescript-eslint/no-unused-vars": {
       "count": 1
-    }
-  },
-  "screens/integrated/RouteScreen_gst-returns.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 2
     }
   },
   "screens/integrated/RouteScreen_incoming-qc.tsx": {

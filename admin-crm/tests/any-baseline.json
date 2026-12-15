@@ -13,9 +13,7 @@
   "features/inventories/components/StockDisplay.tsx": 1,
   "features/inventories/modals/AddStockModal.tsx": 1,
   "features/invoices/purchase/modals/AddInvoiceModal.tsx": 1,
-  "features/invoices/purchase/modals/InvoiceDetailModal.tsx": 2,
   "features/invoices/sale/modals/AddInvoiceModal.tsx": 1,
-  "features/medicalreps/tabs/MrDashboardTab.tsx": 2,
   "features/medicalreps/tabs/MrVisitsTab.tsx": 1,
   "features/medicalreps/useMrTransfer.tsx": 1,
   "features/parties/customers/modals/AddEditCustomerModal.tsx": 1,
@@ -24,11 +22,8 @@
   "features/products/modals/steps/ProductClassificationStep.tsx": 1,
   "features/products/modals/steps/ProductCoreDetailsStep.tsx": 1,
   "features/products/modals/steps/ProductFormStepper.tsx": 1,
-  "features/products/modals/useProductForm.tsx": 2,
-  "features/profile/CompanySettingsTab.tsx": 2,
   "screens/integrated/RouteScreen_credit-notes.tsx": 1,
   "screens/integrated/RouteScreen_doctors.tsx": 1,
-  "screens/integrated/RouteScreen_gst-returns.tsx": 2,
   "screens/integrated/RouteScreen_profile.tsx": 1,
   "components/AppTextInput.tsx": 1,
   "components/CustomDatePicker.tsx": 1,
@@ -36,6 +31,5 @@
   "components/PublicPackVerificationScreen.tsx": 1,
   "components/ResponsiveSelect.tsx": 1,
   "components/Sidebar.tsx": 1,
-  "components/Toast.tsx": 1,
-  "components/WorkspaceSwitcher.tsx": 2
+  "components/Toast.tsx": 1
 }

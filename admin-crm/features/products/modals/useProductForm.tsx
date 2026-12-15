@@ -1,7 +1,7 @@
 import * as ImagePicker from 'expo-image-picker';
 import React, { useEffect, useState, useMemo } from 'react';
 import { ScrollView, Platform, useWindowDimensions } from 'react-native';
-import { api, Product } from '../../../utils/api';
+import { api, Product, RawMaterial, Vendor } from '../../../utils/api';
 import { createStyles } from '../productsStyles';
 import { normalizeTitleCase } from '../productFormUtils';
 import {
@@ -64,10 +64,10 @@ export function useProductForm({ visible, onClose, onSaved, product, products }:
   const [gstRate, setGstRate] = useState('18');
   const [isSaving, setIsSaving] = useState(false);
 
-  const fileInputRef = React.useRef<any>(null);
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
   const scrollRef = React.useRef<ScrollView>(null);
 
-  const handleFileChange = async (e: any) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
       const reader = new FileReader();
@@ -118,7 +118,7 @@ export function useProductForm({ visible, onClose, onSaved, product, products }:
   const [newShapeName, setNewShapeName] = useState('');
 
   const [activeStep, setActiveStep] = useState<'step1' | 'step2' | 'step3' | 'step4'>('step1');
-  const [materials, setMaterials] = useState<any[]>([]);
+  const [materials, setMaterials] = useState<RawMaterial[]>([]);
   const [bomYield, setBomYield] = useState('100');
   const [bomOverhead, setBomOverhead] = useState('0');
   const [bomNotes, setBomNotes] = useState('');
@@ -127,7 +127,7 @@ export function useProductForm({ visible, onClose, onSaved, product, products }:
   const [bomDefaultJobWorkMode, setBomDefaultJobWorkMode] = useState<'raw_materials_supplied' | 'direct_purchase' | 'none'>('none');
   const [bomDefaultPackagingMode, setBomDefaultPackagingMode] = useState<'packed_by_vendor' | 'self_packed'>('self_packed');
   const [bomDefaultJobWorkerId, setBomDefaultJobWorkerId] = useState('');
-  const [vendors, setVendors] = useState<any[]>([]);
+  const [vendors, setVendors] = useState<Vendor[]>([]);
   const [bomIngredients, setBomIngredients] = useState<{ rawMaterialId: string; qtyRequired: string; itemType: 'formulation' | 'packaging'; stageName?: string }[]>([{ rawMaterialId: '', qtyRequired: '', itemType: 'formulation' }]);
   const [ingredientSearch, setIngredientSearch] = useState<Record<number, string>>({});
   const [openIngredientRow, setOpenIngredientRow] = useState<number | null>(null);

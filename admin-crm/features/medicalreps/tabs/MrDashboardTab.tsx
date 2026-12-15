@@ -13,8 +13,8 @@ interface Props {
   activityErrors: Partial<Record<'portfolio' | 'attendance' | 'visits' | 'expenses' | 'dashboard' | 'hierarchy', string>>;
   dashboard: MrDashboardSummary | null;
   dateRange: string;
-  loadDashboard: any;
-  onRefresh: any;
+  loadDashboard: () => Promise<void>;
+  onRefresh: () => Promise<void>;
   refreshing: boolean;
   setDateRange: (value: string) => void;
 }

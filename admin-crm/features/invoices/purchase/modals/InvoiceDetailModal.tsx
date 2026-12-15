@@ -33,8 +33,8 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
       const input = document.createElement('input');
       input.type = 'file';
       input.accept = 'image/*,application/pdf';
-      input.onchange = async (e: any) => {
-        const file = e.target.files[0];
+      input.onchange = async (e: Event) => {
+        const file = (e.target as HTMLInputElement).files?.[0];
         if (!file) return;
         try {
           const reader = new FileReader();
@@ -253,7 +253,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
 
         {invoice.supportingDocuments && invoice.supportingDocuments.length > 0 ? (
           <View style={styles.gapTightMarginTopXs}>
-            {invoice.supportingDocuments.map((doc: any, docIdx: number) => (
+            {invoice.supportingDocuments.map((doc, docIdx) => (
               <View key={docIdx} style={styles.metaBar}>
                 <TouchableOpacity onPress={() => Platform.OS === 'web' ? window.open(doc.url, '_blank') : Linking.openURL(doc.url).catch(() => showToast('Unable to open the supporting document.', 'error'))} style={styles.rowGrowSpaced}>
                   <Ionicons name="document-attach" size={15} color={colors.primary} />

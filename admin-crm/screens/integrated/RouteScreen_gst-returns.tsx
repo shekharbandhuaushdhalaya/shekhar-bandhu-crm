@@ -58,7 +58,7 @@ function GstReturnsPage() {
     } catch (err) {
       if (requestId === fetchRequestRef.current) {
         console.error(err);
-        setLoadError((err as any)?.message || 'Unable to load GST return data. Please retry.');
+        setLoadError(messageOf(err, 'Unable to load GST return data. Please retry.'));
         setData(null);
         setFilingStatus(null);
       }
@@ -352,8 +352,8 @@ function GstReturnsPage() {
                   const input = document.createElement('input');
                   input.type = 'file';
                   input.accept = 'application/pdf,image/*';
-                  input.onchange = async (e: any) => {
-                    const file = e.target.files[0];
+                  input.onchange = async (e: Event) => {
+                    const file = (e.target as HTMLInputElement).files?.[0];
                     if (!file) return;
                     try {
                       const reader = new FileReader();
