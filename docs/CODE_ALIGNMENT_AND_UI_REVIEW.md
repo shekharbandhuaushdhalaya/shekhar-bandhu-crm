@@ -1410,3 +1410,101 @@ pattern.
 | 2 | 38 files still import a money formatter. Every remaining use is a string context — print templates, toast copy, `<option>` text, chart axes, props typed `string` | `node scripts/ui-conformance.cjs` | Convert as each file is opened; the ratchet blocks a new import |
 | 3 | 229 awaited `Model.find({…})` calls still carry no `limit()` | scan of `routes/**/*.js` | Pay down per route as it is touched; an aggregating report is the case where a limit is wrong |
 | 4 | `MrAttendanceTab`, `MrVisitsTab` and `ProfileFormsTab` declare their workspace props as `any` (10 each) | `features/medicalreps/tabs/`, `features/profile/ProfileFormsTab.tsx` | These are `Pick<ReturnType<typeof useMrActivity>, …>` jobs; the hooks are already typed, so the props can be derived instead of re-declared |
+
+## 2026-12-10 (after the prop-derivation pass) — re-measured on `work/pending-pass`
+
+Two commits on top of `51abf096`: `ec333d88` (stock row styles restored, three
+tab prop bags derived) and `e26265b3` (analytics screens typed, `PackSerial`
+corrected).
+
+| Gate | Result |
+|---|---|
+| `npx tsc --noEmit` (client) | 0 errors |
+| `npx eslint . --prune-suppressions` (client) | 0 errors, 48 warnings |
+| `npm test` (client) | 313 pass, 0 fail |
+| `node scripts/ui-conformance.cjs` | `money-format-import` 38 in 38 files, every other rule at zero |
+| `node scripts/any-baseline.cjs` | 138 across 65 files (was 387 across 90) |
+| `npx eslint` (server) | clean |
+
+### The headline finding: an `any` prop hid a component from the purge
+
+`ec2cebd2` deleted 237 style keys that "nothing reads". `InventoryRow` read 50
+of them — `rowPressable`, `rowCard`, the whole `breakdown*` block, the vendor
+money column — and the purge deleted every one, because attribution follows
+imports and that component imports no sheet: its `styles` arrive through an
+`any` prop. Since then every `style={styles.x}` in the stock row has been
+`undefined`, so the inventory table rendered without card chrome, padding,
+badges or the expanded breakdown layout.
+
+That commit's message said "tsc then arbitrated the deletions: it names every
+key that is still read". It could not. The reads were typed `any`, and `any`
+opts a file out of every static check that reasons about it — including the
+gates written to protect the design system. The conformance script has since
+grown an `opaque` fallback for exactly this case (a file that reads `styles.x`
+without importing a sheet counts as a consumer of every sheet), which is why the
+rule reads zero today, but the damage predates it.
+
+The 50 definitions are restored verbatim from `ec2cebd2^` and the prop bag is
+typed, so tsc arbitrates for real now. `Radius.xs` became `Radius.sm`: Radius
+has since been reduced to three steps.
+
+### New misalignments found while typing
+
+| # | Finding | Evidence | Fix |
+|---|---|---|---|
+| 17 | The stock row printed `MRP: <Money value={vd.mrp}>`. Neither `InventoryEntry` nor the `/inventory/consolidated` aggregation projects an MRP, so the line always printed an empty value. | `features/inventories/components/InventoryRow.tsx`, `routes/inventory/inventory-entries.js` | Removed rather than invented. |
+| 18 | The firm list printed `f.firmGstin`. `GET /auth/firms` spreads the Firm document, whose field is `gstin`, so the GSTIN suffix never rendered. | `features/profile/ProfileFormsTab.tsx`, `routes/auth/auth.js:310` | Reads `gstin`; `FirmSummary` already declared it. |
+| 19 | `PackSerial` described the `SerializedPack` document (`_id`, `productId`, `packIndex`, `revokedAt`, `revocationReason`). The route projects a label (`id`, `verifyUrl`, `qrImageDataUrl`) and renders the QR server-side so the signing secret never reaches the client. The screen was right and the type was wrong. | `utils/api/types/manufacturing.ts`, `routes/manufacturing/packSerialisation.js:119` | The type is now the projection. |
+| 20 | `MetricDictionary` and `DemandForecastBacktest` had no type at all; both payloads were `any` at the call site. | `app/ai-analytics/index.tsx` | Written from `services/metricDictionary.js` and `computeDemandForecastBacktest`; the error metrics are `number \| null` because MAE, WAPE and MAPE are null when no product-month qualified. |
+
+### The pattern that closed the tab prop bags
+
+Four tab surfaces re-declared their hook's state as `any` (10 each). They now
+derive:
+
+```ts
+type Workspace = ReturnType<typeof useMrActivity>;
+interface Props extends Pick<Workspace, 'visits' | 'doctors' | 'products' | …> {}
+```
+
+Where a prop is not on the hook — `getDisplayName`, `formatVendorDisplay`,
+`openAdjustStock` — it is declared once, from the helper it wraps. That is how
+findings 17 and 19 surfaced: the prop type said `(product: Product) => string`
+while the row passed a `GroupedInventoryItem`, and the helper's real signature
+took a string.
+
+### Missing or misaligned code — what is left
+
+| # | Finding | Evidence | Fix |
+|---|---|---|---|
+| 1 | 138 screen-level `any` across 65 files, down from 387 across 90 | `node scripts/any-baseline.cjs` | One file per pass, top of the list first. Six of the last eight passes found a field the client read and the server never sent, so read the route before the screen |
+| 2 | 38 files still import a money formatter; every remaining use is a string context | `node scripts/ui-conformance.cjs` | Convert as each file is opened; the ratchet blocks a new import |
+| 3 | 229 awaited `Model.find({…})` calls carry no `limit()` | scan of `routes/**/*.js` | Pay down per route as it is touched |
+| 4 | `useAddSaleInvoiceForm`, `PaymentModals`, `MrHierarchyTab`, `RouteScreen_compliance`, the two ledger modals (6/6/6/5/5) | `node scripts/any-baseline.cjs` | Next in the queue; each is the same `Pick` or payload-type job |
+
+### UI: modern and minimal — what this pass changed, and what is left
+
+The stock table now looks like the design system intends, for the first time
+since the purge: card chrome, row padding, the low-stock pill, the warehouse
+badges and the expanded vendor breakdown all resolve. That is not a redesign —
+it is the stylesheet the row was always written against.
+
+The five structural moves from the previous section are unchanged, because they
+are still the cheapest path from "each screen is its own design" to "one design
+with five screens":
+
+1. **One table, two densities.** `DetailTable` plus `TableSkeleton`; nine tables
+   become one component with column definitions.
+2. **Buttons that agree.** Route labelled actions through `WorkspaceButton`.
+3. **Type that is declared, not re-decided.** Delete the `fontWeight` literals in
+   favour of the role styles.
+4. **One dialog shell.** `ModalForm` on `AppModal`.
+5. **Names a reviewer can read.** Replace the generated style key names.
+
+One addition, earned by finding 17: **a surface that renders nothing is worse
+than a surface that renders plainly.** Four screens have now been found
+printing a field the server never sends (ageing `outstanding`, stock `mrp`,
+firm `firmGstin`, and the pack label's `_id`). A minimal UI is not the absence of
+chrome — it is the absence of anything the data cannot back up. Typing the
+payload is the cheapest way to find those, and it is the same pass that removes
+the `any`.
