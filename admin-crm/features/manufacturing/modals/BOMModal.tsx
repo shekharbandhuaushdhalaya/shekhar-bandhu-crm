@@ -2,7 +2,7 @@ import { PressableOpacity as TouchableOpacity } from './../../../components/Pres
 import { AppTextInput as TextInput } from './../../../components/AppTextInput';
 import { AppText as Text } from './../../../components/AppText';
 import React from 'react';
-import { View, Platform } from 'react-native';
+import { View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../manufacturingStyles';
@@ -10,6 +10,7 @@ import { ToggleChip } from '../../../components/ToggleChip';
 import { Product, RawMaterial, Vendor } from '../../../utils/api';
 import { AppModal } from '../../../components/AppModal';
 import { FormField } from '../../../components/FormField';
+import { ResponsiveSelect } from '../../../components/ResponsiveSelect';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import { Spacing } from '../../../constants/theme';
 import { rowKey } from '../../../utils/listKey';
@@ -80,18 +81,13 @@ export default function BOMModal({
 
             <Text style={styles.inputLabel}>Finished Goods Product *</Text>
             <View style={styles.pickerWrapper}>
-              {Platform.OS === 'web' ? (
-                <select
-                  value={selectedProdId}
-                  onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setSelectedProdId(e.target.value)}
-                  style={styles.transparentInput}
-                >
-                  <option value="">-- Choose Product --</option>
-                  {products.map(p => <option key={p._id} value={p._id}>{p.name} ({p.size || 'Standard'})</option>)}
-                </select>
-              ) : (
-                <TextInput style={styles.input} placeholder="Product ID" value={selectedProdId} onChangeText={setSelectedProdId} />
-              )}
+              <ResponsiveSelect
+                value={selectedProdId}
+                onChange={setSelectedProdId}
+                options={products.map(p => ({ value: p._id, label: `${p.name} (${p.size || 'Standard'})` }))}
+                placeholder="Choose finished goods product"
+                searchable
+              />
             </View>
 
             <FormField label="Recipe Name" required>
@@ -110,57 +106,48 @@ export default function BOMModal({
 
             <Text style={styles.inputLabel}>Default Production Type</Text>
             <View style={styles.pickerWrapper}>
-              {Platform.OS === 'web' ? (
-                <select
-                  value={bomDefaultProductionType}
-                  onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
-                    setBomDefaultProductionType(e.target.value === 'job_work' ? 'job_work' : 'in_house');
-                    if (e.target.value === 'in_house') setBomDefaultJobWorkMode('none');
-                  }}
-                  style={styles.transparentInput}
-                >
-                  <option value="in_house">In-House Manufacturing</option>
-                  <option value="job_work">Third-Party Job Work (Outsourced)</option>
-                </select>
-              ) : (
-                <TextInput style={styles.input} value={bomDefaultProductionType} onChangeText={(v) => setBomDefaultProductionType(v === 'job_work' ? 'job_work' : 'in_house')} />
-              )}
+              <ResponsiveSelect
+                value={bomDefaultProductionType}
+                onChange={(v) => {
+                  setBomDefaultProductionType(v === 'job_work' ? 'job_work' : 'in_house');
+                  if (v === 'in_house') setBomDefaultJobWorkMode('none');
+                }}
+                options={[
+                  { value: 'in_house', label: 'In-House Manufacturing' },
+                  { value: 'job_work', label: 'Third-Party Job Work (Outsourced)' },
+                ]}
+              />
             </View>
 
             {bomDefaultProductionType === 'job_work' && (
               <>
                 <Text style={styles.inputLabel}>Default Job Work Mode</Text>
                 <View style={styles.pickerWrapper}>
-                  {Platform.OS === 'web' ? (
-                    <select
-                      value={bomDefaultJobWorkMode}
-                      onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setBomDefaultJobWorkMode(e.target.value === 'direct_purchase' ? 'direct_purchase' : 'raw_materials_supplied')}
-                      style={styles.transparentInput}
-                    >
-                      <option value="raw_materials_supplied">Raw Materials Supplied</option>
-                      <option value="direct_purchase">Direct Purchase of Finished Bulk</option>
-                    </select>
-                  ) : (
-                    <TextInput style={styles.input} value={bomDefaultJobWorkMode} onChangeText={(v) => setBomDefaultJobWorkMode(v === 'direct_purchase' ? 'direct_purchase' : 'raw_materials_supplied')} />
-                  )}
+                  <ResponsiveSelect
+                    value={bomDefaultJobWorkMode}
+                    onChange={(v) => setBomDefaultJobWorkMode(v === 'direct_purchase' ? 'direct_purchase' : 'raw_materials_supplied')}
+                    options={[
+                      { value: 'raw_materials_supplied', label: 'Raw Materials Supplied' },
+                      { value: 'direct_purchase', label: 'Direct Purchase of Finished Bulk' },
+                    ]}
+                  />
                 </View>
 
                 <Text style={styles.inputLabel}>Default Preferred Job Worker (Vendor)</Text>
                 <View style={styles.pickerWrapper}>
-                  {Platform.OS === 'web' ? (
-                    <select
-                      value={bomDefaultJobWorkerId}
-                      onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setBomDefaultJobWorkerId(e.target.value)}
-                      style={styles.transparentInput}
-                    >
-                      <option value="">-- No Preferred Vendor --</option>
-                      {vendors.map(v => (
-                        <option key={v._id} value={v._id}>{v.company || v.name} {v.manufacturingLicenseNo ? `(Lic: ${v.manufacturingLicenseNo})` : ''}</option>
-                      ))}
-                    </select>
-                  ) : (
-                    <TextInput style={styles.input} value={bomDefaultJobWorkerId} onChangeText={setBomDefaultJobWorkerId} />
-                  )}
+                  <ResponsiveSelect
+                    value={bomDefaultJobWorkerId}
+                    onChange={setBomDefaultJobWorkerId}
+                    options={[
+                      { value: '', label: 'No preferred vendor' },
+                      ...vendors.map(v => ({
+                        value: v._id,
+                        label: `${v.company || v.name}${v.manufacturingLicenseNo ? ` (Lic: ${v.manufacturingLicenseNo})` : ''}`,
+                      })),
+                    ]}
+                    placeholder="No preferred vendor"
+                    searchable
+                  />
                 </View>
               </>
             )}
@@ -224,18 +211,13 @@ export default function BOMModal({
             {bomIngredients.map((ing, idx) => (
               <View key={rowKey(ing, idx)} style={styles.bomIngredientInputRow}>
                 <View style={[styles.pickerWrapper, { flex: 2, marginBottom: 0 }]}>
-                  {Platform.OS === 'web' ? (
-                    <select
-                      value={ing.rawMaterialId}
-                      onChange={(e: React.ChangeEvent<HTMLSelectElement>) => onIngredientChange(idx, 'rawMaterialId', e.target.value)}
-                      style={styles.transparentInput}
-                    >
-                      <option value="">-- Choose Ingredient --</option>
-                      {materials.map(m => <option key={m._id} value={m._id}>{m.name} ({m.unit})</option>)}
-                    </select>
-                  ) : (
-                    <TextInput style={styles.input} placeholder="Ingredient ID" value={ing.rawMaterialId} onChangeText={(v) => onIngredientChange(idx, 'rawMaterialId', v)} />
-                  )}
+                  <ResponsiveSelect
+                    value={ing.rawMaterialId}
+                    onChange={(v) => onIngredientChange(idx, 'rawMaterialId', v)}
+                    options={materials.map(m => ({ value: m._id, label: `${m.name} (${m.unit})` }))}
+                    placeholder="Choose ingredient"
+                    searchable
+                  />
                 </View>
                 <TextInput
                   style={[styles.input, { flex: 1, marginBottom: 0 }]}
@@ -246,30 +228,24 @@ export default function BOMModal({
                   keyboardType="numeric"
                 />
                 <View style={[styles.pickerWrapper, { flex: 1, marginBottom: 0 }]}>
-                  {Platform.OS === 'web' ? (
-                    <select value={ing.itemType || 'formulation'} onChange={(e: React.ChangeEvent<HTMLSelectElement>) => onIngredientChange(idx, 'itemType', e.target.value === 'packaging' ? 'packaging' : 'formulation')} style={styles.transparentInput}>
-                      <option value="formulation"> Ingredient</option>
-                      <option value="packaging"> Packaging</option>
-                    </select>
-                  ) : (
-                    <TextInput style={styles.input} placeholder="ingredient/packaging" value={ing.itemType || 'formulation'} onChangeText={(v) => onIngredientChange(idx, 'itemType', v === 'packaging' ? 'packaging' : 'formulation')} />
-                  )}
+                  <ResponsiveSelect
+                    value={ing.itemType || 'formulation'}
+                    onChange={(v) => onIngredientChange(idx, 'itemType', v === 'packaging' ? 'packaging' : 'formulation')}
+                    options={[
+                      { value: 'formulation', label: 'Ingredient' },
+                      { value: 'packaging', label: 'Packaging' },
+                    ]}
+                  />
                 </View>
                 <View style={[styles.pickerWrapper, { flex: 1.5, marginBottom: 0 }]}>
-                  {Platform.OS === 'web' ? (
-                    <select
-                      value={ing.stageName || ''}
-                      onChange={(e: React.ChangeEvent<HTMLSelectElement>) => onIngredientChange(idx, 'stageName', e.target.value)}
-                      style={styles.transparentInput}
-                    >
-                      <option value="">-- At batch start --</option>
-                      {bomStages.filter(s => s.name.trim()).map((s, si) => (
-                        <option key={si} value={s.name}>{s.name}</option>
-                      ))}
-                    </select>
-                  ) : (
-                    <TextInput style={styles.input} placeholder="Stage" value={ing.stageName || ''} onChangeText={(v) => onIngredientChange(idx, 'stageName', v)} />
-                  )}
+                  <ResponsiveSelect
+                    value={ing.stageName || ''}
+                    onChange={(v) => onIngredientChange(idx, 'stageName', v)}
+                    options={[
+                      { value: '', label: 'At batch start' },
+                      ...bomStages.filter(s => s.name.trim()).map(s => ({ value: s.name, label: s.name })),
+                    ]}
+                  />
                 </View>
                 <TouchableOpacity style={styles.removeRowBtn} onPress={() => onRemoveIngredient(idx)}>
                   <Ionicons name="remove-circle" size={20} color={colors.danger} />
