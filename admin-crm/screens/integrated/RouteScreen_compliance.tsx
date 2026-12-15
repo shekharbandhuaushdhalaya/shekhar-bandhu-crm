@@ -3,10 +3,11 @@ import { StatusPill, WorkspaceLoading } from '../../components/WorkspacePrimitiv
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
 import { Spacing, withAlpha } from '../../constants/theme';
+import type { Warehouse } from '../../utils/api';
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { ScrollView, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { api } from '../../utils/api';
+import { api, ManufacturingDeviation, ManufacturingEquipment, ProductQualitySpecification, ProductRecall, StabilityStudy, VendorQualification } from '../../utils/api';
 import { PageHeader as ScreenHeader } from '../../components/PageHeader';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useToast } from '../../utils/ToastContext';
@@ -17,6 +18,33 @@ import { createStyles } from '../../features/compliance/complianceStyles';
 import { messageOf } from '../../utils/errorMessage';
 
 type ModuleKey = 'equipment' | 'deviations' | 'stability' | 'recalls' | 'vendors' | 'specifications';
+
+/** The six compliance registers the screen loads, keyed by the card that opens them. */
+type ComplianceData = {
+  eq: ManufacturingEquipment[];
+  dev: ManufacturingDeviation[];
+  st: StabilityStudy[];
+  rec: ProductRecall[];
+  vq: VendorQualification[];
+  spec: ProductQualitySpecification[];
+};
+
+/** The detail modal switches on `activeCategory`, so one row type carries all six registers and
+ *  each branch narrows on a field only its own register has. */
+type ComplianceItem = ComplianceData[keyof ComplianceData][number];
+
+/** `manufacturingUnitId` is a populated Warehouse on the list route and a bare id elsewhere. */
+const unitNameOf = (unit: ManufacturingEquipment['manufacturingUnitId']): string =>
+  typeof unit === 'object' && unit ? (unit.name || 'Main Plant') : 'Main Plant';
+
+/** The four catalogue-style registers print the first string these keys carry. */
+const firstText = (row: object, keys: string[]): string => {
+  for (const key of keys) {
+    const value = (row as Record<string, unknown>)[key];
+    if (typeof value === 'string' && value) return value;
+  }
+  return '';
+};
 
 export default function ComplianceScreen() {
   const { colors } = useTheme();
@@ -32,8 +60,8 @@ export default function ComplianceScreen() {
     rootCause: '', correctiveAction: '', preventiveAction: '',
     effectivenessCheck: '', effectivenessEvidenceRef: ''
   });
-  const [data, setData] = useState<any>({ eq: [], dev: [], st: [], rec: [], vq: [], spec: [] });
-  const [warehouses, setWarehouses] = useState<any[]>([]);
+  const [data, setData] = useState<ComplianceData>({ eq: [], dev: [], st: [], rec: [], vq: [], spec: [] });
+  const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
   const mountedRef = useRef(true);
   const loadRequestRef = useRef(0);
   const warehouseRequestRef = useRef(0);
@@ -84,15 +112,13 @@ export default function ComplianceScreen() {
       setLoading(true);
       setLoadError('');
     }
-    const requests = [api.getManufacturingEquipment(), api.getManufacturingDeviations(), api.getStabilityStudies(), api.getRecalls(), api.getVendorQualifications(), api.getQualitySpecifications()];
+    const requests = [api.getManufacturingEquipment(), api.getManufacturingDeviations(), api.getStabilityStudies(), api.getRecalls(), api.getVendorQualifications(), api.getQualitySpecifications()] as const;
     const results = await Promise.allSettled(requests);
     if (!mountedRef.current || requestId !== loadRequestRef.current) return;
-    const keys = ['eq', 'dev', 'st', 'rec', 'vq', 'spec'];
-    const nextData: Record<string, any[]> = {};
-    results.forEach((result, index) => {
-      nextData[keys[index]] = result.status === 'fulfilled' && Array.isArray(result.value) ? result.value : [];
-    });
-    setData(nextData);
+    const rowsOf = <T,>(result: PromiseSettledResult<T[]>): T[] =>
+      result.status === 'fulfilled' && Array.isArray(result.value) ? result.value : [];
+    const [eq, dev, st, rec, vq, spec] = results;
+    setData({ eq: rowsOf(eq), dev: rowsOf(dev), st: rowsOf(st), rec: rowsOf(rec), vq: rowsOf(vq), spec: rowsOf(spec) });
     if (results.some(result => result.status === 'rejected')) setLoadError('Some compliance records could not be loaded. Select Retry to fetch the missing categories.');
     setLoading(false);
   }, []);
@@ -157,7 +183,7 @@ export default function ComplianceScreen() {
     } finally { setSavingCalibration(false); }
   };
 
-  const cards: [string, any[], ModuleKey, string, string][] = [
+  const cards: [string, ReadonlyArray<unknown>, ModuleKey, React.ComponentProps<typeof Ionicons>['name'], string][] = [
     ['Equipment & Machines', data.eq, 'equipment', 'build-outline', 'Mixers, Driers, Tablet Presses, Filling & Packaging Machines'],
     ['Deviations & CAPA', data.dev, 'deviations', 'alert-circle-outline', 'Quality Non-Conformances & Corrective Action Logs'],
     ['Stability Studies', data.st, 'stability', 'flask-outline', 'Real-time & Accelerated Shelf-Life Testing Protocols'],
@@ -166,7 +192,7 @@ export default function ComplianceScreen() {
     ['AYUSH QC Specifications', data.spec, 'specifications', 'ribbon-outline', 'Botanical Limits, Organoleptic & Heavy Metal Tests'],
   ];
 
-  const openDeviationAction = (item: any, mode: 'resolve' | 'close') => {
+  const openDeviationAction = (item: ManufacturingDeviation, mode: 'resolve' | 'close') => {
     setDeviationForm({
       rootCause: item.rootCause || '',
       correctiveAction: item.correctiveAction || '',
@@ -217,7 +243,7 @@ export default function ComplianceScreen() {
   const renderActiveCategoryDetails = () => {
     if (!activeCategory) return null;
     let title = '';
-    let items: any[] = [];
+    let items: ComplianceItem[] = [];
 
     switch (activeCategory) {
       case 'equipment':
@@ -270,9 +296,9 @@ export default function ComplianceScreen() {
                   )}
                 </View>
               ) : (
-                items.map((item: any, idx: number) => (
+                items.map((item, idx) => (
                   <View key={item._id || idx} style={[styles.detailItemCard, { borderColor: colors.border, backgroundColor: colors.bg.primary }]}>
-                    {activeCategory === 'equipment' && (
+                    {activeCategory === 'equipment' && 'calibrationFrequencyDays' in item && (
                       <View>
                         <View style={styles.detailHeader}>
                           <View style={styles.inlineRow}>
@@ -287,7 +313,7 @@ export default function ComplianceScreen() {
                         <Text style={[styles.itemDetailText, { color: colors.text.secondary }]}>
                            Category: <Text style={styles.strongPrimary}>{item.category?.toUpperCase() || 'MANUFACTURING'}</Text>
                           {'  |  '}
-                           Unit: <Text style={styles.strongPrimary}>{item.manufacturingUnitId?.name || 'Main Plant'}</Text>
+                           Unit: <Text style={styles.strongPrimary}>{unitNameOf(item.manufacturingUnitId)}</Text>
                         </Text>
 
                         {item.calibrationDueDate && (
@@ -317,7 +343,7 @@ export default function ComplianceScreen() {
                       </View>
                     )}
 
-                    {activeCategory === 'deviations' ? (
+                    {activeCategory === 'deviations' && 'deviationNo' in item ? (
                       <View>
                         <View style={styles.detailHeader}>
                           <Text style={[styles.itemTitle, { color: colors.text.primary }]}>{item.deviationNo || `Deviation #${idx + 1}`}</Text>
@@ -351,13 +377,13 @@ export default function ComplianceScreen() {
                           </Text>
                         )}
                       </View>
-                    ) : activeCategory !== 'equipment' ? (
+                    ) : activeCategory !== 'equipment' && activeCategory !== 'deviations' ? (
                       <View>
                         <Text style={[styles.itemTitle, { color: colors.text.primary }]}>
-                          {item.name || item.title || item.code || item.productName || `Record #${idx + 1}`}
+                          {firstText(item, ['name', 'title', 'code', 'productName']) || `Record #${idx + 1}`}
                         </Text>
                         <Text style={[styles.itemDetailText, { color: colors.text.secondary, marginTop: Spacing.xs }]}>
-                          {item.notes || item.reason || item.description || item.status || 'Connected GMP Quality Record'}
+                          {firstText(item, ['notes', 'reason', 'description', 'status']) || 'Connected GMP Quality Record'}
                         </Text>
                       </View>
                     ) : null}
@@ -407,7 +433,7 @@ export default function ComplianceScreen() {
             <View style={styles.row}>
               <View style={styles.inlineRowCompact}>
                 <View style={[styles.iconBadge, { backgroundColor: colors.primaryLight }]}>
-                  <Ionicons name={iconName as any} size={22} color={colors.primary} />
+                  <Ionicons name={iconName} size={22} color={colors.primary} />
                 </View>
                 <View>
                   <Text style={[styles.title, { color: colors.text.primary }]}>{title}</Text>

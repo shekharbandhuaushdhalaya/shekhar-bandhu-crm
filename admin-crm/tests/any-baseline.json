@@ -41,7 +41,6 @@
   "features/profile/useProfileWorkspace.tsx": 3,
   "features/quotations/modals/QuotationDetailModal.tsx": 3,
   "screens/integrated/RouteScreen_audit.tsx": 3,
-  "screens/integrated/RouteScreen_compliance.tsx": 5,
   "screens/integrated/RouteScreen_credit-notes.tsx": 1,
   "screens/integrated/RouteScreen_doctors.tsx": 1,
   "screens/integrated/RouteScreen_gst-returns.tsx": 2,

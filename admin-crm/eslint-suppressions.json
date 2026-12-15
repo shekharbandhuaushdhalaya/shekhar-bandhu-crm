@@ -443,11 +443,6 @@
       "count": 2
     }
   },
-  "screens/integrated/RouteScreen_compliance.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 8
-    }
-  },
   "screens/integrated/RouteScreen_credit-notes.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 1

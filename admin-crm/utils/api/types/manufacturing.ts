@@ -916,7 +916,8 @@ export interface ManufacturingEquipment {
   code: string;
   name: string;
   category: string;
-  manufacturingUnitId: string | null;
+  /** `GET /manufacturing/equipment` populates this with `name`, so it arrives as an object. */
+  manufacturingUnitId: string | { _id: string; name?: string } | null;
   calibrationDueDate: string | null;
   lastMaintenanceDate: string | null;
   status: string;
