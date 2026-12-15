@@ -9,6 +9,7 @@ import { usePermission } from '../../../../utils/permissions';
 import { useTheme, useStyles } from '../../../../utils/themeContext';
 import { useToast } from '../../../../utils/ToastContext';
 import { unwrapList } from '../../../../utils/api/core';
+import { messageOf } from '../../../../utils/errorMessage';
 
 export function useAddSaleInvoiceForm({ visible, onClose, onSaved, invoiceToEdit }: { visible: boolean; onClose: () => void; onSaved: () => void; invoiceToEdit?: Invoice | null }) {
   const { colors } = useTheme();
@@ -126,9 +127,9 @@ export function useAddSaleInvoiceForm({ visible, onClose, onSaved, invoiceToEdit
           if (w.length > 0 && !invoiceToEdit) {
             setWarehouseId(w[0]._id);
           }
-        } catch (err: any) {
+        } catch (err) {
           console.error('Failed to fetch initial data in Challan modal:', err);
-          showToast(err.message || 'Could not load customers, products, and warehouses. Close and retry.', 'error');
+          showToast(messageOf(err, 'Could not load customers, products, and warehouses. Close and retry.'), 'error');
         }
       };
       loadData();
@@ -142,9 +143,9 @@ export function useAddSaleInvoiceForm({ visible, onClose, onSaved, invoiceToEdit
         try {
           const entries = await api.getInventoryEntries(warehouseId, "", true);
           setWarehouseInventory(entries);
-        } catch (err: any) {
+        } catch (err) {
           console.error('Failed to fetch warehouse inventory:', err);
-          showToast(err.message || 'Could not load warehouse inventory. Please select the warehouse again.', 'error');
+          showToast(messageOf(err, 'Could not load warehouse inventory. Please select the warehouse again.'), 'error');
         }
       };
       loadWarehouseInventory();
@@ -369,8 +370,8 @@ export function useAddSaleInvoiceForm({ visible, onClose, onSaved, invoiceToEdit
       }
       onSaved();
       onClose();
-    } catch (err: any) {
-      showToast(err.message || 'Failed to create sale invoice', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Failed to create sale invoice'), 'error');
     }
   };
 

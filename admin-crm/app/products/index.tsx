@@ -26,6 +26,7 @@ import {  } from '../../utils/format';
 import { useDetailTableStyles } from '../../components/DetailTable';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { rowKey } from '../../utils/listKey';
+import { messageOf } from '../../utils/errorMessage';
 
 const normalizeTitleCase = (str?: string) => {
   if (!str) return '';
@@ -92,10 +93,10 @@ export default function ProductsScreen() {
       setProducts(list);
       setPage(1);
       setHasMore(totalP > 1 || list.length === 50);
-    } catch (e: any) {
+    } catch (e) {
       if (requestId === loadRequestId.current) {
         console.error('Failed to load products:', e);
-        showToast(e?.message || 'Unable to load products. Please retry.', 'error');
+        showToast(messageOf(e, 'Unable to load products. Please retry.'), 'error');
       }
     } finally {
       if (requestId === loadRequestId.current) setLoading(false);
@@ -121,10 +122,10 @@ export default function ProductsScreen() {
       });
       setPage(nextPage);
       setHasMore(nextPage < totalP || list.length === 50);
-    } catch (e: any) {
+    } catch (e) {
       if (requestId === loadRequestId.current) {
         console.error('Failed to load more products:', e);
-        showToast(e?.message || 'Unable to load more products. Please retry.', 'error');
+        showToast(messageOf(e, 'Unable to load more products. Please retry.'), 'error');
       }
     } finally {
       if (requestId === loadRequestId.current) setLoadingMore(false);

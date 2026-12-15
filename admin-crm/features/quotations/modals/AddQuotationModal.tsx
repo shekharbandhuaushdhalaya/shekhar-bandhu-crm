@@ -15,6 +15,7 @@ import { Money } from '../../../components/Money';
 import { FormField } from '../../../components/FormField';
 import { FieldLayout } from '../../../constants/layout';
 import { QuotationItemsEditor, ExtendedQuotationItem } from './QuotationItemsEditor';
+import { messageOf } from '../../../utils/errorMessage';
 
 export default function AddQuotationModal({ visible, onClose, onSaved, invoiceToEdit }: { visible: boolean; onClose: () => void; onSaved: () => void; invoiceToEdit?: Quotation | null }) {
   const { showToast } = useToast();
@@ -106,9 +107,9 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
           if (w.length > 0 && !invoiceToEdit) {
             setWarehouseId(w[0]._id);
           }
-        } catch (err: any) {
+        } catch (err) {
           console.error('Failed to fetch initial data in Challan modal:', err);
-          showToast(`Unable to open Challan: ${err?.message || 'Products, customers, and warehouses could not be loaded. Please close and retry.'}`, 'error');
+          showToast(`Unable to open Challan: ${messageOf(err, 'Products, customers, and warehouses could not be loaded. Please close and retry.')}`, 'error');
         }
       };
       loadData();
@@ -122,10 +123,10 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
         try {
           const entries = await api.getInventoryEntries(warehouseId, "", true);
           setWarehouseInventory(entries);
-        } catch (err: any) {
+        } catch (err) {
           console.error('Failed to fetch warehouse inventory:', err);
           setWarehouseInventory([]);
-          showToast(`Inventory unavailable: ${err?.message || 'Could not load stock for this warehouse. Please retry before adding items.'}`, 'error');
+          showToast(`Inventory unavailable: ${messageOf(err, 'Could not load stock for this warehouse. Please retry before adding items.')}`, 'error');
         }
       };
       loadWarehouseInventory();
@@ -229,8 +230,8 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
       }
       onSaved();
       onClose();
-    } catch (err: any) {
-      showToast(err.message || 'Failed to save quotation.', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Failed to save quotation.'), 'error');
     } finally {
       setSaving(false);
     }

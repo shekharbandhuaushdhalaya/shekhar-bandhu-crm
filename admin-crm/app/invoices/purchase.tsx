@@ -24,6 +24,7 @@ import { Money } from '../../components/Money';
 import { DetailText, useDetailTableStyles } from '../../components/DetailTable';
 import { Semibold } from '../../constants/theme';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
+import { messageOf } from '../../utils/errorMessage';
 
 const getOverdueText = (item: Invoice, vendors: Vendor[], colors: any) => {
   if (item.status === 'Cancelled') return { text: '-', color: colors.text.muted };
@@ -120,8 +121,8 @@ export default function PurchaseInvoicesScreen() {
         setVendors(unwrapList(vends));
         setRawMaterials(unwrapList(rms));
       }
-    } catch (err: any) {
-      showToast(err.message || 'Failed to load purchase invoices. Please retry.', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Failed to load purchase invoices. Please retry.'), 'error');
     } finally {
       setLoading(false);
       setLoadingMore(false);

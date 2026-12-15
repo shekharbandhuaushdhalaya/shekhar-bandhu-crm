@@ -6,6 +6,7 @@ import { useConfirm } from '../../../utils/ConfirmContext';
 import { api, Warehouse } from '../../../utils/api';
 import { useTheme } from '../../../utils/themeContext';
 import { InputShell } from '../../../components/InputShell';
+import { messageOf } from '../../../utils/errorMessage';
 
 export default function AddWarehouseModal({ visible, onClose, onSaved, warehouse }: { visible: boolean; onClose: () => void; onSaved: () => void; warehouse?: Warehouse | null }) {
   const { colors } = useTheme();
@@ -84,8 +85,8 @@ export default function AddWarehouseModal({ visible, onClose, onSaved, warehouse
       }
       onSaved();
       onClose();
-    } catch (err: any) {
-      setError(err.message || 'Failed to create warehouse');
+    } catch (err) {
+      setError(messageOf(err, 'Failed to create warehouse'));
     } finally {
       setLoading(false);
     }
@@ -108,9 +109,9 @@ export default function AddWarehouseModal({ visible, onClose, onSaved, warehouse
           showToast('Warehouse deleted', 'success');
           onSaved();
           onClose();
-        } catch (err: any) {
-          setError(err.message || 'Failed to delete warehouse');
-          showToast(err.message || 'Failed to delete warehouse', 'error');
+        } catch (err) {
+          setError(messageOf(err, 'Failed to delete warehouse'));
+          showToast(messageOf(err, 'Failed to delete warehouse'), 'error');
         } finally {
           setLoading(false);
         }

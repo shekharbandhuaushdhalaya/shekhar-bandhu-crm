@@ -12,6 +12,7 @@ import { useTheme, useStyles } from '../../../utils/themeContext';
 import { LightColors, NumericText, Radius, Semibold, Spacing, Typography } from '../../../constants/theme';
 import { Money } from '../../../components/Money';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
+import { messageOf } from '../../../utils/errorMessage';
 
 // The rep reads this between calls, so the primary action stays thumb-sized.
 
@@ -65,8 +66,8 @@ export default function MrDoctorDetail() {
       const [record, history] = await Promise.all([api.getDoctor(id), api.getDoctorCalls(id)]);
       setDoctor(record);
       setCalls(Array.isArray(history) ? history : []);
-    } catch (e: any) {
-      setError(e?.message || 'Could not load this doctor.');
+    } catch (e) {
+      setError(messageOf(e, 'Could not load this doctor.'));
     } finally {
       setLoading(false);
       setRefreshing(false);

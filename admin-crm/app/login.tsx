@@ -10,6 +10,7 @@ import { api } from '../utils/api';
 import { Spacing, Radius, Shadows, LightColors, Typography, withAlpha, Medium, Semibold } from '../constants/theme';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { WorkspaceButton } from '../components/WorkspaceButton';
+import { messageOf } from '../utils/errorMessage';
 
 // Ayurvedic Heritage Themes for the Left Pane
 interface HeritageTheme {
@@ -104,8 +105,8 @@ export default function LoginScreen() {
         setMfaStep(true);
       }
       // If no mfaRequired, auth context already navigated
-    } catch (err: any) {
-      setError(err.message || 'Login failed. Please verify credentials.');
+    } catch (err) {
+      setError(messageOf(err, 'Login failed. Please verify credentials.'));
     } finally {
       setLoading(false);
     }
@@ -121,8 +122,8 @@ export default function LoginScreen() {
     try {
       await completeMfaLogin(mfaToken, totpCode.trim());
       // Auth context sets user, navigation happens automatically
-    } catch (err: any) {
-      setError(err.message || 'Invalid code. Please try again.');
+    } catch (err) {
+      setError(messageOf(err, 'Invalid code. Please try again.'));
     } finally {
       setLoading(false);
     }
@@ -135,8 +136,8 @@ export default function LoginScreen() {
       const result = await api.requestPasswordReset(email.trim());
       setRecoveryNotice(result.message || 'If that email address is registered, a reset code has been issued.');
       setRecoveryStep('reset');
-    } catch (err: any) {
-      setError(err.message || 'Unable to request a password reset. Please try again.');
+    } catch (err) {
+      setError(messageOf(err, 'Unable to request a password reset. Please try again.'));
     } finally { setLoading(false); }
   };
 
@@ -148,8 +149,8 @@ export default function LoginScreen() {
       const result = await api.resetPassword(email.trim(), resetCode, newPassword);
       setRecoveryNotice(result.message || 'Password reset successfully. You may now sign in.');
       setRecoveryStep('login'); setResetCode(''); setNewPassword(''); setPassword('');
-    } catch (err: any) {
-      setError(err.message || 'Unable to reset password. Request a new code and try again.');
+    } catch (err) {
+      setError(messageOf(err, 'Unable to reset password. Request a new code and try again.'));
     } finally { setLoading(false); }
   };
 

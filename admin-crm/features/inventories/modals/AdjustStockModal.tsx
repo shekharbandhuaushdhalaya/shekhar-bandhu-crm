@@ -14,6 +14,7 @@ import { formatStock } from '../inventoryFormat';
 import { submitOrQueue } from '../../../utils/offlineQueue';
 import { useToast } from '../../../utils/ToastContext';
 import { InputShell } from '../../../components/InputShell';
+import { messageOf } from '../../../utils/errorMessage';
 
 export default function AdjustStockModal({ visible, entry, onClose, onSaved, products }: { visible: boolean; entry: StockEntryRef | null; onClose: () => void; onSaved: () => void; products: Product[] }) {
   const { colors } = useTheme();
@@ -103,8 +104,8 @@ export default function AdjustStockModal({ visible, entry, onClose, onSaved, pro
       if (outcome.queued) showToast('No signal — the adjustment is queued on this device.', 'warning');
       onSaved();
       onClose();
-    } catch (err: any) {
-      setError(err.message || 'Failed to adjust stock');
+    } catch (err) {
+      setError(messageOf(err, 'Failed to adjust stock'));
     } finally {
       setLoading(false);
     }

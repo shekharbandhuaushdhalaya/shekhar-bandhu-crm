@@ -24,6 +24,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { webFieldStyle } from '../../utils/webStyles';
 import { Money } from '../../components/Money';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
+import { messageOf } from '../../utils/errorMessage';
 
 export default function InventoryDispatchScreen() {
   const { colors } = useTheme();
@@ -100,8 +101,8 @@ export default function InventoryDispatchScreen() {
       setDispatchHasMore((paginated.page || 1) < (paginated.totalPages || 1));
       setDispatchStatusCounts(paginated.statusCounts || {});
       dispatchedChallanIdsRef.current = new Set(paginated.dispatchedChallanIds || []);
-    } catch (e: any) {
-      if (requestId === loadRequestRef.current) setLoadError(e.message || 'Unable to load dispatch workspace');
+    } catch (e) {
+      if (requestId === loadRequestRef.current) setLoadError(messageOf(e, 'Unable to load dispatch workspace'));
     } finally {
       if (requestId === loadRequestRef.current) setLoading(false);
     }
@@ -125,8 +126,8 @@ export default function InventoryDispatchScreen() {
       });
       setDispatchPage(nextPage);
       setDispatchHasMore(nextPage < (result.totalPages || nextPage));
-    } catch (e: any) {
-      if (requestId === loadRequestRef.current) setLoadError(e.message || 'Unable to load more dispatches');
+    } catch (e) {
+      if (requestId === loadRequestRef.current) setLoadError(messageOf(e, 'Unable to load more dispatches'));
     } finally {
       if (requestId === loadRequestRef.current) {
         setDispatchLoadingMore(false);
@@ -171,8 +172,8 @@ export default function InventoryDispatchScreen() {
       });
       challanPageRef.current = page;
       setChallanHasMore(page < (result.pagination?.pages || 1));
-    } catch (error: any) {
-      if (requestId === challanRequestRef.current) setDispError(error?.message || 'Unable to load posted Sale Challans.');
+    } catch (error) {
+      if (requestId === challanRequestRef.current) setDispError(messageOf(error, 'Unable to load posted Sale Challans.'));
     } finally {
       if (requestId === challanRequestRef.current) {
         challanLoadingRef.current = false;
@@ -222,7 +223,7 @@ export default function InventoryDispatchScreen() {
         return;
       }
       await load();
-    } catch (e: any) { setDispError(e.message); }
+    } catch (e) { setDispError(messageOf(e, 'Could not dispatch the order')); }
     finally { setSubmitting(false); }
   };
 
@@ -232,7 +233,7 @@ export default function InventoryDispatchScreen() {
     try {
       await api.updateDispatch(updatingDisp._id, { status: statusVal });
       setShowStatusModal(false); setUpdatingDisp(null); showToast('Dispatch status updated successfully.', 'success'); await load();
-    } catch (e: any) { showToast(e?.message || 'Unable to update dispatch status. Please retry.', 'error'); }
+    } catch (e) { showToast(messageOf(e, 'Unable to update dispatch status. Please retry.'), 'error'); }
     finally { setSavingStatus(false); }
   };
 
@@ -247,8 +248,8 @@ export default function InventoryDispatchScreen() {
           await api.deleteDispatch(id);
           showToast('Dispatch deleted successfully.', 'success');
           await load();
-        } catch (e: any) {
-          showToast(e?.message || 'Unable to delete dispatch. Please retry.', 'error');
+        } catch (e) {
+          showToast(messageOf(e, 'Unable to delete dispatch. Please retry.'), 'error');
         }
       }
     });

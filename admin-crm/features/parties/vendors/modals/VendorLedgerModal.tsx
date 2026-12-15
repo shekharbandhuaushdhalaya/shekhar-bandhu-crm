@@ -18,6 +18,7 @@ import { useToast } from '../../../../utils/ToastContext';
 import { AppModal } from '../../../../components/AppModal';
 import { createStyles } from '../vendorStyles';
 import { withPrintContentSecurityPolicy } from '../../../../utils/printHtmlSecurity';
+import { messageOf } from '../../../../utils/errorMessage';
 
 export default function VendorLedgerModal({
   vendor, visible, onClose
@@ -134,10 +135,10 @@ export default function VendorLedgerModal({
       setRows([...finalRows].reverse());
       setInitialBalance(periodInitialBalance);
       setClosingBalance(periodClosingBalance);
-    } catch (err: any) {
+    } catch (err) {
       console.error("Error loading vendor ledger:", err);
       setRows([]);
-      showToast(err.message || 'Failed to load vendor ledger. Please retry.', 'error');
+      showToast(messageOf(err, 'Failed to load vendor ledger. Please retry.'), 'error');
     } finally {
       setLoading(false);
     }

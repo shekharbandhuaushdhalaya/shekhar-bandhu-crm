@@ -19,6 +19,7 @@ import { useToast } from '../../utils/ToastContext';
 import { useCompanyConfig } from './useCompanyConfig';
 import { useManufacturingUnits } from './useManufacturingUnits';
 import { useProfileAccount } from './useProfileAccount';
+import { messageOf } from '../../utils/errorMessage';
 
 export function useProfileWorkspace() {
   const { user, updateUser, switchFirm } = useAuth();
@@ -37,8 +38,8 @@ export function useProfileWorkspace() {
     try {
       const list = await api.getFirms();
       setFirmsList(list || []);
-    } catch (error: any) {
-      showToast(error?.message || 'Unable to load the firm list. Please try again.', 'error');
+    } catch (error) {
+      showToast(messageOf(error, 'Unable to load the firm list. Please try again.'), 'error');
     }
   };
 
@@ -48,8 +49,8 @@ export function useProfileWorkspace() {
     try {
       await switchFirm(firmId);
       showToast('Active business firm switched successfully!', 'success');
-    } catch (err: any) {
-      showToast(err.message || 'Failed to switch active firm.', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Failed to switch active firm.'), 'error');
     } finally {
       setSwitchingFirmId(null);
     }
@@ -257,8 +258,8 @@ export function useProfileWorkspace() {
             }
             setSocialAccounts(prev => prev.map(a => a.id === id ? { ...a, connected: false, dbId: undefined } : a));
             showToast(`${acc.name} disconnected successfully.`, 'success');
-          } catch (err: any) {
-            showToast(err.message || 'Failed to disconnect account', 'error');
+          } catch (err) {
+            showToast(messageOf(err, 'Failed to disconnect account'), 'error');
           }
         }
       });
@@ -272,8 +273,8 @@ export function useProfileWorkspace() {
           Linking.openURL(url);
         }
         showToast('Meta consent page opened. Once authenticated, refresh to see linked accounts!', 'info');
-      } catch (err: any) {
-        showToast(err.message || 'Meta OAuth initiation failed', 'error');
+      } catch (err) {
+        showToast(messageOf(err, 'Meta OAuth initiation failed'), 'error');
       }
     }
   };

@@ -17,6 +17,7 @@ import { GST_STATE_CODES } from '../partyConstants';
 import { InputShell } from '../../../../components/InputShell';
 import { InlineSelect } from '../../../../components/InlineSelect';
 import { CustomerAddressFields } from './CustomerAddressFields';
+import { messageOf } from '../../../../utils/errorMessage';
 
 export default function AddEditCustomerModal({
   visible, onClose, onSaved, customer
@@ -195,8 +196,8 @@ export default function AddEditCustomerModal({
       }
 
       showToast('GSTIN verified & profile auto-filled!', 'success');
-    } catch (err: any) {
-      showToast(err.message || 'Verification failed. Please check GSTIN format.', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Verification failed. Please check GSTIN format.'), 'error');
     } finally {
       setLoadingGst(false);
     }

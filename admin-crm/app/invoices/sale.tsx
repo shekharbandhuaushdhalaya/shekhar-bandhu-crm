@@ -27,6 +27,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { Money } from '../../components/Money';
 import { DetailText, useDetailTableStyles } from '../../components/DetailTable';
 import { Semibold } from '../../constants/theme';
+import { messageOf } from '../../utils/errorMessage';
 
 let invoicePrintModule: Promise<typeof import('../../utils/printInvoiceTemplate')> | null = null;
 
@@ -199,8 +200,8 @@ export default function SaleInvoicesScreen() {
       });
       setTotalPages(invoicePage.totalPages || 1);
       if (page === 1) setCustomers(unwrapList(resCustomers));
-    } catch (err: any) {
-      showToast(err.message || 'Failed to load sale invoices. Please retry.', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Failed to load sale invoices. Please retry.'), 'error');
     } finally {
       setLoading(false);
       setLoadingMore(false);

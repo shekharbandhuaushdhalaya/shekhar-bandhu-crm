@@ -15,6 +15,7 @@ import { DetailItem } from '../../../components/DetailItem';
 import { Money } from '../../../components/Money';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import { rowKey } from '../../../utils/listKey';
+import { messageOf } from '../../../utils/errorMessage';
 
 export default function QuotationDetailModal({ invoice, visible, onClose, onDeleted, onEdit }: { invoice: Quotation | null; visible: boolean; onClose: () => void; onDeleted: () => void; onEdit: (invoice: Quotation) => void }) {
   const { colors } = useTheme();
@@ -32,8 +33,8 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
         onDeleted();
         onClose();
       }
-    } catch (err: any) {
-      showToast(err.message || 'Failed to delete invoice', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Failed to delete invoice'), 'error');
     }
   };
 
@@ -190,8 +191,8 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
                   await api.updateQuotation(invoice._id);
                   onDeleted(); // Reload parent
                   onClose();
-                } catch (err: any) {
-                  showToast(err.message || 'Failed to finalize invoice', 'error');
+                } catch (err) {
+                  showToast(messageOf(err, 'Failed to finalize invoice'), 'error');
                 }
               }}
             >
@@ -218,8 +219,8 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
                   showToast(`Sales Order ${res.order?.orderNo || ''} and draft Sale Challan ${res.challan?.challanNo || ''} created successfully!`, 'error');
                   onDeleted();
                   onClose();
-                } catch (err: any) {
-                  showToast(err.message || 'Failed to convert quotation to a Sales Order and Sale Challan', 'error');
+                } catch (err) {
+                  showToast(messageOf(err, 'Failed to convert quotation to a Sales Order and Sale Challan'), 'error');
                 }
               }}
             >

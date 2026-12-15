@@ -15,6 +15,7 @@ import { useToast } from '../../utils/ToastContext';
 import { InlineAlert } from '../../components/InlineAlert'
 import { FormField } from '../../components/FormField'
 import { Gstr1View, Gstr3bView } from '../../features/gst/returns/GstrViews';
+import { messageOf } from '../../utils/errorMessage';
 
 function GstReturnsPage() {
   const { colors } = useTheme();
@@ -71,8 +72,8 @@ function GstReturnsPage() {
       const res = await api.getGstFilingQueue(6);
       setQueue(res.rows || []);
       setQueueError('');
-    } catch (err: any) {
-      setQueueError(err?.message || 'Unable to load the filing queue.');
+    } catch (err) {
+      setQueueError(messageOf(err, 'Unable to load the filing queue.'));
     }
   }, []);
 
@@ -308,8 +309,8 @@ function GstReturnsPage() {
                 setArnModalVisible(false);
                 fetchData();
                 void loadQueue();
-              } catch (err: any) {
-                showToast(err.message || 'Failed to save filing details', 'error');
+              } catch (err) {
+                showToast(messageOf(err, 'Failed to save filing details'), 'error');
               } finally {
                 setFilingSaving(false);
               }
@@ -360,7 +361,7 @@ function GstReturnsPage() {
                         try {
                           const uploadRes = await api.uploadFile(reader.result as string, file.name);
                           setAcknowledgementUrl(uploadRes.url);
-                        } catch (err: any) { showToast(err.message || 'Upload failed', 'error'); }
+                        } catch (err) { showToast(messageOf(err, 'Upload failed'), 'error'); }
                       };
                       reader.readAsDataURL(file);
                     } catch { showToast('File read failed', 'error'); }

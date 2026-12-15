@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { api, Doctor, MedicalRepresentative } from '../../utils/api';
+import { messageOf } from '../../utils/errorMessage';
 
 type Params = {
   mrs: MedicalRepresentative[];
@@ -36,8 +37,8 @@ export function useMrTransfer({ mrs, loadMrs, setHierarchyNodes, showToast }: Pa
     try {
       const result = await api.getDoctors('', undefined, mr._id, 1, 100);
       setTransferDoctors(Array.isArray(result) ? result : (result?.data || []));
-    } catch (err: any) {
-      showToast(err?.message || 'Unable to load the MR doctor book.', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Unable to load the MR doctor book.'), 'error');
       setTransferDoctors([]);
     }
   };
@@ -64,8 +65,8 @@ export function useMrTransfer({ mrs, loadMrs, setHierarchyNodes, showToast }: Pa
       setTransferModal(false);
       setTransferMr(null);
       await loadMrs();
-    } catch (err: any) {
-      showToast(err?.message || 'Unable to transfer territory or doctor assignments.', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Unable to transfer territory or doctor assignments.'), 'error');
     } finally {
       setTransferLoading(false);
     }

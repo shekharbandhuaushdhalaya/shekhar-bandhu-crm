@@ -14,6 +14,7 @@ import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { AppModal } from '../../components/AppModal';
 import { FormField } from '../../components/FormField';
 import { rowKey } from '../../utils/listKey';
+import { messageOf } from '../../utils/errorMessage';
 
 const STATUSES = [
   { label: 'Pending approval', value: 'pending_approval' }, { label: 'Approved', value: 'approved' },
@@ -68,8 +69,8 @@ export default function PurchaseRequisitionsScreen() {
         });
         setTotalPages(Math.max(1, result.totalPages || 1));
       }
-    } catch (e: any) {
-      if (requestId === loadRequestSequence.current) setError(e?.message || 'Unable to load purchase requisitions');
+    } catch (e) {
+      if (requestId === loadRequestSequence.current) setError(messageOf(e, 'Unable to load purchase requisitions'));
     } finally {
       if (requestId === loadRequestSequence.current) { setLoading(false); setRefreshing(false); setLoadingMore(false); }
     }
@@ -80,7 +81,7 @@ export default function PurchaseRequisitionsScreen() {
     if (reviewBusy) return;
     setReviewBusy(true); setError('');
     try { const updated = await action(); if (selected && updated?._id === selected._id) setSelected(updated); await load(true); }
-    catch (e: any) { setError(e?.message || 'The requisition action failed'); }
+    catch (e) { setError(messageOf(e, 'The requisition action failed')); }
     finally { setReviewBusy(false); }
   };
   const openQuotes = async (item: PurchaseRequisition) => {
@@ -89,8 +90,8 @@ export default function PurchaseRequisitionsScreen() {
     try {
       const result = await api.getSupplierQuotations(item._id);
       if (requestId === quoteRequestSequence.current) setQuotes(result.quotations || []);
-    } catch (e: any) {
-      if (requestId === quoteRequestSequence.current) setError(e?.message || 'Unable to load supplier quotations');
+    } catch (e) {
+      if (requestId === quoteRequestSequence.current) setError(messageOf(e, 'Unable to load supplier quotations'));
     } finally {
       if (requestId === quoteRequestSequence.current) setQuotesBusy(false);
     }
@@ -109,7 +110,7 @@ export default function PurchaseRequisitionsScreen() {
     if (!department.trim() || !justification.trim() || draftLines.length === 0) { setCreateError('Department, justification and at least one item are required.'); return; }
     setCreateBusy(true); setCreateError('');
     try { await api.createPurchaseRequisition({ department: department.trim(), justification: justification.trim(), items: draftLines }); setCreateOpen(false); await load(true); }
-    catch (e: any) { setCreateError(e?.message || 'Unable to save requisition draft'); }
+    catch (e) { setCreateError(messageOf(e, 'Unable to save requisition draft')); }
     finally { setCreateBusy(false); }
   };
   const ownRequest = Boolean(user?.id && selected?.requestedByUserId && String(user.id) === String(selected.requestedByUserId));
@@ -218,7 +219,7 @@ export default function PurchaseRequisitionsScreen() {
       size="lg"
       bodyStyle={{ gap: Spacing.sm }}
     >
-      <Text style={styles.meta}>Landed cost includes quoted line value, GST, freight and other charges. The lowest value is a comparison aid, not an automatic award.</Text>{quotesBusy ? <ActivityIndicator color={colors.primary} /> : quotes.length === 0 ? <EmptyState title="No quotations recorded" message="Supplier quotations have not yet been entered for this requisition." /> : quotes.map(q => <View key={q._id} style={styles.card}><View style={styles.cardTop}><Text style={styles.number}>{q.quotationNo}</Text><StatusPill label={q.status.replaceAll('_', ' ')} tone={q.status === 'selected' ? 'success' : 'neutral'} /></View><Text style={styles.department}>{q.vendorName}</Text><Text style={styles.body}>Landed cost: <Money value={Number(q.landedCost || q.totalAmount || 0)} decimals={{ min: 0, max: 2 }} /></Text><Text style={styles.meta}>Delivery: {q.deliveryLeadTimeDays} days · Valid until {dateLabel(q.validUntil)}</Text><Text style={styles.meta}>Evidence reference: {q.evidenceRef || '—'}</Text>{q.status === 'pending_review' && selected?.status === 'approved' && canReview && q.submittedByUserId !== user?.id ? <><TextInput value={quoteNotes} onChangeText={setQuoteNotes} placeholder="Independent review notes (optional)" placeholderTextColor={colors.text.muted} style={styles.input} /><Pressable disabled={reviewBusy} onPress={async () => { if (reviewBusy || !selected) return; const requisitionId = selected._id; const requestId = ++quoteRequestSequence.current; try { setReviewBusy(true); await api.selectSupplierQuotation(requisitionId, q._id, quoteNotes.trim()); const result = await api.getSupplierQuotations(requisitionId); if (requestId !== quoteRequestSequence.current) return; setQuotes(result.quotations || []); await load(true); } catch (e: any) { if (requestId === quoteRequestSequence.current) setError(e?.message || 'Unable to select quotation'); } finally { setReviewBusy(false); } }} style={styles.primary}><Text style={styles.primaryText}>Select quotation</Text></Pressable></> : null}</View>)}
+      <Text style={styles.meta}>Landed cost includes quoted line value, GST, freight and other charges. The lowest value is a comparison aid, not an automatic award.</Text>{quotesBusy ? <ActivityIndicator color={colors.primary} /> : quotes.length === 0 ? <EmptyState title="No quotations recorded" message="Supplier quotations have not yet been entered for this requisition." /> : quotes.map(q => <View key={q._id} style={styles.card}><View style={styles.cardTop}><Text style={styles.number}>{q.quotationNo}</Text><StatusPill label={q.status.replaceAll('_', ' ')} tone={q.status === 'selected' ? 'success' : 'neutral'} /></View><Text style={styles.department}>{q.vendorName}</Text><Text style={styles.body}>Landed cost: <Money value={Number(q.landedCost || q.totalAmount || 0)} decimals={{ min: 0, max: 2 }} /></Text><Text style={styles.meta}>Delivery: {q.deliveryLeadTimeDays} days · Valid until {dateLabel(q.validUntil)}</Text><Text style={styles.meta}>Evidence reference: {q.evidenceRef || '—'}</Text>{q.status === 'pending_review' && selected?.status === 'approved' && canReview && q.submittedByUserId !== user?.id ? <><TextInput value={quoteNotes} onChangeText={setQuoteNotes} placeholder="Independent review notes (optional)" placeholderTextColor={colors.text.muted} style={styles.input} /><Pressable disabled={reviewBusy} onPress={async () => { if (reviewBusy || !selected) return; const requisitionId = selected._id; const requestId = ++quoteRequestSequence.current; try { setReviewBusy(true); await api.selectSupplierQuotation(requisitionId, q._id, quoteNotes.trim()); const result = await api.getSupplierQuotations(requisitionId); if (requestId !== quoteRequestSequence.current) return; setQuotes(result.quotations || []); await load(true); } catch (e) { if (requestId === quoteRequestSequence.current) setError(messageOf(e, 'Unable to select quotation')); } finally { setReviewBusy(false); } }} style={styles.primary}><Text style={styles.primaryText}>Select quotation</Text></Pressable></> : null}</View>)}
     </AppModal>
   </View>;
 }

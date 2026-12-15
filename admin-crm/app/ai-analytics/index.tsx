@@ -10,6 +10,7 @@ import { useTheme, useStyles } from '../../utils/themeContext';
 import { useToast } from '../../utils/ToastContext';
 import { usePermission } from '../../utils/permissions';
 import { rowKey } from '../../utils/listKey';
+import { messageOf } from '../../utils/errorMessage';
 
 export default function AiAnalyticsPage() {
   const { showToast } = useToast();
@@ -45,10 +46,10 @@ export default function AiAnalyticsPage() {
       try {
         const config = await api.getSystemSettings();
         if (active && config?.geminiApiKey) setApiKey(config.geminiApiKey);
-      } catch (err: any) {
+      } catch (err) {
         if (active) {
           console.error('Failed to load system settings:', err);
-          showToast(`AI settings unavailable: ${err?.message || 'Could not load the saved AI configuration. Please retry.'}`, 'error');
+          showToast(`AI settings unavailable: ${messageOf(err, 'Could not load the saved AI configuration. Please retry.')}`, 'error');
         }
       }
     };
@@ -76,7 +77,7 @@ export default function AiAnalyticsPage() {
     setForecastBacktestLoading(true);
     api.requestJson<any>('/analytics/demand-forecasting/backtest')
       .then(result => { if (active) { setForecastBacktest(result); setForecastBacktestError(''); } })
-      .catch((err: any) => { if (active) setForecastBacktestError(err?.message || 'Forecast backtest is unavailable.'); })
+      .catch((err: any) => { if (active) setForecastBacktestError(messageOf(err, 'Forecast backtest is unavailable.')); })
       .finally(() => { if (active) setForecastBacktestLoading(false); });
     return () => { active = false; };
   }, [canViewForecastBacktest]);
@@ -89,8 +90,8 @@ export default function AiAnalyticsPage() {
       if (!mountedRef.current) return;
       setShowKeyInput(false);
       showToast('AI settings saved successfully.', 'success');
-    } catch (err: any) {
-      if (mountedRef.current) showToast(err?.message || 'Unable to save the AI API key. Please retry.', 'error');
+    } catch (err) {
+      if (mountedRef.current) showToast(messageOf(err, 'Unable to save the AI API key. Please retry.'), 'error');
     } finally {
       if (mountedRef.current) setSavingKey(false);
     }
@@ -117,12 +118,12 @@ export default function AiAnalyticsPage() {
           data: res.data
         }
       ]);
-    } catch (err: any) {
+    } catch (err) {
       if (mountedRef.current && requestId === requestIdRef.current) setMessages(prev => [
         ...prev,
         {
           sender: 'ai',
-          text: `Unable to query AI Analytics: ${err?.message || 'Check your connection and retry.'}`
+          text: `Unable to query AI Analytics: ${messageOf(err, 'Check your connection and retry.')}`
         }
       ]);
     } finally {

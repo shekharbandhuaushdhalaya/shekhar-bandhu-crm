@@ -12,6 +12,7 @@ import { webFieldStyle } from '../../../utils/webStyles';
 import { InputShell } from '../../../components/InputShell';
 import { FormField } from '../../../components/FormField';
 import { rowKey } from '../../../utils/listKey';
+import { messageOf } from '../../../utils/errorMessage';
 
 export default function AddTransferModal({ visible, onClose, onSaved, warehouses, products }: { visible: boolean; onClose: () => void; onSaved: () => void; warehouses: Warehouse[]; products: Product[] }) {
   const { colors } = useTheme();
@@ -68,8 +69,8 @@ export default function AddTransferModal({ visible, onClose, onSaved, warehouses
       });
       onSaved();
       onClose();
-    } catch (err: any) {
-      setError(err.message || 'Failed to initiate transfer');
+    } catch (err) {
+      setError(messageOf(err, 'Failed to initiate transfer'));
     } finally {
       setLoading(false);
     }

@@ -13,6 +13,7 @@ import { api, StockLedger } from '../../../utils/api';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../inventoryStyles';
 import { formatStock } from '../inventoryFormat';
+import { messageOf } from '../../../utils/errorMessage';
 
 const LEDGER_PAGE_SIZE = 100;
 // The ledger endpoint answers with at most this many of the newest rows.
@@ -35,9 +36,9 @@ export default function StockLedgerModal({ visible, productInfo, warehouseId, on
       const history = await api.getStockLedger(productInfo.id, warehouseId === 'all' ? undefined : warehouseId, productInfo.packing, productInfo.vendorId, startDate, endDate);
       setLedger(history);
       setShowAllRows(false);
-    } catch (err: any) {
+    } catch (err) {
       console.error('Error fetching ledger:', err);
-      showToast(err?.message || 'Unable to load stock ledger. Please retry.', 'error');
+      showToast(messageOf(err, 'Unable to load stock ledger. Please retry.'), 'error');
     } finally {
       setLoading(false);
     }

@@ -16,6 +16,7 @@ import { ListToolbar } from '../../components/ListToolbar';
 import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { unwrapPage } from '../../utils/api/core';
+import { messageOf } from '../../utils/errorMessage';
 
 type PricingRow = {
   _id: string;
@@ -78,8 +79,8 @@ export default function PricingScreen() {
       setTotalProducts(result.total || 0);
       setPage(result.page || 1);
       setHasMore((result.page || 1) < (result.totalPages || 1));
-    } catch (e: any) {
-      if (requestId === loadRequestSequence.current) showToast(e.message || 'Failed to load products', 'error');
+    } catch (e) {
+      if (requestId === loadRequestSequence.current) showToast(messageOf(e, 'Failed to load products'), 'error');
     } finally {
       if (requestId === loadRequestSequence.current) {
         setLoading(false);
@@ -108,8 +109,8 @@ export default function PricingScreen() {
       setPage(nextPage);
       setHasMore(nextPage < (result.totalPages || nextPage));
       setTotalProducts(result.total || totalProducts);
-    } catch (e: any) {
-      if (requestId === loadRequestSequence.current) showToast(e.message || 'Failed to load more products', 'error');
+    } catch (e) {
+      if (requestId === loadRequestSequence.current) showToast(messageOf(e, 'Failed to load more products'), 'error');
     } finally {
       if (requestId === loadRequestSequence.current) setLoadingMore(false);
     }
@@ -157,8 +158,8 @@ export default function PricingScreen() {
         dirty: false,
         saving: false,
       } : r));
-    } catch (e: any) {
-      showToast(e.message || 'Could not update pricing.', 'error');
+    } catch (e) {
+      showToast(messageOf(e, 'Could not update pricing.'), 'error');
       setRows(prev => prev.map(r => r._id === row._id ? { ...r, saving: false } : r));
       return false;
     }

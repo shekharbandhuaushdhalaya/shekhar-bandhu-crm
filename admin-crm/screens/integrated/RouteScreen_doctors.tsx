@@ -16,6 +16,7 @@ import { useStyles } from '../../utils/themeContext';
 import { createStyles } from '../../features/doctors/doctorStyles';
 import { useDoctorsWorkspace } from '../../features/doctors/useDoctorsWorkspace';
 import { rowKey } from '../../utils/listKey';
+import { messageOf } from '../../utils/errorMessage';
 
 type ViewTab = 'directory' | 'matrix' | 'events' | 'approvals' | 'my-requests';
 
@@ -220,8 +221,8 @@ export default function DoctorsScreen() {
                               try {
                                 const roi = await api.getDoctorSampleROI(doc._id);
                                 showToast(`Dr. ${doc.name} ROI: ${roi.roiRatio}x (Revenue: ${formatMoneyAuto(roi.totalRxRevenue)} | Sample Cost: ${formatMoneyAuto(roi.totalSampleCost)})`, 'info');
-                              } catch (err: any) {
-                                showToast(err.message || 'Failed to fetch ROI metrics', 'error');
+                              } catch (err) {
+                                showToast(messageOf(err, 'Failed to fetch ROI metrics'), 'error');
                               }
                             }}
                           >

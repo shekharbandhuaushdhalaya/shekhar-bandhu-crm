@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import { api, SalesHierarchyNode } from '../../utils/api';
+import { messageOf } from '../../utils/errorMessage';
 
 type Params = {
   isOrgAdmin: boolean;
@@ -29,8 +30,8 @@ export function useMrHierarchy({ isOrgAdmin, showToast, setActivityErrors }: Par
       setHierarchyNodes(Array.isArray(nodes) ? nodes : []);
       setOrgUsers(Array.isArray(users) ? users.filter((item: any) => item && item._id) : []);
       setActivityErrors(prev => ({ ...prev, hierarchy: undefined }));
-    } catch (err: any) {
-      const message = err?.message || 'Unable to load sales reporting hierarchy.';
+    } catch (err) {
+      const message = messageOf(err, 'Unable to load sales reporting hierarchy.');
       setActivityErrors(prev => ({ ...prev, hierarchy: message }));
       showToast(message, 'error');
     }
@@ -67,8 +68,8 @@ export function useMrHierarchy({ isOrgAdmin, showToast, setActivityErrors }: Par
       showToast('Sales hierarchy seat saved.', 'success');
       resetHierarchyForm();
       await loadHierarchy();
-    } catch (err: any) {
-      showToast(err?.message || 'Unable to save hierarchy seat.', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Unable to save hierarchy seat.'), 'error');
     } finally {
       setHierarchySaving(false);
     }

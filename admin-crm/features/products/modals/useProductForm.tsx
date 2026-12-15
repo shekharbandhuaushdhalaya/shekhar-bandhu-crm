@@ -29,6 +29,7 @@ import { useConfirm } from '../../../utils/ConfirmContext';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { useToast } from '../../../utils/ToastContext';
 import { formatPercent } from '../../../utils/format';
+import { messageOf } from '../../../utils/errorMessage';
 
 export function useProductForm({ visible, onClose, onSaved, product, products }: {
   visible: boolean;
@@ -77,8 +78,8 @@ export function useProductForm({ visible, onClose, onSaved, product, products }:
             const updated = await api.appendProductImage(product._id, fileUri);
             setImagesList(updated.image ? updated.image.split(',').map(s => s.trim()).filter(Boolean) : []);
             showToast('Image uploaded successfully!', 'success');
-          } catch (err: any) {
-            showToast(err.message || 'Failed to upload image', 'error');
+          } catch (err) {
+            showToast(messageOf(err, 'Failed to upload image'), 'error');
           }
         } else {
           setLocalNewImages(prev => [...prev, fileUri]);
@@ -353,8 +354,8 @@ export function useProductForm({ visible, onClose, onSaved, product, products }:
           const updated = await api.appendProductImage(product._id, pickedUri);
           setImagesList(updated.image ? updated.image.split(',').map(s => s.trim()).filter(Boolean) : []);
           showToast('Image uploaded successfully!', 'success');
-        } catch (err: any) {
-          showToast(err.message || 'Failed to upload image', 'error');
+        } catch (err) {
+          showToast(messageOf(err, 'Failed to upload image'), 'error');
         }
       } else {
         setLocalNewImages(prev => [...prev, pickedUri]);
@@ -368,8 +369,8 @@ export function useProductForm({ visible, onClose, onSaved, product, products }:
         const updated = await api.deleteProductImage(product._id, url);
         setImagesList(updated.image ? updated.image.split(',').map(s => s.trim()).filter(Boolean) : []);
         showToast('Image deleted successfully!', 'success');
-      } catch (err: any) {
-        showToast(err.message || 'Failed to delete image', 'error');
+      } catch (err) {
+        showToast(messageOf(err, 'Failed to delete image'), 'error');
       }
     } else {
       setLocalNewImages(prev => prev.filter((_, idx) => idx !== index));

@@ -21,6 +21,7 @@ import { ComplaintModal } from '../../features/sales-crm/ComplaintModal';
 import { ResolveComplaintModal } from '../../features/sales-crm/ResolveComplaintModal';
 import { SampleModal } from '../../features/sales-crm/SampleModal';
 import { TargetModal, TargetAgent } from '../../features/sales-crm/TargetModal';
+import { messageOf } from '../../utils/errorMessage';
 
 type CRMTab = 'complaints' | 'samples' | 'targets';
 
@@ -142,8 +143,8 @@ export default function SalesCRMScreen() {
         setSamplePage(nextPage);
         setSampleHasMore(nextPage < (result.totalPages || nextPage));
       }
-    } catch (error: any) {
-      showToast(error?.message || 'Unable to load more records', 'error');
+    } catch (error) {
+      showToast(messageOf(error, 'Unable to load more records'), 'error');
     } finally {
       if (isComplaints) setComplaintLoadingMore(false);
       else setSampleLoadingMore(false);
@@ -182,8 +183,8 @@ export default function SalesCRMScreen() {
           await api.deleteComplaint(id);
           showToast('Complaint deleted', 'success');
           load();
-        } catch (e: any) {
-          showToast(e.message, 'error');
+        } catch (e) {
+          showToast(messageOf(e, 'Could not delete the complaint'), 'error');
         }
       }
     });

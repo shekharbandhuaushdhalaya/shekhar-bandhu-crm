@@ -127,7 +127,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }).catch(console.error);
 
       return { user: response.user };
-    } catch (err: any) {
+    } catch (err) {
       throw err;
     }
   };

@@ -15,6 +15,7 @@ import type { ApprovalAction, ApprovalQueue, ApprovalQueueItem } from '../../uti
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography, withAlpha, Semibold } from '../../constants/theme';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
+import { messageOf } from '../../utils/errorMessage';
 
 type Queue = {
   title: string;
@@ -71,8 +72,8 @@ export default function ApprovalCentreScreen() {
     try {
       setQueue(await api.getWorkspaceApprovals({ limit: 10 }));
       setQueueError('');
-    } catch (error: any) {
-      setQueueError(error?.message || 'Pending records could not be loaded.');
+    } catch (error) {
+      setQueueError(messageOf(error, 'Pending records could not be loaded.'));
     }
   }, []);
   useEffect(() => { loadQueue(); }, [loadQueue]);
@@ -92,9 +93,9 @@ export default function ApprovalCentreScreen() {
       await api.decideApproval(pending.item, pending.action, reason);
       setNotice(`${pending.item.reference || pending.item.title}: ${pending.action.label.toLowerCase()} recorded.`);
       setPending(null);
-    } catch (error: any) {
+    } catch (error) {
       // A conflict means another reviewer or the maker changed the record; the list is re-read below.
-      setDecisionError(error?.message || 'The decision could not be recorded.');
+      setDecisionError(messageOf(error, 'The decision could not be recorded.'));
     } finally {
       setSubmitting(false);
       loadQueue();

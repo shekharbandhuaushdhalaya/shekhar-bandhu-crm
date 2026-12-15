@@ -17,6 +17,7 @@ import { useToast } from '../../../utils/ToastContext';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography, Semibold } from '../../../constants/theme';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
+import { messageOf } from '../../../utils/errorMessage';
 
 const TOUCH_TARGET = 56;
 
@@ -55,8 +56,8 @@ export default function FactoryBatch() {
       const res = await api.getBatchProductions(1, 500);
       const rows: BatchProduction[] = Array.isArray(res) ? res : res?.data || [];
       setBatch(rows.find(row => String(row._id) === String(id)) || null);
-    } catch (e: any) {
-      setError(e?.message || 'Could not load the batch.');
+    } catch (e) {
+      setError(messageOf(e, 'Could not load the batch.'));
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -78,7 +79,7 @@ export default function FactoryBatch() {
     if (e?.code === 'STAGE_LINE_CLEARANCE_REQUIRED') return 'Complete and verify the line-clearance checklist for this phase first.';
     if (e?.code === 'MATERIAL_DISPENSING_REQUIRED') return 'Dispense and verify the required material before completing this stage.';
     if (e?.code === 'STAGE_LOSS_REASON_REQUIRED') return 'Say why material was lost before completing this stage.';
-    return e?.message || 'Could not complete the stage.';
+    return messageOf(e, 'Could not complete the stage.');
   };
 
   const openCompleteSheet = (index: number) => {
@@ -139,7 +140,7 @@ export default function FactoryBatch() {
       );
       setCompletingIndex(null);
       await load(true);
-    } catch (e: any) {
+    } catch (e) {
       if (isRetryableWrite(e)) {
         try {
           await offlineQueue.enqueue({
@@ -152,8 +153,8 @@ export default function FactoryBatch() {
           showToast('No signal — stage completion queued on this device.', 'warning');
           setCompletingIndex(null);
           await load(true);
-        } catch (queueError: any) {
-          setSheetError(queueError?.message || 'Could not queue the stage completion.');
+        } catch (queueError) {
+          setSheetError(messageOf(queueError, 'Could not queue the stage completion.'));
         }
         return;
       }

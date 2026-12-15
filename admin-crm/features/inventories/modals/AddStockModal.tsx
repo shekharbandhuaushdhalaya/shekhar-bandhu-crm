@@ -9,6 +9,7 @@ import { getProductSelectorDisplayName, toTitleCase } from '../inventoryFormat';
 import { InputShell } from '../../../components/InputShell';
 import { SearchableSelect } from '../../../components/SearchableSelect';
 import { InlineSelect } from '../../../components/InlineSelect';
+import { messageOf } from '../../../utils/errorMessage';
 
 export default function AddStockModal({ visible, initialProductId, onClose, onSaved, warehouses, products, vendors }: { visible: boolean; initialProductId?: string; onClose: () => void; onSaved: () => void; warehouses: Warehouse[]; products: Product[]; vendors: any[] }) {
   const { colors } = useTheme();
@@ -106,8 +107,8 @@ export default function AddStockModal({ visible, initialProductId, onClose, onSa
       });
       onSaved();
       onClose();
-    } catch (err: any) {
-      setError(err.message || 'Failed to add stock');
+    } catch (err) {
+      setError(messageOf(err, 'Failed to add stock'));
     } finally {
       setLoading(false);
     }

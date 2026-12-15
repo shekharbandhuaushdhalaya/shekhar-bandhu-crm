@@ -14,6 +14,7 @@ import { ListToolbar } from '../../components/ListToolbar';
 import { ResponsiveSelect } from '../../components/ResponsiveSelect';
 import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
 import { useToast } from '../../utils/ToastContext';
+import { messageOf } from '../../utils/errorMessage';
 
 export default function QueriesScreen() {
   const { showToast } = useToast();
@@ -48,10 +49,10 @@ export default function QueriesScreen() {
         setHasMore((result.page || 1) < (result.totalPages || 1));
         setStatusCounts(result.statusCounts || { all: result.total || 0, pending: 0, contacted: 0, converted: 0, closed: 0 });
       }
-    } catch (err: any) {
+    } catch (err) {
       if (requestId === loadRequestSequence.current) {
         console.error(err);
-        showToast('Failed to load queries: ' + err.message, 'error');
+        showToast(messageOf(err, 'Failed to load queries'), 'error');
       }
     } finally {
       if (requestId === loadRequestSequence.current) setLoading(false);
@@ -78,8 +79,8 @@ export default function QueriesScreen() {
       setHasMore(nextPage < (result.totalPages || nextPage));
       setTotalQueries(result.total || totalQueries);
       if (result.statusCounts) setStatusCounts(result.statusCounts);
-    } catch (err: any) {
-      if (requestId === loadRequestSequence.current) showToast('Failed to load more queries: ' + err.message, 'error');
+    } catch (err) {
+      if (requestId === loadRequestSequence.current) showToast(messageOf(err, 'Failed to load more queries'), 'error');
     } finally {
       if (requestId === loadRequestSequence.current) setLoadingMore(false);
     }
@@ -103,8 +104,8 @@ export default function QueriesScreen() {
     try {
       await api.updateQueryStatus(id, newStatus);
       await load();
-    } catch (err: any) {
-      showToast('Failed to update status: ' + err.message, 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Failed to update status'), 'error');
     } finally {
       setActionLoading(null);
     }
@@ -116,8 +117,8 @@ export default function QueriesScreen() {
       const res = await api.convertQueryToLead(id);
       showToast(`Success: Converted successfully!\nLead created for ${res.lead.name} with product interest: ${res.lead.productInterest?.join(', ')}.`, 'success');
       await load();
-    } catch (err: any) {
-      showToast('Failed to convert to lead: ' + err.message, 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Failed to convert to lead'), 'error');
     } finally {
       setActionLoading(null);
     }

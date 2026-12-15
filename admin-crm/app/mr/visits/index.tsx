@@ -16,6 +16,7 @@ import { useTheme, useStyles } from '../../../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography, Semibold } from '../../../constants/theme';
 import { Money } from '../../../components/Money';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
+import { messageOf } from '../../../utils/errorMessage';
 
 // Field users tap these while walking; 56px keeps the target thumb-sized.
 
@@ -66,8 +67,8 @@ export default function MrVisits() {
     try {
       const res = await api.getMrVisits(mrId, startOfToday(), endOfToday());
       setVisits(Array.isArray(res) ? res : res.items || []);
-    } catch (e: any) {
-      setError(e?.message || 'Could not load today’s visits.');
+    } catch (e) {
+      setError(messageOf(e, 'Could not load today’s visits.'));
     } finally {
       setLoading(false);
       setRefreshing(false);

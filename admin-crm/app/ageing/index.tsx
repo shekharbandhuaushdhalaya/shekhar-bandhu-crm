@@ -21,6 +21,7 @@ import { BillMatchingModal, AgeingCustomerRow } from '../../features/ageing/Bill
 import { Money } from '../../components/Money';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { rowKey } from '../../utils/listKey';
+import { messageOf } from '../../utils/errorMessage';
 
 const BUCKET_LABEL: Record<AgeingBucket, string> = {
   notDue: 'not due',
@@ -70,8 +71,8 @@ export default function AgeingScreen() {
         setPage(res.page || 1);
         setHasMore((res.page || 1) < (res.totalPages || 1));
       }
-    } catch (err: any) {
-      if (requestId === loadRequestRef.current) setLoadError(err?.message || 'Unable to load receivables ageing. Check your connection and retry.');
+    } catch (err) {
+      if (requestId === loadRequestRef.current) setLoadError(messageOf(err, 'Unable to load receivables ageing. Check your connection and retry.'));
     } finally {
       if (requestId === loadRequestRef.current) setLoading(false);
     }
@@ -93,8 +94,8 @@ export default function AgeingScreen() {
       setPage(nextPage);
       setHasMore(nextPage < (res.totalPages || nextPage));
       setTotalCustomers(res.total ?? totalCustomers);
-    } catch (err: any) {
-      if (requestId === loadRequestRef.current) showToast(err?.message || 'Unable to load more customers. Please retry.', 'error');
+    } catch (err) {
+      if (requestId === loadRequestRef.current) showToast(messageOf(err, 'Unable to load more customers. Please retry.'), 'error');
     } finally {
       if (requestId === loadRequestRef.current) setLoadingMore(false);
     }

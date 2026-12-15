@@ -14,6 +14,7 @@ import { AppModal } from '../../components/AppModal';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { RegisterEquipmentModal, CalibrationModal, DeviationActionModal } from '../../features/compliance/ComplianceModals';
 import { createStyles } from '../../features/compliance/complianceStyles';
+import { messageOf } from '../../utils/errorMessage';
 
 type ModuleKey = 'equipment' | 'deviations' | 'stability' | 'recalls' | 'vendors' | 'specifications';
 
@@ -70,9 +71,9 @@ export default function ComplianceScreen() {
       if (list && list.length > 0) {
         setEqForm(prev => ({ ...prev, manufacturingUnitId: prev.manufacturingUnitId || list[0]._id }));
       }
-    } catch (err: any) {
+    } catch (err) {
       if (mountedRef.current && requestId === warehouseRequestRef.current) {
-        showToast(err.message || 'Failed to load manufacturing units', 'error');
+        showToast(messageOf(err, 'Failed to load manufacturing units'), 'error');
       }
     }
   }, [showToast]);
@@ -133,8 +134,8 @@ export default function ComplianceScreen() {
         notes: ''
       });
       load();
-    } catch (err: any) {
-      showToast(err.message || 'Failed to register machine', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Failed to register machine'), 'error');
     } finally { setSavingEquipment(false); }
   };
 
@@ -151,8 +152,8 @@ export default function ComplianceScreen() {
       setCalibForm({ certificateNo: '', calibratedBy: '', nextCalibrationDue: '', notes: '' });
       setSelectedEqId(null);
       load();
-    } catch (err: any) {
-      showToast(err.message || 'Failed to record calibration', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Failed to record calibration'), 'error');
     } finally { setSavingCalibration(false); }
   };
 
@@ -206,8 +207,8 @@ export default function ComplianceScreen() {
       }
       setDeviationAction(null);
       await load();
-    } catch (err: any) {
-      showToast(err.message || 'Unable to update deviation CAPA.', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Unable to update deviation CAPA.'), 'error');
     } finally {
       setSavingDeviation(false);
     }

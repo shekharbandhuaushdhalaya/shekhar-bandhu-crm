@@ -17,6 +17,7 @@ import { useStyles, useTheme } from '../../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography, Semibold } from '../../constants/theme';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { rowKey } from '../../utils/listKey';
+import { messageOf } from '../../utils/errorMessage';
 
 const dateLabel = (value?: string | null) => value ? formatDate(value) : '—';
 
@@ -45,7 +46,7 @@ export default function PurchaseOrdersScreen() {
     setLoading(true); setError('');
     api.getPurchaseOrders(debouncedSearch)
       .then(result => { if (active) setItems(Array.isArray(result) ? result : []); })
-      .catch((err: any) => { if (active) setError(err?.message || 'Unable to load purchase orders.'); })
+      .catch((err: any) => { if (active) setError(messageOf(err, 'Unable to load purchase orders.')); })
       .finally(() => { if (active) { setLoading(false); setRefreshing(false); } });
     return () => { active = false; };
   }, [canView, debouncedSearch]);
@@ -56,7 +57,7 @@ export default function PurchaseOrdersScreen() {
     setDetailLoading(true);
     api.getPurchaseOrder(params.poId)
       .then((record: PurchaseOrder) => { if (active) setSelected(record); })
-      .catch((err: any) => { if (active) setDetailError(err?.message || 'Unable to load the selected purchase order.'); })
+      .catch((err: any) => { if (active) setDetailError(messageOf(err, 'Unable to load the selected purchase order.')); })
       .finally(() => { if (active) setDetailLoading(false); });
     return () => { active = false; };
   }, [canView, params.poId]);
@@ -65,13 +66,13 @@ export default function PurchaseOrdersScreen() {
     setRefreshing(true); api.clearCache();
     api.getPurchaseOrders(debouncedSearch)
       .then(result => { setItems(Array.isArray(result) ? result : []); setError(''); })
-      .catch((err: any) => setError(err?.message || 'Unable to refresh purchase orders.'))
+      .catch((err: any) => setError(messageOf(err, 'Unable to refresh purchase orders.')))
       .finally(() => setRefreshing(false));
   };
   const openDetail = async (item: PurchaseOrder) => {
     setSelected(item); setDetailError(''); setDetailLoading(true);
     try { setSelected(await api.getPurchaseOrder(item._id)); }
-    catch (err: any) { setDetailError(err?.message || 'Unable to load purchase order details.'); }
+    catch (err) { setDetailError(messageOf(err, 'Unable to load purchase order details.')); }
     finally { setDetailLoading(false); }
   };
 

@@ -11,6 +11,7 @@ import { DataTable, Column } from '../../components/DataTable';
 import { EmptyState, WorkspaceError, StatusPill, WorkspaceTabs, WorkspaceTransition } from '../../components/WorkspacePrimitives';
 import { ListToolbar } from '../../components/ListToolbar';
 import InventoryDispatchScreen from '../inventorydispatch';
+import { messageOf } from '../../utils/errorMessage';
 
 const typeLabel = (value?: string) => ({
   sale: 'Legacy sale', sample: 'Legacy sample', order: 'Legacy online order', return: 'Legacy return',
@@ -56,8 +57,8 @@ export default function StockMovementsArchive() {
       ]);
       setPage(requestedPage);
       setHasMore(requestedPage < result.totalPages);
-    } catch (e: any) {
-      if (requestId === loadRequestRef.current) setError(e.message || 'Unable to load historical stock movements');
+    } catch (e) {
+      if (requestId === loadRequestRef.current) setError(messageOf(e, 'Unable to load historical stock movements'));
     } finally {
       if (requestId === loadRequestRef.current) {
         setLoading(false);

@@ -20,6 +20,7 @@ import AddQuotationModal from '../../features/quotations/modals/AddQuotationModa
 import { Money } from '../../components/Money';
 import { DetailText, useDetailTableStyles } from '../../components/DetailTable';
 import { Semibold } from '../../constants/theme';
+import { messageOf } from '../../utils/errorMessage';
 
 // ── End Print ──
 
@@ -100,9 +101,9 @@ export default function QuotationsScreen() {
         setHasMore((res.page || 1) < (res.totalPages || 1));
         setLoadError('');
       }
-    } catch (err: any) {
+    } catch (err) {
       if (requestId === loadRequestRef.current) {
-        setLoadError(err.message || 'Unable to load quotations. Please retry.');
+        setLoadError(messageOf(err, 'Unable to load quotations. Please retry.'));
         console.error('Failed to load quotations:', err);
       }
     } finally {
@@ -127,8 +128,8 @@ export default function QuotationsScreen() {
       });
       setPage(nextPage);
       setHasMore(nextPage < (res.totalPages || nextPage));
-    } catch (err: any) {
-      setLoadError(err.message || 'Unable to load more quotations.');
+    } catch (err) {
+      setLoadError(messageOf(err, 'Unable to load more quotations.'));
     } finally {
       if (requestId === loadRequestRef.current) {
         pageLockRef.current = false;

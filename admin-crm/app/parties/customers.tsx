@@ -24,6 +24,7 @@ import { ListToolbar } from '../../components/ListToolbar';
 import { FilterDropdown } from '../../components/FilterDropdown';
 import { useLocalSearchParams } from 'expo-router';
 import { unwrapPage } from '../../utils/api/core';
+import { messageOf } from '../../utils/errorMessage';
 
 export default function CustomersScreen() {
   const perm = usePermission();
@@ -75,8 +76,8 @@ export default function CustomersScreen() {
         return [...prev, ...res.data.filter(c => !existingIds.has(c._id))];
       });
       setTotalPages(res.totalPages || 1);
-    } catch (err: any) {
-      setLoadError(err?.message || 'Failed to load customers. Please retry.');
+    } catch (err) {
+      setLoadError(messageOf(err, 'Failed to load customers. Please retry.'));
     } finally {
       setListLoading(false);
       setLoadingMore(false);

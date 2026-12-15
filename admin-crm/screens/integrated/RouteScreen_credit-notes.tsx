@@ -21,6 +21,7 @@ import { InlineAlert } from '../../components/InlineAlert'
 import { CreateCreditNoteModal } from '../../features/finance/creditNotes/CreateCreditNoteModal';
 import { escapePrintHtml, getSafePrintImageUrl, withPrintContentSecurityPolicy } from '../../utils/printHtmlSecurity';
 import { Money } from '../../components/Money';
+import { messageOf } from '../../utils/errorMessage';
 
 // ── Print CGST Rule 53 Compliant Credit / Debit Note ──────────────────────────
 const printCreditNote = (note: CreditNote, notify?: (message: string) => void) => {
@@ -205,9 +206,9 @@ export default function CreditNotesPage() {
       setPage(requestedPage);
       setHasMore(requestedPage < result.totalPages);
       setLoadError('');
-    } catch (err: any) {
+    } catch (err) {
       if (requestId === fetchRequestRef.current) {
-        setLoadError(err.message || 'Unable to load credit/debit notes. Please retry.');
+        setLoadError(messageOf(err, 'Unable to load credit/debit notes. Please retry.'));
         console.error('Error fetching credit notes:', err);
       }
     } finally {
@@ -256,8 +257,8 @@ export default function CreditNotesPage() {
         try {
           await api.finalizeCreditNote(id);
           fetchNotes();
-        } catch (err: any) {
-          showToast(err.message || 'Failed to finalize note', 'error');
+        } catch (err) {
+          showToast(messageOf(err, 'Failed to finalize note'), 'error');
         }
       }
     });
@@ -273,8 +274,8 @@ export default function CreditNotesPage() {
         try {
           await api.cancelCreditNote(id);
           fetchNotes();
-        } catch (err: any) {
-          showToast(err.message || 'Failed to cancel note', 'error');
+        } catch (err) {
+          showToast(messageOf(err, 'Failed to cancel note'), 'error');
         }
       }
     });

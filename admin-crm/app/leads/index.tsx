@@ -14,6 +14,7 @@ import { ListToolbar } from '../../components/ListToolbar';
 import { LeadPipelineColumn } from '../../components/LeadPipelineColumn';
 import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
 import { Money } from '../../components/Money';
+import { messageOf } from '../../utils/errorMessage';
 
 export default function LeadsScreen() {
   const [contacts, setContacts] = useState<Contact[]>([]);
@@ -52,8 +53,8 @@ export default function LeadsScreen() {
         setPage(firstPage.page);
         setHasMore(firstPage.page < firstPage.totalPages);
       }
-    } catch (err: any) {
-      if (requestId === requestSequence.current) setLoadError(err.message || 'Failed to load leads. Please retry.');
+    } catch (err) {
+      if (requestId === requestSequence.current) setLoadError(messageOf(err, 'Failed to load leads. Please retry.'));
     } finally { if (requestId === requestSequence.current) setLoading(false); }
   }, [debouncedSearch]);
 
@@ -73,8 +74,8 @@ export default function LeadsScreen() {
       setPage(nextPage);
       setHasMore(nextPage < nextPageData.totalPages);
       if (nextPageData.summary) setSummary(nextPageData.summary);
-    } catch (err: any) {
-      if (requestId === requestSequence.current) setLoadError(err.message || 'Failed to load more leads.');
+    } catch (err) {
+      if (requestId === requestSequence.current) setLoadError(messageOf(err, 'Failed to load more leads.'));
     } finally {
       if (requestId === requestSequence.current) setLoadingMore(false);
     }
@@ -97,7 +98,7 @@ export default function LeadsScreen() {
     if (movingLeadId) return;
     setMovingLeadId(id);
     try { await api.updateContactStage(id, newStage); await load(); }
-    catch (err: any) { setLoadError(err.message || 'Could not update the lead stage. Please retry.'); }
+    catch (err) { setLoadError(messageOf(err, 'Could not update the lead stage. Please retry.')); }
     finally { setMovingLeadId(null); }
   };
 

@@ -10,6 +10,7 @@ import { LeadPipelineColumn } from '../../components/LeadPipelineColumn';
 import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
 import { InlineAlert } from '../../components/InlineAlert';
 import { Money } from '../../components/Money';
+import { messageOf } from '../../utils/errorMessage';
 
 export default function PipelineScreen() {
   const [contacts, setContacts] = useState<Contact[]>([]);
@@ -41,8 +42,8 @@ export default function PipelineScreen() {
         setPage(firstPage.page);
         setHasMore(firstPage.page < firstPage.totalPages);
       }
-    } catch (err: any) {
-      if (requestId === requestSequence.current) setLoadError(err.message || 'Unable to load pipeline deals.');
+    } catch (err) {
+      if (requestId === requestSequence.current) setLoadError(messageOf(err, 'Unable to load pipeline deals.'));
     } finally {
       if (requestId === requestSequence.current) setLoading(false);
     }
@@ -64,8 +65,8 @@ export default function PipelineScreen() {
       setPage(nextPage);
       setHasMore(nextPage < nextPageData.totalPages);
       if (nextPageData.summary) setSummary(nextPageData.summary);
-    } catch (err: any) {
-      if (requestId === requestSequence.current) setLoadError(err.message || 'Unable to load more deals.');
+    } catch (err) {
+      if (requestId === requestSequence.current) setLoadError(messageOf(err, 'Unable to load more deals.'));
     } finally {
       if (requestId === requestSequence.current) setLoadingMore(false);
     }

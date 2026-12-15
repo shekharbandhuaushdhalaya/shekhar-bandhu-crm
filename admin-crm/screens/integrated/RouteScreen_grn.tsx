@@ -15,6 +15,7 @@ import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
 import { useStyles, useTheme } from '../../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography, Semibold } from '../../constants/theme';
+import { messageOf } from '../../utils/errorMessage';
 
 type SupplierReturnAction = 'approve' | 'reject' | 'dispatch' | 'resolve';
 type SupplierReturnRecord = {
@@ -103,8 +104,8 @@ export default function GoodsReceivedNotesScreen() {
       });
       setTotal(result.total || 0);
       setTotalPages(Math.max(1, result.totalPages || 1));
-    } catch (err: any) {
-      if (requestId === loadRequestSequence.current) setListLoadError(err?.message || 'Unable to load goods received notes');
+    } catch (err) {
+      if (requestId === loadRequestSequence.current) setListLoadError(messageOf(err, 'Unable to load goods received notes'));
     } finally {
       if (requestId === loadRequestSequence.current) {
         setLoading(false);
@@ -143,9 +144,9 @@ export default function GoodsReceivedNotesScreen() {
         const returns = await api.getSupplierReturnsForGrn(item._id);
         if (requestId === detailRequestSequence.current) setSupplierReturns(returns);
       }
-    } catch (err: any) {
+    } catch (err) {
       if (requestId === detailRequestSequence.current) {
-        setError(err?.message || 'Unable to load GRN details');
+        setError(messageOf(err, 'Unable to load GRN details'));
       }
     }
   };
@@ -166,7 +167,7 @@ export default function GoodsReceivedNotesScreen() {
       await api.createSupplierReturnForGrn(selected._id, { itemIndex: returnItemIndex, qty, reason: returnReason.trim(), resolutionType: returnResolution });
       setSupplierReturns(await api.getSupplierReturnsForGrn(selected._id));
       setReturnOpen(false); setReturnQty(''); setReturnReason('');
-    } catch (err: any) { setError(err?.message || 'Unable to create supplier return request'); }
+    } catch (err) { setError(messageOf(err, 'Unable to create supplier return request')); }
     finally { setBusy(false); }
   };
 
@@ -191,7 +192,7 @@ export default function GoodsReceivedNotesScreen() {
       }
       if (selected) setSupplierReturns(await api.getSupplierReturnsForGrn(selected._id));
       setSupplierReturnAction(null); setActiveSupplierReturn(null);
-    } catch (err: any) { setError(err?.message || 'Unable to update supplier return'); }
+    } catch (err) { setError(messageOf(err, 'Unable to update supplier return')); }
     finally { setBusy(false); }
   };
 
@@ -207,8 +208,8 @@ export default function GoodsReceivedNotesScreen() {
       setSelected(updated);
       setReviewOpen(false);
       await load(true);
-    } catch (err: any) {
-      setError(err?.message || 'Unable to submit GRN review');
+    } catch (err) {
+      setError(messageOf(err, 'Unable to submit GRN review'));
     } finally {
       setBusy(false);
     }

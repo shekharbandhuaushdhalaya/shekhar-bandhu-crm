@@ -6,12 +6,12 @@
   },
   "app/ageing/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 9
+      "count": 7
     }
   },
   "app/ai-analytics/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 9
+      "count": 6
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 3
@@ -19,12 +19,12 @@
   },
   "app/approval-centre/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 4
+      "count": 2
     }
   },
   "app/factory/batch/[id].tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 4
+      "count": 1
     },
     "@typescript-eslint/no-unused-expressions": {
       "count": 1
@@ -37,12 +37,12 @@
   },
   "app/inventory-reconciliation/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 3
+      "count": 2
     }
   },
   "app/invoices/purchase.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 3
+      "count": 2
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 2
@@ -50,7 +50,7 @@
   },
   "app/invoices/sale.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 2
+      "count": 1
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 4
@@ -58,12 +58,12 @@
   },
   "app/leads/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 4
+      "count": 1
     }
   },
   "app/login.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 5
+      "count": 1
     }
   },
   "app/more.tsx": {
@@ -77,47 +77,33 @@
     }
   },
   "app/mr/doctors/[id].tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    },
     "@typescript-eslint/no-unused-expressions": {
       "count": 1
     }
   },
   "app/mr/index.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 2
-    },
     "@typescript-eslint/no-unused-expressions": {
       "count": 1
     }
   },
   "app/mr/visits/index.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    },
     "@typescript-eslint/no-unused-expressions": {
       "count": 1
     }
   },
   "app/mr/visits/new.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 3
+      "count": 1
     }
   },
   "app/pack-serialisation/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 10
-    }
-  },
-  "app/parties/customers.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
+      "count": 6
     }
   },
   "app/parties/vendors.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 2
+      "count": 1
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 6
@@ -125,12 +111,12 @@
   },
   "app/pipeline/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 3
+      "count": 1
     }
   },
   "app/pricing/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 5
+      "count": 2
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 1
@@ -138,7 +124,7 @@
   },
   "app/products/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 3
+      "count": 1
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 4
@@ -146,30 +132,22 @@
   },
   "app/purchase-orders/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 4
+      "count": 3
     }
   },
   "app/purchase-requisitions/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 7
+      "count": 2
     }
   },
   "app/queries/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 7
-    }
-  },
-  "app/quotations/index.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 2
-    },
-    "@typescript-eslint/no-unused-vars": {
       "count": 3
     }
   },
-  "app/stockmovements/index.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
+  "app/quotations/index.tsx": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 3
     }
   },
   "components/AppTextInput.tsx": {
@@ -189,11 +167,6 @@
   },
   "components/HelpTooltip.tsx": {
     "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
-  "components/PublicBatchVerificationScreen.tsx": {
-    "@typescript-eslint/no-explicit-any": {
       "count": 1
     }
   },
@@ -240,7 +213,7 @@
   },
   "features/campaigns/useCampaignsWorkspace.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 10
+      "count": 4
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 1
@@ -273,35 +246,17 @@
   },
   "features/inventories/modals/AddStockModal.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 2
-    }
-  },
-  "features/inventories/modals/AddTransferModal.tsx": {
-    "@typescript-eslint/no-explicit-any": {
       "count": 1
-    }
-  },
-  "features/inventories/modals/AddWarehouseModal.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 2
     }
   },
   "features/inventories/modals/AdjustStockModal.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 2
     }
   },
-  "features/inventories/modals/EditInventoryCostModal.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    }
-  },
   "features/inventories/modals/StockLedgerModal.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 3
+      "count": 2
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 2
@@ -319,7 +274,7 @@
   },
   "features/invoices/purchase/modals/InvoiceDetailModal.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 8
+      "count": 2
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 2
@@ -327,7 +282,7 @@
   },
   "features/invoices/purchase/modals/useAddPurchaseInvoiceForm.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 7
+      "count": 5
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 10
@@ -348,7 +303,7 @@
   },
   "features/invoices/sale/modals/useAddSaleInvoiceForm.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 9
+      "count": 6
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 6
@@ -430,27 +385,27 @@
   },
   "features/medicalreps/useMrHierarchy.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 5
+      "count": 3
     }
   },
   "features/medicalreps/useMrTransfer.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 3
+      "count": 1
     }
   },
   "features/parties/customers/modals/AddEditCustomerModal.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 2
+      "count": 1
     }
   },
   "features/parties/customers/modals/CustomerLedgerModal.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 7
+      "count": 6
     }
   },
   "features/parties/vendors/modals/AddEditVendorModal.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 3
+      "count": 1
     }
   },
   "features/parties/vendors/modals/VendorDetailModal.tsx": {
@@ -460,12 +415,12 @@
   },
   "features/parties/vendors/modals/VendorLedgerModal.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 6
+      "count": 5
     }
   },
   "features/payments/PaymentModals.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 9
+      "count": 7
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 1
@@ -473,7 +428,7 @@
   },
   "features/products/modals/ProductDetailModal.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 5
+      "count": 4
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 3
@@ -506,7 +461,7 @@
   },
   "features/products/modals/useProductForm.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 7
+      "count": 4
     }
   },
   "features/profile/CompanySettingsTab.tsx": {
@@ -521,23 +476,20 @@
   },
   "features/profile/useProfileWorkspace.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 8
+      "count": 4
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 2
     }
   },
   "features/quotations/modals/AddQuotationModal.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 3
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 3
     }
   },
   "features/quotations/modals/QuotationDetailModal.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 6
+      "count": 3
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 1
@@ -558,33 +510,30 @@
   },
   "screens/integrated/RouteScreen_compliance.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 12
+      "count": 8
     }
   },
   "screens/integrated/RouteScreen_credit-notes.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 4
+      "count": 1
     }
   },
   "screens/integrated/RouteScreen_doctors.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 2
+      "count": 1
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 1
     }
   },
   "screens/integrated/RouteScreen_grn.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 5
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 1
     }
   },
   "screens/integrated/RouteScreen_gst-returns.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 5
+      "count": 2
     }
   },
   "screens/integrated/RouteScreen_incoming-qc.tsx": {
@@ -599,7 +548,7 @@
   },
   "screens/integrated/RouteScreen_inventorydispatch.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 10
+      "count": 4
     }
   },
   "screens/integrated/RouteScreen_manufacturing.tsx": {
@@ -622,7 +571,7 @@
   },
   "screens/integrated/RouteScreen_payments.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 9
+      "count": 3
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 2
@@ -640,7 +589,7 @@
   },
   "screens/integrated/RouteScreen_salescrm.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 5
+      "count": 3
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 4
@@ -683,9 +632,6 @@
     }
   },
   "utils/auth.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    },
     "no-useless-catch": {
       "count": 1
     }

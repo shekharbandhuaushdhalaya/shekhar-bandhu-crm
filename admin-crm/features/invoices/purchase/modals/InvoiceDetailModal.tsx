@@ -16,6 +16,7 @@ import { DetailItem } from '../../../../components/DetailItem';
 import { Money } from '../../../../components/Money';
 import { WorkspaceButton } from '../../../../components/WorkspaceButton';
 import { rowKey } from '../../../../utils/listKey';
+import { messageOf } from '../../../../utils/errorMessage';
 
 export default function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit, rawMaterials = [] }: { invoice: Invoice | null; visible: boolean; onClose: () => void; onDeleted: () => void; onEdit: (invoice: Invoice) => void; rawMaterials?: RawMaterial[] }) {
   const { colors } = useTheme();
@@ -47,12 +48,12 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
               });
               onDeleted();
               onClose();
-            } catch (err: any) {
-              showToast(err.message || 'Failed to upload document', 'error');
+            } catch (err) {
+              showToast(messageOf(err, 'Failed to upload document'), 'error');
             }
           };
           reader.readAsDataURL(file);
-        } catch (err: any) {
+        } catch (err) {
           showToast('Failed to read file', 'error');
         }
       };
@@ -71,8 +72,8 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
                 await api.addDocument('invoice', invoice._id, { name: 'Attached Purchase Receipt', url });
                 onDeleted();
                 onClose();
-              } catch (err: any) {
-                showToast(err.message || 'Failed to attach document', 'error');
+              } catch (err) {
+                showToast(messageOf(err, 'Failed to attach document'), 'error');
               }
             }
           }
@@ -92,8 +93,8 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
           await api.deleteDocument('invoice', invoice._id, url);
           onDeleted();
           onClose();
-        } catch (err: any) {
-          showToast(err.message || 'Failed to delete document', 'error');
+        } catch (err) {
+          showToast(messageOf(err, 'Failed to delete document'), 'error');
         }
       }
     });
@@ -112,8 +113,8 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
             onDeleted();
             onClose();
           }
-        } catch (err: any) {
-          showToast(err.message || 'Failed to delete invoice', 'error');
+        } catch (err) {
+          showToast(messageOf(err, 'Failed to delete invoice'), 'error');
         }
       }
     });
@@ -280,8 +281,8 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
                 await api.finalizePurchaseInvoice(invoice._id);
                 onDeleted(); // Reload parent
                 onClose();
-              } catch (err: any) {
-                showToast(err.message || 'Failed to finalize invoice', 'error');
+              } catch (err) {
+                showToast(messageOf(err, 'Failed to finalize invoice'), 'error');
               }
             }}
           >

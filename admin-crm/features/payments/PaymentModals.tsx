@@ -15,6 +15,7 @@ import { useTheme, useStyles } from '../../utils/themeContext';
 import { useToast } from '../../utils/ToastContext';
 import { createStyles } from './paymentStyles';
 import { unwrapList } from '../../utils/api/core';
+import { messageOf } from '../../utils/errorMessage';
 
 export const GATEWAY_CLEARING_ACCOUNTS = [
   { _id: 'clearing_razorpay', name: 'Razorpay Online Gateway Clearing Account', code: 'RAZORPAY', type: 'online_gateway' },
@@ -135,8 +136,8 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
       });
       onSaved();
       onClose();
-    } catch (err: any) {
-      showToast(err?.message || 'Unable to save payment.', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Unable to save payment.'), 'error');
     }
   };
 
@@ -437,8 +438,8 @@ export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boo
       showToast(`Gateway payout settled. Net ${formatMoneyAuto(netDeposited)} deposited to Bank Account.`, 'success');
       onSaved();
       onClose();
-    } catch (err: any) {
-      showToast(err?.message || 'Settlement failed.', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Settlement failed.'), 'error');
     } finally {
       setSubmitting(false);
     }

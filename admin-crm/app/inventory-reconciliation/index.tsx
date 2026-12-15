@@ -9,6 +9,7 @@ import { LightColors, Spacing, Typography, Semibold } from '../../constants/them
 import { api } from '../../utils/api';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import type { InventoryReconciliationReport } from '../../utils/api/types';
+import { messageOf } from '../../utils/errorMessage';
 
 type Reconciliation = InventoryReconciliationReport;
 
@@ -38,8 +39,8 @@ export default function InventoryReconciliationScreen() {
       } catch {
         if (requestId === requestIdRef.current) setMovementError('Recent stock movements could not be loaded.');
       }
-    } catch (e: any) {
-      if (requestId === requestIdRef.current) setError(e.message || 'Unable to load reconciliation report');
+    } catch (e) {
+      if (requestId === requestIdRef.current) setError(messageOf(e, 'Unable to load reconciliation report'));
     } finally {
       if (requestId === requestIdRef.current) setLoading(false);
     }

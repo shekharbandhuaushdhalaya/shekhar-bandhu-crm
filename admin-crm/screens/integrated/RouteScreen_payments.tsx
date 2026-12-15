@@ -22,6 +22,7 @@ import { createStyles } from '../../features/payments/paymentStyles';
 import { InlineAlert } from '../../components/InlineAlert';
 import { AddPaymentModal, PaymentDetailModal, SettleGatewayModal } from '../../features/payments/PaymentModals';
 import { Money } from '../../components/Money';
+import { messageOf } from '../../utils/errorMessage';
 
 export default function PaymentsScreen() {
   const { user } = useAuth();
@@ -67,7 +68,7 @@ export default function PaymentsScreen() {
         setDetailVisible(true);
       })
       .catch((error: any) => {
-        if (active) showToast(error?.message || 'Unable to open the selected ledger payment.', 'error');
+        if (active) showToast(messageOf(error, 'Unable to open the selected ledger payment.'), 'error');
       });
     return () => { active = false; };
   }, [params.paymentId, showToast]);
@@ -95,8 +96,8 @@ export default function PaymentsScreen() {
         verified: Number(result.verifiedPostedCount || 0),
         complete: result.complete !== false,
       });
-    } catch (error: any) {
-      showToast(error?.message || 'Unable to load bank statement review queue.', 'error');
+    } catch (error) {
+      showToast(messageOf(error, 'Unable to load bank statement review queue.'), 'error');
     } finally {
       setBankReviewLoading(false);
     }
@@ -119,8 +120,8 @@ export default function PaymentsScreen() {
             );
             showToast('Statement entry verified against the ledger.', 'success');
             await loadBankReview();
-          } catch (error: any) {
-            showToast(error?.message || 'Unable to verify statement entry.', 'error');
+          } catch (error) {
+            showToast(messageOf(error, 'Unable to verify statement entry.'), 'error');
           }
         }
       });
@@ -138,8 +139,8 @@ export default function PaymentsScreen() {
           );
           showToast('Statement entry recorded as a finance exception.', 'success');
           await loadBankReview();
-        } catch (error: any) {
-          showToast(error?.message || 'Unable to record statement exception.', 'error');
+        } catch (error) {
+          showToast(messageOf(error, 'Unable to record statement exception.'), 'error');
         }
       }
     });
@@ -157,9 +158,9 @@ export default function PaymentsScreen() {
       setPage(result.page || 1);
       setHasMore((result.page || 1) < (result.totalPages || 1));
       setLoadError('');
-    } catch (err: any) {
+    } catch (err) {
       if (requestId === loadRequestRef.current) {
-        setLoadError(err.message || 'Unable to load payments. Please retry.');
+        setLoadError(messageOf(err, 'Unable to load payments. Please retry.'));
         console.error(err);
       }
     } finally {
@@ -182,8 +183,8 @@ export default function PaymentsScreen() {
       setPage(nextPage);
       setHasMore(nextPage < (result.totalPages || nextPage));
       if (result.summary) setPaymentSummary(result.summary);
-    } catch (err: any) {
-      if (requestId === loadRequestRef.current) setLoadError(err.message || 'Unable to load more payments.');
+    } catch (err) {
+      if (requestId === loadRequestRef.current) setLoadError(messageOf(err, 'Unable to load more payments.'));
     } finally {
       if (requestId === loadRequestRef.current) setLoadingMore(false);
     }
@@ -220,8 +221,8 @@ export default function PaymentsScreen() {
         try {
           await api.deletePayment(id);
           load();
-        } catch (err: any) {
-          showToast(err?.message || 'Unable to complete payment action.', 'error');
+        } catch (err) {
+          showToast(messageOf(err, 'Unable to complete payment action.'), 'error');
         }
       }
     });

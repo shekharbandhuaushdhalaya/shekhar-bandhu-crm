@@ -14,6 +14,7 @@ import { InputShell } from '../../../../components/InputShell';
 import { InlineSelect } from '../../../../components/InlineSelect';
 import { ModalFormDialog, type ModalFormField } from '../../../../components/ModalForm';
 import { createStyles } from '../vendorStyles';
+import { messageOf } from '../../../../utils/errorMessage';
 
 export default function AddEditVendorModal({ visible, onClose, onSaved, vendor }: { visible: boolean; onClose: () => void; onSaved: () => void; vendor?: Vendor | null }) {
   const { colors } = useTheme();
@@ -155,8 +156,8 @@ export default function AddEditVendorModal({ visible, onClose, onSaved, vendor }
       }
 
       showToast('GSTIN verified & profile auto-filled!', 'success');
-    } catch (err: any) {
-      showToast(err.message || 'Verification failed. Please check GSTIN format.', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Verification failed. Please check GSTIN format.'), 'error');
     } finally {
       setLoadingGst(false);
     }
@@ -253,8 +254,8 @@ export default function AddEditVendorModal({ visible, onClose, onSaved, vendor }
       }
       onSaved();
       onClose();
-    } catch (err: any) {
-      showToast(err.message || 'Failed to save vendor', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Failed to save vendor'), 'error');
     } finally {
       setSaving(false);
     }

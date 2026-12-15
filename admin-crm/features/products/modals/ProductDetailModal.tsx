@@ -15,6 +15,7 @@ import { formatMoneyAuto } from '../../../utils/format';
 import { Money } from '../../../components/Money';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import { rowKey } from '../../../utils/listKey';
+import { messageOf } from '../../../utils/errorMessage';
 
 interface Props {
   product: Product | null;
@@ -43,8 +44,8 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
         onDeleted();
         onClose();
       }
-    } catch (err: any) {
-      showToast(err.message || 'Failed to delete product', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Failed to delete product'), 'error');
     }
   };
 

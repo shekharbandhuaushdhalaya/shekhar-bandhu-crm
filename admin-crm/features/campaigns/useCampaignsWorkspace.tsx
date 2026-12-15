@@ -9,6 +9,7 @@ import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useToast } from '../../utils/ToastContext';
 import { createStyles } from './campaignStyles';
+import { messageOf } from '../../utils/errorMessage';
 
 export function useCampaignsWorkspace() {
   const { colors } = useTheme();
@@ -215,14 +216,14 @@ export function useCampaignsWorkspace() {
           } else {
             showToast('Campaign created and promotion successfully posted to your social pages!', 'success');
           }
-        } catch (errSoc: any) {
-          showToast(`Campaign created successfully, but social media publishing failed: ${errSoc.message}`, 'error');
+        } catch (errSoc) {
+          showToast(`Campaign created successfully, but social media publishing failed: ${messageOf(errSoc, 'unknown error')}`, 'error');
         }
       }
 
       setIsModalOpen(false);
-    } catch (err: any) {
-      setModalError(err.message || 'Failed to save campaign');
+    } catch (err) {
+      setModalError(messageOf(err, 'Failed to save campaign'));
     } finally {
       setModalSubmitting(false);
     }
@@ -233,8 +234,8 @@ export function useCampaignsWorkspace() {
     try {
       const updated = await api.launchCampaign(id);
       setCampaigns(prev => prev.map(c => c._id === id ? updated : c));
-    } catch (err: any) {
-      showToast(err.message || 'Failed to launch campaign', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Failed to launch campaign'), 'error');
     } finally {
       setActionLoading(null);
     }
@@ -245,8 +246,8 @@ export function useCampaignsWorkspace() {
     try {
       const updated = await api.pauseCampaign(id);
       setCampaigns(prev => prev.map(c => c._id === id ? updated : c));
-    } catch (err: any) {
-      showToast(err.message || 'Failed to pause campaign', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Failed to pause campaign'), 'error');
     } finally {
       setActionLoading(null);
     }
@@ -257,8 +258,8 @@ export function useCampaignsWorkspace() {
     try {
       const updated = await api.completeCampaign(id);
       setCampaigns(prev => prev.map(c => c._id === id ? updated : c));
-    } catch (err: any) {
-      showToast(err.message || 'Failed to complete campaign', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Failed to complete campaign'), 'error');
     } finally {
       setActionLoading(null);
     }
@@ -274,8 +275,8 @@ export function useCampaignsWorkspace() {
         try {
           await api.deleteCampaign(id);
           setCampaigns(prev => prev.filter(c => c._id !== id));
-        } catch (err: any) {
-          showToast(err.message || 'Failed to delete campaign', 'error');
+        } catch (err) {
+          showToast(messageOf(err, 'Failed to delete campaign'), 'error');
         }
       }
     });

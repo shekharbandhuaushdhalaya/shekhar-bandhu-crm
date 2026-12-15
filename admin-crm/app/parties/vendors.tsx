@@ -24,6 +24,7 @@ import { useListState } from '../../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
 import { unwrapPage } from '../../utils/api/core';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
+import { messageOf } from '../../utils/errorMessage';
 
 export default function VendorsScreen() {
 
@@ -73,8 +74,8 @@ export default function VendorsScreen() {
         return [...prev, ...res.data.filter(v => !existingIds.has(v._id))];
       });
       setTotalPages(res.totalPages || 1);
-    } catch (err: any) {
-      showToast(err.message || 'Failed to load vendors. Please retry.', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Failed to load vendors. Please retry.'), 'error');
     } finally {
       setListLoading(false);
       setLoadingMore(false);

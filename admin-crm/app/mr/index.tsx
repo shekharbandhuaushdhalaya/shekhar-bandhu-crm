@@ -13,6 +13,7 @@ import { useToast } from '../../utils/ToastContext';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography, Semibold } from '../../constants/theme';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
+import { messageOf } from '../../utils/errorMessage';
 
 
 type MyDay = {
@@ -66,8 +67,8 @@ export default function MrHome() {
       setCoverage(nextCoverage);
       const logs = Array.isArray(attendance) ? attendance : attendance?.items || [];
       setTodayLog(logs[0] || null);
-    } catch (e: any) {
-      setError(e?.message || 'Could not load your day.');
+    } catch (e) {
+      setError(messageOf(e, 'Could not load your day.'));
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -84,8 +85,8 @@ export default function MrHome() {
       const log = checkedIn ? await api.mrCheckOut(mrId, {}) : await api.mrCheckIn(mrId, {});
       setTodayLog(log);
       showToast(checkedIn ? 'Checked out for today' : 'Checked in for today', 'success');
-    } catch (e: any) {
-      showToast(e?.message || 'Attendance could not be saved. Try again.', 'error');
+    } catch (e) {
+      showToast(messageOf(e, 'Attendance could not be saved. Try again.'), 'error');
     } finally {
       setMarkingAttendance(false);
     }

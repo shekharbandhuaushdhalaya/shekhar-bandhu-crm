@@ -8,6 +8,7 @@ import { usePermission } from '../../../../utils/permissions';
 import { useTheme, useStyles } from '../../../../utils/themeContext';
 import { useToast } from '../../../../utils/ToastContext';
 import { unwrapList } from '../../../../utils/api/core';
+import { messageOf } from '../../../../utils/errorMessage';
 
 export function useAddPurchaseInvoiceForm({ visible, onClose, onSaved, invoiceToEdit }: { visible: boolean; onClose: () => void; onSaved: () => void; invoiceToEdit?: Invoice | null }) {
   const { colors } = useTheme();
@@ -192,9 +193,9 @@ export function useAddPurchaseInvoiceForm({ visible, onClose, onSaved, invoiceTo
               };
             }));
           }
-        } catch (err: any) {
+        } catch (err) {
           console.error('Failed to load vendors/products/warehouses for purchase invoice:', err);
-          showToast(err.message || 'Could not load purchase invoice setup data. Close and retry.', 'error');
+          showToast(messageOf(err, 'Could not load purchase invoice setup data. Close and retry.'), 'error');
         }
       };
       loadData();
@@ -518,8 +519,8 @@ export function useAddPurchaseInvoiceForm({ visible, onClose, onSaved, invoiceTo
       }
       onSaved();
       onClose();
-    } catch (err: any) {
-      showToast(err.message || 'Failed to save purchase invoice', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Failed to save purchase invoice'), 'error');
     }
   };
 

@@ -18,6 +18,7 @@ import { useToast } from '../../../../utils/ToastContext';
 import { AppModal } from '../../../../components/AppModal';
 import { createStyles } from '../customerStyles';
 import { withPrintContentSecurityPolicy } from '../../../../utils/printHtmlSecurity';
+import { messageOf } from '../../../../utils/errorMessage';
 
 export default function CustomerLedgerModal({
   customer, visible, onClose
@@ -165,10 +166,10 @@ export default function CustomerLedgerModal({
       setRows([...finalRows].reverse());
       setInitialBalance(periodInitialBalance);
       setClosingBalance(periodClosingBalance);
-    } catch (err: any) {
+    } catch (err) {
       console.error("Error loading customer ledger:", err);
       setRows([]);
-      showToast(err.message || 'Failed to load customer ledger. Please retry.', 'error');
+      showToast(messageOf(err, 'Failed to load customer ledger. Please retry.'), 'error');
     } finally {
       setLoading(false);
     }
