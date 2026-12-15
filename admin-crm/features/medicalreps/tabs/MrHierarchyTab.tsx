@@ -5,7 +5,7 @@ import { AppText as Text } from '../../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { Spacing } from '../../../constants/theme';
 import { useTheme, useStyles } from '../../../utils/themeContext';
-import type { MedicalRepresentative } from '../../../utils/api';
+import type { AuthUser, MedicalRepresentative, SalesHierarchyNode } from '../../../utils/api';
 import { createStyles } from '../medicalRepStyles';
 import { WorkspaceError, EmptyState } from '../../../components/WorkspacePrimitives';
 import { FormField } from '../../../components/FormField';
@@ -15,12 +15,12 @@ import { WorkspaceButton } from '../../../components/WorkspaceButton';
 
 interface Props {
   activityErrors: Partial<Record<'portfolio' | 'attendance' | 'visits' | 'expenses' | 'dashboard' | 'hierarchy', string>>;
-  editHierarchyNode: (node: any) => void;
+  editHierarchyNode: (node: SalesHierarchyNode) => void;
   handleOpenNewMrModal: () => void;
-  handleSaveHierarchy: () => Promise<any>;
+  handleSaveHierarchy: () => Promise<void>;
   hierarchyLevelKey: string;
   hierarchyLevelOrder: string;
-  hierarchyNodes: any[];
+  hierarchyNodes: SalesHierarchyNode[];
   hierarchyParentUserId: string;
   hierarchyRegion: string;
   hierarchySaving: boolean;
@@ -28,10 +28,10 @@ interface Props {
   hierarchyTitle: string;
   hierarchyUserId: string;
   hierarchyZone: string;
-  loadHierarchy: any;
+  loadHierarchy: () => Promise<void>;
   mrs: MedicalRepresentative[];
-  onRefresh: any;
-  orgUsers: any[];
+  onRefresh: () => void;
+  orgUsers: AuthUser[];
   refreshing: boolean;
   resetHierarchyForm: () => void;
   setHierarchyLevelKey: (value: string) => void;
@@ -49,6 +49,9 @@ activityErrors, editHierarchyNode, handleOpenNewMrModal, handleSaveHierarchy, hi
 }: Props) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
+
+  const userRefLabel = (ref: SalesHierarchyNode['userId'] | null, fallback: string) =>
+    typeof ref === 'object' && ref ? (ref.name || ref.email || fallback) : fallback;
 
 
   const userGroups = [{ title: 'Firm users', options: orgUsers.map(item => ({ value: String(item._id), label: `${item.name || item.email} · ${item.role || 'user'}` })) }];
@@ -102,7 +105,7 @@ activityErrors, editHierarchyNode, handleOpenNewMrModal, handleSaveHierarchy, hi
             <View key={node._id} style={styles.tableRowHead}>
               <View style={styles.flexFill4}>
                 <Text style={styles.mrDirectoryName}>{node.title} · Level {node.levelOrder}</Text>
-                <Text style={styles.sectionSubtitle}>{node.userId?.name || node.userId?.email || 'User'} → {node.parentUserId?.name || 'Top level'} · {node.region || 'No region'} / {node.zone || 'No zone'}</Text>
+                <Text style={styles.sectionSubtitle}>{userRefLabel(node.userId, 'User')} → {userRefLabel(node.parentUserId, 'Top level')} · {node.region || 'No region'} / {node.zone || 'No zone'}</Text>
                 <Text style={styles.sectionSubtitle}>{(node.territories || []).join(', ') || 'No territory scope configured'}</Text>
               </View>
               <TouchableOpacity style={styles.circleActionBtn} onPress={() => editHierarchyNode(node)}>

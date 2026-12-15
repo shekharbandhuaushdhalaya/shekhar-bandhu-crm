@@ -338,9 +338,6 @@
     }
   },
   "features/medicalreps/tabs/MrHierarchyTab.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 6
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 2
     }
@@ -348,11 +345,6 @@
   "features/medicalreps/tabs/MrVisitsTab.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 1
-    }
-  },
-  "features/medicalreps/useMrHierarchy.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 3
     }
   },
   "features/medicalreps/useMrTransfer.tsx": {
