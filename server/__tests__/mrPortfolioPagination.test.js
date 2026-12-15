@@ -12,7 +12,7 @@ function routeBody(start, end) {
 
 test('MR assigned-doctor portfolio is bounded and keeps opt-in pagination metadata', () => {
   const route = routeBody("router.get('/:mrId/assigned-doctors'", '// POST /api/medical-reps/:mrId/location-ping');
-  expect(route).toContain('requireMrScope');
+  expect(route).toContain('requireMrParamScope()');
   expect(route).toContain('verifyMrAccess(req, req.params.mrId, MedicalRepresentative)');
   expect(route).toContain('parsePagination(req.query, { defaultLimit: hasPagination ? 25 : 1000, maxLimit: 1000 })');
   expect(route).toContain('.sort({ name: 1, _id: 1 })');
@@ -25,7 +25,7 @@ test('MR assigned-doctor portfolio is bounded and keeps opt-in pagination metada
 
 test('MR journey-plan history is bounded while daily lookup remains a single-record response', () => {
   const route = routeBody("router.get('/:mrId/journey-plans'", '// GET /api/medical-reps/:mrId/scorecard');
-  expect(route).toContain('requireMrScope');
+  expect(route).toContain('requireMrParamScope()');
   expect(route).toContain('if (date)');
   expect(route).toContain('PermanentJourneyPlan.findOne(filter)');
   expect(route).toContain('parsePagination(req.query, { defaultLimit: hasPagination ? 25 : 1000, maxLimit: 1000 })');

@@ -33,103 +33,12 @@ const MrSampleOtp = require('../../models/MrSampleOtp');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { respondWithError, safeMessage } = require('../../utils/httpErrors');
 
-// Request shapes for the MR endpoints that still validated inline. These describe
-// types and bounds only: the handlers keep the business rules and their domain
-// error codes (VISIT_CANCELLATION_REASON_REQUIRED, DOCTOR_PHONE_REQUIRED, ...).
-const mrSchemas = {
-  checkout: z.object({
-    endKmReading: z.number().optional(),
-    latitude: z.number().optional(),
-    longitude: z.number().optional(),
-  }).passthrough(),
-  reasonOnly: z.object({ reason: z.string().optional() }).passthrough().default({}),
-  decision: z.object({
-    status: z.string(),
-    rejectionReason: z.string().max(1000).optional(),
-  }).passthrough(),
-  expenseReverse: z.object({ reason: z.string().optional(), reference: z.string().optional() }).passthrough().default({}),
-  otpSend: z.object({
-    doctorId: z.string().optional(),
-    doctorPhone: z.string().optional(),
-    doctorName: z.string().optional(),
-  }).passthrough(),
-  otpVerify: z.object({
-    otpKey: z.string().optional(),
-    otp: z.union([z.string(), z.number()]).optional(),
-  }).passthrough(),
-  sampleReturn: z.object({
-    items: z.array(z.object({
-      productId: z.string(),
-      batchNo: z.string().optional(),
-      qty: z.union([z.number(), z.string()]),
-    }).passthrough()),
-    reason: z.string().optional(),
-  }).passthrough(),
-  sampleIssue: z.object({
-    items: z.array(z.object({
-      productId: z.string(),
-      batchNo: z.string().optional(),
-      qty: z.union([z.number(), z.string()]),
-    }).passthrough()),
-    warehouseId: z.string().optional(),
-  }).passthrough(),
-  sampleIssueToDoctor: z.object({
-    mrId: z.string(),
-    doctorId: z.string(),
-    productId: z.string(),
-    qty: z.union([z.number(), z.string()]).optional(),
-    date: z.union([z.string(), z.number()]).optional(),
-    batchNo: z.string().optional(),
-  }).passthrough(),
-  journeyPlan: z.object({
-    plannedDate: z.union([z.string(), z.number()]).optional(),
-    targetDoctors: z.array(z.unknown()).optional(),
-  }).passthrough(),
-  assignDoctors: z.object({
-    mrId: z.string().optional(),
-    doctorIds: z.array(z.string()).optional(),
-    contactIds: z.array(z.string()).optional(),
-    customerIds: z.array(z.string()).optional(),
-    areaName: z.string().optional(),
-    preferredVisitDay: z.string().optional(),
-    reason: z.string().optional(),
-  }).passthrough(),
-  locationPing: z.object({
-    latitude: z.number().optional(),
-    longitude: z.number().optional(),
-    speed: z.number().optional(),
-    accuracy: z.number().nullable().optional(),
-  }).passthrough(),
-  optimizeRoute: z.object({
-    dayOfWeek: z.string().optional(),
-    areaName: z.string().optional(),
-    currentLat: z.number().optional(),
-    currentLng: z.number().optional(),
-  }).passthrough().default({}),
-  whatsappSend: z.object({ doctorPhone: z.string().optional() }).passthrough().default({}),
-  acknowledgeSamples: z.object({ doctorSignature: z.string().optional() }).passthrough().default({}),
-};
+const mrSchemas = require('../../validation/mrSchemas');
 
 const router = express.Router();
 
-// Apply self-scope after route authentication has populated req.user.
-async function requireMrScope(req, res, next) {
-  try {
-    const mrId = req.params.mrId;
-    if (typeof mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(mrId)) {
-      return res.status(400).json({ error: 'Invalid medical representative identifier' });
-    }
-    if (!(await verifyMrAccess(req, mrId, MedicalRepresentative))) {
-      return res.status(403).json({ error: 'Access denied' });
-    }
-    return next();
-  } catch (err) {
-    return sendInternalError(err, req, res);
-  }
-}
-
 const { verifyMrAccess } = require('../../utils/medicalRepAccess');
-const { requireMrBodyScope, requireMrOrganizationScope, requireMrQueryScope, requireMrRecordScope } = require('../../middleware/requireMrScope');
+const { requireMrBodyScope, requireMrOrganizationScope, requireMrQueryScope, requireMrRecordScope, requireMrParamScope } = require('../../middleware/requireMrScope');
 const { buildMrSampleStockExceptionReport, REPORT_LIMIT } = require('../../services/mrSampleStockExceptions');
 const logger = require('../../utils/logger');
 
@@ -361,7 +270,7 @@ router.delete('/:id', authorize('mr:delete'), idempotency, async (req, res) => {
 
 // ─── Flexible Portfolio / Assignment Management ───
 
-router.get('/:mrId/assignments', authorize('mr:view'), requireMrScope, async (req, res) => {
+router.get('/:mrId/assignments', authorize('mr:view'), requireMrParamScope(), async (req, res) => {
   try {
     if (!(await verifyMrAccess(req, req.params.mrId, MedicalRepresentative))) return res.status(403).json({ error: 'Access denied' });
     const { entityType, active = 'true', area, territory, page } = req.query;
@@ -385,7 +294,7 @@ router.get('/:mrId/assignments', authorize('mr:view'), requireMrScope, async (re
   } catch (err) { sendInternalError(err, req, res); }
 });
 
-router.post('/:mrId/assignments', authorize('mr:edit'), requireMrScope, idempotency, async (req, res) => {
+router.post('/:mrId/assignments', authorize('mr:edit'), requireMrParamScope(), idempotency, async (req, res) => {
   try {
     if (typeof req.params.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.mrId)) return res.status(400).json({ error: 'Invalid medical representative identifier' });
     if (!(await verifyMrAccess(req, req.params.mrId, MedicalRepresentative))) return res.status(403).json({ error: 'Access denied' });
@@ -428,7 +337,7 @@ router.get('/assignments/entity/:entityType/:entityId', authorize('mr:view'), re
 
 // ─── Daily Attendance (Check-in / Check-out) ───
 
-router.get('/:mrId/attendance', authorize('mr:view'), requireMrScope, async (req, res) => {
+router.get('/:mrId/attendance', authorize('mr:view'), requireMrParamScope(), async (req, res) => {
   try {
     const { from, to, page, limit } = req.query;
     const filter = { mrId: req.params.mrId };
@@ -453,7 +362,7 @@ router.get('/:mrId/attendance', authorize('mr:view'), requireMrScope, async (req
   }
 });
 
-router.post('/:mrId/checkin', authorize('mr:attendance'), requireMrScope, validate(schemas.mrCheckinSchema), idempotency, async (req, res) => {
+router.post('/:mrId/checkin', authorize('mr:attendance'), requireMrParamScope(), validate(schemas.mrCheckinSchema), idempotency, async (req, res) => {
   try {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -488,7 +397,7 @@ router.post('/:mrId/checkin', authorize('mr:attendance'), requireMrScope, valida
 
 
 
-router.post('/:mrId/checkout', authorize('mr:attendance'), requireMrScope, idempotency, validate(mrSchemas.checkout), async (req, res) => {
+router.post('/:mrId/checkout', authorize('mr:attendance'), requireMrParamScope(), idempotency, validate(mrSchemas.checkout), async (req, res) => {
   try {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -544,7 +453,7 @@ router.post('/:mrId/checkout', authorize('mr:attendance'), requireMrScope, idemp
 
 // ─── Doctor Visits ───
 
-router.get('/:mrId/visits', authorize('mr:view'), requireMrScope, async (req, res) => {
+router.get('/:mrId/visits', authorize('mr:view'), requireMrParamScope(), async (req, res) => {
   try {
     const { from, to, page, limit } = req.query;
     const filter = { mrId: req.params.mrId };
@@ -569,7 +478,7 @@ router.get('/:mrId/visits', authorize('mr:view'), requireMrScope, async (req, re
   }
 });
 
-router.post('/:mrId/visits', authorize('mr:visits'), requireMrScope, validate(schemas.mrVisitSchema), idempotency, async (req, res) => {
+router.post('/:mrId/visits', authorize('mr:visits'), requireMrParamScope(), validate(schemas.mrVisitSchema), idempotency, async (req, res) => {
   try {
 
     if (req.body?.doctorId !== undefined && (typeof req.body.doctorId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.body.doctorId))) return res.status(400).json({ error: 'Invalid doctor identifier' });
@@ -866,7 +775,7 @@ router.delete('/visits/:visitId', authorize('mr:delete'), requireMrRecordScope(M
 
 // ─── Expense Claims ───
 
-router.get('/:mrId/expenses', authorize('mr:view'), requireMrScope, async (req, res) => {
+router.get('/:mrId/expenses', authorize('mr:view'), requireMrParamScope(), async (req, res) => {
   try {
     const { from, to, status, page, limit } = req.query;
     const filter = { mrId: req.params.mrId };
@@ -891,7 +800,7 @@ router.get('/:mrId/expenses', authorize('mr:view'), requireMrScope, async (req, 
   }
 });
 
-router.post('/:mrId/expenses', authorize('mr:expenses'), requireMrScope, validate(schemas.mrExpenseSchema), idempotency, async (req, res) => {
+router.post('/:mrId/expenses', authorize('mr:expenses'), requireMrParamScope(), validate(schemas.mrExpenseSchema), idempotency, async (req, res) => {
   try {
     const actorId = req.user?.id || req.user?._id;
     if (!actorId) return res.status(403).json({ error: 'Authenticated expense submitter identity is required' });
@@ -1015,7 +924,7 @@ router.delete('/expenses/:expenseId', authorize('mr:delete'), requireMrRecordSco
 
 // ─── Beat Plan / Tour Plan ───
 
-router.get('/:mrId/tour-plans', authorize('mr:view'), requireMrScope, async (req, res) => {
+router.get('/:mrId/tour-plans', authorize('mr:view'), requireMrParamScope(), async (req, res) => {
   try {
     if (typeof req.params.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.mrId)) return res.status(400).json({ error: 'Invalid medical representative identifier' });
     if (req.query.month !== undefined && (typeof req.query.month !== 'string' || !/^(0[1-9]|1[0-2])$/.test(req.query.month))) return res.status(400).json({ error: 'Invalid tour-plan month' });
@@ -1035,7 +944,7 @@ router.get('/:mrId/tour-plans', authorize('mr:view'), requireMrScope, async (req
   }
 });
 
-router.post('/:mrId/tour-plans', authorize('mr:visits'), requireMrScope, validate(schemas.mrTourPlanSchema), idempotency, async (req, res) => {
+router.post('/:mrId/tour-plans', authorize('mr:visits'), requireMrParamScope(), validate(schemas.mrTourPlanSchema), idempotency, async (req, res) => {
   try {
     if (typeof req.params.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.mrId)) return res.status(400).json({ error: 'Invalid medical representative identifier' });
     if (typeof req.body?.month !== 'string' || !/^(0[1-9]|1[0-2])$/.test(req.body.month) || typeof req.body?.year !== 'number' || !Number.isInteger(req.body.year)) return res.status(400).json({ error: 'Invalid tour-plan month or year' });
@@ -1295,7 +1204,7 @@ router.get('/doctors/events', authorize('mr:view'), requireMrQueryScope('mrId', 
 
 // ─── MR Sample Bag Inventory ───
 
-router.get('/:mrId/sample-bag', authorize('mr:view'), requireMrScope, async (req, res) => {
+router.get('/:mrId/sample-bag', authorize('mr:view'), requireMrParamScope(), async (req, res) => {
   try {
     if (!(await verifyMrAccess(req, req.params.mrId, MedicalRepresentative))) {
       return res.status(403).json({ error: 'Access denied: You can only view your own sample bag.' });
@@ -1335,7 +1244,7 @@ router.get('/:mrId/sample-bag', authorize('mr:view'), requireMrScope, async (req
   }
 });
 
-router.post('/:mrId/sample-bag/issue', authorize('mr:edit'), requireMrScope, validate(schemas.mrSampleIssueSchema), requiredIdempotency, async (req, res) => {
+router.post('/:mrId/sample-bag/issue', authorize('mr:edit'), requireMrParamScope(), validate(schemas.mrSampleIssueSchema), requiredIdempotency, async (req, res) => {
   try {
     if (!(await verifyMrAccess(req, req.params.mrId, MedicalRepresentative))) return res.status(403).json({ error: 'Access denied' });
     const { productId, batchNo = '', qty, warehouseId } = req.body;
@@ -1409,7 +1318,7 @@ router.post('/sample-otp/verify', authorize('mr:visits'), idempotency, validate(
 // ─── MR Field Bag Sample Stock API ───
 
 // GET /api/medical-reps/:mrId/sample-stock — backwards-compatible view of the canonical MR sample bag
-router.get('/:mrId/sample-stock', authorize('mr:view'), requireMrScope, async (req, res) => {
+router.get('/:mrId/sample-stock', authorize('mr:view'), requireMrParamScope(), async (req, res) => {
   try {
     if (!(await verifyMrAccess(req, req.params.mrId, MedicalRepresentative))) return res.status(403).json({ error: 'Access denied' });
     const stock = await MrSampleBag.find({ mrId: req.params.mrId }).populate('productId', 'name sku productType packing stockLevel').lean();
@@ -1418,7 +1327,7 @@ router.get('/:mrId/sample-stock', authorize('mr:view'), requireMrScope, async (r
 });
 
 // GET /api/medical-reps/:mrId/sample-stock/returns — immutable quarantine return history
-router.get('/:mrId/sample-stock/returns', authorize('mr:view'), requireMrScope, async (req, res) => {
+router.get('/:mrId/sample-stock/returns', authorize('mr:view'), requireMrParamScope(), async (req, res) => {
   try {
     const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
     const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 25));
@@ -1432,7 +1341,7 @@ router.get('/:mrId/sample-stock/returns', authorize('mr:view'), requireMrScope, 
 });
 
 // POST /api/medical-reps/:mrId/sample-stock/return — return batch-specific stock to quarantine, never directly to saleable inventory
-router.post('/:mrId/sample-stock/return', authorize('mr:edit'), requireMrScope, requiredIdempotency, validate(mrSchemas.sampleReturn), async (req, res) => {
+router.post('/:mrId/sample-stock/return', authorize('mr:edit'), requireMrParamScope(), requiredIdempotency, validate(mrSchemas.sampleReturn), async (req, res) => {
   try {
     const actorId = req.user?.id || req.user?._id;
     const actorName = req.user?.name || req.user?.email;
@@ -1460,7 +1369,7 @@ router.post('/:mrId/sample-stock/return', authorize('mr:edit'), requireMrScope, 
 });
 
 // POST /api/medical-reps/:mrId/sample-stock/issue — allocate approved warehouse stock into the canonical MR bag
-router.post('/:mrId/sample-stock/issue', authorize('mr:edit'), requireMrScope, requiredIdempotency, validate(mrSchemas.sampleIssue), async (req, res) => {
+router.post('/:mrId/sample-stock/issue', authorize('mr:edit'), requireMrParamScope(), requiredIdempotency, validate(mrSchemas.sampleIssue), async (req, res) => {
   try {
     if (!(await verifyMrAccess(req, req.params.mrId, MedicalRepresentative))) return res.status(403).json({ error: 'Access denied' });
     const { items, warehouseId } = req.body;
@@ -1559,7 +1468,7 @@ router.post('/sample-stock/issue-to-doctor', authorize('mr:visits'), requireMrBo
 
 // ─── DCR & Performance Leaderboard ───
 
-router.get('/:mrId/dcr', authorize('mr:view'), requireMrScope, async (req, res) => {
+router.get('/:mrId/dcr', authorize('mr:view'), requireMrParamScope(), async (req, res) => {
   try {
     const dcr = await compileMRDailyCallReport(req.params.mrId, req.query.date);
     if (!dcr) return res.status(404).json({ error: 'MR not found' });
@@ -2090,7 +1999,7 @@ router.get('/analytics/leaderboard', authorize('mr:view'), requireMrOrganization
 // ─── Permanent Journey Plan (PJP) & Performance Scorecard ───
 
 // POST /api/medical-reps/:mrId/journey-plans — Create a PJP for a date
-router.post('/:mrId/journey-plans', authorize('mr:visits'), requireMrScope, idempotency, validate(mrSchemas.journeyPlan), async (req, res) => {
+router.post('/:mrId/journey-plans', authorize('mr:visits'), requireMrParamScope(), idempotency, validate(mrSchemas.journeyPlan), async (req, res) => {
   try {
     const PermanentJourneyPlan = require('../../models/PermanentJourneyPlan');
     const { plannedDate, targetDoctors } = req.body;
@@ -2126,7 +2035,7 @@ router.post('/:mrId/journey-plans', authorize('mr:visits'), requireMrScope, idem
 });
 
 // GET /api/medical-reps/:mrId/journey-plans?date=YYYY-MM-DD — Fetch PJP for a day
-router.get('/:mrId/journey-plans', authorize('mr:view'), requireMrScope, async (req, res) => {
+router.get('/:mrId/journey-plans', authorize('mr:view'), requireMrParamScope(), async (req, res) => {
   try {
     const PermanentJourneyPlan = require('../../models/PermanentJourneyPlan');
     const { date } = req.query;
@@ -2178,7 +2087,7 @@ router.get('/:mrId/journey-plans', authorize('mr:view'), requireMrScope, async (
 });
 
 // GET /api/medical-reps/:mrId/scorecard?month=YYYY-MM — MR Performance Scorecard
-router.get('/:mrId/scorecard', authorize('mr:view'), requireMrScope, async (req, res) => {
+router.get('/:mrId/scorecard', authorize('mr:view'), requireMrParamScope(), async (req, res) => {
   try {
 
     if (typeof req.params.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.mrId)) return res.status(400).json({ error: 'Invalid medical representative identifier' });
@@ -2369,7 +2278,7 @@ router.post('/assign-doctors', authorize('mr:edit'), requireMrBodyScope('mrId'),
 });
 
 // GET /api/medical-reps/:mrId/assigned-doctors — MR's assigned doctor portfolio & area turn call sheet (MR Scoped)
-router.get('/:mrId/assigned-doctors', authorize('mr:view'), requireMrScope, async (req, res) => {
+router.get('/:mrId/assigned-doctors', authorize('mr:view'), requireMrParamScope(), async (req, res) => {
   try {
     if (typeof req.params.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.mrId)) return res.status(400).json({ error: 'Invalid medical representative identifier' });
     if (req.query.dayOfWeek !== undefined && (typeof req.query.dayOfWeek !== 'string' || req.query.dayOfWeek.length > 20)) return res.status(400).json({ error: 'Invalid visit day' });
@@ -2428,7 +2337,7 @@ router.get('/:mrId/assigned-doctors', authorize('mr:view'), requireMrScope, asyn
 });
 
 // POST /api/medical-reps/:mrId/location-ping — Background GPS location breadcrumbs ping (MR Scoped)
-router.post('/:mrId/location-ping', authorize('mr:attendance'), requireMrScope, validate(mrSchemas.locationPing), async (req, res) => {
+router.post('/:mrId/location-ping', authorize('mr:attendance'), requireMrParamScope(), validate(mrSchemas.locationPing), async (req, res) => {
   try {
     if (!(await verifyMrAccess(req, req.params.mrId, MedicalRepresentative))) {
       return res.status(403).json({ error: 'Access denied: You can only record location pings for yourself.' });
@@ -2481,7 +2390,7 @@ router.post('/:mrId/location-ping', authorize('mr:attendance'), requireMrScope, 
 });
 
 // GET /api/medical-reps/:mrId/footprint-trail — Full GPS route map, check-ins & verified clinic pins (MR Scoped)
-router.get('/:mrId/footprint-trail', authorize('mr:view'), requireMrScope, async (req, res) => {
+router.get('/:mrId/footprint-trail', authorize('mr:view'), requireMrParamScope(), async (req, res) => {
   try {
     if (!(await verifyMrAccess(req, req.params.mrId, MedicalRepresentative))) {
       return res.status(403).json({ error: 'Access denied: You can only view your own footprint trail.' });
@@ -2537,7 +2446,7 @@ router.get('/:mrId/footprint-trail', authorize('mr:view'), requireMrScope, async
 });
 
 // POST /api/medical-reps/:mrId/optimize-route — AI-powered route & OPD timing visit optimizer (MR Scoped)
-router.post('/:mrId/optimize-route', authorize('mr:view'), requireMrScope, validate(mrSchemas.optimizeRoute), async (req, res) => {
+router.post('/:mrId/optimize-route', authorize('mr:view'), requireMrParamScope(), validate(mrSchemas.optimizeRoute), async (req, res) => {
   try {
     if (typeof req.params.mrId !== 'string' || !/^[a-fA-F0-9]{24}$/.test(req.params.mrId)) return res.status(400).json({ error: 'Invalid medical representative identifier' });
     if (req.body?.dayOfWeek !== undefined && (typeof req.body.dayOfWeek !== 'string' || req.body.dayOfWeek.length > 20)) return res.status(400).json({ error: 'Invalid visit day' });
@@ -2710,7 +2619,7 @@ router.post('/visits/:visitId/acknowledge-samples', authorize('mr:visits'), requ
 });
 
 // GET /api/medical-reps/:mrId/sales-performance — order enquiries, posted invoices and configured target progress
-router.get('/:mrId/sales-performance', authorize('mr:view'), requireMrScope, async (req, res) => {
+router.get('/:mrId/sales-performance', authorize('mr:view'), requireMrParamScope(), async (req, res) => {
   try {
     const Order = require('../../models/Order');
     const mrId = req.params.mrId;
