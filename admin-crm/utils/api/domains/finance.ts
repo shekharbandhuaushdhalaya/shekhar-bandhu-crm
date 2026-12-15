@@ -41,12 +41,12 @@ export async function getPayments(this: ApiClient, partyId?: string, mode?: stri
   const res = await this.request(`${API_BASE}/payments${query}`);
   const payload = await res.json();
   if (page === undefined || !Array.isArray(payload)) return payload;
-  const summary = payload.reduce((totals: { receive: number; make: number }, payment: any) => {
+  const summary = payload.reduce((totals: { receive: number; make: number }, payment: { type?: string; amount?: number | string }) => {
     if (payment.type === 'receive') totals.receive += Number(payment.amount || 0);
     if (payment.type === 'make') totals.make += Number(payment.amount || 0);
     return totals;
   }, { receive: 0, make: 0 });
-  return { ...normalizePaginatedArray(payload, page, limit || 50), summary };
+  return { ...normalizePaginatedArray<Payment>(payload, page, limit || 50), summary };
 }
 
 export async function getBankReconciliationReview(this: ApiClient): Promise<BankReconciliationReview> {

@@ -6,7 +6,7 @@ import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { View, DeviceEventEmitter } from 'react-native';
 import { useToast } from '../../utils/ToastContext';
 import { useConfirm } from '../../utils/ConfirmContext';
-import { api, Warehouse, InventoryEntry, ConsolidatedInventory, Product, DeadStockItem, Vendor } from '../../utils/api';
+import { api, Warehouse, InventoryEntry, ConsolidatedInventory, Product, DeadStockItem, StockTransfer, Vendor } from '../../utils/api';
 import type { GroupedInventoryItem, GroupedVendorDetail, StockEntryRef } from '../../features/inventories/groupInventoryItems';
 import { messageOf } from '../../utils/errorMessage';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
@@ -109,7 +109,7 @@ export default function InventoriesScreen() {
   const [deadStockPage, setDeadStockPage] = useState(1);
   const [deadStockHasMore, setDeadStockHasMore] = useState(false);
   const [deadStockLoadingMore, setDeadStockLoadingMore] = useState(false);
-  const [transfers, setTransfers] = useState<any[]>([]);
+  const [transfers, setTransfers] = useState<StockTransfer[]>([]);
   const [transferPage, setTransferPage] = useState(1);
   const [transferHasMore, setTransferHasMore] = useState(false);
   const [transferLoadingMore, setTransferLoadingMore] = useState(false);

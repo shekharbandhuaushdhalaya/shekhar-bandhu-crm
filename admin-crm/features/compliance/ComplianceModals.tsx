@@ -5,12 +5,13 @@ import { AppText as Text } from '../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { Spacing } from '../../constants/theme';
 import { useStyles, useTheme } from '../../utils/themeContext';
+import type { ManufacturingEquipmentInput } from '../../utils/api';
 import { createStyles } from './complianceStyles';
 
 export interface EquipmentDraft {
   code: string;
   name: string;
-  category: string;
+  category: ManufacturingEquipmentInput['category'];
   manufacturingUnitId: string;
   calibrationFrequencyDays: string;
   notes: string;
@@ -31,7 +32,7 @@ export interface DeviationDraft {
   effectivenessEvidenceRef: string;
 }
 
-const EQUIPMENT_CATEGORIES = [
+const EQUIPMENT_CATEGORIES: ManufacturingEquipmentInput['category'][] = [
   'tableting', 'mixer', 'drier', 'pulverizer', 'filling', 'packaging', 'qc_instrument',
 ];
 

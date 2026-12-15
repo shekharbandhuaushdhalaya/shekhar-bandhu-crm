@@ -3,7 +3,7 @@ import { StatusPill, WorkspaceLoading } from '../../components/WorkspacePrimitiv
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
 import { Spacing, withAlpha } from '../../constants/theme';
-import type { Warehouse } from '../../utils/api';
+import type { ManufacturingEquipmentInput, Warehouse } from '../../utils/api';
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { ScrollView, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -71,7 +71,14 @@ export default function ComplianceScreen() {
 
   // Add Equipment Modal
   const [addEquipmentModal, setAddEquipmentModal] = useState(false);
-  const [eqForm, setEqForm] = useState({
+  const [eqForm, setEqForm] = useState<{
+    code: string;
+    name: string;
+    category: ManufacturingEquipmentInput['category'];
+    manufacturingUnitId: string;
+    calibrationFrequencyDays: string;
+    notes: string;
+  }>({
     code: '',
     name: '',
     category: 'tableting',

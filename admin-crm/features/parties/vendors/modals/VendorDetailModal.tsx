@@ -59,7 +59,7 @@ export default function VendorDetailModal({ vendor, visible, onClose, onDeleted,
     let active = true;
     setSupplierLedgerLoading(true);
     setSupplierLedgerError('');
-    api.requestJson(`/payments/ledger/Vendor/${encodeURIComponent(vendor._id)}?page=1&limit=20`)
+    api.requestJson<PartyLedger>(`/payments/ledger/Vendor/${encodeURIComponent(vendor._id)}?page=1&limit=20`)
       .then((result: PartyLedger) => { if (active) setSupplierLedger(result); })
       .catch(() => { if (active) setSupplierLedgerError('Supplier financial activity could not be loaded.'); })
       .finally(() => { if (active) setSupplierLedgerLoading(false); });

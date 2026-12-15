@@ -706,6 +706,19 @@ export interface SocialAccount {
   connectedAt?: string;
 }
 
+/** One platform's outcome from `POST /social/publish`. */
+export interface SocialPublishResult {
+  platform: string;
+  id?: string;
+  link?: string;
+}
+
+/** One platform's failure from `POST /social/publish`. */
+export interface SocialPublishError {
+  platform: string;
+  error: string;
+}
+
 export interface DocumentAttachment {
   name: string;
   url: string;

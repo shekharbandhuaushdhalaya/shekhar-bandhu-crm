@@ -111,9 +111,9 @@ export const printInvoice = (invoice: Invoice) => {
             ${(it.name || '').replace(/\s+[0-9]+(?:\.[0-9]+)?[gG]$/, '')}
           </td>
           <td style="border-right: 1px solid #000; padding:1px 2px; text-align:center;">${it.hsnCode || ''}</td>
-          <td style="border-right: 1px solid #000; padding:1px 2px; text-align:center; font-family: monospace; font-size: 9px; font-weight: bold;">${(it as any).batchNo || '—'}</td>
+          <td style="border-right: 1px solid #000; padding:1px 2px; text-align:center; font-family: monospace; font-size: 9px; font-weight: bold;">${it.batchNo || '—'}</td>
           <td style="border-right: 1px solid #000; padding:1px 2px; text-align:center; font-size:8px;">
-            ${(it as any).expiryDate ? new Date((it as any).expiryDate).toLocaleDateString('en-IN') : '—'}
+            ${it.expiryDate ? new Date(it.expiryDate).toLocaleDateString('en-IN') : '—'}
           </td>
           ${isAllPieces ? `
             <td style="border-right: 1px solid #000; padding:1px 2px; text-align:right;">${qty}</td>

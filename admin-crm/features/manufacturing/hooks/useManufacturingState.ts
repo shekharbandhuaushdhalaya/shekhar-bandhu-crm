@@ -14,6 +14,7 @@ import type {
   BatchLifecycleCockpit,
   CertificateOfAnalysis,
   ManufacturingAnalytics,
+  MaterialDispensing,
   TraceResult,
 } from '../../../utils/api';
 
@@ -93,11 +94,11 @@ const [stageNotes, setStageNotes] = useState('');
 const [stageModalVisible, setStageModalVisible] = useState(false);
 const [stageError, setStageError] = useState('');
 const [stageIngredients, setStageIngredients] = useState<StageIngredient[]>([]);
-const [stageDispensings, setStageDispensings] = useState<any[]>([]);
+const [stageDispensings, setStageDispensings] = useState<MaterialDispensing[]>([]);
 const [stageLossReason, setStageLossReason] = useState('');
 const [stageOutputYield, setStageOutputYield] = useState('');
 const [stageYields, setStageYields] = useState<{ productId: string; actualYieldQty: number; packing: number; size: string; productName?: string }[]>([]);
-const [productsForYield, setProductsForYield] = useState<any[]>([]);
+const [productsForYield, setProductsForYield] = useState<Product[]>([]);
 const [showYieldProductPicker, setShowYieldProductPicker] = useState(false);
 const [materialSearch, setMaterialSearch] = useState('');
 const [stockFilter, setStockFilter] = useState<'all' | 'low' | 'in_stock'>('all');

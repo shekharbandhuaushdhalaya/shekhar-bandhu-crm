@@ -58,7 +58,7 @@ export default function PaymentsScreen() {
     const paymentId = typeof params.paymentId === 'string' ? params.paymentId : '';
     if (!paymentId) return;
     let active = true;
-    api.requestJson(`/payments/${encodeURIComponent(paymentId)}`)
+    api.requestJson<Payment>(`/payments/${encodeURIComponent(paymentId)}`)
       .then((payment: Payment) => {
         if (!active) return;
         setSelectedPayment(payment);

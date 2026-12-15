@@ -48,7 +48,6 @@ export const getSocket = (): Socket | null => {
     return null;
   }
 
-  console.log('⚡ Connecting Socket.io client to:', socketUrl);
   socket = io(socketUrl, {
     transports: ['websocket', 'polling'],
     autoConnect: true,
@@ -62,14 +61,6 @@ export const getSocket = (): Socket | null => {
         cb({});
       }
     }
-  });
-
-  socket.on('connect', () => {
-    console.log('⚡ Socket.io connected successfully! Socket ID:', socket?.id);
-  });
-
-  socket.on('disconnect', (reason) => {
-    console.log('🔌 Socket.io disconnected:', reason);
   });
 
   return socket;

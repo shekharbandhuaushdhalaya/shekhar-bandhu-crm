@@ -30,7 +30,7 @@ export async function getConsolidatedInventory(this: ApiClient, search = '', pag
   if (limit !== undefined) params.set('limit', String(limit));
   const res = await this.request(`${API_BASE}/inventory-entries/consolidated?${params.toString()}`);
   const payload = await res.json();
-  return page !== undefined ? normalizePaginatedArray(payload, page, limit || 50) : payload;
+  return page !== undefined ? normalizePaginatedArray<ConsolidatedInventory>(payload, page, limit || 50) : payload;
 }
 
 export async function getInventoryReconciliation(this: ApiClient, filters: { warehouseId?: string; productId?: string; limit?: number } = {}): Promise<InventoryReconciliationReport> {
@@ -96,7 +96,7 @@ export async function getInventoryEntries(this: ApiClient, warehouseId?: string,
   if (limit !== undefined) params.set('limit', String(limit));
   const res = await this.request(`${API_BASE}/inventory-entries?${params.toString()}`);
   const payload = await res.json();
-  return page !== undefined ? normalizePaginatedArray(payload, page, limit || 50) : payload;
+  return page !== undefined ? normalizePaginatedArray<InventoryEntry>(payload, page, limit || 50) : payload;
 }
 
 export async function getFinishedGoodsExpiryAlerts(this: ApiClient, days = 30): Promise<{ alerts: ExpiryAlert[]; total: number; expiredCount: number; expiringSoonCount: number }> {
@@ -167,7 +167,7 @@ export async function getDeadStock(this: ApiClient, page?: number, limit?: numbe
   const query = params.toString() ? `?${params.toString()}` : '';
   const res = await this.request(`${API_BASE}/dispatches/dead-stock${query}`);
   const payload = await res.json();
-  return page !== undefined ? normalizePaginatedArray(payload, page, limit || 50) : payload;
+  return page !== undefined ? normalizePaginatedArray<DeadStockItem>(payload, page, limit || 50) : payload;
 }
 
 
@@ -181,7 +181,7 @@ export async function getStockTransfers(this: ApiClient, page?: number, limit?: 
   const query = params.toString() ? `?${params.toString()}` : '';
   const res = await this.request(`${API_BASE}/inventory/transfers${query}`);
   const payload = await res.json();
-  return page !== undefined ? normalizePaginatedArray(payload, page, limit || 50) : payload;
+  return page !== undefined ? normalizePaginatedArray<StockTransfer>(payload, page, limit || 50) : payload;
 }
 
 export async function createStockTransfer(this: ApiClient, data: Partial<StockTransfer>): Promise<StockTransfer> {

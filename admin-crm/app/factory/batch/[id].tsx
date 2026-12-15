@@ -50,7 +50,7 @@ export default function FactoryBatch() {
   const [sheetError, setSheetError] = useState('');
 
   const load = useCallback(async (isRefresh = false) => {
-    isRefresh ? setRefreshing(true) : setLoading(true);
+    if (isRefresh) setRefreshing(true); else setLoading(true);
     setError('');
     try {
       const res = await api.getBatchProductions(1, 500);

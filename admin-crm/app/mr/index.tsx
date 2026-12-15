@@ -54,7 +54,7 @@ export default function MrHome() {
       setLoading(false);
       return;
     }
-    isRefresh ? setRefreshing(true) : setLoading(true);
+    if (isRefresh) setRefreshing(true); else setLoading(true);
     setError('');
     try {
       const { from, to } = dayBounds();

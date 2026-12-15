@@ -127,7 +127,14 @@ export function useBatchStageActions({ batches, boms, loadData, materials, parse
         const rmId = typeof consumed.rawMaterialId === 'string' ? consumed.rawMaterialId : consumed.rawMaterialId?._id || '';
         verifiedByMaterial.set(rmId, (verifiedByMaterial.get(rmId) || 0) + Number(consumed.qtyConsumed || 0));
       });
-      const requiredByMaterial = new Map<string, any>();
+      const requiredByMaterial = new Map<string, {
+        rawMaterialId: string;
+        itemType: string;
+        name: string;
+        unit: string;
+        qtyRequiredPerUnit: number;
+        requiredQty: number;
+      }>();
       const totalOutputQty = initialYields.reduce((sum, yieldItem) => sum + Number(yieldItem.actualYieldQty || 0), 0) ||
         Number(batch.actualYieldQty || batch.plannedQty || 0);
       for (const ingredient of ingredients) {

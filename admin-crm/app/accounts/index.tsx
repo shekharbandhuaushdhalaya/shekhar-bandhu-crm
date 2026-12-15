@@ -42,7 +42,7 @@ export default function AccountsHome() {
   const [error, setError] = useState('');
 
   const load = useCallback(async (isRefresh = false) => {
-    isRefresh ? setRefreshing(true) : setLoading(true);
+    if (isRefresh) setRefreshing(true); else setLoading(true);
     setError('');
     const [ageing, payments, filing] = await Promise.allSettled([
       api.getReceivableAgeing(1, 5),

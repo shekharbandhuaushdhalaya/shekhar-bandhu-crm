@@ -81,7 +81,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           const parsedUser = JSON.parse(storedUser);
           setToken(storedToken);
           setUser(parsedUser);
-          api.setToken(storedToken, parsedUser);
+          api.setToken(storedToken);
           
           api.getSystemSettings()
             .then((config) => {
@@ -101,35 +101,31 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const login = async (email: string, password: string) => {
-    try {
-      const response = await api.login(email, password);
+    const response = await api.login(email, password);
 
-      // MFA required — return mfaToken for the caller to handle step 2
-      if (response?.mfaRequired) {
-        if (!response.mfaToken) throw new Error('MFA challenge is missing its token');
-        return { mfaRequired: true as const, mfaToken: response.mfaToken, user: response.user ?? {} };
-      }
-
-      if (!response || !response.token || !response.user) {
-        throw new Error('Invalid authentication response');
-      }
-
-      await authStorage.setItem('vp_crm_token', response.token);
-      if (response.refreshToken && Platform.OS !== 'web') await authStorage.setItem('vp_crm_refresh_token', response.refreshToken);
-      await authStorage.setItem('vp_crm_user', JSON.stringify(response.user));
-
-      setToken(response.token);
-      setUser(response.user);
-      api.setToken(response.token, response.user);
-      
-      api.getSystemSettings().then(config => {
-        if (config) updateActiveFirmDetails(config);
-      }).catch(console.error);
-
-      return { user: response.user };
-    } catch (err) {
-      throw err;
+    // MFA required — return mfaToken for the caller to handle step 2
+    if (response?.mfaRequired) {
+      if (!response.mfaToken) throw new Error('MFA challenge is missing its token');
+      return { mfaRequired: true as const, mfaToken: response.mfaToken, user: response.user ?? {} };
     }
+
+    if (!response || !response.token || !response.user) {
+      throw new Error('Invalid authentication response');
+    }
+
+    await authStorage.setItem('vp_crm_token', response.token);
+    if (response.refreshToken && Platform.OS !== 'web') await authStorage.setItem('vp_crm_refresh_token', response.refreshToken);
+    await authStorage.setItem('vp_crm_user', JSON.stringify(response.user));
+
+    setToken(response.token);
+    setUser(response.user);
+    api.setToken(response.token);
+    
+    api.getSystemSettings().then(config => {
+      if (config) updateActiveFirmDetails(config);
+    }).catch(console.error);
+
+    return { user: response.user };
   };
 
   const completeMfaLogin = async (mfaToken: string, totpCode: string): Promise<UserProfile> => {
@@ -142,7 +138,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     await authStorage.setItem('vp_crm_user', JSON.stringify(response.user));
     setToken(response.token);
     setUser(response.user);
-    api.setToken(response.token, response.user);
+    api.setToken(response.token);
     api.getSystemSettings().then(config => {
       if (config) updateActiveFirmDetails(config);
     }).catch(console.error);
@@ -157,7 +153,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       await authStorage.removeItem('vp_crm_user');
       setToken(null);
       setUser(null);
-      api.setToken(null, null);
+      api.setToken(null);
     } catch (err) {
       console.error('Failed to logout:', err);
     }
@@ -169,7 +165,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     await authStorage.setItem('vp_crm_token', response.token);
     const updated = user ? { ...user, role: response.role, firmId: response.firmId } : user;
     if (updated) { await authStorage.setItem('vp_crm_user', JSON.stringify(updated)); setUser(updated as UserProfile); }
-    setToken(response.token); api.setToken(response.token, updated);
+    setToken(response.token); api.setToken(response.token);
     api.clearCache();
     try { const config = await api.getSystemSettings(); if (config) updateActiveFirmDetails(config); } catch {}
   };
@@ -179,7 +175,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       await authStorage.setItem('vp_crm_user', JSON.stringify(updatedUser));
       setUser(updatedUser);
       // Synchronize in API client as well
-      api.setToken(token, updatedUser);
+      api.setToken(token);
     } catch (err) {
       console.error('Failed to update stored user:', err);
     }

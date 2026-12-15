@@ -223,7 +223,7 @@ export default function CreditNotesPage() {
     const noteId = typeof params.noteId === 'string' ? params.noteId : '';
     if (!noteId) return;
     let active = true;
-    api.requestJson(`/credit-notes/${encodeURIComponent(noteId)}`)
+    api.requestJson<CreditNote>(`/credit-notes/${encodeURIComponent(noteId)}`)
       .then((note: CreditNote) => {
         if (!active) return;
         focusedNoteRef.current = note;

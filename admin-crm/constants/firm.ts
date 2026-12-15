@@ -73,7 +73,16 @@ export const FIRM_DETAILS: FirmDetails = { ...DEFAULT_FIRM_DETAILS };
  * into the in-memory FIRM_DETAILS object, and persist it to local storage
  * so it can be restored instantly on next app boot.
  */
-export const updateActiveFirmDetails = (config: Partial<FirmDetails> & Record<string, any>): void => {
+/** Settings arrive either already shaped as firm details or under the `firm*` aliases the settings API uses. */
+export type FirmDetailsInput = Partial<FirmDetails> & {
+  firmName?: string;
+  firmAddress?: string;
+  firmEmail?: string;
+  firmPhone?: string;
+  firmGstin?: string;
+};
+
+export const updateActiveFirmDetails = (config: FirmDetailsInput): void => {
   if (!config) return;
 
   Object.assign(FIRM_DETAILS, {

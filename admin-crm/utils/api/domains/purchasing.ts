@@ -22,7 +22,7 @@ import type {
 export async function getPurchaseOrders(this: ApiClient, search: string = '', limit: number = 100): Promise<PurchaseOrder[]> {
   const query = new URLSearchParams({ limit: String(limit) });
   if (search.trim()) query.set('search', search.trim());
-  return this.requestJson(`/purchase-orders${query.toString() ? `?${query.toString()}` : ''}`);
+  return this.requestJson<PurchaseOrder[]>(`/purchase-orders${query.toString() ? `?${query.toString()}` : ''}`);
 }
 
 export async function getPurchaseOrder(this: ApiClient, id: string): Promise<PurchaseOrder> {
@@ -105,7 +105,7 @@ export async function getQuarantineLots(this: ApiClient, status?: string, page?:
   const query = params.toString() ? `?${params.toString()}` : '';
   const res = await this.request(`${API_BASE}/manufacturing/quarantine${query}`);
   const payload = await res.json();
-  return page !== undefined ? normalizePaginatedArray(payload, page, limit || 50) : payload;
+  return page !== undefined ? normalizePaginatedArray<RawMaterialQuarantineLot>(payload, page, limit || 50) : payload;
 }
 
 export async function registerQuarantineLot(this: ApiClient, data: {

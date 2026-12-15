@@ -120,17 +120,30 @@ export function setApiBaseUrl(newUrl: string): void {
   DeviceEventEmitter.emit('api_base_url_changed', API_BASE);
 }
 
+export type NormalizedPage<T> = {
+  items: T[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+};
+
 export function createMutationKey(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
 }
 
-export function normalizePaginatedArray(value: any, page: number, limit: number): any {
-  if (!Array.isArray(value)) return value;
+/**
+ * Page a bare list response. Callers name the row type they expect
+ * (`normalizePaginatedArray<Invoice>(payload, page, limit)`) because the body
+ * arrives as `unknown`; a non-array response is already a page and passes through.
+ */
+export function normalizePaginatedArray<T>(value: unknown, page: number, limit: number): NormalizedPage<T> {
+  if (!Array.isArray(value)) return value as NormalizedPage<T>;
   const safePage = Math.max(1, Number.parseInt(String(page), 10) || 1);
   const safeLimit = Math.max(1, Number.parseInt(String(limit), 10) || 50);
   const total = value.length;
   const start = (safePage - 1) * safeLimit;
-  return { items: value.slice(start, start + safeLimit), total, page: safePage, limit: safeLimit, totalPages: Math.max(1, Math.ceil(total / safeLimit)) };
+  return { items: value.slice(start, start + safeLimit) as T[], total, page: safePage, limit: safeLimit, totalPages: Math.max(1, Math.ceil(total / safeLimit)) };
 }
 
 // List endpoints answer with a bare array when no page is requested and with one

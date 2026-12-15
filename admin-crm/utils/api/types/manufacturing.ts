@@ -1277,3 +1277,88 @@ export interface MrSampleIssuance {
   costStatus: string;
   date: string;
 }
+
+/** One entry of `POST /bom`'s optional `stages` list; the route turns `targetDurationDays` into stage hours. */
+export interface BomStageInput {
+  name: string;
+  targetDurationDays?: number;
+}
+
+/** Body of `POST /manufacturing/quality-specifications`. */
+export interface QualitySpecificationInput {
+  productId?: string;
+  systemOfMedicine?: string;
+  dosageForm?: string;
+  pharmacopoeialStandard?: string;
+  monographReference?: string;
+  specificationVersion?: string;
+  effectiveDate?: string | number;
+  tests?: unknown[];
+  sourceNote?: string;
+}
+
+/** Body of `POST /manufacturing/equipment`. */
+export interface ManufacturingEquipmentInput {
+  code: string;
+  name: string;
+  category: 'mixer' | 'drier' | 'pulverizer' | 'tableting' | 'filling' | 'packaging' | 'qc_instrument' | 'other';
+  manufacturingUnitId: string;
+  calibrationFrequencyDays?: number;
+  notes?: string;
+}
+
+/** Body of `POST /manufacturing/equipment/:id/calibrate`. */
+export interface EquipmentCalibrationInput {
+  certificateNo?: string | number;
+  certificateRef?: string;
+  calibratedOn?: string | number;
+  nextCalibrationDue?: string | number;
+  notes?: string;
+}
+
+/** Body of `POST /batch-productions/:id/job-work/dispatch`. */
+export interface JobWorkDispatchInput {
+  jobWorkerId?: string;
+  jobWorkerName?: string;
+  expectedYieldQty?: number | string;
+  jobWorkCharges?: unknown;
+}
+
+/** Body of `POST /batch-productions/:id/job-work/receive`. */
+export interface JobWorkReceiveInput {
+  receivedYieldQty?: number | string;
+  jobWorkerCertificateRef?: string;
+  coaDocumentRef?: string;
+  status?: string;
+}
+
+/** Body of `POST /batch-productions/:id/stages/:index/dual-esign`. */
+export interface BmrDualEsignInput {
+  role?: string;
+  comments?: string;
+}
+
+/** A doctor row from `GET /medical-reps/tour-plans/suggest`. */
+export interface TourPlanDoctorSuggestion {
+  _id: string;
+  name: string;
+  clinicName: string;
+  specialization: string;
+  category: string;
+  preferredTime: string;
+  preferredVisitDay: string;
+  address: string;
+  city: string;
+  latitude?: number;
+  longitude?: number;
+  distanceKm: number | null;
+}
+
+/** A draft plan created by `POST /analytics/material-requirements-plan/create-production-plans`. */
+export interface MrpCreatedPlan {
+  _id: string;
+  planNo: string;
+  title: string;
+  status: string;
+  [key: string]: unknown;
+}

@@ -60,7 +60,7 @@ export default function MrDoctorDetail() {
       setLoading(false);
       return;
     }
-    isRefresh ? setRefreshing(true) : setLoading(true);
+    if (isRefresh) setRefreshing(true); else setLoading(true);
     setError('');
     try {
       const [record, history] = await Promise.all([api.getDoctor(id), api.getDoctorCalls(id)]);

@@ -62,7 +62,7 @@ export default function MrVisits() {
       setLoading(false);
       return;
     }
-    isRefresh ? setRefreshing(true) : setLoading(true);
+    if (isRefresh) setRefreshing(true); else setLoading(true);
     setError('');
     try {
       const res = await api.getMrVisits(mrId, startOfToday(), endOfToday());

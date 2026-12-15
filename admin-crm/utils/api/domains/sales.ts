@@ -115,8 +115,9 @@ export async function getQuotations(this: ApiClient, search = "", filter = "all"
   const res = await this.request(`${API_BASE}/quotations?${params.toString()}`);
   const payload = await res.json();
   if (page === undefined || !Array.isArray(payload)) return payload;
-  const filtered = filter && filter !== 'all' ? payload.filter((item: any) => item.mode === filter) : payload;
-  return normalizePaginatedArray(filtered, page, limit || 25);
+  const rows = payload as Quotation[];
+  const filtered = filter && filter !== 'all' ? rows.filter((item) => item.mode === filter) : rows;
+  return normalizePaginatedArray<Quotation>(filtered, page, limit || 25);
 }
 
 export async function getQuotation(this: ApiClient, id: string): Promise<Quotation | null> {
@@ -194,7 +195,7 @@ export async function getSalesReturns(this: ApiClient, status = 'all', page = 1,
   params.set('limit', String(limit));
   const res = await this.request(`${API_BASE}/sales-returns?${params.toString()}`);
   const payload = await res.json();
-  return page !== undefined ? normalizePaginatedArray(payload, page, limit || 25) : payload;
+  return page !== undefined ? normalizePaginatedArray<SalesReturn>(payload, page, limit || 25) : payload;
 }
 
 export async function createSalesReturn(this: ApiClient, data: SalesReturnCreateInput, idempotencyKey?: string): Promise<SalesReturn> {
@@ -255,9 +256,14 @@ export async function getDispatches(this: ApiClient, status = 'all', search = ''
   const payload = await res.json();
   if (page === undefined || !Array.isArray(payload)) return payload;
   const statusCounts: Record<string, number> = { dispatched: 0, in_transit: 0, delivered: 0, returned: 0 };
-  payload.forEach((item: any) => { if (typeof item.status === 'string' && item.status in statusCounts) statusCounts[item.status] += 1; });
-  const dispatchedChallanIds = Array.from(new Set(payload.map((item: any) => item.challanId?._id || item.challanId).filter(Boolean).map(String)));
-  return { ...normalizePaginatedArray(payload, page, limit || 25), dispatchedChallanIds, statusCounts };
+  const rows = payload as Dispatch[];
+  rows.forEach((item) => { if (typeof item.status === 'string' && item.status in statusCounts) statusCounts[item.status] += 1; });
+  // The server may send challanId either raw or populated with the challan document.
+  const dispatchedChallanIds = Array.from(new Set(rows.map((item) => {
+    const challan = item.challanId as string | { _id?: string } | undefined;
+    return typeof challan === 'string' ? challan : challan?._id;
+  }).filter(Boolean).map(String)));
+  return { ...normalizePaginatedArray<Dispatch>(payload, page, limit || 25), dispatchedChallanIds, statusCounts };
 }
 
 export async function createDispatch(this: ApiClient, data: Partial<Dispatch>, idempotencyKey?: string): Promise<Dispatch> {
@@ -341,7 +347,7 @@ declare module '../client' {
     deleteDispatch(id: string): Promise<boolean>;
     getTradeDiscountMatrix(): Promise<Record<string, number>>;
     updateTradeDiscountMatrix(matrix: Record<string, number>): Promise<TradeDiscountMatrixUpdateResult>;
-    getSalesHierarchy(): Promise<any[]>;
+    getSalesHierarchy(): Promise<SalesHierarchyNode[]>;
     updateSalesHierarchy(userId: string, data: { title: string; levelKey: string; levelOrder: number; parentUserId?: string | null; region?: string; zone?: string; territories?: string[] }): Promise<SalesHierarchyNode>;
   }
 }
