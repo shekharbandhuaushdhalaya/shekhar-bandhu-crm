@@ -158,14 +158,20 @@ export function useManufacturingData({ batchSearchParam, batches, batchesPage, b
       loadedRef.current.delete(key); // allow retry on failure
       setDatasetErrors(previous => ({ ...previous, [key]: messageOf(err, `Unable to load manufacturing data: ${key}. Please retry.`) }));
     }
-  }, [mfgUnitFilter, materialSearch, showToast, batchSearchParam]);
+  }, [
+    mfgUnitFilter, materialSearch, showToast, batchSearchParam,
+    loadedRef, materialsRequestRef, setBatches, setBatchesPage, setBatchesTotalPages, setBoms,
+    setDatasetErrors, setEntries, setExpiryAlerts, setHasMoreMaterials, setManufacturingUnits,
+    setMaterials, setMaterialsPage, setMaterialsTotalPages, setMfgAnalytics, setMrpData, setMrpLoading,
+    setProdManufacturingUnitId, setProducts, setVendors, setWarehouses,
+  ]);
 
   const fetchTabData = useCallback(async (tab: string) => {
     const needs = tabDataRequirements[tab] || [];
     await Promise.all(needs.map(key => fetchDataset(key)));
     setLoading(false);
     setRefreshing(false);
-  }, [fetchDataset]);
+  }, [fetchDataset, setLoading, setRefreshing, tabDataRequirements]);
 
   const loadMoreBatches = async () => {
     if (loadingBatchesRef.current || batchesPage >= batchesTotalPages) return;
@@ -233,7 +239,7 @@ export function useManufacturingData({ batchSearchParam, batches, batchesPage, b
         fetchDataset(key);
       }
     });
-  }, [fetchDataset]);
+  }, [fetchDataset, loadedRef, tabDataRequirements]);
 
   // On mount: fetch only the active tab
   return { fetchDataset, fetchTabData, loadMoreBatches, handleLoadMoreMaterials, handleLoadMoreBatches, triggerLoadMoreMaterials, fetchTabDataBackground };

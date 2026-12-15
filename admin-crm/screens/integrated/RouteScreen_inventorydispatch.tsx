@@ -89,7 +89,7 @@ export default function InventoryDispatchScreen() {
 
   useEffect(() => {
     if (params.search && params.search !== dispSearch) setDispSearch(params.search);
-  }, [params.search]);
+  }, [params.search, dispSearch, setDispSearch]);
   const load = useCallback(async () => {
     const requestId = ++loadRequestRef.current;
     setLoadError('');

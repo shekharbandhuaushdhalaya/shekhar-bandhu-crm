@@ -78,7 +78,7 @@ export default function PurchaseInvoicesScreen() {
     if (params.search && params.search !== search) {
       setSearch(params.search);
     }
-  }, [params.search]);
+  }, [params.search, search, setSearch]);
 
   const debouncedSearch = useDebouncedValue(search, 300);
   const [fyFilter, setFyFilter] = useListState('purchases_fyFilter', 'All');
@@ -136,9 +136,9 @@ export default function PurchaseInvoicesScreen() {
     }
   }, [debouncedSearch, modeFilter, page, showToast]);
 
-  useEffect(() => { setPage(1); }, [debouncedSearch, modeFilter, showToast, setPage]);
+  useEffect(() => { setPage(1); }, [debouncedSearch, modeFilter, setPage]);
 
-  useFocusEffect(useCallback(() => { load(); }, [load, setPage]));
+  useFocusEffect(useCallback(() => { load(); }, [load]));
   useEffect(() => {
     const sub = DeviceEventEmitter.addListener('invoice_updated_event', () => { load(); });
     return () => sub.remove();

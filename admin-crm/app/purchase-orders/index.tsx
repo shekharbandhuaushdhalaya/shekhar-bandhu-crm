@@ -38,7 +38,7 @@ export default function PurchaseOrdersScreen() {
 
   useEffect(() => {
     if (typeof params.search === 'string' && params.search !== search) setSearch(params.search);
-  }, [params.search]);
+  }, [params.search, search, setSearch]);
 
   useEffect(() => {
     if (!canView) { setLoading(false); return; }

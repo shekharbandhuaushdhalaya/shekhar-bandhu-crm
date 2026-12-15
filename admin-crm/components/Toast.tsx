@@ -1,9 +1,10 @@
 import { PressableOpacity as TouchableOpacity } from './PressableOpacity';
 import { AppText as Text } from './AppText';
-import React, { useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import { Animated, StyleSheet, View, Platform, useWindowDimensions, Modal } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../utils/themeContext';
+import { useLatestRef } from '../utils/useLatestRef';
 import { Radius, Spacing, Shadows, Typography, Motion, withAlpha, Semibold } from '../constants/theme';
 
 export type ToastType = 'success' | 'error' | 'info' | 'warning';
@@ -22,44 +23,29 @@ export function Toast({ message, type = 'info', visible, onDismiss }: ToastProps
   const { width } = useWindowDimensions();
   const isDesktop = width >= 768;
 
-  useEffect(() => {
-    if (visible) {
-      Animated.parallel([
-        Animated.timing(opacity, {
-          toValue: 1,
-          duration: Motion.base,
-          useNativeDriver: true,
-        }),
-        Animated.spring(translateY, {
-          toValue: 0,
-          friction: 8,
-          useNativeDriver: true,
-        })
-      ]).start();
-      
-      const timer = setTimeout(() => {
-        handleDismiss();
-      }, 4000); // Auto dismiss after 4 seconds
-      return () => clearTimeout(timer);
-    }
-  }, [visible]);
+  const onDismissRef = useLatestRef(onDismiss);
 
-  const handleDismiss = () => {
+  // Stable, so the auto-dismiss timer below cannot be restarted by a caller that
+  // passes a fresh `onDismiss` on each render.
+  const handleDismiss = useCallback(() => {
     Animated.parallel([
-      Animated.timing(opacity, {
-        toValue: 0,
-        duration: Motion.fast,
-        useNativeDriver: true,
-      }),
-      Animated.timing(translateY, {
-        toValue: -50,
-        duration: Motion.fast,
-        useNativeDriver: true,
-      })
+      Animated.timing(opacity, { toValue: 0, duration: Motion.fast, useNativeDriver: true }),
+      Animated.timing(translateY, { toValue: -50, duration: Motion.fast, useNativeDriver: true })
     ]).start(() => {
-      onDismiss();
+      onDismissRef.current();
     });
-  };
+  }, [opacity, translateY, onDismissRef]);
+
+  useEffect(() => {
+    if (!visible) return;
+    Animated.parallel([
+      Animated.timing(opacity, { toValue: 1, duration: Motion.base, useNativeDriver: true }),
+      Animated.spring(translateY, { toValue: 0, friction: 8, useNativeDriver: true })
+    ]).start();
+
+    const timer = setTimeout(handleDismiss, 4000); // Auto dismiss after 4 seconds
+    return () => clearTimeout(timer);
+  }, [visible, opacity, translateY, handleDismiss]);
 
   if (!visible) return null;
 

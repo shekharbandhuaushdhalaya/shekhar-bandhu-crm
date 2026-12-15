@@ -35,7 +35,7 @@ export function useMrHierarchy({ isOrgAdmin, showToast, setActivityErrors }: Par
       setActivityErrors(prev => ({ ...prev, hierarchy: message }));
       showToast(message, 'error');
     }
-  }, [isOrgAdmin, showToast, setActivityErrors, setActivityErrors]);
+  }, [isOrgAdmin, showToast, setActivityErrors]);
 
   const resetHierarchyForm = () => {
     setHierarchyUserId(''); setHierarchyParentUserId(''); setHierarchyTitle('');

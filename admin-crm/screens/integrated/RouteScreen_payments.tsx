@@ -55,7 +55,7 @@ export default function PaymentsScreen() {
     if (params.search && params.search !== search) {
       setSearch(params.search);
     }
-  }, [params.search]);
+  }, [params.search, search, setSearch]);
 
   useEffect(() => {
     const paymentId = typeof params.paymentId === 'string' ? params.paymentId : '';
@@ -145,7 +145,6 @@ export default function PaymentsScreen() {
       }
     });
   };
-
 
   const load = useCallback(async () => {
     const requestId = ++loadRequestRef.current;

@@ -30,6 +30,7 @@ import { useTheme, useStyles } from '../../../utils/themeContext';
 import { useToast } from '../../../utils/ToastContext';
 import { formatPercent } from '../../../utils/format';
 import { messageOf } from '../../../utils/errorMessage';
+import { useLatestRef } from '../../../utils/useLatestRef';
 
 export function useProductForm({ visible, onClose, onSaved, product, products }: {
   visible: boolean;
@@ -44,7 +45,6 @@ export function useProductForm({ visible, onClose, onSaved, product, products }:
   const { showToast } = useToast();
   const { width: viewportWidth } = useWindowDimensions();
   const isCompactStepper = viewportWidth < 640;
-
 
   const [name, setName] = useState('');
   const [sku, setSku] = useState('');
@@ -219,6 +219,9 @@ export function useProductForm({ visible, onClose, onSaved, product, products }:
     }
   }, [bomIngredients, materials, formulationBasis, productType]);
 
+  // Read, not trigger: a refreshed product list must not wipe the open form.
+  const productsRef = useLatestRef(products);
+
   // Load raw materials & existing BOM when product is set
   useEffect(() => {
     if (!visible) return;
@@ -226,7 +229,7 @@ export function useProductForm({ visible, onClose, onSaved, product, products }:
     setIngredientSearch({});
     setOpenIngredientRow(null);
 
-    loadProductFormPrefill(product, products)
+    loadProductFormPrefill(product, productsRef.current)
       .then(prefill => {
         if (cancelled) return;
         setMaterials(prefill.materials);
@@ -271,7 +274,7 @@ export function useProductForm({ visible, onClose, onSaved, product, products }:
       .catch(err => console.error('Failed to load raw materials, BOM, or product data in AddEditProductModal:', err));
 
     return () => { cancelled = true; };
-  }, [visible, product]);
+  }, [visible, product, productsRef]);
 
   const handleAddCustomType = () => {
     const val = normalizeTitleCase(newTypeName);
@@ -429,8 +432,6 @@ export function useProductForm({ visible, onClose, onSaved, product, products }:
       showToast((err as Error).message || 'Failed to save product specification', 'error');
     }
   };
-
-
 
   return {
     name,

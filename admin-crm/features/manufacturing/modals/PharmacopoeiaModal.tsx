@@ -13,6 +13,7 @@ import type { PharmacopoeiaEntry } from '../../../utils/api';
 import { messageOf } from '../../../utils/errorMessage';
 import { useDebouncedValue } from '../../../utils/useDebouncedValue';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
+import { useLatestRef } from '../../../utils/useLatestRef';
 
 interface Props {
   visible: boolean;
@@ -57,15 +58,19 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
     }
   };
 
+  // Both are read, not triggers: listing them would refetch on every page of results.
+  const fetchUnverifiedCountRef = useLatestRef(fetchUnverifiedCount);
+  const monographsCountRef = useLatestRef(monographs.length);
+
   useEffect(() => {
     if (!visible) return;
 
     let active = true;
-    fetchUnverifiedCount();
+    fetchUnverifiedCountRef.current();
 
     const fetchMonographs = async () => {
       try {
-        if (monographs.length === 0) {
+        if (monographsCountRef.current === 0) {
           setLoading(true);
         } else {
           setIsSearching(true);
@@ -112,7 +117,7 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
     return () => {
       active = false;
     };
-  }, [visible, debouncedSearch, selectedStandard, viewTab]);
+  }, [visible, debouncedSearch, selectedStandard, viewTab, fetchUnverifiedCountRef, monographsCountRef, showToast]);
 
   const handleLoadMore = async () => {
     if (loadingMore || !hasMore || viewTab === 'unverified') return;

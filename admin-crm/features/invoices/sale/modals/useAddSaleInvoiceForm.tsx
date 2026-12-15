@@ -10,6 +10,7 @@ import { useTheme, useStyles } from '../../../../utils/themeContext';
 import { useToast } from '../../../../utils/ToastContext';
 import { unwrapList } from '../../../../utils/api/core';
 import { messageOf } from '../../../../utils/errorMessage';
+import { useLatestRef } from '../../../../utils/useLatestRef';
 
 /** A picker row is either a real stock entry or a zero-stock placeholder for a product that has
  *  no stock in this warehouse yet, so the picker can still list it. Only a placeholder has never
@@ -23,7 +24,6 @@ export function useAddSaleInvoiceForm({ visible, onClose, onSaved, invoiceToEdit
   const perm = usePermission();
   const styles = useStyles(createStyles);
   const canAccessCash = user?.canAccessCash ?? false;
-
 
   const [invoiceNo, setInvoiceNo] = useState('');
   const [customerName, setPartyName] = useState('');
@@ -141,6 +141,8 @@ export function useAddSaleInvoiceForm({ visible, onClose, onSaved, invoiceToEdit
     }
   }, [visible, invoiceToEdit, showToast]);
 
+  const invoiceToEditRef = useLatestRef(invoiceToEdit);
+
   // When warehouseId changes, load warehouse inventory and reset items
   useEffect(() => {
     if (warehouseId) {
@@ -154,13 +156,13 @@ export function useAddSaleInvoiceForm({ visible, onClose, onSaved, invoiceToEdit
         }
       };
       loadWarehouseInventory();
-      if (!invoiceToEdit || invoiceToEdit.warehouseId !== warehouseId) {
+      if (!invoiceToEditRef.current || invoiceToEditRef.current.warehouseId !== warehouseId) {
         setItems([{ name: '', qty: 1, boxes: 1, rate: 0, packing: 1, rateText: '', gstRate: 0 }]);
       }
     } else {
       setWarehouseInventory([]);
     }
-  }, [warehouseId]);
+  }, [warehouseId, invoiceToEditRef, showToast]);
 
   const filteredCustomers = (customerName
     ? customers.filter(c =>
@@ -400,8 +402,6 @@ export function useAddSaleInvoiceForm({ visible, onClose, onSaved, invoiceToEdit
   const totalMrpValue = summed.mrpValue;
   const totalDiscountSaved = summed.discount;
   const { base: totalBase, cgst, sgst, igst, rawTotal, total: nettTotal, roundOff } = invoiceTotals(summed.base, summed.tax, isIntraState);
-
-
 
   return {
     invoiceNo,

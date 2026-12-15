@@ -12,6 +12,7 @@ import { useToast } from '../../../utils/ToastContext';
 import { LightColors, Radius, Spacing, Typography, withAlpha, Semibold } from '../../../constants/theme';
 import { rowKey } from '../../../utils/listKey';
 import { messageOf } from '../../../utils/errorMessage';
+import { useLatestRef } from '../../../utils/useLatestRef';
 
 type TestValue = { result: string; status: 'pass' | 'fail'; remarks: string };
 interface Props { visible: boolean; batch: BatchProduction | null; onClose: () => void; onCompleted: () => void; }
@@ -32,8 +33,10 @@ export default function FinishedProductQcModal({ visible, batch, onClose, onComp
   const linkedProduct = batch?.productId;
   const productId = typeof linkedProduct === 'object' ? linkedProduct._id : linkedProduct;
   const productName = typeof linkedProduct === 'object' ? linkedProduct.name : undefined;
+  // Triggered by the batch id; the spec is read off the latest batch object.
+  const batchRef = useLatestRef(batch);
   useEffect(() => {
-    if (!visible || !batch || !productId) return;
+    if (!visible || !batchRef.current || !productId) return;
     let active = true;
     setLoading(true);
     setLoadError('');
@@ -41,14 +44,14 @@ export default function FinishedProductQcModal({ visible, batch, onClose, onComp
       if (!active) return;
       const approved = (Array.isArray(result) ? result : []).filter(spec => spec.status === 'approved');
       setSpecifications(approved);
-      setSelectedSpecId(batch.qcSpecificationId || approved[0]?._id || '');
+      setSelectedSpecId(batchRef.current?.qcSpecificationId || approved[0]?._id || '');
       setQaNotes('');
       setValues({});
     }).catch((err: unknown) => {
       if (active) setLoadError(messageOf(err, 'Unable to load approved product quality specifications'));
     }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [visible, batch?._id, productId]);
+  }, [visible, batch?._id, productId, batchRef]);
 
   const specification = specifications.find(spec => String(spec._id) === String(selectedSpecId));
   const latestResults = useMemo(() => {

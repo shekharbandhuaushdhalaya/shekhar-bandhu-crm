@@ -77,7 +77,9 @@ export default function CustomerDetailModal({
   React.useEffect(() => {
     const requestId = ++customer360Request.current;
     let active = true;
-    if (!visible || !customer) {
+    // The id is the trigger; the rest of the record may change without a refetch.
+    const customerId = customer?._id;
+    if (!visible || !customerId) {
       setCustomerOrders([]);
       setCustomerLedger(null);
       setCustomerReturns([]);
@@ -94,12 +96,12 @@ export default function CustomerDetailModal({
         Promise<PartyLedger | null>,
         Promise<SalesReturnPage | SalesReturn[] | null>,
       ] = [
-        api.getOrders(1, 25, customer._id),
+        api.getOrders(1, 25, customerId),
         canViewCustomerLedger
-          ? api.requestJson<PartyLedger>(`/payments/ledger/Customer/${encodeURIComponent(customer._id)}?page=1&limit=25`)
+          ? api.requestJson<PartyLedger>(`/payments/ledger/Customer/${encodeURIComponent(customerId)}?page=1&limit=25`)
           : Promise.resolve(null),
         canViewCustomerReturns
-          ? api.requestJson<SalesReturnPage | SalesReturn[]>(`/sales-returns?customerId=${encodeURIComponent(customer._id)}&page=1&limit=25`)
+          ? api.requestJson<SalesReturnPage | SalesReturn[]>(`/sales-returns?customerId=${encodeURIComponent(customerId)}&page=1&limit=25`)
           : Promise.resolve(null),
       ];
       const results = await Promise.allSettled(jobs);

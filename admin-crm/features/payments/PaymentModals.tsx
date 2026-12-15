@@ -16,6 +16,7 @@ import { useToast } from '../../utils/ToastContext';
 import { createStyles } from './paymentStyles';
 import { unwrapList } from '../../utils/api/core';
 import { messageOf } from '../../utils/errorMessage';
+import { useLatestRef } from '../../utils/useLatestRef';
 
 /** The picker draws from customers, vendors and these fixed clearing accounts; it reads only
  *  these fields, so the three sources meet on this shape. */
@@ -54,6 +55,10 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
   const [parties, setParties] = useState<PaymentParty[]>([]);
   const [partyId, setPartyId] = useState('');
   const [partyName, setPartyName] = useState('');
+  // Seeded once when the modal opens; a caller re-render must not reset the form.
+  const fixedPartyIdRef = useLatestRef(fixedPartyId);
+  const fixedPartyNameRef = useLatestRef(fixedPartyName);
+  const partyNameRef = useLatestRef(partyName);
   const [showPartyDropdown, setShowPartyDropdown] = useState(false);
   const [, setDropdownLayout] = useState<{ x: number; y: number; width: number } | null>(null);
   const [amount, setAmount] = useState('');
@@ -69,8 +74,8 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
     if (visible) {
       setType(initialType);
       setPartyType(initialType === 'receive' ? 'Customer' : 'Vendor');
-      setPartyId(fixedPartyId || '');
-      setPartyName(fixedPartyName || '');
+      setPartyId(fixedPartyIdRef.current || '');
+      setPartyName(fixedPartyNameRef.current || '');
       setShowPartyDropdown(false);
       setAmount('');
       setDate(getLocalDateString());
@@ -79,7 +84,7 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
       setReferenceNo('');
       setNotes('');
     }
-  }, [visible, initialType]);
+  }, [visible, initialType, fixedPartyIdRef, fixedPartyNameRef]);
 
   useEffect(() => {
     if (visible) {
@@ -96,7 +101,7 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
           setParties(res);
 
           // Auto-populate partyName if fixedPartyId was passed without name
-          if (fixedPartyId && !partyName) {
+          if (fixedPartyId && !partyNameRef.current) {
             const found = res.find(p => p._id === fixedPartyId);
             if (found) setPartyName(found.company || found.name);
           }
@@ -106,7 +111,7 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
       };
       loadParties();
     }
-  }, [visible, partyType, fixedPartyId]);
+  }, [visible, partyType, fixedPartyId, partyNameRef]);
 
   const filteredParties = partyName
     ? parties.filter(p => (p.company || p.name).toLowerCase().includes(partyName.toLowerCase()))
@@ -204,7 +209,6 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
           )}
         </View>
       </View>
-
 
       <ScrollView style={styles.modalBody} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         {/* Selected Party Balance Preview & Quick Fill */}

@@ -1,15 +1,16 @@
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
-import { useEffect, useCallback } from 'react';
+import { useEffect, useCallback, useRef } from 'react';
 import { View, DeviceEventEmitter } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { useRouter, useLocalSearchParams } from 'expo-router';
 
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
+import { useLatestRef } from '../../utils/useLatestRef';
 
-import { api, RawMaterial } from '../../utils/api';
+import { api, Product, RawMaterial } from '../../utils/api';
 import { refId } from '../../utils/api/refs';
 import { messageOf } from '../../utils/errorMessage';
 import { Spacing } from '../../constants/theme';
@@ -29,12 +30,21 @@ import ManufacturingModals from '../../features/manufacturing/components/Manufac
 import { WorkspaceTabs, WorkspaceError } from '../../components/WorkspacePrimitives';
 import { MANUFACTURING_TABS, parseManufacturingTab, type ManufacturingTab } from '../../constants/manufacturingTabs';
 
-
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { useBatchTrace } from '../../features/manufacturing/useBatchTrace';
 import ManufacturingTabContent from '../../features/manufacturing/components/ManufacturingTabContent';
 
 import { isIntegerQty } from '../../features/manufacturing/manufacturingHelpers';
+// Which datasets each tab needs. Module-level so the loader hooks can depend on
+// it: rebuilt inline it changed identity every render and defeated every useCallback.
+const TAB_DATA_REQUIREMENTS: Record<string, string[]> = {
+  materials: ['materials', 'entries', 'mfgUnits', 'alerts', 'warehouses'],
+  batches: ['batches', 'boms', 'products', 'mfgUnits', 'warehouses', 'vendors'],
+  scheduler: ['batches', 'mfgUnits', 'analytics'],
+  units: ['mfgUnits'],
+  mrp: ['mrp'],
+};
+
 export default function ManufacturingScreen() {
   const router = useRouter();
   const { tab: tabParam, search: batchSearchParam } = useLocalSearchParams<{ tab?: string; search?: string }>();
@@ -224,32 +234,36 @@ export default function ManufacturingScreen() {
   
   
 
-  // When product changes, populate size variants for multi-size batch planning
+  // When product changes, populate size variants for multi-size batch planning.
+  // `products` arrives asynchronously, so this waits for it and remembers which
+  // product it built for - a later refresh of the list must not wipe typed rows.
+  const prodPlannedQtyRef = useLatestRef(prodPlannedQty);
+  const yieldsBuiltForRef = useRef<string | null>(null);
   useEffect(() => {
-    if (prodProductId) {
-      const parent = products.find(p => p._id === prodProductId);
-      const children = products.filter(p => p.parentId === prodProductId);
-      // Include the parent product itself as the first size option,
-      // since the parent also represents a producible size (e.g., "200 ml").
-      // Deduplicate by _id to avoid any accidental duplicates in the list
-      const allSizeMap = new Map<string, any>();
-      if (parent) allSizeMap.set(parent._id, parent);
-      children.forEach(c => { if (!allSizeMap.has(c._id)) allSizeMap.set(c._id, c); });
-      const allSizes = [...allSizeMap.values()];
-      if (allSizes.length > 0) {
-        setProdPlannedYields(allSizes.map((s, i) => ({
-          productId: s._id,
-          plannedQty: i === 0 ? (prodPlannedQty || '100') : '',
-          size: s.size || '',
-          enabled: i === 0
-        })));
-      } else {
-        setProdPlannedYields([]);
-      }
-    } else {
+    if (!prodProductId) {
+      yieldsBuiltForRef.current = null;
       setProdPlannedYields([]);
+      return;
     }
-  }, [prodProductId]);
+    if (yieldsBuiltForRef.current === prodProductId) return;
+    const parent = products.find(p => p._id === prodProductId);
+    const children = products.filter(p => p.parentId === prodProductId);
+    // Include the parent product itself as the first size option,
+    // since the parent also represents a producible size (e.g., "200 ml").
+    // Deduplicate by _id to avoid any accidental duplicates in the list
+    const allSizeMap = new Map<string, Product>();
+    if (parent) allSizeMap.set(parent._id, parent);
+    children.forEach(c => { if (!allSizeMap.has(c._id)) allSizeMap.set(c._id, c); });
+    const allSizes = [...allSizeMap.values()];
+    if (allSizes.length === 0) return;
+    yieldsBuiltForRef.current = prodProductId;
+    setProdPlannedYields(allSizes.map((s, i) => ({
+      productId: s._id,
+      plannedQty: i === 0 ? (prodPlannedQtyRef.current || '100') : '',
+      size: s.size || '',
+      enabled: i === 0
+    })));
+  }, [prodProductId, products, prodPlannedQtyRef, setProdPlannedYields]);
 
   // Compute total planned qty from yields if multi-size, else use single input
   const computedTotalQty = prodPlannedYields.some(y => y.enabled)
@@ -330,20 +344,10 @@ export default function ManufacturingScreen() {
         setQcYieldQty(val);
       }
     }
-  }, [selectedBatchRun, qcModalVisible]);
+  }, [selectedBatchRun, qcModalVisible, setQcYields, setQcEnableSplit, setQcYieldQty]);
 
   
   const toggleBatchExpanded = (id: string) => setExpandedBatchIds(prev => ({ ...prev, [id]: !prev[id] }));
-
-  // ── Per-tab data loading ─────────────────────────────────────────
-  // Which datasets each tab needs
-  const tabDataRequirements: Record<string, string[]> = {
-    materials: ['materials', 'entries', 'mfgUnits', 'alerts', 'warehouses'],
-    batches: ['batches', 'boms', 'products', 'mfgUnits', 'warehouses', 'vendors'],
-    scheduler: ['batches', 'mfgUnits', 'analytics'],
-    units: ['mfgUnits'],
-    mrp: ['mrp'],
-  };
 
   // Track which datasets have been loaded (to avoid redundant fetches)
   
@@ -351,13 +355,17 @@ export default function ManufacturingScreen() {
   const data = useManufacturingData({
     ...state,
     batchSearchParam,
-    tabDataRequirements
+    tabDataRequirements: TAB_DATA_REQUIREMENTS
   });
   const { fetchDataset, fetchTabData, loadMoreBatches, handleLoadMoreMaterials, handleLoadMoreBatches, triggerLoadMoreMaterials, fetchTabDataBackground } = data;
 
+  // Mount-only: the first tab load must not repeat when the loader's own
+  // dependencies (material search, unit filter) change.
+  const fetchTabDataRef = useLatestRef(fetchTabData);
+  const initialTabRef = useRef(activeTab);
   useEffect(() => {
-    fetchTabData(activeTab);
-  }, []); // only on mount
+    fetchTabDataRef.current(initialTabRef.current);
+  }, [fetchTabDataRef]);
 
   // On tab change: fetch data for the new tab if missing
   
@@ -377,7 +385,7 @@ export default function ManufacturingScreen() {
       fetchDataset('batches');
     }
     prevBatchSearchRef.current = batchSearchParam;
-  }, [batchSearchParam, activeTab, fetchDataset]);
+  }, [batchSearchParam, activeTab, fetchDataset, loadedRef, prevBatchSearchRef]);
 
   // On mfgUnitFilter change: re-fetch materials + entries
   useEffect(() => {
@@ -433,7 +441,7 @@ export default function ManufacturingScreen() {
       sub4.remove(); sub5.remove(); sub6.remove();
       if (inventoryDebounceRef.current) clearTimeout(inventoryDebounceRef.current);
     };
-  }, [mfgUnitFilter, showToast, fetchDataset]);
+  }, [mfgUnitFilter, showToast, fetchDataset, inventoryDebounceRef, loadedRef, setBatches, setExpiryAlerts]);
 
   const refreshCurrentTab = useCallback(() => {
     loadedRef.current.clear();
@@ -502,7 +510,7 @@ export default function ManufacturingScreen() {
   return (
     <View style={styles.screen}>
 
-      {((tabDataRequirements[activeTab] || []).filter((key: string) => datasetErrors[key])).map((key: string) => <WorkspaceError key={key} message={datasetErrors[key]} onRetry={() => { loadedRef.current.delete(key); fetchDataset(key); }} />)}
+      {((TAB_DATA_REQUIREMENTS[activeTab] || []).filter((key: string) => datasetErrors[key])).map((key: string) => <WorkspaceError key={key} message={datasetErrors[key]} onRetry={() => { loadedRef.current.delete(key); fetchDataset(key); }} />)}
       <WorkspaceTabs
         tabs={MANUFACTURING_TABS.map(tab => ({ id: tab.id, label: tab.label, icon: tab.icon }))}
         value={activeTab}

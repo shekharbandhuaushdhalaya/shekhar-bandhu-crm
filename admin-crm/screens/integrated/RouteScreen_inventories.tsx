@@ -51,7 +51,7 @@ export default function InventoriesScreen() {
     if (params.search && params.search !== search) {
       setSearch(params.search);
     }
-  }, [params.search]);
+  }, [params.search, search, setSearch]);
 
   const debouncedSearch = useDebouncedValue(search, 300);
   const [activeTab, setActiveTab] = useListState<'stock' | 'transfers' | 'warehouses' | 'ledger' | 'raw_material_ledger' | 'packing_material_ledger' | 'stock_movements'>('inventory_tab', 'stock');
@@ -185,7 +185,7 @@ export default function InventoriesScreen() {
     } finally {
       if (requestId === loadRequestRef.current) setLoading(false);
     }
-  }, [selectedWarehouseId, debouncedSearch, showToast, setPage]);
+  }, [selectedWarehouseId, debouncedSearch, setPage]);
 
   const loadMoreInventory = useCallback(async () => {
     if (loading || inventoryLoadingMore || !inventoryHasMore) return;
@@ -219,7 +219,7 @@ export default function InventoriesScreen() {
     } finally {
       if (requestId === loadRequestRef.current) setInventoryLoadingMore(false);
     }
-  }, [loading, inventoryLoadingMore, inventoryHasMore, page, selectedWarehouseId, debouncedSearch, showToast, setPage]);
+  }, [loading, inventoryLoadingMore, inventoryHasMore, page, selectedWarehouseId, debouncedSearch, setPage]);
 
   const handleLoadMoreInventory = useInfiniteScrollTrigger(loadMoreInventory, loading || inventoryLoadingMore, inventoryHasMore);
   const loadMoreTransfers = useCallback(async () => {

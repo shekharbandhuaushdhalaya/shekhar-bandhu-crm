@@ -22,13 +22,14 @@ import UnauthorizedScreen from '../../components/UnauthorizedScreen';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { AppModal } from '../../components/AppModal';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
-
-
+import { useLatestRef } from '../../utils/useLatestRef';
 
 export default function AuditLogsScreen() {
   const params = useLocalSearchParams<{ search?: string }>();
   const { user } = useAuth();
   const perm = usePermission();
+  // `usePermission()` returns a fresh object each render.
+  const permRef = useLatestRef(perm);
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const { width: winWidth } = useWindowDimensions();
@@ -113,12 +114,12 @@ export default function AuditLogsScreen() {
   );
 
   useEffect(() => {
-    if (perm.can('audit:view')) {
+    if (permRef.current.can('audit:view')) {
       fetchLogs(page, activeSearch);
     } else {
       setLoading(false);
     }
-  }, [page, activeSearch, user, fetchLogs]);
+  }, [page, activeSearch, user, fetchLogs, permRef]);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -148,7 +149,6 @@ export default function AuditLogsScreen() {
       />
     );
   }
-
 
   const columns: Column<AuditLogEntry>[] = [
     {

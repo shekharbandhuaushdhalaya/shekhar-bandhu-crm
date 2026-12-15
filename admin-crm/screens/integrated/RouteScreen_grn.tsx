@@ -25,7 +25,6 @@ type SupplierReturnRecord = {
   replacementBatchNo?: string; supplierDebitNoteRef?: string; reviewNotes?: string; rejectionReason?: string;
 };
 
-
 const STATUS_OPTIONS = [
   { label: 'Pending', value: 'pending_verification' },
   { label: 'Verified', value: 'verified' },
@@ -118,7 +117,7 @@ export default function GoodsReceivedNotesScreen() {
   useEffect(() => {
     if (typeof params.search === 'string' && params.search !== search) { setSearch(params.search); setPage(1); }
     if (typeof params.status === 'string' && STATUS_OPTIONS.some(option => option.value === params.status) && params.status !== status) { setStatus(params.status); setPage(1); }
-  }, [params.search, params.status]);
+  }, [params.search, params.status, search, status, setSearch, setStatus, setPage]);
 
   useEffect(() => {
     const timer = setTimeout(() => { load(); }, 250);

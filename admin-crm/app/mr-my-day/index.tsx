@@ -5,6 +5,7 @@ import { View, ScrollView, StyleSheet, Pressable } from 'react-native';
 import { router, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { api } from '../../utils/api';
+import { useLatestRef } from '../../utils/useLatestRef';
 import type { FocusProductPerformance, MedicalRepresentative, MrAttribution, MrCoverage, MrMyDay } from '../../utils/api';
 import { messageOf } from '../../utils/errorMessage';
 import { useTheme, useStyles } from '../../utils/themeContext';
@@ -56,10 +57,12 @@ export default function MrMyDay() {
       }
     }
   };
+  // Mount-only: the loader is redefined each render and must not re-fire here.
+  const loadRepresentativesRef = useLatestRef(loadRepresentatives);
   useEffect(() => {
-    void loadRepresentatives();
+    void loadRepresentativesRef.current();
     return () => { requestSequence.current += 1; };
-  }, []);
+  }, [loadRepresentativesRef]);
 
   const load = async (mrId: string, keepLoading = false) => {
     const requestId = ++requestSequence.current;

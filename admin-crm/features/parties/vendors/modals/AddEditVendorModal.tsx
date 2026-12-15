@@ -16,6 +16,8 @@ import { ModalFormDialog, type ModalFormField } from '../../../../components/Mod
 import { createStyles } from '../vendorStyles';
 import { messageOf } from '../../../../utils/errorMessage';
 
+const STANDARD_TERMS = ['Due on Receipt', 'Net 15', 'Net 30', 'Net 45', 'Net 60', 'Net 90'];
+
 export default function AddEditVendorModal({ visible, onClose, onSaved, vendor }: { visible: boolean; onClose: () => void; onSaved: () => void; vendor?: Vendor | null }) {
   const { colors } = useTheme();
   const { showToast } = useToast();
@@ -37,14 +39,12 @@ export default function AddEditVendorModal({ visible, onClose, onSaved, vendor }
   const [selectedDropdownTerm, setSelectedDropdownTerm] = useState('Net 30');
   const [showTermsDropdown, setShowTermsDropdown] = useState(false);
 
-  const standardTerms = ['Due on Receipt', 'Net 15', 'Net 30', 'Net 45', 'Net 60', 'Net 90'];
-
   const handleDropdownTermChange = (value: string) => {
     setSelectedDropdownTerm(value);
     if (value !== 'Custom') {
       setTerms(value);
     } else {
-      if (standardTerms.includes(terms)) {
+      if (STANDARD_TERMS.includes(terms)) {
         setTerms('');
       }
     }
@@ -81,7 +81,7 @@ export default function AddEditVendorModal({ visible, onClose, onSaved, vendor }
 
       const currentTerms = vendor.paymentTerms || 'Net 30';
       setTerms(currentTerms);
-      if (standardTerms.includes(currentTerms)) {
+      if (STANDARD_TERMS.includes(currentTerms)) {
         setSelectedDropdownTerm(currentTerms);
       } else {
         setSelectedDropdownTerm('Custom');

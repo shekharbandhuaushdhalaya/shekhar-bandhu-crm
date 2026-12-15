@@ -36,7 +36,7 @@ export default function CustomersScreen() {
     if (params.search && params.search !== search) {
       setSearch(params.search);
     }
-  }, [params.search]);
+  }, [params.search, search, setSearch]);
   const debouncedSearch = useDebouncedValue(search, 300);
   const [activeTab, setActiveTab] = useListState<'gst' | 'cash'>('customers_tab', 'gst');
   const [customerSegmentFilter, setCustomerSegmentFilter] = useListState<'b2c' | 'b2b' | 'doctor'>('customers_segment', 'b2b');
@@ -99,7 +99,7 @@ export default function CustomersScreen() {
     setRefreshing(true);
     api.clearCache();
     await load();
-  }, [load, setActiveTab]);
+  }, [load]);
   const columns: Column<Customer>[] = [
     {
       key: 'name',

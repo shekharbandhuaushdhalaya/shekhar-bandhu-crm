@@ -19,6 +19,8 @@ import { InlineSelect } from '../../../../components/InlineSelect';
 import { CustomerAddressFields } from './CustomerAddressFields';
 import { messageOf } from '../../../../utils/errorMessage';
 
+const STANDARD_TERMS = ['Due on Receipt', 'Net 15', 'Net 30', 'Net 45', 'Net 60', 'Net 90'];
+
 export default function AddEditCustomerModal({
   visible, onClose, onSaved, customer
 }: { visible: boolean; onClose: () => void; onSaved: () => void; customer?: Customer | null }) {
@@ -43,14 +45,12 @@ export default function AddEditCustomerModal({
   const [selectedDropdownTerm, setSelectedDropdownTerm] = useState('Net 30');
   const [showTermsDropdown, setShowTermsDropdown] = useState(false);
 
-  const standardTerms = ['Due on Receipt', 'Net 15', 'Net 30', 'Net 45', 'Net 60', 'Net 90'];
-
   const handleDropdownTermChange = (value: string) => {
     setSelectedDropdownTerm(value);
     if (value !== 'Custom') {
       setPaymentTerms(value);
     } else {
-      if (standardTerms.includes(paymentTerms)) {
+      if (STANDARD_TERMS.includes(paymentTerms)) {
         setPaymentTerms('');
       }
     }
@@ -98,7 +98,7 @@ export default function AddEditCustomerModal({
 
       const currentTerms = customer.paymentTerms || 'Net 30';
       setPaymentTerms(currentTerms);
-      if (standardTerms.includes(currentTerms)) {
+      if (STANDARD_TERMS.includes(currentTerms)) {
         setSelectedDropdownTerm(currentTerms);
       } else {
         setSelectedDropdownTerm('Custom');

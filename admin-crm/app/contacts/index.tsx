@@ -1,4 +1,5 @@
 import { useToast } from '../../utils/ToastContext';
+import { useLatestRef } from '../../utils/useLatestRef';
 import { unwrapPage } from '../../utils/api/core';
 import { DataTable } from '../../components/DataTable';
 import { StatusPill, EmptyState, WorkspaceError } from '../../components/WorkspacePrimitives';
@@ -305,7 +306,10 @@ export default function ContactsScreen() {
     }
   }, [search, filterStage, page]);
 
-  useEffect(() => { load(true); }, [search, filterStage]);
+  // Through a ref: `load` also depends on `page`, and listing it here would
+  // refetch page 1 every time the user pages.
+  const loadRef = useLatestRef(load);
+  useEffect(() => { loadRef.current(true); }, [search, filterStage, loadRef]);
 
   const handleLoadMore = async () => {
     if (loading || loadingMore || !hasMore) return;

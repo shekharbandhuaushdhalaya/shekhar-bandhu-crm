@@ -20,6 +20,7 @@ import { Money } from '../../components/Money';
 import { QuickSalePanel, SchemesPanel, ReturnsPanel, CommissionsPanel, SchemeDraft } from '../../features/sales-workspace/SalesWorkspacePanels';
 import { createStyles } from '../../features/sales-workspace/salesWorkspaceStyles';
 import type { Challan, ChallanPage, Customer, Order, Paginated, Product, SalesCommissionReport, SalesDashboard, SalesReturn, SalesReturnPage, SalesScheme, SalesWorkspaceSearch, Warehouse } from '../../utils/api';
+import { useLatestRef } from '../../utils/useLatestRef';
 
 type Tab = 'dashboard' | 'orders' | 'challans' | 'schemes' | 'returns' | 'commissions';
 
@@ -44,7 +45,6 @@ function rowsFrom<T>(payload: T[] | { data?: T[] } | Record<string, unknown>, ke
   if (Array.isArray(named)) return named as T[];
   return Array.isArray(payload.data) ? payload.data : [];
 }
-
 
 export default function SalesWorkspace() {
   const { showToast } = useToast();
@@ -87,7 +87,6 @@ export default function SalesWorkspace() {
   const [qsWarehouse, setQsWarehouse] = useState('');
   const [qsQty, setQsQty] = useState('1');
   const [qsBatch, setQsBatch] = useState('');
-
 
   const load = useCallback(async () => {
     const requestId = ++loadRequestRef.current;
@@ -294,6 +293,8 @@ export default function SalesWorkspace() {
     } finally { setBusyAction(''); }
   };
 
+  const prepareRemainingChallanRef = useLatestRef(prepareRemainingChallan);
+
   useEffect(() => {
     const challanId = String(params.viewChallanId || '');
     if (!challanId || viewChallanRequestRef.current === challanId) return;
@@ -316,8 +317,8 @@ export default function SalesWorkspace() {
     const order = orders.find((row) => String(row._id) === orderId);
     if (!order) return;
     autoFulfillOrderRef.current = orderId;
-    prepareRemainingChallan(order);
-  }, [params.orderId, orders]);
+    prepareRemainingChallanRef.current(order);
+  }, [params.orderId, orders, prepareRemainingChallanRef]);
 
   const renderOrderCard = ({ item: order }: { item: Order }) => {
     const fulfilled = (order.items || []).reduce((sum, item) => sum + Number(item.fulfilledQty || 0), 0);
@@ -399,7 +400,6 @@ export default function SalesWorkspace() {
       ]
     : [];
   const resultGroups = searchGroups.flatMap(([type, rows]) => rows.map((row) => ({ type, ...row })));
-
 
   return (
     <View style={styles.screen}>

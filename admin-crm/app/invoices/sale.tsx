@@ -155,7 +155,7 @@ export default function SaleInvoicesScreen() {
     if (params.search && params.search !== search) {
       setSearch(params.search);
     }
-  }, [params.search]);
+  }, [params.search, search, setSearch]);
 
   const debouncedSearch = useDebouncedValue(search, 300);
   const [fyFilter, setFyFilter] = useListState('sales_fyFilter', 'All');
@@ -209,9 +209,9 @@ export default function SaleInvoicesScreen() {
     }
   }, [debouncedSearch, modeFilter, page, showToast]);
 
-  useEffect(() => { setPage(1); }, [debouncedSearch, showToast, setPage]);
+  useEffect(() => { setPage(1); }, [debouncedSearch, setPage]);
 
-  useFocusEffect(useCallback(() => { load(); }, [load, setPage]));
+  useFocusEffect(useCallback(() => { load(); }, [load]));
   useEffect(() => {
     const sub = DeviceEventEmitter.addListener('invoice_updated_event', () => { load(); });
     return () => sub.remove();

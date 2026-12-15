@@ -58,7 +58,7 @@ export default function ProductsScreen() {
       setSearch(params.search);
       setTopTab('products');
     }
-  }, [params.search]);
+  }, [params.search, search, setSearch, setTopTab]);
   const [refreshing, setRefreshing] = useState(false);
   const [selectedProd, setSelectedProd] = useState<Product | null>(null);
   const [detailVisible, setDetailVisible] = useState(false);

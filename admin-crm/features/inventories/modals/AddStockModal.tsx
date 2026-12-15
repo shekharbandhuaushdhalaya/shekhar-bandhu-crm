@@ -10,6 +10,7 @@ import { InputShell } from '../../../components/InputShell';
 import { SearchableSelect } from '../../../components/SearchableSelect';
 import { InlineSelect } from '../../../components/InlineSelect';
 import { messageOf } from '../../../utils/errorMessage';
+import { useLatestRef } from '../../../utils/useLatestRef';
 
 export default function AddStockModal({ visible, initialProductId, onClose, onSaved, warehouses, products, vendors }: { visible: boolean; initialProductId?: string; onClose: () => void; onSaved: () => void; warehouses: Warehouse[]; products: Product[]; vendors: Vendor[] }) {
   const { colors } = useTheme();
@@ -35,11 +36,13 @@ export default function AddStockModal({ visible, initialProductId, onClose, onSa
   const [showProductDropdown, setShowProductDropdown] = useState(false);
   const [showWarehouseDropdown, setShowWarehouseDropdown] = useState(false);
   const [showVendorDropdown, setShowVendorDropdown] = useState(false);
+  // Read at open time; adding it to the reset effect would wipe typed qty on a prop change.
+  const initialProductIdRef = useLatestRef(initialProductId);
 
   useEffect(() => {
     if (visible) {
       setWarehouseId(warehouses[0]?._id || '');
-      setProductId(initialProductId || '');
+      setProductId(initialProductIdRef.current || '');
       setProductSearch('');
       setQtyBoxes('');
       setReference('');
@@ -56,7 +59,7 @@ export default function AddStockModal({ visible, initialProductId, onClose, onSa
       setShowWarehouseDropdown(false);
       setShowVendorDropdown(false);
     }
-  }, [visible, warehouses, setProductId]);
+  }, [visible, warehouses, setProductId, initialProductIdRef]);
 
   const filteredProducts = productSearch
     ? products.filter(p => getProductSelectorDisplayName(p).toLowerCase().includes(productSearch.toLowerCase()) || p.sku.toLowerCase().includes(productSearch.toLowerCase()))

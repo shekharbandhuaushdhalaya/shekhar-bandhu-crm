@@ -16,6 +16,7 @@ import { FormField } from '../../../components/FormField';
 import { FieldLayout } from '../../../constants/layout';
 import { QuotationItemsEditor, ExtendedQuotationItem } from './QuotationItemsEditor';
 import { messageOf } from '../../../utils/errorMessage';
+import { useLatestRef } from '../../../utils/useLatestRef';
 
 export default function AddQuotationModal({ visible, onClose, onSaved, invoiceToEdit }: { visible: boolean; onClose: () => void; onSaved: () => void; invoiceToEdit?: Quotation | null }) {
   const { showToast } = useToast();
@@ -43,6 +44,7 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
   const [activeItemDropdownIdx, setActiveItemDropdownIdx] = useState<number | null>(null);
   const [itemSearchText, setItemSearchText] = useState('');
 
+  const invoiceToEditRef = useLatestRef(invoiceToEdit);
   const [items, setItems] = useState<ExtendedQuotationItem[]>([{ name: '', qty: 1, boxes: 1, rate: 0, packing: 1, rateText: '', mrp: 0, mrpText: '', discountPercent: 0, discountText: '', gstRate: 0 }]);
   const [saving, setSaving] = useState(false);
 
@@ -130,13 +132,13 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
         }
       };
       loadWarehouseInventory();
-      if (!invoiceToEdit || invoiceToEdit.warehouseId !== warehouseId) {
+      if (!invoiceToEditRef.current || invoiceToEditRef.current.warehouseId !== warehouseId) {
         setItems([{ name: '', qty: 1, boxes: 1, rate: 0, packing: 1, rateText: '', gstRate: 0 }]);
       }
     } else {
       setWarehouseInventory([]);
     }
-  }, [warehouseId]);
+  }, [warehouseId, invoiceToEditRef, showToast]);
 
   const filteredCustomers = (customerName
     ? customers.filter(c =>
@@ -159,11 +161,6 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
     setPartyCity(addr ? [addr.city, addr.state].filter(Boolean).join(', ') : (c.state || ''));
     setShowCustomerDropdown(false);
   };
-
-
-
-
-
 
   const handleSave = async () => {
     if (saving) return;
@@ -236,7 +233,6 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
       setSaving(false);
     }
   };
-
 
   const stateCheck = (customerState || 'Uttar Pradesh').trim().toLowerCase();
   const isIntraState = stateCheck === 'uttar pradesh' || stateCheck === 'up';
