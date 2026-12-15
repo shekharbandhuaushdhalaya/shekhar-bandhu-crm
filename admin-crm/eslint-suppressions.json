@@ -219,11 +219,6 @@
       "count": 1
     }
   },
-  "features/inventories/components/InventoryRow.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 8
-    }
-  },
   "features/inventories/components/StockDisplay.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 1
@@ -345,11 +340,6 @@
       "count": 4
     }
   },
-  "features/medicalreps/tabs/MrAttendanceTab.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 10
-    }
-  },
   "features/medicalreps/tabs/MrDashboardTab.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 2
@@ -365,7 +355,7 @@
   },
   "features/medicalreps/tabs/MrVisitsTab.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 10
+      "count": 1
     }
   },
   "features/medicalreps/useMrHierarchy.tsx": {
@@ -454,14 +444,9 @@
       "count": 2
     }
   },
-  "features/profile/ProfileFormsTab.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 10
-    }
-  },
   "features/profile/useProfileWorkspace.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 4
+      "count": 3
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 2

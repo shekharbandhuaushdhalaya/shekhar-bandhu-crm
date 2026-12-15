@@ -9,6 +9,7 @@ import { Spacing } from '../../constants/theme';
 import { View, useWindowDimensions, Platform, Linking } from 'react-native';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { api } from '../../utils/api';
+import type { FirmSummary } from '../../utils/api';
 import { createStyles } from '../../features/profile/profileStyles';
 import { useAuth } from '../../utils/auth';
 import { useConfirm } from '../../utils/ConfirmContext';
@@ -31,7 +32,7 @@ export function useProfileWorkspace() {
   const { width: winWidth } = useWindowDimensions();
   const isDesktop = winWidth > 768;
 
-  const [firmsList, setFirmsList] = useState<any[]>([]);
+  const [firmsList, setFirmsList] = useState<FirmSummary[]>([]);
   const [switchingFirmId, setSwitchingFirmId] = useState<string | null>(null);
 
   const loadFirmsList = async () => {

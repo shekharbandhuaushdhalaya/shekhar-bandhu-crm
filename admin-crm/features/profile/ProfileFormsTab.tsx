@@ -9,36 +9,25 @@ import { createStyles } from './profileStyles';
 import { FormField } from '../../components/FormField';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
-interface Props {
-  confirmPassword: string;
-  currentPassword: string;
-  email: any;
-  firmsList: any[];
-  handleChangePassword: () => Promise<any>;
-  handleSaveProfile: () => Promise<any>;
-  handleSelectFirm: (firmId: string) => Promise<any>;
-  handleSetupMfa: () => Promise<any>;
-  isDesktop: any;
-  isMatching: any;
-  mfaLoading: boolean;
-  newPassword: string;
-  passStrength: any;
-  passwordLoading: boolean;
-  profileLoading: boolean;
-  setConfirmPassword: (value: string) => void;
-  setCurrentPassword: (value: string) => void;
-  setMfaDisableModalVisible: (value: boolean) => void;
-  name: string;
-  setName: (value: string) => void;
-  setNewPassword: (value: string) => void;
-  setShowConfirmPassword: (value: boolean) => void;
-  setShowCurrentPassword: (value: boolean) => void;
-  setShowNewPassword: (value: boolean) => void;
-  showConfirmPassword: boolean;
-  showCurrentPassword: boolean;
-  showNewPassword: boolean;
+import type { FirmSummary } from '../../utils/api';
+import type { UserProfile } from '../../utils/auth';
+import type { useProfileAccount } from './useProfileAccount';
+type Account = ReturnType<typeof useProfileAccount>;
+
+/** The account fields are the hook's own return type; the firm and user context come from the workspace. */
+interface Props extends Pick<Account,
+  | 'name' | 'setName' | 'email' | 'profileLoading'
+  | 'currentPassword' | 'setCurrentPassword' | 'newPassword' | 'setNewPassword'
+  | 'confirmPassword' | 'setConfirmPassword'
+  | 'showCurrentPassword' | 'setShowCurrentPassword' | 'showNewPassword' | 'setShowNewPassword'
+  | 'showConfirmPassword' | 'setShowConfirmPassword' | 'passwordLoading'
+  | 'setMfaDisableModalVisible' | 'mfaLoading' | 'passStrength' | 'isMatching'
+  | 'handleSaveProfile' | 'handleChangePassword' | 'handleSetupMfa'> {
+  firmsList: FirmSummary[];
+  handleSelectFirm: (firmId: string) => Promise<void>;
+  isDesktop: boolean;
   switchingFirmId: string | null;
-  user: any;
+  user: UserProfile | null;
 }
 
 export default function ProfileFormsTab({
@@ -86,7 +75,7 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
                       <View style={styles.flexFill}>
                         <Text style={styles.profileCardTitle}>{f.name}</Text>
                         <Text style={styles.cardHint}>
-                          {f.role || 'Member Entity'} {f.firmGstin ? `• GSTIN: ${f.firmGstin}` : ''}
+                          {f.role || 'Member Entity'} {f.gstin ? `• GSTIN: ${f.gstin}` : ''}
                         </Text>
                       </View>
                       {isLoadingThis ? (

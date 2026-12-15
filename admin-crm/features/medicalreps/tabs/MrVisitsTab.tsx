@@ -1,4 +1,5 @@
 import { View, ScrollView, RefreshControl, Platform } from 'react-native';
+import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
@@ -10,68 +11,21 @@ import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from '../../
 import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import { formatCoordinate, formatDate, formatMoneyAuto } from '../../../utils/format';
-import { MrVisit, Doctor, Product } from '../../../utils/api';
 import { rowKey } from '../../../utils/listKey';
-interface Props {
-  activityErrors: Partial<Record<'portfolio' | 'attendance' | 'visits' | 'expenses' | 'dashboard' | 'hierarchy', string>>;
-  activityLoadingMore: boolean;
-  doctorSuggestions: Doctor[];
-  handleAddSampleProduct: () => void;
-  handleDoctorNameChange: (text: string) => Promise<any>;
-  handleLogVisitLocation: () => Promise<any>;
-  handleRemoveSampleProduct: (prodId: string) => void;
-  handleSaveVisit: () => Promise<any>;
-  handleSelectDoctorSuggestion: (doc: Doctor) => void;
-  handleUpdateSampleQty: (prodId: string, delta: number) => void;
-  loadMoreMrActivity: any;
-  loadVisits: any;
+import type { useMrWorkspace } from '../useMrWorkspace';
+type Workspace = ReturnType<typeof useMrWorkspace>;
+
+/** Everything but the selector comes from the workspace; the selector is built by MrTabViews. */
+interface Props extends Pick<Workspace,
+  | 'activityErrors' | 'activityLoadingMore' | 'doctorSuggestions'
+  | 'handleAddSampleProduct' | 'handleDoctorNameChange' | 'handleLogVisitLocation'
+  | 'handleRemoveSampleProduct' | 'handleSaveVisit' | 'handleSelectDoctorSuggestion'
+  | 'handleUpdateSampleQty' | 'loadMoreMrActivity' | 'loadVisits' | 'onRefresh'
+  | 'products' | 'refreshing' | 'sampleProdId' | 'sampleQty' | 'selectedMrId'
+  | 'setSampleProdId' | 'setSampleQty' | 'setSelectedMrId' | 'setShowDoctorSuggestions'
+  | 'setVisitForm' | 'setVisitModal' | 'showDoctorSuggestions' | 'visitForm'
+  | 'visitModal' | 'visits'> {
   mrSelector: (onSelect: (id: string) => void, selectedId?: string) => React.ReactNode;
-  onRefresh: any;
-  products: Product[];
-  refreshing: boolean;
-  sampleProdId: string;
-  sampleQty: string;
-  selectedMrId: string;
-  setSampleProdId: (value: string) => void;
-  setSampleQty: (value: string) => void;
-  setSelectedMrId: (value: string) => void;
-  setShowDoctorSuggestions: (value: boolean) => void;
-  setVisitForm: (value: {
-    doctorId?: string;
-    doctorName: string;
-    clinicName: string;
-    specialization: string;
-    city: string;
-    purpose: string;
-    orderTaken: boolean;
-    orderAmount: number;
-    sampleDetails: any[];
-    feedback: string;
-    notes: string;
-    latitude?: number;
-    longitude?: number;
-  }) => void;
-  setVisitModal: (value: boolean) => void;
-  showDoctorSuggestions: boolean;
-  visitForm: {
-    doctorId?: string;
-    doctorName: string;
-    clinicName: string;
-    specialization: string;
-    city: string;
-    purpose: string;
-    orderTaken: boolean;
-    orderAmount: number;
-    sampleDetails: any[];
-    feedback: string;
-    notes: string;
-    latitude?: number;
-    longitude?: number;
-  };
-  visitModal: boolean;
-  visits: MrVisit[];
-
-
 }
 
 export default function MrVisitsTab({
@@ -91,7 +45,7 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
 
       {selectedMrId ? (
         <ScrollView showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
-          onScroll={(event: any) => {
+          onScroll={(event: NativeSyntheticEvent<NativeScrollEvent>) => {
             const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
             if (contentOffset.y + layoutMeasurement.height >= contentSize.height - 280) loadMoreMrActivity();
           }}
