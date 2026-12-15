@@ -4,7 +4,7 @@ import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { View, ScrollView, StyleSheet, RefreshControl, useWindowDimensions, Platform } from 'react-native';
+import { View, ScrollView, StyleSheet, RefreshControl, useWindowDimensions, Platform, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Typography, Layout, withAlpha, Semibold, NumericText } from '../../constants/theme';
 import { api, Complaint, Sample, SalesTarget, CommissionReport } from '../../utils/api';
@@ -222,7 +222,7 @@ export default function SalesCRMScreen() {
 
       <ScrollView style={styles.fill} contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
-        onScroll={(event: any) => {
+        onScroll={(event: NativeSyntheticEvent<NativeScrollEvent>) => {
           const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
           if (contentOffset.y + layoutMeasurement.height >= contentSize.height - 320 &&
               (activeTab === 'complaints' || activeTab === 'samples')) handleLoadMoreActiveList();
@@ -400,10 +400,10 @@ export default function SalesCRMScreen() {
                   <Text style={styles.periodLabel}>Period:</Text>
                   {Platform.OS === 'web' ? (
                     <>
-                      <select value={targetMonth} onChange={(e: any) => setTargetMonth(parseInt(e.target.value, 10))} style={webFieldStyle(colors, { background: colors.bg.secondary }, { padding: '6px 10px' })}>
+                      <select value={targetMonth} onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setTargetMonth(parseInt(e.target.value, 10))} style={webFieldStyle(colors, { background: colors.bg.secondary }, { padding: '6px 10px' })}>
                         {MONTHS_FULL.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
                       </select>
-                      <select value={targetYear} onChange={(e: any) => setTargetYear(parseInt(e.target.value, 10))} style={webFieldStyle(colors, { background: colors.bg.secondary }, { padding: '6px 10px' })}>
+                      <select value={targetYear} onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setTargetYear(parseInt(e.target.value, 10))} style={webFieldStyle(colors, { background: colors.bg.secondary }, { padding: '6px 10px' })}>
                         {[2024, 2025, 2026, 2027].map(y => <option key={y} value={y}>{y}</option>)}
                       </select>
                     </>

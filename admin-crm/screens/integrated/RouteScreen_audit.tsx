@@ -150,13 +150,14 @@ export default function AuditLogsScreen() {
   }
 
 
-  const columns: Column<any>[] = [
+  const columns: Column<AuditLogEntry>[] = [
     {
       key: 'timestamp',
       title: 'Timestamp',
       flex: 1.5,
       render: (item) => {
-        const dateObj = new Date(item.createdAt || item.timestamp);
+        if (!item.createdAt) return <View style={styles.cellCenterTight}><Text style={styles.bodySmSecondary}>—</Text></View>;
+        const dateObj = new Date(item.createdAt);
         const dateStr = formatDate(dateObj, 'dayNumeric');
         const timeStr = formatDate(dateObj, 'time');
         return (
@@ -215,7 +216,7 @@ export default function AuditLogsScreen() {
       render: (item) => (
         <View style={styles.fillPaddingVerticalTightCenterEnd}>
           <Text style={styles.logIp}>{item.ipAddress || '—'}</Text>
-          {item.details && (
+          {item.details != null && (
             <Text style={styles.eyebrowColorPrimaryFontWeight600MarginTopXxs}>
               View detail
             </Text>
@@ -284,10 +285,10 @@ export default function AuditLogsScreen() {
               <DataTable 
                 data={sortedLogs || []} 
                 columns={columns} 
-                keyExtractor={(item: any, index: number) => item._id || String(index)} 
+                keyExtractor={(item, index) => item._id || String(index)} 
                 minWidth={900} 
                 embedded 
-                onRowPress={(item: any) => setSelectedLog(item)}
+                onRowPress={(item) => setSelectedLog(item)}
                 renderTableHeader={() => (
                   <View style={styles.tableHeader}>
                     <TouchableOpacity style={styles.flex15RowCenterPaddingHorizontalCompact} onPress={() => { setSortField('timestamp'); setSortDir(d => d === 'asc' ? 'desc' : 'asc'); }}>

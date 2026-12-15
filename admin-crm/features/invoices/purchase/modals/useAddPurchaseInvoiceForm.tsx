@@ -25,7 +25,7 @@ export function useAddPurchaseInvoiceForm({ visible, onClose, onSaved, invoiceTo
   const [supplierName, setSupplierName] = useState('');
   const [stateOfSupply, setStateOfSupply] = useState('Uttar Pradesh');
   const [status, setStatus] = useState('pending');
-  const [mode, setMode] = useState<'regular' | 'cash'>('regular');
+  const [mode, setMode] = useState<Invoice['mode']>('regular');
   const [freightAmount, setFreightAmount] = useState('');
   const [cartageAmount, setCartageAmount] = useState('');
   const [transport, setTransport] = useState('');

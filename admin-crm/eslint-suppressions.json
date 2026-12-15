@@ -231,7 +231,7 @@
   },
   "features/invoices/purchase/modals/AddInvoiceModal.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 2
+      "count": 1
     }
   },
   "features/invoices/purchase/modals/InvoiceDetailModal.tsx": {
@@ -407,9 +407,6 @@
     }
   },
   "screens/integrated/RouteScreen_audit.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 3
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 2
     }
@@ -466,9 +463,6 @@
     }
   },
   "screens/integrated/RouteScreen_payments.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 3
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 2
     }
@@ -478,15 +472,7 @@
       "count": 1
     }
   },
-  "screens/integrated/RouteScreen_reports.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 3
-    }
-  },
   "screens/integrated/RouteScreen_salescrm.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 3
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 4
     }

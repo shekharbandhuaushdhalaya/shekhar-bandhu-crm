@@ -202,7 +202,7 @@ export default function ReportsScreen() {
                 const filtered = invs.filter(i => {
                   if (!i.date) return false;
                   const d = new Date(i.date);
-                  return d.getMonth() === reportMonth && d.getFullYear() === reportYear && (i.mode === 'regular' || (i.mode as any) === 'pakka');
+                  return d.getMonth() === reportMonth && d.getFullYear() === reportYear && (i.mode === 'regular' || i.mode === 'pakka');
                 });
                 const total = filtered.reduce((s, i) => s + (i.amount || 0), 0);
                 const totalTax = filtered.reduce((s, i) => s + (i.cgst || 0) + (i.sgst || 0) + (i.igst || 0), 0);
@@ -462,7 +462,7 @@ export default function ReportsScreen() {
 
               {mfgAnalytics?.yieldPerformance && mfgAnalytics.yieldPerformance.length > 0 ? (
                 <View style={styles.yieldList}>
-                  {mfgAnalytics.yieldPerformance.map((item: any, idx: number) => {
+                  {mfgAnalytics.yieldPerformance.map((item, idx) => {
                     const isLow = item.efficiency < 95;
                     const barColor = isLow ? colors.warning : colors.success;
                     return (
@@ -505,7 +505,7 @@ export default function ReportsScreen() {
 
               {mfgAnalytics?.timeline && mfgAnalytics.timeline.length > 0 ? (
                 <View style={styles.timelineList}>
-                  {mfgAnalytics.timeline.map((run: any, idx: number) => {
+                  {mfgAnalytics.timeline.map((run, idx) => {
                     const statusColors: Record<string, string> = {
                       in_progress: colors.primary,
                       qc_hold: colors.warning,

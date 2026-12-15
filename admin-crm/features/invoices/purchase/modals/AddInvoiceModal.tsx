@@ -184,7 +184,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
         {/* Billing Mode Switch */}
         {(() => {
           const selectedVend = vendors.find(v => (v.company || v.name).toLowerCase() === supplierName.trim().toLowerCase() || (v.displayName || v.registeredName || '').toLowerCase() === supplierName.trim().toLowerCase());
-          const isNonGstVendor = selectedVend ? (!selectedVend.gstin || !selectedVend.gstin.trim() || (selectedVend as any).recordTracking === 'cash_ledger') : false;
+          const isNonGstVendor = selectedVend ? (!selectedVend.gstin || !selectedVend.gstin.trim() || selectedVend.recordTracking === 'cash_ledger') : false;
 
           return (
             <FormField label="Ledger Purchase Mode" required tight style={FieldLayout.growWide}>

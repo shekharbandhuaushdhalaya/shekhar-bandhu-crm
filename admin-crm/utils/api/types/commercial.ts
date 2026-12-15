@@ -465,7 +465,8 @@ export type Invoice = {
   amount: number;
   amountPaid?: number;
   status: string;
-  mode: 'regular' | 'cash';
+  /** Model enum: `['regular', 'cash', 'pakka', 'non_gst']` (`models/Invoice.js:78`). */
+  mode: 'regular' | 'cash' | 'pakka' | 'non_gst';
   baseAmount?: number;
   totalMrp?: number;
   totalDiscount?: number;

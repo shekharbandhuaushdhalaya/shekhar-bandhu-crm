@@ -67,7 +67,7 @@ export default function PaymentsScreen() {
         setSelectedPayment(payment);
         setDetailVisible(true);
       })
-      .catch((error: any) => {
+      .catch((error) => {
         if (active) showToast(messageOf(error, 'Unable to open the selected ledger payment.'), 'error');
       });
     return () => { active = false; };
@@ -103,7 +103,7 @@ export default function PaymentsScreen() {
     }
   }, [showToast]);
 
-  const reviewBankLine = (entry: any) => {
+  const reviewBankLine = (entry: BankStatementReviewRow) => {
     const suggestion = bankReviewMatches.find(match => String(match.bankStatementId) === String(entry.bankStatementId));
     const paymentId = entry.matchedPaymentId || suggestion?.paymentId;
     if (paymentId) {
@@ -371,7 +371,7 @@ export default function PaymentsScreen() {
             <Text style={styles.successText}>No statement entries are awaiting verification.</Text>
           ) : (
             <ScrollView style={styles.reviewScroll} nestedScrollEnabled>
-              {bankReviewEntries.slice(0, bankReviewVisibleCount).map((entry: any) => {
+              {bankReviewEntries.slice(0, bankReviewVisibleCount).map(entry => {
                 const suggestion = bankReviewMatches.find(match => String(match.bankStatementId) === String(entry.bankStatementId));
                 const amount = Number(entry.credit || 0) > 0 ? Number(entry.credit) : Number(entry.debit || 0);
                 return (
