@@ -11,7 +11,7 @@ import { isCompleteIfsc, isCompletePincode, lookupIfsc, lookupPincode } from '..
 import { validateGstinWithState } from '../../../../utils/gst';
 import { useToast } from '../../../../utils/ToastContext';
 import { InputShell } from '../../../../components/InputShell';
-import { InlineSelect } from '../../../../components/InlineSelect';
+import { SearchableSelect } from '../../../../components/SearchableSelect';
 import { ModalFormDialog, type ModalFormField } from '../../../../components/ModalForm';
 import { createStyles } from '../vendorStyles';
 import { messageOf } from '../../../../utils/errorMessage';
@@ -415,10 +415,10 @@ export default function AddEditVendorModal({ visible, onClose, onSaved, vendor }
       label: 'Payment Terms',
       layer: 1010,
       control: (
-        <InlineSelect
+        <SearchableSelect
           icon="time"
           value={selectedDropdownTerm}
-          onChange={handleDropdownTermChange}
+          onSelect={option => handleDropdownTermChange(option.value)}
           open={showTermsDropdown}
           onToggleOpen={setShowTermsDropdown}
           placeholder="Select Terms..."

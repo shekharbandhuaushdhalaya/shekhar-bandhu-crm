@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, ScrollView, StyleSheet } from 'react-native';
+import { View, ScrollView, StyleSheet, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from './AppText';
 import { PressableOpacity as TouchableOpacity } from './PressableOpacity';
@@ -10,7 +10,7 @@ import { useStyles, useTheme } from '../utils/themeContext';
 export type SearchableSelectOption = {
   value: string;
   label: string;
-  /** Second line under the label — a SKU, a GSTIN, a company. */
+  /** Second line under the label — a SKU, a city, a GSTIN. */
   sublabel?: string;
   /** A status pill beside the label, e.g. "Non-GST". */
   badge?: { label: string; tone: 'warning' | 'success' };
@@ -18,10 +18,12 @@ export type SearchableSelectOption = {
 
 type SearchableSelectProps = {
   options: SearchableSelectOption[];
-  /** Text shown in the input. The screen owns it because typing usually filters. */
-  query: string;
-  onQueryChange: (text: string) => void;
+  /** Controlled search text. Omit for a plain picker: no input, no filtering. */
+  query?: string;
+  onQueryChange?: (text: string) => void;
   onSelect: (option: SearchableSelectOption) => void;
+  /** The current value, used to label the trigger and mark the selected row. */
+  value?: string;
   /** Omit to hide the clear affordance. */
   onClear?: () => void;
   /** Replaces the clear affordance — a chevron toggle, for example. */
@@ -30,6 +32,7 @@ type SearchableSelectProps = {
   onToggleOpen: (open: boolean) => void;
   placeholder: string;
   icon?: InputIcon;
+  disabled?: boolean;
   emptyTitle?: string;
   maxHeight?: number;
   /** A row after the last option — "use the typed name", "add new". */
@@ -38,21 +41,24 @@ type SearchableSelectProps = {
 };
 
 /**
- * The text input plus filtered results panel that invoice, quotation and stock
- * forms all need. Typing filters, tapping a row selects, and the panel closes on
- * select so the caller only supplies data and callbacks.
+ * The field-level select every form needs. With `query` and `onQueryChange` it is
+ * a search box that filters as you type; without them it is a plain picker that
+ * shows the current value. Both share one panel, one row style and one selected
+ * marker, so a form can hold either without the two drifting apart.
  */
 export function SearchableSelect({
   options,
   query,
   onQueryChange,
   onSelect,
+  value,
   onClear,
   trailing,
   open,
   onToggleOpen,
   placeholder,
   icon,
+  disabled = false,
   emptyTitle = 'No matches',
   maxHeight = 220,
   footer,
@@ -60,56 +66,96 @@ export function SearchableSelect({
 }: SearchableSelectProps) {
   const styles = useStyles(createStyles);
   const { colors } = useTheme();
+  const searchable = onQueryChange !== undefined;
+  const selected = options.find(option => option.value === value);
+
+  const trigger = searchable ? (
+    <InputShell
+      icon={icon}
+      placeholder={placeholder}
+      placeholderTextColor={colors.text.muted}
+      value={query}
+      editable={!disabled}
+      onChangeText={text => {
+        onQueryChange(text);
+        if (!open) onToggleOpen(true);
+      }}
+      onFocus={() => onToggleOpen(true)}
+      accessibilityLabel={accessibilityLabel}
+      right={trailing ?? (onClear && query ? (
+        <TouchableOpacity onPress={onClear} accessibilityRole="button" accessibilityLabel={`Clear ${placeholder}`}>
+          <Ionicons name="close-circle" size={18} color={colors.text.muted} />
+        </TouchableOpacity>
+      ) : undefined)}
+    />
+  ) : Platform.OS === 'web' ? (
+    <InputShell icon={icon}>
+      {React.createElement(
+        'select',
+        {
+          value: value ?? '',
+          disabled,
+          'aria-label': accessibilityLabel ?? placeholder,
+          onChange: (event: { target: { value: string } }) => {
+            const next = options.find(option => option.value === event.target.value);
+            if (next) onSelect(next);
+          },
+          style: { ...Typography.body, flex: 1, padding: Spacing.sm, border: 'none', backgroundColor: 'transparent', color: colors.text.primary },
+        },
+        options.map(option => React.createElement('option', { value: option.value, key: option.value }, option.label)),
+      )}
+    </InputShell>
+  ) : (
+    <InputShell
+      icon={icon}
+      onPress={disabled ? undefined : () => onToggleOpen(!open)}
+      accessibilityLabel={accessibilityLabel ?? placeholder}
+      right={<Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={16} color={colors.text.muted} />}
+    >
+      <Text style={[styles.triggerText, !selected && styles.placeholder]} numberOfLines={1}>
+        {selected ? selected.label : placeholder}
+      </Text>
+    </InputShell>
+  );
 
   return (
     <>
-      <InputShell
-        icon={icon}
-        placeholder={placeholder}
-        placeholderTextColor={colors.text.muted}
-        value={query}
-        onChangeText={text => {
-          onQueryChange(text);
-          if (!open) onToggleOpen(true);
-        }}
-        onFocus={() => onToggleOpen(true)}
-        accessibilityLabel={accessibilityLabel}
-        right={trailing ?? (onClear && query ? (
-          <TouchableOpacity onPress={onClear} accessibilityRole="button" accessibilityLabel={`Clear ${placeholder}`}>
-            <Ionicons name="close-circle" size={18} color={colors.text.muted} />
-          </TouchableOpacity>
-        ) : undefined)}
-      />
+      {trigger}
 
-      {open ? (
+      {open && !disabled ? (
         <View style={styles.panel}>
           <ScrollView
             nestedScrollEnabled
             keyboardShouldPersistTaps="handled"
             style={{ maxHeight }}
           >
-            {options.map(option => (
-              <TouchableOpacity
-                key={option.value}
-                style={styles.item}
-                accessibilityRole="button"
-                accessibilityLabel={option.sublabel ? `${option.label}, ${option.sublabel}` : option.label}
-                onPress={() => {
-                  onSelect(option);
-                  onToggleOpen(false);
-                }}
-              >
-                <View style={styles.itemTitleRow}>
-                  <Text style={styles.itemText}>{option.label}</Text>
-                  {option.badge ? (
-                    <View style={[styles.badge, option.badge.tone === 'warning' ? styles.badgeWarning : styles.badgeSuccess]}>
-                      <Text style={[styles.badgeText, option.badge.tone === 'warning' ? styles.badgeWarningText : styles.badgeSuccessText]}>{option.badge.label}</Text>
-                    </View>
-                  ) : null}
-                </View>
-                {option.sublabel ? <Text style={styles.itemSubtext}>{option.sublabel}</Text> : null}
-              </TouchableOpacity>
-            ))}
+            {options.map(option => {
+              const isSelected = option.value === value;
+              return (
+                <TouchableOpacity
+                  key={option.value}
+                  style={styles.item}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isSelected }}
+                  accessibilityLabel={option.sublabel ? `${option.label}, ${option.sublabel}` : option.label}
+                  onPress={() => {
+                    onSelect(option);
+                    onToggleOpen(false);
+                  }}
+                >
+                  <View style={styles.itemTitleRow}>
+                    <Text style={styles.itemText}>{option.label}</Text>
+                    {option.badge ? (
+                      <View style={[styles.badge, option.badge.tone === 'warning' ? styles.badgeWarning : styles.badgeSuccess]}>
+                        <Text style={[styles.badgeText, option.badge.tone === 'warning' ? styles.badgeWarningText : styles.badgeSuccessText]}>{option.badge.label}</Text>
+                      </View>
+                    ) : null}
+                    {isSelected ? <Ionicons name="checkmark" size={16} color={colors.primary} /> : null}
+                  </View>
+                  {option.sublabel ? <Text style={styles.itemSubtext}>{option.sublabel}</Text> : null}
+                </TouchableOpacity>
+              );
+            })}
 
             {options.length === 0 ? (
               <View style={styles.emptyBox}>
@@ -138,6 +184,8 @@ export function SearchableSelect({
 }
 
 const createStyles = (colors: ReturnType<typeof useTheme>['colors']) => StyleSheet.create({
+  triggerText: { ...Typography.body, flex: 1, color: colors.text.primary },
+  placeholder: { color: colors.text.muted },
   panel: {
     backgroundColor: colors.bg.card,
     borderWidth: 1,

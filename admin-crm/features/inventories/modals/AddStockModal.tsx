@@ -8,7 +8,6 @@ import { useTheme } from '../../../utils/themeContext';
 import { getProductSelectorDisplayName, toTitleCase } from '../inventoryFormat';
 import { InputShell } from '../../../components/InputShell';
 import { SearchableSelect } from '../../../components/SearchableSelect';
-import { InlineSelect } from '../../../components/InlineSelect';
 import { messageOf } from '../../../utils/errorMessage';
 import { useLatestRef } from '../../../utils/useLatestRef';
 
@@ -134,11 +133,11 @@ export default function AddStockModal({ visible, initialProductId, onClose, onSa
           required: true,
           layer: 1010,
           control: (
-            <InlineSelect
+            <SearchableSelect
               icon="business"
               value={warehouseId}
-              onChange={id => {
-                setWarehouseId(id);
+              onSelect={option => {
+                setWarehouseId(option.value);
                 setShowProductDropdown(false);
                 setShowVendorDropdown(false);
               }}

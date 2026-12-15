@@ -15,7 +15,6 @@ import { router } from 'expo-router';
 import { useAddSaleInvoiceForm } from './useAddSaleInvoiceForm';
 import { InputShell } from '../../../../components/InputShell';
 import { SearchableSelect } from '../../../../components/SearchableSelect';
-import { InlineSelect } from '../../../../components/InlineSelect';
 import { FormField } from '../../../../components/FormField';
 import { FieldLayout } from '../../../../constants/layout';
 import { InvoiceTermsOverride } from './InvoiceTermsOverride';
@@ -174,10 +173,10 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
 
       {/* Source Warehouse Selection */}
       <FormField label="Source Warehouse" required layer={1020}>
-        <InlineSelect
+        <SearchableSelect
           icon="business-outline"
           value={warehouseId}
-          onChange={setWarehouseId}
+          onSelect={option => setWarehouseId(option.value)}
           open={showWarehouseDropdown}
           onToggleOpen={setShowWarehouseDropdown}
           placeholder="Select Source Warehouse..."

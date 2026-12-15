@@ -15,7 +15,7 @@ import { FormField } from '../../../../components/FormField';
 import { createStyles } from '../customerStyles';
 import { GST_STATE_CODES } from '../partyConstants';
 import { InputShell } from '../../../../components/InputShell';
-import { InlineSelect } from '../../../../components/InlineSelect';
+import { SearchableSelect } from '../../../../components/SearchableSelect';
 import { CustomerAddressFields } from './CustomerAddressFields';
 import { messageOf } from '../../../../utils/errorMessage';
 
@@ -464,10 +464,10 @@ export default function AddEditCustomerModal({
           </FormField>
 
           <FormField label="Payment Terms" layer={1010}>
-            <InlineSelect
+            <SearchableSelect
               icon="time"
               value={selectedDropdownTerm}
-              onChange={handleDropdownTermChange}
+              onSelect={option => handleDropdownTermChange(option.value)}
               open={showTermsDropdown}
               onToggleOpen={setShowTermsDropdown}
               placeholder="Select Terms..."
