@@ -11,6 +11,7 @@ import { createStyles } from './reportStyles';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { StatusPill } from '../../components/WorkspacePrimitives';
 import { isIntegerQty } from '../reports/isIntegerQty';
+import { useNow } from '../../utils/useNow';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import type { RawMaterial, RawMaterialEntry } from '../../utils/api';
 
@@ -32,6 +33,7 @@ export default function RawMaterialsReportTab({
 }: Props) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
+  const now = useNow();
 
 
           const filteredMaterials = rawMaterials.filter(rm =>
@@ -121,7 +123,7 @@ export default function RawMaterialsReportTab({
                     const rmName = typeof alert.rawMaterialId === 'object' ? alert.rawMaterialId.name : 'Unknown';
                     const rmUnit = typeof alert.rawMaterialId === 'object' ? alert.rawMaterialId.unit : '';
                     const expDate = alert.expiryDate ? new Date(alert.expiryDate) : null;
-                    const daysLeft = expDate ? Math.floor((expDate.getTime() - Date.now()) / 86400000) : null;
+                    const daysLeft = expDate ? Math.floor((expDate.getTime() - now) / 86400000) : null;
                     const isCritical = daysLeft !== null && daysLeft <= 30;
                     return (
                       <View

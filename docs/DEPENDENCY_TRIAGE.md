@@ -9,10 +9,10 @@ CI on each.
 |---:|---|---|---|---|
 | 168 | server-minor group (express-rate-limit, mongoose, globals) | runtime | green | **merge today** |
 | 169 | helmet 8.3.0 → 9.0.0 | runtime | green | **merge today**, after re-reading the CSP |
-| 172 | expo-secure-store 15.0.8 → 58.0.4 | runtime | green | green but **wrong**; close |
-| 173 | babel-preset-expo 54 → 59 | build | green | needs the SDK plan |
-| 170 | client-minor group (react, react-native, reanimated, screens…) | runtime | red | needs the SDK plan |
-| 174 | eslint-plugin-react-hooks 5.2 → 7.1 | dev | red | needs a decision, not a merge |
+| 172 | expo-secure-store 15.0.8 → 58.0.4 | runtime | green | green but **wrong**; frozen |
+| 173 | babel-preset-expo 54 → 59 | build | green | frozen: SDK work |
+| 170 | client-minor group (react, react-native, reanimated, screens…) | runtime | red | frozen: SDK work |
+| 174 | eslint-plugin-react-hooks 5.2 → 7.1 | dev | **adopted here** | done, see below |
 | 171 | eslint 9.39 → 10.17 | dev | red | blocked on the plugin ecosystem |
 | 167 | actions/setup-python 6 → 7 | CI | red | red for an unrelated flake |
 | 163 | actions/checkout 5 → 7 | CI | green | safe, no code touches it |
@@ -43,23 +43,17 @@ scripts/csp-summary.cjs` prints the policy the API serves, and
 nginx copies. If helmet 9 changed a single directive, one of those two says so
 before the deploy does.
 
-## Green but wrong: 172, expo-secure-store 15 → 58
+## Frozen: 170, 172 and 173
 
-Expo moved to unified versioning: `expo-secure-store@58` is the release that ships
-with Expo SDK 58. This app is on SDK 54 (`babel-preset-expo@54`, `expo@54`). Merging
-it installs a module built for a newer native runtime into an older app.
+These three are one piece of work — Expo SDK 54 → 59, which carries React Native
+0.81 → 0.89, React 19.1 → 19.3, reanimated 4.1 → 4.8 and the screens and
+safe-area packages — and it is not scheduled. They stay open as a reminder of what
+the upgrade costs, and none of them should be merged on their own.
 
-CI is green because the frontend job builds for web, and `expo-secure-store` is
-required lazily behind `Platform.OS !== 'web'` in `utils/storage.ts` — the code path
-never runs. A green build here proves nothing about the device.
-
-Close it. It arrives, correctly, with the SDK upgrade.
-
-## Needs a plan: 170 and 173
-
-Both are the same work: Expo SDK 54 → 59, which carries React Native 0.81 → 0.89,
-React 19.1 → 19.3, reanimated 4.1 → 4.8 and the screens/safe-area packages. That is
-one branch, one changelog read, one device test pass, not four PRs.
+`172` is the one to watch, because it is green. Expo moved to unified versioning, so
+`expo-secure-store@58` is the release that ships with SDK 58, and this app is on SDK
+54. CI cannot see the mismatch: the module is required lazily behind
+`Platform.OS !== 'web'` in `utils/storage.ts`, so the web build never loads it.
 
 `170` is the honest signal that this is not a minor bump: it fails typecheck with
 two classes of error that only appear across a React Native major.
@@ -71,21 +65,19 @@ two classes of error that only appear across a React Native major.
   `app/sales-returns/index.tsx` — a nullable slot in the navigation/render API that
   used to be tolerated.
 
-Both are mechanical to fix once, and pointless to fix four times.
+Because the upgrade is frozen, `.github/dependabot.yml` now ignores `react-native`
+minor updates (0.x minors are breaking) and every `expo-*` major, so the same three
+PRs are not re-proposed every Monday.
 
-## Needs a decision: 174 and 171
+## Adopted: 174, eslint-plugin-react-hooks 7
 
-`174`, `eslint-plugin-react-hooks` 5 → 7, turns on the React Compiler lint rules.
-The build then fails on rules like *"Calling setState synchronously within an effect
-can trigger cascading renders"* and *"Cannot call impure function during render"*,
-at more than thirty call sites. Those are real findings — an effect that
-synchronously sets state is an extra render on every mount — but they are a
-refactor, not a dependency bump. Two honest options: adopt the rules and fix the
-sites, or pin the plugin to 5 and keep the debt visible.
-
-`171`, `eslint` 9 → 10, cannot install: `eslint-plugin-react@7.37.5` does not accept
-eslint 10 yet, and npm refuses the tree. It is blocked upstream, not by us. Leave it
-open and re-check when the plugins release.
+The plugin is upgraded in this branch and the rules are on; it is not pinned to 5.
+The upgrade surfaced 124 findings, 42 of which were mechanical and are fixed:
+hoisting two components out of a render, two `useRef(...).current` reads replaced
+with lazy state, and four `Date.now()` calls replaced with a clock held in state.
+The remaining 82 are `set-state-in-effect`, which needs a per-screen behaviour
+change rather than a lint fix, so they are in a counted migration queue with a
+ratchet. `docs/REACT_COMPILER_LINT.md` has the four families and the fix for each.
 
 ## Red for an unrelated reason: 167
 

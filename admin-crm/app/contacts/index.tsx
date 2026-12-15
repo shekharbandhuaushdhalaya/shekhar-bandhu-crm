@@ -1,5 +1,6 @@
 import { useToast } from '../../utils/ToastContext';
 import { useLatestRef } from '../../utils/useLatestRef';
+import { useNow } from '../../utils/useNow';
 import { unwrapPage } from '../../utils/api/core';
 import { DataTable } from '../../components/DataTable';
 import { StatusPill, EmptyState, WorkspaceError } from '../../components/WorkspacePrimitives';
@@ -33,6 +34,7 @@ export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { c
   const { showToast } = useToast();
   const styles = useStyles(createStyles);
   const stageColors = getStageColors(colors);
+  const now = useNow();
 
   const [logType, setLogType] = useState('Call');
   const [logNote, setLogNote] = useState('');
@@ -66,7 +68,7 @@ export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { c
   };
 
   const timeAgo = (d: string) => {
-    const s = Math.floor((Date.now() - new Date(d).getTime()) / 1000);
+    const s = Math.floor((now - new Date(d).getTime()) / 1000);
     if (s < 3600) return `${Math.floor(s / 60)}m ago`;
     if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
     return `${Math.floor(s / 86400)}d ago`;

@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 
 /**
  * The latest render's value in a stable ref.
@@ -10,6 +10,9 @@ import { useRef } from 'react';
  */
 export function useLatestRef<T>(value: T) {
   const ref = useRef(value);
-  ref.current = value;
+  // Written after commit, not during render: render must stay a pure function of
+  // props and state. The initial value is the first render's, which is what a
+  // mount-only effect reads.
+  useEffect(() => { ref.current = value; });
   return ref;
 }

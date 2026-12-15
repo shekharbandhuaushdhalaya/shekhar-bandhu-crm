@@ -372,6 +372,35 @@ red for a flaky test that is not its fault (167). `.github/dependabot.yml` now
 ignores `react-native` minor updates and every `expo-*` major, which is how 170 and
 172 got in.
 
+## Phase 15 — the React Compiler lint rules, adopted
+
+`eslint-plugin-react-hooks` went from 5.2.0 to 7.1.1, which replaces the two-rule
+plugin with the React Compiler analysis: fifteen rules instead of two. It was not
+pinned back. Against this tree the upgrade reported 124 findings in 67 files.
+
+Forty-two are fixed and enforced with no exceptions:
+
+- `static-components` (28) was a single file. `BatchLifecycleCockpitModal` declared
+  `Section` and `Line` inside `CockpitBody`, so every render created new component
+  types and React remounted two dozen rows. Both are module scope now, with the call
+  sites unchanged.
+- `refs` (10) was `Toast` reading two `Animated.Value`s out of `useRef().current`
+  during render, and `useLatestRef` writing a ref during render. The animated values
+  are lazy state slots; `useLatestRef` writes in an effect.
+- `purity` (4) was `Date.now()` during render on four screens. `utils/useNow.ts`
+  holds the clock in state and advances it on a timer, so "5m ago" and "online" now
+  age by themselves instead of waiting for the next refresh.
+
+The remaining 82 are all `set-state-in-effect`, and each one needs a behaviour change
+per screen rather than a lint fix, so they are in a counted queue in
+`eslint.config.mjs` with a ratchet: `scripts/check-hooks-queue.cjs` runs before
+`eslint` and fails if the queue grows, if an entry is stale, or if a file is removed
+without lowering the pin. `docs/REACT_COMPILER_LINT.md` records the four families
+and the one correct fix for each. A file added to the queue is a failed build.
+
+Per the same decision, the Expo SDK upgrade is frozen: PRs 170, 172 and 173 stay
+open and unmerged, and `.github/dependabot.yml` no longer proposes them.
+
 ## Gate state at the tip
 
 Measured on `38ffc1b4`, in this checkout.

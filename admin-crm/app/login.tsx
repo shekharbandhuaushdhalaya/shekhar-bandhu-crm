@@ -2,7 +2,7 @@ import { PressableOpacity as TouchableOpacity } from './../components/PressableO
 import { AppTextInput as TextInput } from './../components/AppTextInput';
 import { AppText as Text } from './../components/AppText';
 import { FormField } from './../components/FormField';
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useRef } from 'react';
 import { View, StyleSheet, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Image, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../utils/auth';
@@ -64,8 +64,13 @@ export default function LoginScreen() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [greeting, setGreeting] = useState('Welcome Back');
-  const [theme, setTheme] = useState<HeritageTheme>(HERITAGE_THEMES[0]);
+  const [greeting] = useState(() => {
+    const hrs = new Date().getHours();
+    if (hrs < 12) return 'Good Morning';
+    if (hrs < 17) return 'Good Afternoon';
+    return 'Good Evening';
+  });
+  const [theme] = useState<HeritageTheme>(() => HERITAGE_THEMES[Math.floor(Math.random() * HERITAGE_THEMES.length)]);
   const [recoveryStep, setRecoveryStep] = useState<'login' | 'request' | 'reset'>('login');
   const [resetCode, setResetCode] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -75,18 +80,6 @@ export default function LoginScreen() {
   const [mfaStep, setMfaStep] = useState(false);
   const [mfaToken, setMfaToken] = useState('');
   const [totpCode, setTotpCode] = useState('');
-
-  // Dynamic greeting and random theme picker
-  useEffect(() => {
-    const hrs = new Date().getHours();
-    if (hrs < 12) setGreeting('Good Morning');
-    else if (hrs < 17) setGreeting('Good Afternoon');
-    else setGreeting('Good Evening');
-
-    // Pick a random Ayurvedic heritage theme
-    const randomIndex = Math.floor(Math.random() * HERITAGE_THEMES.length);
-    setTheme(HERITAGE_THEMES[randomIndex]);
-  }, []);
 
   const handleLogin = async () => {
     if (!email.trim() || !password.trim()) {

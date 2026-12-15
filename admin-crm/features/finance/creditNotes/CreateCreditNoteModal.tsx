@@ -10,6 +10,7 @@ import { LightColors, NumericText, Radius, Semibold, Shadows, Spacing, Typograph
 import { api } from '../../../utils/api';
 import { formatDate, formatMoneyAuto } from '../../../utils/format';
 import { useStyles, useTheme } from '../../../utils/themeContext';
+import { useNow } from '../../../utils/useNow';
 import { ResponsiveSelect, type SelectOption } from '../../../components/ResponsiveSelect';
 
 type PartyOption = {
@@ -48,6 +49,7 @@ const GST_RATES: SelectOption[] = [
 export function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
+  const now = useNow();
 
   const [type, setType] = useState<'credit_note' | 'debit_note'>('credit_note');
   const [partyType, setPartyType] = useState<'Customer' | 'Vendor'>('Customer');
@@ -313,7 +315,7 @@ export function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; 
                   }}
                   options={customerInvoices.map((inv) => ({
                     value: inv.invoiceNo || '',
-                    label: `${inv.invoiceNo || 'No number'} | ${formatDate(inv.date || Date.now())} | ${formatMoneyAuto(inv.amount || 0)}`,
+                    label: `${inv.invoiceNo || 'No number'} | ${formatDate(inv.date || now)} | ${formatMoneyAuto(inv.amount || 0)}`,
                   }))}
                   placeholder="Select linked invoice"
                   searchable

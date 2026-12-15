@@ -12,7 +12,7 @@
     "build": "python3 -m venv /tmp/shekhar-bandhu-font-venv && /tmp/shekhar-bandhu-font-venv/bin/python -m pip install --disable-pip-version-check -r scripts/requirements-fonts.txt && /tmp/shekhar-bandhu-font-venv/bin/python scripts/generate-web-fonts.py && npx expo export --platform web",
     "typecheck": "tsc --noEmit",
     "test": "node scripts/test-frontend.cjs",
-    "lint": "eslint . --max-warnings 0"
+    "lint": "node scripts/check-hooks-queue.cjs && eslint . --max-warnings 0"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
@@ -48,7 +48,7 @@
     "babel-preset-expo": "~54.0.0",
     "eslint": "^9.39.5",
     "eslint-plugin-react": "^7.37.5",
-    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-unused-imports": "^4.4.1",
     "typescript": "^5.1.0",
     "typescript-eslint": "^8.75.0"
