@@ -10,11 +10,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
 
   // Modal Styles
-  profileHeader: { alignItems: 'center', marginBottom: Spacing.xl },
-  profileAvatar: { width: 72, height: 72, borderRadius: Radius.pill, borderWidth: 3, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.04)', marginBottom: Spacing.md },
-  profileAvatarText: { ...Typography.display, ...Semibold, color: colors.text.primary },
-  profileName: { ...Typography.h1, ...Semibold, color: colors.text.primary },
-  profileCompany: { ...Typography.body, color: colors.text.secondary },
   infoGrid: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxl, gap: Spacing.lg },
   sectionTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.md },
   timelineItem: { flexDirection: 'row', gap: Spacing.md, marginBottom: Spacing.lg, paddingLeft: Spacing.xs },

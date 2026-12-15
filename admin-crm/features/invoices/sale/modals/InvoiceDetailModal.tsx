@@ -20,6 +20,7 @@ import { WorkspaceButton } from '../../../../components/WorkspaceButton';
 import { rowKey } from '../../../../utils/listKey';
 import { messageOf } from '../../../../utils/errorMessage';
 import { razorpayCheckout, type RazorpayCheckoutOptions } from '../../../../utils/razorpay';
+import { EntityHeader } from '../../../../components/EntityHeader';
 
 export default function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit }: { invoice: Invoice | null; visible: boolean; onClose: () => void; onDeleted: () => void; onEdit: (invoice: Invoice) => void }) {
   const { colors } = useTheme();
@@ -117,22 +118,17 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
       size="full"
       bodyPadding="normal"
     >
-      <View style={styles.profileHeader}>
-        <View style={styles.profileAvatar}>
-          <Ionicons name="receipt" size={36} color={colors.primary} />
-        </View>
-        <View style={styles.invoiceNoRow}>
-          <Text style={styles.profileName}>{invoice.invoiceNo}</Text>
-          <TouchableOpacity
-            style={styles.uploadButton}
-            onPress={handleUploadInvoiceDoc}
-          >
+      <EntityHeader
+        icon="receipt"
+        title={invoice.invoiceNo}
+        subtitle={invoice.customerName}
+        titleAdornment={(
+          <TouchableOpacity style={styles.uploadButton} onPress={handleUploadInvoiceDoc}>
             <Ionicons name="cloud-upload-outline" size={13} color={colors.success} />
             <Text style={styles.paidEyebrow}>Upload POD / Rec Copy</Text>
           </TouchableOpacity>
-        </View>
-        <Text style={styles.profileCustomer}>{invoice.customerName}</Text>
-      </View>
+        )}
+      />
 
       <View style={styles.infoGrid}>
         <DetailItem icon="pricetag" tone="success" valueTone="success" label="Billing Mode">INVOICE</DetailItem>

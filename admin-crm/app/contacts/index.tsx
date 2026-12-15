@@ -26,6 +26,7 @@ import { Money } from '../../components/Money';
 import { FormField } from '../../components/FormField';
 import { DetailText, useDetailTableStyles } from '../../components/DetailTable';
 import { rowKey } from '../../utils/listKey';
+import { EntityHeader } from '../../components/EntityHeader';
 
 export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { contact: Contact | null; visible: boolean; onClose: () => void; onDeleted: () => void }) {
   const { colors } = useTheme();
@@ -108,14 +109,9 @@ export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { c
       )}
 
       {/* Profile Header */}
-          <View style={styles.profileHeader}>
-            <View style={[styles.profileAvatar, { borderColor: stageColor }]}>
-              <Text style={styles.profileAvatarText}>{currentContact.name.charAt(0)}</Text>
-            </View>
-            <Text style={styles.profileName}>{currentContact.name}</Text>
-            <Text style={styles.profileCompany}>{currentContact.company}</Text>
+          <EntityHeader initial={currentContact.name} title={currentContact.name} subtitle={currentContact.company}>
             <StatusPill label={<>{currentContact.stage.charAt(0).toUpperCase() + currentContact.stage.slice(1)}</>} color={stageColor} />
-          </View>
+          </EntityHeader>
 
           {/* Info Grid */}
           <View style={styles.infoGrid}>

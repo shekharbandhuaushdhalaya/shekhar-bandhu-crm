@@ -7,10 +7,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
 
 
-  profileHeader: { alignItems: 'center', marginBottom: Spacing.xl, marginTop: Spacing.md },
-  profileAvatar: { width: 72, height: 72, borderRadius: Radius.md, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.md },
-  profileName: { ...Typography.h1, ...Semibold, color: colors.text.primary },
-  profileCustomer: { ...Typography.body, color: colors.text.secondary },
   infoGrid: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxl, gap: Spacing.lg },
 
   formGroup: { marginBottom: Spacing.lg },
@@ -36,7 +32,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   itemQtyText: { ...Typography.bodySm, color: colors.primary, ...Semibold },
   itemInput: { ...Typography.bodySm, backgroundColor: colors.bg.card, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md, minHeight: 44, color: colors.text.primary },
   itemRemoveBtn: { width: 44, height: 44, borderRadius: Radius.sm, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.188), backgroundColor: withAlpha(colors.danger, 0.031), alignItems: 'center', justifyContent: 'center' },
-  invoiceNoRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, justifyContent: 'center', marginVertical: Spacing.xs },
   uploadButton: {
               backgroundColor: withAlpha(colors.success, 0.082),
               paddingHorizontal: Spacing.sm,

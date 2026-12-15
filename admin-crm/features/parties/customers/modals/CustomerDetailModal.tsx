@@ -16,6 +16,7 @@ import { createStyles } from '../customerStyles';
 import { withAlpha } from '../../../../constants/theme';
 import { Money } from '../../../../components/Money';
 import { WorkspaceButton } from '../../../../components/WorkspaceButton';
+import { EntityHeader } from '../../../../components/EntityHeader';
 
 /** Orders, ledger rows, returns and dispatches merged into one dated list. */
 type TimelineEvent = {
@@ -204,15 +205,11 @@ export default function CustomerDetailModal({
       size="lg"
       bodyPadding="normal"
     >
-          <View style={styles.profileHeader}>
-            <View style={styles.profileAvatar}>
-              <Text style={styles.profileAvatarText}>{(customer.company || customer.name || 'C').charAt(0)}</Text>
-            </View>
-            <Text style={styles.profileName}>{customer.company || customer.name || 'N/A'}</Text>
-            {customer.company && customer.name ? (
-              <Text style={styles.profileCompany}>{`Contact: ${customer.name}`}</Text>
-            ) : null}
-
+          <EntityHeader
+            initial={customer.company || customer.name || 'C'}
+            title={customer.company || customer.name || 'N/A'}
+            subtitle={customer.company && customer.name ? `Contact: ${customer.name}` : undefined}
+          >
             {customer.customerSegment === 'doctor' ? (
               <View style={[styles.cdBadge, styles.cdBadgePrimary]}>
                 <Ionicons name="medical" size={11} color={colors.primary} />
@@ -229,7 +226,7 @@ export default function CustomerDetailModal({
                 <Text style={[styles.cdBadgeText, styles.cdBadgeTextPrimary]}>GST Customer</Text>
               </View>
             )}
-          </View>
+          </EntityHeader>
 
           <View style={styles.infoGrid}>
             <View style={styles.infoSectionHeader}>

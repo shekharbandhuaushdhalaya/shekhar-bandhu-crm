@@ -14,6 +14,7 @@ import { useRouter, type Href } from 'expo-router';
 import { createStyles } from '../vendorStyles';
 import { Money } from '../../../../components/Money';
 import { WorkspaceButton } from '../../../../components/WorkspaceButton';
+import { EntityHeader } from '../../../../components/EntityHeader';
 
 export default function VendorDetailModal({ vendor, visible, onClose, onDeleted, onEdit }: { vendor: Vendor | null; visible: boolean; onClose: () => void; onDeleted: () => void; onEdit: () => void }) {
   const { colors } = useTheme();
@@ -106,13 +107,11 @@ export default function VendorDetailModal({ vendor, visible, onClose, onDeleted,
       size="lg"
       bodyPadding="normal"
     >
-          <View style={styles.profileHeader}>
-            <View style={styles.profileAvatar}>
-              <Text style={styles.profileAvatarText}>{(vendor.displayName || vendor.name || 'V').charAt(0)}</Text>
-            </View>
-            <Text style={styles.profileName}>{vendor.displayName || vendor.name || 'N/A'}</Text>
-            <Text style={styles.profileCompany}>{vendor.registeredName || vendor.company || 'N/A'}</Text>
-          </View>
+          <EntityHeader
+            initial={vendor.displayName || vendor.name || 'V'}
+            title={vendor.displayName || vendor.name || 'N/A'}
+            subtitle={vendor.registeredName || vendor.company || 'N/A'}
+          />
 
           <View style={styles.infoGrid}>
             <View style={styles.infoSectionHeader}>

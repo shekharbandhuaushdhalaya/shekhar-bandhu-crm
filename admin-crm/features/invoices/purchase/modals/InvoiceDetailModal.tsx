@@ -16,6 +16,7 @@ import { Money } from '../../../../components/Money';
 import { WorkspaceButton } from '../../../../components/WorkspaceButton';
 import { rowKey } from '../../../../utils/listKey';
 import { messageOf } from '../../../../utils/errorMessage';
+import { EntityHeader } from '../../../../components/EntityHeader';
 
 export default function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit, rawMaterials = [] }: { invoice: Invoice | null; visible: boolean; onClose: () => void; onDeleted: () => void; onEdit: (invoice: Invoice) => void; rawMaterials?: RawMaterial[] }) {
   const { colors } = useTheme();
@@ -129,22 +130,17 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
       size="full"
       bodyPadding="normal"
     >
-      <View style={styles.profileHeader}>
-        <View style={styles.profileAvatar}>
-          <Ionicons name="receipt" size={36} color={colors.text.muted} />
-        </View>
-        <View style={styles.rowCenteredSpaced}>
-          <Text style={styles.profileName}>{invoice.invoiceNo}</Text>
-          <TouchableOpacity
-            style={styles.successPill}
-            onPress={handleUploadInvoiceDoc}
-          >
+      <EntityHeader
+        icon="receipt"
+        title={invoice.invoiceNo}
+        subtitle={invoice.supplierName}
+        titleAdornment={(
+          <TouchableOpacity style={styles.successPill} onPress={handleUploadInvoiceDoc}>
             <Ionicons name="cloud-upload-outline" size={13} color={colors.success} />
             <Text style={styles.eyebrowColorSuccessFontWeight600}>Upload Receipt</Text>
           </TouchableOpacity>
-        </View>
-        <Text style={styles.profileSupplier}>{invoice.supplierName}</Text>
-      </View>
+        )}
+      />
 
       <View style={styles.infoGrid}>
         <DetailItem icon="pricetag" tone="success" valueTone="success" label="Billing Mode">INVOICE</DetailItem>

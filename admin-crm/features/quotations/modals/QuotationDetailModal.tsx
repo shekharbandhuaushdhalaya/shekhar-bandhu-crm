@@ -15,6 +15,7 @@ import { Money } from '../../../components/Money';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import { rowKey } from '../../../utils/listKey';
 import { messageOf } from '../../../utils/errorMessage';
+import { EntityHeader } from '../../../components/EntityHeader';
 
 export default function QuotationDetailModal({ invoice, visible, onClose, onDeleted, onEdit }: { invoice: Quotation | null; visible: boolean; onClose: () => void; onDeleted: () => void; onEdit: (invoice: Quotation) => void }) {
   const { colors } = useTheme();
@@ -71,13 +72,7 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
         { label: 'Print quotation', primary: true, onPress: handlePrintQuotation },
       ]}
     >
-          <View style={styles.profileHeader}>
-            <View style={styles.profileAvatar}>
-              <Ionicons name="receipt" size={36} color={colors.primary} />
-            </View>
-            <Text style={styles.profileName}>{invoice.quotationNo}</Text>
-            <Text style={styles.profileCustomer}>{invoice.customerName}</Text>
-          </View>
+          <EntityHeader icon="receipt" title={invoice.quotationNo} subtitle={invoice.customerName} />
 
           <View style={styles.infoGrid}>
             <DetailItem icon="pricetag" tone="success" valueTone="success" label="Billing Mode">INVOICE</DetailItem>

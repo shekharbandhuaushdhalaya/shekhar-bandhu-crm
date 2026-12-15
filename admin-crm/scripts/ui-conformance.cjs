@@ -153,6 +153,13 @@ const RULES = {
     message: 'Render choice fields through SearchableSelect or ResponsiveSelect instead of a raw <select>.',
     count: t => (t.match(/<select\b/g) || []).length,
   },
+  // The identity block at the top of a detail modal is components/EntityHeader.
+  // It was built by hand in eight views with four avatar treatments, so a ninth
+  // copy is how the detail pages stop looking like one product.
+  'hand-entity-header': {
+    message: 'Render the detail header through <EntityHeader> from components/EntityHeader.tsx.',
+    count: t => (t.match(/styles\.profile(?:Header|Avatar|AvatarText|Name|Company|Customer|Supplier)\b/g) || []).length,
+  },
   // The interface has one accent. A second brand colour used for a button, an
   // avatar or a status reads as a second meaning; `purple` is a chart series
   // colour, and the two files that still use it are a tone map and a channel

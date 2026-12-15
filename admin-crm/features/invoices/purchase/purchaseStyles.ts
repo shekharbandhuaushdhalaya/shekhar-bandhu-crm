@@ -5,10 +5,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   innerContainer: { flex: 1, width: '100%' },
 
 
-  profileHeader: { alignItems: 'center', marginBottom: Spacing.xl, marginTop: Spacing.md },
-  profileAvatar: { width: 72, height: 72, borderRadius: Radius.md, backgroundColor: colors.bg.secondary, alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.md },
-  profileName: { ...Typography.h1, ...Semibold, color: colors.text.primary },
-  profileSupplier: { ...Typography.body, color: colors.text.secondary },
   infoGrid: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxl, gap: Spacing.lg },
 
   formGroup: { marginBottom: Spacing.lg },
@@ -114,7 +110,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
                     zIndex: 3000,
                     ...Shadows.modal
                   },
-  rowCenteredSpaced: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, justifyContent: 'center', marginVertical: Spacing.xs },
   successPill: {
               backgroundColor: withAlpha(colors.success, 0.082),
               paddingHorizontal: Spacing.sm,

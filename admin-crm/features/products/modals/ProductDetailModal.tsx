@@ -15,6 +15,7 @@ import { Money } from '../../../components/Money';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import { rowKey } from '../../../utils/listKey';
 import { messageOf } from '../../../utils/errorMessage';
+import { EntityHeader } from '../../../components/EntityHeader';
 
 interface Props {
   product: Product | null;
@@ -78,9 +79,7 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
             </ScrollView>
           </View>
 
-          <View style={styles.profileHeader}>
-            <Text style={styles.profileName}>{product.name}</Text>
-          </View>
+          <EntityHeader title={product.name} />
 
           <View style={styles.infoGrid}>
             <DetailItem icon="finger-print" tone="primary" label="HSN Code">{product.hsnCode || 'N/A'}</DetailItem>
