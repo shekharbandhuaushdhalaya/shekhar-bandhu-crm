@@ -24,6 +24,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { unwrapPage } from '../../utils/api/core';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { messageOf } from '../../utils/errorMessage';
+import { Screen } from '../../components/Screen';
 
 export default function VendorsScreen() {
 
@@ -216,8 +217,7 @@ export default function VendorsScreen() {
   ];
 
   return (
-    <View style={styles.screen}>
-      <View style={styles.innerContainer}>
+    <Screen>
 
         <ListToolbar
           searchValue={search}
@@ -255,7 +255,6 @@ export default function VendorsScreen() {
             }
           />
         </View>
-      </View>
 
       <VendorLedgerModal
         vendor={selectedVend}
@@ -281,6 +280,6 @@ export default function VendorsScreen() {
         onSaved={load}
         vendor={isEditing ? selectedVend : null}
       />
-    </View>
+    </Screen>
   );
 }

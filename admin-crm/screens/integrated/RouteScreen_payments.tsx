@@ -22,6 +22,7 @@ import { InlineAlert } from '../../components/InlineAlert';
 import { AddPaymentModal, PaymentDetailModal, SettleGatewayModal } from '../../features/payments/PaymentModals';
 import { Money } from '../../components/Money';
 import { messageOf } from '../../utils/errorMessage';
+import { Screen } from '../../components/Screen';
 
 export default function PaymentsScreen() {
   const { showToast } = useToast();
@@ -275,9 +276,7 @@ export default function PaymentsScreen() {
   ];
 
   return (
-    <View style={styles.screen}>
-
-      <View style={styles.innerContainer}>
+    <Screen>
         {/* Header Actions & Filters */}
         <View style={styles.toolbarWrap}>
           <ListToolbar
@@ -426,11 +425,10 @@ export default function PaymentsScreen() {
             }
           />
         </View>
-      </View>
       <AddPaymentModal visible={addVisible} onClose={() => setAddVisible(false)} onSaved={load} initialType={addType} />
       <SettleGatewayModal visible={settleVisible} onClose={() => setSettleVisible(false)} onSaved={load} />
       <PaymentDetailModal visible={detailVisible} payment={selectedPayment} onClose={() => setDetailVisible(false)} />
-    </View>
+    </Screen>
   );
 }
 

@@ -27,6 +27,7 @@ import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { rowKey } from '../../utils/listKey';
 import { messageOf } from '../../utils/errorMessage';
 import * as appEvents from '../../utils/appEvents';
+import { Screen } from '../../components/Screen';
 
 const normalizeTitleCase = (str?: string) => {
   if (!str) return '';
@@ -247,8 +248,7 @@ export default function ProductsScreen() {
   ];
 
   return (
-    <View style={styles.screen}>
-
+    <Screen>
       {/* Top Sub-tab pills */}
       <View style={styles.listCard}>
         <TouchableOpacity
@@ -275,8 +275,7 @@ export default function ProductsScreen() {
         <PricingScreen />
       ) : (
         <>
-          <View style={styles.innerContainer}>
-            <View style={styles.aboveOverlay}>
+          <View style={styles.aboveOverlay}>
               {showFilterDropdown && (
                 <Pressable
                   style={[
@@ -341,7 +340,6 @@ export default function ProductsScreen() {
                 }
               />
             </View>
-          </View>
 
           <ProductDetailModal
             product={selectedProd}
@@ -383,6 +381,6 @@ export default function ProductsScreen() {
           />
         </>
       )}
-    </View>
+    </Screen>
   );
 }

@@ -26,6 +26,7 @@ import { LightColors, Semibold } from '../../constants/theme';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { messageOf } from '../../utils/errorMessage';
 import * as appEvents from '../../utils/appEvents';
+import { Screen } from '../../components/Screen';
 
 const MODE_FILTERS: ReadonlyArray<{ id: 'all' | 'regular' | 'cash'; label: string }> = [
   { id: 'all', label: ' All Bills' },
@@ -234,8 +235,7 @@ export default function PurchaseInvoicesScreen() {
   ];
 
   return (
-    <View style={styles.screen}>
-      <View style={styles.innerContainer}>
+    <Screen>
         <View style={styles.aboveOverlay}>
           <ListToolbar
             searchValue={search}
@@ -311,7 +311,6 @@ export default function PurchaseInvoicesScreen() {
             }
           />
         </View>
-      </View>
 
       <InvoiceDetailModal
         invoice={selectedInv}
@@ -338,6 +337,6 @@ export default function PurchaseInvoicesScreen() {
         }}
         invoiceToEdit={invoiceToEdit}
       />
-    </View>
+    </Screen>
   );
 }

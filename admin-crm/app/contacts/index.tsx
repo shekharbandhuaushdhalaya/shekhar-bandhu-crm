@@ -3,6 +3,7 @@ import { useLatestRef } from '../../utils/useLatestRef';
 import { useNow } from '../../utils/useNow';
 import { unwrapPage } from '../../utils/api/core';
 import { DataTable } from '../../components/DataTable';
+import { Screen } from '../../components/Screen';
 import { StatusPill, EmptyState, WorkspaceError } from '../../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
@@ -345,9 +346,7 @@ export default function ContactsScreen() {
   }, [load]);
 
   return (
-    <View style={styles.screen}>
-
-      <View style={styles.innerContainer}>
+    <Screen>
         {loadError && contacts.length === 0 ? (
           <WorkspaceError message={loadError} onRetry={() => load(true)} />
         ) : loadError ? (
@@ -484,10 +483,8 @@ export default function ContactsScreen() {
             hasMore={hasMore}
             isLoadingMore={loadingMore}
           />
-      </View>
-
       <ContactDetailModal contact={selectedContact} visible={detailVisible} onClose={() => { setDetailVisible(false); load(); }} onDeleted={load} />
       <AddContactModal visible={addVisible} onClose={() => setAddVisible(false)} onSaved={load} />
-    </View>
+    </Screen>
   );
 }

@@ -5,7 +5,6 @@ import type { CommonStyles } from '../../constants/commonStyles';
 
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  innerContainer: { flex: 1, width: '100%', maxWidth: 1200, alignSelf: 'center' },
 
   infoGrid: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxl, gap: Spacing.lg },
   infoItem: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },

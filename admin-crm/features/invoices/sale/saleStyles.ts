@@ -3,7 +3,6 @@ import { Spacing, Radius, LightColors, Typography, withAlpha, Bold, Semibold } f
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   formDateInput: { ...Typography.body, flex: 1, padding: Spacing.sm, color: colors.text.primary },
-  innerContainer: { flex: 1, width: '100%' },
 
 
 

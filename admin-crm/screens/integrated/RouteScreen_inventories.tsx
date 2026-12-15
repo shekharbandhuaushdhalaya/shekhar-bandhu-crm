@@ -27,6 +27,7 @@ import { InventoryControlsBar } from '../../features/inventories/components/Inve
 import { InventorySummaryBar } from '../../features/inventories/components/InventorySummaryBar';
 import { unwrapList } from '../../utils/api/core';
 import { DetailHeaderCell, DetailRow } from '../../components/DetailTable';
+import { Screen } from '../../components/Screen';
 
 // MAIN INVENTORIES SCREEN COMPONENT
 export default function InventoriesScreen() {
@@ -390,8 +391,7 @@ export default function InventoriesScreen() {
     : vendors.find(v => v._id === selectedVendorId)?.displayName || vendors.find(v => v._id === selectedVendorId)?.name || 'Selected Vendor';
 
   return (
-    <View style={styles.screen}>
-      <View style={styles.innerContainer}>
+    <Screen>
         {/* Inventory section navigation stays above the page metrics and content. */}
         <View style={styles.sectionNavigation}>
           <WorkspaceTabs
@@ -552,7 +552,6 @@ export default function InventoriesScreen() {
           )}
           {activeTab === 'ledger' && <LedgerTab onGoToStock={() => setActiveTab('stock')} />}
 </View>
-      </View>
 
       <InventoryModals
         warehouses={warehouses}
@@ -582,6 +581,6 @@ export default function InventoriesScreen() {
         setSelectedLedgerProduct={setSelectedLedgerProduct}
         loadData={loadData}
       />
-    </View>
+    </Screen>
   );
 }

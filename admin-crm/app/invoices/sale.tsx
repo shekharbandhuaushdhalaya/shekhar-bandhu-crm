@@ -28,6 +28,7 @@ import { DetailText, useDetailTableStyles } from '../../components/DetailTable';
 import { LightColors, Semibold } from '../../constants/theme';
 import { messageOf } from '../../utils/errorMessage';
 import * as appEvents from '../../utils/appEvents';
+import { Screen } from '../../components/Screen';
 
 let invoicePrintModule: Promise<typeof import('../../utils/printInvoiceTemplate')> | null = null;
 
@@ -299,8 +300,7 @@ export default function SaleInvoicesScreen() {
   ];
 
   return (
-    <View style={styles.screen}>
-      <View style={styles.innerContainer}>
+    <Screen>
         <View style={styles.aboveOverlay}>
           {showFilterDropdown && (
             <Pressable
@@ -369,7 +369,6 @@ export default function SaleInvoicesScreen() {
             }
           />
         </View>
-      </View>
 
       <InvoiceDetailModal
         invoice={selectedInv}
@@ -393,6 +392,6 @@ export default function SaleInvoicesScreen() {
         }}
         invoiceToEdit={invoiceToEdit}
       />
-    </View>
+    </Screen>
   );
 }

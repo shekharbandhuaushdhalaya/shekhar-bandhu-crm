@@ -2,7 +2,6 @@ import { StyleSheet } from 'react-native';
 import { Spacing, Radius, LightColors, Typography, Shadows, withAlpha, Bold, Semibold } from '../../../constants/theme';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  innerContainer: { flex: 1, width: '100%' },
 
 
   infoGrid: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxl, gap: Spacing.lg },

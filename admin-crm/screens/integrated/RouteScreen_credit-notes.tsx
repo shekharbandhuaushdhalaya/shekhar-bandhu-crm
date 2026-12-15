@@ -22,6 +22,7 @@ import { CreateCreditNoteModal } from '../../features/finance/creditNotes/Create
 import { escapePrintHtml, getSafePrintImageUrl, withPrintContentSecurityPolicy } from '../../utils/printHtmlSecurity';
 import { Money } from '../../components/Money';
 import { messageOf } from '../../utils/errorMessage';
+import { Screen } from '../../components/Screen';
 
 // ── Print CGST Rule 53 Compliant Credit / Debit Note ──────────────────────────
 const printCreditNote = (note: CreditNote, notify?: (message: string) => void) => {
@@ -285,8 +286,7 @@ export default function CreditNotesPage() {
   const totalDebitAmt = notes.filter(n => n.type === 'debit_note').reduce((s, n) => s + (n.totalAmount || 0), 0);
 
   return (
-    <View style={styles.screen}>
-      <View style={styles.innerContainer}>
+    <Screen>
         {/* Standardized Search Bar */}
         <View style={styles.filterBar}>
           <ListToolbar
@@ -389,10 +389,9 @@ export default function CreditNotesPage() {
           onPress={() => setShowModal(true)}
           style={[styles.fab, { width: 'auto', height: 48, borderRadius: Radius.md, paddingHorizontal: Spacing.lg }]}
         />
-      </View>
 
       <CreateCreditNoteModal visible={showModal} onClose={() => { setShowModal(false); fetchNotes(); }} />
-    </View>
+    </Screen>
   );
 }
 
@@ -415,7 +414,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   fab: { position: 'absolute', bottom: 24, right: 24, width: 56, height: 56, borderRadius: Radius.pill, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', ...Shadows.floating },
   filterBar: { zIndex: 1100, position: 'relative', marginBottom: Spacing.xs },
   inlineRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-  innerContainer: { flex: 1, width: '100%' },
   metaText: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.xs },
   pageInset: { marginHorizontal: Spacing.xxl },
     statCard: { flex: 1, backgroundColor: colors.bg.card, borderRadius: Radius.md, paddingVertical: Spacing.md, paddingHorizontal: Spacing.lg, borderWidth: 1, borderColor: colors.border },

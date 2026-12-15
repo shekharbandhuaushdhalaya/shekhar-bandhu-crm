@@ -5,6 +5,7 @@ import { ActivityIndicator, FlatList, RefreshControl, ScrollView, StyleSheet, Vi
 import { useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { PageHeader } from '../../components/PageHeader';
+import { Screen } from '../../components/Screen';
 import { AppModal } from '../../components/AppModal';
 import { ListToolbar } from '../../components/ListToolbar';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
@@ -79,9 +80,10 @@ export default function PurchaseOrdersScreen() {
   if (!canView) return <UnauthorizedScreen title="Purchase orders restricted" description="You need vendor:view permission to inspect purchase orders." requiredPermission="vendor:view" />;
 
   return (
-    <View style={styles.screen}>
-      <PageHeader title="Purchase Orders" showTitle subtitle="Read-only procurement search and record details." />
-      <ListToolbar searchValue={search} onSearchChange={setSearch} itemCount={items.length} searchPlaceholder="Search PO number or supplier..." />
+    <Screen
+      header={<PageHeader title="Purchase Orders" showTitle subtitle="Read-only procurement search and record details." />}
+      toolbar={<ListToolbar searchValue={search} onSearchChange={setSearch} itemCount={items.length} searchPlaceholder="Search PO number or supplier..." />}
+    >
       {items.length === 100 ? <Text style={styles.meta}>Showing the first 100 matching records. Refine the search to narrow the result set.</Text> : null}
       {error ? <WorkspaceError message={error} onRetry={refresh} /> : null}
       {loading && items.length === 0 ? <WorkspaceLoading /> : (
@@ -131,7 +133,7 @@ export default function PurchaseOrdersScreen() {
               </ScrollView>
             ) : null}
       </AppModal>
-    </View>
+    </Screen>
   );
 }
 

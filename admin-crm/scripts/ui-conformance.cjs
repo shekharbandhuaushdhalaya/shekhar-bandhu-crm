@@ -273,6 +273,30 @@ const RULES = {
     extensions: ['.ts'],
     count: (t, rel) => (STYLE_KEY_INDEX.get(rel) || []).length,
   },
+  // A size literal is a typographic decision made per screen. The scale has nine
+  // roles; writing 13 or 15 because a role was nearly right is how six sizes became
+  // eleven. `ad-hoc-metric-size` already covers 24 and above.
+  'raw-font-size': {
+    message: 'Spread a role from Typography (display, h1, h2, h3, body, bodySm, caption, eyebrow) instead of writing fontSize.',
+    count: (t, file) => (file.endsWith('constants/theme.ts') ? 0 : (t.match(/fontSize:\s*\d+/g) || []).length),
+    skip: f => f.endsWith('constants/theme.ts'),
+  },
+  // Reading LightColors directly pins a screen to the light palette: the dark theme
+  // exists but those surfaces never see it. `typeof LightColors` is only a type, so
+  // the annotation stays allowed.
+  'direct-palette': {
+    message: 'Read colours from useTheme().colors instead of importing LightColors.',
+    extensions: ['.tsx', '.ts'],
+    count: (t, file) => (file.endsWith('constants/theme.ts') ? 0 : (t.match(/(?<!typeof\s)LightColors\./g) || []).length),
+    skip: f => f.endsWith('constants/theme.ts'),
+  },
+  // Every domain declared its own `screen` + `innerContainer` pair, so the canvas
+  // width and page padding were re-decided per folder. components/Screen.tsx owns
+  // the frame; a local canvas copy is the reason two pages do not line up.
+  'hand-screen-frame': {
+    message: 'Render the page through <Screen header={…}> instead of a local screen + innerContainer pair.',
+    count: t => (t.match(/styles\.innerContainer\b/g) || []).length,
+  },
   'hard-coded-colour': {
     message: 'Use theme tokens from useTheme() instead of hard-coded colours (white/black text, print templates and third-party preview chrome are exempt).',
     count: t => t.split('\n').filter(l => !/<td|<tr|<div style=|font-family:|^\s*(\/\/|\*)|:\s*#[0-9A-Fa-f]{3,6}\s*;|\d+px\s+solid\s+#[0-9A-Fa-f]{3,6}/.test(l)) // CSS declarations end in ';' (print templates)

@@ -4,6 +4,7 @@ import { PressableOpacity as TouchableOpacity } from '../../components/Pressable
 import { AppText as Text } from '../../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { View } from 'react-native';
+import { Screen } from '../../components/Screen';
 import { Ionicons } from '@expo/vector-icons';
 import { api, Quotation } from '../../utils/api';
 import { usePermission } from '../../utils/permissions';
@@ -193,9 +194,7 @@ export default function QuotationsScreen() {
   ];
 
   return (
-    <View style={styles.screen}>
-
-      <View style={styles.innerContainer}>
+    <Screen>
         <ListToolbar
           searchPlaceholder="Search quotations by number, customer..."
           searchValue={search}
@@ -232,7 +231,6 @@ export default function QuotationsScreen() {
             }
           />
         </View>
-      </View>
 
       <QuotationDetailModal
         invoice={selectedInv}
@@ -256,6 +254,6 @@ export default function QuotationsScreen() {
         }}
         invoiceToEdit={invoiceToEdit}
       />
-    </View>
+    </Screen>
   );
 }

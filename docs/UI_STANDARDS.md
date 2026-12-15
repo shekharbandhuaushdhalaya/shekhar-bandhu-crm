@@ -39,6 +39,10 @@ cannot drift. Roadmap reference: Phase 2, "Remove duplicated UI patterns".
 Never invent a fifth style, and never show several toasts for one action.
 
 ## Components to use
+- Frame: `Screen` owns the page background, the centred canvas at `Layout.contentMaxWidth` and the
+  `header` / `toolbar` / `footer` slots. A screen renders `<Screen header={<PageHeader … />}>` and never
+  declares its own `screen` + `innerContainer` pair — that duplication is how two pages stopped lining up.
+  `padding="normal"` is for a form; a list manages its own insets and keeps the default `none`.
 - Dialogs: `AppModal`. It owns the overlay, backdrop dismissal, Escape handling, header, the labelled close
   control and an optional footer (`footer` takes an action array or any node). Sizes: `sm | md | lg | xl | full`.
   The body inset is `bodyPadding`: `normal` (32, matches the footer's horizontal padding so fields and buttons
@@ -61,10 +65,13 @@ Never invent a fifth style, and never show several toasts for one action.
 - Tabs: `WorkspaceTabs`. Selects: `ResponsiveSelect`. Dates: `CustomDatePicker`.
 
 ## Colour and type
-- Use tokens from `useTheme()` and `constants/theme`; no hex colours in screens.
+- Use tokens from `useTheme()` and `constants/theme`; no hex colours in screens. `direct-palette` fails the
+  suite on a direct `LightColors.` read, because that pins a surface to the light palette and the dark theme
+  never reaches it.
   White text on a primary fill is not a literal: use `colors.onPrimary` (white in the light palette, dark ink
   in the dark palette). Exempt: third-party brand colours and print/PDF HTML templates (these stay black on white).
-- Compact type scale only (`Typography.*`); do not set ad-hoc font sizes. A figure that is the point of the
+- Compact type scale only (`Typography.*`); do not set ad-hoc font sizes. `raw-font-size` fails the suite on
+  any `fontSize` literal outside `constants/theme.ts`. A figure that is the point of the
   surface (a KPI tile) uses `Typography.metric`; `ad-hoc-metric-size` fails the suite on a `fontSize` of 24
   or more outside `constants/theme.ts`.
 

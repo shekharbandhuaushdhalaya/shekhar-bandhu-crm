@@ -25,6 +25,7 @@ import { FilterDropdown } from '../../components/FilterDropdown';
 import { useLocalSearchParams } from 'expo-router';
 import { unwrapPage } from '../../utils/api/core';
 import { messageOf } from '../../utils/errorMessage';
+import { Screen } from '../../components/Screen';
 
 export default function CustomersScreen() {
   const perm = usePermission();
@@ -228,8 +229,7 @@ export default function CustomersScreen() {
   ];
 
   return (
-    <View style={styles.screen}>
-      <View style={styles.innerContainer}>
+    <Screen>
 
         <View style={styles.customerTabRow}>
           {([{ value: 'b2c', label: 'B2C' }, { value: 'b2b', label: 'B2B' }, { value: 'doctor', label: 'Doctors / HCPs' }] as const).map(item => (
@@ -317,7 +317,6 @@ export default function CustomersScreen() {
             </>
           )}
         </View>
-      </View>
 
       <CustomerDetailModal
         customer={selectedCust}
@@ -343,6 +342,6 @@ export default function CustomersScreen() {
         onSaved={load}
         customer={isEditing ? selectedCust : null}
       />
-    </View>
+    </Screen>
   );
 }
