@@ -307,8 +307,14 @@ router.post('/logout', authenticateToken, validate(authSchemas.logout), async (r
   } catch (err) { sendInternalError(err, req, res, { message: 'Unable to logout' }); }
 });
 
+// A user belongs to a handful of firms and a firm has a bounded staff; these
+// limits are the point at which the response is wrong, not a page size.
+const MAX_MEMBERSHIPS_PER_USER = 50;
+const MAX_USERS_PER_FIRM = 1000;
+const MAX_ACTIVE_SESSIONS = 50;
+
 router.get('/firms', authenticateToken, async (req, res) => {
-  const memberships = await UserFirm.find({ userId: req.user.id, active: true }).populate('firmId', 'name legalName gstin email phone address city state stateCode country pincode currency timezone active').lean();
+  const memberships = await UserFirm.find({ userId: req.user.id, active: true }).limit(MAX_MEMBERSHIPS_PER_USER).populate('firmId', 'name legalName gstin email phone address city state stateCode country pincode currency timezone active').lean();
   res.json(memberships.map(m => ({ ...m.firmId, membershipId: m._id, role: m.role, isDefault: m.isDefault })));
 });
 
@@ -343,9 +349,9 @@ router.get('/me', authenticateToken, async (req, res) => {
 // GET /api/auth/users — List all users (requires user:view)
 router.get('/users', authenticateToken, authorize('user:view'), async (req, res) => {
   try {
-    const memberships = await UserFirm.find({ firmId: req.user.firmId, active: true }).lean();
+    const memberships = await UserFirm.find({ firmId: req.user.firmId, active: true }).limit(MAX_USERS_PER_FIRM).lean();
     const ids = memberships.map(m => m.userId);
-    const users = await User.find({ _id: { $in: ids } }).select('-password').lean();
+    const users = await User.find({ _id: { $in: ids } }).limit(MAX_USERS_PER_FIRM).select('-password').lean();
     const roleByUser = new Map(memberships.map(m => [String(m.userId), m.role]));
     res.json(users.map(u => ({ ...u, role: roleByUser.get(String(u._id)) || u.role, firmId: req.user.firmId })));
   } catch (err) {
@@ -665,7 +671,7 @@ router.get('/sessions', authenticateToken, async (req, res) => {
       userId: req.user.id,
       revokedAt: null,
       expiresAt: { $gt: new Date() },
-    }).select('-tokenHash').sort({ lastUsedAt: -1, createdAt: -1 }).lean();
+    }).select('-tokenHash').sort({ lastUsedAt: -1, createdAt: -1 }).limit(MAX_ACTIVE_SESSIONS).lean();
     res.json(sessions);
   } catch (err) {
     if (!res.headersSent) sendInternalError(err, req, res, { message: 'Unable to complete authentication request' });

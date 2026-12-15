@@ -3,6 +3,8 @@ const config = require('./src/config');
 
 const express = require('express');
 const mongoose = require('mongoose');
+// Registered before any model file is required, so every schema inherits it.
+mongoose.plugin(require('./utils/queryBounds').defaultLimitPlugin);
 const path = require('path');
 const cors = require('cors');
 const jwt = require('jsonwebtoken');
