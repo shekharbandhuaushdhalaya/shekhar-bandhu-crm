@@ -40,3 +40,28 @@ test('hard-coded-currency counts a sign glued to an interpolation, not a unit la
   assert.equal(count('<Text>₹${total}</Text>'), 1);
   assert.equal(count('<Text style={styles.h}>MRP (₹)</Text>'), 0, 'a column header is copy');
 });
+
+test('the focus ring is defined once and every control applies it', () => {
+  const path = require('node:path');
+  const root = path.join(__dirname, '..');
+  const scan = ['components', 'features', 'app', 'utils'];
+  const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) return entry.name === 'node_modules' ? [] : walk(full);
+    return /\.(ts|tsx)$/.test(entry.name) ? [full] : [];
+  });
+  const files = scan.flatMap(dir => walk(path.join(root, dir)));
+  const read = file => fs.readFileSync(file, 'utf8');
+
+  // A second copy of the ring is how inputs and buttons ended up with two
+  // different indicators. `outlineWidth: 0` is a suppression, not a ring.
+  const ownRing = files.filter(file =>
+    !file.endsWith(path.join('utils', 'focusRing.ts')) &&
+    /outlineColor|outlineWidth:\s*[1-9]/.test(read(file)));
+  assert.deepEqual(ownRing.map(f => path.relative(root, f)), [], 'define the ring in utils/focusRing.ts and import it');
+
+  for (const component of ['PressableOpacity', 'InputShell', 'AppTextInput']) {
+    const source = read(path.join(root, 'components', `${component}.tsx`));
+    assert.match(source, /from '\.\.\/utils\/focusRing'/, `${component} must draw the shared ring`);
+  }
+});

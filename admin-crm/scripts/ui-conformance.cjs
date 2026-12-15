@@ -150,7 +150,7 @@ const RULES = {
   // formulation rows) are cell-level pickers that stay borderless in the table;
   // they are baselined rather than allowed by rule, so a new one still trips.
   'inline-web-select': {
-    message: 'Render choice fields through ResponsiveSelect (or InlineSelect) instead of a raw <select>.',
+    message: 'Render choice fields through SearchableSelect or ResponsiveSelect instead of a raw <select>.',
     count: t => (t.match(/<select\b/g) || []).length,
   },
   // A weight literal outside constants/theme.ts is a decision made per screen.
