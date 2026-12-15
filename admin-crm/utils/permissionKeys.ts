@@ -1,6 +1,9 @@
 // Generated from server/utils/permissions.js by scripts/generate-permissions.cjs.
 // Do not edit by hand; run `node scripts/generate-permissions.cjs` instead.
 export const PERMISSION_KEYS = [
+  'accounting:manage',
+  'accounting:post',
+  'accounting:view',
   'analytics:query',
   'audit:view',
   'campaign:analytics',

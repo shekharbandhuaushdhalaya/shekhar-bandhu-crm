@@ -27,6 +27,7 @@ const PERMISSIONS = {
   pricing:       ['view', 'edit', 'delete'],
   commission:    ['view', 'manage', 'approve'],
   decision:      ['view', 'approve', 'manage'],
+  accounting:    ['view', 'post', 'manage'],
 };
 
 const ALL_PERMISSIONS = [];
@@ -77,6 +78,7 @@ function getDefaultPermissionsForRole(role) {
         'cash:access',
         'stockmovement:view', 'stockmovement:create', 'stockmovement:edit',
         'decision:view', 'decision:approve',
+        'accounting:view', 'accounting:post', 'accounting:manage',
       ];
     case 'agent':
       return [

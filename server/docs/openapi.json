@@ -12,6 +12,9 @@
   ],
   "tags": [
     {
+      "name": "accounting"
+    },
+    {
       "name": "analytics"
     },
     {
@@ -229,6 +232,130 @@
     }
   ],
   "paths": {
+    "/accounting/accounts": {
+      "get": {
+        "tags": [
+          "accounting"
+        ],
+        "summary": "GET /accounting/accounts",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "accounting:view"
+      }
+    },
+    "/accounting/balance-sheet": {
+      "get": {
+        "tags": [
+          "accounting"
+        ],
+        "summary": "GET /accounting/balance-sheet",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "accounting:view"
+      }
+    },
+    "/accounting/journal-entries": {
+      "get": {
+        "tags": [
+          "accounting"
+        ],
+        "summary": "GET /accounting/journal-entries",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "accounting:view"
+      },
+      "post": {
+        "tags": [
+          "accounting"
+        ],
+        "summary": "POST /accounting/journal-entries",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "accounting:post"
+      }
+    },
+    "/accounting/journal-entries/:id/reverse": {
+      "post": {
+        "tags": [
+          "accounting"
+        ],
+        "summary": "POST /accounting/journal-entries/:id/reverse",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "accounting:post"
+      }
+    },
+    "/accounting/period": {
+      "get": {
+        "tags": [
+          "accounting"
+        ],
+        "summary": "GET /accounting/period",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "accounting:view"
+      }
+    },
+    "/accounting/period/close": {
+      "post": {
+        "tags": [
+          "accounting"
+        ],
+        "summary": "POST /accounting/period/close",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "accounting:manage"
+      }
+    },
+    "/accounting/profit-and-loss": {
+      "get": {
+        "tags": [
+          "accounting"
+        ],
+        "summary": "GET /accounting/profit-and-loss",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "accounting:view"
+      }
+    },
+    "/accounting/trial-balance": {
+      "get": {
+        "tags": [
+          "accounting"
+        ],
+        "summary": "GET /accounting/trial-balance",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "accounting:view"
+      }
+    },
     "/analytics/ai-insights": {
       "get": {
         "tags": [

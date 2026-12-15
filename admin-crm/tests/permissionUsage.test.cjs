@@ -11,6 +11,9 @@ const { getAllPermissions } = require(path.join(ROOT, '../server/utils/permissio
 // should gate but does not yet. The list is therefore a to-do, not a verdict:
 // it may only shrink, and a new entry needs a reason in the review.
 const UNREFERENCED = [
+  // The accounts screens (trial balance, P&L, journal) land in the next phase; the
+  // server enforces these today, the client does not gate on them yet.
+  'accounting:manage', 'accounting:post', 'accounting:view',
   'campaign:analytics', 'campaign:create', 'campaign:delete', 'campaign:edit', 'campaign:publish',
   'cash:access',
   'challan:create', 'challan:delete', 'challan:edit', 'challan:finalize',

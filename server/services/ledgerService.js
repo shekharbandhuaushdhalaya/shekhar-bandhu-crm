@@ -1,0 +1,319 @@
+const crypto = require('crypto');
+const LedgerAccount = require('../models/LedgerAccount');
+const JournalEntry = require('../models/JournalEntry');
+const LedgerPeriod = require('../models/LedgerPeriod');
+
+/**
+ * Double-entry ledger.
+ *
+ * Every amount is an integer number of paise. Callers pass rupees where they have them
+ * and use toMinor(); nothing in this file does floating point arithmetic on money.
+ */
+
+class LedgerError extends Error {
+  constructor(code, message, status = 422, details = null) {
+    super(message);
+    this.code = code;
+    this.status = status;
+    this.details = details;
+  }
+}
+
+function toMinor(rupees) {
+  const value = Number(rupees);
+  if (!Number.isFinite(value)) throw new LedgerError('AMOUNT_INVALID', 'Amount is not a number');
+  return Math.round(value * 100);
+}
+
+function fromMinor(minor) {
+  return Math.round(Number(minor) || 0) / 100;
+}
+
+function hashEntry(parts) {
+  return crypto
+    .createHash('sha256')
+    .update(JSON.stringify(parts))
+    .digest('hex');
+}
+
+async function accountsByCode(codes) {
+  const accounts = await LedgerAccount.find({ code: { $in: codes } }).limit(500).lean();
+  return new Map(accounts.map(account => [account.code, account]));
+}
+
+async function accountByKey(systemKey) {
+  const account = await LedgerAccount.findOne({ systemKey }).lean();
+  if (!account) throw new LedgerError('ACCOUNT_MISSING', `No ledger account is mapped to ${systemKey}`, 409);
+  return account;
+}
+
+function normaliseLine(line) {
+  const debitMinor = Math.round(Number(line.debitMinor || 0));
+  const creditMinor = Math.round(Number(line.creditMinor || 0));
+  if (!Number.isFinite(debitMinor) || !Number.isFinite(creditMinor)) {
+    throw new LedgerError('AMOUNT_INVALID', 'A journal line amount is not a number');
+  }
+  if (debitMinor < 0 || creditMinor < 0) {
+    throw new LedgerError('AMOUNT_INVALID', 'A journal line cannot be negative; use the other side');
+  }
+  if (debitMinor > 0 && creditMinor > 0) {
+    throw new LedgerError('LINE_TWO_SIDED', 'A journal line is a debit or a credit, not both');
+  }
+  if (debitMinor === 0 && creditMinor === 0) {
+    throw new LedgerError('LINE_EMPTY', 'A journal line must carry an amount');
+  }
+  return {
+    accountCode: String(line.accountCode || '').trim().toUpperCase(),
+    debitMinor,
+    creditMinor,
+    memo: String(line.memo || '').slice(0, 300),
+  };
+}
+
+async function assertPeriodOpen(date) {
+  const period = await LedgerPeriod.findOne().select('lockedThrough').lean();
+  if (!period?.lockedThrough) return;
+  if (new Date(date) <= new Date(period.lockedThrough)) {
+    throw new LedgerError('PERIOD_LOCKED', `The books are closed through ${new Date(period.lockedThrough).toISOString().slice(0, 10)}`, 409);
+  }
+}
+
+async function nextEntryNo(date) {
+  const year = new Date(date).getUTCFullYear();
+  const prefix = `JV-${year}-`;
+  const last = await JournalEntry.findOne({ entryNo: { $regex: `^${prefix}` } })
+    .sort({ entryNo: -1 })
+    .select('entryNo')
+    .lean();
+  const lastSerial = last ? Number.parseInt(last.entryNo.slice(prefix.length), 10) : 0;
+  const serial = Number.isFinite(lastSerial) ? lastSerial + 1 : 1;
+  return `${prefix}${String(serial).padStart(5, '0')}`;
+}
+
+/**
+ * Posts one balanced journal entry.
+ *
+ * @param {{ date: Date|string, narration?: string, sourceType?: string, sourceId?: string,
+ *   lines: {accountCode: string, debitMinor?: number, creditMinor?: number, memo?: string}[],
+ *   postedBy?: string }} input
+ */
+async function postJournal(input) {
+  const date = input.date ? new Date(input.date) : new Date();
+  if (Number.isNaN(date.getTime())) throw new LedgerError('DATE_INVALID', 'The entry date is not a date');
+
+  if (input.sourceType && input.sourceId) {
+    const existing = await JournalEntry.findOne({ sourceType: input.sourceType, sourceId: String(input.sourceId) }).lean();
+    if (existing) return { entry: existing, replayed: true };
+  }
+
+  const rawLines = Array.isArray(input.lines) ? input.lines : [];
+  if (!rawLines.length) throw new LedgerError('JOURNAL_EMPTY', 'A journal entry needs at least two lines');
+  const lines = rawLines.map(normaliseLine);
+
+  const debitTotal = lines.reduce((sum, line) => sum + line.debitMinor, 0);
+  const creditTotal = lines.reduce((sum, line) => sum + line.creditMinor, 0);
+  if (debitTotal !== creditTotal) {
+    throw new LedgerError(
+      'JOURNAL_UNBALANCED',
+      `Debits ${fromMinor(debitTotal)} do not equal credits ${fromMinor(creditTotal)}`,
+      422,
+      { debitMinor: debitTotal, creditMinor: creditTotal },
+    );
+  }
+  if (debitTotal === 0) throw new LedgerError('JOURNAL_EMPTY', 'A journal entry must move money');
+
+  await assertPeriodOpen(date);
+
+  const accounts = await accountsByCode([...new Set(lines.map(line => line.accountCode))]);
+  const unknown = lines.filter(line => !accounts.has(line.accountCode)).map(line => line.accountCode);
+  if (unknown.length) {
+    throw new LedgerError('ACCOUNT_UNKNOWN', `Unknown ledger account(s): ${[...new Set(unknown)].join(', ')}`, 422);
+  }
+  const groupCodes = lines.filter(line => accounts.get(line.accountCode).isGroup).map(line => line.accountCode);
+  if (groupCodes.length) {
+    throw new LedgerError('ACCOUNT_IS_GROUP', `Cannot post to a group account: ${[...new Set(groupCodes)].join(', ')}`, 422);
+  }
+
+  const entryNo = await nextEntryNo(date);
+  const body = {
+    entryNo,
+    date,
+    narration: String(input.narration || '').slice(0, 500),
+    sourceType: String(input.sourceType || 'manual'),
+    sourceId: input.sourceId ? String(input.sourceId) : '',
+    lines: lines.map(line => ({ ...line, accountName: accounts.get(line.accountCode).name })),
+    totalMinor: debitTotal,
+    status: 'posted',
+    postedBy: input.postedBy || null,
+    postedAt: new Date(),
+  };
+
+  try {
+    const entry = await JournalEntry.create({ ...body, hash: hashEntry(body) });
+    return { entry: entry.toObject(), replayed: false };
+  } catch (error) {
+    // A concurrent retry of the same source document lost the unique index race.
+    if (error?.code === 11000 && input.sourceType && input.sourceId) {
+      const existing = await JournalEntry.findOne({ sourceType: input.sourceType, sourceId: String(input.sourceId) }).lean();
+      if (existing) return { entry: existing, replayed: true };
+    }
+    throw error;
+  }
+}
+
+/** Posts the mirror image of an entry. The original stays exactly as it was. */
+async function reverseJournal(entryId, { reason, postedBy } = {}) {
+  const original = await JournalEntry.findById(entryId).lean();
+  if (!original) throw new LedgerError('ENTRY_MISSING', 'That journal entry does not exist', 404);
+  if (original.status === 'reversed') throw new LedgerError('ENTRY_REVERSED', 'That journal entry is already reversed', 409);
+
+  const reversal = await postJournal({
+    date: new Date(),
+    narration: `Reversal of ${original.entryNo}${reason ? `: ${reason}` : ''}`,
+    sourceType: 'reversal',
+    sourceId: String(original._id),
+    postedBy,
+    lines: original.lines.map(line => ({
+      accountCode: line.accountCode,
+      debitMinor: line.creditMinor,
+      creditMinor: line.debitMinor,
+      memo: line.memo,
+    })),
+  });
+
+  await JournalEntry.updateOne(
+    { _id: original._id },
+    { $set: { status: 'reversed', reversedBy: reversal.entry._id, voidReason: String(reason || '').slice(0, 500) } },
+  );
+  return reversal.entry;
+}
+
+// A reversed entry keeps its original amounts and its reversal is a separate posted
+// entry, so both count. Filtering out 'reversed' would count the reversal alone and
+// double the correction.
+const POSTED = { status: { $in: ['posted', 'reversed'] } };
+
+function dateRange(from, to) {
+  const range = {};
+  if (from) range.$gte = new Date(from);
+  if (to) range.$lte = new Date(to);
+  return range;
+}
+
+/** Signed balance per account, in minor units, over a date window. */
+async function balances({ from, to } = {}) {
+  const match = { ...POSTED };
+  const date = dateRange(from, to);
+  if (Object.keys(date).length) match.date = date;
+
+  const rows = await JournalEntry.aggregate([
+    { $match: match },
+    { $unwind: '$lines' },
+    { $group: {
+      _id: '$lines.accountCode',
+      debitMinor: { $sum: '$lines.debitMinor' },
+      creditMinor: { $sum: '$lines.creditMinor' },
+    } },
+    { $sort: { _id: 1 } },
+  ]);
+
+  const accounts = await LedgerAccount.find({ code: { $in: rows.map(row => row._id) } })
+    .select('code name type isGroup')
+    .limit(500)
+    .lean();
+  const byCode = new Map(accounts.map(account => [account.code, account]));
+
+  return rows.map(row => {
+    const account = byCode.get(row._id) || { code: row._id, name: row._id, type: 'asset', isGroup: false };
+    const debitNormal = ['asset', 'expense'].includes(account.type);
+    const signedMinor = debitNormal ? row.debitMinor - row.creditMinor : row.creditMinor - row.debitMinor;
+    return {
+      code: account.code,
+      name: account.name,
+      type: account.type,
+      isGroup: account.isGroup,
+      debitMinor: row.debitMinor,
+      creditMinor: row.creditMinor,
+      signedMinor,
+      balanceMinor: Math.abs(signedMinor),
+      side: signedMinor >= 0 ? (debitNormal ? 'debit' : 'credit') : (debitNormal ? 'credit' : 'debit'),
+    };
+  });
+}
+
+async function trialBalance({ from, to } = {}) {
+  const rows = (await balances({ from, to })).filter(row => !row.isGroup);
+  const totalDebitMinor = rows.reduce((sum, row) => sum + row.debitMinor, 0);
+  const totalCreditMinor = rows.reduce((sum, row) => sum + row.creditMinor, 0);
+  return {
+    rows: rows.map(row => ({
+      ...row,
+      debitMinor: row.side === 'debit' ? row.balanceMinor : 0,
+      creditMinor: row.side === 'credit' ? row.balanceMinor : 0,
+    })),
+    totalDebitMinor,
+    totalCreditMinor,
+    balanced: totalDebitMinor === totalCreditMinor,
+  };
+}
+
+async function profitAndLoss({ from, to } = {}) {
+  const rows = await balances({ from, to });
+  const income = rows.filter(row => row.type === 'income' && !row.isGroup);
+  const expense = rows.filter(row => row.type === 'expense' && !row.isGroup);
+  const incomeMinor = income.reduce((sum, row) => sum + row.signedMinor, 0);
+  const expenseMinor = expense.reduce((sum, row) => sum + row.signedMinor, 0);
+  return {
+    income: income.map(row => ({ code: row.code, name: row.name, amountMinor: row.signedMinor })),
+    expense: expense.map(row => ({ code: row.code, name: row.name, amountMinor: row.signedMinor })),
+    incomeMinor,
+    expenseMinor,
+    netProfitMinor: incomeMinor - expenseMinor,
+  };
+}
+
+/**
+ * Assets, liabilities and equity as at a date. Retained earnings carry the profit the
+ * P&L has produced so far, so the sheet balances without a manual plug.
+ */
+async function balanceSheet({ asOf } = {}) {
+  const rows = (await balances({ to: asOf })).filter(row => !row.isGroup);
+  const pick = type => rows.filter(row => row.type === type);
+  const total = (list) => list.reduce((sum, row) => sum + row.signedMinor, 0);
+
+  const assets = pick('asset');
+  const liabilities = pick('liability');
+  const equity = pick('equity');
+  const incomeMinor = total(pick('income'));
+  const expenseMinor = total(pick('expense'));
+  const retainedMinor = incomeMinor - expenseMinor;
+
+  const assetsMinor = total(assets);
+  const liabilitiesMinor = total(liabilities);
+  const equityMinor = total(equity) + retainedMinor;
+
+  return {
+    asOf: asOf ? new Date(asOf).toISOString() : new Date().toISOString(),
+    assets: assets.map(row => ({ code: row.code, name: row.name, amountMinor: row.signedMinor })),
+    liabilities: liabilities.map(row => ({ code: row.code, name: row.name, amountMinor: row.signedMinor })),
+    equity: equity.map(row => ({ code: row.code, name: row.name, amountMinor: row.signedMinor })),
+    retainedEarningsMinor: retainedMinor,
+    assetsMinor,
+    liabilitiesMinor,
+    equityMinor,
+    balanced: assetsMinor === liabilitiesMinor + equityMinor,
+  };
+}
+
+module.exports = {
+  LedgerError,
+  toMinor,
+  fromMinor,
+  postJournal,
+  reverseJournal,
+  balances,
+  trialBalance,
+  profitAndLoss,
+  balanceSheet,
+  accountByKey,
+};
