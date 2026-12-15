@@ -25,6 +25,8 @@ export interface ResponsiveSelectProps {
   searchable?: boolean;
   searchPlaceholder?: string;
   style?: StyleProp<ViewStyle>;
+  /** Screen-reader name for the trigger, when no visible `label` is shown. */
+  accessibilityLabel?: string;
 }
 
 export const ResponsiveSelect: React.FC<ResponsiveSelectProps> = ({
@@ -38,6 +40,7 @@ export const ResponsiveSelect: React.FC<ResponsiveSelectProps> = ({
   searchable = false,
   searchPlaceholder = 'Search...',
   style,
+  accessibilityLabel,
 }) => {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
@@ -67,6 +70,7 @@ export const ResponsiveSelect: React.FC<ResponsiveSelectProps> = ({
           value={value || ''}
           onChange={(e) => onChange(e.target.value)}
           disabled={disabled}
+          aria-label={accessibilityLabel || label || placeholder}
           style={{
             ...Typography.bodySm,
             width: '100%',
@@ -116,6 +120,9 @@ export const ResponsiveSelect: React.FC<ResponsiveSelectProps> = ({
         ]}
         onPress={() => !disabled && setIsOpen(true)}
         activeOpacity={0.7}
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel || label || placeholder}
+        accessibilityState={{ expanded: isOpen, disabled }}
       >
         <View style={styles.triggerInner}>
           {selectedOption?.icon && (

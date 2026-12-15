@@ -5,14 +5,14 @@ import { AppTextInput as TextInput } from './../../../components/AppTextInput';
 import { AppText as Text } from './../../../components/AppText';
 import { Typography } from './../../../constants/theme';
 import React from 'react';
-import { View, Platform } from 'react-native';
+import { View } from 'react-native';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../manufacturingStyles';
 import { BatchProduction, BatchProductionPlannedYield, Product, Warehouse } from '../../../utils/api';
 import { Spacing } from '../../../constants/theme';
-import { webFieldStyle } from '../../../utils/webStyles';
+import { ResponsiveSelect } from '../../../components/ResponsiveSelect';
 import { rowKey } from '../../../utils/listKey';
 
 interface QcYield { productId: string; actualYieldQty: string; packing: string; }
@@ -128,14 +128,13 @@ export default function QCSignoffModal({
                     {qcYields.map((item, idx) => (
                       <View key={rowKey(item, idx)} style={[styles.bomIngredientInputRow, { gap: Spacing.sm }]}>
                         <View style={[styles.pickerWrapper, { flex: 2, marginBottom: 0 }]}>
-                          {Platform.OS === 'web' ? (
-                            <select value={item.productId} onChange={(e: React.ChangeEvent<HTMLSelectElement>) => onQcYieldChange(idx, 'productId', e.target.value)} style={webFieldStyle(colors, { flex: 1, padding: Spacing.sm, background: 'transparent', border: 'none', width: 'auto' }, { variant: 'caption' })}>
-                              <option value="">-- Choose Product/Size --</option>
-                              {splitProducts.map(p => <option key={p._id} value={p._id}>{p.name} ({p.size || 'Std'})</option>)}
-                            </select>
-                          ) : (
-                            <TextInput style={styles.input} placeholder="Product ID" value={item.productId} onChangeText={(val) => onQcYieldChange(idx, 'productId', val)} />
-                          )}
+                          <ResponsiveSelect
+                            value={item.productId}
+                            onChange={(val) => onQcYieldChange(idx, 'productId', val)}
+                            options={splitProducts.map(p => ({ value: p._id, label: `${p.name} (${p.size || 'Std'})` }))}
+                            placeholder="Choose product / size"
+                            searchable
+                          />
                         </View>
                         <TextInput style={[styles.input, { flex: 1.2, marginBottom: 0 }]} placeholder="Qty (pcs)" placeholderTextColor={colors.text.muted} value={item.actualYieldQty} onChangeText={(val) => onQcYieldChange(idx, 'actualYieldQty', val)} keyboardType="numeric" />
                         <TouchableOpacity style={styles.removeRowBtn} onPress={() => onRemoveQcYieldRow(idx)} accessibilityRole="button" accessibilityLabel="Remove split package">
@@ -151,14 +150,13 @@ export default function QCSignoffModal({
 
             <FormField label="Target Storage Warehouse (Finished Goods) *">
             <View style={styles.pickerWrapper}>
-              {Platform.OS === 'web' ? (
-                <select value={qcWarehouseId} onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setQcWarehouseId(e.target.value)} style={webFieldStyle(colors, { flex: 1, padding: Spacing.sm, background: 'transparent', border: 'none', width: 'auto' })}>
-                  <option value="">-- Choose Warehouse --</option>
-                  {warehouses.map(w => <option key={w._id} value={w._id}>{w.name} ({w.city || 'Default'})</option>)}
-                </select>
-              ) : (
-                <TextInput style={styles.input} placeholder="Warehouse ID" value={qcWarehouseId} onChangeText={setQcWarehouseId} />
-              )}
+              <ResponsiveSelect
+                value={qcWarehouseId}
+                onChange={setQcWarehouseId}
+                options={warehouses.map(w => ({ value: w._id, label: `${w.name} (${w.city || 'Default'})` }))}
+                placeholder="Choose warehouse"
+                searchable
+              />
             </View>
             </FormField>
 

@@ -2,13 +2,13 @@ import { ModalFormDialog } from '../../../components/ModalForm';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { AppText as Text } from '../../../components/AppText';
 import { useEffect, useState } from 'react';
-import { View, Platform } from 'react-native';
+import { View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { api, Warehouse, Product } from '../../../utils/api';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import { createStyles } from '../inventoryStyles';
-import { webFieldStyle } from '../../../utils/webStyles';
+import { ResponsiveSelect } from '../../../components/ResponsiveSelect';
 import { InputShell } from '../../../components/InputShell';
 import { FormField } from '../../../components/FormField';
 import { rowKey } from '../../../utils/listKey';
@@ -90,21 +90,29 @@ export default function AddTransferModal({ visible, onClose, onSaved, warehouses
           key: 'from',
           label: 'From Warehouse (Source)',
           required: true,
-          control: Platform.OS === 'web' ? (
-            <select value={fromWarehouseId} onChange={(e: { target: { value: string } }) => setFromWarehouseId(e.target.value)} style={webFieldStyle(colors, { background: colors.bg.primary })}>
-              {warehouses.map(w => <option key={w._id} value={w._id}>{w.name}</option>)}
-            </select>
-          ) : <InputShell value={fromWarehouseId} onChangeText={setFromWarehouseId} />,
+          control: (
+            <ResponsiveSelect
+              value={fromWarehouseId}
+              onChange={setFromWarehouseId}
+              options={warehouses.map(w => ({ value: w._id, label: w.name }))}
+              placeholder="Select source warehouse"
+              searchable
+            />
+          ),
         },
         {
           key: 'to',
           label: 'To Warehouse (Destination)',
           required: true,
-          control: Platform.OS === 'web' ? (
-            <select value={toWarehouseId} onChange={(e: { target: { value: string } }) => setToWarehouseId(e.target.value)} style={webFieldStyle(colors, { background: colors.bg.primary })}>
-              {warehouses.map(w => <option key={w._id} value={w._id}>{w.name}</option>)}
-            </select>
-          ) : <InputShell value={toWarehouseId} onChangeText={setToWarehouseId} />,
+          control: (
+            <ResponsiveSelect
+              value={toWarehouseId}
+              onChange={setToWarehouseId}
+              options={warehouses.map(w => ({ value: w._id, label: w.name }))}
+              placeholder="Select destination warehouse"
+              searchable
+            />
+          ),
         },
       ]}
       footer={[
@@ -116,22 +124,17 @@ export default function AddTransferModal({ visible, onClose, onSaved, warehouses
       {items.map((item, idx) => (
         <View key={rowKey(item, idx)} style={styles.rowGapSmCenterMarginBottomSm}>
           <View style={styles.flex2}>
-            {Platform.OS === 'web' ? (
-              <select
-                value={item.productId}
-                onChange={(e: { target: { value: string } }) => {
-                  const next = [...items];
-                  next[idx].productId = e.target.value;
-                  setItems(next);
-                }}
-                style={webFieldStyle(colors, { background: colors.bg.primary })}
-              >
-                <option value="">Select Product</option>
-                {products.map(p => <option key={p._id} value={p._id}>{p.name} ({p.size})</option>)}
-              </select>
-            ) : (
-              <InputShell value={item.productId} placeholder="ProductID" />
-            )}
+            <ResponsiveSelect
+              value={item.productId}
+              onChange={(value) => {
+                const next = [...items];
+                next[idx] = { ...next[idx], productId: value };
+                setItems(next);
+              }}
+              options={products.map(p => ({ value: p._id, label: `${p.name} (${p.size})` }))}
+              placeholder="Select product"
+              searchable
+            />
           </View>
           <InputShell containerStyle={styles.flex1} placeholder="Qty" keyboardType="numeric" value={item.qtyBoxes} onChangeText={(val) => { const next = [...items]; next[idx].qtyBoxes = val; setItems(next); }} />
           <InputShell containerStyle={styles.flex1Point2} placeholder="Batch No" value={item.batchNo} onChangeText={(val) => { const next = [...items]; next[idx].batchNo = val; setItems(next); }} />

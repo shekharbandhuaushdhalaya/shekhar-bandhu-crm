@@ -5,7 +5,7 @@ import { AppTextInput as TextInput } from './../../../components/AppTextInput';
 import { AppText as Text } from './../../../components/AppText';
 import { ResponsiveSelect } from './../../../components/ResponsiveSelect';
 import React from 'react';
-import { View, Platform } from 'react-native';
+import { View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../manufacturingStyles';
@@ -244,80 +244,61 @@ export default function LaunchBatchModal({
 
             <Text style={styles.inputLabel}>Manufacturing Unit *</Text>
             <View style={styles.pickerWrapper}>
-              {Platform.OS === 'web' ? (
-                <select
-                  value={prodManufacturingUnitId}
-                  onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setProdManufacturingUnitId(e.target.value)}
-                  style={styles.transparentInput}
-                >
-                  <option value="">-- Select Manufacturing Unit --</option>
-                  {manufacturingUnits.map(m => <option key={m._id} value={m._id}>{m.name} ({m.city || 'Default'})</option>)}
-                </select>
-              ) : (
-                <TextInput style={styles.input} placeholder="Manufacturing Unit ID" value={prodManufacturingUnitId} onChangeText={setProdManufacturingUnitId} />
-              )}
+              <ResponsiveSelect
+                value={prodManufacturingUnitId}
+                onChange={setProdManufacturingUnitId}
+                options={manufacturingUnits.map(m => ({ value: m._id, label: `${m.name} (${m.city || 'Default'})` }))}
+                placeholder="Select manufacturing unit"
+                searchable
+              />
             </View>
 
             <Text style={styles.inputLabel}>Production Execution Type *</Text>
             <View style={styles.pickerWrapper}>
-              {Platform.OS === 'web' ? (
-                <select
-                  value={prodProductionType}
-                  onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
-                    const val = e.target.value as 'in_house' | 'job_work';
-                    setProdProductionType(val);
-                    if (val === 'in_house') setProdJobWorkMode('none');
-                    else setProdJobWorkMode('raw_materials_supplied');
-                  }}
-                  style={styles.transparentInput}
-                >
-                  <option value="in_house">In-House Manufacturing</option>
-                  <option value="job_work">Third-Party Job Work (Outsourced)</option>
-                </select>
-              ) : (
-                <TextInput style={styles.input} placeholder="in_house or job_work" value={prodProductionType} onChangeText={(val) => setProdProductionType(val as 'in_house' | 'job_work')} />
-              )}
+              <ResponsiveSelect
+                value={prodProductionType}
+                onChange={(val) => {
+                  const next = val as 'in_house' | 'job_work';
+                  setProdProductionType(next);
+                  setProdJobWorkMode(next === 'in_house' ? 'none' : 'raw_materials_supplied');
+                }}
+                options={[
+                  { value: 'in_house', label: 'In-House Manufacturing' },
+                  { value: 'job_work', label: 'Third-Party Job Work (Outsourced)' },
+                ]}
+              />
             </View>
 
             {prodProductionType === 'job_work' && (
               <>
                 <Text style={styles.inputLabel}>Job Worker (Contract Manufacturer) *</Text>
                 <View style={styles.pickerWrapper}>
-                  {Platform.OS === 'web' ? (
-                    <select
-                      value={prodJobWorkerId}
-                      onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
-                        const val = e.target.value;
-                        setProdJobWorkerId(val);
-                        const matchingV = vendors.find(v => v._id === val);
-                        setProdJobWorkerName(matchingV ? (matchingV.company || matchingV.name) : '');
-                      }}
-                      style={styles.transparentInput}
-                    >
-                      <option value="">-- Choose Job Worker Vendor --</option>
-                      {vendors.map(v => (
-                        <option key={v._id} value={v._id}>{v.company || v.name} {v.manufacturingLicenseNo ? `(Lic: ${v.manufacturingLicenseNo})` : ''}</option>
-                      ))}
-                    </select>
-                  ) : (
-                    <TextInput style={styles.input} placeholder="Job Worker ID" value={prodJobWorkerId} onChangeText={setProdJobWorkerId} />
-                  )}
+                  <ResponsiveSelect
+                    value={prodJobWorkerId}
+                    onChange={(val) => {
+                      setProdJobWorkerId(val);
+                      const vendor = vendors.find(v => v._id === val);
+                      setProdJobWorkerName(vendor ? (vendor.company || vendor.name) : '');
+                    }}
+                    options={vendors.map(v => ({
+                      value: v._id,
+                      label: `${v.company || v.name}${v.manufacturingLicenseNo ? ` (Lic: ${v.manufacturingLicenseNo})` : ''}`,
+                    }))}
+                    placeholder="Choose job worker vendor"
+                    searchable
+                  />
                 </View>
 
                 <Text style={styles.inputLabel}>Job Work Mode *</Text>
                 <View style={styles.pickerWrapper}>
-                  {Platform.OS === 'web' ? (
-                    <select
-                      value={prodJobWorkMode}
-                      onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setProdJobWorkMode(e.target.value as 'raw_materials_supplied' | 'direct_purchase' | 'none')}
-                      style={styles.transparentInput}
-                    >
-                      <option value="raw_materials_supplied">Raw Materials Supplied (We Provide Ingredients)</option>
-                      <option value="direct_purchase">Direct Purchase of Finished Bulk (Vendor Raw Materials)</option>
-                    </select>
-                  ) : (
-                    <TextInput style={styles.input} placeholder="raw_materials_supplied or direct_purchase" value={prodJobWorkMode} onChangeText={(val) => setProdJobWorkMode(val as 'raw_materials_supplied' | 'direct_purchase' | 'none')} />
-                  )}
+                  <ResponsiveSelect
+                    value={prodJobWorkMode}
+                    onChange={(val) => setProdJobWorkMode(val as 'raw_materials_supplied' | 'direct_purchase' | 'none')}
+                    options={[
+                      { value: 'raw_materials_supplied', label: 'Raw Materials Supplied (we provide ingredients)' },
+                      { value: 'direct_purchase', label: 'Direct Purchase of Finished Bulk (vendor raw materials)' },
+                    ]}
+                  />
                 </View>
 
                 {prodJobWorkMode === 'raw_materials_supplied' && (
@@ -336,18 +317,14 @@ export default function LaunchBatchModal({
 
                 <Text style={styles.inputLabel}>Packaging & Labeling *</Text>
                 <View style={styles.pickerWrapper}>
-                  {Platform.OS === 'web' ? (
-                    <select
-                      value={prodPackagingMode}
-                      onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setProdPackagingMode(e.target.value as 'packed_by_vendor' | 'self_packed')}
-                      style={styles.transparentInput}
-                    >
-                      <option value="self_packed">Self-Packed (Deduct Bottles/Labels/Caps from our Stock)</option>
-                      <option value="packed_by_vendor">Packed by Vendor (Finished Goods Received fully Boxed)</option>
-                    </select>
-                  ) : (
-                    <TextInput style={styles.input} placeholder="self_packed or packed_by_vendor" value={prodPackagingMode} onChangeText={(val) => setProdPackagingMode(val as 'packed_by_vendor' | 'self_packed')} />
-                  )}
+                  <ResponsiveSelect
+                    value={prodPackagingMode}
+                    onChange={(val) => setProdPackagingMode(val as 'packed_by_vendor' | 'self_packed')}
+                    options={[
+                      { value: 'self_packed', label: 'Self-Packed (deduct bottles/labels/caps from our stock)' },
+                      { value: 'packed_by_vendor', label: 'Packed by Vendor (finished goods received fully boxed)' },
+                    ]}
+                  />
                 </View>
               </>
             )}

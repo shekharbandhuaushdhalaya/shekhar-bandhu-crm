@@ -7,7 +7,8 @@ import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { Ionicons } from '@expo/vector-icons';
 import { EmptyState } from '../../../components/WorkspacePrimitives';
 import { useTheme, useStyles } from '../../../utils/themeContext';
-import { createStyles, webSelectStyle, webNoOutlineStyle } from '../manufacturingStyles';
+import { createStyles, webNoOutlineStyle } from '../manufacturingStyles';
+import { ResponsiveSelect } from '../../../components/ResponsiveSelect';
 import { populated } from '../../../utils/api/refs';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import type { ManufacturingUnit, RawMaterial, RawMaterialEntry } from '../../../utils/api';
@@ -34,12 +35,6 @@ interface Props {
   materialsTotalPages?: number;
   onLoadMore?: () => void;
 }
-
-const stockFilterLabels: Record<Props['stockFilter'], string> = {
-  all: 'All Stocks',
-  low: 'Low Stock',
-  in_stock: 'In Stock',
-};
 
 const RawMaterialsTab = React.memo(function RawMaterialsTab({
   expiryAlerts, manufacturingUnits, mfgUnitFilter, setMfgUnitFilter,
@@ -101,34 +96,13 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
       <View style={[styles.card, styles.rmCard]}>
         <View style={[styles.rmToolbar, isDesktop ? styles.rmToolbarDesktop : styles.rmToolbarMobile]}>
           <View style={styles.rmFilters}>
-            <View style={styles.rmSelectShell}>
-              <Ionicons name="business" size={14} color={colors.text.muted} style={styles.rmSelectIcon} />
-              {Platform.OS === 'web' ? (
-                <select
-                  value={mfgUnitFilter}
-                  onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setMfgUnitFilter(e.target.value)}
-                  style={webSelectStyle(colors)}
-                >
-                  <option value="all">All Units</option>
-                  {manufacturingUnits.map(unit => (
-                    <option key={unit._id} value={unit._id}>{unit.name}</option>
-                  ))}
-                </select>
-              ) : (
-                <TouchableOpacity
-                  style={styles.rmSelectPress}
-                  onPress={() => {
-                    const options = ['all', ...manufacturingUnits.map(u => u._id)];
-                    const currentIdx = options.indexOf(mfgUnitFilter);
-                    const nextIdx = (currentIdx + 1) % options.length;
-                    setMfgUnitFilter(options[nextIdx]);
-                  }}
-                >
-                  <Text style={styles.rmSelectText}>
-                    {mfgUnitFilter === 'all' ? 'All Units' : (manufacturingUnits.find(u => u._id === mfgUnitFilter)?.name || 'Unit')}
-                  </Text>
-                </TouchableOpacity>
-              )}
+            <View style={styles.rmSelectWidth}>
+              <ResponsiveSelect
+                value={mfgUnitFilter}
+                onChange={setMfgUnitFilter}
+                options={[{ value: 'all', label: 'All Units' }, ...manufacturingUnits.map(unit => ({ value: unit._id, label: unit.name }))]}
+                accessibilityLabel="Filter by manufacturing unit"
+              />
             </View>
 
             <View style={[styles.rmSelectShell, styles.rmSelectShellCompact, isDesktop && styles.rmSearchShellWide]}>
@@ -147,29 +121,17 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
               )}
             </View>
 
-            <View style={[styles.rmSelectShell, styles.rmSelectShellCompact]}>
-              <Ionicons name="funnel-outline" size={12} color={colors.text.muted} style={styles.rmSelectIcon} />
-              {Platform.OS === 'web' ? (
-                <select
-                  value={stockFilter}
-                  onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setStockFilter(e.target.value === 'low' ? 'low' : e.target.value === 'in_stock' ? 'in_stock' : 'all')}
-                  style={webSelectStyle(colors)}
-                >
-                  <option value="all">All Stocks</option>
-                  <option value="low">Low Stock</option>
-                  <option value="in_stock">In Stock</option>
-                </select>
-              ) : (
-                <TouchableOpacity
-                  style={styles.rmSelectPress}
-                  onPress={() => {
-                    const nextFilter = stockFilter === 'all' ? 'low' : (stockFilter === 'low' ? 'in_stock' : 'all');
-                    setStockFilter(nextFilter);
-                  }}
-                >
-                  <Text style={styles.rmSelectText}>{stockFilterLabels[stockFilter]}</Text>
-                </TouchableOpacity>
-              )}
+            <View style={styles.rmSelectWidth}>
+              <ResponsiveSelect
+                value={stockFilter}
+                onChange={(v) => setStockFilter(v === 'low' ? 'low' : v === 'in_stock' ? 'in_stock' : 'all')}
+                options={[
+                  { value: 'all', label: 'All Stocks' },
+                  { value: 'low', label: 'Low Stock' },
+                  { value: 'in_stock', label: 'In Stock' },
+                ]}
+                accessibilityLabel="Filter by stock level"
+              />
             </View>
           </View>
         </View>
