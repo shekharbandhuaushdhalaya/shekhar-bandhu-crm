@@ -1,6 +1,7 @@
 {
   "name": "shekhar-bandhu-crm",
   "version": "1.0.0",
+  "packageManager": "npm@11.21.3",
   "main": "expo-router/entry",
   "scripts": {
     "start": "expo start",
