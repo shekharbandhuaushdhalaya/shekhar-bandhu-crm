@@ -58,7 +58,8 @@ reference conversion.
 | Auth and self-service | `POST /auth/login`, `POST /auth/refresh`, `PUT /auth/change-password`, `POST /auth/mfa/verify` | Mounted behind `authenticateJWT`; permissions would be circular before a role is known. |
 | Role-gated by a local guard | `GET /system/idempotency-reconciliation/needs-review` | `authenticateJWT` plus `requireFirmAdmin` (admin/owner only) inside the router. |
 | Signature-verified webhooks | `POST /finance/payment-gateway/webhook`, `POST /operations/courier-tracking/webhook` | HMAC-SHA256 over the raw body, compared in constant time, 503 when the secret is unset. |
-| Public by design | `routes/public/*`, `routes/portal/*`, `GET /system/settings/public`, `GET /system/openapi.json` | Batch/pack QR verification, customer portal (portal session auth), and the public product catalogue. |
+| Public by design | `routes/public/*`, `routes/portal/*`, `GET /system/settings/public` | Batch/pack QR verification, customer portal (portal session auth), and the public product catalogue. |
+| Gated in production | `GET /api/docs/openapi.json` | `authenticateJWT` when `config.isProduction`, open in development. `__tests__/openapiSpec.test.js` fails if the mount loses its guard. |
 
 Tenant isolation does not depend on `authorize`: `utils/tenantPlugin.js` adds
 `{ $and: [query, { firmId }] }` to every query while a tenant context is active,
@@ -1013,7 +1014,8 @@ Screen-level `any` is 931 across 128 files.
 |---|---|---|---|
 | 9 | The order detail panel read `selectedOrder.paymentMethod === 'COD'` to choose between "Courier COD Clearing" and "Razorpay Online Clearing". An order has no `paymentMethod` — the model has `paymentTerms` — so the comparison was always `undefined === 'COD'` and **every** order, COD included, claimed to be routed through Razorpay. | `models/Order.js` has no `paymentMethod`; `screens/integrated/RouteScreen_orders.tsx` | Fixed: the line now shows item count and total. Payment routing belongs to the payment record, which is where it is recorded. |
 | 10 | `PUT /orders/:id` advertised `billingAddress`, `customerPoNo`, `expectedDeliveryDate` and `priority` in its `allowed` list, but `schemas.orderSchema` does not declare them, so zod stripped them before the handler and those four could never be updated. | `server/routes/sales/orders.js` `allowed` array vs `server/validation/schemas.js` `orderSchema` | Fixed by deleting them from `allowed`: no client sends them (`RouteScreen_orders` sends only courier, tracking and notes), so the entries described a capability that did not exist. Adding them to `orderSchema` would be a feature, and the model fields stay at their defaults until someone asks for it. |
-| 11 | `GET /system/openapi.json` is served without auth. It is a schema disclosure rather than a data leak, but it names every route and field for anyone who asks. | `server/routes/system/swaggerDoc.js` | Keep it public in development, gate it behind `authenticateJWT` in production, or publish it as static docs at build time. Recorded, not changed. |
+| 11 | **Correction.** An earlier draft of this document claimed `GET /system/openapi.json` was served without auth. It is not: there is no such path. The spec is mounted at `/api/docs/openapi.json` and `server.js` passes `config.isProduction ? authenticateJWT : next`, so production already requires a token. The claim came from reading the router in isolation instead of its mount. | `server.js` line 387, `routes/system/swaggerDoc.js` | Fixed the claim, and pinned it: `__tests__/openapiSpec.test.js` asserts the mount still carries the guard. |
+
 
 The first one is the pattern to watch for: a cast around a field the server does
 not send is not a typing problem, it is a UI statement that is always false. Both
@@ -1100,7 +1102,7 @@ existed and hands it the props it was already reading from the closure.
 |---|---|---|---|
 | 1 | 883 screen-level `any` across 128 files, concentrated in the product formulation step (26), the manufacturing derived hook and launch dialog (23 each) and the sales workspace (22) | `node scripts/any-baseline.cjs` | One file per pass, top of the list first. The two wins so far were both one missing server shape, so start by checking whether the field is declared at all |
 | 2 | 229 awaited `Model.find({…})` calls still carry no `limit()` | scan of `routes/**/*.js` | Pay down per route as it is touched; an aggregating report is the case where a limit is wrong |
-| 3 | `GET /system/openapi.json` is served without auth | `server/routes/system/swaggerDoc.js` | Recorded, not changed: gate it in production or publish it as static docs |
+| 3 | ~~`GET /system/openapi.json` is served without auth~~ — it was already gated at `/api/docs`, and a test now pins the mount | `server.js`, `__tests__/openapiSpec.test.js` | Done |
 
 ### UI: modern and minimal — where the structure now stands
 
@@ -1154,3 +1156,721 @@ and neither can be.
 
 Gates after the pass: `npx tsc --noEmit` clean, 308 client tests pass, ESLint 0
 errors / 49 warnings, conformance gate 0 across every rule.
+
+## 2026-12-10 (whole-project re-measurement) — the list to work from
+
+Measured on the whole tree, client and server, not on a diff. The numbers below
+are the ones to trust over any earlier section.
+
+### Gates, measured
+
+| Gate | Value |
+|---|---|
+| `npx tsc --noEmit` | clean |
+| client tests | 309 pass, 0 fail |
+| server tests | 328 test files under `server/__tests__` |
+| ESLint | 0 errors, 49 warnings — all 49 are `react-hooks/exhaustive-deps` |
+| UI conformance | 0 across all 31 rules |
+| `any` in the client | 536 across 108 files |
+| dead style keys, hard-coded colours, off-scale spacing, radius literals | 0 |
+
+The tree is 363 TypeScript files and ~73k lines: 61 route files under `app/`,
+19 integrated screens, and the server's 579 route paths. The gates that exist are
+green; everything below is a gate that does not exist yet, or a gate that looks
+green because it cannot see the thing it should catch.
+
+### Closed since the previous section
+
+| File | Was | Now | What the casts were hiding |
+|---|---|---|---|
+| `parties/vendors/modals/VendorDetailModal.tsx` | 14 | 0 | Scorecard, ledger and activity feed as `any`; `vendor.manufacturingLicenseExpiry` and `vendor.recordTracking` cast although both are on `Vendor` |
+| `app/contacts/index.tsx` | 13 | 0 | `item: any` on all seven table columns, severing `DataTable`'s own generic inference; icon names widened to `string` in an inline array |
+| `app/products/index.tsx`, `app/invoices/sale.tsx`, `screens/integrated/RouteScreen_reports.tsx`, `app/contacts/index.tsx` | 4 casts | 0 | The same `{ position: 'fixed' as any }` backdrop, now `webFixedOverlay(zIndex)` in `utils/webOverlay.ts` |
+
+`VendorActivityEvent` is new: the domain function declared the activity row
+without `sourceRoute`, which `GET /purchase-orders/vendor-activity/:vendorId` has
+always sent on goods receipts and supplier returns. The modal read that field to
+decide whether a row was tappable, so the type said a field the code depended on
+did not exist. This is the third shape of the same failure this week, after the
+QC release fields on `BatchProduction` and the GBIF half of `HerbDetails`.
+
+### Missing or misaligned code — ranked by cost of leaving it
+
+1. **536 `any` across 108 screen files.** The cast is almost never standing in
+   for unknown data; it is standing in for a type nobody wrote down, and in three
+   cases out of three this week, the type was missing because the *server field*
+   was missing from the client type. Ranked order to continue: `BMRReportModal`,
+   `BOMModal`, `FinishedProductQcModal`, `MrExpensesTab`,
+   `RouteScreen_incoming-qc` (13 each), then `app/index.tsx`,
+   `useProductionRunActions`, `RouteScreen_manufacturing` (12 each). Expect a
+   server type fix behind roughly one file in five.
+
+2. **49 `exhaustive-deps` warnings, 12 files, worst `RouteScreen_manufacturing`
+   (5).** These are not style. An effect that calls `load` without depending on it
+   keeps the search string and filter from the render that created it, which is
+   the same class of bug as the paged-envelope one below: the screen looks right
+   and shows yesterday's data. Fixing them means either `useCallback` on the
+   loader or reading through a ref, and each one needs a check that the intended
+   behaviour is "refetch on filter change" and not "refetch once".
+
+3. **12 raw DOM form controls in 7 files bypass the design system.** They are
+   `React.createElement('input' | 'select', …)` for `type="date"` and friends, in
+   `AdjustStockModal`, `AddStockModal`, `StockLedgerModal`, `PaymentModals`,
+   `VendorLedgerModal`, `CustomerLedgerModal` and `AddInvoiceModal`. Each one
+   loses the focus ring (`outline: 'none'`, with no shell drawing one), the label
+   association `FormField` provides, the error announcement, and types its change
+   handler as `(e: any)`. The `raw-textinput` conformance rule cannot see them
+   because it matches RN `<TextInput>`. Either extend that rule to the DOM tag or
+   route these through `InputShell`.
+
+4. **Nothing compares the client's endpoint inventory with the server's.** The
+   client's domain modules hold about 170 call sites; the server declares 579
+   route paths. `apiRegistry` proves
+   every domain method is merged onto the client, and
+   `routeValidationCoverage` proves every server mutation validates its body, but
+   no gate proves a client path exists on the server. A rename on either side
+   fails at runtime, on the screen, for the user. This is testable: walk
+   `app._router.stack` in a server test and diff it against a manifest the client
+   tests emit.
+
+5. **`listEnvelope` is tested but not enforced.** `useReportsWorkspace` was
+   storing `{ data, total }` envelopes into four array states; `toRows` existed
+   and was covered the whole time. A rule that flags an API result assigned
+   straight into array state would have caught it, and would catch the next one.
+
+6. **Client types are hand-maintained against 579 server routes.** Every drift
+   found this week was found by accident, while typing something else. The
+   structural fix is generating the response types from the models or from the
+   zod schemas the routes already parse, and diffing in CI; the typing pass is
+   the manual version of the same job and will keep finding these one at a time
+   until that exists.
+
+### UI: modern and minimal — the remaining moves, in order
+
+The conformance gate is at zero on 31 rules and the design tokens are already
+the right shape: one 4-point spacing scale, three radii, three motion durations,
+eight type roles, `NumericText` for tabular figures, `Money` as the only way to
+print an amount. So the work left is not "add a design system". It is the four
+things the gate cannot measure:
+
+1. **Focus visibility on web.** 12 `outline: 'none'` across 9 files, 7 of them
+   the raw controls above. `AppTextInput` and `PressableOpacity` both handle
+   focus properly — border colour on native, a 2px ring on web — so the fix is
+   to make the raw controls use those components, then add a rule that forbids
+   `outline: 'none'` outside a component that draws a ring. `UI_STANDARDS.md`
+   already requires keyboard focus; nothing enforces it.
+
+2. **One loading vocabulary.** 32 files still render `ActivityIndicator`, 30
+   carry a skeleton or shimmer. Pick by surface class rather than by author:
+   skeleton for a table or a card whose shape is known, spinner only for an
+   action inside a button, and nothing that flashes for a request already cached.
+   `LoaderOverlay` exists; the inconsistency is which one a screen reaches for.
+
+3. **Density, as a setting rather than a taste.** The app is table-heavy and the
+   row height is fixed everywhere. A compact mode at ~36px rows with the same
+   44px hit area on the controls that matter would make the dense screens
+   (inventory, ledgers, manufacturing) feel current without shrinking type.
+
+4. **Motion where it explains a change.** `Motion.fast` and `Motion.base` are
+   referenced 9 times in the whole app, and `PressableOpacity` already honours
+   reduced-motion. The cheap wins are the surfaces that currently appear
+   instantly: dropdown open, filter chip applied, row added to a list. Not a
+   page transition.
+
+5. **Empty and error states at the same quality as the happy path.** `EmptyState`
+   and `WorkspaceError` exist and the rule enforces their use, but the copy is
+   uneven: several screens say "No data" where one sentence and one action would
+   do. This is a copy pass over `EmptyState` call sites, not a component change.
+
+## 2026-12-10 (after the manufacturing typing pass) — re-measured on `work/pending-pass`
+
+Measured at `0344ff1a`. This pass took the manufacturing surface — the
+concentration the previous section named first — from 25 `any` to zero, and the
+client total from 883 to 387. Every fix was a missing or wrong payload shape,
+not a local annotation.
+
+### Gates, measured
+
+| Gate | Result |
+|---|---|
+| `npx tsc --noEmit` (client) | clean |
+| `npm test` (client) | 309 pass, 0 fail |
+| `npm run lint` (client) | 0 errors, 48 warnings (ceiling 80) |
+| `node scripts/ui-conformance.cjs` | every rule at zero |
+| `node scripts/any-baseline.cjs` | 387 across 90 files (was 883 across 128) |
+| `npx jest __tests__/pharmacopoeia*.test.js __tests__/bmrPharmacopoeiaReadService.test.js` (server) | 14 pass, 0 fail |
+
+### Closed since the previous section
+
+| Was | Now |
+|---|---|
+| `BatchLifecycleCockpit` declared three evidence lists as `unknown[]` and stopped before the two traceability lists the route also sends | Typed to the route's projection; the modal body is its own component over a non-null payload |
+| The cockpit derived `lifecycle`, `qualityEvidence` and `traceability` with `|| {}` **before** the null guard, so every section read off an empty object | Derived inside the guarded body; each field read is now checked |
+| `startBatchProduction` declared `expiryDate` only on the implementation, not the interface, and sent `shelfLifeMonths` that no schema reads | `expiryDate?: string \| null` on both; `shelfLifeMonths` dropped from the payload |
+| `CertificateOfAnalysis` stopped at the flat fields, so the modal took the whole document as `any` | All four test blocks plus `tests` declared from the model |
+| The CoA print template read `firmDetails`, `batchDetails`, `inspectorSignature` and `marketReleaserSignature`, none of which any route sends, and used `FIRM_DETAILS.licenseNo` / `.gmpCertNo`, which are not fields of `FirmDetails` | Dead fallbacks removed; the constants now use `manufacturingLicenseNo` / `gmpCertificateNo` |
+| `PharmacopoeiaEntry` omitted `synonyms`, `rasa`, `guna` and `therapeuticUses`, which the modal renders | Declared, optional, because a lean read of an older record omits them |
+| `ManufacturingStage` omitted `targetCompletionDate`, `targetDurationDays/Hours` and the performer names the scheduler reads | Declared; the analytics timeline reuses the type instead of an anonymous shape |
+| `RawMaterialsTab`, `ManufacturingUnitsTab`, `ProductionSchedulerTab`, `PharmacopoeiaModal`, `CoAModal`, `ConfirmDeleteModal`, `useManufacturingData`, `manufacturingHelpers` | 25 `any` → 0 |
+
+### New misalignments found while typing them
+
+| # | Finding | Evidence | Fix |
+|---|---|---|---|
+| 12 | **The Schedule E1 warning could never appear.** `PUT /pharmacopoeia/:id` accepts `isScheduleE1` in the body, the client modal renders a red "Schedule E1 Toxic Herb" badge from it, and `models/PharmacopoeiaEntry.js` had no such path — so Mongoose dropped the value on save (strict mode) and every entry read back `undefined`. | `server/routes/manufacturing/pharmacopoeia.js` ~107 vs `server/models/PharmacopoeiaEntry.js` | Fixed: the schema declares the boolean. Existing documents read `false` on hydration, so no migration is needed; `PharmacopoeiaEntry.isScheduleE1` stays optional because lean reads of older rows omit it. |
+| 13 | **The CoA printed measured values the lab never measured.** `coaData.physicochemicalTests?.phValue \|\| 5.2` and eleven siblings substituted a plausible number when the field was `null`, every row was stamped `PASS`, and the verdict defaulted to `PASSED & APPROVED FOR MARKET DISTRIBUTION`. A batch with nothing tested printed a certificate of passing results. | `features/manufacturing/modals/CoAModal.tsx` `handlePrintPdf`, `physicochemicalRows` | Fixed: `features/manufacturing/coaResults.ts` owns the wording. A missing reading prints `Not tested`, a row is `PASS`/`FAIL` only when a reading exists (from the section's own `passed` flag), the overall verdict is `overallResult` and otherwise `PENDING`, and a sheet whose `officialCertificate` is false carries a red DRAFT banner. Invented identifiers (a certificate number, `100g`, signature names) now print `—`. Covered by `tests/coaResults.test.cjs`. |
+| 14 | The raw materials tab took `expiryAlerts: any[]` while the state hook fills it with raw material lots. Reading it as `ExpiryAlert[]` (finished goods) hid that the card reads `rawMaterialId`, `qty` and `expiryDate` — `RawMaterialEntry` fields. | `features/manufacturing/components/RawMaterialsTab.tsx` | Fixed: the prop is `RawMaterialEntry[]`; three reads that assumed a populated reference was an object now go through `populated()`. |
+
+The pattern held again: in every file the `any` was standing in for a shape the
+server does send, and typing it surfaced one field the server silently drops
+(#12) and one document that states something untrue (#13).
+
+### Missing or misaligned code — what is left
+
+| # | Finding | Evidence | Fix |
+|---|---|---|---|
+| 1 | 387 screen-level `any` across 90 files. The manufacturing concentration is gone; the largest remaining files are 11 each (`useDoctorsWorkspace`, `MrPortfolioTab`, `RawMaterialsReportTab`, `RouteScreen_rbac`) | `node scripts/any-baseline.cjs` | One file per pass, top of the list first |
+| 2 | 38 files still import a money formatter. Every remaining use is a string context — print templates, toast copy, `<option>` text, chart axes, props typed `string` — and `money-format-import` holds them at that count | `node scripts/ui-conformance.cjs` | Convert as each file is opened; the ratchet blocks a new import |
+| 3 | 229 awaited `Model.find({…})` calls still carry no `limit()` | scan of `routes/**/*.js` | Pay down per route as it is touched; an aggregating report is the case where a limit is wrong |
+| 4 | ~~`GET /system/openapi.json` is served without auth~~ — it was already gated at `/api/docs`, and a test now pins the mount | `server.js`, `__tests__/openapiSpec.test.js` | Done |
+
+### UI: modern and minimal — what is actually left, measured
+
+The visual system is already in place: `Spacing` on an 8pt rhythm, `Radius`
+`{6, 12, 999}`, `Typography` carrying one weight per role, `Shadows` reserved
+for overlays, `Motion` at 160/240 ms, dark mode following the OS, and a density
+toggle. Conformance rules hold colour, currency, spacing, table chrome and
+modal padding at zero. So "more modern" is no longer a restyle; it is removing
+the places where two screens still make the same decision twice.
+
+Measured today, ordered by how much of the interface each one moves:
+
+| # | Lever | Measured | Why it reads as dated |
+|---|---|---|---|
+| 1 | ~~Money columns are plain text.~~ **Landed.** `Money` is now used in 51 files (was 36): the two ledgers, both invoice dialogs and `InvoiceTotals`, the quotation editor, the payments sheet, the credit-note dialog, the raw-materials report, batch cards, inventory rows, purchase orders, samples and product variant prices. A `signed` prop covers ledger debit/credit columns. `money-format-import` now ratchets the 38 files whose remaining use is a string context. | `grep -rl '<Money'` = 51; `comm -23` = 15 | Digit columns line up now, which is what makes a ledger read as a ledger. |
+| 2 | **One card, twenty-two names.** 22 style keys begin with `card`, and 10 with `sectionTitle`. Each is a radius or a margin apart. | `grep '^  card' *Styles.ts` | Two screens showing the same object at two radii is the thing a user notices without being able to name. `variant` props on the shared card and section header collapse them. |
+| 3 | **348 hand-built touch targets against 206 `WorkspaceButton`.** The remainder are rows and chips, which are not buttons, plus the ones that are. | element counts | Hand-built actions drift in height, disabled treatment and press feedback, which is what "unpolished" means in practice. |
+| 4 | **Empty and error copy is uneven.** The components exist and are enforced; the sentences are per-screen. | `EmptyState` call sites | "No data" beside a well-written empty state is the cheapest perceived-quality gap left. |
+| 5 | **Generated style keys.** Names like `rowFlexWrapWrapGapMd` describe the CSS, not the intent, so a reviewer cannot tell `textXsMuted` from `textSmMuted` without opening both. | script over `key: {` | Not visible to a user, but it is why moves 2 and 3 keep re-appearing: the names hide the duplicates. |
+
+Two things not to do. Do not add a component library on top of this one; the
+tokens and primitives already cover what a library would provide, and the
+conformance rules would then have two systems to police. And do not tighten
+density further before move 1 lands — tabular figures change how much whitespace
+a table needs, so the two should be judged together.
+
+## 2026-12-10 (after the catch sweep) — re-measured on `work/pending-pass`
+
+Measured at `f72a2cc6`. Two passes: the four largest files from the list the
+previous section ended with, then every `catch (x: any)` in the client.
+
+The catch sweep is the part worth reporting. `catch (err: any)` appeared 133
+times across 56 files, and every one of those blocks did the same thing with the
+error: `err?.message || 'a sentence'`. The annotation bought exactly one property
+read. Dropping it and routing the read through `messageOf(err, fallback)` was
+mechanical for 124 sites; the other nine built the message differently
+(`'Failed: ' + err.message`, `${err.message}`, `e.message` passed straight to a
+setter) and each now names its own fallback rather than printing `undefined` at
+the user. `tsc` found all nine, which is the argument for doing it this way round:
+the compiler lists the sites that were doing something other than the common
+pattern.
+
+### Gates, measured
+
+| Gate | Result |
+|---|---|
+| `npx tsc --noEmit` (client) | clean |
+| `npm test` (client) | 313 pass, 0 fail |
+| `npm run lint` (client) | 0 errors, 48 warnings |
+| `node scripts/ui-conformance.cjs` | `money-format-import` 38 in 38 files, every other rule at zero |
+| `node scripts/any-baseline.cjs` | 187 across 70 files (was 387 across 90) |
+| `npx jest __tests__/openapiSpec.test.js` (server) | 4 pass, 0 fail |
+
+### Closed since the previous section
+
+| Was | Now |
+|---|---|
+| `useDoctorsWorkspace` 11, `MrPortfolioTab` 11, `RawMaterialsReportTab` 11, `RouteScreen_rbac` 11 | 0 each. In all four the `any` was a prop or a narrowing the workspace had already typed; `MrPortfolioTab`'s three `t as any` casts existed only because the option arrays widened to `string[]`, which `as const` prevents |
+| 133 `catch (err: any)` across 56 files | 0. Bindings are `unknown`, messages go through `messageOf` |
+| `TransfersTab` and `WarehousesTab` rows were `(item: any)` inside every column render | `StockTransfer[]` and `Warehouse[]`. `StockTransfer._id` was optional, which no document allows — the transfer actions all take a string id |
+| The receivables ageing screen had no type for its own payload | `ReceivableAgeingResponse`, `ReceivableAgeingParty`, `ReceivableAgeingInvoice` describe what `services/invoiceAgingService.js` builds, and the API overloads use them |
+
+### New misalignments found while typing them
+
+| # | Finding | Evidence | Fix |
+|---|---|---|---|
+| 15 | The receivables ageing screen rendered the per-invoice outstanding column from `inv.outstanding`. `services/invoiceAgingService.js` never sets that field — it builds `{ amount, amountPaid, balanceDue, daysOld, daysOverdue, bracket }` — so the column showed `₹NaN` for every row. The ageing API's declared return type hid it by typing the whole payload as `customers: any[]`. | `app/ageing/index.tsx`, `services/invoiceAgingService.js`, `utils/api/domains/finance.ts` | Fixed: the column reads `balanceDue`, and the three new types describe the payload the service actually builds, so the next field that does not exist fails the build instead of printing NaN. |
+| 16 | **Correction to this document.** The openapi row in the section above claimed the spec was served without auth. It is not: `/api/docs/openapi.json` has passed `config.isProduction ? authenticateJWT : next` since it was mounted. The claim came from reading `routes/system/swaggerDoc.js` without its mount. | `server.js` line 387 | The claim is corrected in place, and `__tests__/openapiSpec.test.js` now fails if the guard is dropped. |
+
+### Missing or misaligned code — what is left
+
+| # | Finding | Evidence | Fix |
+|---|---|---|---|
+| 1 | 187 screen-level `any` across 70 files, down from 387 across 90. No file is above 10 now; the tail is long and flat | `node scripts/any-baseline.cjs` | One file per pass, top of the list first. Each of the last three passes found a payload field the client read and the server never sent, so read the route before the screen |
+| 2 | 38 files still import a money formatter. Every remaining use is a string context — print templates, toast copy, `<option>` text, chart axes, props typed `string` | `node scripts/ui-conformance.cjs` | Convert as each file is opened; the ratchet blocks a new import |
+| 3 | 229 awaited `Model.find({…})` calls still carry no `limit()` | scan of `routes/**/*.js` | Pay down per route as it is touched; an aggregating report is the case where a limit is wrong |
+| 4 | `MrAttendanceTab`, `MrVisitsTab` and `ProfileFormsTab` declare their workspace props as `any` (10 each) | `features/medicalreps/tabs/`, `features/profile/ProfileFormsTab.tsx` | These are `Pick<ReturnType<typeof useMrActivity>, …>` jobs; the hooks are already typed, so the props can be derived instead of re-declared |
+
+## 2026-12-10 (after the prop-derivation pass) — re-measured on `work/pending-pass`
+
+Four commits on top of `51abf096`: `ec333d88` (stock row styles restored, three
+tab prop bags derived), `e26265b3` (analytics screens typed, `PackSerial`
+corrected), `3b3742c8` (hierarchy seats typed) and `1535065a` (payment party
+picker typed).
+
+| Gate | Result |
+|---|---|
+| `npx tsc --noEmit` (client) | 0 errors |
+| `npx eslint . --prune-suppressions` (client) | 0 errors, 48 warnings |
+| `npm test` (client) | 313 pass, 0 fail |
+| `node scripts/ui-conformance.cjs` | `money-format-import` 38 in 38 files, every other rule at zero |
+| `node scripts/any-baseline.cjs` | 125 across 62 files (was 387 across 90) |
+| `npx eslint` (server) | clean |
+
+### The headline finding: an `any` prop hid a component from the purge
+
+`ec2cebd2` deleted 237 style keys that "nothing reads". `InventoryRow` read 50
+of them — `rowPressable`, `rowCard`, the whole `breakdown*` block, the vendor
+money column — and the purge deleted every one, because attribution follows
+imports and that component imports no sheet: its `styles` arrive through an
+`any` prop. Since then every `style={styles.x}` in the stock row has been
+`undefined`, so the inventory table rendered without card chrome, padding,
+badges or the expanded breakdown layout.
+
+That commit's message said "tsc then arbitrated the deletions: it names every
+key that is still read". It could not. The reads were typed `any`, and `any`
+opts a file out of every static check that reasons about it — including the
+gates written to protect the design system. The conformance script has since
+grown an `opaque` fallback for exactly this case (a file that reads `styles.x`
+without importing a sheet counts as a consumer of every sheet), which is why the
+rule reads zero today, but the damage predates it.
+
+The 50 definitions are restored verbatim from `ec2cebd2^` and the prop bag is
+typed, so tsc arbitrates for real now. `Radius.xs` became `Radius.sm`: Radius
+has since been reduced to three steps.
+
+### New misalignments found while typing
+
+| # | Finding | Evidence | Fix |
+|---|---|---|---|
+| 17 | The stock row printed `MRP: <Money value={vd.mrp}>`. Neither `InventoryEntry` nor the `/inventory/consolidated` aggregation projects an MRP, so the line always printed an empty value. | `features/inventories/components/InventoryRow.tsx`, `routes/inventory/inventory-entries.js` | Removed rather than invented. |
+| 18 | The firm list printed `f.firmGstin`. `GET /auth/firms` spreads the Firm document, whose field is `gstin`, so the GSTIN suffix never rendered. | `features/profile/ProfileFormsTab.tsx`, `routes/auth/auth.js:310` | Reads `gstin`; `FirmSummary` already declared it. |
+| 19 | `PackSerial` described the `SerializedPack` document (`_id`, `productId`, `packIndex`, `revokedAt`, `revocationReason`). The route projects a label (`id`, `verifyUrl`, `qrImageDataUrl`) and renders the QR server-side so the signing secret never reaches the client. The screen was right and the type was wrong. | `utils/api/types/manufacturing.ts`, `routes/manufacturing/packSerialisation.js:119` | The type is now the projection. |
+| 20 | `MetricDictionary` and `DemandForecastBacktest` had no type at all; both payloads were `any` at the call site. | `app/ai-analytics/index.tsx` | Written from `services/metricDictionary.js` and `computeDemandForecastBacktest`; the error metrics are `number \| null` because MAE, WAPE and MAPE are null when no product-month qualified. |
+
+### The pattern that closed the tab prop bags
+
+Four tab surfaces re-declared their hook's state as `any` (10 each). They now
+derive:
+
+```ts
+type Workspace = ReturnType<typeof useMrActivity>;
+interface Props extends Pick<Workspace, 'visits' | 'doctors' | 'products' | …> {}
+```
+
+Where a prop is not on the hook — `getDisplayName`, `formatVendorDisplay`,
+`openAdjustStock` — it is declared once, from the helper it wraps. That is how
+findings 17 and 19 surfaced: the prop type said `(product: Product) => string`
+while the row passed a `GroupedInventoryItem`, and the helper's real signature
+took a string.
+
+### Missing or misaligned code — what is left
+
+| # | Finding | Evidence | Fix |
+|---|---|---|---|
+| 1 | 125 screen-level `any` across 62 files, down from 387 across 90 | `node scripts/any-baseline.cjs` | One file per pass, top of the list first. Six of the last eight passes found a field the client read and the server never sent, so read the route before the screen |
+| 2 | 38 files still import a money formatter; every remaining use is a string context | `node scripts/ui-conformance.cjs` | Convert as each file is opened; the ratchet blocks a new import |
+| 3 | 229 awaited `Model.find({…})` calls carry no `limit()` | scan of `routes/**/*.js` | Pay down per route as it is touched |
+| 4 | The invoice forms, both ledger modals and `RouteScreen_compliance` are done; `purchase-orders`, `queries`, the two product form steps and `useProfileWorkspace` (3 each) now lead the tail | `node scripts/any-baseline.cjs` | Next in the queue; each is the same `Pick` or payload-type job |
+
+### UI: modern and minimal — what this pass changed, and what is left
+
+The stock table now looks like the design system intends, for the first time
+since the purge: card chrome, row padding, the low-stock pill, the warehouse
+badges and the expanded vendor breakdown all resolve. That is not a redesign —
+it is the stylesheet the row was always written against.
+
+The five structural moves from the previous section are unchanged, because they
+are still the cheapest path from "each screen is its own design" to "one design
+with five screens":
+
+1. **One table, two densities.** `DetailTable` plus `TableSkeleton`; nine tables
+   become one component with column definitions.
+2. **Buttons that agree.** Route labelled actions through `WorkspaceButton`.
+3. **Type that is declared, not re-decided.** Delete the `fontWeight` literals in
+   favour of the role styles.
+4. **One dialog shell.** `ModalForm` on `AppModal`.
+5. **Names a reviewer can read.** Replace the generated style key names.
+
+One addition, earned by finding 17: **a surface that renders nothing is worse
+than a surface that renders plainly.** Four screens have now been found
+printing a field the server never sends (ageing `outstanding`, stock `mrp`,
+firm `firmGstin`, and the pack label's `_id`). A minimal UI is not the absence of
+chrome — it is the absence of anything the data cannot back up. Typing the
+payload is the cheapest way to find those, and it is the same pass that removes
+the `any`.
+
+## 2026-12-10 (after the invoice and register pass) — re-measured on `work/pending-pass`
+
+Three commits: `cf6be98e` (both invoice forms, both ledger modals), `22714e6a`
+(compliance registers), `be1c420f` (dispatch handlers, product detail casts).
+
+| Gate | Result |
+|---|---|
+| `npx tsc --noEmit` (client) | 0 errors |
+| `npx eslint . --prune-suppressions` (client) | 0 errors, 48 warnings |
+| `npm test` (client) | 313 pass, 0 fail |
+| `node scripts/ui-conformance.cjs` | `money-format-import` 38 in 38 files, every other rule at zero |
+| `node scripts/any-baseline.cjs` | 92 across 56 files (was 125 across 62) |
+| `npx eslint` (server) | clean |
+
+### Four declarations that were wrong, not missing
+
+The rule this queue keeps re-learning: an `any` is not only a gap, it is a
+place where nobody compared the client's idea of a field to the route's. Four
+comparisons failed this pass.
+
+| # | Declared | Actually | Where |
+|---|---|---|---|
+| 21 | `Invoice` has no `type` | `type: { enum: ['sale','purchase'], required: true }` | `models/Invoice.js:99`; the purchase form was already sending it, unchecked |
+| 22 | `Challan.mode: 'regular'` | `enum: ['regular','pakka','cash']` | `models/Challan.js:55`; both ledgers filter challans by `mode === activeLedgerMode`, so the type claimed cash challans could not exist while the code needed them to |
+| 23 | `ManufacturingEquipment.manufacturingUnitId: string \| null` | populated with `name`, and a `Warehouse` ref | `routes/manufacturing/equipment.js:73`; the row printed `.name`, which only compiled because the row was `any` |
+| 24 | `purchaseType: 'raw_materials'` sent | no such field anywhere on the server | Mongoose drops it in strict mode; removed |
+
+Finding 22 is the one with a user-visible consequence: with `mode: 'regular'`
+declared, the cash ledger's challan filter was a comparison the compiler would
+have rejected as impossible — and the screen it feeds is the cash ledger.
+
+### What made these findable
+
+Typing the payload, then letting tsc name what the payload's type does not have.
+Every one of the four surfaced as a single error on the line that already read
+or wrote the field; none required reading the route first. That is the cheap
+half of the rule in finding 1 — the expensive half is finding a field the
+*server* never sends, which needs the route.
+
+### UI: unchanged this pass, and one note
+
+No visual change: these files were typed, not restyled. The note worth keeping
+is finding 23's shape — a row that renders `undefined` in a money or unit
+column. It looked like a styling bug for three passes and was a payload bug. On
+a minimal screen there is nowhere for that to hide: one label, one value, and
+either the value exists or the row should not render.
+
+## 2026-12-10 (after the `any` sweep) — re-measured on `work/pending-pass`
+
+Three commits: `5a570f92` (app-route screens), `99e9e67d` (shared components and
+inventory widgets), `28161200` (the last thirteen).
+
+| Gate | Result |
+|---|---|
+| `npx tsc --noEmit` (client) | 0 errors |
+| `npx eslint . --prune-suppressions` (client) | 0 errors, 48 warnings (all `react-hooks/exhaustive-deps`) |
+| `npm test` (client) | 313 pass, 0 fail |
+| `node scripts/ui-conformance.cjs` | `money-format-import` 38 in 38 files, every other rule at zero |
+| `node scripts/any-baseline.cjs` | 0 across 0 files (was 33 across 33) |
+| `npx eslint` (server) | clean |
+
+### The ratchet is empty
+
+`tests/anyRatchet.test.cjs` reads `tests/any-baseline.json`, and that file is
+now `{}`. Any new annotation, cast or generic argument in `app`, `features`,
+`screens` or `components` fails the suite — there is no allowance left to grow
+into. `npm run lint` and `tests/lintGate.test.cjs` were carrying 49 and 80 as
+their warning caps; both now read 48, the measured count.
+
+### Two of the thirty-three were not stale casts
+
+Most of the sweep deleted casts over fields the types already declared:
+`Vendor.recordTracking`, `Invoice.type`, `MrVisit`'s payload fields, the
+`WorkspaceTabs` icon union that `keyof typeof Ionicons.glyphMap` already
+required. Two were the other kind — a type that was wrong about what the wire
+carries:
+
+| # | Declared | Actually | Where |
+|---|---|---|---|
+| 25 | `StockLedger.productId: string` | `string` in the document, but `GET /inventory-entries/recent-movements` populates `productType size colour shape` | `routes/inventory/inventory-entries.js:158`; the feed read `.name` off the populated object, which compiled because the row was `any` |
+| 26 | `PackVerificationRecord` had no failure key | the same parse site reads `{ error }` on a non-2xx | `routes/public/packVerification.js` |
+
+25 got a separate type rather than a widened one: `StockMovementFeedItem` is
+`Omit<StockLedger, 'productId'> & { productId: string | Pick<Product, …> }`, so
+the ledger itself keeps its honest `string` and the feed says what it receives.
+`MrVisit.sampleDetails[].productId` already modelled the same union, which is
+what made the visits tab's `(s: any)` removable instead of needing a new type.
+
+### Three duplicates that the casts were hiding
+
+- `createPurchaseRequisition` spelled its item shape out inline twice (function
+  and interface). `PurchaseRequisitionItem` already existed and matched, so the
+  screen's draft lines are that type now.
+- `getOverdueText` on the sale screen took `colors: any`; its purchase twin
+  already used `typeof LightColors`. Same for the three product wizard steps
+  against their four siblings.
+- `PaymentModals` had a widened `string[]` beside a union-typed `useState`, so
+  the setter needed a cast. One `PaymentMethod` alias now feeds both.
+
+### What the pass cost, and the one step that is easy to forget
+
+Every commit that removes an `any` also leaves a stale entry in
+`eslint-suppressions.json`, and ESLint exits 2 on an unused suppression, so
+`tests/lintGate.test.cjs` fails with a report that says `0 errors`. The fix is
+`npx eslint . --prune-suppressions` in the same commit. It bit twice in this
+pass, once per batch, and it is already written down above — the tell is the
+`0 errors` line sitting next to a failing test.
+
+### Missing or misaligned code — what is left
+
+| # | Finding | Evidence | Fix |
+|---|---|---|---|
+| 1 | 48 `react-hooks/exhaustive-deps` warnings, every one a stale-closure decision | `npx eslint . -f json` | Read the call site, one hook per commit, and lower both caps with it. This is now the only lint backlog |
+| 2 | 38 files still import a money formatter; every remaining use is a string context | `node scripts/ui-conformance.cjs` | Convert as each file is opened; the ratchet blocks a new import |
+| 3 | 171 awaited `Model.find({…})` calls in `routes/**/*.js` carry no `limit()` | `grep "await \w*\.find(" routes \| grep -v .limit(` | Pay down per route as it is touched |
+| 4 | The screen-level queue is empty; the remaining work is server-side and structural | above | In order, top first |
+
+### UI: modern and minimal — what this pass changed, and what is left
+
+One visual change, and it came from a type: `StockDisplay` took its whole prop
+bag as `any`, so nothing checked that a caller passed a number for `qtyBoxes`.
+It now declares `qtyBoxes: number`, `packing?: number` and a
+`StyleProp<TextStyle>` for the override. That is the pattern of the whole pass —
+the components that every screen renders were the ones with the loosest types,
+and `FormField`, `Toast`, `CustomDatePicker`, `AppTextInput`, `ResponsiveSelect`
+and `PublicPackVerificationScreen` were all in the same state.
+
+The five structural moves are unchanged and still the shortest path from "each
+screen is its own design" to "one design with five screens":
+
+1. **One table, two densities.** `DetailTable` plus `TableSkeleton`; nine tables
+   become one component with column definitions.
+2. **Buttons that agree.** Route labelled actions through `WorkspaceButton`.
+3. **Type that is declared, not re-decided.** Delete the `fontWeight` literals in
+   favour of the role styles.
+4. **One dialog shell.** `ModalForm` on `AppModal`.
+5. **Names a reviewer can read.** Replace the generated style key names.
+
+With the `any` baseline at zero, the first of those is the cheapest it has ever
+been: a column definition over a typed row is a compile error when it names a
+field the payload does not carry, which is how findings 25 and 26 surfaced.
+
+## 2026-12-10 (after the `exhaustive-deps` pass) — re-measured on `work/pending-pass`
+
+One commit: `560d742e`.
+
+| Gate | Result |
+|---|---|
+| `npx tsc --noEmit` (client) | 0 errors |
+| `npx eslint . --prune-suppressions` (client) | 0 errors, **0 warnings** (was 48) |
+| `npm test` (client) | 313 pass, 0 fail |
+| `node scripts/ui-conformance.cjs` | `money-format-import` 38 in 38 files, every other rule at zero |
+| `node scripts/any-baseline.cjs` | 0 across 0 files |
+| `npx eslint` (server) | clean |
+
+`npm run lint` and `tests/lintGate.test.cjs` both moved from `--max-warnings 48`
+to `--max-warnings 0`. There is no allowance left for a new hook warning.
+
+### All forty-eight were decisions, and five of them were wrong
+
+Not one warning was silenced. The distribution says why the rule is worth
+having:
+
+| Shape | Count | What the fix was |
+|---|---|---|
+| Deep link: `if (params.search !== search) setSearch(params.search)` | 11 screens | List `search` and `setSearch`; the guard already makes a re-run a no-op |
+| Mount-only or open-time effect calling a loader | 12 files, 20 call sites | `utils/useLatestRef.ts` — read the current loader without re-subscribing |
+| `usePermission()` read inside an effect | 2 screens | Read `perm` through a ref: the hook returns a fresh object every render, so listing it would refetch on every render |
+| Constant rebuilt inside the component | 3 | `TAB_DATA_REQUIREMENTS` and `STANDARD_TERMS` moved to module scope |
+| Genuinely unnecessary or duplicated entry | 7 | Deleted |
+
+The second row is the interesting one. `load` in the contacts screen is
+`useCallback(…, [search, filterStage, page])`, and the effect that calls it is
+keyed on `[search, filterStage]`. Adding `load` to satisfy the linter would
+refetch page 1 every time the user pages — the warning was pointing at a real
+trap, and the honest fix was to read the latest loader without listing it. The
+same shape appears in `useProductForm` (a refreshed product list would wipe an
+open form), `PaymentModals` (a caller re-render would reset the payment form),
+`AddStockModal` and both invoice forms.
+
+Two of the five wrong decisions were behaviour bugs waiting to happen:
+
+- `Toast` called a `handleDismiss` declared below the effect and recreated every
+  render. Listing it would restart the four-second timer on every parent render,
+  so the toast could stay up indefinitely. It is now a `useCallback` over an
+  `onDismiss` ref, stable for the life of the component.
+- `PharmacopoeiaModal` read `monographs.length` to choose between the full
+  spinner and the inline one. As a dependency that refetches every time a page
+  of results arrives, which is an infinite scroll that never stops.
+
+### What the pass cost
+
+`--prune-suppressions` removed three entries whose code no longer exists. The
+file still holds 71 suppressions covering 443 messages, and they are the next
+ratchet: 373 `no-unused-vars`, 56 `no-explicit-any`, 5
+`no-unused-expressions`, 4 `ban-ts-comment`, 3 `no-console`, 1
+`no-useless-catch`, 1 `no-unsafe-function-type`. None of them are hook
+warnings, so the zero above is real and not a suppression artefact.
+
+### Missing or misaligned code — what is left
+
+| # | Finding | Evidence | Fix |
+|---|---|---|---|
+| 1 | 373 suppressed `no-unused-vars` and 56 suppressed `no-explicit-any` | `eslint-suppressions.json` | Drain per file as it is opened; the count is the ratchet |
+| 2 | 42 raw `<select>` elements in 16 files — web-only, they render nothing on native | `grep -rn "^\s*<select" app features screens components` | `ResponsiveSelect`, which already falls back to a picker |
+| 3 | 171 awaited `Model.find({…})` calls in `routes/**/*.js` carry no `limit()` | `grep "await \w*\.find(" routes \| grep -v .limit(` | Pay down per route as it is touched |
+| 4 | `outline: none` in 10 places across 6 files | `grep -rn "outline: none"` | A shared focus ring, so keyboard focus stays visible |
+| 5 | 32 files draw their own `ActivityIndicator`; 3 `Animated.Value` refs and 5 `Animated.timing` calls | `grep -rln ActivityIndicator` | One loading primitive, one motion helper |
+| 6 | 1,263 style keys are concatenated tokens (`cardTopRightRowGapSm`) across 32 `*Styles.ts` modules | script over `*Styles.ts` | Rename to intent as each file is opened |
+
+The `money-format-import` rule was retired in `b15657a1`. It counted a file for
+importing a formatter, and all 38 remaining imports feed string sinks — print
+templates, toast copy, chart axes, props typed `string` — where `<Money>` cannot
+go. `hand-money-node` now also counts a template literal that holds nothing but
+the call, which is the shape a bare-child check misses, and the conformance
+baseline is empty: thirty rules, every one at zero.
+
+### UI: modern and minimal — what this pass changed, and what is left
+
+No pixels moved, but the third structural move — *type that is declared, not
+re-decided* — got its first real enforcement: `utils/themeContext.tsx` memoised
+styles on `[colors]` alone while calling `creator(colors)`, so a creator that
+changed was silently ignored. It is now `[colors, creator]`. Every caller passes
+a module-level `createStyles`, so nothing recomputes that did not before.
+
+The five moves are unchanged:
+
+1. **One table, two densities.** `DetailTable` plus `TableSkeleton`.
+2. **Buttons that agree.** Route labelled actions through `WorkspaceButton`.
+3. **Type that is declared, not re-decided.** Delete the `fontWeight` literals.
+4. **One dialog shell.** `ModalForm` on `AppModal`.
+5. **Names a reviewer can read.** Replace the generated style key names.
+
+The fifth is now the visible one. `styles.s1234`-style keys are why the style
+layer reads as thirty separate designs; renaming them per screen is mechanical,
+and it is the change a reviewer notices first.
+
+## 2026-12-10 (after the select pass) — re-measured on `work/pending-pass`
+
+Three commits: `2b62e258`, `47b4073c`, `c2dadf2b`.
+
+| Gate | Result |
+|---|---|
+| `npx tsc --noEmit` (client) | 0 errors |
+| `npx eslint . --prune-suppressions` (client) | 0 errors, 0 warnings |
+| `npm test` (client) | 313 pass, 0 fail |
+| `node scripts/ui-conformance.cjs` | 32 rules, every one at zero, baseline `{}` |
+| `npm test` (server) | 324 suites, 1690 pass, 0 fail |
+| `npx eslint .` (server) | clean |
+
+### The last forty-two raw `<select>` elements are gone
+
+The number was 42 across 16 files, not the 12 the backlog listed. Every one was
+the same bug: the web branch listed the records, the native branch asked for an
+id. A phone user was told to type `raw_materials_supplied`, `Product ID`, or a
+Mongo `_id`.
+
+Sixteen files now render through `ResponsiveSelect`. The two that had no native
+branch at all were the interesting ones — `RawMaterialsTab`'s unit and stock
+filters cycled options on tap instead of opening a list, so choosing the third
+unit meant tapping through the first two, on both platforms.
+
+The pattern is now enforced rather than remembered. A new `inline-web-select`
+rule counts raw `<select>` in `app/`, `features/` and `screens/`, which excludes
+the two sanctioned wrappers in `components/`. It reads zero and the baseline is
+empty, so the next one fails the suite.
+
+`ResponsiveSelect` gained `accessibilityLabel`, applied to the web `<select>` as
+`aria-label` and to the native trigger as `accessibilityLabel` with
+`accessibilityState={{ expanded }}`. The trigger had no role, no name and no
+state before, so a screen reader announced a bare tappable box.
+
+### Missing or misaligned code — the list to work from
+
+| # | Finding | Evidence | Fix |
+|---|---|---|---|
+| 1 | 372 suppressed `no-unused-vars`, 56 suppressed `no-explicit-any` | `eslint-suppressions.json`: 442 messages in 64 files | Drain per file as it is opened |
+| 2 | 171 awaited `Model.find({…})` calls in `routes/**/*.js` carry no `limit()`; 385 `.find(` in total ignore pagination | `grep "await \w*\.find(" routes \| grep -v .limit(` | Pay down per route as it is touched |
+| 3 | 25 KPI-card style definitions, one per screen (`statCard`, `kpiCard`, `metricCard`) | `grep -rn "statCard\|kpiCard\|metricCard"` | One `StatCard` primitive with a `tone` prop |
+| 4 | Four components do the same job: `ResponsiveSelect` (22 files), `FilterDropdown` (9), `InlineSelect` (6), `SearchableSelect` (5) | `grep -rl <name> app features screens` | Collapse `SearchableSelect` into `ResponsiveSelect`; it already takes `searchable` |
+| 5 | Three loading vocabularies: `WorkspaceLoading` 36 files, `ActivityIndicator` 26, `Skeleton` 25 | `grep -rln` per name | One rule: skeleton for first paint, inline spinner for a row |
+| 6 | 19 of 43 route files are 12-line `lazy()` wrappers whose screen lives in `screens/integrated/`; the other 24 implement the screen in place | `app/*/index.tsx` | One home for screens, or the wrappers earn their keep |
+| 7 | `components/Surface.tsx` is imported by nothing | `grep -rl "components/Surface'" app features screens` → 0 | Delete, or make it the card primitive |
+| 8 | 249 `borderWidth: 1` declarations across the style layer | `grep -rn 'borderWidth: 1' features app components screens` | See the density note below |
+
+### UI: modern and minimal — four moves that are actually measurable
+
+The design system is not the problem. Tokens exist for spacing, radius,
+typography, motion and elevation, and conformance holds them. What reads as
+dated is the *density of chrome*: the app draws a 1px box around almost
+everything, so the eye sees 249 rectangles and no hierarchy.
+
+**1. Remove borders before adding space.** 249 declarations of `borderWidth: 1`
+against a palette whose `Shadows.card` is deliberately `none`. Pick one
+treatment per surface class and hold it:
+
+- Cards and panels: no border, `colors.bg.card` on `colors.bg.primary`. The two
+  neutral tones are 2–3% apart in light mode, which is enough separation on its
+  own.
+- Inputs and selects: border, because an input needs an edge to read as
+  editable.
+- Tables: horizontal rules only, no verticals, no outer frame.
+
+That alone removes roughly two thirds of the rectangles on a list screen and is
+the single change that moves the UI from "boxed" to "calm".
+
+**2. Let numbers carry the page.** `Typography.display` tops out at 24px. A
+dashboard whose KPI values are the same size as its labels has no focal point.
+Add one `metric` step (32/38, weight 700, `letterSpacing: -0.6`) and use it only
+for the number inside a `StatCard` — the figure gets the size, the label stays
+at `eyebrow`. This is also the fix for finding #3: one primitive, one scale.
+
+**3. One accent, used sparingly.** The palette is warm and restrained, but
+`primaryLight`, `successLight`, `warningLight`, `dangerLight`, `infoLight` and
+`purpleLight` all appear as card backgrounds. A tinted card is a status
+statement; six of them on one screen is noise. Reserve tinted backgrounds for
+genuinely exceptional states (overdue, rejected, low stock) and keep every other
+card neutral.
+
+**4. Fill the empty states with the action.** 54 files render an `EmptyState`.
+The modern pattern is not an illustration and a sentence, it is the sentence
+plus the primary button that resolves it — "No quotations yet" with *New
+Quotation*, not "No quotations yet" alone. If `EmptyState` does not take an
+action, add one; it is a prop, not a redesign.
+
+Ordered by payoff per hour: 1, then 4, then 2, then 3.
+
+## 2026-12-10 (after the suppressions drain) — `eslint-suppressions.json` is deleted
+
+Two commits on `work/pending-pass`: `97f87e37` (372 `no-unused-vars`) and
+`9588d6b1` (the remaining 71 entries). The file that parked 443 messages is
+gone; there is no allowance left in any rule.
+
+| Gate | Result |
+|---|---|
+| `npx tsc --noEmit` (client) | 0 errors |
+| `npx eslint .` (client) | 0 errors, **0 warnings** — no suppressions file |
+| `npm test` (client) | 313 pass, 0 fail |
+| `node scripts/ui-conformance.cjs` | 0 violations |
+| `node scripts/any-baseline.cjs` | 0 across 0 files |
+
+`npm run lint` (`eslint . --max-warnings 0`) now passes with nothing to hide
+behind, which is what makes `tests/lintGate.test.cjs` a real gate rather than a
+ratchet.
+
+### The `any` drain found one contract that was wrong, not just untyped
+
+`normalizePaginatedArray(value: any): any` had 20 call sites and returned
+`{ items, total, page, limit, totalPages }`, while the type it was implicitly
+standing in for, `Paginated<T>`, is `{ data, total, … }`. Every caller happened
+to read `.items` and every caller was typed by hand, so nothing failed; the two
+shapes simply disagreed. It is now `NormalizedPage<T>`, named for the shape it
+actually returns, and each call site states its row type. The same pass turned
+up a second one: `EquipmentDraft.category` was `string` while
+`POST /manufacturing/equipment` validates a `z.enum` of eight categories, so the
+picker could offer a value the server rejects. The draft now carries the union.
+
+### What is left
+
+The three remaining findings from the previous section are unchanged and are
+still the work: 171 unbounded `Model.find({…})` calls in `routes/**/*.js`, 42
+raw `<select>` elements in 16 files, and `outline: none` in 10 places across 6
+files. None of them is a type or lint problem, so nothing in this pass touched
+them.

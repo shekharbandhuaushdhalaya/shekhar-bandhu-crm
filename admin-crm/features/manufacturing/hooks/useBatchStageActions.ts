@@ -42,7 +42,7 @@ interface Deps {
   stageYields: { productId: string; actualYieldQty: number; packing: number; size: string; productName?: string }[];
 }
 
-export function useBatchStageActions({ batches, boms, entries, loadData, materials, parseSizeMl, products, productsForYield, setCurrentInProgressStage, setProductsForYield, setShowYieldProductPicker, setStageAction, setStageBatchId, setStageDispensings, setStageError, setStageIndex, setStageIngredients, setStageLossReason, setStageModalVisible, setStageNotes, setStageOperator, setStageOutputYield, setStageYields, showToast, stageAction, stageBatchId, stageIndex, stageIngredients, stageLossReason, stageNotes, stageOperator, stageOutputYield, stageYields }: Deps) {
+export function useBatchStageActions({ batches, boms, loadData, materials, parseSizeMl, products, productsForYield, setCurrentInProgressStage, setProductsForYield, setShowYieldProductPicker, setStageAction, setStageBatchId, setStageDispensings, setStageError, setStageIndex, setStageIngredients, setStageLossReason, setStageModalVisible, setStageNotes, setStageOperator, setStageOutputYield, setStageYields, showToast, stageAction, stageBatchId, stageIndex, stageIngredients, stageLossReason, stageNotes, stageOperator, stageOutputYield, stageYields }: Deps) {
   const handleAdvanceStage = (batchId: string, idx: number) => {
     setStageAction('advance');
     setStageBatchId(batchId);
@@ -127,7 +127,14 @@ export function useBatchStageActions({ batches, boms, entries, loadData, materia
         const rmId = typeof consumed.rawMaterialId === 'string' ? consumed.rawMaterialId : consumed.rawMaterialId?._id || '';
         verifiedByMaterial.set(rmId, (verifiedByMaterial.get(rmId) || 0) + Number(consumed.qtyConsumed || 0));
       });
-      const requiredByMaterial = new Map<string, any>();
+      const requiredByMaterial = new Map<string, {
+        rawMaterialId: string;
+        itemType: string;
+        name: string;
+        unit: string;
+        qtyRequiredPerUnit: number;
+        requiredQty: number;
+      }>();
       const totalOutputQty = initialYields.reduce((sum, yieldItem) => sum + Number(yieldItem.actualYieldQty || 0), 0) ||
         Number(batch.actualYieldQty || batch.plannedQty || 0);
       for (const ingredient of ingredients) {

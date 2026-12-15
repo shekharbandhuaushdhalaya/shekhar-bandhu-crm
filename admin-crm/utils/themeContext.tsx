@@ -86,5 +86,5 @@ export function useStyles<T extends StyleSheet.NamedStyles<T>>(
   creator: (colors: typeof LightColors) => T
 ) {
   const { colors } = useTheme();
-  return useMemo(() => ({ ...createCommonStyles(colors), ...creator(colors) }) as T & CommonStyles, [colors]);
+  return useMemo(() => ({ ...createCommonStyles(colors), ...creator(colors) }) as T & CommonStyles, [colors, creator]);
 }

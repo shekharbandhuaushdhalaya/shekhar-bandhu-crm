@@ -8,7 +8,6 @@ import { router } from 'expo-router';
 import { Spacing, Typography, Semibold } from '../../../../constants/theme';
 import { api, Invoice } from '../../../../utils/api';
 import { getStateStrWithCode } from '../../../../utils/gst';
-import { useAuth } from '../../../../utils/auth';
 import { usePermission } from '../../../../utils/permissions';
 import { useTheme, useStyles } from '../../../../utils/themeContext';
 import { printInvoice } from '../../../../utils/printInvoiceTemplate';
@@ -26,7 +25,6 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
   const { colors } = useTheme();
   const { showToast } = useToast();
   const styles = useStyles(createStyles);
-  const { user } = useAuth();
   const perm = usePermission();
   const { confirm } = useConfirm();
 
@@ -57,7 +55,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
             }
           };
           reader.readAsDataURL(file);
-        } catch (err) {
+        } catch {
           showToast('Failed to read file', 'error');
         }
       };
@@ -86,23 +84,6 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
     }
   };
 
-  const handleDeleteInvoiceDoc = (url: string) => {
-    confirm({
-      title: 'Delete Document',
-      description: 'Are you sure you want to delete this document?',
-      destructive: true,
-      iconName: 'trash',
-      onConfirm: async () => {
-        try {
-          await api.deleteDocument('invoice', invoice._id, url);
-          onDeleted();
-          onClose();
-        } catch (err) {
-          showToast(messageOf(err, 'Failed to delete document'), 'error');
-        }
-      }
-    });
-  };
 
   const handleDelete = () => {
     confirm({

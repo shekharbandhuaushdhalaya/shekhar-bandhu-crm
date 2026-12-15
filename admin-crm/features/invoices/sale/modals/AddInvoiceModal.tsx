@@ -4,16 +4,17 @@ import { AppText as Text } from '../../../../components/AppText';
 import { AppTextInput as TextInput } from '../../../../components/AppTextInput';
 import { Invoice } from '../../../../utils/api';
 import { InvoiceTotals } from '../../../../components/InvoiceTotals';
+import { Money } from '../../../../components/Money';
 import { Ionicons } from '@expo/vector-icons';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
 import { Spacing, Typography } from '../../../../constants/theme';
-import { View, ScrollView, StyleSheet, Platform, Pressable } from 'react-native';
+import { View, StyleSheet, Platform, Pressable } from 'react-native';
 import { WorkspaceButton } from '../../../../components/WorkspaceButton';
-import { formatMoney } from '../../../../utils/format';
 import { lineSubtotal, withDiscountPercent, withMrp, withNetRate } from '../../../../utils/invoiceLineModel';
 import { router } from 'expo-router';
 import { useAddSaleInvoiceForm } from './useAddSaleInvoiceForm';
 import { InputShell } from '../../../../components/InputShell';
+import { SearchableSelect } from '../../../../components/SearchableSelect';
 import { InlineSelect } from '../../../../components/InlineSelect';
 import { FormField } from '../../../../components/FormField';
 import { FieldLayout } from '../../../../constants/layout';
@@ -53,7 +54,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
     setInternalFreightExpense,
     overridePaymentTerms,
     setOverridePaymentTerms,
-    customers,
+    
     showCustomerDropdown,
     setShowCustomerDropdown,
     activeItemDropdownIdx,
@@ -146,7 +147,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
             {Platform.OS === 'web' ? React.createElement('input', {
                           type: 'date',
                           value: date,
-                          onChange: (e: any) => setDate(e.target.value),
+                          onChange: (e: React.ChangeEvent<HTMLInputElement>) => setDate(e.target.value),
                           style: { ...Typography.body, flex: 1, padding: Spacing.sm, border: 'none', outline: 'none', backgroundColor: 'transparent', color: colors.text.primary }
                         }) : (
                           <TextInput
@@ -191,51 +192,28 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
 
       {/* Party Name Customer Search Input Selector */}
       <FormField label="Party Name (Customer)" required layer={1010}>
-        <View style={styles.customSearchSelectContainer}>
-          <InputShell icon="person-outline" placeholder="Search and select customer..." placeholderTextColor={colors.text.muted} accessibilityLabel="Customer" value={customerName} onChangeText={(val) => { setPartyName(val); setShowCustomerDropdown(true); }} onFocus={() => setShowCustomerDropdown(true)} right={customerName ? (
-              <TouchableOpacity onPress={() => { setPartyName(''); setShowCustomerDropdown(true); }}>
-                <Ionicons name="close-circle" size={18} color={colors.text.muted} style={styles.clearIcon} />
-              </TouchableOpacity>
-            ) : null} />
-        </View>
-
-        {showCustomerDropdown && (
-          <View style={styles.customSelectPanel}>
-            <ScrollView nestedScrollEnabled style={styles.dropdownScrollTall} keyboardShouldPersistTaps="handled">
-              {filteredCustomers.map(c => {
-                const cName = c.company || c.name;
-                return (
-                  <TouchableOpacity
-                    key={c._id}
-                    style={styles.customSelectItem}
-                    onPress={() => handleSelectCustomer(c)}
-                  >
-                    <Text style={styles.customSelectItemText}>{cName}</Text>
-                    <Text style={styles.customSelectItemSubtext}>
-                      {c.gstin ? `GSTIN: ${c.gstin}` : 'Cash / Unregistered'}
-                      {c.phone ? ` | Phone: ${c.phone}` : ''}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
-              {filteredCustomers.length === 0 && (
-                <View style={styles.emptyOptionBox}>
-                  <Text style={styles.emptyOptionText}>
-                    No customers found (typing custom name)
-                  </Text>
-                </View>
-              )}
-              <TouchableOpacity
-                style={[styles.customSelectItem, { borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.bg.secondary }]}
-                onPress={() => setShowCustomerDropdown(false)}
-              >
-                <Text style={[styles.customSelectItemText, { color: colors.primary, textAlign: 'center' }]}>
-                   Use typed custom name
-                </Text>
-              </TouchableOpacity>
-            </ScrollView>
-          </View>
-        )}
+        <SearchableSelect
+          icon="person-outline"
+          options={filteredCustomers.map(c => ({
+            value: c._id,
+            label: c.company || c.name,
+            sublabel: `${c.gstin ? `GSTIN: ${c.gstin}` : 'Cash / Unregistered'}${c.phone ? ` | Phone: ${c.phone}` : ''}`,
+          }))}
+          query={customerName}
+          onQueryChange={val => setPartyName(val)}
+          onSelect={option => {
+            const chosen = filteredCustomers.find(c => c._id === option.value);
+            if (chosen) handleSelectCustomer(chosen);
+          }}
+          onClear={() => setPartyName('')}
+          open={showCustomerDropdown}
+          onToggleOpen={setShowCustomerDropdown}
+          placeholder="Search and select customer..."
+          emptyTitle="No customers found (typing custom name)"
+          maxHeight={260}
+          footer={{ label: 'Use typed custom name', onPress: () => setShowCustomerDropdown(false) }}
+          accessibilityLabel="Customer"
+        />
       </FormField>
 
       {/* Billing Address Input */}
@@ -296,49 +274,33 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
             {/* Row Header/Top line: Product Selection */}
             <View style={[styles.dropdownAnchor, isDropdownOpen && styles.dropdownAnchorInline]}>
               <Text style={styles.itemSublabel}>Select Product (From Warehouse Stock) *</Text>
-              <InputShell icon="cube-outline" placeholder="Type to search product stock..." placeholderTextColor={colors.text.muted} value={it.name} accessibilityLabel={`Product for ${lineLabel}`} onChangeText={(v) => handleItemNameChange(idx, v)} onFocus={() => handleItemFocus(idx)} right={it.name ? (
-                  <TouchableOpacity onPress={() => {
-                    const next = [...items];
-                    next[idx] = { name: '', qty: 1, boxes: 1, rate: 0, packing: 1, rateText: '', gstRate: 0 };
-                    setItems(next);
-                    setItemSearchText('');
-                    setActiveItemDropdownIdx(idx);
-                  }}>
-                    <Ionicons name="close-circle" size={16} color={colors.text.muted} />
-                  </TouchableOpacity>
-                ) : null} />
-
-              {isDropdownOpen && (
-                <View style={styles.customSelectPanel}>
-                  <ScrollView nestedScrollEnabled style={styles.dropdownScrollShort} keyboardShouldPersistTaps="handled">
-                    {filtered.map(entry => (
-                      <TouchableOpacity
-                        key={entry._id}
-                        style={styles.customSelectItem}
-                        onPress={() => handleSelectInventoryEntry(idx, entry)}
-                      >
-                        <Text style={styles.customSelectItemText}>{getInventoryEntryDisplayName(entry)}</Text>
-                        <Text style={styles.customSelectItemSubtext}>
-                          Packing: {entry.packing} | Vendor: {entry.vendorName} | Available: {entry.qtyBoxes} boxes
-                        </Text>
-                      </TouchableOpacity>
-                    ))}
-                    {filtered.length === 0 && (
-                      <View style={styles.emptyOptionBox}>
-                        <Text style={styles.emptyOptionText}>No available stock entries in this warehouse</Text>
-                      </View>
-                    )}
-                    <TouchableOpacity
-                      style={[styles.customSelectItem, { borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.bg.secondary }]}
-                      onPress={() => setActiveItemDropdownIdx(null)}
-                    >
-                      <Text style={[styles.customSelectItemText, { color: colors.primary, textAlign: 'center' }]}>
-                         Close list
-                      </Text>
-                    </TouchableOpacity>
-                  </ScrollView>
-                </View>
-              )}
+              <SearchableSelect
+                icon="cube-outline"
+                options={filtered.map(entry => ({
+                  value: entry._id,
+                  label: getInventoryEntryDisplayName(entry),
+                  sublabel: `Packing: ${entry.packing} | Vendor: ${entry.vendorName} | Available: ${entry.qtyBoxes} boxes`,
+                }))}
+                query={it.name}
+                onQueryChange={v => handleItemNameChange(idx, v)}
+                onSelect={option => {
+                  const chosen = filtered.find(entry => entry._id === option.value);
+                  if (chosen) handleSelectInventoryEntry(idx, chosen);
+                }}
+                onClear={() => {
+                  const next = [...items];
+                  next[idx] = { name: '', qty: 1, boxes: 1, rate: 0, packing: 1, rateText: '', gstRate: 0 };
+                  setItems(next);
+                  setItemSearchText('');
+                }}
+                open={isDropdownOpen}
+                onToggleOpen={next => (next ? handleItemFocus(idx) : setActiveItemDropdownIdx(null))}
+                placeholder="Type to search product stock..."
+                emptyTitle="No available stock entries in this warehouse"
+                maxHeight={200}
+                footer={{ label: 'Close list', onPress: () => setActiveItemDropdownIdx(null) }}
+                accessibilityLabel={`Product for ${lineLabel}`}
+              />
             </View>
 
             {/* Bottom line: Qty, MRP, Disc %, Net Rate, Subtotal, Remove */}
@@ -415,9 +377,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
 
               <View style={styles.amountCell}>
                 <Text style={styles.amountLabel}>Amount</Text>
-                <Text style={styles.amountValue}>
-                  {formatMoney(subtotal)}
-                </Text>
+                <Money value={subtotal} style={styles.amountValue} />
               </View>
 
               {items.length > 1 && (
@@ -508,29 +468,29 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
         <InvoiceTotals
           rows={[
             ...(totalMrpValue > 0
-              ? [{ label: 'Total Item MRP', value: `${formatMoney(totalMrpValue)}` }]
+              ? [{ label: 'Total Item MRP', value: totalMrpValue }]
               : []),
             ...(totalDiscountSaved > 0
               ? [{
                   label: 'Total Discount Saved',
-                  value: `- ${formatMoney(totalDiscountSaved)}`,
+                  value: -totalDiscountSaved,
                   tone: 'success' as const,
                   pill: true,
                 }]
               : []),
-            { label: 'Taxable Base Amount', value: `${formatMoney(totalBase)}` },
+            { label: 'Taxable Base Amount', value: totalBase },
             ...(isIntraState
               ? [
-                  { label: 'CGST', value: `${formatMoney(cgst)}`, tone: 'muted' as const },
-                  { label: 'SGST', value: `${formatMoney(sgst)}`, tone: 'muted' as const },
+                  { label: 'CGST', value: cgst, tone: 'muted' as const },
+                  { label: 'SGST', value: sgst, tone: 'muted' as const },
                 ]
-              : [{ label: 'IGST', value: `${formatMoney(igst)}`, tone: 'muted' as const }]),
+              : [{ label: 'IGST', value: igst, tone: 'muted' as const }]),
           ]}
           totalLabel="Nett Total"
-          totalValue={`${formatMoney(nettTotal)}`}
+          totalValue={nettTotal}
         />
       ) : (
-        <InvoiceTotals rows={[]} totalLabel="Grand Total" totalValue={`${formatMoney(totalBase)}`} />
+        <InvoiceTotals rows={[]} totalLabel="Grand Total" totalValue={totalBase} />
       )}
     </AppModal>
   );

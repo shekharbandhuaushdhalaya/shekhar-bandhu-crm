@@ -5,7 +5,8 @@ import React, { useEffect, useState } from 'react';
 import { View, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, Typography, withAlpha } from '../../../constants/theme';
-import { api, createMutationKey, InventoryEntry, Product } from '../../../utils/api';
+import { api, createMutationKey, Product } from '../../../utils/api';
+import type { StockEntryRef } from '../groupInventoryItems';
 import { useAuth } from '../../../utils/auth';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../inventoryStyles';
@@ -13,8 +14,9 @@ import { formatStock } from '../inventoryFormat';
 import { submitOrQueue } from '../../../utils/offlineQueue';
 import { useToast } from '../../../utils/ToastContext';
 import { InputShell } from '../../../components/InputShell';
+import { messageOf } from '../../../utils/errorMessage';
 
-export default function AdjustStockModal({ visible, entry, onClose, onSaved, products }: { visible: boolean; entry: InventoryEntry | null; onClose: () => void; onSaved: () => void; products: Product[] }) {
+export default function AdjustStockModal({ visible, entry, onClose, onSaved }: { visible: boolean; entry: StockEntryRef | null; onClose: () => void; onSaved: () => void; products: Product[] }) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const { user } = useAuth();
@@ -32,15 +34,6 @@ export default function AdjustStockModal({ visible, entry, onClose, onSaved, pro
   const packSize = entry?.packing || 1;
 
   // Sync helpers
-  const handleBoxesChange = (val: string) => {
-    setQtyBoxes(val);
-    const b = parseFloat(val);
-    if (!isNaN(b)) {
-      setQtyPieces((b * packSize).toString());
-    } else {
-      setQtyPieces('');
-    }
-  };
 
   const handlePiecesChange = (val: string) => {
     setQtyPieces(val);
@@ -102,8 +95,8 @@ export default function AdjustStockModal({ visible, entry, onClose, onSaved, pro
       if (outcome.queued) showToast('No signal — the adjustment is queued on this device.', 'warning');
       onSaved();
       onClose();
-    } catch (err: any) {
-      setError(err.message || 'Failed to adjust stock');
+    } catch (err) {
+      setError(messageOf(err, 'Failed to adjust stock'));
     } finally {
       setLoading(false);
     }

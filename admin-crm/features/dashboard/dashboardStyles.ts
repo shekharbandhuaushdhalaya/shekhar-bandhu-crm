@@ -139,9 +139,9 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   paddingLooseCenterGapSnug: { padding: Spacing.xl, alignItems: 'center', gap: Spacing.md },
   bodySmColorMuted: { ...Typography.bodySm, color: colors.text.muted },
   alignSelfFlexstart: { alignSelf: 'flex-start' },
-  rowCenterFlexWrapWrapGapSm: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.sm },
+  wrapRowCentered: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.sm },
  captionColorSecondaryFontWeight600: { ...Typography.caption, color: colors.text.secondary },
-  rowFlexWrapWrapGapMd: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.lg },
+  wrapRowWideGap: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.lg },
   padding0: { padding: 0 },
   toolbar: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.sm, paddingHorizontal: Spacing.lg, paddingBottom: Spacing.sm }
 });

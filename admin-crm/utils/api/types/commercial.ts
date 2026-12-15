@@ -9,6 +9,37 @@ export type Paginated<T> = {
 
 export type AgeingBucket = 'notDue' | 'b0_30' | 'b31_60' | 'b61_90' | 'b90_plus';
 
+/** What `GET /payments/ageing` returns, as `services/invoiceAgingService.js` builds it. */
+export type ReceivableAgeingInvoice = {
+  _id: string;
+  invoiceNo?: string;
+  date: string;
+  dueDate: string;
+  amount: number;
+  amountPaid: number;
+  balanceDue: number;
+  daysOld: number;
+  daysOverdue: number;
+  bracket: 'Not due' | '0-30' | '31-60' | '61-90' | '90+';
+};
+
+export type ReceivableAgeingParty = Record<AgeingBucket, number> & {
+  partyId: string | null;
+  customerName: string;
+  totalOutstanding: number;
+  invoices: ReceivableAgeingInvoice[];
+};
+
+export type ReceivableAgeingResponse = {
+  summary: Record<AgeingBucket | 'totalOutstanding', number>;
+  customers: ReceivableAgeingParty[];
+  total?: number;
+  page?: number;
+  limit?: number;
+  totalPages?: number;
+  bucket?: AgeingBucket;
+};
+
 export type Contact = {
   _id: string;
   name: string;
@@ -134,6 +165,9 @@ export type Product = {
   price: number;
   mrp?: number;
   discount?: number;
+  /** Website promo, set by `updateProductPricing`; see `models/Product.js:9-11`. */
+  discountLabel?: string;
+  websitePromoActive?: boolean;
   stockLevel: number;
   category: string;
   minReorder: number;
@@ -159,7 +193,7 @@ export type ChallanItem = {
   productId?: string;
   name: string;
   qty: number;
-  billableQty?: number;
+  billableQty?: number | null;
   freeQty?: number;
   rate?: number;
   packing?: number;
@@ -167,6 +201,10 @@ export type ChallanItem = {
   vendorName?: string;
   gstRate?: number;
   hsnCode?: string;
+  batchNo?: string;
+  qcStatus?: 'under_test' | 'approved' | 'rejected';
+  mfgDate?: string | null;
+  expiryDate?: string | null;
 };
 
 export type Challan = {
@@ -181,13 +219,15 @@ export type Challan = {
   date: string;
   warehouseId?: string;
   warehouseName?: string;
+  destinationWarehouseName?: string;
   items: ChallanItem[];
   status: string;
   challanType?: 'sale' | 'transfer' | 'production_transfer';
   inventoryPostingStatus?: 'not_posted' | 'posting' | 'posted' | 'reversed';
   customerId?: string;
   salesOrderId?: string;
-  mode: 'regular';
+  /** The model's enum is `['regular', 'pakka', 'cash']`; the ledger filters on it by mode. */
+  mode: 'regular' | 'pakka' | 'cash';
   baseAmount?: number;
   cgst?: number;
   sgst?: number;
@@ -199,6 +239,14 @@ export type Challan = {
   convertedToInvoice?: boolean;
   invoiceId?: string;
   invoiceNo?: string;
+  createdAt?: string;
+  updatedAt?: string;
+};
+
+/** `GET /challans` paginates under a `pagination` key rather than the flat `Paginated` shape. */
+export type ChallanPage = {
+  data: Challan[];
+  pagination: { page: number; limit: number; total: number; pages: number };
 };
 
 /** One row of the GST filing queue: a period, a return type, and its evidence state. */
@@ -216,8 +264,8 @@ export type GstFilingQueueRow = {
 export type Payment = {
   _id: string;
   type: 'receive' | 'make';
-  partyType: 'Customer' | 'Vendor';
-  partyId: string;
+  partyType: 'Customer' | 'Vendor' | 'Clearing';
+  partyId?: string;
   partyName: string;
   amount: number;
   mode: 'regular' | 'cash';
@@ -354,6 +402,11 @@ export type StockLedger = {
   manufacturingUnitName?: string;
 };
 
+/** `GET /inventory-entries/recent-movements` populates productId with the four fields it displays. */
+export type StockMovementFeedItem = Omit<StockLedger, 'productId'> & {
+  productId: string | Pick<Product, 'productType' | 'size' | 'colour' | 'shape'>;
+};
+
 export type InvoiceItem = {
   productId?: string;
   rawMaterialId?: string;
@@ -400,17 +453,28 @@ export interface InvoiceDispatch {
 export type Invoice = {
   _id: string;
   invoiceNo: string;
+  /** Required on the document; `POST /invoices` sets it from the route the client calls. */
+  type: 'sale' | 'purchase';
   customerName?: string;
   supplierName?: string;
-  prescribingDoctorId?: any;
+  prescribingDoctorId?: string | {
+    _id: string;
+    name?: string;
+    clinicName?: string;
+    specialization?: string;
+    category?: string;
+    city?: string;
+  } | null;
   doctorName?: string;
   partyAddress?: string;
   shippingAddress?: string;
   date: string;
   dueDate?: string;
   amount: number;
+  amountPaid?: number;
   status: string;
-  mode: 'regular' | 'cash';
+  /** Model enum: `['regular', 'cash', 'pakka', 'non_gst']` (`models/Invoice.js:78`). */
+  mode: 'regular' | 'cash' | 'pakka' | 'non_gst';
   baseAmount?: number;
   totalMrp?: number;
   totalDiscount?: number;
@@ -495,6 +559,8 @@ export type Quotation = {
   mode?: string;
   isFinalized?: boolean;
   warehouseId?: string;
+  /** Set once the quotation has been converted into a Sales Order + Sale Challan. */
+  convertedToChallan?: boolean;
 };
 
 export type MockDataType = {
@@ -521,6 +587,58 @@ export interface AiAnalyticsAnswer {
   answer?: string;
   message?: string;
   data?: unknown[];
+}
+
+/** One entry of `GET /analytics/metric-definitions`; the server freezes these in
+ *  services/metricDictionary.js so the UI can state how each number is calculated. */
+export interface MetricDefinition {
+  id: string;
+  label: string;
+  category: string;
+  source: string[];
+  filters: string[];
+  calculation: string;
+  unit: string;
+  dateField: string;
+  requiredPermission: string;
+  drilldownPath: string;
+  limitations: string[];
+}
+
+export interface MetricDictionary {
+  version: string;
+  metrics: MetricDefinition[];
+}
+
+export interface DemandForecastBacktestMetrics {
+  maeBoxes: number | null;
+  wapePercent: number | null;
+  mapePercent: number | null;
+  evaluatedProductMonths: number;
+  zeroActualProductMonths: number;
+  actualBoxes: number;
+  absoluteErrorBoxes: number;
+}
+
+/** `GET /analytics/demand-forecasting/backtest`; the window dates arrive as ISO strings. */
+export interface DemandForecastBacktest {
+  method: string;
+  unit: string;
+  evaluationWindowStart: string;
+  evaluationWindowEndExclusive: string;
+  historyWindowStart: string;
+  historyWindowEndExclusive: string;
+  evaluationMonths: string[];
+  metrics: DemandForecastBacktestMetrics;
+  results: Array<{
+    productId: string;
+    productName: string;
+    month: string;
+    forecastBoxes: number;
+    actualBoxes: number;
+    absoluteErrorBoxes: number;
+    percentageError: number | null;
+  }>;
 }
 
 export interface DeliveryEvidence {
@@ -560,6 +678,23 @@ export interface SupplierScorecardResponse {
   scoringPolicy: string;
 }
 
+/** One row of `GET /purchase-orders/vendor-activity/:vendorId`. */
+export interface VendorActivityEvent {
+  id: string;
+  type: string;
+  date: string;
+  reference: string;
+  detail: string;
+  amount: number | null;
+  /** Only goods receipts and supplier returns have a source screen to open. */
+  sourceRoute?: string | null;
+}
+
+export interface VendorActivityTimeline {
+  events: VendorActivityEvent[];
+  counts: Record<string, number>;
+}
+
 /** A connected social profile; `accessToken` is never returned. */
 export interface SocialAccount {
   _id: string;
@@ -569,6 +704,19 @@ export interface SocialAccount {
   followersCount?: string;
   isActive?: boolean;
   connectedAt?: string;
+}
+
+/** One platform's outcome from `POST /social/publish`. */
+export interface SocialPublishResult {
+  platform: string;
+  id?: string;
+  link?: string;
+}
+
+/** One platform's failure from `POST /social/publish`. */
+export interface SocialPublishError {
+  platform: string;
+  error: string;
 }
 
 export interface DocumentAttachment {

@@ -50,12 +50,12 @@ export function PermissionMatrix({
 
         return (
           <View key={resource} style={styles.tableRow}>
-            <View style={styles.flex12CenterPaddingRightSnug}>
+            <View style={styles.matrixLabelColumn}>
               <Text style={styles.tdResourceLabel}>{resource}</Text>
               <Text style={styles.tdCount}>{selectedCount} / {permissionList.length} selected</Text>
             </View>
 
-            <View style={styles.flex25RowFlexWrapWrapGapCompactCenter}>
+            <View style={styles.permissionChipRow}>
               {permissionList.map(perm => {
                 const action = perm.split(':')[1];
                 const enabled = editPermissions.has(perm);

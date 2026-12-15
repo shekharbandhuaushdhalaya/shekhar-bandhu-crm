@@ -1,261 +1,55 @@
 import type { MutableRefObject } from 'react';
-import type { StageIngredient } from '../manufacturingTypes';
 import { isPackagingMaterial } from '../manufacturingHelpers';
 import type { Dispatch, SetStateAction } from 'react';
 
-import { api, RawMaterial, RawMaterialEntry, BillOfMaterials, BatchProduction, Product } from '../../../utils/api';
-import type {
-  BMRReport,
-  BatchGenealogy,
-  BatchLifecycleCockpit,
-  CertificateOfAnalysis,
-  RawMaterialGenealogy,
-  TraceResult,
-} from '../../../utils/api';
+import { api, RawMaterial, RawMaterialEntry, BillOfMaterials, Product } from '../../../utils/api';
+
+
 import { LightColors } from '../../../constants/theme';
-import type { ConfirmFn } from '../../../utils/ConfirmContext';
 import type { ShowToast } from '../../../utils/ToastContext';
 import { messageOf } from '../../../utils/errorMessage';
 
 interface Deps {
-  batches: BatchProduction[];
-  bomDefaultJobWorkMode: 'raw_materials_supplied' | 'direct_purchase' | 'none';
-  bomDefaultJobWorkerId: string;
-  bomDefaultPackagingMode: 'packed_by_vendor' | 'self_packed';
-  bomDefaultProductionType: 'in_house' | 'job_work';
-  bomIngredients: { rawMaterialId: string; qtyRequired: string; stageName?: string; itemType?: 'formulation' | 'packaging' }[];
-  bomIsActive: boolean;
-  bomIsDefault: boolean;
-  bomNotes: string;
-  bomOverhead: string;
-  bomRecipeName: string;
-  bomStages: { name: string; targetDurationDays: string }[];
-  bomYield: string;
   boms: BillOfMaterials[];
   colors: typeof LightColors;
   computedTotalQty: number;
-  confirm: ConfirmFn;
-  editingMaterialId: string | null;
   entries: RawMaterialEntry[];
-  genealogySearchQuery: string;
-  loadData: () => void;
   loadedRef: MutableRefObject<Set<string>>;
-  loading: boolean;
   materialSearch: string;
   materials: RawMaterial[];
-  prodBatchNo: string;
   prodBomId: string;
-  prodExpiryMonths: string;
   prodJobWorkMode: 'raw_materials_supplied' | 'direct_purchase' | 'none';
-  prodJobWorkerChallanRef: string;
-  prodJobWorkerId: string;
-  prodJobWorkerName: string;
   prodManufacturingUnitId: string;
   prodPackagingMode: 'packed_by_vendor' | 'self_packed';
-  prodPlannedQty: string;
   prodPlannedYields: { productId: string; plannedQty: string; size: string; enabled: boolean }[];
   prodProductId: string;
   prodProductionType: 'in_house' | 'job_work';
   products: Product[];
-  productsForYield: Product[];
-  qcCoaDocumentRef: string;
-  qcEnableSplit: boolean;
-  qcJobWorkCharges: string;
-  qcJobWorkerCertificateRef: string;
-  qcNotes: string;
-  qcPacking: string;
-  qcWarehouseId: string;
-  qcWasteQty: string;
-  qcWasteReason: string;
-  qcYieldQty: string;
-  qcYields: { productId: string; actualYieldQty: string; packing: string }[];
-  rmAcceptedScientificName: string;
-  rmAdjustmentReason: string;
-  rmBotanicalAuthority: string;
-  rmBotanicalDescription: string;
-  rmBotanicalName: string;
-  rmBotanicalSynonyms: string[];
-  rmCategory: string;
-  rmCleaningLossPercent: string;
-  rmCommonNames: string[];
-  rmDosage: string;
-  rmFamily: string;
-  rmGenus: string;
-  rmGuna: string[];
-  rmIsScheduleE1: boolean;
-  rmMaterialGrade: string;
-  rmMaterialType: 'raw_material' | 'packaging' | 'consumable' | 'excipient' | 'semi_finished' | 'other';
-  rmMinReorder: string;
-  rmMonographRef: string;
-  rmName: string;
-  rmOriginalStockLevel: number;
-  rmPackagingType: string;
-  rmPartUsed: string;
-  rmPharmacopoeialStandard: string;
-  rmRasa: string[];
-  rmSku: string;
-  rmSpecies: string;
-  rmSpecification: string;
-  rmStockLevel: string;
-  rmTaxonomicRank: string;
-  rmTaxonomicStatus: string;
-  rmTaxonomySource: string;
-  rmTherapeuticUses: string[];
-  rmUnit: string;
-  rmVipaka: string;
-  rmVirya: string;
-  selectedBatchRun: BatchProduction | null;
-  selectedProdId: string;
-  setBatchCockpitData: Dispatch<SetStateAction<BatchLifecycleCockpit | null>>;
-  setBatchCockpitLoading: Dispatch<SetStateAction<boolean>>;
-  setBatchCockpitVisible: Dispatch<SetStateAction<boolean>>;
-  setBmrModalVisible: Dispatch<SetStateAction<boolean>>;
-  setBmrReport: Dispatch<SetStateAction<BMRReport | null>>;
-  setBomDefaultJobWorkMode: Dispatch<SetStateAction<'raw_materials_supplied' | 'direct_purchase' | 'none'>>;
-  setBomDefaultJobWorkerId: Dispatch<SetStateAction<string>>;
-  setBomDefaultPackagingMode: Dispatch<SetStateAction<'packed_by_vendor' | 'self_packed'>>;
-  setBomDefaultProductionType: Dispatch<SetStateAction<'in_house' | 'job_work'>>;
-  setBomError: Dispatch<SetStateAction<string>>;
-  setBomIngredients: Dispatch<SetStateAction<{ rawMaterialId: string; qtyRequired: string; stageName?: string; itemType?: 'formulation' | 'packaging' }[]>>;
-  setBomIsActive: Dispatch<SetStateAction<boolean>>;
-  setBomIsDefault: Dispatch<SetStateAction<boolean>>;
-  setBomModalVisible: Dispatch<SetStateAction<boolean>>;
-  setBomNotes: Dispatch<SetStateAction<string>>;
-  setBomOverhead: Dispatch<SetStateAction<string>>;
-  setBomRecipeName: Dispatch<SetStateAction<string>>;
-  setBomStages: Dispatch<SetStateAction<{ name: string; targetDurationDays: string }[]>>;
-  setBomYield: Dispatch<SetStateAction<string>>;
-  setCoaData: Dispatch<SetStateAction<CertificateOfAnalysis | null>>;
-  setCoaModalVisible: Dispatch<SetStateAction<boolean>>;
-  setCurrentInProgressStage: Dispatch<SetStateAction<{ batchId: string; stageIndex: number } | null>>;
-  setEditingBomId: Dispatch<SetStateAction<string | null>>;
-  setEditingMaterialId: Dispatch<SetStateAction<string | null>>;
-  setGenealogyData: Dispatch<SetStateAction<BatchGenealogy | RawMaterialGenealogy | null>>;
-  setGenealogyLoading: Dispatch<SetStateAction<boolean>>;
-  setGenealogyModalVisible: Dispatch<SetStateAction<boolean>>;
-  setGenealogySearchError: Dispatch<SetStateAction<string>>;
-  setGenealogySearchQuery: Dispatch<SetStateAction<string>>;
-  setGenealogyType: Dispatch<SetStateAction<'batch' | 'material'>>;
-  setLoadingBmr: Dispatch<SetStateAction<boolean>>;
-  setLoadingCoa: Dispatch<SetStateAction<boolean>>;
-  setMaterialModalVisible: Dispatch<SetStateAction<boolean>>;
   setMrpCreatingPlan: Dispatch<SetStateAction<boolean>>;
-  setProdBatchNo: Dispatch<SetStateAction<string>>;
-  setProdBomId: Dispatch<SetStateAction<string>>;
-  setProdError: Dispatch<SetStateAction<string>>;
-  setProdExpiryMonths: Dispatch<SetStateAction<string>>;
-  setProdJobWorkMode: Dispatch<SetStateAction<'raw_materials_supplied' | 'direct_purchase' | 'none'>>;
-  setProdJobWorkerChallanRef: Dispatch<SetStateAction<string>>;
-  setProdJobWorkerId: Dispatch<SetStateAction<string>>;
-  setProdJobWorkerName: Dispatch<SetStateAction<string>>;
-  setProdManufacturingUnitId: Dispatch<SetStateAction<string>>;
-  setProdPackagingMode: Dispatch<SetStateAction<'packed_by_vendor' | 'self_packed'>>;
-  setProdPlannedQty: Dispatch<SetStateAction<string>>;
-  setProdPlannedYields: Dispatch<SetStateAction<{ productId: string; plannedQty: string; size: string; enabled: boolean }[]>>;
-  setProdProductId: Dispatch<SetStateAction<string>>;
-  setProdProductionType: Dispatch<SetStateAction<'in_house' | 'job_work'>>;
-  setProductionModalVisible: Dispatch<SetStateAction<boolean>>;
-  setProductsForYield: Dispatch<SetStateAction<any[]>>;
-  setQcCoaDocumentRef: Dispatch<SetStateAction<string>>;
-  setQcEnableSplit: Dispatch<SetStateAction<boolean>>;
-  setQcError: Dispatch<SetStateAction<string>>;
-  setQcJobWorkCharges: Dispatch<SetStateAction<string>>;
-  setQcJobWorkerCertificateRef: Dispatch<SetStateAction<string>>;
-  setQcModalVisible: Dispatch<SetStateAction<boolean>>;
-  setQcNotes: Dispatch<SetStateAction<string>>;
-  setQcPacking: Dispatch<SetStateAction<string>>;
-  setQcWarehouseId: Dispatch<SetStateAction<string>>;
-  setQcWasteQty: Dispatch<SetStateAction<string>>;
-  setQcWasteReason: Dispatch<SetStateAction<string>>;
-  setQcYieldQty: Dispatch<SetStateAction<string>>;
-  setQcYields: Dispatch<SetStateAction<{ productId: string; actualYieldQty: string; packing: string }[]>>;
-  setRmAcceptedScientificName: Dispatch<SetStateAction<string>>;
-  setRmAdjustmentReason: Dispatch<SetStateAction<string>>;
-  setRmBotanicalAuthority: Dispatch<SetStateAction<string>>;
-  setRmBotanicalDescription: Dispatch<SetStateAction<string>>;
-  setRmBotanicalName: Dispatch<SetStateAction<string>>;
-  setRmBotanicalSynonyms: Dispatch<SetStateAction<string[]>>;
-  setRmCategory: Dispatch<SetStateAction<string>>;
-  setRmCleaningLossPercent: Dispatch<SetStateAction<string>>;
-  setRmCommonNames: Dispatch<SetStateAction<string[]>>;
-  setRmDosage: Dispatch<SetStateAction<string>>;
-  setRmError: Dispatch<SetStateAction<string>>;
-  setRmFamily: Dispatch<SetStateAction<string>>;
-  setRmGenus: Dispatch<SetStateAction<string>>;
-  setRmGuna: Dispatch<SetStateAction<string[]>>;
-  setRmIsScheduleE1: Dispatch<SetStateAction<boolean>>;
-  setRmMaterialGrade: Dispatch<SetStateAction<string>>;
-  setRmMaterialType: Dispatch<SetStateAction<'raw_material' | 'packaging' | 'consumable' | 'excipient' | 'semi_finished' | 'other'>>;
-  setRmMinReorder: Dispatch<SetStateAction<string>>;
-  setRmMonographRef: Dispatch<SetStateAction<string>>;
-  setRmName: Dispatch<SetStateAction<string>>;
-  setRmOriginalStockLevel: Dispatch<SetStateAction<number>>;
-  setRmPackagingType: Dispatch<SetStateAction<string>>;
-  setRmPartUsed: Dispatch<SetStateAction<string>>;
-  setRmPharmacopoeialStandard: Dispatch<SetStateAction<string>>;
-  setRmRasa: Dispatch<SetStateAction<string[]>>;
-  setRmSku: Dispatch<SetStateAction<string>>;
-  setRmSpecies: Dispatch<SetStateAction<string>>;
-  setRmSpecification: Dispatch<SetStateAction<string>>;
-  setRmStockLevel: Dispatch<SetStateAction<string>>;
-  setRmTaxonomicRank: Dispatch<SetStateAction<string>>;
-  setRmTaxonomicStatus: Dispatch<SetStateAction<string>>;
-  setRmTaxonomySource: Dispatch<SetStateAction<string>>;
-  setRmTherapeuticUses: Dispatch<SetStateAction<string[]>>;
-  setRmUnit: Dispatch<SetStateAction<string>>;
-  setRmVipaka: Dispatch<SetStateAction<string>>;
-  setRmVirya: Dispatch<SetStateAction<string>>;
-  setSelectedBatchRun: Dispatch<SetStateAction<BatchProduction | null>>;
-  setSelectedProdId: Dispatch<SetStateAction<string>>;
-  setShowYieldProductPicker: Dispatch<SetStateAction<boolean>>;
-  setStageAction: Dispatch<SetStateAction<'advance' | 'skip' | 'fail' | null>>;
-  setStageBatchId: Dispatch<SetStateAction<string | null>>;
-  setStageDispensings: Dispatch<SetStateAction<any[]>>;
-  setStageError: Dispatch<SetStateAction<string>>;
-  setStageIndex: Dispatch<SetStateAction<number | null>>;
-  setStageIngredients: Dispatch<SetStateAction<StageIngredient[]>>;
-  setStageLossReason: Dispatch<SetStateAction<string>>;
-  setStageModalVisible: Dispatch<SetStateAction<boolean>>;
-  setStageNotes: Dispatch<SetStateAction<string>>;
-  setStageOperator: Dispatch<SetStateAction<string>>;
-  setStageOutputYield: Dispatch<SetStateAction<string>>;
-  setStageYields: Dispatch<SetStateAction<{ productId: string; actualYieldQty: number; packing: number; size: string; productName?: string }[]>>;
-  setTraceLoading: Dispatch<SetStateAction<boolean>>;
-  setTraceModalVisible: Dispatch<SetStateAction<boolean>>;
-  setTraceResult: Dispatch<SetStateAction<TraceResult | null>>;
-  setUnitAddress: Dispatch<SetStateAction<string>>;
-  setUnitCity: Dispatch<SetStateAction<string>>;
-  setUnitCode: Dispatch<SetStateAction<string>>;
-  setUnitContact: Dispatch<SetStateAction<string>>;
-  setUnitError: Dispatch<SetStateAction<string>>;
-  setUnitModalVisible: Dispatch<SetStateAction<boolean>>;
-  setUnitName: Dispatch<SetStateAction<string>>;
-  setUnitPhone: Dispatch<SetStateAction<string>>;
-  setUnitPincode: Dispatch<SetStateAction<string>>;
-  setUnitState: Dispatch<SetStateAction<string>>;
   showToast: ShowToast;
-  stageAction: 'advance' | 'skip' | 'fail' | null;
-  stageBatchId: string | null;
-  stageIndex: number | null;
-  stageIngredients: StageIngredient[];
-  stageLossReason: string;
-  stageNotes: string;
-  stageOperator: string;
-  stageOutputYield: string;
-  stageYields: { productId: string; actualYieldQty: number; packing: number; size: string; productName?: string }[];
   stockFilter: 'all' | 'low' | 'in_stock';
-  traceBatchNo: string;
-  unitAddress: string;
-  unitCity: string;
-  unitCode: string;
-  unitContact: string;
-  unitName: string;
-  unitPhone: string;
-  unitPincode: string;
-  unitState: string;
 }
 
-export function useManufacturingDerived({ batches, bomDefaultJobWorkMode, bomDefaultJobWorkerId, bomDefaultPackagingMode, bomDefaultProductionType, bomIngredients, bomIsActive, bomIsDefault, bomNotes, bomOverhead, bomRecipeName, bomStages, bomYield, boms, colors, computedTotalQty, confirm, editingMaterialId, entries, genealogySearchQuery, loadData, loadedRef, loading, materialSearch, materials, prodBatchNo, prodBomId, prodExpiryMonths, prodJobWorkMode, prodJobWorkerChallanRef, prodJobWorkerId, prodJobWorkerName, prodManufacturingUnitId, prodPackagingMode, prodPlannedQty, prodPlannedYields, prodProductId, prodProductionType, products, productsForYield, qcCoaDocumentRef, qcEnableSplit, qcJobWorkCharges, qcJobWorkerCertificateRef, qcNotes, qcPacking, qcWarehouseId, qcWasteQty, qcWasteReason, qcYieldQty, qcYields, rmAcceptedScientificName, rmAdjustmentReason, rmBotanicalAuthority, rmBotanicalDescription, rmBotanicalName, rmBotanicalSynonyms, rmCategory, rmCleaningLossPercent, rmCommonNames, rmDosage, rmFamily, rmGenus, rmGuna, rmIsScheduleE1, rmMaterialGrade, rmMaterialType, rmMinReorder, rmMonographRef, rmName, rmOriginalStockLevel, rmPackagingType, rmPartUsed, rmPharmacopoeialStandard, rmRasa, rmSku, rmSpecies, rmSpecification, rmStockLevel, rmTaxonomicRank, rmTaxonomicStatus, rmTaxonomySource, rmTherapeuticUses, rmUnit, rmVipaka, rmVirya, selectedBatchRun, selectedProdId, setBatchCockpitData, setBatchCockpitLoading, setBatchCockpitVisible, setBmrModalVisible, setBmrReport, setBomDefaultJobWorkMode, setBomDefaultJobWorkerId, setBomDefaultPackagingMode, setBomDefaultProductionType, setBomError, setBomIngredients, setBomIsActive, setBomIsDefault, setBomModalVisible, setBomNotes, setBomOverhead, setBomRecipeName, setBomStages, setBomYield, setCoaData, setCoaModalVisible, setCurrentInProgressStage, setEditingBomId, setEditingMaterialId, setGenealogyData, setGenealogyLoading, setGenealogyModalVisible, setGenealogySearchError, setGenealogySearchQuery, setGenealogyType, setLoadingBmr, setLoadingCoa, setMaterialModalVisible, setMrpCreatingPlan, setProdBatchNo, setProdBomId, setProdError, setProdExpiryMonths, setProdJobWorkMode, setProdJobWorkerChallanRef, setProdJobWorkerId, setProdJobWorkerName, setProdManufacturingUnitId, setProdPackagingMode, setProdPlannedQty, setProdPlannedYields, setProdProductId, setProdProductionType, setProductionModalVisible, setProductsForYield, setQcCoaDocumentRef, setQcEnableSplit, setQcError, setQcJobWorkCharges, setQcJobWorkerCertificateRef, setQcModalVisible, setQcNotes, setQcPacking, setQcWarehouseId, setQcWasteQty, setQcWasteReason, setQcYieldQty, setQcYields, setRmAcceptedScientificName, setRmAdjustmentReason, setRmBotanicalAuthority, setRmBotanicalDescription, setRmBotanicalName, setRmBotanicalSynonyms, setRmCategory, setRmCleaningLossPercent, setRmCommonNames, setRmDosage, setRmError, setRmFamily, setRmGenus, setRmGuna, setRmIsScheduleE1, setRmMaterialGrade, setRmMaterialType, setRmMinReorder, setRmMonographRef, setRmName, setRmOriginalStockLevel, setRmPackagingType, setRmPartUsed, setRmPharmacopoeialStandard, setRmRasa, setRmSku, setRmSpecies, setRmSpecification, setRmStockLevel, setRmTaxonomicRank, setRmTaxonomicStatus, setRmTaxonomySource, setRmTherapeuticUses, setRmUnit, setRmVipaka, setRmVirya, setSelectedBatchRun, setSelectedProdId, setShowYieldProductPicker, setStageAction, setStageBatchId, setStageDispensings, setStageError, setStageIndex, setStageIngredients, setStageLossReason, setStageModalVisible, setStageNotes, setStageOperator, setStageOutputYield, setStageYields, setTraceLoading, setTraceModalVisible, setTraceResult, setUnitAddress, setUnitCity, setUnitCode, setUnitContact, setUnitError, setUnitModalVisible, setUnitName, setUnitPhone, setUnitPincode, setUnitState, showToast, stageAction, stageBatchId, stageIndex, stageIngredients, stageLossReason, stageNotes, stageOperator, stageOutputYield, stageYields, stockFilter, traceBatchNo, unitAddress, unitCity, unitCode, unitContact, unitName, unitPhone, unitPincode, unitState }: Deps) {
+export function useManufacturingDerived({
+  boms,
+  colors,
+  computedTotalQty,
+  entries,
+  loadedRef,
+  materialSearch,
+  materials,
+  prodBomId,
+  prodJobWorkMode,
+  prodManufacturingUnitId,
+  prodPackagingMode,
+  prodPlannedYields,
+  prodProductId,
+  prodProductionType,
+  products,
+  setMrpCreatingPlan,
+  showToast,
+  stockFilter,
+}: Deps) {
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'in_progress': return colors.primary;

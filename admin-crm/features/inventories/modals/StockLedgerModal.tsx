@@ -7,12 +7,13 @@ import { AppText as Text } from '../../../components/AppText';
 import React, { useEffect, useState, useCallback } from 'react';
 import { View, ScrollView, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Typography, withAlpha, Semibold } from '../../../constants/theme';
+import { Typography, Semibold } from '../../../constants/theme';
 import { useToast } from '../../../utils/ToastContext';
 import { api, StockLedger } from '../../../utils/api';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../inventoryStyles';
 import { formatStock } from '../inventoryFormat';
+import { messageOf } from '../../../utils/errorMessage';
 
 const LEDGER_PAGE_SIZE = 100;
 // The ledger endpoint answers with at most this many of the newest rows.
@@ -35,9 +36,9 @@ export default function StockLedgerModal({ visible, productInfo, warehouseId, on
       const history = await api.getStockLedger(productInfo.id, warehouseId === 'all' ? undefined : warehouseId, productInfo.packing, productInfo.vendorId, startDate, endDate);
       setLedger(history);
       setShowAllRows(false);
-    } catch (err: any) {
+    } catch (err) {
       console.error('Error fetching ledger:', err);
-      showToast(err?.message || 'Unable to load stock ledger. Please retry.', 'error');
+      showToast(messageOf(err, 'Unable to load stock ledger. Please retry.'), 'error');
     } finally {
       setLoading(false);
     }
@@ -64,12 +65,12 @@ export default function StockLedgerModal({ visible, productInfo, warehouseId, on
       >
         <View style={styles.panelHeaderRow}>
           <View style={styles.filterControl}>
-            <Text style={styles.bodySmColorMutedMarginRightTight}>From:</Text>
+            <Text style={styles.fieldLabelMuted}>From:</Text>
             {Platform.OS === 'web' ? (
               React.createElement('input', {
                 type: 'date',
                 value: startDate,
-                onChange: (e: any) => setStartDate(e.target.value),
+                onChange: (e: React.ChangeEvent<HTMLInputElement>) => setStartDate(e.target.value),
                 style: { ...Typography.bodySm, border: 'none', outline: 'none', background: 'transparent', color: colors.text.primary }
               })
             ) : (
@@ -82,12 +83,12 @@ export default function StockLedgerModal({ visible, productInfo, warehouseId, on
             )}
           </View>
           <View style={styles.filterControl}>
-            <Text style={styles.bodySmColorMutedMarginRightTight}>To:</Text>
+            <Text style={styles.fieldLabelMuted}>To:</Text>
             {Platform.OS === 'web' ? (
               React.createElement('input', {
                 type: 'date',
                 value: endDate,
-                onChange: (e: any) => setEndDate(e.target.value),
+                onChange: (e: React.ChangeEvent<HTMLInputElement>) => setEndDate(e.target.value),
                 style: { ...Typography.bodySm, border: 'none', outline: 'none', background: 'transparent', color: colors.text.primary }
               })
             ) : (
@@ -130,20 +131,15 @@ export default function StockLedgerModal({ visible, productInfo, warehouseId, on
               {(showAllRows ? ledger : ledger.slice(0, LEDGER_PAGE_SIZE)).map((log) => {
                 const txDate = formatDate(log.createdAt, 'dateTimeShort');
 
-                let badgeBg = colors.bg.secondary;
                 let badgeText = colors.text.muted;
                 if (log.type === 'IN') {
-                  badgeBg = withAlpha(colors.success, 0.082);
                   badgeText = colors.success;
                 } else if (log.type === 'OUT') {
-                  badgeBg = withAlpha(colors.danger, 0.082);
                   badgeText = colors.danger;
                 } else {
-                  badgeBg = withAlpha(colors.primary, 0.082);
                   badgeText = colors.primary;
                 }
 
-                const qtyChangeStr = log.qtyBoxes > 0 ? `+${log.qtyBoxes}` : `${log.qtyBoxes}`;
 
                 return (
                   <View key={log._id} style={styles.ledgerBodyRow}>
@@ -165,7 +161,7 @@ export default function StockLedgerModal({ visible, productInfo, warehouseId, on
                       {log.reference ? <Text style={styles.ledgerRefText}>Ref: {log.reference}</Text> : null}
                       {log.note ? <Text style={styles.ledgerNoteText}>{log.note}</Text> : null}
                       {log.manufacturingUnitName ? (
-                        <Text style={styles.eyebrowColorPrimaryMarginTop1}>
+                        <Text style={styles.brandEyebrow}>
                            {log.manufacturingUnitName}
                         </Text>
                       ) : null}
@@ -191,7 +187,7 @@ export default function StockLedgerModal({ visible, productInfo, warehouseId, on
 
               {ledger.length >= LEDGER_FETCH_CAP && (
                 <View style={styles.padXlCenter}>
-                  <Text style={styles.bodySmColorMutedMarginTopTight}>
+                  <Text style={styles.mutedBodySpaced}>
                     Only the newest {LEDGER_FETCH_CAP} entries are kept. Narrow the date range for older movements.
                   </Text>
                 </View>
@@ -200,7 +196,7 @@ export default function StockLedgerModal({ visible, productInfo, warehouseId, on
               {ledger.length === 0 && (
                 <View style={styles.padXlCenter}>
                   <Ionicons name="clipboard-outline" size={24} color={colors.text.muted} />
-                  <Text style={styles.bodySmColorMutedMarginTopTight}>No ledger actions recorded yet</Text>
+                  <Text style={styles.mutedBodySpaced}>No ledger actions recorded yet</Text>
                 </View>
               )}
             </View>

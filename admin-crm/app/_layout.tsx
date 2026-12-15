@@ -10,6 +10,7 @@ import { Typography, Motion } from '../constants/theme';
 import { View, StyleSheet, useWindowDimensions, Modal, Pressable, Image, DeviceEventEmitter, Platform } from 'react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import NetInfo from '@react-native-community/netinfo';
+import { useLatestRef } from '../utils/useLatestRef';
 import { api } from '../utils/api';
 import { AuthProvider, useAuth } from '../utils/auth';
 import { usePermission } from '../utils/permissions';
@@ -38,6 +39,10 @@ import { createStyles } from '../features/shell/shellStyles';
 function MainLayout() {
   const { user, loading, logout } = useAuth();
   const { showToast } = useToast();
+  // The subscription block below is mounted once; these two are read through
+  // refs so an auth-provider render does not tear the socket listeners down.
+  const logoutRef = useLatestRef(logout);
+  const showToastRef = useLatestRef(showToast);
   const pathname = usePathname();
   const router = useRouter();
   const [isOnline, setIsOnline] = useState(false);
@@ -72,11 +77,11 @@ function MainLayout() {
     });
 
     const authSub = DeviceEventEmitter.addListener('auth_error', () => {
-      logout();
+      logoutRef.current();
     });
 
     const forbiddenSub = DeviceEventEmitter.addListener('auth_forbidden', () => {
-      showToast('You do not have permission to perform this action.', 'error');
+      showToastRef.current('You do not have permission to perform this action.', 'error');
     });
 
     const searchSub = DeviceEventEmitter.addListener('open_global_search', () => {
@@ -212,7 +217,7 @@ function MainLayout() {
       detachSocketHandlers();
       resetSocket();
     };
-  }, []);
+  }, [logoutRef, showToastRef]);
 
   const openSidebar = useCallback(() => {
     if (drawerCloseTimer.current) clearTimeout(drawerCloseTimer.current);
@@ -309,10 +314,10 @@ function MainLayout() {
             accessibilityLabel="Go to dashboard"
             style={styles.sidebarBrand}
           >
-            <Image source={require('../assets/logo.png')} style={styles.width36Height36BorderRadiusXs} resizeMode="contain" />
+            <Image source={require('../assets/logo.png')} style={styles.brandLogo} resizeMode="contain" />
             <View style={styles.colCenter}>
               <Text style={styles.bodySmStrong}>SHEKHAR BANDHU</Text>
-              <Text style={styles.eyebrowColorPrimaryMarginTop1}>AUSHADHALAYA</Text>
+              <Text style={styles.brandWordmark}>AUSHADHALAYA</Text>
             </View>
           </TouchableOpacity>
           <View style={styles.fillMinHeight0}>

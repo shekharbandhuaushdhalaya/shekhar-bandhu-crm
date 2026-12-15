@@ -9,12 +9,12 @@ import { MrTabViews } from '../../features/medicalreps/MrTabViews';
 export default function MedicalRepsScreen() {
   const styles = useStyles(createStyles);
   const ws = useMrWorkspace();
-  const { TABS, activeTab, setActiveTab, isOrgAdmin, selectedMrId, handleOpenNewMrModal, setVisitModal, setExpenseModal, perm } = ws;
+  const { TABS, activeTab, setActiveTab, selectedMrId, handleOpenNewMrModal, setVisitModal, setExpenseModal, perm } = ws;
 
   return (
     <View style={styles.screen}>
       {(activeTab === 'mrs' && perm.can('mr:create')) || (activeTab === 'visits' && selectedMrId && perm.can('mr:visits')) || (activeTab === 'expenses' && selectedMrId && perm.can('mr:expenses')) ? (
-        <View style={styles.paddingHorizontalLgPaddingTopSmRowEndGapSmFlexWrapWrap}>
+        <View style={styles.tabBarRow}>
           {activeTab === 'mrs' && perm.can('mr:create') ? <WorkspaceButton label="New MR" icon="add" onPress={handleOpenNewMrModal} /> : null}
           {activeTab === 'visits' && selectedMrId && perm.can('mr:visits') ? <WorkspaceButton label="Record visit" icon="add" onPress={() => setVisitModal(true)} /> : null}
           {activeTab === 'expenses' && selectedMrId && perm.can('mr:expenses') ? <WorkspaceButton label="Claim expense" icon="add" onPress={() => setExpenseModal(true)} /> : null}

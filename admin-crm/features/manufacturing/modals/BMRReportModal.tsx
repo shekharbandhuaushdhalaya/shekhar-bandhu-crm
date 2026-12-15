@@ -11,11 +11,12 @@ import { FIRM_DETAILS } from '../../../constants/firm';
 import { withAlpha } from '../../../constants/theme';
 import { escapePrintHtml, getSafePrintImageUrl, withPrintContentSecurityPolicy } from '../../../utils/printHtmlSecurity';
 import { rowKey } from '../../../utils/listKey';
+import type { BMRReport } from '../../../utils/api';
 
 interface Props {
   visible: boolean;
   loadingBmr: boolean;
-  bmrReport: any;
+  bmrReport: BMRReport | null;
   onClose: () => void;
   onPrint: () => void;
 }
@@ -24,14 +25,14 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
   const { colors } = useTheme();
   const bmrStyles = useStyles(createBmrReportStyles);
 
-  const fmtDate = (d: any) => (d ? formatDate(d) : '—');
-  const fmtDateTime = (d: any) =>
+  const fmtDate = (d?: string | null) => (d ? formatDate(d) : '—');
+  const fmtDateTime = (d?: string | null) =>
     d ? formatDate(d, 'dateTime') : '—';
 
   const handlePrintPdf = () => {
     if (bmrReport) {
-      const header = bmrReport.organizationDetails || bmrReport.ayushHeader || {};
-      const manufacturingLineClearance = (bmrReport.lineClearance || []).find((record: any) => record.phase === 'manufacturing' && record.cleared === true);
+      const header = bmrReport.organizationDetails;
+      const manufacturingLineClearance = bmrReport.lineClearance.find((record) => record.phase === 'manufacturing' && record.cleared === true);
       const qrImageDataUrl = getSafePrintImageUrl(bmrReport.batchVerificationQr?.qrImageDataUrl);
       const html = `
           <!DOCTYPE html>
@@ -61,12 +62,12 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
           </head>
           <body>
             <div class="header">
-              <h1 class="firm-title">${escapePrintHtml(header.firmName || FIRM_DETAILS.name)}</h1>
-              <div class="firm-subtitle">${escapePrintHtml(header.firmAddress || FIRM_DETAILS.address)}</div>
+              <h1 class="firm-title">${escapePrintHtml(header?.firmName || FIRM_DETAILS.name)}</h1>
+              <div class="firm-subtitle">${escapePrintHtml(header?.firmAddress || FIRM_DETAILS.address)}</div>
               <div class="lic-badges">
-                <span class="lic-badge">AYUSH Mfg Lic No: ${escapePrintHtml(header.manufacturingLicenseNo || 'Not recorded')}</span>
-                <span class="lic-badge">AYUSH GMP Cert: ${escapePrintHtml(header.gmpCertificateNo || 'Not recorded')}</span>
-                <span class="lic-badge">Dosage Category: ${escapePrintHtml(bmrReport.productCategory || bmrReport.productDetails?.category || 'Not recorded')}</span>
+                <span class="lic-badge">AYUSH Mfg Lic No: ${escapePrintHtml(header?.manufacturingLicenseNo || 'Not recorded')}</span>
+                <span class="lic-badge">AYUSH GMP Cert: ${escapePrintHtml(header?.gmpCertificateNo || 'Not recorded')}</span>
+                <span class="lic-badge">Dosage Category: ${escapePrintHtml(bmrReport.productDetails.category || 'Not recorded')}</span>
               </div>
               <h3 style="margin-top:12px; margin-bottom:0; letter-spacing:1px; color:#333;">INTERNAL BATCH MANUFACTURING RECORD (BMR)</h3>
               <div style="font-size:10px; color:#666;">Internal record only — confirm applicable licence and Schedule T requirements with authorised QA.</div>
@@ -75,12 +76,12 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
             <div class="section-title">I. BATCH IDENTIFICATION & REGULATORY METADATA</div>
             <div class="grid-2">
               <div><strong>Batch No:</strong> ${escapePrintHtml(bmrReport.batchNo)}</div>
-              <div><strong>Product Name:</strong> ${escapePrintHtml(bmrReport.productName)} (${escapePrintHtml(bmrReport.productSku)})</div>
+              <div><strong>Product Name:</strong> ${escapePrintHtml(bmrReport.productDetails.name || 'Not recorded')} (${escapePrintHtml(bmrReport.productDetails.sku || 'No SKU')})</div>
               <div><strong>Planned Batch Qty:</strong> ${escapePrintHtml(bmrReport.plannedQty)} units</div>
               <div><strong>Actual Packaged Yield:</strong> ${escapePrintHtml(bmrReport.actualYieldQty)} units</div>
               <div><strong>Mfg Date:</strong> ${escapePrintHtml(fmtDate(bmrReport.mfgDate))}</div>
               <div><strong>Expiry Date:</strong> ${escapePrintHtml(fmtDate(bmrReport.expiryDate))} (${escapePrintHtml(bmrReport.shelfLifeMonths ? bmrReport.shelfLifeMonths + ' Months' : 'Not recorded')})</div>
-              <div><strong>Pre-BMR Approval:</strong> ${escapePrintHtml(bmrReport.bmrApprovedByName ? `${bmrReport.bmrApprovedByName} (${fmtDateTime(bmrReport.bmrApprovedAt)})` : 'Pending')}</div>
+              <div><strong>Pre-BMR Approval:</strong> ${escapePrintHtml(bmrReport.bmrApproval.name ? `${bmrReport.bmrApproval.name} (${fmtDateTime(bmrReport.bmrApproval.approvedAt)})` : 'Pending')}</div>
               <div><strong>Line Clearance:</strong> ${escapePrintHtml(manufacturingLineClearance ? `${manufacturingLineClearance.clearedByName} (${fmtDateTime(manufacturingLineClearance.clearedAt)})` : 'Pending')}</div>
             </div>
 
@@ -97,7 +98,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                 </tr>
               </thead>
               <tbody>
-                ${(bmrReport.ingredients || []).map((ing: any) => `
+                ${bmrReport.ingredients.map((ing) => `
                   <tr>
                     <td><strong>${escapePrintHtml(ing.name)}</strong> ${ing.isScheduleE1 ? '<span class="badge-e1"> E1 POISON</span>' : ''}</td>
                     <td><em>${escapePrintHtml(ing.botanicalName || '—')}</em></td>
@@ -123,7 +124,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                 </tr>
               </thead>
               <tbody>
-                ${(bmrReport.stages || []).map((s: any, idx: number) => `
+                ${bmrReport.stages.map((s, idx) => `
                   <tr>
                     <td>${escapePrintHtml(idx + 1)}</td>
                     <td><strong>${escapePrintHtml(s.name)}</strong></td>
@@ -155,7 +156,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                 </tr>
               </thead>
               <tbody>
-                ${(bmrReport.qcTests || []).length ? (bmrReport.qcTests || []).map((test: any) => `
+                ${bmrReport.qcTests.length ? bmrReport.qcTests.map((test) => `
                   <tr>
                     <td>${escapePrintHtml(test.name || test.code || 'Unnamed test')}</td>
                     <td>${escapePrintHtml(test.specification || 'Not recorded')}</td>
@@ -173,7 +174,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
             <div class="sig-grid">
               <div class="sig-box">
                 <div>Manufacturing Chemist</div>
-                <div style="font-size:10px; font-weight:normal; color:#555; margin-top:4px;">${escapePrintHtml(bmrReport.bmrApprovedByName || 'Not recorded')}</div>
+                <div style="font-size:10px; font-weight:normal; color:#555; margin-top:4px;">${escapePrintHtml(bmrReport.bmrApproval.name || 'Not recorded')}</div>
               </div>
               <div class="sig-box">
                 <div>Analytical Chemist (QC)</div>
@@ -181,7 +182,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
               </div>
               <div class="sig-box">
                 <div>Quality Assurance (QA Releaser)</div>
-                <div style="font-size:10px; font-weight:normal; color:#555; margin-top:4px;">${escapePrintHtml(bmrReport.releasedByName || 'Not recorded')}</div>
+                <div style="font-size:10px; font-weight:normal; color:#555; margin-top:4px;">${escapePrintHtml(bmrReport.independentQaRelease?.name || 'Not recorded')}</div>
               </div>
             </div>
             <script>window.onload = function() { window.print(); };</script>
@@ -202,8 +203,8 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
     }
   };
 
-  const header = bmrReport?.organizationDetails || bmrReport?.ayushHeader || {};
-  const manufacturingLineClearance = (bmrReport?.lineClearance || []).find((record: any) => record.phase === 'manufacturing' && record.cleared === true);
+  const header = bmrReport?.organizationDetails ?? null;
+  const manufacturingLineClearance = bmrReport?.lineClearance.find((record) => record.phase === 'manufacturing' && record.cleared === true);
 
   return (
     <AppModal
@@ -229,27 +230,27 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
             <Text style={bmrStyles.captionWarning}>{bmrReport.notice || 'Internal system-generated record only; not an official statutory form or certificate.'} Status: {bmrReport.documentStatus || 'DRAFT_INCOMPLETE'}</Text>
             <View style={bmrStyles.documentHeader}>
               <Text style={bmrStyles.sectionHeading}>
-                {header.firmName || FIRM_DETAILS.name}
+                {header?.firmName || FIRM_DETAILS.name}
               </Text>
               <Text style={bmrStyles.captionSecondarySpaced}>
-                {header.firmAddress || FIRM_DETAILS.address}
+                {header?.firmAddress || FIRM_DETAILS.address}
               </Text>
 
               {/* Configured licence references only; missing values remain explicit. */}
               <View style={bmrStyles.rowWrapCenter}>
                 <View style={bmrStyles.badgePrimary}>
                   <Text style={bmrStyles.eyebrowAccent}>
-                     AYUSH Mfg Lic No: {header.manufacturingLicenseNo || 'Not recorded'}
+                     AYUSH Mfg Lic No: {header?.manufacturingLicenseNo || 'Not recorded'}
                   </Text>
                 </View>
                 <View style={bmrStyles.badgeSuccess}>
                   <Text style={bmrStyles.eyebrowSuccess}>
-                     AYUSH GMP Cert: {header.gmpCertificateNo || 'Not recorded'}
+                     AYUSH GMP Cert: {header?.gmpCertificateNo || 'Not recorded'}
                   </Text>
                 </View>
                 <View style={bmrStyles.badgeNeutral}>
                   <Text style={bmrStyles.eyebrowSecondary}>
-                     Dosage Category: {bmrReport.productCategory || bmrReport.productDetails?.category || 'Not recorded'}
+                     Dosage Category: {bmrReport.productDetails.category || 'Not recorded'}
                   </Text>
                 </View>
               </View>
@@ -257,11 +258,6 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
               <Text style={bmrStyles.bodyStrongSpaced}>
                 INTERNAL BATCH MANUFACTURING RECORD (BMR)
               </Text>
-              {bmrReport.bomSnapshot?.formulationStandardRef ? (
-                <Text style={bmrStyles.captionNote}>
-                  Formulation Standard Reference: {bmrReport.bomSnapshot.formulationStandardRef}
-                </Text>
-              ) : null}
             </View>
 
             {/* Section I: Batch Identification & Pre-Execution Approvals */}
@@ -274,11 +270,11 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
               <View style={bmrStyles.padCompactGap}>
                 {[
                   { label: 'Batch Reference No:', val: bmrReport.batchNo },
-                  { label: 'Product Name & SKU:', val: `${bmrReport.productName} (${bmrReport.productSku})` },
+                  { label: 'Product Name & SKU:', val: `${bmrReport.productDetails.name || 'Not recorded'} (${bmrReport.productDetails.sku || 'No SKU'})` },
                   { label: 'Theoretical Planned Batch Qty:', val: `${bmrReport.plannedQty} units` },
                   { label: 'Actual Packaged Yield Output:', val: `${bmrReport.actualYieldQty} units`, valColor: colors.success },
                   { label: 'Manufacturing & Expiry Dates:', val: `${fmtDate(bmrReport.mfgDate)}  ${fmtDate(bmrReport.expiryDate)} (${bmrReport.shelfLifeMonths || 'Not recorded'} Months Shelf-Life)` },
-                  { label: 'Pre-Execution BMR Approval:', val: bmrReport.bmrApprovedByName ? `${bmrReport.bmrApprovedByName} (${fmtDateTime(bmrReport.bmrApprovedAt)})` : 'Pending Pre-Approval' },
+                  { label: 'Pre-Execution BMR Approval:', val: bmrReport.bmrApproval.name ? `${bmrReport.bmrApproval.name} (${fmtDateTime(bmrReport.bmrApproval.approvedAt)})` : 'Pending Pre-Approval' },
                   { label: 'Line Clearance Verification:', val: manufacturingLineClearance ? `${manufacturingLineClearance.clearedByName} (${fmtDateTime(manufacturingLineClearance.clearedAt)}) — Prev Batch: ${manufacturingLineClearance.previousBatchNo || 'None'}` : 'Pending Line Clearance' },
                   { label: 'Manufacturing Timeline:', val: `${fmtDate(bmrReport.startDate)}  ${bmrReport.endDate ? fmtDate(bmrReport.endDate) : 'Ongoing'}` }
                 ].map(({ label, val, valColor }) => (
@@ -321,7 +317,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                   <Text style={bmrStyles.colHeaderNarrowRight}>Qty Consumed</Text>
                   <Text style={bmrStyles.colHeaderNarrowRight}>Pharmacopoeia</Text>
                 </View>
-                {bmrReport.ingredients && bmrReport.ingredients.map((ing: any, idx: number) => (
+                {bmrReport.ingredients.map((ing, idx) => (
                   <View key={rowKey(ing, idx)} style={bmrStyles.tableRow}>
                     <View style={bmrStyles.flex2}>
                       <View style={bmrStyles.rowWrap}>
@@ -371,7 +367,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                   <Text style={bmrStyles.colHeaderMedium}>Completed At</Text>
                   <Text style={bmrStyles.colHeaderMedium}>Operator / Chemist</Text>
                 </View>
-                {(bmrReport.stages || []).map((s: any, idx: number) => {
+                {bmrReport.stages.map((s, idx) => {
                   const isDone = s.status === 'completed';
                   return (
                     <View key={rowKey(s, idx)} style={bmrStyles.tableRow}>
@@ -413,12 +409,12 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                 </View>
                 <View style={bmrStyles.rowBetween}>
                   <Text style={bmrStyles.bodySecondary}>Process Waste / Scrap Qty:</Text>
-                  <Text style={[bmrStyles.valueStrong, { color: bmrReport.wasteQty > 0 ? colors.danger : colors.text.primary }]}>{bmrReport.wasteQty} units</Text>
+                  <Text style={[bmrStyles.valueStrong, { color: (bmrReport.wasteQty ?? 0) > 0 ? colors.danger : colors.text.primary }]}>{bmrReport.wasteQty ?? 0} units</Text>
                 </View>
                 <View style={bmrStyles.rowBetween}>
                   <Text style={bmrStyles.bodySecondary}>Yield Variance %:</Text>
-                  <Text style={[bmrStyles.valueStrong, { color: Math.abs(bmrReport.variancePercent) > 5 ? colors.danger : colors.success }]}>
-                    {bmrReport.variancePercent}% {Math.abs(bmrReport.variancePercent) > 5 ? ' Out of Tolerance' : ' Within Tolerance'}
+                  <Text style={[bmrStyles.valueStrong, { color: Math.abs(bmrReport.variancePercent ?? 0) > 5 ? colors.danger : colors.success }]}>
+                    {bmrReport.variancePercent ?? 0}% {Math.abs(bmrReport.variancePercent ?? 0) > 5 ? ' Out of Tolerance' : ' Within Tolerance'}
                   </Text>
                 </View>
                 {bmrReport.wasteReason ? (
@@ -443,7 +439,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                       <Text key={h} style={[bmrStyles.tableHead, i === 0 ? bmrStyles.tableHeadWide : bmrStyles.tableHeadNarrow, i > 0 && i < 5 ? bmrStyles.tableHeadRight : bmrStyles.tableHeadLeft]}>{h}</Text>
                     ))}
                   </View>
-                  {bmrReport.labelReconciliation.map((rec: any, idx: number) => (
+                  {bmrReport.labelReconciliation.map((rec, idx) => (
                     <View key={rowKey(rec, idx)} style={bmrStyles.tableRowCompact}>
                       <Text style={bmrStyles.cellWide}>{rec.name}</Text>
                       <Text style={bmrStyles.cellRight}>{rec.qtyIssued}</Text>
@@ -473,7 +469,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                       <Text key={h} style={[bmrStyles.tableHead, i === 0 || i === 2 ? bmrStyles.tableHeadWider : bmrStyles.tableHeadNarrow]}>{h}</Text>
                     ))}
                   </View>
-                  {bmrReport.retentionSamples.map((rs: any, idx: number) => (
+                  {bmrReport.retentionSamples.map((rs, idx) => (
                     <View key={rowKey(rs, idx)} style={bmrStyles.tableRowCompact}>
                       <Text style={bmrStyles.cellMedium}>{rs.productName}</Text>
                       <Text style={bmrStyles.cellUnit}>{rs.qtyRetained} {rs.unit || 'units'}</Text>
@@ -501,9 +497,9 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                 </View>
               </View>
               <View style={bmrStyles.padCompactGap}>
-                {(bmrReport.qcTests || []).length > 0 ? (
+                {bmrReport.qcTests.length > 0 ? (
                   <View style={bmrStyles.gapTight}>
-                    {(bmrReport.qcTests || []).map((test: any, idx: number) => (
+                    {bmrReport.qcTests.map((test, idx) => (
                       <View key={test.code || idx} style={bmrStyles.divider}>
                         <Text style={bmrStyles.captionPrimary}>{test.name || test.code || 'Unnamed test'}</Text>
                         <Text style={bmrStyles.eyebrowSecondary}>Specification: {test.specification || 'Not recorded'} · Result: {test.result ?? test.numericResult ?? 'Not recorded'} {test.unit || ''}</Text>
@@ -531,7 +527,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                 <View style={bmrStyles.tableRowBetween}>
                   <Text style={bmrStyles.captionSecondary}>Manufacturing Chemist Sign-Off:</Text>
                   <Text style={bmrStyles.captionPrimary}>
-                    {bmrReport.bmrApprovedByName || 'Not recorded'}
+                    {bmrReport.bmrApproval.name || 'Not recorded'}
                   </Text>
                 </View>
                 <View style={bmrStyles.tableRowBetween}>
@@ -542,8 +538,8 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                 </View>
                 <View style={bmrStyles.rowBetween}>
                   <Text style={bmrStyles.captionSecondary}>Authorized QA Market Releaser:</Text>
-                  <Text style={[bmrStyles.releaseText, { color: bmrReport.releasedByName ? colors.success : colors.warning }]}>
-                    {bmrReport.releasedByName ? `${bmrReport.releasedByName} (${fmtDateTime(bmrReport.releasedAt)})` : 'Pending Market Release'}
+                  <Text style={[bmrStyles.releaseText, { color: bmrReport.independentQaRelease ? colors.success : colors.warning }]}>
+                    {bmrReport.independentQaRelease ? `${bmrReport.independentQaRelease.name} (${fmtDateTime(bmrReport.independentQaRelease.releasedAt)})` : 'Pending Market Release'}
                   </Text>
                 </View>
               </View>

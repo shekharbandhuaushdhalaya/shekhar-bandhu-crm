@@ -14,6 +14,9 @@ import { InputShell } from '../../../../components/InputShell';
 import { InlineSelect } from '../../../../components/InlineSelect';
 import { ModalFormDialog, type ModalFormField } from '../../../../components/ModalForm';
 import { createStyles } from '../vendorStyles';
+import { messageOf } from '../../../../utils/errorMessage';
+
+const STANDARD_TERMS = ['Due on Receipt', 'Net 15', 'Net 30', 'Net 45', 'Net 60', 'Net 90'];
 
 export default function AddEditVendorModal({ visible, onClose, onSaved, vendor }: { visible: boolean; onClose: () => void; onSaved: () => void; vendor?: Vendor | null }) {
   const { colors } = useTheme();
@@ -36,14 +39,12 @@ export default function AddEditVendorModal({ visible, onClose, onSaved, vendor }
   const [selectedDropdownTerm, setSelectedDropdownTerm] = useState('Net 30');
   const [showTermsDropdown, setShowTermsDropdown] = useState(false);
 
-  const standardTerms = ['Due on Receipt', 'Net 15', 'Net 30', 'Net 45', 'Net 60', 'Net 90'];
-
   const handleDropdownTermChange = (value: string) => {
     setSelectedDropdownTerm(value);
     if (value !== 'Custom') {
       setTerms(value);
     } else {
-      if (standardTerms.includes(terms)) {
+      if (STANDARD_TERMS.includes(terms)) {
         setTerms('');
       }
     }
@@ -76,11 +77,11 @@ export default function AddEditVendorModal({ visible, onClose, onSaved, vendor }
       setCategory(vendor.productCategory || '');
       setRegularBalance(vendor.regularBalance.toString());
       setCashBalance(vendor.cashBalance ? vendor.cashBalance.toString() : '0');
-      setRecordTracking((vendor as any).recordTracking || 'invoice_ledger');
+      setRecordTracking(vendor.recordTracking || 'invoice_ledger');
 
       const currentTerms = vendor.paymentTerms || 'Net 30';
       setTerms(currentTerms);
-      if (standardTerms.includes(currentTerms)) {
+      if (STANDARD_TERMS.includes(currentTerms)) {
         setSelectedDropdownTerm(currentTerms);
       } else {
         setSelectedDropdownTerm('Custom');
@@ -155,8 +156,8 @@ export default function AddEditVendorModal({ visible, onClose, onSaved, vendor }
       }
 
       showToast('GSTIN verified & profile auto-filled!', 'success');
-    } catch (err: any) {
-      showToast(err.message || 'Verification failed. Please check GSTIN format.', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Verification failed. Please check GSTIN format.'), 'error');
     } finally {
       setLoadingGst(false);
     }
@@ -253,8 +254,8 @@ export default function AddEditVendorModal({ visible, onClose, onSaved, vendor }
       }
       onSaved();
       onClose();
-    } catch (err: any) {
-      showToast(err.message || 'Failed to save vendor', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Failed to save vendor'), 'error');
     } finally {
       setSaving(false);
     }

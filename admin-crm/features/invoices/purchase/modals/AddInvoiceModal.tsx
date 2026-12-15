@@ -4,15 +4,16 @@ import { AppTextInput as TextInput } from '../../../../components/AppTextInput';
 import { CustomDatePicker } from '../../../../components/CustomDatePicker';
 import { Invoice } from '../../../../utils/api';
 import { InvoiceTotals } from '../../../../components/InvoiceTotals';
+import { Money } from '../../../../components/Money';
 import { Ionicons } from '@expo/vector-icons';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
 import { Spacing, Typography, withAlpha, Bold, Semibold } from '../../../../constants/theme';
 import { View, ScrollView, StyleSheet, Pressable } from 'react-native';
 import { WorkspaceButton } from '../../../../components/WorkspaceButton';
-import { formatMoney } from '../../../../utils/format';
 import { rowTotal } from '../../../../utils/invoiceLineModel';
 import { useAddPurchaseInvoiceForm } from './useAddPurchaseInvoiceForm';
 import { InputShell } from '../../../../components/InputShell';
+import { SearchableSelect } from '../../../../components/SearchableSelect';
 import { FormField } from '../../../../components/FormField';
 import { FieldLayout } from '../../../../constants/layout';
 
@@ -111,106 +112,70 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
       <View style={[styles.supplierRow, { zIndex: (showVendorDropdown || showWarehouseDropdown) ? 3000 : 100 }]}>
         {/* Supplier Name */}
         <FormField label="Supplier Name" required tight layer={showVendorDropdown ? 3005 : 100} style={FieldLayout.grow}>
-          <View style={styles.customSearchSelectContainer}>
-            <InputShell icon="person" placeholder="Search and select supplier..." placeholderTextColor={colors.text.muted} value={supplierName} onChangeText={(val) => { setSupplierName(val); setShowVendorDropdown(true); }} onFocus={() => setShowVendorDropdown(true)} right={supplierName ? (
-                <TouchableOpacity onPress={() => { setSupplierName(''); setShowVendorDropdown(true); }}>
-                  <Ionicons name="close-circle" size={18} color={colors.text.muted} />
-                </TouchableOpacity>
-              ) : null} />
-          </View>
-
-          {showVendorDropdown && (
-            <View style={styles.customSelectPanel}>
-              <ScrollView nestedScrollEnabled style={styles.dropdownScroll} keyboardShouldPersistTaps="handled">
-                {filteredVendors.map(v => {
-                  const vName = v.company || v.name;
-                  const isNonGst = !v.gstin || !v.gstin.trim() || (v as any).recordTracking === 'cash_ledger';
-                  return (
-                    <TouchableOpacity
-                      key={v._id}
-                      style={styles.customSelectItem}
-                      onPress={() => handleSelectVendor(v)}
-                    >
-                      <View style={styles.rowBetween}>
-                        <Text style={styles.customSelectItemText}>{vName}</Text>
-                        {isNonGst ? (
-                          <View style={styles.warningChip}>
-                            <Text style={styles.warningChipText}> Non-GST</Text>
-                          </View>
-                        ) : (
-                          <View style={styles.successChip}>
-                            <Text style={styles.successChipText}> GST Vendor</Text>
-                          </View>
-                        )}
-                      </View>
-                      <Text style={styles.customSelectItemSubtext}>
-                        {v.gstin ? `GSTIN: ${v.gstin}` : 'Non-GST Supplier'}
-                        {v.state ? ` | State: ${v.state}` : ''}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-                {filteredVendors.length === 0 && (
-                  <View style={styles.emptyOptionBox}>
-                    <Text style={styles.emptyOptionText}>
-                      No suppliers found (typing custom name)
-                    </Text>
-                  </View>
-                )}
-                <TouchableOpacity
-                  style={[styles.customSelectItem, { borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.bg.secondary }]}
-                  onPress={() => setShowVendorDropdown(false)}
-                >
-                  <Text style={[styles.customSelectItemText, { color: colors.primary, textAlign: 'center' }]}>
-                     Use typed custom name
-                  </Text>
-                </TouchableOpacity>
-              </ScrollView>
-            </View>
-          )}
+          <SearchableSelect
+            icon="person"
+            options={filteredVendors.map(v => {
+              const isNonGst = !v.gstin || !v.gstin.trim() || v.recordTracking === 'cash_ledger';
+              return {
+                value: v._id,
+                label: v.company || v.name,
+                sublabel: `${v.gstin ? `GSTIN: ${v.gstin}` : 'Non-GST Supplier'}${v.state ? ` | State: ${v.state}` : ''}`,
+                badge: isNonGst ? { label: 'Non-GST', tone: 'warning' as const } : { label: 'GST Vendor', tone: 'success' as const },
+              };
+            })}
+            query={supplierName}
+            onQueryChange={setSupplierName}
+            onSelect={option => {
+              const chosen = filteredVendors.find(v => v._id === option.value);
+              if (chosen) handleSelectVendor(chosen);
+            }}
+            onClear={() => setSupplierName('')}
+            open={showVendorDropdown}
+            onToggleOpen={setShowVendorDropdown}
+            placeholder="Search and select supplier..."
+            emptyTitle="No suppliers found (typing custom name)"
+            maxHeight={240}
+            footer={{ label: 'Use typed custom name', onPress: () => setShowVendorDropdown(false) }}
+            accessibilityLabel="Supplier name"
+          />
         </FormField>
 
         {/* Destination Manufacturing Unit */}
         <FormField label="Destination Manufacturing Unit" required tight layer={showWarehouseDropdown ? 3005 : 100} style={FieldLayout.grow}>
-          <View style={styles.customSearchSelectContainer}>
-            <InputShell icon="business" placeholder="Search and select manufacturing unit..." placeholderTextColor={colors.text.muted} value={unitSearch} onChangeText={(val) => { setUnitSearch(val); setShowWarehouseDropdown(true); }} onFocus={() => setShowWarehouseDropdown(true)} right={unitSearch ? (
-                <TouchableOpacity onPress={() => { setUnitSearch(''); setWarehouseId(''); setShowWarehouseDropdown(true); }}>
-                  <Ionicons name="close-circle" size={18} color={colors.text.muted} />
-                </TouchableOpacity>
-              ) : (
-                <TouchableOpacity onPress={() => setShowWarehouseDropdown(!showWarehouseDropdown)}>
-                  <Ionicons name={showWarehouseDropdown ? "chevron-up" : "chevron-down"} size={18} color={colors.text.muted} />
-                </TouchableOpacity>
-              )} />
-          </View>
-
-          {showWarehouseDropdown && (
-            <View style={styles.customSelectPanel}>
-              <ScrollView nestedScrollEnabled style={styles.dropdownScroll} keyboardShouldPersistTaps="handled">
-                {filteredUnits.map(m => (
-                  <TouchableOpacity
-                    key={m._id}
-                    style={styles.customSelectItem}
-                    onPress={() => {
-                      setWarehouseId(m._id);
-                      setUnitSearch(m.name);
-                      setShowWarehouseDropdown(false);
-                    }}
-                  >
-                    <Text style={[styles.customSelectItemText, { color: colors.primary, ...Semibold }]}> {m.name}</Text>
-                    <Text style={styles.customSelectItemSubtext}>{m.city ? `${m.city}, ${m.state || ''}` : 'Factory Unit'}</Text>
-                  </TouchableOpacity>
-                ))}
-                {filteredUnits.length === 0 && (
-                  <View style={styles.emptyOptionBox}>
-                    <Text style={styles.emptyOptionText}>
-                      No matching manufacturing units found
-                    </Text>
-                  </View>
-                )}
-              </ScrollView>
-            </View>
-          )}
+          <SearchableSelect
+            icon="business"
+            options={filteredUnits.map(m => ({
+              value: m._id,
+              label: m.name,
+              sublabel: m.city ? `${m.city}, ${m.state || ''}` : 'Factory Unit',
+            }))}
+            query={unitSearch}
+            onQueryChange={val => {
+              setUnitSearch(val);
+              setShowWarehouseDropdown(true);
+            }}
+            onSelect={option => {
+              const chosen = filteredUnits.find(m => m._id === option.value);
+              if (!chosen) return;
+              setWarehouseId(chosen._id);
+              setUnitSearch(chosen.name);
+            }}
+            trailing={(
+              <TouchableOpacity
+                onPress={() => setShowWarehouseDropdown(!showWarehouseDropdown)}
+                accessibilityRole="button"
+                accessibilityLabel={showWarehouseDropdown ? 'Close unit list' : 'Open unit list'}
+              >
+                <Ionicons name={showWarehouseDropdown ? 'chevron-up' : 'chevron-down'} size={18} color={colors.text.muted} />
+              </TouchableOpacity>
+            )}
+            open={showWarehouseDropdown}
+            onToggleOpen={setShowWarehouseDropdown}
+            placeholder="Search and select manufacturing unit..."
+            emptyTitle="No matching manufacturing units found"
+            maxHeight={240}
+            accessibilityLabel="Destination manufacturing unit"
+          />
         </FormField>
       </View>
 
@@ -219,7 +184,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
         {/* Billing Mode Switch */}
         {(() => {
           const selectedVend = vendors.find(v => (v.company || v.name).toLowerCase() === supplierName.trim().toLowerCase() || (v.displayName || v.registeredName || '').toLowerCase() === supplierName.trim().toLowerCase());
-          const isNonGstVendor = selectedVend ? (!selectedVend.gstin || !selectedVend.gstin.trim() || (selectedVend as any).recordTracking === 'cash_ledger') : false;
+          const isNonGstVendor = selectedVend ? (!selectedVend.gstin || !selectedVend.gstin.trim() || selectedVend.recordTracking === 'cash_ledger') : false;
 
           return (
             <FormField label="Ledger Purchase Mode" required tight style={FieldLayout.growWide}>
@@ -480,9 +445,11 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
 
                   {/* Row Subtotal */}
                   <View style={styles.lineTotalCell}>
-                     <Text style={[styles.tableRowSubtotal, { ...Typography.bodySm, ...Semibold, color: colors.text.primary }]} numberOfLines={1}>
-                       {formatMoney(totals.total)}
-                     </Text>
+                     <Money
+                       value={totals.total}
+                       numberOfLines={1}
+                       style={[styles.tableRowSubtotal, { ...Typography.bodySm, ...Semibold, color: colors.text.primary }]}
+                     />
                   </View>
 
                   {/* Delete button */}
@@ -547,24 +514,24 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
           <Text style={styles.previewTitle}>Invoice Summary:</Text>
           <InvoiceTotals
             rows={[
-              { label: 'Items Base Total', value: `${formatMoney(itemsBaseTotal)}` },
+              { label: 'Items Base Total', value: itemsBaseTotal },
               ...(freightVal > 0
-                ? [{ label: 'Vendor Freight Added', value: `${formatMoney(freightVal)}` }]
+                ? [{ label: 'Vendor Freight Added', value: freightVal }]
                 : []),
               ...(cartageVal > 0
-                ? [{ label: 'Vendor Cartage Added', value: `${formatMoney(cartageVal)}` }]
+                ? [{ label: 'Vendor Cartage Added', value: cartageVal }]
                 : []),
               ...(totalGstAmount > 0
                 ? isIntraState
                   ? [
-                      { label: 'CGST (State Intra)', value: `${formatMoney(computedCGST)}`, tone: 'muted' as const },
-                      { label: 'SGST (State Intra)', value: `${formatMoney(computedSGST)}`, tone: 'muted' as const },
+                      { label: 'CGST (State Intra)', value: computedCGST, tone: 'muted' as const },
+                      { label: 'SGST (State Intra)', value: computedSGST, tone: 'muted' as const },
                     ]
-                  : [{ label: 'IGST (Inter State)', value: `${formatMoney(computedIGST)}`, tone: 'muted' as const }]
+                  : [{ label: 'IGST (Inter State)', value: computedIGST, tone: 'muted' as const }]
                 : []),
             ]}
             totalLabel="Grand Total"
-            totalValue={`${formatMoney(computedTotal)}`}
+            totalValue={computedTotal}
           />
         </View>
       )}

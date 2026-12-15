@@ -53,7 +53,7 @@ export function CustomerAddressFields({
       <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Shipping Address</Text></View>
 
       <TouchableOpacity
-        style={styles.rowCenterMarginVerticalCompactGapSm}
+        style={styles.customerRowSpaced}
         onPress={() => onToggleSameAsBilling(!sameAsBilling)}
         accessibilityRole="checkbox"
         accessibilityState={{ checked: sameAsBilling }}

@@ -13,8 +13,8 @@ interface Props {
   activityErrors: Partial<Record<'portfolio' | 'attendance' | 'visits' | 'expenses' | 'dashboard' | 'hierarchy', string>>;
   dashboard: MrDashboardSummary | null;
   dateRange: string;
-  loadDashboard: any;
-  onRefresh: any;
+  loadDashboard: () => Promise<void>;
+  onRefresh: () => Promise<void>;
   refreshing: boolean;
   setDateRange: (value: string) => void;
 }
@@ -143,8 +143,8 @@ activityErrors, dashboard, dateRange, loadDashboard, onRefresh, refreshing, setD
                   </View>
 
                   {/* Target Achievement Progress Bar */}
-                  <View style={styles.marginTopCompactMarginBottomCompact}>
-                    <View style={styles.rowBetweenMarginBottomXs}>
+                  <View style={styles.spacedVertically}>
+                    <View style={styles.summaryHeaderRow}>
                       <Text style={styles.captionMuted}>Monthly target progress</Text>
                       <Text style={styles.captionPrimary}>{targetAchievement === null ? 'Not configured' : `${targetAchievement}% Achieved`}</Text>
                     </View>

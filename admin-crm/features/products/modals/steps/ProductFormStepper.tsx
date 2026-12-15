@@ -4,13 +4,14 @@ import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../../../components/AppText';
 import { useStyles } from '../../../../utils/themeContext';
 import { createStyles } from '../../productsStyles';
+import { LightColors } from '../../../../constants/theme';
 
 const STEP_LABELS = ['Product Details', 'Sizes & Pricing', 'Sales & Classification', 'Formulation & Process'];
 const STEP_KEYS = ['step1', 'step2', 'step3', 'step4'];
 
 interface Props {
   activeStep: 'step1' | 'step2' | 'step3' | 'step4';
-  colors: any;
+  colors: typeof LightColors;
   isCompactStepper: boolean;
 }
 

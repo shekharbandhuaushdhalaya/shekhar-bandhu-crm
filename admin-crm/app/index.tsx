@@ -6,7 +6,8 @@ import { View, ScrollView, RefreshControl, useWindowDimensions, ActivityIndicato
 import { useRouter } from 'expo-router';
 
 import { unwrapList } from '../utils/api/core';
-import { api, DashboardStats, Contact, Product, Invoice, Challan, ConsolidatedInventory, ExpiryAlert, Campaign, Customer, Vendor } from '../utils/api';
+import { api, DashboardStats, Contact, Product, Invoice, InvoiceItem, Challan, ConsolidatedInventory, ExpiryAlert, Campaign, CreditNote, Customer, Vendor } from '../utils/api';
+import type { ManufacturingAnalytics } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { useAuth } from '../utils/auth';
 import { usePermission } from '../utils/permissions';
@@ -15,6 +16,7 @@ import type { DashboardDateRange } from '../utils/dashboardDateRanges';
 import { getFinalizedSalesCostEstimate } from '../utils/dashboardCostEstimate';
 import { getDashboardFinancialSummary } from '../utils/dashboardFinancialSummary';
 import { sumPartyBalances } from '../utils/dashboardFinancials';
+import { messageOf } from '../utils/errorMessage';
 import { MetricTile, QuickActionGrid, Panel, WorkspaceLoading, WorkspaceTabs, WorkspaceTransition, WorkspaceButton } from './../components/WorkspacePrimitives';
 import { PageHeader as WorkspaceHeader } from './../components/PageHeader';
 import DashboardPulseMetric from './../components/dashboard/DashboardPulseMetric';
@@ -25,7 +27,7 @@ const FullManufacturingAnalyticsTab = lazy(() => import('../features/dashboard/F
 const DashboardMarketingAnalyticsTab = lazy(() => import('../features/dashboard/DashboardMarketingAnalyticsTab'));
 import { createStyles } from '../features/dashboard/dashboardStyles';
 
-function getItemTotalPieces(item: any): number {
+function getItemTotalPieces(item: Pick<InvoiceItem, 'qty' | 'boxes' | 'packing'>): number {
   const qty = item.qty || 0;
   const boxes = item.boxes || 0;
   const packing = item.packing || 1;
@@ -37,22 +39,22 @@ export default function DashboardScreen() {
   const isDesktop = winWidth > 768;
   const chartWidth = isDesktop ? (Math.min(winWidth, 1440) - 240 - 64) * 0.5 - 20 : winWidth - 64;
   const [activeTab, setActiveTab] = useState<'overview' | 'mr_analytics' | 'manufacturing_analytics' | 'marketing_analytics'>('overview');
-  const [mfgAnalytics, setMfgAnalytics] = useState<any>(null);
+  const [mfgAnalytics, setMfgAnalytics] = useState<ManufacturingAnalytics | null>(null);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [stats, setStats] = useState<DashboardStats>({ totalPipeline: 0, closedWon: 0, activeLeadsCount: 0, pendingTasksCount: 0 });
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [recInvoice, setRecInvoice] = useState(0);
   const [payInvoice, setPayInvoice] = useState(0);
   const [assetValue, setAssetValue] = useState(0);
-  const [salesVolume, setSalesVolume] = useState(0);
-  const [allPurchases, setAllPurchases] = useState<any[]>([]);
-  const [allCreditNotes, setAllCreditNotes] = useState<any[]>([]);
+  const [, setSalesVolume] = useState(0);
+  const [allPurchases, setAllPurchases] = useState<Invoice[]>([]);
+  const [allCreditNotes, setAllCreditNotes] = useState<CreditNote[]>([]);
   const [salesDateRange, setSalesDateRange] = useState<DashboardDateRange>('thisMonth');
   const [paymentSummary, setPaymentSummary] = useState<{ received: number; made: number } | null>(null);
   const [paymentSummaryError, setPaymentSummaryError] = useState<string | null>(null);
   const [lowStockProds, setLowStockProds] = useState<Product[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
-  const [consolidatedInv, setConsolidatedInv] = useState<ConsolidatedInventory[]>([]);
+  const [, setConsolidatedInv] = useState<ConsolidatedInventory[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   const [hasLoadedInitialData, setHasLoadedInitialData] = useState(false);
   const [dashboardLoadError, setDashboardLoadError] = useState<string | null>(null);
@@ -125,13 +127,13 @@ export default function DashboardScreen() {
       deferredLoadTimer.current = null;
       try {
         const [custsRaw, vendsRaw, invs, purchsRaw, salesRaw, challans, creditNotes] = await Promise.all([
-          canViewCustomers ? api.getCustomers() : Promise.resolve([] as any[]),
-          canViewVendors ? api.getVendors() : Promise.resolve([] as any[]),
+          canViewCustomers ? api.getCustomers() : Promise.resolve([] as Customer[]),
+          canViewVendors ? api.getVendors() : Promise.resolve([] as Vendor[]),
           canViewInventory ? api.getConsolidatedInventory() : Promise.resolve([] as ConsolidatedInventory[]),
-          canViewInvoices ? api.getPurchaseInvoices('', 'all') : Promise.resolve([] as any[]),
-          canViewInvoices ? api.getSaleInvoices('', 'all') : Promise.resolve([] as any[]),
-          canViewChallans ? api.getChallans('', 'all') : Promise.resolve([] as any[]),
-          canViewInvoices && api.getCreditNotes ? api.getCreditNotes() : Promise.resolve([] as any[]),
+          canViewInvoices ? api.getPurchaseInvoices('', 'all') : Promise.resolve([] as Invoice[]),
+          canViewInvoices ? api.getSaleInvoices('', 'all') : Promise.resolve([] as Invoice[]),
+          canViewChallans ? api.getChallans('', 'all') : Promise.resolve([] as Challan[]),
+          canViewInvoices && api.getCreditNotes ? api.getCreditNotes() : Promise.resolve([] as CreditNote[]),
         ]);
 
         if (requestId !== dashboardLoadSequence.current) return;
@@ -147,9 +149,9 @@ export default function DashboardScreen() {
         let purchaseInvoiceSum = 0;
 
         
-        purchs.forEach((p: any) => {
+        purchs.forEach((p) => {
           if (p.isFinalized) {
-            (p.items || []).forEach((item: any) => {
+            (p.items || []).forEach((item) => {
               const pcs = getItemTotalPieces(item);
               const rate = item.rate || 0;
               const val = pcs * rate;
@@ -162,7 +164,7 @@ export default function DashboardScreen() {
         const saleInvoiceSub = getFinalizedSalesCostEstimate(sales, purchs);
 
         const assetInvoiceSum = Math.max(0, purchaseInvoiceSum - saleInvoiceSub);
-        const volSum = custs.reduce((sum: number, cust: any) => sum + (cust.salesVolume || 0), 0);
+        const volSum = custs.reduce((sum, cust) => sum + (cust.salesVolume || 0), 0);
         
         setRecInvoice(recInvoiceSum);
         setPayInvoice(payInvoiceSum);
@@ -213,8 +215,8 @@ export default function DashboardScreen() {
           setMfgAnalytics(null);
           const [data, reconciliation] = await Promise.all([
             api.getManufacturingAnalytics(from, to, mfgStockSnapshotDate || undefined),
-            api.getProductionMaterialConsumptionReconciliation(from, to).catch((error: any) => ({
-              error: error?.message || 'Production material reconciliation could not be loaded.'
+            api.getProductionMaterialConsumptionReconciliation(from, to).catch((error: unknown) => ({
+              error: messageOf(error, 'Production material reconciliation could not be loaded.')
             }))
           ]);
           if (!cancelled) {
@@ -398,7 +400,7 @@ export default function DashboardScreen() {
               </Panel>
             ) : null}
             {canViewReports && canViewInvoices ? (
-              <View style={styles.rowCenterFlexWrapWrapGapSm}>
+              <View style={styles.wrapRowCentered}>
                 <Text style={styles.captionColorSecondaryFontWeight600}>Financial period (sales & payments):</Text>
                 {([
                   { id: 'thisMonth', label: 'This Month' },
@@ -415,7 +417,7 @@ export default function DashboardScreen() {
                 ))}
               </View>
             ) : null}
-            <View style={styles.rowFlexWrapWrapGapMd}>
+            <View style={styles.wrapRowWideGap}>
               {canViewReports && canViewInvoices ? <MetricTile label="Sales revenue" value={formatMoneyAuto(financialSummary.revenue)} helper={`Finalized sales invoices · ${salesPeriodLabel}`} icon="trending-up-outline" tone="success" onPress={() => router.push('/invoices/sale')} /> : null}
               {canViewReports && canViewPayments ? <MetricTile label="Collections" value={paymentSummary ? formatMoneyAuto(paymentSummary.received) : '—'} helper={paymentSummaryError || `Active customer receipts · ${salesPeriodLabel}`} icon="wallet-outline" tone="success" onPress={() => router.push('/payments')} /> : null}
               {canViewReports && canViewPayments ? <MetricTile label="Vendor payments" value={paymentSummary ? formatMoneyAuto(paymentSummary.made) : '—'} helper={paymentSummaryError || `Active vendor payments · ${salesPeriodLabel}`} icon="cash-outline" tone="info" onPress={() => router.push('/payments')} /> : null}

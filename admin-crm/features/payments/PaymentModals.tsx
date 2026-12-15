@@ -1,19 +1,33 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AppModal } from '../../components/AppModal';
 import { AppText as Text } from '../../components/AppText';
+import { Money } from '../../components/Money';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { FormField } from '../../components/FormField';
 import { Ionicons } from '@expo/vector-icons';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { Radius, Spacing, Typography } from '../../constants/theme';
 import { View, ScrollView, Platform } from 'react-native';
-import { api, Payment } from '../../utils/api';
-import { formatDate, formatMoneyAuto, formatMoney } from '../../utils/format';
+import { api, Customer, Payment } from '../../utils/api';
+import { formatDate, formatMoneyAuto } from '../../utils/format';
 import { useAuth } from '../../utils/auth';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useToast } from '../../utils/ToastContext';
 import { createStyles } from './paymentStyles';
 import { unwrapList } from '../../utils/api/core';
+import { messageOf } from '../../utils/errorMessage';
+import { useLatestRef } from '../../utils/useLatestRef';
+
+/** The picker draws from customers, vendors and these fixed clearing accounts; it reads only
+ *  these fields, so the three sources meet on this shape. */
+type PaymentMethod = 'Cash' | 'Bank Transfer' | 'Cheque' | 'UPI';
+
+type PaymentParty = Pick<Customer, '_id' | 'name'> & {
+  company?: string;
+  /** Clearing accounts carry no ledger balance, so both are read as `?? 0`. */
+  regularBalance?: number;
+  cashBalance?: number;
+};
 
 export const GATEWAY_CLEARING_ACCOUNTS = [
   { _id: 'clearing_razorpay', name: 'Razorpay Online Gateway Clearing Account', code: 'RAZORPAY', type: 'online_gateway' },
@@ -37,28 +51,31 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
   };
 
   const [type, setType] = useState<'receive' | 'make'>(initialType);
-  const [partyType, setPartyType] = useState<'Customer' | 'Vendor' | 'Gateway Clearing'>(initialType === 'receive' ? 'Customer' : 'Vendor');
-  const [parties, setParties] = useState<any[]>([]);
+  const [partyType, setPartyType] = useState<'Customer' | 'Vendor' | 'Clearing'>(initialType === 'receive' ? 'Customer' : 'Vendor');
+  const [parties, setParties] = useState<PaymentParty[]>([]);
   const [partyId, setPartyId] = useState('');
   const [partyName, setPartyName] = useState('');
+  // Seeded once when the modal opens; a caller re-render must not reset the form.
+  const fixedPartyIdRef = useLatestRef(fixedPartyId);
+  const fixedPartyNameRef = useLatestRef(fixedPartyName);
+  const partyNameRef = useLatestRef(partyName);
   const [showPartyDropdown, setShowPartyDropdown] = useState(false);
-  const partyInputRef = useRef<any>(null);
   const [, setDropdownLayout] = useState<{ x: number; y: number; width: number } | null>(null);
   const [amount, setAmount] = useState('');
   const [date, setDate] = useState(getLocalDateString());
   const [mode, setMode] = useState<'regular' | 'cash'>('regular');
-  const [method, setMethod] = useState<'Cash' | 'Bank Transfer' | 'Cheque' | 'UPI'>('Cash');
+  const [method, setMethod] = useState<PaymentMethod>('Cash');
   const [referenceNo, setReferenceNo] = useState('');
   const [notes, setNotes] = useState('');
 
-  const methods = ['Cash', 'Bank Transfer', 'Cheque', 'UPI'];
+  const methods: PaymentMethod[] = ['Cash', 'Bank Transfer', 'Cheque', 'UPI'];
 
   useEffect(() => {
     if (visible) {
       setType(initialType);
       setPartyType(initialType === 'receive' ? 'Customer' : 'Vendor');
-      setPartyId(fixedPartyId || '');
-      setPartyName(fixedPartyName || '');
+      setPartyId(fixedPartyIdRef.current || '');
+      setPartyName(fixedPartyNameRef.current || '');
       setShowPartyDropdown(false);
       setAmount('');
       setDate(getLocalDateString());
@@ -67,13 +84,13 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
       setReferenceNo('');
       setNotes('');
     }
-  }, [visible, initialType]);
+  }, [visible, initialType, fixedPartyIdRef, fixedPartyNameRef]);
 
   useEffect(() => {
     if (visible) {
       const loadParties = async () => {
         try {
-          let res: any[] = [];
+          let res: PaymentParty[] = [];
           if (partyType === 'Customer') {
             res = unwrapList(await api.getCustomers());
           } else if (partyType === 'Vendor') {
@@ -84,8 +101,8 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
           setParties(res);
 
           // Auto-populate partyName if fixedPartyId was passed without name
-          if (fixedPartyId && !partyName) {
-            const found = res.find((p: any) => p._id === fixedPartyId);
+          if (fixedPartyId && !partyNameRef.current) {
+            const found = res.find(p => p._id === fixedPartyId);
             if (found) setPartyName(found.company || found.name);
           }
         } catch (err) {
@@ -94,13 +111,13 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
       };
       loadParties();
     }
-  }, [visible, partyType, fixedPartyId]);
+  }, [visible, partyType, fixedPartyId, partyNameRef]);
 
   const filteredParties = partyName
     ? parties.filter(p => (p.company || p.name).toLowerCase().includes(partyName.toLowerCase()))
     : parties;
 
-  const handleSelectParty = (p: any) => {
+  const handleSelectParty = (p: PaymentParty) => {
     setPartyId(p._id);
     setPartyName(p.company || p.name);
     setShowPartyDropdown(false);
@@ -108,7 +125,7 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
   };
 
   const handleSave = async () => {
-    if (!partyId || !amount || isNaN(Number(amount)) || Number(amount) <= 0) {
+    if ((partyType !== 'Clearing' && !partyId) || !amount || isNaN(Number(amount)) || Number(amount) <= 0) {
       showToast('Please select a party and enter a valid amount.', 'error');
       return;
     }
@@ -122,8 +139,8 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
     try {
       await api.createPayment({
         type,
-        partyType: partyType as any,
-        partyId,
+        partyType,
+        partyId: partyType === 'Clearing' ? '' : partyId,
         partyName,
         amount: Number(amount),
         mode,
@@ -134,8 +151,8 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
       });
       onSaved();
       onClose();
-    } catch (err: any) {
-      showToast(err?.message || 'Unable to save payment.', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Unable to save payment.'), 'error');
     }
   };
 
@@ -182,8 +199,8 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
                   >
                     <Text style={styles.dropdownItemText}>{p.company || p.name}</Text>
                     <Text style={styles.dropdownItemSub}>
-                      GST Bal: {formatMoneyAuto((p.regularBalance || 0))}
-                      {canAccessCash && ` | Cash Bal: ${formatMoneyAuto((p.cashBalance || 0))}`}
+                      GST Bal: <Money value={p.regularBalance || 0} compact />
+                      {canAccessCash ? <> | Cash Bal: <Money value={p.cashBalance || 0} compact /></> : null}
                     </Text>
                   </TouchableOpacity>
                 ))}
@@ -193,7 +210,6 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
         </View>
       </View>
 
-
       <ScrollView style={styles.modalBody} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         {/* Selected Party Balance Preview & Quick Fill */}
         {partyId && (
@@ -201,8 +217,8 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
             <View>
               <Text style={styles.balanceLabel}>Current due balance</Text>
               <Text style={styles.balanceValue}>
-                GST: {formatMoneyAuto(((parties.find(p => p._id === partyId)?.regularBalance) || 0))}
-                {canAccessCash && ` | Cash: ${formatMoneyAuto((parties.find(p => p._id === partyId)?.cashBalance) || 0)}`}
+                GST: <Money value={parties.find(p => p._id === partyId)?.regularBalance || 0} compact />
+                {canAccessCash ? <> | Cash: <Money value={parties.find(p => p._id === partyId)?.cashBalance || 0} compact /></> : null}
               </Text>
             </View>
             <TouchableOpacity
@@ -244,7 +260,7 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
             {Platform.OS === 'web' ? React.createElement('input', {
               type: 'date',
               value: date,
-              onChange: (e: any) => setDate(e.target.value),
+              onChange: (e: React.ChangeEvent<HTMLInputElement>) => setDate(e.target.value),
               style: { ...Typography.body, flex: 1, height: '100%', border: 'none', outline: 'none', backgroundColor: 'transparent', color: colors.text.primary }
             }) : (
               <TextInput
@@ -292,7 +308,7 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
                     { marginRight: Spacing.sm, paddingHorizontal: Spacing.lg, borderRadius: Radius.pill },
                     method === m && { backgroundColor: colors.primary, borderColor: colors.primary }
                   ]}
-                  onPress={() => setMethod(m as any)}
+                  onPress={() => setMethod(m)}
                 >
                   <Text style={[styles.toggleText, method === m && { color: colors.onPrimary }]}>{m}</Text>
                 </TouchableOpacity>
@@ -355,9 +371,11 @@ export function PaymentDetailModal({ visible, payment, onClose }: { visible: boo
               </View>
               <View style={styles.alignEnd}>
                 <Text style={styles.detailLabel}>Amount</Text>
-                <Text style={[styles.sheetAmount, payment.type === 'receive' ? styles.sheetAmountIn : styles.sheetAmountOut]}>
-                  {payment.type === 'receive' ? '+ ' : '- '}{formatMoney(payment.amount)}
-                </Text>
+                <Money
+                  value={payment.type === 'receive' ? payment.amount : -payment.amount}
+                  signed
+                  style={[styles.sheetAmount, payment.type === 'receive' ? styles.sheetAmountIn : styles.sheetAmountOut]}
+                />
               </View>
             </View>
             <View style={styles.detailRow}>
@@ -420,8 +438,8 @@ export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boo
     try {
       await api.createPayment({
         type: 'receive',
-        partyType: 'Customer',
-        partyId: gatewayAccount._id,
+        partyType: 'Clearing',
+        partyId: '',
         partyName: gatewayAccount.name,
         amount: gross - fee,
         mode: 'regular',
@@ -434,8 +452,8 @@ export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boo
       showToast(`Gateway payout settled. Net ${formatMoneyAuto(netDeposited)} deposited to Bank Account.`, 'success');
       onSaved();
       onClose();
-    } catch (err: any) {
-      showToast(err?.message || 'Settlement failed.', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Settlement failed.'), 'error');
     } finally {
       setSubmitting(false);
     }
@@ -504,11 +522,9 @@ export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boo
 
         <View style={styles.netDepositCard}>
           <Text style={styles.netDepositLabel}>Net Bank Deposit</Text>
-          <Text style={styles.netDepositValue}>
-            {formatMoneyAuto(netDeposited)}
-          </Text>
+          <Money value={netDeposited} compact style={styles.netDepositValue} />
           <Text style={styles.netDepositMeta}>
-            (Gross {formatMoneyAuto(Number(grossAmount || 0))} − Fee {formatMoneyAuto(Number(feeAmount || 0))})
+            (Gross <Money value={Number(grossAmount || 0)} compact /> − Fee <Money value={Number(feeAmount || 0)} compact />)
           </Text>
         </View>
 

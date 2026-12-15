@@ -2,20 +2,22 @@ import React from 'react';
 import { View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../components/AppText';
+import { Money } from '../../components/Money';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { Spacing, Typography, withAlpha, Semibold, Bold, Regular } from '../../constants/theme';
-import { formatDate, formatMoney, formatNumber } from '../../utils/format';
+import { formatDate, formatNumber } from '../../utils/format';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { createStyles } from './reportStyles';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { StatusPill } from '../../components/WorkspacePrimitives';
 import { isIntegerQty } from '../reports/isIntegerQty';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
+import type { RawMaterial, RawMaterialEntry } from '../../utils/api';
 
 interface Props {
-  rawMaterials: any[];
-  rawEntries: any[];
-  expiryAlerts: any[];
+  rawMaterials: RawMaterial[];
+  rawEntries: RawMaterialEntry[];
+  expiryAlerts: RawMaterialEntry[];
   rmSearchText: string;
   setRmSearchText: (value: string) => void;
   rmViewMode: 'summary' | 'batches';
@@ -38,7 +40,7 @@ export default function RawMaterialsReportTab({
           );
           const totalStockValue = rawMaterials.reduce((sum, rm) => {
             const matEntries = rawEntries.filter(e => {
-              const rmId = typeof e.rawMaterialId === 'object' ? (e.rawMaterialId as any)._id : e.rawMaterialId;
+              const rmId = typeof e.rawMaterialId === 'object' ? e.rawMaterialId._id : e.rawMaterialId;
               return rmId === rm._id && e.qty > 0;
             });
             return sum + matEntries.reduce((s, e) => s + e.qty * (e.purchaseRate || 0), 0);
@@ -51,7 +53,7 @@ export default function RawMaterialsReportTab({
               {/* Header card */}
               <View style={styles.sectionCard}>
                 <View style={[styles.sectionCardHeader, { flexWrap: 'wrap', gap: Spacing.md }]}>
-                  <View style={styles.rowCenterGapCompactFillMinWidth260}>
+                  <View style={styles.reportFilterRow}>
                     <View style={styles.iconBadge}>
                       <Ionicons name="leaf" size={20} color={colors.success} />
                     </View>
@@ -60,7 +62,7 @@ export default function RawMaterialsReportTab({
                       <Text style={styles.sectionCardSubtitle}>Live inventory, batch register & expiry alerts</Text>
                     </View>
                   </View>
-                  <View style={styles.rowCenterGapSmFlexWrapWrap}>
+                  <View style={styles.reportChipRow}>
                     <WorkspaceButton label="Print PDF" onPress={handlePrintRawMaterialReport} variant="primary" icon="print" />
                     {renderReportSelector()}
                   </View>
@@ -79,9 +81,11 @@ export default function RawMaterialsReportTab({
                   </View>
                   <View style={styles.previewCell}>
                     <Text style={styles.previewCellLabel}>Stock Value</Text>
-                    <Text style={[styles.previewCellValue, { ...Typography.body, color: colors.success }]}>
-                      {formatMoney(totalStockValue, { minDecimals: 0, maxDecimals: 0 })}
-                    </Text>
+                    <Money
+                      value={totalStockValue}
+                      decimals={{ min: 0, max: 0 }}
+                      style={[styles.previewCellValue, { ...Typography.body, color: colors.success }]}
+                    />
                   </View>
                   <View style={[styles.previewCell, lowStockCount > 0 && { borderColor: colors.danger, borderWidth: 1 }]}>
                     <Text style={styles.previewCellLabel}>Low Stock</Text>
@@ -114,8 +118,8 @@ export default function RawMaterialsReportTab({
                   </View>
                   <View style={styles.divider} />
                   {expiryAlerts.map((alert, i) => {
-                    const rmName = typeof alert.rawMaterialId === 'object' ? (alert.rawMaterialId as any).name : 'Unknown';
-                    const rmUnit = typeof alert.rawMaterialId === 'object' ? (alert.rawMaterialId as any).unit : '';
+                    const rmName = typeof alert.rawMaterialId === 'object' ? alert.rawMaterialId.name : 'Unknown';
+                    const rmUnit = typeof alert.rawMaterialId === 'object' ? alert.rawMaterialId.unit : '';
                     const expDate = alert.expiryDate ? new Date(alert.expiryDate) : null;
                     const daysLeft = expDate ? Math.floor((expDate.getTime() - Date.now()) / 86400000) : null;
                     const isCritical = daysLeft !== null && daysLeft <= 30;
@@ -154,7 +158,7 @@ export default function RawMaterialsReportTab({
 
               {/* View toggle + Search */}
               <View style={[styles.sectionCard, { marginTop: Spacing.lg }]}>
-                <View style={styles.rowBetweenCenterMarginBottomAiryFlexWrapWrapGapSnug}>
+                <View style={styles.reportToolbar}>
                   {/* Toggle */}
                   <View style={styles.toggleGroup}>
                     {(['summary', 'batches'] as const).map(mode => (
@@ -183,7 +187,7 @@ export default function RawMaterialsReportTab({
                       onChangeText={setRmSearchText}
                       placeholder="Search materials..."
                       placeholderTextColor={colors.text.muted}
-                      style={styles.bodySmColorPrimaryFillPaddingVerticalXxs}
+                      style={styles.reportCellText}
                     />
                   </View>
                 </View>
@@ -210,7 +214,7 @@ export default function RawMaterialsReportTab({
                       filteredMaterials.map((rm, i) => {
                         const stock = rm.stockLevel || 0;
                         const matEntries = rawEntries.filter(e => {
-                          const rmId = typeof e.rawMaterialId === 'object' ? (e.rawMaterialId as any)._id : e.rawMaterialId;
+                          const rmId = typeof e.rawMaterialId === 'object' ? e.rawMaterialId._id : e.rawMaterialId;
                           return rmId === rm._id && e.qty > 0;
                         });
                         const value = matEntries.reduce((s, e) => s + e.qty * (e.purchaseRate || 0), 0);
@@ -237,9 +241,11 @@ export default function RawMaterialsReportTab({
                             <Text style={[styles.rmTd, { flex: 1, textAlign: 'right' }]}>
                               {rm.minReorder} {rm.unit}
                             </Text>
-                            <Text style={[styles.rmTd, { flex: 1.3, textAlign: 'right', color: colors.success, ...Semibold }]}>
-                              {formatMoney(value, { minDecimals: 0, maxDecimals: 0 })}
-                            </Text>
+                            <Money
+                              value={value}
+                              decimals={{ min: 0, max: 0 }}
+                              style={[styles.rmTd, { flex: 1.3, textAlign: 'right', color: colors.success, ...Semibold }]}
+                            />
                             <View style={styles.width56Center}>
                               {isLow ? (
                                 <StatusPill  label={<>LOW</>} textStyle={{ ...Typography.eyebrow, color: colors.danger }} />
@@ -255,12 +261,14 @@ export default function RawMaterialsReportTab({
                     {/* Total row */}
                     {filteredMaterials.length > 0 && (
                       <View style={[styles.rmSummaryRow, { backgroundColor: withAlpha(colors.primary, 0.031), borderTopWidth: 2, borderTopColor: colors.primary }]}>
-                        <Text style={styles.bodySmFlex25FontWeight600ColorPrimary}>TOTAL</Text>
+                        <Text style={styles.reportCellEmphasis}>TOTAL</Text>
                         <Text style={styles.flexFill2} />
                         <Text style={styles.flexFill2} />
-                        <Text style={[styles.rmTd, { ...Typography.body, flex: 1.3, textAlign: 'right', color: colors.primary, ...Semibold }]}>
-                          {formatMoney(totalStockValue, { minDecimals: 0, maxDecimals: 0 })}
-                        </Text>
+                        <Money
+                          value={totalStockValue}
+                          decimals={{ min: 0, max: 0 }}
+                          style={[styles.rmTd, { ...Typography.body, flex: 1.3, textAlign: 'right', color: colors.primary, ...Semibold }]}
+                        />
                         <View style={styles.width56} />
                       </View>
                     )}
@@ -272,8 +280,8 @@ export default function RawMaterialsReportTab({
                   const activeBatches = rawEntries
                     .filter(e => e.qty > 0)
                     .sort((a, b) => {
-                      const nA = typeof a.rawMaterialId === 'object' ? (a.rawMaterialId as any).name : '';
-                      const nB = typeof b.rawMaterialId === 'object' ? (b.rawMaterialId as any).name : '';
+                      const nA = typeof a.rawMaterialId === 'object' ? a.rawMaterialId.name : '';
+                      const nB = typeof b.rawMaterialId === 'object' ? b.rawMaterialId.name : '';
                       return nA.localeCompare(nB);
                     });
 
@@ -295,8 +303,8 @@ export default function RawMaterialsReportTab({
                         </View>
                       ) : (
                         activeBatches.map((entry, i) => {
-                          const rmName = typeof entry.rawMaterialId === 'object' ? (entry.rawMaterialId as any).name : 'Unknown';
-                          const rmUnit = typeof entry.rawMaterialId === 'object' ? (entry.rawMaterialId as any).unit : '';
+                          const rmName = typeof entry.rawMaterialId === 'object' ? entry.rawMaterialId.name : 'Unknown';
+                          const rmUnit = typeof entry.rawMaterialId === 'object' ? entry.rawMaterialId.unit : '';
                           const expDate = entry.expiryDate ? new Date(entry.expiryDate) : null;
                           const daysLeft = expDate ? Math.floor((expDate.getTime() - Date.now()) / 86400000) : null;
                           const isNearExpiry = daysLeft !== null && daysLeft <= 90;
@@ -315,7 +323,7 @@ export default function RawMaterialsReportTab({
                             >
                               <View style={styles.flex2}>
                                 <Text style={styles.rmMaterialName} numberOfLines={1}>{rmName}</Text>
-                                <View style={styles.rowCenterGapTightMarginTopXxs}>
+                                <View style={styles.reportMetaRow}>
                                   <StatusPill  label={<>{entry.batchNo}</>} textStyle={{ ...Typography.eyebrow, color: colors.primary }} />
                                   {entry.vendorName ? (
                                     <Text style={styles.rmSkuLabel}>{entry.vendorName}</Text>
@@ -325,12 +333,15 @@ export default function RawMaterialsReportTab({
                               <Text style={[styles.rmTd, { flex: 1, textAlign: 'right', ...Semibold, color: colors.text.primary }]}>
                                 {entry.rawMaterialId && typeof entry.rawMaterialId === 'object' && isIntegerQty(entry.rawMaterialId.unit, entry.rawMaterialId.category) ? formatNumber(entry.qty, { maxDecimals: 0 }) : formatNumber(entry.qty, { minDecimals: 2, maxDecimals: 2 })} {rmUnit}
                               </Text>
-                              <Text style={[styles.rmTd, { flex: 1, textAlign: 'right' }]}>
-                                {formatMoney(entry.purchaseRate || 0)}
-                              </Text>
-                              <Text style={[styles.rmTd, { flex: 1.2, textAlign: 'right', color: colors.success, ...Semibold }]}>
-                                {formatMoney(batchValue, { minDecimals: 0, maxDecimals: 0 })}
-                              </Text>
+                              <Money
+                                value={entry.purchaseRate || 0}
+                                style={[styles.rmTd, { flex: 1, textAlign: 'right' }]}
+                              />
+                              <Money
+                                value={batchValue}
+                                decimals={{ min: 0, max: 0 }}
+                                style={[styles.rmTd, { flex: 1.2, textAlign: 'right', color: colors.success, ...Semibold }]}
+                              />
                               <View style={styles.flexFill2}>
                                 {expDate ? (
                                   <>

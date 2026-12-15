@@ -6,9 +6,8 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { View, StyleSheet, Switch, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../utils/themeContext';
-import { api } from '../../utils/api';
+import { api, Product } from '../../utils/api';
 import { LightColors, Spacing, Radius, Shadows, Typography, withAlpha, Semibold } from '../../constants/theme';
-import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
 import { useToast } from '../../utils/ToastContext';
 import { DataTable, Column } from '../../components/DataTable';
@@ -16,6 +15,7 @@ import { ListToolbar } from '../../components/ListToolbar';
 import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { unwrapPage } from '../../utils/api/core';
+import { messageOf } from '../../utils/errorMessage';
 
 type PricingRow = {
   _id: string;
@@ -36,7 +36,7 @@ type PricingRow = {
   saving: boolean;
 };
 
-const toPricingRow = (p: any): PricingRow => ({
+const toPricingRow = (p: Product): PricingRow => ({
   _id: p._id, name: p.name, sku: p.sku, size: p.size || '', category: p.category || 'General',
   price: p.price ?? 0, discount: p.discount ?? 0, discountLabel: p.discountLabel ?? '', websitePromoActive: p.websitePromoActive ?? false,
   editPrice: String(p.price ?? 0), editDiscount: String(p.discount ?? 0), editLabel: p.discountLabel ?? '', editPromo: p.websitePromoActive ?? false,
@@ -45,7 +45,6 @@ const toPricingRow = (p: any): PricingRow => ({
 export default function PricingScreen() {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
-  const { user } = useAuth();
   const perm = usePermission();
   const { showToast } = useToast();
 
@@ -78,8 +77,8 @@ export default function PricingScreen() {
       setTotalProducts(result.total || 0);
       setPage(result.page || 1);
       setHasMore((result.page || 1) < (result.totalPages || 1));
-    } catch (e: any) {
-      if (requestId === loadRequestSequence.current) showToast(e.message || 'Failed to load products', 'error');
+    } catch (e) {
+      if (requestId === loadRequestSequence.current) showToast(messageOf(e, 'Failed to load products'), 'error');
     } finally {
       if (requestId === loadRequestSequence.current) {
         setLoading(false);
@@ -108,8 +107,8 @@ export default function PricingScreen() {
       setPage(nextPage);
       setHasMore(nextPage < (result.totalPages || nextPage));
       setTotalProducts(result.total || totalProducts);
-    } catch (e: any) {
-      if (requestId === loadRequestSequence.current) showToast(e.message || 'Failed to load more products', 'error');
+    } catch (e) {
+      if (requestId === loadRequestSequence.current) showToast(messageOf(e, 'Failed to load more products'), 'error');
     } finally {
       if (requestId === loadRequestSequence.current) setLoadingMore(false);
     }
@@ -138,7 +137,7 @@ export default function PricingScreen() {
 
     setRows(prev => prev.map(r => r._id === row._id ? { ...r, saving: true } : r));
     try {
-      const updated = await (api as any).updateProductPricing(row._id, {
+      const updated = await api.updateProductPricing(row._id, {
         price: priceVal,
         discount: discVal,
         discountLabel: row.editLabel,
@@ -157,8 +156,8 @@ export default function PricingScreen() {
         dirty: false,
         saving: false,
       } : r));
-    } catch (e: any) {
-      showToast(e.message || 'Could not update pricing.', 'error');
+    } catch (e) {
+      showToast(messageOf(e, 'Could not update pricing.'), 'error');
       setRows(prev => prev.map(r => r._id === row._id ? { ...r, saving: false } : r));
       return false;
     }
@@ -397,9 +396,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderBottomColor: colors.border,
     backgroundColor: colors.bg.secondary,
   },
-  pageTitle: { ...Typography.h2, ...Semibold, color: colors.text.primary },
-  pageSubtitle: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.xs },
-  saveAllBtn: {
+      saveAllBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.sm,
@@ -482,8 +479,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     paddingHorizontal: 5,
     paddingVertical: 1,
   },
-  catBadgeText: { ...Typography.eyebrow },
-
+  
   numInput: { ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.sm, ...Semibold, color: colors.text.primary, textAlign: 'center' },
   discountActive: {
     borderColor: colors.warning,
@@ -518,5 +514,4 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   readOnlyText: { ...Typography.bodySm, color: colors.warning, ...Semibold },
   rowGapTightMarginTopXxs: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.xs },
   stickyHeader: { zIndex: 1100, position: 'relative', marginBottom: Spacing.xs, marginHorizontal: Spacing.xxl },
-  flexFillGutter: { flex: 1, marginHorizontal: Spacing.xxl, marginBottom: Spacing.lg }
-});
+  });

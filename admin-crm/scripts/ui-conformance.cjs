@@ -137,9 +137,21 @@ const RULES = {
   },
   // Amounts printed as a JSX child are re-implementing the node: no tabular
   // figures, no sign/tone handling, and they drift the moment the cell changes.
+  // A template literal that holds nothing but the call is the same deviation.
+  // An import is not counted: the remaining ones all feed string sinks (print
+  // templates, toast copy, chart axes, string props), where the node cannot go.
   'hand-money-node': {
     message: 'Render amounts through <Money value={...} /> instead of {formatMoney(...)} as a JSX child.',
-    count: t => (t.match(/>\{(?:formatMoney|formatMoneyAuto|formatMoneyCompact)\(/g) || []).length,
+    count: t => (t.match(/>\{(?:formatMoney|formatMoneyAuto|formatMoneyCompact)\(/g) || []).length
+      + (t.match(/>\{\s*`\s*\$\{(?:formatMoney|formatMoneyAuto|formatMoneyCompact)\(/g) || []).length,
+  },
+  // A <select> written inline bypasses ResponsiveSelect, which renders a native
+  // list off the web. The two known inline grids (BOM ingredients, product
+  // formulation rows) are cell-level pickers that stay borderless in the table;
+  // they are baselined rather than allowed by rule, so a new one still trips.
+  'inline-web-select': {
+    message: 'Render choice fields through ResponsiveSelect (or InlineSelect) instead of a raw <select>.',
+    count: t => (t.match(/<select\b/g) || []).length,
   },
   // A weight literal outside constants/theme.ts is a decision made per screen.
   // Spread Regular/Medium/Semibold/Bold/Heavy instead.

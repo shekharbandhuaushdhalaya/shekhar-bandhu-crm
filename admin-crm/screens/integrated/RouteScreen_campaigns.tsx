@@ -6,6 +6,7 @@ import { FormField } from '../../components/FormField';
 import { Ionicons } from '@expo/vector-icons';
 import { ListToolbar } from '../../components/ListToolbar';
 import { PLATFORM_LABELS } from '../../features/campaigns/campaignHelpers';
+import type { Campaign } from '../../utils/api';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { Spacing, withAlpha, Semibold } from '../../constants/theme';
 import { View, ScrollView, ActivityIndicator, RefreshControl, Pressable, Platform, Switch, Image } from 'react-native';
@@ -318,9 +319,9 @@ export default function CampaignsScreen() {
             </FormField>
             <Text style={styles.inputLabel}>Platform</Text>
             <View style={styles.platformRow}>
-              {Object.entries(PLATFORM_LABELS).map(([key, label]) => (
+              {(Object.keys(PLATFORM_LABELS) as Campaign['platform'][]).map(key => (
                 <TouchableOpacity key={key} style={[styles.platformChip, form.platform === key && { backgroundColor: withAlpha(colors.primary, 0.082), borderColor: colors.primary }]} onPress={() => setForm(p => ({ ...p, platform: key }))}>
-                  <Text style={[styles.platformChipText, form.platform === key && { color: colors.primary, ...Semibold }]}>{label}</Text>
+                  <Text style={[styles.platformChipText, form.platform === key && { color: colors.primary, ...Semibold }]}>{PLATFORM_LABELS[key]}</Text>
                 </TouchableOpacity>
               ))}
             </View>

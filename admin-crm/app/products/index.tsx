@@ -1,13 +1,14 @@
 import { EmptyState } from '../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
+import { Money } from '../../components/Money';
 import React, { useEffect, useState, useCallback, useRef } from 'react';
-import { View, StyleSheet, Platform, Image, Pressable, DeviceEventEmitter } from 'react-native';
+import { View, StyleSheet, Image, Pressable, DeviceEventEmitter } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
 import { Spacing, Radius, Semibold } from '../../constants/theme';
+import { webFixedOverlay } from '../../utils/webOverlay';
 import { api, Product, getImageUrl } from '../../utils/api';
-import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useToast } from '../../utils/ToastContext';
@@ -20,20 +21,17 @@ import PricingScreen from '../pricing';
 import { createStyles } from '../../features/products/productsStyles';
 import ProductDetailModal from '../../features/products/modals/ProductDetailModal';
 import AddEditProductModal from '../../features/products/modals/AddEditProductModal';
-import { formatMoneyAuto } from '../../utils/format';
+import {  } from '../../utils/format';
 import { useDetailTableStyles } from '../../components/DetailTable';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { rowKey } from '../../utils/listKey';
+import { messageOf } from '../../utils/errorMessage';
 
 const normalizeTitleCase = (str?: string) => {
   if (!str) return '';
   return str.trim().split(/\s+/).map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
 };
 
-const normalizeWhitespace = (str?: string) => {
-  if (!str) return '';
-  return str.trim().replace(/\s+/g, ' ');
-};
 
 const toTitleCase = (str?: string | null): string => {
   if (!str) return '—';
@@ -55,20 +53,19 @@ export default function ProductsScreen() {
       setSearch(params.search);
       setTopTab('products');
     }
-  }, [params.search]);
+  }, [params.search, search, setSearch, setTopTab]);
   const [refreshing, setRefreshing] = useState(false);
   const [selectedProd, setSelectedProd] = useState<Product | null>(null);
   const [detailVisible, setDetailVisible] = useState(false);
   const [addVisible, setAddVisible] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
-  const [parentProductId, setParentProductId] = useState<string | null>(null);
+  const [, setParentProductId] = useState<string | null>(null);
 
   const [selectedTypeFilter, setSelectedTypeFilter] = useListState('products_typeFilter', '');
   const [showFilterDropdown, setShowFilterDropdown] = useState(false);
   const [availableTypes, setAvailableTypes] = useState(['Asava & Arishta', 'Syrups', 'Medicated Oils', 'Vati & Guggulu', 'Avaleha', 'Churn']);
 
   const { colors } = useTheme();
-  const { user } = useAuth();
   const perm = usePermission();
   const styles = useStyles(createStyles);
   const detail = useDetailTableStyles();
@@ -90,10 +87,10 @@ export default function ProductsScreen() {
       setProducts(list);
       setPage(1);
       setHasMore(totalP > 1 || list.length === 50);
-    } catch (e: any) {
+    } catch (e) {
       if (requestId === loadRequestId.current) {
         console.error('Failed to load products:', e);
-        showToast(e?.message || 'Unable to load products. Please retry.', 'error');
+        showToast(messageOf(e, 'Unable to load products. Please retry.'), 'error');
       }
     } finally {
       if (requestId === loadRequestId.current) setLoading(false);
@@ -114,15 +111,15 @@ export default function ProductsScreen() {
       const totalP = res && !Array.isArray(res) && res.totalPages ? res.totalPages : 1;
       setProducts(prev => {
         const existingIds = new Set(prev.map(p => String(p._id)));
-        const nextItems = list.filter((p: any) => p && p._id && !existingIds.has(String(p._id)));
+        const nextItems = list.filter(p => p && p._id && !existingIds.has(String(p._id)));
         return [...prev, ...nextItems];
       });
       setPage(nextPage);
       setHasMore(nextPage < totalP || list.length === 50);
-    } catch (e: any) {
+    } catch (e) {
       if (requestId === loadRequestId.current) {
         console.error('Failed to load more products:', e);
-        showToast(e?.message || 'Unable to load more products. Please retry.', 'error');
+        showToast(messageOf(e, 'Unable to load more products. Please retry.'), 'error');
       }
     } finally {
       if (requestId === loadRequestId.current) setLoadingMore(false);
@@ -187,7 +184,7 @@ export default function ProductsScreen() {
       align: 'center',
       render: (item) => (
         item.image ? (
-          <Image source={{ uri: getImageUrl(item.image) }} style={styles.width36Height36BorderRadiusPill} />
+          <Image source={{ uri: getImageUrl(item.image) }} style={styles.productThumb} />
         ) : (
           <View style={styles.iconCircle}>
             <Ionicons name="cube" size={18} color={colors.primary} />
@@ -218,11 +215,11 @@ export default function ProductsScreen() {
         const children = products.filter(p => p.parentId === item._id);
         const allVariants = [item, ...children];
         return (
-          <View style={styles.rowFlexWrapWrapGapTightCenter}>
+          <View style={styles.productTagRow}>
             {allVariants.map((v, idx) => (
               <View key={rowKey(v, idx)} style={styles.smallChip}>
                 <Text style={styles.eyebrowColorPrimary}>
-                  {v.size || 'N/A'}{v.price !== undefined ? ` (${formatMoneyAuto(v.price)})` : ''}
+                  {v.size || 'N/A'}{v.price !== undefined ? <> (<Money value={v.price} compact />)</> : null}
                 </Text>
               </View>
             ))}
@@ -283,10 +280,7 @@ export default function ProductsScreen() {
                 <Pressable
                   style={[
                     StyleSheet.absoluteFill,
-                    {
-                      zIndex: 900,
-                      ...(Platform.OS === 'web' ? { position: 'fixed' as any } : {})
-                    }
+                    webFixedOverlay(900)
                   ]}
                   onPress={() => setShowFilterDropdown(false)}
                 />
@@ -363,7 +357,7 @@ export default function ProductsScreen() {
               setIsEditing(true);
               setAddVisible(true);
             }}
-            onAddSizeVariant={(id) => {
+            onAddSizeVariant={()=> {
               setDetailVisible(false);
               const target = selectedProd && selectedProd.parentId
                 ? products.find(p => p._id === selectedProd.parentId) || selectedProd

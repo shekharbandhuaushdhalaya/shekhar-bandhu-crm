@@ -3,7 +3,7 @@ import { PressableOpacity as TouchableOpacity } from '../../components/Pressable
 import { AppText as Text } from '../../components/AppText';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocalSearchParams } from 'expo-router';
-import { View, ScrollView, RefreshControl, FlatList } from 'react-native';
+import { View, ScrollView, RefreshControl, FlatList, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { messageOf } from '../../utils/errorMessage';
 import { useTheme, useStyles } from '../../utils/themeContext';
@@ -19,11 +19,32 @@ import { useToast } from '../../utils/ToastContext';
 import { Money } from '../../components/Money';
 import { QuickSalePanel, SchemesPanel, ReturnsPanel, CommissionsPanel, SchemeDraft } from '../../features/sales-workspace/SalesWorkspacePanels';
 import { createStyles } from '../../features/sales-workspace/salesWorkspaceStyles';
+import type { Challan, ChallanPage, Customer, Order, Paginated, Product, SalesCommissionReport, SalesDashboard, SalesReturn, SalesReturnPage, SalesScheme, SalesWorkspaceSearch, Warehouse } from '../../utils/api';
+import { useLatestRef } from '../../utils/useLatestRef';
 
 type Tab = 'dashboard' | 'orders' | 'challans' | 'schemes' | 'returns' | 'commissions';
 
-const request = <T = any,>(path: string, init: RequestInit = {}) => api.requestJson<T>(path, init);
+/** The search endpoint returns one array per collection; these are the fields the chips read. */
+type SearchRow = {
+  _id: string;
+  orderNo?: string;
+  challanNo?: string;
+  invoiceNo?: string;
+  name?: string;
+  customerName?: string;
+  partyName?: string;
+};
 
+const request = <T,>(path: string, init: RequestInit = {}) => api.requestJson<T>(path, init);
+
+/** /customers, /products and /warehouses answer with a bare array, a `data` page, or a
+ *  named key depending on the route's age; the pickers only need the rows. */
+function rowsFrom<T>(payload: T[] | { data?: T[] } | Record<string, unknown>, key?: string): T[] {
+  if (Array.isArray(payload)) return payload;
+  const named = key ? (payload as Record<string, unknown>)[key] : undefined;
+  if (Array.isArray(named)) return named as T[];
+  return Array.isArray(payload.data) ? payload.data : [];
+}
 
 export default function SalesWorkspace() {
   const { showToast } = useToast();
@@ -33,14 +54,14 @@ export default function SalesWorkspace() {
   const styles = useStyles(createStyles);
   const [tab, setTab] = useState<Tab>('dashboard');
   const [refreshing, setRefreshing] = useState(false);
-  const [dashboard, setDashboard] = useState<any>(null);
-  const [orders, setOrders] = useState<any[]>([]);
-  const [challans, setChallans] = useState<any[]>([]);
-  const [schemes, setSchemes] = useState<any[]>([]);
-  const [returns, setReturns] = useState<any[]>([]);
-  const [commissions, setCommissions] = useState<any>(null);
+  const [dashboard, setDashboard] = useState<SalesDashboard | null>(null);
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [challans, setChallans] = useState<Challan[]>([]);
+  const [schemes, setSchemes] = useState<SalesScheme[]>([]);
+  const [returns, setReturns] = useState<SalesReturn[]>([]);
+  const [commissions, setCommissions] = useState<SalesCommissionReport | null>(null);
   const [search, setSearch] = useState('');
-  const [searchResults, setSearchResults] = useState<any>(null);
+  const [searchResults, setSearchResults] = useState<SalesWorkspaceSearch | null>(null);
   const [showQuickSale, setShowQuickSale] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -58,30 +79,29 @@ export default function SalesWorkspace() {
   const [loadingMore, setLoadingMore] = useState(false);
   const pageSize = 25;
 
-  const [customers, setCustomers] = useState<any[]>([]);
-  const [products, setProducts] = useState<any[]>([]);
-  const [warehouses, setWarehouses] = useState<any[]>([]);
+  const [customers, setCustomers] = useState<Customer[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
   const [qsCustomer, setQsCustomer] = useState('');
   const [qsProduct, setQsProduct] = useState('');
   const [qsWarehouse, setQsWarehouse] = useState('');
   const [qsQty, setQsQty] = useState('1');
   const [qsBatch, setQsBatch] = useState('');
 
-
   const load = useCallback(async () => {
     const requestId = ++loadRequestRef.current;
     setLoadError('');
     try {
       const [d, o, ch, s, r, c, cu, pr, wh] = await Promise.all([
-        request('/sales-workflow/dashboard'),
-        request('/orders?page=1&limit=25'),
-        request('/challans?page=1&limit=25'),
-        request('/sales-workflow/schemes'),
-        request('/sales-workflow/returns?page=1&limit=25'),
-        request('/sales-workflow/commissions'),
-        request('/customers?page=1&limit=300'),
-        request('/products?page=1&limit=500'),
-        request('/warehouses'),
+        request<SalesDashboard>('/sales-workflow/dashboard'),
+        request<Order[] | Paginated<Order>>('/orders?page=1&limit=25'),
+        request<Challan[] | ChallanPage>('/challans?page=1&limit=25'),
+        request<SalesScheme[]>('/sales-workflow/schemes'),
+        request<SalesReturn[] | SalesReturnPage>('/sales-workflow/returns?page=1&limit=25'),
+        request<SalesCommissionReport>('/sales-workflow/commissions'),
+        request<Customer[] | Paginated<Customer> | { customers: Customer[] }>('/customers?page=1&limit=300'),
+        request<Product[] | Paginated<Product> | { products: Product[] }>('/products?page=1&limit=500'),
+        request<Warehouse[] | Paginated<Warehouse> | { warehouses: Warehouse[] }>('/warehouses'),
       ]);
       if (requestId !== loadRequestRef.current) return;
       setDashboard(d);
@@ -99,9 +119,9 @@ export default function SalesWorkspace() {
       setReturnPage(1);
       setReturnHasMore(Array.isArray(r) ? false : (r.page || 1) < (r.totalPages || 1));
       setCommissions(c);
-      setCustomers(Array.isArray(cu) ? cu : cu.data || cu.customers || []);
-      setProducts(Array.isArray(pr) ? pr : pr.data || pr.products || []);
-      setWarehouses(Array.isArray(wh) ? wh : wh.data || wh.warehouses || []);
+      setCustomers(rowsFrom(cu, 'customers'));
+      setProducts(rowsFrom(pr, 'products'));
+      setWarehouses(rowsFrom(wh, 'warehouses'));
     } catch (error: unknown) {
       if (requestId === loadRequestRef.current) {
         setLoadError(messageOf(error, 'Unable to load Sales Workspace'));
@@ -124,32 +144,32 @@ export default function SalesWorkspace() {
     setLoadingMore(true);
     try {
       if (isOrders) {
-        const result = await request<any>(`/orders?page=${nextPage}&limit=${pageSize}`);
+        const result = await request<Paginated<Order>>(`/orders?page=${nextPage}&limit=${pageSize}`);
         if (requestId !== loadRequestRef.current) return;
         const items = result.data || [];
         setOrders(previous => {
           const ids = new Set(previous.map(item => item._id));
-          return [...previous, ...items.filter((item: any) => !ids.has(item._id))];
+          return [...previous, ...items.filter((item) => !ids.has(item._id))];
         });
         setOrderPage(nextPage);
         setOrderHasMore(nextPage < (result.totalPages || nextPage));
       } else if (isChallans) {
-        const result = await request<any>(`/challans?page=${nextPage}&limit=${pageSize}`);
+        const result = await request<ChallanPage>(`/challans?page=${nextPage}&limit=${pageSize}`);
         if (requestId !== loadRequestRef.current) return;
         const items = result.data || [];
         setChallans(previous => {
           const ids = new Set(previous.map(item => item._id));
-          return [...previous, ...items.filter((item: any) => !ids.has(item._id))];
+          return [...previous, ...items.filter((item) => !ids.has(item._id))];
         });
         setChallanPage(nextPage);
         setChallanHasMore(nextPage < (result.pagination?.pages || nextPage));
       } else {
-        const result = await request<any>(`/sales-workflow/returns?page=${nextPage}&limit=${pageSize}`);
+        const result = await request<SalesReturnPage>(`/sales-workflow/returns?page=${nextPage}&limit=${pageSize}`);
         if (requestId !== loadRequestRef.current) return;
         const items = result.items || [];
         setReturns(previous => {
           const ids = new Set(previous.map(item => item._id));
-          return [...previous, ...items.filter((item: any) => !ids.has(item._id))];
+          return [...previous, ...items.filter((item) => !ids.has(item._id))];
         });
         setReturnPage(nextPage);
         setReturnHasMore(nextPage < (result.totalPages || nextPage));
@@ -185,7 +205,7 @@ export default function SalesWorkspace() {
       return;
     }
     try {
-      const results = await request(`/sales-workflow/search?q=${encodeURIComponent(search.trim())}`);
+      const results = await request<SalesWorkspaceSearch>(`/sales-workflow/search?q=${encodeURIComponent(search.trim())}`);
       if (requestId === searchRequestRef.current) setSearchResults(results);
     } catch (error: unknown) {
       if (requestId === searchRequestRef.current) showToast(`Search: ${messageOf(error, 'Search failed')}`, 'error');
@@ -229,7 +249,7 @@ export default function SalesWorkspace() {
       if (!Number.isFinite(quantity) || quantity <= 0) {
         return showToast(`Quick Sale: Enter a quantity greater than zero.`, 'warning');
       }
-      const out = await request('/sales-workflow/quick-sale', {
+      const out = await request<{ order: Order; challan: Challan | null }>('/sales-workflow/quick-sale', {
         method: 'POST',
         headers: { 'Idempotency-Key': idempotencyKey },
         body: JSON.stringify({
@@ -249,19 +269,19 @@ export default function SalesWorkspace() {
     } finally { setBusyAction(''); }
   };
 
-  const prepareRemainingChallan = async (order: any) => {
+  const prepareRemainingChallan = async (order: Order) => {
     if (busyAction) return;
     setBusyAction(`fulfill:${order._id}`);
     try {
       const items = (order.items || [])
-        .map((item: any) => ({
+        .map((item) => ({
           productId: item.productId,
           qty: Math.max(0, Number(item.qty || 0) + Number(item.freeQty || 0) - Number(item.fulfilledQty || 0)),
           packing: 1,
         }))
-        .filter((item: any) => item.qty > 0);
+        .filter((item) => item.qty > 0);
       if (!items.length) return showToast(`Fulfillment: This order is already fully fulfilled.`, 'warning');
-      const out = await request(`/sales-workflow/orders/${order._id}/fulfill`, {
+      const out = await request<{ challan: Challan }>(`/sales-workflow/orders/${order._id}/fulfill`, {
         method: 'POST',
         headers: { 'Idempotency-Key': `ui-fulfill-${order._id}-${Date.now()}` },
         body: JSON.stringify({ warehouseId: order.warehouseId || qsWarehouse, items }),
@@ -273,13 +293,15 @@ export default function SalesWorkspace() {
     } finally { setBusyAction(''); }
   };
 
+  const prepareRemainingChallanRef = useLatestRef(prepareRemainingChallan);
+
   useEffect(() => {
     const challanId = String(params.viewChallanId || '');
     if (!challanId || viewChallanRequestRef.current === challanId) return;
     viewChallanRequestRef.current = challanId;
     setTab('challans');
     let active = true;
-    request(`/challans/${encodeURIComponent(challanId)}`).then((challan: any) => {
+    request<Challan>(`/challans/${encodeURIComponent(challanId)}`).then((challan) => {
       if (active && challan?._id) setChallans(current => [challan, ...current.filter(row => String(row._id) !== challanId)]);
     }).catch(() => {
       if (active) showToast('The linked challan could not be loaded. Check your access or refresh the workspace.', 'warning');
@@ -295,12 +317,12 @@ export default function SalesWorkspace() {
     const order = orders.find((row) => String(row._id) === orderId);
     if (!order) return;
     autoFulfillOrderRef.current = orderId;
-    prepareRemainingChallan(order);
-  }, [params.orderId, orders]);
+    prepareRemainingChallanRef.current(order);
+  }, [params.orderId, orders, prepareRemainingChallanRef]);
 
-  const renderOrderCard = ({ item: order }: { item: any }) => {
-    const fulfilled = (order.items || []).reduce((sum: number, item: any) => sum + Number(item.fulfilledQty || 0), 0);
-    const ordered = (order.items || []).reduce((sum: number, item: any) => sum + Number(item.qty || 0) + Number(item.freeQty || 0), 0);
+  const renderOrderCard = ({ item: order }: { item: Order }) => {
+    const fulfilled = (order.items || []).reduce((sum, item) => sum + Number(item.fulfilledQty || 0), 0);
+    const ordered = (order.items || []).reduce((sum, item) => sum + Number(item.qty || 0) + Number(item.freeQty || 0), 0);
     const pendingApproval = order.approvalStatus === 'pending_approval';
     return (
       <View style={[styles.orderCard, String(params.viewOrderId || '') === String(order._id) ? { borderColor: colors.primary, borderWidth: 2, backgroundColor: withAlpha(colors.primary, 0.031) } : null]}>
@@ -310,7 +332,7 @@ export default function SalesWorkspace() {
               <Text style={styles.rowMain}>{order.orderNo || `#${order._id.slice(-6)}`}</Text>
               <StatusPill label={(order.status || 'draft').replaceAll('_', ' ')} tone={pendingApproval ? 'warning' : getStatusTone(order.status)} />
             </View>
-            <Text style={styles.customerName}>{order.name || order.customerName || 'Customer'}</Text>
+            <Text style={styles.customerName}>{order.name || 'Customer'}</Text>
             <Text style={styles.rowSub}>{order.items?.length || 0} items • {order.sourcePersonName || order.mrName || order.sourceType || 'Direct'}</Text>
           </View>
           <Money value={order.totalAmount} compact style={styles.orderAmount} />
@@ -327,7 +349,7 @@ export default function SalesWorkspace() {
     );
   };
 
-  const actOnChallan = async (challan: any, action: 'finalize' | 'convert' | 'reverse') => {
+  const actOnChallan = async (challan: Challan, action: 'finalize' | 'convert' | 'reverse') => {
     if (busyAction) return;
     const key = `${action}:${challan._id}`;
     setBusyAction(key);
@@ -357,7 +379,7 @@ export default function SalesWorkspace() {
     finally { setBusyAction(''); }
   };
 
-  const k = dashboard?.kpis || {};
+  const k: Partial<SalesDashboard['kpis']> = dashboard?.kpis ?? {};
   const tabs = useMemo(() => [
     { id: 'dashboard' as Tab, label: 'Overview', icon: 'grid-outline' as const },
     { id: 'orders' as Tab, label: 'Orders', icon: 'cart-outline' as const, badge: Number(k.pendingApprovals || 0) },
@@ -367,10 +389,17 @@ export default function SalesWorkspace() {
     { id: 'commissions' as Tab, label: 'Commissions', icon: 'cash-outline' as const },
   ], [k.pendingApprovals, challans]);
 
-  const resultGroups = searchResults
-    ? Object.entries(searchResults).flatMap(([type, rows]: any) => (rows || []).map((x: any) => ({ type, ...x })))
+  const asSearchRows = (rows: readonly unknown[]) => rows as unknown as SearchRow[];
+  const searchGroups: [string, SearchRow[]][] = searchResults
+    ? [
+        ['customer', asSearchRows(searchResults.customers)],
+        ['order', asSearchRows(searchResults.orders)],
+        ['challan', asSearchRows(searchResults.challans)],
+        ['invoice', asSearchRows(searchResults.invoices)],
+        ['product', asSearchRows(searchResults.products)],
+      ]
     : [];
-
+  const resultGroups = searchGroups.flatMap(([type, rows]) => rows.map((row) => ({ type, ...row })));
 
   return (
     <View style={styles.screen}>
@@ -378,7 +407,7 @@ export default function SalesWorkspace() {
         <WorkspaceTabs tabs={tabs} value={tab} onChange={setTab} />
       </View>
 
-      <View style={styles.paddingHorizontalLgPaddingTopSmEnd}>
+      <View style={styles.tabBarEnd}>
         <WorkspaceButton
           label={showQuickSale ? 'Close quick sale' : 'New sale'}
           icon={showQuickSale ? 'close' : 'add'}
@@ -421,7 +450,7 @@ export default function SalesWorkspace() {
 
       {resultGroups.length ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.noShrink} contentContainerStyle={styles.searchResults}>
-          {resultGroups.map((x: any) => (
+          {resultGroups.map((x) => (
             <View key={`${x.type}-${x._id}`} style={styles.searchChip}>
               <Text style={styles.searchChipType}>{String(x.type).toUpperCase()}</Text>
               <Text style={styles.searchChipText} numberOfLines={1}>{x.orderNo || x.challanNo || x.invoiceNo || x.name || x.customerName || x.partyName}</Text>
@@ -454,7 +483,7 @@ export default function SalesWorkspace() {
         style={styles.flexFill}
         contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.primary} />}
-        onScroll={(event: any) => {
+        onScroll={(event: NativeSyntheticEvent<NativeScrollEvent>) => {
           const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
           if ((tab === 'challans' || tab === 'returns') && contentOffset.y + layoutMeasurement.height >= contentSize.height - 320) handleLoadMoreSalesRecords();
         }}
@@ -471,7 +500,7 @@ export default function SalesWorkspace() {
 
             <View style={styles.twoColumn}>
               <Panel title="Sales attribution" subtitle="Business credited to the person or channel that generated it." style={styles.columnPanel}>
-                {Object.entries(dashboard?.bySource || {}).length ? Object.entries(dashboard.bySource).map(([name, val]: any) => (
+                {Object.entries(dashboard?.bySource || {}).length ? Object.entries(dashboard?.bySource || {}).map(([name, val]) => (
                   <View style={styles.dataRow} key={name}>
                     <View style={styles.rowLabelWrap}>
                       <View style={styles.dot} />
@@ -515,7 +544,7 @@ export default function SalesWorkspace() {
                       <Text style={styles.customerName}>{ch.partyName || 'Internal transfer'}</Text>
                       <Text style={styles.rowSub}>{ch.items?.length || 0} items • {ch.warehouseName || 'Source warehouse'}{ch.destinationWarehouseName ? ` → ${ch.destinationWarehouseName}` : ''}</Text>
                     </View>
-                    <Money value={ch.nettTotal || ch.amount} compact style={styles.orderAmount} />
+                    <Money value={ch.nettTotal} compact style={styles.orderAmount} />
                   </View>
                   <View style={styles.orderFooter}>
                     <Text style={styles.fulfillmentText}>{ch.invoiceNo ? `Invoice ${ch.invoiceNo}` : posted && sale ? 'Ready for invoice' : posted ? 'Inventory posted' : 'No stock moved yet'}</Text>

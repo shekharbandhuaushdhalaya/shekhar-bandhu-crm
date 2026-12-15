@@ -1,4 +1,4 @@
-import { api, Product } from '../../utils/api';
+import { api, Product, RawMaterial, Vendor } from '../../utils/api';
 import { unwrapList } from '../../utils/api/core';
 import { normalizeTitleCase } from './productFormUtils';
 import {
@@ -6,13 +6,12 @@ import {
   splitBomIngredients,
   variantSizeWithoutUnit,
   type BomBomLike,
-  type MaterialLike,
   type ProductVariantRow,
 } from './productFormPayload';
 
 export interface ProductFormPrefill {
-  materials: MaterialLike[];
-  vendors: unknown[];
+  materials: RawMaterial[];
+  vendors: Vendor[];
   name: string;
   sku: string;
   stock: string;
@@ -51,7 +50,7 @@ export interface ProductFormPrefill {
 const toStringOr = (value: unknown, fallback: string) =>
   value === undefined || value === null ? fallback : String(value);
 
-const emptyPrefill = (materials: MaterialLike[], vendors: unknown[]): ProductFormPrefill => {
+const emptyPrefill = (materials: RawMaterial[], vendors: Vendor[]): ProductFormPrefill => {
   const form = bomFormFromBom(null, '');
   return {
     materials,
@@ -95,8 +94,8 @@ export async function loadProductFormPrefill(
 ): Promise<ProductFormPrefill> {
   api.clearCache();
   const [rms, vends] = await Promise.all([api.getRawMaterials(), api.getVendors()]);
-  const materialsList = unwrapList(rms) as MaterialLike[];
-  const vendors = unwrapList(vends) as unknown[];
+  const materialsList = unwrapList(rms) as RawMaterial[];
+  const vendors = unwrapList(vends) as Vendor[];
 
   if (!product) return emptyPrefill(materialsList, vendors);
 

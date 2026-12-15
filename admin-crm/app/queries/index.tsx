@@ -3,7 +3,7 @@ import { StatusPill, EmptyState, WorkspaceButton } from '../../components/Worksp
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { View, FlatList, StyleSheet, RefreshControl, Image, Modal, ActivityIndicator, Platform, Linking } from 'react-native';
+import { View, FlatList, StyleSheet, RefreshControl, Image, Modal, ActivityIndicator, Linking } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Shadows, Typography, Semibold } from '../../constants/theme';
 import { api, ProductQuery, getImageUrl } from '../../utils/api';
@@ -14,13 +14,23 @@ import { ListToolbar } from '../../components/ListToolbar';
 import { ResponsiveSelect } from '../../components/ResponsiveSelect';
 import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
 import { useToast } from '../../utils/ToastContext';
+import { messageOf } from '../../utils/errorMessage';
+
+type QueryTab = 'all' | 'pending' | 'contacted' | 'converted' | 'closed';
+
+const QUERY_TABS: ReadonlyArray<QueryTab> = ['all', 'pending', 'contacted', 'converted', 'closed'];
+
+const isQueryTab = (value: string): value is QueryTab => QUERY_TABS.some(tab => tab === value);
+
+const queryTabLabel = (tab: QueryTab, count: number): string =>
+  `${tab === 'all' ? 'All Statuses' : tab.charAt(0).toUpperCase() + tab.slice(1)} (${count})`;
 
 export default function QueriesScreen() {
   const { showToast } = useToast();
   const [queries, setQueries] = useState<ProductQuery[]>([]);
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebouncedValue(search, 300);
-  const [activeTab, setActiveTab] = useState<'all' | 'pending' | 'contacted' | 'converted' | 'closed'>('all');
+  const [activeTab, setActiveTab] = useState<QueryTab>('all');
   const [refreshing, setRefreshing] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -48,10 +58,10 @@ export default function QueriesScreen() {
         setHasMore((result.page || 1) < (result.totalPages || 1));
         setStatusCounts(result.statusCounts || { all: result.total || 0, pending: 0, contacted: 0, converted: 0, closed: 0 });
       }
-    } catch (err: any) {
+    } catch (err) {
       if (requestId === loadRequestSequence.current) {
         console.error(err);
-        showToast('Failed to load queries: ' + err.message, 'error');
+        showToast(messageOf(err, 'Failed to load queries'), 'error');
       }
     } finally {
       if (requestId === loadRequestSequence.current) setLoading(false);
@@ -78,8 +88,8 @@ export default function QueriesScreen() {
       setHasMore(nextPage < (result.totalPages || nextPage));
       setTotalQueries(result.total || totalQueries);
       if (result.statusCounts) setStatusCounts(result.statusCounts);
-    } catch (err: any) {
-      if (requestId === loadRequestSequence.current) showToast('Failed to load more queries: ' + err.message, 'error');
+    } catch (err) {
+      if (requestId === loadRequestSequence.current) showToast(messageOf(err, 'Failed to load more queries'), 'error');
     } finally {
       if (requestId === loadRequestSequence.current) setLoadingMore(false);
     }
@@ -103,8 +113,8 @@ export default function QueriesScreen() {
     try {
       await api.updateQueryStatus(id, newStatus);
       await load();
-    } catch (err: any) {
-      showToast('Failed to update status: ' + err.message, 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Failed to update status'), 'error');
     } finally {
       setActionLoading(null);
     }
@@ -116,8 +126,8 @@ export default function QueriesScreen() {
       const res = await api.convertQueryToLead(id);
       showToast(`Success: Converted successfully!\nLead created for ${res.lead.name} with product interest: ${res.lead.productInterest?.join(', ')}.`, 'success');
       await load();
-    } catch (err: any) {
-      showToast('Failed to convert to lead: ' + err.message, 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Failed to convert to lead'), 'error');
     } finally {
       setActionLoading(null);
     }
@@ -157,34 +167,14 @@ export default function QueriesScreen() {
         totalCount={totalQueries}
         searchPlaceholder="Search queries by name, product, text..."
         renderFilters={() => (
-          Platform.OS === 'web' ? (
-            <select
+          <View style={styles.width180}>
+            <ResponsiveSelect
+              options={QUERY_TABS.map(tab => ({ label: queryTabLabel(tab, statusCounts[tab] || 0), value: tab }))}
               value={activeTab}
-              onChange={(e: any) => setActiveTab(e.target.value)}
-              style={styles.statusSelect}
-            >
-              <option value="all">All Statuses ({statusCounts.all || 0})</option>
-              <option value="pending">Pending ({statusCounts.pending || 0})</option>
-              <option value="contacted">Contacted ({statusCounts.contacted || 0})</option>
-              <option value="converted">Converted ({statusCounts.converted || 0})</option>
-              <option value="closed">Closed ({statusCounts.closed || 0})</option>
-            </select>
-          ) : (
-            <View style={styles.width180}>
-              <ResponsiveSelect
-                options={[
-                  { label: `All Statuses (${queries.length})`, value: 'all' },
-                  { label: `Pending (${queries.filter(q => q.status === 'pending').length})`, value: 'pending' },
-                  { label: `Contacted (${queries.filter(q => q.status === 'contacted').length})`, value: 'contacted' },
-                  { label: `Converted (${queries.filter(q => q.status === 'converted').length})`, value: 'converted' },
-                  { label: `Closed (${queries.filter(q => q.status === 'closed').length})`, value: 'closed' },
-                ]}
-                value={activeTab}
-                onChange={(val) => setActiveTab(val as any)}
-                placeholder="Filter Status"
-              />
-            </View>
-          )
+              onChange={(val) => { if (isQueryTab(val)) setActiveTab(val); }}
+              placeholder="Filter Status"
+            />
+          </View>
         )}
       />
 
@@ -333,15 +323,13 @@ export default function QueriesScreen() {
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  skeletonPad: { paddingVertical: Spacing.lg },
-  topBar: { paddingHorizontal: Spacing.xxl, paddingTop: Spacing.lg, paddingBottom: Spacing.sm },
+    topBar: { paddingHorizontal: Spacing.xxl, paddingTop: Spacing.lg, paddingBottom: Spacing.sm },
   searchBar: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md, height: 44 },
   searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.body, flex: 1, height: '100%', color: colors.text.primary, marginLeft: Spacing.sm },
   tabsContainer: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, paddingHorizontal: Spacing.xxl, paddingBottom: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },
   tabBtn: { flexDirection: 'row', alignItems: 'center', minHeight: 44, justifyContent: 'center', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.lg, borderRadius: Radius.md, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border },
   tabBtnActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  tabBtnText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
-  tabBtnTextActive: { color: colors.onPrimary, ...Semibold },
+    tabBtnTextActive: { color: colors.onPrimary, ...Semibold },
   badge: { marginLeft: Spacing.sm, paddingHorizontal: Spacing.sm, paddingVertical: 1, borderRadius: Radius.md },
   badgeText: { ...Typography.eyebrow },
   queryCard: { backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: Spacing.xxl, borderWidth: 1, borderColor: colors.border, ...Shadows.card },
@@ -373,10 +361,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   overlayImage: { width: '90%', height: '80%' },
   overlayCloseBtn: { position: 'absolute', top: 40, right: 24, zIndex: 10 },
   width180: { width: 180 },
-  marginRightTight: { marginRight: Spacing.sm },
-  marginVerticalSm: { marginVertical: Spacing.sm },
+    marginVerticalSm: { marginVertical: Spacing.sm },
   paddingAiryCenter: { padding: Spacing.lg, alignItems: 'center' },
   captionColorMutedMarginTopTight: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.sm },
 
-  statusSelect: ({ ...Typography.bodySm, padding: '6px 12px', borderRadius: Radius.sm, border: `1px solid ${colors.border}`, backgroundColor: colors.bg.secondary, color: colors.text.primary, ...Semibold, outline: 'none', height: 34, cursor: 'pointer' } as any),
 });

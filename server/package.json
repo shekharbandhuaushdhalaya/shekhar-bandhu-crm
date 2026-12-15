@@ -21,7 +21,9 @@
     "verify:backup": "node scripts/verify-backup.js",
     "migrate:remove-legacy-settings-secrets": "node scripts/remove-legacy-settings-secrets.js",
     "prune:backups": "node scripts/prune-backups.js",
-    "test:coverage": "jest --coverage --maxWorkers=2"
+    "test:coverage": "jest --coverage --maxWorkers=2",
+    "openapi": "node scripts/generate-openapi.cjs",
+    "openapi:check": "node scripts/generate-openapi.cjs --check"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",

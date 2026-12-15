@@ -137,7 +137,7 @@ export async function getMRs(this: ApiClient, search?: string, active?: string, 
   if (limit !== undefined) params.set('limit', String(limit));
   const res = await this.request(`${API_BASE}/medical-reps?${params}`);
   const payload = await res.json();
-  return page !== undefined ? normalizePaginatedArray(payload, page, limit || 25) : payload;
+  return page !== undefined ? normalizePaginatedArray<MedicalRepresentative>(payload, page, limit || 25) : payload;
 }
 
 export async function createMR(this: ApiClient, data: Partial<MedicalRepresentative>): Promise<MedicalRepresentative> {
@@ -167,7 +167,7 @@ export async function getMrAssignments(this: ApiClient, mrId: string, entityType
   if (limit !== undefined) params.set('limit', String(limit));
   const res = await this.request(`${API_BASE}/medical-reps/${mrId}/assignments?${params}`);
   const payload = await res.json();
-  return page !== undefined ? normalizePaginatedArray(payload, page, limit || 25) : payload;
+  return page !== undefined ? normalizePaginatedArray<MrAssignment>(payload, page, limit || 25) : payload;
 }
 
 export async function createMrAssignment(this: ApiClient, mrId: string, data: Partial<MrAssignment>): Promise<MrAssignment> {
@@ -192,7 +192,7 @@ export async function getMrAttendance(this: ApiClient, mrId: string, from?: stri
   if (limit !== undefined) params.set('limit', String(limit));
   const res = await this.request(`${API_BASE}/medical-reps/${mrId}/attendance?${params}`);
   const payload = await res.json();
-  return page !== undefined ? normalizePaginatedArray(payload, page, limit || 50) : payload;
+  return page !== undefined ? normalizePaginatedArray<MrDailyLog>(payload, page, limit || 50) : payload;
 }
 
 export async function mrCheckIn(this: ApiClient, mrId: string, data: { latitude?: number; longitude?: number; photo?: string; location?: string; startKmReading?: number }): Promise<MrDailyLog> {
@@ -213,7 +213,7 @@ export async function getMrVisits(this: ApiClient, mrId: string, from?: string, 
   if (limit !== undefined) params.set('limit', String(limit));
   const res = await this.request(`${API_BASE}/medical-reps/${mrId}/visits?${params}`);
   const payload = await res.json();
-  return page !== undefined ? normalizePaginatedArray(payload, page, limit || 100) : payload;
+  return page !== undefined ? normalizePaginatedArray<MrVisit>(payload, page, limit || 100) : payload;
 }
 
 export async function createMrVisit(this: ApiClient, mrId: string, data: Partial<MrVisit>): Promise<MrVisit> {
@@ -248,7 +248,7 @@ export async function getMrExpenses(this: ApiClient, mrId: string, from?: string
   if (status) params.set('status', status);
   const res = await this.request(`${API_BASE}/medical-reps/${mrId}/expenses?${params}`);
   const payload = await res.json();
-  return page !== undefined ? normalizePaginatedArray(payload, page, limit || 100) : payload;
+  return page !== undefined ? normalizePaginatedArray<MrExpense>(payload, page, limit || 100) : payload;
 }
 
 export async function createMrExpense(this: ApiClient, mrId: string, data: Partial<MrExpense>): Promise<MrExpense> {
@@ -313,7 +313,7 @@ export async function getCampaigns(this: ApiClient, search?: string, status?: st
   const query = params.toString() ? `?${params.toString()}` : '';
   const res = await this.request(`${API_BASE}/campaigns${query}`);
   const payload = await res.json();
-  return page !== undefined ? normalizePaginatedArray(payload, page, limit || 50) : payload;
+  return page !== undefined ? normalizePaginatedArray<Campaign>(payload, page, limit || 50) : payload;
 }
 
 export async function getCampaign(this: ApiClient, id: string): Promise<Campaign> {

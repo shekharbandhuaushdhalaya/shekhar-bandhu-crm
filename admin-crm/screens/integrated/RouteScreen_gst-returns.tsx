@@ -15,6 +15,7 @@ import { useToast } from '../../utils/ToastContext';
 import { InlineAlert } from '../../components/InlineAlert'
 import { FormField } from '../../components/FormField'
 import { Gstr1View, Gstr3bView } from '../../features/gst/returns/GstrViews';
+import { messageOf } from '../../utils/errorMessage';
 
 function GstReturnsPage() {
   const { colors } = useTheme();
@@ -57,7 +58,7 @@ function GstReturnsPage() {
     } catch (err) {
       if (requestId === fetchRequestRef.current) {
         console.error(err);
-        setLoadError((err as any)?.message || 'Unable to load GST return data. Please retry.');
+        setLoadError(messageOf(err, 'Unable to load GST return data. Please retry.'));
         setData(null);
         setFilingStatus(null);
       }
@@ -71,8 +72,8 @@ function GstReturnsPage() {
       const res = await api.getGstFilingQueue(6);
       setQueue(res.rows || []);
       setQueueError('');
-    } catch (err: any) {
-      setQueueError(err?.message || 'Unable to load the filing queue.');
+    } catch (err) {
+      setQueueError(messageOf(err, 'Unable to load the filing queue.'));
     }
   }, []);
 
@@ -308,8 +309,8 @@ function GstReturnsPage() {
                 setArnModalVisible(false);
                 fetchData();
                 void loadQueue();
-              } catch (err: any) {
-                showToast(err.message || 'Failed to save filing details', 'error');
+              } catch (err) {
+                showToast(messageOf(err, 'Failed to save filing details'), 'error');
               } finally {
                 setFilingSaving(false);
               }
@@ -351,8 +352,8 @@ function GstReturnsPage() {
                   const input = document.createElement('input');
                   input.type = 'file';
                   input.accept = 'application/pdf,image/*';
-                  input.onchange = async (e: any) => {
-                    const file = e.target.files[0];
+                  input.onchange = async (e: Event) => {
+                    const file = (e.target as HTMLInputElement).files?.[0];
                     if (!file) return;
                     try {
                       const reader = new FileReader();
@@ -360,7 +361,7 @@ function GstReturnsPage() {
                         try {
                           const uploadRes = await api.uploadFile(reader.result as string, file.name);
                           setAcknowledgementUrl(uploadRes.url);
-                        } catch (err: any) { showToast(err.message || 'Upload failed', 'error'); }
+                        } catch (err) { showToast(messageOf(err, 'Upload failed'), 'error'); }
                       };
                       reader.readAsDataURL(file);
                     } catch { showToast('File read failed', 'error'); }
@@ -404,8 +405,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
  queueStatus: { ...Typography.caption, flex: 1 },
   queueFootnote: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
   tabBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderRadius: Radius.md },
-  tabBtnText: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
-  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
+    modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
   table: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
   tableHeaderRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
   tableHeaderCell: { ...Typography.caption, color: colors.text.muted },
@@ -439,10 +439,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   receiptEmptyText: { ...Typography.caption, color: colors.text.muted },
   recordArnBtn: { backgroundColor: colors.primary, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.sm, flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
   recordArnText: { ...Typography.caption, color: colors.onPrimary },
-  modalBody: { padding: Spacing.xxl },
-  noticeBox: { padding: Spacing.md, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.warning, backgroundColor: withAlpha(colors.warning, 0.063), marginBottom: Spacing.lg },
-  noticeTitle: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
-  noticeText: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
+    noticeBox: { padding: Spacing.md, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.warning, backgroundColor: withAlpha(colors.warning, 0.063), marginBottom: Spacing.lg },
+    noticeText: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
  modalLabel: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.xs },
   modalPeriod: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.lg },
   fieldLabel: { ...Typography.bodySm, ...Semibold, color: colors.text.primary, marginBottom: Spacing.xs },

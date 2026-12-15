@@ -20,6 +20,9 @@ const pharmacopoeiaEntrySchema = new mongoose.Schema({
   guna: [{ type: String, trim: true }],           // Qualities (e.g. Laghu, Ruksha)
   dosage: { type: String, default: '', trim: true },
   description: { type: String, default: '', trim: true },
+  // Schedule E1 (toxic herb) herbs must be flagged so the QC workspace can warn
+  // before a monograph is imported into raw materials.
+  isScheduleE1: { type: Boolean, default: false },
   source: {
     type: String,
     enum: ['manual', 'AI-generated', 'GBIF'],

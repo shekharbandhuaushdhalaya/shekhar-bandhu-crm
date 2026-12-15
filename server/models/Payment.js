@@ -17,14 +17,16 @@ const paymentSchema = new mongoose.Schema({
     enum: ['receive', 'make'], 
     required: true 
   },
-  partyType: { 
-    type: String, 
-    enum: ['Customer', 'Vendor'], 
-    required: true 
+  partyType: {
+    type: String,
+    enum: ['Customer', 'Vendor', 'Clearing'],
+    required: true
   },
-  partyId: { 
-    type: mongoose.Schema.Types.ObjectId, 
-    required: true,
+  partyId: {
+    type: mongoose.Schema.Types.ObjectId,
+    // A clearing settlement moves money between our own accounts, so there is
+    // no party document to point at.
+    required() { return this.partyType !== 'Clearing'; },
     refPath: 'partyType'
   },
   partyName: { 

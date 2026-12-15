@@ -1,4 +1,4 @@
-import type { TraceChallan, TraceFinishedGood, TraceProductionBatch, TraceRawMaterialEntry } from './manufacturing';
+import type { ManufacturingStage, MaterialConsumptionReconciliation, TraceChallan, TraceFinishedGood, TraceProductionBatch, TraceRawMaterialEntry } from './manufacturing';
 
 export type TraceInvoice = {
   _id: string; invoiceNo: string; customerName: string;
@@ -49,11 +49,42 @@ export type PaymentVerifyResponse = {
   invoice: { _id: string; invoiceNo: string; status: string; paymentTransactionId: string };
 };
 
+/** A recorded daily stock valuation. Money fields are omitted when the caller cannot see value. */
+export type ManufacturingStockSnapshot = {
+  dateString: string;
+  netRawMaterialValue?: number | null;
+  netFinishedGoodsValue?: number | null;
+  totalValuation?: number | null;
+};
+
 export type ManufacturingAnalytics = {
   netRawMaterialValue: number | null;
   netFinishedGoodsValue: number | null;
   /** Set when the caller lacks inventory:viewValue; the valuation figures are null. */
   valuationHidden?: boolean;
+  stockSnapshotDate?: string;
+  stockSnapshots?: ManufacturingStockSnapshot[];
+  batchesCount?: { total: number; completed: number; rejected: number; inProgress: number; qcHold: number };
+  yieldStats?: { totalYield: number; totalWaste: number };
+  productSummary?: {
+    productId: string;
+    productName: string;
+    sku: string;
+    batchCount: number;
+    completedCount: number;
+    totalYield: number;
+    totalWaste: number;
+  }[];
+  teamSummary?: {
+    manufacturingUnitId: string | null;
+    manufacturingUnitName: string;
+    batchCount: number;
+    completedCount: number;
+    totalYield: number;
+  }[];
+  qcSummary?: { pending: number; pendingQaReview: number; approved: number; rejected: number };
+  /** Attached by the dashboard once the reconciliation report has been fetched. */
+  materialConsumptionReconciliation?: MaterialConsumptionReconciliation | { error: string };
   yieldPerformance: {
     batchNo: string;
     productName: string;
@@ -65,11 +96,13 @@ export type ManufacturingAnalytics = {
     id: string;
     batchNo: string;
     productName: string;
+    productSku?: string;
     plannedQty: number;
     actualYieldQty: number;
     status: string;
     startDate: string;
     endDate?: string;
+    stages?: ManufacturingStage[];
   }[];
 };
 
@@ -79,30 +112,113 @@ export type OrderItem = {
   qty: number;
   price: number;
   size?: string;
+  deductedBoxes?: number;
+  fulfilledQty?: number;
+  backorderedQty?: number;
+  freeQty?: number;
+  discountPercent?: number;
+  pricingSource?: string;
+  schemeCode?: string;
+};
+
+export type OrderStatus = 'draft' | 'pending' | 'processing' | 'partially_fulfilled' | 'fulfilled' | 'shipped' | 'delivered' | 'cancelled';
+
+/** `PATCH /orders/:id/status` only accepts these. Shipping and delivery are owned by
+ *  Dispatch records, and cancellation has its own endpoint, so the route answers 409
+ *  for the rest of `OrderStatus`. */
+export type ManuallyAssignableOrderStatus = 'draft' | 'pending' | 'processing';
+
+/** A Challan the order was fulfilled through, as summarised by `enrichOrders()`. */
+export type OrderChallanSummary = {
+  _id: string;
+  salesOrderId: string;
+  challanNo: string;
+  status: string;
+  inventoryPostingStatus?: string;
+  invoiceId?: string | null;
+  invoiceNo?: string | null;
+  date?: string;
+  createdAt?: string;
+};
+
+/** An Invoice reachable from the order or one of its Challans, as summarised by `enrichOrders()`. */
+export type OrderInvoiceSummary = {
+  _id: string;
+  invoiceNo?: string;
+  status?: string;
+  isFinalized?: boolean;
+  date?: string;
+  amount?: number;
+  createdAt?: string;
+};
+
+/** A Dispatch raised against one of the order's Challans, as summarised by `enrichOrders()`. */
+export type OrderDispatchSummary = {
+  _id: string;
+  challanId: string;
+  dispatchNo?: string;
+  status?: string;
+  trackingId?: string;
+  courierName?: string;
+  deliveredAt?: string | null;
+  createdAt?: string;
 };
 
 export type Order = {
   _id: string;
+  orderNo?: string;
+  clientOrderRef?: string;
+  orderChannel?: 'crm' | 'portal' | 'website' | 'phone' | 'mr' | 'other';
+  customerId?: string | null;
   name: string;
   email: string;
   phone: string;
   shippingAddress: string;
+  billingAddress?: string;
+  customerPoNo?: string;
+  expectedDeliveryDate?: string | null;
+  priority?: 'low' | 'normal' | 'high' | 'urgent';
+  paymentTerms?: string;
+  creditDays?: number;
+  warehouseId?: string | null;
+  warehouseName?: string;
   items: OrderItem[];
   totalAmount: number;
-  status: 'pending' | 'processing' | 'shipped' | 'delivered' | 'cancelled';
+  status: OrderStatus;
+  sourceType?: 'direct' | 'mr' | 'salesperson' | 'distributor' | 'online' | 'referral' | 'existing_customer';
+  sourcePersonId?: string | null;
+  sourcePersonName?: string;
+  pricingSummary?: { subtotal: number; discount: number; schemeBenefit: number };
+  challanIds?: string[];
+  invoiceIds?: string[];
+  mrId?: string | null;
+  mrName?: string;
+  visitId?: string | null;
+  commissionAmount?: number;
+  incentiveCredited?: boolean;
   courierName?: string;
   trackingId?: string;
   courierLink?: string;
   adminNotes?: string;
   notifications?: string[];
+  approvalStatus?: 'none' | 'pending_approval' | 'approved' | 'rejected';
+  approvalRequired?: boolean;
+  createdByName?: string;
+  approvedBy?: string;
+  approvedAt?: string | null;
+  rejectionReason?: string;
   createdAt: string;
   updatedAt: string;
+  // Added by the list route's enrichOrders(): fulfilment and document rollups.
   hasInvoice?: boolean;
   invoiceNo?: string | null;
   hasChallan?: boolean;
   challanNo?: string | null;
   hasDispatch?: boolean;
   dispatchNo?: string | null;
+  challans?: OrderChallanSummary[];
+  invoices?: OrderInvoiceSummary[];
+  dispatches?: OrderDispatchSummary[];
 };
 
 /** `PUT /orders/:id` body. The route validates against `orderSchema.partial()` and
@@ -229,7 +345,7 @@ export type Doctor = {
   preferredTime?: string;
   preferredVisitDay?: string;
   monthlySampleQuota?: number | null;
-  assignedMrId?: any;
+  assignedMrId?: string | { _id: string; name?: string } | null;
   areaName?: string;
   linkedContactId?: string;
   linkedCustomerId?: string;
@@ -314,7 +430,14 @@ export type Campaign = {
 export type MrSampleStock = {
   _id: string;
   mrId: string;
-  productId: any;
+  productId: string | {
+    _id: string;
+    name?: string;
+    sku?: string;
+    productType?: string;
+    packing?: number;
+    stockLevel?: number;
+  };
   qty: number;
   lastIssuedAt?: string;
   createdAt?: string;
@@ -370,7 +493,7 @@ export interface CreditNote {
 }
 
 export interface StockTransfer {
-  _id?: string;
+  _id: string;
   transferNo: string;
   fromWarehouseId: string;
   fromWarehouseName: string;

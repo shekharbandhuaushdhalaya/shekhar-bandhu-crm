@@ -1,5 +1,5 @@
 import { Platform, StyleSheet } from 'react-native';
-import { Spacing, LightColors, Semibold } from '../../constants/theme';
+import { Spacing, Radius, LightColors, Semibold } from '../../constants/theme';
 
 export const createPackSerialisationStyles = (colors: typeof LightColors) =>
   StyleSheet.create({
@@ -26,6 +26,7 @@ export const createPackSerialisationStyles = (colors: typeof LightColors) =>
     revokeButton: { marginTop: Spacing.sm },
     pager: { flexDirection: 'row', justifyContent: 'space-between', marginVertical: Spacing.lg },
 
+  card: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.lg, marginBottom: Spacing.md, backgroundColor: colors.bg.card },
   cardWidth: { width: Platform.OS === 'web' ? '31%' : '47%' },
   cardCentered: { alignItems: 'center' },
   cardStatus: { ...Semibold, marginTop: Spacing.xs },

@@ -6,6 +6,7 @@ import type {
   ConsolidatedInventory,
   StockLedger,
   StockMovement,
+  StockMovementFeedItem,
   DeadStockItem,
   ExpiryAlert,
   StockTransfer,
@@ -29,7 +30,7 @@ export async function getConsolidatedInventory(this: ApiClient, search = '', pag
   if (limit !== undefined) params.set('limit', String(limit));
   const res = await this.request(`${API_BASE}/inventory-entries/consolidated?${params.toString()}`);
   const payload = await res.json();
-  return page !== undefined ? normalizePaginatedArray(payload, page, limit || 50) : payload;
+  return page !== undefined ? normalizePaginatedArray<ConsolidatedInventory>(payload, page, limit || 50) : payload;
 }
 
 export async function getInventoryReconciliation(this: ApiClient, filters: { warehouseId?: string; productId?: string; limit?: number } = {}): Promise<InventoryReconciliationReport> {
@@ -95,7 +96,7 @@ export async function getInventoryEntries(this: ApiClient, warehouseId?: string,
   if (limit !== undefined) params.set('limit', String(limit));
   const res = await this.request(`${API_BASE}/inventory-entries?${params.toString()}`);
   const payload = await res.json();
-  return page !== undefined ? normalizePaginatedArray(payload, page, limit || 50) : payload;
+  return page !== undefined ? normalizePaginatedArray<InventoryEntry>(payload, page, limit || 50) : payload;
 }
 
 export async function getFinishedGoodsExpiryAlerts(this: ApiClient, days = 30): Promise<{ alerts: ExpiryAlert[]; total: number; expiredCount: number; expiringSoonCount: number }> {
@@ -108,7 +109,7 @@ export async function createInventoryEntry(this: ApiClient, data: Partial<Invent
   return res.json();
 }
 
-export async function getRecentStockMovements(this: ApiClient, filters: { warehouseId?: string; productId?: string; limit?: number } = {}): Promise<{ items: StockLedger[]; total: number; limit: number }> {
+export async function getRecentStockMovements(this: ApiClient, filters: { warehouseId?: string; productId?: string; limit?: number } = {}): Promise<{ items: StockMovementFeedItem[]; total: number; limit: number }> {
   const params = new URLSearchParams();
   if (filters.warehouseId) params.set('warehouseId', filters.warehouseId);
   if (filters.productId) params.set('productId', filters.productId);
@@ -166,7 +167,7 @@ export async function getDeadStock(this: ApiClient, page?: number, limit?: numbe
   const query = params.toString() ? `?${params.toString()}` : '';
   const res = await this.request(`${API_BASE}/dispatches/dead-stock${query}`);
   const payload = await res.json();
-  return page !== undefined ? normalizePaginatedArray(payload, page, limit || 50) : payload;
+  return page !== undefined ? normalizePaginatedArray<DeadStockItem>(payload, page, limit || 50) : payload;
 }
 
 
@@ -180,7 +181,7 @@ export async function getStockTransfers(this: ApiClient, page?: number, limit?: 
   const query = params.toString() ? `?${params.toString()}` : '';
   const res = await this.request(`${API_BASE}/inventory/transfers${query}`);
   const payload = await res.json();
-  return page !== undefined ? normalizePaginatedArray(payload, page, limit || 50) : payload;
+  return page !== undefined ? normalizePaginatedArray<StockTransfer>(payload, page, limit || 50) : payload;
 }
 
 export async function createStockTransfer(this: ApiClient, data: Partial<StockTransfer>): Promise<StockTransfer> {
@@ -234,7 +235,7 @@ declare module '../client' {
     getInventoryEntries(warehouseId?: string, search?: string, showZero?: boolean, page?: number, limit?: number): Promise<InventoryEntry[] | { items: InventoryEntry[]; total: number; page: number; limit: number; totalPages: number }>;
     getFinishedGoodsExpiryAlerts(days?: number): Promise<{ alerts: ExpiryAlert[]; total: number; expiredCount: number; expiringSoonCount: number }>;
     createInventoryEntry(data: Partial<InventoryEntry>, idempotencyKey?: string): Promise<InventoryEntry>;
-    getRecentStockMovements(filters?: { warehouseId?: string; productId?: string; limit?: number }): Promise<{ items: StockLedger[]; total: number; limit: number }>;
+    getRecentStockMovements(filters?: { warehouseId?: string; productId?: string; limit?: number }): Promise<{ items: StockMovementFeedItem[]; total: number; limit: number }>;
     getStockLedger(productId: string, warehouseId?: string, packing?: number, vendorId?: string, startDate?: string, endDate?: string): Promise<StockLedger[]>;
     getStockMovements(params?: { direction?: string; type?: string; status?: string; search?: string; page?: number; limit?: number; }): Promise<StockMovement[] | { items: StockMovement[]; total: number; page: number; limit: number; totalPages: number }>;
     getStockMovement(id: string): Promise<StockMovement>;

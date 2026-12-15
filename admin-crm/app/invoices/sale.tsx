@@ -1,3 +1,4 @@
+import { webFixedOverlay } from '../../utils/webOverlay';
 import { formatDate, formatMoney } from '../../utils/format';
 import { StatusPill, EmptyState } from './../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../../components/PressableOpacity';
@@ -8,7 +9,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { unwrapList, unwrapPage } from '../../utils/api/core';
 import { api, Invoice, Customer } from '../../utils/api';
-import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { FIRM_DETAILS } from '../../constants/firm';
@@ -25,7 +25,8 @@ import { useListState } from '../../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
 import { Money } from '../../components/Money';
 import { DetailText, useDetailTableStyles } from '../../components/DetailTable';
-import { Semibold } from '../../constants/theme';
+import { LightColors, Semibold } from '../../constants/theme';
+import { messageOf } from '../../utils/errorMessage';
 
 let invoicePrintModule: Promise<typeof import('../../utils/printInvoiceTemplate')> | null = null;
 
@@ -82,33 +83,10 @@ const shareInvoiceOnWhatsApp = (invoice: Invoice, customers: Customer[], notify?
 };
 // ── End Share ──────────────────────────────────────────────────────────────────
 
-const toTitleCase = (str?: string) => {
-  if (!str) return '';
-  return str
-    .split(' ')
-    .filter(Boolean)
-    .map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
-    .join(' ');
-};
 
-const formatSize = (size?: string) => {
-  if (!size) return '';
-  const cleaned = size.replace(/[\s.]+/g, '').toUpperCase();
-  return cleaned ? `${cleaned}.` : '';
-};
 
-const formatWeight = (weight?: string) => {
-  if (!weight) return '';
-  let w = weight.replace(/\s+/g, '').toLowerCase();
-  if (w.endsWith('gms')) {
-    w = w.slice(0, -3) + 'g';
-  } else if (!w.endsWith('g')) {
-    w += 'g';
-  }
-  return w;
-};
 
-const getOverdueText = (item: Invoice, customers: Customer[], colors: any) => {
+const getOverdueText = (item: Invoice, customers: Customer[], colors: typeof LightColors) => {
   if (item.status === 'Cancelled') return { text: '-', color: colors.text.muted };
   if (!item.isFinalized) return { text: 'Draft', color: colors.text.muted };
   if (item.status?.toLowerCase() === 'paid') return { text: 'Paid', color: colors.success };
@@ -153,7 +131,7 @@ export default function SaleInvoicesScreen() {
     if (params.search && params.search !== search) {
       setSearch(params.search);
     }
-  }, [params.search]);
+  }, [params.search, search, setSearch]);
 
   const debouncedSearch = useDebouncedValue(search, 300);
   const [fyFilter, setFyFilter] = useListState('sales_fyFilter', 'All');
@@ -174,11 +152,9 @@ export default function SaleInvoicesScreen() {
 
   const { colors } = useTheme();
   const { showToast } = useToast();
-  const { user } = useAuth();
   const perm = usePermission();
   const styles = useStyles(createStyles);
   const detail = useDetailTableStyles();
-  const canAccessCash = user?.canAccessCash ?? false;
 
   const modeFilter = 'regular';
 
@@ -198,8 +174,8 @@ export default function SaleInvoicesScreen() {
       });
       setTotalPages(invoicePage.totalPages || 1);
       if (page === 1) setCustomers(unwrapList(resCustomers));
-    } catch (err: any) {
-      showToast(err.message || 'Failed to load sale invoices. Please retry.', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Failed to load sale invoices. Please retry.'), 'error');
     } finally {
       setLoading(false);
       setLoadingMore(false);
@@ -207,9 +183,9 @@ export default function SaleInvoicesScreen() {
     }
   }, [debouncedSearch, modeFilter, page, showToast]);
 
-  useEffect(() => { setPage(1); }, [debouncedSearch, showToast, setPage]);
+  useEffect(() => { setPage(1); }, [debouncedSearch, setPage]);
 
-  useFocusEffect(useCallback(() => { load(); }, [load, setPage]));
+  useFocusEffect(useCallback(() => { load(); }, [load]));
   useEffect(() => {
     const sub = DeviceEventEmitter.addListener('invoice_updated_event', () => { load(); });
     return () => sub.remove();
@@ -296,25 +272,25 @@ export default function SaleInvoicesScreen() {
       width: 160,
       align: 'center',
       render: (item) => (
-        <View style={styles.rowGapTightCenterCenter}>
+        <View style={styles.centeredRow}>
           <TouchableOpacity
-            style={styles.rowCenterGapXsBackgroundColorPrimaryPaddingHorizontalSnugPaddingVerticalTightBorderRadiusXs}
+            style={styles.primaryPill}
             onPressIn={() => { void loadInvoicePrintModule().catch(() => undefined); }}
             onPress={(e) => { e.stopPropagation?.(); printInvoiceOnDemand(item, message => showToast(message, 'error')); }}
             accessibilityRole="button"
             accessibilityLabel="Print invoice"
           >
             <Ionicons name="print-outline" size={13} color={colors.onPrimary} />
-            <Text style={styles.bodySmColorOnPrimaryFontWeightBold}>Print</Text>
+            <Text style={styles.onPrimaryBold}>Print</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={styles.rowCenterGapXsBackgroundColorPrimaryPaddingHorizontalSnugPaddingVerticalTightBorderRadiusXs}
+            style={styles.primaryPill}
             onPress={(e) => { e.stopPropagation?.(); shareInvoiceOnWhatsApp(item, customers, message => showToast(message, 'error')); }}
             accessibilityRole="button"
             accessibilityLabel="Share invoice"
           >
             <Ionicons name="logo-whatsapp" size={13} color={colors.onPrimary} />
-            <Text style={styles.bodySmColorOnPrimaryFontWeightBold}>Share</Text>
+            <Text style={styles.onPrimaryBold}>Share</Text>
           </TouchableOpacity>
         </View>
       )
@@ -329,10 +305,7 @@ export default function SaleInvoicesScreen() {
             <Pressable
               style={[
                 StyleSheet.absoluteFill,
-                {
-                  zIndex: 900,
-                  ...(Platform.OS === 'web' ? { position: 'fixed' as any } : {})
-                }
+                webFixedOverlay(900)
               ]}
               onPress={() => setShowFilterDropdown(false)}
             />

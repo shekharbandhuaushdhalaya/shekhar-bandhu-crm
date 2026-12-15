@@ -23,6 +23,7 @@ const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const { respondWithError } = require('../../utils/httpErrors');
+const { LIST_CAP } = require('../../utils/queryLimits');
 
 router.get('/', authorize('quality:view'), async (req, res) => {
   try {
@@ -43,7 +44,7 @@ router.get('/', authorize('quality:view'), async (req, res) => {
         case 'superseded': filter.status = 'superseded'; break;
       }
     }
-    res.json(await ProductQualitySpecification.find(filter).populate('productId', 'name sku size').sort({ effectiveDate: -1 }).lean());
+    res.json(await ProductQualitySpecification.find(filter).populate('productId', 'name sku size').sort({ effectiveDate: -1 }).limit(LIST_CAP).lean());
   } catch (err) { sendInternalError(err, req, res); }
 });
 

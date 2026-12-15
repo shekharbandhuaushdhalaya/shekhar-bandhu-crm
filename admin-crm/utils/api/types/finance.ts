@@ -202,3 +202,33 @@ export interface PaymentAllocationResult {
   message: string;
   payment: Payment;
 }
+
+/** One posted movement on a party ledger. `sourceType` says which document to open. */
+export interface PartyLedgerEntry {
+  id: string;
+  date: string;
+  documentType: string;
+  documentNo: string;
+  sourceType: 'invoice' | 'payment' | 'credit-note' | 'debit-note' | '';
+  linkedInvoiceNo?: string;
+  debit: number;
+  credit: number;
+  balance: number;
+}
+
+/** `GET /payments/ledger/:partyType/:partyId`. Cash movements are omitted unless the
+ *  caller may access cash, so the balances depend on who is asking. */
+export interface PartyLedger {
+  party: { id: string; name: string };
+  partyType: 'Customer' | 'Vendor';
+  partyId: string;
+  openingBalance: number;
+  periodDebit: number;
+  periodCredit: number;
+  closingBalance: number;
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+  entries: PartyLedgerEntry[];
+}

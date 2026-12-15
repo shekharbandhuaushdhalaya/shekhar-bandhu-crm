@@ -3,6 +3,8 @@ import { api } from './api';
 import { useAuth } from './auth';
 import type { Permission } from './permissionKeys';
 
+export type PermissionApi = ReturnType<typeof usePermission>;
+
 export function usePermission() {
   const { user } = useAuth();
   const [permissions, setPermissions] = useState<string[] | null>(null);

@@ -42,7 +42,7 @@ export default function AccountsHome() {
   const [error, setError] = useState('');
 
   const load = useCallback(async (isRefresh = false) => {
-    isRefresh ? setRefreshing(true) : setLoading(true);
+    if (isRefresh) setRefreshing(true); else setLoading(true);
     setError('');
     const [ageing, payments, filing] = await Promise.allSettled([
       api.getReceivableAgeing(1, 5),
@@ -194,8 +194,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  rowBody: { flex: 1, gap: 1 },
-  rowTitle: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
+    rowTitle: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   rowMeta: { ...NumericText, ...Typography.caption, color: colors.text.secondary },
   rowValue: { ...Typography.bodySm, ...Semibold, color: colors.text.primary, fontVariant: ['tabular-nums'] },
   action: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.lg, minHeight: TOUCH_TARGET },

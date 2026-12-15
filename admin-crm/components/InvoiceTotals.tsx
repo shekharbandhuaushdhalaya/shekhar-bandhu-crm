@@ -2,19 +2,22 @@ import { StyleSheet, View } from 'react-native';
 import { AppText as Text } from './AppText';
 import { Radius, Spacing, Typography, withAlpha, Semibold } from '../constants/theme';
 import { useTheme } from '../utils/themeContext';
+import { Money } from './Money';
 
 export type InvoiceTotalRow = {
   label: string;
-  value: string;
+  value: number;
   tone?: 'muted' | 'default' | 'success';
   /** Renders the value as a tinted pill, used for savings. */
   pill?: boolean;
+  /** Prints a leading + on positive amounts, for discounts and adjustments. */
+  signed?: boolean;
 };
 
 type Props = {
   rows: InvoiceTotalRow[];
   totalLabel: string;
-  totalValue: string;
+  totalValue: number;
 };
 
 /** Shared totals block for invoice forms: one row per figure, one bordered total. */
@@ -23,6 +26,8 @@ export function InvoiceTotals({ rows, totalLabel, totalValue }: Props) {
 
   const toneColour = (tone: InvoiceTotalRow['tone']) =>
     tone === 'muted' ? colors.text.muted : tone === 'success' ? colors.success : colors.text.secondary;
+  const moneyTone = (tone: InvoiceTotalRow['tone']) =>
+    tone === 'muted' ? 'muted' : tone === 'success' ? 'positive' : 'default';
 
   return (
     <View style={styles.container}>
@@ -31,16 +36,16 @@ export function InvoiceTotals({ rows, totalLabel, totalValue }: Props) {
           <Text style={[styles.label, { color: toneColour(row.tone) }]}>{row.label}</Text>
           {row.pill ? (
             <View style={[styles.pill, { backgroundColor: withAlpha(colors.success, 0.094) }]}>
-              <Text style={[styles.value, { color: colors.success }]}>{row.value}</Text>
+              <Money value={row.value} signed={row.signed} tone="positive" style={styles.value} />
             </View>
           ) : (
-            <Text style={[styles.value, { color: toneColour(row.tone) }]}>{row.value}</Text>
+            <Money value={row.value} signed={row.signed} tone={moneyTone(row.tone)} style={[styles.value, { color: toneColour(row.tone) }]} />
           )}
         </View>
       ))}
       <View style={[styles.row, rows.length ? styles.total : null, rows.length ? { borderTopColor: colors.border } : null]}>
         <Text style={styles.totalLabel}>{totalLabel}</Text>
-        <Text style={styles.totalValue}>{totalValue}</Text>
+        <Money value={totalValue} style={styles.totalValue} />
       </View>
     </View>
   );

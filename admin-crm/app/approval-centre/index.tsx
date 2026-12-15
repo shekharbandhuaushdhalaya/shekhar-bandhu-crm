@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
@@ -15,11 +15,12 @@ import type { ApprovalAction, ApprovalQueue, ApprovalQueueItem } from '../../uti
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography, withAlpha, Semibold } from '../../constants/theme';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
+import { messageOf } from '../../utils/errorMessage';
 
 type Queue = {
   title: string;
   description: string;
-  route: string;
+  route: Href;
   permission: Permission;
   icon: keyof typeof Ionicons.glyphMap;
   group: string;
@@ -71,8 +72,8 @@ export default function ApprovalCentreScreen() {
     try {
       setQueue(await api.getWorkspaceApprovals({ limit: 10 }));
       setQueueError('');
-    } catch (error: any) {
-      setQueueError(error?.message || 'Pending records could not be loaded.');
+    } catch (error) {
+      setQueueError(messageOf(error, 'Pending records could not be loaded.'));
     }
   }, []);
   useEffect(() => { loadQueue(); }, [loadQueue]);
@@ -92,9 +93,9 @@ export default function ApprovalCentreScreen() {
       await api.decideApproval(pending.item, pending.action, reason);
       setNotice(`${pending.item.reference || pending.item.title}: ${pending.action.label.toLowerCase()} recorded.`);
       setPending(null);
-    } catch (error: any) {
+    } catch (error) {
       // A conflict means another reviewer or the maker changed the record; the list is re-read below.
-      setDecisionError(error?.message || 'The decision could not be recorded.');
+      setDecisionError(messageOf(error, 'The decision could not be recorded.'));
     } finally {
       setSubmitting(false);
       loadQueue();
@@ -124,7 +125,7 @@ export default function ApprovalCentreScreen() {
                   {!item.canDecide ? <Text style={styles.blocked}>You requested this record, so another approver must decide it.</Text> : null}
                 </View>
                 <View style={styles.recordActions}>
-                  <WorkspaceButton label="Open" onPress={() => router.push(item.route as any)} variant="secondary" />
+                  <WorkspaceButton label="Open" onPress={() => router.push(item.route)} variant="secondary" />
                   {item.actions.map(action => (
                     <TouchableOpacity key={action.key} style={[styles.actionButton, action.key === 'reject' && styles.rejectButton]} onPress={() => startDecision(item, action)} accessibilityRole="button" accessibilityLabel={`${action.label} ${item.title}`}>
                       <Text style={[styles.actionText, action.key === 'reject' && styles.rejectText]}>{action.label}</Text>
@@ -149,7 +150,7 @@ export default function ApprovalCentreScreen() {
           <View key={group} style={styles.group}>
             <Text style={styles.groupTitle}>{group}</Text>
             {visibleQueues.filter(queue => queue.group === group).map(queue => (
-              <TouchableOpacity key={queue.title} style={styles.queueCard} onPress={() => router.push(queue.route as any)} accessibilityRole="button" accessibilityLabel={`Open ${queue.title} review queue`}>
+              <TouchableOpacity key={queue.title} style={styles.queueCard} onPress={() => router.push(queue.route)} accessibilityRole="button" accessibilityLabel={`Open ${queue.title} review queue`}>
                 <View style={styles.queueIcon}>
                   <Ionicons name={queue.icon} size={20} color={colors.primary} />
                 </View>

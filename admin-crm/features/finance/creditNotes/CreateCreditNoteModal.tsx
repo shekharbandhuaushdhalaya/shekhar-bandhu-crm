@@ -1,15 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { AppModal } from '../../../components/AppModal';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { AppText as Text } from '../../../components/AppText';
+import { Money } from '../../../components/Money';
 import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { FormField } from '../../../components/FormField';
 import { LightColors, NumericText, Radius, Semibold, Shadows, Spacing, Typography, withAlpha } from '../../../constants/theme';
 import { api } from '../../../utils/api';
-import { formatDate, formatMoney, formatMoneyAuto } from '../../../utils/format';
+import { formatDate, formatMoneyAuto } from '../../../utils/format';
 import { useStyles, useTheme } from '../../../utils/themeContext';
-import { webFieldStyle } from '../../../utils/webStyles';
+import { ResponsiveSelect, type SelectOption } from '../../../components/ResponsiveSelect';
 
 type PartyOption = {
   _id?: string;
@@ -27,6 +28,22 @@ type InvoiceOption = {
   baseAmount?: number;
   date?: string;
 };
+
+const REASONS: SelectOption[] = [
+  { value: '01 - Sales Return / Goods Rejection', label: '01 - Sales Return / Goods Rejection' },
+  { value: '02 - Post Sale Discount / Rate Difference', label: '02 - Post Sale Discount / Rate Difference' },
+  { value: '03 - Deficiency in Services / Shortage', label: '03 - Deficiency in Services / Shortage' },
+  { value: '04 - Correction in Invoice / Tax Rate Adjustment', label: '04 - Correction in Invoice / Tax Rate Adjustment' },
+  { value: '05 - Other Adjustment', label: '05 - Other Adjustment' },
+];
+
+const GST_RATES: SelectOption[] = [
+  { value: '0', label: '0% (Nil / Exempt)' },
+  { value: '5', label: '5% GST' },
+  { value: '12', label: '12% GST' },
+  { value: '18', label: '18% GST (Standard)' },
+  { value: '28', label: '28% GST' },
+];
 
 export function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const { colors } = useTheme();
@@ -259,7 +276,7 @@ export function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; 
                     <TouchableOpacity key={p._id} style={styles.dropdownItem} onPress={() => handleSelectParty(p)}>
                       <Text style={styles.dropdownItemText}>{p.company || p.name}</Text>
                       <Text style={styles.dropdownItemSub}>
-                        Outstanding Balance: {formatMoneyAuto((p.regularBalance || 0))}
+                        Outstanding Balance: <Money value={p.regularBalance || 0} compact />
                       </Text>
                     </TouchableOpacity>
                   ))}
@@ -270,27 +287,12 @@ export function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; 
             {/* GST Statutory Reason Selector */}
             <View style={styles.blockSpacing}>
               <Text style={styles.label}>GST Statutory Reason *</Text>
-              {Platform.OS === 'web' ? (
-                <select
-                  value={reason}
-                  onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setReason(e.target.value)}
-                  style={webFieldStyle(colors, { background: colors.bg.primary }, { padding: '10px 12px' })}
-                >
-                  <option value="01 - Sales Return / Goods Rejection">01 - Sales Return / Goods Rejection</option>
-                  <option value="02 - Post Sale Discount / Rate Difference">02 - Post Sale Discount / Rate Difference</option>
-                  <option value="03 - Deficiency in Services / Shortage">03 - Deficiency in Services / Shortage</option>
-                  <option value="04 - Correction in Invoice / Tax Rate Adjustment">04 - Correction in Invoice / Tax Rate Adjustment</option>
-                  <option value="05 - Other Adjustment">05 - Other Adjustment</option>
-                </select>
-              ) : (
-                <TextInput
-                  style={styles.input}
-                  placeholder="Reason for issuance..."
-                  placeholderTextColor={colors.text.muted}
-                  value={reason}
-                  onChangeText={setReason}
-                />
-              )}
+              <ResponsiveSelect
+                value={reason}
+                onChange={setReason}
+                options={REASONS}
+                placeholder="Reason for issuance"
+              />
             </View>
 
             {/* Linked Invoice Reference */}
@@ -301,26 +303,21 @@ export function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; 
                   <ActivityIndicator size="small" color={colors.primary} />
                   <Text style={styles.mutedBody}>Fetching customer invoices...</Text>
                 </View>
-              ) : (customerInvoices.length > 0 && Platform.OS === 'web') ? (
-                <select
+              ) : customerInvoices.length > 0 ? (
+                <ResponsiveSelect
                   value={invoiceNo}
-                  onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
-                    const selInvNo = e.target.value;
+                  onChange={(selInvNo) => {
                     setInvoiceNo(selInvNo);
                     const selected = customerInvoices.find(inv => inv.invoiceNo === selInvNo);
-                    if (selected) {
-                      setTotalAmount((selected.baseAmount || selected.amount || 0).toString());
-                    }
+                    if (selected) setTotalAmount((selected.baseAmount || selected.amount || 0).toString());
                   }}
-                  style={webFieldStyle(colors, { background: colors.bg.primary, height: 44 }, { padding: '10px 12px' })}
-                >
-                  <option value="">-- Select Linked Invoice --</option>
-                  {customerInvoices.map((inv) => (
-                    <option key={inv._id} value={inv.invoiceNo}>
-                      {inv.invoiceNo} | {formatDate((inv.date || Date.now()))} | {formatMoneyAuto((inv.amount || 0))}
-                    </option>
-                  ))}
-                </select>
+                  options={customerInvoices.map((inv) => ({
+                    value: inv.invoiceNo || '',
+                    label: `${inv.invoiceNo || 'No number'} | ${formatDate(inv.date || Date.now())} | ${formatMoneyAuto(inv.amount || 0)}`,
+                  }))}
+                  placeholder="Select linked invoice"
+                  searchable
+                />
               ) : (
                 <TextInput
                   style={styles.input}
@@ -353,27 +350,11 @@ export function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; 
 
                 <View style={styles.flexFill}>
                   <Text style={styles.label}>GST Rate (%)</Text>
-                  {Platform.OS === 'web' ? (
-                    <select
-                      value={gstRate}
-                      onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setGstRate(e.target.value)}
-                      style={webFieldStyle(colors, { background: colors.bg.card, height: 44 }, { padding: '10px 12px' })}
-                    >
-                      <option value="0">0% (Nil / Exempt)</option>
-                      <option value="5">5% GST</option>
-                      <option value="12">12% GST</option>
-                      <option value="18">18% GST (Standard)</option>
-                      <option value="28">28% GST</option>
-                    </select>
-                  ) : (
-                    <TextInput
-                      style={[styles.input, { backgroundColor: colors.bg.card }]}
-                      placeholder="18"
-                      value={gstRate}
-                      onChangeText={setGstRate}
-                      keyboardType="numeric"
-                    />
-                  )}
+                  <ResponsiveSelect
+                    value={gstRate}
+                    onChange={setGstRate}
+                    options={GST_RATES}
+                  />
                 </View>
               </View>
 
@@ -386,10 +367,11 @@ export function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; 
                 return (
                   <View style={styles.panelFooter}>
                     <Text style={styles.mutedCaption}>
-                      Tax: {formatMoney(tax)} ({rate > 0 ? `CGST: ${formatMoney(tax / 2)} | SGST: ${formatMoney(tax / 2)}` : 'Nil'})
+                      Tax: <Money value={tax} />
+                      {rate > 0 ? <> (CGST: <Money value={tax / 2} /> | SGST: <Money value={tax / 2} />)</> : ' (Nil)'}
                     </Text>
                     <Text style={[styles.totalText, { color: type === 'credit_note' ? colors.success : colors.danger }]}>
-                      Total: {formatMoney(total)}
+                      Total: <Money value={total} />
                     </Text>
                   </View>
                 );
@@ -412,8 +394,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   filterBarTop: { zIndex: 2000, position: 'relative', marginBottom: Spacing.lg },
   input: { ...Typography.body, height: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, backgroundColor: colors.bg.primary, color: colors.text.primary },
   label: { ...Typography.caption, color: colors.text.secondary, marginBottom: Spacing.sm },
-  modalBody: { padding: Spacing.xxl },
-  modalError: { ...Typography.bodySm, padding: Spacing.md, backgroundColor: withAlpha(colors.danger, 0.082), borderRadius: Radius.sm, color: colors.danger, ...Semibold, marginBottom: Spacing.lg },
+    modalError: { ...Typography.bodySm, padding: Spacing.md, backgroundColor: withAlpha(colors.danger, 0.082), borderRadius: Radius.sm, color: colors.danger, ...Semibold, marginBottom: Spacing.lg },
   mutedBody: { ...Typography.bodySm, color: colors.text.muted },
   mutedCaption: { ...NumericText, ...Typography.caption, color: colors.text.muted },
   panel: { backgroundColor: colors.bg.secondary, borderRadius: Radius.md, padding: Spacing.md, marginBottom: Spacing.lg, borderWidth: 1, borderColor: colors.border },

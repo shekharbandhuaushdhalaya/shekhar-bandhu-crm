@@ -16,6 +16,7 @@ import { useStyles } from '../../utils/themeContext';
 import { createStyles } from '../../features/doctors/doctorStyles';
 import { useDoctorsWorkspace } from '../../features/doctors/useDoctorsWorkspace';
 import { rowKey } from '../../utils/listKey';
+import { messageOf } from '../../utils/errorMessage';
 
 type ViewTab = 'directory' | 'matrix' | 'events' | 'approvals' | 'my-requests';
 
@@ -68,7 +69,7 @@ export default function DoctorsScreen() {
     categoryBadgeColors,
     perm,
     showToast,
-    isDesktop,
+    
     colors,
   } = useDoctorsWorkspace();
 
@@ -88,7 +89,7 @@ export default function DoctorsScreen() {
           { id: 'events', label: 'Birthdays & Reminders', icon: 'gift-outline' },
           ...(perm.can('mr:approveDoctors') ? [{ id: 'approvals' as ViewTab, label: 'Approval Inbox', icon: 'shield-checkmark-outline' }] : []),
           ...(perm.can('mr:create') && !isOrgAdmin && !perm.can('mr:approveDoctors') ? [{ id: 'my-requests' as ViewTab, label: 'My Nominations', icon: 'time-outline' }] : [])
-        ] as { id: ViewTab; label: string; icon: any }[]}
+        ] as { id: ViewTab; label: string; icon: keyof typeof Ionicons.glyphMap }[]}
         value={activeTab}
         onChange={setActiveTab}
       />
@@ -220,8 +221,8 @@ export default function DoctorsScreen() {
                               try {
                                 const roi = await api.getDoctorSampleROI(doc._id);
                                 showToast(`Dr. ${doc.name} ROI: ${roi.roiRatio}x (Revenue: ${formatMoneyAuto(roi.totalRxRevenue)} | Sample Cost: ${formatMoneyAuto(roi.totalSampleCost)})`, 'info');
-                              } catch (err: any) {
-                                showToast(err.message || 'Failed to fetch ROI metrics', 'error');
+                              } catch (err) {
+                                showToast(messageOf(err, 'Failed to fetch ROI metrics'), 'error');
                               }
                             }}
                           >

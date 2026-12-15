@@ -4,13 +4,13 @@ import type { RawMaterial, Vendor } from '../../../../utils/api';
 import type { ProductVariant } from './types';
 import { FormField } from '../../../../components/FormField';
 import { Ionicons } from '@expo/vector-icons';
-import { View, ScrollView, Platform } from 'react-native';
+import { View, ScrollView } from 'react-native';
 import { LightColors, Spacing } from '../../../../constants/theme';
-import { AppTextInput as TextInput } from '../../../../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
 import { WorkspaceButton } from '../../../../components/WorkspaceButton';
 import { formatNumber, formatPercent } from '../../../../utils/format';
 import { InputShell } from '../../../../components/InputShell';
+import { ResponsiveSelect } from '../../../../components/ResponsiveSelect';
 import { FieldLayout } from '../../../../constants/layout';
 import type { BomIngredientRow, BomStageRow, FormulaStandard, ProductVariantRow } from '../../productFormPayload';
 import type { ProductStyles } from '../../productsStyles';
@@ -61,6 +61,11 @@ interface Props {
 export default function ProductFormulationStep({
 bomDefaultJobWorkMode, bomDefaultJobWorkerId, bomDefaultPackagingMode, bomDefaultProductionType, bomIngredients, bomIsActive, bomNotes, bomOverhead, bomStages, colors, formulaStd, formulationBasis, formulationMaterials, getSizeUnit, handleAddIngredientRow, handleAddStageRow, handleAddVariantPackagingRow, handleIngredientChange, handleRemoveIngredientRow, handleRemoveStageRow, handleRemoveVariantPackagingRow, handleStageChange, handleVariantPackagingChange, ingredientSearch, materials, openIngredientRow, setBomDefaultJobWorkMode, setBomDefaultJobWorkerId, setBomDefaultPackagingMode, setBomDefaultProductionType, setBomIsActive, setBomNotes, setBomOverhead, setFormulationBasis, setIngredientSearch, setOpenIngredientRow, showErrors, styles, totalFormulaQty, variantsList, vendors
 }: Props) {
+  const stageOptions = [
+    { value: '', label: 'At batch start' },
+    ...bomStages.filter(stage => stage.name.trim()).map(stage => ({ value: stage.name, label: stage.name })),
+  ];
+
   return (
   <>
     <View style={[styles.formSectionHeader, { marginTop: Spacing.xl }]}><Text style={styles.formSectionTitle}>Recipe Formulation & Process Stages</Text></View>
@@ -88,75 +93,51 @@ bomDefaultJobWorkMode, bomDefaultJobWorkerId, bomDefaultPackagingMode, bomDefaul
     </View>
 
     <FormField label="Default Production Execution Route" required error={showErrors && !bomDefaultProductionType ? 'Production Route is required' : undefined}>
-      <InputShell>
-        {Platform.OS === 'web' ? (
-          <select
-            value={bomDefaultProductionType}
-            onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setBomDefaultProductionType(e.target.value as 'in_house' | 'job_work')}
-            style={styles.borderlessInput}
-          >
-            <option value="in_house">In-House Manufacturing</option>
-            <option value="job_work">Third-Party Job Work (Outsourced)</option>
-          </select>
-        ) : (
-          <TextInput style={styles.formInputText} value={bomDefaultProductionType} onChangeText={(val) => setBomDefaultProductionType(val as 'in_house' | 'job_work')} />
-        )}
-      </InputShell>
+      <ResponsiveSelect
+        value={bomDefaultProductionType}
+        onChange={(val) => setBomDefaultProductionType(val as 'in_house' | 'job_work')}
+        options={[
+          { value: 'in_house', label: 'In-House Manufacturing' },
+          { value: 'job_work', label: 'Third-Party Job Work (Outsourced)' },
+        ]}
+      />
     </FormField>
 
     {bomDefaultProductionType === 'job_work' && (
       <>
 <FormField label="Default Job Worker Vendor" required error={showErrors && !bomDefaultJobWorkerId ? 'Job Worker Vendor is required' : undefined}>
-  <InputShell>
-    {Platform.OS === 'web' ? (
-          <select
-            value={bomDefaultJobWorkerId}
-            onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setBomDefaultJobWorkerId(e.target.value)}
-            style={styles.borderlessInput}
-          >
-            <option value="">-- Choose Default Contract Manufacturer --</option>
-            {vendors.map(v => (
-              <option key={v._id} value={v._id}>{v.company || v.name} {v.manufacturingLicenseNo ? `(Lic: ${v.manufacturingLicenseNo})` : ''}</option>
-            ))}
-          </select>
-        ) : (
-          <TextInput style={styles.formInputText} value={bomDefaultJobWorkerId} onChangeText={setBomDefaultJobWorkerId} />
-        )}
-  </InputShell>
+  <ResponsiveSelect
+    value={bomDefaultJobWorkerId}
+    onChange={setBomDefaultJobWorkerId}
+    options={vendors.map(v => ({
+      value: v._id,
+      label: `${v.company || v.name}${v.manufacturingLicenseNo ? ` (Lic: ${v.manufacturingLicenseNo})` : ''}`,
+    }))}
+    placeholder="Choose default contract manufacturer"
+    searchable
+  />
 </FormField>
 
 <FormField label="Default Job Work Mode" required error={showErrors && !bomDefaultJobWorkMode ? 'Job Work Mode is required' : undefined}>
-  <InputShell>
-    {Platform.OS === 'web' ? (
-          <select
-            value={bomDefaultJobWorkMode}
-            onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setBomDefaultJobWorkMode(e.target.value as 'raw_materials_supplied' | 'direct_purchase' | 'none')}
-            style={styles.borderlessInput}
-          >
-            <option value="raw_materials_supplied">Raw Materials Supplied (We Provide Ingredients)</option>
-            <option value="direct_purchase">Direct Purchase of Finished Bulk (Vendor Raw Materials)</option>
-          </select>
-        ) : (
-          <TextInput style={styles.formInputText} value={bomDefaultJobWorkMode} onChangeText={(val) => setBomDefaultJobWorkMode(val as 'raw_materials_supplied' | 'direct_purchase' | 'none')} />
-        )}
-  </InputShell>
+  <ResponsiveSelect
+    value={bomDefaultJobWorkMode}
+    onChange={(val) => setBomDefaultJobWorkMode(val as 'raw_materials_supplied' | 'direct_purchase' | 'none')}
+    options={[
+      { value: 'raw_materials_supplied', label: 'Raw Materials Supplied (we provide ingredients)' },
+      { value: 'direct_purchase', label: 'Direct Purchase of Finished Bulk (vendor raw materials)' },
+    ]}
+  />
 </FormField>
 
 <FormField label="Default Packaging & Labeling" required error={showErrors && !bomDefaultPackagingMode ? 'Packaging Mode is required' : undefined}>
-  <InputShell>
-    {Platform.OS === 'web' ? (
-          <select
-            value={bomDefaultPackagingMode}
-            onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setBomDefaultPackagingMode(e.target.value as 'packed_by_vendor' | 'self_packed')}
-            style={styles.borderlessInput}
-          >
-            <option value="self_packed">Self-Packed (Deduct Bottles/Labels/Caps from our Stock)</option>
-            <option value="packed_by_vendor">Packed by Vendor (Finished Goods Received fully Boxed)</option>
-          </select>
-        ) : (
-          <TextInput style={styles.formInputText} value={bomDefaultPackagingMode} onChangeText={(val) => setBomDefaultPackagingMode(val as 'packed_by_vendor' | 'self_packed')} />
-        )}
-  </InputShell>
+  <ResponsiveSelect
+    value={bomDefaultPackagingMode}
+    onChange={(val) => setBomDefaultPackagingMode(val as 'packed_by_vendor' | 'self_packed')}
+    options={[
+      { value: 'self_packed', label: 'Self-Packed (deduct bottles/labels/caps from our stock)' },
+      { value: 'packed_by_vendor', label: 'Packed by Vendor (finished goods received fully boxed)' },
+    ]}
+  />
 </FormField>
       </>
     )}
@@ -293,28 +274,13 @@ return [rm.name, rm.sku, rm.category, rm.botanicalName]
       );
     })()} />
   {bomStages.filter(s => s.name.trim()).length > 0 && (
-    <InputShell containerStyle={{ flex: 1.5 }}>
-      {Platform.OS === 'web' ? (
-              <select
-                value={item.stageName || ''}
-                onChange={(e: React.ChangeEvent<HTMLSelectElement>) => handleIngredientChange(idx, 'stageName', e.target.value)}
-                style={styles.transparentInput}
-              >
-                <option value="">-- At batch start --</option>
-                {bomStages.filter(s => s.name.trim()).map((s, si) => (
-                  <option key={si} value={s.name}>{s.name}</option>
-                ))}
-              </select>
-            ) : (
-              <TextInput
-                style={styles.formInputText}
-                placeholder="Stage"
-                placeholderTextColor={colors.text.muted}
-                value={item.stageName || ''}
-                onChangeText={(val) => handleIngredientChange(idx, 'stageName', val)}
-              />
-            )}
-    </InputShell>
+    <View style={styles.flex1Point5}>
+      <ResponsiveSelect
+        value={item.stageName || ''}
+        onChange={(val) => handleIngredientChange(idx, 'stageName', val)}
+        options={stageOptions}
+      />
+    </View>
   )}
   <TouchableOpacity onPress={() => handleRemoveIngredientRow(idx)}>
     <Ionicons name="remove-circle" size={22} color={colors.danger} />
@@ -343,52 +309,24 @@ return [rm.name, rm.sku, rm.category, rm.botanicalName]
 
   {pkgList.map((pkg, pIdx) => (
     <View key={`pkg-${vIdx}-${pIdx}`} style={styles.rowActions}>
-      <InputShell containerStyle={{ flex: 2 }}>
-        {Platform.OS === 'web' ? (
-                  <select
-                    value={pkg.rawMaterialId}
-                    onChange={(e: React.ChangeEvent<HTMLSelectElement>) => handleVariantPackagingChange(vIdx, pIdx, 'rawMaterialId', e.target.value)}
-                    style={styles.transparentInput}
-                  >
-                    <option value="">-- Select Packaging Material --</option>
-                    {packagingMaterials.map(rm => (
-                      <option key={rm._id} value={rm._id}> {rm.name}</option>
-                    ))}
-                  </select>
-                ) : (
-                  <TextInput
-                    style={styles.formInputText}
-                    placeholder="Material ID"
-                    placeholderTextColor={colors.text.muted}
-                    value={pkg.rawMaterialId}
-                    onChangeText={(val) => handleVariantPackagingChange(vIdx, pIdx, 'rawMaterialId', val)}
-                  />
-                )}
-      </InputShell>
+      <View style={styles.flex2}>
+        <ResponsiveSelect
+          value={pkg.rawMaterialId}
+          onChange={(val) => handleVariantPackagingChange(vIdx, pIdx, 'rawMaterialId', val)}
+          options={packagingMaterials.map(rm => ({ value: rm._id, label: rm.name }))}
+          placeholder="Select packaging material"
+          searchable
+        />
+      </View>
       <InputShell containerStyle={{ flex: 1.2 }} placeholder="Qty" placeholderTextColor={colors.text.muted} value={pkg.qtyRequired} onChangeText={(val) => handleVariantPackagingChange(vIdx, pIdx, 'qtyRequired', val)} keyboardType="numeric" right={<><Text style={styles.stageBadge}>Pcs/unit</Text></>} />
       {bomStages.filter(s => s.name.trim()).length > 0 && (
-        <InputShell containerStyle={{ flex: 1.2 }}>
-          {Platform.OS === 'web' ? (
-                      <select
-                        value={pkg.stageName || ''}
-                        onChange={(e: React.ChangeEvent<HTMLSelectElement>) => handleVariantPackagingChange(vIdx, pIdx, 'stageName', e.target.value)}
-                        style={styles.transparentInput}
-                      >
-                        <option value="">-- At batch start --</option>
-                        {bomStages.filter(s => s.name.trim()).map((s, si) => (
-                          <option key={si} value={s.name}>{s.name}</option>
-                        ))}
-                      </select>
-                    ) : (
-                      <TextInput
-                        style={styles.formInputText}
-                        placeholder="Stage"
-                        placeholderTextColor={colors.text.muted}
-                        value={pkg.stageName || ''}
-                        onChangeText={(val) => handleVariantPackagingChange(vIdx, pIdx, 'stageName', val)}
-                      />
-                    )}
-        </InputShell>
+        <View style={styles.flex1Point2}>
+          <ResponsiveSelect
+            value={pkg.stageName || ''}
+            onChange={(val) => handleVariantPackagingChange(vIdx, pIdx, 'stageName', val)}
+            options={stageOptions}
+          />
+        </View>
       )}
       <TouchableOpacity onPress={() => handleRemoveVariantPackagingRow(vIdx, pIdx)} accessibilityRole="button" accessibilityLabel="Remove packaging material" style={styles.removeRowButton}>
         <Ionicons name="remove-circle" size={22} color={colors.danger} />

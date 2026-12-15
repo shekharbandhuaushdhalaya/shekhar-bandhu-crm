@@ -69,6 +69,7 @@ export function useMrWorkspace() {
   }, [showToast]);
 
   const hierarchy = useMrHierarchy({ isOrgAdmin, showToast, setActivityErrors });
+  const { loadHierarchy } = hierarchy;
   const transfer = useMrTransfer({ mrs: master.mrs, loadMrs, setHierarchyNodes: hierarchy.setHierarchyNodes, showToast });
 
   const loadDashboard = useCallback(async () => {
@@ -114,8 +115,8 @@ export function useMrWorkspace() {
     else if (activeTab === 'visits' && selectedMrId) loadVisits(selectedMrId);
     else if (activeTab === 'expenses' && selectedMrId) loadExpenses(selectedMrId);
     else if (activeTab === 'dashboard') loadDashboard();
-    else if (activeTab === 'hierarchy') hierarchy.loadHierarchy();
-  }, [activeTab, selectedMrId, loadMrs, loadAssignments, loadAttendance, loadVisits, loadExpenses, loadDashboard, hierarchy.loadHierarchy]);
+    else if (activeTab === 'hierarchy') loadHierarchy();
+  }, [activeTab, selectedMrId, loadMrs, loadAssignments, loadAttendance, loadVisits, loadExpenses, loadDashboard, loadHierarchy]);
 
   const onRefresh = useCallback(async () => {
     const refreshId = ++refreshRequestRef.current;
@@ -128,11 +129,11 @@ export function useMrWorkspace() {
       else if (activeTab === 'attendance' && selectedMrId) await loadAttendance(selectedMrId);
       else if (activeTab === 'visits' && selectedMrId) await loadVisits(selectedMrId);
       else if (activeTab === 'expenses' && selectedMrId) await loadExpenses(selectedMrId);
-      else if (activeTab === 'hierarchy') await hierarchy.loadHierarchy();
+      else if (activeTab === 'hierarchy') await loadHierarchy();
     } finally {
       if (mountedRef.current && refreshId === refreshRequestRef.current) setRefreshing(false);
     }
-  }, [activeTab, selectedMrId, loadMrs, loadDashboard, loadAssignments, loadAttendance, loadVisits, loadExpenses, hierarchy.loadHierarchy]);
+  }, [activeTab, selectedMrId, loadMrs, loadDashboard, loadAssignments, loadAttendance, loadVisits, loadExpenses, loadHierarchy]);
 
   const TABS: { id: MrTab; label: string; icon: keyof typeof Ionicons.glyphMap; desc: string }[] = [
     { id: 'dashboard', label: 'Overview', icon: 'stats-chart', desc: 'Performance & ROI' },

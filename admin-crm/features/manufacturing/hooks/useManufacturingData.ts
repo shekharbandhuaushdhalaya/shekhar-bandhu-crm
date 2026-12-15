@@ -22,11 +22,11 @@ interface Deps {
   loading: boolean;
   loadingBatchesRef: MutableRefObject<boolean>;
   loadingMoreMaterials: boolean;
-  loadingMoreMaterialsRef: MutableRefObject<any>;
+  loadingMoreMaterialsRef: MutableRefObject<boolean>;
   materialSearch: string;
   materials: RawMaterial[];
   materialsPage: number;
-  materialsRequestRef: MutableRefObject<any>;
+  materialsRequestRef: MutableRefObject<number>;
   mfgUnitFilter: string;
   products: Product[];
   setBatchPageError: Dispatch<SetStateAction<string>>;
@@ -59,7 +59,7 @@ interface Deps {
   warehouses: Warehouse[];
 }
 
-export function useManufacturingData({ batchSearchParam, batches, batchesPage, batchesTotalPages, boms, entries, hasMoreMaterials, loadedRef, loading, loadingBatchesRef, loadingMoreMaterials, loadingMoreMaterialsRef, materialSearch, materials, materialsPage, materialsRequestRef, mfgUnitFilter, products, setBatchPageError, setBatches, setBatchesPage, setBatchesTotalPages, setBoms, setDatasetErrors, setEntries, setExpiryAlerts, setHasMoreMaterials, setLoading, setLoadingMoreMaterials, setManufacturingUnits, setMaterialPageError, setMaterials, setMaterialsPage, setMaterialsTotalPages, setMfgAnalytics, setMrpData, setMrpLoading, setProdManufacturingUnitId, setProducts, setRefreshing, setVendors, setWarehouses, showToast, tabDataRequirements, vendors, warehouses }: Deps) {
+export function useManufacturingData({ batchSearchParam, batchesPage, batchesTotalPages, hasMoreMaterials, loadedRef, loading, loadingBatchesRef, loadingMoreMaterials, loadingMoreMaterialsRef, materialSearch, materialsPage, materialsRequestRef, mfgUnitFilter, setBatchPageError, setBatches, setBatchesPage, setBatchesTotalPages, setBoms, setDatasetErrors, setEntries, setExpiryAlerts, setHasMoreMaterials, setLoading, setLoadingMoreMaterials, setManufacturingUnits, setMaterialPageError, setMaterials, setMaterialsPage, setMaterialsTotalPages, setMfgAnalytics, setMrpData, setMrpLoading, setProdManufacturingUnitId, setProducts, setRefreshing, setVendors, setWarehouses, showToast, tabDataRequirements }: Deps) {
   const fetchDataset = useCallback(async (key: string) => {
     if (loadedRef.current.has(key)) return;
     loadedRef.current.add(key);
@@ -158,14 +158,20 @@ export function useManufacturingData({ batchSearchParam, batches, batchesPage, b
       loadedRef.current.delete(key); // allow retry on failure
       setDatasetErrors(previous => ({ ...previous, [key]: messageOf(err, `Unable to load manufacturing data: ${key}. Please retry.`) }));
     }
-  }, [mfgUnitFilter, materialSearch, showToast, batchSearchParam]);
+  }, [
+    mfgUnitFilter, materialSearch, showToast, batchSearchParam,
+    loadedRef, materialsRequestRef, setBatches, setBatchesPage, setBatchesTotalPages, setBoms,
+    setDatasetErrors, setEntries, setExpiryAlerts, setHasMoreMaterials, setManufacturingUnits,
+    setMaterials, setMaterialsPage, setMaterialsTotalPages, setMfgAnalytics, setMrpData, setMrpLoading,
+    setProdManufacturingUnitId, setProducts, setVendors, setWarehouses,
+  ]);
 
   const fetchTabData = useCallback(async (tab: string) => {
     const needs = tabDataRequirements[tab] || [];
     await Promise.all(needs.map(key => fetchDataset(key)));
     setLoading(false);
     setRefreshing(false);
-  }, [fetchDataset]);
+  }, [fetchDataset, setLoading, setRefreshing, tabDataRequirements]);
 
   const loadMoreBatches = async () => {
     if (loadingBatchesRef.current || batchesPage >= batchesTotalPages) return;
@@ -233,7 +239,7 @@ export function useManufacturingData({ batchSearchParam, batches, batchesPage, b
         fetchDataset(key);
       }
     });
-  }, [fetchDataset]);
+  }, [fetchDataset, loadedRef, tabDataRequirements]);
 
   // On mount: fetch only the active tab
   return { fetchDataset, fetchTabData, loadMoreBatches, handleLoadMoreMaterials, handleLoadMoreBatches, triggerLoadMoreMaterials, fetchTabDataBackground };

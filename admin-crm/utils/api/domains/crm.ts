@@ -2,7 +2,7 @@ import { authStorage } from '../../storage';
 import { Platform, DeviceEventEmitter } from 'react-native';
 import type { ApiClient } from '../client';
 import { API_BASE, createMutationKey, normalizePaginatedArray } from '../core';
-import type { Activity, Contact, ContactSummary, Paginated, Task, DashboardStats, Customer, Vendor, Product, ProductQuery, Order, AiAnalyticsAnswer, SupplierScorecardResponse, SocialAccount, DocumentAttachment, OrderUpdatePayload } from '../types';
+import type { Activity, Contact, ContactSummary, Paginated, Task, DashboardStats, Customer, Vendor, Product, ProductQuery, Order, AiAnalyticsAnswer, SupplierScorecardResponse, SocialAccount, SocialPublishError, SocialPublishResult, DocumentAttachment, OrderUpdatePayload, ManuallyAssignableOrderStatus, VendorActivityTimeline } from '../types';
 
 
 // --- Contacts ---
@@ -16,9 +16,9 @@ export async function getContacts(this: ApiClient, search = '', stage = 'all', p
   const res = await this.request(`${API_BASE}/contacts${query}`);
   const payload = await res.json();
   if (page === undefined || !Array.isArray(payload)) return payload;
-  const normalized = normalizePaginatedArray(payload, page, limit || 50);
+  const normalized = normalizePaginatedArray<Contact>(payload, page, limit || 50);
   const byStage: Record<string, { count: number; dealValue: number }> = {};
-  payload.forEach((contact: any) => {
+  (payload as Contact[]).forEach((contact) => {
     const stage = String(contact.stage || 'new');
     if (!byStage[stage]) byStage[stage] = { count: 0, dealValue: 0 };
     byStage[stage].count += 1;
@@ -166,7 +166,7 @@ export async function deleteVendor(this: ApiClient, id: string): Promise<boolean
   return res.ok;
 }
 
-export async function getVendorActivityTimeline(this: ApiClient, vendorId: string): Promise<{ events: Array<{ id: string; type: string; date: string; reference: string; detail: string; amount: number | null }>; counts: Record<string, number> }> {
+export async function getVendorActivityTimeline(this: ApiClient, vendorId: string): Promise<VendorActivityTimeline> {
   const res = await this.request(`${API_BASE}/purchase-orders/vendor-activity/${encodeURIComponent(vendorId)}`);
   return res.json();
 }
@@ -271,12 +271,12 @@ export async function uploadProductImage(this: ApiClient, id: string, imageUri: 
       uri: imageUri,
       name: cleanFilename,
       type: mimeType,
-    } as any);
+    } as unknown as Blob);
   }
 
   const headers: Record<string, string> = {};
   if (!this.authToken) {
-    try { this.authToken = await authStorage.getItem('vp_crm_token'); } catch (e) { }
+    try { this.authToken = await authStorage.getItem('vp_crm_token'); } catch { }
   }
   if (this.authToken) headers['Authorization'] = `Bearer ${this.authToken}`;
 
@@ -334,12 +334,12 @@ export async function appendProductImage(this: ApiClient, id: string, imageUri: 
       uri: imageUri,
       name: cleanFilename,
       type: mimeType,
-    } as any);
+    } as unknown as Blob);
   }
 
   const headers: Record<string, string> = {};
   if (!this.authToken) {
-    try { this.authToken = await authStorage.getItem('vp_crm_token'); } catch (e) { }
+    try { this.authToken = await authStorage.getItem('vp_crm_token'); } catch { }
   }
   if (this.authToken) headers['Authorization'] = `Bearer ${this.authToken}`;
 
@@ -397,7 +397,7 @@ export async function disconnectSocialAccount(this: ApiClient, id: string): Prom
   return res.ok;
 }
 
-export async function publishSocialPost(this: ApiClient, platforms: string[], text: string, imageUrl?: string): Promise<{ results: any[]; errors: any[] }> {
+export async function publishSocialPost(this: ApiClient, platforms: string[], text: string, imageUrl?: string): Promise<{ results: SocialPublishResult[]; errors: SocialPublishError[] }> {
   const res = await this.request(`${API_BASE}/social/publish`, {
     method: 'POST',
     headers: { 'Idempotency-Key': createMutationKey('social-publish') },
@@ -421,11 +421,12 @@ export async function getQueries(this: ApiClient, page?: number, limit?: number,
   const payload = await res.json();
   if (page === undefined || !Array.isArray(payload)) return payload;
   const needle = (search || '').trim().toLowerCase();
-  const searched = payload.filter((item: any) => !needle || [item.name, item.email, item.phone, item.productName, item.query].some(value => String(value || '').toLowerCase().includes(needle)));
+  const rows = payload as ProductQuery[];
+  const searched = rows.filter((item) => !needle || [item.name, item.email, item.phone, item.productName, item.query].some(value => String(value || '').toLowerCase().includes(needle)));
   const statusCounts: Record<string, number> = { all: searched.length, pending: 0, contacted: 0, converted: 0, closed: 0 };
-  searched.forEach((item: any) => { if (typeof item.status === 'string' && item.status in statusCounts && item.status !== 'all') statusCounts[item.status] += 1; });
-  const filtered = status && status !== 'all' ? searched.filter((item: any) => item.status === status) : searched;
-  return { ...normalizePaginatedArray(filtered, page, limit || 50), statusCounts };
+  searched.forEach((item) => { if (typeof item.status === 'string' && item.status in statusCounts) statusCounts[item.status] += 1; });
+  const filtered = status && status !== 'all' ? searched.filter((item) => item.status === status) : searched;
+  return { ...normalizePaginatedArray<ProductQuery>(filtered, page, limit || 50), statusCounts };
 }
 
 export async function updateQueryStatus(this: ApiClient, id: string, status: string): Promise<ProductQuery> {
@@ -458,7 +459,7 @@ export async function getOrders(this: ApiClient, page?: number, limit?: number, 
   return res.json();
 }
 
-export async function updateOrderStatus(this: ApiClient, id: string, status: 'pending' | 'processing' | 'shipped' | 'delivered'): Promise<Order> {
+export async function updateOrderStatus(this: ApiClient, id: string, status: ManuallyAssignableOrderStatus): Promise<Order> {
   const res = await this.request(`${API_BASE}/orders/${id}/status`, {
     method: 'PATCH',
     headers: { 'Idempotency-Key': createMutationKey(`order-status-${id}`) },
@@ -559,12 +560,12 @@ export async function uploadFile(this: ApiClient, fileUri: string, filename = 'd
       uri: processedUri,
       name: cleanFilename,
       type: mimeType,
-    } as any);
+    } as unknown as Blob);
   }
 
   const headers: Record<string, string> = {};
   if (!this.authToken) {
-    try { this.authToken = await authStorage.getItem('vp_crm_token'); } catch (e) { }
+    try { this.authToken = await authStorage.getItem('vp_crm_token'); } catch { }
   }
   if (this.authToken) headers['Authorization'] = `Bearer ${this.authToken}`;
 
@@ -638,7 +639,7 @@ declare module '../client' {
     createVendor(data: Partial<Vendor>): Promise<Vendor>;
     updateVendor(id: string, data: Partial<Vendor>): Promise<Vendor>;
     deleteVendor(id: string): Promise<boolean>;
-    getVendorActivityTimeline(vendorId: string): Promise<{ events: Array<{ id: string; type: string; date: string; reference: string; detail: string; amount: number | null }>; counts: Record<string, number> }>;
+    getVendorActivityTimeline(vendorId: string): Promise<VendorActivityTimeline>;
     getSupplierScorecard(id: string): Promise<SupplierScorecardResponse>;
     verifyGSTIN(gstin: string): Promise<{ companyName: string; billingAddress: string; state: string; placeOfSupply: string }>;
     getProducts(search?: string, vendorId?: string | number, page?: number, limit?: number): Promise<Product[] | Paginated<Product>>;
@@ -650,17 +651,17 @@ declare module '../client' {
     uploadProductImage(id: string, imageUri: string): Promise<Product>;
     appendProductImage(id: string, imageUri: string): Promise<Product>;
     deleteProductImage(id: string, imageUrl: string): Promise<Product>;
-    getSocialAccounts(): Promise<any[]>;
+    getSocialAccounts(): Promise<SocialAccount[]>;
     getSocialAuthUrl(): Promise<{ url: string }>;
     disconnectSocialAccount(id: string): Promise<boolean>;
-    publishSocialPost(platforms: string[], text: string, imageUrl?: string): Promise<{ results: any[]; errors: any[] }>;
+    publishSocialPost(platforms: string[], text: string, imageUrl?: string): Promise<{ results: SocialPublishResult[]; errors: SocialPublishError[] }>;
     getQueries(): Promise<ProductQuery[]>;
     getQueries(page: number, limit: number, search?: string, status?: string): Promise<{ items: ProductQuery[]; total: number; page: number; limit: number; totalPages: number; statusCounts: Record<string, number> }>;
     getQueries(page?: number, limit?: number, search?: string, status?: string): Promise<ProductQuery[] | { items: ProductQuery[]; total: number; page: number; limit: number; totalPages: number; statusCounts: Record<string, number> }>;
     updateQueryStatus(id: string, status: string): Promise<ProductQuery>;
     convertQueryToLead(id: string): Promise<{ message: string; lead: Contact; query: ProductQuery }>;
     getOrders(page?: number, limit?: number, customerId?: string, status?: string): Promise<Order[] | Paginated<Order>>;
-    updateOrderStatus(id: string, status: 'pending' | 'processing' | 'shipped' | 'delivered'): Promise<Order>;
+    updateOrderStatus(id: string, status: ManuallyAssignableOrderStatus): Promise<Order>;
     updateOrderDetails(id: string, data: OrderUpdatePayload): Promise<Order>;
     getLeads(search?: string, stage?: string, page?: number, limit?: number): Promise<Contact[] | Paginated<Contact>>;
     uploadFile(fileUri: string, filename?: string): Promise<{ name: string, url: string }>;

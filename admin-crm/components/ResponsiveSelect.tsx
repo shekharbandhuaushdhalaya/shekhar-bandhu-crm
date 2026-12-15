@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, Modal, TouchableOpacity, FlatList, Platform, Pressable, TextInput } from 'react-native';
+import { View, Text, StyleSheet, Modal, TouchableOpacity, FlatList, Platform, Pressable, TextInput, StyleProp, TextStyle, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { Typography, Spacing, Radius, Shadows, ControlHeight, LightColors, withAlpha, Semibold } from '../constants/theme';
@@ -11,6 +11,9 @@ export interface SelectOption {
   description?: string;
 }
 
+/** A grouped list is flattened into one row stream; the header rows carry a title instead of an option. */
+type GroupRow = { _type: 'header'; title: string } | ({ _type: 'item' } & SelectOption);
+
 export interface ResponsiveSelectProps {
   options?: SelectOption[]; // Optional if groups are provided
   groups?: { title: string; options: SelectOption[] }[];
@@ -21,7 +24,9 @@ export interface ResponsiveSelectProps {
   disabled?: boolean;
   searchable?: boolean;
   searchPlaceholder?: string;
-  style?: any;
+  style?: StyleProp<ViewStyle>;
+  /** Screen-reader name for the trigger, when no visible `label` is shown. */
+  accessibilityLabel?: string;
 }
 
 export const ResponsiveSelect: React.FC<ResponsiveSelectProps> = ({
@@ -35,6 +40,7 @@ export const ResponsiveSelect: React.FC<ResponsiveSelectProps> = ({
   searchable = false,
   searchPlaceholder = 'Search...',
   style,
+  accessibilityLabel,
 }) => {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
@@ -64,6 +70,7 @@ export const ResponsiveSelect: React.FC<ResponsiveSelectProps> = ({
           value={value || ''}
           onChange={(e) => onChange(e.target.value)}
           disabled={disabled}
+          aria-label={accessibilityLabel || label || placeholder}
           style={{
             ...Typography.bodySm,
             width: '100%',
@@ -113,6 +120,9 @@ export const ResponsiveSelect: React.FC<ResponsiveSelectProps> = ({
         ]}
         onPress={() => !disabled && setIsOpen(true)}
         activeOpacity={0.7}
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel || label || placeholder}
+        accessibilityState={{ expanded: isOpen, disabled }}
       >
         <View style={styles.triggerInner}>
           {selectedOption?.icon && (
@@ -164,14 +174,14 @@ export const ResponsiveSelect: React.FC<ResponsiveSelectProps> = ({
 
             {filteredGroups ? (
               <FlatList
-                data={filteredGroups.flatMap(g => [{ _type: 'header' as const, title: g.title }, ...g.options.map(o => ({ _type: 'item' as const, ...o }))])}
-                keyExtractor={(item, index) => item._type === 'header' ? `header-${item.title}` : (item as SelectOption).value}
+                data={filteredGroups.flatMap<GroupRow>(g => [{ _type: 'header', title: g.title }, ...g.options.map(o => ({ _type: 'item' as const, ...o }))])}
+                keyExtractor={(item) => item._type === 'header' ? `header-${item.title}` : item.value}
                 contentContainerStyle={{ padding: Spacing.lg, gap: Spacing.xs }}
                 renderItem={({ item }) => {
                   if (item._type === 'header') {
                     return <Text style={styles.groupHeader}>{item.title.toUpperCase()}</Text>;
                   }
-                  const opt = item as any;
+                  const opt = item;
                   const isSelected = opt.value === value;
                   return (
                     <TouchableOpacity
@@ -254,7 +264,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   triggerInner: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flex: 1 },
   searchBlock: { padding: Spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.border },
   searchField: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, paddingHorizontal: Spacing.sm },
-  searchInput: { flex: 1, height: 40, marginLeft: Spacing.sm, ...Typography.body, color: colors.text.primary, borderWidth: 0, outlineStyle: 'none' } as any,
+  searchInput: { flex: 1, height: 40, marginLeft: Spacing.sm, ...Typography.body, color: colors.text.primary, borderWidth: 0, outlineStyle: 'none' } as unknown as TextStyle,
   groupHeader: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.sm, marginBottom: Spacing.xs },
   optionInner: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
 });

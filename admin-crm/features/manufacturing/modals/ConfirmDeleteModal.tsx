@@ -6,12 +6,14 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { AppModal } from '../../../components/AppModal';
 import { LightColors, Radius, Spacing, withAlpha, Semibold } from '../../../constants/theme';
+import { messageOf } from '../../../utils/errorMessage';
+import type { RawMaterial } from '../../../utils/api';
 
 interface ConfirmDeleteModalProps {
   visible: boolean;
-  rawMaterial: any | null;
+  rawMaterial: RawMaterial | null;
   onClose: () => void;
-  onConfirmDelete: (rawMaterial: any) => Promise<void>;
+  onConfirmDelete: (rawMaterial: RawMaterial) => Promise<void>;
 }
 
 export default function ConfirmDeleteModal({
@@ -37,8 +39,8 @@ export default function ConfirmDeleteModal({
     try {
       await onConfirmDelete(rawMaterial);
       onClose();
-    } catch (err: any) {
-      setErrorMessage(err.message || 'Failed to delete raw material');
+    } catch (err: unknown) {
+      setErrorMessage(messageOf(err, 'Failed to delete raw material'));
     } finally {
       setSubmitting(false);
     }
@@ -163,8 +165,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   titleStrong: { ...Typography.body, ...Semibold, color: colors.text.primary },
   italicHint: { ...Typography.caption, fontStyle: 'italic', color: colors.text.secondary, marginTop: Spacing.xs },
   inlineRowSpaced: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, marginTop: Spacing.sm },
-  secondaryCaption: { ...Typography.caption, color: colors.text.secondary },
-  primaryText: { color: colors.text.primary },
+    primaryText: { color: colors.text.primary },
   dangerStrongFill: { ...Typography.bodySm, ...Semibold, color: colors.danger, flex: 1 },
   warnRow: { flexDirection: 'row', gap: Spacing.sm, alignItems: 'flex-start' },
   topSpacing: { marginTop: Spacing.xs },

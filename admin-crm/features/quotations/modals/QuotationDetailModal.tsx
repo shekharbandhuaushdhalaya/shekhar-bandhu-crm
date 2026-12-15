@@ -6,7 +6,6 @@ import { Platform, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Typography, Semibold } from '../../../constants/theme';
 import { api, Quotation } from '../../../utils/api';
-import { useAuth } from '../../../utils/auth';
 import { usePermission } from '../../../utils/permissions';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { useToast } from '../../../utils/ToastContext';
@@ -15,12 +14,12 @@ import { DetailItem } from '../../../components/DetailItem';
 import { Money } from '../../../components/Money';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import { rowKey } from '../../../utils/listKey';
+import { messageOf } from '../../../utils/errorMessage';
 
 export default function QuotationDetailModal({ invoice, visible, onClose, onDeleted, onEdit }: { invoice: Quotation | null; visible: boolean; onClose: () => void; onDeleted: () => void; onEdit: (invoice: Quotation) => void }) {
   const { colors } = useTheme();
   const { showToast } = useToast();
   const styles = useStyles(createStyles);
-  const { user } = useAuth();
   const perm = usePermission();
 
   if (!invoice) return null;
@@ -32,8 +31,8 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
         onDeleted();
         onClose();
       }
-    } catch (err: any) {
-      showToast(err.message || 'Failed to delete invoice', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Failed to delete invoice'), 'error');
     }
   };
 
@@ -117,11 +116,11 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
                     <Text style={styles.itemSubTextDetail}>
                       {it.hsnCode ? `HSN: ${it.hsnCode} | ` : ''}Rate: {formatMoney(rate)}/pc | Qty: {it.qty} boxes {it.packing !== undefined && it.packing > 1 ? `(${it.packing} pcs/box)` : ''}
                     </Text>
-                    {(it as any).batchNo ? (
-                      <View style={styles.rowCenterGapXsMarginTop3}>
+                    {it.batchNo ? (
+                      <View style={styles.quotationMetaRow}>
                         <Ionicons name="barcode-outline" size={11} color={colors.primary} />
                         <Text style={styles.eyebrowColorPrimary}>
-                          Batch: {(it as any).batchNo}
+                          Batch: {it.batchNo}
                         </Text>
                       </View>
                     ) : null}
@@ -190,8 +189,8 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
                   await api.updateQuotation(invoice._id);
                   onDeleted(); // Reload parent
                   onClose();
-                } catch (err: any) {
-                  showToast(err.message || 'Failed to finalize invoice', 'error');
+                } catch (err) {
+                  showToast(messageOf(err, 'Failed to finalize invoice'), 'error');
                 }
               }}
             >
@@ -209,7 +208,7 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
           )}
 
           {/* Convert through the authoritative Sales Order → Sale Challan flow */}
-          {!(invoice as any).convertedToChallan && (
+          {!invoice.convertedToChallan && (
             <TouchableOpacity
               style={[styles.printBtn, { marginTop: Spacing.md, backgroundColor: colors.purple }]}
               onPress={async () => {
@@ -218,8 +217,8 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
                   showToast(`Sales Order ${res.order?.orderNo || ''} and draft Sale Challan ${res.challan?.challanNo || ''} created successfully!`, 'error');
                   onDeleted();
                   onClose();
-                } catch (err: any) {
-                  showToast(err.message || 'Failed to convert quotation to a Sales Order and Sale Challan', 'error');
+                } catch (err) {
+                  showToast(messageOf(err, 'Failed to convert quotation to a Sales Order and Sale Challan'), 'error');
                 }
               }}
             >

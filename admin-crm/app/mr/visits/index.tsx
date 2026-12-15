@@ -16,6 +16,7 @@ import { useTheme, useStyles } from '../../../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography, Semibold } from '../../../constants/theme';
 import { Money } from '../../../components/Money';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
+import { messageOf } from '../../../utils/errorMessage';
 
 // Field users tap these while walking; 56px keeps the target thumb-sized.
 
@@ -61,13 +62,13 @@ export default function MrVisits() {
       setLoading(false);
       return;
     }
-    isRefresh ? setRefreshing(true) : setLoading(true);
+    if (isRefresh) setRefreshing(true); else setLoading(true);
     setError('');
     try {
       const res = await api.getMrVisits(mrId, startOfToday(), endOfToday());
       setVisits(Array.isArray(res) ? res : res.items || []);
-    } catch (e: any) {
-      setError(e?.message || 'Could not load today’s visits.');
+    } catch (e) {
+      setError(messageOf(e, 'Could not load today’s visits.'));
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -230,16 +231,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   queueActionLabel: { ...Typography.bodySm, ...Semibold, color: colors.primary },
   content: { padding: Spacing.xxl, gap: Spacing.lg, paddingBottom: Spacing.xxxl },
   summaryRow: { flexDirection: 'row', gap: Spacing.sm },
-  summaryTile: {
-    flex: 1,
-    backgroundColor: colors.bg.card,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: Spacing.lg,
-    gap: Spacing.xs,
-  },
-  summaryValue: { ...Typography.h3, color: colors.text.primary },
+    summaryValue: { ...Typography.h3, color: colors.text.primary },
   summaryLabel: { ...Typography.caption, color: colors.text.secondary },
   card: {
     backgroundColor: colors.bg.card,
@@ -250,9 +242,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     gap: Spacing.sm,
   },
   cardHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.sm },
-  cardTitleGroup: { flex: 1, gap: Spacing.xs },
-  doctorName: { ...Typography.body, ...Semibold, color: colors.text.primary },
-  meta: { ...Typography.caption, color: colors.text.secondary },
+      meta: { ...Typography.caption, color: colors.text.secondary },
   cardFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
  orderTag: { ...Typography.caption, color: colors.success },
 });

@@ -1,4 +1,6 @@
-import type { Doctor, MedicalRepresentative, MrSampleStock } from './operations';
+import type { Doctor, MedicalRepresentative, MrAssignment, MrSampleStock, MrVisit, Order } from './operations';
+import type { Payment } from './commercial';
+import type { PaymentPromise } from './sales';
 
 /** `GET /doctors` answers with a bare array unless `page` is sent. */
 export type DoctorListResult =
@@ -142,4 +144,80 @@ export interface MrTransferResult {
   mr: MedicalRepresentative;
   previous: Partial<MedicalRepresentative>;
   reason: string;
+}
+
+export interface FocusProduct {
+  _id: string;
+  productId: string;
+  productName: string;
+  mrIds?: string[];
+  territory?: string;
+  targetCalls?: number;
+  targetOrders?: number;
+  targetSales?: number;
+  validFrom?: string;
+  validUntil?: string | null;
+  active?: boolean;
+  notes?: string;
+}
+
+/** `GET /mr-field/:mrId/focus-products` adds this month's achievement against each target. */
+export interface FocusProductPerformance extends FocusProduct {
+  calls: number;
+  orders: number;
+  sales: number;
+  callAchievement: number | null;
+  orderAchievement: number | null;
+}
+
+/** `GET /mr-field/:mrId/my-day`. Collections are scoped to customers the MR is assigned. */
+export interface MrMyDay {
+  mr: MedicalRepresentative;
+  date: string;
+  summary: {
+    plannedVisits: number;
+    completedVisits: number;
+    pendingVisits: number;
+    followUps: number;
+    collections: number;
+    collectionCommitments: number;
+    postedCollections: number;
+    totalPostedCollectionAmount: number;
+    pendingOrders: number;
+  };
+  nextVisit: MrVisit | null;
+  visits: MrVisit[];
+  followups: MrVisit[];
+  paymentPromises: PaymentPromise[];
+  postedCollections: Payment[];
+  dueAssignments: MrAssignment[];
+  tourPlans: Array<{ _id: string; date?: string; [key: string]: unknown }>;
+  orders: Order[];
+  focusProducts: FocusProduct[];
+}
+
+/** `GET /mr-field/:mrId/coverage`: this month unless `from`/`to` are supplied. */
+export interface MrCoverage {
+  from: string;
+  to: string;
+  totalAssigned: number;
+  covered: number;
+  coveragePercent: number;
+  byPriority: Record<'A' | 'B' | 'C' | 'normal', { assigned: number; visited: number }>;
+  missedPriorityA: Array<MrAssignment & { visited: boolean }>;
+  rows: Array<MrAssignment & { visited: boolean }>;
+}
+
+/** `GET /mr-field/:mrId/attribution`. ROI is null when no field cost was booked. */
+export interface MrAttribution {
+  from: string;
+  to: string;
+  calls: number;
+  promotions: number;
+  orders: number;
+  sales: number;
+  fieldCost: number;
+  salesPerCall: number;
+  roi: number | null;
+  visitToOrderPercent: number;
 }

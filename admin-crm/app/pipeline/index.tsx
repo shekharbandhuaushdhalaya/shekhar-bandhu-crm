@@ -4,12 +4,13 @@ import { AppText as Text } from '../../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { View, ScrollView, StyleSheet, RefreshControl, useWindowDimensions } from 'react-native';
 import { Spacing, Radius, STAGES, LightColors, Typography, Semibold } from '../../constants/theme';
-import { api, Contact } from '../../utils/api';
+import { api, Contact, ContactSummary } from '../../utils/api';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { LeadPipelineColumn } from '../../components/LeadPipelineColumn';
 import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
 import { InlineAlert } from '../../components/InlineAlert';
 import { Money } from '../../components/Money';
+import { messageOf } from '../../utils/errorMessage';
 
 export default function PipelineScreen() {
   const [contacts, setContacts] = useState<Contact[]>([]);
@@ -17,7 +18,7 @@ export default function PipelineScreen() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
-  const [summary, setSummary] = useState<any>({ totalLeads: 0, totalPipeline: 0, wonTotal: 0, byStage: {} });
+  const [summary, setSummary] = useState<ContactSummary>({ totalLeads: 0, totalPipeline: 0, wonTotal: 0, byStage: {} });
   const [loadError, setLoadError] = useState('');
   const requestSequence = useRef(0);
   const [refreshing, setRefreshing] = useState(false);
@@ -41,8 +42,8 @@ export default function PipelineScreen() {
         setPage(firstPage.page);
         setHasMore(firstPage.page < firstPage.totalPages);
       }
-    } catch (err: any) {
-      if (requestId === requestSequence.current) setLoadError(err.message || 'Unable to load pipeline deals.');
+    } catch (err) {
+      if (requestId === requestSequence.current) setLoadError(messageOf(err, 'Unable to load pipeline deals.'));
     } finally {
       if (requestId === requestSequence.current) setLoading(false);
     }
@@ -64,8 +65,8 @@ export default function PipelineScreen() {
       setPage(nextPage);
       setHasMore(nextPage < nextPageData.totalPages);
       if (nextPageData.summary) setSummary(nextPageData.summary);
-    } catch (err: any) {
-      if (requestId === requestSequence.current) setLoadError(err.message || 'Unable to load more deals.');
+    } catch (err) {
+      if (requestId === requestSequence.current) setLoadError(messageOf(err, 'Unable to load more deals.'));
     } finally {
       if (requestId === requestSequence.current) setLoadingMore(false);
     }
@@ -128,28 +129,10 @@ export default function PipelineScreen() {
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   summaryBar: { flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', backgroundColor: colors.bg.card, marginHorizontal: Spacing.xxl, marginTop: Spacing.lg, marginBottom: Spacing.lg, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: Spacing.lg },
-  summaryItem: { alignItems: 'center' },
-  summaryLabel: { ...Typography.eyebrow, color: colors.text.muted, marginBottom: Spacing.xs },
+    summaryLabel: { ...Typography.eyebrow, color: colors.text.muted, marginBottom: Spacing.xs },
   summaryValue: { ...Typography.h1, ...Semibold, color: colors.text.primary },
   summaryDivider: { width: 1, height: 30, backgroundColor: colors.border },
   column: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, borderTopWidth: 3, paddingBottom: Spacing.lg, marginTop: Spacing.sm },
   columnHeader: { flexDirection: 'row', alignItems: 'center', padding: Spacing.xxl, paddingBottom: Spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.border },
-  columnTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary },
-  columnSub: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
-  columnCount: { width: 30, height: 30, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
-  columnCountText: { ...Typography.bodySm, ...Semibold },
-  dealCard: { backgroundColor: colors.bg.secondary, borderRadius: Radius.md, marginHorizontal: Spacing.lg, marginTop: Spacing.sm, padding: Spacing.lg, borderWidth: 1, borderColor: colors.border },
-  dealTop: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, marginBottom: Spacing.sm },
-  dealAvatar: { width: 34, height: 34, borderRadius: Radius.md, borderWidth: 2, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg.cardHover },
-  dealAvatarText: { ...Typography.body, ...Semibold, color: colors.text.primary },
-  dealName: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
-  dealCompany: { ...Typography.caption, color: colors.text.secondary },
-  dealMid: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, marginBottom: Spacing.sm },
-  dealValue: { ...Typography.bodySm, color: colors.success, ...Semibold },
-  moveRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  moveBtn: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: Spacing.md, paddingVertical: 5, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
-  moveBtnText: { ...Typography.eyebrow, color: colors.text.muted },
-  emptyColumn: { alignItems: 'center', paddingTop: Spacing.xxl },
-  emptyColText: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.sm },
-  marginHorizontalLg: { marginHorizontal: Spacing.xxl },
+                                    marginHorizontalLg: { marginHorizontal: Spacing.xxl },
 });

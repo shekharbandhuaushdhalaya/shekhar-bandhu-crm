@@ -3,6 +3,7 @@ import { StatusPill } from '../../../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
 import { AppTextInput as TextInput } from '../../../../components/AppTextInput';
 import { AppText as Text } from '../../../../components/AppText';
+import { Money } from '../../../../components/Money';
 import React, { useEffect, useState, useCallback } from 'react';
 import { View, ScrollView, Platform, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -17,6 +18,21 @@ import { useToast } from '../../../../utils/ToastContext';
 import { AppModal } from '../../../../components/AppModal';
 import { createStyles } from '../vendorStyles';
 import { withPrintContentSecurityPolicy } from '../../../../utils/printHtmlSecurity';
+import { messageOf } from '../../../../utils/errorMessage';
+
+/** One line of the vendor ledger: a bill or a payment, signed by direction. */
+type LedgerRow = {
+  _id: string;
+  date: string;
+  no: string;
+  mode: string;
+  status: string;
+  amount: number;
+  isInvoice: boolean;
+  dueDate?: string;
+};
+
+type LedgerRowWithBalance = LedgerRow & { balance: number };
 
 export default function VendorLedgerModal({
   vendor, visible, onClose
@@ -26,7 +42,7 @@ export default function VendorLedgerModal({
   const { user } = useAuth();
   const styles = useStyles(createStyles);
   const canAccessCash = user?.canAccessCash ?? false;
-  const [rows, setRows] = useState<any[]>([]);
+  const [rows, setRows] = useState<LedgerRowWithBalance[]>([]);
   const [loading, setLoading] = useState(false);
   const [initialBalance, setInitialBalance] = useState(0);
   const [closingBalance, setClosingBalance] = useState(0);
@@ -37,7 +53,7 @@ export default function VendorLedgerModal({
 
   useEffect(() => {
     if (visible && vendor) {
-      setActiveLedgerMode((vendor as any).recordTracking === 'cash_ledger' ? 'cash' : 'regular');
+      setActiveLedgerMode(vendor.recordTracking === 'cash_ledger' ? 'cash' : 'regular');
     }
   }, [visible, vendor]);
 
@@ -59,10 +75,9 @@ export default function VendorLedgerModal({
         ((p.partyName || '').toLowerCase().includes(name.toLowerCase()) || p.partyId === vendor._id) && p.mode === activeLedgerMode
       );
 
-      type Row = { _id: string; date: string; no: string; mode: string; status: string; amount: number; isInvoice: boolean; dueDate?: string };
-      const items: Row[] = [];
+      const items: LedgerRow[] = [];
 
-      filteredInvoices.forEach((inv: any) => {
+      filteredInvoices.forEach(inv => {
         items.push({
           _id: inv._id,
           date: inv.date,
@@ -133,10 +148,10 @@ export default function VendorLedgerModal({
       setRows([...finalRows].reverse());
       setInitialBalance(periodInitialBalance);
       setClosingBalance(periodClosingBalance);
-    } catch (err: any) {
+    } catch (err) {
       console.error("Error loading vendor ledger:", err);
       setRows([]);
-      showToast(err.message || 'Failed to load vendor ledger. Please retry.', 'error');
+      showToast(messageOf(err, 'Failed to load vendor ledger. Please retry.'), 'error');
     } finally {
       setLoading(false);
     }
@@ -288,7 +303,6 @@ export default function VendorLedgerModal({
       n < 0 ? { label: 'DR', color: colors.success } :
         { label: '', color: colors.text.muted };
 
-  const fmt = (n: number) => formatMoneyAuto(Math.abs(n));
   const bal = drCrOf(closingBalance);
   const startBal = drCrOf(initialBalance);
 
@@ -340,10 +354,10 @@ export default function VendorLedgerModal({
                 {Platform.OS === 'web' ? React.createElement('input', {
                   type: 'date',
                   value: startDate,
-                  onChange: (e: any) => setStartDate(e.target.value),
+                  onChange: (e: React.ChangeEvent<HTMLInputElement>) => setStartDate(e.target.value),
                   style: { ...Typography.bodySm, flex: 1, padding: Spacing.sm, border: 'none', outline: 'none', backgroundColor: 'transparent', color: colors.text.primary }
                 }) : (
-                  <TextInput style={styles.bodySmFillHeight36ColorPrimaryPaddingLeftSm} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={startDate} onChangeText={setStartDate} />
+                  <TextInput style={styles.vendorRowLabel} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={startDate} onChangeText={setStartDate} />
                 )}
               </View>
             </View>
@@ -354,10 +368,10 @@ export default function VendorLedgerModal({
                 {Platform.OS === 'web' ? React.createElement('input', {
                   type: 'date',
                   value: endDate,
-                  onChange: (e: any) => setEndDate(e.target.value),
+                  onChange: (e: React.ChangeEvent<HTMLInputElement>) => setEndDate(e.target.value),
                   style: { ...Typography.bodySm, flex: 1, padding: Spacing.sm, border: 'none', outline: 'none', backgroundColor: 'transparent', color: colors.text.primary }
                 }) : (
-                  <TextInput style={styles.bodySmFillHeight36ColorPrimaryPaddingLeftSm} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={endDate} onChangeText={setEndDate} />
+                  <TextInput style={styles.vendorRowLabel} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={endDate} onChangeText={setEndDate} />
                 )}
               </View>
             </View>
@@ -387,7 +401,7 @@ export default function VendorLedgerModal({
                     <Text style={[styles.ledgerCell, { width: 80 }]}></Text>
                     <Text style={[styles.ledgerCell, { width: 120 }]}></Text>
                     <Text style={[styles.ledgerCell, { ...Typography.body, width: 130, textAlign: 'right', ...Semibold, color: bal.color }]}>
-                      {bal.label} {fmt(closingBalance)}
+                      {bal.label} <Money value={closingBalance} style={Semibold} />
                     </Text>
                   </View>
                 )}
@@ -396,12 +410,12 @@ export default function VendorLedgerModal({
                 {loading ? (
                   <View style={styles.paddingWideCenterWidth670}>
                     <ActivityIndicator color={colors.primary} />
-                    <Text style={styles.bodySmColorMutedMarginTopSm}>Loading transactions…</Text>
+                    <Text style={styles.vendorLedgerLoading}>Loading transactions…</Text>
                   </View>
                 ) : rows.length === 0 ? (
                   <View style={styles.paddingWideCenterWidth670}>
                     <Ionicons name="receipt-outline" size={32} color={colors.text.muted} />
-                    <Text style={styles.bodySmColorMutedMarginTopSm}>No transactions found for this vendor</Text>
+                    <Text style={styles.vendorLedgerLoading}>No transactions found for this vendor</Text>
                   </View>
                 ) : rows.map((row) => {
                   const d = formatDate(row.date, 'dayShortYear');
@@ -442,11 +456,14 @@ export default function VendorLedgerModal({
                       }]}>
                         {displayStatus}
                       </Text>
-                      <Text style={[styles.ledgerCell, { width: 120, textAlign: 'right', ...Semibold, color: row.amount > 0 ? colors.danger : colors.success }]}>
-                        {row.amount > 0 ? '+' : ''}{fmt(row.amount)}
-                      </Text>
+                      <Money
+                        value={row.amount}
+                        signed
+                        tone={row.amount > 0 ? 'negative' : 'positive'}
+                        style={[styles.ledgerCell, { width: 120, textAlign: 'right', ...Semibold }]}
+                      />
                       <Text style={[styles.ledgerCell, { width: 130, textAlign: 'right', ...Semibold, color: bDC.color }]}>
-                        {bDC.label} {fmt(row.balance)}
+                        {bDC.label} <Money value={row.balance} style={Semibold} />
                       </Text>
                     </View>
                   );
@@ -460,7 +477,7 @@ export default function VendorLedgerModal({
                   <Text style={[styles.ledgerCell, { width: 80 }]}></Text>
                   <Text style={[styles.ledgerCell, { width: 120 }]}></Text>
                   <Text style={[styles.ledgerCell, { width: 130, textAlign: 'right', ...Semibold, color: startBal.color }]}>
-                    {startBal.label} {fmt(initialBalance)}
+                    {startBal.label} <Money value={initialBalance} style={Semibold} />
                   </Text>
                 </View>
               </View>

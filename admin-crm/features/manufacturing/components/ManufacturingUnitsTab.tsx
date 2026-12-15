@@ -6,9 +6,10 @@ import { useTheme, useStyles } from '../../../utils/themeContext';
 import { Spacing } from '../../../constants/theme';
 import { createStyles } from '../manufacturingStyles';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
+import type { ManufacturingUnit } from '../../../utils/api';
 
 interface Props {
-  manufacturingUnits: any[];
+  manufacturingUnits: ManufacturingUnit[];
   onAddUnit: () => void;
 }
 
@@ -20,10 +21,10 @@ const ManufacturingUnitsTab = React.memo(function ManufacturingUnitsTab({
 
   return (
     <View style={styles.tabContent}>
-      <View style={styles.rowBetweenCenterMarginBottomCompact}>
+      <View style={styles.sectionHeaderRowSpaced}>
         <View>
           <Text style={styles.h3Strong}>Manufacturing Facilities & Units</Text>
-          <Text style={styles.captionColorSecondaryMarginTopXxs}>
+          <Text style={styles.captionSpaced}>
             Directory of manufacturing factories, units, and plant facilities ({manufacturingUnits.length} configured)
           </Text>
         </View>
@@ -35,14 +36,14 @@ const ManufacturingUnitsTab = React.memo(function ManufacturingUnitsTab({
         <View style={styles.gapCompact}>
           {manufacturingUnits.map(unit => (
             <View key={unit._id} style={[styles.card, { padding: Spacing.lg }]}>
-              <View style={styles.rowBetweenCenterMarginBottomSm}>
+              <View style={styles.unitHeaderRow}>
                 <View style={styles.rowCenterGapSnug}>
                   <View style={styles.iconCircleAccent}>
                     <Ionicons name="business" size={18} color={colors.primary} />
                   </View>
                   <View>
                     <Text style={styles.h3Strong}>{unit.name}</Text>
-                    <Text style={styles.captionColorSecondaryMarginTopXxs}>
+                    <Text style={styles.captionSpaced}>
                       Code: <Text style={styles.fontWeight600ColorPrimary}>{unit.code || 'N/A'}</Text>
                     </Text>
                   </View>
@@ -56,7 +57,7 @@ const ManufacturingUnitsTab = React.memo(function ManufacturingUnitsTab({
               <View style={styles.noteRow}>
                 <View style={styles.fillMinWidth140}>
                   <Text style={styles.eyebrowMuted}>Location / address</Text>
-                  <Text style={styles.bodySmFontWeight600ColorPrimaryMarginTopXxs}>
+                  <Text style={styles.labelSemibold}>
                     {[unit.addressLine1, unit.city, unit.state, unit.pincode].filter(Boolean).join(', ') || 'No address specified'}
                   </Text>
                 </View>
@@ -64,7 +65,7 @@ const ManufacturingUnitsTab = React.memo(function ManufacturingUnitsTab({
                 {unit.contactPerson ? (
                   <View style={styles.fillMinWidth120}>
                     <Text style={styles.eyebrowMuted}>Facility contact</Text>
-                    <Text style={styles.bodySmFontWeight600ColorPrimaryMarginTopXxs}>
+                    <Text style={styles.labelSemibold}>
                        {unit.contactPerson} {unit.phone ? `(${unit.phone})` : ''}
                     </Text>
                   </View>

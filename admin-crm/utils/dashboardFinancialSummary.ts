@@ -1,5 +1,6 @@
 import { getDashboardDateBounds } from './dashboardDateRanges';
 import type { DashboardDateRange } from './dashboardDateRanges';
+import type { InvoiceItem } from './api/types';
 import { getFinalizedSalesCostEstimate } from './dashboardCostEstimate';
 import { getFinalizedSalesRevenue, sumFinalizedNoteAdjustments } from './dashboardFinancials';
 
@@ -13,8 +14,8 @@ function inDateRange(record: DatedRecord, from: number, to: number): boolean {
 
 /** Period-scoped invoice-derived revenue and margin. Balances and stock remain current-state metrics. */
 export function getDashboardFinancialSummary(
-  sales: Array<DatedRecord & { isFinalized?: boolean; baseAmount?: number | string | null; amount?: number | string | null; items?: any[] }>,
-  purchases: Array<DatedRecord & { isFinalized?: boolean; items?: any[] }>,
+  sales: Array<DatedRecord & { isFinalized?: boolean; baseAmount?: number | string | null; amount?: number | string | null; items?: InvoiceItem[] }>,
+  purchases: Array<DatedRecord & { isFinalized?: boolean; items?: InvoiceItem[] }>,
   notes: Array<DatedRecord & { status?: string; partyType?: string; type?: string; baseAmount?: number | string | null; totalAmount?: number | string | null }>,
   range: DashboardDateRange,
   now = new Date()

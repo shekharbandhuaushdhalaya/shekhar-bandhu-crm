@@ -6,7 +6,6 @@ import { View, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Typography, withAlpha, Semibold } from '../../constants/theme';
 import { api, Vendor } from '../../utils/api';
-import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { getAvatarColor } from '../../utils/avatar';
@@ -24,6 +23,7 @@ import { useListState } from '../../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
 import { unwrapPage } from '../../utils/api/core';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
+import { messageOf } from '../../utils/errorMessage';
 
 export default function VendorsScreen() {
 
@@ -35,11 +35,9 @@ export default function VendorsScreen() {
     if (params.search && params.search !== search) {
       setSearch(params.search);
     }
-  }, [params.search]);
+  }, [params.search, search, setSearch]);
 
   const debouncedSearch = useDebouncedValue(search, 300);
-  const [activeTab, setActiveTab] = useListState<'gst' | 'cash'>('vendors_tab', 'gst');
-  const [showFilterDropdown, setShowFilterDropdown] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   // Initial-load flag so DataTable shows its skeleton instead of an empty table.
   const [listLoading, setListLoading] = useState(true);
@@ -52,10 +50,8 @@ export default function VendorsScreen() {
 
   const { colors } = useTheme();
   const { showToast } = useToast();
-  const { user } = useAuth();
   const perm = usePermission();
   const styles = useStyles(createStyles);
-  const canAccessCash = user?.canAccessCash ?? false;
 
   // Lazy loading state
   const [page, setPage] = useState(1);
@@ -73,8 +69,8 @@ export default function VendorsScreen() {
         return [...prev, ...res.data.filter(v => !existingIds.has(v._id))];
       });
       setTotalPages(res.totalPages || 1);
-    } catch (err: any) {
-      showToast(err.message || 'Failed to load vendors. Please retry.', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Failed to load vendors. Please retry.'), 'error');
     } finally {
       setListLoading(false);
       setLoadingMore(false);
@@ -96,8 +92,8 @@ export default function VendorsScreen() {
     return (
       <View style={styles.stateScreen}>
         <Ionicons name="lock-closed" size={48} color={colors.danger} />
-        <Text style={styles.h3FontWeight600ColorPrimaryMarginTopCompact}>Access Denied</Text>
-        <Text style={styles.bodySmColorMutedMarginTopXsTextAlignCenter}>You do not have permission to access vendor data.</Text>
+        <Text style={styles.vendorHeadingSpaced}>Access Denied</Text>
+        <Text style={styles.vendorHintCentered}>You do not have permission to access vendor data.</Text>
       </View>
     );
   }
@@ -112,7 +108,7 @@ export default function VendorsScreen() {
         const subName = (v.displayName && v.displayName !== compName) ? toTitleCase(v.displayName) : (v.name && v.name !== compName) ? toTitleCase(v.name) : '';
         const avatar = getAvatarColor(compName, colors);
         return (
-          <Pressable style={styles.rowCenterGapSnugFill} onPress={() => { setSelectedVend(v); setLedgerVisible(true); }}>
+          <Pressable style={styles.vendorListRow} onPress={() => { setSelectedVend(v); setLedgerVisible(true); }}>
             <View style={[styles.avatarCircle, { backgroundColor: avatar.bg }]}>
               <Text style={[styles.avatarCircleText, { color: avatar.text }]}>
                 {compName.charAt(0).toUpperCase()}
@@ -196,11 +192,10 @@ export default function VendorsScreen() {
       width: 140,
       align: 'right',
       render: (v) => {
-        const isCash = (v as any).recordTracking === 'cash_ledger';
+        const isCash = v.recordTracking === 'cash_ledger';
         const amount = isCash ? (v.cashBalance || 0) : (v.regularBalance || 0);
         const label = amount > 0 ? 'CR.' : amount < 0 ? 'DR.' : '';
         const color = amount > 0 ? colors.danger : amount < 0 ? colors.success : colors.text.muted;
-        const bg = amount > 0 ? withAlpha(colors.danger, 0.071) : amount < 0 ? withAlpha(colors.success, 0.071) : colors.bg.secondary;
 
         return (
           <StatusPill label={<>

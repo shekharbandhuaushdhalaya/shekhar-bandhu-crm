@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, Modal, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../utils/themeContext';
-import { Typography, LightColors, Radius, Shadows, Spacing, Semibold } from '../constants/theme';
+import { Typography, Radius, Shadows, Spacing, Semibold } from '../constants/theme';
 
 export interface HelpTooltipProps {
   title: string;
@@ -55,7 +55,7 @@ export const HelpTooltip: React.FC<HelpTooltipProps> = ({ title, description, ic
   );
 };
 
-const createStyles = (colors: typeof LightColors) => StyleSheet.create({
+const createStyles = () => StyleSheet.create({
   backdrop: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.45)',

@@ -21,6 +21,7 @@ import { InlineAlert } from '../../components/InlineAlert'
 import { CreateCreditNoteModal } from '../../features/finance/creditNotes/CreateCreditNoteModal';
 import { escapePrintHtml, getSafePrintImageUrl, withPrintContentSecurityPolicy } from '../../utils/printHtmlSecurity';
 import { Money } from '../../components/Money';
+import { messageOf } from '../../utils/errorMessage';
 
 // ── Print CGST Rule 53 Compliant Credit / Debit Note ──────────────────────────
 const printCreditNote = (note: CreditNote, notify?: (message: string) => void) => {
@@ -205,9 +206,9 @@ export default function CreditNotesPage() {
       setPage(requestedPage);
       setHasMore(requestedPage < result.totalPages);
       setLoadError('');
-    } catch (err: any) {
+    } catch (err) {
       if (requestId === fetchRequestRef.current) {
-        setLoadError(err.message || 'Unable to load credit/debit notes. Please retry.');
+        setLoadError(messageOf(err, 'Unable to load credit/debit notes. Please retry.'));
         console.error('Error fetching credit notes:', err);
       }
     } finally {
@@ -222,7 +223,7 @@ export default function CreditNotesPage() {
     const noteId = typeof params.noteId === 'string' ? params.noteId : '';
     if (!noteId) return;
     let active = true;
-    api.requestJson(`/credit-notes/${encodeURIComponent(noteId)}`)
+    api.requestJson<CreditNote>(`/credit-notes/${encodeURIComponent(noteId)}`)
       .then((note: CreditNote) => {
         if (!active) return;
         focusedNoteRef.current = note;
@@ -231,8 +232,8 @@ export default function CreditNotesPage() {
         setSearch('');
         setFilterType('all');
       })
-      .catch((error: any) => {
-        if (active) setLoadError(error?.message || 'Unable to open the selected credit/debit note.');
+      .catch((error: unknown) => {
+        if (active) setLoadError(messageOf(error, 'Unable to open the selected credit/debit note.'));
       });
     return () => { active = false; };
   }, [params.noteId]);
@@ -256,8 +257,8 @@ export default function CreditNotesPage() {
         try {
           await api.finalizeCreditNote(id);
           fetchNotes();
-        } catch (err: any) {
-          showToast(err.message || 'Failed to finalize note', 'error');
+        } catch (err) {
+          showToast(messageOf(err, 'Failed to finalize note'), 'error');
         }
       }
     });
@@ -273,8 +274,8 @@ export default function CreditNotesPage() {
         try {
           await api.cancelCreditNote(id);
           fetchNotes();
-        } catch (err: any) {
-          showToast(err.message || 'Failed to cancel note', 'error');
+        } catch (err) {
+          showToast(messageOf(err, 'Failed to cancel note'), 'error');
         }
       }
     });
@@ -417,10 +418,8 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   innerContainer: { flex: 1, width: '100%' },
   metaText: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.xs },
   pageInset: { marginHorizontal: Spacing.xxl },
-  skeletonPad: { paddingVertical: Spacing.lg },
-  statCard: { flex: 1, backgroundColor: colors.bg.card, borderRadius: Radius.md, paddingVertical: Spacing.md, paddingHorizontal: Spacing.lg, borderWidth: 1, borderColor: colors.border },
+    statCard: { flex: 1, backgroundColor: colors.bg.card, borderRadius: Radius.md, paddingVertical: Spacing.md, paddingHorizontal: Spacing.lg, borderWidth: 1, borderColor: colors.border },
   statLabel: { ...Typography.eyebrow },
   statValue: { ...Typography.h2, ...Semibold, marginTop: Spacing.xs },
-  strongPrimary: { ...Semibold, color: colors.text.primary },
-  summaryRow: { flexDirection: 'row', gap: Spacing.lg, paddingHorizontal: Spacing.xxl, marginTop: Spacing.xs, marginBottom: Spacing.lg },
+    summaryRow: { flexDirection: 'row', gap: Spacing.lg, paddingHorizontal: Spacing.xxl, marginTop: Spacing.xs, marginBottom: Spacing.lg },
 });

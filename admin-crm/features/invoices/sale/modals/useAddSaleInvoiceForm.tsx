@@ -4,20 +4,21 @@ import { FIRM_DETAILS } from '../../../../constants/firm';
 import { api, Invoice, Product, Customer, Warehouse, InventoryEntry, InvoiceItem } from '../../../../utils/api';
 import { createStyles } from '../saleStyles';
 import { invoiceTotals, isIntraStateSupply, lineAmounts, sumLines } from '../../../../utils/invoiceMath';
-import { useAuth } from '../../../../utils/auth';
-import { usePermission } from '../../../../utils/permissions';
 import { useTheme, useStyles } from '../../../../utils/themeContext';
 import { useToast } from '../../../../utils/ToastContext';
 import { unwrapList } from '../../../../utils/api/core';
+import { messageOf } from '../../../../utils/errorMessage';
+import { useLatestRef } from '../../../../utils/useLatestRef';
+
+/** A picker row is either a real stock entry or a zero-stock placeholder for a product that has
+ *  no stock in this warehouse yet, so the picker can still list it. Only a placeholder has never
+ *  been updated, which is why `updatedAt` is the one field it drops. */
+type InventoryPickerEntry = Omit<InventoryEntry, 'updatedAt'> & { updatedAt?: string };
 
 export function useAddSaleInvoiceForm({ visible, onClose, onSaved, invoiceToEdit }: { visible: boolean; onClose: () => void; onSaved: () => void; invoiceToEdit?: Invoice | null }) {
   const { colors } = useTheme();
   const { showToast } = useToast();
-  const { user } = useAuth();
-  const perm = usePermission();
   const styles = useStyles(createStyles);
-  const canAccessCash = user?.canAccessCash ?? false;
-
 
   const [invoiceNo, setInvoiceNo] = useState('');
   const [customerName, setPartyName] = useState('');
@@ -31,7 +32,7 @@ export function useAddSaleInvoiceForm({ visible, onClose, onSaved, invoiceToEdit
   const [vehicleNo, setVehicleNo] = useState('');
   const [ewayBillNo, setEwayBillNo] = useState('');
   const [irn, setIrn] = useState('');
-  const [partyCity, setPartyCity] = useState('');
+  const [, setPartyCity] = useState('');
   const [warehouseId, setWarehouseId] = useState('');
   const [showWarehouseDropdown, setShowWarehouseDropdown] = useState(false);
   const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
@@ -84,9 +85,9 @@ export function useAddSaleInvoiceForm({ visible, onClose, onSaved, invoiceToEdit
           packing: it.packing || 1,
           hsnCode: it.hsnCode || '',
           gstRate: it.gstRate || 0,
-          batchNo: (it as any).batchNo || '',
-          mfgDate: (it as any).mfgDate || '',
-          expiryDate: (it as any).expiryDate || ''
+          batchNo: it.batchNo || '',
+          mfgDate: it.mfgDate || '',
+          expiryDate: it.expiryDate || ''
         })));
         setOverridePaymentTerms(true);
       } else {
@@ -126,14 +127,16 @@ export function useAddSaleInvoiceForm({ visible, onClose, onSaved, invoiceToEdit
           if (w.length > 0 && !invoiceToEdit) {
             setWarehouseId(w[0]._id);
           }
-        } catch (err: any) {
+        } catch (err) {
           console.error('Failed to fetch initial data in Challan modal:', err);
-          showToast(err.message || 'Could not load customers, products, and warehouses. Close and retry.', 'error');
+          showToast(messageOf(err, 'Could not load customers, products, and warehouses. Close and retry.'), 'error');
         }
       };
       loadData();
     }
   }, [visible, invoiceToEdit, showToast]);
+
+  const invoiceToEditRef = useLatestRef(invoiceToEdit);
 
   // When warehouseId changes, load warehouse inventory and reset items
   useEffect(() => {
@@ -142,19 +145,19 @@ export function useAddSaleInvoiceForm({ visible, onClose, onSaved, invoiceToEdit
         try {
           const entries = await api.getInventoryEntries(warehouseId, "", true);
           setWarehouseInventory(entries);
-        } catch (err: any) {
+        } catch (err) {
           console.error('Failed to fetch warehouse inventory:', err);
-          showToast(err.message || 'Could not load warehouse inventory. Please select the warehouse again.', 'error');
+          showToast(messageOf(err, 'Could not load warehouse inventory. Please select the warehouse again.'), 'error');
         }
       };
       loadWarehouseInventory();
-      if (!invoiceToEdit || invoiceToEdit.warehouseId !== warehouseId) {
+      if (!invoiceToEditRef.current || invoiceToEditRef.current.warehouseId !== warehouseId) {
         setItems([{ name: '', qty: 1, boxes: 1, rate: 0, packing: 1, rateText: '', gstRate: 0 }]);
       }
     } else {
       setWarehouseInventory([]);
     }
-  }, [warehouseId]);
+  }, [warehouseId, invoiceToEditRef, showToast]);
 
   const filteredCustomers = (customerName
     ? customers.filter(c =>
@@ -166,7 +169,6 @@ export function useAddSaleInvoiceForm({ visible, onClose, onSaved, invoiceToEdit
   const handleSelectCustomer = (c: Customer) => {
     const finalName = c.company || c.name;
     setPartyName(finalName);
-    const hasGstin = !!(c.gstin && c.gstin.trim());
 
     setCustomerState(c.state || 'Uttar Pradesh');
     // Auto-fill billing address
@@ -223,7 +225,7 @@ export function useAddSaleInvoiceForm({ visible, onClose, onSaved, invoiceToEdit
     setItemSearchText(items[idx].name);
   };
 
-  const getInventoryEntryDisplayName = (entry: InventoryEntry) => {
+  const getInventoryEntryDisplayName = (entry: InventoryPickerEntry) => {
     const product = products.find(p => p._id === entry.productId);
     const name = product ? product.name : entry.productType || 'Unnamed Product';
     const size = entry.size || '';
@@ -237,7 +239,7 @@ export function useAddSaleInvoiceForm({ visible, onClose, onSaved, invoiceToEdit
     const s = search ? search.toLowerCase() : '';
 
     // Combine actual inventory entries with dummy zero-stock entries for unstocked products
-    const allDropdownItems: any[] = [...warehouseInventory];
+    const allDropdownItems: InventoryPickerEntry[] = [...warehouseInventory];
 
     // Add dummy entries for products that have NO inventory entries at all
     products.forEach(p => {
@@ -272,7 +274,7 @@ export function useAddSaleInvoiceForm({ visible, onClose, onSaved, invoiceToEdit
     });
   };
 
-  const handleSelectInventoryEntry = (idx: number, entry: InventoryEntry) => {
+  const handleSelectInventoryEntry = (idx: number, entry: InventoryPickerEntry) => {
     const next = [...items];
     const product = products.find(p => p._id === entry.productId);
     const productMrp = product ? (product.mrp || product.price || 0) : 0;
@@ -301,8 +303,8 @@ export function useAddSaleInvoiceForm({ visible, onClose, onSaved, invoiceToEdit
       hsnCode: hsn,
       maxQty: entry.qtyBoxes,
       batchNo: entry.batchNo || '',
-      mfgDate: (entry as any).mfgDate || '',
-      expiryDate: (entry as any).expiryDate || ''
+      mfgDate: entry.mfgDate || '',
+      expiryDate: entry.expiryDate || ''
     };
     setItems(next);
     setActiveItemDropdownIdx(null);
@@ -325,7 +327,7 @@ export function useAddSaleInvoiceForm({ visible, onClose, onSaved, invoiceToEdit
     }
 
     // Strip maxQty before saving
-    const finalItems = validItems.map(({ maxQty, ...rest }) => rest);
+    const finalItems = validItems.map(({ maxQty: _maxQty, ...rest }) => rest);
 
     try {
       const selectedWarehouse = warehouses.find(w => w._id === warehouseId);
@@ -369,8 +371,8 @@ export function useAddSaleInvoiceForm({ visible, onClose, onSaved, invoiceToEdit
       }
       onSaved();
       onClose();
-    } catch (err: any) {
-      showToast(err.message || 'Failed to create sale invoice', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Failed to create sale invoice'), 'error');
     }
   };
 
@@ -393,9 +395,7 @@ export function useAddSaleInvoiceForm({ visible, onClose, onSaved, invoiceToEdit
   const summed = sumLines(lineTotals);
   const totalMrpValue = summed.mrpValue;
   const totalDiscountSaved = summed.discount;
-  const { base: totalBase, cgst, sgst, igst, rawTotal, total: nettTotal, roundOff } = invoiceTotals(summed.base, summed.tax, isIntraState);
-
-
+  const { base: totalBase, cgst, sgst, igst, total: nettTotal, roundOff } = invoiceTotals(summed.base, summed.tax, isIntraState);
 
   return {
     invoiceNo,

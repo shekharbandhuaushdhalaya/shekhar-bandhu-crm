@@ -48,6 +48,7 @@ try {
     'utils/workspaceProfile.ts',
     'utils/offlineQueue.ts',
     'features/products/productFormPayload.ts',
+    'features/manufacturing/coaResults.ts',
     'constants/manufacturingTabs.ts',
     'constants/routes.ts',
     'components/ErrorBoundary.tsx'
@@ -69,6 +70,7 @@ try {
       'tests/vectorIconResolver.test.cjs',
       'tests/ayurvedicHerbs.test.cjs',
       'tests/productFormPayload.test.cjs',
+      'tests/coaResults.test.cjs',
       'tests/status.test.cjs',
       'tests/dashboardDateRanges.test.cjs',
       'tests/dashboardValuation.test.cjs',

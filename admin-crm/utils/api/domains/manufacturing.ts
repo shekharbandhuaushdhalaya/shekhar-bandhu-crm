@@ -39,9 +39,19 @@ import type {
   PharmacopoeiaImportResult,
   ProductQualitySpecification,
   ProductRecall,
+  BomStageInput,
+  QualitySpecificationInput,
+  ManufacturingEquipmentInput,
+  EquipmentCalibrationInput,
+  JobWorkDispatchInput,
+  JobWorkReceiveInput,
+  BmrDualEsignInput,
+  TourPlanDoctorSuggestion,
+  MrpCreatedPlan,
   RawMaterial,
   RawMaterialEntry,
   RawMaterialGenealogy,
+  GenealogySearchResult,
   Sample,
   StabilityStudy,
   TraceResult,
@@ -121,7 +131,7 @@ export async function getRawMaterialEntries(this: ApiClient, page?: number, limi
   const query = params.toString() ? `?${params.toString()}` : '';
   const res = await this.request(`${API_BASE}/raw-materials/entries${query}`);
   const payload = await res.json();
-  return page !== undefined ? normalizePaginatedArray(payload, page, limit || 50) : payload;
+  return page !== undefined ? normalizePaginatedArray<RawMaterialEntry>(payload, page, limit || 50) : payload;
 }
 
 export async function inwardRawMaterial(this: ApiClient, data: { rawMaterialId: string; batchNo: string; qty: number; purchaseRate: number; vendorId?: string; vendorName?: string; expiryDate?: string }, idempotencyKey?: string): Promise<RawMaterialEntry> {
@@ -163,7 +173,7 @@ export async function getBOMForProduct(this: ApiClient, productId: string): Prom
   }
 }
 
-export async function configureBOM(this: ApiClient, data: { productId: string; batchYieldSize: number; ingredients: { rawMaterialId: string; qtyRequired: number; itemType?: string; stageName?: string }[]; isActive?: boolean; productionNotes?: string; overheadCost?: number; stages?: any[]; defaultProductionType?: string; defaultJobWorkMode?: string; defaultPackagingMode?: string; defaultJobWorkerId?: string | null; recipeName?: string; isDefault?: boolean }): Promise<BillOfMaterials> {
+export async function configureBOM(this: ApiClient, data: { productId: string; batchYieldSize: number; ingredients: { rawMaterialId: string; qtyRequired: number; itemType?: string; stageName?: string }[]; isActive?: boolean; productionNotes?: string; overheadCost?: number; stages?: BomStageInput[]; defaultProductionType?: string; defaultJobWorkMode?: string; defaultPackagingMode?: string; defaultJobWorkerId?: string | null; recipeName?: string; isDefault?: boolean }): Promise<BillOfMaterials> {
   const res = await this.request(`${API_BASE}/bom`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey(`bom-create-${data.productId}`) }, body: JSON.stringify(data) });
   return res.json();
 }
@@ -188,7 +198,7 @@ export async function getBatchProductions(this: ApiClient, page?: number, limit?
   return res.json();
 }
 
-export async function startBatchProduction(this: ApiClient, data: { productId: string; plannedQty: number; batchNo: string; manufacturingUnitId: string; productionType?: string; jobWorkMode?: string; packagingMode?: string; jobWorkerId?: string | null; jobWorkerName?: string; jobWorkerChallanRef?: string; bomId?: string; plannedYields?: { productId: string; plannedQty: number; size?: string }[] }): Promise<BatchProduction> {
+export async function startBatchProduction(this: ApiClient, data: { productId: string; plannedQty: number; batchNo: string; manufacturingUnitId: string; productionType?: string; jobWorkMode?: string; packagingMode?: string; jobWorkerId?: string | null; jobWorkerName?: string; jobWorkerChallanRef?: string; bomId?: string; expiryDate?: string | null; plannedYields?: { productId: string; plannedQty: number; size?: string }[] }): Promise<BatchProduction> {
   const res = await this.request(`${API_BASE}/batch-productions`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey('batch-production-create') }, body: JSON.stringify(data) });
   return res.json();
 }
@@ -238,7 +248,7 @@ export async function advanceStage(this: ApiClient, id: string, stageIndex: numb
   return res.json();
 }
 
-export async function completeBatchProduction(this: ApiClient, id: string, data: { actualYieldQty: number; wasteQty?: number; wasteReason?: string; qcNotes: string; qcPassedBy: string; packing?: number; yields?: { productId: string; actualYieldQty: number; packing?: number; size?: string }[]; warehouseId: string; qcStatus?: string; organoleptic?: string; moistureContent?: number | null; ashValue?: number | null; pHValue?: number | null; disintegrationTime?: number | null; heavyMetals?: string; microbialLimit?: string; labReportRef?: string; jobWorkerCertificateRef?: string; coaDocumentRef?: string; jobWorkCharges?: number }): Promise<BatchCompletionResult> {
+export async function completeBatchProduction(this: ApiClient, id: string, data: { actualYieldQty: number; wasteQty?: number; wasteReason?: string; qcNotes: string; qcPassedBy?: string; packing?: number; yields?: { productId: string; actualYieldQty: number; packing?: number; size?: string }[]; warehouseId: string; qcStatus?: string; organoleptic?: string; moistureContent?: number | null; ashValue?: number | null; pHValue?: number | null; disintegrationTime?: number | null; heavyMetals?: string; microbialLimit?: string; labReportRef?: string; jobWorkerCertificateRef?: string; coaDocumentRef?: string; jobWorkCharges?: number }): Promise<BatchCompletionResult> {
   const res = await this.request(`${API_BASE}/batch-productions/${id}/complete`, { method: 'PATCH', headers: { 'Idempotency-Key': createMutationKey(`batch-complete-${id}`) }, body: JSON.stringify(data) });
   return res.json();
 }
@@ -275,7 +285,7 @@ export async function getRawMaterialGenealogy(this: ApiClient, id: string): Prom
   return res.json();
 }
 
-export async function searchGenealogy(this: ApiClient, query: string): Promise<{ type: 'batch' | 'material_batch'; data: any }> {
+export async function searchGenealogy(this: ApiClient, query: string): Promise<GenealogySearchResult> {
   const res = await this.request(`${API_BASE}/batch-productions/genealogy/search?q=${encodeURIComponent(query)}`);
   return res.json();
 }
@@ -300,7 +310,7 @@ export async function getQualitySpecifications(this: ApiClient, productId?: stri
   const res = await this.request(`${API_BASE}/manufacturing/quality-specifications${q}`); return res.json();
 }
 
-export async function createQualitySpecification(this: ApiClient, data: any): Promise<ProductQualitySpecification> {
+export async function createQualitySpecification(this: ApiClient, data: QualitySpecificationInput): Promise<ProductQualitySpecification> {
   const res = await this.request(`${API_BASE}/manufacturing/quality-specifications`, { method:'POST', headers: { 'Idempotency-Key': createMutationKey('quality-specification-create') }, body:JSON.stringify(data) }); return res.json();
 }
 
@@ -310,12 +320,12 @@ export async function approveQualitySpecification(this: ApiClient, id: string): 
 
 export async function getManufacturingEquipment(this: ApiClient): Promise<ManufacturingEquipment[]> { const res=await this.request(`${API_BASE}/manufacturing/equipment`); return res.json(); }
 
-export async function createManufacturingEquipment(this: ApiClient, data: any): Promise<ManufacturingEquipment> {
+export async function createManufacturingEquipment(this: ApiClient, data: ManufacturingEquipmentInput): Promise<ManufacturingEquipment> {
   const res = await this.request(`${API_BASE}/manufacturing/equipment`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey('manufacturing-equipment-create') }, body: JSON.stringify(data) });
   return res.json();
 }
 
-export async function calibrateEquipment(this: ApiClient, id: string, data: any): Promise<ManufacturingEquipment> {
+export async function calibrateEquipment(this: ApiClient, id: string, data: EquipmentCalibrationInput): Promise<ManufacturingEquipment> {
   const res = await this.request(`${API_BASE}/manufacturing/equipment/${id}/calibrate`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey(`equipment-calibrate-${id}`) }, body: JSON.stringify(data) });
   return res.json();
 }
@@ -383,7 +393,7 @@ export async function getUnverifiedPharmacopoeia(this: ApiClient): Promise<Pharm
   return res.json();
 }
 
-export async function verifyPharmacopoeia(this: ApiClient, id: string, data?: any): Promise<PharmacopoeiaEntry> {
+export async function verifyPharmacopoeia(this: ApiClient, id: string, data?: { monographRef?: string }): Promise<PharmacopoeiaEntry> {
   const res = await this.request(`${API_BASE}/pharmacopoeia/${id}/verify`, {
     method: 'PUT', headers: { 'Idempotency-Key': createMutationKey(`pharmacopoeia-verify-${id}`) }, body: JSON.stringify(data || {})
   });
@@ -407,7 +417,7 @@ export async function getMRSampleROI(this: ApiClient, mrId: string): Promise<{ m
   return res.json();
 }
 
-export async function getTourPlanSuggestions(this: ApiClient, mrId: string, date: string, lat?: number, lng?: number): Promise<{ mrId: string; date: string; dayOfWeek: string; suggestedCount: number; doctors: any[] }> {
+export async function getTourPlanSuggestions(this: ApiClient, mrId: string, date: string, lat?: number, lng?: number): Promise<{ mrId: string; date: string; dayOfWeek: string; suggestedCount: number; doctors: TourPlanDoctorSuggestion[] }> {
   const params = new URLSearchParams({ mrId, date });
   if (lat !== undefined) params.set('lat', lat.toString());
   if (lng !== undefined) params.set('lng', lng.toString());
@@ -440,7 +450,7 @@ export async function getMaterialRequirementsPlan(this: ApiClient): Promise<MrpR
   return res.json();
 }
 
-export async function createProductionPlansFromMRP(this: ApiClient, productIds?: string[]): Promise<{ message: string; count: number; plans: any[] }> {
+export async function createProductionPlansFromMRP(this: ApiClient, productIds?: string[]): Promise<{ message: string; count: number; plans: MrpCreatedPlan[] }> {
   const res = await this.request(`${API_BASE}/analytics/material-requirements-plan/create-production-plans`, {
     method: 'POST',
     headers: { 'Idempotency-Key': createMutationKey('mrp-create-production-plans') },
@@ -457,7 +467,7 @@ export async function getComplaints(this: ApiClient, status = 'all', type = 'all
   if (limit !== undefined) params.set('limit', String(limit));
   const res = await this.request(`${API_BASE}/complaints?${params.toString()}`);
   const payload = await res.json();
-  return page !== undefined ? normalizePaginatedArray(payload, page, limit || 25) : payload;
+  return page !== undefined ? normalizePaginatedArray<Complaint>(payload, page, limit || 25) : payload;
 }
 
 export async function createComplaint(this: ApiClient, data: Partial<Complaint>): Promise<Complaint> {
@@ -483,7 +493,7 @@ export async function getSamples(this: ApiClient, status = 'all', search = '', p
   if (limit !== undefined) params.set('limit', String(limit));
   const res = await this.request(`${API_BASE}/samples?${params.toString()}`);
   const payload = await res.json();
-  return page !== undefined ? normalizePaginatedArray(payload, page, limit || 25) : payload;
+  return page !== undefined ? normalizePaginatedArray<Sample>(payload, page, limit || 25) : payload;
 }
 
 export async function createSample(this: ApiClient, data: Partial<Sample>): Promise<Sample> {
@@ -503,7 +513,7 @@ export async function deleteSample(this: ApiClient, id: string): Promise<boolean
 
 
 // ─── Manufacturing Advanced API Methods ───
-export async function submitLabelReconciliation(this: ApiClient, batchId: string, items: any[]): Promise<PackagingReconciliationResult> {
+export async function submitLabelReconciliation(this: ApiClient, batchId: string, items: unknown[]): Promise<PackagingReconciliationResult> {
   const res = await this.request(`${API_BASE}/batch-productions/${batchId}/label-reconciliation`, {
     method: 'POST',
     headers: { 'Idempotency-Key': createMutationKey(`batch-label-reconciliation-${batchId}`) },
@@ -522,7 +532,7 @@ export async function getJobWorkSummary(this: ApiClient): Promise<JobWorkSummary
   return res.json();
 }
 
-export async function dispatchJobWork(this: ApiClient, batchId: string, payload: any): Promise<JobWorkDispatchResult> {
+export async function dispatchJobWork(this: ApiClient, batchId: string, payload: JobWorkDispatchInput): Promise<JobWorkDispatchResult> {
   const res = await this.request(`${API_BASE}/batch-productions/${batchId}/job-work/dispatch`, {
     method: 'POST',
     headers: { 'Idempotency-Key': createMutationKey(`batch-job-work-dispatch-${batchId}`) },
@@ -531,7 +541,7 @@ export async function dispatchJobWork(this: ApiClient, batchId: string, payload:
   return res.json();
 }
 
-export async function receiveJobWork(this: ApiClient, batchId: string, payload: any): Promise<JobWorkReceiveResult> {
+export async function receiveJobWork(this: ApiClient, batchId: string, payload: JobWorkReceiveInput): Promise<JobWorkReceiveResult> {
   const res = await this.request(`${API_BASE}/batch-productions/${batchId}/job-work/receive`, {
     method: 'POST',
     headers: { 'Idempotency-Key': createMutationKey(`batch-job-work-receive-${batchId}`) },
@@ -540,7 +550,7 @@ export async function receiveJobWork(this: ApiClient, batchId: string, payload: 
   return res.json();
 }
 
-export async function submitBmrDualEsign(this: ApiClient, batchId: string, stageIndex: number, payload: any): Promise<BmrDualEsignResult> {
+export async function submitBmrDualEsign(this: ApiClient, batchId: string, stageIndex: number, payload: BmrDualEsignInput): Promise<BmrDualEsignResult> {
   const res = await this.request(`${API_BASE}/batch-productions/${batchId}/stages/${stageIndex}/dual-esign`, {
     method: 'POST',
     headers: { 'Idempotency-Key': createMutationKey(`batch-dual-esign-${batchId}-${stageIndex}`) },
@@ -573,10 +583,10 @@ declare module '../client' {
     adjustRawMaterialStock(id: string, newStockLevel: number, reason: string, idempotencyKey?: string): Promise<RawMaterialStockAdjustment>;
     getBOMs(page?: number, limit?: number): Promise<BillOfMaterials[] | BillOfMaterialsPage>;
     getBOMForProduct(productId: string): Promise<BillOfMaterials | null>;
-    configureBOM(data: { productId: string; batchYieldSize: number; ingredients: { rawMaterialId: string; qtyRequired: number; itemType?: string; stageName?: string }[]; isActive?: boolean; productionNotes?: string; overheadCost?: number; stages?: any[]; defaultProductionType?: string; defaultJobWorkMode?: string; defaultPackagingMode?: string; defaultJobWorkerId?: string | null; recipeName?: string; isDefault?: boolean }): Promise<BillOfMaterials>;
+    configureBOM(data: { productId: string; batchYieldSize: number; ingredients: { rawMaterialId: string; qtyRequired: number; itemType?: string; stageName?: string }[]; isActive?: boolean; productionNotes?: string; overheadCost?: number; stages?: BomStageInput[]; defaultProductionType?: string; defaultJobWorkMode?: string; defaultPackagingMode?: string; defaultJobWorkerId?: string | null; recipeName?: string; isDefault?: boolean }): Promise<BillOfMaterials>;
     deleteBOM(id: string): Promise<boolean>;
     getBatchProductions(page?: number, limit?: number, search?: string): Promise<BatchProduction[] | BatchProductionPage>;
-    startBatchProduction(data: { productId: string; plannedQty: number; batchNo: string; manufacturingUnitId: string; productionType?: string; jobWorkMode?: string; packagingMode?: string; jobWorkerId?: string | null; jobWorkerName?: string; jobWorkerChallanRef?: string; bomId?: string; plannedYields?: { productId: string; plannedQty: number; size?: string }[] }): Promise<BatchProduction>;
+    startBatchProduction(data: { productId: string; plannedQty: number; batchNo: string; manufacturingUnitId: string; productionType?: string; jobWorkMode?: string; packagingMode?: string; jobWorkerId?: string | null; jobWorkerName?: string; jobWorkerChallanRef?: string; bomId?: string; expiryDate?: string | null; plannedYields?: { productId: string; plannedQty: number; size?: string }[] }): Promise<BatchProduction>;
     getMaterialDispensings(id: string): Promise<MaterialDispensing[]>;
     createMaterialDispensing(id: string, stageIndex: number, items: MaterialDispensingInput[]): Promise<MaterialDispensing>;
     verifyMaterialDispensing(id: string, dispensingId: string, notes?: string): Promise<MaterialDispensing>;
@@ -584,23 +594,23 @@ declare module '../client' {
     generatePackSerialisation(batchId: string): Promise<PackSerialGeneration>;
     revokePackSerial(batchId: string, serialId: string, reason: string): Promise<PackSerialRevocation>;
     advanceStage(id: string, stageIndex: number, data: { status?: string; notes?: string; completedBy?: string; lossReason?: string; actualYieldQty?: number; yields?: { productId: string; actualYieldQty: number; packing?: number; size?: string }[] }): Promise<BatchProduction>;
-    completeBatchProduction(id: string, data: { actualYieldQty: number; wasteQty?: number; wasteReason?: string; qcNotes: string; qcPassedBy: string; packing?: number; yields?: { productId: string; actualYieldQty: number; packing?: number; size?: string }[]; warehouseId: string; qcStatus?: string; organoleptic?: string; moistureContent?: number | null; ashValue?: number | null; pHValue?: number | null; disintegrationTime?: number | null; heavyMetals?: string; microbialLimit?: string; labReportRef?: string; jobWorkerCertificateRef?: string; coaDocumentRef?: string; jobWorkCharges?: number }): Promise<BatchCompletionResult>;
+    completeBatchProduction(id: string, data: { actualYieldQty: number; wasteQty?: number; wasteReason?: string; qcNotes: string; qcPassedBy?: string; packing?: number; yields?: { productId: string; actualYieldQty: number; packing?: number; size?: string }[]; warehouseId: string; qcStatus?: string; organoleptic?: string; moistureContent?: number | null; ashValue?: number | null; pHValue?: number | null; disintegrationTime?: number | null; heavyMetals?: string; microbialLimit?: string; labReportRef?: string; jobWorkerCertificateRef?: string; coaDocumentRef?: string; jobWorkCharges?: number }): Promise<BatchCompletionResult>;
     recordBatchQcTests(id: string, data: { qcSpecificationId?: string; tests: Array<{ code: string; result?: string; numericResult?: number; status: 'pass' | 'fail'; remarks?: string; }> }): Promise<BatchQcTestsResult>;
     approveBatchQcDisposition(id: string, notes: string): Promise<BatchQcApprovalResult>;
     releaseBatchProduction(id: string): Promise<BatchProduction>;
     cancelBatchProduction(id: string): Promise<BatchProduction>;
     getBatchGenealogy(id: string): Promise<BatchGenealogy>;
     getRawMaterialGenealogy(id: string): Promise<RawMaterialGenealogy>;
-    searchGenealogy(query: string): Promise<{ type: 'batch' | 'material_batch'; data: any }>;
+    searchGenealogy(query: string): Promise<GenealogySearchResult>;
     traceBatch(batchNo: string): Promise<TraceResult>;
     getBatchLifecycleCockpit(id: string): Promise<BatchLifecycleCockpit>;
     getBMRReport(id: string): Promise<BMRReport>;
     getQualitySpecifications(productId?: string): Promise<ProductQualitySpecification[]>;
-    createQualitySpecification(data: any): Promise<ProductQualitySpecification>;
+    createQualitySpecification(data: QualitySpecificationInput): Promise<ProductQualitySpecification>;
     approveQualitySpecification(id: string): Promise<ProductQualitySpecification>;
     getManufacturingEquipment(): Promise<ManufacturingEquipment[]>;
-    createManufacturingEquipment(data: any): Promise<ManufacturingEquipment>;
-    calibrateEquipment(id: string, data: any): Promise<ManufacturingEquipment>;
+    createManufacturingEquipment(data: ManufacturingEquipmentInput): Promise<ManufacturingEquipment>;
+    calibrateEquipment(id: string, data: EquipmentCalibrationInput): Promise<ManufacturingEquipment>;
     getManufacturingDeviations(): Promise<ManufacturingDeviation[]>;
     resolveManufacturingDeviation(id: string, data: { rootCause: string; correctiveAction: string; preventiveAction: string }): Promise<ManufacturingDeviation>;
     verifyManufacturingDeviationClosure(id: string, data: { effectivenessCheck: string; effectivenessEvidenceRef: string }): Promise<ManufacturingDeviation>;
@@ -613,15 +623,15 @@ declare module '../client' {
     searchPharmacopoeia(query: string): Promise<PharmacopoeiaEntry[]>;
     importPharmacopoeiaToRawMaterials(data: { monographId?: string; importAll?: boolean }): Promise<PharmacopoeiaImportResult>;
     getUnverifiedPharmacopoeia(): Promise<PharmacopoeiaEntry[]>;
-    verifyPharmacopoeia(id: string, data?: any): Promise<PharmacopoeiaEntry>;
+    verifyPharmacopoeia(id: string, data?: { monographRef?: string }): Promise<PharmacopoeiaEntry>;
     issueSampleToDoctor(data: { mrId: string; doctorId: string; productId: string; qty: number; unitCost?: number; date?: string }): Promise<MrSampleIssuance>;
     getDoctorSampleROI(doctorId: string): Promise<{ totalSampleCost: number; totalRxRevenue: number; roiRatio: number; invoiceCount: number }>;
     getMRSampleROI(mrId: string): Promise<{ mrId: string; mrName: string; doctorCount: number; totalSampleCost: number; totalRxRevenue: number; roiRatio: number; invoiceCount: number }>;
-    getTourPlanSuggestions(mrId: string, date: string, lat?: number, lng?: number): Promise<{ mrId: string; date: string; dayOfWeek: string; suggestedCount: number; doctors: any[] }>;
+    getTourPlanSuggestions(mrId: string, date: string, lat?: number, lng?: number): Promise<{ mrId: string; date: string; dayOfWeek: string; suggestedCount: number; doctors: TourPlanDoctorSuggestion[] }>;
     getManufacturingAnalytics(from?: string, to?: string, snapshotDate?: string): Promise<ManufacturingAnalytics>;
     getProductionMaterialConsumptionReconciliation(from?: string, to?: string, limit?: number): Promise<MaterialConsumptionReconciliation>;
     getMaterialRequirementsPlan(): Promise<MrpResponse>;
-    createProductionPlansFromMRP(productIds?: string[]): Promise<{ message: string; count: number; plans: any[] }>;
+    createProductionPlansFromMRP(productIds?: string[]): Promise<{ message: string; count: number; plans: MrpCreatedPlan[] }>;
     getComplaints(status?: string, type?: string, search?: string, page?: number, limit?: number): Promise<Complaint[] | { items: Complaint[]; total: number; page: number; limit: number; totalPages: number }>;
     createComplaint(data: Partial<Complaint>): Promise<Complaint>;
     updateComplaint(id: string, data: Partial<Complaint>): Promise<Complaint>;
@@ -630,12 +640,12 @@ declare module '../client' {
     createSample(data: Partial<Sample>): Promise<Sample>;
     updateSample(id: string, data: Partial<Sample>): Promise<Sample>;
     deleteSample(id: string): Promise<boolean>;
-    submitLabelReconciliation(batchId: string, items: any[]): Promise<PackagingReconciliationResult>;
+    submitLabelReconciliation(batchId: string, items: unknown[]): Promise<PackagingReconciliationResult>;
     getLabelReconciliationReport(batchId: string): Promise<PackagingReconciliationReport>;
     getJobWorkSummary(): Promise<JobWorkSummary>;
-    dispatchJobWork(batchId: string, payload: any): Promise<JobWorkDispatchResult>;
-    receiveJobWork(batchId: string, payload: any): Promise<JobWorkReceiveResult>;
-    submitBmrDualEsign(batchId: string, stageIndex: number, payload: any): Promise<BmrDualEsignResult>;
+    dispatchJobWork(batchId: string, payload: JobWorkDispatchInput): Promise<JobWorkDispatchResult>;
+    receiveJobWork(batchId: string, payload: JobWorkReceiveInput): Promise<JobWorkReceiveResult>;
+    submitBmrDualEsign(batchId: string, stageIndex: number, payload: BmrDualEsignInput): Promise<BmrDualEsignResult>;
     getBatchComplaintClusters(): Promise<BatchComplaintCluster[]>;
   }
 }

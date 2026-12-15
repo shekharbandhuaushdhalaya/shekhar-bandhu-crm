@@ -20,36 +20,14 @@ import AddQuotationModal from '../../features/quotations/modals/AddQuotationModa
 import { Money } from '../../components/Money';
 import { DetailText, useDetailTableStyles } from '../../components/DetailTable';
 import { Semibold } from '../../constants/theme';
+import { messageOf } from '../../utils/errorMessage';
 
 // ── End Print ──
 
 // ── End Print ──
 
-const toTitleCase = (str?: string) => {
-  if (!str) return '';
-  return str
-    .split(' ')
-    .filter(Boolean)
-    .map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
-    .join(' ');
-};
 
-const formatSize = (size?: string) => {
-  if (!size) return '';
-  const cleaned = size.replace(/[\s.]+/g, '').toUpperCase();
-  return cleaned ? `${cleaned}.` : '';
-};
 
-const formatWeight = (weight?: string) => {
-  if (!weight) return '';
-  let w = weight.replace(/\s+/g, '').toLowerCase();
-  if (w.endsWith('gms')) {
-    w = w.slice(0, -3) + 'g';
-  } else if (!w.endsWith('g')) {
-    w += 'g';
-  }
-  return w;
-};
 
 export default function QuotationsScreen() {
   const perm = usePermission();
@@ -61,7 +39,7 @@ export default function QuotationsScreen() {
     if (params.search && params.search !== search) {
       setSearch(params.search);
     }
-  }, [params.search]);
+  }, [params.search, search, setSearch]);
 
   const debouncedSearch = useDebouncedValue(search, 300);
   const [refreshing, setRefreshing] = useState(false);
@@ -100,9 +78,9 @@ export default function QuotationsScreen() {
         setHasMore((res.page || 1) < (res.totalPages || 1));
         setLoadError('');
       }
-    } catch (err: any) {
+    } catch (err) {
       if (requestId === loadRequestRef.current) {
-        setLoadError(err.message || 'Unable to load quotations. Please retry.');
+        setLoadError(messageOf(err, 'Unable to load quotations. Please retry.'));
         console.error('Failed to load quotations:', err);
       }
     } finally {
@@ -127,8 +105,8 @@ export default function QuotationsScreen() {
       });
       setPage(nextPage);
       setHasMore(nextPage < (res.totalPages || nextPage));
-    } catch (err: any) {
-      setLoadError(err.message || 'Unable to load more quotations.');
+    } catch (err) {
+      setLoadError(messageOf(err, 'Unable to load more quotations.'));
     } finally {
       if (requestId === loadRequestRef.current) {
         pageLockRef.current = false;

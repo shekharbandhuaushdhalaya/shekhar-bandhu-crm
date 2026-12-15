@@ -1,9 +1,7 @@
 import { AppModal } from '../../../components/AppModal';
-import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { AppText as Text } from '../../../components/AppText';
 import { useEffect, useState } from 'react';
-import { View, ScrollView, StyleSheet, Pressable } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { View, StyleSheet, Pressable } from 'react-native';
 import { Spacing, Typography } from '../../../constants/theme';
 import { api, Quotation, Product, Customer, Warehouse, InventoryEntry, QuotationItem } from '../../../utils/api';
 import { useTheme, useStyles } from '../../../utils/themeContext';
@@ -11,11 +9,14 @@ import { useToast } from '../../../utils/ToastContext';
 import { createStyles } from '../quotationStyles';
 import { unwrapList } from '../../../utils/api/core';
 import { InputShell } from '../../../components/InputShell';
+import { SearchableSelect } from '../../../components/SearchableSelect';
 import { InlineSelect } from '../../../components/InlineSelect';
 import { Money } from '../../../components/Money';
 import { FormField } from '../../../components/FormField';
 import { FieldLayout } from '../../../constants/layout';
 import { QuotationItemsEditor, ExtendedQuotationItem } from './QuotationItemsEditor';
+import { messageOf } from '../../../utils/errorMessage';
+import { useLatestRef } from '../../../utils/useLatestRef';
 
 export default function AddQuotationModal({ visible, onClose, onSaved, invoiceToEdit }: { visible: boolean; onClose: () => void; onSaved: () => void; invoiceToEdit?: Quotation | null }) {
   const { showToast } = useToast();
@@ -26,7 +27,7 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
   const [customerName, setPartyName] = useState('');
   const [partyAddress, setPartyAddress] = useState('');
   const [shippingAddress, setShippingAddress] = useState('');
-  const [partyCity, setPartyCity] = useState('');
+  const [, setPartyCity] = useState('');
   const [warehouseId, setWarehouseId] = useState('');
   const [showWarehouseDropdown, setShowWarehouseDropdown] = useState(false);
   const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
@@ -41,8 +42,9 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [showCustomerDropdown, setShowCustomerDropdown] = useState(false);
   const [activeItemDropdownIdx, setActiveItemDropdownIdx] = useState<number | null>(null);
-  const [itemSearchText, setItemSearchText] = useState('');
+  const [, setItemSearchText] = useState('');
 
+  const invoiceToEditRef = useLatestRef(invoiceToEdit);
   const [items, setItems] = useState<ExtendedQuotationItem[]>([{ name: '', qty: 1, boxes: 1, rate: 0, packing: 1, rateText: '', mrp: 0, mrpText: '', discountPercent: 0, discountText: '', gstRate: 0 }]);
   const [saving, setSaving] = useState(false);
 
@@ -107,9 +109,9 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
           if (w.length > 0 && !invoiceToEdit) {
             setWarehouseId(w[0]._id);
           }
-        } catch (err: any) {
+        } catch (err) {
           console.error('Failed to fetch initial data in Challan modal:', err);
-          showToast(`Unable to open Challan: ${err?.message || 'Products, customers, and warehouses could not be loaded. Please close and retry.'}`, 'error');
+          showToast(`Unable to open Challan: ${messageOf(err, 'Products, customers, and warehouses could not be loaded. Please close and retry.')}`, 'error');
         }
       };
       loadData();
@@ -123,20 +125,20 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
         try {
           const entries = await api.getInventoryEntries(warehouseId, "", true);
           setWarehouseInventory(entries);
-        } catch (err: any) {
+        } catch (err) {
           console.error('Failed to fetch warehouse inventory:', err);
           setWarehouseInventory([]);
-          showToast(`Inventory unavailable: ${err?.message || 'Could not load stock for this warehouse. Please retry before adding items.'}`, 'error');
+          showToast(`Inventory unavailable: ${messageOf(err, 'Could not load stock for this warehouse. Please retry before adding items.')}`, 'error');
         }
       };
       loadWarehouseInventory();
-      if (!invoiceToEdit || invoiceToEdit.warehouseId !== warehouseId) {
+      if (!invoiceToEditRef.current || invoiceToEditRef.current.warehouseId !== warehouseId) {
         setItems([{ name: '', qty: 1, boxes: 1, rate: 0, packing: 1, rateText: '', gstRate: 0 }]);
       }
     } else {
       setWarehouseInventory([]);
     }
-  }, [warehouseId]);
+  }, [warehouseId, invoiceToEditRef, showToast]);
 
   const filteredCustomers = (customerName
     ? customers.filter(c =>
@@ -148,7 +150,6 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
   const handleSelectCustomer = (c: Customer) => {
     const finalName = c.company || c.name;
     setPartyName(finalName);
-    const hasGstin = !!(c.gstin && c.gstin.trim());
 
     setCustomerState(c.state || 'Uttar Pradesh');
     // Auto-fill billing address
@@ -159,11 +160,6 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
     setPartyCity(addr ? [addr.city, addr.state].filter(Boolean).join(', ') : (c.state || ''));
     setShowCustomerDropdown(false);
   };
-
-
-
-
-
 
   const handleSave = async () => {
     if (saving) return;
@@ -230,13 +226,12 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
       }
       onSaved();
       onClose();
-    } catch (err: any) {
-      showToast(err.message || 'Failed to save quotation.', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Failed to save quotation.'), 'error');
     } finally {
       setSaving(false);
     }
   };
-
 
   const stateCheck = (customerState || 'Uttar Pradesh').trim().toLowerCase();
   const isIntraState = stateCheck === 'uttar pradesh' || stateCheck === 'up';
@@ -330,51 +325,28 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
 
           {/* Party Name Customer Search Input Selector */}
           <FormField label="Party Name (Customer/Vendor)" required layer={1010}>
-            <View style={styles.customSearchSelectContainer}>
-              <InputShell icon="person-outline" placeholder="Search and select customer..." placeholderTextColor={colors.text.muted} value={customerName} onChangeText={(val) => { setPartyName(val); setShowCustomerDropdown(true); }} onFocus={() => setShowCustomerDropdown(true)} right={customerName ? (
-                  <TouchableOpacity onPress={() => { setPartyName(''); setShowCustomerDropdown(true); }}>
-                    <Ionicons name="close-circle" size={18} color={colors.text.muted} style={styles.clearIcon} />
-                  </TouchableOpacity>
-                ) : null} />
-            </View>
-
-            {showCustomerDropdown && (
-              <View style={styles.customSelectPanel}>
-                <ScrollView nestedScrollEnabled style={styles.dropdownScrollTall} keyboardShouldPersistTaps="handled">
-                  {filteredCustomers.map(c => {
-                    const cName = c.company || c.name;
-                    return (
-                      <TouchableOpacity
-                        key={c._id}
-                        style={styles.customSelectItem}
-                        onPress={() => handleSelectCustomer(c)}
-                      >
-                        <Text style={styles.customSelectItemText}>{cName}</Text>
-                        <Text style={styles.customSelectItemSubtext}>
-                          {c.gstin ? `GSTIN: ${c.gstin}` : 'Cash / Unregistered'}
-                          {c.phone ? ` | Phone: ${c.phone}` : ''}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                  {filteredCustomers.length === 0 && (
-                    <View style={styles.emptyOptionBox}>
-                      <Text style={styles.emptyOptionText}>
-                        No customers found (typing custom name)
-                      </Text>
-                    </View>
-                  )}
-                  <TouchableOpacity
-                    style={[styles.customSelectItem, { borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.bg.secondary }]}
-                    onPress={() => setShowCustomerDropdown(false)}
-                  >
-                    <Text style={[styles.customSelectItemText, { color: colors.primary, textAlign: 'center' }]}>
-                       Use typed custom name
-                    </Text>
-                  </TouchableOpacity>
-                </ScrollView>
-              </View>
-            )}
+            <SearchableSelect
+              icon="person-outline"
+              options={filteredCustomers.map(c => ({
+                value: c._id,
+                label: c.company || c.name,
+                sublabel: `${c.gstin ? `GSTIN: ${c.gstin}` : 'Cash / Unregistered'}${c.phone ? ` | Phone: ${c.phone}` : ''}`,
+              }))}
+              query={customerName}
+              onQueryChange={val => setPartyName(val)}
+              onSelect={option => {
+                const chosen = filteredCustomers.find(c => c._id === option.value);
+                if (chosen) handleSelectCustomer(chosen);
+              }}
+              onClear={() => setPartyName('')}
+              open={showCustomerDropdown}
+              onToggleOpen={setShowCustomerDropdown}
+              placeholder="Search and select customer..."
+              emptyTitle="No customers found (typing custom name)"
+              maxHeight={260}
+              footer={{ label: 'Use typed custom name', onPress: () => setShowCustomerDropdown(false) }}
+              accessibilityLabel="Party name"
+            />
           </FormField>
 
           {/* Billing Address Input */}

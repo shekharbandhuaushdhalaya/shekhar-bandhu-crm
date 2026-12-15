@@ -3,6 +3,7 @@ import { StatusPill } from '../../../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
 import { AppTextInput as TextInput } from '../../../../components/AppTextInput';
 import { AppText as Text } from '../../../../components/AppText';
+import { Money } from '../../../../components/Money';
 import React, { useEffect, useState, useCallback } from 'react';
 import { View, ScrollView, Platform, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -17,6 +18,22 @@ import { useToast } from '../../../../utils/ToastContext';
 import { AppModal } from '../../../../components/AppModal';
 import { createStyles } from '../customerStyles';
 import { withPrintContentSecurityPolicy } from '../../../../utils/printHtmlSecurity';
+import { messageOf } from '../../../../utils/errorMessage';
+
+/** One line of the ledger: an invoice, a posted challan or a payment, signed by direction. */
+type LedgerRow = {
+  _id: string;
+  date: string;
+  no: string;
+  mode: string;
+  status: string;
+  amount: number;
+  isInvoice: boolean;
+  isMovement?: boolean;
+  dueDate?: string;
+};
+
+type LedgerRowWithBalance = LedgerRow & { balance: number };
 
 export default function CustomerLedgerModal({
   customer, visible, onClose
@@ -27,7 +44,7 @@ export default function CustomerLedgerModal({
   const styles = useStyles(createStyles);
   const canAccessCash = user?.canAccessCash ?? false;
 
-  const [rows, setRows] = useState<any[]>([]);
+  const [rows, setRows] = useState<LedgerRowWithBalance[]>([]);
   const [initialBalance, setInitialBalance] = useState(0);
   const [closingBalance, setClosingBalance] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -69,7 +86,7 @@ export default function CustomerLedgerModal({
 
       // Posted Sale Challans are the authoritative physical-sale records. Do not
       // read the retired StockMovement archive for current customer ledgers.
-      const filteredChallans = allChallans.filter((challan: any) => {
+      const filteredChallans = allChallans.filter(challan => {
         return challan.challanType === 'sale'
           && challan.status === 'finalized'
           && challan.inventoryPostingStatus === 'posted'
@@ -77,10 +94,9 @@ export default function CustomerLedgerModal({
           && (activeLedgerMode === 'cash' || !challan.invoiceId);
       });
 
-      type Row = { _id: string; date: string; no: string; mode: string; status: string; amount: number; isInvoice: boolean; isMovement?: boolean; dueDate?: string };
-      const items: Row[] = [];
+      const items: LedgerRow[] = [];
 
-      filteredInvoices.forEach((inv: any) => {
+      filteredInvoices.forEach(inv => {
         items.push({
           _id: inv._id,
           date: inv.date,
@@ -93,7 +109,7 @@ export default function CustomerLedgerModal({
         });
       });
 
-      filteredChallans.forEach((m: any) => {
+      filteredChallans.forEach(m => {
         items.push({
           _id: m._id,
           date: m.date,
@@ -164,10 +180,10 @@ export default function CustomerLedgerModal({
       setRows([...finalRows].reverse());
       setInitialBalance(periodInitialBalance);
       setClosingBalance(periodClosingBalance);
-    } catch (err: any) {
+    } catch (err) {
       console.error("Error loading customer ledger:", err);
       setRows([]);
-      showToast(err.message || 'Failed to load customer ledger. Please retry.', 'error');
+      showToast(messageOf(err, 'Failed to load customer ledger. Please retry.'), 'error');
     } finally {
       setLoading(false);
     }
@@ -316,7 +332,6 @@ export default function CustomerLedgerModal({
       n < 0 ? { label: 'CR', color: colors.danger } :
         { label: '', color: colors.text.muted };
 
-  const fmt = (n: number) => formatMoneyAuto(Math.abs(n));
   const bal = drCrOf(closingBalance);
   const startBal = drCrOf(initialBalance);
 
@@ -369,10 +384,10 @@ export default function CustomerLedgerModal({
                 {Platform.OS === 'web' ? React.createElement('input', {
                   type: 'date',
                   value: startDate,
-                  onChange: (e: any) => setStartDate(e.target.value),
+                  onChange: (e: React.ChangeEvent<HTMLInputElement>) => setStartDate(e.target.value),
                   style: { ...Typography.bodySm, flex: 1, padding: Spacing.sm, border: 'none', outline: 'none', backgroundColor: 'transparent', color: colors.text.primary }
                 }) : (
-                  <TextInput style={styles.bodySmFillHeight36ColorPrimaryPaddingLeftSm} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={startDate} onChangeText={setStartDate} />
+                  <TextInput style={styles.customerRowLabel} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={startDate} onChangeText={setStartDate} />
                 )}
               </View>
             </View>
@@ -383,10 +398,10 @@ export default function CustomerLedgerModal({
                 {Platform.OS === 'web' ? React.createElement('input', {
                   type: 'date',
                   value: endDate,
-                  onChange: (e: any) => setEndDate(e.target.value),
+                  onChange: (e: React.ChangeEvent<HTMLInputElement>) => setEndDate(e.target.value),
                   style: { ...Typography.bodySm, flex: 1, padding: Spacing.sm, border: 'none', outline: 'none', backgroundColor: 'transparent', color: colors.text.primary }
                 }) : (
-                  <TextInput style={styles.bodySmFillHeight36ColorPrimaryPaddingLeftSm} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={endDate} onChangeText={setEndDate} />
+                  <TextInput style={styles.customerRowLabel} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={endDate} onChangeText={setEndDate} />
                 )}
               </View>
             </View>
@@ -414,7 +429,7 @@ export default function CustomerLedgerModal({
                     <Text style={[styles.ledgerCell, { width: 80 }]}></Text>
                     <Text style={[styles.ledgerCell, { width: 120 }]}></Text>
                     <Text style={[styles.ledgerCell, { ...Typography.body, width: 130, textAlign: 'right', ...Semibold, color: bal.color }]}>
-                      {bal.label} {fmt(closingBalance)}
+                      {bal.label} <Money value={closingBalance} style={Semibold} />
                     </Text>
                   </View>
                 )}
@@ -422,12 +437,12 @@ export default function CustomerLedgerModal({
                 {loading ? (
                   <View style={styles.paddingWideCenterWidth670}>
                     <ActivityIndicator color={colors.primary} />
-                    <Text style={styles.bodySmColorMutedMarginTopSm}>Loading transactions…</Text>
+                    <Text style={styles.ledgerLoading}>Loading transactions…</Text>
                   </View>
                 ) : rows.length === 0 ? (
                   <View style={styles.paddingWideCenterWidth670}>
                     <Ionicons name="receipt-outline" size={32} color={colors.text.muted} />
-                    <Text style={styles.bodySmColorMutedMarginTopSm}>No transactions found for this customer</Text>
+                    <Text style={styles.ledgerLoading}>No transactions found for this customer</Text>
                   </View>
                 ) : rows.map((row) => {
                   const d = formatDate(row.date, 'dayShortYear');
@@ -457,7 +472,7 @@ export default function CustomerLedgerModal({
                     <View key={row._id} style={styles.ledgerRow}>
                       <Text style={[styles.ledgerCell, { ...Typography.caption, width: 100 }]}>{d}</Text>
                       <Text style={[styles.ledgerCell, { width: 160, ...Semibold }]} numberOfLines={1}>{row.no}</Text>
-                      <View style={styles.width80PaddingRightSmCenter}>
+                      <View style={styles.ledgerDateColumn}>
                         <StatusPill tone={row.mode === 'regular' ? 'primary' : 'warning'} label={row.mode === 'regular' ? 'GST' : 'Cash'} />
                       </View>
                       <Text style={[styles.ledgerCell, {
@@ -467,11 +482,14 @@ export default function CustomerLedgerModal({
                       }]}>
                         {displayStatus}
                       </Text>
-                      <Text style={[styles.ledgerCell, { width: 120, textAlign: 'right', ...Semibold, color: row.amount > 0 ? colors.success : colors.danger }]}>
-                        {row.amount > 0 ? '+' : ''}{fmt(row.amount)}
-                      </Text>
+                      <Money
+                        value={row.amount}
+                        signed
+                        tone={row.amount > 0 ? 'positive' : 'negative'}
+                        style={[styles.ledgerCell, { width: 120, textAlign: 'right', ...Semibold }]}
+                      />
                       <Text style={[styles.ledgerCell, { width: 130, textAlign: 'right', ...Semibold, color: bDC.color }]}>
-                        {bDC.label} {fmt(row.balance)}
+                        {bDC.label} <Money value={row.balance} style={Semibold} />
                       </Text>
                     </View>
                   );
@@ -484,7 +502,7 @@ export default function CustomerLedgerModal({
                   <Text style={[styles.ledgerCell, { width: 80 }]}></Text>
                   <Text style={[styles.ledgerCell, { width: 120 }]}></Text>
                   <Text style={[styles.ledgerCell, { width: 130, textAlign: 'right', ...Semibold, color: startBal.color }]}>
-                    {startBal.label} {fmt(initialBalance)}
+                    {startBal.label} <Money value={initialBalance} style={Semibold} />
                   </Text>
                 </View>
               </View>

@@ -7,24 +7,19 @@ import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { AppText as Text } from '../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { WorkspaceLoading, WorkspaceError, StatusPill } from '../../components/WorkspacePrimitives';
-import { api, RawMaterialQuarantineLot as QuarantineLot } from '../../utils/api';
+import { api, RawMaterial, RawMaterialEntry, RawMaterialQualitySpecification, RawMaterialQuarantineLot as QuarantineLot } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useToast } from '../../utils/ToastContext';
 import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
-import { Spacing, Typography, Radius, withAlpha, Semibold } from '../../constants/theme';
+import { LightColors, Spacing, Typography, Radius, withAlpha, Semibold } from '../../constants/theme';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { rowKey } from '../../utils/listKey';
+import { messageOf } from '../../utils/errorMessage';
+import { populated, refId } from '../../utils/api/refs';
 
 type InspectionValue = { result: string; outcome: 'pass' | 'fail'; evidenceRef: string };
-type RawEntry = {
-  _id: string; rawMaterialId: string | { _id: string; name: string; sku?: string; unit?: string; botanicalName?: string };
-  batchNo: string; qty: number; reservedQty?: number; vendorName?: string; expiryDate?: string; qcStatus?: string;
-};
-
-const valueOf = (value: any) => value && typeof value === 'object' ? value : null;
-const idOf = (value: any) => valueOf(value)?._id || value || '';
 
 export default function IncomingQcScreen() {
   const { colors } = useTheme();
@@ -42,13 +37,13 @@ export default function IncomingQcScreen() {
   const [lotsHasMore, setLotsHasMore] = useState(false);
   const [lotsLoadingMore, setLotsLoadingMore] = useState(false);
   const [lotsTotal, setLotsTotal] = useState(0);
-  const [entries, setEntries] = useState<RawEntry[]>([]);
+  const [entries, setEntries] = useState<RawMaterialEntry[]>([]);
   const [entriesPage, setEntriesPage] = useState(1);
   const [entriesHasMore, setEntriesHasMore] = useState(false);
   const [entriesLoadingMore, setEntriesLoadingMore] = useState(false);
   const [entriesTotal, setEntriesTotal] = useState(0);
-  const [materials, setMaterials] = useState<any[]>([]);
-  const [specifications, setSpecifications] = useState<any[]>([]);
+  const [materials, setMaterials] = useState<RawMaterial[]>([]);
+  const [specifications, setSpecifications] = useState<RawMaterialQualitySpecification[]>([]);
   const [specModal, setSpecModal] = useState(false);
   const [specMaterialId, setSpecMaterialId] = useState('');
   const [specForm, setSpecForm] = useState({
@@ -59,7 +54,7 @@ export default function IncomingQcScreen() {
     code: string; name: string; specification: string; methodReference: string; unit: string; mandatory: boolean;
   }>>([{ code: '', name: '', specification: '', methodReference: '', unit: '', mandatory: true }]);
   const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
+  const [, setRefreshing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [lotsPageError, setLotsPageError] = useState('');
@@ -99,8 +94,8 @@ export default function IncomingQcScreen() {
       setEntriesHasMore((nextEntries.page || 1) < (nextEntries.totalPages || 1));
       setSpecifications(Array.isArray(nextSpecs) ? nextSpecs : []);
       setMaterials(Array.isArray(nextMaterials) ? nextMaterials : []);
-    } catch (err: any) {
-      if (requestId === loadRequestRef.current) setError(err?.message || 'Unable to load incoming QC records');
+    } catch (err: unknown) {
+      if (requestId === loadRequestRef.current) setError(messageOf(err, 'Unable to load incoming QC records'));
     } finally {
       if (requestId === loadRequestRef.current) { setLoading(false); setRefreshing(false); }
     }
@@ -121,7 +116,7 @@ export default function IncomingQcScreen() {
       setLots(previous => { const ids = new Set(previous.map(item => item._id)); return [...previous, ...(result.items || []).filter((item: QuarantineLot) => !ids.has(item._id))]; });
       setLotsPageError('');
       setLotsPage(nextPage); setLotsTotal(result.total || lotsTotal); setLotsHasMore(nextPage < (result.totalPages || nextPage));
-    } catch (err: any) { if (requestId === loadRequestRef.current) setLotsPageError(err?.message || 'Unable to load more quarantine lots. Please retry.'); }
+    } catch (err: unknown) { if (requestId === loadRequestRef.current) setLotsPageError(messageOf(err, 'Unable to load more quarantine lots. Please retry.')); }
     finally { if (requestId === loadRequestRef.current) setLotsLoadingMore(false); }
   }, [lotsHasMore, lotsLoadingMore, loading, lotsPage, lotsTotal]);
 
@@ -133,10 +128,10 @@ export default function IncomingQcScreen() {
     try {
       const result = await api.getRawMaterialEntries(nextPage, 50, true);
       if (requestId !== loadRequestRef.current) return;
-      setEntries(previous => { const ids = new Set(previous.map(item => item._id)); return [...previous, ...(result.items || []).filter((item: RawEntry) => !ids.has(item._id))]; });
+      setEntries(previous => { const ids = new Set(previous.map(item => item._id)); return [...previous, ...(result.items || []).filter((item) => !ids.has(item._id))]; });
       setEntriesPageError('');
       setEntriesPage(nextPage); setEntriesTotal(result.total || entriesTotal); setEntriesHasMore(nextPage < (result.totalPages || nextPage));
-    } catch (err: any) { if (requestId === loadRequestRef.current) setEntriesPageError(err?.message || 'Unable to load more eligible entries. Please retry.'); }
+    } catch (err: unknown) { if (requestId === loadRequestRef.current) setEntriesPageError(messageOf(err, 'Unable to load more eligible entries. Please retry.')); }
     finally { if (requestId === loadRequestRef.current) setEntriesLoadingMore(false); }
   }, [entriesHasMore, entriesLoadingMore, loading, entriesPage, entriesTotal]);
 
@@ -147,7 +142,7 @@ export default function IncomingQcScreen() {
     entry.qcStatus === 'under_test' && Number(entry.qty) > 0 && Number(entry.reservedQty || 0) === 0 &&
     Boolean(entry.expiryDate) && Boolean(entry.vendorName?.trim()) &&
     !lots.some(lot => String(lot.rawMaterialEntryId) === String(entry._id))
-  ), [entries]);
+  ), [entries, lots]);
 
   const openSpecModal = () => {
     setSpecMaterialId(specMaterialId || String(materials[0]?._id || ''));
@@ -184,12 +179,12 @@ export default function IncomingQcScreen() {
       showToast('Draft incoming QC specification created. A different QA approver must approve it.', 'success');
       setSpecModal(false);
       await load(true);
-    } catch (err: any) {
-      showToast(err?.message || 'Unable to create incoming QC specification', 'error');
+    } catch (err: unknown) {
+      showToast(messageOf(err, 'Unable to create incoming QC specification'), 'error');
     } finally { setBusy(false); }
   };
 
-  const approveSpecification = async (spec: any) => {
+  const approveSpecification = async (spec: RawMaterialQualitySpecification) => {
     if (String(spec.createdByUserId || '') === String(user?.id || '')) {
       showToast('The specification author cannot approve their own specification.', 'error');
       return;
@@ -199,14 +194,14 @@ export default function IncomingQcScreen() {
       await api.approveRawMaterialQualitySpecification(spec._id);
       showToast('Incoming QC specification independently approved.', 'success');
       await load(true);
-    } catch (err: any) {
-      showToast(err?.message || 'Unable to approve incoming QC specification', 'error');
+    } catch (err: unknown) {
+      showToast(messageOf(err, 'Unable to approve incoming QC specification'), 'error');
     } finally { setBusy(false); }
   };
 
-  const registerEntry = async (entry: RawEntry) => {
-    const material = valueOf(entry.rawMaterialId);
-    const materialId = idOf(entry.rawMaterialId);
+  const registerEntry = async (entry: RawMaterialEntry) => {
+    const material = populated(entry.rawMaterialId);
+    const materialId = refId(entry.rawMaterialId);
     if (!materialId || !material || !entry.vendorName || !entry.expiryDate) {
       showToast('This stock entry is missing its material, supplier or expiry details.', 'error');
       return;
@@ -226,8 +221,8 @@ export default function IncomingQcScreen() {
       });
       showToast('Stock lot registered in incoming QC quarantine.', 'success');
       await load(true);
-    } catch (err: any) {
-      showToast(err?.message || 'Unable to register quarantine lot', 'error');
+    } catch (err: unknown) {
+      showToast(messageOf(err, 'Unable to register quarantine lot'), 'error');
     } finally { setBusy(false); }
   };
 
@@ -261,8 +256,8 @@ export default function IncomingQcScreen() {
       showToast('Incoming QC results recorded. Independent QA disposition is now required.', 'success');
       setInspectionLot(null);
       await load(true);
-    } catch (err: any) {
-      showToast(err?.message || 'Unable to record incoming QC results', 'error');
+    } catch (err: unknown) {
+      showToast(messageOf(err, 'Unable to record incoming QC results'), 'error');
     } finally { setBusy(false); }
   };
 
@@ -292,8 +287,8 @@ export default function IncomingQcScreen() {
       showToast(failed ? 'Lot rejected and remains unavailable for production.' : 'Lot released to approved raw-material stock.', 'success');
       setDispositionLot(null);
       await load(true);
-    } catch (err: any) {
-      showToast(err?.message || 'Unable to submit QC disposition', 'error');
+    } catch (err: unknown) {
+      showToast(messageOf(err, 'Unable to submit QC disposition'), 'error');
     } finally { setBusy(false); }
   };
 
@@ -340,7 +335,7 @@ export default function IncomingQcScreen() {
         </View>
         {entriesPageError ? <WorkspaceError message={entriesPageError} onRetry={loadMoreEntries} /> : null}
         {loading ? <WorkspaceLoading /> : eligibleEntries.length ? eligibleEntries.map(entry => {
-          const material = valueOf(entry.rawMaterialId);
+          const material = populated(entry.rawMaterialId);
           return (
             <View key={entry._id} style={styles.card}>
               <View style={styles.row}>
@@ -407,7 +402,7 @@ export default function IncomingQcScreen() {
       >
         <Text style={styles.fieldLabel}>Raw material</Text>
         <View style={styles.row}>
-          {materials.map((material: any) => <TouchableOpacity key={material._id} onPress={() => setSpecMaterialId(String(material._id))} style={[styles.choiceButton, specMaterialId === String(material._id) && styles.choiceSelected]}>
+          {materials.map((material) => <TouchableOpacity key={material._id} onPress={() => setSpecMaterialId(String(material._id))} style={[styles.choiceButton, specMaterialId === String(material._id) && styles.choiceSelected]}>
             <Text style={styles.choiceText}>{material.name}</Text>
           </TouchableOpacity>)}
         </View>
@@ -490,7 +485,7 @@ export default function IncomingQcScreen() {
   );
 }
 
-const createStyles = (colors: any) => StyleSheet.create({
+const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   content: { padding: Spacing.xxl, gap: Spacing.sm, paddingBottom: Spacing.huge },
   sectionHeader: { gap: Spacing.xs, marginBottom: Spacing.sm },
   sectionTitle: { ...Typography.h3, color: colors.text.primary },
@@ -506,7 +501,4 @@ const createStyles = (colors: any) => StyleSheet.create({
   choiceButton: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm },
   choiceSelected: { borderColor: colors.success, backgroundColor: withAlpha(colors.success, 0.094) },
   choiceFailed: { borderColor: colors.danger, backgroundColor: withAlpha(colors.danger, 0.094) },
-  choiceText: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
-  marginTopTight: { marginTop: Spacing.sm },
-  padCompactCenter: { padding: Spacing.md, alignItems: 'center' }
-});
+      });

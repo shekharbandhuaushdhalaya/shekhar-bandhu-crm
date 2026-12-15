@@ -9,7 +9,6 @@ import { View, ScrollView, DeviceEventEmitter } from 'react-native';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { api, BankMatchSuggestion, BankStatementReviewRow, Payment } from '../../utils/api';
 import { formatDate, formatMoney } from '../../utils/format';
-import { useAuth } from '../../utils/auth';
 import { useConfirm } from '../../utils/ConfirmContext';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { useEffect, useState, useRef, useCallback } from 'react';
@@ -22,14 +21,13 @@ import { createStyles } from '../../features/payments/paymentStyles';
 import { InlineAlert } from '../../components/InlineAlert';
 import { AddPaymentModal, PaymentDetailModal, SettleGatewayModal } from '../../features/payments/PaymentModals';
 import { Money } from '../../components/Money';
+import { messageOf } from '../../utils/errorMessage';
 
 export default function PaymentsScreen() {
-  const { user } = useAuth();
   const { showToast } = useToast();
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const { confirm } = useConfirm();
-  const canAccessCash = user?.canAccessCash ?? false;
   
   const [payments, setPayments] = useState<Payment[]>([]);
   const [refreshing, setRefreshing] = useState(false);
@@ -54,20 +52,20 @@ export default function PaymentsScreen() {
     if (params.search && params.search !== search) {
       setSearch(params.search);
     }
-  }, [params.search]);
+  }, [params.search, search, setSearch]);
 
   useEffect(() => {
     const paymentId = typeof params.paymentId === 'string' ? params.paymentId : '';
     if (!paymentId) return;
     let active = true;
-    api.requestJson(`/payments/${encodeURIComponent(paymentId)}`)
+    api.requestJson<Payment>(`/payments/${encodeURIComponent(paymentId)}`)
       .then((payment: Payment) => {
         if (!active) return;
         setSelectedPayment(payment);
         setDetailVisible(true);
       })
-      .catch((error: any) => {
-        if (active) showToast(error?.message || 'Unable to open the selected ledger payment.', 'error');
+      .catch((error) => {
+        if (active) showToast(messageOf(error, 'Unable to open the selected ledger payment.'), 'error');
       });
     return () => { active = false; };
   }, [params.paymentId, showToast]);
@@ -95,14 +93,14 @@ export default function PaymentsScreen() {
         verified: Number(result.verifiedPostedCount || 0),
         complete: result.complete !== false,
       });
-    } catch (error: any) {
-      showToast(error?.message || 'Unable to load bank statement review queue.', 'error');
+    } catch (error) {
+      showToast(messageOf(error, 'Unable to load bank statement review queue.'), 'error');
     } finally {
       setBankReviewLoading(false);
     }
   }, [showToast]);
 
-  const reviewBankLine = (entry: any) => {
+  const reviewBankLine = (entry: BankStatementReviewRow) => {
     const suggestion = bankReviewMatches.find(match => String(match.bankStatementId) === String(entry.bankStatementId));
     const paymentId = entry.matchedPaymentId || suggestion?.paymentId;
     if (paymentId) {
@@ -119,8 +117,8 @@ export default function PaymentsScreen() {
             );
             showToast('Statement entry verified against the ledger.', 'success');
             await loadBankReview();
-          } catch (error: any) {
-            showToast(error?.message || 'Unable to verify statement entry.', 'error');
+          } catch (error) {
+            showToast(messageOf(error, 'Unable to verify statement entry.'), 'error');
           }
         }
       });
@@ -138,13 +136,12 @@ export default function PaymentsScreen() {
           );
           showToast('Statement entry recorded as a finance exception.', 'success');
           await loadBankReview();
-        } catch (error: any) {
-          showToast(error?.message || 'Unable to record statement exception.', 'error');
+        } catch (error) {
+          showToast(messageOf(error, 'Unable to record statement exception.'), 'error');
         }
       }
     });
   };
-
 
   const load = useCallback(async () => {
     const requestId = ++loadRequestRef.current;
@@ -157,9 +154,9 @@ export default function PaymentsScreen() {
       setPage(result.page || 1);
       setHasMore((result.page || 1) < (result.totalPages || 1));
       setLoadError('');
-    } catch (err: any) {
+    } catch (err) {
       if (requestId === loadRequestRef.current) {
-        setLoadError(err.message || 'Unable to load payments. Please retry.');
+        setLoadError(messageOf(err, 'Unable to load payments. Please retry.'));
         console.error(err);
       }
     } finally {
@@ -182,8 +179,8 @@ export default function PaymentsScreen() {
       setPage(nextPage);
       setHasMore(nextPage < (result.totalPages || nextPage));
       if (result.summary) setPaymentSummary(result.summary);
-    } catch (err: any) {
-      if (requestId === loadRequestRef.current) setLoadError(err.message || 'Unable to load more payments.');
+    } catch (err) {
+      if (requestId === loadRequestRef.current) setLoadError(messageOf(err, 'Unable to load more payments.'));
     } finally {
       if (requestId === loadRequestRef.current) setLoadingMore(false);
     }
@@ -210,22 +207,6 @@ export default function PaymentsScreen() {
     }
   };
 
-  const handleDelete = (id: string) => {
-    confirm({
-      title: 'Delete Payment',
-      description: 'Are you sure you want to delete this payment? The balance will be reverted.',
-      destructive: true,
-      iconName: 'trash',
-      onConfirm: async () => {
-        try {
-          await api.deletePayment(id);
-          load();
-        } catch (err: any) {
-          showToast(err?.message || 'Unable to complete payment action.', 'error');
-        }
-      }
-    });
-  };
 
   const sortedPayments = [...payments].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
@@ -370,7 +351,7 @@ export default function PaymentsScreen() {
             <Text style={styles.successText}>No statement entries are awaiting verification.</Text>
           ) : (
             <ScrollView style={styles.reviewScroll} nestedScrollEnabled>
-              {bankReviewEntries.slice(0, bankReviewVisibleCount).map((entry: any) => {
+              {bankReviewEntries.slice(0, bankReviewVisibleCount).map(entry => {
                 const suggestion = bankReviewMatches.find(match => String(match.bankStatementId) === String(entry.bankStatementId));
                 const amount = Number(entry.credit || 0) > 0 ? Number(entry.credit) : Number(entry.debit || 0);
                 return (

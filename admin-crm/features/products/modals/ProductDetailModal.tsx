@@ -5,7 +5,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { DetailItem } from '../../../components/DetailItem';
 import { Spacing } from '../../../constants/theme';
 import { api, Product, getImageUrl } from '../../../utils/api';
-import { useAuth } from '../../../utils/auth';
 import { usePermission } from '../../../utils/permissions';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { useToast } from '../../../utils/ToastContext';
@@ -15,6 +14,7 @@ import { formatMoneyAuto } from '../../../utils/format';
 import { Money } from '../../../components/Money';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import { rowKey } from '../../../utils/listKey';
+import { messageOf } from '../../../utils/errorMessage';
 
 interface Props {
   product: Product | null;
@@ -29,7 +29,6 @@ interface Props {
 export default function ProductDetailModal({ product, visible, onClose, onDeleted, onEdit, onAddSizeVariant, products }: Props) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
-  const { user } = useAuth();
   const perm = usePermission();
   const { showToast } = useToast();
 
@@ -43,23 +42,14 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
         onDeleted();
         onClose();
       }
-    } catch (err: any) {
-      showToast(err.message || 'Failed to delete product', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Failed to delete product'), 'error');
     }
   };
 
-  const isLowStock = product.stockLevel <= product.minReorder;
   const children = products.filter(p => p.parentId === product._id);
   const allVariants = [product, ...children];
 
-  const getSizeUnit = () => {
-    const s = (product.shape || '').toLowerCase().trim();
-    if (s === 'liquid') return 'ml';
-    if (s === 'tablet') return 'Tablets';
-    if (s === 'capsule') return 'Capsules';
-    if (s === 'powder' || s === 'paste') return 'g';
-    return 'ml';
-  };
 
   return (
     <AppModal
@@ -149,26 +139,26 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
               </View>
             ) : null}
 
-            {(product as any).benefits ? (
+            {product.benefits ? (
               <View style={[styles.infoItem, { width: '100%' }]}>
                 <View style={[styles.infoIcon, { backgroundColor: colors.successLight }]}>
                   <Ionicons name="sparkles" size={16} color={colors.success} />
                 </View>
                 <View style={styles.flexFill}>
                   <Text style={styles.infoLabel}>Health Benefits</Text>
-                  <Text style={styles.infoValue}>{(product as any).benefits}</Text>
+                  <Text style={styles.infoValue}>{product.benefits}</Text>
                 </View>
               </View>
             ) : null}
 
-            {(product as any).suggestedDosage ? (
+            {product.suggestedDosage ? (
               <View style={[styles.infoItem, { width: '100%' }]}>
                 <View style={[styles.infoIcon, { backgroundColor: colors.primaryLight }]}>
                   <Ionicons name="restaurant" size={16} color={colors.primary} />
                 </View>
                 <View style={styles.flexFill}>
                   <Text style={styles.infoLabel}>Suggested Dosage</Text>
-                  <Text style={styles.infoValue}>{(product as any).suggestedDosage}</Text>
+                  <Text style={styles.infoValue}>{product.suggestedDosage}</Text>
                 </View>
               </View>
             ) : null}

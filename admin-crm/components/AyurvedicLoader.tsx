@@ -29,7 +29,7 @@ export default function AyurvedicLoader({ message, inline = false }: { message?:
     }, 3200);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [fadeAnim]);
 
   const activePhrase = AYURVEDIC_PHRASES[index];
 

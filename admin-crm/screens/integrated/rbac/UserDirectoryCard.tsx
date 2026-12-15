@@ -70,7 +70,7 @@ export function UserDirectoryCard({
                 </View>
                 <Text style={styles.userEmail}>{item.email}</Text>
                 <View style={styles.marginTopTight}>
-                  <View style={styles.rowCenterGapTightMarginBottomXxs}>
+                  <View style={styles.directoryCardHeader}>
                     <View style={[styles.onlineDot, isOnline && styles.onlineDotOn]} />
                     <Text style={[styles.onlineLabel, isOnline && styles.onlineLabelOn]}>
                       {isOnline ? 'Online' : 'Offline'}

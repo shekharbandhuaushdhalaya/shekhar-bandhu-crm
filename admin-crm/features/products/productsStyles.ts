@@ -3,6 +3,7 @@ import { Spacing, Radius, Typography, withAlpha, Bold, Regular, Semibold } from 
 import { LightColors } from '../../constants/theme';
 import type { CommonStyles } from '../../constants/commonStyles';
 
+
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   innerContainer: { flex: 1, width: '100%', maxWidth: 1200, alignSelf: 'center' },
 
@@ -32,7 +33,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   statusRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginVertical: Spacing.md },
   statusToggleGroup: { flexDirection: 'row', gap: Spacing.sm },
-  borderlessInput: { ...Typography.body, flex: 1, padding: Spacing.sm, borderWidth: 0, outlineWidth: 0, backgroundColor: 'transparent', color: colors.text.primary },
   sectionHeading: { ...Typography.bodySm, ...Semibold, color: colors.text.primary, marginTop: Spacing.xl, marginBottom: Spacing.xs },
   sectionHint: { ...Typography.eyebrow, color: colors.text.secondary, marginBottom: Spacing.md },
   inlineRow: { flexDirection: 'row', gap: Spacing.sm, alignItems: 'center', marginBottom: Spacing.sm },
@@ -69,7 +69,6 @@ borderColor: withAlpha(colors.primary, 0.251)
   suggestionEmpty: { ...Typography.caption, color: colors.text.muted, padding: Spacing.md },
  rowIndex: { ...Typography.caption, color: colors.primary, marginRight: Spacing.sm, minWidth: 24, textAlign: 'right' },
  rowBadge: { ...Typography.eyebrow, color: colors.primary, marginRight: Spacing.sm },
-  transparentInput: { ...Typography.bodySm, flex: 1, padding: Spacing.sm, backgroundColor: 'transparent', borderWidth: 0, color: colors.text.primary },
   addIngredientButton: { alignSelf: 'flex-start', marginBottom: Spacing.lg },
   subHeading: { ...Typography.bodySm, ...Semibold, color: colors.text.primary, marginTop: Spacing.lg, marginBottom: Spacing.xs },
   subHint: { ...Typography.caption, color: colors.text.secondary, marginBottom: Spacing.md },
@@ -94,11 +93,11 @@ borderColor: withAlpha(colors.primary, 0.251)
   cellWideStrong: { ...Typography.bodySm, flex: 1.5, color: colors.text.primary, ...Semibold },
   cellMedium: { ...Typography.bodySm, flex: 1.2, color: colors.text.primary },
   footerActions: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.xl, marginBottom: Spacing.lg, flexWrap: 'wrap' },
-  width36Height36BorderRadiusPill: { width: 36, height: 36, borderRadius: Radius.pill },
+  productThumb: { width: 36, height: 36, borderRadius: Radius.pill },
   iconCircle: { width: 36, height: 36, borderRadius: Radius.md, backgroundColor: colors.bg.secondary, alignItems: 'center', justifyContent: 'center' },
   rowCenterFill: { flexDirection: 'row', alignItems: 'center', flex: 1 },
   marginRightTight: { marginRight: Spacing.sm },
-  rowFlexWrapWrapGapTightCenter: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, alignItems: 'center' },
+  productTagRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, alignItems: 'center' },
   smallChip: { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs },
   eyebrowColorPrimary: { ...Typography.eyebrow, color: colors.text.primary },
   listCard: { flexDirection: 'row', backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.xs, marginHorizontal: Spacing.xxl, marginTop: Spacing.lg },
@@ -120,7 +119,6 @@ borderColor: withAlpha(colors.primary, 0.251)
   mrpLabel: { ...Typography.caption, color: colors.text.muted },
   removeVariant: { width: 34, height: 34, borderRadius: Radius.sm, backgroundColor: withAlpha(colors.danger, 0.082), justifyContent: 'center', alignItems: 'center' },
   addVariantButton: { alignSelf: 'flex-start', marginTop: Spacing.sm, marginBottom: Spacing.lg },
-  gstSelect: { ...Typography.body, flex: 1, padding: Spacing.sm, borderWidth: 0, backgroundColor: 'transparent', color: colors.text.primary },
   stepFieldNote: { color: colors.primary, ...Semibold },
   stepSpacingTop: { marginTop: Spacing.xs },
   coreDetailsRow: { flexDirection: 'row', gap: Spacing.md },
@@ -153,6 +151,10 @@ borderColor: withAlpha(colors.primary, 0.251)
 
   variantStock: { ...Typography.bodySm, flex: 1, color: colors.text.primary, ...Regular },
   variantStockLow: { color: colors.danger, ...Bold },
+
+  flex1Point2: { flex: 1.2 },
+  flex1Point5: { flex: 1.5 },
+  flex2: { flex: 2 },
 });
 
 export type ProductStyles = ReturnType<typeof createStyles> & CommonStyles;

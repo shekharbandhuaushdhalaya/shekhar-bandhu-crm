@@ -8,6 +8,7 @@ const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const { respondWithError } = require('../../utils/httpErrors');
+const { LIST_CAP } = require('../../utils/queryLimits');
 
 const lineClearanceSchemas = {
   create: z.object({
@@ -34,7 +35,7 @@ router.get('/', authorize('quality:view'), async (req, res) => {
       if (typeof req.query.phase !== 'string' || !PHASES.includes(req.query.phase)) return res.status(400).json({ error: 'Invalid line-clearance phase' });
       filter.phase = { $eq: req.query.phase };
     }
-    res.json(await LineClearance.find(filter).sort({ clearedAt: -1 }).lean());
+    res.json(await LineClearance.find(filter).sort({ clearedAt: -1 }).limit(LIST_CAP).lean());
   } catch (error) { sendInternalError(error, req, res); }
 });
 

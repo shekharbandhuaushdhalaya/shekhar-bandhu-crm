@@ -8,7 +8,7 @@ import { AppTextInput } from '../../../components/AppTextInput';
 import { FormField } from '../../../components/FormField';
 import { PageHeader } from '../../../components/PageHeader';
 import { EmptyState, StatusPill, WorkspaceError, WorkspaceLoading } from '../../../components/WorkspacePrimitives';
-import { api, BatchProduction, ManufacturingStage, createMutationKey } from '../../../utils/api';
+import { api, BatchProduction, ManufacturingStage, createMutationKey, isApiError } from '../../../utils/api';
 import { isRetryableWrite, offlineQueue } from '../../../utils/offlineQueue';
 import { useOfflineWrites } from '../../../utils/useOfflineWrites';
 import { useAuth } from '../../../utils/auth';
@@ -17,6 +17,7 @@ import { useToast } from '../../../utils/ToastContext';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography, Semibold } from '../../../constants/theme';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
+import { messageOf } from '../../../utils/errorMessage';
 
 const TOUCH_TARGET = 56;
 
@@ -49,14 +50,14 @@ export default function FactoryBatch() {
   const [sheetError, setSheetError] = useState('');
 
   const load = useCallback(async (isRefresh = false) => {
-    isRefresh ? setRefreshing(true) : setLoading(true);
+    if (isRefresh) setRefreshing(true); else setLoading(true);
     setError('');
     try {
       const res = await api.getBatchProductions(1, 500);
       const rows: BatchProduction[] = Array.isArray(res) ? res : res?.data || [];
       setBatch(rows.find(row => String(row._id) === String(id)) || null);
-    } catch (e: any) {
-      setError(e?.message || 'Could not load the batch.');
+    } catch (e) {
+      setError(messageOf(e, 'Could not load the batch.'));
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -73,12 +74,13 @@ export default function FactoryBatch() {
 
   const canComplete = can('manufacturing:complete') || can('manufacturing:edit');
 
-  const stageErrorMessage = (e: any): string => {
-    if (e?.code === 'PREVIOUS_STAGE_VERIFICATION_REQUIRED') return 'The previous stage needs an independent verification before this one can start.';
-    if (e?.code === 'STAGE_LINE_CLEARANCE_REQUIRED') return 'Complete and verify the line-clearance checklist for this phase first.';
-    if (e?.code === 'MATERIAL_DISPENSING_REQUIRED') return 'Dispense and verify the required material before completing this stage.';
-    if (e?.code === 'STAGE_LOSS_REASON_REQUIRED') return 'Say why material was lost before completing this stage.';
-    return e?.message || 'Could not complete the stage.';
+  const stageErrorMessage = (e: unknown): string => {
+    const code = isApiError(e) ? e.code : undefined;
+    if (code === 'PREVIOUS_STAGE_VERIFICATION_REQUIRED') return 'The previous stage needs an independent verification before this one can start.';
+    if (code === 'STAGE_LINE_CLEARANCE_REQUIRED') return 'Complete and verify the line-clearance checklist for this phase first.';
+    if (code === 'MATERIAL_DISPENSING_REQUIRED') return 'Dispense and verify the required material before completing this stage.';
+    if (code === 'STAGE_LOSS_REASON_REQUIRED') return 'Say why material was lost before completing this stage.';
+    return messageOf(e, 'Could not complete the stage.');
   };
 
   const openCompleteSheet = (index: number) => {
@@ -139,7 +141,7 @@ export default function FactoryBatch() {
       );
       setCompletingIndex(null);
       await load(true);
-    } catch (e: any) {
+    } catch (e) {
       if (isRetryableWrite(e)) {
         try {
           await offlineQueue.enqueue({
@@ -152,8 +154,8 @@ export default function FactoryBatch() {
           showToast('No signal — stage completion queued on this device.', 'warning');
           setCompletingIndex(null);
           await load(true);
-        } catch (queueError: any) {
-          setSheetError(queueError?.message || 'Could not queue the stage completion.');
+        } catch (queueError) {
+          setSheetError(messageOf(queueError, 'Could not queue the stage completion.'));
         }
         return;
       }

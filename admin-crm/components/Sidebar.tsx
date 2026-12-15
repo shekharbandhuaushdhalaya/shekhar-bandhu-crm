@@ -87,9 +87,8 @@ function DashboardItem({
       accessibilityRole="button"
       accessibilityLabel="Dashboard"
       accessibilityState={{ selected: isActive }}
-      // @ts-ignore
+      // @ts-expect-error react-native-web accepts mouse events the Pressable type omits
       onMouseEnter={() => setHovered(true)}
-      // @ts-ignore
       onMouseLeave={() => setHovered(false)}
     >
       <Ionicons
@@ -133,9 +132,8 @@ function NavItemRow({
         accessibilityRole="button"
         accessibilityLabel={item.label}
         accessibilityState={{ selected: isActive }}
-        // @ts-ignore - web-only hover events
+        // @ts-expect-error react-native-web accepts mouse events the Pressable type omits
         onMouseEnter={() => setHovered(true)}
-        // @ts-ignore - web-only hover events
         onMouseLeave={() => setHovered(false)}
       >
         <Ionicons
@@ -327,7 +325,7 @@ function Sidebar({ onNavigate, isOnline, logout }: { onNavigate?: () => void; is
   };
   const navigate = (route: string, params?: Record<string, string>) => {
     if (route === 'index') router.push('/');
-    else if (params) router.push({ pathname: `/${route}`, params } as any);
+    else if (params) router.push({ pathname: `/${route}`, params });
     else router.push(`/${route}`);
     if (onNavigate) onNavigate();
   };

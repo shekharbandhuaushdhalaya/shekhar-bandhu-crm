@@ -118,8 +118,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
-  columnTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary },
-  columnMeta: { ...NumericText, ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
+    columnMeta: { ...NumericText, ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
   countBadge: {
     width: 30,
     height: 30,
@@ -151,8 +150,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   cardName: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   cardCompany: { ...Typography.caption, color: colors.text.secondary },
   dealRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, marginBottom: Spacing.sm },
-  dealValue: { ...Typography.bodySm, color: colors.success, ...Semibold },
-  cardActions: { flexDirection: 'row', justifyContent: 'space-between' },
+    cardActions: { flexDirection: 'row', justifyContent: 'space-between' },
   moveButton: {
     flexDirection: 'row',
     alignItems: 'center',

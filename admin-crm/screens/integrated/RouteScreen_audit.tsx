@@ -11,7 +11,7 @@ import { PressableOpacity as TouchableOpacity } from '../../components/Pressable
 import { AppText as Text } from '../../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useListState } from '../../utils/useListState';
-import { View, StyleSheet, ScrollView, useWindowDimensions, RefreshControl, Platform } from 'react-native';
+import { View, StyleSheet, ScrollView, RefreshControl, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useAuth } from '../../utils/auth';
@@ -22,17 +22,16 @@ import UnauthorizedScreen from '../../components/UnauthorizedScreen';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { AppModal } from '../../components/AppModal';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
-
-
+import { useLatestRef } from '../../utils/useLatestRef';
 
 export default function AuditLogsScreen() {
   const params = useLocalSearchParams<{ search?: string }>();
   const { user } = useAuth();
   const perm = usePermission();
+  // `usePermission()` returns a fresh object each render.
+  const permRef = useLatestRef(perm);
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
-  const { width: winWidth } = useWindowDimensions();
-  const isDesktop = winWidth > 768;
 
   const [logs, setLogs] = useState<AuditLogEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -113,12 +112,12 @@ export default function AuditLogsScreen() {
   );
 
   useEffect(() => {
-    if (perm.can('audit:view')) {
+    if (permRef.current.can('audit:view')) {
       fetchLogs(page, activeSearch);
     } else {
       setLoading(false);
     }
-  }, [page, activeSearch, user, fetchLogs]);
+  }, [page, activeSearch, user, fetchLogs, permRef]);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -132,11 +131,6 @@ export default function AuditLogsScreen() {
     setSearchVal(searchText);
   };
 
-  const handleClearSearch = () => {
-    setSearchText('');
-    setSearchVal('');
-    setPage(1);
-  };
 
   // Render Access Denied for non-admins
   if (!perm.can('audit:view')) {
@@ -149,14 +143,14 @@ export default function AuditLogsScreen() {
     );
   }
 
-
-  const columns: Column<any>[] = [
+  const columns: Column<AuditLogEntry>[] = [
     {
       key: 'timestamp',
       title: 'Timestamp',
       flex: 1.5,
       render: (item) => {
-        const dateObj = new Date(item.createdAt || item.timestamp);
+        if (!item.createdAt) return <View style={styles.cellCenterTight}><Text style={styles.bodySmSecondary}>—</Text></View>;
+        const dateObj = new Date(item.createdAt);
         const dateStr = formatDate(dateObj, 'dayNumeric');
         const timeStr = formatDate(dateObj, 'time');
         return (
@@ -215,7 +209,7 @@ export default function AuditLogsScreen() {
       render: (item) => (
         <View style={styles.fillPaddingVerticalTightCenterEnd}>
           <Text style={styles.logIp}>{item.ipAddress || '—'}</Text>
-          {item.details && (
+          {item.details != null && (
             <Text style={styles.eyebrowColorPrimaryFontWeight600MarginTopXxs}>
               View detail
             </Text>
@@ -284,10 +278,10 @@ export default function AuditLogsScreen() {
               <DataTable 
                 data={sortedLogs || []} 
                 columns={columns} 
-                keyExtractor={(item: any, index: number) => item._id || String(index)} 
+                keyExtractor={(item, index) => item._id || String(index)} 
                 minWidth={900} 
                 embedded 
-                onRowPress={(item: any) => setSelectedLog(item)}
+                onRowPress={(item) => setSelectedLog(item)}
                 renderTableHeader={() => (
                   <View style={styles.tableHeader}>
                     <TouchableOpacity style={styles.flex15RowCenterPaddingHorizontalCompact} onPress={() => { setSortField('timestamp'); setSortDir(d => d === 'asc' ? 'desc' : 'asc'); }}>
@@ -549,19 +543,10 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     padding: Spacing.lg,
   },
   jsonText: { ...Typography.bodySm, color: colors.text.primary },
-  cellCenterTight: { flex: 1, paddingVertical: Spacing.sm, justifyContent: 'center' },
-  bodySmSecondary: { ...Typography.bodySm, color: colors.text.secondary },
-  fillPaddingVerticalTightCenterStart: { flex: 1, paddingVertical: Spacing.sm, justifyContent: 'center', alignItems: 'flex-start' },
-  bodySmPrimary: { ...Typography.bodySm, color: colors.text.primary },
-  fillPaddingVerticalTightCenterEnd: { flex: 1, paddingVertical: Spacing.sm, justifyContent: 'center', alignItems: 'flex-end' },
+          fillPaddingVerticalTightCenterEnd: { flex: 1, paddingVertical: Spacing.sm, justifyContent: 'center', alignItems: 'flex-end' },
  eyebrowColorPrimaryFontWeight600MarginTopXxs: { ...Typography.eyebrow, color: colors.primary, marginTop: Spacing.xs },
-  rowGapSm: { flexDirection: 'row', gap: Spacing.sm },
-  paddingMd: { padding: Spacing.lg },
-  colorDanger: { color: colors.danger },
-  flex15RowCenterPaddingHorizontalCompact: { flex: 1.5, flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.md },
-  captionSecondary: { ...Typography.caption, color: colors.text.secondary },
-  marginLeftXs: { marginLeft: Spacing.xs },
+    paddingMd: { padding: Spacing.lg },
+    flex15RowCenterPaddingHorizontalCompact: { flex: 1.5, flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.md },
+    marginLeftXs: { marginLeft: Spacing.xs },
   flex2RowCenterPaddingHorizontalCompact: { flex: 2, flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.md },
-  padCompactCenter: { padding: Spacing.md, alignItems: 'center' },
-  captionMuted: { ...Typography.caption, color: colors.text.muted }
-});
+    });

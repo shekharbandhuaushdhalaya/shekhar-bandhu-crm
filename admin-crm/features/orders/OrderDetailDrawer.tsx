@@ -45,7 +45,7 @@ export function OrderDetailDrawer({
       <View style={styles.gapCompact}>
         <View style={styles.summaryBar}>
           <View>
-            <Text style={styles.bodySmFontWeight600ColorSecondary}>Order status</Text>
+            <Text style={styles.labelSecondary}>Order status</Text>
             <Text style={styles.eyebrowColorPrimaryFontWeight600}>
               {itemCount} {itemCount === 1 ? 'item' : 'items'} · {formatMoneyAuto(order.totalAmount)}
             </Text>
@@ -57,7 +57,7 @@ export function OrderDetailDrawer({
         </View>
 
         <View style={styles.customerBox}>
-          <View style={styles.rowBetweenCenterMarginBottomTight}>
+          <View style={styles.orderRowBetween}>
             <Text style={styles.boxTitle}>Customer Contact Details</Text>
             <WorkspaceButton label="Edit" onPress={() => onEdit(order)} variant="secondary" icon="pencil-outline" />
           </View>
@@ -90,7 +90,7 @@ export function OrderDetailDrawer({
           </View>
         </View>
 
-        <View style={styles.rowGapSmFlexWrapWrapMarginTopTight}>
+        <View style={styles.chipRowTight}>
           {order.hasChallan ? (
             <View style={[styles.primaryActionBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, flex: 1 }]}>
               <Ionicons name="checkmark-done" size={14} color={colors.text.muted} />

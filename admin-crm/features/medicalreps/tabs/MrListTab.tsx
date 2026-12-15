@@ -13,35 +13,48 @@ import { ListToolbar } from '../../../components/ListToolbar';
 import { ResponsiveSelect } from '../../../components/ResponsiveSelect';
 import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
-import { MedicalRepresentative, Doctor } from '../../../utils/api';
+import { MedicalRepresentative, Doctor, SalesHierarchyNode } from '../../../utils/api';
+import type { usePermission } from '../../../utils/permissions';
+import type { MrMasterForm } from '../mrRequests';
 import { Money } from '../../../components/Money';
+/** The text inputs on the MR form; the numeric target has its own field. */
+type MrTextField = Extract<keyof MrMasterForm, 'name' | 'phone' | 'email' | 'code' | 'territory'>;
+
+const MR_TEXT_FIELDS: Array<{ key: MrTextField; label: string; placeholder: string; required: boolean }> = [
+  { key: 'name', label: 'Full Name', placeholder: 'Enter name...', required: true },
+  { key: 'phone', label: 'Phone Number', placeholder: 'Enter phone...', required: true },
+  { key: 'email', label: 'Email Address', placeholder: 'Enter email...', required: false },
+  { key: 'code', label: 'MR Code / Badge ID', placeholder: 'e.g. MR-001', required: false },
+  { key: 'territory', label: 'Territory / Area Headquarters', placeholder: 'e.g. Varanasi North', required: false },
+];
+
 interface Props {
 
   editMr: MedicalRepresentative | null;
   handleDeleteMr: (id: string) => void;
-  handleLoadMoreMrs: any;
+  handleLoadMoreMrs: () => void;
   handleOpenNewMrModal: () => void;
-  handleSaveMr: () => Promise<any>;
-  handleSaveTransfer: () => Promise<any>;
-  hierarchyNodes: any[];
-  isOrgAdmin: any;
-  loadMrs: any;
+  handleSaveMr: () => Promise<unknown>;
+  handleSaveTransfer: () => Promise<unknown>;
+  hierarchyNodes: SalesHierarchyNode[];
+  isOrgAdmin: boolean;
+  loadMrs: () => Promise<unknown>;
   loading: boolean;
-  mrForm: Record<string, any>;
+  mrForm: MrMasterForm;
   mrLoadError: string;
   mrLoadingMore: boolean;
   mrModal: boolean;
   mrSaving: boolean;
-  mrSearch: any;
+  mrSearch: string;
   mrs: MedicalRepresentative[];
-  onRefresh: any;
-  openTransferModal: (mr: MedicalRepresentative) => Promise<any>;
-  perm: any;
+  onRefresh: () => void;
+  openTransferModal: (mr: MedicalRepresentative) => Promise<unknown>;
+  perm: ReturnType<typeof usePermission>;
   refreshing: boolean;
   setEditMr: (value: MedicalRepresentative | null) => void;
-  setMrForm: Dispatch<SetStateAction<any>>;
+  setMrForm: Dispatch<SetStateAction<MrMasterForm>>;
   setMrModal: (value: boolean) => void;
-  setMrSearch: any;
+  setMrSearch: (value: string | ((previous: string) => string)) => void;
   setTransferAssignments: Dispatch<SetStateAction<Record<string, 'retain' | 'assign' | 'unassign'>>>;
   setTransferModal: (value: boolean) => void;
   setTransferReason: (value: string) => void;
@@ -102,11 +115,11 @@ editMr, handleDeleteMr, handleLoadMoreMrs, handleOpenNewMrModal, handleSaveMr, h
                   <Text style={[styles.avatarLargeText, { color: m.isActive ? colors.primary : colors.text.muted }]}>{m.name.charAt(0)}</Text>
                 </View>
                 <View style={styles.flexFill5}>
-                  <View style={styles.rowCenterGapTightFlexWrapWrap}>
+                  <View style={styles.mrCardChipRow}>
                     <Text style={styles.mrDirectoryName}>{m.name}</Text>
                     {m.code ? <StatusPill  label={<>{m.code}</>} textStyle={styles.codePillText} /> : null}
                   </View>
-                  <View style={styles.rowCenterGapTightMarginTopXxs}>
+                  <View style={styles.mrCardMetaRow}>
                     <View style={[styles.statusDot, { backgroundColor: m.isActive ? colors.success : colors.danger }]} />
                     <Text style={[styles.statusCaption, m.isActive ? styles.statusActive : styles.statusInactive]}>
                       {m.isActive ? 'Active' : 'Inactive'}
@@ -162,7 +175,7 @@ editMr, handleDeleteMr, handleLoadMoreMrs, handleOpenNewMrModal, handleSaveMr, h
             </View>
         )}
         ListHeaderComponent={mrLoadError && mrs.length > 0 ? (
-          <View style={styles.rowCenterGapSmPaddingVerticalXs}>
+          <View style={styles.mrCardFooterRow}>
             <Text style={styles.bodySmColorDangerFill}>{mrLoadError}</Text>
             <WorkspaceButton label="Retry" variant="secondary" onPress={loadMrs} />
           </View>
@@ -193,7 +206,11 @@ editMr, handleDeleteMr, handleLoadMoreMrs, handleOpenNewMrModal, handleSaveMr, h
             label="New reporting superior (optional)"
             groups={[{ title: 'Configured reporting hierarchy', options: [
               ...(isOrgAdmin ? [{ value: '__none__', label: 'No reporting superior' }] : []),
-              ...hierarchyNodes.map(node => ({ value: String(typeof node.userId === 'object' ? node.userId?._id : node.userId), label: `${node.title} · ${node.userId?.name || node.userId?.email || 'User'}` }))
+              ...hierarchyNodes.map(node => {
+                // userId is populated on the hierarchy list, but a bare id is still valid.
+                const seat = typeof node.userId === 'object' ? node.userId : null;
+                return { value: String(seat?._id ?? node.userId), label: `${node.title} · ${seat?.name || seat?.email || 'User'}` };
+              })
             ] }]}
             value={transferReportingTo}
             onChange={setTransferReportingTo}
@@ -205,7 +222,7 @@ editMr, handleDeleteMr, handleLoadMoreMrs, handleOpenNewMrModal, handleSaveMr, h
           {transferDoctors.length === 0 ? <EmptyState title="No approved doctors currently assigned to this MR" /> : (
             <>
               <Text style={styles.sectionSubtitle}>Move selected doctors to:</Text>
-              <View style={styles.rowFlexWrapWrapGapTightMarginVerticalSm}>
+              <View style={styles.chipWrapTight}>
                 {mrs.filter(item => item.isActive && item._id !== transferMr?._id).map(item => (
                   <TouchableOpacity key={item._id} onPress={() => setTransferTargetMrId(item._id)} style={[styles.chipPill, transferTargetMrId === item._id && styles.chipPillActive]}>
                     <Text style={[styles.chipPillText, transferTargetMrId === item._id && styles.chipPillTextActive]}>{item.name}</Text>
@@ -218,7 +235,7 @@ editMr, handleDeleteMr, handleLoadMoreMrs, handleOpenNewMrModal, handleSaveMr, h
                   <View key={doctor._id} style={styles.listRowHeader}>
                     <Text style={styles.mrDirectoryName}>{doctor.name}</Text>
                     <Text style={styles.sectionSubtitle}>{doctor.clinicName || 'Clinic not recorded'} · {doctor.specialization || 'Specialty not recorded'}</Text>
-                    <View style={styles.rowFlexWrapWrapGapTight}>
+                    <View style={styles.mrCardTagRow}>
                       {([
                         ['retain', 'Keep here'], ['assign', 'Move to selected MR'], ['unassign', 'Unassign']
                       ] as const).map(([value, label]) => (
@@ -248,24 +265,18 @@ editMr, handleDeleteMr, handleLoadMoreMrs, handleOpenNewMrModal, handleSaveMr, h
         ]}
       >
         <View style={styles.padLg2}>
-          {[
-            ['name', 'Full Name', 'Enter name...', true],
-            ['phone', 'Phone Number', 'Enter phone...', true],
-            ['email', 'Email Address', 'Enter email...', false],
-            ['code', 'MR Code / Badge ID', 'e.g. MR-001', false],
-            ['territory', 'Territory / Area Headquarters', 'e.g. Varanasi North', false],
-          ].filter(([k]) => !editMr || k !== 'territory').map(([k, label, ph, required]) => {
+          {MR_TEXT_FIELDS.filter(({ key }) => !editMr || key !== 'territory').map(({ key, label, placeholder, required }) => {
              let errorMsg;
-             if (showErrors && required && !(mrForm as any)[k as string].trim()) errorMsg = `${label} is required`;
-             if (showErrors && k === 'email' && (mrForm as any)[k].trim() && !/^\S+@\S+\.\S+$/.test((mrForm as any)[k])) errorMsg = 'Invalid email address';
+             if (showErrors && required && !mrForm[key].trim()) errorMsg = `${label} is required`;
+             if (showErrors && key === 'email' && mrForm.email.trim() && !/^\S+@\S+\.\S+$/.test(mrForm.email)) errorMsg = 'Invalid email address';
              
              return (
-              <FormField key={k as string} label={label as string} required={required as boolean} error={errorMsg}>
+              <FormField key={key} label={label} required={required} error={errorMsg}>
                 <TextInput
                   style={styles.fieldInput}
-                  value={(mrForm as any)[k as string]}
-                  onChangeText={v => setMrForm({ ...mrForm, [k as string]: v })}
-                  placeholder={ph as string}
+                  value={mrForm[key]}
+                  onChangeText={v => setMrForm({ ...mrForm, [key]: v })}
+                  placeholder={placeholder}
                   placeholderTextColor={colors.text.muted}
                 />
               </FormField>

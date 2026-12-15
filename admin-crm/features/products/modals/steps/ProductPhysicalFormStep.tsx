@@ -1,4 +1,4 @@
-import { Spacing } from '../../../../constants/theme';
+import { LightColors, Spacing } from '../../../../constants/theme';
 import React from 'react';
 import { AppText as Text } from '../../../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
@@ -8,10 +8,10 @@ import { FormField } from '../../../../components/FormField';
 import type { ProductStyles } from '../../productsStyles';
 
 interface Props {
-  colors: any;
+  colors: typeof LightColors;
   colour: string;
-  handleAddCustomShape: (...args: any[]) => any;
-  handleAddCustomType: (...args: any[]) => any;
+  handleAddCustomShape: () => void;
+  handleAddCustomType: () => void;
   newShapeName: string;
   newTypeName: string;
   productType: string;

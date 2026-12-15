@@ -6,6 +6,7 @@ import type {
   Invoice,
   PurchaseOrder,
   PurchaseRequisition,
+  PurchaseRequisitionItem,
   PurchaseRequisitionPage,
   RawMaterialQualitySpecification,
   RawMaterialQuarantineLot,
@@ -21,7 +22,7 @@ import type {
 export async function getPurchaseOrders(this: ApiClient, search: string = '', limit: number = 100): Promise<PurchaseOrder[]> {
   const query = new URLSearchParams({ limit: String(limit) });
   if (search.trim()) query.set('search', search.trim());
-  return this.requestJson(`/purchase-orders${query.toString() ? `?${query.toString()}` : ''}`);
+  return this.requestJson<PurchaseOrder[]>(`/purchase-orders${query.toString() ? `?${query.toString()}` : ''}`);
 }
 
 export async function getPurchaseOrder(this: ApiClient, id: string): Promise<PurchaseOrder> {
@@ -42,7 +43,7 @@ export async function getPurchaseRequisitions(this: ApiClient, params: { status?
   return res.json();
 }
 
-export async function createPurchaseRequisition(this: ApiClient, data: { department: string; justification: string; requiredByDate?: string | null; items: Array<{ itemType: 'raw_material' | 'finished_product'; rawMaterialId?: string; productId?: string; name: string; qtyRequested: number; unit: string; estimatedUnitPrice?: number | null }> }): Promise<PurchaseRequisition> {
+export async function createPurchaseRequisition(this: ApiClient, data: { department: string; justification: string; requiredByDate?: string | null; items: PurchaseRequisitionItem[] }): Promise<PurchaseRequisition> {
   const res = await this.request(`${API_BASE}/purchase-requisitions`, { method: 'POST', headers: { 'Idempotency-Key': createMutationKey('purchase-requisition-create') }, body: JSON.stringify(data) });
   return res.json();
 }
@@ -104,7 +105,7 @@ export async function getQuarantineLots(this: ApiClient, status?: string, page?:
   const query = params.toString() ? `?${params.toString()}` : '';
   const res = await this.request(`${API_BASE}/manufacturing/quarantine${query}`);
   const payload = await res.json();
-  return page !== undefined ? normalizePaginatedArray(payload, page, limit || 50) : payload;
+  return page !== undefined ? normalizePaginatedArray<RawMaterialQuarantineLot>(payload, page, limit || 50) : payload;
 }
 
 export async function registerQuarantineLot(this: ApiClient, data: {
@@ -224,7 +225,7 @@ declare module '../client' {
     getPurchaseOrders(search?: string, limit?: number): Promise<PurchaseOrder[]>;
     getPurchaseOrder(id: string): Promise<PurchaseOrder>;
     getPurchaseRequisitions(params?: { status?: string; department?: string; mine?: boolean; page?: number; limit?: number }): Promise<PurchaseRequisitionPage>;
-    createPurchaseRequisition(data: { department: string; justification: string; requiredByDate?: string | null; items: Array<{ itemType: 'raw_material' | 'finished_product'; rawMaterialId?: string; productId?: string; name: string; qtyRequested: number; unit: string; estimatedUnitPrice?: number | null }> }): Promise<PurchaseRequisition>;
+    createPurchaseRequisition(data: { department: string; justification: string; requiredByDate?: string | null; items: PurchaseRequisitionItem[] }): Promise<PurchaseRequisition>;
     submitPurchaseRequisition(id: string): Promise<PurchaseRequisition>;
     approvePurchaseRequisition(id: string): Promise<PurchaseRequisition>;
     rejectPurchaseRequisition(id: string, reason: string): Promise<PurchaseRequisition>;

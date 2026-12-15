@@ -183,5 +183,4 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   chipLabel: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
-  flexFill: { flex: 1 }
-});
+  });

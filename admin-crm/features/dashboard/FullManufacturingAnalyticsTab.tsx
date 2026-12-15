@@ -10,12 +10,16 @@ import { MetricTile, Panel, EmptyState, WorkspaceLoading, FilterChip } from '../
 import { createStyles } from './dashboardStyles';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { rowKey } from '../../utils/listKey';
+import type { ManufacturingAnalytics } from '../../utils/api';
 
-export default function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onRetry, dateRange, onDateRangeChange, snapshotDate, onSnapshotDateChange }: { mfgAnalytics: any; error?: string | null; onRetry?: () => void; dateRange: DashboardDateRange; onDateRangeChange: (range: DashboardDateRange) => void; snapshotDate: string | null; onSnapshotDateChange: (date: string | null) => void }) {
+export default function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onRetry, dateRange, onDateRangeChange, snapshotDate, onSnapshotDateChange }: { mfgAnalytics: ManufacturingAnalytics | null; error?: string | null; onRetry?: () => void; dateRange: DashboardDateRange; onDateRangeChange: (range: DashboardDateRange) => void; snapshotDate: string | null; onSnapshotDateChange: (date: string | null) => void }) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const router = useRouter();
   const manufacturingPeriodLabel = dateRange === 'thisMonth' ? 'This Month' : dateRange === 'lastMonth' ? 'Last Month' : 'This Quarter';
+  const reconciliation = mfgAnalytics?.materialConsumptionReconciliation;
+  const reconciliationError = reconciliation && 'error' in reconciliation ? reconciliation.error : null;
+  const reconciliationSummary = reconciliation && !('error' in reconciliation) ? reconciliation : null;
 
   if (!mfgAnalytics) {
     return (
@@ -62,7 +66,7 @@ export default function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onR
       <Panel title="Stock valuation history" subtitle="Choose a recorded daily snapshot. Historical values exist only for days when manufacturing analytics captured a snapshot; no historical stock is backfilled.">
         <View style={styles.chipRow}>
           <FilterChip label="Current" selected={snapshotDate === null} onPress={() => onSnapshotDateChange(null)} accessibilityLabel="Show current stock valuation" />
-          {(mfgAnalytics?.stockSnapshots || []).map((snapshot: any) => (
+          {(mfgAnalytics?.stockSnapshots || []).map((snapshot) => (
             <FilterChip
               key={snapshot.dateString}
               label={snapshot.dateString}
@@ -112,21 +116,21 @@ export default function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onR
       </Panel>
 
       <Panel title="Production material reconciliation" subtitle="Compares the pinned batch formula with independently verified dispensing, recorded consumption and wastage evidence for the selected batch-start window.">
-        {mfgAnalytics?.materialConsumptionReconciliation?.error ? (
-          <Text accessibilityRole="alert" style={styles.alertText}>{mfgAnalytics.materialConsumptionReconciliation.error}</Text>
+        {reconciliationError ? (
+          <Text accessibilityRole="alert" style={styles.alertText}>{reconciliationError}</Text>
         ) : (
           <>
             <View style={styles.tileRow}>
-              <MetricTile label="Batches checked" value={String(mfgAnalytics?.materialConsumptionReconciliation?.checkedBatches || 0)} icon="clipboard-outline" tone="info" />
-              <MetricTile label="Reconciled" value={String(mfgAnalytics?.materialConsumptionReconciliation?.reconciledBatches || 0)} icon="checkmark-circle-outline" tone="success" />
-              <MetricTile label="Discrepant batches" value={String(mfgAnalytics?.materialConsumptionReconciliation?.discrepancyBatches || 0)} icon="alert-circle-outline" tone={mfgAnalytics?.materialConsumptionReconciliation?.discrepancyBatches ? 'warning' : 'success'} />
+              <MetricTile label="Batches checked" value={String(reconciliationSummary?.checkedBatches || 0)} icon="clipboard-outline" tone="info" />
+              <MetricTile label="Reconciled" value={String(reconciliationSummary?.reconciledBatches || 0)} icon="checkmark-circle-outline" tone="success" />
+              <MetricTile label="Discrepant batches" value={String(reconciliationSummary?.discrepancyBatches || 0)} icon="alert-circle-outline" tone={reconciliationSummary?.discrepancyBatches ? 'warning' : 'success'} />
             </View>
-            {mfgAnalytics?.materialConsumptionReconciliation?.truncated ? (
+            {reconciliationSummary?.truncated ? (
               <Text style={styles.panelNoteWarning}>The report reached its 500-batch limit. Narrow the selected period to verify the full cohort.</Text>
             ) : null}
-            {mfgAnalytics?.materialConsumptionReconciliation?.discrepancies?.length ? (
+            {reconciliationSummary?.discrepancies.length ? (
               <View style={styles.discrepancyList}>
-                {mfgAnalytics.materialConsumptionReconciliation.discrepancies.slice(0, 10).map((item: any) => (
+                {reconciliationSummary.discrepancies.slice(0, 10).map((item) => (
                   <TouchableOpacity key={item.batchNo} onPress={() => router.push('/manufacturing')} accessibilityRole="button" accessibilityLabel={"Open batch " + item.batchNo + " to review " + item.issueCount + " material reconciliation issues"} style={styles.discrepancyRow}>
                     <Text style={styles.summaryRowTitle}>{item.batchNo}</Text>
                     <Text style={styles.summaryRowMeta}>{item.issueCodes.join(' · ')}</Text>
@@ -154,7 +158,7 @@ export default function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onR
           <Panel title="Product production summary" subtitle="Top products by batch count in the selected batch-start window.">
             {Array.isArray(mfgAnalytics?.productSummary) && mfgAnalytics.productSummary.length ? (
               <View style={styles.summaryList}>
-                {mfgAnalytics.productSummary.map((item: any) => (
+                {mfgAnalytics.productSummary.map((item) => (
                   <TouchableOpacity
                     key={String(item.productId)}
                     onPress={() => router.push('/products')}
@@ -179,7 +183,7 @@ export default function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onR
           <Panel title="Facility / team summary" subtitle="Batch workload by manufacturing unit for the selected batch-start window.">
             {Array.isArray(mfgAnalytics?.teamSummary) && mfgAnalytics.teamSummary.length ? (
               <View style={styles.summaryList}>
-                {mfgAnalytics.teamSummary.map((item: any, index: number) => (
+                {mfgAnalytics.teamSummary.map((item, index) => (
                   <TouchableOpacity
                     key={String(item.manufacturingUnitId || item.manufacturingUnitName || index)}
                     onPress={() => router.push('/manufacturing')}
@@ -205,7 +209,7 @@ export default function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onR
       <Panel title="Recent batches" subtitle={`Latest batch starts in ${manufacturingPeriodLabel.toLowerCase()}.`}>
         {Array.isArray(mfgAnalytics?.timeline) && mfgAnalytics.timeline.length > 0 ? (
           <View style={styles.runList}>
-            {mfgAnalytics.timeline.map((run: any) => (
+            {mfgAnalytics.timeline.map((run) => (
               <TouchableOpacity
                 key={String(run.id || run.batchNo)}
                 onPress={() => router.push('/manufacturing')}
@@ -232,7 +236,7 @@ export default function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onR
         
         {mfgAnalytics?.yieldPerformance && mfgAnalytics.yieldPerformance.length > 0 ? (
           <View style={styles.yieldList}>
-            {mfgAnalytics.yieldPerformance.map((item: any, idx: number) => {
+            {mfgAnalytics.yieldPerformance.map((item, idx) => {
               const isLow = item.efficiency < 95;
               const barColor = isLow ? colors.warning : colors.success;
               return (

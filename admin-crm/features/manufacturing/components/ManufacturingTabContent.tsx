@@ -27,7 +27,7 @@ type Props = ReturnType<typeof useManufacturingState> &
   ReturnType<typeof useTraceAndReports> & {
     activeTab: ManufacturingTab;
     isDesktop: boolean;
-    isIntegerQty: (value: string) => boolean;
+    isIntegerQty: (unit?: string, category?: string, materialType?: string) => boolean;
     handleRefresh: () => void;
     traceMaterial: (material: RawMaterial) => void;
     traceBatch: (batchNo: string) => void;

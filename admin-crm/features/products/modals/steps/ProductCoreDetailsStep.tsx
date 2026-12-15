@@ -4,12 +4,13 @@ import { AppText as Text } from '../../../../components/AppText';
 import { FormField } from '../../../../components/FormField';
 import { AppTextInput as TextInput } from '../../../../components/AppTextInput';
 import { View } from 'react-native';
+import { LightColors } from '../../../../constants/theme';
 import { InputShell } from '../../../../components/InputShell';
 import { FieldLayout } from '../../../../constants/layout';
 import type { ProductStyles } from '../../productsStyles';
 
 interface Props {
-  colors: any;
+  colors: typeof LightColors;
   minReorder: string;
   name: string;
   setMinReorder: (value: string) => void;

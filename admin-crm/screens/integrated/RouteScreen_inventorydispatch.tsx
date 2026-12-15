@@ -3,7 +3,7 @@ import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { View, ScrollView, StyleSheet, RefreshControl, Platform } from 'react-native';
+import { View, ScrollView, StyleSheet, RefreshControl, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Typography, Layout, withAlpha, Semibold } from '../../constants/theme';
 import { api, createMutationKey, Dispatch, Challan } from '../../utils/api';
@@ -16,14 +16,20 @@ import { PendingWritesBanner } from '../../components/PendingWritesBanner';
 import { ListToolbar } from '../../components/ListToolbar';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { AppModal } from '../../components/AppModal';
+import { ResponsiveSelect } from '../../components/ResponsiveSelect';
 import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
 import { getDashboardDateBounds } from '../../utils/dashboardDateRanges';
 import type { DashboardDateRange } from '../../utils/dashboardDateRanges';
 import { FormField } from '../../components/FormField';
 import { useLocalSearchParams } from 'expo-router';
-import { webFieldStyle } from '../../utils/webStyles';
 import { Money } from '../../components/Money';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
+import { messageOf } from '../../utils/errorMessage';
+
+const DISPATCH_STATUSES: ReadonlyArray<Dispatch['status']> = ['pending', 'dispatched', 'in_transit', 'out_for_delivery', 'delivered', 'returned'];
+
+const isDispatchStatus = (value: string): value is Dispatch['status'] =>
+  DISPATCH_STATUSES.some(status => status === value);
 
 export default function InventoryDispatchScreen() {
   const { colors } = useTheme();
@@ -83,7 +89,7 @@ export default function InventoryDispatchScreen() {
 
   useEffect(() => {
     if (params.search && params.search !== dispSearch) setDispSearch(params.search);
-  }, [params.search]);
+  }, [params.search, dispSearch, setDispSearch]);
   const load = useCallback(async () => {
     const requestId = ++loadRequestRef.current;
     setLoadError('');
@@ -100,8 +106,8 @@ export default function InventoryDispatchScreen() {
       setDispatchHasMore((paginated.page || 1) < (paginated.totalPages || 1));
       setDispatchStatusCounts(paginated.statusCounts || {});
       dispatchedChallanIdsRef.current = new Set(paginated.dispatchedChallanIds || []);
-    } catch (e: any) {
-      if (requestId === loadRequestRef.current) setLoadError(e.message || 'Unable to load dispatch workspace');
+    } catch (e) {
+      if (requestId === loadRequestRef.current) setLoadError(messageOf(e, 'Unable to load dispatch workspace'));
     } finally {
       if (requestId === loadRequestRef.current) setLoading(false);
     }
@@ -125,8 +131,8 @@ export default function InventoryDispatchScreen() {
       });
       setDispatchPage(nextPage);
       setDispatchHasMore(nextPage < (result.totalPages || nextPage));
-    } catch (e: any) {
-      if (requestId === loadRequestRef.current) setLoadError(e.message || 'Unable to load more dispatches');
+    } catch (e) {
+      if (requestId === loadRequestRef.current) setLoadError(messageOf(e, 'Unable to load more dispatches'));
     } finally {
       if (requestId === loadRequestRef.current) {
         setDispatchLoadingMore(false);
@@ -171,8 +177,8 @@ export default function InventoryDispatchScreen() {
       });
       challanPageRef.current = page;
       setChallanHasMore(page < (result.pagination?.pages || 1));
-    } catch (error: any) {
-      if (requestId === challanRequestRef.current) setDispError(error?.message || 'Unable to load posted Sale Challans.');
+    } catch (error) {
+      if (requestId === challanRequestRef.current) setDispError(messageOf(error, 'Unable to load posted Sale Challans.'));
     } finally {
       if (requestId === challanRequestRef.current) {
         challanLoadingRef.current = false;
@@ -222,7 +228,7 @@ export default function InventoryDispatchScreen() {
         return;
       }
       await load();
-    } catch (e: any) { setDispError(e.message); }
+    } catch (e) { setDispError(messageOf(e, 'Could not dispatch the order')); }
     finally { setSubmitting(false); }
   };
 
@@ -232,7 +238,7 @@ export default function InventoryDispatchScreen() {
     try {
       await api.updateDispatch(updatingDisp._id, { status: statusVal });
       setShowStatusModal(false); setUpdatingDisp(null); showToast('Dispatch status updated successfully.', 'success'); await load();
-    } catch (e: any) { showToast(e?.message || 'Unable to update dispatch status. Please retry.', 'error'); }
+    } catch (e) { showToast(messageOf(e, 'Unable to update dispatch status. Please retry.'), 'error'); }
     finally { setSavingStatus(false); }
   };
 
@@ -247,8 +253,8 @@ export default function InventoryDispatchScreen() {
           await api.deleteDispatch(id);
           showToast('Dispatch deleted successfully.', 'success');
           await load();
-        } catch (e: any) {
-          showToast(e?.message || 'Unable to delete dispatch. Please retry.', 'error');
+        } catch (e) {
+          showToast(messageOf(e, 'Unable to delete dispatch. Please retry.'), 'error');
         }
       }
     });
@@ -270,7 +276,7 @@ export default function InventoryDispatchScreen() {
       {!loading && loadError && dispatches.length === 0 ? <WorkspaceError message={loadError} onRetry={load} /> : null}
       {!loading && (dispatches.length > 0 || !loadError) ? <ScrollView style={styles.flexFill} contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
-        onScroll={(event: any) => {
+        onScroll={(event: NativeSyntheticEvent<NativeScrollEvent>) => {
           const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
           if (contentOffset.y + layoutMeasurement.height >= contentSize.height - 320) handleLoadMoreDispatches();
         }}
@@ -426,7 +432,7 @@ export default function InventoryDispatchScreen() {
             <ScrollView
               keyboardShouldPersistTaps="handled"
               scrollEventThrottle={250}
-              onScroll={(event: any) => {
+              onScroll={(event: NativeSyntheticEvent<NativeScrollEvent>) => {
                 const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
                 if (contentOffset.y + layoutMeasurement.height >= contentSize.height - 48) {
                   loadEligibleChallans(false);
@@ -516,15 +522,12 @@ export default function InventoryDispatchScreen() {
       >
         <View style={styles.modalForm}>
           <Text style={styles.inputLabel}>Status *</Text>
-          {Platform.OS === 'web' ? (
-            <select value={statusVal} onChange={(e: any) => setStatusVal(e.target.value)} style={webFieldStyle(colors, { background: colors.bg.secondary })}>
-              {(['pending', 'dispatched', 'in_transit', 'out_for_delivery', 'delivered', 'returned'] as const).map(s => (
-                <option key={s} value={s}>{s.replace('_',' ').toUpperCase()}</option>
-              ))}
-            </select>
-          ) : (
-            <TextInput style={styles.input} value={statusVal} onChangeText={(v: any) => setStatusVal(v)} placeholder="Status" />
-          )}
+          <ResponsiveSelect
+            value={statusVal}
+            onChange={(v) => { if (isDispatchStatus(v)) setStatusVal(v); }}
+            options={DISPATCH_STATUSES.map(s => ({ value: s, label: s.replace('_', ' ').toUpperCase() }))}
+            placeholder="Select status"
+          />
         </View>
       </AppModal>
     </View>
@@ -533,9 +536,7 @@ export default function InventoryDispatchScreen() {
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   pageHeader: { paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  pageTitle: { ...Typography.h2, ...Semibold, color: colors.text.primary },
-  pageSubtitle: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.xs },
-  tabBarScroll: { backgroundColor: colors.bg.secondary, borderBottomWidth: 1, borderBottomColor: colors.border },
+      tabBarScroll: { backgroundColor: colors.bg.secondary, borderBottomWidth: 1, borderBottomColor: colors.border },
   tabBarContent: { paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.md, gap: Spacing.sm, flexDirection: 'row' },
   tabPill: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderRadius: Radius.md, backgroundColor: colors.bg.primary, borderWidth: 1, borderColor: colors.border },
   tabPillActive: { backgroundColor: colors.primary, borderColor: colors.primary },
@@ -557,14 +558,12 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   detailsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md, marginTop: Spacing.sm, padding: Spacing.md, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm },
   detailsItem: { ...Typography.bodySm, color: colors.text.secondary, width: '45%' },
   iconBtn: { width: 30, height: 30, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
-  emptyBox: { alignItems: 'center', padding: Spacing.xxxl, gap: Spacing.sm },
-  emptyText: { ...Typography.bodySm, color: colors.text.muted },
+    emptyText: { ...Typography.bodySm, color: colors.text.muted },
   sectionTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.sm },
   tableHeader: { flexDirection: 'row', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.xs, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, marginBottom: Spacing.xs },
   th: { ...Typography.eyebrow, color: colors.text.muted },
   tableRow: { flexDirection: 'row', paddingVertical: Spacing.md, paddingHorizontal: Spacing.xs, alignItems: 'center', borderRadius: Radius.sm },
-  td: { ...Typography.bodySm, color: colors.text.secondary },
-  modalForm: { padding: Spacing.lg, maxHeight: 420 },
+    modalForm: { padding: Spacing.lg, maxHeight: 420 },
   modalError: { ...Typography.bodySm, margin: Spacing.md, padding: Spacing.md, backgroundColor: withAlpha(colors.danger, 0.082), borderRadius: Radius.sm, color: colors.danger, ...Semibold },
   inputLabel: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary, marginBottom: Spacing.sm },
   input: { ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md, paddingVertical: Spacing.md, color: colors.text.primary, marginBottom: Spacing.md },
@@ -579,8 +578,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   detailAmount: { ...Semibold, color: colors.success },
   actionRow: { flexDirection: 'row', gap: Spacing.sm },
   loadingMoreText: { ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center', padding: Spacing.lg },
-  scrollTail: { height: 40 },
-  selectedChallanBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: Spacing.md, marginBottom: Spacing.sm, borderRadius: Radius.sm, backgroundColor: withAlpha(colors.primary, 0.071) },
+    selectedChallanBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: Spacing.md, marginBottom: Spacing.sm, borderRadius: Radius.sm, backgroundColor: withAlpha(colors.primary, 0.071) },
   selectedChallanText: { ...Typography.bodySm, color: colors.text.primary, flex: 1 },
   challanListBox: { maxHeight: 220, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, marginBottom: Spacing.md },
   bodyStrongText: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },

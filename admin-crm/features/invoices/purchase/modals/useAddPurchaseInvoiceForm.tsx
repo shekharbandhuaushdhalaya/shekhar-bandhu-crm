@@ -2,20 +2,16 @@ import { addCharges, invoiceTotals, isGstActive as isGstMode, lineAmounts, sumLi
 import { api, Invoice, Product, RawMaterial, Vendor, Warehouse, ManufacturingUnit } from '../../../../utils/api';
 import { createStyles } from '../purchaseStyles';
 import { getProductSelectorDisplayName } from '../invoiceFormat';
-import { useAuth } from '../../../../utils/auth';
 import { useEffect, useState } from 'react';
-import { usePermission } from '../../../../utils/permissions';
 import { useTheme, useStyles } from '../../../../utils/themeContext';
 import { useToast } from '../../../../utils/ToastContext';
 import { unwrapList } from '../../../../utils/api/core';
+import { messageOf } from '../../../../utils/errorMessage';
 
 export function useAddPurchaseInvoiceForm({ visible, onClose, onSaved, invoiceToEdit }: { visible: boolean; onClose: () => void; onSaved: () => void; invoiceToEdit?: Invoice | null }) {
   const { colors } = useTheme();
   const { showToast } = useToast();
-  const { user } = useAuth();
-  const perm = usePermission();
   const styles = useStyles(createStyles);
-  const canAccessCash = user?.canAccessCash ?? false;
 
 
   const [invoiceNo, setInvoiceNo] = useState('');
@@ -24,20 +20,20 @@ export function useAddPurchaseInvoiceForm({ visible, onClose, onSaved, invoiceTo
   const [supplierName, setSupplierName] = useState('');
   const [stateOfSupply, setStateOfSupply] = useState('Uttar Pradesh');
   const [status, setStatus] = useState('pending');
-  const [mode, setMode] = useState<'regular' | 'cash'>('regular');
+  const [mode, setMode] = useState<Invoice['mode']>('regular');
   const [freightAmount, setFreightAmount] = useState('');
   const [cartageAmount, setCartageAmount] = useState('');
   const [transport, setTransport] = useState('');
   const [vehicleNo, setVehicleNo] = useState('');
   const [ewayBillNo, setEwayBillNo] = useState('');
   const [internalFreightExpense, setInternalFreightExpense] = useState('');
-  const [paymentTermsDays, setPaymentTermsDays] = useState('');
+  const [, setPaymentTermsDays] = useState('');
   const [showTermsDropdown, setShowTermsDropdown] = useState(false);
-  const [overridePaymentTerms, setOverridePaymentTerms] = useState(false);
+  const [, setOverridePaymentTerms] = useState(false);
 
   // Search list states
   const [vendors, setVendors] = useState<Vendor[]>([]);
-  const [products, setProducts] = useState<Product[]>([]);
+  const [, setProducts] = useState<Product[]>([]);
   const [rawMaterials, setRawMaterials] = useState<RawMaterial[]>([]);
   const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
 
@@ -45,7 +41,7 @@ export function useAddPurchaseInvoiceForm({ visible, onClose, onSaved, invoiceTo
   const [warehouseId, setWarehouseId] = useState('');
   const [unitSearch, setUnitSearch] = useState('');
   const [showWarehouseDropdown, setShowWarehouseDropdown] = useState(false);
-  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [showDatePicker, ] = useState(false);
 
   // Tabular items state
   const [rows, setRows] = useState<Array<{
@@ -192,9 +188,9 @@ export function useAddPurchaseInvoiceForm({ visible, onClose, onSaved, invoiceTo
               };
             }));
           }
-        } catch (err: any) {
+        } catch (err) {
           console.error('Failed to load vendors/products/warehouses for purchase invoice:', err);
-          showToast(err.message || 'Could not load purchase invoice setup data. Close and retry.', 'error');
+          showToast(messageOf(err, 'Could not load purchase invoice setup data. Close and retry.'), 'error');
         }
       };
       loadData();
@@ -223,7 +219,7 @@ export function useAddPurchaseInvoiceForm({ visible, onClose, onSaved, invoiceTo
     }
 
     // Auto-detect non-GST / Cash vendor
-    const isNonGstVendor = !v.gstin || !v.gstin.trim() || (v as any).recordTracking === 'cash_ledger';
+    const isNonGstVendor = !v.gstin || !v.gstin.trim() || v.recordTracking === 'cash_ledger';
     if (isNonGstVendor) {
       setMode('cash');
       setRows(prev => prev.map(r => ({ ...r, gstRate: 0 })));
@@ -253,17 +249,6 @@ export function useAddPurchaseInvoiceForm({ visible, onClose, onSaved, invoiceTo
     setShowVendorDropdown(false);
   };
 
-  const handlePaymentTermsChange = (val: string) => {
-    setPaymentTermsDays(val);
-    if (!val) {
-      setDueDate('');
-      return;
-    }
-    const days = parseInt(val, 10);
-    const invDate = new Date(date || Date.now());
-    invDate.setDate(invDate.getDate() + days);
-    setDueDate(invDate.toISOString().split('T')[0]);
-  };
 
   const addRow = () => {
     setRows(prev => [
@@ -320,21 +305,6 @@ export function useAddPurchaseInvoiceForm({ visible, onClose, onSaved, invoiceTo
     }));
   };
 
-  const handleSelectRowProduct = (id: string, p: Product) => {
-    setRows(prev => prev.map(r => {
-      if (r.id !== id) return r;
-      const pGst = p.gstRate !== undefined ? p.gstRate : 18;
-      return {
-        ...r,
-        selectedProduct: p,
-        productSearch: getProductSelectorDisplayName(p),
-        rate: p.price ? p.price.toString() : '',
-        packing: '1',
-        gstRate: (mode === 'regular' || (mode as string) === 'pakka') ? pGst : 0,
-        showProductDropdown: false
-      };
-    }));
-  };
 
   // Purchase invoices use the Manufacturing Material Master as their source of truth.
   // This intentionally includes herbs/raw materials AND packaging/consumables/excipients/etc.
@@ -368,7 +338,7 @@ export function useAddPurchaseInvoiceForm({ visible, onClose, onSaved, invoiceTo
         ...r,
         selectedProduct: item.product || null,
         rawMaterialId: item.rawMaterial ? item.rawMaterial._id : undefined,
-        itemType: item.materialType as any,
+        itemType: item.materialType,
         productSearch: item.name,
         unit: item.unit || '',
         rate: item.price ? item.price.toString() : (r.rate || ''),
@@ -397,7 +367,7 @@ export function useAddPurchaseInvoiceForm({ visible, onClose, onSaved, invoiceTo
   const summed = addCharges(sumLines(lineTotals), { freight: freightVal, cartage: cartageVal }, isGstActive);
   const totalBase = summed.base;
   const totalGstAmount = summed.tax;
-  const { cgst: computedCGST, sgst: computedSGST, igst: computedIGST, rawTotal, total: computedTotal, roundOff } =
+  const { cgst: computedCGST, sgst: computedSGST, igst: computedIGST, total: computedTotal, roundOff } =
     invoiceTotals(totalBase, totalGstAmount, isIntraState);
 
   const handleSave = async () => {
@@ -408,7 +378,7 @@ export function useAddPurchaseInvoiceForm({ visible, onClose, onSaved, invoiceTo
 
     // Check if supplier is a Non-GST vendor
     const targetVend = vendors.find(v => (v.company || v.name).toLowerCase() === supplierName.trim().toLowerCase() || (v.displayName || v.registeredName || '').toLowerCase() === supplierName.trim().toLowerCase());
-    const isNonGstVend = targetVend ? (!targetVend.gstin || !targetVend.gstin.trim() || (targetVend as any).recordTracking === 'cash_ledger') : false;
+    const isNonGstVend = targetVend ? (!targetVend.gstin || !targetVend.gstin.trim() || targetVend.recordTracking === 'cash_ledger') : false;
 
     if (isNonGstVend && mode === 'regular') {
       showToast(`Cannot create a "Regular GST Purchase" for ${targetVend?.company || targetVend?.name}. This vendor is not registered for GST (no GSTIN provided). Please switch Billing Mode to "Non-GST / Cash Purchase".`, 'error');
@@ -457,8 +427,8 @@ export function useAddPurchaseInvoiceForm({ visible, onClose, onSaved, invoiceTo
         productId: r.selectedProduct ? r.selectedProduct._id : undefined,
         rawMaterialId: r.rawMaterialId,
         itemType: r.rawMaterialId
-          ? ((rawMaterials.find(rm => rm._id === r.rawMaterialId)?.materialType || r.itemType || 'raw_material') as any)
-          : 'product',
+          ? (rawMaterials.find(rm => rm._id === r.rawMaterialId)?.materialType || r.itemType || 'raw_material')
+          : 'product' as const,
         name: r.selectedProduct ? getProductSelectorDisplayName(r.selectedProduct) : r.productSearch.trim(),
         qty: qty,
         boxes: qty,
@@ -479,10 +449,9 @@ export function useAddPurchaseInvoiceForm({ visible, onClose, onSaved, invoiceTo
     const targetWh = warehouses.find(w => w._id === warehouseId);
     const warehouseName = targetWh ? targetWh.name : '';
 
-    const finalInvoiceNo = invoiceNo.trim();
 
     try {
-      const payload: any = {
+      const payload: Partial<Invoice> = {
         invoiceNo: invoiceNo.trim() || undefined,
         date: date ? new Date(date).toISOString() : undefined,
         dueDate: dueDate ? new Date(dueDate).toISOString() : undefined,
@@ -503,7 +472,6 @@ export function useAddPurchaseInvoiceForm({ visible, onClose, onSaved, invoiceTo
         igst: computedIGST,
         roundOff: roundOff,
         type: 'purchase',
-        purchaseType: 'raw_materials',
         stateOfSupply: stateOfSupply.trim() || undefined,
         gstin: finalGstin,
         warehouseId,
@@ -518,8 +486,8 @@ export function useAddPurchaseInvoiceForm({ visible, onClose, onSaved, invoiceTo
       }
       onSaved();
       onClose();
-    } catch (err: any) {
-      showToast(err.message || 'Failed to save purchase invoice', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Failed to save purchase invoice'), 'error');
     }
   };
 

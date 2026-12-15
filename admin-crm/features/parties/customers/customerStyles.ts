@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { Spacing, Radius, Shadows, LightColors, Typography, Layout, withAlpha, Semibold } from '../../../constants/theme';
+import { Spacing, Radius, LightColors, Typography, Layout, withAlpha, Semibold } from '../../../constants/theme';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   innerContainer: { flex: 1, width: '100%', maxWidth: Layout.contentMaxWidth, alignSelf: 'center' },
@@ -52,25 +52,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   ledgerHeaderCell: { ...Typography.caption, color: colors.text.muted, paddingRight: Spacing.sm },
   ledgerRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: withAlpha(colors.border, 0.502), paddingVertical: Spacing.md, alignItems: 'center' },
 
-  customSelectPanel: {
-    position: 'absolute',
-    top: 60,
-    left: 0,
-    right: 0,
-    backgroundColor: colors.bg.card,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    zIndex: 9999,
-    ...Shadows.floating
-  },
-  customSelectItem: {
-    padding: Spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border
-  },
-  customSelectItemText: { ...Typography.body, color: colors.text.primary },
-
+      
   // Customer detail: one section wrapper, one ledger line, one status pill.
   cdSection: { marginTop: Spacing.xl },
   cdSpinner: { marginVertical: Spacing.md },
@@ -132,16 +114,16 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
  cdReturnStatus: { ...Typography.eyebrow, color: colors.text.secondary },
 
   cdFooterRow: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.xl, marginBottom: Spacing.lg },
-  rowCenterGapSnugFill: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, flex: 1 },
+  customerListRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, flex: 1 },
  bodySmMedium: { ...Typography.bodySm, color: colors.text.primary },
-  rowGapSmPaddingHorizontalLgPaddingTopSm: { flexDirection: 'row', gap: Spacing.sm, paddingHorizontal: Spacing.xxl, paddingTop: Spacing.sm },
-  rowCenterBetweenPaddingHorizontalSmPaddingVerticalXs: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs },
+  customerTabRow: { flexDirection: 'row', gap: Spacing.sm, paddingHorizontal: Spacing.xxl, paddingTop: Spacing.sm },
+  customerRowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs },
   bodySmColorDangerFill: { ...Typography.bodySm, color: colors.danger, flex: 1 },
-  bodySmColorMutedMarginBottomCompact: { ...Typography.bodySm, color: colors.text.muted, marginBottom: Spacing.md },
-  rowGapSnugMarginBottomAiry: { flexDirection: 'row', gap: Spacing.md, marginBottom: Spacing.lg },
-  rowFlexWrapWrapGapSm: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
-  rowGapCompactMarginTopXs: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.xs },
-  rowCenterMarginVerticalCompactGapSm: { flexDirection: 'row', alignItems: 'center', marginVertical: Spacing.md, gap: Spacing.sm },
+  customerHint: { ...Typography.bodySm, color: colors.text.muted, marginBottom: Spacing.md },
+  formActionRow: { flexDirection: 'row', gap: Spacing.md, marginBottom: Spacing.lg },
+  formChipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
+  formFieldRow: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.xs },
+  customerRowSpaced: { flexDirection: 'row', alignItems: 'center', marginVertical: Spacing.md, gap: Spacing.sm },
   bodyStrong: { ...Typography.body, ...Semibold, color: colors.text.primary },
   marginLeftSm: { marginLeft: Spacing.sm },
   countBadge: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, backgroundColor: withAlpha(colors.primary, 0.082), borderRadius: Radius.sm, marginLeft: Spacing.sm },
@@ -150,10 +132,10 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   tableToolbar: { flexDirection: 'row', paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.md, gap: Spacing.md, backgroundColor: colors.bg.primary, borderBottomWidth: 1, borderBottomColor: colors.border },
   eyebrowMutedBottomXs: { ...Typography.eyebrow, color: colors.text.muted, marginBottom: Spacing.xs },
   chipControl: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md },
-  bodySmFillHeight36ColorPrimaryPaddingLeftSm: { ...Typography.bodySm, flex: 1, height: 36, color: colors.text.primary, paddingLeft: Spacing.sm },
+  customerRowLabel: { ...Typography.bodySm, flex: 1, height: 36, color: colors.text.primary, paddingLeft: Spacing.sm },
   paddingWideCenterWidth670: { padding: Spacing.xxl, alignItems: 'center', width: 670 },
-  bodySmColorMutedMarginTopSm: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.sm },
-  width80PaddingRightSmCenter: { width: 80, paddingRight: Spacing.sm, justifyContent: 'center' },
+  ledgerLoading: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.sm },
+  ledgerDateColumn: { width: 80, paddingRight: Spacing.sm, justifyContent: 'center' },
 
   typeChip: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
   typeChipActive: { borderColor: colors.primary, backgroundColor: withAlpha(colors.primary, 0.078) },

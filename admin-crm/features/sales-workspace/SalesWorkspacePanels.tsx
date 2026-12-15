@@ -1,15 +1,13 @@
 import { useState } from 'react';
-import { Platform, View } from 'react-native';
+import { View } from 'react-native';
 import { AppText as Text } from '../../components/AppText';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { Money } from '../../components/Money';
 import { ResponsiveSelect } from '../../components/ResponsiveSelect';
 import { EmptyState, Panel, StatusPill, WorkspaceLoading } from '../../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
-import { LightColors, Radius } from '../../constants/theme';
 import { formatMoneyAuto } from '../../utils/format';
 import { useStyles, useTheme } from '../../utils/themeContext';
-import { webFieldStyle } from '../../utils/webStyles';
 import { createStyles } from './salesWorkspaceStyles';
 
 export interface CustomerOption {
@@ -38,9 +36,9 @@ export interface SchemeRow {
   _id: string;
   name: string;
   code: string;
-  minQty: number;
-  freeQty: number;
-  discountPercent: number;
+  minQty?: number;
+  freeQty?: number;
+  discountPercent?: number;
   active?: boolean;
 }
 
@@ -58,7 +56,7 @@ export interface CommissionReportView {
   rows: {
     orderId: string;
     personName?: string;
-    orderNo: string;
+    orderNo?: string;
     netSales: number;
     rate: number;
     commission: number;
@@ -75,8 +73,6 @@ export interface SchemeDraft {
   discountPercent: number;
 }
 
-const webSelectStyle = (colors: typeof LightColors) =>
-  webFieldStyle(colors, { minHeight: 42, minWidth: 200, width: 'auto', borderRadius: Radius.md }, { padding: '0 12px' });
 
 export function QuickSalePanel({
   customers,
@@ -120,23 +116,7 @@ export function QuickSalePanel({
         title="Quick Sale"
         subtitle="Prepare a Sales Order and draft Sale Challan together. Stock moves only after Challan finalization."
       >
-        {Platform.OS === 'web' ? (
-          <View style={styles.formRow}>
-            <select value={customerId} onChange={(e) => onCustomerChange(e.target.value)} style={webSelectStyle(colors)}>
-              <option value="">Select customer</option>
-              {customers.map(c => <option key={c._id} value={c._id}>{c.name || c.company}</option>)}
-            </select>
-            <select value={warehouseId} onChange={(e) => onWarehouseChange(e.target.value)} style={webSelectStyle(colors)}>
-              <option value="">Select warehouse</option>
-              {warehouses.map(w => <option key={w._id} value={w._id}>{w.name}</option>)}
-            </select>
-            <select value={productId} onChange={(e) => onProductChange(e.target.value)} style={webSelectStyle(colors)}>
-              <option value="">Select product</option>
-              {products.map(p => <option key={p._id} value={p._id}>{p.name}</option>)}
-            </select>
-          </View>
-        ) : (
-          <View style={styles.gapSm}>
+        <View style={styles.gapSm}>
             <ResponsiveSelect
               value={customerId}
               onChange={onCustomerChange}
@@ -176,8 +156,7 @@ export function QuickSalePanel({
               searchable
               style={styles.fullWidth}
             />
-          </View>
-        )}
+        </View>
         <View style={styles.formRow}>
           <TextInput style={styles.input} placeholder="Quantity" placeholderTextColor={colors.text.muted} keyboardType="numeric" value={qty} onChangeText={onQtyChange} />
           <TextInput style={styles.input} placeholder="Batch (optional — blank uses FEFO)" placeholderTextColor={colors.text.muted} value={batch} onChangeText={onBatchChange} />
@@ -252,7 +231,7 @@ export function SchemesPanel({
             <View style={styles.flexFill}>
               <Text style={styles.rowMain}>{scheme.name}</Text>
               <Text style={styles.rowSub}>
-                {scheme.code} • Buy {scheme.minQty}, free {scheme.freeQty} • {scheme.discountPercent}% off
+                {scheme.code} • Buy {scheme.minQty ?? 0}, free {scheme.freeQty ?? 0} • {scheme.discountPercent ?? 0}% off
               </Text>
             </View>
             <StatusPill label={scheme.active === false ? 'Inactive' : 'Active'} tone={scheme.active === false ? 'neutral' : 'success'} />

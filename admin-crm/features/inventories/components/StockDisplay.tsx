@@ -1,8 +1,16 @@
+import { type StyleProp, type TextStyle } from 'react-native';
 import { AppText as Text } from '../../../components/AppText';
 import { Typography, Semibold } from '../../../constants/theme';
 import { useTheme } from '../../../utils/themeContext';
 
-const StockDisplay = ({ qtyBoxes, packing = 1, showSign = false, textStyle = {} }: any) => {
+type StockDisplayProps = {
+  qtyBoxes: number;
+  packing?: number;
+  showSign?: boolean;
+  textStyle?: StyleProp<TextStyle>;
+};
+
+const StockDisplay = ({ qtyBoxes, packing = 1, showSign = false, textStyle }: StockDisplayProps) => {
   const { colors } = useTheme();
   const totalPcs = Math.round(Math.abs(qtyBoxes) * packing);
   const isNegative = qtyBoxes < 0;

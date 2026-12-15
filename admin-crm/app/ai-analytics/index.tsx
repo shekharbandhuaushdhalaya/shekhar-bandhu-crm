@@ -6,10 +6,12 @@ import { View, ScrollView, StyleSheet, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Typography, withAlpha, Semibold } from '../../constants/theme';
 import { api } from '../../utils/api';
+import type { DemandForecastBacktest, MetricDictionary } from '../../utils/api';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useToast } from '../../utils/ToastContext';
 import { usePermission } from '../../utils/permissions';
 import { rowKey } from '../../utils/listKey';
+import { messageOf } from '../../utils/errorMessage';
 
 export default function AiAnalyticsPage() {
   const { showToast } = useToast();
@@ -18,20 +20,18 @@ export default function AiAnalyticsPage() {
   const canViewForecastBacktest = permission.can('report:view');
   const styles = useStyles(createStyles);
 
-  const [apiKey, setApiKey] = useState('');
-  const [showKeyInput, setShowKeyInput] = useState(false);
-  const [savingKey, setSavingKey] = useState(false);
+  const [, setApiKey] = useState('');
   
   const [prompt, setPrompt] = useState('');
   const [loading, setLoading] = useState(false);
-  const [metricDictionary, setMetricDictionary] = useState<{ version: string; metrics: any[] } | null>(null);
+  const [metricDictionary, setMetricDictionary] = useState<MetricDictionary | null>(null);
   const [showMetricDictionary, setShowMetricDictionary] = useState(false);
-  const [forecastBacktest, setForecastBacktest] = useState<any>(null);
+  const [forecastBacktest, setForecastBacktest] = useState<DemandForecastBacktest | null>(null);
   const [forecastBacktestLoading, setForecastBacktestLoading] = useState(false);
   const [forecastBacktestError, setForecastBacktestError] = useState('');
   const mountedRef = useRef(false);
   const requestIdRef = useRef(0);
-  const [messages, setMessages] = useState<Array<{ sender: 'user' | 'ai'; text: string; data?: any }>>([
+  const [messages, setMessages] = useState<Array<{ sender: 'user' | 'ai'; text: string; data?: unknown[] }>>([
     {
       sender: 'ai',
       text: 'Namaste!  I am your Shekhar Bandhu Business AI Assistant. Ask me anything about your sales, GST liabilities, stock levels, or customer balances!'
@@ -45,19 +45,19 @@ export default function AiAnalyticsPage() {
       try {
         const config = await api.getSystemSettings();
         if (active && config?.geminiApiKey) setApiKey(config.geminiApiKey);
-      } catch (err: any) {
+      } catch (err) {
         if (active) {
           console.error('Failed to load system settings:', err);
-          showToast(`AI settings unavailable: ${err?.message || 'Could not load the saved AI configuration. Please retry.'}`, 'error');
+          showToast(`AI settings unavailable: ${messageOf(err, 'Could not load the saved AI configuration. Please retry.')}`, 'error');
         }
       }
     };
     loadSettings();
     const loadMetricDictionary = async () => {
       try {
-        const result = await api.requestJson<{ version: string; metrics: any[] }>('/analytics/metric-definitions');
+        const result = await api.requestJson<MetricDictionary>('/analytics/metric-definitions');
         if (active) setMetricDictionary(result);
-      } catch (err) {
+      } catch {
         // The assistant remains usable if metric metadata is temporarily unavailable.
         if (active) setMetricDictionary(null);
       }
@@ -74,27 +74,13 @@ export default function AiAnalyticsPage() {
     if (!canViewForecastBacktest) return;
     let active = true;
     setForecastBacktestLoading(true);
-    api.requestJson<any>('/analytics/demand-forecasting/backtest')
+    api.requestJson<DemandForecastBacktest>('/analytics/demand-forecasting/backtest')
       .then(result => { if (active) { setForecastBacktest(result); setForecastBacktestError(''); } })
-      .catch((err: any) => { if (active) setForecastBacktestError(err?.message || 'Forecast backtest is unavailable.'); })
+      .catch((err) => { if (active) setForecastBacktestError(messageOf(err, 'Forecast backtest is unavailable.')); })
       .finally(() => { if (active) setForecastBacktestLoading(false); });
     return () => { active = false; };
   }, [canViewForecastBacktest]);
 
-  const handleSaveKey = async () => {
-    if (savingKey) return;
-    try {
-      setSavingKey(true);
-      await api.updateSystemSettings({ geminiApiKey: apiKey.trim() });
-      if (!mountedRef.current) return;
-      setShowKeyInput(false);
-      showToast('AI settings saved successfully.', 'success');
-    } catch (err: any) {
-      if (mountedRef.current) showToast(err?.message || 'Unable to save the AI API key. Please retry.', 'error');
-    } finally {
-      if (mountedRef.current) setSavingKey(false);
-    }
-  };
 
   const handleAsk = async (customText?: string) => {
     if (loading) return;
@@ -117,12 +103,12 @@ export default function AiAnalyticsPage() {
           data: res.data
         }
       ]);
-    } catch (err: any) {
+    } catch (err) {
       if (mountedRef.current && requestId === requestIdRef.current) setMessages(prev => [
         ...prev,
         {
           sender: 'ai',
-          text: `Unable to query AI Analytics: ${err?.message || 'Check your connection and retry.'}`
+          text: `Unable to query AI Analytics: ${messageOf(err, 'Check your connection and retry.')}`
         }
       ]);
     } finally {
@@ -162,7 +148,7 @@ export default function AiAnalyticsPage() {
                 <Text style={styles.metricDefinitionTitle}>{metric.label}</Text>
                 <Text style={styles.metricDefinitionText}>{metric.calculation}</Text>
                 <Text style={styles.metricDefinitionText}>Unit: {metric.unit}</Text>
-                {(metric.limitations || []).map((limitation: string, index: number) => (
+                {(metric.limitations || []).map((limitation, index) => (
                   <Text key={rowKey(limitation, index)} style={styles.metricDefinitionNote}>• {limitation}</Text>
                 ))}
               </View>
@@ -331,16 +317,12 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   sendBtn: { width: 44, height: 44, borderRadius: Radius.md, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   paddingHorizontalLgPaddingTopMd: { paddingHorizontal: Spacing.xxl, paddingTop: Spacing.lg },
   summaryCard: { marginHorizontal: Spacing.xxl, marginTop: Spacing.lg, padding: Spacing.lg, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, backgroundColor: colors.bg.card },
-  bodySmPrimaryStrong: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
-  captionColorMutedMarginTop3: { ...Typography.caption, color: colors.text.muted, marginTop: 3 },
-  marginTopSmAlignSelfFlexstart: { marginTop: Spacing.sm, alignSelf: 'flex-start' },
-  captionColorWarningMarginTopSm: { ...Typography.caption, color: colors.warning, marginTop: Spacing.sm },
+    captionColorMutedMarginTop3: { ...Typography.caption, color: colors.text.muted, marginTop: 3 },
+    captionColorWarningMarginTopSm: { ...Typography.caption, color: colors.warning, marginTop: Spacing.sm },
   rowFlexWrapWrapGapMdMarginTopSm: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.lg, marginTop: Spacing.sm },
-  eyebrowMuted: { ...Typography.eyebrow, color: colors.text.muted },
-  captionColorMutedMarginTopSm: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.sm },
+    captionColorMutedMarginTopSm: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.sm },
   captionMutedTopXs: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
   paddingHorizontalLgPaddingTopMdMarginBottomXs: { paddingHorizontal: Spacing.xxl, paddingTop: Spacing.lg, marginBottom: Spacing.xs },
-  noShrink: { flexGrow: 0, flexShrink: 0 },
-  rowCenterGapTightMarginBottomXs: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginBottom: Spacing.xs },
+    rowCenterGapTightMarginBottomXs: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginBottom: Spacing.xs },
   bodySmColorMutedFontStyleItalic: { ...Typography.bodySm, color: colors.text.muted, fontStyle: 'italic' }
 });

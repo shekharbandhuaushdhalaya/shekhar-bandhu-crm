@@ -5,7 +5,8 @@ import { EmptyState, StatusPill } from '../../components/WorkspacePrimitives';
 import { Ionicons } from '@expo/vector-icons';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { Spacing, Typography, withAlpha, Semibold } from '../../constants/theme';
-import { View, ScrollView, StyleSheet, RefreshControl, Pressable, Platform } from 'react-native';
+import { View, ScrollView, StyleSheet, RefreshControl, Pressable } from 'react-native';
+import { webFixedOverlay } from '../../utils/webOverlay';
 import { formatDate, formatMoneyAuto, formatMoney } from '../../utils/format';
 import UnauthorizedScreen from '../../components/UnauthorizedScreen';
 import { useReportsWorkspace } from '../../features/reports/useReportsWorkspace';
@@ -106,7 +107,7 @@ export default function ReportsScreen() {
               <View style={styles.overlayZ}>
                 {(showReportTypeDropdown || showMonthDropdown || showYearDropdown) && (
                   <Pressable
-                    style={[StyleSheet.absoluteFill, { zIndex: 2500, ...(Platform.OS === 'web' ? { position: 'fixed' as any } : {}) }]}
+                    style={[StyleSheet.absoluteFill, webFixedOverlay(2500)]}
                     onPress={() => { setShowReportTypeDropdown(false); setShowMonthDropdown(false); setShowYearDropdown(false); }}
                   />
                 )}
@@ -201,7 +202,7 @@ export default function ReportsScreen() {
                 const filtered = invs.filter(i => {
                   if (!i.date) return false;
                   const d = new Date(i.date);
-                  return d.getMonth() === reportMonth && d.getFullYear() === reportYear && (i.mode === 'regular' || (i.mode as any) === 'pakka');
+                  return d.getMonth() === reportMonth && d.getFullYear() === reportYear && (i.mode === 'regular' || i.mode === 'pakka');
                 });
                 const total = filtered.reduce((s, i) => s + (i.amount || 0), 0);
                 const totalTax = filtered.reduce((s, i) => s + (i.cgst || 0) + (i.sgst || 0) + (i.igst || 0), 0);
@@ -461,7 +462,7 @@ export default function ReportsScreen() {
 
               {mfgAnalytics?.yieldPerformance && mfgAnalytics.yieldPerformance.length > 0 ? (
                 <View style={styles.yieldList}>
-                  {mfgAnalytics.yieldPerformance.map((item: any, idx: number) => {
+                  {mfgAnalytics.yieldPerformance.map((item, idx) => {
                     const isLow = item.efficiency < 95;
                     const barColor = isLow ? colors.warning : colors.success;
                     return (
@@ -504,7 +505,7 @@ export default function ReportsScreen() {
 
               {mfgAnalytics?.timeline && mfgAnalytics.timeline.length > 0 ? (
                 <View style={styles.timelineList}>
-                  {mfgAnalytics.timeline.map((run: any, idx: number) => {
+                  {mfgAnalytics.timeline.map((run, idx) => {
                     const statusColors: Record<string, string> = {
                       in_progress: colors.primary,
                       qc_hold: colors.warning,

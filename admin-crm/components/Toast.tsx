@@ -1,9 +1,10 @@
 import { PressableOpacity as TouchableOpacity } from './PressableOpacity';
 import { AppText as Text } from './AppText';
-import React, { useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import { Animated, StyleSheet, View, Platform, useWindowDimensions, Modal } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../utils/themeContext';
+import { useLatestRef } from '../utils/useLatestRef';
 import { Radius, Spacing, Shadows, Typography, Motion, withAlpha, Semibold } from '../constants/theme';
 
 export type ToastType = 'success' | 'error' | 'info' | 'warning';
@@ -22,48 +23,33 @@ export function Toast({ message, type = 'info', visible, onDismiss }: ToastProps
   const { width } = useWindowDimensions();
   const isDesktop = width >= 768;
 
-  useEffect(() => {
-    if (visible) {
-      Animated.parallel([
-        Animated.timing(opacity, {
-          toValue: 1,
-          duration: Motion.base,
-          useNativeDriver: true,
-        }),
-        Animated.spring(translateY, {
-          toValue: 0,
-          friction: 8,
-          useNativeDriver: true,
-        })
-      ]).start();
-      
-      const timer = setTimeout(() => {
-        handleDismiss();
-      }, 4000); // Auto dismiss after 4 seconds
-      return () => clearTimeout(timer);
-    }
-  }, [visible]);
+  const onDismissRef = useLatestRef(onDismiss);
 
-  const handleDismiss = () => {
+  // Stable, so the auto-dismiss timer below cannot be restarted by a caller that
+  // passes a fresh `onDismiss` on each render.
+  const handleDismiss = useCallback(() => {
     Animated.parallel([
-      Animated.timing(opacity, {
-        toValue: 0,
-        duration: Motion.fast,
-        useNativeDriver: true,
-      }),
-      Animated.timing(translateY, {
-        toValue: -50,
-        duration: Motion.fast,
-        useNativeDriver: true,
-      })
+      Animated.timing(opacity, { toValue: 0, duration: Motion.fast, useNativeDriver: true }),
+      Animated.timing(translateY, { toValue: -50, duration: Motion.fast, useNativeDriver: true })
     ]).start(() => {
-      onDismiss();
+      onDismissRef.current();
     });
-  };
+  }, [opacity, translateY, onDismissRef]);
+
+  useEffect(() => {
+    if (!visible) return;
+    Animated.parallel([
+      Animated.timing(opacity, { toValue: 1, duration: Motion.base, useNativeDriver: true }),
+      Animated.spring(translateY, { toValue: 0, friction: 8, useNativeDriver: true })
+    ]).start();
+
+    const timer = setTimeout(handleDismiss, 4000); // Auto dismiss after 4 seconds
+    return () => clearTimeout(timer);
+  }, [visible, opacity, translateY, handleDismiss]);
 
   if (!visible) return null;
 
-  const getColors = () => {
+  const getColors = (): { bg: string; text: string; icon: keyof typeof Ionicons.glyphMap } => {
     switch (type) {
       case 'success':
         return { bg: colors.successLight, text: colors.success, icon: 'checkmark-circle' };
@@ -91,7 +77,7 @@ export function Toast({ message, type = 'info', visible, onDismiss }: ToastProps
       ]}
     >
       <View style={[styles.content, { backgroundColor: themeColors.bg, borderColor: withAlpha(themeColors.text, 0.188) }]}>
-        <Ionicons name={themeColors.icon as any} size={20} color={themeColors.text} style={styles.icon} />
+        <Ionicons name={themeColors.icon} size={20} color={themeColors.text} style={styles.icon} />
         <Text style={[styles.message, { color: themeColors.text }]}>{message}</Text>
         <TouchableOpacity onPress={handleDismiss} style={styles.closeBtn} accessibilityRole="button" accessibilityLabel="Close">
           <Ionicons name="close" size={16} color={themeColors.text} />

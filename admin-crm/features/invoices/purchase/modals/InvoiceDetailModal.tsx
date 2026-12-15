@@ -5,7 +5,6 @@ import { View, Platform, Linking, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Typography, Semibold } from '../../../../constants/theme';
 import { api, Invoice, RawMaterial } from '../../../../utils/api';
-import { useAuth } from '../../../../utils/auth';
 import { usePermission } from '../../../../utils/permissions';
 import { useTheme, useStyles } from '../../../../utils/themeContext';
 import { useToast } from '../../../../utils/ToastContext';
@@ -16,11 +15,11 @@ import { DetailItem } from '../../../../components/DetailItem';
 import { Money } from '../../../../components/Money';
 import { WorkspaceButton } from '../../../../components/WorkspaceButton';
 import { rowKey } from '../../../../utils/listKey';
+import { messageOf } from '../../../../utils/errorMessage';
 
 export default function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit, rawMaterials = [] }: { invoice: Invoice | null; visible: boolean; onClose: () => void; onDeleted: () => void; onEdit: (invoice: Invoice) => void; rawMaterials?: RawMaterial[] }) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
-  const { user } = useAuth();
   const perm = usePermission();
   const { confirm } = useConfirm();
   const { showToast } = useToast();
@@ -32,8 +31,8 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
       const input = document.createElement('input');
       input.type = 'file';
       input.accept = 'image/*,application/pdf';
-      input.onchange = async (e: any) => {
-        const file = e.target.files[0];
+      input.onchange = async (e: Event) => {
+        const file = (e.target as HTMLInputElement).files?.[0];
         if (!file) return;
         try {
           const reader = new FileReader();
@@ -47,12 +46,12 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
               });
               onDeleted();
               onClose();
-            } catch (err: any) {
-              showToast(err.message || 'Failed to upload document', 'error');
+            } catch (err) {
+              showToast(messageOf(err, 'Failed to upload document'), 'error');
             }
           };
           reader.readAsDataURL(file);
-        } catch (err: any) {
+        } catch {
           showToast('Failed to read file', 'error');
         }
       };
@@ -71,8 +70,8 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
                 await api.addDocument('invoice', invoice._id, { name: 'Attached Purchase Receipt', url });
                 onDeleted();
                 onClose();
-              } catch (err: any) {
-                showToast(err.message || 'Failed to attach document', 'error');
+              } catch (err) {
+                showToast(messageOf(err, 'Failed to attach document'), 'error');
               }
             }
           }
@@ -92,8 +91,8 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
           await api.deleteDocument('invoice', invoice._id, url);
           onDeleted();
           onClose();
-        } catch (err: any) {
-          showToast(err.message || 'Failed to delete document', 'error');
+        } catch (err) {
+          showToast(messageOf(err, 'Failed to delete document'), 'error');
         }
       }
     });
@@ -112,8 +111,8 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
             onDeleted();
             onClose();
           }
-        } catch (err: any) {
-          showToast(err.message || 'Failed to delete invoice', 'error');
+        } catch (err) {
+          showToast(messageOf(err, 'Failed to delete invoice'), 'error');
         }
       }
     });
@@ -134,10 +133,10 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
         <View style={styles.profileAvatar}>
           <Ionicons name="receipt" size={36} color={colors.purple} />
         </View>
-        <View style={styles.rowCenterGapSmCenterMarginVerticalXs}>
+        <View style={styles.rowCenteredSpaced}>
           <Text style={styles.profileName}>{invoice.invoiceNo}</Text>
           <TouchableOpacity
-            style={styles.backgroundColorSuccess15PaddingHorizontalSmPaddingVerticalXsBorderRadiusSmBorderWidth1BorderColorSuccessRowCenterGapXs}
+            style={styles.successPill}
             onPress={handleUploadInvoiceDoc}
           >
             <Ionicons name="cloud-upload-outline" size={13} color={colors.success} />
@@ -228,7 +227,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
                   <View style={styles.flex35}>
                     <Text style={[styles.detailTableCell, { ...Semibold, paddingRight: Spacing.xs }]} numberOfLines={2}>{item.name}</Text>
                     {(item.batchNo || item.expiryDate) ? (
-                      <Text style={styles.eyebrowColorSecondaryMarginTopXxs}>
+                      <Text style={styles.eyebrowSpaced}>
                         {item.batchNo ? `Batch: ${item.batchNo}` : ''}
                         {item.batchNo && item.expiryDate ? ' | ' : ''}
                         {item.expiryDate ? `Exp: ${formatDate(item.expiryDate)}` : ''}
@@ -252,9 +251,9 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
 
         {invoice.supportingDocuments && invoice.supportingDocuments.length > 0 ? (
           <View style={styles.gapTightMarginTopXs}>
-            {invoice.supportingDocuments.map((doc: any, docIdx: number) => (
+            {invoice.supportingDocuments.map((doc, docIdx) => (
               <View key={docIdx} style={styles.metaBar}>
-                <TouchableOpacity onPress={() => Platform.OS === 'web' ? window.open(doc.url, '_blank') : Linking.openURL(doc.url).catch(() => showToast('Unable to open the supporting document.', 'error'))} style={styles.rowCenterGapTightFillMarginRightSm}>
+                <TouchableOpacity onPress={() => Platform.OS === 'web' ? window.open(doc.url, '_blank') : Linking.openURL(doc.url).catch(() => showToast('Unable to open the supporting document.', 'error'))} style={styles.rowGrowSpaced}>
                   <Ionicons name="document-attach" size={15} color={colors.primary} />
                   <Text style={styles.bodySmPrimaryStrong} numberOfLines={1}>{doc.name}</Text>
                 </TouchableOpacity>
@@ -265,12 +264,12 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
             ))}
           </View>
         ) : (
-          <Text style={styles.captionColorMutedFontStyleItalicMarginTopXxs}>No supporting documents uploaded.</Text>
+          <Text style={styles.captionItalic}>No supporting documents uploaded.</Text>
         )}
       </View>
 
       {/* Action Buttons Row (Single row layout for Desktop) */}
-      <View style={styles.rowFlexWrapWrapGapSnugMarginTopLooseMarginBottomMd}>
+      <View style={styles.chipWrapSpaced}>
         {/* Finalize Button */}
         {!invoice.isFinalized && (
           <TouchableOpacity
@@ -280,8 +279,8 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
                 await api.finalizePurchaseInvoice(invoice._id);
                 onDeleted(); // Reload parent
                 onClose();
-              } catch (err: any) {
-                showToast(err.message || 'Failed to finalize invoice', 'error');
+              } catch (err) {
+                showToast(messageOf(err, 'Failed to finalize invoice'), 'error');
               }
             }}
           >
@@ -300,7 +299,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
 
         {/* Payment status is driven by recorded payment allocations, not manual invoice edits. */}
         {invoice.isFinalized && invoice.status?.toLowerCase() !== 'paid' && (
-          <Text style={styles.captionColorSecondaryAlignSelfCenterPaddingHorizontalSm}>
+          <Text style={styles.captionCentered}>
             Record supplier payments in the Payments module; the invoice balance updates from payment allocations.
           </Text>
         )}

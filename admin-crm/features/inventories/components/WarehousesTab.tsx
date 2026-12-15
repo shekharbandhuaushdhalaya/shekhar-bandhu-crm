@@ -1,3 +1,4 @@
+import type { Warehouse } from '../../../utils/api';
 import type { Permission } from '../../../utils/permissionKeys';
 import React from 'react';
 import { View } from 'react-native';
@@ -11,11 +12,11 @@ import { DetailText, useDetailTableStyles } from '../../../components/DetailTabl
 import { Semibold } from '../../../constants/theme';
 
 interface Props {
-  warehouses: any[];
+  warehouses: Warehouse[];
   refreshing: boolean;
   loading: boolean;
   onRefresh: () => void;
-  setEditingWarehouse: (warehouse: any) => void;
+  setEditingWarehouse: (warehouse: Warehouse) => void;
   setAddWarehouseVisible: (visible: boolean) => void;
   perm: { can: (permission: Permission) => boolean };
 }
@@ -41,7 +42,7 @@ export default function WarehousesTab({
                     key: 'name',
                     title: 'Warehouse Name',
                     flex: 2,
-                    render: (item: any) => (
+                    render: (item: Warehouse) => (
                       <View>
                         <Text style={[detail.cellText, { ...Semibold }]}>{item.name}</Text>
                         <Text style={styles.eyebrowMuted2}>{item.city}, {item.state}</Text>
@@ -52,7 +53,7 @@ export default function WarehousesTab({
                     key: 'address',
                     title: 'Address',
                     flex: 3,
-                    render: (item: any) => (
+                    render: (item: Warehouse) => (
                       <DetailText numberOfLines={2}>
                         {item.addressLine1} {item.addressLine2}
                       </DetailText>
@@ -62,7 +63,7 @@ export default function WarehousesTab({
                     key: 'contact',
                     title: 'Contact Person',
                     flex: 2,
-                    render: (item: any) => (
+                    render: (item: Warehouse) => (
                       <View>
                         <DetailText>{item.contactPerson || '-'}</DetailText>
                         {item.phone ? <Text style={styles.eyebrowMuted2}>{item.phone}</Text> : null}
@@ -74,7 +75,7 @@ export default function WarehousesTab({
                     title: '',
                     width: 80,
                     align: 'right',
-                    render: (item: any) => (
+                    render: (item: Warehouse) => (
                       perm.can('inventory:viewValue') ? (
                         <TouchableOpacity
                           style={styles.paddingSm}
@@ -89,7 +90,7 @@ export default function WarehousesTab({
                     )
                   }
                 ]}
-                renderMobileCard={(item: any) => (
+                renderMobileCard={(item: Warehouse) => (
                   <View style={styles.gapSm2}>
                     <View style={styles.rowBetween}>
                       <Text style={styles.bodySmStrong}>{item.name}</Text>

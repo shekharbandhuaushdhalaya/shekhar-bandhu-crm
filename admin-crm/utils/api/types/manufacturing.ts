@@ -68,7 +68,7 @@ export type BillOfMaterials = {
   isActive?: boolean;
   productionNotes?: string;
   overheadCost?: number;
-  stages?: any[];
+  stages?: { name: string; targetDurationDays?: number }[];
   defaultProductionType?: 'in_house' | 'job_work';
   defaultJobWorkMode?: 'raw_materials_supplied' | 'direct_purchase' | 'none';
   defaultPackagingMode?: 'packed_by_vendor' | 'self_packed';
@@ -85,6 +85,11 @@ export type ManufacturingStage = {
   startedAt?: string;
   completedAt?: string;
   completedBy?: string;
+  performedByName?: string;
+  verifiedByName?: string;
+  targetDurationDays?: number;
+  targetDurationHours?: number;
+  targetCompletionDate?: string | null;
   notes?: string;
   inputQty?: number;
   outputQty?: number;
@@ -94,7 +99,7 @@ export type ManufacturingStage = {
 };
 
 export type BatchProductionIngredient = {
-  rawMaterialId: string | { _id: string; name: string; sku: string; unit: string };
+  rawMaterialId: string | { _id: string; name: string; sku: string; unit: string; category?: string };
   rawMaterialEntryId: string | { _id: string };
   qtyConsumed: number;
   batchNo: string;
@@ -217,6 +222,16 @@ export type BatchProduction = {
   ingredientsReserved?: BatchIngredientReservation[];
   packagingDeducted?: boolean;
   jobWorkerId?: string;
+  releasedBy?: string | null;
+  releasedByName?: string;
+  releasedAt?: string | null;
+  qcStatus?: 'pending' | 'pending_qa_review' | 'approved' | 'rejected';
+  qcTests?: BatchQcTest[];
+  qcSpecificationId?: string | null;
+  qcSpecificationVersion?: string;
+  qcPassedByUser?: string | null;
+  qcApprovedByName?: string;
+  qcApprovedAt?: string | null;
 };
 
 export type Complaint = {
@@ -384,25 +399,6 @@ export type DeadStockItem = {
   daysSinceMovement: number;
 };
 
-export type BMRReportIngredient = {
-  name: string;
-  code: string;
-  batchNo: string;
-  qtyConsumed: number;
-  unit: string;
-  purchaseRate: number;
-  itemCost: number;
-};
-
-export type BMRReportYield = {
-  productId: string;
-  plannedQty?: number;
-  actualYieldQty?: number;
-  packing?: number;
-  size: string;
-  productName: string;
-};
-
 export type ExpiryAlert = {
   _id: string;
   warehouseName: string;
@@ -415,43 +411,203 @@ export type ExpiryAlert = {
   status: 'expired' | 'expiring_soon';
 };
 
-export type BOMSnapshotIngredient = {
+/** One consumed material on the BMR, enriched with its pharmacopoeia reference. */
+export type BmrIngredient = {
+  name: string | null;
+  botanicalName: string | null;
+  partUsed: string | null;
+  pharmacopoeialStandard: string | null;
+  monographRef: string | null;
+  pharmacopoeiaReference: {
+    source: string | null;
+    verified: boolean;
+    standard: string | null;
+    monographRef: string | null;
+  } | null;
+  isScheduleE1: boolean;
+  code: string | null;
+  rawMaterialId: string | null;
+  rawMaterialEntryId: string | null;
+  stockLotNo: string | null;
+  batchNo: string | null;
+  qtyConsumed: number | null;
+  qtyWasted: number;
+  wastageReason: string | null;
+  unit: string | null;
+  purchaseRate: number | null;
+  itemCost: number | null;
+  stageIndex: number | null;
+  dispensingNo: string | null;
+};
+
+export type BmrYield = {
+  productId: string | null;
+  plannedQty?: number | null;
+  actualYieldQty?: number | null;
+  packing?: number | null;
+  size: string | null;
+  productName: string | null;
+};
+
+export type BmrLineClearance = {
+  _id?: string;
+  phase: 'manufacturing' | 'filling' | 'packing';
+  cleared: boolean;
+  previousBatchNo: string;
+  notes: string;
+  submittedByName: string;
+  submittedAt: string | null;
+  clearedByName: string;
+  clearedAt: string | null;
+  verifiedByName: string;
+  verifiedAt: string | null;
+};
+
+export type BatchQcTest = {
+  code: string;
+  name: string;
+  category?: string;
+  specification?: string;
+  unit?: string;
+  methodReference?: string;
+  result?: string | null;
+  numericResult?: number | null;
+  status: 'not_tested' | 'pending' | 'pass' | 'fail';
+  testedByName?: string;
+  testedAt?: string | null;
+  remarks?: string;
+  attemptNo?: number;
+};
+
+export type BmrLabelReconciliationRow = {
   rawMaterialId: string;
-  itemType: string;
-  qtyRequired: number;
+  name: string;
+  qtyIssued: number;
+  qtyUsed: number;
+  qtyDamaged: number;
+  qtyReturnedToStore: number;
+  unaccountedQty: number;
+  discrepancyPct: number;
+  discrepancyFlagged: boolean;
+  auditStatus: 'passed' | 'flagged' | 'pending';
+  reconciled: boolean;
+  reconciledAt?: string | null;
 };
 
-export type BOMSnapshot = {
-  recipeName: string;
-  recipeVersion: string;
-  ingredients: BOMSnapshotIngredient[];
-  overheadCost: number;
-  stages: { name: string; targetDurationDays: number }[];
-};
-
-export type BMRReport = {
+export type BmrRetentionSample = {
+  _id?: string;
   batchNo: string;
   productName: string;
-  productSku: string;
-  productPrice: number;
-  productSize?: string;
-  plannedQty: number;
-  actualYieldQty: number;
-  plannedYields: BMRReportYield[];
-  yields: BMRReportYield[];
-  wasteQty: number;
-  wasteReason: string;
-  variancePercent: number;
-  status: string;
-  startDate: string;
-  endDate?: string;
-  qcNotes: string;
-  qcPassedBy: string;
-  rawMaterialCost: number;
-  unitProductionCost: number;
+  qtyRetained: number;
+  unit: string;
+  storageLocation: string;
+  retainedByName: string;
+  retainedAt: string;
+  retentionUntil: string;
+  status: 'stored' | 'disposed' | 'used_for_investigation';
+};
+
+export type BmrBatchVerificationQr = {
+  qrImageDataUrl?: string;
+  verifyUrl?: string;
+  scanCount?: number;
+};
+
+/** The pinned formula the batch was executed against, copied at creation. */
+export type BmrBomSnapshot = {
+  recipeName: string;
+  recipeVersion: string;
+  formulationBasis: number;
+  formulationBasisUnit: string;
+  formulationOutputQty: number | null;
+  formulationOutputUnit: string;
+  ingredients: {
+    rawMaterialId: string;
+    itemType: string;
+    qtyRequired: number;
+    qtyRequiredForBatch: number | null;
+    stageName: string;
+  }[];
+  overheadCost: number;
+  stages: { name: string; targetDurationDays?: number; targetDurationHours?: number }[];
+};
+
+/**
+ * `GET /batch-productions/:id/bmr-report`. Deliberately not a certificate: every
+ * identity and signature field is a value the system recorded, and a missing one
+ * is `null` rather than an invented default.
+ */
+export type BMRReport = {
+  documentType: string;
+  title: string;
+  notice: string;
+  officialStatutoryForm: boolean;
+  documentStatus: 'READY_FOR_QA_REVIEW' | 'DRAFT_INCOMPLETE';
+  bmrComplete: boolean;
+  missingEvidence: string[];
+  generatedAt: string;
+  batchNo: string | null;
+  batchVerificationQr: BmrBatchVerificationQr | null;
+  hasUnverifiedReferences: boolean;
+  unverifiedIngredients: {
+    rawMaterialId: string | null;
+    name: string | null;
+    botanicalName: string | null;
+    monographRef: string | null;
+    source: string | null;
+  }[];
+  missingPharmacopoeiaReferences: { rawMaterialId: string | null; name: string | null }[];
+  organizationDetails: {
+    firmName: string | null;
+    firmAddress: string | null;
+    manufacturingLicenseNo: string | null;
+    gmpCertificateNo: string | null;
+    stateUtCode: string | null;
+  };
+  productDetails: {
+    name: string | null;
+    sku: string | null;
+    price: number | null;
+    size: string | null;
+    category: string | null;
+  };
+  plannedQty: number | null;
+  actualYieldQty: number | null;
+  mfgDate: string | null;
+  expiryDate: string | null;
+  shelfLifeMonths: number | null;
+  bmrApproval: { userId: string | null; name: string | null; approvedAt: string | null };
+  independentQaRelease: { userId: string; name: string; releasedAt: string } | null;
+  plannedYields: BmrYield[];
+  yields: BmrYield[];
+  wasteQty: number | null;
+  wasteReason: string | null;
+  variancePercent: number | null;
+  batchStatus: string | null;
+  startDate: string | null;
+  endDate: string | null;
+  qcNotes: string | null;
+  qcPassedBy: string | null;
+  qcStatus: string | null;
+  qcParameters: Record<string, unknown> | null;
+  qcSpecification: {
+    id: string;
+    version: string | null;
+    status: string | null;
+    approvedBy: string | null;
+    approvedAt: string | null;
+  } | null;
+  qcTests: BatchQcTest[];
+  rawMaterialCost: number | null;
+  overheadCost: number | null;
+  unitProductionCost: number | null;
   stages: ManufacturingStage[];
-  ingredients: BMRReportIngredient[];
-  bomSnapshot?: BOMSnapshot | null;
+  ingredients: BmrIngredient[];
+  bomSnapshot: BmrBomSnapshot | null;
+  materialDispensingRecords: unknown[];
+  lineClearance: BmrLineClearance[];
+  labelReconciliation: BmrLabelReconciliationRow[];
+  retentionSamples: BmrRetentionSample[];
 };
 
 export type BatchGenealogyIngredient = {
@@ -497,6 +653,27 @@ export type RawMaterialGenealogyBatch = {
   wasteQty: number;
   variancePercent: number;
 };
+
+export type MaterialBatchSearchResult = {
+  rawMaterialBatchNo: string;
+  rawMaterialName: string;
+  rawMaterialSku: string;
+  totalBatchesUsedIn: number;
+  batches: {
+    batchProductionId: string;
+    batchNo: string;
+    productName: string;
+    productSku: string;
+    status: string;
+    totalConsumed: number;
+    unit: string;
+  }[];
+};
+
+/** `GET /batch-productions/genealogy/search` returns one of two shapes, tagged by `type`. */
+export type GenealogySearchResult =
+  | { type: 'batch'; data: BatchGenealogy }
+  | { type: 'material_batch'; data: MaterialBatchSearchResult };
 
 export type RawMaterialGenealogy = {
   rawMaterial: { _id: string; name: string; sku: string; unit: string };
@@ -558,19 +735,18 @@ export interface BatchProductionPage {
   skip: number;
 }
 
+/** A pack label as the serialisation route projects it. The id is `id`, not `_id`, and the QR
+ *  is rendered server-side so the signing secret never reaches the client. */
 export interface PackSerial {
-  _id: string;
-  batchId: string;
-  productId: string;
-  packIndex: number;
+  id: string;
   serial: string;
   batchNo: string;
   status: 'active' | 'revoked';
   issuedAt: string;
   scanCount: number;
   lastScannedAt: string | null;
-  revokedAt: string | null;
-  revocationReason: string;
+  verifyUrl: string | null;
+  qrImageDataUrl: string | null;
 }
 
 export interface PackSerialPage {
@@ -670,11 +846,11 @@ export interface BatchLifecycleCockpit {
     qr: { issued: boolean; issuedAt: string | null; revoked: boolean; revokedAt: string | null };
   };
   qualityEvidence: {
-    lineClearances: unknown[];
+    lineClearances: Array<{ phase: string; complete: boolean; submittedAt: string | null; verifiedAt: string | null; clearedAt: string | null }>;
     dispensing: { total: number; verified: number; pending: number; rejected: number };
     retentionSamples: { total: number; currentlyValid: number; issues: string[] };
-    openDeviations: unknown[];
-    recalls: unknown[];
+    openDeviations: Array<{ id: string; deviationNo: string; deviationType: string; status: string; description: string }>;
+    recalls: Array<{ id: string; recallNo: string; status: string; severity: string; initiatedAt: string | null }>;
   };
   traceability: {
     consumedMaterialLots: number;
@@ -690,6 +866,18 @@ export interface BatchLifecycleCockpit {
       destination: string;
       partyName: string;
     }>;
+    physicalDispatches: Array<{
+      id: string;
+      dispatchNo: string;
+      challanNo: string;
+      invoiceNo: string;
+      customerName: string;
+      status: string;
+      dispatchDate: string | null;
+      deliveredAt: string | null;
+      totalBoxes: number;
+    }>;
+    saleInvoices: Array<{ id: string; invoiceNo: string; date: string | null; customerName: string; amount: number; status: string }>;
   };
   releaseReadiness: { ready: boolean; blockers: string[] };
 }
@@ -728,7 +916,8 @@ export interface ManufacturingEquipment {
   code: string;
   name: string;
   category: string;
-  manufacturingUnitId: string | null;
+  /** `GET /manufacturing/equipment` populates this with `name`, so it arrives as an object. */
+  manufacturingUnitId: string | { _id: string; name?: string } | null;
   calibrationDueDate: string | null;
   lastMaintenanceDate: string | null;
   status: string;
@@ -837,12 +1026,18 @@ export interface PharmacopoeiaEntry {
   partUsed: string;
   pharmacopoeialStandard: string;
   monographRef: string;
+  synonyms?: string[];
+  therapeuticUses?: string[];
+  rasa?: string[];
+  guna?: string[];
   virya: string;
   vipaka: string;
   dosage: string;
   description: string;
   source: string;
   verified: boolean;
+  /** Optional: lean reads of records created before the flag existed omit it. */
+  isScheduleE1?: boolean;
 }
 
 export interface HerbDetails {
@@ -900,6 +1095,54 @@ export interface CertificateOfAnalysis {
   expiryDate: string | null;
   testingDate: string | null;
   sampleQuantityTested: string;
+  organolepticTests: { color: string; odor: string; taste: string; appearance: string; passed: boolean };
+  physicochemicalTests: {
+    lossOnDryingPercent: number | null;
+    lossOnDryingLimit: string;
+    totalAshPercent: number | null;
+    totalAshLimit: string;
+    acidInsolubleAshPercent: number | null;
+    acidInsolubleAshLimit: string;
+    alcoholSolubleExtractivePercent: number | null;
+    waterSolubleExtractivePercent: number | null;
+    phValue: number | null;
+    phLimit: string;
+    disintegrationTimeMinutes: number | null;
+    disintegrationLimit: string;
+    specificGravity: number | null;
+    brix: number | null;
+    passed: boolean;
+  };
+  heavyMetalTests: { leadPpm: number | null; cadmiumPpm: number | null; mercuryPpm: number | null; arsenicPpm: number | null; passed: boolean };
+  microbialTests: {
+    totalPlateCountCfu: number | null;
+    totalPlateCountLimit: string;
+    yeastMoldCfu: number | null;
+    yeastMoldLimit: string;
+    eColi: string;
+    salmonella: string;
+    staphylococcusAureus: string;
+    pseudomonasAeruginosa: string;
+    passed: boolean;
+  };
+  aflatoxinsAndPesticides: { aflatoxins: string; pesticideResidues: string; passed: boolean };
+  tests: Array<{
+    code: string;
+    name: string;
+    category?: string;
+    mandatory: boolean;
+    specification?: string;
+    unit?: string;
+    methodReference?: string;
+    result?: string;
+    numericResult?: number;
+    status: 'not_tested' | 'pending' | 'pass' | 'fail';
+    testedByName?: string;
+    testedAt?: string;
+    remarks?: string;
+  }>;
+  /** Optional pre-rendered result table; the print template falls back to the default panel set. */
+  testResults?: Array<{ parameter: string; specification: string; result: string; status: string }>;
   overallResult: string;
   status: string;
   testedBy: string;
@@ -920,7 +1163,7 @@ export interface MaterialConsumptionReconciliation {
   consumptionVariances: Array<{ batchNo: string; lines: Array<{ name: string; status: string }> }>;
   varianceLineCount: number;
   truncated: boolean;
-  discrepancies: Array<{ batchNo: string; issueCount: number }>;
+  discrepancies: Array<{ batchNo: string; issueCodes: string[]; issueCount: number }>;
 }
 
 export interface PackagingReconciliationItem {
@@ -1033,4 +1276,89 @@ export interface MrSampleIssuance {
   unitCost: number | null;
   costStatus: string;
   date: string;
+}
+
+/** One entry of `POST /bom`'s optional `stages` list; the route turns `targetDurationDays` into stage hours. */
+export interface BomStageInput {
+  name: string;
+  targetDurationDays?: number;
+}
+
+/** Body of `POST /manufacturing/quality-specifications`. */
+export interface QualitySpecificationInput {
+  productId?: string;
+  systemOfMedicine?: string;
+  dosageForm?: string;
+  pharmacopoeialStandard?: string;
+  monographReference?: string;
+  specificationVersion?: string;
+  effectiveDate?: string | number;
+  tests?: unknown[];
+  sourceNote?: string;
+}
+
+/** Body of `POST /manufacturing/equipment`. */
+export interface ManufacturingEquipmentInput {
+  code: string;
+  name: string;
+  category: 'mixer' | 'drier' | 'pulverizer' | 'tableting' | 'filling' | 'packaging' | 'qc_instrument' | 'other';
+  manufacturingUnitId: string;
+  calibrationFrequencyDays?: number;
+  notes?: string;
+}
+
+/** Body of `POST /manufacturing/equipment/:id/calibrate`. */
+export interface EquipmentCalibrationInput {
+  certificateNo?: string | number;
+  certificateRef?: string;
+  calibratedOn?: string | number;
+  nextCalibrationDue?: string | number;
+  notes?: string;
+}
+
+/** Body of `POST /batch-productions/:id/job-work/dispatch`. */
+export interface JobWorkDispatchInput {
+  jobWorkerId?: string;
+  jobWorkerName?: string;
+  expectedYieldQty?: number | string;
+  jobWorkCharges?: unknown;
+}
+
+/** Body of `POST /batch-productions/:id/job-work/receive`. */
+export interface JobWorkReceiveInput {
+  receivedYieldQty?: number | string;
+  jobWorkerCertificateRef?: string;
+  coaDocumentRef?: string;
+  status?: string;
+}
+
+/** Body of `POST /batch-productions/:id/stages/:index/dual-esign`. */
+export interface BmrDualEsignInput {
+  role?: string;
+  comments?: string;
+}
+
+/** A doctor row from `GET /medical-reps/tour-plans/suggest`. */
+export interface TourPlanDoctorSuggestion {
+  _id: string;
+  name: string;
+  clinicName: string;
+  specialization: string;
+  category: string;
+  preferredTime: string;
+  preferredVisitDay: string;
+  address: string;
+  city: string;
+  latitude?: number;
+  longitude?: number;
+  distanceKm: number | null;
+}
+
+/** A draft plan created by `POST /analytics/material-requirements-plan/create-production-plans`. */
+export interface MrpCreatedPlan {
+  _id: string;
+  planNo: string;
+  title: string;
+  status: string;
+  [key: string]: unknown;
 }

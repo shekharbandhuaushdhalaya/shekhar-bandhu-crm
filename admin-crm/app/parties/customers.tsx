@@ -24,6 +24,7 @@ import { ListToolbar } from '../../components/ListToolbar';
 import { FilterDropdown } from '../../components/FilterDropdown';
 import { useLocalSearchParams } from 'expo-router';
 import { unwrapPage } from '../../utils/api/core';
+import { messageOf } from '../../utils/errorMessage';
 
 export default function CustomersScreen() {
   const perm = usePermission();
@@ -35,7 +36,7 @@ export default function CustomersScreen() {
     if (params.search && params.search !== search) {
       setSearch(params.search);
     }
-  }, [params.search]);
+  }, [params.search, search, setSearch]);
   const debouncedSearch = useDebouncedValue(search, 300);
   const [activeTab, setActiveTab] = useListState<'gst' | 'cash'>('customers_tab', 'gst');
   const [customerSegmentFilter, setCustomerSegmentFilter] = useListState<'b2c' | 'b2b' | 'doctor'>('customers_segment', 'b2b');
@@ -75,8 +76,8 @@ export default function CustomersScreen() {
         return [...prev, ...res.data.filter(c => !existingIds.has(c._id))];
       });
       setTotalPages(res.totalPages || 1);
-    } catch (err: any) {
-      setLoadError(err?.message || 'Failed to load customers. Please retry.');
+    } catch (err) {
+      setLoadError(messageOf(err, 'Failed to load customers. Please retry.'));
     } finally {
       setListLoading(false);
       setLoadingMore(false);
@@ -98,7 +99,7 @@ export default function CustomersScreen() {
     setRefreshing(true);
     api.clearCache();
     await load();
-  }, [load, setActiveTab]);
+  }, [load]);
   const columns: Column<Customer>[] = [
     {
       key: 'name',
@@ -108,7 +109,7 @@ export default function CustomersScreen() {
         const compName = toTitleCase(c.company || c.name) || 'N/A';
         const avatar = getAvatarColor(compName, colors);
         return (
-          <Pressable style={styles.rowCenterGapSnugFill} onPress={() => { setSelectedCust(c); if (c.customerSegment === 'doctor') setDetailVisible(true); else setLedgerVisible(true); }}>
+          <Pressable style={styles.customerListRow} onPress={() => { setSelectedCust(c); if (c.customerSegment === 'doctor') setDetailVisible(true); else setLedgerVisible(true); }}>
             <View style={[styles.avatarCircle, { backgroundColor: avatar.bg }]}>
               <Text style={[styles.avatarCircleText, { color: avatar.text }]}>
                 {compName.charAt(0).toUpperCase()}
@@ -230,7 +231,7 @@ export default function CustomersScreen() {
     <View style={styles.screen}>
       <View style={styles.innerContainer}>
 
-        <View style={styles.rowGapSmPaddingHorizontalLgPaddingTopSm}>
+        <View style={styles.customerTabRow}>
           {([{ value: 'b2c', label: 'B2C' }, { value: 'b2b', label: 'B2B' }, { value: 'doctor', label: 'Doctors / HCPs' }] as const).map(item => (
             <FilterChip
               key={item.value}
@@ -283,7 +284,7 @@ export default function CustomersScreen() {
           ) : (
             <>
               {loadError && customers.length > 0 ? (
-                <View style={styles.rowCenterBetweenPaddingHorizontalSmPaddingVerticalXs}>
+                <View style={styles.customerRowBetween}>
                   <Text style={styles.bodySmColorDangerFill} numberOfLines={2}>{loadError}</Text>
                   <WorkspaceButton label="Retry" variant="secondary" onPress={load} />
                 </View>

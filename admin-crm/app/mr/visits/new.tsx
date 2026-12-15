@@ -14,6 +14,7 @@ import { isRetryableWrite, offlineQueue } from '../../../utils/offlineQueue';
 import { useToast } from '../../../utils/ToastContext';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography, Semibold } from '../../../constants/theme';
+import { messageOf } from '../../../utils/errorMessage';
 
 const TOUCH_TARGET = 56;
 
@@ -112,10 +113,10 @@ export default function NewMrVisit() {
       date: new Date().toISOString(),
     };
     try {
-      await api.createMrVisit(mrId, payload as any);
+      await api.createMrVisit(mrId, payload);
       showToast('Visit logged', 'success');
       router.back();
-    } catch (e: any) {
+    } catch (e) {
       if (isRetryableWrite(e)) {
         try {
           await offlineQueue.enqueue({
@@ -128,12 +129,12 @@ export default function NewMrVisit() {
           showToast('No signal — saved on this device and queued to sync.', 'warning');
           router.back();
           return;
-        } catch (queueError: any) {
-          showToast(queueError?.message || 'Could not save this visit.', 'error');
+        } catch (queueError) {
+          showToast(messageOf(queueError, 'Could not save this visit.'), 'error');
           return;
         }
       }
-      showToast(e?.message || 'Could not log the visit. Your entry is still here — retry when you have signal.', 'error');
+      showToast(messageOf(e, 'Could not log the visit. Your entry is still here — retry when you have signal.'), 'error');
     } finally {
       setSubmitting(false);
     }

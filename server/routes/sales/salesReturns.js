@@ -10,6 +10,7 @@ const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/requiredIdempotency');
 const { logAction } = require('../../utils/auditLogger');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { LIST_CAP } = require('../../utils/queryLimits');
 
 const returnSchemas = {
   create: z.object({
@@ -72,7 +73,7 @@ router.get('/', authorize('salesreturn:view'), async (req, res) => {
     }
     // Callers that do not ask for a page keep getting the plain array (backwards compatible).
     if (req.query.page === undefined && req.query.limit === undefined) {
-      return res.json(await SalesReturn.find(filter).sort({ createdAt: -1 }).lean());
+      return res.json(await SalesReturn.find(filter).sort({ createdAt: -1 }).limit(LIST_CAP).lean());
     }
     const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
     const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 25));

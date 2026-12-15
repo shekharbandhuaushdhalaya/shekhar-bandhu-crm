@@ -15,6 +15,7 @@ import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
 import { useStyles, useTheme } from '../../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography, Semibold } from '../../constants/theme';
+import { messageOf } from '../../utils/errorMessage';
 
 type SupplierReturnAction = 'approve' | 'reject' | 'dispatch' | 'resolve';
 type SupplierReturnRecord = {
@@ -23,7 +24,6 @@ type SupplierReturnRecord = {
   reason: string; requestedByUserId?: string; dispatchRef?: string; supplierReference?: string;
   replacementBatchNo?: string; supplierDebitNoteRef?: string; reviewNotes?: string; rejectionReason?: string;
 };
-
 
 const STATUS_OPTIONS = [
   { label: 'Pending', value: 'pending_verification' },
@@ -103,8 +103,8 @@ export default function GoodsReceivedNotesScreen() {
       });
       setTotal(result.total || 0);
       setTotalPages(Math.max(1, result.totalPages || 1));
-    } catch (err: any) {
-      if (requestId === loadRequestSequence.current) setListLoadError(err?.message || 'Unable to load goods received notes');
+    } catch (err) {
+      if (requestId === loadRequestSequence.current) setListLoadError(messageOf(err, 'Unable to load goods received notes'));
     } finally {
       if (requestId === loadRequestSequence.current) {
         setLoading(false);
@@ -117,7 +117,7 @@ export default function GoodsReceivedNotesScreen() {
   useEffect(() => {
     if (typeof params.search === 'string' && params.search !== search) { setSearch(params.search); setPage(1); }
     if (typeof params.status === 'string' && STATUS_OPTIONS.some(option => option.value === params.status) && params.status !== status) { setStatus(params.status); setPage(1); }
-  }, [params.search, params.status]);
+  }, [params.search, params.status, search, status, setSearch, setStatus, setPage]);
 
   useEffect(() => {
     const timer = setTimeout(() => { load(); }, 250);
@@ -143,9 +143,9 @@ export default function GoodsReceivedNotesScreen() {
         const returns = await api.getSupplierReturnsForGrn(item._id);
         if (requestId === detailRequestSequence.current) setSupplierReturns(returns);
       }
-    } catch (err: any) {
+    } catch (err) {
       if (requestId === detailRequestSequence.current) {
-        setError(err?.message || 'Unable to load GRN details');
+        setError(messageOf(err, 'Unable to load GRN details'));
       }
     }
   };
@@ -166,7 +166,7 @@ export default function GoodsReceivedNotesScreen() {
       await api.createSupplierReturnForGrn(selected._id, { itemIndex: returnItemIndex, qty, reason: returnReason.trim(), resolutionType: returnResolution });
       setSupplierReturns(await api.getSupplierReturnsForGrn(selected._id));
       setReturnOpen(false); setReturnQty(''); setReturnReason('');
-    } catch (err: any) { setError(err?.message || 'Unable to create supplier return request'); }
+    } catch (err) { setError(messageOf(err, 'Unable to create supplier return request')); }
     finally { setBusy(false); }
   };
 
@@ -191,7 +191,7 @@ export default function GoodsReceivedNotesScreen() {
       }
       if (selected) setSupplierReturns(await api.getSupplierReturnsForGrn(selected._id));
       setSupplierReturnAction(null); setActiveSupplierReturn(null);
-    } catch (err: any) { setError(err?.message || 'Unable to update supplier return'); }
+    } catch (err) { setError(messageOf(err, 'Unable to update supplier return')); }
     finally { setBusy(false); }
   };
 
@@ -207,15 +207,14 @@ export default function GoodsReceivedNotesScreen() {
       setSelected(updated);
       setReviewOpen(false);
       await load(true);
-    } catch (err: any) {
-      setError(err?.message || 'Unable to submit GRN review');
+    } catch (err) {
+      setError(messageOf(err, 'Unable to submit GRN review'));
     } finally {
       setBusy(false);
     }
   };
 
   const isOwnReceipt = Boolean(user?.id && selected?.receivedByUserId && String(user.id) === String(selected.receivedByUserId));
-  const canActOnSelected = Boolean(selected?.status === 'pending_verification' && canVerify && !isOwnReceipt);
 
   if (!canView && permission.permissions !== null) {
     return <View style={styles.container}><PageHeader title="Goods Received Notes" subtitle="You do not have permission to view GRN records." /></View>;
@@ -465,5 +464,4 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   disclaimer: { color: colors.text.muted, ...Typography.caption, lineHeight: 18, marginTop: Spacing.md },
   fieldLabel: { color: colors.text.primary, ...Typography.bodySm, ...Semibold },
   textArea: { minHeight: 76, maxHeight: 140, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, padding: Spacing.md, color: colors.text.primary, ...Typography.bodySm, textAlignVertical: 'top' },
-  gapMd: { gap: Spacing.lg }
-});
+  });

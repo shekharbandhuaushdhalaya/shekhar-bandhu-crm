@@ -5,15 +5,28 @@ import React from 'react';
 import { View, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { api, Customer } from '../../../../utils/api';
+import type { Order, PartyLedger, PartyLedgerEntry, SalesReturn, SalesReturnPage } from '../../../../utils/api';
+import { messageOf } from '../../../../utils/errorMessage';
 import { usePermission } from '../../../../utils/permissions';
 import { useTheme, useStyles } from '../../../../utils/themeContext';
 import { useToast } from '../../../../utils/ToastContext';
 import { AppModal } from '../../../../components/AppModal';
-import { useRouter } from 'expo-router';
+import { useRouter, type Href } from 'expo-router';
 import { createStyles } from '../customerStyles';
 import { withAlpha } from '../../../../constants/theme';
 import { Money } from '../../../../components/Money';
 import { WorkspaceButton } from '../../../../components/WorkspaceButton';
+
+/** Orders, ledger rows, returns and dispatches merged into one dated list. */
+type TimelineEvent = {
+  id: string;
+  date?: string;
+  title: string;
+  reference: string;
+  detail: string;
+  amount: number;
+  route: Href | null;
+};
 
 const statusPillStyle = (tone: string) => ({ borderColor: tone, backgroundColor: withAlpha(tone, 0.082) });
 const statusTextStyle = (tone: string) => ({ color: tone });
@@ -53,9 +66,9 @@ export default function CustomerDetailModal({
   const canViewCustomerLedger = perm.can('payment:view');
   const canViewCustomerReturns = perm.can('salesreturn:view');
 
-  const [customerOrders, setCustomerOrders] = React.useState<any[]>([]);
-  const [customerLedger, setCustomerLedger] = React.useState<any>(null);
-  const [customerReturns, setCustomerReturns] = React.useState<any[]>([]);
+  const [customerOrders, setCustomerOrders] = React.useState<Order[]>([]);
+  const [customerLedger, setCustomerLedger] = React.useState<PartyLedger | null>(null);
+  const [customerReturns, setCustomerReturns] = React.useState<SalesReturn[]>([]);
   const [loadingCustomer360, setLoadingCustomer360] = React.useState(false);
   const [customer360Error, setCustomer360Error] = React.useState('');
   const [customer360RefreshKey, setCustomer360RefreshKey] = React.useState(0);
@@ -64,7 +77,9 @@ export default function CustomerDetailModal({
   React.useEffect(() => {
     const requestId = ++customer360Request.current;
     let active = true;
-    if (!visible || !customer) {
+    // The id is the trigger; the rest of the record may change without a refetch.
+    const customerId = customer?._id;
+    if (!visible || !customerId) {
       setCustomerOrders([]);
       setCustomerLedger(null);
       setCustomerReturns([]);
@@ -76,13 +91,17 @@ export default function CustomerDetailModal({
     const fetchCustomer360 = async () => {
       setLoadingCustomer360(true);
       setCustomer360Error('');
-      const jobs: Promise<any>[] = [
-        api.getOrders(1, 25, customer._id),
+      const jobs: [
+        Promise<Order[] | { data: Order[] }>,
+        Promise<PartyLedger | null>,
+        Promise<SalesReturnPage | SalesReturn[] | null>,
+      ] = [
+        api.getOrders(1, 25, customerId),
         canViewCustomerLedger
-          ? api.requestJson(`/payments/ledger/Customer/${encodeURIComponent(customer._id)}?page=1&limit=25`)
+          ? api.requestJson<PartyLedger>(`/payments/ledger/Customer/${encodeURIComponent(customerId)}?page=1&limit=25`)
           : Promise.resolve(null),
         canViewCustomerReturns
-          ? api.requestJson(`/sales-returns?customerId=${encodeURIComponent(customer._id)}&page=1&limit=25`)
+          ? api.requestJson<SalesReturnPage | SalesReturn[]>(`/sales-returns?customerId=${encodeURIComponent(customerId)}&page=1&limit=25`)
           : Promise.resolve(null),
       ];
       const results = await Promise.allSettled(jobs);
@@ -91,7 +110,7 @@ export default function CustomerDetailModal({
       const failures: string[] = [];
       if (results[0].status === 'fulfilled') {
         const result = results[0].value;
-        setCustomerOrders(Array.isArray(result) ? result : (result?.data || []));
+        setCustomerOrders(Array.isArray(result) ? result : result.data);
       } else {
         failures.push('orders');
       }
@@ -103,7 +122,8 @@ export default function CustomerDetailModal({
       }
       if (results[2].status === 'fulfilled') {
         const result = results[2].value;
-        setCustomerReturns(Array.isArray(result) ? result : (result?.items || []));
+        // null means the caller lacks salesreturn:view, not that the fetch failed.
+        setCustomerReturns(!result ? [] : Array.isArray(result) ? result : result.items);
       } else {
         setCustomerReturns([]);
         failures.push('sales returns');
@@ -143,26 +163,36 @@ export default function CustomerDetailModal({
         onDeleted();
         onClose();
       }
-    } catch (err: any) {
-      showToast(err.message || 'Failed to delete customer', 'error');
+    } catch (err: unknown) {
+      showToast(messageOf(err, 'Failed to delete customer'), 'error');
     }
   };
 
   const isCash = !customer.gstin || !customer.gstin.trim();
   const billing = customer.billingAddress || { street: '', city: '', pin: '', state: '' };
   const shipping = customer.shippingAddress || { street: '', city: '', pin: '', state: '' };
-  const customerTimeline = [
-    ...customerOrders.flatMap((row: any) => [
-      { id: `order-${row._id}`, date: row.createdAt, title: 'Sales order', reference: row.orderNo || String(row._id || '').slice(-8).toUpperCase(), detail: row.status || 'Status unavailable', amount: Number(row.totalAmount || 0), route: row._id ? `/sales-workspace?tab=orders&viewOrderId=${encodeURIComponent(row._id)}` : null },
-      ...(row.challans || []).map((challan: any) => ({ id: `challan-${challan._id}`, date: challan.date || challan.createdAt, title: 'Sale challan', reference: challan.challanNo || String(challan._id || '').slice(-8).toUpperCase(), detail: challan.inventoryPostingStatus || challan.status || 'Status unavailable', amount: Number(challan.totalAmount || 0), route: challan._id ? `/sales-workspace?tab=challans&viewChallanId=${encodeURIComponent(challan._id)}` : '/sales-workspace?tab=challans' })),
-      ...(row.invoices || []).map((invoice: any) => ({ id: `invoice-${invoice._id}`, date: invoice.date || invoice.createdAt, title: 'Sales invoice', reference: invoice.invoiceNo || String(invoice._id || '').slice(-8).toUpperCase(), detail: invoice.isFinalized ? (invoice.status || 'Finalized') : 'Draft', amount: Number(invoice.nettTotal || invoice.amount || 0), route: invoice.invoiceNo ? `/invoices/sale?search=${encodeURIComponent(invoice.invoiceNo)}` : '/invoices/sale' })),
-      ...(row.dispatches || []).map((dispatch: any) => ({ id: `dispatch-${dispatch._id}`, date: dispatch.deliveredAt || dispatch.createdAt, title: 'Dispatch', reference: dispatch.dispatchNo || String(dispatch._id || '').slice(-8).toUpperCase(), detail: dispatch.status || 'Status unavailable', amount: 0, route: dispatch._id ? `/inventorydispatch?search=${encodeURIComponent(dispatch.dispatchNo || '')}&viewDispatchId=${encodeURIComponent(dispatch._id)}` : '/inventorydispatch' })),
+  const ledgerRoute = (entry: PartyLedgerEntry): Href => {
+    if (entry.sourceType === 'payment') return `/payments?paymentId=${encodeURIComponent(entry.id)}` as Href;
+    if (entry.sourceType === 'credit-note' || entry.sourceType === 'debit-note') return `/credit-notes?noteId=${encodeURIComponent(entry.id)}` as Href;
+    if (entry.sourceType === 'invoice' && entry.documentNo) return `/invoices/sale?search=${encodeURIComponent(entry.documentNo)}` as Href;
+    return '/payments' as Href;
+  };
+
+  const events: TimelineEvent[] = [
+    ...customerOrders.flatMap((row): TimelineEvent[] => [
+      { id: `order-${row._id}`, date: row.createdAt, title: 'Sales order', reference: row.orderNo || String(row._id || '').slice(-8).toUpperCase(), detail: row.status || 'Status unavailable', amount: Number(row.totalAmount || 0), route: `/sales-workspace?tab=orders&viewOrderId=${encodeURIComponent(row._id)}` as Href },
+      // enrichOrders() sends no amount on the Challan rollup, so the timeline shows none.
+      ...(row.challans || []).map((challan): TimelineEvent => ({ id: `challan-${challan._id}`, date: challan.date || challan.createdAt, title: 'Sale challan', reference: challan.challanNo || String(challan._id || '').slice(-8).toUpperCase(), detail: challan.inventoryPostingStatus || challan.status || 'Status unavailable', amount: 0, route: `/sales-workspace?tab=challans&viewChallanId=${encodeURIComponent(challan._id)}` as Href })),
+      ...(row.invoices || []).map((invoice): TimelineEvent => ({ id: `invoice-${invoice._id}`, date: invoice.date || invoice.createdAt, title: 'Sales invoice', reference: invoice.invoiceNo || String(invoice._id || '').slice(-8).toUpperCase(), detail: invoice.isFinalized ? (invoice.status || 'Finalized') : 'Draft', amount: Number(invoice.amount || 0), route: invoice.invoiceNo ? `/invoices/sale?search=${encodeURIComponent(invoice.invoiceNo)}` as Href : null })),
+      ...(row.dispatches || []).map((dispatch): TimelineEvent => ({ id: `dispatch-${dispatch._id}`, date: dispatch.deliveredAt || dispatch.createdAt, title: 'Dispatch', reference: dispatch.dispatchNo || String(dispatch._id || '').slice(-8).toUpperCase(), detail: dispatch.status || 'Status unavailable', amount: 0, route: `/inventorydispatch?search=${encodeURIComponent(dispatch.dispatchNo || '')}&viewDispatchId=${encodeURIComponent(dispatch._id)}` as Href })),
     ]),
-    ...(customerLedger?.entries || []).map((row: any) => ({ id: `ledger-${row.id}`, date: row.date, title: row.documentType || 'Ledger entry', reference: row.documentNo || '', detail: row.debit > 0 ? 'Debit' : 'Credit', amount: Number(row.debit || row.credit || 0), route: row.sourceType === 'payment' ? `/payments?paymentId=${encodeURIComponent(row.id)}` : row.sourceType === 'credit-note' || row.sourceType === 'debit-note' ? `/credit-notes?noteId=${encodeURIComponent(row.id)}` : row.sourceType === 'invoice' && row.documentNo ? `/invoices/sale?search=${encodeURIComponent(row.documentNo)}` : '/payments' })),
-    ...customerReturns.map((row: any) => ({ id: `return-${row._id}`, date: row.createdAt, title: 'Sales return', reference: row.returnNo || String(row._id || '').slice(-8).toUpperCase(), detail: row.status || 'Status unavailable', amount: Number(row.totalAmount || 0), route: row._id ? `/sales-returns?returnId=${encodeURIComponent(row._id)}` : '/sales-returns' })),
-  ].filter((event: any) => event.date && Number.isFinite(new Date(event.date).getTime()))
-    .filter((event: any, index: number, events: any[]) => events.findIndex(candidate => candidate.id === event.id) === index)
-    .sort((a: any, b: any) => new Date(b.date).getTime() - new Date(a.date).getTime())
+    ...(customerLedger?.entries || []).map((row): TimelineEvent => ({ id: `ledger-${row.id}`, date: row.date, title: row.documentType || 'Ledger entry', reference: row.documentNo || '', detail: row.debit > 0 ? 'Debit' : 'Credit', amount: Number(row.debit || row.credit || 0), route: ledgerRoute(row) })),
+    ...customerReturns.map((row): TimelineEvent => ({ id: `return-${row._id}`, date: row.createdAt, title: 'Sales return', reference: row.returnNo || String(row._id || '').slice(-8).toUpperCase(), detail: row.status || 'Status unavailable', amount: Number(row.totalAmount || 0), route: `/sales-returns?returnId=${encodeURIComponent(row._id)}` as Href })),
+  ];
+  const customerTimeline = events
+    .filter((event) => Boolean(event.date && Number.isFinite(new Date(event.date).getTime())))
+    .filter((event, index, all) => all.findIndex((candidate) => candidate.id === event.id) === index)
+    .sort((a, b) => new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime())
     .slice(0, 20);
 
   return (
@@ -377,7 +407,7 @@ export default function CustomerDetailModal({
                   <LedgerRow label="Receipts / credits" value={`${formatMoneyAuto(Number(customerLedger.periodCredit || 0))}`} success />
                   <LedgerRow label="Closing balance" value={`${formatMoneyAuto(Number(customerLedger.closingBalance || 0))}`} strong divider />
                   <Text style={styles.cdLedgerNote}>Read-only posted ledger. Cash entries follow the user's existing cash-access permission.</Text>
-                  {(customerLedger.entries || []).slice(-8).reverse().map((entry: any) => (
+                  {(customerLedger.entries || []).slice(-8).reverse().map((entry) => (
                     <View key={entry.id} style={styles.cdLedgerEntry}>
                       <View style={styles.cdLedgerEntryBody}>
                         <Text style={styles.cdLedgerEntryTitle}>{entry.documentType} · {entry.documentNo || '—'}</Text>
@@ -400,11 +430,11 @@ export default function CustomerDetailModal({
               <Text style={styles.cdEmptyText}>No dated customer activity is available in the records you can access.</Text>
             ) : (
               <View style={styles.cdStack}>
-                {customerTimeline.map((event: any) => (
+                {customerTimeline.map((event) => (
                   <TouchableOpacity
                     key={event.id}
                     disabled={!event.route}
-                    onPress={() => event.route && router.push(event.route as any)}
+                    onPress={() => event.route && router.push(event.route)}
                     accessibilityRole={event.route ? 'button' : undefined}
                     accessibilityLabel={event.route ? `Open ${event.title} workspace for ${event.reference}` : undefined}
                     style={[styles.cdTimelineRow, !event.route && styles.cdTimelineRowDim]}
@@ -432,7 +462,7 @@ export default function CustomerDetailModal({
                 <Text style={[styles.cdEmptyText, styles.cdEmptyTextItalic]}>No sales returns found for this customer.</Text>
               ) : (
                 <View style={styles.cdStack}>
-                  {customerReturns.map((row: any) => (
+                  {customerReturns.map((row) => (
                     <View key={row._id} style={styles.cdReturnRow}>
                       <View style={styles.cdReturnBody}>
                         <Text style={styles.cdReturnRef}>{row.returnNo || `Return ${String(row._id || '').slice(-8).toUpperCase()}`}</Text>

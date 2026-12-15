@@ -8,7 +8,8 @@ import { EmptyState, MetricTile, Panel, StatusPill, WorkspaceError, WorkspaceLoa
 import { LightColors, Spacing, Typography, Semibold } from '../../constants/theme';
 import { api } from '../../utils/api';
 import { useTheme, useStyles } from '../../utils/themeContext';
-import type { InventoryReconciliationReport } from '../../utils/api/types';
+import type { InventoryReconciliationReport, StockMovementFeedItem } from '../../utils/api/types';
+import { messageOf } from '../../utils/errorMessage';
 
 type Reconciliation = InventoryReconciliationReport;
 
@@ -18,7 +19,7 @@ export default function InventoryReconciliationScreen() {
   const [report, setReport] = useState<Reconciliation | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [recentMovements, setRecentMovements] = useState<any[]>([]);
+  const [recentMovements, setRecentMovements] = useState<StockMovementFeedItem[]>([]);
   const [movementError, setMovementError] = useState('');
   const requestIdRef = useRef(0);
 
@@ -38,8 +39,8 @@ export default function InventoryReconciliationScreen() {
       } catch {
         if (requestId === requestIdRef.current) setMovementError('Recent stock movements could not be loaded.');
       }
-    } catch (e: any) {
-      if (requestId === requestIdRef.current) setError(e.message || 'Unable to load reconciliation report');
+    } catch (e) {
+      if (requestId === requestIdRef.current) setError(messageOf(e, 'Unable to load reconciliation report'));
     } finally {
       if (requestId === requestIdRef.current) setLoading(false);
     }
@@ -75,8 +76,8 @@ export default function InventoryReconciliationScreen() {
         <Panel title="Recent stock movements" subtitle="Latest append-only IN, OUT and adjustment entries. This is activity history, not a balance recalculation.">
           {movementError ? <WorkspaceError message={movementError} onRetry={load} /> : null}
           {!movementError && recentMovements.length === 0 ? <EmptyState icon="time-outline" title="No recent stock movements" message="New receipts, dispatches and adjustments will appear here." /> : null}
-          {recentMovements.map((movement: any) => {
-            const product = movement.productId && typeof movement.productId === 'object' ? movement.productId : null;
+          {recentMovements.map(movement => {
+            const product = typeof movement.productId === 'object' ? movement.productId : null;
             const productLabel = product
               ? [product.productType, product.size, product.colour, product.shape].filter(Boolean).join(' ') || 'Product'
               : 'Product record unavailable';

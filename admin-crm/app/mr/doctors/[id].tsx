@@ -12,6 +12,7 @@ import { useTheme, useStyles } from '../../../utils/themeContext';
 import { LightColors, NumericText, Radius, Semibold, Spacing, Typography } from '../../../constants/theme';
 import { Money } from '../../../components/Money';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
+import { messageOf } from '../../../utils/errorMessage';
 
 // The rep reads this between calls, so the primary action stays thumb-sized.
 
@@ -59,14 +60,14 @@ export default function MrDoctorDetail() {
       setLoading(false);
       return;
     }
-    isRefresh ? setRefreshing(true) : setLoading(true);
+    if (isRefresh) setRefreshing(true); else setLoading(true);
     setError('');
     try {
       const [record, history] = await Promise.all([api.getDoctor(id), api.getDoctorCalls(id)]);
       setDoctor(record);
       setCalls(Array.isArray(history) ? history : []);
-    } catch (e: any) {
-      setError(e?.message || 'Could not load this doctor.');
+    } catch (e) {
+      setError(messageOf(e, 'Could not load this doctor.'));
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -184,16 +185,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   detailRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   detailText: { ...Typography.bodySm, color: colors.text.secondary, flex: 1 },
   summaryRow: { flexDirection: 'row', gap: Spacing.sm },
-  summaryTile: {
-    flex: 1,
-    backgroundColor: colors.bg.card,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: Spacing.lg,
-    gap: Spacing.xs,
-  },
-  summaryValue: { ...Typography.h3, color: colors.text.primary },
+    summaryValue: { ...Typography.h3, color: colors.text.primary },
   summaryLabel: { ...Typography.caption, color: colors.text.secondary },
  sectionTitle: { ...Typography.eyebrow, color: colors.text.muted },
   card: {
@@ -205,8 +197,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     gap: Spacing.xs,
   },
   cardHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.sm },
-  cardTitleGroup: { flex: 1, gap: Spacing.xs },
-  callDate: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
+    callDate: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   meta: { ...Typography.caption, color: colors.text.secondary },
   notes: { ...Typography.caption, color: colors.text.secondary },
  orderTag: { ...NumericText, ...Typography.caption, color: colors.success },

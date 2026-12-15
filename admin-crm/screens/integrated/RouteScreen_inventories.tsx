@@ -6,13 +6,15 @@ import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { View, DeviceEventEmitter } from 'react-native';
 import { useToast } from '../../utils/ToastContext';
 import { useConfirm } from '../../utils/ConfirmContext';
-import { api, Warehouse, InventoryEntry, ConsolidatedInventory, Product, DeadStockItem } from '../../utils/api';
+import { api, Warehouse, InventoryEntry, ConsolidatedInventory, Product, DeadStockItem, StockTransfer, Vendor } from '../../utils/api';
+import type { GroupedInventoryItem, GroupedVendorDetail, StockEntryRef } from '../../features/inventories/groupInventoryItems';
+import { messageOf } from '../../utils/errorMessage';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
 import { createStyles } from '../../features/inventories/inventoryStyles';
-import { formatVendorDisplay } from '../../features/inventories/inventoryFormat';
+import { formatVendorDisplay, getDisplayName as formatInventoryName } from '../../features/inventories/inventoryFormat';
 import { groupInventoryItems } from '../../features/inventories/groupInventoryItems';
 import InventoryRow from '../../features/inventories/components/InventoryRow';
 import { DeadStockTable } from '../../features/inventories/components/DeadStockTable';
@@ -37,27 +39,8 @@ export default function InventoriesScreen() {
   const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
 
-  const getDisplayName = (item: any) => {
-    const p = products.find(prod => prod._id === item.productId);
-    if (p && p.name) {
-      const sizeStr = (p.size && !p.name.toLowerCase().includes(p.size.toLowerCase())) ? ` (${p.size})` : '';
-      return `${p.name}${sizeStr}`;
-    }
-    const name = item.name || item.itemName;
-    if (name) {
-      const sizeStr = (item.size && !name.toLowerCase().includes(item.size.toLowerCase())) ? ` (${item.size})` : '';
-      return `${name}${sizeStr}`;
-    }
-    const parts = [
-      item.size,
-      item.shape,
-      item.colour,
-      item.weight
-    ];
-    const combined = parts.filter(Boolean).join(' ');
-    return combined || item.productType || 'Unnamed Product';
-  };
-  const [vendors, setVendors] = useState<any[]>([]);
+  const getDisplayName = (item: Parameters<typeof formatInventoryName>[0]) => formatInventoryName(item, products);
+  const [vendors, setVendors] = useState<Vendor[]>([]);
   const [selectedWarehouseId, setSelectedWarehouseId] = useState('all');
   const [consolidatedItems, setConsolidatedItems] = useState<ConsolidatedInventory[]>([]);
   const [warehouseEntries, setWarehouseEntries] = useState<InventoryEntry[]>([]);
@@ -68,7 +51,7 @@ export default function InventoriesScreen() {
     if (params.search && params.search !== search) {
       setSearch(params.search);
     }
-  }, [params.search]);
+  }, [params.search, search, setSearch]);
 
   const debouncedSearch = useDebouncedValue(search, 300);
   const [activeTab, setActiveTab] = useListState<'stock' | 'transfers' | 'warehouses' | 'ledger' | 'raw_material_ledger' | 'packing_material_ledger' | 'stock_movements'>('inventory_tab', 'stock');
@@ -92,12 +75,29 @@ export default function InventoriesScreen() {
   const [editingWarehouse, setEditingWarehouse] = useState<Warehouse | null>(null);
 
   // Selected for modals
-  const [selectedEntry, setSelectedEntry] = useState<InventoryEntry | null>(null);
-  const [selectedCostEntry, setSelectedCostEntry] = useState<InventoryEntry | null>(null);
+  const [selectedEntry, setSelectedEntry] = useState<StockEntryRef | null>(null);
+  const [selectedCostEntry, setSelectedCostEntry] = useState<StockEntryRef | null>(null);
   const [selectedLedgerProduct, setSelectedLedgerProduct] = useState<{ id: string; name: string; packing?: number; vendorId?: string } | null>(null);
 
   // Selector Dropdowns visibility
   const [showWarehouseFilterDropdown, setShowWarehouseFilterDropdown] = useState(false);
+
+  const openAdjustStock = (row: GroupedVendorDetail) => {
+    if (!row._id) return;
+    setSelectedEntry({ ...row, _id: row._id });
+    setAdjustStockVisible(true);
+  };
+
+  const openCostBasis = (row: GroupedVendorDetail) => {
+    if (!row._id) return;
+    setSelectedCostEntry({ ...row, _id: row._id });
+    setCostBasisVisible(true);
+  };
+
+  const openLedger = (product: { id: string; name: string; packing?: number; vendorId?: string }) => {
+    setSelectedLedgerProduct(product);
+    setLedgerVisible(true);
+  };
 
   // Visual Mode and Filters
   const [selectedVendorId, setSelectedVendorId] = useState('all');
@@ -109,7 +109,7 @@ export default function InventoriesScreen() {
   const [deadStockPage, setDeadStockPage] = useState(1);
   const [deadStockHasMore, setDeadStockHasMore] = useState(false);
   const [deadStockLoadingMore, setDeadStockLoadingMore] = useState(false);
-  const [transfers, setTransfers] = useState<any[]>([]);
+  const [transfers, setTransfers] = useState<StockTransfer[]>([]);
   const [transferPage, setTransferPage] = useState(1);
   const [transferHasMore, setTransferHasMore] = useState(false);
   const [transferLoadingMore, setTransferLoadingMore] = useState(false);
@@ -137,12 +137,12 @@ export default function InventoriesScreen() {
         api.getWarehouses(),
         api.getProducts(),
         api.getVendors(),
-        api.getDeadStock(1, 50).catch((err: any) => {
-          if (requestId === loadRequestRef.current) setDeadStockError(err?.message || 'Unable to load dead-stock report.');
+        api.getDeadStock(1, 50).catch((err: unknown) => {
+          if (requestId === loadRequestRef.current) setDeadStockError(messageOf(err, 'Unable to load dead-stock report.'));
           return null;
         }),
-        api.getStockTransfers(1, 50).catch((err: any) => {
-          if (requestId === loadRequestRef.current) setTransferError(err?.message || 'Unable to load stock transfers.');
+        api.getStockTransfers(1, 50).catch((err: unknown) => {
+          if (requestId === loadRequestRef.current) setTransferError(messageOf(err, 'Unable to load stock transfers.'));
           return null;
         })
       ]);
@@ -177,15 +177,15 @@ export default function InventoriesScreen() {
           setInventoryHasMore((result.page || 1) < (result.totalPages || 1));
         }
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       if (requestId === loadRequestRef.current) {
         console.error('Error fetching inventories details:', err);
-        setLoadError(err?.message || 'Unable to load inventory. Please retry.');
+        setLoadError(messageOf(err, 'Unable to load inventory. Please retry.'));
       }
     } finally {
       if (requestId === loadRequestRef.current) setLoading(false);
     }
-  }, [selectedWarehouseId, debouncedSearch, showToast, setPage]);
+  }, [selectedWarehouseId, debouncedSearch, setPage]);
 
   const loadMoreInventory = useCallback(async () => {
     if (loading || inventoryLoadingMore || !inventoryHasMore) return;
@@ -214,12 +214,12 @@ export default function InventoriesScreen() {
         setInventoryHasMore(nextPage < (result.totalPages || nextPage));
       }
       setPage(nextPage);
-    } catch (err: any) {
-      if (requestId === loadRequestRef.current) setLoadError(err?.message || 'Unable to load more inventory records.');
+    } catch (err: unknown) {
+      if (requestId === loadRequestRef.current) setLoadError(messageOf(err, 'Unable to load more inventory records.'));
     } finally {
       if (requestId === loadRequestRef.current) setInventoryLoadingMore(false);
     }
-  }, [loading, inventoryLoadingMore, inventoryHasMore, page, selectedWarehouseId, debouncedSearch, showToast, setPage]);
+  }, [loading, inventoryLoadingMore, inventoryHasMore, page, selectedWarehouseId, debouncedSearch, setPage]);
 
   const handleLoadMoreInventory = useInfiniteScrollTrigger(loadMoreInventory, loading || inventoryLoadingMore, inventoryHasMore);
   const loadMoreTransfers = useCallback(async () => {
@@ -237,8 +237,8 @@ export default function InventoriesScreen() {
       });
       setTransferPage(nextPage);
       setTransferHasMore(nextPage < (result.totalPages || nextPage));
-    } catch (err: any) {
-      if (requestId === loadRequestRef.current) setTransferError(err?.message || 'Unable to load more stock transfers.');
+    } catch (err: unknown) {
+      if (requestId === loadRequestRef.current) setTransferError(messageOf(err, 'Unable to load more stock transfers.'));
     } finally {
       if (requestId === loadRequestRef.current) setTransferLoadingMore(false);
     }
@@ -260,8 +260,8 @@ export default function InventoriesScreen() {
       });
       setDeadStockPage(nextPage);
       setDeadStockHasMore(nextPage < (result.totalPages || nextPage));
-    } catch (err: any) {
-      if (requestId === loadRequestRef.current) setDeadStockError(err?.message || 'Unable to load more dead-stock records.');
+    } catch (err: unknown) {
+      if (requestId === loadRequestRef.current) setDeadStockError(messageOf(err, 'Unable to load more dead-stock records.'));
     } finally {
       if (requestId === loadRequestRef.current) setDeadStockLoadingMore(false);
     }
@@ -306,8 +306,8 @@ export default function InventoriesScreen() {
           await api.shipStockTransfer(id);
           showToast('Transfer shipped successfully', 'success');
           loadData();
-        } catch (err: any) {
-          showToast(err.message || 'Failed to ship transfer', 'error');
+        } catch (err: unknown) {
+          showToast(messageOf(err, 'Failed to ship transfer'), 'error');
         }
       }
     });
@@ -324,8 +324,8 @@ export default function InventoriesScreen() {
           await api.receiveStockTransfer(id);
           showToast('Transfer received successfully', 'success');
           loadData();
-        } catch (err: any) {
-          showToast(err.message || 'Failed to receive transfer', 'error');
+        } catch (err: unknown) {
+          showToast(messageOf(err, 'Failed to receive transfer'), 'error');
         }
       }
     });
@@ -343,8 +343,8 @@ export default function InventoriesScreen() {
           await api.cancelStockTransfer(id);
           showToast('Transfer cancelled successfully', 'success');
           loadData();
-        } catch (err: any) {
-          showToast(err.message || 'Failed to cancel transfer', 'error');
+        } catch (err: unknown) {
+          showToast(messageOf(err, 'Failed to cancel transfer'), 'error');
         }
       }
     });
@@ -487,7 +487,7 @@ export default function InventoriesScreen() {
               <DataTable 
                 data={processedItems} 
                 columns={[]} 
-                keyExtractor={(item: any) => [item.productId, item.vendorId, item.packing, item.batchNo || ''].join(':')} 
+                keyExtractor={(item: GroupedInventoryItem) => [item.productId, item.vendorDetails[0]?.vendorId, item.vendorDetails[0]?.packing, item.vendorDetails[0]?.batchNo || ''].join(':')} 
                 minWidth={900} 
                 isRefreshing={refreshing}
                 isLoading={loading}
@@ -504,7 +504,7 @@ export default function InventoriesScreen() {
                     <DetailHeaderCell style={styles.cellTotal} title="Total Stock" last />
                   </DetailRow>
                 )}
-                renderMobileCard={(item: any) => (
+                renderMobileCard={(item: GroupedInventoryItem) => (
                   <StockMobileCard
                     item={item}
                     styles={styles}
@@ -516,7 +516,7 @@ export default function InventoriesScreen() {
                     formatVendorDisplay={formatVendorDisplay}
                   />
                 )}
-                renderTableRow={(item: any) => (
+                renderTableRow={(item: GroupedInventoryItem) => (
                   <InventoryRow
                     key={item.productId}
                     item={item}
@@ -528,9 +528,9 @@ export default function InventoriesScreen() {
                     styles={styles}
                     perm={perm}
                     onAddStock={(id: string) => { setAddStockInitialProductId(id); setAddStockVisible(true); }}
-                    onAdjustStock={(vd: any) => { setSelectedEntry(vd); setAdjustStockVisible(true); }}
-                    onEditCost={(vd: any) => { setSelectedCostEntry(vd); setCostBasisVisible(true); }}
-                    onShowLedger={(prodInfo: any) => { setSelectedLedgerProduct(prodInfo); setLedgerVisible(true); }}
+                    onAdjustStock={openAdjustStock}
+                    onEditCost={openCostBasis}
+                    onShowLedger={openLedger}
                     formatVendorDisplay={formatVendorDisplay}
                     getDisplayName={getDisplayName}
                     currentWarehouseName={currentWarehouseName}

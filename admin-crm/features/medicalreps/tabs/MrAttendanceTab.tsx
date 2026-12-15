@@ -1,5 +1,5 @@
-import { Dispatch, SetStateAction } from 'react';
 import { View, ScrollView, RefreshControl, Platform } from 'react-native';
+import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
@@ -9,44 +9,20 @@ import { AppModal } from '../../../components/AppModal';
 import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from '../../../components/WorkspacePrimitives';
 import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { formatCoordinate, formatDate, formatPercent } from '../../../utils/format';
-import { MrDailyLog } from '../../../utils/api';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
-interface Props {
-activityErrors: Partial<Record<'portfolio' | 'attendance' | 'visits' | 'expenses' | 'dashboard' | 'hierarchy', string>>;
-  activityLoadingMore: boolean;
-  attendanceLogs: MrDailyLog[];
-  checkInForm: {
-    location: string;
-    startKmReading: number;
-    latitude?: number;
-    longitude?: number;
-  };
-  checkInModal: boolean;
-  checkOutForm: {
-    location: string;
-    endKmReading: number;
-    latitude?: number;
-    longitude?: number;
-  };
-  checkOutModal: boolean;
-  fetchGpsLocation: () => Promise<{ latitude?: number; longitude?: number }>;
-  handleCheckInSubmit: () => Promise<any>;
-  handleCheckOutSubmit: () => Promise<any>;
-  handleLoadMoreMrActivity: any;
-  handleOpenCheckInModal: () => Promise<any>;
-  handleOpenCheckOutModal: () => Promise<any>;
-  loadAttendance: any;
+import type { useMrWorkspace } from '../useMrWorkspace';
+type Workspace = ReturnType<typeof useMrWorkspace>;
+
+/** Everything but the selector comes from the workspace; the selector is built by MrTabViews. */
+interface Props extends Pick<Workspace,
+  | 'activityErrors' | 'activityLoadingMore' | 'attendanceLogs'
+  | 'checkInForm' | 'checkInModal' | 'checkOutForm' | 'checkOutModal'
+  | 'fetchGpsLocation' | 'handleCheckInSubmit' | 'handleCheckOutSubmit'
+  | 'handleLoadMoreMrActivity' | 'handleOpenCheckInModal' | 'handleOpenCheckOutModal'
+  | 'loadAttendance' | 'onRefresh' | 'perm' | 'refreshing' | 'selectedMrId'
+  | 'setCheckInForm' | 'setCheckInModal' | 'setCheckOutForm' | 'setCheckOutModal'
+  | 'setSelectedMrId' | 'showToast'> {
   mrSelector: (onSelect: (id: string) => void, selectedId?: string) => React.ReactNode;
-  onRefresh: any;
-  perm: any;
-  refreshing: boolean;
-  selectedMrId: string;
-  setCheckInForm: Dispatch<SetStateAction<{ location: string; startKmReading: number; latitude?: number; longitude?: number }>>;
-  setCheckInModal: (value: boolean) => void;
-  setCheckOutForm: Dispatch<SetStateAction<{ location: string; endKmReading: number; latitude?: number; longitude?: number }>>;
-  setCheckOutModal: (value: boolean) => void;
-  setSelectedMrId: (value: string) => void;
-  showToast: any;
 }
 
 export default function MrAttendanceTab({
@@ -61,7 +37,7 @@ activityErrors, activityLoadingMore, attendanceLogs, checkInForm, checkInModal, 
       {mrSelector(setSelectedMrId, selectedMrId)}
       {selectedMrId ? (
         <ScrollView showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
-          onScroll={(event: any) => {
+          onScroll={(event: NativeSyntheticEvent<NativeScrollEvent>) => {
             const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
             if (contentOffset.y + layoutMeasurement.height >= contentSize.height - 280) handleLoadMoreMrActivity();
           }}

@@ -4,7 +4,7 @@ import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { View, ScrollView, StyleSheet, RefreshControl, useWindowDimensions, Platform } from 'react-native';
+import { View, ScrollView, StyleSheet, RefreshControl, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Typography, Layout, withAlpha, Semibold, NumericText } from '../../constants/theme';
 import { api, Complaint, Sample, SalesTarget, CommissionReport } from '../../utils/api';
@@ -14,17 +14,17 @@ import { useToast } from '../../utils/ToastContext';
 import { useConfirm } from '../../utils/ConfirmContext';
 import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
-import { webFieldStyle } from '../../utils/webStyles';
+import { ResponsiveSelect } from '../../components/ResponsiveSelect';
 import { Money } from '../../components/Money';
 import { rowKey } from '../../utils/listKey';
 import { ComplaintModal } from '../../features/sales-crm/ComplaintModal';
 import { ResolveComplaintModal } from '../../features/sales-crm/ResolveComplaintModal';
 import { SampleModal } from '../../features/sales-crm/SampleModal';
 import { TargetModal, TargetAgent } from '../../features/sales-crm/TargetModal';
+import { messageOf } from '../../utils/errorMessage';
 
 type CRMTab = 'complaints' | 'samples' | 'targets';
 
-const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const MONTHS_FULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 
 export default function SalesCRMScreen() {
@@ -33,8 +33,6 @@ export default function SalesCRMScreen() {
   const styles = useStyles(createStyles);
   const { showToast } = useToast();
   const { confirm } = useConfirm();
-  const { width: winWidth } = useWindowDimensions();
-  const isDesktop = winWidth > 768;
 
   const [activeTab, setActiveTab] = useState<CRMTab>('complaints');
   const [refreshing, setRefreshing] = useState(false);
@@ -50,7 +48,7 @@ export default function SalesCRMScreen() {
   const [sampleLoadingMore, setSampleLoadingMore] = useState(false);
   const listPageSize = 25;
   const [cmpStatusFilter, setCmpStatusFilter] = useState('all');
-  const [cmpTypeFilter, setCmpTypeFilter] = useState('all');
+  const [cmpTypeFilter, ] = useState('all');
   const [showCmpModal, setShowCmpModal] = useState(false);
   const [showSampleModal, setShowSampleModal] = useState(false);
   const [showTargetModal, setShowTargetModal] = useState(false);
@@ -142,8 +140,8 @@ export default function SalesCRMScreen() {
         setSamplePage(nextPage);
         setSampleHasMore(nextPage < (result.totalPages || nextPage));
       }
-    } catch (error: any) {
-      showToast(error?.message || 'Unable to load more records', 'error');
+    } catch (error) {
+      showToast(messageOf(error, 'Unable to load more records'), 'error');
     } finally {
       if (isComplaints) setComplaintLoadingMore(false);
       else setSampleLoadingMore(false);
@@ -182,8 +180,8 @@ export default function SalesCRMScreen() {
           await api.deleteComplaint(id);
           showToast('Complaint deleted', 'success');
           load();
-        } catch (e: any) {
-          showToast(e.message, 'error');
+        } catch (e) {
+          showToast(messageOf(e, 'Could not delete the complaint'), 'error');
         }
       }
     });
@@ -221,7 +219,7 @@ export default function SalesCRMScreen() {
 
       <ScrollView style={styles.fill} contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
-        onScroll={(event: any) => {
+        onScroll={(event: NativeSyntheticEvent<NativeScrollEvent>) => {
           const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
           if (contentOffset.y + layoutMeasurement.height >= contentSize.height - 320 &&
               (activeTab === 'complaints' || activeTab === 'samples')) handleLoadMoreActiveList();
@@ -397,18 +395,20 @@ export default function SalesCRMScreen() {
               <View style={styles.periodBar}>
                 <View style={styles.periodControls}>
                   <Text style={styles.periodLabel}>Period:</Text>
-                  {Platform.OS === 'web' ? (
-                    <>
-                      <select value={targetMonth} onChange={(e: any) => setTargetMonth(parseInt(e.target.value, 10))} style={webFieldStyle(colors, { background: colors.bg.secondary }, { padding: '6px 10px' })}>
-                        {MONTHS_FULL.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
-                      </select>
-                      <select value={targetYear} onChange={(e: any) => setTargetYear(parseInt(e.target.value, 10))} style={webFieldStyle(colors, { background: colors.bg.secondary }, { padding: '6px 10px' })}>
-                        {[2024, 2025, 2026, 2027].map(y => <option key={y} value={y}>{y}</option>)}
-                      </select>
-                    </>
-                  ) : (
-                    <TextInput style={styles.smallInput} value={`${targetMonth}/${targetYear}`} onChangeText={v => {}} placeholder="MM/YYYY" />
-                  )}
+                  <View style={styles.periodSelect}>
+                    <ResponsiveSelect
+                      value={String(targetMonth)}
+                      onChange={v => setTargetMonth(parseInt(v, 10))}
+                      options={MONTHS_FULL.map((m, i) => ({ value: String(i + 1), label: m }))}
+                    />
+                  </View>
+                  <View style={styles.periodSelect}>
+                    <ResponsiveSelect
+                      value={String(targetYear)}
+                      onChange={v => setTargetYear(parseInt(v, 10))}
+                      options={[2024, 2025, 2026, 2027].map(y => ({ value: String(y), label: String(y) }))}
+                    />
+                  </View>
                   <View style={styles.commissionField}>
                     <Text style={styles.secondaryText}>Commission %:</Text>
                     <TextInput style={[styles.smallInput, { width: 60 }]} value={commissionRate} onChangeText={setCommissionRate} keyboardType="numeric" placeholder="5" />
@@ -506,9 +506,7 @@ export default function SalesCRMScreen() {
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   pageHeader: { paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary },
-  pageTitle: { ...Typography.h2, ...Semibold, color: colors.text.primary },
-  pageSubtitle: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.xs },
-  content: { padding: Spacing.xxl, maxWidth: Layout.contentMaxWidth, alignSelf: 'center', width: '100%' },
+      content: { padding: Spacing.xxl, maxWidth: Layout.contentMaxWidth, alignSelf: 'center', width: '100%' },
   card: { backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: Spacing.xxl, borderWidth: 0, marginBottom: Spacing.md },
   statsRow: { flexDirection: 'row', gap: Spacing.md, marginBottom: Spacing.md, flexWrap: 'wrap' },
   statCard: { flex: 1, minWidth: 80, backgroundColor: 'transparent', borderRadius: Radius.md, padding: Spacing.md, borderWidth: 0, alignItems: 'center' },
@@ -525,27 +523,20 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   dateText: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.sm },
   resolutionBox: { padding: Spacing.md, borderRadius: Radius.sm, borderWidth: 1, marginTop: Spacing.sm },
   iconBtn: { width: 30, height: 30, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
-  emptyBox: { alignItems: 'center', padding: Spacing.xxxl, gap: Spacing.sm },
-  emptyText: { ...Typography.bodySm, color: colors.text.muted },
+    emptyText: { ...Typography.bodySm, color: colors.text.muted },
   sectionTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.sm },
   tableHeader: { flexDirection: 'row', paddingVertical: Spacing.sm, paddingHorizontal: Spacing.xs, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, marginBottom: Spacing.xs },
   th: { ...Typography.eyebrow, color: colors.text.muted },
   tableRow: { flexDirection: 'row', paddingVertical: Spacing.md, paddingHorizontal: Spacing.xs, alignItems: 'center', borderRadius: Radius.sm },
-  td: { ...Typography.bodySm, color: colors.text.secondary },
-  smallInput: { ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, color: colors.text.primary, width: 100 },
+    smallInput: { ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, color: colors.text.primary, width: 100 },
   // Modal styles
   modalForm: { padding: Spacing.lg, maxHeight: 420 },
   modalError: { ...Typography.bodySm, margin: Spacing.md, padding: Spacing.md, backgroundColor: withAlpha(colors.danger, 0.082), borderRadius: Radius.sm, color: colors.danger, ...Semibold },
   inputLabel: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary, marginBottom: Spacing.sm },
   input: { ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md, paddingVertical: Spacing.md, color: colors.text.primary, marginBottom: Spacing.md },
   fill: { flex: 1 },
-  rowEnd: { flexDirection: 'row', justifyContent: 'flex-end' },
-  rowBetweenStart: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
-  fillWide: { flex: 2 },
-  inputHeight: { height: 40 },
-  textareaTall: { height: 80, textAlignVertical: 'top' },
-  textareaShort: { height: 60, textAlignVertical: 'top' },
-  tabsContainer: { backgroundColor: colors.bg.card, borderBottomWidth: 1, borderBottomColor: colors.border, paddingHorizontal: Spacing.lg, minHeight: 46 },
+        inputHeight: { height: 40 },
+      tabsContainer: { backgroundColor: colors.bg.card, borderBottomWidth: 1, borderBottomColor: colors.border, paddingHorizontal: Spacing.lg, minHeight: 46 },
   filterBar: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, alignItems: 'center', justifyContent: 'space-between' },
   filterChipsRow: { flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap' },
   cardTopRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: Spacing.sm },
@@ -562,6 +553,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   sampleStatusChips: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.md, flexWrap: 'wrap' },
   periodBar: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md, alignItems: 'center', justifyContent: 'space-between' },
   periodControls: { flexDirection: 'row', gap: Spacing.sm, alignItems: 'center', flexWrap: 'wrap' },
+  periodSelect: { minWidth: 120 },
   periodLabel: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
   commissionField: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   reportCaption: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.md },
@@ -572,19 +564,13 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   targetAmount: { ...Typography.body, ...Semibold, color: colors.primary },
   loadingMoreText: { ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center', padding: Spacing.lg },
   formRow: { flexDirection: 'row', gap: Spacing.sm, marginBottom: Spacing.md },
-  itemField: { marginBottom: Spacing.sm },
-  itemRow: { flexDirection: 'row', gap: Spacing.sm, alignItems: 'flex-start' },
-  productDropdown: { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, marginTop: Spacing.xs },
-  productOption: { paddingHorizontal: Spacing.sm, paddingVertical: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },
-  primaryText: { ...Typography.bodySm, color: colors.text.primary },
+    itemRow: { flexDirection: 'row', gap: Spacing.sm, alignItems: 'flex-start' },
+      primaryText: { ...Typography.bodySm, color: colors.text.primary },
   mutedEyebrow: { ...NumericText, ...Typography.eyebrow, color: colors.text.muted },
-  addProductButton: { marginTop: Spacing.xs },
-  periodNote: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
-
+    
   metaRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: Spacing.xs, borderTopWidth: 1, borderTopColor: colors.border },
   metaRowFirst: { borderTopWidth: 0 },
-  barFill: { height: '100%', borderRadius: Radius.sm },
-  barFull: { backgroundColor: colors.success },
+    barFull: { backgroundColor: colors.success },
   barNear: { backgroundColor: colors.warning },
   barLow: { backgroundColor: colors.danger },
 });

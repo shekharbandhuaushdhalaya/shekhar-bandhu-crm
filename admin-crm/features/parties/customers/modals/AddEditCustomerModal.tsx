@@ -17,6 +17,9 @@ import { GST_STATE_CODES } from '../partyConstants';
 import { InputShell } from '../../../../components/InputShell';
 import { InlineSelect } from '../../../../components/InlineSelect';
 import { CustomerAddressFields } from './CustomerAddressFields';
+import { messageOf } from '../../../../utils/errorMessage';
+
+const STANDARD_TERMS = ['Due on Receipt', 'Net 15', 'Net 30', 'Net 45', 'Net 60', 'Net 90'];
 
 export default function AddEditCustomerModal({
   visible, onClose, onSaved, customer
@@ -42,14 +45,12 @@ export default function AddEditCustomerModal({
   const [selectedDropdownTerm, setSelectedDropdownTerm] = useState('Net 30');
   const [showTermsDropdown, setShowTermsDropdown] = useState(false);
 
-  const standardTerms = ['Due on Receipt', 'Net 15', 'Net 30', 'Net 45', 'Net 60', 'Net 90'];
-
   const handleDropdownTermChange = (value: string) => {
     setSelectedDropdownTerm(value);
     if (value !== 'Custom') {
       setPaymentTerms(value);
     } else {
-      if (standardTerms.includes(paymentTerms)) {
+      if (STANDARD_TERMS.includes(paymentTerms)) {
         setPaymentTerms('');
       }
     }
@@ -97,7 +98,7 @@ export default function AddEditCustomerModal({
 
       const currentTerms = customer.paymentTerms || 'Net 30';
       setPaymentTerms(currentTerms);
-      if (standardTerms.includes(currentTerms)) {
+      if (STANDARD_TERMS.includes(currentTerms)) {
         setSelectedDropdownTerm(currentTerms);
       } else {
         setSelectedDropdownTerm('Custom');
@@ -195,8 +196,8 @@ export default function AddEditCustomerModal({
       }
 
       showToast('GSTIN verified & profile auto-filled!', 'success');
-    } catch (err: any) {
-      showToast(err.message || 'Verification failed. Please check GSTIN format.', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Verification failed. Please check GSTIN format.'), 'error');
     } finally {
       setLoadingGst(false);
     }
@@ -340,12 +341,12 @@ export default function AddEditCustomerModal({
     >
           <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Business Segment</Text></View>
           {customer?.customerSegment === 'doctor' ? (
-            <Text style={styles.bodySmColorMutedMarginBottomCompact}>Doctor / Healthcare Professional records are managed through the MR approval workflow and are read-only in this customer form.</Text>
+            <Text style={styles.customerHint}>Doctor / Healthcare Professional records are managed through the MR approval workflow and are read-only in this customer form.</Text>
           ) : (
-            <View style={styles.rowGapSnugMarginBottomAiry}>
+            <View style={styles.formActionRow}>
               {([{ value: 'b2c', label: 'B2C · Individual', icon: 'person-outline' }, { value: 'b2b', label: 'B2B · Business', icon: 'business-outline' }] as const).map(option => (
                 <TouchableOpacity key={option.value} onPress={() => { setCustomerSegment(option.value); if (option.value === 'b2c') { setCustomerType('cash'); setRecordTracking('cash_ledger'); } else { setCustomerType('gst'); setRecordTracking('invoice_ledger'); } }} style={[styles.typeSelectorBtn, { borderColor: customerSegment === option.value ? colors.primary : colors.border, backgroundColor: customerSegment === option.value ? withAlpha(colors.primary, 0.078) : colors.bg.card }]}>
-                  <Ionicons name={option.icon as any} size={16} color={customerSegment === option.value ? colors.primary : colors.text.muted} />
+                  <Ionicons name={option.icon} size={16} color={customerSegment === option.value ? colors.primary : colors.text.muted} />
                   <Text style={[styles.typeSelectorText, { color: customerSegment === option.value ? colors.primary : colors.text.secondary }]}>{option.label}</Text>
                 </TouchableOpacity>
               ))}
@@ -354,7 +355,7 @@ export default function AddEditCustomerModal({
 
           {customerSegment === 'b2b' && (
             <FormField label="Business account subtype">
-              <View style={styles.rowFlexWrapWrapGapSm}>
+              <View style={styles.formChipRow}>
                 {([
                   ['distributor', 'Distributor'], ['super_stockist', 'Super stockist'], ['wholesaler', 'Wholesaler'],
                   ['retailer', 'Retailer'], ['pharmacy', 'Pharmacy'], ['hospital', 'Hospital'],
@@ -373,7 +374,7 @@ export default function AddEditCustomerModal({
               <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Tax / Billing Registration</Text></View>
 
               <View style={styles.formGroup}>
-                <View style={styles.rowGapCompactMarginTopXs}>
+                <View style={styles.formFieldRow}>
                   <TouchableOpacity
                     style={[
                       styles.typeSelectorBtn,
@@ -410,7 +411,7 @@ export default function AddEditCustomerModal({
               <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Ledger / Record Tracking style</Text></View>
 
               <View style={styles.formGroup}>
-                <View style={styles.rowGapCompactMarginTopXs}>
+                <View style={styles.formFieldRow}>
                   <TouchableOpacity
                     style={[
                       styles.typeSelectorBtn,

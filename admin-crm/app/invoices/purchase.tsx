@@ -22,10 +22,17 @@ import InvoiceDetailModal from '../../features/invoices/purchase/modals/InvoiceD
 import AddInvoiceModal from '../../features/invoices/purchase/modals/AddInvoiceModal';
 import { Money } from '../../components/Money';
 import { DetailText, useDetailTableStyles } from '../../components/DetailTable';
-import { Semibold } from '../../constants/theme';
+import { LightColors, Semibold } from '../../constants/theme';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
+import { messageOf } from '../../utils/errorMessage';
 
-const getOverdueText = (item: Invoice, vendors: Vendor[], colors: any) => {
+const MODE_FILTERS: ReadonlyArray<{ id: 'all' | 'regular' | 'cash'; label: string }> = [
+  { id: 'all', label: ' All Bills' },
+  { id: 'regular', label: ' GST Invoices' },
+  { id: 'cash', label: ' Non-GST / Cash' },
+];
+
+const getOverdueText = (item: Invoice, vendors: Vendor[], colors: typeof LightColors) => {
   if (item.status === 'Cancelled') return { text: '-', color: colors.text.muted };
   if (!item.isFinalized) return { text: 'Draft', color: colors.text.muted };
   if (item.status?.toLowerCase() === 'paid') return { text: 'Paid', color: colors.success };
@@ -71,10 +78,9 @@ export default function PurchaseInvoicesScreen() {
     if (params.search && params.search !== search) {
       setSearch(params.search);
     }
-  }, [params.search]);
+  }, [params.search, search, setSearch]);
 
   const debouncedSearch = useDebouncedValue(search, 300);
-  const [fyFilter, setFyFilter] = useListState('purchases_fyFilter', 'All');
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   
@@ -120,8 +126,8 @@ export default function PurchaseInvoicesScreen() {
         setVendors(unwrapList(vends));
         setRawMaterials(unwrapList(rms));
       }
-    } catch (err: any) {
-      showToast(err.message || 'Failed to load purchase invoices. Please retry.', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Failed to load purchase invoices. Please retry.'), 'error');
     } finally {
       setLoading(false);
       setLoadingMore(false);
@@ -129,9 +135,9 @@ export default function PurchaseInvoicesScreen() {
     }
   }, [debouncedSearch, modeFilter, page, showToast]);
 
-  useEffect(() => { setPage(1); }, [debouncedSearch, modeFilter, showToast, setPage]);
+  useEffect(() => { setPage(1); }, [debouncedSearch, modeFilter, setPage]);
 
-  useFocusEffect(useCallback(() => { load(); }, [load, setPage]));
+  useFocusEffect(useCallback(() => { load(); }, [load]));
   useEffect(() => {
     const sub = DeviceEventEmitter.addListener('invoice_updated_event', () => { load(); });
     return () => sub.remove();
@@ -147,8 +153,8 @@ export default function PurchaseInvoicesScreen() {
     return (
       <View style={styles.stateScreen}>
         <Ionicons name="lock-closed" size={48} color={colors.danger} />
-        <Text style={styles.h3FontWeight600ColorPrimaryMarginTopCompact}>Access Denied</Text>
-        <Text style={styles.bodySmColorMutedMarginTopXsTextAlignCenter}>You do not have permission to access purchase invoices.</Text>
+        <Text style={styles.headingSpaced}>Access Denied</Text>
+        <Text style={styles.mutedHintCentered}>You do not have permission to access purchase invoices.</Text>
       </View>
     );
   }
@@ -243,7 +249,7 @@ export default function PurchaseInvoicesScreen() {
             renderFilters={() => canAccessCash ? (
               <View style={styles.positionRelativeZIndex2000}>
                 <TouchableOpacity
-                  style={styles.rowCenterGapTightPaddingHorizontalCompactPaddingVerticalSmBorderRadiusSmBackgroundColorSecondaryBorderWidth1BorderColorBorder}
+                  style={styles.chipSurface}
                   onPress={() => setShowFilterDropdown(!showFilterDropdown)}
                 >
                   <Ionicons 
@@ -258,17 +264,13 @@ export default function PurchaseInvoicesScreen() {
                 </TouchableOpacity>
 
                 {showFilterDropdown && (
-                  <View style={styles.modalPositionAbsoluteTop40Right0MinWidth170BackgroundColorCardBorderRadiusSmBorderWidth1BorderColorBorderZIndex3000}>
-                    {[
-                      { id: 'all', label: ' All Bills' },
-                      { id: 'regular', label: ' GST Invoices' },
-                      { id: 'cash', label: ' Non-GST / Cash' },
-                    ].map(f => (
+                  <View style={styles.dropdownPanel}>
+                    {MODE_FILTERS.map(f => (
                       <TouchableOpacity
                         key={f.id}
                         style={[styles.modeFilterRow, f.id === 'cash' && styles.modeFilterRowLast, modeFilter === f.id && styles.modeFilterRowActive]}
                         onPress={() => {
-                          setModeFilter(f.id as any);
+                          setModeFilter(f.id);
                           setShowFilterDropdown(false);
                         }}
                       >

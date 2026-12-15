@@ -2,6 +2,7 @@ import type { ApiClient } from '../client';
 import { API_BASE, createMutationKey, normalizePaginatedArray } from '../core';
 import type {
   AgeingBucket,
+  ReceivableAgeingResponse,
   BankReconciliationReview,
   BankStatementReviewRow,
   GstFilingQueueRow,
@@ -40,12 +41,12 @@ export async function getPayments(this: ApiClient, partyId?: string, mode?: stri
   const res = await this.request(`${API_BASE}/payments${query}`);
   const payload = await res.json();
   if (page === undefined || !Array.isArray(payload)) return payload;
-  const summary = payload.reduce((totals: { receive: number; make: number }, payment: any) => {
+  const summary = payload.reduce((totals: { receive: number; make: number }, payment: { type?: string; amount?: number | string }) => {
     if (payment.type === 'receive') totals.receive += Number(payment.amount || 0);
     if (payment.type === 'make') totals.make += Number(payment.amount || 0);
     return totals;
   }, { receive: 0, make: 0 });
-  return { ...normalizePaginatedArray(payload, page, limit || 50), summary };
+  return { ...normalizePaginatedArray<Payment>(payload, page, limit || 50), summary };
 }
 
 export async function getBankReconciliationReview(this: ApiClient): Promise<BankReconciliationReview> {
@@ -101,7 +102,7 @@ export async function verifyPayment(this: ApiClient, data: { razorpay_order_id: 
   return res.json();
 }
 
-export async function getReceivableAgeing(this: ApiClient, page?: number, limit?: number, from?: string, to?: string, bucket?: AgeingBucket): Promise<{ summary: { notDue?: number; b0_30: number; b31_60: number; b61_90: number; b90_plus: number; totalOutstanding?: number }; customers: any[]; total?: number; page?: number; limit?: number; totalPages?: number; bucket?: AgeingBucket }> {
+export async function getReceivableAgeing(this: ApiClient, page?: number, limit?: number, from?: string, to?: string, bucket?: AgeingBucket): Promise<ReceivableAgeingResponse> {
   const params = new URLSearchParams();
   if (page !== undefined) params.set('page', String(page));
   if (limit !== undefined) params.set('limit', String(limit));
@@ -157,7 +158,7 @@ declare module '../client' {
     deletePayment(id: string, reason?: string): Promise<boolean>;
     createPaymentOrder(invoiceId: string): Promise<PaymentOrderResponse>;
     verifyPayment(data: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string; invoiceId: string }): Promise<PaymentVerifyResponse>;
-    getReceivableAgeing(page?: number, limit?: number, from?: string, to?: string, bucket?: AgeingBucket): Promise<{ summary: { notDue?: number; b0_30: number; b31_60: number; b61_90: number; b90_plus: number; totalOutstanding?: number }; customers: any[]; total?: number; page?: number; limit?: number; totalPages?: number; bucket?: AgeingBucket }>;
+    getReceivableAgeing(page?: number, limit?: number, from?: string, to?: string, bucket?: AgeingBucket): Promise<ReceivableAgeingResponse>;
     allocatePayment(paymentId: string, allocations: Array<{ invoiceId: string, amount: number }>, idempotencyKey?: string): Promise<PaymentAllocationResult>;
     getGstFilingStatus(period: string, returnType: 'gstr1' | 'gstr3b'): Promise<GstFilingStatus>;
     getGstFilingQueue(months?: number): Promise<{ months: number; periods: string[]; rows: GstFilingQueueRow[] }>;

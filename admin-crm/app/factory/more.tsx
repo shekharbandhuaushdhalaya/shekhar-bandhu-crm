@@ -5,7 +5,7 @@ import { AppText as Text } from '../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { useAuth } from '../../utils/auth';
 import { useTheme, useStyles } from '../../utils/themeContext';
-import { LightColors, Radius, Spacing, Typography, Semibold } from '../../constants/theme';
+import { LightColors, Radius, Spacing, Typography } from '../../constants/theme';
 
 export default function FactoryMore() {
   const { user, logout } = useAuth();
@@ -42,8 +42,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderColor: colors.border,
     padding: Spacing.xxl,
   },
-  name: { ...Typography.body, ...Semibold, color: colors.text.primary },
-  meta: { ...Typography.bodySm, color: colors.text.secondary, marginTop: Spacing.xs },
+    meta: { ...Typography.bodySm, color: colors.text.secondary, marginTop: Spacing.xs },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -55,5 +54,4 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     paddingHorizontal: Spacing.xxl,
     minHeight: 56,
   },
-  rowLabel: { flex: 1, ...Typography.body, color: colors.text.primary },
-});
+  });

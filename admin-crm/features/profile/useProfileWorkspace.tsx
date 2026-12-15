@@ -9,6 +9,7 @@ import { Spacing } from '../../constants/theme';
 import { View, useWindowDimensions, Platform, Linking } from 'react-native';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { api } from '../../utils/api';
+import type { FirmSummary } from '../../utils/api';
 import { createStyles } from '../../features/profile/profileStyles';
 import { useAuth } from '../../utils/auth';
 import { useConfirm } from '../../utils/ConfirmContext';
@@ -19,6 +20,7 @@ import { useToast } from '../../utils/ToastContext';
 import { useCompanyConfig } from './useCompanyConfig';
 import { useManufacturingUnits } from './useManufacturingUnits';
 import { useProfileAccount } from './useProfileAccount';
+import { messageOf } from '../../utils/errorMessage';
 
 export function useProfileWorkspace() {
   const { user, updateUser, switchFirm } = useAuth();
@@ -30,15 +32,15 @@ export function useProfileWorkspace() {
   const { width: winWidth } = useWindowDimensions();
   const isDesktop = winWidth > 768;
 
-  const [firmsList, setFirmsList] = useState<any[]>([]);
+  const [firmsList, setFirmsList] = useState<FirmSummary[]>([]);
   const [switchingFirmId, setSwitchingFirmId] = useState<string | null>(null);
 
   const loadFirmsList = async () => {
     try {
       const list = await api.getFirms();
       setFirmsList(list || []);
-    } catch (error: any) {
-      showToast(error?.message || 'Unable to load the firm list. Please try again.', 'error');
+    } catch (error) {
+      showToast(messageOf(error, 'Unable to load the firm list. Please try again.'), 'error');
     }
   };
 
@@ -48,8 +50,8 @@ export function useProfileWorkspace() {
     try {
       await switchFirm(firmId);
       showToast('Active business firm switched successfully!', 'success');
-    } catch (err: any) {
-      showToast(err.message || 'Failed to switch active firm.', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Failed to switch active firm.'), 'error');
     } finally {
       setSwitchingFirmId(null);
     }
@@ -127,7 +129,7 @@ export function useProfileWorkspace() {
     gmpValidTill,
     setGmpValidTill,
     companyLoading,
-    loadCompanyConfig,
+    
     handleIfscChange,
     handleSaveCompanyConfig,
     handleRevertCompanyConfig,
@@ -156,7 +158,7 @@ export function useProfileWorkspace() {
     setUnitPhone,
     unitError,
     savingUnit,
-    loadManufacturingUnits,
+    
     handleOpenEditUnit,
     handleSaveUnit,
   } = units;
@@ -207,7 +209,7 @@ export function useProfileWorkspace() {
     name: string;
     page: string;
     followers: string;
-    icon: any;
+    icon: React.ComponentProps<typeof Ionicons>['name'];
     connected: boolean;
     color: string;
     dbId?: string;
@@ -223,7 +225,7 @@ export function useProfileWorkspace() {
     try {
       const connectedList = await api.getSocialAccounts();
       setSocialAccounts(prev => prev.map(acc => {
-        const match = connectedList.find((c: any) => c.platform === acc.id);
+        const match = connectedList.find(c => c.platform === acc.id);
         if (match) {
           return {
             ...acc,
@@ -257,8 +259,8 @@ export function useProfileWorkspace() {
             }
             setSocialAccounts(prev => prev.map(a => a.id === id ? { ...a, connected: false, dbId: undefined } : a));
             showToast(`${acc.name} disconnected successfully.`, 'success');
-          } catch (err: any) {
-            showToast(err.message || 'Failed to disconnect account', 'error');
+          } catch (err) {
+            showToast(messageOf(err, 'Failed to disconnect account'), 'error');
           }
         }
       });
@@ -272,8 +274,8 @@ export function useProfileWorkspace() {
           Linking.openURL(url);
         }
         showToast('Meta consent page opened. Once authenticated, refresh to see linked accounts!', 'info');
-      } catch (err: any) {
-        showToast(err.message || 'Meta OAuth initiation failed', 'error');
+      } catch (err) {
+        showToast(messageOf(err, 'Meta OAuth initiation failed'), 'error');
       }
     }
   };
@@ -408,7 +410,7 @@ export function useProfileWorkspace() {
   const renderManufacturingUnits = () => (
     <View style={styles.formContainer}>
       <View style={[styles.card, { padding: Spacing.lg }]}>
-        <View style={styles.rowBetweenCenterMarginBottomMd}>
+        <View style={styles.profileHeaderRow}>
           <View style={styles.rowCenterSm}>
             <Ionicons name="business-outline" size={20} color={colors.primary} />
             <Text style={styles.h3Strong}>Manufacturing Facilities & Units</Text>
@@ -420,9 +422,9 @@ export function useProfileWorkspace() {
 
         {manufacturingUnits.length > 0 ? (
           <View style={styles.gapCompact}>
-            {manufacturingUnits.map((unit: any) => (
+            {manufacturingUnits.map(unit => (
               <View key={unit._id} style={styles.formCard}>
-                <View style={styles.rowBetweenCenterMarginBottomTight}>
+                <View style={styles.profileRowBetween}>
                   <View style={styles.rowCenterSm}>
                     <Text style={styles.bodyStrong}>{unit.name}</Text>
                     {unit.code ? (
@@ -447,17 +449,17 @@ export function useProfileWorkspace() {
                   </View>
                 </View>
 
-                <View style={styles.rowFlexWrapWrapGapCompactMarginTopTight}>
+                <View style={styles.profileChipRow}>
                   <View style={styles.fillMinWidth120}>
                     <Text style={styles.eyebrowMuted}>Location</Text>
-                    <Text style={styles.captionColorPrimaryMarginTopXxs}>
+                    <Text style={styles.profileCaption}>
                       {[unit.addressLine1, unit.city, unit.state, unit.pincode].filter(Boolean).join(', ') || 'No address specified'}
                     </Text>
                   </View>
                   {unit.contactPerson ? (
                     <View style={styles.fillMinWidth120}>
                       <Text style={styles.eyebrowMuted}>Contact</Text>
-                      <Text style={styles.captionColorPrimaryMarginTopXxs}>
+                      <Text style={styles.profileCaption}>
                          {unit.contactPerson} {unit.phone ? `(${unit.phone})` : ''}
                       </Text>
                     </View>

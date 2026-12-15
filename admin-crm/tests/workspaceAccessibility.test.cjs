@@ -22,6 +22,7 @@ const readScreen = routeFile => {
 };
 
 
+const commonStyles = fs.readFileSync(path.join(__dirname, '../constants/commonStyles.ts'), 'utf8');
 const source = fs.readFileSync(path.join(__dirname, '../components/WorkspacePrimitives.tsx'), 'utf8');
 const appModalSource = fs.readFileSync(path.join(__dirname, '../components/AppModal.tsx'), 'utf8');
 
@@ -161,7 +162,7 @@ test('workspace tabs, breadcrumbs and empty-state actions provide 44-point touch
   assert.match(source, /emptyStateAction: \{ marginTop: Spacing\.lg, minHeight: 44 \}/);
   assert.match(buttonSource, /minHeight: 44/);
   assert.match(source, /style=\{styles\.minHeight44Center\} onPress=\{item\.onPress\}/);
-  assert.match(source, /minHeight44Center: \{ minHeight: 44, justifyContent: 'center' \}/);
+  assert.match(commonStyles, /minHeight44Center: \{ minHeight: 44, justifyContent: 'center' \}/);
 });
 
 test('dispatch date controls expose selected state and minimum touch targets', () => {
@@ -226,7 +227,7 @@ test('customer timeline challan links open and highlight the exact read-only cha
   const sales = fs.readFileSync(path.join(__dirname, '../screens/integrated/RouteScreen_sales-workspace.tsx'), 'utf8');
   assert.match(customers, /tab=challans&viewChallanId=\$\{encodeURIComponent\(challan\._id\)\}/);
   assert.match(sales, /viewChallanId\?: string/);
-  assert.match(sales, /request\(`\/challans\/\$\{encodeURIComponent\(challanId\)\}`\)/);
+  assert.match(sales, /request<Challan>\(`\/challans\/\$\{encodeURIComponent\(challanId\)\}`\)/);
   assert.match(sales, /String\(params\.viewChallanId \|\| ''\) === String\(ch\._id\)/);
 });
 
@@ -258,7 +259,8 @@ test('customer and supplier ledger entries navigate to exact payment and credit/
   const creditNotes = fs.readFileSync(path.join(__dirname, '../screens/integrated/RouteScreen_credit-notes.tsx'), 'utf8');
   const paymentRoute = fs.readFileSync(path.join(__dirname, '../../server/routes/finance/payments.js'), 'utf8');
   assert.match(customers, /sourceType === 'payment'.*paymentId=/);
-  assert.match(customers, /sourceType === 'credit-note' \|\| row\.sourceType === 'debit-note'/);
+  assert.match(customers, /sourceType === 'credit-note' \|\| entry\.sourceType === 'debit-note'/);
+  assert.match(customers, /credit-notes\?noteId=\$\{encodeURIComponent\(entry\.id\)\}/);
   assert.match(vendors, /sourceType === 'payment'.*paymentId=/);
   assert.match(vendors, /sourceType === 'credit-note' \|\| entry\.sourceType === 'debit-note'/);
   assert.match(payments, /paymentId\?: string/);

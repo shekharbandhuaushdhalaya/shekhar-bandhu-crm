@@ -28,7 +28,7 @@ type Props = ReturnType<typeof useManufacturingState> &
   ReturnType<typeof useMaterialEditor> &
   ReturnType<typeof useProductionRunActions> &
   ReturnType<typeof useTraceAndReports> & {
-    isIntegerQty: (value: string) => boolean;
+    isIntegerQty: (unit?: string, category?: string, materialType?: string) => boolean;
     isDesktop: boolean;
     computedTotalQty: number;
     handleConfirmDeleteMaterial: (rm: RawMaterial) => Promise<void>;

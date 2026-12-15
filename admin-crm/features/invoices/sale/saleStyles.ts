@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { Spacing, Radius, Shadows, LightColors, Typography, withAlpha, Bold, Semibold } from '../../../constants/theme';
+import { Spacing, Radius, LightColors, Typography, withAlpha, Bold, Semibold } from '../../../constants/theme';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   innerContainer: { flex: 1, width: '100%' },
@@ -23,11 +23,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
 
   // Missing from earlier migration
-  customSearchSelectContainer: { position: 'relative', width: '100%' },
-  customSelectPanel: { position: 'absolute', top: 50, left: 0, right: 0, backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, zIndex: 2000, ...Shadows.floating },
-  customSelectItem: { padding: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
-  customSelectItemText: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
-  itemCardForm: { backgroundColor: colors.bg.secondary, padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.md },
+        itemCardForm: { backgroundColor: colors.bg.secondary, padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.md },
   itemSublabel: { ...Typography.eyebrow, color: colors.text.secondary, marginBottom: Spacing.xs },
   itemRowDetail: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: Spacing.md, alignItems: 'center' },
   itemSubTextDetail: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
@@ -80,10 +76,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   overrideTermsLabel: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
   overrideTermsFields: { flexDirection: 'row', gap: Spacing.md, marginTop: -8, marginBottom: Spacing.md },
   dropdownTrigger: { flex: 1, height: '100%', justifyContent: 'center' },
-  dropdownScrollShort: { maxHeight: 150 },
-  clearIcon: { paddingLeft: Spacing.sm },
-  dropdownScrollTall: { maxHeight: 180 },
-  transportRow: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.md },
+        transportRow: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.md },
   sectionHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: Spacing.md, marginBottom: Spacing.sm },
   itemMetaRow: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.sm, alignItems: 'center', flexWrap: 'wrap' },
   metaFieldNarrow: { flex: 1, minWidth: 70 },
@@ -100,8 +93,8 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   dateRow: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.xs, alignItems: 'center' },
   dateInput: { ...Typography.eyebrow, color: colors.text.secondary, borderBottomWidth: 1, borderBottomColor: colors.border, minWidth: 85, paddingVertical: 1, paddingHorizontal: Spacing.xs },
   expiryInput: { ...Typography.eyebrow, color: colors.danger, borderBottomWidth: 1, borderBottomColor: withAlpha(colors.danger, 0.314), minWidth: 85, paddingVertical: 1, paddingHorizontal: Spacing.xs },
-  rowGapTightCenterCenter: { flexDirection: 'row', gap: Spacing.sm, alignItems: 'center', justifyContent: 'center' },
-  rowCenterGapXsBackgroundColorPrimaryPaddingHorizontalSnugPaddingVerticalTightBorderRadiusXs: {
+  centeredRow: { flexDirection: 'row', gap: Spacing.sm, alignItems: 'center', justifyContent: 'center' },
+  primaryPill: {
               flexDirection: 'row',
               alignItems: 'center',
               gap: Spacing.xs,
@@ -110,7 +103,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
               paddingVertical: Spacing.sm,
               borderRadius: Radius.sm
             },
-  bodySmColorOnPrimaryFontWeightBold: { ...Typography.bodySm, color: colors.onPrimary, ...Bold },
+  onPrimaryBold: { ...Typography.bodySm, color: colors.onPrimary, ...Bold },
 
   overdueLabel: { ...Typography.bodySm, ...Semibold },
   dropdownAnchor: { position: 'relative', zIndex: 1 },

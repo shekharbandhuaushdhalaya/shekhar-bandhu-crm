@@ -13,6 +13,7 @@ import {
 } from './PublicVerificationShell';
 import { getApiBaseUrl } from '../utils/api';
 import { AppText as Text } from './AppText';
+import { messageOf } from '../utils/errorMessage';
 
 type Verification = {
   verificationStatus: string; verified: boolean; message: string;
@@ -42,8 +43,8 @@ export default function PublicBatchVerificationScreen({ token: suppliedToken }: 
         const payload = await response.json();
         if (!response.ok) throw new Error(payload.error || 'Unable to verify this batch.');
         if (active) setRecord(payload);
-      } catch (err: any) {
-        if (active) setError(err && err.message ? err.message : 'Batch verification is temporarily unavailable.');
+      } catch (err) {
+        if (active) setError(messageOf(err, 'Batch verification is temporarily unavailable.'));
       } finally { if (active) setLoading(false); }
     };
     load();

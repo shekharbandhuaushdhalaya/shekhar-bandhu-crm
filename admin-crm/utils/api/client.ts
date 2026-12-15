@@ -58,7 +58,6 @@ async function toApiError(res: Response): Promise<ApiError> {
 // single fetch path every domain module calls through `this.request`.
 export class ApiClient {
   authToken: string | null = null;
-  currentUser: any = null;
   private refreshInFlight: Promise<string | null> | null = null;
 
   async refreshAccessToken(): Promise<string | null> {
@@ -84,11 +83,10 @@ export class ApiClient {
     return this.refreshInFlight;
   }
 
-  setToken(token: string | null, user?: any) {
+  setToken(token: string | null) {
     // Never carry cached business data across sign-in/sign-out or account changes.
     if (this.authToken !== token) this.clearCache();
     this.authToken = token;
-    this.currentUser = user || null;
   }
 
   getAuthToken(): string {
@@ -102,7 +100,7 @@ export class ApiClient {
   activeRequests = 0;
   // Small in-memory SWR cache. Keep it bounded so a long admin session cannot
   // accumulate every URL ever visited. Socket events selectively invalidate it.
-  private cacheStore: Map<string, { data: any; timestamp: number }> = new Map();
+  private cacheStore: Map<string, { data: unknown; timestamp: number }> = new Map();
   // Prevent GETs started before an invalidation from repopulating stale cache entries.
   private cacheGeneration = 0;
   // Retain recently visited page data long enough for normal workspace switching.
@@ -138,7 +136,7 @@ export class ApiClient {
     this.clearCache('/activities');
   }
 
-  private setCache(url: string, data: any) {
+  private setCache(url: string, data: unknown) {
     if (this.cacheStore.has(url)) this.cacheStore.delete(url);
     this.cacheStore.set(url, { data, timestamp: Date.now() });
     while (this.cacheStore.size > this.maxCacheEntries) {
@@ -291,7 +289,7 @@ export class ApiClient {
     }
   }
 
-  async requestJson<T = any>(path: string, options: RequestInit = {}): Promise<T> {
+  async requestJson<T = unknown>(path: string, options: RequestInit = {}): Promise<T> {
     const url = path.startsWith('http') ? path : `${API_BASE}${path.startsWith('/') ? path : `/${path}`}`;
     const res = await this.request(url, options);
     return res.json();

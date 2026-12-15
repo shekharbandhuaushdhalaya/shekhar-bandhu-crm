@@ -9,6 +9,7 @@ import { usePermission } from '../utils/permissions';
 import { Typography, Spacing, Radius, Shadows, LightColors, Semibold } from '../constants/theme';
 import { APP_ROUTES } from '../constants/routes';
 import { api } from '../utils/api';
+import { useLatestRef } from '../utils/useLatestRef';
 import { SEARCH_SOURCE_PERMISSIONS, searchTarget, type SearchItem } from '../utils/globalSearch';
 
 function useDebounceValue<T>(value: T, delay: number): T {
@@ -42,13 +43,13 @@ function extractItems(response: unknown, limit: number): SearchItem[] {
   return (Array.isArray(rows) ? rows : []).slice(0, limit) as SearchItem[];
 }
 
-
-
 export function GlobalSearchModal({ visible, onClose }: Props) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const router = useRouter();
   const perm = usePermission();
+  // `usePermission()` returns a fresh object each render; only `can` matters here.
+  const permRef = useLatestRef(perm);
   const [query, setQuery] = useState('');
   const debouncedQuery = useDebounceValue(query, 500);
   const [sections, setSections] = useState<SearchSection[]>([]);
@@ -132,7 +133,7 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
         const extract = (res: unknown) => extractItems(res, MAX_RESULTS_PER_CATEGORY);
         const routes = APP_ROUTES.filter(r =>
           r.title.toLowerCase().includes(debouncedQuery.toLowerCase()) &&
-          (!r.permission || perm.can(r.permission))
+          (!r.permission || permRef.current.can(r.permission))
         ).map(r => ({ ...r, _type: 'route' as const, name: r.title }));
 
         const newSections: SearchSection[] = [];
@@ -197,7 +198,7 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
       active = false;
       if (requestSequence.current === requestId) requestSequence.current += 1;
     };
-  }, [debouncedQuery, visible, canViewCustomers, canViewProducts, canViewSalesInvoices, canViewPurchaseInvoices, canViewPayments, canViewVendors, canViewMedicalReps, canViewManufacturing, canViewProcurement, canViewDispatches, canViewSalesReturns, canViewAudit, perm.permissions]);
+  }, [debouncedQuery, visible, canViewCustomers, canViewProducts, canViewSalesInvoices, canViewPurchaseInvoices, canViewPayments, canViewVendors, canViewMedicalReps, canViewManufacturing, canViewProcurement, canViewDispatches, canViewSalesReturns, canViewAudit, permRef, perm.permissions]);
 
   const handleSelect = (item: SearchItem) => {
     onClose();

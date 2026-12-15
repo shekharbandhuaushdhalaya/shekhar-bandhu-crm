@@ -11,12 +11,10 @@ import { formatMoneyCompact } from '../../utils/format';
 import { rowKey } from '../../utils/listKey';
 
 const createDashboardFinancialStyles = (colors: typeof LightColors) => StyleSheet.create({
-  chartCard: { backgroundColor: colors.bg.card, borderRadius: Radius.md, padding: Spacing.lg, borderWidth: 1, borderColor: colors.border, marginBottom: Spacing.lg },
-  chartTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.lg },
+    chartTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.lg },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   legendDot: { width: 10, height: 10, borderRadius: Radius.sm },
- legendText: { ...Typography.caption, color: colors.text.secondary },
-  legendVal: { ...Typography.bodySm, color: colors.text.primary, ...Semibold, marginTop: 2 },
+   legendVal: { ...Typography.bodySm, color: colors.text.primary, ...Semibold, marginTop: 2 },
 });
 
 export function MonthlySalesWidget({ width, sales }: { width: number; sales: Invoice[] }) {

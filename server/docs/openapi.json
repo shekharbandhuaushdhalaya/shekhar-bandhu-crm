@@ -1,0 +1,8027 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Shekhar Bandhu Aushadhalaya CRM & Manufacturing API",
+    "version": "1.0.0",
+    "description": "Production B2B CRM, AYUSH Schedule T GMP Manufacturing, Inventory & Finance REST API. Generated from the routers by scripts/generate-openapi.cjs."
+  },
+  "servers": [
+    {
+      "url": "/api"
+    }
+  ],
+  "tags": [
+    {
+      "name": "analytics"
+    },
+    {
+      "name": "auth"
+    },
+    {
+      "name": "bank-reconciliations"
+    },
+    {
+      "name": "batch-productions"
+    },
+    {
+      "name": "bom"
+    },
+    {
+      "name": "campaigns"
+    },
+    {
+      "name": "challans"
+    },
+    {
+      "name": "complaints"
+    },
+    {
+      "name": "contacts"
+    },
+    {
+      "name": "credit-notes"
+    },
+    {
+      "name": "customer-pricing"
+    },
+    {
+      "name": "customers"
+    },
+    {
+      "name": "dashboard"
+    },
+    {
+      "name": "debit-notes"
+    },
+    {
+      "name": "dispatches"
+    },
+    {
+      "name": "doctors"
+    },
+    {
+      "name": "drip-campaigns"
+    },
+    {
+      "name": "drug-licenses"
+    },
+    {
+      "name": "eway-bills"
+    },
+    {
+      "name": "finance"
+    },
+    {
+      "name": "general-expenses"
+    },
+    {
+      "name": "gst"
+    },
+    {
+      "name": "inventories"
+    },
+    {
+      "name": "inventory"
+    },
+    {
+      "name": "inventory-entries"
+    },
+    {
+      "name": "invoices"
+    },
+    {
+      "name": "leads"
+    },
+    {
+      "name": "logistics"
+    },
+    {
+      "name": "loyalty-schemes"
+    },
+    {
+      "name": "manufacturing"
+    },
+    {
+      "name": "manufacturing-units"
+    },
+    {
+      "name": "medical-reps"
+    },
+    {
+      "name": "mr-field"
+    },
+    {
+      "name": "mr-governance"
+    },
+    {
+      "name": "mr-incentives"
+    },
+    {
+      "name": "notifications"
+    },
+    {
+      "name": "orders"
+    },
+    {
+      "name": "parties"
+    },
+    {
+      "name": "payments"
+    },
+    {
+      "name": "pharmacopoeia"
+    },
+    {
+      "name": "portal"
+    },
+    {
+      "name": "production-plans"
+    },
+    {
+      "name": "products"
+    },
+    {
+      "name": "public"
+    },
+    {
+      "name": "purchase-orders"
+    },
+    {
+      "name": "purchase-requisitions"
+    },
+    {
+      "name": "queries"
+    },
+    {
+      "name": "quotations"
+    },
+    {
+      "name": "raw-materials"
+    },
+    {
+      "name": "rbac"
+    },
+    {
+      "name": "recalls"
+    },
+    {
+      "name": "recurring-invoices"
+    },
+    {
+      "name": "retention-samples"
+    },
+    {
+      "name": "sales-intelligence"
+    },
+    {
+      "name": "sales-returns"
+    },
+    {
+      "name": "sales-targets"
+    },
+    {
+      "name": "sales-workflow"
+    },
+    {
+      "name": "sample-conversions"
+    },
+    {
+      "name": "samples"
+    },
+    {
+      "name": "stability-studies"
+    },
+    {
+      "name": "stock-movements"
+    },
+    {
+      "name": "stocktakes"
+    },
+    {
+      "name": "system"
+    },
+    {
+      "name": "tally"
+    },
+    {
+      "name": "tasks"
+    },
+    {
+      "name": "trace"
+    },
+    {
+      "name": "vendor-qualifications"
+    },
+    {
+      "name": "vendors"
+    },
+    {
+      "name": "warehouses"
+    },
+    {
+      "name": "whatsapp-campaigns"
+    },
+    {
+      "name": "workspace"
+    }
+  ],
+  "paths": {
+    "/analytics/ai-insights": {
+      "get": {
+        "tags": [
+          "analytics"
+        ],
+        "summary": "Proactive anomaly signals and Gemini AI executive summary",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "analytics:query"
+      }
+    },
+    "/analytics/ask": {
+      "post": {
+        "tags": [
+          "analytics"
+        ],
+        "summary": "Query Business AI with strict RBAC permission enforcement",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "analytics:query"
+      }
+    },
+    "/analytics/custom-reports/query": {
+      "post": {
+        "tags": [
+          "analytics"
+        ],
+        "summary": "Dynamic custom report builder query engine",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "report:view"
+      }
+    },
+    "/analytics/demand-forecasting": {
+      "get": {
+        "tags": [
+          "analytics"
+        ],
+        "summary": "GET /analytics/demand-forecasting",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "report:view"
+      }
+    },
+    "/analytics/demand-forecasting/backtest": {
+      "get": {
+        "tags": [
+          "analytics"
+        ],
+        "summary": "transparent moving-average forecast per product",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "report:view"
+      }
+    },
+    "/analytics/digests/daily-sales": {
+      "get": {
+        "tags": [
+          "analytics"
+        ],
+        "summary": "Generate formatted text for daily sales & inventory digest",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "report:view"
+      }
+    },
+    "/analytics/manufacturing": {
+      "get": {
+        "tags": [
+          "analytics"
+        ],
+        "summary": "Retrieve manufacturing analytics, stats, and visual timeline runs",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:view"
+      }
+    },
+    "/analytics/material-requirements-plan": {
+      "get": {
+        "tags": [
+          "analytics"
+        ],
+        "summary": "Material Requirements Plan (MRP) calculation",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "report:view"
+      }
+    },
+    "/analytics/material-requirements-plan/create-production-plans": {
+      "post": {
+        "tags": [
+          "analytics"
+        ],
+        "summary": "Create draft production plans for shortfall products",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:create"
+      }
+    },
+    "/analytics/metric-definitions": {
+      "get": {
+        "tags": [
+          "analytics"
+        ],
+        "summary": "versioned calculation and limitation metadata",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "analytics:query"
+      }
+    },
+    "/analytics/query": {
+      "get": {
+        "tags": [
+          "analytics"
+        ],
+        "summary": "GET /analytics/query",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "analytics:query"
+      }
+    },
+    "/analytics/receivables-ageing": {
+      "get": {
+        "tags": [
+          "analytics"
+        ],
+        "summary": "Ageing analysis for B2B customer sales invoices",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "report:view"
+      }
+    },
+    "/auth/mfa/admin-disable/:userId": {
+      "put": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "─────────────────────────────────────────────────────────────────────────────",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/auth/mfa/disable": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "─────────────────────────────────────────────────────────────────────────────",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/auth/mfa/setup": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "─────────────────────────────────────────────────────────────────────────────",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/auth/mfa/verify": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "─────────────────────────────────────────────────────────────────────────────",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/auth/mfa/verify-setup": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "─────────────────────────────────────────────────────────────────────────────",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/bank-reconciliations": {
+      "get": {
+        "tags": [
+          "bank-reconciliations"
+        ],
+        "summary": "bounded review suggestions only; never auto-post.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "payment:view"
+      }
+    },
+    "/bank-reconciliations/:id/match": {
+      "patch": {
+        "tags": [
+          "bank-reconciliations"
+        ],
+        "summary": "PATCH /bank-reconciliations/:id/match",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "payment:create"
+      }
+    },
+    "/bank-reconciliations/:id/review": {
+      "patch": {
+        "tags": [
+          "bank-reconciliations"
+        ],
+        "summary": "must create the underlying accounting record after party and source-document details exist.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "payment:create"
+      }
+    },
+    "/batch-productions": {
+      "get": {
+        "tags": [
+          "batch-productions"
+        ],
+        "summary": "Supports ?limit=&skip=&status= for pagination and filtering",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:view"
+      },
+      "post": {
+        "tags": [
+          "batch-productions"
+        ],
+        "summary": "Start a new batch production run",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:create"
+      }
+    },
+    "/batch-productions/:batchId/pack-serialisation": {
+      "get": {
+        "tags": [
+          "batch-productions"
+        ],
+        "summary": "GET /batch-productions/:batchId/pack-serialisation",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:view"
+      }
+    },
+    "/batch-productions/:batchId/pack-serialisation/:packId/revoke": {
+      "patch": {
+        "tags": [
+          "batch-productions"
+        ],
+        "summary": "PATCH /batch-productions/:batchId/pack-serialisation/:packId/revoke",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:release"
+      }
+    },
+    "/batch-productions/:batchId/pack-serialisation/generate": {
+      "post": {
+        "tags": [
+          "batch-productions"
+        ],
+        "summary": "POST /batch-productions/:batchId/pack-serialisation/generate",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:release"
+      }
+    },
+    "/batch-productions/:id/approve-bmr": {
+      "patch": {
+        "tags": [
+          "batch-productions"
+        ],
+        "summary": "Pre-execution BMR recipe snapshot approval",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:approveBmr"
+      }
+    },
+    "/batch-productions/:id/batch-qr/revoke": {
+      "patch": {
+        "tags": [
+          "batch-productions"
+        ],
+        "summary": "Permanently revoke an issued public batch QR after a controlled QA decision.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:release"
+      }
+    },
+    "/batch-productions/:id/bmr-report": {
+      "get": {
+        "tags": [
+          "batch-productions"
+        ],
+        "summary": "System-generated internal batch manufacturing record.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:view"
+      }
+    },
+    "/batch-productions/:id/cancel": {
+      "patch": {
+        "tags": [
+          "batch-productions"
+        ],
+        "summary": "Cancel active production run, revert raw materials stock",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:edit"
+      }
+    },
+    "/batch-productions/:id/coa": {
+      "get": {
+        "tags": [
+          "batch-productions"
+        ],
+        "summary": "evidence-based internal QC summary, never an official certificate.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:view"
+      }
+    },
+    "/batch-productions/:id/cockpit": {
+      "get": {
+        "tags": [
+          "batch-productions"
+        ],
+        "summary": "read-only connected lifecycle and release-evidence view.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:view"
+      }
+    },
+    "/batch-productions/:id/complete": {
+      "patch": {
+        "tags": [
+          "batch-productions"
+        ],
+        "summary": "Complete batch, record QC and inward finished stock",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:complete"
+      }
+    },
+    "/batch-productions/:id/correct": {
+      "patch": {
+        "tags": [
+          "batch-productions"
+        ],
+        "summary": "Controlled audit correction for released batches",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:correctReleased"
+      }
+    },
+    "/batch-productions/:id/dispensings": {
+      "get": {
+        "tags": [
+          "batch-productions"
+        ],
+        "summary": "GET /batch-productions/:id/dispensings",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:view"
+      },
+      "post": {
+        "tags": [
+          "batch-productions"
+        ],
+        "summary": "POST /batch-productions/:id/dispensings",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:edit"
+      }
+    },
+    "/batch-productions/:id/dispensings/:dispensingId/verify": {
+      "patch": {
+        "tags": [
+          "batch-productions"
+        ],
+        "summary": "PATCH /batch-productions/:id/dispensings/:dispensingId/verify",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:edit"
+      }
+    },
+    "/batch-productions/:id/documents": {
+      "patch": {
+        "tags": [
+          "batch-productions"
+        ],
+        "summary": "Add a supporting document",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:edit"
+      },
+      "delete": {
+        "tags": [
+          "batch-productions"
+        ],
+        "summary": "Remove a supporting document",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:edit"
+      }
+    },
+    "/batch-productions/:id/genealogy": {
+      "get": {
+        "tags": [
+          "batch-productions"
+        ],
+        "summary": "Full genealogy with raw material entry details",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:view"
+      }
+    },
+    "/batch-productions/:id/job-work/dispatch": {
+      "post": {
+        "tags": [
+          "batch-productions"
+        ],
+        "summary": "Dispatch raw materials/bulk to job worker vendor",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:edit"
+      }
+    },
+    "/batch-productions/:id/job-work/receive": {
+      "post": {
+        "tags": [
+          "batch-productions"
+        ],
+        "summary": "Record cumulative received bulk/finished goods & conversion loss",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:edit"
+      }
+    },
+    "/batch-productions/:id/label-reconciliation": {
+      "post": {
+        "tags": [
+          "batch-productions"
+        ],
+        "summary": "Submit packaging reconciliation for independent verification.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:edit"
+      }
+    },
+    "/batch-productions/:id/label-reconciliation-report": {
+      "get": {
+        "tags": [
+          "batch-productions"
+        ],
+        "summary": "Internal packaging reconciliation record",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:view"
+      }
+    },
+    "/batch-productions/:id/label-reconciliation/:itemId/verify": {
+      "patch": {
+        "tags": [
+          "batch-productions"
+        ],
+        "summary": "Independent verification of packaging reconciliation.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:complete"
+      }
+    },
+    "/batch-productions/:id/line-clearance": {
+      "post": {
+        "tags": [
+          "batch-productions"
+        ],
+        "summary": "Submit checklist for independent verification.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:edit"
+      }
+    },
+    "/batch-productions/:id/line-clearance/:clearanceId/verify": {
+      "patch": {
+        "tags": [
+          "batch-productions"
+        ],
+        "summary": "Independent line-clearance signoff.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:complete"
+      }
+    },
+    "/batch-productions/:id/qc-approval": {
+      "patch": {
+        "tags": [
+          "batch-productions"
+        ],
+        "summary": "PATCH /batch-productions/:id/qc-approval",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:qcApprove"
+      }
+    },
+    "/batch-productions/:id/qc-tests": {
+      "patch": {
+        "tags": [
+          "batch-productions"
+        ],
+        "summary": "Record actual results against the pinned approved product specification.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:complete"
+      }
+    },
+    "/batch-productions/:id/release": {
+      "patch": {
+        "tags": [
+          "batch-productions"
+        ],
+        "summary": "PATCH /batch-productions/:id/release",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:release"
+      }
+    },
+    "/batch-productions/:id/stage/:stageIndex": {
+      "patch": {
+        "tags": [
+          "batch-productions"
+        ],
+        "summary": "Advance a manufacturing stage",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/batch-productions/:id/stage/:stageIndex/verify": {
+      "patch": {
+        "tags": [
+          "batch-productions"
+        ],
+        "summary": "4-eye stage verification",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:verify"
+      }
+    },
+    "/batch-productions/:id/stages/:stageIndex/dual-esign": {
+      "post": {
+        "tags": [
+          "batch-productions"
+        ],
+        "summary": "─── Controlled two-person electronic signature for critical BMR stages ───",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:edit"
+      }
+    },
+    "/batch-productions/analytics/yield-variance": {
+      "get": {
+        "tags": [
+          "batch-productions"
+        ],
+        "summary": "Yield vs Planned Variance Dashboard",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:view"
+      }
+    },
+    "/batch-productions/genealogy/search": {
+      "get": {
+        "tags": [
+          "batch-productions"
+        ],
+        "summary": "Search genealogy by Finished Goods Batch No or Raw Material Batch No",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:view"
+      }
+    },
+    "/batch-productions/job-work-summary": {
+      "get": {
+        "tags": [
+          "batch-productions"
+        ],
+        "summary": "Ledger summary of outsourcing job work",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:view"
+      }
+    },
+    "/batch-productions/planning/aggregate-sufficiency": {
+      "post": {
+        "tags": [
+          "batch-productions"
+        ],
+        "summary": "Aggregate raw material sufficiency across planned batches",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:view"
+      }
+    },
+    "/batch-productions/preview": {
+      "get": {
+        "tags": [
+          "batch-productions"
+        ],
+        "summary": "Calculate dry-run projected raw material consumption before starting batch",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:view"
+      }
+    },
+    "/batch-productions/reconciliation/material-consumption": {
+      "get": {
+        "tags": [
+          "batch-productions"
+        ],
+        "summary": "actual consumption genealogy and wastage evidence.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:view"
+      }
+    },
+    "/bom": {
+      "get": {
+        "tags": [
+          "bom"
+        ],
+        "summary": "List all BOM formulations",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:view"
+      },
+      "post": {
+        "tags": [
+          "bom"
+        ],
+        "summary": "Configure a BOM formulation",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:create"
+      }
+    },
+    "/bom/:id": {
+      "delete": {
+        "tags": [
+          "bom"
+        ],
+        "summary": "Delete BOM formulation",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:delete"
+      }
+    },
+    "/bom/:productId": {
+      "get": {
+        "tags": [
+          "bom"
+        ],
+        "summary": "Get BOM formulation for a specific product",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:view"
+      }
+    },
+    "/campaigns": {
+      "get": {
+        "tags": [
+          "campaigns"
+        ],
+        "summary": "List campaigns",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "campaign:view"
+      },
+      "post": {
+        "tags": [
+          "campaigns"
+        ],
+        "summary": "Create campaign",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "campaign:create"
+      }
+    },
+    "/campaigns/:id": {
+      "get": {
+        "tags": [
+          "campaigns"
+        ],
+        "summary": "Get single campaign",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "campaign:view"
+      },
+      "put": {
+        "tags": [
+          "campaigns"
+        ],
+        "summary": "Update campaign",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "campaign:edit"
+      },
+      "delete": {
+        "tags": [
+          "campaigns"
+        ],
+        "summary": "Delete campaign",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "campaign:delete"
+      }
+    },
+    "/campaigns/:id/complete": {
+      "post": {
+        "tags": [
+          "campaigns"
+        ],
+        "summary": "Mark campaign as completed",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "campaign:publish"
+      }
+    },
+    "/campaigns/:id/launch": {
+      "post": {
+        "tags": [
+          "campaigns"
+        ],
+        "summary": "Launch/publish a campaign",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "campaign:publish"
+      }
+    },
+    "/campaigns/:id/pause": {
+      "post": {
+        "tags": [
+          "campaigns"
+        ],
+        "summary": "Pause a running campaign",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "campaign:publish"
+      }
+    },
+    "/challans": {
+      "get": {
+        "tags": [
+          "challans"
+        ],
+        "summary": "List challans with search and mode filters",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "challan:view"
+      },
+      "post": {
+        "tags": [
+          "challans"
+        ],
+        "summary": "Create new challan in DRAFT status (no inventory deduction yet)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "challan:create"
+      }
+    },
+    "/challans/:id": {
+      "put": {
+        "tags": [
+          "challans"
+        ],
+        "summary": "Update an existing draft challan",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "challan:edit"
+      },
+      "delete": {
+        "tags": [
+          "challans"
+        ],
+        "summary": "only drafts may be deleted; posted Challans are immutable truth documents",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "challan:delete"
+      }
+    },
+    "/challans/:id/convert": {
+      "post": {
+        "tags": [
+          "challans"
+        ],
+        "summary": "Create the financial invoice derived from a posted Sale Challan.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "invoice:create"
+      }
+    },
+    "/challans/:id/documents": {
+      "patch": {
+        "tags": [
+          "challans"
+        ],
+        "summary": "Add a supporting document",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "challan:edit"
+      },
+      "delete": {
+        "tags": [
+          "challans"
+        ],
+        "summary": "Remove a supporting document",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "challan:edit"
+      }
+    },
+    "/challans/:id/finalize": {
+      "patch": {
+        "tags": [
+          "challans"
+        ],
+        "summary": "post the authoritative physical-goods transaction",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "challan:finalize"
+      }
+    },
+    "/challans/:id/reverse": {
+      "post": {
+        "tags": [
+          "challans"
+        ],
+        "summary": "controlled compensating reversal for a posted Challan",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "challan:delete"
+      }
+    },
+    "/complaints": {
+      "get": {
+        "tags": [
+          "complaints"
+        ],
+        "summary": "GET all complaints",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "quality:view"
+      },
+      "post": {
+        "tags": [
+          "complaints"
+        ],
+        "summary": "POST create complaint",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "quality:create"
+      }
+    },
+    "/complaints/:id": {
+      "patch": {
+        "tags": [
+          "complaints"
+        ],
+        "summary": "PATCH update status / resolve",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "quality:approve"
+      },
+      "delete": {
+        "tags": [
+          "complaints"
+        ],
+        "summary": "DELETE",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "quality:approve"
+      }
+    },
+    "/complaints/batch-clusters": {
+      "get": {
+        "tags": [
+          "complaints"
+        ],
+        "summary": "List batch complaint clusters (batches with 2+ complaints)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "quality:view"
+      }
+    },
+    "/contacts": {
+      "get": {
+        "tags": [
+          "contacts"
+        ],
+        "summary": "list contacts with optional search and stage filter",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "contact:view"
+      },
+      "post": {
+        "tags": [
+          "contacts"
+        ],
+        "summary": "create contact",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "contact:create"
+      }
+    },
+    "/contacts/:id": {
+      "get": {
+        "tags": [
+          "contacts"
+        ],
+        "summary": "get single contact",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "contact:view"
+      },
+      "put": {
+        "tags": [
+          "contacts"
+        ],
+        "summary": "update contact (stage changes, full edits)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "contact:edit"
+      },
+      "delete": {
+        "tags": [
+          "contacts"
+        ],
+        "summary": "remove contact",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "contact:delete"
+      }
+    },
+    "/contacts/:id/interactions": {
+      "post": {
+        "tags": [
+          "contacts"
+        ],
+        "summary": "log interaction",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "contact:edit"
+      }
+    },
+    "/contacts/duplicates/scan": {
+      "get": {
+        "tags": [
+          "contacts"
+        ],
+        "summary": "Detect potential duplicate contact pairs",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "contact:view"
+      }
+    },
+    "/contacts/merge": {
+      "post": {
+        "tags": [
+          "contacts"
+        ],
+        "summary": "Merge duplicate contact into target master contact",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "contact:edit"
+      }
+    },
+    "/credit-notes": {
+      "get": {
+        "tags": [
+          "credit-notes"
+        ],
+        "summary": "GET /credit-notes",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "invoice:view"
+      },
+      "post": {
+        "tags": [
+          "credit-notes"
+        ],
+        "summary": "POST /credit-notes",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "invoice:create"
+      }
+    },
+    "/credit-notes/:id": {
+      "get": {
+        "tags": [
+          "credit-notes"
+        ],
+        "summary": "GET /credit-notes/:id",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "invoice:view"
+      },
+      "put": {
+        "tags": [
+          "credit-notes"
+        ],
+        "summary": "PUT /credit-notes/:id",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "invoice:edit"
+      }
+    },
+    "/credit-notes/:id/cancel": {
+      "patch": {
+        "tags": [
+          "credit-notes"
+        ],
+        "summary": "PATCH /credit-notes/:id/cancel",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "invoice:delete"
+      }
+    },
+    "/credit-notes/:id/finalize": {
+      "patch": {
+        "tags": [
+          "credit-notes"
+        ],
+        "summary": "PATCH /credit-notes/:id/finalize",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "invoice:finalize"
+      }
+    },
+    "/credit-notes/reconciliation": {
+      "get": {
+        "tags": [
+          "credit-notes"
+        ],
+        "summary": "read-only integrity check for finalized/cancelled notes.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "invoice:view"
+      }
+    },
+    "/customer-pricing/:customerId": {
+      "get": {
+        "tags": [
+          "customer-pricing"
+        ],
+        "summary": "Get all special pricing rules for a customer",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "pricing:view"
+      },
+      "put": {
+        "tags": [
+          "customer-pricing"
+        ],
+        "summary": "Upsert customer pricing rule for product or raw material",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "pricing:edit"
+      }
+    },
+    "/customer-pricing/:customerId/:itemType/:itemId": {
+      "delete": {
+        "tags": [
+          "customer-pricing"
+        ],
+        "summary": "Delete pricing rule",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "pricing:delete"
+      }
+    },
+    "/customer-pricing/resolve": {
+      "post": {
+        "tags": [
+          "customer-pricing"
+        ],
+        "summary": "Resolution engine for billing UI auto-fill",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "pricing:view"
+      }
+    },
+    "/customer-pricing/trade-matrix": {
+      "get": {
+        "tags": [
+          "customer-pricing"
+        ],
+        "summary": "Retrieve trade category discount matrix",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "pricing:view"
+      },
+      "post": {
+        "tags": [
+          "customer-pricing"
+        ],
+        "summary": "Update trade category discount matrix",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "pricing:edit"
+      }
+    },
+    "/customers": {
+      "get": {
+        "tags": [
+          "customers"
+        ],
+        "summary": "List customers with optional search filter",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "customer:view"
+      },
+      "post": {
+        "tags": [
+          "customers"
+        ],
+        "summary": "Create new customer",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "customer:create"
+      }
+    },
+    "/customers/:id": {
+      "put": {
+        "tags": [
+          "customers"
+        ],
+        "summary": "Update customer details",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "customer:edit"
+      },
+      "delete": {
+        "tags": [
+          "customers"
+        ],
+        "summary": "Remove customer",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "customer:delete"
+      }
+    },
+    "/customers/:id/portal-access": {
+      "put": {
+        "tags": [
+          "customers"
+        ],
+        "summary": "enable/disable website self-service safely.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "customer:edit"
+      }
+    },
+    "/customers/export-csv": {
+      "get": {
+        "tags": [
+          "customers"
+        ],
+        "summary": "Export customers list as CSV format",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "customer:view"
+      }
+    },
+    "/customers/import-csv": {
+      "post": {
+        "tags": [
+          "customers"
+        ],
+        "summary": "Import customers from JSON array of CSV rows",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "customer:create"
+      }
+    },
+    "/dashboard/activities": {
+      "get": {
+        "tags": [
+          "dashboard"
+        ],
+        "summary": "recent activities",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "analytics:query"
+      }
+    },
+    "/dashboard/stats": {
+      "get": {
+        "tags": [
+          "dashboard"
+        ],
+        "summary": "aggregate pipeline metrics & e-commerce stats",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "analytics:query"
+      }
+    },
+    "/debit-notes": {
+      "get": {
+        "tags": [
+          "debit-notes"
+        ],
+        "summary": "whose unified model is the source used by GST returns and customer/vendor balances.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "invoice:view"
+      },
+      "post": {
+        "tags": [
+          "debit-notes"
+        ],
+        "summary": "POST /debit-notes",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "invoice:create"
+      }
+    },
+    "/debit-notes/:id": {
+      "get": {
+        "tags": [
+          "debit-notes"
+        ],
+        "summary": "GET /debit-notes/:id",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "invoice:view"
+      },
+      "put": {
+        "tags": [
+          "debit-notes"
+        ],
+        "summary": "PUT /debit-notes/:id",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "invoice:edit"
+      },
+      "delete": {
+        "tags": [
+          "debit-notes"
+        ],
+        "summary": "DELETE /debit-notes/:id",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "invoice:delete"
+      }
+    },
+    "/debit-notes/:id/cancel": {
+      "patch": {
+        "tags": [
+          "debit-notes"
+        ],
+        "summary": "PATCH /debit-notes/:id/cancel",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "invoice:delete"
+      }
+    },
+    "/debit-notes/:id/finalize": {
+      "patch": {
+        "tags": [
+          "debit-notes"
+        ],
+        "summary": "PATCH /debit-notes/:id/finalize",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "invoice:edit"
+      }
+    },
+    "/dispatches": {
+      "get": {
+        "tags": [
+          "dispatches"
+        ],
+        "summary": "GET /dispatches",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "dispatch:view"
+      },
+      "post": {
+        "tags": [
+          "dispatches"
+        ],
+        "summary": "POST /dispatches",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "dispatch:create"
+      }
+    },
+    "/dispatches/:id": {
+      "patch": {
+        "tags": [
+          "dispatches"
+        ],
+        "summary": "PATCH /dispatches/:id",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "dispatch:edit"
+      },
+      "delete": {
+        "tags": [
+          "dispatches"
+        ],
+        "summary": "DELETE /dispatches/:id",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "dispatch:delete"
+      }
+    },
+    "/dispatches/dead-stock": {
+      "get": {
+        "tags": [
+          "dispatches"
+        ],
+        "summary": "GET /dispatches/dead-stock",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:view"
+      }
+    },
+    "/doctors": {
+      "get": {
+        "tags": [
+          "doctors"
+        ],
+        "summary": "List doctors with search, category/assignedMrId filter, and optional pagination",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      },
+      "post": {
+        "tags": [
+          "doctors"
+        ],
+        "summary": "Create doctor",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:create"
+      }
+    },
+    "/doctors/:id": {
+      "get": {
+        "tags": [
+          "doctors"
+        ],
+        "summary": "Get doctor detail",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      },
+      "put": {
+        "tags": [
+          "doctors"
+        ],
+        "summary": "Update doctor",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:edit"
+      },
+      "delete": {
+        "tags": [
+          "doctors"
+        ],
+        "summary": "Delete doctor",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:delete"
+      }
+    },
+    "/doctors/:id/calls": {
+      "get": {
+        "tags": [
+          "doctors"
+        ],
+        "summary": "was promised last time without leaving the record.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      }
+    },
+    "/doctors/:id/rx-analytics": {
+      "get": {
+        "tags": [
+          "doctors"
+        ],
+        "summary": "Prescription Revenue Analytics for a Doctor",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      }
+    },
+    "/doctors/:id/sample-roi": {
+      "get": {
+        "tags": [
+          "doctors"
+        ],
+        "summary": "Doctor Sample ROI Report (Sample Cost vs Rx Revenue)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      }
+    },
+    "/doctors/events": {
+      "get": {
+        "tags": [
+          "doctors"
+        ],
+        "summary": "Birthday & Anniversary Reminders",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      }
+    },
+    "/doctors/matrix": {
+      "get": {
+        "tags": [
+          "doctors"
+        ],
+        "summary": "Doctor Classification & Visit Compliance Matrix",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      }
+    },
+    "/drip-campaigns": {
+      "get": {
+        "tags": [
+          "drip-campaigns"
+        ],
+        "summary": "List drip campaigns",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "contact:view"
+      },
+      "post": {
+        "tags": [
+          "drip-campaigns"
+        ],
+        "summary": "Create automated drip campaign",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "contact:create"
+      }
+    },
+    "/drip-campaigns/:id/status": {
+      "patch": {
+        "tags": [
+          "drip-campaigns"
+        ],
+        "summary": "Pause or activate campaign",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "contact:edit"
+      }
+    },
+    "/drug-licenses": {
+      "get": {
+        "tags": [
+          "drug-licenses"
+        ],
+        "summary": "List all drug & manufacturing licenses",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:view"
+      },
+      "post": {
+        "tags": [
+          "drug-licenses"
+        ],
+        "summary": "Register a drug license",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:create"
+      }
+    },
+    "/eway-bills/generate": {
+      "post": {
+        "tags": [
+          "eway-bills"
+        ],
+        "summary": "Prepare NIC E-Way Bill payload. This endpoint never fabricates an official E-Way Bill number.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "invoice:create"
+      }
+    },
+    "/finance/export/tally": {
+      "get": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Export finalized invoices and active payments.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "report:view"
+      }
+    },
+    "/finance/reports/net-sales-reconciliation": {
+      "get": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "currency whose ledger cannot be fully reconciled; see services/netSalesReconciliation.js.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "report:view"
+      }
+    },
+    "/finance/reports/pnl": {
+      "get": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Purchases are not COGS without inventory valuation/consumption and opening/closing stock.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "report:view"
+      }
+    },
+    "/finance/reports/sales-fulfillment-reconciliation": {
+      "get": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "payment, credit-note or accounting adjustments.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "report:view"
+      }
+    },
+    "/finance/tds-tcs-summary": {
+      "get": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Total TCS collected grouped by month & customer",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "report:view"
+      }
+    },
+    "/general-expenses": {
+      "get": {
+        "tags": [
+          "general-expenses"
+        ],
+        "summary": "List general office expenses",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "report:view"
+      },
+      "post": {
+        "tags": [
+          "general-expenses"
+        ],
+        "summary": "Record new office expense",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "payment:create"
+      }
+    },
+    "/gst/filing-queue": {
+      "get": {
+        "tags": [
+          "gst"
+        ],
+        "summary": "Evidence status for the most recent periods.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "report:view"
+      }
+    },
+    "/gst/filing-status": {
+      "get": {
+        "tags": [
+          "gst"
+        ],
+        "summary": "Read the recorded filing evidence for a period.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "report:view"
+      },
+      "post": {
+        "tags": [
+          "gst"
+        ],
+        "summary": "This endpoint records an operator assertion; it does not submit to or verify the GST portal.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "invoice:finalize"
+      }
+    },
+    "/gst/gstr1": {
+      "get": {
+        "tags": [
+          "gst"
+        ],
+        "summary": "GSTR-1 sales & Credit/Debit Notes summary (monthly)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "report:view"
+      }
+    },
+    "/gst/gstr1/export-json": {
+      "get": {
+        "tags": [
+          "gst"
+        ],
+        "summary": "Produce a B2B-only GSTR-1 JSON draft; it omits other return sections and is not filing-ready",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "report:view"
+      }
+    },
+    "/gst/gstr3b": {
+      "get": {
+        "tags": [
+          "gst"
+        ],
+        "summary": "GSTR-3B summary (with Credit/Debit Note adjustments)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "report:view"
+      }
+    },
+    "/gst/gstr3b/export-json": {
+      "get": {
+        "tags": [
+          "gst"
+        ],
+        "summary": "Produce a calculation draft only; purchase GST is not eligibility-verified ITC and is not filing-ready",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "report:view"
+      }
+    },
+    "/inventories": {
+      "get": {
+        "tags": [
+          "inventories"
+        ],
+        "summary": "List warehouse levels with search",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:view"
+      }
+    },
+    "/inventories/:id": {
+      "put": {
+        "tags": [
+          "inventories"
+        ],
+        "summary": "InventoryEntry stocktake/write-off workflows so StockLedger stays authoritative.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:edit"
+      }
+    },
+    "/inventories/alerts/expiry": {
+      "get": {
+        "tags": [
+          "inventories"
+        ],
+        "summary": "Fetch expiring raw material & finished goods batches (30/60/90 days)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:view"
+      }
+    },
+    "/inventories/alerts/reorder": {
+      "get": {
+        "tags": [
+          "inventories"
+        ],
+        "summary": "Fetch raw materials & finished goods below minimum reorder point",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:view"
+      }
+    },
+    "/inventories/consignment/dealer-stock": {
+      "get": {
+        "tags": [
+          "inventories"
+        ],
+        "summary": "View live unsold stock sitting at each dealer location",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:view"
+      }
+    },
+    "/inventories/consignment/dispatch": {
+      "post": {
+        "tags": [
+          "inventories"
+        ],
+        "summary": "company-owned stock moves by Transfer Challan.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:create"
+      }
+    },
+    "/inventories/consignment/settle": {
+      "post": {
+        "tags": [
+          "inventories"
+        ],
+        "summary": "returned goods use Transfer Challan; sold goods use Sale Challan.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:edit"
+      }
+    },
+    "/inventories/reports/expiry-valuation": {
+      "get": {
+        "tags": [
+          "inventories"
+        ],
+        "summary": "Batch-wise expiry-risk valuation report",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:view"
+      }
+    },
+    "/inventories/reports/inventory-aging": {
+      "get": {
+        "tags": [
+          "inventories"
+        ],
+        "summary": "Inventory aging report (active/slow-moving/dead stock)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:view"
+      }
+    },
+    "/inventory-entries": {
+      "get": {
+        "tags": [
+          "inventory-entries"
+        ],
+        "summary": "Returns all entries, optionally filtered by warehouse",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:view"
+      },
+      "post": {
+        "tags": [
+          "inventory-entries"
+        ],
+        "summary": "Manual stock receipt. Inventory slot, aggregate stock and ledger post atomically.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:create"
+      }
+    },
+    "/inventory-entries/:id": {
+      "put": {
+        "tags": [
+          "inventory-entries"
+        ],
+        "summary": "Manual adjustment. Slot, aggregate stock and ledger post atomically.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:edit"
+      },
+      "patch": {
+        "tags": [
+          "inventory-entries"
+        ],
+        "summary": "Update metadata fields (e.g. purchaseRate)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:edit"
+      }
+    },
+    "/inventory-entries/consolidated": {
+      "get": {
+        "tags": [
+          "inventory-entries"
+        ],
+        "summary": "Returns one row per (product + vendor + packing) configuration summed across all warehouses",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:view"
+      }
+    },
+    "/inventory-entries/expiry-alerts": {
+      "get": {
+        "tags": [
+          "inventory-entries"
+        ],
+        "summary": "Returns finished-goods entries nearing expiry",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:view"
+      }
+    },
+    "/inventory-entries/ledger/:productId": {
+      "get": {
+        "tags": [
+          "inventory-entries"
+        ],
+        "summary": "Stock ledger for a product",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:view"
+      }
+    },
+    "/inventory-entries/recent-movements": {
+      "get": {
+        "tags": [
+          "inventory-entries"
+        ],
+        "summary": "read-only inventory activity feed.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:view"
+      }
+    },
+    "/inventory/compliance/license-alerts": {
+      "get": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "Get customers/vendors with expiring licenses (default 60 days)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:view"
+      }
+    },
+    "/inventory/compliance/low-stock": {
+      "get": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "Get products running below minimum reorder levels",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:view"
+      }
+    },
+    "/inventory/compliance/near-expiry": {
+      "get": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "Get batches expiring soon (default 90 days)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:view"
+      }
+    },
+    "/inventory/compliance/write-off": {
+      "post": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "Write off expired or damaged stock",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:edit"
+      }
+    },
+    "/inventory/reconciliation": {
+      "get": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "Read-only inventory integrity report. Never repairs data automatically.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:view"
+      }
+    },
+    "/inventory/reconciliation/position": {
+      "get": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "quarantined, recalled, expired) with explicit cost coverage. Never infers cost or currency.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:view"
+      }
+    },
+    "/inventory/transfers": {
+      "get": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "List all stock transfers",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:view"
+      },
+      "post": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "Create a transfer request",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:create"
+      }
+    },
+    "/inventory/transfers/:id/approve": {
+      "patch": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "Approve transfer request",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:edit"
+      }
+    },
+    "/inventory/transfers/:id/cancel": {
+      "patch": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "pending requests cancel directly; posted transfers reverse their Challan",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:edit"
+      }
+    },
+    "/inventory/transfers/:id/receive": {
+      "patch": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "physical stock was already moved by the Transfer Challan at shipment/posting.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:edit"
+      }
+    },
+    "/inventory/transfers/:id/reject": {
+      "patch": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "Reject transfer request",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:edit"
+      }
+    },
+    "/inventory/transfers/:id/ship": {
+      "patch": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "create and post the authoritative Transfer Challan",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:edit"
+      }
+    },
+    "/invoices/:id": {
+      "put": {
+        "tags": [
+          "invoices"
+        ],
+        "summary": "Edit invoice (allowed only in DRAFT status)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "invoice:edit"
+      }
+    },
+    "/invoices/:id/documents": {
+      "patch": {
+        "tags": [
+          "invoices"
+        ],
+        "summary": "Add a supporting document",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "invoice:edit"
+      },
+      "delete": {
+        "tags": [
+          "invoices"
+        ],
+        "summary": "Remove a supporting document",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "invoice:edit"
+      }
+    },
+    "/invoices/purchases": {
+      "get": {
+        "tags": [
+          "invoices"
+        ],
+        "summary": "List purchase invoices",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "invoice:view"
+      },
+      "post": {
+        "tags": [
+          "invoices"
+        ],
+        "summary": "Create purchase invoice in DRAFT status (no inventory/balance changes yet)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "invoice:create"
+      }
+    },
+    "/invoices/purchases/:id": {
+      "delete": {
+        "tags": [
+          "invoices"
+        ],
+        "summary": "only drafts can be cancelled. Posted stock/liability cannot be silently rolled back.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "invoice:delete"
+      }
+    },
+    "/invoices/purchases/:id/finalize": {
+      "patch": {
+        "tags": [
+          "invoices"
+        ],
+        "summary": "Post purchased inventory and vendor liability atomically.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "invoice:finalize"
+      }
+    },
+    "/invoices/sales": {
+      "get": {
+        "tags": [
+          "invoices"
+        ],
+        "summary": "List sale invoices",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "invoice:view"
+      },
+      "post": {
+        "tags": [
+          "invoices"
+        ],
+        "summary": "retired: normal sale invoices must be derived from a posted Sale Challan.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "invoice:create"
+      }
+    },
+    "/invoices/sales/:id": {
+      "delete": {
+        "tags": [
+          "invoices"
+        ],
+        "summary": "only draft invoices can be cancelled. Finalized financial documents are immutable.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "invoice:delete"
+      }
+    },
+    "/invoices/sales/:id/finalize": {
+      "patch": {
+        "tags": [
+          "invoices"
+        ],
+        "summary": "Finalize the financial sale document. Physical stock was already posted by its Challan.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "invoice:finalize"
+      }
+    },
+    "/leads": {
+      "get": {
+        "tags": [
+          "leads"
+        ],
+        "summary": "List lead opportunities",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "contact:view"
+      },
+      "post": {
+        "tags": [
+          "leads"
+        ],
+        "summary": "Create new lead opportunity",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "contact:create"
+      }
+    },
+    "/leads/:id/stage": {
+      "patch": {
+        "tags": [
+          "leads"
+        ],
+        "summary": "Move lead to new stage",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "contact:edit"
+      }
+    },
+    "/logistics/track/:trackingId": {
+      "get": {
+        "tags": [
+          "logistics"
+        ],
+        "summary": "Public tracking is storefront-tenant scoped. It exposes only logistics-safe fields.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/logistics/webhook": {
+      "post": {
+        "tags": [
+          "logistics"
+        ],
+        "summary": "Carrier webhook: signed globally, then bound to the tenant that owns the tracking record.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/loyalty-schemes": {
+      "get": {
+        "tags": [
+          "loyalty-schemes"
+        ],
+        "summary": "List active loyalty volume pricing tiers",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "pricing:view"
+      }
+    },
+    "/loyalty-schemes/evaluate/:customerId": {
+      "get": {
+        "tags": [
+          "loyalty-schemes"
+        ],
+        "summary": "Evaluate customer annual sales for loyalty tier qualification",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "pricing:view"
+      }
+    },
+    "/manufacturing-units": {
+      "get": {
+        "tags": [
+          "manufacturing-units"
+        ],
+        "summary": "List all manufacturing units",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:view"
+      },
+      "post": {
+        "tags": [
+          "manufacturing-units"
+        ],
+        "summary": "Create a manufacturing unit and its production-house warehouse atomically",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:create"
+      }
+    },
+    "/manufacturing-units/:id": {
+      "put": {
+        "tags": [
+          "manufacturing-units"
+        ],
+        "summary": "Update a manufacturing unit",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:edit"
+      },
+      "delete": {
+        "tags": [
+          "manufacturing-units"
+        ],
+        "summary": "Delete a manufacturing unit",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:delete"
+      }
+    },
+    "/manufacturing/batch-trace/:batchNo": {
+      "get": {
+        "tags": [
+          "manufacturing"
+        ],
+        "summary": "Complete Backward & Forward Batch Traceability for Recall Readiness",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:view"
+      }
+    },
+    "/manufacturing/coa": {
+      "get": {
+        "tags": [
+          "manufacturing"
+        ],
+        "summary": "List / search Certificate of Analysis documents",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "quality:view"
+      },
+      "post": {
+        "tags": [
+          "manufacturing"
+        ],
+        "summary": "Create an evidence-backed internal draft.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "quality:create"
+      }
+    },
+    "/manufacturing/coa/:batchNo": {
+      "get": {
+        "tags": [
+          "manufacturing"
+        ],
+        "summary": "Get CoA by Batch Number",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "quality:view"
+      }
+    },
+    "/manufacturing/coa/:id/approve": {
+      "patch": {
+        "tags": [
+          "manufacturing"
+        ],
+        "summary": "Independent QA review of a manufacturer-issued CoA.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "quality:approve"
+      }
+    },
+    "/manufacturing/deviations": {
+      "get": {
+        "tags": [
+          "manufacturing"
+        ],
+        "summary": "List deviations with filters",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:view"
+      },
+      "post": {
+        "tags": [
+          "manufacturing"
+        ],
+        "summary": "Report new Batch Deviation",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:edit"
+      }
+    },
+    "/manufacturing/deviations/:id/signoff": {
+      "put": {
+        "tags": [
+          "manufacturing"
+        ],
+        "summary": "Resolve and Sign Off Deviation CAPA",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:edit"
+      }
+    },
+    "/manufacturing/deviations/:id/verify-closure": {
+      "patch": {
+        "tags": [
+          "manufacturing"
+        ],
+        "summary": "independent CAPA effectiveness verification and closure.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:edit"
+      }
+    },
+    "/manufacturing/equipment": {
+      "get": {
+        "tags": [
+          "manufacturing"
+        ],
+        "summary": "List equipment and evidence-based calibration status.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:view"
+      },
+      "post": {
+        "tags": [
+          "manufacturing"
+        ],
+        "summary": "POST /manufacturing/equipment",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:create"
+      }
+    },
+    "/manufacturing/equipment/:id": {
+      "put": {
+        "tags": [
+          "manufacturing"
+        ],
+        "summary": "PUT /manufacturing/equipment/:id",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:edit"
+      }
+    },
+    "/manufacturing/equipment/:id/calibrate": {
+      "post": {
+        "tags": [
+          "manufacturing"
+        ],
+        "summary": "Record calibration evidence; equipment remains unavailable pending independent verification.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:edit"
+      }
+    },
+    "/manufacturing/equipment/:id/calibrations/:index/verify": {
+      "patch": {
+        "tags": [
+          "manufacturing"
+        ],
+        "summary": "Independent reviewer verifies the recorded certificate reference before equipment activation.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:edit"
+      }
+    },
+    "/manufacturing/equipment/:id/maintenance": {
+      "post": {
+        "tags": [
+          "manufacturing"
+        ],
+        "summary": "POST /manufacturing/equipment/:id/maintenance",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:edit"
+      }
+    },
+    "/manufacturing/equipment/:id/maintenance/:index/complete": {
+      "patch": {
+        "tags": [
+          "manufacturing"
+        ],
+        "summary": "maintenance work is closed and current calibration evidence is independently verified.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:edit"
+      }
+    },
+    "/manufacturing/line-clearances": {
+      "get": {
+        "tags": [
+          "manufacturing"
+        ],
+        "summary": "GET /manufacturing/line-clearances",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "quality:view"
+      },
+      "post": {
+        "tags": [
+          "manufacturing"
+        ],
+        "summary": "POST /manufacturing/line-clearances",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "quality:create"
+      }
+    },
+    "/manufacturing/line-clearances/:id/verify": {
+      "patch": {
+        "tags": [
+          "manufacturing"
+        ],
+        "summary": "PATCH /manufacturing/line-clearances/:id/verify",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "quality:approve"
+      }
+    },
+    "/manufacturing/quality-audits/internal-audits": {
+      "get": {
+        "tags": [
+          "manufacturing"
+        ],
+        "summary": "--- Internal Audits ---",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:audit"
+      },
+      "post": {
+        "tags": [
+          "manufacturing"
+        ],
+        "summary": "POST /manufacturing/quality-audits/internal-audits",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:audit"
+      }
+    },
+    "/manufacturing/quality-audits/internal-audits/:id": {
+      "patch": {
+        "tags": [
+          "manufacturing"
+        ],
+        "summary": "PATCH /manufacturing/quality-audits/internal-audits/:id",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:audit"
+      }
+    },
+    "/manufacturing/quality-audits/training-records": {
+      "get": {
+        "tags": [
+          "manufacturing"
+        ],
+        "summary": "--- Training Records (legacy quality-audit API; same evidence requirements as the canonical endpoint) ---",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:audit"
+      },
+      "post": {
+        "tags": [
+          "manufacturing"
+        ],
+        "summary": "POST /manufacturing/quality-audits/training-records",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:audit"
+      }
+    },
+    "/manufacturing/quality-specifications": {
+      "get": {
+        "tags": [
+          "manufacturing"
+        ],
+        "summary": "GET /manufacturing/quality-specifications",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "quality:view"
+      },
+      "post": {
+        "tags": [
+          "manufacturing"
+        ],
+        "summary": "POST /manufacturing/quality-specifications",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "quality:create"
+      }
+    },
+    "/manufacturing/quality-specifications/:id/approve": {
+      "patch": {
+        "tags": [
+          "manufacturing"
+        ],
+        "summary": "PATCH /manufacturing/quality-specifications/:id/approve",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "quality:approve"
+      }
+    },
+    "/manufacturing/quarantine": {
+      "get": {
+        "tags": [
+          "manufacturing"
+        ],
+        "summary": "List raw material quarantine lots",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:view"
+      },
+      "post": {
+        "tags": [
+          "manufacturing"
+        ],
+        "summary": "register a specific received stock lot for QC.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:create"
+      }
+    },
+    "/manufacturing/quarantine/:id/inspection": {
+      "patch": {
+        "tags": [
+          "manufacturing"
+        ],
+        "summary": "record actual incoming QC observations.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "quality:approve"
+      }
+    },
+    "/manufacturing/quarantine/:id/release": {
+      "patch": {
+        "tags": [
+          "manufacturing"
+        ],
+        "summary": "evidence-backed QC disposition.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "quality:approve"
+      }
+    },
+    "/manufacturing/quarantine/mr-sample-returns": {
+      "get": {
+        "tags": [
+          "manufacturing"
+        ],
+        "summary": "quality team's firm-scoped quarantine queue.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "quality:approve"
+      }
+    },
+    "/manufacturing/quarantine/mr-sample-returns/:id/disposition": {
+      "patch": {
+        "tags": [
+          "manufacturing"
+        ],
+        "summary": "Returned promotional medicines remain quarantined until independently witnessed destruction.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "quality:approve"
+      }
+    },
+    "/manufacturing/quarantine/near-expiry": {
+      "get": {
+        "tags": [
+          "manufacturing"
+        ],
+        "summary": "Get raw materials nearing expiration date (within <= 60 days)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:view"
+      }
+    },
+    "/manufacturing/raw-material-quality-specifications": {
+      "get": {
+        "tags": [
+          "manufacturing"
+        ],
+        "summary": "GET /manufacturing/raw-material-quality-specifications",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "quality:view"
+      },
+      "post": {
+        "tags": [
+          "manufacturing"
+        ],
+        "summary": "POST /manufacturing/raw-material-quality-specifications",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "quality:create"
+      }
+    },
+    "/manufacturing/raw-material-quality-specifications/:id/approve": {
+      "patch": {
+        "tags": [
+          "manufacturing"
+        ],
+        "summary": "PATCH /manufacturing/raw-material-quality-specifications/:id/approve",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "quality:approve"
+      }
+    },
+    "/manufacturing/training-records": {
+      "get": {
+        "tags": [
+          "manufacturing"
+        ],
+        "summary": "GET /manufacturing/training-records",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:view"
+      },
+      "post": {
+        "tags": [
+          "manufacturing"
+        ],
+        "summary": "POST /manufacturing/training-records",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:edit"
+      }
+    },
+    "/manufacturing/training-records/:id/verify": {
+      "patch": {
+        "tags": [
+          "manufacturing"
+        ],
+        "summary": "PATCH /manufacturing/training-records/:id/verify",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:edit"
+      }
+    },
+    "/medical-reps": {
+      "get": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "GET /medical-reps",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      },
+      "post": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "POST /medical-reps",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:create"
+      }
+    },
+    "/medical-reps/:id": {
+      "get": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "GET /medical-reps/:id",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      },
+      "put": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "PUT /medical-reps/:id",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:edit"
+      },
+      "delete": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "DELETE /medical-reps/:id",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:delete"
+      }
+    },
+    "/medical-reps/:id/sample-roi": {
+      "get": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "ROI remains null until sample-to-invoice attribution policy is explicitly approved.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      }
+    },
+    "/medical-reps/:mrId/assigned-doctors": {
+      "get": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "MR's assigned doctor portfolio & area turn call sheet (MR Scoped)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      }
+    },
+    "/medical-reps/:mrId/assignments": {
+      "get": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "GET /medical-reps/:mrId/assignments",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      },
+      "post": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "POST /medical-reps/:mrId/assignments",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:edit"
+      }
+    },
+    "/medical-reps/:mrId/attendance": {
+      "get": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "GET /medical-reps/:mrId/attendance",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      }
+    },
+    "/medical-reps/:mrId/checkin": {
+      "post": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "POST /medical-reps/:mrId/checkin",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:attendance"
+      }
+    },
+    "/medical-reps/:mrId/checkout": {
+      "post": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "POST /medical-reps/:mrId/checkout",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:attendance"
+      }
+    },
+    "/medical-reps/:mrId/dcr": {
+      "get": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "GET /medical-reps/:mrId/dcr",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      }
+    },
+    "/medical-reps/:mrId/expenses": {
+      "get": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "GET /medical-reps/:mrId/expenses",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      },
+      "post": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "POST /medical-reps/:mrId/expenses",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:expenses"
+      }
+    },
+    "/medical-reps/:mrId/footprint-trail": {
+      "get": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "Full GPS route map, check-ins & verified clinic pins (MR Scoped)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      }
+    },
+    "/medical-reps/:mrId/journey-plans": {
+      "get": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "Fetch PJP for a day",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      },
+      "post": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "Create a PJP for a date",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:visits"
+      }
+    },
+    "/medical-reps/:mrId/location-ping": {
+      "post": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "Background GPS location breadcrumbs ping (MR Scoped)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:attendance"
+      }
+    },
+    "/medical-reps/:mrId/optimize-route": {
+      "post": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "AI-powered route & OPD timing visit optimizer (MR Scoped)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      }
+    },
+    "/medical-reps/:mrId/sales-performance": {
+      "get": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "order enquiries, posted invoices and configured target progress",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      }
+    },
+    "/medical-reps/:mrId/sample-bag": {
+      "get": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "GET /medical-reps/:mrId/sample-bag",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      }
+    },
+    "/medical-reps/:mrId/sample-bag/issue": {
+      "post": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "POST /medical-reps/:mrId/sample-bag/issue",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:edit"
+      }
+    },
+    "/medical-reps/:mrId/sample-stock": {
+      "get": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "backwards-compatible view of the canonical MR sample bag",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      }
+    },
+    "/medical-reps/:mrId/sample-stock/issue": {
+      "post": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "allocate approved warehouse stock into the canonical MR bag",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:edit"
+      }
+    },
+    "/medical-reps/:mrId/sample-stock/return": {
+      "post": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "return batch-specific stock to quarantine, never directly to saleable inventory",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:edit"
+      }
+    },
+    "/medical-reps/:mrId/sample-stock/returns": {
+      "get": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "immutable quarantine return history",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      }
+    },
+    "/medical-reps/:mrId/scorecard": {
+      "get": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "MR Performance Scorecard",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      }
+    },
+    "/medical-reps/:mrId/tour-plans": {
+      "get": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "GET /medical-reps/:mrId/tour-plans",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      },
+      "post": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "POST /medical-reps/:mrId/tour-plans",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:visits"
+      }
+    },
+    "/medical-reps/:mrId/visits": {
+      "get": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "GET /medical-reps/:mrId/visits",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      },
+      "post": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "POST /medical-reps/:mrId/visits",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:visits"
+      }
+    },
+    "/medical-reps/analytics/leaderboard": {
+      "get": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "Rank MRs by total doctor visits, sales volume, and calls",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      }
+    },
+    "/medical-reps/analytics/territory-heatmap": {
+      "get": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "GET /medical-reps/analytics/territory-heatmap",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      }
+    },
+    "/medical-reps/assign-doctors": {
+      "post": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "Bulk assign doctors to MR & area turn schedule",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:edit"
+      }
+    },
+    "/medical-reps/assignments/:assignmentId": {
+      "put": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "PUT /medical-reps/assignments/:assignmentId",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:edit"
+      },
+      "delete": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "DELETE /medical-reps/assignments/:assignmentId",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:edit"
+      }
+    },
+    "/medical-reps/assignments/entity/:entityType/:entityId": {
+      "get": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "GET /medical-reps/assignments/entity/:entityType/:entityId",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      }
+    },
+    "/medical-reps/commission/calculate": {
+      "get": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "GET /medical-reps/commission/calculate",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      }
+    },
+    "/medical-reps/dashboard/summary": {
+      "get": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "GET /medical-reps/dashboard/summary",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      }
+    },
+    "/medical-reps/doctors/events": {
+      "get": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "GET /medical-reps/doctors/events",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      }
+    },
+    "/medical-reps/doctors/matrix": {
+      "get": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "GET /medical-reps/doctors/matrix",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      }
+    },
+    "/medical-reps/expenses/:expenseId": {
+      "delete": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "DELETE /medical-reps/expenses/:expenseId",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:delete"
+      }
+    },
+    "/medical-reps/expenses/:expenseId/approve": {
+      "put": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "PUT /medical-reps/expenses/:expenseId/approve",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:approveExpenses"
+      }
+    },
+    "/medical-reps/expenses/:expenseId/reverse": {
+      "put": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "PUT /medical-reps/expenses/:expenseId/reverse",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:approveExpenses"
+      }
+    },
+    "/medical-reps/expenses/all": {
+      "get": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "GET /medical-reps/expenses/all",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:approveExpenses"
+      }
+    },
+    "/medical-reps/leaderboard": {
+      "get": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "GET /medical-reps/leaderboard",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      }
+    },
+    "/medical-reps/leaves": {
+      "get": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "List MR leaves",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      },
+      "post": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "Apply for planned/sick/casual leave",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:attendance"
+      }
+    },
+    "/medical-reps/leaves/:id/status": {
+      "put": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "Approve or Reject MR Leave Application",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:edit"
+      }
+    },
+    "/medical-reps/roi-dashboard": {
+      "get": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "GET /medical-reps/roi-dashboard",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      }
+    },
+    "/medical-reps/sample-otp/send": {
+      "post": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "POST /medical-reps/sample-otp/send",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:visits"
+      }
+    },
+    "/medical-reps/sample-otp/verify": {
+      "post": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "POST /medical-reps/sample-otp/verify",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:visits"
+      }
+    },
+    "/medical-reps/sample-stock-exceptions": {
+      "get": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "may view cross-MR data; tenant plugins scope every source query to the active firm.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      }
+    },
+    "/medical-reps/sample-stock/issue-to-doctor": {
+      "post": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "backwards-compatible direct issuance using the same MR bag",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:visits"
+      }
+    },
+    "/medical-reps/samples/distribution": {
+      "get": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "GET /medical-reps/samples/distribution",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      }
+    },
+    "/medical-reps/tour-plans/:id/status": {
+      "put": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "PUT /medical-reps/tour-plans/:id/status",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:edit"
+      }
+    },
+    "/medical-reps/tour-plans/compliance": {
+      "get": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "Planned vs Actual Beat Plan Report",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      }
+    },
+    "/medical-reps/tour-plans/suggest": {
+      "get": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "Suggest doctors for beat/tour plan for a given day",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      }
+    },
+    "/medical-reps/visits/:visitId": {
+      "put": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "PUT /medical-reps/visits/:visitId",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:visits"
+      },
+      "delete": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "DELETE /medical-reps/visits/:visitId",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:delete"
+      }
+    },
+    "/medical-reps/visits/:visitId/acknowledge-samples": {
+      "post": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "Digitally confirm doctor sample receipt",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:visits"
+      }
+    },
+    "/medical-reps/visits/:visitId/send-sample-ack-whatsapp": {
+      "post": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "Dispatch 1-tap sample acknowledgment link via WhatsApp",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:visits"
+      }
+    },
+    "/medical-reps/visits/:visitId/send-summary-whatsapp": {
+      "post": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "Automated Post-Visit Engagement & Digital Sample Receipt Dispatch",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:visits"
+      }
+    },
+    "/medical-reps/visits/all": {
+      "get": {
+        "tags": [
+          "medical-reps"
+        ],
+        "summary": "GET /medical-reps/visits/all",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      }
+    },
+    "/mr-field/:mrId/attribution": {
+      "get": {
+        "tags": [
+          "mr-field"
+        ],
+        "summary": "GET /mr-field/:mrId/attribution",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      }
+    },
+    "/mr-field/:mrId/competitors": {
+      "get": {
+        "tags": [
+          "mr-field"
+        ],
+        "summary": "GET /mr-field/:mrId/competitors",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      },
+      "post": {
+        "tags": [
+          "mr-field"
+        ],
+        "summary": "POST /mr-field/:mrId/competitors",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:create"
+      }
+    },
+    "/mr-field/:mrId/coverage": {
+      "get": {
+        "tags": [
+          "mr-field"
+        ],
+        "summary": "GET /mr-field/:mrId/coverage",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      }
+    },
+    "/mr-field/:mrId/focus-products": {
+      "get": {
+        "tags": [
+          "mr-field"
+        ],
+        "summary": "GET /mr-field/:mrId/focus-products",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      },
+      "post": {
+        "tags": [
+          "mr-field"
+        ],
+        "summary": "POST /mr-field/:mrId/focus-products",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:create"
+      }
+    },
+    "/mr-field/:mrId/my-day": {
+      "get": {
+        "tags": [
+          "mr-field"
+        ],
+        "summary": "GET /mr-field/:mrId/my-day",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      }
+    },
+    "/mr-governance/approvals": {
+      "get": {
+        "tags": [
+          "mr-governance"
+        ],
+        "summary": "GET /mr-governance/approvals",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      }
+    },
+    "/mr-governance/approvals/:requestId/decision": {
+      "post": {
+        "tags": [
+          "mr-governance"
+        ],
+        "summary": "POST /mr-governance/approvals/:requestId/decision",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:approveDoctors"
+      }
+    },
+    "/mr-governance/approvals/:requestId/delegate": {
+      "post": {
+        "tags": [
+          "mr-governance"
+        ],
+        "summary": "POST /mr-governance/approvals/:requestId/delegate",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:approveDoctors"
+      }
+    },
+    "/mr-governance/approvals/:requestId/duplicate-review": {
+      "post": {
+        "tags": [
+          "mr-governance"
+        ],
+        "summary": "POST /mr-governance/approvals/:requestId/duplicate-review",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:approveDoctors"
+      }
+    },
+    "/mr-governance/approvals/:requestId/resubmit": {
+      "post": {
+        "tags": [
+          "mr-governance"
+        ],
+        "summary": "POST /mr-governance/approvals/:requestId/resubmit",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:create"
+      }
+    },
+    "/mr-governance/doctors": {
+      "post": {
+        "tags": [
+          "mr-governance"
+        ],
+        "summary": "POST /mr-governance/doctors",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:create"
+      }
+    },
+    "/mr-governance/hierarchy": {
+      "get": {
+        "tags": [
+          "mr-governance"
+        ],
+        "summary": "Admin defines the organisation's configurable management seats and reporting tree.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      }
+    },
+    "/mr-governance/hierarchy/:userId": {
+      "put": {
+        "tags": [
+          "mr-governance"
+        ],
+        "summary": "PUT /mr-governance/hierarchy/:userId",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:manageHierarchy"
+      }
+    },
+    "/mr-governance/mrs/:mrId/transfer": {
+      "post": {
+        "tags": [
+          "mr-governance"
+        ],
+        "summary": "A superior may transfer an MR's territory, reporting line and selected doctor book.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:transferTerritory"
+      }
+    },
+    "/mr-governance/my-doctor-requests": {
+      "get": {
+        "tags": [
+          "mr-governance"
+        ],
+        "summary": "GET /mr-governance/my-doctor-requests",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      }
+    },
+    "/mr-incentives/:mrId/scorecard": {
+      "get": {
+        "tags": [
+          "mr-incentives"
+        ],
+        "summary": "field coverage and invoice-backed achievement.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      }
+    },
+    "/mr-incentives/calculate": {
+      "get": {
+        "tags": [
+          "mr-incentives"
+        ],
+        "summary": "invoice-backed achievement; commission remains unavailable until policy approval.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      }
+    },
+    "/mr-incentives/commission-policies": {
+      "get": {
+        "tags": [
+          "mr-incentives"
+        ],
+        "summary": "Immutable policy versions: creation is a proposal; a different authorised reviewer must approve it.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "commission:view"
+      },
+      "post": {
+        "tags": [
+          "mr-incentives"
+        ],
+        "summary": "POST /mr-incentives/commission-policies",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "commission:manage"
+      }
+    },
+    "/mr-incentives/commission-policies/:id/approve": {
+      "post": {
+        "tags": [
+          "mr-incentives"
+        ],
+        "summary": "POST /mr-incentives/commission-policies/:id/approve",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "commission:approve"
+      }
+    },
+    "/mr-incentives/commission-policies/:id/reject": {
+      "post": {
+        "tags": [
+          "mr-incentives"
+        ],
+        "summary": "POST /mr-incentives/commission-policies/:id/reject",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "commission:approve"
+      }
+    },
+    "/mr-incentives/leaderboard": {
+      "get": {
+        "tags": [
+          "mr-incentives"
+        ],
+        "summary": "organisation-level view; only authorised managers may request it.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      }
+    },
+    "/notifications": {
+      "get": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Retrieve notifications for current user",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/notifications/:id/read": {
+      "patch": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Mark a notification as read",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/notifications/alerts/check": {
+      "get": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Check and trigger alerts for low stock, expiring licenses, and expiring batches",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "report:view"
+      }
+    },
+    "/notifications/read-all": {
+      "post": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Mark all notifications as read",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/orders": {
+      "get": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "GET /orders",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "order:view"
+      }
+    },
+    "/orders/:id": {
+      "put": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "PUT /orders/:id",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "order:edit"
+      }
+    },
+    "/orders/:id/approve": {
+      "patch": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "PATCH /orders/:id/approve",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "order:approve"
+      }
+    },
+    "/orders/:id/cancel": {
+      "patch": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "PATCH /orders/:id/cancel",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "order:cancel"
+      }
+    },
+    "/orders/:id/invoice": {
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "POST /orders/:id/invoice",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "invoice:create"
+      }
+    },
+    "/orders/:id/reject": {
+      "patch": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "PATCH /orders/:id/reject",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "order:approve"
+      }
+    },
+    "/orders/:id/status": {
+      "patch": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "PATCH /orders/:id/status",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "order:edit"
+      }
+    },
+    "/orders/public/create": {
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Legacy public and direct-invoice endpoints are deliberately retired. Public ordering lives under /api/public/orders and /api/portal/orders.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/orders/public/track/:query": {
+      "get": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "GET /orders/public/track/:query",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/parties/verify-gstin": {
+      "post": {
+        "tags": [
+          "parties"
+        ],
+        "summary": "faked from the PAN characters.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/payments": {
+      "get": {
+        "tags": [
+          "payments"
+        ],
+        "summary": "List payments with optional filters",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "payment:view"
+      },
+      "post": {
+        "tags": [
+          "payments"
+        ],
+        "summary": "Create a new payment and update balances atomically",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "payment:create"
+      }
+    },
+    "/payments/:id": {
+      "get": {
+        "tags": [
+          "payments"
+        ],
+        "summary": "exact, read-only payment drilldown for source-ledger navigation.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "payment:view"
+      },
+      "delete": {
+        "tags": [
+          "payments"
+        ],
+        "summary": "controlled, reasoned, maker-checker payment reversal",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "payment:create"
+      }
+    },
+    "/payments/allocate": {
+      "post": {
+        "tags": [
+          "payments"
+        ],
+        "summary": "Match an existing unallocated payment against owned finalized invoices",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "payment:create"
+      }
+    },
+    "/payments/ledger/:partyType/:partyId": {
+      "get": {
+        "tags": [
+          "payments"
+        ],
+        "summary": "read-only customer/vendor statement.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "payment:view"
+      }
+    },
+    "/payments/payables/ageing": {
+      "get": {
+        "tags": [
+          "payments"
+        ],
+        "summary": "vendor payables ageing.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "payment:view"
+      }
+    },
+    "/payments/reconciliation": {
+      "get": {
+        "tags": [
+          "payments"
+        ],
+        "summary": "Read-only reconciliation of selected payment allocations against invoice-side evidence.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "payment:view"
+      }
+    },
+    "/payments/reconciliation/party-balances": {
+      "get": {
+        "tags": [
+          "payments"
+        ],
+        "summary": "Read-only current customer/vendor balance reconciliation against all posted financial movements.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "payment:view"
+      }
+    },
+    "/payments/summary": {
+      "get": {
+        "tags": [
+          "payments"
+        ],
+        "summary": "GET /payments/summary",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "payment:view"
+      }
+    },
+    "/pharmacopoeia": {
+      "get": {
+        "tags": [
+          "pharmacopoeia"
+        ],
+        "summary": "List / Search pharmacopoeia monographs",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:view"
+      },
+      "post": {
+        "tags": [
+          "pharmacopoeia"
+        ],
+        "summary": "Create custom pharmacopoeia entry",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:create"
+      }
+    },
+    "/pharmacopoeia/:id": {
+      "get": {
+        "tags": [
+          "pharmacopoeia"
+        ],
+        "summary": "Get monograph details by ID",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:view"
+      },
+      "put": {
+        "tags": [
+          "pharmacopoeia"
+        ],
+        "summary": "Update pharmacopoeia entry",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:edit"
+      }
+    },
+    "/pharmacopoeia/:id/verify": {
+      "put": {
+        "tags": [
+          "pharmacopoeia"
+        ],
+        "summary": "Approve and optionally update monograph fields",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "quality:approve"
+      }
+    },
+    "/pharmacopoeia/import-to-raw-materials": {
+      "post": {
+        "tags": [
+          "pharmacopoeia"
+        ],
+        "summary": "Bulk/single import monographs into Raw Materials Master",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:create"
+      }
+    },
+    "/pharmacopoeia/search": {
+      "get": {
+        "tags": [
+          "pharmacopoeia"
+        ],
+        "summary": "Instant search by herb name or alias",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:view"
+      }
+    },
+    "/pharmacopoeia/seed": {
+      "post": {
+        "tags": [
+          "pharmacopoeia"
+        ],
+        "summary": "Trigger manual re-seeding / reset",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:edit"
+      }
+    },
+    "/pharmacopoeia/unverified": {
+      "get": {
+        "tags": [
+          "pharmacopoeia"
+        ],
+        "summary": "List all unverified pharmacopoeia monographs",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:view"
+      }
+    },
+    "/portal/auth/login": {
+      "post": {
+        "tags": [
+          "portal"
+        ],
+        "summary": "Customer B2B self-service portal login",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/portal/catalog": {
+      "get": {
+        "tags": [
+          "portal"
+        ],
+        "summary": "GET /portal/catalog",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/portal/catalog/:id": {
+      "get": {
+        "tags": [
+          "portal"
+        ],
+        "summary": "GET /portal/catalog/:id",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/portal/dashboard": {
+      "get": {
+        "tags": [
+          "portal"
+        ],
+        "summary": "GET /portal/dashboard",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/portal/invoices": {
+      "get": {
+        "tags": [
+          "portal"
+        ],
+        "summary": "GET /portal/invoices",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/portal/invoices/:id/pdf": {
+      "get": {
+        "tags": [
+          "portal"
+        ],
+        "summary": "GET /portal/invoices/:id/pdf",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/portal/me": {
+      "get": {
+        "tags": [
+          "portal"
+        ],
+        "summary": "GET /portal/me",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/portal/orders": {
+      "get": {
+        "tags": [
+          "portal"
+        ],
+        "summary": "GET /portal/orders",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "portal"
+        ],
+        "summary": "POST /portal/orders",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/portal/orders/:id/repeat": {
+      "post": {
+        "tags": [
+          "portal"
+        ],
+        "summary": "POST /portal/orders/:id/repeat",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/portal/orders/:id/track": {
+      "get": {
+        "tags": [
+          "portal"
+        ],
+        "summary": "GET /portal/orders/:id/track",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/portal/receivables-ageing": {
+      "get": {
+        "tags": [
+          "portal"
+        ],
+        "summary": "GET /portal/receivables-ageing",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/production-plans": {
+      "get": {
+        "tags": [
+          "production-plans"
+        ],
+        "summary": "List production plans",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:view"
+      },
+      "post": {
+        "tags": [
+          "production-plans"
+        ],
+        "summary": "Create new production plan & run aggregate raw material sufficiency check",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:create"
+      }
+    },
+    "/production-plans/:id/status": {
+      "patch": {
+        "tags": [
+          "production-plans"
+        ],
+        "summary": "Update plan status with atomic material reservation",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:edit"
+      }
+    },
+    "/products": {
+      "get": {
+        "tags": [
+          "products"
+        ],
+        "summary": "List products with optional search filter and optional pagination",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "product:view"
+      },
+      "post": {
+        "tags": [
+          "products"
+        ],
+        "summary": "Create product and instantiate inventory record",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "product:create"
+      }
+    },
+    "/products/:id": {
+      "put": {
+        "tags": [
+          "products"
+        ],
+        "summary": "Update product specifications",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "product:edit"
+      },
+      "delete": {
+        "tags": [
+          "products"
+        ],
+        "summary": "Remove product when total inventory stock is 0 (preserves stock ledger and zero-qty inventory history)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "product:delete"
+      }
+    },
+    "/products/:id/generate-spc": {
+      "post": {
+        "tags": [
+          "products"
+        ],
+        "summary": "Generate Specific Product Code (SPC) per Schedule T (Rule 158B)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "product:edit"
+      }
+    },
+    "/products/:id/image": {
+      "post": {
+        "tags": [
+          "products"
+        ],
+        "summary": "Upload product image to Cloudinary",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "product:edit"
+      }
+    },
+    "/products/:id/image/append": {
+      "post": {
+        "tags": [
+          "products"
+        ],
+        "summary": "Upload and append a new image to the product's image list",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "product:edit"
+      }
+    },
+    "/products/:id/image/delete": {
+      "post": {
+        "tags": [
+          "products"
+        ],
+        "summary": "Remove a specific image URL from the product's image list",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "product:edit"
+      }
+    },
+    "/products/:id/pricing": {
+      "patch": {
+        "tags": [
+          "products"
+        ],
+        "summary": "Update price, discount & promo banner (requires editPricing permission)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "product:editPricing"
+      }
+    },
+    "/public/batch-verification/:token": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "summary": "Mounted behind publicTenant: every lookup is scoped to the configured public firm.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/public/orders/create": {
+      "post": {
+        "tags": [
+          "public"
+        ],
+        "summary": "the eventual Sale Challan all have one authoritative owner.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/public/orders/track/:query": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "summary": "details are available only through the authenticated customer portal.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/public/pack-verification/:token": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "summary": "GET /public/pack-verification/:token",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/public/products": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "summary": "GET /public/products",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/public/products/:id": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "summary": "GET /public/products/:id",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/public/products/:id/rate": {
+      "post": {
+        "tags": [
+          "public"
+        ],
+        "summary": "POST /public/products/:id/rate",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/public/queries/submit": {
+      "post": {
+        "tags": [
+          "public"
+        ],
+        "summary": "POST /public/queries/submit",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/purchase-orders": {
+      "get": {
+        "tags": [
+          "purchase-orders"
+        ],
+        "summary": "GET /purchase-orders",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "vendor:view"
+      },
+      "post": {
+        "tags": [
+          "purchase-orders"
+        ],
+        "summary": "POST /purchase-orders",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "vendor:create"
+      }
+    },
+    "/purchase-orders/3-way-match": {
+      "post": {
+        "tags": [
+          "purchase-orders"
+        ],
+        "summary": "POST /purchase-orders/3-way-match",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "vendor:view"
+      }
+    },
+    "/purchase-orders/:id": {
+      "get": {
+        "tags": [
+          "purchase-orders"
+        ],
+        "summary": "GET /purchase-orders/:id",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "vendor:view"
+      }
+    },
+    "/purchase-orders/:id/approve": {
+      "patch": {
+        "tags": [
+          "purchase-orders"
+        ],
+        "summary": "PATCH /purchase-orders/:id/approve",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "vendor:edit"
+      }
+    },
+    "/purchase-orders/:id/grn": {
+      "post": {
+        "tags": [
+          "purchase-orders"
+        ],
+        "summary": "until QC explicitly approves their InventoryEntry/RawMaterialEntry.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "vendor:edit"
+      }
+    },
+    "/purchase-orders/grn": {
+      "get": {
+        "tags": [
+          "purchase-orders"
+        ],
+        "summary": "independent GRN document/receipt review.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "vendor:view"
+      }
+    },
+    "/purchase-orders/grn/:id": {
+      "get": {
+        "tags": [
+          "purchase-orders"
+        ],
+        "summary": "GET /purchase-orders/grn/:id",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "vendor:view"
+      }
+    },
+    "/purchase-orders/grn/:id/supplier-returns": {
+      "get": {
+        "tags": [
+          "purchase-orders"
+        ],
+        "summary": "Supplier returns track rejected quantities separately; rejected goods were never inwarded.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "vendor:view"
+      },
+      "post": {
+        "tags": [
+          "purchase-orders"
+        ],
+        "summary": "POST /purchase-orders/grn/:id/supplier-returns",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "vendor:edit"
+      }
+    },
+    "/purchase-orders/grn/:id/verify": {
+      "patch": {
+        "tags": [
+          "purchase-orders"
+        ],
+        "summary": "PATCH /purchase-orders/grn/:id/verify",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:qcApprove"
+      }
+    },
+    "/purchase-orders/supplier-returns/:id/approve": {
+      "patch": {
+        "tags": [
+          "purchase-orders"
+        ],
+        "summary": "PATCH /purchase-orders/supplier-returns/:id/approve",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "vendor:approve"
+      }
+    },
+    "/purchase-orders/supplier-returns/:id/dispatch": {
+      "patch": {
+        "tags": [
+          "purchase-orders"
+        ],
+        "summary": "PATCH /purchase-orders/supplier-returns/:id/dispatch",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "vendor:edit"
+      }
+    },
+    "/purchase-orders/supplier-returns/:id/resolve": {
+      "patch": {
+        "tags": [
+          "purchase-orders"
+        ],
+        "summary": "PATCH /purchase-orders/supplier-returns/:id/resolve",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "vendor:edit"
+      }
+    },
+    "/purchase-orders/supplier-scorecards/:vendorId": {
+      "get": {
+        "tags": [
+          "purchase-orders"
+        ],
+        "summary": "evidence-based supplier performance metrics.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "vendor:view"
+      }
+    },
+    "/purchase-orders/vendor-activity/:vendorId": {
+      "get": {
+        "tags": [
+          "purchase-orders"
+        ],
+        "summary": "GET /purchase-orders/vendor-activity/:vendorId",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "vendor:view"
+      }
+    },
+    "/purchase-requisitions": {
+      "get": {
+        "tags": [
+          "purchase-requisitions"
+        ],
+        "summary": "GET /purchase-requisitions",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "vendor:view"
+      },
+      "post": {
+        "tags": [
+          "purchase-requisitions"
+        ],
+        "summary": "POST /purchase-requisitions",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "vendor:create"
+      }
+    },
+    "/purchase-requisitions/:id/approve": {
+      "patch": {
+        "tags": [
+          "purchase-requisitions"
+        ],
+        "summary": "PATCH /purchase-requisitions/:id/approve",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "vendor:edit"
+      }
+    },
+    "/purchase-requisitions/:id/quotations": {
+      "get": {
+        "tags": [
+          "purchase-requisitions"
+        ],
+        "summary": "GET /purchase-requisitions/:id/quotations",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "vendor:view"
+      },
+      "post": {
+        "tags": [
+          "purchase-requisitions"
+        ],
+        "summary": "POST /purchase-requisitions/:id/quotations",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "vendor:create"
+      }
+    },
+    "/purchase-requisitions/:id/quotations/:quotationId/reject": {
+      "patch": {
+        "tags": [
+          "purchase-requisitions"
+        ],
+        "summary": "PATCH /purchase-requisitions/:id/quotations/:quotationId/reject",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "vendor:edit"
+      }
+    },
+    "/purchase-requisitions/:id/quotations/:quotationId/select": {
+      "patch": {
+        "tags": [
+          "purchase-requisitions"
+        ],
+        "summary": "PATCH /purchase-requisitions/:id/quotations/:quotationId/select",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "vendor:edit"
+      }
+    },
+    "/purchase-requisitions/:id/reject": {
+      "patch": {
+        "tags": [
+          "purchase-requisitions"
+        ],
+        "summary": "PATCH /purchase-requisitions/:id/reject",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "vendor:edit"
+      }
+    },
+    "/purchase-requisitions/:id/submit": {
+      "patch": {
+        "tags": [
+          "purchase-requisitions"
+        ],
+        "summary": "PATCH /purchase-requisitions/:id/submit",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "vendor:edit"
+      }
+    },
+    "/queries": {
+      "get": {
+        "tags": [
+          "queries"
+        ],
+        "summary": "List all queries (Authenticated)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "contact:view"
+      }
+    },
+    "/queries/:id/convert": {
+      "post": {
+        "tags": [
+          "queries"
+        ],
+        "summary": "Convert query to CRM Lead Contact (Authenticated)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "contact:create"
+      }
+    },
+    "/queries/:id/status": {
+      "patch": {
+        "tags": [
+          "queries"
+        ],
+        "summary": "Update query status (Authenticated)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "contact:edit"
+      }
+    },
+    "/quotations": {
+      "get": {
+        "tags": [
+          "quotations"
+        ],
+        "summary": "List quotations",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "quotation:view"
+      },
+      "post": {
+        "tags": [
+          "quotations"
+        ],
+        "summary": "Create quotation",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "quotation:create"
+      }
+    },
+    "/quotations/:id": {
+      "put": {
+        "tags": [
+          "quotations"
+        ],
+        "summary": "Edit quotation",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "quotation:edit"
+      },
+      "delete": {
+        "tags": [
+          "quotations"
+        ],
+        "summary": "Delete quotation",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "quotation:delete"
+      }
+    },
+    "/quotations/:id/convert-to-challan": {
+      "post": {
+        "tags": [
+          "quotations"
+        ],
+        "summary": "create an authoritative draft Sale Challan.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "quotation:edit"
+      }
+    },
+    "/quotations/:id/convert-to-invoice": {
+      "post": {
+        "tags": [
+          "quotations"
+        ],
+        "summary": "Direct Quotation → Invoice bypass is retired; physical fulfillment must be represented by a posted Sale Challan first.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "quotation:edit"
+      }
+    },
+    "/quotations/:id/finalize": {
+      "patch": {
+        "tags": [
+          "quotations"
+        ],
+        "summary": "lock the commercial offer before conversion.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "quotation:edit"
+      }
+    },
+    "/raw-materials": {
+      "get": {
+        "tags": [
+          "raw-materials"
+        ],
+        "summary": "List raw materials with optional pagination & filtering",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:view"
+      },
+      "post": {
+        "tags": [
+          "raw-materials"
+        ],
+        "summary": "Create raw material definition",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:create"
+      }
+    },
+    "/raw-materials/:id": {
+      "put": {
+        "tags": [
+          "raw-materials"
+        ],
+        "summary": "Update raw material definition",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:edit"
+      },
+      "delete": {
+        "tags": [
+          "raw-materials"
+        ],
+        "summary": "Delete raw material definition",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:delete"
+      }
+    },
+    "/raw-materials/:id/adjust-stock": {
+      "post": {
+        "tags": [
+          "raw-materials"
+        ],
+        "summary": "Adjust raw material stock level with audit reason",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:edit"
+      }
+    },
+    "/raw-materials/:id/genealogy": {
+      "get": {
+        "tags": [
+          "raw-materials"
+        ],
+        "summary": "Reverse trace: which finished batches used this raw material",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:view"
+      }
+    },
+    "/raw-materials/entries": {
+      "get": {
+        "tags": [
+          "raw-materials"
+        ],
+        "summary": "List all raw material stock entries (batches)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:view"
+      },
+      "post": {
+        "tags": [
+          "raw-materials"
+        ],
+        "summary": "Inward a batch of raw material (Raw material stock entry)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:create"
+      }
+    },
+    "/raw-materials/entries/:id": {
+      "delete": {
+        "tags": [
+          "raw-materials"
+        ],
+        "summary": "Void/Delete a stock entry",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:delete"
+      }
+    },
+    "/raw-materials/entries/:id/clean": {
+      "post": {
+        "tags": [
+          "raw-materials"
+        ],
+        "summary": "Record cleaning/pre‑processing loss for a stock entry",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:edit"
+      }
+    },
+    "/raw-materials/entries/:id/qc-status": {
+      "patch": {
+        "tags": [
+          "raw-materials"
+        ],
+        "summary": "legacy endpoint retired to prevent QC bypass.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:qcApprove"
+      }
+    },
+    "/raw-materials/expiry-alerts": {
+      "get": {
+        "tags": [
+          "raw-materials"
+        ],
+        "summary": "Get near-expiry raw materials",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:view"
+      }
+    },
+    "/raw-materials/herb-service/resolve": {
+      "post": {
+        "tags": [
+          "raw-materials"
+        ],
+        "summary": "API Service to resolve herb scientific name & metadata",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:view"
+      }
+    },
+    "/raw-materials/purchase": {
+      "post": {
+        "tags": [
+          "raw-materials"
+        ],
+        "summary": "Create a bulk purchase (creates RawMaterialEntry records)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:create"
+      }
+    },
+    "/raw-materials/purchases/list": {
+      "get": {
+        "tags": [
+          "raw-materials"
+        ],
+        "summary": "List purchases grouped by purchaseRef",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:view"
+      }
+    },
+    "/rbac/my-permissions": {
+      "get": {
+        "tags": [
+          "rbac"
+        ],
+        "summary": "Get current user's effective permissions",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/rbac/permissions": {
+      "get": {
+        "tags": [
+          "rbac"
+        ],
+        "summary": "List all possible permissions + role configs",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "rbac:manage"
+      },
+      "post": {
+        "tags": [
+          "rbac"
+        ],
+        "summary": "Create a new custom role",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "rbac:manage"
+      }
+    },
+    "/rbac/permissions/:role": {
+      "put": {
+        "tags": [
+          "rbac"
+        ],
+        "summary": "Update permissions for a role",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "rbac:manage"
+      },
+      "delete": {
+        "tags": [
+          "rbac"
+        ],
+        "summary": "Delete a custom role",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "rbac:manage"
+      }
+    },
+    "/rbac/permissions/:role/reset": {
+      "post": {
+        "tags": [
+          "rbac"
+        ],
+        "summary": "Reset role to default permissions (built-in only)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "rbac:manage"
+      }
+    },
+    "/rbac/workspace-profile/:role": {
+      "put": {
+        "tags": [
+          "rbac"
+        ],
+        "summary": "Choose the workspace profile for a role",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "rbac:manage"
+      }
+    },
+    "/rbac/workspaces": {
+      "get": {
+        "tags": [
+          "rbac"
+        ],
+        "summary": "Workspace rollout state for the active firm",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "rbac:manage"
+      },
+      "put": {
+        "tags": [
+          "rbac"
+        ],
+        "summary": "Enable or disable workspaces for the active firm",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "rbac:manage"
+      }
+    },
+    "/recalls": {
+      "get": {
+        "tags": [
+          "recalls"
+        ],
+        "summary": "List product recalls",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:view"
+      },
+      "post": {
+        "tags": [
+          "recalls"
+        ],
+        "summary": "Initiate a batch recall & auto-trace affected customers",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:edit"
+      }
+    },
+    "/recalls/:id/audit-report": {
+      "get": {
+        "tags": [
+          "recalls"
+        ],
+        "summary": "Auto-generate official AYUSH Drug Inspector recall audit report JSON",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:view"
+      }
+    },
+    "/recalls/:id/notify-customer": {
+      "patch": {
+        "tags": [
+          "recalls"
+        ],
+        "summary": "Mark affected customer as notified",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:edit"
+      }
+    },
+    "/recalls/:id/notify-dispatch": {
+      "patch": {
+        "tags": [
+          "recalls"
+        ],
+        "summary": "Record notification for a physical dispatch.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:edit"
+      }
+    },
+    "/recalls/:id/reconcile-recovery": {
+      "patch": {
+        "tags": [
+          "recalls"
+        ],
+        "summary": "Recalculate recovery from posted Sales Returns.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:edit"
+      }
+    },
+    "/recalls/:id/record-invoice-recovery": {
+      "patch": {
+        "tags": [
+          "recalls"
+        ],
+        "summary": "Record cumulative recovery for an invoice with no linked posted Challan.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:edit"
+      }
+    },
+    "/recalls/:id/status": {
+      "patch": {
+        "tags": [
+          "recalls"
+        ],
+        "summary": "Update recall status",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:edit"
+      }
+    },
+    "/recurring-invoices": {
+      "get": {
+        "tags": [
+          "recurring-invoices"
+        ],
+        "summary": "List recurring invoices",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "invoice:view"
+      },
+      "post": {
+        "tags": [
+          "recurring-invoices"
+        ],
+        "summary": "Create recurring invoice template",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "invoice:create"
+      }
+    },
+    "/recurring-invoices/:id/generate-now": {
+      "post": {
+        "tags": [
+          "recurring-invoices"
+        ],
+        "summary": "Generate a Sales Order, never a physical-goods invoice directly.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "order:create"
+      }
+    },
+    "/recurring-invoices/:id/status": {
+      "patch": {
+        "tags": [
+          "recurring-invoices"
+        ],
+        "summary": "Update status (active/paused/cancelled)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "invoice:edit"
+      }
+    },
+    "/retention-samples": {
+      "get": {
+        "tags": [
+          "retention-samples"
+        ],
+        "summary": "List reference/retention samples",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:view"
+      },
+      "post": {
+        "tags": [
+          "retention-samples"
+        ],
+        "summary": "Log new retention sample",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:edit"
+      }
+    },
+    "/retention-samples/:id/dispose": {
+      "patch": {
+        "tags": [
+          "retention-samples"
+        ],
+        "summary": "Mark reference sample as disposed with method & witness",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:edit"
+      }
+    },
+    "/retention-samples/due-for-disposal": {
+      "get": {
+        "tags": [
+          "retention-samples"
+        ],
+        "summary": "List samples reaching 3-year expiration/disposal date",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:view"
+      }
+    },
+    "/sales-intelligence/action-center": {
+      "get": {
+        "tags": [
+          "sales-intelligence"
+        ],
+        "summary": "GET /sales-intelligence/action-center",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "customer:view"
+      }
+    },
+    "/sales-intelligence/collections": {
+      "get": {
+        "tags": [
+          "sales-intelligence"
+        ],
+        "summary": "GET /sales-intelligence/collections",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "payment:view"
+      }
+    },
+    "/sales-intelligence/customers/:id/360": {
+      "get": {
+        "tags": [
+          "sales-intelligence"
+        ],
+        "summary": "GET /sales-intelligence/customers/:id/360",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "customer:view"
+      }
+    },
+    "/sales-intelligence/lost-sales": {
+      "get": {
+        "tags": [
+          "sales-intelligence"
+        ],
+        "summary": "GET /sales-intelligence/lost-sales",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "customer:view"
+      },
+      "post": {
+        "tags": [
+          "sales-intelligence"
+        ],
+        "summary": "POST /sales-intelligence/lost-sales",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "customer:create"
+      }
+    },
+    "/sales-intelligence/margin-report": {
+      "get": {
+        "tags": [
+          "sales-intelligence"
+        ],
+        "summary": "GET /sales-intelligence/margin-report",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "customer:view"
+      }
+    },
+    "/sales-intelligence/orders/:id/repeat": {
+      "post": {
+        "tags": [
+          "sales-intelligence"
+        ],
+        "summary": "POST /sales-intelligence/orders/:id/repeat",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "order:create"
+      }
+    },
+    "/sales-intelligence/payment-promises": {
+      "post": {
+        "tags": [
+          "sales-intelligence"
+        ],
+        "summary": "POST /sales-intelligence/payment-promises",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "payment:create"
+      }
+    },
+    "/sales-intelligence/payment-promises/:id": {
+      "patch": {
+        "tags": [
+          "sales-intelligence"
+        ],
+        "summary": "PATCH /sales-intelligence/payment-promises/:id",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "payment:create"
+      }
+    },
+    "/sales-returns": {
+      "get": {
+        "tags": [
+          "sales-returns"
+        ],
+        "summary": "GET /sales-returns",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "salesreturn:view"
+      },
+      "post": {
+        "tags": [
+          "sales-returns"
+        ],
+        "summary": "POST /sales-returns",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "salesreturn:create"
+      }
+    },
+    "/sales-returns/:id/items/:itemIndex/disposition": {
+      "patch": {
+        "tags": [
+          "sales-returns"
+        ],
+        "summary": "PATCH /sales-returns/:id/items/:itemIndex/disposition",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "quality:approve"
+      }
+    },
+    "/sales-returns/:id/post": {
+      "patch": {
+        "tags": [
+          "sales-returns"
+        ],
+        "summary": "PATCH /sales-returns/:id/post",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "salesreturn:post"
+      }
+    },
+    "/sales-returns/:id/reverse": {
+      "patch": {
+        "tags": [
+          "sales-returns"
+        ],
+        "summary": "PATCH /sales-returns/:id/reverse",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "salesreturn:reverse"
+      }
+    },
+    "/sales-targets": {
+      "get": {
+        "tags": [
+          "sales-targets"
+        ],
+        "summary": "GET all targets (optionally filtered by month/year)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "report:view"
+      },
+      "post": {
+        "tags": [
+          "sales-targets"
+        ],
+        "summary": "POST set/update target (upsert)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "settings:edit"
+      }
+    },
+    "/sales-targets/:id": {
+      "delete": {
+        "tags": [
+          "sales-targets"
+        ],
+        "summary": "DELETE",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "settings:edit"
+      }
+    },
+    "/sales-targets/commission": {
+      "get": {
+        "tags": [
+          "sales-targets"
+        ],
+        "summary": "GET commission report — report invoice activity, never invent a payable rate.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "report:view"
+      }
+    },
+    "/sales-workflow/analytics": {
+      "get": {
+        "tags": [
+          "sales-workflow"
+        ],
+        "summary": "GET /sales-workflow/analytics",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "report:view"
+      }
+    },
+    "/sales-workflow/availability/:productId": {
+      "get": {
+        "tags": [
+          "sales-workflow"
+        ],
+        "summary": "GET /sales-workflow/availability/:productId",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:view"
+      }
+    },
+    "/sales-workflow/commission-rules": {
+      "get": {
+        "tags": [
+          "sales-workflow"
+        ],
+        "summary": "GET /sales-workflow/commission-rules",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "report:view"
+      },
+      "post": {
+        "tags": [
+          "sales-workflow"
+        ],
+        "summary": "POST /sales-workflow/commission-rules",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "settings:edit"
+      }
+    },
+    "/sales-workflow/commissions": {
+      "get": {
+        "tags": [
+          "sales-workflow"
+        ],
+        "summary": "GET /sales-workflow/commissions",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "report:view"
+      }
+    },
+    "/sales-workflow/dashboard": {
+      "get": {
+        "tags": [
+          "sales-workflow"
+        ],
+        "summary": "GET /sales-workflow/dashboard",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "report:view"
+      }
+    },
+    "/sales-workflow/invoices/:id/split-payment": {
+      "post": {
+        "tags": [
+          "sales-workflow"
+        ],
+        "summary": "POST /sales-workflow/invoices/:id/split-payment",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "payment:create"
+      }
+    },
+    "/sales-workflow/orders": {
+      "post": {
+        "tags": [
+          "sales-workflow"
+        ],
+        "summary": "POST /sales-workflow/orders",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "order:create"
+      }
+    },
+    "/sales-workflow/orders/:id/fulfill": {
+      "post": {
+        "tags": [
+          "sales-workflow"
+        ],
+        "summary": "POST /sales-workflow/orders/:id/fulfill",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "order:fulfill"
+      }
+    },
+    "/sales-workflow/orders/:id/reconcile-fulfillment": {
+      "post": {
+        "tags": [
+          "sales-workflow"
+        ],
+        "summary": "POST /sales-workflow/orders/:id/reconcile-fulfillment",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "order:fulfill"
+      }
+    },
+    "/sales-workflow/policy": {
+      "get": {
+        "tags": [
+          "sales-workflow"
+        ],
+        "summary": "GET /sales-workflow/policy",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "pricing:view"
+      },
+      "put": {
+        "tags": [
+          "sales-workflow"
+        ],
+        "summary": "PUT /sales-workflow/policy",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "pricing:edit"
+      }
+    },
+    "/sales-workflow/quick-sale": {
+      "post": {
+        "tags": [
+          "sales-workflow"
+        ],
+        "summary": "POST /sales-workflow/quick-sale",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "order:create"
+      }
+    },
+    "/sales-workflow/returns": {
+      "get": {
+        "tags": [
+          "sales-workflow"
+        ],
+        "summary": "GET /sales-workflow/returns",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "salesreturn:view"
+      },
+      "post": {
+        "tags": [
+          "sales-workflow"
+        ],
+        "summary": "POST /sales-workflow/returns",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "salesreturn:create"
+      }
+    },
+    "/sales-workflow/returns/:id/post": {
+      "post": {
+        "tags": [
+          "sales-workflow"
+        ],
+        "summary": "POST /sales-workflow/returns/:id/post",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "salesreturn:post"
+      }
+    },
+    "/sales-workflow/returns/:id/reverse": {
+      "post": {
+        "tags": [
+          "sales-workflow"
+        ],
+        "summary": "POST /sales-workflow/returns/:id/reverse",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "salesreturn:reverse"
+      }
+    },
+    "/sales-workflow/schemes": {
+      "get": {
+        "tags": [
+          "sales-workflow"
+        ],
+        "summary": "GET /sales-workflow/schemes",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "pricing:view"
+      },
+      "post": {
+        "tags": [
+          "sales-workflow"
+        ],
+        "summary": "POST /sales-workflow/schemes",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "pricing:edit"
+      }
+    },
+    "/sales-workflow/schemes/:id": {
+      "put": {
+        "tags": [
+          "sales-workflow"
+        ],
+        "summary": "PUT /sales-workflow/schemes/:id",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "pricing:edit"
+      }
+    },
+    "/sales-workflow/search": {
+      "get": {
+        "tags": [
+          "sales-workflow"
+        ],
+        "summary": "GET /sales-workflow/search",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "report:view"
+      }
+    },
+    "/sample-conversions": {
+      "get": {
+        "tags": [
+          "sample-conversions"
+        ],
+        "summary": "List sample-to-prescription conversion records",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:view"
+      },
+      "post": {
+        "tags": [
+          "sample-conversions"
+        ],
+        "summary": "Record sample distribution to doctor",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:create"
+      }
+    },
+    "/sample-conversions/:id/convert": {
+      "patch": {
+        "tags": [
+          "sample-conversions"
+        ],
+        "summary": "Mark sample converted with resulting prescription invoice amount",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:edit"
+      }
+    },
+    "/samples": {
+      "get": {
+        "tags": [
+          "samples"
+        ],
+        "summary": "GET /samples",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:view"
+      },
+      "post": {
+        "tags": [
+          "samples"
+        ],
+        "summary": "POST /samples",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:create"
+      }
+    },
+    "/samples/:id": {
+      "patch": {
+        "tags": [
+          "samples"
+        ],
+        "summary": "PATCH /samples/:id",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:edit"
+      },
+      "delete": {
+        "tags": [
+          "samples"
+        ],
+        "summary": "DELETE /samples/:id",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:delete"
+      }
+    },
+    "/stability-studies": {
+      "get": {
+        "tags": [
+          "stability-studies"
+        ],
+        "summary": "List stability studies",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:view"
+      },
+      "post": {
+        "tags": [
+          "stability-studies"
+        ],
+        "summary": "Create stability study",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:edit"
+      }
+    },
+    "/stability-studies/:id/follow-up": {
+      "patch": {
+        "tags": [
+          "stability-studies"
+        ],
+        "summary": "Link real-time follow-up study",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:edit"
+      }
+    },
+    "/stock-movements": {
+      "get": {
+        "tags": [
+          "stock-movements"
+        ],
+        "summary": "MR Samples, Inventory Compliance write-offs, GRNs and Sales Returns.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "stockmovement:view"
+      },
+      "post": {
+        "tags": [
+          "stock-movements"
+        ],
+        "summary": "POST /stock-movements",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "stockmovement:create"
+      }
+    },
+    "/stock-movements/:id": {
+      "get": {
+        "tags": [
+          "stock-movements"
+        ],
+        "summary": "GET /stock-movements/:id",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "stockmovement:view"
+      },
+      "put": {
+        "tags": [
+          "stock-movements"
+        ],
+        "summary": "PUT /stock-movements/:id",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "stockmovement:edit"
+      },
+      "delete": {
+        "tags": [
+          "stock-movements"
+        ],
+        "summary": "DELETE /stock-movements/:id",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "stockmovement:delete"
+      }
+    },
+    "/stock-movements/:id/cancel": {
+      "patch": {
+        "tags": [
+          "stock-movements"
+        ],
+        "summary": "PATCH /stock-movements/:id/cancel",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "stockmovement:delete"
+      }
+    },
+    "/stock-movements/:id/convert-to-invoice": {
+      "post": {
+        "tags": [
+          "stock-movements"
+        ],
+        "summary": "POST /stock-movements/:id/convert-to-invoice",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "stockmovement:edit"
+      }
+    },
+    "/stock-movements/:id/dispatch": {
+      "patch": {
+        "tags": [
+          "stock-movements"
+        ],
+        "summary": "PATCH /stock-movements/:id/dispatch",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "stockmovement:edit"
+      }
+    },
+    "/stock-movements/:id/receive": {
+      "patch": {
+        "tags": [
+          "stock-movements"
+        ],
+        "summary": "PATCH /stock-movements/:id/receive",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "stockmovement:edit"
+      }
+    },
+    "/stocktakes": {
+      "get": {
+        "tags": [
+          "stocktakes"
+        ],
+        "summary": "List stocktakes",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:view"
+      },
+      "post": {
+        "tags": [
+          "stocktakes"
+        ],
+        "summary": "Initiate cycle count / stocktake",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:create"
+      }
+    },
+    "/stocktakes/:id/complete": {
+      "patch": {
+        "tags": [
+          "stocktakes"
+        ],
+        "summary": "otherwise the operator must refresh/recount instead of overwriting newer movements.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:edit"
+      }
+    },
+    "/system/audit-logs": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "logs",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "audit:view"
+      }
+    },
+    "/system/backup": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "never be presented as one. Use the controlled mongodump/mongorestore scripts.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "settings:edit"
+      }
+    },
+    "/system/idempotency-reconciliation/:id": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "GET /system/idempotency-reconciliation/:id",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/system/idempotency-reconciliation/:id/resolve": {
+      "post": {
+        "tags": [
+          "system"
+        ],
+        "summary": "POST /system/idempotency-reconciliation/:id/resolve",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/system/idempotency-reconciliation/needs-review": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "GET /system/idempotency-reconciliation/needs-review",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/system/reset-db": {
+      "post": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Reset entire database (keeps User collection untouched)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "settings:edit"
+      }
+    },
+    "/system/restore": {
+      "post": {
+        "tags": [
+          "system"
+        ],
+        "summary": "POST /system/restore",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "settings:edit"
+      }
+    },
+    "/system/settings": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Authenticated endpoint for system settings (excludes raw base64 blobs by default)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "settings:view"
+      },
+      "put": {
+        "tags": [
+          "system"
+        ],
+        "summary": "PUT /api/system/settings",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "settings:edit"
+      }
+    },
+    "/system/settings/public": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Unauthenticated public-safe company details (strictly no secrets)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/system/upload": {
+      "post": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Upload a supporting document/image/pdf to Cloudinary",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "settings:edit"
+      }
+    },
+    "/tally/import-xml": {
+      "post": {
+        "tags": [
+          "tally"
+        ],
+        "summary": "originate from a posted Sale Challan and receivables are posted only when that CRM invoice finalizes.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "invoice:create"
+      }
+    },
+    "/tasks": {
+      "get": {
+        "tags": [
+          "tasks"
+        ],
+        "summary": "bounded task list with legacy filters and lead/contact context.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "task:view"
+      },
+      "post": {
+        "tags": [
+          "tasks"
+        ],
+        "summary": "create a follow-up task linked to a contact and/or lead.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "task:create"
+      }
+    },
+    "/tasks/:id": {
+      "put": {
+        "tags": [
+          "tasks"
+        ],
+        "summary": "update only supported task fields.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "task:edit"
+      },
+      "delete": {
+        "tags": [
+          "tasks"
+        ],
+        "summary": "DELETE /api/tasks/:id",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "task:delete"
+      }
+    },
+    "/tasks/:id/assign": {
+      "put": {
+        "tags": [
+          "tasks"
+        ],
+        "summary": "assign or unassign a task.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "task:edit"
+      }
+    },
+    "/tasks/:id/status": {
+      "patch": {
+        "tags": [
+          "tasks"
+        ],
+        "summary": "explicit, retry-safe lifecycle transition.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "task:edit"
+      }
+    },
+    "/tasks/:id/toggle": {
+      "put": {
+        "tags": [
+          "tasks"
+        ],
+        "summary": "legacy compatibility; clients should use explicit status.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "task:edit"
+      }
+    },
+    "/tasks/reminder-policy": {
+      "get": {
+        "tags": [
+          "tasks"
+        ],
+        "summary": "Firm-owned reminder policy. Only RBAC managers can change the policy for their active firm.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "task:view"
+      },
+      "put": {
+        "tags": [
+          "tasks"
+        ],
+        "summary": "PUT /tasks/reminder-policy",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "rbac:manage"
+      }
+    },
+    "/trace/:batchNo": {
+      "get": {
+        "tags": [
+          "trace"
+        ],
+        "summary": "End-to-end batch traceability",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:view"
+      }
+    },
+    "/vendor-qualifications": {
+      "get": {
+        "tags": [
+          "vendor-qualifications"
+        ],
+        "summary": "List supplier qualification audit records.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:view"
+      },
+      "post": {
+        "tags": [
+          "vendor-qualifications"
+        ],
+        "summary": "Record a supplier audit with explicit evidence.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:qcApprove"
+      }
+    },
+    "/vendor-qualifications/:id/verify": {
+      "patch": {
+        "tags": [
+          "vendor-qualifications"
+        ],
+        "summary": "independent review of a supplier audit.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "manufacturing:qcApprove"
+      }
+    },
+    "/vendors": {
+      "get": {
+        "tags": [
+          "vendors"
+        ],
+        "summary": "List vendors with optional search filter",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "vendor:view"
+      },
+      "post": {
+        "tags": [
+          "vendors"
+        ],
+        "summary": "Create new vendor",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "vendor:create"
+      }
+    },
+    "/vendors/:id": {
+      "put": {
+        "tags": [
+          "vendors"
+        ],
+        "summary": "Update vendor details",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "vendor:edit"
+      },
+      "delete": {
+        "tags": [
+          "vendors"
+        ],
+        "summary": "Remove vendor",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "vendor:delete"
+      }
+    },
+    "/warehouses": {
+      "get": {
+        "tags": [
+          "warehouses"
+        ],
+        "summary": "GET /api/warehouses",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:view"
+      },
+      "post": {
+        "tags": [
+          "warehouses"
+        ],
+        "summary": "POST /api/warehouses",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:create"
+      }
+    },
+    "/warehouses/:id": {
+      "put": {
+        "tags": [
+          "warehouses"
+        ],
+        "summary": "PUT /api/warehouses/:id",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:edit"
+      },
+      "delete": {
+        "tags": [
+          "warehouses"
+        ],
+        "summary": "while any stock, ledger, stocktake, transfer or Challan record points to them.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "inventory:delete"
+      }
+    },
+    "/whatsapp-campaigns/broadcast": {
+      "post": {
+        "tags": [
+          "whatsapp-campaigns"
+        ],
+        "summary": "Broadcasts create a campaign and enqueue an external-delivery job; require a key to prevent duplicate sends on retries.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "contact:create"
+      }
+    },
+    "/workspace/approval-summary": {
+      "get": {
+        "tags": [
+          "workspace"
+        ],
+        "summary": "GET /workspace/approval-summary",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/workspace/approvals": {
+      "get": {
+        "tags": [
+          "workspace"
+        ],
+        "summary": "authorization, maker-checker, atomic transitions and audit logging.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/workspace/reminder-deliveries": {
+      "get": {
+        "tags": [
+          "workspace"
+        ],
+        "summary": "Deliveries that did not complete. Contact details and message text are never returned.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:approveDoctors"
+      }
+    },
+    "/workspace/reminder-deliveries/:id/requeue": {
+      "patch": {
+        "tags": [
+          "workspace"
+        ],
+        "summary": "Manual recovery. Resets the attempt budget so the next scheduler run may try again, and records who did it.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "mr:approveDoctors"
+      }
+    }
+  }
+}

@@ -5,7 +5,7 @@ import { AppText as Text } from '../../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { View, ScrollView, StyleSheet, RefreshControl, useWindowDimensions } from 'react-native';
 import { Spacing, Radius, STAGES, LightColors, Typography, Semibold } from '../../constants/theme';
-import { api, Contact } from '../../utils/api';
+import { api, Contact, ContactSummary } from '../../utils/api';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { usePermission } from '../../utils/permissions';
 import { AddContactModal, ContactDetailModal } from '../contacts';
@@ -14,6 +14,7 @@ import { ListToolbar } from '../../components/ListToolbar';
 import { LeadPipelineColumn } from '../../components/LeadPipelineColumn';
 import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
 import { Money } from '../../components/Money';
+import { messageOf } from '../../utils/errorMessage';
 
 export default function LeadsScreen() {
   const [contacts, setContacts] = useState<Contact[]>([]);
@@ -24,7 +25,7 @@ export default function LeadsScreen() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
-  const [summary, setSummary] = useState<any>({ totalLeads: 0, totalPipeline: 0, wonTotal: 0, byStage: {} });
+  const [summary, setSummary] = useState<ContactSummary>({ totalLeads: 0, totalPipeline: 0, wonTotal: 0, byStage: {} });
   const [loadError, setLoadError] = useState('');
   const [movingLeadId, setMovingLeadId] = useState<string | null>(null);
   const requestSequence = useRef(0);
@@ -52,8 +53,8 @@ export default function LeadsScreen() {
         setPage(firstPage.page);
         setHasMore(firstPage.page < firstPage.totalPages);
       }
-    } catch (err: any) {
-      if (requestId === requestSequence.current) setLoadError(err.message || 'Failed to load leads. Please retry.');
+    } catch (err) {
+      if (requestId === requestSequence.current) setLoadError(messageOf(err, 'Failed to load leads. Please retry.'));
     } finally { if (requestId === requestSequence.current) setLoading(false); }
   }, [debouncedSearch]);
 
@@ -73,8 +74,8 @@ export default function LeadsScreen() {
       setPage(nextPage);
       setHasMore(nextPage < nextPageData.totalPages);
       if (nextPageData.summary) setSummary(nextPageData.summary);
-    } catch (err: any) {
-      if (requestId === requestSequence.current) setLoadError(err.message || 'Failed to load more leads.');
+    } catch (err) {
+      if (requestId === requestSequence.current) setLoadError(messageOf(err, 'Failed to load more leads.'));
     } finally {
       if (requestId === requestSequence.current) setLoadingMore(false);
     }
@@ -97,7 +98,7 @@ export default function LeadsScreen() {
     if (movingLeadId) return;
     setMovingLeadId(id);
     try { await api.updateContactStage(id, newStage); await load(); }
-    catch (err: any) { setLoadError(err.message || 'Could not update the lead stage. Please retry.'); }
+    catch (err) { setLoadError(messageOf(err, 'Could not update the lead stage. Please retry.')); }
     finally { setMovingLeadId(null); }
   };
 
@@ -177,36 +178,17 @@ export default function LeadsScreen() {
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   summaryBar: { flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', backgroundColor: colors.bg.card, marginHorizontal: Spacing.xxl, marginTop: Spacing.lg, marginBottom: Spacing.lg, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxl },
-  summaryItem: { alignItems: 'center' },
-  summaryLabel: { ...Typography.eyebrow, color: colors.text.muted, marginBottom: Spacing.xs },
+    summaryLabel: { ...Typography.eyebrow, color: colors.text.muted, marginBottom: Spacing.xs },
   summaryValue: { ...Typography.h1, ...Semibold, color: colors.text.primary },
   summaryDivider: { width: 1, height: 30, backgroundColor: colors.border },
   column: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, borderTopWidth: 3, paddingBottom: Spacing.lg, marginTop: Spacing.sm },
   columnHeader: { flexDirection: 'row', alignItems: 'center', padding: Spacing.xxl, paddingBottom: Spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.border },
-  columnTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary },
-  columnSub: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
-  columnCount: { width: 30, height: 30, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
-  columnCountText: { ...Typography.bodySm, ...Semibold },
-  dealCard: { backgroundColor: colors.bg.secondary, borderRadius: Radius.md, marginHorizontal: Spacing.lg, marginTop: Spacing.sm, padding: Spacing.lg, borderWidth: 1, borderColor: colors.border },
-  dealTop: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, marginBottom: Spacing.sm },
-  dealAvatar: { width: 34, height: 34, borderRadius: Radius.md, borderWidth: 2, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg.cardHover },
-  dealAvatarText: { ...Typography.body, ...Semibold, color: colors.text.primary },
-  dealName: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
-  dealCompany: { ...Typography.caption, color: colors.text.secondary },
-  dealMid: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, marginBottom: Spacing.sm },
-  dealValue: { ...Typography.bodySm, color: colors.success, ...Semibold },
-  moveRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  moveBtn: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: Spacing.md, paddingVertical: 5, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
-  moveBtnText: { ...Typography.eyebrow, color: colors.text.muted },
-  emptyColumn: { alignItems: 'center', paddingTop: Spacing.xxl },
-  emptyColText: { ...Typography.bodySm, color: colors.text.muted, marginTop: Spacing.sm },
-  
+                                    
   topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: Spacing.xxl, marginBottom: Spacing.lg },
   searchBar: { flex: 1, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md, marginRight: Spacing.lg },
   searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.body, flex: 1, height: 40, color: colors.text.primary, marginLeft: Spacing.sm },
   addBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.primary, paddingHorizontal: Spacing.lg, height: 40, borderRadius: Radius.md },
   addBtnText: { ...Typography.body, color: colors.onPrimary, ...Semibold, marginLeft: Spacing.sm },
   paddingHorizontalLgPaddingVerticalSmGapXs: { paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.sm, gap: Spacing.xs },
-  colorDanger: { color: colors.danger },
-  alignSelfFlexstartPaddingHorizontal0: { alignSelf: 'flex-start', paddingHorizontal: 0 },
+    alignSelfFlexstartPaddingHorizontal0: { alignSelf: 'flex-start', paddingHorizontal: 0 },
 });

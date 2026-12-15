@@ -2,7 +2,7 @@ import React from 'react';
 import { View, ScrollView, StyleSheet } from 'react-native';
 import { AppText as Text } from '../../components/AppText';
 import { useTheme, useStyles } from '../../utils/themeContext';
-import { Spacing, Typography, Radius, LightColors, withAlpha, Semibold } from '../../constants/theme';
+import { Spacing, Typography, LightColors, withAlpha, Semibold } from '../../constants/theme';
 
 export type TraceColumn = {
   key: string;
@@ -16,8 +16,7 @@ export type TraceColumn = {
 export type TraceTone = 'primary' | 'success' | 'warning';
 
 const createTraceStyles = (colors: typeof LightColors) => StyleSheet.create({
-  frame: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, overflow: 'hidden', backgroundColor: colors.bg.card },
-  scroll: { flexGrow: 0, flexShrink: 0 },
+    scroll: { flexGrow: 0, flexShrink: 0 },
   scrollContent: { flexGrow: 1 },
   body: { minWidth: '100%', flex: 1 },
   banner: { padding: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },

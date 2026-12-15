@@ -3,12 +3,14 @@ import { PressableOpacity as TouchableOpacity } from '../../../components/Pressa
 import { AppText as Text } from '../../../components/AppText';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
-import { api, InventoryEntry } from '../../../utils/api';
+import { api } from '../../../utils/api';
+import type { StockEntryRef } from '../groupInventoryItems';
 import { useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../inventoryStyles';
 import { InputShell } from '../../../components/InputShell';
+import { messageOf } from '../../../utils/errorMessage';
 
-export default function EditInventoryCostModal({ visible, entry, onClose, onSaved }: { visible: boolean; entry: InventoryEntry | null; onClose: () => void; onSaved: () => void }) {
+export default function EditInventoryCostModal({ visible, entry, onClose, onSaved }: { visible: boolean; entry: StockEntryRef | null; onClose: () => void; onSaved: () => void }) {
   const styles = useStyles(createStyles);
   const [purchaseRate, setPurchaseRate] = useState('');
   const [basis, setBasis] = useState<'unknown' | 'per_box' | 'per_piece'>('unknown');
@@ -41,8 +43,8 @@ export default function EditInventoryCostModal({ visible, entry, onClose, onSave
       await api.updateInventoryEntryMetadata(entry._id, { purchaseRate: rate, purchaseRateBasis: basis });
       onSaved();
       onClose();
-    } catch (err: any) {
-      setError(err.message || 'Unable to save inventory purchase cost.');
+    } catch (err) {
+      setError(messageOf(err, 'Unable to save inventory purchase cost.'));
     } finally {
       setSaving(false);
     }

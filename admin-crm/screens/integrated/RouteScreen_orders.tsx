@@ -10,7 +10,7 @@ import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { View, DeviceEventEmitter, Platform, useWindowDimensions } from 'react-native';
+import { View, DeviceEventEmitter } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Spacing, getStatusTone, withAlpha, Semibold } from '../../constants/theme';
@@ -21,7 +21,6 @@ import { useToast } from '../../utils/ToastContext';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { FormField } from '../../components/FormField';
 import { InlineAlert } from '../../components/InlineAlert'
-import { webFieldStyle } from '../../utils/webStyles';
 import { Money } from '../../components/Money';
 import { messageOf } from '../../utils/errorMessage';
 import { OrderDetailDrawer } from '../../features/orders/OrderDetailDrawer';
@@ -43,7 +42,7 @@ export default function OrdersScreen() {
     if (params.search && params.search !== search) {
       setSearch(params.search);
     }
-  }, [params.search]);
+  }, [params.search, search, setSearch]);
 
   const debouncedSearch = useDebouncedValue(search, 300);
   const [activeTab, setActiveTab] = useListState<OrderFilter>('orders_statusFilter', 'all');
@@ -73,7 +72,6 @@ export default function OrdersScreen() {
 
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
-  const { width: winWidth } = useWindowDimensions();
   const { showToast } = useToast();
   const router = useRouter();
 
@@ -292,7 +290,7 @@ export default function OrdersScreen() {
       title: 'Status',
       width: 130,
       render: (o) => (
-        <View style={styles.fillPaddingVerticalTightCenterStart}>
+        <View style={styles.cellStart}>
           <StatusPill label={<>{o.status.charAt(0).toUpperCase() + o.status.slice(1)}</>} status={o.status} />
         </View>
       )
@@ -302,7 +300,7 @@ export default function OrdersScreen() {
       title: 'Action',
       width: 200,
       render: (o) => (
-        <View style={styles.fillPaddingVerticalTightRowGapTightCenterStart}>
+        <View style={styles.cellRowStart}>
           <TouchableOpacity
             style={[styles.actionPillBtn, { backgroundColor: withAlpha(colors.primary, 0.082), borderColor: colors.primary }]}
             onPress={() => setSelectedOrder(o)}
@@ -352,29 +350,19 @@ export default function OrdersScreen() {
         searchPlaceholder="Search orders by customer, tracking, address..."
         renderFilters={() => (
           <>
-            {Platform.OS === 'web' ? (
-              <select
+            <View style={styles.width160}>
+              <ResponsiveSelect
                 value={activeTab}
-                onChange={e => { if (isOrderFilter(e.target.value)) setActiveTab(e.target.value); }}
-                style={webFieldStyle(colors, { background: colors.bg.secondary, ...Semibold, minHeight: 38, height: 38, cursor: 'pointer' }, { padding: '6px 12px' })}
-              >
-                {filterOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
-              </select>
-            ) : (
-              <View style={styles.width160}>
-                <ResponsiveSelect
-                  value={activeTab}
-                  onChange={val => { if (isOrderFilter(val)) setActiveTab(val); }}
-                  options={filterOptions}
-                  style={styles.backgroundColorSecondaryBorderColorBorderBorderRadiusSmHeight38PaddingHorizontalSnug}
-                />
-              </View>
-            )}
+                onChange={val => { if (isOrderFilter(val)) setActiveTab(val); }}
+                options={filterOptions}
+                style={styles.inputShell38}
+              />
+            </View>
           </>
         )}
       />
 
-      <View style={styles.fillPaddingLgPaddingBottomXl}>
+      <View style={styles.screenBody}>
         {loadError ? <InlineAlert message={loadError} onRetry={load} /> : null}
         <DataTable
           data={filteredOrders || []}
@@ -475,7 +463,7 @@ export default function OrdersScreen() {
             <View style={styles.formGroup}>
               <FormField label="Shipping Address">
                 <TextInput
-                  style={styles.height60TextAlignVerticalTopPaddingTopSnug}                  value={editAddress}
+                  style={styles.notesArea}                  value={editAddress}
                   onChangeText={setEditAddress}
                   placeholder="Shipping Address"
                   placeholderTextColor={colors.text.muted}
@@ -524,7 +512,7 @@ export default function OrdersScreen() {
             <View style={styles.formGroup}>
               <FormField label="Internal Admin Notes">
                 <TextInput
-                  style={styles.height60TextAlignVerticalTopPaddingTopSnug}                  value={editAdminNotes}
+                  style={styles.notesArea}                  value={editAdminNotes}
                   onChangeText={setEditAdminNotes}
                   placeholder="Admin comments/delivery details..."
                   placeholderTextColor={colors.text.muted}

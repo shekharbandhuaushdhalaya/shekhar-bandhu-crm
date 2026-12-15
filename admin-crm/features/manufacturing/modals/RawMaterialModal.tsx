@@ -11,7 +11,6 @@ import { createStyles } from '../manufacturingStyles';
 import { lookupAyurvedicHerb, AYURVEDIC_HERB_DICTIONARY } from '../../../utils/ayurvedicHerbs';
 import { api } from '../../../utils/api';
 import type { HerbDetails, PharmacopoeiaEntry, RawMaterial } from '../../../utils/api';
-import { messageOf } from '../../../utils/errorMessage';
 import { FormField } from '../../../components/FormField';
 import { rowKey } from '../../../utils/listKey';
 
@@ -99,8 +98,6 @@ export default function RawMaterialModal({
   const styles = useStyles(createStyles);
   const [autoFilledBadge, setAutoFilledBadge] = useState<string | null>(null);
   const [dbSuggestions, setDbSuggestions] = useState<PharmacopoeiaEntry[]>([]);
-  const [botanicalLookupLoading, setBotanicalLookupLoading] = useState(false);
-  const [botanicalLookupMessage, setBotanicalLookupMessage] = useState('');
 
   const PLANT_PARTS = [
     { key: 'Root (Mool)', label: ' Root' },
@@ -156,7 +153,7 @@ export default function RawMaterialModal({
         if (active) {
           setDbSuggestions(results || []);
         }
-      } catch (err) {
+      } catch {
         // Silently ignore network search errors
       }
     }, 300);
@@ -259,21 +256,6 @@ export default function RawMaterialModal({
     return merged.slice(0, 6);
   }, [rmName, isPackaging, dbSuggestions]);
 
-  const lookupExternalBotanicalProfile = async () => {
-    if (!rmName.trim() || isPackaging) return;
-    setBotanicalLookupLoading(true); setBotanicalLookupMessage('');
-    try {
-      const info = await api.lookupHerbDetails(rmName.trim());
-      if (info && (info.scientificName || info.botanicalName)) {
-        applyHerbData(info, info.matchedName || rmName);
-        setBotanicalLookupMessage(`Verified via ${info.taxonomySource || 'botanical database'}`);
-      } else {
-        setBotanicalLookupMessage('No reliable botanical match found. You can enter the scientific name manually.');
-      }
-    } catch (e) {
-      setBotanicalLookupMessage(messageOf(e, 'Botanical lookup failed'));
-    } finally { setBotanicalLookupLoading(false); }
-  };
 
   return (
     <AppModal

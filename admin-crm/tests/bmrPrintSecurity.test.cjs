@@ -10,12 +10,15 @@ const source = fs.readFileSync(
 
 test('BMR print HTML escapes batch and user-controlled record fields', () => {
   assert.match(source, /escapePrintHtml\(bmrReport\.batchNo\)/);
-  assert.match(source, /escapePrintHtml\(header\.firmName/);
+  assert.match(source, /escapePrintHtml\(header\?\.firmName/);
   assert.match(source, /escapePrintHtml\(ing\.name\)/);
   assert.match(source, /escapePrintHtml\(ing\.botanicalName/);
   assert.match(source, /escapePrintHtml\(s\.name\)/);
   assert.match(source, /escapePrintHtml\(test\.name/);
-  assert.match(source, /escapePrintHtml\(bmrReport\.releasedByName/);
+  assert.match(source, /escapePrintHtml\(bmrReport\.independentQaRelease\?\.name/);
+  assert.match(source, /escapePrintHtml\(bmrReport\.productDetails\.name/);
+  assert.match(source, /escapePrintHtml\(bmrReport\.productDetails\.sku/);
+  assert.match(source, /escapePrintHtml\(bmrReport\.bmrApproval\.name/);
   assert.doesNotMatch(source, /<title>INTERNAL_BMR_\$\{bmrReport\.batchNo\}/);
 });
 

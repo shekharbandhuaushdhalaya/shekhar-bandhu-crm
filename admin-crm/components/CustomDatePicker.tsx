@@ -2,7 +2,7 @@ import { formatDate } from '../utils/format';
 import { PressableOpacity as TouchableOpacity } from './PressableOpacity';
 import { AppText as Text } from './AppText';
 import React, { useState, useRef } from 'react';
-import { View, Pressable, Modal, Platform, Dimensions } from 'react-native';
+import { View, Pressable, Modal, Platform, Dimensions, type GestureResponderEvent } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { Radius, Typography, Shadows, Spacing, LightColors, withAlpha, Bold, Heavy, Regular, Semibold } from '../constants/theme';
@@ -54,13 +54,13 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
     calendarDays.push(d);
   }
 
-  const handleOpen = (e?: any) => {
+  const handleOpen = (e?: GestureResponderEvent) => {
     const d = value ? new Date(value) : new Date();
     setViewYear(d.getFullYear());
     setViewMonth(d.getMonth());
 
     if (Platform.OS === 'web' && e?.currentTarget) {
-      const rect = e.currentTarget.getBoundingClientRect();
+      const rect = (e.currentTarget as unknown as HTMLElement).getBoundingClientRect();
       const popoverWidth = 280;
       const windowWidth = window.innerWidth;
       const windowHeight = window.innerHeight;

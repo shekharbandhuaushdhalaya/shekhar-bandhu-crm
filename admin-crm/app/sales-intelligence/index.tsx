@@ -1,33 +1,35 @@
 import { formatDate, formatMoneyAuto } from '../../utils/format';
-import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { AppText as Text } from '../../components/AppText';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { View, ScrollView, StyleSheet, Platform } from 'react-native';
+import { View, ScrollView, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { api } from '../../utils/api';
-import { useTheme, useStyles } from '../../utils/themeContext';
+import type { Customer, Customer360, LostSalesReport, OrderMarginRow, SalesActionCenter, SalesCollectionsReport } from '../../utils/api';
+import { useStyles } from '../../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography, Layout, Semibold } from '../../constants/theme';
 import { EmptyState, MetricTile, Panel, StatusPill, WorkspaceTransition, WorkspaceTabs, WorkspaceLoading, WorkspaceError, WorkspaceBreadcrumbs } from '../../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { useToast } from '../../utils/ToastContext';
+import { messageOf } from '../../utils/errorMessage';
+import { ResponsiveSelect } from '../../components/ResponsiveSelect';
+import type { StatusTone } from '../../utils/status';
 
-const req = <T = any,>(path: string, init: RequestInit = {}) => api.requestJson<T>(path, init);
+const req = <T,>(path: string, init: RequestInit = {}) => api.requestJson<T>(path, init);
 
 type Tab = 'actions' | 'customer' | 'collections' | 'lost' | 'margin';
 const money = (v: unknown) => formatMoneyAuto(Number(v || 0));
 
 export default function SalesIntelligence() {
   const { showToast } = useToast();
-  const { colors } = useTheme();
   const styles = useStyles(makeStyles);
   const [tab, setTab] = useState<Tab>('actions');
-  const [actions, setActions] = useState<any>(null);
-  const [collections, setCollections] = useState<any>(null);
-  const [lost, setLost] = useState<any>(null);
-  const [margin, setMargin] = useState<any[]>([]);
-  const [customers, setCustomers] = useState<any[]>([]);
+  const [actions, setActions] = useState<SalesActionCenter | null>(null);
+  const [collections, setCollections] = useState<SalesCollectionsReport | null>(null);
+  const [lost, setLost] = useState<LostSalesReport | null>(null);
+  const [margin, setMargin] = useState<OrderMarginRow[]>([]);
+  const [customers, setCustomers] = useState<Customer[]>([]);
   const [customerId, setCustomerId] = useState('');
-  const [c360, setC360] = useState<any>(null);
+  const [c360, setC360] = useState<Customer360 | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [customerLoading, setCustomerLoading] = useState(false);
@@ -39,21 +41,21 @@ export default function SalesIntelligence() {
     setLoading(true); setError('');
     try {
       const [a, c, l, m, cu] = await Promise.all([
-        req('/sales-intelligence/action-center'),
-        req('/sales-intelligence/collections'),
-        req('/sales-intelligence/lost-sales'),
-        req('/sales-intelligence/margin-report'),
-        req('/customers?page=1&limit=300'),
+        req<SalesActionCenter>('/sales-intelligence/action-center'),
+        req<SalesCollectionsReport>('/sales-intelligence/collections'),
+        req<LostSalesReport>('/sales-intelligence/lost-sales'),
+        req<OrderMarginRow[]>('/sales-intelligence/margin-report'),
+        req<Customer[] | { data: Customer[] }>('/customers?page=1&limit=300'),
       ]);
       if (requestId !== loadRequestSequence.current) return;
       setActions(a);
       setCollections(c);
       setLost(l);
       setMargin(m);
-      setCustomers(Array.isArray(cu) ? cu : cu.data || []);
-    } catch (e: any) {
+      setCustomers(Array.isArray(cu) ? cu : cu.data);
+    } catch (e: unknown) {
       if (requestId === loadRequestSequence.current) {
-        setError(e?.message || 'Unable to load sales intelligence. Check your connection and retry.');
+        setError(messageOf(e, 'Unable to load sales intelligence. Check your connection and retry.'));
       }
     } finally {
       if (requestId === loadRequestSequence.current) setLoading(false);
@@ -78,10 +80,10 @@ export default function SalesIntelligence() {
     }
     setCustomerLoading(true);
     try {
-      const customerData = await req(`/sales-intelligence/customers/${id}/360`);
+      const customerData = await req<Customer360>(`/sales-intelligence/customers/${id}/360`);
       if (requestId === customerRequestSequence.current) setC360(customerData);
-    } catch (e: any) {
-      if (requestId === customerRequestSequence.current) showToast(`Customer 360: ${e.message}`, 'error');
+    } catch (e: unknown) {
+      if (requestId === customerRequestSequence.current) showToast(`Customer 360: ${messageOf(e, 'Request failed')}`, 'error');
     } finally {
       if (requestId === customerRequestSequence.current) setCustomerLoading(false);
     }
@@ -95,8 +97,7 @@ export default function SalesIntelligence() {
     { id: 'margin' as Tab, label: 'Margins', icon: 'analytics-outline' as const },
   ], [actions]);
 
-  const counts = actions?.counts || {};
-  const customerSelectStyle = { ...Typography.bodySm, minHeight: 42, padding: '0 12px', borderRadius: Radius.md, border: `1px solid ${colors.border}`, background: colors.bg.card, color: colors.text.primary, minWidth: 280, maxWidth: 440, outline: 'none' } as any;
+  const counts: Partial<SalesActionCenter['counts']> = actions?.counts ?? {};
 
   return (
     <View style={styles.screen}>
@@ -119,13 +120,13 @@ export default function SalesIntelligence() {
               <MetricTile label="Overdue invoices" value={String(counts.overdueInvoices || 0)} icon="alert-circle-outline" tone={counts.overdueInvoices ? 'danger' : 'success'} helper="Collection attention" />
               <MetricTile label="Partial orders" value={String(counts.partialOrders || 0)} icon="layers-outline" tone={counts.partialOrders ? 'warning' : 'success'} helper="Still awaiting fulfillment" />
               <MetricTile label="Dormant customers" value={String(counts.dormantCustomers || 0)} icon="moon-outline" tone={counts.dormantCustomers ? 'warning' : 'success'} helper="45+ days without business" />
-              <MetricTile label="Promises due" value={String(counts.paymentPromises || counts.promisesDue || 0)} icon="calendar-outline" tone="info" helper="Payment commitments" />
+              <MetricTile label="Promises due" value={String(counts.paymentPromises || 0)} icon="calendar-outline" tone="info" helper="Payment commitments" />
             </View>
             <View style={styles.twoColumn}>
-              <ListPanel title="Overdue invoices" icon="alert-circle-outline" empty="No overdue invoices" rows={(actions?.overdueInvoices || []).map((x: any) => ({ a: x.invoiceNo || x.customerName, b: `${x.customerName || ''} • ${money(x.balance)}`, tone: 'danger' }))} />
-              <ListPanel title="Partially fulfilled orders" icon="layers-outline" empty="No partial orders" rows={(actions?.partialOrders || []).map((x: any) => ({ a: x.orderNo, b: `${x.name} • ${money(x.totalAmount)}`, tone: 'warning' }))} />
+              <ListPanel title="Overdue invoices" icon="alert-circle-outline" empty="No overdue invoices" rows={(actions?.overdueInvoices || []).map((x) => ({ a: x.invoiceNo || x.customerName || 'Invoice', b: `${x.customerName || ''} • ${money(x.balance)}`, tone: 'danger' }))} />
+              <ListPanel title="Partially fulfilled orders" icon="layers-outline" empty="No partial orders" rows={(actions?.partialOrders || []).map((x) => ({ a: x.orderNo || 'Order', b: `${x.name} • ${money(x.totalAmount)}`, tone: 'warning' }))} />
             </View>
-            <ListPanel title="Dormant customers" icon="person-remove-outline" empty="No dormant customers" rows={(actions?.dormantCustomers || []).map((x: any) => ({ a: x.name, b: x.company || x.phone || 'No recent activity', tone: 'neutral' }))} />
+            <ListPanel title="Dormant customers" icon="person-remove-outline" empty="No dormant customers" rows={(actions?.dormantCustomers || []).map((x) => ({ a: x.name || 'Customer', b: x.company || x.phone || 'No recent activity', tone: 'neutral' }))} />
           </>
         ) : null}
 
@@ -135,18 +136,17 @@ export default function SalesIntelligence() {
               <WorkspaceBreadcrumbs items={[
                 { label: 'Sales Intelligence', onPress: () => loadCustomer('') },
                 { label: 'Customer 360', onPress: () => loadCustomer('') },
-                { label: c360?.summary?.name || 'Customer Details' }
+                { label: c360?.customer?.name || 'Customer Details' }
               ]} />
             ) : null}
             <Panel title="Customer 360" subtitle="Choose a customer to see sales, credit health and recent activity in one place.">
-              {Platform.OS === 'web' ? (
-                <select value={customerId} onChange={(e: any) => loadCustomer(e.target.value)} style={customerSelectStyle}>
-                  <option value="">Choose customer</option>
-                  {customers.map((c) => <option key={c._id} value={c._id}>{c.name}{c.company ? ` — ${c.company}` : ''}</option>)}
-                </select>
-              ) : (
-                <TextInput style={styles.input} value={customerId} onChangeText={loadCustomer} placeholder="Customer ID" placeholderTextColor={colors.text.muted} />
-              )}
+              <ResponsiveSelect
+                value={customerId}
+                onChange={loadCustomer}
+                options={customers.map((c) => ({ value: c._id, label: `${c.name}${c.company ? ` — ${c.company}` : ''}` }))}
+                placeholder="Choose customer"
+                searchable
+              />
             </Panel>
             {customerLoading ? <WorkspaceLoading title="Loading Customer 360…" message="Fetching this customer’s current sales and credit context." /> : c360 ? (
               <>
@@ -156,7 +156,7 @@ export default function SalesIntelligence() {
                   <MetricTile label="Credit health" value={c360.summary?.creditHealth?.label || '-'} icon="shield-checkmark-outline" tone={String(c360.summary?.creditHealth?.label || '').toLowerCase().includes('risk') ? 'danger' : 'info'} />
                   <MetricTile label="Open orders" value={String(c360.summary?.openOrders || 0)} icon="cart-outline" />
                 </View>
-                <ListPanel title="Recent activity" icon="time-outline" empty="No recent activity" rows={(c360.activity || []).map((x: any) => ({ a: x.label, b: `${x.type}${x.amount ? ` • ${money(x.amount)}` : ''}${x.status ? ` • ${x.status}` : ''}` }))} />
+                <ListPanel title="Recent activity" icon="time-outline" empty="No recent activity" rows={(c360.activity || []).map((x) => ({ a: x.label, b: `${x.type}${x.amount ? ` • ${money(x.amount)}` : ''}${x.status ? ` • ${x.status}` : ''}` }))} />
               </>
             ) : <EmptyState icon="person-circle-outline" title="Select a customer" message="Their orders, invoices, payments and credit context will appear here." />}
           </>
@@ -165,11 +165,11 @@ export default function SalesIntelligence() {
         {tab === 'collections' ? (
           <>
             <View style={styles.metrics}>
-              {Object.entries(collections?.buckets || {}).map(([key, value]: any, index) => (
+              {Object.entries(collections?.buckets || {}).map(([key, value], index) => (
                 <MetricTile key={key} label={key} value={money(value)} icon="hourglass-outline" tone={index > 1 ? 'warning' : 'info'} />
               ))}
             </View>
-            <ListPanel title="Promises to pay" icon="calendar-outline" empty="No payment promises" rows={(collections?.promises || []).map((x: any) => ({ a: x.customerName, b: `${money(x.amount)} • ${formatDate(x.promisedDate)} • ${x.status}`, tone: x.status === 'missed' ? 'danger' : 'info' }))} />
+            <ListPanel title="Promises to pay" icon="calendar-outline" empty="No payment promises" rows={(collections?.promises || []).map((x) => ({ a: x.customerName, b: `${money(x.amount)} • ${formatDate(x.promisedDate)} • ${x.status}`, tone: x.status === 'missed' ? 'danger' : 'info' }))} />
           </>
         ) : null}
 
@@ -177,20 +177,20 @@ export default function SalesIntelligence() {
           <>
             <View style={styles.metrics}><MetricTile label="Estimated sales lost" value={money(lost?.totalLostValue)} icon="trending-down-outline" tone="danger" helper="Current month" /></View>
             <View style={styles.twoColumn}>
-              <ListPanel title="Loss reasons" icon="analytics-outline" empty="No lost-sale reasons" rows={Object.entries(lost?.byReason || {}).map(([a, b]: any) => ({ a, b: money(b) }))} />
-              <ListPanel title="Recent lost opportunities" icon="close-circle-outline" empty="No lost opportunities" rows={(lost?.rows || []).slice(0, 50).map((x: any) => ({ a: x.productName, b: `${x.customerName || 'Unknown'} • ${x.reason} • ${money(x.estimatedValue)}`, tone: 'danger' }))} />
+              <ListPanel title="Loss reasons" icon="analytics-outline" empty="No lost-sale reasons" rows={Object.entries(lost?.byReason || {}).map(([a, b]) => ({ a, b: money(b) }))} />
+              <ListPanel title="Recent lost opportunities" icon="close-circle-outline" empty="No lost opportunities" rows={(lost?.rows || []).slice(0, 50).map((x) => ({ a: x.productName, b: `${x.customerName || 'Unknown'} • ${x.reason} • ${money(x.estimatedValue)}`, tone: 'danger' }))} />
             </View>
           </>
         ) : null}
 
         {tab === 'margin' ? (
-          <ListPanel title="Estimated order margins" icon="analytics-outline" empty="No margin data" rows={margin.map((x: any) => ({ a: `${x.orderNo} • ${x.customer}`, b: `Revenue ${money(x.revenue)} • Margin ${x.marginPercent}%`, tone: Number(x.marginPercent) < 10 ? 'danger' : Number(x.marginPercent) < 20 ? 'warning' : 'success' }))} />
+          <ListPanel title="Estimated order margins" icon="analytics-outline" empty="No margin data" rows={margin.map((x) => ({ a: `${x.orderNo} • ${x.customer}`, b: `Revenue ${money(x.revenue)} • Margin ${x.marginPercent}%`, tone: Number(x.marginPercent) < 10 ? 'danger' : Number(x.marginPercent) < 20 ? 'warning' : 'success' }))} />
         ) : null}
       </WorkspaceTransition></ScrollView> : null}
     </View>
   );
 
-  function ListPanel({ title, icon, rows, empty }: { title: string; icon: keyof typeof Ionicons.glyphMap; rows: { a: string; b: string; tone?: string }[]; empty: string }) {
+  function ListPanel({ title, icon, rows, empty }: { title: string; icon: keyof typeof Ionicons.glyphMap; rows: { a: string; b: string; tone?: StatusTone }[]; empty: string }) {
     return (
       <Panel title={title} style={styles.listPanel}>
         {!rows.length ? <EmptyState icon={icon} title={empty} /> : rows.map((row, i) => (
@@ -199,7 +199,7 @@ export default function SalesIntelligence() {
               <Text style={styles.rowA}>{row.a}</Text>
               <Text style={styles.rowB}>{row.b}</Text>
             </View>
-            {row.tone ? <StatusPill label={row.tone === 'danger' ? 'Attention' : row.tone === 'warning' ? 'Review' : row.tone === 'success' ? 'Healthy' : 'Open'} tone={row.tone as any} /> : null}
+            {row.tone ? <StatusPill label={row.tone === 'danger' ? 'Attention' : row.tone === 'warning' ? 'Review' : row.tone === 'success' ? 'Healthy' : 'Open'} tone={row.tone} /> : null}
           </View>
         ))}
       </Panel>

@@ -9,7 +9,7 @@ import { FilterChip } from '../../components/FilterChip';
 import { View, ScrollView, StyleSheet, RefreshControl, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LightColors, NumericText, Radius, Semibold, Spacing, Typography, withAlpha } from '../../constants/theme';
-import { api, AgeingBucket, Customer } from '../../utils/api';
+import { api, AgeingBucket, Customer, ReceivableAgeingInvoice, ReceivableAgeingParty, ReceivableAgeingResponse } from '../../utils/api';
 import { getDashboardDateBounds } from '../../utils/dashboardDateRanges';
 import type { DashboardDateRange } from '../../utils/dashboardDateRanges';
 import { useTheme, useStyles } from '../../utils/themeContext';
@@ -21,6 +21,7 @@ import { BillMatchingModal, AgeingCustomerRow } from '../../features/ageing/Bill
 import { Money } from '../../components/Money';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { rowKey } from '../../utils/listKey';
+import { messageOf } from '../../utils/errorMessage';
 
 const BUCKET_LABEL: Record<AgeingBucket, string> = {
   notDue: 'not due',
@@ -49,7 +50,7 @@ export default function AgeingScreen() {
   const [totalCustomers, setTotalCustomers] = useState(0);
   const [bucket, setBucket] = useState<AgeingBucket | null>(null);
   const [statementCustomer, setStatementCustomer] = useState<Customer | null>(null);
-  const [data, setData] = useState<{ summary: any; customers: any[] }>({
+  const [data, setData] = useState<Pick<ReceivableAgeingResponse, 'summary' | 'customers'>>({
     summary: { notDue: 0, b0_30: 0, b31_60: 0, b61_90: 0, b90_plus: 0, totalOutstanding: 0 },
     customers: []
   });
@@ -70,8 +71,8 @@ export default function AgeingScreen() {
         setPage(res.page || 1);
         setHasMore((res.page || 1) < (res.totalPages || 1));
       }
-    } catch (err: any) {
-      if (requestId === loadRequestRef.current) setLoadError(err?.message || 'Unable to load receivables ageing. Check your connection and retry.');
+    } catch (err) {
+      if (requestId === loadRequestRef.current) setLoadError(messageOf(err, 'Unable to load receivables ageing. Check your connection and retry.'));
     } finally {
       if (requestId === loadRequestRef.current) setLoading(false);
     }
@@ -88,13 +89,13 @@ export default function AgeingScreen() {
       if (requestId !== loadRequestRef.current) return;
       setData(previous => {
         const existing = new Set(previous.customers.map(customer => customer.customerName));
-        return { ...previous, customers: [...previous.customers, ...(res.customers || []).filter((customer: any) => !existing.has(customer.customerName))] };
+        return { ...previous, customers: [...previous.customers, ...(res.customers || []).filter((customer: ReceivableAgeingParty) => !existing.has(customer.customerName))] };
       });
       setPage(nextPage);
       setHasMore(nextPage < (res.totalPages || nextPage));
       setTotalCustomers(res.total ?? totalCustomers);
-    } catch (err: any) {
-      if (requestId === loadRequestRef.current) showToast(err?.message || 'Unable to load more customers. Please retry.', 'error');
+    } catch (err) {
+      if (requestId === loadRequestRef.current) showToast(messageOf(err, 'Unable to load more customers. Please retry.'), 'error');
     } finally {
       if (requestId === loadRequestRef.current) setLoadingMore(false);
     }
@@ -252,11 +253,11 @@ export default function AgeingScreen() {
           </View>
 
           {/* Invoices List */}
-          <DataTable data={cust.invoices} embedded minWidth={640} containerStyle={{ height: Math.min(360, 58 + cust.invoices.length * 70), borderWidth: 0, borderRadius: 0 }} keyExtractor={(inv: any) => inv._id}
+          <DataTable data={cust.invoices} embedded minWidth={640} containerStyle={{ height: Math.min(360, 58 + cust.invoices.length * 70), borderWidth: 0, borderRadius: 0 }} keyExtractor={(inv: ReceivableAgeingInvoice) => inv._id}
             columns={[
-              { key: 'invoiceNo', title: 'Invoice', flex: 2, render: (inv: any) => <View><Text style={styles.invoiceNo}>{inv.invoiceNo || 'Draft Invoice'}</Text><Text style={styles.mutedCaption}>Date: {formatDate(inv.date)}</Text></View> },
-              { key: 'age', title: 'Age', flex: 1.5, render: (inv: any) => <StatusPill label={`${inv.daysOld} days old`} color={inv.bracket.includes('90+') ? colors.danger : inv.bracket.includes('61-90') ? colors.warning : colors.success} /> },
-              { key: 'outstanding', title: 'Outstanding', flex: 1.5, align: 'right', render: (inv: any) => <View><Money value={Math.round(inv.outstanding)} compact style={styles.invoiceOut} /><Text style={styles.mutedCaption}>of {formatMoneyAuto(Math.round(inv.amount))}</Text></View> }
+              { key: 'invoiceNo', title: 'Invoice', flex: 2, render: (inv: ReceivableAgeingInvoice) => <View><Text style={styles.invoiceNo}>{inv.invoiceNo || 'Draft Invoice'}</Text><Text style={styles.mutedCaption}>Date: {formatDate(inv.date)}</Text></View> },
+              { key: 'age', title: 'Age', flex: 1.5, render: (inv: ReceivableAgeingInvoice) => <StatusPill label={`${inv.daysOld} days old`} color={inv.bracket.includes('90+') ? colors.danger : inv.bracket.includes('61-90') ? colors.warning : colors.success} /> },
+              { key: 'outstanding', title: 'Outstanding', flex: 1.5, align: 'right', render: (inv: ReceivableAgeingInvoice) => <View><Money value={Math.round(inv.balanceDue)} compact style={styles.invoiceOut} /><Text style={styles.mutedCaption}>of {formatMoneyAuto(Math.round(inv.amount))}</Text></View> }
             ]} />
         </View>
       ))}
@@ -421,20 +422,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   periodNoteWrap: { marginBottom: Spacing.sm },
   mutedCaption: { ...NumericText, ...Typography.caption, color: colors.text.muted },
   customerActions: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
-  loadMoreBox: { padding: Spacing.lg, alignItems: 'center' },
-  allocationBody: { padding: Spacing.xxl },
- fieldLabel: { ...Typography.caption, color: colors.text.muted },
-  customerHeading: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.lg },
-  stepHeading: { ...Typography.bodySm, ...Semibold, color: colors.text.primary, marginBottom: Spacing.sm },
-  paymentList: { gap: Spacing.sm, marginBottom: Spacing.lg },
-  paymentRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  strongBodySm: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
-  successAmount: { ...Typography.bodySm, ...Semibold, color: colors.success },
-  paymentMeta: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xs },
-  stepHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.md },
-  primaryEyebrow: { ...Typography.eyebrow, color: colors.primary },
-  flexTwo: { flex: 2 },
-  mutedEyebrow: { ...NumericText, ...Typography.eyebrow, color: colors.text.muted },
-  flexOneHalfEnd: { flex: 1.5, alignItems: 'flex-end' },
-  allocatedAmount: { ...Typography.bodySm, color: colors.success, ...Semibold }
-});
+     fieldLabel: { ...Typography.caption, color: colors.text.muted },
+                      mutedEyebrow: { ...NumericText, ...Typography.eyebrow, color: colors.text.muted },
+    });

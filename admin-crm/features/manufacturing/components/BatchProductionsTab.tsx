@@ -1,7 +1,8 @@
-import { formatDate, formatMoney, formatNumber } from '../../../utils/format';
+import { formatDate, formatNumber } from '../../../utils/format';
 import { StatusPill } from './../../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../../../components/PressableOpacity';
 import { AppText as Text } from './../../../components/AppText';
+import { Money } from '../../../components/Money';
 import React from 'react';
 import { useRouter } from 'expo-router';
 import { View, Platform, Linking } from 'react-native';
@@ -13,11 +14,12 @@ import { HelpTooltip } from '../../../components/HelpTooltip';
 import { Spacing } from '../../../constants/theme';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import { rowKey } from '../../../utils/listKey';
+import type { BatchProduction, Product, Warehouse } from '../../../utils/api';
 
 interface Props {
-  batches: any[];
-  products: any[];
-  warehouses: any[];
+  batches: BatchProduction[];
+  products: Product[];
+  warehouses: Warehouse[];
   expandedBatchIds: Record<string, boolean>;
   toggleBatchExpanded: (id: string) => void;
   onStartProductionBatch: () => void;
@@ -31,9 +33,9 @@ interface Props {
   onOpenCockpit: (batchId: string) => void;
   onOpenCoA?: (batchId: string) => void;
   onCancelProduction: (batchId: string) => void;
-  onQcSignOff: (batch: any) => void;
-  onOpenQcWorkflow: (batch: any) => void;
-  isIntegerQty: (unit: string, category: string) => boolean;
+  onQcSignOff: (batch: BatchProduction) => void;
+  onOpenQcWorkflow: (batch: BatchProduction) => void;
+  isIntegerQty: (unit?: string, category?: string) => boolean;
   getStatusColor: (status: string) => string;
 }
 
@@ -95,7 +97,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
             {/* Planned Sizes (multi-size batch) */}
             {(batch.plannedYields || []).length > 0 && (
               <View style={styles.yieldChipRow}>
-                {(batch.plannedYields || []).map((py: any, idx: number) => {
+                {(batch.plannedYields || []).map((py, idx) => {
                   const pId = typeof py.productId === 'object' ? py.productId._id || py.productId : py.productId;
                   const prod = products.find(p => p._id === pId);
                   return (
@@ -120,8 +122,8 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
               <View style={styles.batchMetricWide}>
                 <Text style={styles.batchMetricLabel}>Total cost</Text>
                 <Text style={styles.batchMetricValueCost}>
-                  {formatMoney((batch.rawMaterialCost || 0) + (batch.overheadCost || 0))}
-                  {hasUnitCost ? ` (${formatMoney(batch.unitProductionCost)}/pc)` : ''}
+                  <Money value={(batch.rawMaterialCost || 0) + (batch.overheadCost || 0)} />
+                  {hasUnitCost ? <> (<Money value={batch.unitProductionCost} />/pc)</> : ''}
                 </Text>
               </View>
               <View style={styles.batchMetric}>
@@ -152,7 +154,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                     const startLeftPct = stepPct / 2;
                     const totalLineWidthPct = ((N - 1) / N) * 100;
 
-                    const lastDoneIdx = batch.stages.reduce((acc: number, s: any, i: number) => (s.status === 'completed' || s.status === 'skipped' || s.status === 'in_progress') ? i : acc, 0);
+                    const lastDoneIdx = batch.stages.reduce((acc: number, s, i: number) => (s.status === 'completed' || s.status === 'skipped' || s.status === 'in_progress') ? i : acc, 0);
                     const activeWidthPct = (lastDoneIdx / (N - 1)) * totalLineWidthPct;
 
                     return (
@@ -167,7 +169,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
 
                   {/* Stage Step Nodes */}
                   <View style={styles.stageRow}>
-                    {batch.stages.map((stage: any, sIdx: number) => {
+                    {batch.stages.map((stage, sIdx) => {
                       const isStageCompleted = stage.status === 'completed';
                       const isSkipped = stage.status === 'skipped';
                       const isFailed = stage.status === 'failed';
@@ -209,7 +211,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
 
                 {/* Active stage action buttons — prominent & discoverable */}
                 {batch.status === 'in_progress' && (() => {
-                  const activeIdx = batch.stages.findIndex((s: any) => s.status === 'in_progress');
+                  const activeIdx = batch.stages.findIndex((s) => s.status === 'in_progress');
                   if (activeIdx === -1) return null;
                   const activeStageName = batch.stages[activeIdx].name;
                   return (
@@ -245,12 +247,12 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
             {/* Collapsible Drawer Body */}
             {expandedBatchIds[batch._id] && (
               <View style={styles.drawerBody}>
-                {batch.stages.some((s: any) => s.status === 'completed' || s.status === 'skipped') && (
+                {batch.stages.some((s) => s.status === 'completed' || s.status === 'skipped') && (
                   <View style={styles.drawerSection}>
                     <Text style={styles.drawerSectionTitle}>Operator Audit Log:</Text>
                     {batch.stages
-                      .filter((s: any) => s.status === 'completed' || s.status === 'skipped')
-                      .map((s: any, idx: number) => (
+                      .filter((s) => s.status === 'completed' || s.status === 'skipped')
+                      .map((s, idx: number) => (
                         <Text key={rowKey(s, idx)} style={styles.logLine}>
                           • <Text style={styles.logStrong}>{s.name}</Text>: {s.status === 'completed' ? 'Completed' : 'Skipped'} by <Text style={styles.logOperator}>{s.completedBy || 'Operator'}</Text>
                           {s.notes ? ` — "${s.notes}"` : ''}
@@ -262,7 +264,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                 {(batch.ingredientsConsumed || []).length > 0 && (
                   <View style={styles.consumedList}>
                     <Text style={styles.drawerSectionTitle}>Raw Materials Consumed (FIFO):</Text>
-                    {(batch.ingredientsConsumed || []).map((ing: any, idx: number) => (
+                    {(batch.ingredientsConsumed || []).map((ing, idx) => (
                       <Text key={rowKey(ing, idx)} style={styles.logLine}>
                         • {ing.rawMaterialId && typeof ing.rawMaterialId === 'object' ? ing.rawMaterialId.name : 'Material'} (Batch: {ing.batchNo}) — {(() => {
                           const r = ing.rawMaterialId && typeof ing.rawMaterialId === 'object' ? ing.rawMaterialId : null;
@@ -278,7 +280,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                   <View style={styles.drawerSectionDivider}>
                     <Text style={styles.drawerSectionTitle}> QC Testing Parameters Log:</Text>
                     <View style={styles.qcParamGrid}>
-                      <QcParam label="Organoleptic" value={batch.qcParameters.organoleptic} />
+                      {batch.qcParameters.organoleptic ? <QcParam label="Organoleptic" value={batch.qcParameters.organoleptic} /> : null}
                       {batch.qcParameters.moistureContent != null ? <QcParam label="Moisture" value={`${batch.qcParameters.moistureContent}% w/w`} /> : null}
                       {batch.qcParameters.ashValue != null ? <QcParam label="Ash Value" value={`${batch.qcParameters.ashValue}% w/w`} /> : null}
                       {batch.qcParameters.pHValue != null ? <QcParam label="pH" value={String(batch.qcParameters.pHValue)} /> : null}
@@ -296,7 +298,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
 
                   {batch.supportingDocuments && batch.supportingDocuments.length > 0 ? (
                     <View style={styles.docsList}>
-                      {batch.supportingDocuments.map((doc: any, docIdx: number) => (
+                      {batch.supportingDocuments.map((doc, docIdx) => (
                         <View key={docIdx} style={styles.docRow}>
                           <TouchableOpacity onPress={() => Platform.OS === 'web' ? window.open(doc.url, '_blank') : Linking.openURL(doc.url).catch(() => showToast('Unable to open the batch document.', 'error'))} style={styles.docLink}>
                             <Ionicons name="document-attach-outline" size={13} color={colors.primary} />

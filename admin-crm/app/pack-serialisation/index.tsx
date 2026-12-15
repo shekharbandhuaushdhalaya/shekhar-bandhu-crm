@@ -6,9 +6,11 @@ import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Print from 'expo-print';
 import { api } from '../../utils/api';
+import type { PackSerial, PackSerialPage } from '../../utils/api';
 import { useTheme, useStyles } from '../../utils/themeContext';
-import { Radius, Spacing } from '../../constants/theme';
+import { Spacing } from '../../constants/theme';
 import { createPackSerialisationStyles } from '../../features/inventories/packSerialisationStyles';
+import { messageOf } from '../../utils/errorMessage';
 
 const escapeHtml = (value: unknown): string => String(value ?? '').replace(/[&<>"']/g, character => {
   const entities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -24,7 +26,7 @@ export default function PackSerialisationScreen() {
   const router = useRouter();
   const { colors } = useTheme();
   const styles = useStyles(createPackSerialisationStyles);
-  const [data, setData] = useState<any>(null);
+  const [data, setData] = useState<PackSerialPage | null>(null);
   const [loading, setLoading] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [printing, setPrinting] = useState(false);
@@ -42,8 +44,8 @@ export default function PackSerialisationScreen() {
       const result = await api.getPackSerialisation(String(batchId), nextPage, 50);
       setData(result);
       setPage(nextPage);
-    } catch (err: any) {
-      setError(err?.message || 'Unable to load pack serial labels');
+    } catch (err) {
+      setError(messageOf(err, 'Unable to load pack serial labels'));
     } finally {
       setLoading(false);
     }
@@ -60,14 +62,14 @@ export default function PackSerialisationScreen() {
       const result = await api.generatePackSerialisation(String(batchId));
       setNotice('Serialisation complete: ' + result.inserted + ' new serials; ' + result.total + ' total registered.');
       await load(1);
-    } catch (err: any) {
-      setError(err?.message || 'Unable to generate pack serials');
+    } catch (err) {
+      setError(messageOf(err, 'Unable to generate pack serials'));
     } finally {
       setGenerating(false);
     }
   };
 
-  const revokePack = async (item: any) => {
+  const revokePack = async (item: PackSerial) => {
     const reason = revokeReason.trim();
     if (reason.length < 10 || reason.length > 500) {
       setError('Enter a QA revocation reason between 10 and 500 characters before revoking a pack.');
@@ -81,19 +83,19 @@ export default function PackSerialisationScreen() {
       setNotice('Pack serial ' + item.serial + ' was revoked.');
       setRevokeReason('');
       await load(page);
-    } catch (err: any) {
-      setError(err?.message || 'Unable to revoke pack serial');
+    } catch (err) {
+      setError(messageOf(err, 'Unable to revoke pack serial'));
     } finally {
       setRevokingId('');
     }
   };
 
   const printLabels = async () => {
-    const items = (data?.items || []).filter((item: any) => item.status === 'active' && item.qrImageDataUrl);
+    const items = (data?.items || []).filter(item => item.status === 'active' && item.qrImageDataUrl);
     if (!items.length) { setError('There are no active QR labels on this page to print.'); return; }
     setPrinting(true);
     try {
-      const cards = items.map((item: any) => {
+      const cards = items.map(item => {
         const qrDataUrl = safeQrDataUrl(item.qrImageDataUrl);
         if (!qrDataUrl) return '';
         return '<article class="label"><img src="' + qrDataUrl + '" /><div class="serial">' +
@@ -103,14 +105,12 @@ export default function PackSerialisationScreen() {
       const html = '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1" /><style>' +
         'body{font-family:Arial,sans-serif;margin:12px}.sheet{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.label{border:1px solid #777;padding:8px;text-align:center;break-inside:avoid}.label img{width:100px;height:100px}.serial{font-weight:700;font-size:12px;margin-top:4px}.hint{font-size:9px;margin-top:4px}@media print{.label{border:1px dashed #777}}</style></head><body><div class="sheet">' + cards + '</div></body></html>';
       await Print.printAsync({ html });
-    } catch (err: any) {
-      setError(err?.message || 'Unable to print labels on this device');
+    } catch (err) {
+      setError(messageOf(err, 'Unable to print labels on this device'));
     } finally {
       setPrinting(false);
     }
   };
-
-  const card: any = { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.lg, marginBottom: Spacing.md, backgroundColor: colors.bg.card };
 
   if (!batchId) return <View style={styles.screenCentered}><Text style={styles.primaryText}>A batch ID is required.</Text></View>;
 
@@ -123,7 +123,7 @@ export default function PackSerialisationScreen() {
         </View>
         <WorkspaceButton label="Back" variant="ghost" onPress={() => router.back()} />
       </View>
-      <View style={card}>
+      <View style={styles.card}>
         <Text style={styles.cardTitle}>Controlled generation</Text>
         <Text style={styles.cardBody}>
           Serials are created only from QC-approved, market-released inventory linked to this batch. Pack count equals boxes multiplied by units per box. Re-running generation preserves existing serial identities.
@@ -136,7 +136,7 @@ export default function PackSerialisationScreen() {
         <Text style={styles.strongPrimaryText}>{data ? data.total + ' serials · page ' + page + ' of ' + data.totalPages : 'Pack labels'}</Text>
         <WorkspaceButton label="Print visible labels" variant="secondary" onPress={printLabels} loading={printing} disabled={loading || !data?.items?.length} />
       </View>
-      <View style={card}>
+      <View style={styles.card}>
         <Text style={styles.cardTitle}>QA serial revocation</Text>
         <Text style={styles.mutedBody}>Use only for a documented QA decision. Revocation is permanent and the public scan will show the revoked status.</Text>
         <FormField label="QA revocation reason" description="Enter 10–500 characters documenting the QA decision.">
@@ -146,8 +146,8 @@ export default function PackSerialisationScreen() {
       </View>
       {loading ? <ActivityIndicator color={colors.primary} style={styles.loader} /> : null}
       <View style={styles.cardGrid}>
-        {(data?.items || []).map((item: any) => (
-          <View key={item.id} style={[card, styles.cardWidth, styles.cardCentered]}>
+        {(data?.items || []).map(item => (
+          <View key={item.id} style={[styles.card, styles.cardWidth, styles.cardCentered]}>
             {safeQrDataUrl(item.qrImageDataUrl) ? <Image source={{ uri: safeQrDataUrl(item.qrImageDataUrl) }} accessibilityLabel={`QR code for pack serial ${item.serial}, batch ${item.batchNo}`} style={styles.qrImage} resizeMode="contain" /> : <Text style={styles.dangerText}>QR unavailable</Text>}
             <Text style={styles.serialText}>{item.serial}</Text>
             <Text style={styles.smallMutedText}>Batch {item.batchNo}</Text>
