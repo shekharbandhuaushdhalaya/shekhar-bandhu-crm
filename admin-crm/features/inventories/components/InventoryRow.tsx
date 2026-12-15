@@ -1,7 +1,8 @@
-import { formatDate, formatMoneyAuto } from '../../../utils/format';
+import { formatDate } from '../../../utils/format';
 import { StatusPill } from '../../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { AppText as Text } from '../../../components/AppText';
+import { Money } from '../../../components/Money';
 import React from 'react';
 import { View, Pressable, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -74,7 +75,7 @@ const InventoryRow = React.memo(({ item, isExpanded, onToggleExpand, isConsolida
                   Batch: {vd.batchNo || 'N/A'} • Exp: {vd.expiryDate ? formatDate(vd.expiryDate, 'monthYear') : 'N/A'}
                 </Text>
                 <View style={styles.vendorMoneyRow}>
-                  <Text style={styles.vendorMoney}>MRP: {formatMoneyAuto(vd.mrp)}</Text>
+                  <Text style={styles.vendorMoney}>MRP: <Money value={vd.mrp} compact /></Text>
                   <Text style={styles.vendorQty}>Stock: {vd.qtyBoxes} Box</Text>
                 </View>
                 <View style={styles.vendorActions}>

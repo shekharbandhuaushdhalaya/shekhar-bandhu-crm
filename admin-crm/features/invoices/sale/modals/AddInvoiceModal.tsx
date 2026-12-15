@@ -4,12 +4,12 @@ import { AppText as Text } from '../../../../components/AppText';
 import { AppTextInput as TextInput } from '../../../../components/AppTextInput';
 import { Invoice } from '../../../../utils/api';
 import { InvoiceTotals } from '../../../../components/InvoiceTotals';
+import { Money } from '../../../../components/Money';
 import { Ionicons } from '@expo/vector-icons';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
 import { Spacing, Typography } from '../../../../constants/theme';
 import { View, StyleSheet, Platform, Pressable } from 'react-native';
 import { WorkspaceButton } from '../../../../components/WorkspaceButton';
-import { formatMoney } from '../../../../utils/format';
 import { lineSubtotal, withDiscountPercent, withMrp, withNetRate } from '../../../../utils/invoiceLineModel';
 import { router } from 'expo-router';
 import { useAddSaleInvoiceForm } from './useAddSaleInvoiceForm';
@@ -377,9 +377,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
 
               <View style={styles.amountCell}>
                 <Text style={styles.amountLabel}>Amount</Text>
-                <Text style={styles.amountValue}>
-                  {formatMoney(subtotal)}
-                </Text>
+                <Money value={subtotal} style={styles.amountValue} />
               </View>
 
               {items.length > 1 && (
@@ -470,29 +468,29 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
         <InvoiceTotals
           rows={[
             ...(totalMrpValue > 0
-              ? [{ label: 'Total Item MRP', value: `${formatMoney(totalMrpValue)}` }]
+              ? [{ label: 'Total Item MRP', value: totalMrpValue }]
               : []),
             ...(totalDiscountSaved > 0
               ? [{
                   label: 'Total Discount Saved',
-                  value: `- ${formatMoney(totalDiscountSaved)}`,
+                  value: -totalDiscountSaved,
                   tone: 'success' as const,
                   pill: true,
                 }]
               : []),
-            { label: 'Taxable Base Amount', value: `${formatMoney(totalBase)}` },
+            { label: 'Taxable Base Amount', value: totalBase },
             ...(isIntraState
               ? [
-                  { label: 'CGST', value: `${formatMoney(cgst)}`, tone: 'muted' as const },
-                  { label: 'SGST', value: `${formatMoney(sgst)}`, tone: 'muted' as const },
+                  { label: 'CGST', value: cgst, tone: 'muted' as const },
+                  { label: 'SGST', value: sgst, tone: 'muted' as const },
                 ]
-              : [{ label: 'IGST', value: `${formatMoney(igst)}`, tone: 'muted' as const }]),
+              : [{ label: 'IGST', value: igst, tone: 'muted' as const }]),
           ]}
           totalLabel="Nett Total"
-          totalValue={`${formatMoney(nettTotal)}`}
+          totalValue={nettTotal}
         />
       ) : (
-        <InvoiceTotals rows={[]} totalLabel="Grand Total" totalValue={`${formatMoney(totalBase)}`} />
+        <InvoiceTotals rows={[]} totalLabel="Grand Total" totalValue={totalBase} />
       )}
     </AppModal>
   );

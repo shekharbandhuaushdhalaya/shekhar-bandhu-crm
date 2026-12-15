@@ -4,13 +4,14 @@ import { Ionicons } from '@expo/vector-icons';
 import { AppModal } from '../../components/AppModal';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { AppText as Text } from '../../components/AppText';
+import { Money } from '../../components/Money';
 import { FormField } from '../../components/FormField';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { Spacing } from '../../constants/theme';
 import { api, Product, SampleItem } from '../../utils/api';
 import { unwrapList } from '../../utils/api/core';
-import { formatMoneyAuto } from '../../utils/format';
+import {  } from '../../utils/format';
 import { rowKey } from '../../utils/listKey';
 import { useStyles, useTheme } from '../../utils/themeContext';
 import { createStyles } from './salesCrmModalStyles';
@@ -146,7 +147,7 @@ export function SampleModal({
                         }}
                       >
                         <Text style={styles.primaryText}>{p.name}</Text>
-                        <Text style={styles.mutedEyebrow}>MRP: {formatMoneyAuto(p.price)} | {p.size || 'N/A'}</Text>
+                        <Text style={styles.mutedEyebrow}>MRP: <Money value={p.price} compact /> | {p.size || 'N/A'}</Text>
                       </TouchableOpacity>
                     ))}
                   </View>

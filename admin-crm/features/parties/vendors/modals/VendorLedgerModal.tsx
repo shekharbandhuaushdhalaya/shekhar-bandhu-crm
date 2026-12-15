@@ -3,6 +3,7 @@ import { StatusPill } from '../../../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
 import { AppTextInput as TextInput } from '../../../../components/AppTextInput';
 import { AppText as Text } from '../../../../components/AppText';
+import { Money } from '../../../../components/Money';
 import React, { useEffect, useState, useCallback } from 'react';
 import { View, ScrollView, Platform, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -288,7 +289,6 @@ export default function VendorLedgerModal({
       n < 0 ? { label: 'DR', color: colors.success } :
         { label: '', color: colors.text.muted };
 
-  const fmt = (n: number) => formatMoneyAuto(Math.abs(n));
   const bal = drCrOf(closingBalance);
   const startBal = drCrOf(initialBalance);
 
@@ -387,7 +387,7 @@ export default function VendorLedgerModal({
                     <Text style={[styles.ledgerCell, { width: 80 }]}></Text>
                     <Text style={[styles.ledgerCell, { width: 120 }]}></Text>
                     <Text style={[styles.ledgerCell, { ...Typography.body, width: 130, textAlign: 'right', ...Semibold, color: bal.color }]}>
-                      {bal.label} {fmt(closingBalance)}
+                      {bal.label} <Money value={closingBalance} style={Semibold} />
                     </Text>
                   </View>
                 )}
@@ -442,11 +442,14 @@ export default function VendorLedgerModal({
                       }]}>
                         {displayStatus}
                       </Text>
-                      <Text style={[styles.ledgerCell, { width: 120, textAlign: 'right', ...Semibold, color: row.amount > 0 ? colors.danger : colors.success }]}>
-                        {row.amount > 0 ? '+' : ''}{fmt(row.amount)}
-                      </Text>
+                      <Money
+                        value={row.amount}
+                        signed
+                        tone={row.amount > 0 ? 'negative' : 'positive'}
+                        style={[styles.ledgerCell, { width: 120, textAlign: 'right', ...Semibold }]}
+                      />
                       <Text style={[styles.ledgerCell, { width: 130, textAlign: 'right', ...Semibold, color: bDC.color }]}>
-                        {bDC.label} {fmt(row.balance)}
+                        {bDC.label} <Money value={row.balance} style={Semibold} />
                       </Text>
                     </View>
                   );
@@ -460,7 +463,7 @@ export default function VendorLedgerModal({
                   <Text style={[styles.ledgerCell, { width: 80 }]}></Text>
                   <Text style={[styles.ledgerCell, { width: 120 }]}></Text>
                   <Text style={[styles.ledgerCell, { width: 130, textAlign: 'right', ...Semibold, color: startBal.color }]}>
-                    {startBal.label} {fmt(initialBalance)}
+                    {startBal.label} <Money value={initialBalance} style={Semibold} />
                   </Text>
                 </View>
               </View>

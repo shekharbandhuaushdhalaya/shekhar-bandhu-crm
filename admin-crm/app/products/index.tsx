@@ -1,6 +1,7 @@
 import { EmptyState } from '../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
+import { Money } from '../../components/Money';
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { View, StyleSheet, Image, Pressable, DeviceEventEmitter } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -21,7 +22,7 @@ import PricingScreen from '../pricing';
 import { createStyles } from '../../features/products/productsStyles';
 import ProductDetailModal from '../../features/products/modals/ProductDetailModal';
 import AddEditProductModal from '../../features/products/modals/AddEditProductModal';
-import { formatMoneyAuto } from '../../utils/format';
+import {  } from '../../utils/format';
 import { useDetailTableStyles } from '../../components/DetailTable';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { rowKey } from '../../utils/listKey';
@@ -223,7 +224,7 @@ export default function ProductsScreen() {
             {allVariants.map((v, idx) => (
               <View key={rowKey(v, idx)} style={styles.smallChip}>
                 <Text style={styles.eyebrowColorPrimary}>
-                  {v.size || 'N/A'}{v.price !== undefined ? ` (${formatMoneyAuto(v.price)})` : ''}
+                  {v.size || 'N/A'}{v.price !== undefined ? <> (<Money value={v.price} compact />)</> : null}
                 </Text>
               </View>
             ))}

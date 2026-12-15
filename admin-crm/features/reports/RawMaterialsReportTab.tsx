@@ -2,9 +2,10 @@ import React from 'react';
 import { View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../components/AppText';
+import { Money } from '../../components/Money';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { Spacing, Typography, withAlpha, Semibold, Bold, Regular } from '../../constants/theme';
-import { formatDate, formatMoney, formatNumber } from '../../utils/format';
+import { formatDate, formatNumber } from '../../utils/format';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { createStyles } from './reportStyles';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
@@ -79,9 +80,11 @@ export default function RawMaterialsReportTab({
                   </View>
                   <View style={styles.previewCell}>
                     <Text style={styles.previewCellLabel}>Stock Value</Text>
-                    <Text style={[styles.previewCellValue, { ...Typography.body, color: colors.success }]}>
-                      {formatMoney(totalStockValue, { minDecimals: 0, maxDecimals: 0 })}
-                    </Text>
+                    <Money
+                      value={totalStockValue}
+                      decimals={{ min: 0, max: 0 }}
+                      style={[styles.previewCellValue, { ...Typography.body, color: colors.success }]}
+                    />
                   </View>
                   <View style={[styles.previewCell, lowStockCount > 0 && { borderColor: colors.danger, borderWidth: 1 }]}>
                     <Text style={styles.previewCellLabel}>Low Stock</Text>
@@ -237,9 +240,11 @@ export default function RawMaterialsReportTab({
                             <Text style={[styles.rmTd, { flex: 1, textAlign: 'right' }]}>
                               {rm.minReorder} {rm.unit}
                             </Text>
-                            <Text style={[styles.rmTd, { flex: 1.3, textAlign: 'right', color: colors.success, ...Semibold }]}>
-                              {formatMoney(value, { minDecimals: 0, maxDecimals: 0 })}
-                            </Text>
+                            <Money
+                              value={value}
+                              decimals={{ min: 0, max: 0 }}
+                              style={[styles.rmTd, { flex: 1.3, textAlign: 'right', color: colors.success, ...Semibold }]}
+                            />
                             <View style={styles.width56Center}>
                               {isLow ? (
                                 <StatusPill  label={<>LOW</>} textStyle={{ ...Typography.eyebrow, color: colors.danger }} />
@@ -258,9 +263,11 @@ export default function RawMaterialsReportTab({
                         <Text style={styles.reportCellEmphasis}>TOTAL</Text>
                         <Text style={styles.flexFill2} />
                         <Text style={styles.flexFill2} />
-                        <Text style={[styles.rmTd, { ...Typography.body, flex: 1.3, textAlign: 'right', color: colors.primary, ...Semibold }]}>
-                          {formatMoney(totalStockValue, { minDecimals: 0, maxDecimals: 0 })}
-                        </Text>
+                        <Money
+                          value={totalStockValue}
+                          decimals={{ min: 0, max: 0 }}
+                          style={[styles.rmTd, { ...Typography.body, flex: 1.3, textAlign: 'right', color: colors.primary, ...Semibold }]}
+                        />
                         <View style={styles.width56} />
                       </View>
                     )}
@@ -325,12 +332,15 @@ export default function RawMaterialsReportTab({
                               <Text style={[styles.rmTd, { flex: 1, textAlign: 'right', ...Semibold, color: colors.text.primary }]}>
                                 {entry.rawMaterialId && typeof entry.rawMaterialId === 'object' && isIntegerQty(entry.rawMaterialId.unit, entry.rawMaterialId.category) ? formatNumber(entry.qty, { maxDecimals: 0 }) : formatNumber(entry.qty, { minDecimals: 2, maxDecimals: 2 })} {rmUnit}
                               </Text>
-                              <Text style={[styles.rmTd, { flex: 1, textAlign: 'right' }]}>
-                                {formatMoney(entry.purchaseRate || 0)}
-                              </Text>
-                              <Text style={[styles.rmTd, { flex: 1.2, textAlign: 'right', color: colors.success, ...Semibold }]}>
-                                {formatMoney(batchValue, { minDecimals: 0, maxDecimals: 0 })}
-                              </Text>
+                              <Money
+                                value={entry.purchaseRate || 0}
+                                style={[styles.rmTd, { flex: 1, textAlign: 'right' }]}
+                              />
+                              <Money
+                                value={batchValue}
+                                decimals={{ min: 0, max: 0 }}
+                                style={[styles.rmTd, { flex: 1.2, textAlign: 'right', color: colors.success, ...Semibold }]}
+                              />
                               <View style={styles.flexFill2}>
                                 {expDate ? (
                                   <>

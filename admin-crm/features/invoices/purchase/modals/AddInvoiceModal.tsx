@@ -4,12 +4,12 @@ import { AppTextInput as TextInput } from '../../../../components/AppTextInput';
 import { CustomDatePicker } from '../../../../components/CustomDatePicker';
 import { Invoice } from '../../../../utils/api';
 import { InvoiceTotals } from '../../../../components/InvoiceTotals';
+import { Money } from '../../../../components/Money';
 import { Ionicons } from '@expo/vector-icons';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
 import { Spacing, Typography, withAlpha, Bold, Semibold } from '../../../../constants/theme';
 import { View, ScrollView, StyleSheet, Pressable } from 'react-native';
 import { WorkspaceButton } from '../../../../components/WorkspaceButton';
-import { formatMoney } from '../../../../utils/format';
 import { rowTotal } from '../../../../utils/invoiceLineModel';
 import { useAddPurchaseInvoiceForm } from './useAddPurchaseInvoiceForm';
 import { InputShell } from '../../../../components/InputShell';
@@ -445,9 +445,11 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
 
                   {/* Row Subtotal */}
                   <View style={styles.lineTotalCell}>
-                     <Text style={[styles.tableRowSubtotal, { ...Typography.bodySm, ...Semibold, color: colors.text.primary }]} numberOfLines={1}>
-                       {formatMoney(totals.total)}
-                     </Text>
+                     <Money
+                       value={totals.total}
+                       numberOfLines={1}
+                       style={[styles.tableRowSubtotal, { ...Typography.bodySm, ...Semibold, color: colors.text.primary }]}
+                     />
                   </View>
 
                   {/* Delete button */}
@@ -512,24 +514,24 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
           <Text style={styles.previewTitle}>Invoice Summary:</Text>
           <InvoiceTotals
             rows={[
-              { label: 'Items Base Total', value: `${formatMoney(itemsBaseTotal)}` },
+              { label: 'Items Base Total', value: itemsBaseTotal },
               ...(freightVal > 0
-                ? [{ label: 'Vendor Freight Added', value: `${formatMoney(freightVal)}` }]
+                ? [{ label: 'Vendor Freight Added', value: freightVal }]
                 : []),
               ...(cartageVal > 0
-                ? [{ label: 'Vendor Cartage Added', value: `${formatMoney(cartageVal)}` }]
+                ? [{ label: 'Vendor Cartage Added', value: cartageVal }]
                 : []),
               ...(totalGstAmount > 0
                 ? isIntraState
                   ? [
-                      { label: 'CGST (State Intra)', value: `${formatMoney(computedCGST)}`, tone: 'muted' as const },
-                      { label: 'SGST (State Intra)', value: `${formatMoney(computedSGST)}`, tone: 'muted' as const },
+                      { label: 'CGST (State Intra)', value: computedCGST, tone: 'muted' as const },
+                      { label: 'SGST (State Intra)', value: computedSGST, tone: 'muted' as const },
                     ]
-                  : [{ label: 'IGST (Inter State)', value: `${formatMoney(computedIGST)}`, tone: 'muted' as const }]
+                  : [{ label: 'IGST (Inter State)', value: computedIGST, tone: 'muted' as const }]
                 : []),
             ]}
             totalLabel="Grand Total"
-            totalValue={`${formatMoney(computedTotal)}`}
+            totalValue={computedTotal}
           />
         </View>
       )}

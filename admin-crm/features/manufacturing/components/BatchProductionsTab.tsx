@@ -1,7 +1,8 @@
-import { formatDate, formatMoney, formatNumber } from '../../../utils/format';
+import { formatDate, formatNumber } from '../../../utils/format';
 import { StatusPill } from './../../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../../../components/PressableOpacity';
 import { AppText as Text } from './../../../components/AppText';
+import { Money } from '../../../components/Money';
 import React from 'react';
 import { useRouter } from 'expo-router';
 import { View, Platform, Linking } from 'react-native';
@@ -121,8 +122,8 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
               <View style={styles.batchMetricWide}>
                 <Text style={styles.batchMetricLabel}>Total cost</Text>
                 <Text style={styles.batchMetricValueCost}>
-                  {formatMoney((batch.rawMaterialCost || 0) + (batch.overheadCost || 0))}
-                  {hasUnitCost ? ` (${formatMoney(batch.unitProductionCost)}/pc)` : ''}
+                  <Money value={(batch.rawMaterialCost || 0) + (batch.overheadCost || 0)} />
+                  {hasUnitCost ? <> (<Money value={batch.unitProductionCost} />/pc)</> : ''}
                 </Text>
               </View>
               <View style={styles.batchMetric}>

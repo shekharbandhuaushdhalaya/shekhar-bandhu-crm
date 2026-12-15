@@ -3,11 +3,12 @@ import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
 import { AppModal } from '../../../components/AppModal';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { AppText as Text } from '../../../components/AppText';
+import { Money } from '../../../components/Money';
 import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { FormField } from '../../../components/FormField';
 import { LightColors, NumericText, Radius, Semibold, Shadows, Spacing, Typography, withAlpha } from '../../../constants/theme';
 import { api } from '../../../utils/api';
-import { formatDate, formatMoney, formatMoneyAuto } from '../../../utils/format';
+import { formatDate, formatMoneyAuto } from '../../../utils/format';
 import { useStyles, useTheme } from '../../../utils/themeContext';
 import { webFieldStyle } from '../../../utils/webStyles';
 
@@ -259,7 +260,7 @@ export function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; 
                     <TouchableOpacity key={p._id} style={styles.dropdownItem} onPress={() => handleSelectParty(p)}>
                       <Text style={styles.dropdownItemText}>{p.company || p.name}</Text>
                       <Text style={styles.dropdownItemSub}>
-                        Outstanding Balance: {formatMoneyAuto((p.regularBalance || 0))}
+                        Outstanding Balance: <Money value={p.regularBalance || 0} compact />
                       </Text>
                     </TouchableOpacity>
                   ))}
@@ -386,10 +387,11 @@ export function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; 
                 return (
                   <View style={styles.panelFooter}>
                     <Text style={styles.mutedCaption}>
-                      Tax: {formatMoney(tax)} ({rate > 0 ? `CGST: ${formatMoney(tax / 2)} | SGST: ${formatMoney(tax / 2)}` : 'Nil'})
+                      Tax: <Money value={tax} />
+                      {rate > 0 ? <> (CGST: <Money value={tax / 2} /> | SGST: <Money value={tax / 2} />)</> : ' (Nil)'}
                     </Text>
                     <Text style={[styles.totalText, { color: type === 'credit_note' ? colors.success : colors.danger }]}>
-                      Total: {formatMoney(total)}
+                      Total: <Money value={total} />
                     </Text>
                   </View>
                 );

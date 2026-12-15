@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { AppModal } from '../../components/AppModal';
 import { AppText as Text } from '../../components/AppText';
+import { Money } from '../../components/Money';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { FormField } from '../../components/FormField';
 import { Ionicons } from '@expo/vector-icons';
@@ -8,7 +9,7 @@ import { PressableOpacity as TouchableOpacity } from '../../components/Pressable
 import { Radius, Spacing, Typography } from '../../constants/theme';
 import { View, ScrollView, Platform } from 'react-native';
 import { api, Payment } from '../../utils/api';
-import { formatDate, formatMoneyAuto, formatMoney } from '../../utils/format';
+import { formatDate, formatMoneyAuto } from '../../utils/format';
 import { useAuth } from '../../utils/auth';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useToast } from '../../utils/ToastContext';
@@ -182,8 +183,8 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
                   >
                     <Text style={styles.dropdownItemText}>{p.company || p.name}</Text>
                     <Text style={styles.dropdownItemSub}>
-                      GST Bal: {formatMoneyAuto((p.regularBalance || 0))}
-                      {canAccessCash && ` | Cash Bal: ${formatMoneyAuto((p.cashBalance || 0))}`}
+                      GST Bal: <Money value={p.regularBalance || 0} compact />
+                      {canAccessCash ? <> | Cash Bal: <Money value={p.cashBalance || 0} compact /></> : null}
                     </Text>
                   </TouchableOpacity>
                 ))}
@@ -201,8 +202,8 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
             <View>
               <Text style={styles.balanceLabel}>Current due balance</Text>
               <Text style={styles.balanceValue}>
-                GST: {formatMoneyAuto(((parties.find(p => p._id === partyId)?.regularBalance) || 0))}
-                {canAccessCash && ` | Cash: ${formatMoneyAuto((parties.find(p => p._id === partyId)?.cashBalance) || 0)}`}
+                GST: <Money value={parties.find(p => p._id === partyId)?.regularBalance || 0} compact />
+                {canAccessCash ? <> | Cash: <Money value={parties.find(p => p._id === partyId)?.cashBalance || 0} compact /></> : null}
               </Text>
             </View>
             <TouchableOpacity
@@ -355,9 +356,11 @@ export function PaymentDetailModal({ visible, payment, onClose }: { visible: boo
               </View>
               <View style={styles.alignEnd}>
                 <Text style={styles.detailLabel}>Amount</Text>
-                <Text style={[styles.sheetAmount, payment.type === 'receive' ? styles.sheetAmountIn : styles.sheetAmountOut]}>
-                  {payment.type === 'receive' ? '+ ' : '- '}{formatMoney(payment.amount)}
-                </Text>
+                <Money
+                  value={payment.type === 'receive' ? payment.amount : -payment.amount}
+                  signed
+                  style={[styles.sheetAmount, payment.type === 'receive' ? styles.sheetAmountIn : styles.sheetAmountOut]}
+                />
               </View>
             </View>
             <View style={styles.detailRow}>
@@ -504,11 +507,9 @@ export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boo
 
         <View style={styles.netDepositCard}>
           <Text style={styles.netDepositLabel}>Net Bank Deposit</Text>
-          <Text style={styles.netDepositValue}>
-            {formatMoneyAuto(netDeposited)}
-          </Text>
+          <Money value={netDeposited} compact style={styles.netDepositValue} />
           <Text style={styles.netDepositMeta}>
-            (Gross {formatMoneyAuto(Number(grossAmount || 0))} − Fee {formatMoneyAuto(Number(feeAmount || 0))})
+            (Gross <Money value={Number(grossAmount || 0)} compact /> − Fee <Money value={Number(feeAmount || 0)} compact />)
           </Text>
         </View>
 

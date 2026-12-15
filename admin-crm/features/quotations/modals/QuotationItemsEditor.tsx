@@ -3,13 +3,13 @@ import { View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { AppText as Text } from '../../../components/AppText';
+import { Money } from '../../../components/Money';
 import { SearchableSelect } from '../../../components/SearchableSelect';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import { FIRM_DETAILS } from '../../../constants/firm';
 import { Spacing } from '../../../constants/theme';
 import { InventoryEntry, Product, QuotationItem } from '../../../utils/api';
-import { formatMoney } from '../../../utils/format';
 import { rowKey } from '../../../utils/listKey';
 import { useStyles, useTheme } from '../../../utils/themeContext';
 import { createStyles } from '../quotationStyles';
@@ -290,9 +290,7 @@ export function QuotationItemsEditor({
 
                     <View style={styles.amountCell}>
                       <Text style={styles.amountLabel}>Amount</Text>
-                      <Text style={styles.amountValue}>
-                        {formatMoney(subtotal)}
-                      </Text>
+                      <Money value={subtotal} style={styles.amountValue} />
                     </View>
 
                     {items.length > 1 && (

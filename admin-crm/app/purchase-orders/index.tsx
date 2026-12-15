@@ -1,5 +1,5 @@
 import { EmptyState, StatusPill, WorkspaceError, WorkspaceLoading } from '../../components/WorkspacePrimitives';
-import { formatDate, formatMoney } from '../../utils/format';
+import { formatDate } from '../../utils/format';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
@@ -9,6 +9,7 @@ import { AppModal } from '../../components/AppModal';
 import { ListToolbar } from '../../components/ListToolbar';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
+import { Money } from '../../components/Money';
 import UnauthorizedScreen from '../../components/UnauthorizedScreen';
 import { api, PurchaseOrder } from '../../utils/api';
 import { usePermission } from '../../utils/permissions';
@@ -18,7 +19,6 @@ import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { rowKey } from '../../utils/listKey';
 
 const dateLabel = (value?: string | null) => value ? formatDate(value) : '—';
-const moneyLabel = (value?: number) => formatMoney(Number(value || 0), { minDecimals: 0 });
 
 export default function PurchaseOrdersScreen() {
   const params = useLocalSearchParams<{ search?: string; poId?: string }>();
@@ -101,7 +101,7 @@ export default function PurchaseOrdersScreen() {
               </View>
               <View style={styles.metaRow}>
                 <Text style={styles.meta}>Ordered {dateLabel(item.orderDate)}</Text>
-                <Text style={styles.amount}>{moneyLabel(item.totalAmount)}</Text>
+                <Money value={item.totalAmount} decimals={{ min: 0 }} style={styles.amount} />
               </View>
               <View style={styles.cardFooter}><Text style={styles.meta}>{item.items?.length || 0} line items</Text><Ionicons name="chevron-forward" size={18} color={colors.text.muted} /></View>
             </TouchableOpacity>
@@ -116,14 +116,14 @@ export default function PurchaseOrdersScreen() {
                   <View><Text style={styles.metaLabel}>Status</Text><StatusPill label={selected?.status || '—'} /></View>
                   <View><Text style={styles.metaLabel}>Order date</Text><Text style={styles.metaValue}>{dateLabel(selected?.orderDate)}</Text></View>
                   <View><Text style={styles.metaLabel}>Expected delivery</Text><Text style={styles.metaValue}>{dateLabel(selected?.expectedDeliveryDate)}</Text></View>
-                  <View><Text style={styles.metaLabel}>Total amount</Text><Text style={styles.metaValue}>{moneyLabel(selected?.totalAmount)}</Text></View>
+                  <View><Text style={styles.metaLabel}>Total amount</Text><Money value={selected?.totalAmount} decimals={{ min: 0 }} style={styles.metaValue} /></View>
                   {selected?.approvedBy ? <View><Text style={styles.metaLabel}>Approved by</Text><Text style={styles.metaValue}>{selected.approvedBy} · {dateLabel(selected.approvedAt)}</Text></View> : null}
                 </View>
                 <Text style={styles.sectionTitle}>Items</Text>
                 {(selected?.items || []).map((line, index) => (
                   <View key={rowKey(line, index)} style={styles.lineItem}>
                     <View style={styles.flexFill}><Text style={styles.lineName}>{line.name}</Text><Text style={styles.meta}>{line.qtyReceived || 0} received of {line.qtyOrdered} {line.unit || ''}</Text></View>
-                    <Text style={styles.metaValue}>{moneyLabel((line.qtyOrdered || 0) * (line.unitPrice || 0))}</Text>
+                    <Money value={(line.qtyOrdered || 0) * (line.unitPrice || 0)} decimals={{ min: 0 }} style={styles.metaValue} />
                   </View>
                 ))}
                 {selected?.notes ? <View><Text style={styles.sectionTitle}>Notes</Text><Text style={styles.metaValue}>{selected.notes}</Text></View> : null}
