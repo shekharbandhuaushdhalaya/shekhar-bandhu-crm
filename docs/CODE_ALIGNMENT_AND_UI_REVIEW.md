@@ -1556,3 +1556,98 @@ is finding 23's shape — a row that renders `undefined` in a money or unit
 column. It looked like a styling bug for three passes and was a payload bug. On
 a minimal screen there is nowhere for that to hide: one label, one value, and
 either the value exists or the row should not render.
+
+## 2026-12-10 (after the `any` sweep) — re-measured on `work/pending-pass`
+
+Three commits: `5a570f92` (app-route screens), `99e9e67d` (shared components and
+inventory widgets), `28161200` (the last thirteen).
+
+| Gate | Result |
+|---|---|
+| `npx tsc --noEmit` (client) | 0 errors |
+| `npx eslint . --prune-suppressions` (client) | 0 errors, 48 warnings (all `react-hooks/exhaustive-deps`) |
+| `npm test` (client) | 313 pass, 0 fail |
+| `node scripts/ui-conformance.cjs` | `money-format-import` 38 in 38 files, every other rule at zero |
+| `node scripts/any-baseline.cjs` | 0 across 0 files (was 33 across 33) |
+| `npx eslint` (server) | clean |
+
+### The ratchet is empty
+
+`tests/anyRatchet.test.cjs` reads `tests/any-baseline.json`, and that file is
+now `{}`. Any new annotation, cast or generic argument in `app`, `features`,
+`screens` or `components` fails the suite — there is no allowance left to grow
+into. `npm run lint` and `tests/lintGate.test.cjs` were carrying 49 and 80 as
+their warning caps; both now read 48, the measured count.
+
+### Two of the thirty-three were not stale casts
+
+Most of the sweep deleted casts over fields the types already declared:
+`Vendor.recordTracking`, `Invoice.type`, `MrVisit`'s payload fields, the
+`WorkspaceTabs` icon union that `keyof typeof Ionicons.glyphMap` already
+required. Two were the other kind — a type that was wrong about what the wire
+carries:
+
+| # | Declared | Actually | Where |
+|---|---|---|---|
+| 25 | `StockLedger.productId: string` | `string` in the document, but `GET /inventory-entries/recent-movements` populates `productType size colour shape` | `routes/inventory/inventory-entries.js:158`; the feed read `.name` off the populated object, which compiled because the row was `any` |
+| 26 | `PackVerificationRecord` had no failure key | the same parse site reads `{ error }` on a non-2xx | `routes/public/packVerification.js` |
+
+25 got a separate type rather than a widened one: `StockMovementFeedItem` is
+`Omit<StockLedger, 'productId'> & { productId: string | Pick<Product, …> }`, so
+the ledger itself keeps its honest `string` and the feed says what it receives.
+`MrVisit.sampleDetails[].productId` already modelled the same union, which is
+what made the visits tab's `(s: any)` removable instead of needing a new type.
+
+### Three duplicates that the casts were hiding
+
+- `createPurchaseRequisition` spelled its item shape out inline twice (function
+  and interface). `PurchaseRequisitionItem` already existed and matched, so the
+  screen's draft lines are that type now.
+- `getOverdueText` on the sale screen took `colors: any`; its purchase twin
+  already used `typeof LightColors`. Same for the three product wizard steps
+  against their four siblings.
+- `PaymentModals` had a widened `string[]` beside a union-typed `useState`, so
+  the setter needed a cast. One `PaymentMethod` alias now feeds both.
+
+### What the pass cost, and the one step that is easy to forget
+
+Every commit that removes an `any` also leaves a stale entry in
+`eslint-suppressions.json`, and ESLint exits 2 on an unused suppression, so
+`tests/lintGate.test.cjs` fails with a report that says `0 errors`. The fix is
+`npx eslint . --prune-suppressions` in the same commit. It bit twice in this
+pass, once per batch, and it is already written down above — the tell is the
+`0 errors` line sitting next to a failing test.
+
+### Missing or misaligned code — what is left
+
+| # | Finding | Evidence | Fix |
+|---|---|---|---|
+| 1 | 48 `react-hooks/exhaustive-deps` warnings, every one a stale-closure decision | `npx eslint . -f json` | Read the call site, one hook per commit, and lower both caps with it. This is now the only lint backlog |
+| 2 | 38 files still import a money formatter; every remaining use is a string context | `node scripts/ui-conformance.cjs` | Convert as each file is opened; the ratchet blocks a new import |
+| 3 | 171 awaited `Model.find({…})` calls in `routes/**/*.js` carry no `limit()` | `grep "await \w*\.find(" routes \| grep -v .limit(` | Pay down per route as it is touched |
+| 4 | The screen-level queue is empty; the remaining work is server-side and structural | above | In order, top first |
+
+### UI: modern and minimal — what this pass changed, and what is left
+
+One visual change, and it came from a type: `StockDisplay` took its whole prop
+bag as `any`, so nothing checked that a caller passed a number for `qtyBoxes`.
+It now declares `qtyBoxes: number`, `packing?: number` and a
+`StyleProp<TextStyle>` for the override. That is the pattern of the whole pass —
+the components that every screen renders were the ones with the loosest types,
+and `FormField`, `Toast`, `CustomDatePicker`, `AppTextInput`, `ResponsiveSelect`
+and `PublicPackVerificationScreen` were all in the same state.
+
+The five structural moves are unchanged and still the shortest path from "each
+screen is its own design" to "one design with five screens":
+
+1. **One table, two densities.** `DetailTable` plus `TableSkeleton`; nine tables
+   become one component with column definitions.
+2. **Buttons that agree.** Route labelled actions through `WorkspaceButton`.
+3. **Type that is declared, not re-decided.** Delete the `fontWeight` literals in
+   favour of the role styles.
+4. **One dialog shell.** `ModalForm` on `AppModal`.
+5. **Names a reviewer can read.** Replace the generated style key names.
+
+With the `any` baseline at zero, the first of those is the cheapest it has ever
+been: a column definition over a typed row is a compile error when it names a
+field the payload does not carry, which is how findings 25 and 26 surfaced.
