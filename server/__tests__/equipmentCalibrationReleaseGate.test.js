@@ -70,10 +70,9 @@ describe('market-release calibration transaction guard', () => {
   test('rechecks live equipment calibration in the release transaction and maps stale evidence to conflict', () => {
     const fs = require('fs');
     const path = require('path');
-    const route = fs.readFileSync(path.join(__dirname, '../routes/manufacturing/batchProductions.js'), 'utf8');
+    const route = fs.readFileSync(path.join(__dirname, '../routes/manufacturing/batchProductions/qcRelease.js'), 'utf8');
     const releaseStart = route.indexOf("router.patch('/:id/release'");
-    const releaseEnd = route.indexOf('// PATCH /api/batch-productions/:id/correct', releaseStart);
-    const releaseHandler = route.slice(releaseStart, releaseEnd);
+    const releaseHandler = route.slice(releaseStart);
 
     expect(releaseStart).toBeGreaterThanOrEqual(0);
     expect(releaseHandler).toContain('loadEquipmentCalibrationById(');

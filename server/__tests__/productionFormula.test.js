@@ -10,10 +10,13 @@ const productionPlanRoute = fs.readFileSync(
   path.join(__dirname, '../routes/manufacturing/productionPlans.js'),
   'utf8'
 );
-const batchProductionRoute = fs.readFileSync(
-  path.join(__dirname, '../routes/manufacturing/batchProductions.js'),
-  'utf8'
-);
+const batchProductionDir = path.join(__dirname, '../routes/manufacturing/batchProductions');
+const batchProductionRoute = [
+  fs.readFileSync(path.join(__dirname, '../routes/manufacturing/batchProductions.js'), 'utf8'),
+  ...fs.readdirSync(batchProductionDir)
+    .filter(file => file.endsWith('.js'))
+    .map(file => fs.readFileSync(path.join(batchProductionDir, file), 'utf8')),
+].join('\n');
 const reservationServiceSource = fs.readFileSync(
   path.join(__dirname, '../services/productionPlanReservationService.js'),
   'utf8'

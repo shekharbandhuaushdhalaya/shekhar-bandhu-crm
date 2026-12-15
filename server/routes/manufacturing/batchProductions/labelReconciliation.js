@@ -158,7 +158,7 @@ router.get('/:id/label-reconciliation-report', authorize('manufacturing:view'), 
   try {
     const batch = await BatchProduction.findById(req.params.id).populate('productId', 'name sku').lean();
     if (!batch) return res.status(404).json({ error: 'Batch production record not found' });
-    const SystemSettings = require('../../models/SystemSettings');
+    const SystemSettings = require('../../../models/SystemSettings');
     const settings = await SystemSettings.findOne().lean() || {};
     const items = batch.labelReconciliation || [];
     const hasFlagged = items.some(item => item.discrepancyFlagged || item.auditStatus === 'flagged');

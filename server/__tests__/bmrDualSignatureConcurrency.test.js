@@ -3,7 +3,7 @@ const path = require('node:path');
 
 describe('BMR dual electronic signature safeguards', () => {
   test('validates signature inputs and prevents duplicate role signatures', () => {
-    const route = fs.readFileSync(path.join(__dirname, '../routes/manufacturing/batchProductions.js'), 'utf8');
+    const route = fs.readFileSync(path.join(__dirname, '../routes/manufacturing/batchProductions/dualEsign.js'), 'utf8');
     const handler = route.slice(route.indexOf("router.post('/:id/stages/:stageIndex/dual-esign'"));
     expect(handler).toContain("code: 'INVALID_ESIGN_COMMENTS'");
     expect(handler).toContain("code: 'BMR_CHEMIST_SIGNATURE_EXISTS'");
@@ -14,7 +14,7 @@ describe('BMR dual electronic signature safeguards', () => {
   });
 
   test('uses a persisted-version compare-and-set update for BMR signatures', () => {
-    const route = fs.readFileSync(path.join(__dirname, '../routes/manufacturing/batchProductions.js'), 'utf8');
+    const route = fs.readFileSync(path.join(__dirname, '../routes/manufacturing/batchProductions/dualEsign.js'), 'utf8');
     const handler = route.slice(route.indexOf("router.post('/:id/stages/:stageIndex/dual-esign'"));
     expect(handler).toContain('{ _id: batch._id, updatedAt: batch.updatedAt }');
     expect(handler).toContain('BatchProduction.findOneAndUpdate(');

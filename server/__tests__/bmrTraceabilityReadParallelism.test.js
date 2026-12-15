@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const source = fs.readFileSync(
-  path.join(__dirname, '../routes/manufacturing/batchProductions.js'),
+  path.join(__dirname, '../routes/manufacturing/batchProductions/readViews.js'),
   'utf8'
 );
 
