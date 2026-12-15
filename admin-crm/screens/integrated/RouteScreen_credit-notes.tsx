@@ -232,8 +232,8 @@ export default function CreditNotesPage() {
         setSearch('');
         setFilterType('all');
       })
-      .catch((error: any) => {
-        if (active) setLoadError(error?.message || 'Unable to open the selected credit/debit note.');
+      .catch((error: unknown) => {
+        if (active) setLoadError(messageOf(error, 'Unable to open the selected credit/debit note.'));
       });
     return () => { active = false; };
   }, [params.noteId]);

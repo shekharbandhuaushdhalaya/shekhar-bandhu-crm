@@ -1,6 +1,6 @@
 import React from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing } from '../../../../constants/theme';
+import { LightColors, Spacing } from '../../../../constants/theme';
 import { AppTextInput as TextInput } from '../../../../components/AppTextInput';
 import { InputShell } from '../../../../components/InputShell';
 import { FormField } from '../../../../components/FormField';
@@ -8,7 +8,7 @@ import type { ProductStyles } from '../../productsStyles';
 
 interface Props {
   benefits: string;
-  colors: any;
+  colors: typeof LightColors;
   description: string;
   disease: string;
   ingredients: string;

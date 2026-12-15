@@ -98,10 +98,10 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
                       Free samples distributed
                     </Text>
                     <View style={styles.sampleChips}>
-                      {v.sampleDetails.map((s: any, idx: number) => (
+                      {v.sampleDetails.map((s, idx) => (
                         <View key={rowKey(s, idx)} style={styles.sampleChip}>
                           <Text style={styles.chipText}>
-                            {s.productId?.name || s.name || 'Sample Product'} × {s.qty || 1}
+                            {(typeof s.productId === 'object' ? s.productId?.name : undefined) || s.name || 'Sample Product'} × {s.qty || 1}
                           </Text>
                         </View>
                       ))}

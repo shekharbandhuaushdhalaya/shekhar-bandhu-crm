@@ -5,6 +5,7 @@ import { FormField } from '../../components/FormField';
 import { PageHeader } from '../../components/PageHeader';
 import { View, ScrollView, ActivityIndicator, RefreshControl } from 'react-native';
 import { WorkspaceTabs } from '../../components/WorkspacePrimitives';
+import { Ionicons } from '@expo/vector-icons';
 import { useProfileWorkspace } from '../../features/profile/useProfileWorkspace';
 
 export default function ProfileScreen() {
@@ -71,7 +72,7 @@ export default function ProfileScreen() {
           { id: 'profile', label: 'My Credentials', icon: 'key-outline' },
           { id: 'company', label: 'Company Configuration', icon: 'business-outline' },
           { id: 'units', label: 'Manufacturing Facilities', icon: 'hammer-outline', badge: manufacturingUnits.length },
-        ] as { id: 'profile' | 'company' | 'units'; label: string; icon: any; badge?: number }[]}
+        ] as { id: 'profile' | 'company' | 'units'; label: string; icon: keyof typeof Ionicons.glyphMap; badge?: number }[]}
         value={activeTab}
         onChange={setActiveTab}
       />

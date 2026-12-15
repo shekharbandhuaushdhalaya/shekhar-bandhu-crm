@@ -77,7 +77,7 @@ export default function AddEditVendorModal({ visible, onClose, onSaved, vendor }
       setCategory(vendor.productCategory || '');
       setRegularBalance(vendor.regularBalance.toString());
       setCashBalance(vendor.cashBalance ? vendor.cashBalance.toString() : '0');
-      setRecordTracking((vendor as any).recordTracking || 'invoice_ledger');
+      setRecordTracking(vendor.recordTracking || 'invoice_ledger');
 
       const currentTerms = vendor.paymentTerms || 'Net 30';
       setTerms(currentTerms);

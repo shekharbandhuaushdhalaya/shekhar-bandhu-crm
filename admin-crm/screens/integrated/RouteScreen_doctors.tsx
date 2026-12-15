@@ -89,7 +89,7 @@ export default function DoctorsScreen() {
           { id: 'events', label: 'Birthdays & Reminders', icon: 'gift-outline' },
           ...(perm.can('mr:approveDoctors') ? [{ id: 'approvals' as ViewTab, label: 'Approval Inbox', icon: 'shield-checkmark-outline' }] : []),
           ...(perm.can('mr:create') && !isOrgAdmin && !perm.can('mr:approveDoctors') ? [{ id: 'my-requests' as ViewTab, label: 'My Nominations', icon: 'time-outline' }] : [])
-        ] as { id: ViewTab; label: string; icon: any }[]}
+        ] as { id: ViewTab; label: string; icon: keyof typeof Ionicons.glyphMap }[]}
         value={activeTab}
         onChange={setActiveTab}
       />

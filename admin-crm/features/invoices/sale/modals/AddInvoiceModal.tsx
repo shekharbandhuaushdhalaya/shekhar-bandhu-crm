@@ -147,7 +147,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
             {Platform.OS === 'web' ? React.createElement('input', {
                           type: 'date',
                           value: date,
-                          onChange: (e: any) => setDate(e.target.value),
+                          onChange: (e: React.ChangeEvent<HTMLInputElement>) => setDate(e.target.value),
                           style: { ...Typography.body, flex: 1, padding: Spacing.sm, border: 'none', outline: 'none', backgroundColor: 'transparent', color: colors.text.primary }
                         }) : (
                           <TextInput

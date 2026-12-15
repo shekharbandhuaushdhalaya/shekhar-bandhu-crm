@@ -1,15 +1,1 @@
-{
-  "features/invoices/purchase/modals/AddInvoiceModal.tsx": 1,
-  "features/invoices/sale/modals/AddInvoiceModal.tsx": 1,
-  "features/medicalreps/tabs/MrVisitsTab.tsx": 1,
-  "features/medicalreps/useMrTransfer.tsx": 1,
-  "features/parties/customers/modals/AddEditCustomerModal.tsx": 1,
-  "features/parties/vendors/modals/AddEditVendorModal.tsx": 1,
-  "features/payments/PaymentModals.tsx": 1,
-  "features/products/modals/steps/ProductClassificationStep.tsx": 1,
-  "features/products/modals/steps/ProductCoreDetailsStep.tsx": 1,
-  "features/products/modals/steps/ProductFormStepper.tsx": 1,
-  "screens/integrated/RouteScreen_credit-notes.tsx": 1,
-  "screens/integrated/RouteScreen_doctors.tsx": 1,
-  "screens/integrated/RouteScreen_profile.tsx": 1
-}
+{}

@@ -109,11 +109,6 @@
       "count": 2
     }
   },
-  "features/invoices/purchase/modals/AddInvoiceModal.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    }
-  },
   "features/invoices/purchase/modals/InvoiceDetailModal.tsx": {
     "@typescript-eslint/no-unused-vars": {
       "count": 2
@@ -125,9 +120,6 @@
     }
   },
   "features/invoices/sale/modals/AddInvoiceModal.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 1
     }
@@ -198,54 +190,14 @@
       "count": 2
     }
   },
-  "features/medicalreps/tabs/MrVisitsTab.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    }
-  },
-  "features/medicalreps/useMrTransfer.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    }
-  },
-  "features/parties/customers/modals/AddEditCustomerModal.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    }
-  },
-  "features/parties/vendors/modals/AddEditVendorModal.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    }
-  },
   "features/parties/vendors/modals/VendorDetailModal.tsx": {
     "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
-  "features/payments/PaymentModals.tsx": {
-    "@typescript-eslint/no-explicit-any": {
       "count": 1
     }
   },
   "features/products/modals/ProductDetailModal.tsx": {
     "@typescript-eslint/no-unused-vars": {
       "count": 3
-    }
-  },
-  "features/products/modals/steps/ProductClassificationStep.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    }
-  },
-  "features/products/modals/steps/ProductCoreDetailsStep.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    }
-  },
-  "features/products/modals/steps/ProductFormStepper.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
     }
   },
   "features/profile/useProfileWorkspace.tsx": {
@@ -273,15 +225,7 @@
       "count": 2
     }
   },
-  "screens/integrated/RouteScreen_credit-notes.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    }
-  },
   "screens/integrated/RouteScreen_doctors.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 1
     }
@@ -322,11 +266,6 @@
   "screens/integrated/RouteScreen_payments.tsx": {
     "@typescript-eslint/no-unused-vars": {
       "count": 2
-    }
-  },
-  "screens/integrated/RouteScreen_profile.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
     }
   },
   "screens/integrated/RouteScreen_salescrm.tsx": {

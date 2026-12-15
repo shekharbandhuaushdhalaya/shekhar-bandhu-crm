@@ -115,7 +115,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
           <SearchableSelect
             icon="person"
             options={filteredVendors.map(v => {
-              const isNonGst = !v.gstin || !v.gstin.trim() || (v as any).recordTracking === 'cash_ledger';
+              const isNonGst = !v.gstin || !v.gstin.trim() || v.recordTracking === 'cash_ledger';
               return {
                 value: v._id,
                 label: v.company || v.name,

@@ -19,6 +19,8 @@ import { messageOf } from '../../utils/errorMessage';
 
 /** The picker draws from customers, vendors and these fixed clearing accounts; it reads only
  *  these fields, so the three sources meet on this shape. */
+type PaymentMethod = 'Cash' | 'Bank Transfer' | 'Cheque' | 'UPI';
+
 type PaymentParty = Pick<Customer, '_id' | 'name'> & {
   company?: string;
   /** Clearing accounts carry no ledger balance, so both are read as `?? 0`. */
@@ -57,11 +59,11 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
   const [amount, setAmount] = useState('');
   const [date, setDate] = useState(getLocalDateString());
   const [mode, setMode] = useState<'regular' | 'cash'>('regular');
-  const [method, setMethod] = useState<'Cash' | 'Bank Transfer' | 'Cheque' | 'UPI'>('Cash');
+  const [method, setMethod] = useState<PaymentMethod>('Cash');
   const [referenceNo, setReferenceNo] = useState('');
   const [notes, setNotes] = useState('');
 
-  const methods = ['Cash', 'Bank Transfer', 'Cheque', 'UPI'];
+  const methods: PaymentMethod[] = ['Cash', 'Bank Transfer', 'Cheque', 'UPI'];
 
   useEffect(() => {
     if (visible) {
@@ -302,7 +304,7 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
                     { marginRight: Spacing.sm, paddingHorizontal: Spacing.lg, borderRadius: Radius.pill },
                     method === m && { backgroundColor: colors.primary, borderColor: colors.primary }
                   ]}
-                  onPress={() => setMethod(m as any)}
+                  onPress={() => setMethod(m)}
                 >
                   <Text style={[styles.toggleText, method === m && { color: colors.onPrimary }]}>{m}</Text>
                 </TouchableOpacity>

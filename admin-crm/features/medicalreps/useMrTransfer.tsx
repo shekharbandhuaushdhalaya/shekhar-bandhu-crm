@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { api, Doctor, MedicalRepresentative } from '../../utils/api';
+import { api, Doctor, MedicalRepresentative, SalesHierarchyNode } from '../../utils/api';
 import { messageOf } from '../../utils/errorMessage';
 
 type Params = {
   mrs: MedicalRepresentative[];
   loadMrs: () => Promise<void>;
-  setHierarchyNodes: (nodes: any[]) => void;
+  setHierarchyNodes: (nodes: SalesHierarchyNode[]) => void;
   showToast: (message: string, type?: 'success' | 'error' | 'info') => void;
 };
 
