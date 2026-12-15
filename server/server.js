@@ -206,6 +206,14 @@ app.use(rateLimit({
   legacyHeaders: false,
   message: { error: 'Too many requests, please try again later.' },
 }));
+// CSP reports are unauthenticated browser telemetry: mounted before the 2 MB JSON
+// parser so a report cannot spend that budget, and capped at 16 kB of its own.
+const { router: cspReportRoutes } = require('./routes/security/cspReport');
+app.use('/api/csp-report', express.json({
+  limit: '16kb',
+  type: ['application/json', 'application/csp-report', 'application/reports+json'],
+}), cspReportRoutes);
+
 app.use(express.json({
   limit: '2mb',
   verify: (req, res, buf) => {
@@ -420,6 +428,8 @@ function startApplication() {
   serverStarted = true;
   server.listen(PORT, '0.0.0.0', () => {
     console.log(`🚀 Shekhar Bandhu CRM Server running on port ${PORT} with WebSockets enabled`);
+    const { describeSingleInstanceRisks } = require('./utils/singleInstanceAudit');
+    for (const warning of describeSingleInstanceRisks().warnings) console.warn(`⚠️ ${warning}`);
     if (config.isDevelopment) {
       execFile(process.execPath, [path.join(__dirname, 'scripts/verify-indexes.js')], {
         timeout: 30000,
