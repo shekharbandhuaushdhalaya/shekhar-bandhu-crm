@@ -1,4 +1,5 @@
 import { useToast } from '../../utils/ToastContext';
+import { messageOf } from '../../utils/errorMessage';
 import { WorkspaceLoading } from '../../components/WorkspacePrimitives';
 import { PageHeader } from '../../components/PageHeader';
 import WorkspaceProfilePanel from '../../components/WorkspaceProfilePanel';
@@ -74,9 +75,9 @@ export default function RbacScreen() {
     try {
       const data = await api.getUsers();
       setUsers(data);
-    } catch (err: any) {
+    } catch (err) {
       console.error('Failed to fetch users:', err);
-      showToast(err.message || 'Failed to load users. Please retry.', 'error');
+      showToast(messageOf(err, 'Failed to load users. Please retry.'), 'error');
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -96,9 +97,9 @@ export default function RbacScreen() {
         setEditPermissions(new Set(config.permissions));
         setEditMfaPermissions(new Set(config.mfaPermissions || []));
       }
-    } catch (err: any) {
+    } catch (err) {
       console.error('Failed to fetch permissions:', err);
-      showToast(err.message || 'Failed to load role permissions. Please retry.', 'error');
+      showToast(messageOf(err, 'Failed to load role permissions. Please retry.'), 'error');
     } finally {
       setPermLoading(false);
     }
@@ -135,8 +136,8 @@ export default function RbacScreen() {
       }
       const updated = await api.updateUserPermissions(userId, updates);
       setUsers(prev => prev.map(u => u._id === userId ? { ...u, role: updated.role, canAccessCash: updated.canAccessCash } : u));
-    } catch (err: any) {
-      showToast(err.message || 'Failed to update user role', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Failed to update user role'), 'error');
     } finally {
       setActionLoading(null);
     }
@@ -147,8 +148,8 @@ export default function RbacScreen() {
     try {
       const updated = await api.updateUserPermissions(userId, { canAccessCash: newValue });
       setUsers(prev => prev.map(u => u._id === userId ? { ...u, canAccessCash: updated.canAccessCash } : u));
-    } catch (err: any) {
-      showToast(err.message || 'Failed to toggle cash access', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Failed to toggle cash access'), 'error');
     } finally {
       setActionLoading(null);
     }
@@ -165,8 +166,8 @@ export default function RbacScreen() {
         try {
           await api.deleteUser(userId);
           setUsers(prev => prev.filter(u => u._id !== userId));
-        } catch (err: any) {
-          showToast(err.message || 'Failed to delete user', 'error');
+        } catch (err) {
+          showToast(messageOf(err, 'Failed to delete user'), 'error');
         } finally {
           setActionLoading(null);
         }
@@ -196,8 +197,8 @@ export default function RbacScreen() {
       setNewCanAccessCash(false);
       setIsUserModalOpen(false);
       fetchUsers();
-    } catch (err: any) {
-      setModalError(err.message || 'Failed to create user.');
+    } catch (err) {
+      setModalError(messageOf(err, 'Failed to create user.'));
     } finally {
       setModalSubmitting(false);
     }
@@ -266,8 +267,8 @@ export default function RbacScreen() {
       const updated = await api.updateRolePermissions(selectedRole, Array.from(editPermissions), Array.from(editMfaPermissions));
       setRoleConfigs(prev => prev.map(r => r.role === selectedRole ? updated : r));
       showToast('Permissions updated successfully!', 'success');
-    } catch (err: any) {
-      showToast(err.message || 'Failed to save permissions', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Failed to save permissions'), 'error');
     } finally {
       setPermSaving(false);
     }
@@ -286,8 +287,8 @@ export default function RbacScreen() {
           setRoleConfigs(prev => prev.map(r => r.role === selectedRole ? updated : r));
           setEditPermissions(new Set(updated.permissions));
           showToast('Permissions reset to defaults.', 'success');
-        } catch (err: any) {
-          showToast(err.message || 'Failed to reset permissions', 'error');
+        } catch (err) {
+          showToast(messageOf(err, 'Failed to reset permissions'), 'error');
         } finally {
           setPermSaving(false);
         }
@@ -316,8 +317,8 @@ export default function RbacScreen() {
       setIsRoleModalOpen(false);
       setSelectedRole(created.role);
       setEditPermissions(new Set(created.permissions));
-    } catch (err: any) {
-      setRoleModalError(err.message || 'Failed to create role.');
+    } catch (err) {
+      setRoleModalError(messageOf(err, 'Failed to create role.'));
     } finally {
       setRoleModalSubmitting(false);
     }
@@ -339,8 +340,8 @@ export default function RbacScreen() {
             setSelectedRole(next ? next.role : 'agent');
             setEditPermissions(new Set(next ? next.permissions : []));
           }
-        } catch (err: any) {
-          showToast(err.message || 'Failed to delete role', 'error');
+        } catch (err) {
+          showToast(messageOf(err, 'Failed to delete role'), 'error');
         } finally {
           setDeletingRole(false);
         }
@@ -379,7 +380,7 @@ export default function RbacScreen() {
           { id: 'users', label: 'Users', icon: 'people-outline' },
           { id: 'permissions', label: 'Role Permissions', icon: 'shield-checkmark-outline' },
           { id: 'workspaces', label: 'Workspaces', icon: 'grid-outline' },
-        ] as { id: TabType; label: string; icon: any }[]}
+        ]}
         value={activeTab}
         onChange={setActiveTab}
       />

@@ -12,11 +12,12 @@ import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { StatusPill } from '../../components/WorkspacePrimitives';
 import { isIntegerQty } from '../reports/isIntegerQty';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
+import type { RawMaterial, RawMaterialEntry } from '../../utils/api';
 
 interface Props {
-  rawMaterials: any[];
-  rawEntries: any[];
-  expiryAlerts: any[];
+  rawMaterials: RawMaterial[];
+  rawEntries: RawMaterialEntry[];
+  expiryAlerts: RawMaterialEntry[];
   rmSearchText: string;
   setRmSearchText: (value: string) => void;
   rmViewMode: 'summary' | 'batches';
@@ -39,7 +40,7 @@ export default function RawMaterialsReportTab({
           );
           const totalStockValue = rawMaterials.reduce((sum, rm) => {
             const matEntries = rawEntries.filter(e => {
-              const rmId = typeof e.rawMaterialId === 'object' ? (e.rawMaterialId as any)._id : e.rawMaterialId;
+              const rmId = typeof e.rawMaterialId === 'object' ? e.rawMaterialId._id : e.rawMaterialId;
               return rmId === rm._id && e.qty > 0;
             });
             return sum + matEntries.reduce((s, e) => s + e.qty * (e.purchaseRate || 0), 0);
@@ -117,8 +118,8 @@ export default function RawMaterialsReportTab({
                   </View>
                   <View style={styles.divider} />
                   {expiryAlerts.map((alert, i) => {
-                    const rmName = typeof alert.rawMaterialId === 'object' ? (alert.rawMaterialId as any).name : 'Unknown';
-                    const rmUnit = typeof alert.rawMaterialId === 'object' ? (alert.rawMaterialId as any).unit : '';
+                    const rmName = typeof alert.rawMaterialId === 'object' ? alert.rawMaterialId.name : 'Unknown';
+                    const rmUnit = typeof alert.rawMaterialId === 'object' ? alert.rawMaterialId.unit : '';
                     const expDate = alert.expiryDate ? new Date(alert.expiryDate) : null;
                     const daysLeft = expDate ? Math.floor((expDate.getTime() - Date.now()) / 86400000) : null;
                     const isCritical = daysLeft !== null && daysLeft <= 30;
@@ -213,7 +214,7 @@ export default function RawMaterialsReportTab({
                       filteredMaterials.map((rm, i) => {
                         const stock = rm.stockLevel || 0;
                         const matEntries = rawEntries.filter(e => {
-                          const rmId = typeof e.rawMaterialId === 'object' ? (e.rawMaterialId as any)._id : e.rawMaterialId;
+                          const rmId = typeof e.rawMaterialId === 'object' ? e.rawMaterialId._id : e.rawMaterialId;
                           return rmId === rm._id && e.qty > 0;
                         });
                         const value = matEntries.reduce((s, e) => s + e.qty * (e.purchaseRate || 0), 0);
@@ -279,8 +280,8 @@ export default function RawMaterialsReportTab({
                   const activeBatches = rawEntries
                     .filter(e => e.qty > 0)
                     .sort((a, b) => {
-                      const nA = typeof a.rawMaterialId === 'object' ? (a.rawMaterialId as any).name : '';
-                      const nB = typeof b.rawMaterialId === 'object' ? (b.rawMaterialId as any).name : '';
+                      const nA = typeof a.rawMaterialId === 'object' ? a.rawMaterialId.name : '';
+                      const nB = typeof b.rawMaterialId === 'object' ? b.rawMaterialId.name : '';
                       return nA.localeCompare(nB);
                     });
 
@@ -302,8 +303,8 @@ export default function RawMaterialsReportTab({
                         </View>
                       ) : (
                         activeBatches.map((entry, i) => {
-                          const rmName = typeof entry.rawMaterialId === 'object' ? (entry.rawMaterialId as any).name : 'Unknown';
-                          const rmUnit = typeof entry.rawMaterialId === 'object' ? (entry.rawMaterialId as any).unit : '';
+                          const rmName = typeof entry.rawMaterialId === 'object' ? entry.rawMaterialId.name : 'Unknown';
+                          const rmUnit = typeof entry.rawMaterialId === 'object' ? entry.rawMaterialId.unit : '';
                           const expDate = entry.expiryDate ? new Date(entry.expiryDate) : null;
                           const daysLeft = expDate ? Math.floor((expDate.getTime() - Date.now()) / 86400000) : null;
                           const isNearExpiry = daysLeft !== null && daysLeft <= 90;

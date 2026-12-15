@@ -246,11 +246,6 @@
       "count": 1
     }
   },
-  "features/doctors/useDoctorsWorkspace.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 11
-    }
-  },
   "features/inventories/components/InventoryModals.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 1
@@ -428,11 +423,6 @@
       "count": 2
     }
   },
-  "features/medicalreps/tabs/MrPortfolioTab.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 11
-    }
-  },
   "features/medicalreps/tabs/MrVisitsTab.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 10
@@ -553,11 +543,6 @@
       "count": 1
     }
   },
-  "features/reports/RawMaterialsReportTab.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 11
-    }
-  },
   "features/reports/useReportsWorkspace.tsx": {
     "@typescript-eslint/no-unused-vars": {
       "count": 6
@@ -646,11 +631,6 @@
   "screens/integrated/RouteScreen_profile.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 1
-    }
-  },
-  "screens/integrated/RouteScreen_rbac.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 11
     }
   },
   "screens/integrated/RouteScreen_reports.tsx": {

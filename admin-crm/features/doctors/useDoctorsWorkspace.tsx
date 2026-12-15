@@ -7,6 +7,7 @@ import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
 import { useTheme } from '../../utils/themeContext';
 import { useToast } from '../../utils/ToastContext';
+import { messageOf } from '../../utils/errorMessage';
 import { useConfirm } from '../../utils/ConfirmContext';
 import { withAlpha } from '../../constants/theme';
 
@@ -84,8 +85,8 @@ export function useDoctorsWorkspace() {
     try {
       const data = await api.getMRs('', 'true');
       setMrs(Array.isArray(data) ? data : data.items);
-    } catch (err: any) {
-      showToast(err?.message || 'Unable to load medical representatives. Please retry.', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Unable to load medical representatives. Please retry.'), 'error');
     }
   }, [showToast]);
 
@@ -109,7 +110,7 @@ export function useDoctorsWorkspace() {
         if (isAppend) {
           setDoctors(prev => {
             const existingIds = new Set(prev.map(d => (d && d._id) ? String(d._id) : '').filter(Boolean));
-            const newItems = rawData.filter((d: any) => d && d._id && !existingIds.has(String(d._id)));
+            const newItems = rawData.filter((d: Doctor) => d && d._id && !existingIds.has(String(d._id)));
             return [...prev, ...newItems];
           });
         } else {
@@ -119,8 +120,8 @@ export function useDoctorsWorkspace() {
         setTotalPages(res?.totalPages ?? 1);
         setPage(res?.page ?? targetPage);
       }
-    } catch (err: any) {
-      if (requestId === requestSequence.current) setDirectoryError(err.message || 'Failed to load doctors. Please retry.');
+    } catch (err) {
+      if (requestId === requestSequence.current) setDirectoryError(messageOf(err, 'Failed to load doctors. Please retry.'));
     } finally {
       if (requestId === requestSequence.current) { setLoading(false); setLoadingMore(false); }
     }
@@ -131,8 +132,8 @@ export function useDoctorsWorkspace() {
       const data = await api.getDoctorMatrix();
       setMatrixReport(Array.isArray(data) ? data : []);
       setTabErrors(prev => ({ ...prev, matrix: undefined }));
-    } catch (err: any) {
-      const message = err?.message || 'Unable to load doctor classification. Please retry.';
+    } catch (err) {
+      const message = messageOf(err, 'Unable to load doctor classification. Please retry.');
       setTabErrors(prev => ({ ...prev, matrix: message }));
       showToast(message, 'error');
     }
@@ -143,8 +144,8 @@ export function useDoctorsWorkspace() {
       const data = await api.getDoctorEvents();
       setEventsList(Array.isArray(data) ? data : []);
       setTabErrors(prev => ({ ...prev, events: undefined }));
-    } catch (err: any) {
-      const message = err?.message || 'Unable to load doctor events. Please retry.';
+    } catch (err) {
+      const message = messageOf(err, 'Unable to load doctor events. Please retry.');
       setTabErrors(prev => ({ ...prev, events: message }));
       showToast(message, 'error');
     }
@@ -155,8 +156,8 @@ export function useDoctorsWorkspace() {
       const data = await api.getDoctorApprovalInbox();
       setApprovalInbox(Array.isArray(data) ? data : []);
       setTabErrors(prev => ({ ...prev, approvals: undefined }));
-    } catch (err: any) {
-      const message = err?.message || 'Unable to load doctor approval inbox.';
+    } catch (err) {
+      const message = messageOf(err, 'Unable to load doctor approval inbox.');
       setTabErrors(prev => ({ ...prev, approvals: message }));
       showToast(message, 'error');
     }
@@ -167,8 +168,8 @@ export function useDoctorsWorkspace() {
       const data = await api.getMyDoctorRequests();
       setMyDoctorRequests(Array.isArray(data) ? data : []);
       setTabErrors(prev => ({ ...prev, 'my-requests': undefined }));
-    } catch (err: any) {
-      const message = err?.message || 'Unable to load your doctor nominations.';
+    } catch (err) {
+      const message = messageOf(err, 'Unable to load your doctor nominations.');
       setTabErrors(prev => ({ ...prev, 'my-requests': message }));
       showToast(message, 'error');
     }
@@ -185,8 +186,8 @@ export function useDoctorsWorkspace() {
       showToast(decision === 'approve' ? 'Doctor nomination approved.' : decision === 'reject' ? 'Doctor nomination rejected.' : 'Doctor nomination returned for correction.', 'success');
       await loadApprovalInbox();
       if (activeTab === 'directory') await loadDoctors(1, false);
-    } catch (err: any) {
-      showToast(err?.message || 'Unable to process doctor approval.', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Unable to process doctor approval.'), 'error');
     }
   };
 
@@ -200,8 +201,8 @@ export function useDoctorsWorkspace() {
       await api.reviewDoctorDuplicate(requestId, outcome, comments);
       showToast(outcome === 'distinct' ? 'Duplicate check cleared.' : 'Duplicate nomination rejected.', 'success');
       await loadApprovalInbox();
-    } catch (err: any) {
-      showToast(err?.message || 'Unable to resolve duplicate review.', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Unable to resolve duplicate review.'), 'error');
     }
   };
 
@@ -277,7 +278,7 @@ export function useDoctorsWorkspace() {
     setDoctorModal(true);
   };
 
-  const handleOpenResubmitModal = (request: any) => {
+  const handleOpenResubmitModal = (request: DoctorApprovalRequest) => {
     const snapshot = request.doctorSnapshot || request.doctorId || {};
     setEditingDoctor(null);
     setResubmittingRequestId(request._id);
@@ -344,8 +345,8 @@ export function useDoctorsWorkspace() {
       setResubmittingRequestId(null);
       loadDoctors(1, false);
       if (activeTab === 'my-requests') loadMyDoctorRequests();
-    } catch (err: any) {
-      showToast(err.message || 'Failed to save doctor', 'error');
+    } catch (err) {
+      showToast(messageOf(err, 'Failed to save doctor'), 'error');
     }
   };
 
@@ -362,7 +363,7 @@ export function useDoctorsWorkspace() {
             showToast('Doctor deleted successfully', 'success');
             loadDoctors(1, false);
           })
-          .catch(err => showToast(err.message, 'error'));
+          .catch(err => showToast(messageOf(err, 'Unable to load doctors.'), 'error'));
       }
     });
   };
