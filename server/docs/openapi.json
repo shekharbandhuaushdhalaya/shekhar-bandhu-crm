@@ -583,20 +583,6 @@
         "x-permission": "manufacturing:approveBmr"
       }
     },
-    "/batch-productions/:id/batch-qr/revoke": {
-      "patch": {
-        "tags": [
-          "batch-productions"
-        ],
-        "summary": "Permanently revoke an issued public batch QR after a controlled QA decision.",
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        },
-        "x-permission": "manufacturing:release"
-      }
-    },
     "/batch-productions/:id/bmr-report": {
       "get": {
         "tags": [
@@ -761,76 +747,6 @@
         "x-permission": "manufacturing:view"
       }
     },
-    "/batch-productions/:id/job-work/dispatch": {
-      "post": {
-        "tags": [
-          "batch-productions"
-        ],
-        "summary": "Dispatch raw materials/bulk to job worker vendor",
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        },
-        "x-permission": "manufacturing:edit"
-      }
-    },
-    "/batch-productions/:id/job-work/receive": {
-      "post": {
-        "tags": [
-          "batch-productions"
-        ],
-        "summary": "Record cumulative received bulk/finished goods & conversion loss",
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        },
-        "x-permission": "manufacturing:edit"
-      }
-    },
-    "/batch-productions/:id/label-reconciliation": {
-      "post": {
-        "tags": [
-          "batch-productions"
-        ],
-        "summary": "Submit packaging reconciliation for independent verification.",
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        },
-        "x-permission": "manufacturing:edit"
-      }
-    },
-    "/batch-productions/:id/label-reconciliation-report": {
-      "get": {
-        "tags": [
-          "batch-productions"
-        ],
-        "summary": "Internal packaging reconciliation record",
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        },
-        "x-permission": "manufacturing:view"
-      }
-    },
-    "/batch-productions/:id/label-reconciliation/:itemId/verify": {
-      "patch": {
-        "tags": [
-          "batch-productions"
-        ],
-        "summary": "Independent verification of packaging reconciliation.",
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        },
-        "x-permission": "manufacturing:complete"
-      }
-    },
     "/batch-productions/:id/line-clearance": {
       "post": {
         "tags": [
@@ -962,20 +878,6 @@
           "batch-productions"
         ],
         "summary": "Search genealogy by Finished Goods Batch No or Raw Material Batch No",
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        },
-        "x-permission": "manufacturing:view"
-      }
-    },
-    "/batch-productions/job-work-summary": {
-      "get": {
-        "tags": [
-          "batch-productions"
-        ],
-        "summary": "Ledger summary of outsourcing job work",
         "responses": {
           "200": {
             "description": "OK"

@@ -15,7 +15,6 @@ const InventoryEntry = require('../../models/InventoryEntry');
 const { authorize, authorizeAny, getRolePermissions } = require('../../middleware/authorize');
 const { hasPermission } = require('../../utils/permissions');
 const { validate } = require('../../middleware/validate');
-const { z } = require('zod');
 const schemas = require('../../validation/schemas');
 const { deductPackagingMaterials, calculateAggregateMaterialSufficiency } = require('../../services/batchProductionService');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
@@ -32,7 +31,6 @@ const DeviationCapa = require('../../models/DeviationCapa');
 const { loadQcRetestCapaReadData } = require('../../services/qcRetestCapaReadService');
 const Challan = require('../../models/Challan');
 
-const Vendor = require('../../models/Vendor');
 
 
 
@@ -46,7 +44,7 @@ const { BusinessError, respondWithError, safeMessage } = require('../../utils/ht
 
 // Shape-only request schemas. Presence and business rules stay in the handlers so
 // their domain codes (BATCH_QR_NOT_ISSUED, BATCH_COMPLETION_REQUIRED, ...) survive.
-const bpSchemas = require('./batchProductions/schemas');
+const bpSchemas = require('../../validation/batchProductionSchemas');
 
 const router = express.Router();
 const { createBatchVerificationQr } = require('../../services/batchVerificationQr');

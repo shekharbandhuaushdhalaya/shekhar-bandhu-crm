@@ -8,7 +8,7 @@ const { authorize } = require('../../../middleware/authorize');
 const { generateAtomicDocumentNumber } = require('../../../utils/documentCounter');
 const { safeMessage } = require('../../../utils/httpErrors');
 const { validate } = require('../../../middleware/validate');
-const bpSchemas = require('./schemas');
+const bpSchemas = require('../../../validation/batchProductionSchemas');
 
 const router = express.Router();
 

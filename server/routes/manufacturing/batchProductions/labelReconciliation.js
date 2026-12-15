@@ -5,7 +5,7 @@ const RawMaterial = require('../../../models/RawMaterial');
 const idempotency = require('../../../middleware/requiredIdempotency');
 const { authorize } = require('../../../middleware/authorize');
 const { validate } = require('../../../middleware/validate');
-const bpSchemas = require('./schemas');
+const bpSchemas = require('../../../validation/batchProductionSchemas');
 
 const router = express.Router();
 
