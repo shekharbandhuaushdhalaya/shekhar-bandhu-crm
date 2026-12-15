@@ -118,6 +118,10 @@ export const getStageColors = (colors: typeof LightColors): Record<Stage, string
 // One compact type scale shared by every page, table, form and navigation surface.
 export const Typography = {
   display: { fontFamily: 'Manrope_700', fontSize: 24, lineHeight: 30, fontWeight: '700', letterSpacing: -0.3 },
+  // The one role a figure may use when it is the point of the surface. It is
+  // larger than `display` so a KPI tile has a focal point, and it is the only
+  // place that size is written, so a dashboard cannot invent its own.
+  metric: { fontFamily: 'Manrope_700', fontSize: 32, lineHeight: 38, fontWeight: '700', letterSpacing: -0.6 },
   h1: { fontFamily: 'Manrope_700', fontSize: 20, lineHeight: 26, fontWeight: '700', letterSpacing: -0.2 },
   h2: { fontFamily: 'Manrope_700', fontSize: 16, lineHeight: 21, fontWeight: '700' },
   h3: { fontFamily: 'Manrope_700', fontSize: 14, lineHeight: 19, fontWeight: '700' },

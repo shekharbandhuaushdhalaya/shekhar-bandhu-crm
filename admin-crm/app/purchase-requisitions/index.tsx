@@ -133,7 +133,7 @@ export default function PurchaseRequisitionsScreen() {
         onLoadMore={() => { if (!loading && !loadingMore && page < totalPages) setPage(value => value + 1); }}
             hasMore={page < totalPages}
         loadMoreThreshold={0.45}
-        ListEmptyComponent={error ? null : <EmptyState title="No requisitions found" message="There are no requisitions in this status." />}
+        ListEmptyComponent={error ? null : <EmptyState title="No requisitions found" message="There are no requisitions in this status." actionLabel={canCreate ? 'Create requisition' : undefined} onAction={canCreate ? openCreate : undefined} />}
         isLoadingMore={loadingMore}
         loadingMessage="Loading more requisitions…"
         renderItem={({ item }) => (

@@ -139,7 +139,7 @@ export function MetricTile({ label, value, icon, tone = 'primary', helper, loadi
         <Text style={styles.metricLabel}>{label}</Text>
         {icon ? <View style={[styles.metricIcon, { backgroundColor: withAlpha(toneColor, 0.09) }]}><Ionicons name={icon} size={15} color={toneColor} /></View> : null}
       </View>
-      <View style={styles.mtSm}>{loading ? <Skeleton width="65%" height={30} /> : <Text style={styles.metricValue} numberOfLines={1}>{value}</Text>}</View>
+      <View style={styles.mtSm}>{loading ? <Skeleton width="65%" height={32} /> : <Text style={styles.metricValue} numberOfLines={1}>{value}</Text>}</View>
       {helper ? <Text style={styles.metricHelper}>{helper}</Text> : null}
     </>
   );
@@ -289,7 +289,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   metricTop: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10, minHeight: 32 },
   metricLabel: { ...Typography.eyebrow, color: colors.text.muted, textTransform: 'uppercase', letterSpacing: 0.7 },
   metricIcon: { width: 26, height: 26, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center' },
-  metricValue: { ...Typography.display, fontSize: 28, lineHeight: 34, letterSpacing: -0.8, color: colors.text.primary, fontVariant: ['tabular-nums'] },
+  metricValue: { ...Typography.metric, color: colors.text.primary, fontVariant: ['tabular-nums'] },
   metricHelper: { ...Typography.caption, color: colors.text.muted, marginTop: 6, ...Medium },
   chip: { minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.md, borderRadius: Radius.sm, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border },
   chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },

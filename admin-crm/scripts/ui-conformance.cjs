@@ -160,6 +160,14 @@ const RULES = {
     count: (t, file) => (file.endsWith('constants/theme.ts') ? 0 : (t.match(/fontWeight:\s*'[0-9a-z]+'/g) || []).length),
     skip: f => f.endsWith('constants/theme.ts'),
   },
+  // A figure bigger than `display` is a page-level decision, and the only page
+  // that gets to make it is the type scale. Without this rule the next dashboard
+  // writes its own 34-point number and the KPI tiles disagree again.
+  'ad-hoc-metric-size': {
+    message: 'Use Typography.metric for a figure that carries the surface instead of writing a fontSize of 24 or more.',
+    count: (t, file) => (file.endsWith('constants/theme.ts') ? 0 : (t.match(/fontSize:\s*(?:2[4-9]|[3-9]\d)\b/g) || []).length),
+    skip: f => f.endsWith('constants/theme.ts'),
+  },
   // Dense-table chrome belongs to components/DetailTable.tsx. A local
   // tableCellContainer/tableBodyRow copy is how nine sheets drifted apart.
   'hand-table-chrome': {

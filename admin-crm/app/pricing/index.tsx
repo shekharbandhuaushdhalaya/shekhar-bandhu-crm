@@ -365,7 +365,7 @@ export default function PricingScreen() {
           isLoadingMore={loadingMore}
           rowStyle={(item) => item.dirty ? { backgroundColor: withAlpha(colors.warning, 0.051) } : {}}
           ListEmptyComponent={
-            <EmptyState title={<>No products match your search.</>}  />
+            <EmptyState title={<>No products match your search.</>} actionLabel="Clear search" onAction={() => setSearch('')} />
           }
         />
       </View>

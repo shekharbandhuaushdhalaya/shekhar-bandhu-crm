@@ -64,7 +64,9 @@ Never invent a fifth style, and never show several toasts for one action.
 - Use tokens from `useTheme()` and `constants/theme`; no hex colours in screens.
   White text on a primary fill is not a literal: use `colors.onPrimary` (white in the light palette, dark ink
   in the dark palette). Exempt: third-party brand colours and print/PDF HTML templates (these stay black on white).
-- Compact type scale only (`Typography.*`); do not set ad-hoc font sizes.
+- Compact type scale only (`Typography.*`); do not set ad-hoc font sizes. A figure that is the point of the
+  surface (a KPI tile) uses `Typography.metric`; `ad-hoc-metric-size` fails the suite on a `fontSize` of 24
+  or more outside `constants/theme.ts`.
 
 ## Known exceptions (tracked, not hidden)
 - Three files still use a raw `Modal`: the customer and vendor full-screen sheets (three each) and the product
@@ -108,7 +110,9 @@ behind it.
   count as a second border colour and are not allowed.
 - Repeated actions share one button base plus tone variants (`rmActionBtn` + `rmActionPrimary|Success|Danger|Disabled`)
   rather than four near-identical literals; the tint says what the action does, the shape says it is the same control.
-- An empty result is `EmptyState`, never a bare line of text: one icon, one sentence, one optional action.
+- An empty result is `EmptyState`, never a bare line of text: one icon, one sentence, one action. When the
+  state has a resolving action — create the first record, or clear the search that hid the rows — pass it as
+  `actionLabel`/`onAction` instead of leaving the reader to find the control that already exists.
 - Keep spacing compact but preserve readable line height, 44-point interactive targets, keyboard focus and accessible labels.
 - Dialogs own the keyboard: `AppModal` focuses the first control, wraps Tab and Shift+Tab inside the panel, closes on
   Escape and returns focus to the trigger. `FormField` links the label, description and error to the input and

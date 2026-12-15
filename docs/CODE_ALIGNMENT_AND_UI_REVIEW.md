@@ -1869,8 +1869,52 @@ picker could offer a value the server rejects. The draft now carries the union.
 
 ### What is left
 
-The three remaining findings from the previous section are unchanged and are
-still the work: 171 unbounded `Model.find({…})` calls in `routes/**/*.js`, 42
-raw `<select>` elements in 16 files, and `outline: none` in 10 places across 6
-files. None of them is a type or lint problem, so nothing in this pass touched
-them.
+Re-measured on 2026-12-15: 187 of 228 awaited `Model.find` calls carry no
+`limit()` (`node scripts/performance-query-inventory.js`, which also scans
+`services/`), 0 raw `<select>` outside `components/ResponsiveSelect.tsx`, and
+`outline: 'none'` in 10 places across 7 files. The selects are done; the other
+two are not type or lint problems, so no lint pass touches them.
+
+## 2026-12-15 — one figure role, empty states that act, and a query ratchet
+
+### A `metric` role instead of a local override
+
+`MetricTile` rendered its number as `{ ...Typography.display, fontSize: 28,
+lineHeight: 34, letterSpacing: -0.8 }` — a private override of the display role,
+which is 24px. So the KPI figure was only four points larger than a page title,
+and the next dashboard wanting a big number had to write its own size, which is
+how a type scale stops being one. `Typography.metric` (32/38, weight 700,
+`letterSpacing: -0.6`) is now the only place that size exists, and
+`ad-hoc-metric-size` fails the suite on any `fontSize` of 24 or more outside
+`constants/theme.ts`. It reads 0, so it is a guard rather than a backlog.
+
+### Empty states that carry their resolving action
+
+`EmptyState` has taken `actionLabel`/`onAction` for a while; 17 of 90 call sites
+passed one. The four that were clearly missing it now do:
+
+- `app/purchase-requisitions` — "No requisitions found" offers *Create
+  requisition* when the user holds `vendor:create`.
+- `app/purchase-orders` — a search that matches nothing offers *Clear search*.
+- `app/pricing` — same, on the product search.
+- `app/audit` — same, clearing both the typed and the applied query.
+
+The rest are either read-only panels where the state is a success ("Nothing
+overdue", "No variances") or a sub-feed whose action lives on the parent row, so
+they keep no button. `docs/UI_STANDARDS.md` now says which of the two a new
+empty state is.
+
+### The OAuth popup gets one shell
+
+`GET /social/callback` answers the popup window the CRM opened, so it cannot use
+`sendInternalError`: JSON would leave the user looking at a raw object with no
+way to close the window. The failure branch sent a bare sentence with a 500 while
+the success branch rendered a styled page with a *Close Window* button. Both now
+render the same shell, with the accent and glyph carrying the outcome.
+
+### A ratchet on unbounded reads
+
+`__tests__/queryBoundsRatchet.test.js` pins the unbounded `Model.find` count at
+187 and fails in both directions: a new unbounded read fails, and paying one down
+without lowering the pin fails too, so the gain is kept. The scanner gained a
+`scanTree()` export so the test measures the same tree the report does.
