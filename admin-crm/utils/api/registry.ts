@@ -9,6 +9,7 @@ import { manufacturingMethods } from './domains/manufacturing';
 import { fieldforceMethods } from './domains/fieldforce';
 import { approvalsMethods } from './domains/approvals';
 import { decisionMethods } from './domains/decisions';
+import { accountingMethods } from './domains/accounting';
 
 // Each domain module owns a slice of the client and augments its interface;
 // the prototype merge keeps `api.<method>()` a single flat surface for callers.
@@ -24,4 +25,5 @@ Object.assign(
   fieldforceMethods,
   approvalsMethods,
   decisionMethods,
+  accountingMethods,
 );

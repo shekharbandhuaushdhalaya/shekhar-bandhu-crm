@@ -50,6 +50,7 @@ try {
     'utils/offlineQueue.ts',
     'features/products/productFormPayload.ts',
     'features/manufacturing/coaResults.ts',
+    'features/accounting/accountingRange.ts',
     'constants/manufacturingTabs.ts',
     'constants/routes.ts',
     'components/ErrorBoundary.tsx'
@@ -113,7 +114,8 @@ try {
       'tests/relativeImportResolution.test.cjs',
       'tests/permissionKeys.test.cjs',
       'tests/anyRatchet.test.cjs',
-      'tests/tableDensity.test.cjs'
+      'tests/tableDensity.test.cjs',
+      'tests/accountingRange.test.cjs'
     ]);
   }
 } finally {
