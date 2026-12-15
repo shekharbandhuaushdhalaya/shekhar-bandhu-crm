@@ -1,7 +1,13 @@
 const fs = require('fs');
 const path = require('path');
 
-const source = fs.readFileSync(path.join(__dirname, '../routes/crm/medicalReps.js'), 'utf8');
+// The router is a composition root; read the root and every group so a slice can span
+// whichever module now owns the route.
+const routerDir = path.join(__dirname, '../routes/crm/medicalReps');
+const source = [
+  fs.readFileSync(path.join(__dirname, '../routes/crm/medicalReps.js'), 'utf8'),
+  ...fs.readdirSync(routerDir).map(file => fs.readFileSync(path.join(routerDir, file), 'utf8')),
+].join('\n');
 
 function routeBody(start, end) {
   const from = source.indexOf(start);
