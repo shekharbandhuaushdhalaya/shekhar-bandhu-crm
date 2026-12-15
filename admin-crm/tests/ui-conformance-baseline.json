@@ -25,6 +25,7 @@
   "hand-money-node": {},
   "inline-web-select": {},
   "hand-entity-header": {},
+  "shadow-on-card": {},
   "second-accent": {
     "features/dashboard/DashboardMarketingAnalyticsTab.tsx": 1
   },

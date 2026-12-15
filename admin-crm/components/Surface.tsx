@@ -1,12 +1,12 @@
 import React, { ReactNode } from 'react';
 import { StyleSheet, View, ViewStyle, StyleProp } from 'react-native';
-import { LightColors, Radius, Shadows, Spacing } from '../constants/theme';
+import { LightColors, Radius, Spacing } from '../constants/theme';
 import { useStyles } from '../utils/themeContext';
 
-// One surface is one border: `card` separates with a hairline, `raised` with an overlay
-// shadow, `muted` with the page tone. A surface that asks for two of those reads as a
-// nested card, which docs/UI_STANDARDS.md forbids.
-export type SurfaceTone = 'card' | 'muted' | 'raised';
+// One surface is one border: `card` separates with a hairline, `muted` with the page
+// tone. A surface that asks for two of those reads as a nested card, which
+// docs/UI_STANDARDS.md forbids.
+export type SurfaceTone = 'card' | 'muted';
 
 const PADDING = {
   none: 0,
@@ -46,5 +46,4 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   base: { borderRadius: Radius.md },
   card: { backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border },
   muted: { backgroundColor: colors.bg.secondary },
-  raised: { backgroundColor: colors.bg.card, ...Shadows.hover },
 });

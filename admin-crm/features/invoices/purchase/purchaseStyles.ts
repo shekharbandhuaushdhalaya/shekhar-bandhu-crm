@@ -143,7 +143,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderColor: colors.border,
     padding: Spacing.lg,
     marginBottom: Spacing.lg,
-    ...Shadows.floating,
   },
   itemsScroll: { width: '100%' },
   itemRow: {

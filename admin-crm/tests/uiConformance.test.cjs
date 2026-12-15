@@ -65,3 +65,11 @@ test('the focus ring is defined once and every control applies it', () => {
     assert.match(source, /from '\.\.\/utils\/focusRing'/, `${component} must draw the shared ring`);
   }
 });
+
+test('shadow-on-card separates a floating layer from a card', () => {
+  const count = RULES['shadow-on-card'].count;
+  assert.equal(count("  card: {\n    borderWidth: 1,\n    ...Shadows.floating,\n  },"), 1, 'a bordered card with a shadow');
+  assert.equal(count("  menu: {\n    position: 'absolute',\n    ...Shadows.floating,\n  },"), 0, 'a dropdown');
+  assert.equal(count("  sheet: {\n    zIndex: 900,\n    ...Shadows.modal,\n  },"), 0, 'a stacked sheet');
+  assert.equal(count("  card: {\n    ...Shadows.card,\n  },"), 0, 'Shadows.card is the flat token');
+});

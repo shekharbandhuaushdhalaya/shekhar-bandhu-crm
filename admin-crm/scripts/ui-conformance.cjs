@@ -160,6 +160,26 @@ const RULES = {
     message: 'Render the detail header through <EntityHeader> from components/EntityHeader.tsx.',
     count: t => (t.match(/styles\.profile(?:Header|Avatar|AvatarText|Name|Company|Customer|Supplier)\b/g) || []).length,
   },
+  // A shadow says "this floats above the page". A style block that carries one and is
+  // neither positioned nor stacked is a card with a drop shadow, which is what makes a
+  // flat warm canvas look dated. Cards separate with the hairline border.
+  'shadow-on-card': {
+    message: 'Keep Shadows.floating/modal/hover for layers with position or zIndex; a card is a border.',
+    count: t => {
+      const lines = t.split('\n');
+      let n = 0;
+      lines.forEach((line, i) => {
+        if (!/\.\.\.Shadows\.(floating|modal|hover)\b/.test(line)) return;
+        let start = i;
+        while (start > 0 && !/^\s*[A-Za-z0-9_]+:\s*\{/.test(lines[start])) start -= 1;
+        let end = i;
+        while (end < lines.length && !/^\s*\},?\s*$/.test(lines[end])) end += 1;
+        const block = lines.slice(start, Math.min(end + 1, i + 1)).join('\n');
+        if (!/\b(position|zIndex)\s*:/.test(block)) n += 1;
+      });
+      return n;
+    },
+  },
   // The interface has one accent. A second brand colour used for a button, an
   // avatar or a status reads as a second meaning; `purple` is a chart series
   // colour, and the two files that still use it are a tone map and a channel
