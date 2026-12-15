@@ -61,6 +61,10 @@ const ACCOUNTS = [
   { code: '5340', name: 'Professional fees', type: 'expense', systemKey: 'professional_fees' },
   { code: '5350', name: 'Bank charges', type: 'expense', systemKey: 'bank_charges' },
   { code: '5360', name: 'Rounding differences', type: 'expense', systemKey: 'rounding' },
+  { code: '5370', name: 'Office supplies', type: 'expense', systemKey: 'office_supplies' },
+  { code: '5380', name: 'Marketing and advertising', type: 'expense', systemKey: 'marketing_expense' },
+  { code: '5390', name: 'Repairs and maintenance', type: 'expense', systemKey: 'maintenance_expense' },
+  { code: '5400', name: 'Miscellaneous expenses', type: 'expense', systemKey: 'misc_expense' },
 ];
 
 module.exports = { ACCOUNTS };

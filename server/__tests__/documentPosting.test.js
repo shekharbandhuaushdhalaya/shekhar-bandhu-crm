@@ -240,3 +240,102 @@ describe('self healing chart', () => {
     expect(entry.lines[0].accountCode).toBe('1199');
   });
 });
+
+describe('general expense', () => {
+  const expense = (overrides = {}) => ({
+    _id: new mongoose.Types.ObjectId(),
+    expenseNo: 'EXP/26-27/00001',
+    title: 'March rent',
+    category: 'rent',
+    amount: 25000,
+    date: '2026-04-05',
+    paymentMode: 'bank_transfer',
+    vendorName: 'Sharma Properties',
+    ...overrides,
+  });
+
+  test('debits the category account and credits the bank', async () => {
+    const { entry } = await asFirm(() => posting.postGeneralExpense({ expense: expense() }));
+    expect(lines(entry)).toEqual([
+      ['5320', 2500000, 0],
+      ['1020', 0, 2500000],
+    ]);
+    expect(entry.sourceType).toBe('expense');
+  });
+
+  test('cash expenses leave the till, not the bank', async () => {
+    const { entry } = await asFirm(() => posting.postGeneralExpense({ expense: expense({ paymentMode: 'cash' }) }));
+    expect(entry.lines[1].accountCode).toBe('1010');
+  });
+
+  test('an unknown category lands on miscellaneous rather than blocking the post', async () => {
+    const { entry } = await asFirm(() => posting.postGeneralExpense({ expense: expense({ category: 'subscriptions' }) }));
+    expect(entry.lines[0].accountCode).toBe('5400');
+  });
+
+  test('a zero expense posts nothing', async () => {
+    expect(await asFirm(() => posting.postGeneralExpense({ expense: expense({ amount: 0 }) }))).toBeNull();
+  });
+});
+
+describe('credit and debit notes', () => {
+  const note = (overrides = {}) => ({
+    _id: new mongoose.Types.ObjectId(),
+    noteNo: 'CN-000001',
+    type: 'credit_note',
+    partyType: 'Customer',
+    date: '2026-04-06',
+    baseAmount: 10000,
+    cgst: 900,
+    sgst: 900,
+    totalAmount: 11800,
+    ...overrides,
+  });
+
+  test('a customer credit note takes revenue, output tax and the debtor back down', async () => {
+    const { entry } = await asFirm(() => posting.postNote({ note: note() }));
+    expect(lines(entry)).toEqual([
+      ['4020', 1000000, 0],
+      ['2021', 90000, 0],
+      ['2022', 90000, 0],
+      ['1110', 0, 1180000],
+    ]);
+    expect(entry.sourceType).toBe('credit_note');
+  });
+
+  test('a customer debit note puts the charge back on the customer', async () => {
+    const { entry } = await asFirm(() => posting.postNote({ note: note({ type: 'debit_note', noteNo: 'DN-000001' }) }));
+    expect(lines(entry)).toEqual([
+      ['1110', 1180000, 0],
+      ['4010', 0, 1000000],
+      ['2021', 0, 90000],
+      ['2022', 0, 90000],
+    ]);
+    expect(entry.sourceType).toBe('debit_note');
+  });
+
+  test('a vendor debit note clears the creditor and gives back the input credit', async () => {
+    const { entry } = await asFirm(() => posting.postNote({
+      note: note({ type: 'debit_note', partyType: 'Vendor', noteNo: 'DN-000002' }),
+    }));
+    expect(lines(entry)).toEqual([
+      ['2010', 1180000, 0],
+      ['5030', 0, 1000000],
+      ['1301', 0, 90000],
+      ['1302', 0, 90000],
+    ]);
+  });
+
+  test('a note without a taxable value falls back to the gross less tax', async () => {
+    const { entry } = await asFirm(() => posting.postNote({ note: note({ baseAmount: undefined }) }));
+    expect(entry.lines[0].debitMinor).toBe(1000000);
+  });
+
+  test('posting the same note twice replays instead of doubling it', async () => {
+    const doc = note();
+    await asFirm(() => posting.postNote({ note: doc }));
+    const second = await asFirm(() => posting.postNote({ note: doc }));
+    expect(second.replayed).toBe(true);
+    expect(await asFirm(() => JournalEntry.countDocuments({ sourceType: 'credit_note' }))).toBe(1);
+  });
+});

@@ -18,7 +18,7 @@ const MrExpense = require('../models/MrExpense');
 // Keys whose balances make up each measure. Sales returns are a contra-revenue
 // account, so netting them into revenue is what the P&L already does.
 const SALES_KEYS = ['sales', 'sales_returns'];
-const PURCHASE_KEYS = ['stock_finished_goods', 'stock_raw_material', 'stock_packing_material', 'cost_raw_material'];
+const PURCHASE_KEYS = ['stock_finished_goods', 'stock_raw_material', 'stock_packing_material', 'cost_raw_material', 'purchase_returns'];
 const OUTPUT_TAX_KEYS = ['output_cgst', 'output_sgst', 'output_igst'];
 const INPUT_TAX_KEYS = ['input_cgst', 'input_sgst', 'input_igst'];
 
@@ -242,7 +242,7 @@ async function reconciliation({ from, to } = {}) {
       'The ledger side counts posted journal entries only; a reversed entry stops counting.',
       'The document side counts finalised invoices and notes, whether or not they were posted.',
       'A delta on a measure is explained by the unposted list first; anything left is a posting error.',
-      'Expenses are recorded as documents but not yet posted to the ledger, so their measure always shows a gap.',
+      'General expenses post to the ledger; medical-representative expenses do not yet, so their measure shows the gap they leave.',
     ],
   };
 }

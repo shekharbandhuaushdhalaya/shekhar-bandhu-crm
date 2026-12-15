@@ -300,6 +300,106 @@ async function postSalesReturn({ salesReturn, totals, session = null, postedBy =
   });
 }
 
+// Every expense category the app offers has a home in the chart; anything new lands on
+// miscellaneous rather than blocking the expense from reaching the books.
+const EXPENSE_ACCOUNT_KEYS = {
+  rent: 'rent',
+  utilities: 'utilities',
+  office_supplies: 'office_supplies',
+  logistics: 'freight_outward',
+  salaries: 'salary_expense',
+  maintenance: 'maintenance_expense',
+  marketing: 'marketing_expense',
+  other: 'misc_expense',
+};
+
+/** A general expense is money out of the till or the bank, against the category it belongs to. */
+async function postGeneralExpense({ expense, session = null, postedBy = null }) {
+  if (!expense) throw new PostingError('DOCUMENT_REQUIRED', 'An expense is required');
+  const amountMinor = amountOrZero(expense.amount);
+  if (amountMinor <= 0) return null;
+
+  const expenseKey = EXPENSE_ACCOUNT_KEYS[String(expense.category || 'other')] || 'misc_expense';
+  const moneyKey = String(expense.paymentMode || '').toLowerCase() === 'cash' ? 'cash' : 'bank';
+  const codes = await codesFor([expenseKey, moneyKey, 'rounding'], session);
+  const memo = expense.expenseNo || '';
+
+  const lines = [
+    { accountCode: codes.get(expenseKey), debitMinor: amountMinor, memo: expense.title || memo },
+    { accountCode: codes.get(moneyKey), creditMinor: amountMinor, memo: expense.vendorName || memo },
+  ];
+
+  return post({
+    sourceType: 'expense',
+    sourceId: expense._id,
+    date: expense.date || new Date(),
+    narration: `Expense ${memo}${expense.title ? ` - ${expense.title}` : ''}`.trim(),
+    lines,
+    roundingCode: codes.get('rounding'),
+    postedBy,
+    session,
+  });
+}
+
+/**
+ * A credit or debit note is the correction half of an earlier document.
+ *
+ * Customer notes move the debtor and revenue, vendor notes move the creditor and the
+ * purchase returns account. The tax follows the party: an output-tax note gives back
+ * collected tax, an input-tax note gives back claimed credit.
+ */
+async function postNote({ note, session = null, postedBy = null }) {
+  if (!note) throw new PostingError('DOCUMENT_REQUIRED', 'A credit or debit note is required');
+  const grossMinor = amountOrZero(note.totalAmount);
+  if (grossMinor <= 0) return null;
+
+  const taxMinor = invoiceTaxMinor(note);
+  const taxableMinor = amountOrZero(note.baseAmount) || (grossMinor - taxMinor);
+  const isCustomer = note.partyType === 'Customer';
+  const isDebit = note.type === 'debit_note';
+  const memo = note.noteNo || '';
+
+  const keys = isCustomer
+    ? ['debtors', 'sales', 'sales_returns', 'output_cgst', 'output_sgst', 'output_igst', 'rounding']
+    : ['creditors', 'purchase_returns', 'input_cgst', 'input_sgst', 'input_igst', 'rounding'];
+  const codes = await codesFor(keys, session);
+
+  let lines;
+  if (isCustomer && !isDebit) {
+    // We owe the customer: revenue and output tax come back down.
+    lines = [
+      { accountCode: codes.get('sales_returns'), debitMinor: taxableMinor, memo },
+      ...taxLines(note, 'output', codes, memo, 'debit'),
+      { accountCode: codes.get('debtors'), creditMinor: grossMinor, memo },
+    ];
+  } else if (isCustomer && isDebit) {
+    // The customer owes more: revenue and output tax go up.
+    lines = [
+      { accountCode: codes.get('debtors'), debitMinor: grossMinor, memo },
+      { accountCode: codes.get('sales'), creditMinor: taxableMinor, memo },
+      ...taxLines(note, 'output', codes, memo, 'credit'),
+    ];
+  } else {
+    // A vendor note reduces what we owe and gives back the input credit.
+    lines = [
+      { accountCode: codes.get('creditors'), debitMinor: grossMinor, memo },
+      { accountCode: codes.get('purchase_returns'), creditMinor: taxableMinor, memo },
+      ...taxLines(note, 'input', codes, memo, 'credit'),
+    ];
+  }
+
+  return post({
+    sourceType: isDebit ? 'debit_note' : 'credit_note',
+    sourceId: note._id,
+    date: note.date || new Date(),
+    narration: `${isDebit ? 'Debit' : 'Credit'} note ${memo}`.trim(),
+    lines,
+    roundingCode: codes.get('rounding'),
+    postedBy,
+    session,
+  });
+}
+
 /**
  * Reverses whatever a document posted. Documents finalized before the ledger existed have
  * no entry; that is not an error, there is simply nothing to undo.
@@ -317,5 +417,7 @@ module.exports = {
   postPurchaseInvoice,
   postPayment,
   postSalesReturn,
+  postGeneralExpense,
+  postNote,
   reverseDocument,
 };

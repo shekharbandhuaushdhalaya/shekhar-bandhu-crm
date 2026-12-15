@@ -4,9 +4,12 @@ const mongoose = require('mongoose');
 const { MongoMemoryServer } = require('mongodb-memory-server');
 
 const GeneralExpense = require('../models/GeneralExpense');
+const JournalEntry = require('../models/JournalEntry');
 
 jest.mock('../middleware/authorize', () => ({ authorize: () => (req, res, next) => next() }));
 jest.mock('../middleware/idempotency', () => (req, res, next) => next());
+// A standalone mongod cannot run transactions; the route only needs a session-shaped object.
+jest.mock('../utils/withTransaction', () => ({ withTransaction: jest.fn(work => work(null)) }));
 
 const expenseRoutes = require('../routes/finance/generalExpenses');
 
@@ -121,6 +124,20 @@ describe('POST /api/general-expenses', () => {
     expect(res.status).toBe(400);
     expect(res.body.code).toBe('VALIDATION_ERROR');
     expect(Object.keys(res.body.fields)).toEqual(['category']);
+  });
+
+  it('posts the expense to the ledger in the same breath', async () => {
+    const res = await request(app)
+      .post('/api/general-expenses')
+      .send({ title: 'Electricity', category: 'utilities', amount: '1250', paymentMode: 'cash' });
+
+    expect(res.status).toBe(201);
+    const entry = await JournalEntry.findOne({ sourceType: 'expense', sourceId: String(res.body._id) }).lean();
+    expect(entry).toBeTruthy();
+    expect(entry.totalMinor).toBe(125000);
+    const debited = entry.lines.find(line => line.debitMinor > 0);
+    expect(debited.accountCode).toBe('5330');
+    expect(entry.lines.some(line => line.accountCode === '1010' && line.creditMinor === 125000)).toBe(true);
   });
 
   it('defaults the category and payment mode when they are omitted', async () => {
