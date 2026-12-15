@@ -63,7 +63,7 @@ export function Toast({ message, type = 'info', visible, onDismiss }: ToastProps
 
   if (!visible) return null;
 
-  const getColors = () => {
+  const getColors = (): { bg: string; text: string; icon: keyof typeof Ionicons.glyphMap } => {
     switch (type) {
       case 'success':
         return { bg: colors.successLight, text: colors.success, icon: 'checkmark-circle' };
@@ -91,7 +91,7 @@ export function Toast({ message, type = 'info', visible, onDismiss }: ToastProps
       ]}
     >
       <View style={[styles.content, { backgroundColor: themeColors.bg, borderColor: withAlpha(themeColors.text, 0.188) }]}>
-        <Ionicons name={themeColors.icon as any} size={20} color={themeColors.text} style={styles.icon} />
+        <Ionicons name={themeColors.icon} size={20} color={themeColors.text} style={styles.icon} />
         <Text style={[styles.message, { color: themeColors.text }]}>{message}</Text>
         <TouchableOpacity onPress={handleDismiss} style={styles.closeBtn} accessibilityRole="button" accessibilityLabel="Close">
           <Ionicons name="close" size={16} color={themeColors.text} />

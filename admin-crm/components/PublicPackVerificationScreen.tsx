@@ -10,9 +10,31 @@ import {
 } from './PublicVerificationShell';
 import { getApiBaseUrl } from '../utils/api';
 
+type PackVerificationRecord = {
+  verificationStatus: string;
+  verified: boolean;
+  message: string;
+  scanNotice?: string | null;
+  pack: { serial: string; batchNo: string; scanCount: number };
+  medicine: {
+    name?: string | null;
+    sku?: string | null;
+    category?: string | null;
+    description?: string | null;
+    indications?: string | null;
+    benefits?: string | null;
+    suggestedDosage?: string | null;
+    ingredients?: string | null;
+    packSize?: string | null;
+    mrp?: number | null;
+  };
+  batch: { batchNo: string; manufacturingDate?: string | null; expiryDate?: string | null };
+  manufacturer: { name?: string | null; address?: string | null; manufacturingLicenseNo?: string | null };
+};
+
 export default function PublicPackVerificationScreen({ token }: { token: string }) {
   const { colors } = useTheme();
-  const [data, setData] = useState<any>(null);
+  const [data, setData] = useState<PackVerificationRecord | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
 
@@ -20,7 +42,8 @@ export default function PublicPackVerificationScreen({ token }: { token: string 
     let active = true;
     fetch(getApiBaseUrl() + '/public/pack-verification/' + encodeURIComponent(token), { headers: { Accept: 'application/json' }, cache: 'no-store' })
       .then(async response => {
-        const payload = await response.json();
+        // Success and failure bodies share one parse site, so the failure key is optional here.
+        const payload: PackVerificationRecord & { error?: string } = await response.json();
         if (!response.ok) throw new Error(payload.error || 'Pack verification record not found');
         return payload;
       })

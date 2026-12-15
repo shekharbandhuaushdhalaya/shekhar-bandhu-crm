@@ -1,7 +1,4 @@
 {
-  "features/inventories/components/InventoryModals.tsx": 1,
-  "features/inventories/components/StockDisplay.tsx": 1,
-  "features/inventories/modals/AddStockModal.tsx": 1,
   "features/invoices/purchase/modals/AddInvoiceModal.tsx": 1,
   "features/invoices/sale/modals/AddInvoiceModal.tsx": 1,
   "features/medicalreps/tabs/MrVisitsTab.tsx": 1,
@@ -14,12 +11,5 @@
   "features/products/modals/steps/ProductFormStepper.tsx": 1,
   "screens/integrated/RouteScreen_credit-notes.tsx": 1,
   "screens/integrated/RouteScreen_doctors.tsx": 1,
-  "screens/integrated/RouteScreen_profile.tsx": 1,
-  "components/AppTextInput.tsx": 1,
-  "components/CustomDatePicker.tsx": 1,
-  "components/FormField.tsx": 1,
-  "components/PublicPackVerificationScreen.tsx": 1,
-  "components/ResponsiveSelect.tsx": 1,
-  "components/Sidebar.tsx": 1,
-  "components/Toast.tsx": 1
+  "screens/integrated/RouteScreen_profile.tsx": 1
 }

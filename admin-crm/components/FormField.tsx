@@ -4,6 +4,13 @@ import { useTheme } from '../utils/themeContext';
 import { Typography, Spacing, Semibold } from '../constants/theme';
 import { HelpTooltip } from './HelpTooltip';
 
+type A11yInjection = {
+  nativeID: string;
+  accessibilityLabelledBy: string;
+  accessibilityDescribedBy?: string;
+  accessibilityInvalid: boolean;
+};
+
 export interface FormFieldProps {
   label: string;
   description?: string;
@@ -47,12 +54,12 @@ export const FormField: React.FC<FormFieldProps> = ({
 
   const enhancedChildren = React.Children.map(children, child => {
     if (React.isValidElement(child)) {
-      return React.cloneElement(child, {
+      return React.cloneElement(child as React.ReactElement<A11yInjection>, {
         nativeID: fieldId,
         accessibilityLabelledBy: labelId,
         accessibilityDescribedBy: ariaDescribedBy,
         accessibilityInvalid: !!error,
-      } as any);
+      });
     }
     return child;
   });

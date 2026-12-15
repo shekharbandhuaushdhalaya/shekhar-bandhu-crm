@@ -74,35 +74,12 @@
       "count": 3
     }
   },
-  "components/AppTextInput.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    }
-  },
-  "components/CustomDatePicker.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    }
-  },
-  "components/FormField.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    }
-  },
   "components/HelpTooltip.tsx": {
     "@typescript-eslint/no-unused-vars": {
       "count": 1
     }
   },
-  "components/PublicPackVerificationScreen.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    }
-  },
   "components/ResponsiveSelect.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 1
     }
@@ -110,14 +87,6 @@
   "components/Sidebar.tsx": {
     "@typescript-eslint/ban-ts-comment": {
       "count": 4
-    },
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    }
-  },
-  "components/Toast.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
     }
   },
   "constants/firm.ts": {
@@ -127,21 +96,6 @@
   },
   "features/campaigns/useCampaignsWorkspace.tsx": {
     "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
-  "features/inventories/components/InventoryModals.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    }
-  },
-  "features/inventories/components/StockDisplay.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    }
-  },
-  "features/inventories/modals/AddStockModal.tsx": {
-    "@typescript-eslint/no-explicit-any": {
       "count": 1
     }
   },

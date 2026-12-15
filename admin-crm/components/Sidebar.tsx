@@ -327,7 +327,7 @@ function Sidebar({ onNavigate, isOnline, logout }: { onNavigate?: () => void; is
   };
   const navigate = (route: string, params?: Record<string, string>) => {
     if (route === 'index') router.push('/');
-    else if (params) router.push({ pathname: `/${route}`, params } as any);
+    else if (params) router.push({ pathname: `/${route}`, params });
     else router.push(`/${route}`);
     if (onNavigate) onNavigate();
   };

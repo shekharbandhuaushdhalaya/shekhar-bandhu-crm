@@ -2,7 +2,7 @@ import { ModalFormDialog } from '../../../components/ModalForm';
 import React, { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import { Spacing, Radius, Typography } from '../../../constants/theme';
-import { api, Warehouse, Product } from '../../../utils/api';
+import { api, Warehouse, Product, Vendor } from '../../../utils/api';
 import { useAuth } from '../../../utils/auth';
 import { useTheme } from '../../../utils/themeContext';
 import { getProductSelectorDisplayName, toTitleCase } from '../inventoryFormat';
@@ -11,7 +11,7 @@ import { SearchableSelect } from '../../../components/SearchableSelect';
 import { InlineSelect } from '../../../components/InlineSelect';
 import { messageOf } from '../../../utils/errorMessage';
 
-export default function AddStockModal({ visible, initialProductId, onClose, onSaved, warehouses, products, vendors }: { visible: boolean; initialProductId?: string; onClose: () => void; onSaved: () => void; warehouses: Warehouse[]; products: Product[]; vendors: any[] }) {
+export default function AddStockModal({ visible, initialProductId, onClose, onSaved, warehouses, products, vendors }: { visible: boolean; initialProductId?: string; onClose: () => void; onSaved: () => void; warehouses: Warehouse[]; products: Product[]; vendors: Vendor[] }) {
   const { colors } = useTheme();
   const { user } = useAuth();
 

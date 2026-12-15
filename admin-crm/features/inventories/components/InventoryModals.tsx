@@ -1,5 +1,5 @@
 import React from 'react';
-import type { Product, Warehouse } from '../../../utils/api';
+import type { Product, Vendor, Warehouse } from '../../../utils/api';
 import type { StockEntryRef } from '../groupInventoryItems';
 import AddWarehouseModal from '../modals/AddWarehouseModal';
 import AddStockModal from '../modals/AddStockModal';
@@ -11,7 +11,7 @@ import AddTransferModal from '../modals/AddTransferModal';
 interface Props {
   warehouses: Warehouse[];
   products: Product[];
-  vendors: any[];
+  vendors: Vendor[];
   selectedWarehouseId: string;
   addWarehouseVisible: boolean;
   addStockVisible: boolean;
