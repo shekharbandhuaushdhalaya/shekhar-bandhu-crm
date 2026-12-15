@@ -321,8 +321,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     paddingVertical: Spacing.sm,
     borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: colors.primary,
-    backgroundColor: withAlpha(colors.primary, 0.031)
+    borderColor: colors.primary
   },
   grid: {
     flexDirection: 'row',
@@ -398,7 +397,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     gap: Spacing.xs,
     borderWidth: 1,
     borderColor: colors.primary,
-    backgroundColor: withAlpha(colors.primary, 0.063),
     paddingHorizontal: Spacing.sm,
     paddingVertical: Spacing.xs,
     borderRadius: Radius.sm

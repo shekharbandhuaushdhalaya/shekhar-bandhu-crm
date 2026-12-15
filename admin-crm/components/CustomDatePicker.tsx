@@ -257,7 +257,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   triggerPaddingCompact: { paddingHorizontal: Spacing.sm },
   triggerPaddingFull: { paddingHorizontal: Spacing.md },
-  triggerFilled: { backgroundColor: withAlpha(colors.primary, 0.051), borderColor: withAlpha(colors.primary, 0.251) },
+  triggerFilled: { borderColor: withAlpha(colors.primary, 0.251) },
   triggerEmpty: { backgroundColor: colors.bg.primary, borderColor: colors.border },
   triggerLabel: { flex: 1 },
   triggerLabelCompact: { fontSize: Typography.bodySm.fontSize },

@@ -260,11 +260,17 @@ primary action in the wrong colour), three entity avatars, an invoice icon, an
 statuses use `info`/`success`, avatars are neutral, and `purple` is documented as a
 chart series colour with a `second-accent` rule behind it.
 
-**What remains:** tinted *surfaces*. `grep -rn "backgroundColor: withAlpha" app
-features screens components | wc -l` → **228** sites, most of them a card, panel,
-row or tile that carries a state as a background wash instead of as a pill. Each
-one is a place where "this row is overdue" is encoded in a colour the reader has to
-decode, and a white-tinted wash is wrong in the dark theme.
+**What remains:** tinted *surfaces*, now partly paid down. `grep -rn
+"backgroundColor: withAlpha" app features screens components | wc -l` was **228**
+and is **170**; the rule's own scope (`app/`, `features/`, `screens/`) went from
+**214** to **158**. 58 sites were converted without losing a signal: 29 dropped a
+wash that duplicated a border of the same colour, 24 became `colors.bg.card` behind
+a banner that keeps its icon and text, 5 avatars became `colors.bg.secondary`.
+
+The `tinted-surface` rule now counts every wash so the rest cannot grow. The
+classification, the per-site list of what is left, and the reason the 70 conditional
+row washes need a markup change rather than a style change are in
+`docs/UI_TINTED_SURFACES.md`.
 
 ## Phase 8 — one detail header
 

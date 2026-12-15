@@ -57,7 +57,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: Radius.md,
-    backgroundColor: withAlpha(colors.primary, 0.082),
+    backgroundColor: colors.bg.secondary,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -149,7 +149,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     backgroundColor: colors.bg.primary,
   },
   catSelectBtnActive: {
-    backgroundColor: withAlpha(colors.primary, 0.082),
     borderColor: colors.primary,
   },
   catSelectText: { ...Typography.caption, color: colors.text.muted },

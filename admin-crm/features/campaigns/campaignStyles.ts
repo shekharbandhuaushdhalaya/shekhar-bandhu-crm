@@ -53,7 +53,7 @@ export const createStyles = (colors: typeof LightColors) =>
     cancelBtnText: { ...Typography.bodySm, color: colors.text.secondary, ...Semibold },
     submitBtn: { backgroundColor: colors.primary, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.md, borderRadius: Radius.md, justifyContent: 'center', alignItems: 'center', minWidth: 100 },
     submitBtnText: { ...Typography.bodySm, color: colors.onPrimary, ...Semibold },
-    errorAlert: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, backgroundColor: withAlpha(colors.danger, 0.063), borderWidth: 1, borderColor: withAlpha(colors.danger, 0.188), borderRadius: Radius.md, marginHorizontal: Spacing.xxl, marginTop: Spacing.lg, padding: Spacing.md },
+    errorAlert: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.188), borderRadius: Radius.md, marginHorizontal: Spacing.xxl, marginTop: Spacing.lg, padding: Spacing.md },
     errorAlertText: { ...Typography.bodySm, color: colors.danger, ...Semibold, flex: 1 },
 
     // Social feed card styles

@@ -195,12 +195,12 @@ export default function ApprovalCentreScreen() {
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   content: { padding: Spacing.lg, gap: Spacing.lg },
-  notice: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.md, padding: Spacing.lg, borderRadius: Radius.md, backgroundColor: withAlpha(colors.primary, 0.063), borderWidth: 1, borderColor: withAlpha(colors.primary, 0.188) },
+  notice: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.md, padding: Spacing.lg, borderRadius: Radius.md, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.188) },
   noticeText: { ...Typography.bodySm, color: colors.text.secondary, flex: 1, lineHeight: 20 },
   group: { gap: Spacing.sm },
  groupTitle: { ...Typography.eyebrow, color: colors.text.muted, letterSpacing: 0.7 },
   queueCard: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, padding: Spacing.lg, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card, minHeight: 76 },
-  queueIcon: { width: 40, height: 40, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: withAlpha(colors.primary, 0.071) },
+  queueIcon: { width: 40, height: 40, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg.secondary },
   queueCopy: { flex: 1, gap: 3 },
   countBadge: { minWidth: 30, height: 30, borderRadius: Radius.md, paddingHorizontal: Spacing.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: withAlpha(colors.primary, 0.071) },
   countText: { ...Typography.bodySm, color: colors.primary, ...Semibold },

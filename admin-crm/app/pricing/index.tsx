@@ -483,7 +483,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   numInput: { ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.sm, ...Semibold, color: colors.text.primary, textAlign: 'center' },
   discountActive: {
     borderColor: colors.warning,
-    backgroundColor: withAlpha(colors.warning, 0.063),
     color: colors.warning,
   },
   labelInput: { ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.sm, color: colors.text.primary },
@@ -507,7 +506,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.sm,
     padding: Spacing.md,
-    backgroundColor: withAlpha(colors.warning, 0.082),
+    backgroundColor: colors.bg.card,
     borderTopWidth: 1,
     borderTopColor: withAlpha(colors.warning, 0.251),
   },

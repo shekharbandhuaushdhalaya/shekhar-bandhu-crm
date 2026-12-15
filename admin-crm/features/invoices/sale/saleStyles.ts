@@ -32,9 +32,8 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
  itemNameText: { ...Typography.bodySm, color: colors.text.primary },
   itemQtyText: { ...Typography.bodySm, color: colors.primary, ...Semibold },
   itemInput: { ...Typography.bodySm, backgroundColor: colors.bg.card, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md, minHeight: 44, color: colors.text.primary },
-  itemRemoveBtn: { width: 44, height: 44, borderRadius: Radius.sm, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.188), backgroundColor: withAlpha(colors.danger, 0.031), alignItems: 'center', justifyContent: 'center' },
+  itemRemoveBtn: { width: 44, height: 44, borderRadius: Radius.sm, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.188), alignItems: 'center', justifyContent: 'center' },
   uploadButton: {
-              backgroundColor: withAlpha(colors.success, 0.082),
               paddingHorizontal: Spacing.sm,
               paddingVertical: Spacing.xs,
               borderRadius: Radius.sm,

@@ -81,3 +81,10 @@ test('no-outline-none allows the suppression only in focusRing', () => {
   assert.equal(rule.count('outlineWidth: 0,', 'features/manufacturing/manufacturingStyles.ts'), 1, 'outlineWidth: 0 in a style file');
   assert.equal(rule.count("const s = { outlineStyle: 'none' }", 'utils/focusRing.ts'), 0, 'the suppression constant itself');
 });
+
+test('tinted-surface counts a wash and nothing else', () => {
+  const rule = RULES['tinted-surface'];
+  assert.equal(rule.count('backgroundColor: withAlpha(colors.danger, 0.1),'), 1);
+  assert.equal(rule.count('borderColor: withAlpha(colors.danger, 0.1),'), 0, 'a border tint is not a surface');
+  assert.equal(rule.count('backgroundColor: colors.bg.card,'), 0);
+});

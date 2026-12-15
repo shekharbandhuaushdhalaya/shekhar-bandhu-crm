@@ -160,6 +160,16 @@ const RULES = {
     message: 'Render the detail header through <EntityHeader> from components/EntityHeader.tsx.',
     count: t => (t.match(/styles\.profile(?:Header|Avatar|AvatarText|Name|Company|Customer|Supplier)\b/g) || []).length,
   },
+  // A state belongs on a pill, an icon or a border, not as a wash behind a card or a
+  // row: the reader has to decode a tint, and a white-tinted wash is wrong in the dark
+  // theme. This counts every wash so the 170 that remain cannot grow; converting one is
+  // a design decision per surface, not a sweep.
+  'tinted-surface': {
+    message: 'Carry the state as a pill, an icon or a border; a tinted surface is a colour the reader has to decode.',
+    // Most of the washes live in the per-domain style modules, so this rule reads .ts too.
+    extensions: ['.tsx', '.ts'],
+    count: t => (t.match(/backgroundColor:\s*withAlpha\(/g) || []).length,
+  },
   // A control that suppresses the browser's focus ring has to draw its own, and the
   // only place that knows how is utils/focusRing.ts. Nine dialog fields had turned
   // the ring off with nothing in its place, so tabbing through them was invisible.
