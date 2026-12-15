@@ -9,6 +9,9 @@ import type {
   LedgerAccount,
   LedgerAccountType,
   LedgerPeriod,
+  OpeningBalanceDraftLine,
+  OpeningBalanceResult,
+  OpeningBalances,
   ProfitAndLoss,
   Reconciliation,
   TrialBalance,
@@ -119,6 +122,8 @@ declare module '../client' {
     postJournalEntry(draft: JournalDraft): Promise<JournalEntry>;
     reverseJournalEntry(entryId: string, reason: string): Promise<JournalEntry>;
     getReconciliation(from?: string, to?: string): Promise<Reconciliation>;
+    getOpeningBalances(): Promise<OpeningBalances>;
+    setOpeningBalances(body: { asOf: string; lines: OpeningBalanceDraftLine[]; replace?: boolean }): Promise<OpeningBalanceResult>;
     getUnpostedDocuments(from?: string, to?: string, limit?: number): Promise<{ total: number; documents: UnpostedDocument[]; truncated: boolean }>;
     getLedgerPeriod(): Promise<LedgerPeriod>;
     lockLedgerPeriod(through: string, note?: string): Promise<LedgerPeriod>;
@@ -140,6 +145,22 @@ export async function getUnpostedDocuments(
   return (await this.request(`${API_BASE}/accounting/unposted${rangeQuery(from, to, { limit: limit ? String(limit) : undefined })}`)).json();
 }
 
+export async function getOpeningBalances(this: ApiClient): Promise<OpeningBalances> {
+  return (await this.request(`${API_BASE}/accounting/opening-balances`)).json();
+}
+
+export async function setOpeningBalances(
+  this: ApiClient,
+  body: { asOf: string; lines: OpeningBalanceDraftLine[]; replace?: boolean },
+): Promise<OpeningBalanceResult> {
+  const res = await this.request(`${API_BASE}/accounting/opening-balances`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  return res.json();
+}
+
 export const accountingMethods = {
   getLedgerAccounts,
   getTrialBalance,
@@ -151,6 +172,8 @@ export const accountingMethods = {
   reverseJournalEntry,
   getReconciliation,
   getUnpostedDocuments,
+  getOpeningBalances,
+  setOpeningBalances,
   getLedgerPeriod,
   lockLedgerPeriod,
   closeFiscalYear,

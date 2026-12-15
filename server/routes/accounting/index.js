@@ -6,6 +6,7 @@ const JournalEntry = require('../../models/JournalEntry');
 const LedgerPeriod = require('../../models/LedgerPeriod');
 const ledgerService = require('../../services/ledgerService');
 const reconciliationService = require('../../services/ledgerReconciliationService');
+const openingBalanceService = require('../../services/openingBalanceService');
 const { authorize } = require('../../middleware/authorize');
 const { sendInternalError } = require('../../utils/sendInternalError');
 
@@ -26,6 +27,17 @@ const journalSchema = z.object({
 });
 
 const reversalSchema = z.object({ reason: z.string().min(1).max(500) });
+
+const openingSchema = z.object({
+  asOf: z.string().min(1).max(40),
+  replace: z.boolean().optional(),
+  lines: z.array(z.object({
+    accountCode: z.string().min(1).max(20),
+    debitMinor: z.number().int().min(0).optional(),
+    creditMinor: z.number().int().min(0).optional(),
+    memo: z.string().max(200).optional(),
+  })).min(1).max(300),
+});
 
 const closeSchema = z.object({
   through: z.string().min(1).max(40),
@@ -238,6 +250,36 @@ router.get('/unposted', authorize('accounting:view'), async (req, res) => {
     return res.json(result);
   } catch (error) {
     return sendInternalError(error, req, res, { message: 'Unable to list the documents that never reached the books' });
+  }
+});
+
+// A firm that adopts the ledger mid-year brings a balance sheet with it.
+router.get('/opening-balances', authorize('accounting:view'), async (req, res) => {
+  try {
+    return res.json(await openingBalanceService.listOpeningLines());
+  } catch (error) {
+    return sendInternalError(error, req, res, { message: 'Unable to load the opening balances' });
+  }
+});
+
+router.put('/opening-balances', authorize('accounting:manage'), validate(openingSchema), async (req, res) => {
+  try {
+    const result = await openingBalanceService.setOpeningBalances({
+      asOf: req.body.asOf,
+      lines: req.body.lines,
+      replace: Boolean(req.body.replace),
+      postedBy: req.user?.id || req.user?._id,
+    });
+    return res.status(201).json({
+      entry: result.entry,
+      equityMinor: result.equityMinor,
+      balanced: result.balanced,
+    });
+  } catch (error) {
+    if (error instanceof openingBalanceService.OpeningBalanceError) {
+      return res.status(error.status).json({ error: error.message, code: error.code, ...(error.details || {}) });
+    }
+    return handleLedgerError(error, req, res, 'The opening balances could not be recorded');
   }
 });
 

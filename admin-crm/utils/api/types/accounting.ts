@@ -154,3 +154,34 @@ export type Reconciliation = {
   generatedAt: string;
   notes: string[];
 };
+
+/** The balance sheet a firm brings with it when the books open. */
+export type OpeningBalanceLine = {
+  accountCode: string;
+  accountName: string;
+  debitMinor: number;
+  creditMinor: number;
+  memo?: string;
+};
+
+export type OpeningBalances = {
+  asOf: string | null;
+  entryId: string | null;
+  lines: OpeningBalanceLine[];
+  totalDebitMinor: number;
+  totalCreditMinor: number;
+};
+
+export type OpeningBalanceDraftLine = {
+  accountCode: string;
+  debitMinor?: number;
+  creditMinor?: number;
+  memo?: string;
+};
+
+export type OpeningBalanceResult = {
+  entry: JournalEntry;
+  /** Debit less credit of the lines as entered; anything other than zero sits on opening equity. */
+  equityMinor: number;
+  balanced: boolean;
+};

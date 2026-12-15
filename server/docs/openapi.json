@@ -314,6 +314,32 @@
         "x-permission": "accounting:post"
       }
     },
+    "/accounting/opening-balances": {
+      "get": {
+        "tags": [
+          "accounting"
+        ],
+        "summary": "A firm that adopts the ledger mid-year brings a balance sheet with it.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "accounting:view"
+      },
+      "put": {
+        "tags": [
+          "accounting"
+        ],
+        "summary": "PUT /accounting/opening-balances",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "accounting:manage"
+      }
+    },
     "/accounting/period": {
       "get": {
         "tags": [

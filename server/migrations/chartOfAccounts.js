@@ -32,6 +32,7 @@ const ACCOUNTS = [
   // Equity
   { code: '3000', name: "Owner's capital", type: 'equity', systemKey: 'capital' },
   { code: '3100', name: 'Retained earnings', type: 'equity', systemKey: 'retained_earnings' },
+  { code: '3200', name: 'Opening balance equity', type: 'equity', systemKey: 'opening_balance_equity' },
 
   // Income
   { code: '4000', name: 'Revenue', type: 'income', isGroup: true },
