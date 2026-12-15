@@ -6,6 +6,7 @@ import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
 import { ListToolbar } from '../../components/ListToolbar';
 import { StatusPill, EmptyState } from '../../components/WorkspacePrimitives';
 import { TableSkeleton } from '../../components/TableSkeleton';
+import { Screen } from '../../components/Screen';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
@@ -220,9 +221,7 @@ export default function AuditLogsScreen() {
   ];
 
   return (
-    <View style={styles.screen}>
-
-      {/* Filter and Search Bar */}
+    <Screen>
       <ListToolbar
         searchValue={searchText}
         onSearchChange={setSearchText}
@@ -356,15 +355,11 @@ export default function AuditLogsScreen() {
               </View>
         )}
       </AppModal>
-    </View>
+    </Screen>
   );
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: colors.bg.primary,
-  },
   header: {
     padding: Spacing.lg,
     backgroundColor: colors.bg.card,

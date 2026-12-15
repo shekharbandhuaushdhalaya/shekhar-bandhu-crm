@@ -5,6 +5,7 @@ import { AppText as Text } from '../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { PageHeader } from '../../components/PageHeader';
 import { ModalFormDialog } from '../../components/ModalForm';
+import { Screen } from '../../components/Screen';
 import { AppTextInput } from '../../components/AppTextInput';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { usePermission } from '../../utils/permissions';
@@ -204,8 +205,9 @@ export default function DecisionPoliciesScreen() {
   ];
 
   return (
-    <View style={styles.screen}>
-      <PageHeader title="Approval policies" showTitle subtitle="Who approves what, by value, and when it escalates. Changes apply to new requests immediately." />
+    <Screen
+      header={<PageHeader title="Approval policies" showTitle subtitle="Who approves what, by value, and when it escalates. Changes apply to new requests immediately." />}
+    >
       <ScrollView contentContainerStyle={styles.content}>
         {canManage ? (
           <WorkspaceButton label="New policy" onPress={startNew} variant="primary" />
@@ -258,12 +260,11 @@ export default function DecisionPoliciesScreen() {
           { label: 'Save policy', onPress: save, primary: true, variant: 'primary', loading: saving, disabled: saving },
         ]}
       />
-    </View>
+    </Screen>
   );
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg.secondary },
   content: { padding: Spacing.lg, gap: Spacing.md },
   card: { padding: Spacing.lg, borderRadius: Radius.md, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, gap: Spacing.xs },
   cardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm },

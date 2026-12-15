@@ -9,9 +9,10 @@ import { useLatestRef } from '../../utils/useLatestRef';
 import type { FocusProductPerformance, MedicalRepresentative, MrAttribution, MrCoverage, MrMyDay } from '../../utils/api';
 import { messageOf } from '../../utils/errorMessage';
 import { useTheme, useStyles } from '../../utils/themeContext';
-import { LightColors, Radius, Spacing, Typography, Layout, Semibold } from '../../constants/theme';
+import { LightColors, Radius, Spacing, Typography, Semibold } from '../../constants/theme';
 import { EmptyState, MetricTile, Panel, StatusPill, WorkspaceLoading, WorkspaceError } from '../../components/WorkspacePrimitives';
 import { ResponsiveSelect } from '../../components/ResponsiveSelect';
+import { Screen } from '../../components/Screen';
 
 const req = <T,>(path: string) => api.requestJson<T>(path);
 
@@ -103,26 +104,27 @@ export default function MrMyDay() {
     .slice(0, 15);
   const representativeOptions = mrs.map((mr) => ({ value: mr._id, label: mr.name || mr.code || 'Unnamed representative', description: mr.territory || undefined }));
 
-  return (
-    <View style={styles.screen}>
-
-      <View style={styles.selectorRow}>
-        <View style={styles.selectorLabelWrap}>
-          <Ionicons name="person-outline" size={16} color={colors.primary} />
-          <Text style={styles.selectorLabel}>Medical Representative</Text>
-        </View>
-        <ResponsiveSelect
-          options={representativeOptions}
-          value={id || null}
-          onChange={(nextId) => { void load(nextId); }}
-          placeholder="Select medical representative"
-          searchable
-          searchPlaceholder="Search representatives or territory"
-          disabled={loading || representativeOptions.length === 0}
-          style={styles.minWidth220FillMaxWidth380}
-        />
+  const selector = (
+    <View style={styles.selectorRow}>
+      <View style={styles.selectorLabelWrap}>
+        <Ionicons name="person-outline" size={16} color={colors.primary} />
+        <Text style={styles.selectorLabel}>Medical Representative</Text>
       </View>
+      <ResponsiveSelect
+        options={representativeOptions}
+        value={id || null}
+        onChange={(nextId) => { void load(nextId); }}
+        placeholder="Select medical representative"
+        searchable
+        searchPlaceholder="Search representatives or territory"
+        disabled={loading || representativeOptions.length === 0}
+        style={styles.minWidth220FillMaxWidth380}
+      />
+    </View>
+  );
 
+  return (
+    <Screen toolbar={selector}>
       {loading ? <WorkspaceLoading title="Loading MR workboard…" message="Fetching today’s visits, coverage, focus products and attribution." /> : null}
       {!loading && error ? <WorkspaceError message={error} onRetry={() => id ? load(id) : loadRepresentatives()} /> : null}
       {!loading && !error ? <ScrollView contentContainerStyle={styles.content}>
@@ -191,7 +193,7 @@ export default function MrMyDay() {
           </View>
         </Panel>
       </ScrollView> : null}
-    </View>
+    </Screen>
   );
 
   function Line({ a, b, icon, badge }: { a: string; b: string; icon: keyof typeof Ionicons.glyphMap; badge?: string }) {
@@ -206,11 +208,10 @@ export default function MrMyDay() {
 }
 
 const createStyles = (c: typeof LightColors) => StyleSheet.create({
-  screen: { flex: 1, backgroundColor: c.bg.primary },
   selectorRow: { minHeight: 44, marginHorizontal: Spacing.lg, marginBottom: Spacing.sm, padding: Spacing.md, paddingLeft: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: c.border, backgroundColor: c.bg.card, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.md, flexWrap: 'wrap' },
   selectorLabelWrap: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   selectorLabel: { ...Typography.bodySm, ...Semibold, color: c.text.secondary },
-  content: { padding: Spacing.lg, paddingTop: Spacing.sm, gap: Spacing.lg, paddingBottom: Spacing.huge, maxWidth: Layout.contentMaxWidth, width: '100%', alignSelf: 'center' },
+  content: { padding: Spacing.lg, paddingTop: Spacing.sm, gap: Spacing.lg, paddingBottom: Spacing.huge },
   metrics: { flexDirection: 'row', gap: Spacing.md, flexWrap: 'wrap' },
   twoColumn: { flexDirection: 'row', gap: Spacing.lg, flexWrap: 'wrap', alignItems: 'flex-start' },
   columnPanel: { flexGrow: 1, flexShrink: 1, flexBasis: 430, minWidth: 290 },
