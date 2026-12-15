@@ -1651,3 +1651,90 @@ screen is its own design" to "one design with five screens":
 With the `any` baseline at zero, the first of those is the cheapest it has ever
 been: a column definition over a typed row is a compile error when it names a
 field the payload does not carry, which is how findings 25 and 26 surfaced.
+
+## 2026-12-10 (after the `exhaustive-deps` pass) — re-measured on `work/pending-pass`
+
+One commit: `560d742e`.
+
+| Gate | Result |
+|---|---|
+| `npx tsc --noEmit` (client) | 0 errors |
+| `npx eslint . --prune-suppressions` (client) | 0 errors, **0 warnings** (was 48) |
+| `npm test` (client) | 313 pass, 0 fail |
+| `node scripts/ui-conformance.cjs` | `money-format-import` 38 in 38 files, every other rule at zero |
+| `node scripts/any-baseline.cjs` | 0 across 0 files |
+| `npx eslint` (server) | clean |
+
+`npm run lint` and `tests/lintGate.test.cjs` both moved from `--max-warnings 48`
+to `--max-warnings 0`. There is no allowance left for a new hook warning.
+
+### All forty-eight were decisions, and five of them were wrong
+
+Not one warning was silenced. The distribution says why the rule is worth
+having:
+
+| Shape | Count | What the fix was |
+|---|---|---|
+| Deep link: `if (params.search !== search) setSearch(params.search)` | 11 screens | List `search` and `setSearch`; the guard already makes a re-run a no-op |
+| Mount-only or open-time effect calling a loader | 12 files, 20 call sites | `utils/useLatestRef.ts` — read the current loader without re-subscribing |
+| `usePermission()` read inside an effect | 2 screens | Read `perm` through a ref: the hook returns a fresh object every render, so listing it would refetch on every render |
+| Constant rebuilt inside the component | 3 | `TAB_DATA_REQUIREMENTS` and `STANDARD_TERMS` moved to module scope |
+| Genuinely unnecessary or duplicated entry | 7 | Deleted |
+
+The second row is the interesting one. `load` in the contacts screen is
+`useCallback(…, [search, filterStage, page])`, and the effect that calls it is
+keyed on `[search, filterStage]`. Adding `load` to satisfy the linter would
+refetch page 1 every time the user pages — the warning was pointing at a real
+trap, and the honest fix was to read the latest loader without listing it. The
+same shape appears in `useProductForm` (a refreshed product list would wipe an
+open form), `PaymentModals` (a caller re-render would reset the payment form),
+`AddStockModal` and both invoice forms.
+
+Two of the five wrong decisions were behaviour bugs waiting to happen:
+
+- `Toast` called a `handleDismiss` declared below the effect and recreated every
+  render. Listing it would restart the four-second timer on every parent render,
+  so the toast could stay up indefinitely. It is now a `useCallback` over an
+  `onDismiss` ref, stable for the life of the component.
+- `PharmacopoeiaModal` read `monographs.length` to choose between the full
+  spinner and the inline one. As a dependency that refetches every time a page
+  of results arrives, which is an infinite scroll that never stops.
+
+### What the pass cost
+
+`--prune-suppressions` removed three entries whose code no longer exists. The
+file still holds 71 suppressions covering 443 messages, and they are the next
+ratchet: 373 `no-unused-vars`, 56 `no-explicit-any`, 5
+`no-unused-expressions`, 4 `ban-ts-comment`, 3 `no-console`, 1
+`no-useless-catch`, 1 `no-unsafe-function-type`. None of them are hook
+warnings, so the zero above is real and not a suppression artefact.
+
+### Missing or misaligned code — what is left
+
+| # | Finding | Evidence | Fix |
+|---|---|---|---|
+| 1 | 373 suppressed `no-unused-vars` and 56 suppressed `no-explicit-any` | `eslint-suppressions.json` | Drain per file as it is opened; the count is the ratchet |
+| 2 | 38 files still import a money formatter; every remaining use is a string context | `node scripts/ui-conformance.cjs` | Convert as each file is opened |
+| 3 | 171 awaited `Model.find({…})` calls in `routes/**/*.js` carry no `limit()` | `grep "await \w*\.find(" routes \| grep -v .limit(` | Pay down per route as it is touched |
+| 4 | Raw DOM elements (16) and `outline: none` (14) | `grep -rn "outline: none"` | RN primitives, `focus-visible` |
+| 5 | 32 files draw their own `ActivityIndicator`; 9 keep animation refs by hand | `grep -rln ActivityIndicator` | One loading primitive, one motion helper |
+
+### UI: modern and minimal — what this pass changed, and what is left
+
+No pixels moved, but the third structural move — *type that is declared, not
+re-decided* — got its first real enforcement: `utils/themeContext.tsx` memoised
+styles on `[colors]` alone while calling `creator(colors)`, so a creator that
+changed was silently ignored. It is now `[colors, creator]`. Every caller passes
+a module-level `createStyles`, so nothing recomputes that did not before.
+
+The five moves are unchanged:
+
+1. **One table, two densities.** `DetailTable` plus `TableSkeleton`.
+2. **Buttons that agree.** Route labelled actions through `WorkspaceButton`.
+3. **Type that is declared, not re-decided.** Delete the `fontWeight` literals.
+4. **One dialog shell.** `ModalForm` on `AppModal`.
+5. **Names a reviewer can read.** Replace the generated style key names.
+
+The fifth is now the visible one. `styles.s1234`-style keys are why the style
+layer reads as thirty separate designs; renaming them per screen is mechanical,
+and it is the change a reviewer notices first.
