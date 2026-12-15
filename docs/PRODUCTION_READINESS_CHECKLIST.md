@@ -67,12 +67,14 @@ and the repository scaffolding.
   *Change:* declare which integrations are enabled and validate those keys in the
   production block beside `JWT_SECRET`.
 
-- [ ] **Put a gate between CI and production.** `autoDeployTrigger: checksPass` plus
-  `previews: generation: off` means every `main` merge deploys, and CI never exercises
+- [x] **Put a gate between CI and production.** `autoDeployTrigger: checksPass` plus
+  `previews: generation: off` meant every `main` merge deployed, and CI never exercises
   a real database or the migrated schema.
-  *Evidence:* `render.yaml`.
-  *Change:* enable previews or add a staging service; promote deliberately. At minimum,
-  deploy from a tag rather than from `main`.
+  *Evidence:* `render.yaml` — production is `autoDeployTrigger: "off"` (promoted by hand
+  from a tag) and `shekhar-bandhu-crm-api-staging` runs the production code path against
+  its own database with `ALLOW_MOCK_OTP=false`. `server/__tests__/renderBlueprint.test.js`
+  fails if either flips back.
+  *Remaining owner action:* provision the staging service and its database in Render.
 
 - [x] **Make rate limiting shared, or pin the instance count.** `express-rate-limit` uses
   MemoryStore: counters reset on each deploy and N instances allow N times the budget.
@@ -148,15 +150,17 @@ and the repository scaffolding.
   behind `STRICT_ERROR_RESPONSES` returns a generic 500); convert business throws per
   area; replace the catch blocks; report the residue and recommend when to flip strict.
 
-- [ ] **Retire `POST /api/system/reset-db` (F6).** *(hardened instead: it now needs
-  `{ confirm: "RESET-DATABASE" }` and logs the caller; removal is still open.)* It sits behind `settings:edit` and
-  `ALLOW_DB_RESET === 'true'` with only `NODE_ENV !== 'production'` in the way, and runs
-  `deleteMany({})` over 40 collections including `RolePermission`. Any staging
-  environment that is not literally `production` is exposed if the flag is ever set.
-  *Evidence:* `server/routes/system/system.js:182`.
-  *Change:* delete it and ship `server/scripts/reset-dev-db.js` (local-host allow-list,
-  typed database-name confirmation, prints the deletion plan); or, if kept, an
-  environment allow-list, a typed firm name, an audit-log entry and default-off.
+- [x] **Retire `POST /api/system/reset-db` (F6).** It sat behind `settings:edit` and
+  `ALLOW_DB_RESET === 'true'` with only `NODE_ENV !== 'production'` in the way, and ran
+  `deleteMany({})` over 40 collections including `RolePermission`; both gates were
+  configuration, which is exactly what someone who reached the settings screen already
+  controls.
+  *Evidence:* the route and `databaseResetSchema` are deleted; `POST /api/system/reset-db`
+  now returns 404 and `server/__tests__/systemResetDbConfirmation.test.js` asserts it
+  stays gone. `server/scripts/reset-dev-db.js` (`npm run reset:dev`) replaces it: refuses
+  `NODE_ENV=production`, refuses a non-loopback host, prints the per-collection plan, and
+  requires the database name to be typed. The generated `docs/openapi.json` no longer
+  lists the path.
 
 - [ ] **One table, one invoice line editor, one modal footer.** *(input done:
   `components/InputShell.tsx` owns the bordered form row — 76 hand-built copies across 17
@@ -243,7 +247,7 @@ All six findings reproduce. Four numbers in the source prompt needed correcting.
 | F3 server-clock dates | Confirmed | — |
 | F4 cross-firm courier webhook | Confirmed | — |
 | F5 `err.message` with 400 | Confirmed in kind | 98 sites at 400 and 4 at 409 (160 read `error: err.message` overall), not 127 |
-| F6 `reset-db` endpoint | Confirmed exactly | — |
+| F6 `reset-db` endpoint | Confirmed exactly | Retired; the route, schema and OpenAPI entry are gone, and `npm run reset:dev` is local-only |
 | F7.1 mass-assignment sites | Confirmed | 32 sites match the pattern family, not 16 |
 | F8 client audit | Confirmed | 20 moderate + 1 low, all build/test tooling |
 | F8 "44 Mongo suites run only in CI" | **Does not reproduce** | Each suite boots `mongodb-memory-server`; nothing is skipped; CI runs all 309 suites in the same three shards with no external service, and the full suite passes locally too (309 suites, 1625 tests) |

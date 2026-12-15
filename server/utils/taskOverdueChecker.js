@@ -7,6 +7,7 @@ const { hasPermission } = require('./permissions');
 const { runWithTenant } = require('./tenantContext');
 const { resolveTaskOverduePolicy } = require('../services/taskOverduePolicy');
 const { withSchedulerLock } = require('./schedulerLock');
+const logger = require('./logger');
 
 /**
  * Checks for overdue uncompleted tasks that have an assignee and haven't been notified yet.
@@ -163,7 +164,7 @@ async function checkOverdueTasks(io) {
       // Isolate failures by firm: a transient issue in one tenant must not
       // prevent reminders for the remaining active firms from being checked.
       summary.failedFirms.push(String(firm._id));
-      console.error('Error checking overdue tasks for firm:', String(firm._id), err.message);
+      logger.error('Error checking overdue tasks for firm:', String(firm._id), err.message);
     }
   }
   return summary;
@@ -177,7 +178,7 @@ function startOverdueTaskChecker(io, intervalMs = 60 * 60 * 1000) {
   // instead of silently losing the initial or recurring check.
   const runCheck = () => withSchedulerLock('task-overdue-check', 15 * 60 * 1000, () => checkOverdueTasks(io))
     .catch(err => {
-      console.error('Overdue task reminder scheduler failed:', err.message);
+      logger.error('Overdue task reminder scheduler failed:', err.message);
     });
 
   // Execute initial check on startup

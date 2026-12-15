@@ -1,8 +1,9 @@
 // Transport primitives shared by every API domain module.
-import { Platform, DeviceEventEmitter } from 'react-native';
+import { Platform } from 'react-native';
 import type { Paginated } from './types';
 import { toPage, toRows, type ListEnvelope } from '../listEnvelope';
 import Constants from 'expo-constants';
+import * as appEvents from '../../utils/appEvents';
 
 // Runtime override lets an operator repoint a build without rebuilding: the host page
 // can set `window.__CRM_CONFIG__ = { apiUrl: 'https://crm.example.com/api' }`.
@@ -117,7 +118,7 @@ export function setApiBaseUrl(newUrl: string): void {
 
   API_BASE = parsed.toString();
   while (API_BASE.endsWith('/')) API_BASE = API_BASE.slice(0, -1);
-  DeviceEventEmitter.emit('api_base_url_changed', API_BASE);
+  appEvents.emit('api_base_url_changed', API_BASE);
 }
 
 export type NormalizedPage<T> = {

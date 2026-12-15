@@ -1,5 +1,5 @@
 import { ModalFormDialog } from '../../../components/ModalForm';
-import { useEffect, useState, useRef } from 'react';
+import { useState, useRef } from 'react';
 import { useToast } from '../../../utils/ToastContext';
 import { isCompletePincode, lookupPincode } from '../../../utils/lookup';
 import { useConfirm } from '../../../utils/ConfirmContext';
@@ -8,37 +8,31 @@ import { useTheme } from '../../../utils/themeContext';
 import { InputShell } from '../../../components/InputShell';
 import { messageOf } from '../../../utils/errorMessage';
 
-export default function AddWarehouseModal({ visible, onClose, onSaved, warehouse }: { visible: boolean; onClose: () => void; onSaved: () => void; warehouse?: Warehouse | null }) {
+type Props = { visible: boolean; onClose: () => void; onSaved: () => void; warehouse?: Warehouse | null };
+
+// Reopening the dialog starts from the saved record, not from the last edit: a fresh
+// body mounts per open, so there is no state to reset in an effect.
+export default function AddWarehouseModal(props: Props) {
+  if (!props.visible) return null;
+  return <Body key={props.warehouse?._id ?? 'new'} {...props} />;
+}
+
+const Body = ({ visible, onClose, onSaved, warehouse }: Props) => {
   const { colors } = useTheme();
   const { showToast } = useToast();
   const { confirm } = useConfirm();
 
-  const [name, setName] = useState('');
-  const [addressLine1, setAddressLine1] = useState('');
-  const [addressLine2, setAddressLine2] = useState('');
-  const [city, setCity] = useState('');
-  const [state, setState] = useState('');
-  const [pincode, setPincode] = useState('');
-  const [contactPerson, setContactPerson] = useState('');
-  const [phone, setPhone] = useState('');
+  const [name, setName] = useState(warehouse?.name || '');
+  const [addressLine1, setAddressLine1] = useState(warehouse?.addressLine1 || '');
+  const [addressLine2, setAddressLine2] = useState(warehouse?.addressLine2 || '');
+  const [city, setCity] = useState(warehouse?.city || '');
+  const [state, setState] = useState(warehouse?.state || '');
+  const [pincode, setPincode] = useState(warehouse?.pincode || '');
+  const [contactPerson, setContactPerson] = useState(warehouse?.contactPerson || '');
+  const [phone, setPhone] = useState(warehouse?.phone || '');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const pinLookupSequence = useRef(0);
-
-  useEffect(() => {
-    pinLookupSequence.current += 1;
-    if (visible) {
-      setName(warehouse?.name || '');
-      setAddressLine1(warehouse?.addressLine1 || '');
-      setAddressLine2(warehouse?.addressLine2 || '');
-      setCity(warehouse?.city || '');
-      setState(warehouse?.state || '');
-      setPincode(warehouse?.pincode || '');
-      setContactPerson(warehouse?.contactPerson || '');
-      setPhone(warehouse?.phone || '');
-      setError('');
-    }
-  }, [visible, warehouse]);
 
   const handlePinChange = async (val: string) => {
     setPincode(val);
@@ -46,7 +40,7 @@ export default function AddWarehouseModal({ visible, onClose, onSaved, warehouse
     if (!isCompletePincode(val)) return;
     const result = await lookupPincode(val);
     // A slower earlier lookup must not overwrite a newer PIN's city/state.
-    if (requestId !== pinLookupSequence.current || !visible) return;
+    if (requestId !== pinLookupSequence.current) return;
     if (result) {
       setCity(result.city);
       setState(result.state);
@@ -182,4 +176,4 @@ export default function AddWarehouseModal({ visible, onClose, onSaved, warehouse
       ]}
     />
   );
-}
+};

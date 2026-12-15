@@ -20,7 +20,7 @@ const idempotency = require('../../middleware/requiredIdempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const { validate } = require('../../middleware/validate');
 const { z } = require('zod');
-const { respondWithError } = require('../../utils/httpErrors');
+const { respondWithError, safeMessage } = require('../../utils/httpErrors');
 const { LIST_CAP } = require('../../utils/queryLimits');
 
 // Shape-only schemas: the sales services own the business rules and their codes
@@ -151,7 +151,7 @@ router.post('/invoices/:id/split-payment', authorize('payment:create'), idempote
 
 router.post('/returns', authorize('salesreturn:create'), idempotency, validate(flexSchemas.salesReturn), async (req, res) => {
   try { res.status(201).json(await createSalesReturn(req.body)); }
-  catch (error) { res.status(error.code?.includes('NOT_FOUND') ? 404 : 400).json({ error: error.message, code: error.code || 'RETURN_CREATE_FAILED' }); }
+  catch (error) { res.status(error.code?.includes('NOT_FOUND') ? 404 : 400).json({ error: safeMessage(error, 'Unable to complete the sales workflow'), code: error.code || 'RETURN_CREATE_FAILED' }); }
 });
 router.post('/returns/:id/post', authorize('salesreturn:post'), idempotency, async (req, res) => {
   try {

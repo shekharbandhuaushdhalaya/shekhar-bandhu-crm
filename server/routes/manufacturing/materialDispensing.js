@@ -12,6 +12,7 @@ const idempotency = require('../../middleware/idempotency');
 const { withTransaction } = require('../../utils/withTransaction');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { safeMessage } = require('../../utils/httpErrors');
 const numeric = z.union([z.number(), z.string()]);
 const dispensingSchemas = {
   create: z.object({
@@ -91,7 +92,7 @@ router.post('/:id/dispensings', authorize('manufacturing:edit'), idempotency, va
       return record;
     });
     res.status(201).json(result);
-  } catch (err) { res.status(err.statusCode || 400).json({ error: err.message }); }
+  } catch (err) { res.status(err.statusCode || 400).json({ error: safeMessage(err, 'Unable to record the dispensing') }); }
 });
 
 router.patch('/:id/dispensings/:dispensingId/verify', authorize('manufacturing:edit'), idempotency, validate(dispensingSchemas.verify), async (req, res) => {
@@ -166,7 +167,7 @@ router.patch('/:id/dispensings/:dispensingId/verify', authorize('manufacturing:e
       return record;
     });
     res.json(result);
-  } catch (err) { res.status(err.statusCode || 400).json({ error: err.message }); }
+  } catch (err) { res.status(err.statusCode || 400).json({ error: safeMessage(err, 'Unable to record the dispensing') }); }
 });
 
 module.exports = router;

@@ -3,7 +3,7 @@ import { Spacing, Radius, LightColors, Typography, Semibold, withAlpha } from '.
 
 /** The shared field, chip and item-row vocabulary of the sales CRM dialogs. */
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  modalError: { ...Typography.bodySm, margin: Spacing.md, padding: Spacing.md, backgroundColor: withAlpha(colors.danger, 0.082), borderRadius: Radius.sm, color: colors.danger, ...Semibold },
+  modalError: { borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251), ...Typography.bodySm, margin: Spacing.md, padding: Spacing.md, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, color: colors.danger, ...Semibold },
   modalForm: { padding: Spacing.lg, maxHeight: 420 },
   inputLabel: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary, marginBottom: Spacing.sm },
   formRow: { flexDirection: 'row', gap: Spacing.sm, marginBottom: Spacing.md },

@@ -4,7 +4,7 @@ import { StatusPill } from '../../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { AppText as Text } from '../../../components/AppText';
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, ScrollView, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Typography, Semibold } from '../../../constants/theme';
@@ -14,6 +14,7 @@ import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../inventoryStyles';
 import { formatStock } from '../inventoryFormat';
 import { messageOf } from '../../../utils/errorMessage';
+import { WebDateInput } from '../../../components/WebDateInput';
 
 const LEDGER_PAGE_SIZE = 100;
 // The ledger endpoint answers with at most this many of the newest rows.
@@ -24,31 +25,29 @@ export default function StockLedgerModal({ visible, productInfo, warehouseId, on
   const styles = useStyles(createStyles);
   const { showToast } = useToast();
   const [ledger, setLedger] = useState<StockLedger[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [showAllRows, setShowAllRows] = useState(false);
 
-  const loadLedger = useCallback(async () => {
-    if (!productInfo) return;
-    setLoading(true);
-    try {
-      const history = await api.getStockLedger(productInfo.id, warehouseId === 'all' ? undefined : warehouseId, productInfo.packing, productInfo.vendorId, startDate, endDate);
-      setLedger(history);
-      setShowAllRows(false);
-    } catch (err) {
-      console.error('Error fetching ledger:', err);
-      showToast(messageOf(err, 'Unable to load stock ledger. Please retry.'), 'error');
-    } finally {
-      setLoading(false);
-    }
-  }, [productInfo, warehouseId, startDate, endDate, showToast]);
-
   useEffect(() => {
-    if (visible && productInfo) {
-      loadLedger();
-    }
-  }, [visible, productInfo, loadLedger]);
+    if (!visible || !productInfo) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const history = await api.getStockLedger(productInfo.id, warehouseId === 'all' ? undefined : warehouseId, productInfo.packing, productInfo.vendorId, startDate, endDate);
+        if (cancelled) return;
+        setLedger(history);
+        setShowAllRows(false);
+      } catch (err) {
+        console.error('Error fetching ledger:', err);
+        if (!cancelled) showToast(messageOf(err, 'Unable to load stock ledger. Please retry.'), 'error');
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [visible, productInfo, warehouseId, startDate, endDate, showToast]);
 
   if (!productInfo) return null;
 
@@ -67,12 +66,12 @@ export default function StockLedgerModal({ visible, productInfo, warehouseId, on
           <View style={styles.filterControl}>
             <Text style={styles.fieldLabelMuted}>From:</Text>
             {Platform.OS === 'web' ? (
-              React.createElement('input', {
-                type: 'date',
-                value: startDate,
-                onChange: (e: React.ChangeEvent<HTMLInputElement>) => setStartDate(e.target.value),
-                style: { ...Typography.bodySm, border: 'none', outline: 'none', background: 'transparent', color: colors.text.primary }
-              })
+              <WebDateInput
+                value={startDate}
+                onChange={setStartDate}
+                accessibilityLabel="From date"
+                style={styles.ledgerDateInput}
+              />
             ) : (
               <TextInput
                 style={styles.bodySmColorPrimaryMinWidth90}
@@ -85,12 +84,12 @@ export default function StockLedgerModal({ visible, productInfo, warehouseId, on
           <View style={styles.filterControl}>
             <Text style={styles.fieldLabelMuted}>To:</Text>
             {Platform.OS === 'web' ? (
-              React.createElement('input', {
-                type: 'date',
-                value: endDate,
-                onChange: (e: React.ChangeEvent<HTMLInputElement>) => setEndDate(e.target.value),
-                style: { ...Typography.bodySm, border: 'none', outline: 'none', background: 'transparent', color: colors.text.primary }
-              })
+              <WebDateInput
+                value={endDate}
+                onChange={setEndDate}
+                accessibilityLabel="To date"
+                style={styles.ledgerDateInput}
+              />
             ) : (
               <TextInput
                 style={styles.bodySmColorPrimaryMinWidth90}

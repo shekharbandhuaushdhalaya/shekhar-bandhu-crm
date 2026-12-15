@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Image, ScrollView, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../components/AppText';
@@ -25,9 +25,10 @@ export function CampaignPreviewPane({
 }) {
   const styles = useStyles(createStyles);
   const { colors } = useTheme();
-  const [imageLoadError, setImageLoadError] = useState(false);
-
-  useEffect(() => { setImageLoadError(false); }, [imageUri]);
+  // The flag belongs to the image it failed on, so a new uri clears it without an
+  // effect: it is derived, not synchronised.
+  const [failedUri, setFailedUri] = useState<string | null>(null);
+  const imageLoadError = failedUri === imageUri;
 
   return (
     <ScrollView style={styles.previewPane} contentContainerStyle={{ gap: Spacing.md }}>
@@ -95,7 +96,7 @@ export function CampaignPreviewPane({
                 <Text style={styles.centeredCaption}>Not a direct image URL</Text>
               </View>
             ) : (
-              <Image source={{ uri: imageUri }} style={styles.mockImage} resizeMode="cover" onError={() => setImageLoadError(true)} />
+              <Image source={{ uri: imageUri }} style={styles.mockImage} resizeMode="cover" onError={() => setFailedUri(imageUri)} />
             )
           ) : null}
           <View style={styles.mockStatsRow}>
@@ -141,7 +142,7 @@ export function CampaignPreviewPane({
                 <Text style={styles.previewNotice}>Not a direct image URL</Text>
               </View>
             ) : (
-              <Image source={{ uri: imageUri }} style={styles.mockImageIg} resizeMode="cover" onError={() => setImageLoadError(true)} />
+              <Image source={{ uri: imageUri }} style={styles.mockImageIg} resizeMode="cover" onError={() => setFailedUri(imageUri)} />
             )
           ) : (
             <View style={styles.mockImagePlaceholderIg}>
@@ -194,7 +195,7 @@ export function CampaignPreviewPane({
                   <Text style={styles.mockImageNotice}>Not a direct image URL</Text>
                 </View>
               ) : (
-                <Image source={{ uri: imageUri }} style={styles.emailMockImage} resizeMode="cover" onError={() => setImageLoadError(true)} />
+                <Image source={{ uri: imageUri }} style={styles.emailMockImage} resizeMode="cover" onError={() => setFailedUri(imageUri)} />
               )
             ) : null}
             <Text style={styles.emailMockContentText}>

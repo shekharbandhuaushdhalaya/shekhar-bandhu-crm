@@ -64,7 +64,9 @@ Never invent a fifth style, and never show several toasts for one action.
 - Use tokens from `useTheme()` and `constants/theme`; no hex colours in screens.
   White text on a primary fill is not a literal: use `colors.onPrimary` (white in the light palette, dark ink
   in the dark palette). Exempt: third-party brand colours and print/PDF HTML templates (these stay black on white).
-- Compact type scale only (`Typography.*`); do not set ad-hoc font sizes.
+- Compact type scale only (`Typography.*`); do not set ad-hoc font sizes. A figure that is the point of the
+  surface (a KPI tile) uses `Typography.metric`; `ad-hoc-metric-size` fails the suite on a `fontSize` of 24
+  or more outside `constants/theme.ts`.
 
 ## Known exceptions (tracked, not hidden)
 - Three files still use a raw `Modal`: the customer and vendor full-screen sheets (three each) and the product
@@ -77,6 +79,24 @@ Never invent a fifth style, and never show several toasts for one action.
   dialogs (`grn` four, `incoming-qc` three), the purchase-requisition dialogs, the compliance dialogs (category
   panel, machine registration, calibration certificate, deviation CAPA) and both invoice screens (sale: detail,
   challan notice, edit; purchase: detail, edit).
+- `colors.purple` appears once outside the theme, at
+  `features/dashboard/DashboardMarketingAnalyticsTab.tsx:29`, and it stays: it is the
+  accent for the email channel in a per-platform marketing chart, which is exactly the
+  chart-series job the token is documented for. The `second-accent` rule counts it as
+  **1** and `tests/ui-conformance-baseline.json` records that file. It is not fixed by
+  moving the colour into `PLATFORM_ACCENT`, because that map holds fixed third-party
+  brand hexes that are identical in both themes, and `#6B5A7E` (light) against a dark
+  canvas is the only one of the two values that reads; a static hex would break the
+  dark theme. Any second site fails the rule.
+- A tinted surface is down from 158 to **1**. A state is a pill, an icon or a border: the fill became
+  `colors.bg.secondary` and the tone moved onto a one-pixel border, which is the same signal in both themes
+  and no longer asks the reader to decode a wash. The one that stays is `app/pricing/index.tsx`, the
+  highlight on a row with unsaved edits: `DataTable` has no slot for a per-row pill, and the obvious
+  alternative, a coloured left bar, is what `accent-bar` exists to forbid. Zebra striping was not a state
+  wash and did not disappear with the rest — those rows now use the flat `colors.bg.primary` token.
+- The type scale is two weights. Manrope 700 carries the display roles; Inter 500 carries every text role,
+  including `caption` and `eyebrow`, which used to be 600. Hierarchy comes from size, colour and
+  letter-spacing, so an 11-point label no longer outranks the 14-point sentence beneath it.
 - Colour with transparency goes through `withAlpha(colour, alpha)`, never `colour + '20'`. The suffix trick
   works only while every token is six-digit hex; one `rgba()` token turns it into an invalid colour that fails
   silently at runtime. `alpha-concat` is at zero.
@@ -108,7 +128,9 @@ behind it.
   count as a second border colour and are not allowed.
 - Repeated actions share one button base plus tone variants (`rmActionBtn` + `rmActionPrimary|Success|Danger|Disabled`)
   rather than four near-identical literals; the tint says what the action does, the shape says it is the same control.
-- An empty result is `EmptyState`, never a bare line of text: one icon, one sentence, one optional action.
+- An empty result is `EmptyState`, never a bare line of text: one icon, one sentence, one action. When the
+  state has a resolving action — create the first record, or clear the search that hid the rows — pass it as
+  `actionLabel`/`onAction` instead of leaving the reader to find the control that already exists.
 - Keep spacing compact but preserve readable line height, 44-point interactive targets, keyboard focus and accessible labels.
 - Dialogs own the keyboard: `AppModal` focuses the first control, wraps Tab and Shift+Tab inside the panel, closes on
   Escape and returns focus to the trigger. `FormField` links the label, description and error to the input and

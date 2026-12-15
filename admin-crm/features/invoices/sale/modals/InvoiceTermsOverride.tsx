@@ -4,7 +4,7 @@ import { AppText as Text } from '../../../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
 import { FormField } from '../../../../components/FormField';
 import { InputShell } from '../../../../components/InputShell';
-import { InlineSelect } from '../../../../components/InlineSelect';
+import { SearchableSelect } from '../../../../components/SearchableSelect';
 import { FieldLayout } from '../../../../constants/layout';
 import { useStyles, useTheme } from '../../../../utils/themeContext';
 import { createStyles } from '../saleStyles';
@@ -46,10 +46,10 @@ export function InvoiceTermsOverride({
       {enabled && (
         <View style={styles.overrideTermsFields}>
           <FormField label="Payment Terms" layer={1015} style={FieldLayout.grow}>
-            <InlineSelect
+            <SearchableSelect
               icon="time-outline"
               value={paymentTermsDays}
-              onChange={onChangeTerms}
+              onSelect={option => onChangeTerms(option.value)}
               open={dropdownOpen}
               onToggleOpen={next => onToggleDropdown(next)}
               placeholder="Select Terms..."

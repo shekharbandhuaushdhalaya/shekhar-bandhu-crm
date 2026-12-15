@@ -35,7 +35,7 @@ function logisticsFields(body = {}) {
 
 const { recomputeOrderLogisticsFromChallan } = require('../../services/dispatchService');
 const { sendInternalError } = require('../../utils/sendInternalError');
-const { respondWithError } = require('../../utils/httpErrors');
+const { respondWithError, safeMessage } = require('../../utils/httpErrors');
 async function hydrateDispatchSource(challanId) {
   const challan = await Challan.findOne({
     _id: { $eq: challanId },
@@ -172,7 +172,7 @@ router.post('/', authorize('dispatch:create'), validate(schemas.dispatchSchema),
     res.status(201).json(dispatch);
   } catch (error) {
     const status = ['POSTED_CHALLAN_REQUIRED','DISPATCH_ALREADY_EXISTS'].includes(error.code) ? 409 : 400;
-    res.status(status).json({ error: error.message, code: error.code || 'DISPATCH_CREATE_FAILED' });
+    res.status(status).json({ error: safeMessage(error, 'Unable to create the dispatch'), code: error.code || 'DISPATCH_CREATE_FAILED' });
   }
 });
 

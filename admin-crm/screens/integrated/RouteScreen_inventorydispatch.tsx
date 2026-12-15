@@ -264,7 +264,7 @@ export default function InventoryDispatchScreen() {
     pending: colors.warning,
     dispatched: colors.primary,
     in_transit: colors.info,
-    out_for_delivery: colors.purple,
+    out_for_delivery: colors.info,
     delivered: colors.success,
     returned: colors.danger,
   };
@@ -350,7 +350,7 @@ export default function InventoryDispatchScreen() {
             {!loadError && dispatches.length === 0 ? (
               <EmptyState title={<>No dispatch records found.</>}  />
             ) : dispatches.map(disp => (
-              <View key={disp._id} style={[styles.card, String(params.viewDispatchId || '') === String(disp._id) ? { borderWidth: 2, borderColor: colors.primary, backgroundColor: withAlpha(colors.primary, 0.031) } : null]}>
+              <View key={disp._id} style={[styles.card, String(params.viewDispatchId || '') === String(disp._id) ? { borderWidth: 2, borderColor: colors.primary, backgroundColor: colors.bg.secondary } : null]}>
                 <View style={styles.cardHeader}>
                   <View style={styles.flexFill}>
                     <View style={styles.cardMetaRow}>
@@ -380,10 +380,10 @@ export default function InventoryDispatchScreen() {
 
                   {/* Actions */}
                   <View style={styles.actionRow}>
-                    <TouchableOpacity style={[styles.iconBtn, { backgroundColor: withAlpha(colors.primary, 0.082) }]} onPress={() => { setUpdatingDisp(disp); setStatusVal(disp.status); setShowStatusModal(true); }}>
+                    <TouchableOpacity style={[styles.iconBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.251) }]} onPress={() => { setUpdatingDisp(disp); setStatusVal(disp.status); setShowStatusModal(true); }}>
                       <Ionicons name="create-outline" size={16} color={colors.primary} />
                     </TouchableOpacity>
-                    <TouchableOpacity style={[styles.iconBtn, { backgroundColor: withAlpha(colors.danger, 0.082) }]} onPress={() => handleDeleteDispatch(disp._id)}>
+                    <TouchableOpacity style={[styles.iconBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251) }]} onPress={() => handleDeleteDispatch(disp._id)}>
                       <Ionicons name="trash-outline" size={16} color={colors.danger} />
                     </TouchableOpacity>
                   </View>
@@ -564,7 +564,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   th: { ...Typography.eyebrow, color: colors.text.muted },
   tableRow: { flexDirection: 'row', paddingVertical: Spacing.md, paddingHorizontal: Spacing.xs, alignItems: 'center', borderRadius: Radius.sm },
     modalForm: { padding: Spacing.lg, maxHeight: 420 },
-  modalError: { ...Typography.bodySm, margin: Spacing.md, padding: Spacing.md, backgroundColor: withAlpha(colors.danger, 0.082), borderRadius: Radius.sm, color: colors.danger, ...Semibold },
+  modalError: { borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251), ...Typography.bodySm, margin: Spacing.md, padding: Spacing.md, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, color: colors.danger, ...Semibold },
   inputLabel: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary, marginBottom: Spacing.sm },
   input: { ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md, paddingVertical: Spacing.md, color: colors.text.primary, marginBottom: Spacing.md },
   badge: { paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.md, borderWidth: 1 },
@@ -578,7 +578,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   detailAmount: { ...Semibold, color: colors.success },
   actionRow: { flexDirection: 'row', gap: Spacing.sm },
   loadingMoreText: { ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center', padding: Spacing.lg },
-    selectedChallanBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: Spacing.md, marginBottom: Spacing.sm, borderRadius: Radius.sm, backgroundColor: withAlpha(colors.primary, 0.071) },
+    selectedChallanBar: { borderWidth: 1, borderColor: withAlpha(colors.primary, 0.251), flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: Spacing.md, marginBottom: Spacing.sm, borderRadius: Radius.sm, backgroundColor: colors.bg.secondary },
   selectedChallanText: { ...Typography.bodySm, color: colors.text.primary, flex: 1 },
   challanListBox: { maxHeight: 220, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, marginBottom: Spacing.md },
   bodyStrongText: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
@@ -589,5 +589,5 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   notesInput: { height: 60, textAlignVertical: 'top' },
 
   challanRow: { paddingVertical: Spacing.md, paddingHorizontal: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
-  challanRowSelected: { backgroundColor: withAlpha(colors.primary, 0.071) },
+  challanRowSelected: { borderWidth: 1, borderColor: withAlpha(colors.primary, 0.251), backgroundColor: colors.bg.secondary },
 });

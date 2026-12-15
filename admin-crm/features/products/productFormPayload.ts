@@ -238,7 +238,7 @@ export type MaterialLike = { _id: string; category?: string; unit?: string };
 
 const EMPTY_PACKAGING_ROW = () => [{ rawMaterialId: '', qtyRequired: '1', stageName: '' }];
 
-export function materialIdOf(ref: string | { _id?: string } | undefined): string {
+function materialIdOf(ref: string | { _id?: string } | undefined): string {
   if (!ref) return '';
   return typeof ref === 'string' ? ref : ref._id || '';
 }
@@ -269,7 +269,7 @@ export function splitBomIngredients(bom: BomBomLike | null | undefined, material
   };
 }
 
-export function jobWorkerIdOf(ref: string | { _id?: string } | null | undefined): string {
+function jobWorkerIdOf(ref: string | { _id?: string } | null | undefined): string {
   if (!ref) return '';
   return typeof ref === 'string' ? ref : ref._id || '';
 }

@@ -4,7 +4,7 @@ import { StatusPill, EmptyState } from './../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../../components/PressableOpacity';
 import { AppText as Text } from './../../components/AppText';
 import React, { useEffect, useState, useCallback } from 'react';
-import { View, StyleSheet, Platform, Linking, Pressable, DeviceEventEmitter } from 'react-native';
+import { View, StyleSheet, Platform, Linking, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { unwrapList, unwrapPage } from '../../utils/api/core';
@@ -27,6 +27,7 @@ import { Money } from '../../components/Money';
 import { DetailText, useDetailTableStyles } from '../../components/DetailTable';
 import { LightColors, Semibold } from '../../constants/theme';
 import { messageOf } from '../../utils/errorMessage';
+import * as appEvents from '../../utils/appEvents';
 
 let invoicePrintModule: Promise<typeof import('../../utils/printInvoiceTemplate')> | null = null;
 
@@ -187,7 +188,7 @@ export default function SaleInvoicesScreen() {
 
   useFocusEffect(useCallback(() => { load(); }, [load]));
   useEffect(() => {
-    const sub = DeviceEventEmitter.addListener('invoice_updated_event', () => { load(); });
+    const sub = appEvents.on('invoice_updated_event', () => { load(); });
     return () => sub.remove();
   }, [load]);
 

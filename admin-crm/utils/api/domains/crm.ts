@@ -1,8 +1,9 @@
 import { authStorage } from '../../storage';
-import { Platform, DeviceEventEmitter } from 'react-native';
+import { Platform } from 'react-native';
 import type { ApiClient } from '../client';
 import { API_BASE, createMutationKey, normalizePaginatedArray } from '../core';
 import type { Activity, Contact, ContactSummary, Paginated, Task, DashboardStats, Customer, Vendor, Product, ProductQuery, Order, AiAnalyticsAnswer, SupplierScorecardResponse, SocialAccount, SocialPublishError, SocialPublishResult, DocumentAttachment, OrderUpdatePayload, ManuallyAssignableOrderStatus, VendorActivityTimeline } from '../types';
+import * as appEvents from '../../../utils/appEvents';
 
 
 // --- Contacts ---
@@ -281,7 +282,7 @@ export async function uploadProductImage(this: ApiClient, id: string, imageUri: 
   if (this.authToken) headers['Authorization'] = `Bearer ${this.authToken}`;
 
   this.activeRequests++;
-  DeviceEventEmitter.emit('global_loader', { isLoading: true });
+  appEvents.emit('global_loader', { isLoading: true });
 
   try {
     const res = await fetch(`${API_BASE}/products/${id}/image`, {
@@ -301,7 +302,7 @@ export async function uploadProductImage(this: ApiClient, id: string, imageUri: 
     return await res.json();
   } finally {
     this.activeRequests = Math.max(0, this.activeRequests - 1);
-    DeviceEventEmitter.emit('global_loader', { isLoading: this.activeRequests > 0 });
+    appEvents.emit('global_loader', { isLoading: this.activeRequests > 0 });
   }
 }
 
@@ -344,7 +345,7 @@ export async function appendProductImage(this: ApiClient, id: string, imageUri: 
   if (this.authToken) headers['Authorization'] = `Bearer ${this.authToken}`;
 
   this.activeRequests++;
-  DeviceEventEmitter.emit('global_loader', { isLoading: true });
+  appEvents.emit('global_loader', { isLoading: true });
 
   try {
     const res = await fetch(`${API_BASE}/products/${id}/image/append`, {
@@ -364,7 +365,7 @@ export async function appendProductImage(this: ApiClient, id: string, imageUri: 
     return await res.json();
   } finally {
     this.activeRequests = Math.max(0, this.activeRequests - 1);
-    DeviceEventEmitter.emit('global_loader', { isLoading: this.activeRequests > 0 });
+    appEvents.emit('global_loader', { isLoading: this.activeRequests > 0 });
   }
 }
 
@@ -570,7 +571,7 @@ export async function uploadFile(this: ApiClient, fileUri: string, filename = 'd
   if (this.authToken) headers['Authorization'] = `Bearer ${this.authToken}`;
 
   this.activeRequests++;
-  DeviceEventEmitter.emit('global_loader', { isLoading: true });
+  appEvents.emit('global_loader', { isLoading: true });
 
   try {
     const res = await fetch(`${API_BASE}/system/upload`, {
@@ -590,7 +591,7 @@ export async function uploadFile(this: ApiClient, fileUri: string, filename = 'd
     return await res.json();
   } finally {
     this.activeRequests = Math.max(0, this.activeRequests - 1);
-    DeviceEventEmitter.emit('global_loader', { isLoading: this.activeRequests > 0 });
+    appEvents.emit('global_loader', { isLoading: this.activeRequests > 0 });
   }
 }
 

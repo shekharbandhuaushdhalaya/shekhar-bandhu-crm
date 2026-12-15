@@ -12,7 +12,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { api, RolePermissionConfig } from '../../utils/api';
 import { useConfirm } from '../../utils/ConfirmContext';
-import { withAlpha, Semibold } from '../../constants/theme';
+import { Semibold } from '../../constants/theme';
 import { WorkspaceTabs } from '../../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { UserDirectoryCard } from './rbac/UserDirectoryCard';
@@ -432,7 +432,7 @@ export default function RbacScreen() {
                   return (
                     <TouchableOpacity
                       key={role}
-                      style={[styles.roleSelectorBtn, isSelected && { backgroundColor: withAlpha(roleColor, 0.082), borderColor: roleColor, borderWidth: 2 }]}
+                      style={[styles.roleSelectorBtn, isSelected && { backgroundColor: colors.bg.secondary, borderColor: roleColor, borderWidth: 2 }]}
                       onPress={() => handleRoleSelect(role)}
                       accessibilityRole="radio"
                       accessibilityState={{ selected: isSelected }}

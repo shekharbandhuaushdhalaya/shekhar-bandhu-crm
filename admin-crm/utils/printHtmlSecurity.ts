@@ -42,7 +42,7 @@ export function printHtml(strings: TemplateStringsArray, ...values: unknown[]): 
  * Injected into every printed document. Inline event handlers and <script> are
  * blocked even when a template forgets to escape a value.
  */
-export const PRINT_CSP_META =
+const PRINT_CSP_META =
   '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src https: data: blob:; style-src \'unsafe-inline\'; font-src data:;">';
 
 export function withPrintContentSecurityPolicy(html: string): string {

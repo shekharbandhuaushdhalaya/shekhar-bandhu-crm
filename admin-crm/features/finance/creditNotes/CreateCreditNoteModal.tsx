@@ -10,6 +10,7 @@ import { LightColors, NumericText, Radius, Semibold, Shadows, Spacing, Typograph
 import { api } from '../../../utils/api';
 import { formatDate, formatMoneyAuto } from '../../../utils/format';
 import { useStyles, useTheme } from '../../../utils/themeContext';
+import { useNow } from '../../../utils/useNow';
 import { ResponsiveSelect, type SelectOption } from '../../../components/ResponsiveSelect';
 
 type PartyOption = {
@@ -45,9 +46,19 @@ const GST_RATES: SelectOption[] = [
   { value: '28', label: '28% GST' },
 ];
 
-export function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+type CreateCreditNoteProps = { visible: boolean; onClose: () => void };
+
+// Every open starts a blank credit note, so the body mounts per open and the fields are
+// simply their initial values.
+export function CreateCreditNoteModal(props: CreateCreditNoteProps) {
+  if (!props.visible) return null;
+  return <CreateCreditNoteBody {...props} />;
+}
+
+function CreateCreditNoteBody({ visible, onClose }: CreateCreditNoteProps) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
+  const now = useNow();
 
   const [type, setType] = useState<'credit_note' | 'debit_note'>('credit_note');
   const [partyType, setPartyType] = useState<'Customer' | 'Vendor'>('Customer');
@@ -65,24 +76,6 @@ export function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; 
   const [gstRate, setGstRate] = useState('18');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-
-  useEffect(() => {
-    if (visible) {
-      invoiceRequestRef.current += 1;
-      setLoadingInvoices(false);
-      setType('credit_note');
-      setPartyType('Customer');
-      setPartyId('');
-      setPartyName('');
-      setInvoiceNo('');
-      setCustomerInvoices([]);
-      setReason('01 - Sales Return / Goods Rejection');
-      setTotalAmount('');
-      setGstRate('18');
-      setError('');
-      setShowPartyDropdown(false);
-    }
-  }, [visible]);
 
   useEffect(() => {
     const requestId = ++partyRequestRef.current;
@@ -313,7 +306,7 @@ export function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; 
                   }}
                   options={customerInvoices.map((inv) => ({
                     value: inv.invoiceNo || '',
-                    label: `${inv.invoiceNo || 'No number'} | ${formatDate(inv.date || Date.now())} | ${formatMoneyAuto(inv.amount || 0)}`,
+                    label: `${inv.invoiceNo || 'No number'} | ${formatDate(inv.date || now)} | ${formatMoneyAuto(inv.amount || 0)}`,
                   }))}
                   placeholder="Select linked invoice"
                   searchable
@@ -394,7 +387,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   filterBarTop: { zIndex: 2000, position: 'relative', marginBottom: Spacing.lg },
   input: { ...Typography.body, height: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, backgroundColor: colors.bg.primary, color: colors.text.primary },
   label: { ...Typography.caption, color: colors.text.secondary, marginBottom: Spacing.sm },
-    modalError: { ...Typography.bodySm, padding: Spacing.md, backgroundColor: withAlpha(colors.danger, 0.082), borderRadius: Radius.sm, color: colors.danger, ...Semibold, marginBottom: Spacing.lg },
+    modalError: { borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251), ...Typography.bodySm, padding: Spacing.md, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, color: colors.danger, ...Semibold, marginBottom: Spacing.lg },
   mutedBody: { ...Typography.bodySm, color: colors.text.muted },
   mutedCaption: { ...NumericText, ...Typography.caption, color: colors.text.muted },
   panel: { backgroundColor: colors.bg.secondary, borderRadius: Radius.md, padding: Spacing.md, marginBottom: Spacing.lg, borderWidth: 1, borderColor: colors.border },

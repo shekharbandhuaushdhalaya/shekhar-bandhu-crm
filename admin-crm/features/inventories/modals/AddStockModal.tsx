@@ -1,5 +1,5 @@
 import { ModalFormDialog } from '../../../components/ModalForm';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Platform } from 'react-native';
 import { Spacing, Radius, Typography } from '../../../constants/theme';
 import { api, Warehouse, Product, Vendor } from '../../../utils/api';
@@ -8,22 +8,31 @@ import { useTheme } from '../../../utils/themeContext';
 import { getProductSelectorDisplayName, toTitleCase } from '../inventoryFormat';
 import { InputShell } from '../../../components/InputShell';
 import { SearchableSelect } from '../../../components/SearchableSelect';
-import { InlineSelect } from '../../../components/InlineSelect';
 import { messageOf } from '../../../utils/errorMessage';
-import { useLatestRef } from '../../../utils/useLatestRef';
 
-export default function AddStockModal({ visible, initialProductId, onClose, onSaved, warehouses, products, vendors }: { visible: boolean; initialProductId?: string; onClose: () => void; onSaved: () => void; warehouses: Warehouse[]; products: Product[]; vendors: Vendor[] }) {
+type Props = { visible: boolean; initialProductId?: string; onClose: () => void; onSaved: () => void; warehouses: Warehouse[]; products: Product[]; vendors: Vendor[] };
+
+const today = () => new Date().toISOString().split('T')[0];
+
+// Keying on the suggested product means opening the dialog for a different product starts
+// from that product, and each open starts from an empty form.
+export default function AddStockModal(props: Props) {
+  if (!props.visible) return null;
+  return <Body key={props.initialProductId ?? 'new'} {...props} />;
+}
+
+const Body = ({ visible, initialProductId, onClose, onSaved, warehouses, products, vendors }: Props) => {
   const { colors } = useTheme();
   const { user } = useAuth();
 
-  const [warehouseId, setWarehouseId] = useState('');
-  const [productId, setProductId] = useState('');
+  const [warehouseId, setWarehouseId] = useState(warehouses[0]?._id || '');
+  const [productId, setProductId] = useState(initialProductId || '');
   const [qtyBoxes, setQtyBoxes] = useState('');
   const [reference, setReference] = useState('');
   const [note, setNote] = useState('');
   const [vendorId, setVendorId] = useState('');
   const [vendorName, setVendorName] = useState('');
-  const [date, setDate] = useState('');
+  const [date, setDate] = useState(today());
   const [batchNo, setBatchNo] = useState('');
   const [mfgDate, setMfgDate] = useState('');
   const [expiryDate, setExpiryDate] = useState('');
@@ -36,31 +45,6 @@ export default function AddStockModal({ visible, initialProductId, onClose, onSa
   const [showProductDropdown, setShowProductDropdown] = useState(false);
   const [showWarehouseDropdown, setShowWarehouseDropdown] = useState(false);
   const [showVendorDropdown, setShowVendorDropdown] = useState(false);
-  // Read at open time; adding it to the reset effect would wipe typed qty on a prop change.
-  const initialProductIdRef = useLatestRef(initialProductId);
-
-  useEffect(() => {
-    if (visible) {
-      setWarehouseId(warehouses[0]?._id || '');
-      setProductId(initialProductIdRef.current || '');
-      setProductSearch('');
-      setQtyBoxes('');
-      setReference('');
-      setNote('');
-      setVendorId('');
-      setVendorName('');
-      setVendorSearch('');
-      setDate(new Date().toISOString().split('T')[0]);
-      setBatchNo('');
-      setMfgDate('');
-      setExpiryDate('');
-      setError('');
-      setShowProductDropdown(false);
-      setShowWarehouseDropdown(false);
-      setShowVendorDropdown(false);
-    }
-  }, [visible, warehouses, setProductId, initialProductIdRef]);
-
   const filteredProducts = productSearch
     ? products.filter(p => getProductSelectorDisplayName(p).toLowerCase().includes(productSearch.toLowerCase()) || p.sku.toLowerCase().includes(productSearch.toLowerCase()))
     : products;
@@ -134,11 +118,11 @@ export default function AddStockModal({ visible, initialProductId, onClose, onSa
           required: true,
           layer: 1010,
           control: (
-            <InlineSelect
+            <SearchableSelect
               icon="business"
               value={warehouseId}
-              onChange={id => {
-                setWarehouseId(id);
+              onSelect={option => {
+                setWarehouseId(option.value);
                 setShowProductDropdown(false);
                 setShowVendorDropdown(false);
               }}
@@ -296,4 +280,4 @@ export default function AddStockModal({ visible, initialProductId, onClose, onSa
       ]}
     />
   );
-}
+};

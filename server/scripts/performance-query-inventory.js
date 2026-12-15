@@ -206,9 +206,13 @@ function makeMarkdown(rows, filesScanned) {
   lines.push('');
   return lines.join('\n');
 }
-function main() {
+function scanTree() {
   const files = SOURCE_DIRS.flatMap(walk).sort();
   const rows = files.flatMap(scanFile).sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line);
+  return { files, rows };
+}
+function main() {
+  const { files, rows } = scanTree();
   const report = makeMarkdown(rows, files.length);
   process.stdout.write(report + '\\n');
   if (process.argv.includes('--write')) {
@@ -219,4 +223,4 @@ function main() {
   }
 }
 if (require.main === module) main();
-module.exports = { scanFile, makeMarkdown, maskNonCode, loopRanges };
+module.exports = { scanFile, scanTree, makeMarkdown, maskNonCode, loopRanges };

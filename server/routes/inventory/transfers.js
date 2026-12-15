@@ -23,6 +23,7 @@ const { assertCanApproveStockTransfer, assertCanRejectStockTransfer, getStockTra
 const { authorize } = require('../../middleware/authorize');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { safeMessage } = require('../../utils/httpErrors');
 
 // GET /api/inventory/transfers — List all stock transfers
 router.get('/', authorize('inventory:view'), async (req, res) => {
@@ -123,7 +124,7 @@ router.patch('/:id/approve', authorize('inventory:edit'), idempotency, async (re
     try {
       assertCanApproveStockTransfer(transfer);
     } catch (err) {
-      return res.status(err.statusCode || 409).json({ error: err.message, code: err.code });
+      return res.status(err.statusCode || 409).json({ error: safeMessage(err, 'Unable to complete the stock transfer'), code: err.code });
     }
 
     const approved = await StockTransfer.findOneAndUpdate(
@@ -162,7 +163,7 @@ router.patch('/:id/reject', authorize('inventory:edit'), idempotency, validate(t
     if (req.io) req.io.emit('transfer_updated', { type: 'rejected', id: rejected._id });
     res.json({ message: 'Stock transfer request rejected', transfer: rejected });
   } catch (err) {
-    res.status(err.statusCode || 500).json({ error: err.message, ...(err.code ? { code: err.code } : {}) });
+    res.status(err.statusCode || 500).json({ error: safeMessage(err, 'Unable to complete the stock transfer'), ...(err.code ? { code: err.code } : {}) });
   }
 });
 
@@ -250,7 +251,7 @@ router.patch('/:id/ship', authorize('inventory:edit'), idempotency, async (req, 
       // Keep "shipping" as a visible recovery lock if authoritative state
       // cannot be determined. A retry must not duplicate physical movement.
     }
-    res.status(err.code === 'INSUFFICIENT_STOCK' ? 400 : (err.statusCode || 500)).json({ error: err.message, code: err.code || 'TRANSFER_SHIP_FAILED' });
+    res.status(err.code === 'INSUFFICIENT_STOCK' ? 400 : (err.statusCode || 500)).json({ error: safeMessage(err, 'Unable to complete the stock transfer'), code: err.code || 'TRANSFER_SHIP_FAILED' });
   }
 });
 
@@ -340,7 +341,7 @@ router.patch('/:id/cancel', authorize('inventory:edit'), idempotency, async (req
       }
       throw error;
     }
-  } catch (err) { res.status(err.code === 'CHALLAN_ALREADY_REVERSED' ? 409 : (err.statusCode || 500)).json({ error: err.message, code: err.code || 'TRANSFER_CANCEL_FAILED' }); }
+  } catch (err) { res.status(err.code === 'CHALLAN_ALREADY_REVERSED' ? 409 : (err.statusCode || 500)).json({ error: safeMessage(err, 'Unable to complete the stock transfer'), code: err.code || 'TRANSFER_CANCEL_FAILED' }); }
 });
 
 module.exports = router;

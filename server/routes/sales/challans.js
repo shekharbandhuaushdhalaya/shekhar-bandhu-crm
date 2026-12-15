@@ -18,7 +18,7 @@ const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { withTransaction } = require('../../utils/withTransaction');
 const { financialYearIST } = require('../../utils/istDate');
 const logger = require('../../utils/logger');
-const { respondWithError } = require('../../utils/httpErrors');
+const { respondWithError, safeMessage } = require('../../utils/httpErrors');
 
 const challanDocSchemas = {
   addDocument: z.object({
@@ -317,7 +317,7 @@ router.patch('/:id/finalize', authorize('challan:finalize'), idempotency, async 
   } catch (err) {
     logger.error('Challan finalization failed:', err);
     const status = ['INSUFFICIENT_STOCK','CHALLAN_NOT_POSTABLE','SAME_WAREHOUSE_TRANSFER','DESTINATION_WAREHOUSE_REQUIRED','SOURCE_WAREHOUSE_REQUIRED','PRODUCT_NOT_FOUND','INVALID_QUANTITY','SALES_ORDER_REQUIRED','ORDER_NOT_FOUND','ORDER_NOT_FULFILLABLE','ORDER_APPROVAL_REQUIRED','ORDER_CUSTOMER_REQUIRED','ORDER_CUSTOMER_MISMATCH','FULFILLMENT_EXCEEDS_REMAINING','ORDER_ITEM_NOT_FOUND'].includes(err.code) ? 409 : 500;
-    res.status(status).json({ error: err.message, code: err.code || 'INVENTORY_TRANSACTION_FAILED', details: err.details || undefined });
+    res.status(status).json({ error: safeMessage(err, 'Unable to complete the challan operation'), code: err.code || 'INVENTORY_TRANSACTION_FAILED', details: err.details || undefined });
   }
 });
 
@@ -337,7 +337,7 @@ router.post('/:id/reverse', authorize('challan:delete'), idempotency, async (req
     res.json(reversed);
   } catch (err) {
     const status = ['CHALLAN_NOT_FOUND','CHALLAN_NOT_REVERSIBLE','CHALLAN_ALREADY_REVERSED','REVERSAL_STOCK_SLOT_NOT_FOUND','REVERSAL_DESTINATION_STOCK_MISSING'].includes(err.code) ? 400 : 500;
-    res.status(status).json({ error: err.message, code: err.code || 'CHALLAN_REVERSAL_FAILED', details: err.details || undefined });
+    res.status(status).json({ error: safeMessage(err, 'Unable to complete the challan operation'), code: err.code || 'CHALLAN_REVERSAL_FAILED', details: err.details || undefined });
   }
 });
 
@@ -496,7 +496,7 @@ router.post('/:id/convert', authorize('invoice:create'), idempotency, async (req
     res.status(201).json({ message: 'Challan successfully converted to Sale Invoice', invoice });
   } catch (err) {
     const status = ['CHALLAN_NOT_POSTED','CHALLAN_ALREADY_INVOICED','CUSTOMER_REQUIRED','NOT_SALE_CHALLAN'].includes(err.code) ? 409 : (['CHALLAN_NOT_FOUND','CUSTOMER_NOT_FOUND'].includes(err.code) ? 404 : 500);
-    res.status(status).json({ error: err.message, code: err.code || 'CHALLAN_INVOICE_CONVERSION_FAILED' });
+    res.status(status).json({ error: safeMessage(err, 'Unable to complete the challan operation'), code: err.code || 'CHALLAN_INVOICE_CONVERSION_FAILED' });
   }
 });
 

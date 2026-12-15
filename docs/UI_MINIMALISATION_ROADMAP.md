@@ -98,7 +98,7 @@ A batch is complete only when its implementation and documentation are committed
 
 ---
 
-# Measured UI debt — 2026-12-10
+# Measured UI debt — 2026-12-10, re-measured 2026-12-15
 
 The programme above is unchanged; this section records what is actually left
 and in which order to take it. Every number is reproducible from the repo.
@@ -111,11 +111,11 @@ and in which order to take it. Every number is reproducible from the repo.
 | Conformance deviations (non-baselined) | 0 | same |
 | Baselined `root-level-domain-screen` | 0 | same |
 | Baselined `off-scale-spacing` | 0 | same |
-| Inline style objects | 794 | `node scripts/ui-conformance.cjs` (`inline-style-object`) |
+| Inline style objects | 0 | `node scripts/ui-conformance.cjs` (`inline-style-object`) |
 | Hex literals outside the theme | 0 | `node scripts/ui-conformance.cjs` (`hard-coded-colour`) |
-| `any` occurrences | 934 | `grep -rc ": any" app features utils components` |
-| `ScrollView` screens / `FlatList` / `DataTable` | 68 / 4 / 17 | `grep -rl "<ScrollView"`, `<FlatList`, `DataTable` |
-| Frontend ESLint errors / warnings | 0 / 78 | `npm run lint` |
+| `any` occurrences | 0 | `node scripts/any-baseline.cjs` (annotations, casts and generic arguments) |
+| `ScrollView` files / `FlatList` / `DataTable` | 73 / 8 / 20 | `grep -rl "<ScrollView"`, `<FlatList`, `DataTable` |
+| Frontend ESLint errors / warnings | 0 / 0 | `npm run lint` (no suppressions file) |
 
 ## Batch A — style extraction (visual change: none)
 
@@ -182,9 +182,9 @@ Two mechanical notes from it, both now scripted in
   silently falls back to a generated name, so the tool now warns when a supplied
   map matches nothing.
 
-Still open, heaviest first: `app/audit` (24), `app/rbac` (23),
-`ProductionSchedulerTab` (23), `useProfileWorkspace` (23),
-`RawMaterialsReportTab` (23).
+Closed: `inline-style-object` reads 0 in 0 files, so batch A has no work left.
+The per-file baseline in `tests/ui-conformance-baseline.json` is `{}` and only a
+new literal can change that.
 
 Acceptance: identical rendered output, conformance count strictly lower, file
 under 1,000 lines.

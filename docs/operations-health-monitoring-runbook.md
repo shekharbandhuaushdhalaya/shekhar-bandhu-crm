@@ -37,6 +37,35 @@ Tune thresholds to the hosting environment and establish a baseline before pagin
 
 A single transient 503 should be visible but need not automatically page. Route critical alerts to the on-call owner with service, environment, build version, timestamp and request/correlation IDs where available.
 
+### Error-rate alert
+
+`utils/errorTracking.js` ships one JSON event per unhandled error to
+`ERROR_TRACKING_WEBHOOK` — every 500 from the central error handler, plus every
+`unhandledRejection` and `uncaughtException` — capped at 20 events a minute so an
+error storm cannot become a webhook storm. That cap is the reason this alert is
+counted on the collector, not on the sender.
+
+Configure one alert on the collector that receives those events:
+
+| Field | Value |
+|---|---|
+| Condition | Count of `level: "error"` events, grouped by `release`, exceeds 20 in any 5-minute window |
+| Secondary condition | Any event with `event: "unhandled_rejection"` or `event: "uncaught_exception"`, which means the process died or was about to |
+| Group by | `release`, `path`, `name` |
+| Notify | the on-call owner, with `requestId` and `release` in the payload |
+| Silence | a deploy that changes `release` starts a clean window; do not silence across releases |
+
+Two things the alert must not do. It must not fire on the 20-events-a-minute cap
+being reached — that means the tracker dropped events, and the correct response is
+to read the process log for `[error-tracking] event budget exhausted`, not to page
+twice for the same storm. And it must not treat a missing webhook as zero errors:
+when `ERROR_TRACKING_WEBHOOK` is unset, `reportError` returns before sending, so
+the collector sees nothing and an absence of events proves nothing. Confirm the
+webhook is set in the environment before trusting a quiet graph.
+
+Set `APP_VERSION` (or leave it empty and let Render's `RENDER_GIT_COMMIT` fill
+`release`) so the alert can be pinned to a build.
+
 ## Startup and shutdown behavior
 
 1. Production configuration is validated before the server starts; missing required configuration causes startup failure.
@@ -64,7 +93,7 @@ The repository workflow `.github/workflows/production-health-alerts.yml` provide
 - Checks API liveness (`/api/health`), API readiness/MongoDB (`/api/ready`), the admin frontend, and the public website.
 - Retries each endpoint up to three times before declaring it unhealthy.
 - Opens one deduplicated GitHub issue labelled `production-alert` when any probe remains unhealthy; it comments on and closes that issue after all probes recover.
-- Watches `Project quality checks`, `Dependency and secret security checks`, and `CodeQL security analysis` on `main`. A failed release-gate workflow opens a deployment-blocked alert; a later successful run resolves it. Render is configured with `autoDeployTrigger: checksPass`, so a failed quality gate must not be treated as a deployable release.
+- Watches `Project quality checks`, `Dependency and secret security checks`, and `CodeQL security analysis` on `main`. A failed release-gate workflow opens a deployment-blocked alert; a later successful run resolves it. Production deploys are promoted by hand (`autoDeployTrigger: "off"`), so a green quality gate is a prerequisite for a release rather than the release itself; staging is the only service that deploys automatically. See `docs/RELEASE_AND_ROLLBACK.md`.
 
 The monitor defaults to the backend service hostname declared by the Render blueprint (`shekhar-bandhu-crm-api`) and the admin frontend URL recorded in the repository's environment examples. The public website probe is opt-in because the configured custom hostname did not resolve from the GitHub-hosted monitor during the pre-release smoke test. Set repository variables to override defaults or enable the public-site probe without changing source:
 

@@ -11,6 +11,7 @@ import { createStyles } from './reportStyles';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { StatusPill } from '../../components/WorkspacePrimitives';
 import { isIntegerQty } from '../reports/isIntegerQty';
+import { useNow } from '../../utils/useNow';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import type { RawMaterial, RawMaterialEntry } from '../../utils/api';
 
@@ -32,6 +33,7 @@ export default function RawMaterialsReportTab({
 }: Props) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
+  const now = useNow();
 
 
           const filteredMaterials = rawMaterials.filter(rm =>
@@ -121,7 +123,7 @@ export default function RawMaterialsReportTab({
                     const rmName = typeof alert.rawMaterialId === 'object' ? alert.rawMaterialId.name : 'Unknown';
                     const rmUnit = typeof alert.rawMaterialId === 'object' ? alert.rawMaterialId.unit : '';
                     const expDate = alert.expiryDate ? new Date(alert.expiryDate) : null;
-                    const daysLeft = expDate ? Math.floor((expDate.getTime() - Date.now()) / 86400000) : null;
+                    const daysLeft = expDate ? Math.floor((expDate.getTime() - now) / 86400000) : null;
                     const isCritical = daysLeft !== null && daysLeft <= 30;
                     return (
                       <View
@@ -129,7 +131,7 @@ export default function RawMaterialsReportTab({
                         style={[
                           styles.expiryRow,
                           i < expiryAlerts.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.border },
-                          isCritical && { backgroundColor: withAlpha(colors.danger, 0.031) }
+                          isCritical && { borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251), backgroundColor: colors.bg.secondary }
                         ]}
                       >
                         <View style={[styles.expiryDot, { backgroundColor: isCritical ? colors.danger : colors.warning }]} />
@@ -227,7 +229,7 @@ export default function RawMaterialsReportTab({
                             style={[
                               styles.rmSummaryRow,
                               i % 2 === 1 && { backgroundColor: colors.bg.secondary },
-                              isLow && { backgroundColor: withAlpha(colors.danger, 0.031) },
+                              isLow && { borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251), backgroundColor: colors.bg.secondary },
                               i < filteredMaterials.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.border }
                             ]}
                           >
@@ -260,7 +262,7 @@ export default function RawMaterialsReportTab({
 
                     {/* Total row */}
                     {filteredMaterials.length > 0 && (
-                      <View style={[styles.rmSummaryRow, { backgroundColor: withAlpha(colors.primary, 0.031), borderTopWidth: 2, borderTopColor: colors.primary }]}>
+                      <View style={[styles.rmSummaryRow, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.251), borderTopWidth: 2, borderTopColor: colors.primary }]}>
                         <Text style={styles.reportCellEmphasis}>TOTAL</Text>
                         <Text style={styles.flexFill2} />
                         <Text style={styles.flexFill2} />

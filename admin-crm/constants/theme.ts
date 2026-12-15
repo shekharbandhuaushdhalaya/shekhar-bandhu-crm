@@ -27,6 +27,7 @@ export const LightColors = {
   dangerLight: 'rgba(179, 64, 47, 0.10)',
   info: '#35606B',
   infoLight: 'rgba(53, 96, 107, 0.10)',
+  // Series colour for charts and campaign channels. Not an accent: actions use `primary`.
   purple: '#6B5A7E',
   purpleLight: 'rgba(107, 90, 126, 0.10)',
 };
@@ -118,18 +119,22 @@ export const getStageColors = (colors: typeof LightColors): Record<Stage, string
 // One compact type scale shared by every page, table, form and navigation surface.
 export const Typography = {
   display: { fontFamily: 'Manrope_700', fontSize: 24, lineHeight: 30, fontWeight: '700', letterSpacing: -0.3 },
+  // The one role a figure may use when it is the point of the surface. It is
+  // larger than `display` so a KPI tile has a focal point, and it is the only
+  // place that size is written, so a dashboard cannot invent its own.
+  metric: { fontFamily: 'Manrope_700', fontSize: 32, lineHeight: 38, fontWeight: '700', letterSpacing: -0.6 },
   h1: { fontFamily: 'Manrope_700', fontSize: 20, lineHeight: 26, fontWeight: '700', letterSpacing: -0.2 },
   h2: { fontFamily: 'Manrope_700', fontSize: 16, lineHeight: 21, fontWeight: '700' },
   h3: { fontFamily: 'Manrope_700', fontSize: 14, lineHeight: 19, fontWeight: '700' },
   body: { fontFamily: 'Inter_500', fontSize: 14, lineHeight: 21, fontWeight: '500' },
   bodySm: { fontFamily: 'Inter_500', fontSize: 13, lineHeight: 19, fontWeight: '500' },
-  caption: { fontFamily: 'Inter_600', fontSize: 11, lineHeight: 15, fontWeight: '600' },
-  eyebrow: { fontFamily: 'Inter_600', fontSize: 11, lineHeight: 15, fontWeight: '600', letterSpacing: 0.1 },
+  caption: { fontFamily: 'Inter_500', fontSize: 11, lineHeight: 15, fontWeight: '500' },
+  eyebrow: { fontFamily: 'Inter_500', fontSize: 11, lineHeight: 15, fontWeight: '500', letterSpacing: 0.1 },
 } satisfies Record<string, TextStyle>;
 
 // The only place a weight may be written. Style sheets spread one of these
 // instead of repeating the literal, so a role change reaches every surface.
-export const FontWeights = {
+const FontWeights = {
   regular: '400',
   medium: '500',
   semibold: '600',

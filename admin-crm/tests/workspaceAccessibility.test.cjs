@@ -144,9 +144,14 @@ test('shared pressable controls expose a visible keyboard focus indicator and pr
   assert.match(pressable, /onFocus, onBlur/);
   assert.match(pressable, /onFocus=\{event => \{ setFocused\(true\); onFocus\?\.\(event\); \}\}/);
   assert.match(pressable, /onBlur=\{event => \{ setFocused\(false\); onBlur\?\.\(event\); \}\}/);
-  // Web uses an outline so the ring cannot shift layout; native keeps the border.
-  assert.match(pressable, /outlineWidth: 2, outlineColor: colors\.primary/);
-  assert.match(pressable, /\{ borderWidth: 2, borderColor: colors\.primary \}/);
+  // The ring itself lives in utils/focusRing.ts so every control draws the same one.
+  assert.match(pressable, /from '\.\.\/utils\/focusRing'/);
+  assert.match(pressable, /focusRing\(colors\.primary\)/);
+
+  const ring = fs.readFileSync(path.join(__dirname, '../utils/focusRing.ts'), 'utf8');
+  // Web uses an outline so the ring cannot shift layout; native thickens the border.
+  assert.match(ring, /outlineWidth: 2, outlineColor: color/);
+  assert.match(ring, /\{ borderWidth: 2, borderColor: color \}/);
 });
 
 test('global header dashboard and profile actions expose accessible names', () => {
@@ -294,7 +299,12 @@ test('manufacturing workspace exposes a read-only batch lifecycle cockpit', () =
   const screen = fs.readFileSync(path.join(__dirname, '../features/manufacturing/hooks/useTraceAndReports.ts'), 'utf8');
   const tab = fs.readFileSync(path.join(__dirname, '../features/manufacturing/components/BatchProductionsTab.tsx'), 'utf8');
   const modal = fs.readFileSync(path.join(__dirname, '../features/manufacturing/modals/BatchLifecycleCockpitModal.tsx'), 'utf8');
-  const route = fs.readFileSync(path.join(__dirname, '../../server/routes/manufacturing/batchProductions.js'), 'utf8');
+  // The server router is a composition root over routes/manufacturing/batchProductions/.
+  const routeDir = path.join(__dirname, '../../server/routes/manufacturing/batchProductions');
+  const route = [
+    fs.readFileSync(path.join(__dirname, '../../server/routes/manufacturing/batchProductions.js'), 'utf8'),
+    ...fs.readdirSync(routeDir).map(file => fs.readFileSync(path.join(routeDir, file), 'utf8')),
+  ].join('\n');
   const api = fs.readFileSync(path.join(__dirname, '../utils/api/domains/manufacturing.ts'), 'utf8');
   assert.match(tab, /onOpenCockpit\(batch\._id\)/);
   assert.match(screen, /api\.getBatchLifecycleCockpit\(batchId\)/);

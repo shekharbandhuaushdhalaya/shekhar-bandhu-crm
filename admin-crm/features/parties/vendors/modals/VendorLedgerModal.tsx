@@ -4,10 +4,10 @@ import { PressableOpacity as TouchableOpacity } from '../../../../components/Pre
 import { AppTextInput as TextInput } from '../../../../components/AppTextInput';
 import { AppText as Text } from '../../../../components/AppText';
 import { Money } from '../../../../components/Money';
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, ScrollView, Platform, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Typography, withAlpha, Semibold, Bold, Regular } from '../../../../constants/theme';
+import { Spacing, Typography, Semibold, Bold, Regular } from '../../../../constants/theme';
 import { api, Vendor } from '../../../../utils/api';
 import { unwrapList } from '../../../../utils/api/core';
 import { useAuth } from '../../../../utils/auth';
@@ -19,6 +19,7 @@ import { AppModal } from '../../../../components/AppModal';
 import { createStyles } from '../vendorStyles';
 import { withPrintContentSecurityPolicy } from '../../../../utils/printHtmlSecurity';
 import { messageOf } from '../../../../utils/errorMessage';
+import { WebDateInput } from '../../../../components/WebDateInput';
 
 /** One line of the vendor ledger: a bill or a payment, signed by direction. */
 type LedgerRow = {
@@ -34,32 +35,36 @@ type LedgerRow = {
 
 type LedgerRowWithBalance = LedgerRow & { balance: number };
 
-export default function VendorLedgerModal({
-  vendor, visible, onClose
-}: { vendor: Vendor | null; visible: boolean; onClose: () => void }) {
+type VendorLedgerModalProps = { vendor: Vendor | null; visible: boolean; onClose: () => void };
+
+// A body per party, so switching to another ledger starts from that party's own
+// tracking mode rather than the one the previous party was viewed in.
+export default function VendorLedgerModal(props: VendorLedgerModalProps) {
+  if (!props.visible || !props.vendor) return null;
+  return <VendorLedgerModalBody key={props.vendor._id} {...props} vendor={props.vendor} />;
+}
+
+const VendorLedgerModalBody = ({ vendor, visible, onClose }: VendorLedgerModalProps & { vendor: Vendor }) => {
   const { colors } = useTheme();
   const { showToast } = useToast();
   const { user } = useAuth();
   const styles = useStyles(createStyles);
   const canAccessCash = user?.canAccessCash ?? false;
   const [rows, setRows] = useState<LedgerRowWithBalance[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [initialBalance, setInitialBalance] = useState(0);
   const [closingBalance, setClosingBalance] = useState(0);
-  const [activeLedgerMode, setActiveLedgerMode] = useState<'regular' | 'cash'>('regular');
+  const [activeLedgerMode, setActiveLedgerMode] = useState<'regular' | 'cash'>(vendor.recordTracking === 'cash_ledger' ? 'cash' : 'regular');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [showPaymentModal, setShowPaymentModal] = useState(false);
 
-  useEffect(() => {
-    if (visible && vendor) {
-      setActiveLedgerMode(vendor.recordTracking === 'cash_ledger' ? 'cash' : 'regular');
-    }
-  }, [visible, vendor]);
+  const [refreshKey, setRefreshKey] = useState(0);
 
-  const load = useCallback(async () => {
-    if (!vendor) return;
-    setLoading(true);
+  // The fetch lives in the effect rather than a callback the effect calls: the rows it
+  // sets arrive after the await, and a refresh is a new key rather than a direct call.
+  useEffect(() => {
+    (async () => {
     try {
       const name = vendor.displayName || vendor.name || vendor.company || '';
 
@@ -155,11 +160,9 @@ export default function VendorLedgerModal({
     } finally {
       setLoading(false);
     }
-  }, [vendor, activeLedgerMode, startDate, endDate, showToast]);
+    })();
+  }, [vendor, activeLedgerMode, startDate, endDate, showToast, refreshKey]);
 
-  useEffect(() => {
-    if (visible && vendor) load();
-  }, [visible, vendor, load, showToast]);
 
   if (!vendor) return null;
 
@@ -326,7 +329,7 @@ export default function VendorLedgerModal({
                 onPress={() => setActiveLedgerMode('regular')}
                 style={[
                   { paddingVertical: Spacing.md, marginRight: Spacing.xl, borderBottomWidth: 2, borderBottomColor: 'transparent', flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-                  activeLedgerMode === 'regular' && { borderColor: colors.primary, backgroundColor: withAlpha(colors.primary, 0.039) }
+                  activeLedgerMode === 'regular' && { borderColor: colors.primary, backgroundColor: colors.bg.secondary }
                 ]}
               >
                 <Ionicons name="business" size={16} color={activeLedgerMode === 'regular' ? colors.primary : colors.text.muted} />
@@ -336,7 +339,7 @@ export default function VendorLedgerModal({
                 onPress={() => setActiveLedgerMode('cash')}
                 style={[
                   { paddingVertical: Spacing.md, borderBottomWidth: 2, borderBottomColor: 'transparent', flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-                  activeLedgerMode === 'cash' && { borderColor: colors.warning, backgroundColor: withAlpha(colors.warning, 0.039) }
+                  activeLedgerMode === 'cash' && { borderColor: colors.warning, backgroundColor: colors.bg.secondary }
                 ]}
               >
                 <Ionicons name="cash" size={16} color={activeLedgerMode === 'cash' ? colors.warning : colors.text.muted} />
@@ -351,12 +354,12 @@ export default function VendorLedgerModal({
               <Text style={styles.eyebrowMutedBottomXs}>From Date</Text>
               <View style={styles.chipControl}>
                 <Ionicons name="calendar-outline" size={14} color={colors.text.muted} />
-                {Platform.OS === 'web' ? React.createElement('input', {
-                  type: 'date',
-                  value: startDate,
-                  onChange: (e: React.ChangeEvent<HTMLInputElement>) => setStartDate(e.target.value),
-                  style: { ...Typography.bodySm, flex: 1, padding: Spacing.sm, border: 'none', outline: 'none', backgroundColor: 'transparent', color: colors.text.primary }
-                }) : (
+                {Platform.OS === 'web' ? <WebDateInput
+                  value={startDate}
+                  onChange={setStartDate}
+                  accessibilityLabel="From date"
+                  style={styles.ledgerDateInput}
+                /> : (
                   <TextInput style={styles.vendorRowLabel} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={startDate} onChangeText={setStartDate} />
                 )}
               </View>
@@ -365,12 +368,12 @@ export default function VendorLedgerModal({
               <Text style={styles.eyebrowMutedBottomXs}>To Date</Text>
               <View style={styles.chipControl}>
                 <Ionicons name="calendar-outline" size={14} color={colors.text.muted} />
-                {Platform.OS === 'web' ? React.createElement('input', {
-                  type: 'date',
-                  value: endDate,
-                  onChange: (e: React.ChangeEvent<HTMLInputElement>) => setEndDate(e.target.value),
-                  style: { ...Typography.bodySm, flex: 1, padding: Spacing.sm, border: 'none', outline: 'none', backgroundColor: 'transparent', color: colors.text.primary }
-                }) : (
+                {Platform.OS === 'web' ? <WebDateInput
+                  value={endDate}
+                  onChange={setEndDate}
+                  accessibilityLabel="To date"
+                  style={styles.ledgerDateInput}
+                /> : (
                   <TextInput style={styles.vendorRowLabel} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={endDate} onChangeText={setEndDate} />
                 )}
               </View>
@@ -489,7 +492,7 @@ export default function VendorLedgerModal({
         onClose={() => setShowPaymentModal(false)}
         onSaved={() => {
           setShowPaymentModal(false);
-          load();
+          setRefreshKey((key) => key + 1);
         }}
         initialType="make"
         fixedPartyId={vendor._id}
@@ -497,4 +500,4 @@ export default function VendorLedgerModal({
       />
     </>
   );
-}
+};

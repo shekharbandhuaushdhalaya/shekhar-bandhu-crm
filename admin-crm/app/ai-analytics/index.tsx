@@ -280,7 +280,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   aiIconBadge: { width: 40, height: 40, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
   headerTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary },
   headerSubtitle: { ...Typography.caption, color: colors.text.muted, marginTop: 1 },
-  keyConfigBtn: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: Spacing.sm, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.sm, backgroundColor: withAlpha(colors.primary, 0.071), borderWidth: 1, borderColor: withAlpha(colors.primary, 0.188) },
+  keyConfigBtn: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: Spacing.sm, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.sm, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.188) },
   keyConfigBtnText: { ...Typography.bodySm, ...Semibold, color: colors.primary },
 
   keyCard: { margin: Spacing.xxl, padding: Spacing.lg, backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border },

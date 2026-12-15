@@ -21,7 +21,7 @@ function buildEvent(err, req) {
   return {
     timestamp: new Date().toISOString(),
     level: 'error',
-    release: process.env.APP_VERSION || 'unknown',
+    release: process.env.APP_VERSION || process.env.RENDER_GIT_COMMIT || 'unknown',
     environment: process.env.NODE_ENV || 'development',
     name: err?.name || 'Error',
     message: err?.message || String(err),

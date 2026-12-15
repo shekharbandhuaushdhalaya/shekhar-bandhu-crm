@@ -2,15 +2,12 @@ import { StyleSheet } from 'react-native';
 import { Spacing, Radius, LightColors, Typography, withAlpha, Bold, Semibold } from '../../../constants/theme';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
+  formDateInput: { ...Typography.body, flex: 1, padding: Spacing.sm, color: colors.text.primary },
   innerContainer: { flex: 1, width: '100%' },
 
 
 
 
-  profileHeader: { alignItems: 'center', marginBottom: Spacing.xl, marginTop: Spacing.md },
-  profileAvatar: { width: 72, height: 72, borderRadius: Radius.md, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.md },
-  profileName: { ...Typography.h1, ...Semibold, color: colors.text.primary },
-  profileCustomer: { ...Typography.body, color: colors.text.secondary },
   infoGrid: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxl, gap: Spacing.lg },
 
   formGroup: { marginBottom: Spacing.lg },
@@ -35,10 +32,8 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
  itemNameText: { ...Typography.bodySm, color: colors.text.primary },
   itemQtyText: { ...Typography.bodySm, color: colors.primary, ...Semibold },
   itemInput: { ...Typography.bodySm, backgroundColor: colors.bg.card, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md, minHeight: 44, color: colors.text.primary },
-  itemRemoveBtn: { width: 44, height: 44, borderRadius: Radius.sm, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.188), backgroundColor: withAlpha(colors.danger, 0.031), alignItems: 'center', justifyContent: 'center' },
-  invoiceNoRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, justifyContent: 'center', marginVertical: Spacing.xs },
+  itemRemoveBtn: { width: 44, height: 44, borderRadius: Radius.sm, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.188), alignItems: 'center', justifyContent: 'center' },
   uploadButton: {
-              backgroundColor: withAlpha(colors.success, 0.082),
               paddingHorizontal: Spacing.sm,
               paddingVertical: Spacing.xs,
               borderRadius: Radius.sm,

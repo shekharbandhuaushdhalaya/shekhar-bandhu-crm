@@ -1,6 +1,7 @@
 {
   "name": "apex-crm-server",
   "version": "1.0.0",
+  "packageManager": "npm@11.21.3",
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js",
@@ -11,6 +12,8 @@
     "migrate:line-clearance-phases": "node scripts/migrate-line-clearance-phases.js",
     "backup:database": "node scripts/backup-database.js",
     "restore:database": "node scripts/restore-database.js",
+    "drill:restore": "node scripts/drill-restore.js",
+    "reset:dev": "node scripts/reset-dev-db.js",
     "bootstrap:admin": "node scripts/seed-admin.js",
     "preflight:production": "node scripts/production-preflight.js",
     "verify:indexes": "node scripts/verify-indexes.js",

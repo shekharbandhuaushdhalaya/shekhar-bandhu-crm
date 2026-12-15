@@ -14,31 +14,39 @@ import { useRouter, type Href } from 'expo-router';
 import { createStyles } from '../vendorStyles';
 import { Money } from '../../../../components/Money';
 import { WorkspaceButton } from '../../../../components/WorkspaceButton';
+import { EntityHeader } from '../../../../components/EntityHeader';
 
-export default function VendorDetailModal({ vendor, visible, onClose, onDeleted, onEdit }: { vendor: Vendor | null; visible: boolean; onClose: () => void; onDeleted: () => void; onEdit: () => void }) {
+type VendorDetailProps = { vendor: Vendor | null; visible: boolean; onClose: () => void; onDeleted: () => void; onEdit: () => void };
+
+// One body per vendor, so the scorecard, ledger and activity all belong to the vendor on
+// screen and a closed dialog holds none of them.
+export default function VendorDetailModal(props: VendorDetailProps) {
+  if (!props.visible || !props.vendor) return null;
+  return <VendorDetailBody key={props.vendor._id} {...props} vendor={props.vendor} />;
+}
+
+const VendorDetailBody = ({ vendor, visible, onClose, onDeleted, onEdit }: VendorDetailProps & { vendor: Vendor }) => {
   const { colors } = useTheme();
   const { showToast } = useToast();
   const styles = useStyles(createStyles);
   const router = useRouter();
   const perm = usePermission();
-  const [scorecard, setScorecard] = useState<SupplierScorecard | null>(null);
-  const [scorecardLoading, setScorecardLoading] = useState(false);
-  const [scorecardError, setScorecardError] = useState('');
-  const [supplierLedger, setSupplierLedger] = useState<PartyLedger | null>(null);
-  const [supplierLedgerLoading, setSupplierLedgerLoading] = useState(false);
-  const [supplierLedgerError, setSupplierLedgerError] = useState('');
-  const [supplierActivity, setSupplierActivity] = useState<VendorActivityEvent[]>([]);
-  const [supplierActivityLoading, setSupplierActivityLoading] = useState(false);
-  const [supplierActivityError, setSupplierActivityError] = useState('');
-  const [supplierActivityRetry, setSupplierActivityRetry] = useState(0);
   const canViewSupplierLedger = perm.can('payment:view');
   const canViewSupplierActivity = perm.can('vendor:view');
 
+  const [scorecard, setScorecard] = useState<SupplierScorecard | null>(null);
+  const [scorecardLoading, setScorecardLoading] = useState(true);
+  const [scorecardError, setScorecardError] = useState('');
+  const [supplierLedger, setSupplierLedger] = useState<PartyLedger | null>(null);
+  const [supplierLedgerLoading, setSupplierLedgerLoading] = useState(canViewSupplierLedger);
+  const [supplierLedgerError, setSupplierLedgerError] = useState('');
+  const [supplierActivity, setSupplierActivity] = useState<VendorActivityEvent[]>([]);
+  const [supplierActivityLoading, setSupplierActivityLoading] = useState(canViewSupplierActivity);
+  const [supplierActivityError, setSupplierActivityError] = useState('');
+  const [supplierActivityRetry, setSupplierActivityRetry] = useState(0);
+
   useEffect(() => {
-    if (!visible || !vendor?._id) return;
     let active = true;
-    setScorecardLoading(true);
-    setScorecardError('');
     api.getSupplierScorecard(vendor._id).then((result) => {
       if (active) setScorecard(result?.scorecard || null);
     }).catch((error: unknown) => {
@@ -47,43 +55,27 @@ export default function VendorDetailModal({ vendor, visible, onClose, onDeleted,
       if (active) setScorecardLoading(false);
     });
     return () => { active = false; };
-  }, [visible, vendor?._id]);
+  }, [vendor._id]);
 
   useEffect(() => {
-    if (!visible || !vendor?._id || !canViewSupplierLedger) {
-      setSupplierLedger(null);
-      setSupplierLedgerError('');
-      setSupplierLedgerLoading(false);
-      return;
-    }
+    if (!canViewSupplierLedger) return;
     let active = true;
-    setSupplierLedgerLoading(true);
-    setSupplierLedgerError('');
     api.requestJson<PartyLedger>(`/payments/ledger/Vendor/${encodeURIComponent(vendor._id)}?page=1&limit=20`)
       .then((result: PartyLedger) => { if (active) setSupplierLedger(result); })
       .catch(() => { if (active) setSupplierLedgerError('Supplier financial activity could not be loaded.'); })
       .finally(() => { if (active) setSupplierLedgerLoading(false); });
     return () => { active = false; };
-  }, [visible, vendor?._id, canViewSupplierLedger]);
+  }, [vendor._id, canViewSupplierLedger]);
 
   useEffect(() => {
-    if (!visible || !vendor?._id || !canViewSupplierActivity) {
-      setSupplierActivity([]);
-      setSupplierActivityError('');
-      setSupplierActivityLoading(false);
-      return;
-    }
+    if (!canViewSupplierActivity) return;
     let active = true;
-    setSupplierActivityLoading(true);
-    setSupplierActivityError('');
     api.getVendorActivityTimeline(vendor._id)
       .then((result) => { if (active) setSupplierActivity(result?.events || []); })
       .catch(() => { if (active) setSupplierActivityError('Supplier procurement history could not be loaded.'); })
       .finally(() => { if (active) setSupplierActivityLoading(false); });
     return () => { active = false; };
-  }, [visible, vendor?._id, canViewSupplierActivity, supplierActivityRetry]);
-
-  if (!vendor) return null;
+  }, [vendor._id, canViewSupplierActivity, supplierActivityRetry]);
 
   const handleDelete = async () => {
     try {
@@ -106,13 +98,11 @@ export default function VendorDetailModal({ vendor, visible, onClose, onDeleted,
       size="lg"
       bodyPadding="normal"
     >
-          <View style={styles.profileHeader}>
-            <View style={styles.profileAvatar}>
-              <Text style={styles.profileAvatarText}>{(vendor.displayName || vendor.name || 'V').charAt(0)}</Text>
-            </View>
-            <Text style={styles.profileName}>{vendor.displayName || vendor.name || 'N/A'}</Text>
-            <Text style={styles.profileCompany}>{vendor.registeredName || vendor.company || 'N/A'}</Text>
-          </View>
+          <EntityHeader
+            initial={vendor.displayName || vendor.name || 'V'}
+            title={vendor.displayName || vendor.name || 'N/A'}
+            subtitle={vendor.registeredName || vendor.company || 'N/A'}
+          />
 
           <View style={styles.infoGrid}>
             <View style={styles.infoSectionHeader}>
@@ -388,4 +378,4 @@ export default function VendorDetailModal({ vendor, visible, onClose, onDeleted,
           </View>
     </AppModal>
   );
-}
+};

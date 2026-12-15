@@ -386,15 +386,15 @@ export default function PaymentsScreen() {
           const netFlow = totalReceived - totalPaid;
           return (
             <View style={styles.statsRow}>
-              <View style={[styles.statCard, { backgroundColor: withAlpha(colors.success, 0.063), borderColor: withAlpha(colors.success, 0.188) }]}>
+              <View style={[styles.statCard, { backgroundColor: colors.bg.secondary, borderColor: withAlpha(colors.success, 0.188) }]}>
                 <Text style={[styles.statLabel, { color: colors.success }]}>Total received</Text>
                 <Money value={totalReceived} compact style={[styles.statValue, { color: colors.success }]} />
               </View>
-              <View style={[styles.statCard, { backgroundColor: withAlpha(colors.danger, 0.063), borderColor: withAlpha(colors.danger, 0.188) }]}>
+              <View style={[styles.statCard, { backgroundColor: colors.bg.secondary, borderColor: withAlpha(colors.danger, 0.188) }]}>
                 <Text style={[styles.statLabel, { color: colors.danger }]}>Total paid out</Text>
                 <Money value={totalPaid} compact style={[styles.statValue, { color: colors.danger }]} />
               </View>
-              <View style={[styles.statCard, { backgroundColor: withAlpha(colors.primary, 0.063), borderColor: withAlpha(colors.primary, 0.188) }]}>
+              <View style={[styles.statCard, { backgroundColor: colors.bg.secondary, borderColor: withAlpha(colors.primary, 0.188) }]}>
                 <Text style={[styles.statLabel, { color: colors.primary }]}>Net inflow</Text>
                 <Money value={netFlow} compact style={[styles.statValue, { color: colors.primary }]} />
               </View>

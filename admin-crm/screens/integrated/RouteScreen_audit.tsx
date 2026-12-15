@@ -272,7 +272,7 @@ export default function AuditLogsScreen() {
           }}
         >
           {logs.length === 0 ? (
-            <EmptyState title={<>No audit log entries found</>}  />
+            <EmptyState title={<>No audit log entries found</>} actionLabel={searchText.trim() ? 'Clear search' : undefined} onAction={searchText.trim() ? () => { setSearchText(''); setSearchVal(''); } : undefined} />
           ) : (
             <View style={styles.logsContainer}>
               <DataTable 

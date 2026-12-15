@@ -10,7 +10,7 @@ const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { sendInternalError } = require('../../utils/sendInternalError');
-const { respondWithError } = require('../../utils/httpErrors');
+const { respondWithError, safeMessage } = require('../../utils/httpErrors');
 
 const numeric = z.union([z.number(), z.string()]);
 const prSchemas = {
@@ -280,7 +280,7 @@ router.patch('/:id/quotations/:quotationId/select', authorize('vendor:edit'), id
     });
     req.io?.emit('supplier_quotation_updated', { type: 'selected', id: result.quotation._id, requisitionId: result.requisition._id });
     res.json(result);
-  } catch (err) { res.status(err.statusCode || 400).json({ error: err.message, ...(err.code ? { code: err.code } : {}) }); }
+  } catch (err) { res.status(err.statusCode || 400).json({ error: safeMessage(err, 'Unable to complete the purchase requisition'), ...(err.code ? { code: err.code } : {}) }); }
 });
 
 router.patch('/:id/quotations/:quotationId/reject', authorize('vendor:edit'), idempotency, validate(prSchemas.quotationReject), async (req, res) => {

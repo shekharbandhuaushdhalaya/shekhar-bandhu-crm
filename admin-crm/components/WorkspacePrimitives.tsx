@@ -16,7 +16,7 @@ import { rowKey } from '../utils/listKey';
 
 
 
-export function selectedIcon(icon: keyof typeof Ionicons.glyphMap, active: boolean): keyof typeof Ionicons.glyphMap {
+function selectedIcon(icon: keyof typeof Ionicons.glyphMap, active: boolean): keyof typeof Ionicons.glyphMap {
   const filled = icon.toString().replace(/-outline$/, '') as keyof typeof Ionicons.glyphMap;
   return active && filled in Ionicons.glyphMap ? filled : icon;
 }
@@ -137,9 +137,9 @@ export function MetricTile({ label, value, icon, tone = 'primary', helper, loadi
     <>
       <View style={styles.metricTop}>
         <Text style={styles.metricLabel}>{label}</Text>
-        {icon ? <View style={[styles.metricIcon, { backgroundColor: withAlpha(toneColor, 0.09) }]}><Ionicons name={icon} size={15} color={toneColor} /></View> : null}
+        {icon ? <View style={[styles.metricIcon, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(toneColor, 0.09) }]}><Ionicons name={icon} size={15} color={toneColor} /></View> : null}
       </View>
-      <View style={styles.mtSm}>{loading ? <Skeleton width="65%" height={30} /> : <Text style={styles.metricValue} numberOfLines={1}>{value}</Text>}</View>
+      <View style={styles.mtSm}>{loading ? <Skeleton width="65%" height={32} /> : <Text style={styles.metricValue} numberOfLines={1}>{value}</Text>}</View>
       {helper ? <Text style={styles.metricHelper}>{helper}</Text> : null}
     </>
   );
@@ -251,7 +251,7 @@ export function StatusPill({ label, status, tone, color, style, textStyle, acces
   const styles = useStyles(createStyles);
   const resolvedTone = tone ?? (status ? getStatusTone(status) : 'neutral');
   const fg = color || StyleSheet.flatten(textStyle)?.color || (resolvedTone === 'neutral' ? colors.text.secondary : colors[resolvedTone]);
-  return <View accessible={!!accessibilityLabel} accessibilityRole="text" accessibilityLabel={accessibilityLabel} style={[styles.statusPill, style, { backgroundColor: withAlpha(String(fg), 0.06), flexDirection: 'row', alignItems: 'center', gap: 6 }]}>
+  return <View accessible={!!accessibilityLabel} accessibilityRole="text" accessibilityLabel={accessibilityLabel} style={[styles.statusPill, style, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(String(fg), 0.06), flexDirection: 'row', alignItems: 'center', gap: 6 }]}>
     <View style={{ width: 6, height: 6, borderRadius: Radius.sm, backgroundColor: fg }} />
     <Text style={[styles.statusText, { color: fg }]}>{label}</Text>
   </View>;
@@ -289,7 +289,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   metricTop: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10, minHeight: 32 },
   metricLabel: { ...Typography.eyebrow, color: colors.text.muted, textTransform: 'uppercase', letterSpacing: 0.7 },
   metricIcon: { width: 26, height: 26, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center' },
-  metricValue: { ...Typography.display, fontSize: 28, lineHeight: 34, letterSpacing: -0.8, color: colors.text.primary, fontVariant: ['tabular-nums'] },
+  metricValue: { ...Typography.metric, color: colors.text.primary, fontVariant: ['tabular-nums'] },
   metricHelper: { ...Typography.caption, color: colors.text.muted, marginTop: 6, ...Medium },
   chip: { minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.md, borderRadius: Radius.sm, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border },
   chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },

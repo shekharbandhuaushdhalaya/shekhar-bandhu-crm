@@ -1,4 +1,5 @@
 const isProduction = process.env.NODE_ENV === 'production';
+const isDevelopment = process.env.NODE_ENV === 'development';
 const { findPartialIntegrations } = require('./integrationKeys');
 
 function matchesWildcardOrigin(origin, wildcard) {
@@ -60,6 +61,11 @@ if (isProduction) {
   for (const { name, missing } of findPartialIntegrations(process.env)) {
     throw new Error(`${name} is partially configured in production; missing ${missing.join(', ')}`);
   }
+  // The preflight script says the same thing, but the preflight is a command
+  // someone remembers to run; this is the process refusing to serve.
+  if (String(process.env.ALLOW_MOCK_OTP || '').trim().toLowerCase() === 'true') {
+    throw new Error('ALLOW_MOCK_OTP must be false in production');
+  }
 }
 
 const allowedOrigins = origins.length ? origins : [
@@ -72,6 +78,7 @@ const allowedOrigins = origins.length ? origins : [
 
 module.exports = {
   isProduction,
+  isDevelopment,
   port: positiveInt('PORT', 5000),
   mongoUri: required('MONGODB_URI') || 'mongodb://localhost:27017/shekhar-bandhu-crm',
   jwtSecret: required('JWT_SECRET'),

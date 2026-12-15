@@ -1,6 +1,6 @@
 import { PressableOpacity as TouchableOpacity } from './PressableOpacity';
 import { AppText as Text } from './AppText';
-import React, { useCallback, useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Animated, StyleSheet, View, Platform, useWindowDimensions, Modal } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../utils/themeContext';
@@ -18,8 +18,10 @@ interface ToastProps {
 
 export function Toast({ message, type = 'info', visible, onDismiss }: ToastProps) {
   const { colors } = useTheme();
-  const opacity = useRef(new Animated.Value(0)).current;
-  const translateY = useRef(new Animated.Value(-50)).current;
+  // Animated values are created once and never re-created, so a state slot initialised
+  // lazily says that without reading a ref during render.
+  const [opacity] = useState(() => new Animated.Value(0));
+  const [translateY] = useState(() => new Animated.Value(-50));
   const { width } = useWindowDimensions();
   const isDesktop = width >= 768;
 

@@ -24,7 +24,17 @@
   "hard-coded-currency": {},
   "hand-money-node": {},
   "inline-web-select": {},
+  "hand-entity-header": {},
+  "tinted-surface": {
+    "app/pricing/index.tsx": 1
+  },
+  "no-outline-none": {},
+  "shadow-on-card": {},
+  "second-accent": {
+    "features/dashboard/DashboardMarketingAnalyticsTab.tsx": 1
+  },
   "font-weight-literal": {},
+  "ad-hoc-metric-size": {},
   "hand-table-chrome": {},
   "hand-modal-body-padding": {},
   "hand-form-label": {},

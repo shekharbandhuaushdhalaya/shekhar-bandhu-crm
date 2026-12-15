@@ -6,7 +6,7 @@ const DEFAULT_STATE = 'Maharashtra';
 
 export const isCompletePincode = (value: string): boolean => /^\d{6}$/.test(value.trim());
 
-export const normalizeIfsc = (value: string): string => value.trim().toUpperCase();
+const normalizeIfsc = (value: string): string => value.trim().toUpperCase();
 
 export const isCompleteIfsc = (value: string): boolean => /^[A-Z]{4}0[A-Z0-9]{6}$/.test(normalizeIfsc(value));
 

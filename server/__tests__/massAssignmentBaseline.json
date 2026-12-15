@@ -1,7 +1,11 @@
 {
   "routes/crm/contacts.js": 2,
   "routes/crm/doctors.js": 1,
-  "routes/crm/medicalReps.js": 6,
+  "routes/crm/medicalReps/attendance.js": 2,
+  "routes/crm/medicalReps/expenses.js": 1,
+  "routes/crm/medicalReps/leaves.js": 1,
+  "routes/crm/medicalReps/master.js": 1,
+  "routes/crm/medicalReps/visits.js": 1,
   "routes/crm/mrFieldIntelligence.js": 2,
   "routes/finance/creditNotes.js": 2,
   "routes/finance/payments.js": 1,

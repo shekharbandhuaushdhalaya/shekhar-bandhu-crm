@@ -20,6 +20,7 @@ import { WorkspaceButton } from '../../../../components/WorkspaceButton';
 import { rowKey } from '../../../../utils/listKey';
 import { messageOf } from '../../../../utils/errorMessage';
 import { razorpayCheckout, type RazorpayCheckoutOptions } from '../../../../utils/razorpay';
+import { EntityHeader } from '../../../../components/EntityHeader';
 
 export default function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit }: { invoice: Invoice | null; visible: boolean; onClose: () => void; onDeleted: () => void; onEdit: (invoice: Invoice) => void }) {
   const { colors } = useTheme();
@@ -117,32 +118,26 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
       size="full"
       bodyPadding="normal"
     >
-      <View style={styles.profileHeader}>
-        <View style={styles.profileAvatar}>
-          <Ionicons name="receipt" size={36} color={colors.primary} />
-        </View>
-        <View style={styles.invoiceNoRow}>
-          <Text style={styles.profileName}>{invoice.invoiceNo}</Text>
-          <TouchableOpacity
-            style={styles.uploadButton}
-            onPress={handleUploadInvoiceDoc}
-          >
+      <EntityHeader
+        icon="receipt"
+        title={invoice.invoiceNo}
+        subtitle={invoice.customerName}
+        titleAdornment={(
+          <TouchableOpacity style={styles.uploadButton} onPress={handleUploadInvoiceDoc}>
             <Ionicons name="cloud-upload-outline" size={13} color={colors.success} />
             <Text style={styles.paidEyebrow}>Upload POD / Rec Copy</Text>
           </TouchableOpacity>
-        </View>
-        <Text style={styles.profileCustomer}>{invoice.customerName}</Text>
-      </View>
+        )}
+      />
 
       <View style={styles.infoGrid}>
-        <DetailItem icon="pricetag" tone="success" valueTone="success" label="Billing Mode">INVOICE</DetailItem>
-        <DetailItem icon="cash" tone="success" label="Total Amount"><Money value={invoice.amount} /></DetailItem>
+        <DetailItem icon="pricetag" label="Billing Mode">INVOICE</DetailItem>
+        <DetailItem icon="cash" label="Total Amount"><Money value={invoice.amount} /></DetailItem>
 
         {invoice.mode === 'regular' && (
           <>
             <DetailItem
               icon="calculator-outline"
-              tone="primary"
               label="GST Breakdown"
               caption={invoice.igst && invoice.igst > 0
                 ? `IGST: ${formatMoney(invoice.igst)} (Inter-state)`
@@ -150,15 +145,15 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
             >
               Base: {formatMoney(invoice.baseAmount) || '0.00'} | Rate: {invoice.gstRate || 0}%
             </DetailItem>
-            <DetailItem icon="map-outline" tone="info" label="State of Supply & Party GSTIN">State: {getStateStrWithCode(invoice.stateOfSupply)} | GSTIN: {invoice.gstin || 'None'}</DetailItem>
+            <DetailItem icon="map-outline" label="State of Supply & Party GSTIN">State: {getStateStrWithCode(invoice.stateOfSupply)} | GSTIN: {invoice.gstin || 'None'}</DetailItem>
           </>
         )}
-        <DetailItem icon="calendar" tone="primary" label="Invoice Date">{formatDate(invoice.date)} {formatDate(invoice.date, 'time')}</DetailItem>
-        <DetailItem icon="shield-checkmark" tone={isOutstanding ? 'warning' : 'success'} valueTone={isOutstanding ? 'warning' : 'success'} label="Payment Status">{invoice.status.toUpperCase()}</DetailItem>
+        <DetailItem icon="calendar" label="Invoice Date">{formatDate(invoice.date)} {formatDate(invoice.date, 'time')}</DetailItem>
+        <DetailItem icon="shield-checkmark" valueTone={isOutstanding ? 'warning' : 'success'} label="Payment Status">{invoice.status.toUpperCase()}</DetailItem>
         {invoice.internalFreightExpense && invoice.internalFreightExpense > 0 ? (
-          <DetailItem icon="cube-outline" tone="warning" label="Internal Freight Exp."><Money value={invoice.internalFreightExpense} /></DetailItem>
+          <DetailItem icon="cube-outline" label="Internal Freight Exp."><Money value={invoice.internalFreightExpense} /></DetailItem>
         ) : null}
-        <DetailItem icon={invoice.isFinalized ? "lock-closed" : "document-text"} tone={invoice.isFinalized ? 'success' : 'warning'} valueTone={invoice.isFinalized ? 'success' : 'warning'} label="Document Status">{invoice.isFinalized ? 'FINALIZED' : 'DRAFT'}</DetailItem>
+        <DetailItem icon={invoice.isFinalized ? "lock-closed" : "document-text"} valueTone={invoice.isFinalized ? 'success' : 'warning'} label="Document Status">{invoice.isFinalized ? 'FINALIZED' : 'DRAFT'}</DetailItem>
 
         {/* Dispatch Record Reference Info */}
         {dispatch && (

@@ -10,7 +10,6 @@ import { createStyles } from '../quotationStyles';
 import { unwrapList } from '../../../utils/api/core';
 import { InputShell } from '../../../components/InputShell';
 import { SearchableSelect } from '../../../components/SearchableSelect';
-import { InlineSelect } from '../../../components/InlineSelect';
 import { Money } from '../../../components/Money';
 import { FormField } from '../../../components/FormField';
 import { FieldLayout } from '../../../constants/layout';
@@ -307,10 +306,10 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
 
           {/* Source Warehouse Selection */}
           <FormField label="Source Warehouse" required layer={1020}>
-            <InlineSelect
+            <SearchableSelect
               icon="business-outline"
               value={warehouseId}
-              onChange={setWarehouseId}
+              onSelect={option => setWarehouseId(option.value)}
               open={showWarehouseDropdown}
               onToggleOpen={setShowWarehouseDropdown}
               placeholder="Select Source Warehouse..."

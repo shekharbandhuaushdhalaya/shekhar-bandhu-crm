@@ -158,9 +158,11 @@ browser from three list calls.
 - **Request validation**: closed. `__tests__/routeValidationCoverage.test.js`
   now pins `MAX_UNVALIDATED_MUTATIONS = 0`: every mutation route that reads
   `req.body` calls `validate(schema)` or `schema.safeParse`, or is retired.
-- **Frontend lint**: closed. `npm run lint` runs the flat config
-  (typescript-eslint, `react-hooks`, `unused-imports`) and CI gates on it at
-  0 errors / 78 warnings, with `tests/lintGate.test.cjs` pinning the count.
+- **Frontend lint**: closed twice over. `npm run lint` runs the flat config
+  (typescript-eslint, `react-hooks`, `unused-imports`) at 0 errors / 0 warnings,
+  with `tests/lintGate.test.cjs` pinning the count. `eslint-suppressions.json`,
+  which parked the last 443 messages, is deleted: every one was fixed at the
+  source rather than pruned.
 - **API contract drift**: the batch-trace response is the worked example. The
   route returned challans and invoices without `warehouseName`, so two UI
   columns printed an em dash for every row, and a third column read a `type`
@@ -182,20 +184,20 @@ the command in the Evidence column before starting an item.
 
 | # | Item | Evidence | Size | Priority |
 | --- | --- | --- | --- | --- |
-| 1 | ~~Frontend lint gate~~ done | `npm run lint`, `tests/lintGate.test.cjs`, 0 errors / 80 warnings (cap raised from 78 by the perf merge, which added two `exhaustive-deps` warnings in the merged screens) | — | — |
-| 2 | ~~Inline style objects~~ batch 1 closed | 794 -> 211 `style={{` in 51 files; the 211 left read props or state and cannot be a static style. Static literals now live in the `*Styles.ts` modules | remaining: per screen | P2 |
+| 1 | ~~Frontend lint gate~~ done | `npm run lint`, `tests/lintGate.test.cjs`, 0 errors / 0 warnings; no suppressions file | — | — |
+| 2 | ~~Inline style objects~~ done | `inline-style-object` 0 in 0 files: every static literal lives in a `*Styles.ts` module | — | — |
 | 3 | ~~Hex literals outside the theme~~ done | 0 in themed style objects; brand colours in `constants/socialBrand.ts`, print templates exempt | — | — |
 | 4 | ~~Root-level domain screens~~ done | `root-level-domain-screen` 0 files | — | — |
-| 5 | `any` in screen code | 947 `: any` and 279 `as any` across 152 files (`grep -rho ": any\b" ...` / `"as any\b"`), unchanged by batches 1-3. The concentration is the API layer, not the screens: `utils/api/domains/manufacturing.ts` 94, `purchasing.ts` 52, `useBatchStageActions` 45, `ManufacturingModals` 43, `SalesWorkspaceScreen` 40, `session.ts` 36. Typing a domain response removes `any` from every screen that reads it, so start there | per domain | P1 |
+| 5 | ~~`any` in screen code~~ done | 0 `any` annotations, casts and generic arguments across `app`, `features`, `screens`, `components`, `utils` and `constants`; `tests/anyRatchet.test.cjs` reads `{}` and `tests/apiTypingRatchet.test.cjs` caps `Promise<any>` at 0 | — | — |
 | 6 | ~~Shared invoice line editor~~ not worth it | 43 identical lines of 1,369; grids diverged by design | — | — |
-| 7 | Unbounded `ScrollView` lists | 68 screens use `ScrollView`, 5 use `FlatList`, 17 use `DataTable` | per screen, only where rows are unbounded | P2 |
+| 7 | Unbounded `ScrollView` lists | 73 files use `ScrollView`, 8 use `FlatList`, 20 use `DataTable` | per screen, only where rows are unbounded | P2 |
 | 8 | ~~MR field evidence~~ closed on review | check-in/out with GPS (`POST /medical-reps/:id/checkin|checkout`, `MrAttendanceTab`), visit `photo` capture, sample issue/return with OTP acknowledgement (`/sample-stock/issue|return`, `MrSampleIssuance`/`MrSampleReturn`) | — | — |
 | 9 | ~~Factory write path~~ closed on review | stage completion accepts `inputQty`/`outputQty` and derives `lossQty` (`batchProductions.js:1357`), batch QC hand-off is `qcStatus: pending_qa_review`, material consumption is FEFO reservation against QC-approved entries | — | — |
 | 10 | ~~Accountant cockpit~~ screens exist | ageing drilldown, GST filing queue, `CustomerLedgerModal`/`VendorLedgerModal` all present; the ledger is assembled client-side from three list calls and the framing is office-shaped | server statement endpoint + framing | P2 |
 | 11 | ~~Web session refresh~~ fixed | refresh token moved to an httpOnly `sb_rt` cookie, rotated on use; boot trades it for an access token | done | — |
 | 12 | End-to-end tests | no Playwright/Maestro project | harness + 3 flows | P2 |
 | 13 | ~~Ad-hoc `toFixed` money formatting~~ done | 66 display sites moved to `formatMoney`/`formatMoneyCompact`/`formatNumber`/`formatPercent`/`formatCoordinate`; `tests/format.test.cjs` now fails on a `₹` literal next to `toFixed`. The 13 `toFixed` calls left are numeric state and input placeholders, not labels | — | — |
-| 14 | Screens over the 600-line ceiling | 21 files: `useMrWorkspace` 922, `InventoriesScreen` 910, `useProductForm` 890, `app/_layout` 879, `RbacScreen` 878, `useProfileWorkspace` 877, `CreditNotesScreen` 855, `SalesCrmScreen` 839, `AddQuotationModal` 818, `CompanySettingsTab` 757, `OrdersScreen` 731, `SalesWorkspaceScreen` 719, `AddEditCustomerModal` 709, `ManufacturingScreen` 706, sale `AddInvoiceModal` 704, `CampaignsScreen` 698, `ComplianceScreen` 679, purchase `AddInvoiceModal` 656, `app/ageing` 653, `app/contacts` 648, `GstReturnsScreen` 645 | per file | P1 |
+| 14 | ~~Screens over the 600-line ceiling~~ done | `screen-too-long` 0 files; the largest screen is 593 lines. The only file over 1,200 is `utils/api/types/manufacturing.ts` (1,364), a flat declaration list | — | — |
 | 15 | ~~Hand-built tab row~~ done | `hand-tabs` 0 files: the last one was a dead `tabPill` block left behind by an earlier `WorkspaceTabs` migration | — | — |
 | 16 | Domains whose UI still lives in `app/` | `invoices` 821 lines, `factory` 720, `parties` 672, `ageing` 652, `contacts` 647, `pricing` 518, `products` 408, `sales-returns` 400, `queries` 376 hold their screen bodies in the route tree while `features/invoices`, `features/parties`, `features/products` hold only modals and styles | per domain | P2 |
 
@@ -213,10 +215,10 @@ merged tree:
   baseline gained `screen-too-long` and `inline-style-object` entries instead of
   the rules scoring zero. Lazy route wrappers are exempt from
   `root-level-domain-screen` because they are loading boundaries, not screens.
-- Ratchets after the merge: frontend ESLint 0 errors / 80 warnings (cap raised
-  from 78), server ESLint 111 warnings (budget lowered from 113 after removing
-  the unused bindings the merge introduced), UI conformance and `any` baselines
-  regenerated to the merged tree.
+- Ratchets after the merge: frontend ESLint 0 errors / 0 warnings with no
+  suppressions file, server ESLint 111 warnings (budget lowered from 113 after
+  removing the unused bindings the merge introduced), UI conformance and `any`
+  baselines at `{}`.
 - Verification on the merged tree: `tsc --noEmit` clean, frontend `npm test`
   261/261, server Jest 1559/1559, web export builds. Manual responsive,
   keyboard, screen-reader and role-based workflow review are still open.

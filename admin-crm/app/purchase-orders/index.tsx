@@ -90,7 +90,7 @@ export default function PurchaseOrdersScreen() {
           keyExtractor={item => item._id}
           contentContainerStyle={styles.list}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}
-          ListEmptyComponent={<EmptyState title="No purchase orders found" message={search.trim() ? 'Try another PO number or supplier name.' : 'Purchase orders will appear here when available.'} />}
+          ListEmptyComponent={<EmptyState title="No purchase orders found" message={search.trim() ? 'Try another PO number or supplier name.' : 'Purchase orders will appear here when available.'} actionLabel={search.trim() ? 'Clear search' : undefined} onAction={search.trim() ? () => setSearch('') : undefined} />}
           renderItem={({ item }) => (
             <TouchableOpacity style={styles.card} onPress={() => openDetail(item)} accessibilityRole="button" accessibilityLabel={`Open purchase order ${item.poNo}`}>
               <View style={styles.cardTop}>

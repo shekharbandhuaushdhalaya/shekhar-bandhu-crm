@@ -37,24 +37,33 @@ const BatchLifecycleCockpitModal = ({ visible, loading, data, onClose }: Props) 
   );
 };
 
-const CockpitBody = ({ data }: { data: BatchLifecycleCockpit }) => {
+// Hoisted out of CockpitBody: a component declared inside a render is a new type on
+// every pass, so React remounts it and the two dozen rows lose their identity.
+const Section = ({ title, children }: { title: string; children: React.ReactNode }) => {
   const styles = useStyles(createStyles);
-  const { lifecycle, qualityEvidence: quality, traceability: trace, releaseReadiness } = data;
-  const blockers = releaseReadiness.blockers;
-  const product = populated(data.batch.product);
-
-  const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
+  return (
     <View style={styles.cockpitSection}>
       <Text style={styles.cockpitSectionTitle}>{title}</Text>
       {children}
     </View>
   );
-  const Line = ({ label, value }: { label: string; value: string | number | boolean | null }) => (
+};
+
+const Line = ({ label, value }: { label: string; value: string | number | boolean | null }) => {
+  const styles = useStyles(createStyles);
+  return (
     <View style={styles.cockpitLine}>
       <Text style={styles.cockpitLineLabel}>{label}</Text>
       <Text style={styles.cockpitLineValue}>{String(value ?? '—')}</Text>
     </View>
   );
+};
+
+const CockpitBody = ({ data }: { data: BatchLifecycleCockpit }) => {
+  const styles = useStyles(createStyles);
+  const { lifecycle, qualityEvidence: quality, traceability: trace, releaseReadiness } = data;
+  const blockers = releaseReadiness.blockers;
+  const product = populated(data.batch.product);
 
   return (
     <View style={styles.cockpitBody}>

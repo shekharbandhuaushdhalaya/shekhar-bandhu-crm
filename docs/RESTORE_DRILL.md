@@ -23,6 +23,34 @@ the log below.
 Use a scratch cluster. The restore refuses to run without the confirmation
 variables, which exist so that this cannot be pointed at production by accident.
 
+### Fast path: `npm run drill:restore`
+
+`npm run drill:restore` does steps 1 to 4 on one machine and prints the log row.
+It refuses any host that is not `127.0.0.1`, `localhost` or `[::1]`, creates a
+throwaway database (`restore_drill_<timestamp>`) on that host, and never touches
+the database named by `MONGODB_URI`.
+
+```
+# newest archive in ./backups (or pass one explicitly)
+DRILL_CONFIRM=restore_drill_<timestamp> npm run drill:restore
+
+# with a counts export taken from the source, so the drill compares rather than prints
+npm run drill:restore -- ./backups/x.archive.gz --expected counts.json --tolerance 0.02
+```
+
+The typed confirmation is the scratch database name it prints; in a
+non-interactive shell the same value comes from `DRILL_CONFIRM`. Exit 0 means the
+archive restored, every declared index exists, and (when `--expected` is given)
+every count is within tolerance. Anything else prints the reason and the log row
+records it.
+
+`counts.json` is a flat map of collection to count exported from the source
+database; without it the drill prints counts for the log but cannot call them
+right or wrong, which is why the row says "counts not compared".
+
+The manual procedure below is what the fast path automates, and is still the
+route when the scratch database must live somewhere other than this machine.
+
 1. **Pick an archive.** From the backup storage, take the most recent encrypted
    archive and its `.sha256` sidecar. Decrypt with the current key.
 2. **Check integrity before restoring.** `node scripts/verify-backup-integrity.js <archive>`

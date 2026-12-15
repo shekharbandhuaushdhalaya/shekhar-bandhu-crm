@@ -15,7 +15,7 @@ import { FormField } from '../../../../components/FormField';
 import { createStyles } from '../customerStyles';
 import { GST_STATE_CODES } from '../partyConstants';
 import { InputShell } from '../../../../components/InputShell';
-import { InlineSelect } from '../../../../components/InlineSelect';
+import { SearchableSelect } from '../../../../components/SearchableSelect';
 import { CustomerAddressFields } from './CustomerAddressFields';
 import { messageOf } from '../../../../utils/errorMessage';
 
@@ -378,7 +378,7 @@ export default function AddEditCustomerModal({
                   <TouchableOpacity
                     style={[
                       styles.typeSelectorBtn,
-                      customerType === 'gst' && { backgroundColor: withAlpha(colors.primary, 0.094), borderColor: colors.primary }
+                      customerType === 'gst' && { backgroundColor: colors.bg.secondary, borderColor: colors.primary }
                     ]}
                     onPress={() => {
                       setCustomerType('gst');
@@ -393,7 +393,7 @@ export default function AddEditCustomerModal({
                   <TouchableOpacity
                     style={[
                       styles.typeSelectorBtn,
-                      customerType === 'cash' && { backgroundColor: withAlpha(colors.warning, 0.094), borderColor: colors.warning }
+                      customerType === 'cash' && { backgroundColor: colors.bg.secondary, borderColor: colors.warning }
                     ]}
                     onPress={() => {
                       setCustomerType('cash');
@@ -415,7 +415,7 @@ export default function AddEditCustomerModal({
                   <TouchableOpacity
                     style={[
                       styles.typeSelectorBtn,
-                      recordTracking === 'invoice_ledger' && { backgroundColor: withAlpha(colors.primary, 0.094), borderColor: colors.primary },
+                      recordTracking === 'invoice_ledger' && { backgroundColor: colors.bg.secondary, borderColor: colors.primary },
                       customerType === 'cash' && { opacity: 0.4 }
                     ]}
                     disabled={customerType === 'cash'}
@@ -429,7 +429,7 @@ export default function AddEditCustomerModal({
                   <TouchableOpacity
                     style={[
                       styles.typeSelectorBtn,
-                      recordTracking === 'cash_ledger' && { backgroundColor: withAlpha(colors.warning, 0.094), borderColor: colors.warning }
+                      recordTracking === 'cash_ledger' && { backgroundColor: colors.bg.secondary, borderColor: colors.warning }
                     ]}
                     onPress={() => setRecordTracking('cash_ledger')}
                   >
@@ -464,10 +464,10 @@ export default function AddEditCustomerModal({
           </FormField>
 
           <FormField label="Payment Terms" layer={1010}>
-            <InlineSelect
+            <SearchableSelect
               icon="time"
               value={selectedDropdownTerm}
-              onChange={handleDropdownTermChange}
+              onSelect={option => handleDropdownTermChange(option.value)}
               open={showTermsDropdown}
               onToggleOpen={setShowTermsDropdown}
               placeholder="Select Terms..."

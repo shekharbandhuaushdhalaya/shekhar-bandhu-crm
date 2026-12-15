@@ -49,7 +49,7 @@ export default function MRPPlanTab({
       <View style={[styles.card, { backgroundColor: colors.bg.card, borderColor: colors.border }]}>
         <View style={[styles.headerRow, isDesktop && styles.headerRowDesktop]}>
           <View style={styles.headerTitleRow}>
-            <View style={[styles.iconBadge, { backgroundColor: withAlpha(colors.primary, 0.094) }]}>
+            <View style={[styles.iconBadge, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.251) }]}>
               <Ionicons name="cart-outline" size={24} color={colors.primary} />
             </View>
             <View>
@@ -125,7 +125,7 @@ export default function MRPPlanTab({
 
                 return (
                   <View key={item.rawMaterialId} style={styles.divider}>
-                    <View style={[styles.tableRow, idx % 2 === 1 && { backgroundColor: withAlpha(colors.bg.primary, 0.251) }]}>
+                    <View style={[styles.tableRow, idx % 2 === 1 && { backgroundColor: colors.bg.primary }]}>
                       {/* Raw Material Name & Details */}
                       <View style={styles.colWide}>
                         <Text style={styles.bodyStrongText}>{item.rawMaterialName}</Text>
@@ -191,7 +191,7 @@ export default function MRPPlanTab({
 
                     {/* Expandable Accordion: Driven-By Products */}
                     {isExpanded && item.drivenByProducts.length > 0 && (
-                      <View style={[styles.expandPanel, { backgroundColor: withAlpha(colors.bg.primary, 0.502), borderColor: colors.border }]}>
+                      <View style={[styles.expandPanel, { backgroundColor: colors.bg.primary, borderColor: colors.border }]}>
                         <Text style={styles.secondaryCaptionSpaced}>
                           PRODUCTS DRIVING THIS RAW MATERIAL SHORTFALL:
                         </Text>

@@ -137,7 +137,7 @@ export default function CustomersScreen() {
         const gstin = (c.gstin || '').trim();
         const isCash = c.customerType ? c.customerType === 'cash' : !gstin;
         return isCash ? (
-          <View style={[styles.gstinBadge, { backgroundColor: withAlpha(colors.warning, 0.047), borderColor: withAlpha(colors.warning, 0.125) }]}>
+          <View style={[styles.gstinBadge, { backgroundColor: colors.bg.secondary, borderColor: withAlpha(colors.warning, 0.125) }]}>
             <Ionicons name="cash" size={10} color={colors.warning} />
             <Text style={[styles.gstinText, { color: colors.warning }]}>Cash only</Text>
           </View>
@@ -147,7 +147,7 @@ export default function CustomersScreen() {
             <Text style={styles.gstinText} numberOfLines={1}>{gstin}</Text>
           </View>
         ) : (
-          <View style={[styles.gstinBadge, { backgroundColor: withAlpha(colors.text.muted, 0.047), borderColor: withAlpha(colors.text.muted, 0.125) }]}>
+          <View style={[styles.gstinBadge, { backgroundColor: colors.bg.secondary, borderColor: withAlpha(colors.text.muted, 0.125) }]}>
             <Ionicons name="alert-circle-outline" size={10} color={colors.text.muted} />
             <Text style={[styles.gstinText, { color: colors.text.muted }]}>GST · no number</Text>
           </View>

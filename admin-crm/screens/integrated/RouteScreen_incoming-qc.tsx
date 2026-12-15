@@ -13,7 +13,7 @@ import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useToast } from '../../utils/ToastContext';
 import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
-import { LightColors, Spacing, Typography, Radius, withAlpha, Semibold } from '../../constants/theme';
+import { LightColors, Spacing, Typography, Radius, Semibold } from '../../constants/theme';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { rowKey } from '../../utils/listKey';
 import { messageOf } from '../../utils/errorMessage';
@@ -499,6 +499,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   testCard: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.lg, marginVertical: Spacing.sm, gap: Spacing.sm },
   input: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, paddingVertical: Spacing.md, color: colors.text.primary, backgroundColor: colors.bg.secondary, ...Typography.body },
   choiceButton: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm },
-  choiceSelected: { borderColor: colors.success, backgroundColor: withAlpha(colors.success, 0.094) },
-  choiceFailed: { borderColor: colors.danger, backgroundColor: withAlpha(colors.danger, 0.094) },
+  choiceSelected: { borderColor: colors.success },
+  choiceFailed: { borderColor: colors.danger },
       });

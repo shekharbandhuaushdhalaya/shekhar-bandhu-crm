@@ -1,6 +1,7 @@
 const User = require('../models/User');
 
 const lastWriteTimes = {};
+const logger = require('./logger');
 
 function trackAgentActivity(userId, req) {
   if (!userId) return;
@@ -40,7 +41,7 @@ function trackAgentActivity(userId, req) {
       ipAddress: ip,
       deviceInfo: deviceInfo
     }).catch(err => {
-      console.error(`[AgentTracker] Error updating activity for user ${userId}:`, err.message);
+      logger.error(`[AgentTracker] Error updating activity for user ${userId}:`, err.message);
     });
   }
 }

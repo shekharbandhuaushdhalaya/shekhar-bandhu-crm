@@ -1,5 +1,6 @@
 import { useToast } from '../../utils/ToastContext';
 import { useLatestRef } from '../../utils/useLatestRef';
+import { useNow } from '../../utils/useNow';
 import { unwrapPage } from '../../utils/api/core';
 import { DataTable } from '../../components/DataTable';
 import { StatusPill, EmptyState, WorkspaceError } from '../../components/WorkspacePrimitives';
@@ -12,7 +13,7 @@ import { View, ScrollView, StyleSheet, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { DetailItem } from '../../components/DetailItem';
 import { createStyles } from './contactStyles';
-import { Spacing, STAGES, Stage, getStageColors, withAlpha, Semibold } from '../../constants/theme';
+import { Spacing, STAGES, Stage, getStageColors, Semibold } from '../../constants/theme';
 import { api, Contact } from '../../utils/api';
 import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
@@ -26,12 +27,14 @@ import { Money } from '../../components/Money';
 import { FormField } from '../../components/FormField';
 import { DetailText, useDetailTableStyles } from '../../components/DetailTable';
 import { rowKey } from '../../utils/listKey';
+import { EntityHeader } from '../../components/EntityHeader';
 
 export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { contact: Contact | null; visible: boolean; onClose: () => void; onDeleted: () => void }) {
   const { colors } = useTheme();
   const { showToast } = useToast();
   const styles = useStyles(createStyles);
   const stageColors = getStageColors(colors);
+  const now = useNow();
 
   const [logType, setLogType] = useState('Call');
   const [logNote, setLogNote] = useState('');
@@ -65,7 +68,7 @@ export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { c
   };
 
   const timeAgo = (d: string) => {
-    const s = Math.floor((Date.now() - new Date(d).getTime()) / 1000);
+    const s = Math.floor((now - new Date(d).getTime()) / 1000);
     if (s < 3600) return `${Math.floor(s / 60)}m ago`;
     if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
     return `${Math.floor(s / 86400)}d ago`;
@@ -108,24 +111,19 @@ export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { c
       )}
 
       {/* Profile Header */}
-          <View style={styles.profileHeader}>
-            <View style={[styles.profileAvatar, { borderColor: stageColor }]}>
-              <Text style={styles.profileAvatarText}>{currentContact.name.charAt(0)}</Text>
-            </View>
-            <Text style={styles.profileName}>{currentContact.name}</Text>
-            <Text style={styles.profileCompany}>{currentContact.company}</Text>
+          <EntityHeader initial={currentContact.name} title={currentContact.name} subtitle={currentContact.company}>
             <StatusPill label={<>{currentContact.stage.charAt(0).toUpperCase() + currentContact.stage.slice(1)}</>} color={stageColor} />
-          </View>
+          </EntityHeader>
 
           {/* Info Grid */}
           <View style={styles.infoGrid}>
-            <DetailItem icon="mail" tone="primary" label="Email">{currentContact.email || 'N/A'}</DetailItem>
-            <DetailItem icon="call" tone="success" label="Phone">{currentContact.phone || 'N/A'}</DetailItem>
-            <DetailItem icon="location" tone="warning" label="City / Location">{currentContact.city || 'N/A'}</DetailItem>
-            <DetailItem icon="cube" tone="purple" label="Product Interest">{(currentContact.productInterest && currentContact.productInterest.length > 0) ? currentContact.productInterest.join(', ') : 'N/A'}</DetailItem>
-            <DetailItem icon="podium" tone="info" label="Estimated Volume">{currentContact.estimatedVolume || 'N/A'}</DetailItem>
-            <DetailItem icon="cash" tone="danger" label="Est. Deal Value"><Money value={currentContact.dealValue} compact /></DetailItem>
-            <DetailItem icon="megaphone" tone="neutral" label="Lead Source">{currentContact.leadSource}</DetailItem>
+            <DetailItem icon="mail" label="Email">{currentContact.email || 'N/A'}</DetailItem>
+            <DetailItem icon="call" label="Phone">{currentContact.phone || 'N/A'}</DetailItem>
+            <DetailItem icon="location" label="City / Location">{currentContact.city || 'N/A'}</DetailItem>
+            <DetailItem icon="cube" label="Product Interest">{(currentContact.productInterest && currentContact.productInterest.length > 0) ? currentContact.productInterest.join(', ') : 'N/A'}</DetailItem>
+            <DetailItem icon="podium" label="Estimated Volume">{currentContact.estimatedVolume || 'N/A'}</DetailItem>
+            <DetailItem icon="cash" label="Est. Deal Value"><Money value={currentContact.dealValue} compact /></DetailItem>
+            <DetailItem icon="megaphone" label="Lead Source">{currentContact.leadSource}</DetailItem>
           </View>
 
           {/* Timeline */}
@@ -223,7 +221,7 @@ export function AddContactModal({ visible, onClose, onSaved }: { visible: boolea
           return (
             <TouchableOpacity
               key={int}
-              style={[styles.stageSelectorBtn, isSelected && { backgroundColor: withAlpha(colors.primary, 0.188), borderColor: colors.primary }]}
+              style={[styles.stageSelectorBtn, isSelected && { backgroundColor: colors.bg.secondary, borderColor: colors.primary }]}
               onPress={() => {
                 if (isSelected) setProductInterests(productInterests.filter(i => i !== int));
                 else setProductInterests([...productInterests, int]);
@@ -238,7 +236,7 @@ export function AddContactModal({ visible, onClose, onSaved }: { visible: boolea
           <Text style={[styles.groupLabel, { marginTop: Spacing.lg }]}>Lead Source</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.noShrink} contentContainerStyle={{ gap: Spacing.sm, paddingBottom: Spacing.lg }}>
         {leadSources.map(s => (
-          <TouchableOpacity key={s} style={[styles.stageSelectorBtn, leadSource === s && { backgroundColor: withAlpha(colors.success, 0.188), borderColor: colors.success }]} onPress={() => setLeadSource(s)}>
+          <TouchableOpacity key={s} style={[styles.stageSelectorBtn, leadSource === s && { backgroundColor: colors.bg.secondary, borderColor: colors.success }]} onPress={() => setLeadSource(s)}>
             <Text style={[styles.stageSelectorText, leadSource === s && { color: colors.success }]}>{s}</Text>
           </TouchableOpacity>
         ))}
@@ -247,7 +245,7 @@ export function AddContactModal({ visible, onClose, onSaved }: { visible: boolea
           <Text style={[styles.groupLabel, { marginTop: Spacing.sm }]}>Stage</Text>
           <View style={styles.stageSelector}>
         {STAGES.filter(s => s !== 'won' && s !== 'lost').map(s => (
-          <TouchableOpacity key={s} style={[styles.stageSelectorBtn, stage === s && { backgroundColor: withAlpha(stageColors[s], 0.188), borderColor: stageColors[s] }]} onPress={() => setStage(s)}>
+          <TouchableOpacity key={s} style={[styles.stageSelectorBtn, stage === s && { backgroundColor: colors.bg.secondary, borderColor: stageColors[s] }]} onPress={() => setStage(s)}>
             <Text style={[styles.stageSelectorText, stage === s && { color: stageColors[s] }]}>{s.charAt(0).toUpperCase() + s.slice(1)}</Text>
           </TouchableOpacity>
         ))}

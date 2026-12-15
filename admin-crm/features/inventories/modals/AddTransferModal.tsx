@@ -1,7 +1,7 @@
 import { ModalFormDialog } from '../../../components/ModalForm';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { AppText as Text } from '../../../components/AppText';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { api, Warehouse, Product } from '../../../utils/api';
@@ -14,26 +14,25 @@ import { FormField } from '../../../components/FormField';
 import { rowKey } from '../../../utils/listKey';
 import { messageOf } from '../../../utils/errorMessage';
 
-export default function AddTransferModal({ visible, onClose, onSaved, warehouses, products }: { visible: boolean; onClose: () => void; onSaved: () => void; warehouses: Warehouse[]; products: Product[] }) {
+type Props = { visible: boolean; onClose: () => void; onSaved: () => void; warehouses: Warehouse[]; products: Product[] };
+
+// Each open starts a fresh transfer: the body mounts on open, so the lines do not carry
+// over from the last one and nothing has to reset them.
+export default function AddTransferModal(props: Props) {
+  if (!props.visible) return null;
+  return <Body {...props} />;
+}
+
+const Body = ({ visible, onClose, onSaved, warehouses, products }: Props) => {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
 
-  const [fromWarehouseId, setFromWarehouseId] = useState('');
-  const [toWarehouseId, setToWarehouseId] = useState('');
+  const [fromWarehouseId, setFromWarehouseId] = useState(warehouses[0]?._id || '');
+  const [toWarehouseId, setToWarehouseId] = useState(warehouses[1]?._id || '');
   const [items, setItems] = useState<{ productId: string; qtyBoxes: string; packing: string; batchNo: string }[]>([{ productId: '', qtyBoxes: '1', packing: '1', batchNo: '' }]);
   const [notes, setNotes] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    if (visible) {
-      setFromWarehouseId(warehouses[0]?._id || '');
-      setToWarehouseId(warehouses[1]?._id || '');
-      setItems([{ productId: '', qtyBoxes: '1', packing: '1', batchNo: '' }]);
-      setNotes('');
-      setError('');
-    }
-  }, [visible, warehouses]);
 
   const handleSave = async () => {
     if (!fromWarehouseId || !toWarehouseId) {

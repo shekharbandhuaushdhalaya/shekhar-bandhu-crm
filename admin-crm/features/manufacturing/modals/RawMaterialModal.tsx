@@ -2,7 +2,7 @@ import { AppModal } from './../../../components/AppModal';
 import { PressableOpacity as TouchableOpacity } from './../../../components/PressableOpacity';
 import { AppTextInput as TextInput } from './../../../components/AppTextInput';
 import { AppText as Text } from './../../../components/AppText';
-import { Spacing, withAlpha, Semibold } from '../../../constants/theme';
+import { Spacing, Semibold } from '../../../constants/theme';
 import React, { useState, useMemo, useEffect } from 'react';
 import { View, Switch } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -141,10 +141,7 @@ export default function RawMaterialModal({
 
   // Live query to backend database for matching pharmacopoeia monographs
   useEffect(() => {
-    if (!rmName || rmName.length < 2 || isPackaging) {
-      setDbSuggestions([]);
-      return;
-    }
+    if (!rmName || rmName.length < 2 || isPackaging) return;
 
     let active = true;
     const timer = setTimeout(async () => {
@@ -236,7 +233,8 @@ export default function RawMaterialModal({
     }));
 
     // 2. Database Pharmacopoeia Matches
-    const dbMatches = dbSuggestions.map((d): HerbSuggestion => ({
+    // A query shorter than two characters shows nothing, so stale hits never surface.
+    const dbMatches = (rmName.length >= 2 && !isPackaging ? dbSuggestions : []).map((d): HerbSuggestion => ({
       name: d.ayurvedicName,
       botanicalName: d.botanicalName,
       partUsed: d.partUsed,
@@ -390,7 +388,7 @@ export default function RawMaterialModal({
                 <Text style={styles.inputLabel}>{isPackaging ? 'Material grade / spec code' : 'Botanical / Scientific Name'}</Text>
                 {autoFilledBadge && <View style={styles.badgeSoft}><Text style={styles.badgeSoftText}>Auto-matched</Text></View>}
               </View>
-              <TextInput style={[styles.input, autoFilledBadge ? { borderColor: colors.success, backgroundColor: withAlpha(colors.success, 0.02) } : null]} placeholder={isPackaging ? 'e.g. 300 GSM Duplex Board / Amber PET' : 'e.g. Withania somnifera (L.) Dunal'} placeholderTextColor={colors.text.muted} value={rmBotanicalName} onChangeText={(v) => { setRmBotanicalName(v); setAutoFilledBadge(null); }} />
+              <TextInput style={[styles.input, autoFilledBadge ? { borderColor: colors.success, backgroundColor: colors.bg.secondary } : null]} placeholder={isPackaging ? 'e.g. 300 GSM Duplex Board / Amber PET' : 'e.g. Withania somnifera (L.) Dunal'} placeholderTextColor={colors.text.muted} value={rmBotanicalName} onChangeText={(v) => { setRmBotanicalName(v); setAutoFilledBadge(null); }} />
               <Text style={styles.fieldHint}>{isPackaging ? 'Physical material grade or thickness specification.' : 'Latin botanical binomial or mineral / chemical identity.'}</Text>
 
               <Text style={styles.inputLabel}>{isPackaging ? 'Form Factor / Part' : 'Plant Part Used'}</Text>

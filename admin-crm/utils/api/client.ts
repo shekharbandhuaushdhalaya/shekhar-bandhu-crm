@@ -1,6 +1,7 @@
-import { DeviceEventEmitter, Platform } from 'react-native';
+import { Platform } from 'react-native';
 import { authStorage } from '../storage';
 import { API_BASE, ApiError } from './core';
+import * as appEvents from '../../utils/appEvents';
 
 const REQUEST_TIMEOUT_MS = 30000;
 
@@ -227,7 +228,7 @@ export class ApiClient {
       if (loaderStarted) return;
       loaderStarted = true;
       this.activeRequests++;
-      DeviceEventEmitter.emit('global_loader', { isLoading: this.activeRequests > 0 });
+      appEvents.emit('global_loader', { isLoading: this.activeRequests > 0 });
     };
     if (isMutating) startLoader();
     else if (isGet) getLoaderTimer = setTimeout(startLoader, 300);
@@ -241,14 +242,14 @@ export class ApiClient {
           headers['Authorization'] = `Bearer ${nextToken}`;
           res = await this.fetchWithTimeout(fetchUrl, options, headers);
           if (!res.ok) {
-            if (res.status === 401) DeviceEventEmitter.emit('auth_error');
-            else if (res.status === 403) DeviceEventEmitter.emit('auth_forbidden');
+            if (res.status === 401) appEvents.emit('auth_error');
+            else if (res.status === 403) appEvents.emit('auth_forbidden');
           }
         } else {
-          DeviceEventEmitter.emit('auth_error');
+          appEvents.emit('auth_error');
         }
       } else if (!res.ok && res.status === 403) {
-        DeviceEventEmitter.emit('auth_forbidden');
+        appEvents.emit('auth_forbidden');
       }
 
       if (!res.ok) throw await toApiError(res);
@@ -261,7 +262,7 @@ export class ApiClient {
       if (getLoaderTimer) clearTimeout(getLoaderTimer);
       if (loaderStarted) {
         this.activeRequests = Math.max(0, this.activeRequests - 1);
-        DeviceEventEmitter.emit('global_loader', { isLoading: this.activeRequests > 0 });
+        appEvents.emit('global_loader', { isLoading: this.activeRequests > 0 });
       }
     }
   }

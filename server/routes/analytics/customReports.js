@@ -5,6 +5,8 @@ const Invoice = require('../../models/Invoice');
 const Product = require('../../models/Product');
 const { authorize } = require('../../middleware/authorize');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { LIST_CAP } = require('../../utils/queryLimits');
+const logger = require('../../utils/logger');
 
 const reportSchemas = {
   query: z.object({
@@ -30,6 +32,10 @@ router.post('/query', authorize('report:view'), validate(reportSchemas.query), a
         if (dateTo) filter.date.$lte = new Date(dateTo);
       }
 
+      // The rows are folded into groups before they are returned, so a row cap would
+      // silently drop a group's amount instead of shortening a page; queryBounds
+      // still backstops a pathological collection.
+      // unbounded-ok: aggregate rows, not a list.
       const raw = await Invoice.find(filter).lean();
       const groupedMap = new Map();
 
@@ -53,7 +59,13 @@ router.post('/query', authorize('report:view'), validate(reportSchemas.query), a
     }
 
     if (collection === 'products') {
-      const prods = await Product.find({}).lean();
+      // One row per product, so this is a list endpoint and takes the list cap.
+      // The invoice branch above is not capped: it folds rows into groups, and a
+      // silent truncation there would be a wrong total rather than a short page.
+      const prods = await Product.find({}).limit(LIST_CAP).lean();
+      if (prods.length === LIST_CAP) {
+        logger.warn(`[custom-reports] products report reached the ${LIST_CAP} row cap; the result is truncated`);
+      }
       const results = prods.map(p => ({
         groupKey: p.category || 'General',
         name: p.name,

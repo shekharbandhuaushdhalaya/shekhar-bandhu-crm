@@ -89,7 +89,7 @@ export default function CampaignsScreen() {
           { label: 'Total', value: stats.total, color: colors.text.primary },
           { label: 'Running', value: stats.running, color: colors.success },
           { label: 'Draft', value: stats.draft, color: colors.text.muted },
-          { label: 'Completed', value: stats.completed, color: colors.purple },
+          { label: 'Completed', value: stats.completed, color: colors.success },
         ].map(s => (
           <View key={s.label} style={styles.statBox}>
             <Text style={[styles.statValue, { color: s.color }]}>{s.value}</Text>
@@ -257,7 +257,7 @@ export default function CampaignsScreen() {
                   const details = SOCIAL_PLATFORMS[p as SocialPlatformId] || { name: p, icon: 'globe-outline' as const, color: colors.primary };
 
                   return (
-                    <View key={p} style={[styles.feedPlatformBadge, { backgroundColor: withAlpha(details.color, 0.082) }]}>
+                    <View key={p} style={[styles.feedPlatformBadge, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(details.color, 0.082) }]}>
                       <Ionicons name={details.icon} size={12} color={details.color} />
                       <Text style={[styles.platformEyebrow, { color: details.color }]}>{details.name}</Text>
                     </View>
@@ -320,7 +320,7 @@ export default function CampaignsScreen() {
             <Text style={styles.inputLabel}>Platform</Text>
             <View style={styles.platformRow}>
               {(Object.keys(PLATFORM_LABELS) as Campaign['platform'][]).map(key => (
-                <TouchableOpacity key={key} style={[styles.platformChip, form.platform === key && { backgroundColor: withAlpha(colors.primary, 0.082), borderColor: colors.primary }]} onPress={() => setForm(p => ({ ...p, platform: key }))}>
+                <TouchableOpacity key={key} style={[styles.platformChip, form.platform === key && { backgroundColor: colors.bg.secondary, borderColor: colors.primary }]} onPress={() => setForm(p => ({ ...p, platform: key }))}>
                   <Text style={[styles.platformChipText, form.platform === key && { color: colors.primary, ...Semibold }]}>{PLATFORM_LABELS[key]}</Text>
                 </TouchableOpacity>
               ))}
@@ -374,7 +374,7 @@ export default function CampaignsScreen() {
                             disabled={isDisabled}
                             style={[
                               styles.platformSelectorChip,
-                              isSelected && { borderColor: acc.color, backgroundColor: withAlpha(acc.color, 0.063) },
+                              isSelected && { borderColor: acc.color, backgroundColor: colors.bg.secondary },
                               isDisabled && { opacity: 0.4 }
                             ]}
                             onPress={() => setCampaignSelectedPlatforms(prev => ({ ...prev, [acc.id]: !prev[acc.id] }))}

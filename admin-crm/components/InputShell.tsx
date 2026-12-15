@@ -14,6 +14,7 @@ import { useTheme } from '../utils/themeContext';
 import { ControlHeight, Radius, Spacing, Typography } from '../constants/theme';
 import { fontForStyle } from './AppText';
 import { PressableOpacity } from './PressableOpacity';
+import { focusRing, suppressFocusRing } from '../utils/focusRing';
 
 export type InputIcon = keyof typeof Ionicons.glyphMap;
 
@@ -53,7 +54,8 @@ export function InputShell({
   const { colors } = useTheme();
   const [focused, setFocused] = useState(false);
 
-  const borderColor = invalid ? colors.danger : focused && !readOnly ? colors.primary : colors.border;
+  const borderColor = invalid ? colors.danger : colors.border;
+  const ring = focused && !readOnly ? focusRing(invalid ? colors.danger : colors.primary) : null;
   const fontFamily = fontForStyle(StyleSheet.flatten([styles.input, inputStyle]) as TextStyle);
   const iconColor = focused || invalid ? colors.text.secondary : colors.text.muted;
 
@@ -62,6 +64,7 @@ export function InputShell({
     { backgroundColor: readOnly ? colors.bg.secondary : colors.bg.card, borderColor },
     multiline && styles.shellMultiline,
     containerStyle,
+    ring,
   ];
 
   const content = (
@@ -118,5 +121,5 @@ const styles = StyleSheet.create({
   shellMultiline: { alignItems: 'flex-start', paddingVertical: Spacing.md },
   input: { ...Typography.body, flex: 1, paddingVertical: 0 },
   inputMultiline: { textAlignVertical: 'top' },
-  webInput: { outlineStyle: 'none' } as unknown as TextStyle,
+  webInput: suppressFocusRing,
 });

@@ -8,7 +8,7 @@ import { ListToolbar } from '../../components/ListToolbar';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
-import { LightColors, NumericText, Radius, Semibold, Spacing, Typography, withAlpha } from '../../constants/theme';
+import { LightColors, NumericText, Radius, Semibold, Spacing, Typography } from '../../constants/theme';
 import { api, createMutationKey } from '../../utils/api';
 import type { Challan, ChallanItem, SalesReturn, SalesReturnCreateInput, SalesReturnPage } from '../../utils/api';
 import { messageOf } from '../../utils/errorMessage';
@@ -228,7 +228,7 @@ export default function SalesReturnsPage() {
         onEndReachedThreshold={0.4}
         ListHeaderComponent={error ? <Text style={styles.error}>{error}</Text> : null}
         renderItem={({ item: row }) => (
-          <View style={[styles.card, String(params.returnId || '') === String(row._id) ? { borderColor: colors.primary, borderWidth: 2, backgroundColor: withAlpha(colors.primary, 0.031) } : null]}>
+          <View style={[styles.card, String(params.returnId || '') === String(row._id) ? { borderColor: colors.primary, borderWidth: 2, backgroundColor: colors.bg.secondary } : null]}>
             <View style={styles.row}>
               <View style={styles.flexFill}>
                 <Text style={styles.cardTitle}>{row.returnNo}</Text>

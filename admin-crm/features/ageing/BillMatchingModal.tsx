@@ -7,7 +7,6 @@ import { EmptyState } from '../../components/WorkspacePrimitives';
 import { Money } from '../../components/Money';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
-import { withAlpha } from '../../constants/theme';
 import { formatDate, formatMoney, formatMoneyAuto } from '../../utils/format';
 import { useStyles, useTheme } from '../../utils/themeContext';
 import { useToast } from '../../utils/ToastContext';
@@ -34,17 +33,26 @@ type ReceiptRow = Pick<Payment, '_id' | 'amount' | 'date'> & {
   type?: string;
 };
 
-export function BillMatchingModal({
-  customer,
-  visible,
-  onClose,
-  onSaved,
-}: {
+type BillMatchingProps = {
   customer: AgeingCustomerRow | null;
   visible: boolean;
   onClose: () => void;
   onSaved: () => void;
-}) {
+};
+
+// A body per customer: opening the dialog for another customer starts from their
+// receipts instead of the previous customer's selections.
+export function BillMatchingModal(props: BillMatchingProps) {
+  if (!props.visible || !props.customer) return null;
+  return <BillMatchingBody key={props.customer.customerName} {...props} customer={props.customer} />;
+}
+
+function BillMatchingBody({
+  customer,
+  visible,
+  onClose,
+  onSaved,
+}: BillMatchingProps & { customer: AgeingCustomerRow }) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const { showToast } = useToast();
@@ -56,11 +64,8 @@ export function BillMatchingModal({
   const requestRef = useRef(0);
 
   useEffect(() => {
-    if (!visible || !customer) return;
+    if (!visible) return;
     const requestId = ++requestRef.current;
-    setSelectedReceipt(null);
-    setAmounts({});
-    setReceipts([]);
     (async () => {
       try {
         const all = await api.getPayments();
@@ -171,7 +176,7 @@ export function BillMatchingModal({
             {receipts.map(receipt => (
               <TouchableOpacity
                 key={receipt._id}
-                style={[styles.paymentSelectCard, selectedReceipt?._id === receipt._id && { borderColor: colors.primary, backgroundColor: withAlpha(colors.primary, 0.031) }]}
+                style={[styles.paymentSelectCard, selectedReceipt?._id === receipt._id && { borderColor: colors.primary, backgroundColor: colors.bg.secondary }]}
                 onPress={() => setSelectedReceipt(receipt)}
               >
                 <View style={styles.paymentRow}>

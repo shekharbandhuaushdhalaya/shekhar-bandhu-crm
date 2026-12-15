@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { Spacing, Radius, LightColors, Typography, withAlpha, Semibold } from '../../constants/theme';
+import { Spacing, Radius, LightColors, Typography, Semibold } from '../../constants/theme';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   allocationBody: { padding: Spacing.xxl },
@@ -23,7 +23,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     gap: Spacing.xs,
     borderWidth: 1,
     borderColor: colors.primary,
-    backgroundColor: withAlpha(colors.primary, 0.063),
     paddingHorizontal: Spacing.sm,
     paddingVertical: Spacing.xs,
     borderRadius: Radius.sm,

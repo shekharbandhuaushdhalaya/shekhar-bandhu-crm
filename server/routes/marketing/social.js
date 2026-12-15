@@ -18,6 +18,25 @@ const idempotency = require('../../middleware/idempotency');
 const { runWithTenant } = require('../../utils/tenantContext');
 const { sendInternalError, logServerError } = require('../../utils/sendInternalError');
 const logger = require('../../utils/logger');
+
+// The OAuth callback is answered in the popup window the CRM opened, so both the
+// success and the failure branch must render a page. sendInternalError writes
+// JSON, which would leave the user staring at a raw object with no way to close
+// the window.
+function popupPage({ ok, heading, message }) {
+  const accent = ok ? '#4caf50' : '#d93025';
+  return `<!doctype html>
+<html>
+  <body style="font-family: sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; background-color: #f0f2f5; margin: 0;">
+    <div style="background: white; padding: 40px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); text-align: center;">
+      <div style="color: ${accent}; font-size: 48px; margin-bottom: 16px;">${ok ? '✓' : '!'}</div>
+      <h1 style="margin: 0 0 10px 0; color: #1c1e21;">${heading}</h1>
+      <p style="color: #606770; margin-bottom: 20px;">${message}</p>
+      <button onclick="window.close()" style="background: #1877f2; color: white; border: none; padding: 10px 20px; border-radius: 4px; font-weight: bold; cursor: pointer;">Close Window</button>
+    </div>
+  </body>
+</html>`;
+}
 // Native global fetch will be used (Node 18+)
 
 // Helper: check if meta configuration is present
@@ -50,12 +69,30 @@ router.get('/callback', async (req, res) => {
   const { code, state } = req.query;
   const { appId, appSecret, redirectUri } = getMetaConfig();
 
-  if (!code || !state) return res.status(400).send('Authorization code or OAuth state is missing');
+  if (!code || !state) {
+    return res.status(400).send(popupPage({
+      ok: false,
+      heading: 'Linking cancelled',
+      message: 'The authorisation code or OAuth state is missing. Start again from the CRM.',
+    }));
+  }
 
   try {
     let oauthState;
-    try { oauthState = jwt.verify(String(state), config.jwtSecret); } catch { return res.status(400).send('Invalid or expired OAuth state'); }
-    if (oauthState.purpose !== 'meta_oauth' || !oauthState.firmId) return res.status(400).send('Invalid OAuth state');
+    try { oauthState = jwt.verify(String(state), config.jwtSecret); } catch {
+      return res.status(400).send(popupPage({
+        ok: false,
+        heading: 'Linking expired',
+        message: 'This authorisation link is invalid or has expired. Start again from the CRM.',
+      }));
+    }
+    if (oauthState.purpose !== 'meta_oauth' || !oauthState.firmId) {
+      return res.status(400).send(popupPage({
+        ok: false,
+        heading: 'Linking expired',
+        message: 'This authorisation link is invalid or has expired. Start again from the CRM.',
+      }));
+    }
 
     return await runWithTenant({ firmId: String(oauthState.firmId), oauthUserId: String(oauthState.userId || '') }, async () => {
     // A. Exchange code for User Access Token
@@ -117,25 +154,20 @@ router.get('/callback', async (req, res) => {
       }
     }
 
-    // Success response
-    res.send(`
-      <html>
-        <body style="font-family: sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; background-color: #f0f2f5;">
-          <div style="background: white; padding: 40px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); text-align: center;">
-            <div style="color: #4caf50; font-size: 48px; margin-bottom: 16px;">✓</div>
-            <h1 style="margin: 0 0 10px 0; color: #1c1e21;">Linked Successfully!</h1>
-            <p style="color: #606770; margin-bottom: 20px;">Successfully linked ${savedCount} Meta Page(s)/Handle(s) to your CRM.</p>
-            <button onclick="window.close()" style="background: #1877f2; color: white; border: none; padding: 10px 20px; border-radius: 4px; font-weight: bold; cursor: pointer;">Close Window</button>
-          </div>
-        </body>
-      </html>
-    `);
+    res.send(popupPage({
+      ok: true,
+      heading: 'Linked Successfully!',
+      message: `Successfully linked ${savedCount} Meta Page(s)/Handle(s) to your CRM.`,
+    }));
     });
   } catch (error) {
     logger.error('Meta OAuth Error:', error.message);
     logServerError(error, req);
-    // This endpoint answers the OAuth popup with a page, not JSON.
-    res.status(500).send('Authentication failed. Please retry from the CRM and check the server log for details.');
+    res.status(500).send(popupPage({
+      ok: false,
+      heading: 'Linking failed',
+      message: 'Authentication failed. Please retry from the CRM and check the server log for details.',
+    }));
   }
 });
 

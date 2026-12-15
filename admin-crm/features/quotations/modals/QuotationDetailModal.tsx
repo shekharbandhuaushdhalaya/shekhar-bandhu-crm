@@ -15,6 +15,7 @@ import { Money } from '../../../components/Money';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import { rowKey } from '../../../utils/listKey';
 import { messageOf } from '../../../utils/errorMessage';
+import { EntityHeader } from '../../../components/EntityHeader';
 
 export default function QuotationDetailModal({ invoice, visible, onClose, onDeleted, onEdit }: { invoice: Quotation | null; visible: boolean; onClose: () => void; onDeleted: () => void; onEdit: (invoice: Quotation) => void }) {
   const { colors } = useTheme();
@@ -71,23 +72,16 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
         { label: 'Print quotation', primary: true, onPress: handlePrintQuotation },
       ]}
     >
-          <View style={styles.profileHeader}>
-            <View style={styles.profileAvatar}>
-              <Ionicons name="receipt" size={36} color={colors.primary} />
-            </View>
-            <Text style={styles.profileName}>{invoice.quotationNo}</Text>
-            <Text style={styles.profileCustomer}>{invoice.customerName}</Text>
-          </View>
+          <EntityHeader icon="receipt" title={invoice.quotationNo} subtitle={invoice.customerName} />
 
           <View style={styles.infoGrid}>
-            <DetailItem icon="pricetag" tone="success" valueTone="success" label="Billing Mode">INVOICE</DetailItem>
-            <DetailItem icon="cash" tone="success" label="Total Amount"><Money value={invoice.amount} compact /></DetailItem>
+            <DetailItem icon="pricetag" label="Billing Mode">INVOICE</DetailItem>
+            <DetailItem icon="cash" label="Total Amount"><Money value={invoice.amount} compact /></DetailItem>
 
             {invoice.mode === 'pakka' && (
               <>
                 <DetailItem
                   icon="calculator-outline"
-                  tone="primary"
                   label="GST Breakdown"
                   caption={invoice.igst && invoice.igst > 0
                     ? `IGST: ${formatMoney(invoice.igst)} (Inter-state)`
@@ -95,12 +89,12 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
                 >
                   Base: {formatMoneyAuto(invoice.baseAmount) || '0'} | Rate: {invoice.gstRate || 0}%
                 </DetailItem>
-                <DetailItem icon="map-outline" tone="info" label="State of Supply & Party GSTIN">State: {invoice.stateOfSupply || 'Uttar Pradesh'} | GSTIN: {invoice.gstin || 'None'}</DetailItem>
+                <DetailItem icon="map-outline" label="State of Supply & Party GSTIN">State: {invoice.stateOfSupply || 'Uttar Pradesh'} | GSTIN: {invoice.gstin || 'None'}</DetailItem>
               </>
             )}
-            <DetailItem icon="calendar" tone="primary" label="Quotation Date">{formatDate(invoice.date)} {formatDate(invoice.date, 'time')}</DetailItem>
-            <DetailItem icon="shield-checkmark" tone={isOutstanding ? 'warning' : 'success'} valueTone={isOutstanding ? 'warning' : 'success'} label="Payment Status">{invoice.status.charAt(0).toUpperCase() + invoice.status.slice(1)}</DetailItem>
-            <DetailItem icon={invoice.isFinalized ? "lock-closed" : "document-text"} tone={invoice.isFinalized ? 'success' : 'warning'} valueTone={invoice.isFinalized ? 'success' : 'warning'} label="Document Status">{invoice.isFinalized ? 'FINALIZED' : 'DRAFT'}</DetailItem>
+            <DetailItem icon="calendar" label="Quotation Date">{formatDate(invoice.date)} {formatDate(invoice.date, 'time')}</DetailItem>
+            <DetailItem icon="shield-checkmark" valueTone={isOutstanding ? 'warning' : 'success'} label="Payment Status">{invoice.status.charAt(0).toUpperCase() + invoice.status.slice(1)}</DetailItem>
+            <DetailItem icon={invoice.isFinalized ? "lock-closed" : "document-text"} valueTone={invoice.isFinalized ? 'success' : 'warning'} label="Document Status">{invoice.isFinalized ? 'FINALIZED' : 'DRAFT'}</DetailItem>
           </View>
 
           <Text style={styles.sectionTitle}>Items Details</Text>
@@ -210,11 +204,11 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
           {/* Convert through the authoritative Sales Order → Sale Challan flow */}
           {!invoice.convertedToChallan && (
             <TouchableOpacity
-              style={[styles.printBtn, { marginTop: Spacing.md, backgroundColor: colors.purple }]}
+              style={[styles.printBtn, { marginTop: Spacing.md, backgroundColor: colors.primary }]}
               onPress={async () => {
                 try {
                   const res = await api.convertQuotationToChallan(invoice._id);
-                  showToast(`Sales Order ${res.order?.orderNo || ''} and draft Sale Challan ${res.challan?.challanNo || ''} created successfully!`, 'error');
+                  showToast(`Sales Order ${res.order?.orderNo || ''} and draft Sale Challan ${res.challan?.challanNo || ''} created successfully!`, 'success');
                   onDeleted();
                   onClose();
                 } catch (err) {

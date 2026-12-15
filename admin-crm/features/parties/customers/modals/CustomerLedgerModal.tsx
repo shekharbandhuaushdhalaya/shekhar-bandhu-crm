@@ -4,10 +4,10 @@ import { PressableOpacity as TouchableOpacity } from '../../../../components/Pre
 import { AppTextInput as TextInput } from '../../../../components/AppTextInput';
 import { AppText as Text } from '../../../../components/AppText';
 import { Money } from '../../../../components/Money';
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, ScrollView, Platform, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Typography, withAlpha, Semibold, Bold, Regular } from '../../../../constants/theme';
+import { Spacing, Typography, Semibold, Bold, Regular } from '../../../../constants/theme';
 import { api, Customer } from '../../../../utils/api';
 import { unwrapList } from '../../../../utils/api/core';
 import { useAuth } from '../../../../utils/auth';
@@ -19,6 +19,7 @@ import { AppModal } from '../../../../components/AppModal';
 import { createStyles } from '../customerStyles';
 import { withPrintContentSecurityPolicy } from '../../../../utils/printHtmlSecurity';
 import { messageOf } from '../../../../utils/errorMessage';
+import { WebDateInput } from '../../../../components/WebDateInput';
 
 /** One line of the ledger: an invoice, a posted challan or a payment, signed by direction. */
 type LedgerRow = {
@@ -35,9 +36,16 @@ type LedgerRow = {
 
 type LedgerRowWithBalance = LedgerRow & { balance: number };
 
-export default function CustomerLedgerModal({
-  customer, visible, onClose
-}: { customer: Customer | null; visible: boolean; onClose: () => void }) {
+type CustomerLedgerModalProps = { customer: Customer | null; visible: boolean; onClose: () => void };
+
+// A body per party, so switching to another ledger starts from that party's own
+// tracking mode rather than the one the previous party was viewed in.
+export default function CustomerLedgerModal(props: CustomerLedgerModalProps) {
+  if (!props.visible || !props.customer) return null;
+  return <CustomerLedgerModalBody key={props.customer._id} {...props} customer={props.customer} />;
+}
+
+const CustomerLedgerModalBody = ({ customer, visible, onClose }: CustomerLedgerModalProps & { customer: Customer }) => {
   const { colors } = useTheme();
   const { showToast } = useToast();
   const { user } = useAuth();
@@ -47,21 +55,18 @@ export default function CustomerLedgerModal({
   const [rows, setRows] = useState<LedgerRowWithBalance[]>([]);
   const [initialBalance, setInitialBalance] = useState(0);
   const [closingBalance, setClosingBalance] = useState(0);
-  const [loading, setLoading] = useState(false);
-  const [activeLedgerMode, setActiveLedgerMode] = useState<'regular' | 'cash'>('regular');
+  const [loading, setLoading] = useState(true);
+  const [activeLedgerMode, setActiveLedgerMode] = useState<'regular' | 'cash'>(customer.recordTracking === 'cash_ledger' ? 'cash' : 'regular');
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
 
-  useEffect(() => {
-    if (visible && customer) {
-      setActiveLedgerMode(customer.recordTracking === 'cash_ledger' ? 'cash' : 'regular');
-    }
-  }, [visible, customer]);
+  const [refreshKey, setRefreshKey] = useState(0);
 
-  const load = useCallback(async () => {
-    if (!customer) return;
-    setLoading(true);
+  // The fetch lives in the effect rather than a callback the effect calls: the rows it
+  // sets arrive after the await, and a refresh is a new key rather than a direct call.
+  useEffect(() => {
+    (async () => {
     try {
       const name = customer.company || customer.name || '';
       const [allInvoices, allPayments, allChallans] = await Promise.all([
@@ -187,11 +192,9 @@ export default function CustomerLedgerModal({
     } finally {
       setLoading(false);
     }
-  }, [customer, activeLedgerMode, startDate, endDate, showToast]);
+    })();
+  }, [customer, activeLedgerMode, startDate, endDate, showToast, refreshKey]);
 
-  useEffect(() => {
-    if (visible && customer) load();
-  }, [visible, customer, load, showToast]);
 
   if (!customer) return null;
 
@@ -356,7 +359,7 @@ export default function CustomerLedgerModal({
                 onPress={() => setActiveLedgerMode('regular')}
                 style={[
                   { paddingVertical: Spacing.md, marginRight: Spacing.xl, borderBottomWidth: 2, borderBottomColor: 'transparent', flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-                  activeLedgerMode === 'regular' && { borderColor: colors.primary, backgroundColor: withAlpha(colors.primary, 0.039) }
+                  activeLedgerMode === 'regular' && { borderColor: colors.primary, backgroundColor: colors.bg.secondary }
                 ]}
               >
                 <Ionicons name="business" size={16} color={activeLedgerMode === 'regular' ? colors.primary : colors.text.muted} />
@@ -366,7 +369,7 @@ export default function CustomerLedgerModal({
                 onPress={() => setActiveLedgerMode('cash')}
                 style={[
                   { paddingVertical: Spacing.md, borderBottomWidth: 2, borderBottomColor: 'transparent', flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-                  activeLedgerMode === 'cash' && { borderColor: colors.warning, backgroundColor: withAlpha(colors.warning, 0.039) }
+                  activeLedgerMode === 'cash' && { borderColor: colors.warning, backgroundColor: colors.bg.secondary }
                 ]}
               >
                 <Ionicons name="cash" size={16} color={activeLedgerMode === 'cash' ? colors.warning : colors.text.muted} />
@@ -381,12 +384,12 @@ export default function CustomerLedgerModal({
               <Text style={styles.eyebrowMutedBottomXs}>From Date</Text>
               <View style={styles.chipControl}>
                 <Ionicons name="calendar-outline" size={14} color={colors.text.muted} />
-                {Platform.OS === 'web' ? React.createElement('input', {
-                  type: 'date',
-                  value: startDate,
-                  onChange: (e: React.ChangeEvent<HTMLInputElement>) => setStartDate(e.target.value),
-                  style: { ...Typography.bodySm, flex: 1, padding: Spacing.sm, border: 'none', outline: 'none', backgroundColor: 'transparent', color: colors.text.primary }
-                }) : (
+                {Platform.OS === 'web' ? <WebDateInput
+                  value={startDate}
+                  onChange={setStartDate}
+                  accessibilityLabel="From date"
+                  style={styles.ledgerDateInput}
+                /> : (
                   <TextInput style={styles.customerRowLabel} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={startDate} onChangeText={setStartDate} />
                 )}
               </View>
@@ -395,12 +398,12 @@ export default function CustomerLedgerModal({
               <Text style={styles.eyebrowMutedBottomXs}>To Date</Text>
               <View style={styles.chipControl}>
                 <Ionicons name="calendar-outline" size={14} color={colors.text.muted} />
-                {Platform.OS === 'web' ? React.createElement('input', {
-                  type: 'date',
-                  value: endDate,
-                  onChange: (e: React.ChangeEvent<HTMLInputElement>) => setEndDate(e.target.value),
-                  style: { ...Typography.bodySm, flex: 1, padding: Spacing.sm, border: 'none', outline: 'none', backgroundColor: 'transparent', color: colors.text.primary }
-                }) : (
+                {Platform.OS === 'web' ? <WebDateInput
+                  value={endDate}
+                  onChange={setEndDate}
+                  accessibilityLabel="To date"
+                  style={styles.ledgerDateInput}
+                /> : (
                   <TextInput style={styles.customerRowLabel} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={endDate} onChangeText={setEndDate} />
                 )}
               </View>
@@ -514,7 +517,7 @@ export default function CustomerLedgerModal({
         onClose={() => setShowPaymentModal(false)}
         onSaved={() => {
           setShowPaymentModal(false);
-          load();
+          setRefreshKey((key) => key + 1);
         }}
         initialType="receive"
         fixedPartyId={customer._id}
@@ -522,4 +525,4 @@ export default function CustomerLedgerModal({
       />
     </>
   );
-}
+};

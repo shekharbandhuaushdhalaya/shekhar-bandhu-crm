@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Builds docs/openapi.json from the routers themselves: the mount table in
-// server.js supplies the path prefix, each router file supplies its methods and
+// src/app.js supplies the path prefix, each router file supplies its methods and
 // the permission its route requires. A hand-written spec drifts the moment a
 // route is added, so the spec is generated and a test fails when it is stale.
 //
@@ -10,7 +10,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
-const SERVER = path.join(ROOT, 'server.js');
+const SERVER = path.join(ROOT, 'src', 'app.js');
 const OUTPUT = path.join(ROOT, 'docs', 'openapi.json');
 
 const METHODS = ['get', 'post', 'put', 'patch', 'delete'];
@@ -29,7 +29,7 @@ function resolveModule(relative) {
 function mountTable() {
   const source = read(SERVER);
   const variables = new Map();
-  for (const match of source.matchAll(/const\s+(\w+)\s*=\s*require\(['"]\.\/(routes\/[^'"]+)['"]\)/g)) {
+  for (const match of source.matchAll(/const\s+(\w+)\s*=\s*require\(['"]\.\.?\/(routes\/[^'"]+)['"]\)/g)) {
     variables.set(match[1], match[2]);
   }
   const mounts = [];

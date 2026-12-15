@@ -32,7 +32,7 @@ const { withTransaction } = require('../../utils/withTransaction');
 const idempotency = require('../../middleware/requiredIdempotency');
 const { logAction } = require('../../utils/auditLogger');
 const { sendInternalError } = require('../../utils/sendInternalError');
-const { respondWithError } = require('../../utils/httpErrors');
+const { respondWithError, safeMessage } = require('../../utils/httpErrors');
 
 const numeric = z.union([z.number(), z.string()]);
 
@@ -274,7 +274,7 @@ router.post('/', authorize('vendor:create'), validate(schemas.purchaseOrderSchem
     });
     req.io?.emit('po_updated', { type: 'created', id: po._id });
     res.status(201).json(po);
-  } catch (err) { res.status(err.statusCode || 400).json({ error: err.message, ...(err.code ? { code: err.code } : {}) }); }
+  } catch (err) { res.status(err.statusCode || 400).json({ error: safeMessage(err, 'Unable to complete the purchase order operation'), ...(err.code ? { code: err.code } : {}) }); }
 });
 
 
@@ -317,7 +317,7 @@ router.patch('/:id/approve', authorize('vendor:edit'), idempotency, async (req, 
     req.io?.emit('po_updated', { type: 'approved', id: approvedPo._id });
     res.json(approvedPo);
   } catch (err) {
-    res.status(err.statusCode || 500).json({ error: err.message, ...(err.code ? { code: err.code } : {}) });
+    res.status(err.statusCode || 500).json({ error: safeMessage(err, 'Unable to complete the purchase order operation'), ...(err.code ? { code: err.code } : {}) });
   }
 });
 
@@ -477,7 +477,7 @@ router.post('/:id/grn', authorize('vendor:edit'), validate(schemas.grnSchema), i
     await logAction({ action: 'GRN_GATE_ENTRY_RECORDED', description: 'Gate entry and weighment details recorded for ' + result.grn.grnNo, details: { grnId: result.grn._id, grnNo: result.grn.grnNo, gateEntryNo: result.grn.gateEntryNo, vehicleNo: result.grn.vehicleNo, grossWeight: result.grn.grossWeight, tareWeight: result.grn.tareWeight, netWeight: result.grn.netWeight, weightUnit: result.grn.weightUnit, weighmentSlipRef: result.grn.weighmentSlipRef }, req });
     req.io?.emit('grn_updated', { type: 'created', id: result.grn._id });
     res.status(201).json({ message: 'GRN receipt recorded; independent document verification and incoming QC are pending', ...result });
-  } catch (err) { res.status(err.statusCode || 400).json({ error: err.message }); }
+  } catch (err) { res.status(err.statusCode || 400).json({ error: safeMessage(err, 'Unable to complete the purchase order operation') }); }
 });
 
 // PATCH /api/purchase-orders/grn/:id/verify — independent GRN document/receipt review.
@@ -574,7 +574,7 @@ router.patch('/grn/:id/verify', authorize('manufacturing:qcApprove'), idempotenc
     await logAction({ action: 'GRN_INDEPENDENT_VERIFICATION', description: 'GRN ' + grn.grnNo + ' ' + decision + ' by independent reviewer', details: { grnId: grn._id, grnNo: grn.grnNo, poId: grn.poId, decision, verificationNotes: grn.verificationNotes, rejectionReason: grn.rejectionReason }, req });
     req.io?.emit('grn_updated', { type: decision, id: grn._id });
     return res.json(grn);
-  } catch (err) { return res.status(err.statusCode || 400).json({ error: err.message, code: err.code }); }
+  } catch (err) { return res.status(err.statusCode || 400).json({ error: safeMessage(err, 'Unable to complete the purchase order operation'), code: err.code }); }
 });
 
 // Supplier returns track rejected quantities separately; rejected goods were never inwarded.
@@ -646,7 +646,7 @@ router.post('/grn/:id/supplier-returns', authorize('vendor:edit'), idempotency, 
     });
     await logAction({ action: 'SUPPLIER_RETURN_REQUESTED', description: 'Supplier return ' + record.returnNo + ' requested', details: { supplierReturnId: record._id, returnNo: record.returnNo, grnId: record.grnId, qty: record.qty, resolutionType: record.resolutionType }, req });
     req.io?.emit('supplier_return_updated', { type: 'created', id: record._id }); return res.status(201).json(record);
-  } catch (err) { return res.status(err.statusCode || 400).json({ error: err.message, code: err.code }); }
+  } catch (err) { return res.status(err.statusCode || 400).json({ error: safeMessage(err, 'Unable to complete the purchase order operation'), code: err.code }); }
 });
 router.patch('/supplier-returns/:id/approve', authorize('vendor:approve'), idempotency, validate(poSchemas.supplierReturnApprove), async (req, res) => {
   try {
@@ -757,7 +757,7 @@ router.patch('/supplier-returns/:id/dispatch', authorize('vendor:edit'), idempot
     if (!dispatched) return res.status(409).json({ error: 'Supplier return changed before dispatch was recorded', code: 'SUPPLIER_RETURN_DISPATCH_CONFLICT' });
     await logAction({ action: 'SUPPLIER_RETURN_DISPATCHED', description: 'Supplier return ' + dispatched.returnNo + ' dispatched', details: { supplierReturnId: dispatched._id, dispatchRef: ref }, req });
     return res.json(dispatched);
-  } catch (err) { return res.status(err.statusCode || 400).json({ error: err.message, code: err.code }); }
+  } catch (err) { return res.status(err.statusCode || 400).json({ error: safeMessage(err, 'Unable to complete the purchase order operation'), code: err.code }); }
 });
 router.patch('/supplier-returns/:id/resolve', authorize('vendor:edit'), idempotency, validate(poSchemas.supplierReturnResolve), async (req, res) => {
   try {
@@ -851,7 +851,7 @@ router.patch('/supplier-returns/:id/resolve', authorize('vendor:edit'), idempote
     if (!resolved) return res.status(409).json({ error: 'Supplier return changed before resolution was recorded', code: 'SUPPLIER_RETURN_RESOLUTION_CONFLICT' });
     await logAction({ action: 'SUPPLIER_RETURN_RESOLVED', description: 'Supplier return ' + resolved.returnNo + ' resolved', details: { supplierReturnId: resolved._id, supplierReference: ref, resolutionType: resolved.resolutionType }, req });
     return res.json(resolved);
-  } catch (err) { return res.status(err.statusCode || 400).json({ error: err.message, code: err.code }); }
+  } catch (err) { return res.status(err.statusCode || 400).json({ error: safeMessage(err, 'Unable to complete the purchase order operation'), code: err.code }); }
 });
 router.post('/3-way-match', authorize('vendor:view'), validate(poSchemas.threeWayMatch), async (req, res) => {
   try {

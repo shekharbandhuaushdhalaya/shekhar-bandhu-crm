@@ -3,7 +3,7 @@ import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
-import { Spacing, Radius, Typography, withAlpha } from '../../../constants/theme';
+import { Spacing, Radius, Typography } from '../../../constants/theme';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../medicalRepStyles';
 import { AppModal } from '../../../components/AppModal';
@@ -56,7 +56,7 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
             {visits.map(v => (
               <View key={v._id} style={styles.visitCard}>
                 <View style={styles.visitCardHeader}>
-                  <View style={[styles.avatarLarge, { backgroundColor: withAlpha(colors.success, 0.082), borderColor: colors.success }]}>
+                  <View style={[styles.avatarLarge, { backgroundColor: colors.bg.secondary, borderColor: colors.success }]}>
                     <Ionicons name="person-outline" size={18} color={colors.success} />
                   </View>
                   <View style={styles.fill}>

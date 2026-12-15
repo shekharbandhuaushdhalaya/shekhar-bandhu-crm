@@ -6,7 +6,7 @@ import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { FormField } from '../../components/FormField';
 import { Ionicons } from '@expo/vector-icons';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
-import { Radius, Spacing, Typography } from '../../constants/theme';
+import { Radius, Spacing } from '../../constants/theme';
 import { View, ScrollView, Platform } from 'react-native';
 import { api, Customer, Payment } from '../../utils/api';
 import { formatDate, formatMoneyAuto } from '../../utils/format';
@@ -17,6 +17,7 @@ import { createStyles } from './paymentStyles';
 import { unwrapList } from '../../utils/api/core';
 import { messageOf } from '../../utils/errorMessage';
 import { useLatestRef } from '../../utils/useLatestRef';
+import { WebDateInput } from '../../components/WebDateInput';
 
 /** The picker draws from customers, vendors and these fixed clearing accounts; it reads only
  *  these fields, so the three sources meet on this shape. */
@@ -29,13 +30,22 @@ type PaymentParty = Pick<Customer, '_id' | 'name'> & {
   cashBalance?: number;
 };
 
-export const GATEWAY_CLEARING_ACCOUNTS = [
+const GATEWAY_CLEARING_ACCOUNTS = [
   { _id: 'clearing_razorpay', name: 'Razorpay Online Gateway Clearing Account', code: 'RAZORPAY', type: 'online_gateway' },
   { _id: 'clearing_cod_courier', name: 'Courier COD Clearing Account (Delhivery/Shiprocket)', code: 'COD_COURIER', type: 'cod_courier' },
   { _id: 'clearing_cash_box', name: 'Store Counter Cash Box Clearing Account', code: 'CASH_BOX', type: 'counter_cash' },
 ];
 
-export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedPartyId, fixedPartyName }: { visible: boolean, onClose: () => void, onSaved: () => void, initialType: 'receive' | 'make', fixedPartyId?: string, fixedPartyName?: string }) {
+type AddPaymentProps = { visible: boolean, onClose: () => void, onSaved: () => void, initialType: 'receive' | 'make', fixedPartyId?: string, fixedPartyName?: string };
+
+// The key is what the dialog opens for, so a caller re-render does not reset a
+// half-typed receipt while a different party or direction starts clean.
+export function AddPaymentModal(props: AddPaymentProps) {
+  if (!props.visible) return null;
+  return <AddPaymentBody key={`${props.initialType}:${props.fixedPartyId ?? ''}`} {...props} />;
+}
+
+function AddPaymentBody({ visible, onClose, onSaved, initialType, fixedPartyId, fixedPartyName }: AddPaymentProps) {
   const { colors } = useTheme();
   const { user } = useAuth();
   const { showToast } = useToast();
@@ -50,14 +60,11 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
     return `${year}-${month}-${day}`;
   };
 
-  const [type, setType] = useState<'receive' | 'make'>(initialType);
-  const [partyType, setPartyType] = useState<'Customer' | 'Vendor' | 'Clearing'>(initialType === 'receive' ? 'Customer' : 'Vendor');
+  const [type] = useState<'receive' | 'make'>(initialType);
+  const [partyType] = useState<'Customer' | 'Vendor' | 'Clearing'>(initialType === 'receive' ? 'Customer' : 'Vendor');
   const [parties, setParties] = useState<PaymentParty[]>([]);
-  const [partyId, setPartyId] = useState('');
-  const [partyName, setPartyName] = useState('');
-  // Seeded once when the modal opens; a caller re-render must not reset the form.
-  const fixedPartyIdRef = useLatestRef(fixedPartyId);
-  const fixedPartyNameRef = useLatestRef(fixedPartyName);
+  const [partyId, setPartyId] = useState(fixedPartyId || '');
+  const [partyName, setPartyName] = useState(fixedPartyName || '');
   const partyNameRef = useLatestRef(partyName);
   const [showPartyDropdown, setShowPartyDropdown] = useState(false);
   const [, setDropdownLayout] = useState<{ x: number; y: number; width: number } | null>(null);
@@ -69,22 +76,6 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
   const [notes, setNotes] = useState('');
 
   const methods: PaymentMethod[] = ['Cash', 'Bank Transfer', 'Cheque', 'UPI'];
-
-  useEffect(() => {
-    if (visible) {
-      setType(initialType);
-      setPartyType(initialType === 'receive' ? 'Customer' : 'Vendor');
-      setPartyId(fixedPartyIdRef.current || '');
-      setPartyName(fixedPartyNameRef.current || '');
-      setShowPartyDropdown(false);
-      setAmount('');
-      setDate(getLocalDateString());
-      setMode('regular');
-      setMethod('Cash');
-      setReferenceNo('');
-      setNotes('');
-    }
-  }, [visible, initialType, fixedPartyIdRef, fixedPartyNameRef]);
 
   useEffect(() => {
     if (visible) {
@@ -257,12 +248,12 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
           <Text style={styles.label}>Date *</Text>
           <View style={[styles.input, { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingHorizontal: Spacing.md }]}>
             <Ionicons name="calendar-outline" size={16} color={colors.text.muted} />
-            {Platform.OS === 'web' ? React.createElement('input', {
-              type: 'date',
-              value: date,
-              onChange: (e: React.ChangeEvent<HTMLInputElement>) => setDate(e.target.value),
-              style: { ...Typography.body, flex: 1, height: '100%', border: 'none', outline: 'none', backgroundColor: 'transparent', color: colors.text.primary }
-            }) : (
+            {Platform.OS === 'web' ? <WebDateInput
+              value={date}
+              onChange={setDate}
+              accessibilityLabel="Payment date"
+              style={styles.dateInput}
+            /> : (
               <TextInput
                 style={styles.amountInput}
                 placeholder="YYYY-MM-DD"

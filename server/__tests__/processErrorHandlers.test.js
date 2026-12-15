@@ -1,16 +1,20 @@
+const fs = require('fs');
+const path = require('path');
 const { createProcessErrorHandlers } = require('../utils/processErrorHandlers');
 
 describe('process error handlers', () => {
   let runtime;
   let shutdown;
   let logger;
+  let report;
   let handlers;
 
   beforeEach(() => {
     runtime = { exit: jest.fn() };
     shutdown = jest.fn();
     logger = { error: jest.fn() };
-    handlers = createProcessErrorHandlers(runtime, shutdown, logger);
+    report = jest.fn();
+    handlers = createProcessErrorHandlers(runtime, shutdown, logger, report);
   });
 
   test('logs an unhandled rejection and starts graceful shutdown', () => {
@@ -36,5 +40,32 @@ describe('process error handlers', () => {
     });
     expect(runtime.exit).toHaveBeenCalledWith(1);
     expect(shutdown).not.toHaveBeenCalled();
+  });
+
+  test('reports a fatal rejection to the error tracker before shutting down', () => {
+    const error = new Error('async explosion');
+    handlers.onUnhandledRejection(error);
+    expect(report).toHaveBeenCalledWith(error);
+    expect(report.mock.invocationCallOrder[0]).toBeLessThan(shutdown.mock.invocationCallOrder[0]);
+  });
+
+  test('reports a fatal exception to the error tracker before exiting', () => {
+    const error = new Error('sync explosion');
+    handlers.onUncaughtException(error);
+    expect(report).toHaveBeenCalledWith(error);
+    expect(report.mock.invocationCallOrder[0]).toBeLessThan(runtime.exit.mock.invocationCallOrder[0]);
+  });
+
+  test('a throwing tracker cannot stop the shutdown', () => {
+    const failingReport = jest.fn(() => { throw new Error('tracker down'); });
+    const isolated = createProcessErrorHandlers(runtime, shutdown, logger, failingReport);
+    expect(() => isolated.onUncaughtException(new Error('boom'))).not.toThrow();
+    expect(runtime.exit).toHaveBeenCalledWith(1);
+  });
+
+  test('server.js wires the error tracker into the process handlers', () => {
+    const source = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
+    expect(source).toMatch(/require\('\.\/utils\/errorTracking'\)/);
+    expect(source).toMatch(/createProcessErrorHandlers\(\s*process,\s*gracefulShutdown,\s*console,\s*reportError\s*\)/);
   });
 });

@@ -9,6 +9,10 @@ const Challan = require('../../models/Challan');
 const { authorize } = require('../../middleware/authorize');
 const { sendInternalError } = require('../../utils/sendInternalError');
 
+// A batch trace is a chain of narrow lookups, but each hop is a regex match on
+// item arrays and nothing bounds how many documents share a batch string.
+const TRACE_ROW_LIMIT = 500;
+
 const router = express.Router();
 
 // GET /api/trace/:batchNo — End-to-end batch traceability
@@ -45,6 +49,7 @@ router.get('/:batchNo', authorize('manufacturing:view'), async (req, res) => {
       result.materialSku = rawMaterial.sku;
       rawEntries = await RawMaterialEntry.find({ rawMaterialId: rawMaterial._id })
         .populate('rawMaterialId', 'name sku unit category')
+        .limit(TRACE_ROW_LIMIT)
         .lean();
     }
     
@@ -56,6 +61,7 @@ router.get('/:batchNo', authorize('manufacturing:view'), async (req, res) => {
         ]
       })
         .populate('rawMaterialId', 'name sku unit category')
+        .limit(TRACE_ROW_LIMIT)
         .lean();
     }
 
@@ -89,6 +95,7 @@ router.get('/:batchNo', authorize('manufacturing:view'), async (req, res) => {
         .populate('productId', 'name sku')
         .populate('manufacturingUnitId', 'name code')
         .populate('ingredientsConsumed.rawMaterialId', 'name sku unit category')
+        .limit(TRACE_ROW_LIMIT)
         .lean();
     } else {
       prodBatchesAsConsumer = await BatchProduction.find({
@@ -97,6 +104,7 @@ router.get('/:batchNo', authorize('manufacturing:view'), async (req, res) => {
         .populate('productId', 'name sku')
         .populate('manufacturingUnitId', 'name code')
         .populate('ingredientsConsumed.rawMaterialId', 'name sku unit category')
+        .limit(TRACE_ROW_LIMIT)
         .lean();
     }
 
@@ -132,6 +140,7 @@ router.get('/:batchNo', authorize('manufacturing:view'), async (req, res) => {
     const prodBatchesAsFinished = await BatchProduction.find({ batchNo: new RegExp(safeRegex, 'i') })
       .populate('productId', 'name sku')
       .populate('ingredientsConsumed.rawMaterialId', 'name sku unit category')
+      .limit(TRACE_ROW_LIMIT)
       .lean();
 
     for (const b of prodBatchesAsFinished) {
@@ -205,6 +214,7 @@ router.get('/:batchNo', authorize('manufacturing:view'), async (req, res) => {
     // 4. Search InventoryEntry (finished goods stock with this batch)
     const invEntries = await InventoryEntry.find({ batchNo })
       .populate('productId', 'name sku')
+      .limit(TRACE_ROW_LIMIT)
       .lean();
     result.finishedGoodsEntries = invEntries.map(e => ({
       _id: e._id,
@@ -224,7 +234,7 @@ router.get('/:batchNo', authorize('manufacturing:view'), async (req, res) => {
     // for current batch traceability.
     const challans = await Challan.find({
       items: { $elemMatch: { batchNo: { $regex: new RegExp(safeRegex, 'i') } } }
-    }).lean();
+    }).limit(TRACE_ROW_LIMIT).lean();
     result.challans = challans.map(c => ({
       _id: c._id,
       challanNo: c.challanNo,
@@ -242,7 +252,7 @@ router.get('/:batchNo', authorize('manufacturing:view'), async (req, res) => {
     // 6. Search Invoices (items with this batchNo)
     const invoices = await Invoice.find({
       items: { $elemMatch: { batchNo: { $regex: new RegExp(safeRegex, 'i') } } }
-    }).lean();
+    }).limit(TRACE_ROW_LIMIT).lean();
     result.invoices = invoices.map(inv => ({
       _id: inv._id,
       invoiceNo: inv.invoiceNo,
@@ -264,7 +274,7 @@ router.get('/:batchNo', authorize('manufacturing:view'), async (req, res) => {
     // 7. Search Dispatches (items with this batchNo)
     const dispatches = await Dispatch.find({
       items: { $elemMatch: { batchNo: { $regex: new RegExp(safeRegex, 'i') } } }
-    }).lean();
+    }).limit(TRACE_ROW_LIMIT).lean();
     result.dispatches = dispatches.map(d => ({
       _id: d._id,
       dispatchNo: d.dispatchNo,

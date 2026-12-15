@@ -25,6 +25,7 @@ const { authorize } = require('../../middleware/authorize');
 const { withTransaction } = require('../../utils/withTransaction');
 const idempotency = require('../../middleware/requiredIdempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { safeMessage } = require('../../utils/httpErrors');
 
 // GET /api/inventory/compliance/near-expiry — Get batches expiring soon (default 90 days)
 router.get('/near-expiry', authorize('inventory:view'), async (req, res) => {
@@ -115,7 +116,7 @@ router.post('/write-off', authorize('inventory:edit'), idempotency, validate(wri
     if (req.io) { req.io.emit('inventory_updated', { type: 'write_off', productId, warehouseId }); req.io.emit('compliance_updated', { type: 'write_off', productId }); }
     res.status(200).json({ message: 'Stock successfully written off', inventoryEntry: posted.entry, ledgerEntry: posted.ledger });
   } catch (err) {
-    res.status(['PRODUCT_NOT_FOUND','WAREHOUSE_NOT_FOUND'].includes(err.code) ? 404 : 409).json({ error: err.message, code: err.code || 'WRITE_OFF_FAILED' });
+    res.status(['PRODUCT_NOT_FOUND','WAREHOUSE_NOT_FOUND'].includes(err.code) ? 404 : 409).json({ error: safeMessage(err, 'Unable to record the write-off'), code: err.code || 'WRITE_OFF_FAILED' });
   }
 });
 

@@ -150,14 +150,77 @@ const RULES = {
   // formulation rows) are cell-level pickers that stay borderless in the table;
   // they are baselined rather than allowed by rule, so a new one still trips.
   'inline-web-select': {
-    message: 'Render choice fields through ResponsiveSelect (or InlineSelect) instead of a raw <select>.',
+    message: 'Render choice fields through SearchableSelect or ResponsiveSelect instead of a raw <select>.',
     count: t => (t.match(/<select\b/g) || []).length,
+  },
+  // The identity block at the top of a detail modal is components/EntityHeader.
+  // It was built by hand in eight views with four avatar treatments, so a ninth
+  // copy is how the detail pages stop looking like one product.
+  'hand-entity-header': {
+    message: 'Render the detail header through <EntityHeader> from components/EntityHeader.tsx.',
+    count: t => (t.match(/styles\.profile(?:Header|Avatar|AvatarText|Name|Company|Customer|Supplier)\b/g) || []).length,
+  },
+  // A state belongs on a pill, an icon or a border, not as a wash behind a card or a
+  // row: the reader has to decode a tint, and a white-tinted wash is wrong in the dark
+  // theme. This counts every wash so the 170 that remain cannot grow; converting one is
+  // a design decision per surface, not a sweep.
+  'tinted-surface': {
+    message: 'Carry the state as a pill, an icon or a border; a tinted surface is a colour the reader has to decode.',
+    // Most of the washes live in the per-domain style modules, so this rule reads .ts too.
+    extensions: ['.tsx', '.ts'],
+    count: t => (t.match(/backgroundColor:\s*withAlpha\(/g) || []).length,
+  },
+  // A control that suppresses the browser's focus ring has to draw its own, and the
+  // only place that knows how is utils/focusRing.ts. Nine dialog fields had turned
+  // the ring off with nothing in its place, so tabbing through them was invisible.
+  'no-outline-none': {
+    message: 'Draw utils/focusRing.ts instead of suppressing the ring; the suppression constant lives there too.',
+    count: (t, file) => (file.endsWith('utils/focusRing.ts')
+      ? 0
+      : (t.match(/outline:\s*'none'|outlineStyle:\s*'none'|outlineWidth:\s*0/g) || []).length),
+    skip: f => f.endsWith('utils/focusRing.ts'),
+  },
+  // A shadow says "this floats above the page". A style block that carries one and is
+  // neither positioned nor stacked is a card with a drop shadow, which is what makes a
+  // flat warm canvas look dated. Cards separate with the hairline border.
+  'shadow-on-card': {
+    message: 'Keep Shadows.floating/modal/hover for layers with position or zIndex; a card is a border.',
+    count: t => {
+      const lines = t.split('\n');
+      let n = 0;
+      lines.forEach((line, i) => {
+        if (!/\.\.\.Shadows\.(floating|modal|hover)\b/.test(line)) return;
+        let start = i;
+        while (start > 0 && !/^\s*[A-Za-z0-9_]+:\s*\{/.test(lines[start])) start -= 1;
+        let end = i;
+        while (end < lines.length && !/^\s*\},?\s*$/.test(lines[end])) end += 1;
+        const block = lines.slice(start, Math.min(end + 1, i + 1)).join('\n');
+        if (!/\b(position|zIndex)\s*:/.test(block)) n += 1;
+      });
+      return n;
+    },
+  },
+  // The interface has one accent. A second brand colour used for a button, an
+  // avatar or a status reads as a second meaning; `purple` is a chart series
+  // colour, and the two files that still use it are a tone map and a channel
+  // palette. Everything else goes through `primary` or the status colours.
+  'second-accent': {
+    message: 'Use colors.primary for actions and the status colours for state; colors.purple is a chart series colour.',
+    count: t => (t.match(/colors\.purple\b/g) || []).length,
   },
   // A weight literal outside constants/theme.ts is a decision made per screen.
   // Spread Regular/Medium/Semibold/Bold/Heavy instead.
   'font-weight-literal': {
     message: 'Spread a weight from constants/theme.ts instead of writing fontWeight.',
     count: (t, file) => (file.endsWith('constants/theme.ts') ? 0 : (t.match(/fontWeight:\s*'[0-9a-z]+'/g) || []).length),
+    skip: f => f.endsWith('constants/theme.ts'),
+  },
+  // A figure bigger than `display` is a page-level decision, and the only page
+  // that gets to make it is the type scale. Without this rule the next dashboard
+  // writes its own 34-point number and the KPI tiles disagree again.
+  'ad-hoc-metric-size': {
+    message: 'Use Typography.metric for a figure that carries the surface instead of writing a fontSize of 24 or more.',
+    count: (t, file) => (file.endsWith('constants/theme.ts') ? 0 : (t.match(/fontSize:\s*(?:2[4-9]|[3-9]\d)\b/g) || []).length),
     skip: f => f.endsWith('constants/theme.ts'),
   },
   // Dense-table chrome belongs to components/DetailTable.tsx. A local
@@ -244,6 +307,20 @@ function buildStyleKeyIndex(files, read) {
       }
     }
   }
+  // A composed sheet owns no keys of its own: it spreads the per-surface modules. Its importers
+  // are therefore readers of those modules, and without this a barrel would report every key in
+  // every module it composes as dead.
+  for (const sheet of sheets) {
+    if (texts.get(sheet).includes('StyleSheet.create(')) continue;
+    for (const m of texts.get(sheet).matchAll(/from\s+'(\.[^']+)'/g)) {
+      const target = path.resolve(path.dirname(sheet), m[1]);
+      for (const ext of ['', '.ts', '.tsx']) {
+        const candidate = target + ext;
+        if (importers.has(candidate) && candidate !== sheet) importers.get(candidate).push(...importers.get(sheet));
+      }
+    }
+  }
+
   // Some files read `styles.foo` without importing the sheet: it arrives as an `any` prop or as a
   // field of a hook's return value. Their text counts as a consumer of every sheet, which trades a
   // few missed keys for never reporting a key that is in use.

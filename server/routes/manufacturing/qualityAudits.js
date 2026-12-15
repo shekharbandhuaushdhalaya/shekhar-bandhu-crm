@@ -9,7 +9,7 @@ const idempotency = require('../../middleware/idempotency');
 const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const { sendInternalError } = require('../../utils/sendInternalError');
-const { respondWithError } = require('../../utils/httpErrors');
+const { respondWithError, safeMessage } = require('../../utils/httpErrors');
 
 const auditSchemas = {
   create: z.object({
@@ -102,7 +102,7 @@ router.post('/internal-audits', authorize('manufacturing:audit'), idempotency, v
       scope: (scope || '').trim(), findings: findings || [], status: 'scheduled'
     });
     res.status(201).json(audit);
-  } catch (err) { res.status(err.status || 400).json({ error: err.message }); }
+  } catch (err) { res.status(err.status || 400).json({ error: safeMessage(err, 'Unable to complete the quality audit') }); }
 });
 
 router.patch('/internal-audits/:id', authorize('manufacturing:audit'), idempotency, validate(auditSchemas.update), async (req, res) => {
@@ -181,7 +181,7 @@ router.post('/training-records', authorize('manufacturing:audit'), validate(sche
       status: 'pending_verification'
     });
     res.status(201).json(record);
-  } catch (err) { res.status(err.status || 400).json({ error: err.message }); }
+  } catch (err) { res.status(err.status || 400).json({ error: safeMessage(err, 'Unable to complete the quality audit') }); }
 });
 
 module.exports = router;

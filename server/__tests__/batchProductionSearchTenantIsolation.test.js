@@ -21,6 +21,12 @@ const router = require('../routes/manufacturing/batchProductions');
 let mongoServer;
 
 describe('manufacturing batch search tenant isolation', () => {
+// The hooks below do real database work (create a memory server, then clear it before
+// every test). On a loaded CI runner that exceeds Jest's 5s default hook budget and the
+// suite fails as a timeout with no assertion involved, which is how these two suites
+// came to look flaky. The work is bounded, so the budget is what changes.
+jest.setTimeout(30000);
+
   let app;
   let firmA;
   let firmB;

@@ -7,6 +7,7 @@ import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import { Semibold, withAlpha } from '../../../constants/theme';
 import { useStyles, useTheme } from '../../../utils/themeContext';
 import { createRbacStyles, formatTimeAgo, getRoleColor } from './rbacStyles';
+import { useNow } from '../../../utils/useNow';
 import type { UserItem } from './types';
 
 const ONLINE_WINDOW_MS = 5 * 60 * 1000;
@@ -35,6 +36,7 @@ export function UserDirectoryCard({
 }: UserDirectoryCardProps) {
   const styles = useStyles(createRbacStyles);
   const { colors } = useTheme();
+  const now = useNow(30_000);
 
   return (
     <View style={styles.card}>
@@ -52,7 +54,7 @@ export function UserDirectoryCard({
       {users.map(item => {
         const roleColor = getRoleColor(item.role, colors);
         const isOnline = item.lastActive
-          ? Date.now() - new Date(item.lastActive).getTime() < ONLINE_WINDOW_MS
+          ? now - new Date(item.lastActive).getTime() < ONLINE_WINDOW_MS
           : false;
 
         return (
@@ -91,7 +93,7 @@ export function UserDirectoryCard({
                   return (
                     <TouchableOpacity
                       key={roleOption}
-                      style={[styles.roleOptionBtn, isSelected && { backgroundColor: withAlpha(optionColor, 0.125), borderColor: optionColor }]}
+                      style={[styles.roleOptionBtn, isSelected && { backgroundColor: colors.bg.secondary, borderColor: optionColor }]}
                       onPress={() => onRoleChange(item._id, item.role, roleOption)}
                       disabled={actionLoading === item._id}
                     >

@@ -3,7 +3,6 @@ import { AppText as Text } from '../../../../components/AppText';
 import React, { useEffect, useState } from 'react';
 import { View, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { withAlpha } from '../../../../constants/theme';
 import { api, Vendor } from '../../../../utils/api';
 import { useAuth } from '../../../../utils/auth';
 import { useTheme, useStyles } from '../../../../utils/themeContext';
@@ -11,7 +10,7 @@ import { isCompleteIfsc, isCompletePincode, lookupIfsc, lookupPincode } from '..
 import { validateGstinWithState } from '../../../../utils/gst';
 import { useToast } from '../../../../utils/ToastContext';
 import { InputShell } from '../../../../components/InputShell';
-import { InlineSelect } from '../../../../components/InlineSelect';
+import { SearchableSelect } from '../../../../components/SearchableSelect';
 import { ModalFormDialog, type ModalFormField } from '../../../../components/ModalForm';
 import { createStyles } from '../vendorStyles';
 import { messageOf } from '../../../../utils/errorMessage';
@@ -374,7 +373,7 @@ export default function AddEditVendorModal({ visible, onClose, onSaved, vendor }
       control: (
         <View style={styles.trackingRow}>
           <TouchableOpacity
-            style={[styles.typeSelectorBtn, recordTracking === 'invoice_ledger' && { backgroundColor: withAlpha(colors.primary, 0.094), borderColor: colors.primary }]}
+            style={[styles.typeSelectorBtn, recordTracking === 'invoice_ledger' && { backgroundColor: colors.bg.secondary, borderColor: colors.primary }]}
             onPress={() => setRecordTracking('invoice_ledger')}
           >
             <Ionicons name="receipt-outline" size={16} color={recordTracking === 'invoice_ledger' ? colors.primary : colors.text.muted} />
@@ -383,7 +382,7 @@ export default function AddEditVendorModal({ visible, onClose, onSaved, vendor }
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={[styles.typeSelectorBtn, recordTracking === 'cash_ledger' && { backgroundColor: withAlpha(colors.warning, 0.094), borderColor: colors.warning }]}
+            style={[styles.typeSelectorBtn, recordTracking === 'cash_ledger' && { backgroundColor: colors.bg.secondary, borderColor: colors.warning }]}
             onPress={() => setRecordTracking('cash_ledger')}
           >
             <Ionicons name="wallet-outline" size={16} color={recordTracking === 'cash_ledger' ? colors.warning : colors.text.muted} />
@@ -415,10 +414,10 @@ export default function AddEditVendorModal({ visible, onClose, onSaved, vendor }
       label: 'Payment Terms',
       layer: 1010,
       control: (
-        <InlineSelect
+        <SearchableSelect
           icon="time"
           value={selectedDropdownTerm}
-          onChange={handleDropdownTermChange}
+          onSelect={option => handleDropdownTermChange(option.value)}
           open={showTermsDropdown}
           onToggleOpen={setShowTermsDropdown}
           placeholder="Select Terms..."

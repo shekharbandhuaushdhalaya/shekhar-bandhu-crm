@@ -82,7 +82,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderBottomColor: colors.border,
   },
   dropdownItemActive: {
-    backgroundColor: withAlpha(colors.primary, 0.063),
+    backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.063),
   },
   dropdownItemText: { ...Typography.bodySm, color: colors.text.primary },
   previewGrid: {
@@ -282,7 +282,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   rmMaterialName: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   rmSkuLabel: { ...Typography.eyebrow, color: colors.text.muted, marginTop: Spacing.xs },
   rmTd: { ...Typography.bodySm, color: colors.text.secondary },
-  dataErrorBox: { padding: Spacing.md, borderRadius: Radius.sm, backgroundColor: withAlpha(colors.danger, 0.071), marginBottom: Spacing.md },
+  dataErrorBox: { borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251), padding: Spacing.md, borderRadius: Radius.sm, backgroundColor: colors.bg.secondary, marginBottom: Spacing.md },
   dangerText: { color: colors.danger },
   sectionHeaderMain: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, flex: 1, minWidth: 260 },
   overlayZ: { zIndex: 4000 },

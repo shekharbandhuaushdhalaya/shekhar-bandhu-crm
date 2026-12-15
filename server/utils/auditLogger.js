@@ -1,4 +1,5 @@
 const AuditLog = require('../models/AuditLog');
+const logger = require('./logger');
 
 async function logAction({ userId, userName, userEmail, action, description, ipAddress, deviceInfo, details, req }) {
   try {
@@ -30,7 +31,7 @@ async function logAction({ userId, userName, userEmail, action, description, ipA
       details
     });
   } catch (err) {
-    console.error('Failed to create audit log entry:', err);
+    logger.error('Failed to create audit log entry:', err);
   }
 }
 

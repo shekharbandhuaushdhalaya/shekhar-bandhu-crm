@@ -174,7 +174,7 @@ export default function DoctorsScreen() {
                             </TouchableOpacity>
                           )}
                           {perm.can('mr:delete') && (
-                            <TouchableOpacity style={[styles.iconBtn, { backgroundColor: withAlpha(colors.danger, 0.063) }]} onPress={() => handleDeleteDoctor(doc._id)}>
+                            <TouchableOpacity style={[styles.iconBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251) }]} onPress={() => handleDeleteDoctor(doc._id)}>
                               <Ionicons name="trash-outline" size={15} color={colors.danger} />
                             </TouchableOpacity>
                           )}

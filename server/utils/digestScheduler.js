@@ -7,6 +7,7 @@ const { sendWhatsAppNotification } = require('./whatsappService');
 const {
   MAX_ATTEMPTS, LEASE_MS, claimableFilter, claimUpdate, failureSet, exhaustedStaleFilter, exhaustedStaleSet
 } = require('./deliveryLifecycle');
+const logger = require('./logger');
 
 /**
  * Sends the Daily Executive Digest via WhatsApp to all Admin and Owner users with a phone number.
@@ -36,7 +37,7 @@ async function sendDailyDigestForCurrentFirm(firmId) {
       digestText: digest.digestText
     };
   } catch (err) {
-    console.error('Failed to send daily executive digest:', err.message);
+    logger.error('Failed to send daily executive digest:', err.message);
     throw err;
   }
 }
@@ -144,7 +145,7 @@ async function sendDoctorGreetingsForCurrentFirm() {
         try {
           await Notification.create({ title: event.title, message: event.message, type: 'info' });
         } catch (notificationError) {
-          console.error('Greeting sent but in-app notification could not be recorded:', notificationError.message);
+          logger.error('Greeting sent but in-app notification could not be recorded:', notificationError.message);
         }
       } catch (error) {
         if (claim?._id) {
@@ -154,11 +155,11 @@ async function sendDoctorGreetingsForCurrentFirm() {
               { $set: failureSet(claim.attempts, error.message || 'Greeting delivery failed', new Date()) }
             );
           } catch (stateError) {
-            console.error('Could not persist doctor greeting failure state:', stateError.message);
+            logger.error('Could not persist doctor greeting failure state:', stateError.message);
           }
         }
         failures.push({ doctorId: doc._id, type: event.type, error: error.message || 'Greeting delivery failed', attempts: claim?.attempts, deadLetter: !!claim && claim.attempts >= MAX_ATTEMPTS });
-        console.error(`Failed to send ${event.type.toLowerCase()} greeting for doctor ${String(doc._id)}:`, error.message);
+        logger.error(`Failed to send ${event.type.toLowerCase()} greeting for doctor ${String(doc._id)}:`, error.message);
       }
     }
   }
@@ -179,7 +180,7 @@ async function sendDailyDigest() {
     try {
       results.push(await runWithTenant({ firmId: firm._id }, () => sendDailyDigestForCurrentFirm(firm._id)));
     } catch (error) {
-      console.error('Daily digest failed for firm:', String(firm._id), error.message);
+      logger.error('Daily digest failed for firm:', String(firm._id), error.message);
       results.push({ firmId: firm._id, sentCount: 0, failedCount: 0, failed: true, error: error.message });
     }
   }
@@ -194,7 +195,7 @@ async function sendDoctorGreetings() {
       const result = await runWithTenant({ firmId: firm._id }, () => sendDoctorGreetingsForCurrentFirm());
       results.push({ firmId: firm._id, ...result });
     } catch (error) {
-      console.error('Doctor greetings failed for firm:', String(firm._id), error.message);
+      logger.error('Doctor greetings failed for firm:', String(firm._id), error.message);
       results.push({ firmId: firm._id, sentCount: 0, failedCount: 0, greetings: [], failures: [], failed: true, error: error.message });
     }
   }

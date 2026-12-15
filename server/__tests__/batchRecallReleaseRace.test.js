@@ -3,6 +3,13 @@ const path = require('path');
 
 const read = relative => fs.readFileSync(path.join(__dirname, '..', relative), 'utf8');
 
+// The router is a composition root over routes/manufacturing/batchProductions/; a rule
+// that must hold for every release path has to look at all of them.
+const readBatchProductionRouter = () => {
+  const dir = path.join(__dirname, '../routes/manufacturing/batchProductions');
+  return [read('routes/manufacturing/batchProductions.js'), ...fs.readdirSync(dir).map(file => fs.readFileSync(path.join(dir, file), 'utf8'))].join('\n');
+};
+
 describe('manufacturing recall and market-release concurrency boundary', () => {
   test('recall hold is persisted on the batch inside the recall containment transaction', () => {
     const route = read('routes/manufacturing/recalls.js');
@@ -18,10 +25,9 @@ describe('manufacturing recall and market-release concurrency boundary', () => {
   });
 
   test('market release refuses an existing recall and rechecks the hold inside its transaction', () => {
-    const route = read('routes/manufacturing/batchProductions.js');
+    const route = read('routes/manufacturing/batchProductions/qcRelease.js');
     const releaseStart = route.indexOf("router.patch('/:id/release'");
-    const releaseEnd = route.indexOf('// PATCH /api/batch-productions/:id/correct', releaseStart);
-    const release = route.slice(releaseStart, releaseEnd);
+    const release = route.slice(releaseStart);
 
     expect(releaseStart).toBeGreaterThanOrEqual(0);
     expect(release).toContain('batch.recallHold?.active');
@@ -31,10 +37,9 @@ describe('manufacturing recall and market-release concurrency boundary', () => {
   });
 
   test('release transaction revalidates mutable QA evidence before changing stock saleability', () => {
-    const route = read('routes/manufacturing/batchProductions.js');
+    const route = read('routes/manufacturing/batchProductions/qcRelease.js');
     const releaseStart = route.indexOf("router.patch('/:id/release'");
-    const releaseEnd = route.indexOf('// PATCH /api/batch-productions/:id/correct', releaseStart);
-    const release = route.slice(releaseStart, releaseEnd);
+    const release = route.slice(releaseStart);
     const transactionStart = release.indexOf('batch = await withTransaction');
     const transactionEnd = release.indexOf('// Issue the batch QR immediately', transactionStart);
     const transaction = release.slice(transactionStart, transactionEnd);
@@ -51,7 +56,7 @@ describe('manufacturing recall and market-release concurrency boundary', () => {
 
   test('batch schema retains the recall hold after recall closure; no release path clears it', () => {
     const model = read('models/BatchProduction.js');
-    const releaseRoute = read('routes/manufacturing/batchProductions.js');
+    const releaseRoute = readBatchProductionRouter();
     const recallRoute = read('routes/manufacturing/recalls.js');
 
     expect(model).toContain('recallHold:');

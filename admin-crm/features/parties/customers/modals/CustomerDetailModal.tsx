@@ -13,9 +13,9 @@ import { useToast } from '../../../../utils/ToastContext';
 import { AppModal } from '../../../../components/AppModal';
 import { useRouter, type Href } from 'expo-router';
 import { createStyles } from '../customerStyles';
-import { withAlpha } from '../../../../constants/theme';
 import { Money } from '../../../../components/Money';
 import { WorkspaceButton } from '../../../../components/WorkspaceButton';
+import { EntityHeader } from '../../../../components/EntityHeader';
 
 /** Orders, ledger rows, returns and dispatches merged into one dated list. */
 type TimelineEvent = {
@@ -28,7 +28,7 @@ type TimelineEvent = {
   route: Href | null;
 };
 
-const statusPillStyle = (tone: string) => ({ borderColor: tone, backgroundColor: withAlpha(tone, 0.082) });
+const statusPillStyle = (tone: string, surface: string) => ({ borderColor: tone, backgroundColor: surface });
 const statusTextStyle = (tone: string) => ({ color: tone });
 
 function DetailSection({ title, children }: { title: string; children: React.ReactNode }) {
@@ -55,9 +55,18 @@ function LedgerRow({ label, value, strong, success, divider }: { label: string; 
   );
 }
 
-export default function CustomerDetailModal({
+type CustomerDetailProps = { customer: Customer | null; visible: boolean; onClose: () => void; onDeleted: () => void; onEdit: () => void };
+
+// One body per customer: the 360 fetch belongs to the customer being viewed, and closing
+// the dialog drops the fetched rows instead of clearing them through an effect.
+export default function CustomerDetailModal(props: CustomerDetailProps) {
+  if (!props.visible || !props.customer) return null;
+  return <CustomerDetailBody key={props.customer._id} {...props} customer={props.customer} />;
+}
+
+const CustomerDetailBody = ({
   customer, visible, onClose, onDeleted, onEdit
-}: { customer: Customer | null; visible: boolean; onClose: () => void; onDeleted: () => void; onEdit: () => void }) {
+}: CustomerDetailProps & { customer: Customer }) => {
   const { colors } = useTheme();
   const { showToast } = useToast();
   const styles = useStyles(createStyles);
@@ -69,7 +78,7 @@ export default function CustomerDetailModal({
   const [customerOrders, setCustomerOrders] = React.useState<Order[]>([]);
   const [customerLedger, setCustomerLedger] = React.useState<PartyLedger | null>(null);
   const [customerReturns, setCustomerReturns] = React.useState<SalesReturn[]>([]);
-  const [loadingCustomer360, setLoadingCustomer360] = React.useState(false);
+  const [loadingCustomer360, setLoadingCustomer360] = React.useState(true);
   const [customer360Error, setCustomer360Error] = React.useState('');
   const [customer360RefreshKey, setCustomer360RefreshKey] = React.useState(0);
   const customer360Request = React.useRef(0);
@@ -78,19 +87,9 @@ export default function CustomerDetailModal({
     const requestId = ++customer360Request.current;
     let active = true;
     // The id is the trigger; the rest of the record may change without a refetch.
-    const customerId = customer?._id;
-    if (!visible || !customerId) {
-      setCustomerOrders([]);
-      setCustomerLedger(null);
-      setCustomerReturns([]);
-      setCustomer360Error('');
-      setLoadingCustomer360(false);
-      return () => { active = false; };
-    }
+    const customerId = customer._id;
 
     const fetchCustomer360 = async () => {
-      setLoadingCustomer360(true);
-      setCustomer360Error('');
       const jobs: [
         Promise<Order[] | { data: Order[] }>,
         Promise<PartyLedger | null>,
@@ -142,7 +141,7 @@ export default function CustomerDetailModal({
       active = false;
       customer360Request.current += 1;
     };
-  }, [visible, customer?._id, canViewCustomerLedger, canViewCustomerReturns, customer360RefreshKey]);
+  }, [customer._id, canViewCustomerLedger, canViewCustomerReturns, customer360RefreshKey]);
 
   const getOrderStatusColor = (status: string) => {
     switch (status) {
@@ -204,15 +203,11 @@ export default function CustomerDetailModal({
       size="lg"
       bodyPadding="normal"
     >
-          <View style={styles.profileHeader}>
-            <View style={styles.profileAvatar}>
-              <Text style={styles.profileAvatarText}>{(customer.company || customer.name || 'C').charAt(0)}</Text>
-            </View>
-            <Text style={styles.profileName}>{customer.company || customer.name || 'N/A'}</Text>
-            {customer.company && customer.name ? (
-              <Text style={styles.profileCompany}>{`Contact: ${customer.name}`}</Text>
-            ) : null}
-
+          <EntityHeader
+            initial={customer.company || customer.name || 'C'}
+            title={customer.company || customer.name || 'N/A'}
+            subtitle={customer.company && customer.name ? `Contact: ${customer.name}` : undefined}
+          >
             {customer.customerSegment === 'doctor' ? (
               <View style={[styles.cdBadge, styles.cdBadgePrimary]}>
                 <Ionicons name="medical" size={11} color={colors.primary} />
@@ -229,7 +224,7 @@ export default function CustomerDetailModal({
                 <Text style={[styles.cdBadgeText, styles.cdBadgeTextPrimary]}>GST Customer</Text>
               </View>
             )}
-          </View>
+          </EntityHeader>
 
           <View style={styles.infoGrid}>
             <View style={styles.infoSectionHeader}>
@@ -379,7 +374,7 @@ export default function CustomerDetailModal({
                           Date: {formatDate(o.createdAt)}  |  Amt: {formatMoneyAuto(o.totalAmount)}
                         </Text>
                       </View>
-                      <View style={[styles.cdStatusPill, statusPillStyle(tone)]}>
+                      <View style={[styles.cdStatusPill, statusPillStyle(tone, colors.bg.secondary)]}>
                         <Text style={[styles.cdStatusText, statusTextStyle(tone)]}>{o.status}</Text>
                       </View>
                     </View>
@@ -484,4 +479,4 @@ export default function CustomerDetailModal({
           </View>
     </AppModal>
   );
-}
+};

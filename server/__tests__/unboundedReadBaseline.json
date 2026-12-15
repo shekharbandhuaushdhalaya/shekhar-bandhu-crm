@@ -1,9 +1,14 @@
 {
   "routes/analytics/analytics.js": 6,
-  "routes/analytics/customReports.js": 1,
   "routes/analytics/demandForecasting.js": 2,
   "routes/crm/doctors.js": 3,
-  "routes/crm/medicalReps.js": 11,
+  "routes/crm/medicalReps/attendance.js": 1,
+  "routes/crm/medicalReps/doctorMatrix.js": 1,
+  "routes/crm/medicalReps/expenses.js": 1,
+  "routes/crm/medicalReps/fieldOps.js": 1,
+  "routes/crm/medicalReps/reports.js": 3,
+  "routes/crm/medicalReps/roi.js": 3,
+  "routes/crm/medicalReps/visits.js": 1,
   "routes/crm/mrFieldIntelligence.js": 7,
   "routes/crm/mrIncentives.js": 1,
   "routes/finance/creditNotes.js": 1,
@@ -23,6 +28,5 @@
   "routes/sales/quotations.js": 1,
   "routes/sales/salesFlex.js": 7,
   "routes/sales/salesIntelligence.js": 3,
-  "routes/sales/salesTargets.js": 1,
-  "routes/system/trace.js": 3
+  "routes/sales/salesTargets.js": 1
 }
