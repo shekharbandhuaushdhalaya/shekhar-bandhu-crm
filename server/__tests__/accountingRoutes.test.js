@@ -97,6 +97,28 @@ test('the three statements answer and agree with each other', async () => {
   expect(sheet.body.retainedEarningsMinor).toBe(118000);
 });
 
+test('the GST summary splits output and input tax by component', async () => {
+  await request(app).post('/api/accounting/journal-entries')
+    .send(post([
+      { accountCode: '1110', debitMinor: 118000 },
+      { accountCode: '4010', creditMinor: 100000 },
+      { accountCode: '2021', creditMinor: 9000 },
+      { accountCode: '2022', creditMinor: 9000 },
+    ], { reference: 'GST-1' }));
+  await request(app).post('/api/accounting/journal-entries')
+    .send(post([
+      { accountCode: '1230', debitMinor: 50000 },
+      { accountCode: '1303', debitMinor: 9000 },
+      { accountCode: '2010', creditMinor: 59000 },
+    ], { reference: 'GST-2' }));
+
+  const res = await request(app).get('/api/accounting/gst-summary');
+  expect(res.status).toBe(200);
+  expect(res.body.output).toMatchObject({ cgstMinor: 9000, sgstMinor: 9000, igstMinor: 0, totalMinor: 18000 });
+  expect(res.body.input).toMatchObject({ igstMinor: 9000, totalMinor: 9000 });
+  expect(res.body.netPayableMinor).toBe(9000);
+});
+
 test('a journal can be reversed through the API', async () => {
   const created = await request(app).post('/api/accounting/journal-entries')
     .send(post([{ accountCode: '1110', debitMinor: 1000 }, { accountCode: '4010', creditMinor: 1000 }], { reference: 'MAN-3' }));

@@ -260,6 +260,20 @@
         "x-permission": "accounting:view"
       }
     },
+    "/accounting/gst-summary": {
+      "get": {
+        "tags": [
+          "accounting"
+        ],
+        "summary": "GET /accounting/gst-summary",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "accounting:view"
+      }
+    },
     "/accounting/journal-entries": {
       "get": {
         "tags": [

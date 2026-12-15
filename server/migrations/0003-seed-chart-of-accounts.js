@@ -28,6 +28,7 @@ module.exports = {
               type: account.type,
               ...(account.systemKey ? { systemKey: account.systemKey } : {}),
               isGroup: Boolean(account.isGroup),
+              parentCode: account.parentCode || '',
               isActive: true,
               description: '',
               firmId: firm._id,

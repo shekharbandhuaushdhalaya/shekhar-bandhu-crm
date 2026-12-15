@@ -2,6 +2,7 @@ jest.mock('../models/Payment', () => ({ findById: jest.fn() }));
 jest.mock('../models/Invoice', () => ({ findById: jest.fn() }));
 jest.mock('../models/Customer', () => ({ findById: jest.fn() }));
 jest.mock('../models/Vendor', () => ({ findById: jest.fn() }));
+jest.mock('../models/JournalEntry', () => ({ findOne: jest.fn(() => ({ session: () => ({ lean: async () => null }) })) }));
 jest.mock('../utils/withTransaction', () => ({ withTransaction: jest.fn(work => work({ id: 'payment-reversal-session' })) }));
 
 const Payment = require('../models/Payment');

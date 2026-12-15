@@ -36,13 +36,13 @@ function hashEntry(parts) {
     .digest('hex');
 }
 
-async function accountsByCode(codes) {
-  const accounts = await LedgerAccount.find({ code: { $in: codes } }).limit(500).lean();
+async function accountsByCode(codes, session = null) {
+  const accounts = await LedgerAccount.find({ code: { $in: codes } }).limit(500).session(session).lean();
   return new Map(accounts.map(account => [account.code, account]));
 }
 
-async function accountByKey(systemKey) {
-  const account = await LedgerAccount.findOne({ systemKey }).lean();
+async function accountByKey(systemKey, session = null) {
+  const account = await LedgerAccount.findOne({ systemKey }).session(session).lean();
   if (!account) throw new LedgerError('ACCOUNT_MISSING', `No ledger account is mapped to ${systemKey}`, 409);
   return account;
 }
@@ -70,20 +70,21 @@ function normaliseLine(line) {
   };
 }
 
-async function assertPeriodOpen(date) {
-  const period = await LedgerPeriod.findOne().select('lockedThrough').lean();
+async function assertPeriodOpen(date, session = null) {
+  const period = await LedgerPeriod.findOne().select('lockedThrough').session(session).lean();
   if (!period?.lockedThrough) return;
   if (new Date(date) <= new Date(period.lockedThrough)) {
     throw new LedgerError('PERIOD_LOCKED', `The books are closed through ${new Date(period.lockedThrough).toISOString().slice(0, 10)}`, 409);
   }
 }
 
-async function nextEntryNo(date) {
+async function nextEntryNo(date, session = null) {
   const year = new Date(date).getUTCFullYear();
   const prefix = `JV-${year}-`;
   const last = await JournalEntry.findOne({ entryNo: { $regex: `^${prefix}` } })
     .sort({ entryNo: -1 })
     .select('entryNo')
+    .session(session)
     .lean();
   const lastSerial = last ? Number.parseInt(last.entryNo.slice(prefix.length), 10) : 0;
   const serial = Number.isFinite(lastSerial) ? lastSerial + 1 : 1;
@@ -95,14 +96,15 @@ async function nextEntryNo(date) {
  *
  * @param {{ date: Date|string, narration?: string, sourceType?: string, sourceId?: string,
  *   lines: {accountCode: string, debitMinor?: number, creditMinor?: number, memo?: string}[],
- *   postedBy?: string }} input
+ *   postedBy?: string, session?: object }} input
  */
 async function postJournal(input) {
+  const session = input.session || null;
   const date = input.date ? new Date(input.date) : new Date();
   if (Number.isNaN(date.getTime())) throw new LedgerError('DATE_INVALID', 'The entry date is not a date');
 
   if (input.sourceType && input.sourceId) {
-    const existing = await JournalEntry.findOne({ sourceType: input.sourceType, sourceId: String(input.sourceId) }).lean();
+    const existing = await JournalEntry.findOne({ sourceType: input.sourceType, sourceId: String(input.sourceId) }).session(session).lean();
     if (existing) return { entry: existing, replayed: true };
   }
 
@@ -122,9 +124,9 @@ async function postJournal(input) {
   }
   if (debitTotal === 0) throw new LedgerError('JOURNAL_EMPTY', 'A journal entry must move money');
 
-  await assertPeriodOpen(date);
+  await assertPeriodOpen(date, session);
 
-  const accounts = await accountsByCode([...new Set(lines.map(line => line.accountCode))]);
+  const accounts = await accountsByCode([...new Set(lines.map(line => line.accountCode))], session);
   const unknown = lines.filter(line => !accounts.has(line.accountCode)).map(line => line.accountCode);
   if (unknown.length) {
     throw new LedgerError('ACCOUNT_UNKNOWN', `Unknown ledger account(s): ${[...new Set(unknown)].join(', ')}`, 422);
@@ -134,7 +136,7 @@ async function postJournal(input) {
     throw new LedgerError('ACCOUNT_IS_GROUP', `Cannot post to a group account: ${[...new Set(groupCodes)].join(', ')}`, 422);
   }
 
-  const entryNo = await nextEntryNo(date);
+  const entryNo = await nextEntryNo(date, session);
   const body = {
     entryNo,
     date,
@@ -149,12 +151,12 @@ async function postJournal(input) {
   };
 
   try {
-    const entry = await JournalEntry.create({ ...body, hash: hashEntry(body) });
+    const [entry] = await JournalEntry.create([{ ...body, hash: hashEntry(body) }], session ? { session } : undefined);
     return { entry: entry.toObject(), replayed: false };
   } catch (error) {
     // A concurrent retry of the same source document lost the unique index race.
     if (error?.code === 11000 && input.sourceType && input.sourceId) {
-      const existing = await JournalEntry.findOne({ sourceType: input.sourceType, sourceId: String(input.sourceId) }).lean();
+      const existing = await JournalEntry.findOne({ sourceType: input.sourceType, sourceId: String(input.sourceId) }).session(session).lean();
       if (existing) return { entry: existing, replayed: true };
     }
     throw error;
@@ -162,8 +164,8 @@ async function postJournal(input) {
 }
 
 /** Posts the mirror image of an entry. The original stays exactly as it was. */
-async function reverseJournal(entryId, { reason, postedBy } = {}) {
-  const original = await JournalEntry.findById(entryId).lean();
+async function reverseJournal(entryId, { reason, postedBy, session = null } = {}) {
+  const original = await JournalEntry.findById(entryId).session(session).lean();
   if (!original) throw new LedgerError('ENTRY_MISSING', 'That journal entry does not exist', 404);
   if (original.status === 'reversed') throw new LedgerError('ENTRY_REVERSED', 'That journal entry is already reversed', 409);
 
@@ -173,6 +175,7 @@ async function reverseJournal(entryId, { reason, postedBy } = {}) {
     sourceType: 'reversal',
     sourceId: String(original._id),
     postedBy,
+    session,
     lines: original.lines.map(line => ({
       accountCode: line.accountCode,
       debitMinor: line.creditMinor,
@@ -184,6 +187,7 @@ async function reverseJournal(entryId, { reason, postedBy } = {}) {
   await JournalEntry.updateOne(
     { _id: original._id },
     { $set: { status: 'reversed', reversedBy: reversal.entry._id, voidReason: String(reason || '').slice(0, 500) } },
+    { session },
   );
   return reversal.entry;
 }
@@ -217,32 +221,52 @@ async function balances({ from, to } = {}) {
     { $sort: { _id: 1 } },
   ]);
 
-  const accounts = await LedgerAccount.find({ code: { $in: rows.map(row => row._id) } })
-    .select('code name type isGroup')
+  const codes = rows.map(row => row._id);
+  const accounts = await LedgerAccount.find({ code: { $in: codes } })
+    .select('code name type isGroup parentCode')
     .limit(500)
     .lean();
   const byCode = new Map(accounts.map(account => [account.code, account]));
 
-  return rows.map(row => {
-    const account = byCode.get(row._id) || { code: row._id, name: row._id, type: 'asset', isGroup: false };
-    const debitNormal = ['asset', 'expense'].includes(account.type);
-    const signedMinor = debitNormal ? row.debitMinor - row.creditMinor : row.creditMinor - row.debitMinor;
-    return {
-      code: account.code,
-      name: account.name,
-      type: account.type,
-      isGroup: account.isGroup,
-      debitMinor: row.debitMinor,
-      creditMinor: row.creditMinor,
-      signedMinor,
-      balanceMinor: Math.abs(signedMinor),
-      side: signedMinor >= 0 ? (debitNormal ? 'debit' : 'credit') : (debitNormal ? 'credit' : 'debit'),
-    };
-  });
+  // A child account reports through its parent, so "GST payable" is one line on the
+  // balance sheet while the CGST/SGST/IGST split stays intact for return filing.
+  const parentCodes = [...new Set(accounts.map(account => account.parentCode).filter(Boolean))];
+  const parents = parentCodes.length
+    ? await LedgerAccount.find({ code: { $in: parentCodes } }).select('code name type isGroup').limit(200).lean()
+    : [];
+  const parentByCode = new Map(parents.map(account => [account.code, account]));
+
+  const buckets = new Map();
+  for (const row of rows) {
+    const account = byCode.get(row._id) || { code: row._id, name: row._id, type: 'asset', isGroup: false, parentCode: '' };
+    const parent = account.parentCode ? parentByCode.get(account.parentCode) : null;
+    const target = parent || account;
+    const bucket = buckets.get(target.code)
+      || { code: target.code, name: target.name, type: target.type, isGroup: Boolean(target.isGroup), debitMinor: 0, creditMinor: 0, children: [] };
+    bucket.debitMinor += row.debitMinor;
+    bucket.creditMinor += row.creditMinor;
+    if (parent) bucket.children.push(account.code);
+    buckets.set(target.code, bucket);
+  }
+
+  return [...buckets.values()]
+    .sort((left, right) => left.code.localeCompare(right.code))
+    .map((bucket) => {
+      const debitNormal = ['asset', 'expense'].includes(bucket.type);
+      const signedMinor = debitNormal
+        ? bucket.debitMinor - bucket.creditMinor
+        : bucket.creditMinor - bucket.debitMinor;
+      return {
+        ...bucket,
+        signedMinor,
+        balanceMinor: Math.abs(signedMinor),
+        side: signedMinor >= 0 ? (debitNormal ? 'debit' : 'credit') : (debitNormal ? 'credit' : 'debit'),
+      };
+    });
 }
 
 async function trialBalance({ from, to } = {}) {
-  const rows = (await balances({ from, to })).filter(row => !row.isGroup);
+  const rows = (await balances({ from, to })).filter(row => row.debitMinor || row.creditMinor);
   const totalDebitMinor = rows.reduce((sum, row) => sum + row.debitMinor, 0);
   const totalCreditMinor = rows.reduce((sum, row) => sum + row.creditMinor, 0);
   return {
@@ -277,7 +301,7 @@ async function profitAndLoss({ from, to } = {}) {
  * P&L has produced so far, so the sheet balances without a manual plug.
  */
 async function balanceSheet({ asOf } = {}) {
-  const rows = (await balances({ to: asOf })).filter(row => !row.isGroup);
+  const rows = (await balances({ to: asOf })).filter(row => row.debitMinor || row.creditMinor);
   const pick = type => rows.filter(row => row.type === type);
   const total = (list) => list.reduce((sum, row) => sum + row.signedMinor, 0);
 
@@ -305,6 +329,64 @@ async function balanceSheet({ asOf } = {}) {
   };
 }
 
+const GST_KEYS = ['output_cgst', 'output_sgst', 'output_igst', 'input_cgst', 'input_sgst', 'input_igst'];
+
+/**
+ * Output and input tax split by component, which is what a GSTR-3B needs. Read straight
+ * from the journal lines, so a return can never disagree with the books.
+ */
+async function gstSummary({ from, to } = {}) {
+  const accounts = await LedgerAccount.find({ systemKey: { $in: GST_KEYS } })
+    .select('systemKey code')
+    .limit(50)
+    .lean();
+  const codeOf = new Map(accounts.map(account => [account.systemKey, account.code]));
+
+  const match = { ...POSTED };
+  const date = dateRange(from, to);
+  if (Object.keys(date).length) match.date = date;
+  match['lines.accountCode'] = { $in: [...codeOf.values()] };
+
+  const rows = await JournalEntry.aggregate([
+    { $match: match },
+    { $unwind: '$lines' },
+    { $match: { 'lines.accountCode': { $in: [...codeOf.values()] } } },
+    { $group: {
+      _id: '$lines.accountCode',
+      debitMinor: { $sum: '$lines.debitMinor' },
+      creditMinor: { $sum: '$lines.creditMinor' },
+    } },
+  ]);
+  const byCode = new Map(rows.map(row => [row._id, row]));
+
+  const pick = (key, normal) => {
+    const row = byCode.get(codeOf.get(key));
+    if (!row) return 0;
+    return normal === 'credit' ? row.creditMinor - row.debitMinor : row.debitMinor - row.creditMinor;
+  };
+
+  const output = {
+    cgstMinor: pick('output_cgst', 'credit'),
+    sgstMinor: pick('output_sgst', 'credit'),
+    igstMinor: pick('output_igst', 'credit'),
+  };
+  const input = {
+    cgstMinor: pick('input_cgst', 'debit'),
+    sgstMinor: pick('input_sgst', 'debit'),
+    igstMinor: pick('input_igst', 'debit'),
+  };
+  output.totalMinor = output.cgstMinor + output.sgstMinor + output.igstMinor;
+  input.totalMinor = input.cgstMinor + input.sgstMinor + input.igstMinor;
+
+  return {
+    from: from ? new Date(from).toISOString() : null,
+    to: to ? new Date(to).toISOString() : null,
+    output,
+    input,
+    netPayableMinor: output.totalMinor - input.totalMinor,
+  };
+}
+
 module.exports = {
   LedgerError,
   toMinor,
@@ -315,5 +397,6 @@ module.exports = {
   trialBalance,
   profitAndLoss,
   balanceSheet,
+  gstSummary,
   accountByKey,
 };

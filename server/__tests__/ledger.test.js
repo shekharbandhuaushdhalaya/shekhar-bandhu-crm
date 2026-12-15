@@ -148,14 +148,16 @@ describe('statements', () => {
       lines: [
         { accountCode: '1110', debitMinor: 236000 },
         { accountCode: '4010', creditMinor: 200000 },
-        { accountCode: '2020', creditMinor: 36000 },
+        { accountCode: '2021', creditMinor: 18000 },
+        { accountCode: '2022', creditMinor: 18000 },
       ],
     }));
     await asFirm(() => ledger.postJournal({
       date: '2026-04-10', narration: 'Purchase on credit', sourceType: 'purchase', sourceId: 'po-1',
       lines: [
         { accountCode: '1210', debitMinor: 100000 },
-        { accountCode: '1300', debitMinor: 18000 },
+        { accountCode: '1301', debitMinor: 12000 },
+        { accountCode: '1302', debitMinor: 6000 },
         { accountCode: '2010', creditMinor: 118000 },
       ],
     }));

@@ -4,6 +4,7 @@ const Customer = require('../models/Customer');
 const Vendor = require('../models/Vendor');
 const mongoose = require('mongoose');
 const { withTransaction } = require('../utils/withTransaction');
+const documentPosting = require('./documentPostingService');
 
 const money = n => Number(Number(n || 0).toFixed(2));
 
@@ -138,6 +139,8 @@ async function createPaymentInSession({ paymentData, allocations = [], session }
     adjustPartyBalance(party, { partyType: payment.partyType, type: payment.type, mode: payment.mode, amount });
     await party.save({ session });
   }
+
+  await documentPosting.postPayment({ payment, session, postedBy: paymentData.createdByUserId || null });
   return { payment, party };
 }
 
@@ -213,6 +216,14 @@ async function reversePayment(paymentId, actor = {}, reason = '') {
     payment.reversedByName = actor.name;
     payment.reversalReason = reversalReason.slice(0, 1000);
     await payment.save({ session });
+
+    await documentPosting.reverseDocument({
+      sourceType: 'payment',
+      sourceId: payment._id,
+      reason: reversalReason,
+      postedBy: actor.id,
+      session,
+    });
     return payment;
   });
 }

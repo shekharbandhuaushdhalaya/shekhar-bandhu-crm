@@ -9,17 +9,25 @@ const ACCOUNTS = [
   { code: '1210', name: 'Raw material stock', type: 'asset', systemKey: 'stock_raw_material' },
   { code: '1220', name: 'Packing material stock', type: 'asset', systemKey: 'stock_packing_material' },
   { code: '1230', name: 'Finished goods stock', type: 'asset', systemKey: 'stock_finished_goods' },
-  { code: '1300', name: 'GST input credit', type: 'asset', systemKey: 'gst_input' },
+  { code: '1300', name: 'GST input credit', type: 'asset', isGroup: true },
+  { code: '1301', name: 'Input CGST', type: 'asset', systemKey: 'input_cgst', parentCode: '1300' },
+  { code: '1302', name: 'Input SGST', type: 'asset', systemKey: 'input_sgst', parentCode: '1300' },
+  { code: '1303', name: 'Input IGST', type: 'asset', systemKey: 'input_igst', parentCode: '1300' },
   { code: '1310', name: 'TDS receivable', type: 'asset', systemKey: 'tds_receivable' },
+  { code: '1320', name: 'Payment gateway clearing', type: 'asset', systemKey: 'gateway_clearing', parentCode: '1000' },
 
   // Liabilities
   { code: '2000', name: 'Current liabilities', type: 'liability', isGroup: true },
   { code: '2010', name: 'Sundry creditors', type: 'liability', systemKey: 'creditors' },
-  { code: '2020', name: 'GST payable', type: 'liability', systemKey: 'gst_output' },
+  { code: '2020', name: 'GST payable', type: 'liability', isGroup: true },
+  { code: '2021', name: 'Output CGST', type: 'liability', systemKey: 'output_cgst', parentCode: '2020' },
+  { code: '2022', name: 'Output SGST', type: 'liability', systemKey: 'output_sgst', parentCode: '2020' },
+  { code: '2023', name: 'Output IGST', type: 'liability', systemKey: 'output_igst', parentCode: '2020' },
   { code: '2030', name: 'TDS payable', type: 'liability', systemKey: 'tds_payable' },
   { code: '2040', name: 'Salary payable', type: 'liability', systemKey: 'salary_payable' },
   { code: '2050', name: 'Expense payable', type: 'liability', systemKey: 'expense_payable' },
   { code: '2060', name: 'Customer advances', type: 'liability', systemKey: 'customer_advances' },
+  { code: '2070', name: 'TCS payable', type: 'liability', systemKey: 'tcs_payable', parentCode: '2000' },
 
   // Equity
   { code: '3000', name: "Owner's capital", type: 'equity', systemKey: 'capital' },

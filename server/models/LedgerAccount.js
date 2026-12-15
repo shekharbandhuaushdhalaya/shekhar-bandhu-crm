@@ -13,6 +13,9 @@ const ledgerAccountSchema = new mongoose.Schema({
   systemKey: { type: String, trim: true, lowercase: true },
   // A group only holds other accounts; nothing may be posted to it.
   isGroup: { type: Boolean, default: false },
+  // Reports fold a child's balance into this account so a GST payable reads as one
+  // line while the CGST/SGST/IGST split stays available for returns.
+  parentCode: { type: String, trim: true, uppercase: true, default: '' },
   isActive: { type: Boolean, default: true },
   description: { type: String, default: '', maxlength: 300 },
 }, { timestamps: true });
@@ -20,6 +23,7 @@ const ledgerAccountSchema = new mongoose.Schema({
 ledgerAccountSchema.index({ code: 1 }, { unique: true });
 ledgerAccountSchema.index({ systemKey: 1 }, { unique: true, partialFilterExpression: { systemKey: { $type: 'string' } } });
 ledgerAccountSchema.index({ type: 1, code: 1 });
+ledgerAccountSchema.index({ parentCode: 1 });
 
 ledgerAccountSchema.plugin(tenantPlugin);
 

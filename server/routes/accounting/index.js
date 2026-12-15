@@ -78,11 +78,20 @@ router.get('/balance-sheet', authorize('accounting:view'), async (req, res) => {
   }
 });
 
+router.get('/gst-summary', authorize('accounting:view'), async (req, res) => {
+  try {
+    return res.json(await ledgerService.gstSummary({ from: req.query.from, to: req.query.to }));
+  } catch (error) {
+    return handleLedgerError(error, req, res, 'Unable to summarise GST');
+  }
+});
+
 router.get('/journal-entries', authorize('accounting:view'), async (req, res) => {
   try {
     const filter = {};
     if (req.query.sourceType) filter.sourceType = String(req.query.sourceType);
     if (req.query.accountCode) filter['lines.accountCode'] = String(req.query.accountCode).toUpperCase();
+    if (req.query.sourceId) filter.sourceId = String(req.query.sourceId);
     if (req.query.from || req.query.to) {
       filter.date = {};
       if (req.query.from) filter.date.$gte = new Date(req.query.from);
