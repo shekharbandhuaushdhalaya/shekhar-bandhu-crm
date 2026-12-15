@@ -299,7 +299,12 @@ test('manufacturing workspace exposes a read-only batch lifecycle cockpit', () =
   const screen = fs.readFileSync(path.join(__dirname, '../features/manufacturing/hooks/useTraceAndReports.ts'), 'utf8');
   const tab = fs.readFileSync(path.join(__dirname, '../features/manufacturing/components/BatchProductionsTab.tsx'), 'utf8');
   const modal = fs.readFileSync(path.join(__dirname, '../features/manufacturing/modals/BatchLifecycleCockpitModal.tsx'), 'utf8');
-  const route = fs.readFileSync(path.join(__dirname, '../../server/routes/manufacturing/batchProductions.js'), 'utf8');
+  // The server router is a composition root over routes/manufacturing/batchProductions/.
+  const routeDir = path.join(__dirname, '../../server/routes/manufacturing/batchProductions');
+  const route = [
+    fs.readFileSync(path.join(__dirname, '../../server/routes/manufacturing/batchProductions.js'), 'utf8'),
+    ...fs.readdirSync(routeDir).map(file => fs.readFileSync(path.join(routeDir, file), 'utf8')),
+  ].join('\n');
   const api = fs.readFileSync(path.join(__dirname, '../utils/api/domains/manufacturing.ts'), 'utf8');
   assert.match(tab, /onOpenCockpit\(batch\._id\)/);
   assert.match(screen, /api\.getBatchLifecycleCockpit\(batchId\)/);

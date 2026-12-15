@@ -37,7 +37,7 @@ The last three are fixed and enforced with no exceptions: 42 findings, seven fil
 
 ## The queued rule
 
-`set-state-in-effect` is enforced everywhere except 60 files listed in
+`set-state-in-effect` is enforced everywhere except 46 files listed in
 `eslint.config.mjs`. That list is a migration queue, not an allow-list:
 `scripts/check-hooks-queue.cjs` runs before `eslint` in `npm run lint` and fails if
 the queue grows, if an entry is stale, if an entry points at a file that no longer
@@ -82,6 +82,16 @@ const load = useCallback(async () => {
 }, [...]);
 ```
 
+Removing `setLoading(true)` is necessary but not always enough: the rule follows a
+`useCallback` called from an effect and reports every setter it can reach, even the
+ones after an `await`. Two shapes satisfy it.
+
+- A loader that only the effect calls moves into the effect as an async IIFE
+  (`StockLedgerModal`, the two ledger modals).
+- A loader that a button also calls stays, and the effect re-runs on a `refreshKey`
+  state that the button increments. `CustomerLedgerModal` and `VendorLedgerModal`
+  use this: `onSaved` bumps the key instead of calling `load()`.
+
 A filter change then keeps the current rows visible while the new page arrives
 instead of blanking the screen. That is the intended behaviour, but it is a visible
 change, which is why each screen needs a look rather than a sweep.
@@ -108,3 +118,31 @@ disable hides the same problem from that count.
 
 Do not add a file to the queue. The ratchet rejects it, and the fix is usually one
 of the four shapes above.
+
+## Where the queue stands
+
+The queue went from 60 files to 46 by converting the dialog family: twelve modals and
+two detail panels now mount a body per open instead of resetting state in an effect.
+`AddEditCustomerModal`, `AddEditVendorModal` and `AddQuotationModal` stay queued: each
+is a long form whose seed values come from a record, so the body split means rewriting
+every initializer, and `AddQuotationModal` also rebuilds its line items when the
+warehouse changes. They are the next slice, one file per change.
+
+The wrapper shape, for the record:
+
+```tsx
+export default function AddStockModal(props: Props) {
+  if (!props.visible) return null;
+  return <Body key={props.initialProductId ?? 'new'} {...props} />;
+}
+
+const Body = ({ warehouses, initialProductId, ...rest }: Props) => {
+  const [warehouseId, setWarehouseId] = useState(warehouses[0]?._id || '');
+  ...
+};
+```
+
+Returning `null` while closed is what resets a reopened dialog; the key is only for a
+different record. The one behaviour change to look for is a prop that used to arrive
+after open (an empty list that fills in): the form now seeds from the first render, so
+the user picks the value instead of having it filled in later.

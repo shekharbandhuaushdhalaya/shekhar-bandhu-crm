@@ -1,7 +1,7 @@
 import { ModalFormDialog } from '../../../components/ModalForm';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { AppText as Text } from '../../../components/AppText';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { View } from 'react-native';
 import { api } from '../../../utils/api';
 import type { StockEntryRef } from '../groupInventoryItems';
@@ -10,22 +10,21 @@ import { createStyles } from '../inventoryStyles';
 import { InputShell } from '../../../components/InputShell';
 import { messageOf } from '../../../utils/errorMessage';
 
-export default function EditInventoryCostModal({ visible, entry, onClose, onSaved }: { visible: boolean; entry: StockEntryRef | null; onClose: () => void; onSaved: () => void }) {
+type Props = { visible: boolean; entry: StockEntryRef | null; onClose: () => void; onSaved: () => void };
+
+// The keyed body means switching to a different stock entry starts from that entry's
+// numbers instead of the previous edit.
+export default function EditInventoryCostModal(props: Props) {
+  if (!props.visible || !props.entry) return null;
+  return <Body key={props.entry._id} {...props} entry={props.entry} />;
+}
+
+const Body = ({ visible, entry, onClose, onSaved }: Props & { entry: StockEntryRef }) => {
   const styles = useStyles(createStyles);
-  const [purchaseRate, setPurchaseRate] = useState('');
-  const [basis, setBasis] = useState<'unknown' | 'per_box' | 'per_piece'>('unknown');
+  const [purchaseRate, setPurchaseRate] = useState(String(entry.purchaseRate ?? 0));
+  const [basis, setBasis] = useState<'unknown' | 'per_box' | 'per_piece'>(entry.purchaseRateBasis || 'unknown');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-
-  useEffect(() => {
-    if (visible && entry) {
-      setPurchaseRate(String(entry.purchaseRate ?? 0));
-      setBasis(entry.purchaseRateBasis || 'unknown');
-      setError('');
-    }
-  }, [visible, entry]);
-
-  if (!entry) return null;
 
   const handleSave = async () => {
     const rate = Number(purchaseRate);
@@ -100,4 +99,4 @@ export default function EditInventoryCostModal({ visible, entry, onClose, onSave
       ]}
     />
   );
-}
+};

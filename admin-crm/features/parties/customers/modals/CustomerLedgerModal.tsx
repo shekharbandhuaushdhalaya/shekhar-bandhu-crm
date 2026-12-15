@@ -4,7 +4,7 @@ import { PressableOpacity as TouchableOpacity } from '../../../../components/Pre
 import { AppTextInput as TextInput } from '../../../../components/AppTextInput';
 import { AppText as Text } from '../../../../components/AppText';
 import { Money } from '../../../../components/Money';
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, ScrollView, Platform, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Typography, Semibold, Bold, Regular } from '../../../../constants/theme';
@@ -36,9 +36,16 @@ type LedgerRow = {
 
 type LedgerRowWithBalance = LedgerRow & { balance: number };
 
-export default function CustomerLedgerModal({
-  customer, visible, onClose
-}: { customer: Customer | null; visible: boolean; onClose: () => void }) {
+type CustomerLedgerModalProps = { customer: Customer | null; visible: boolean; onClose: () => void };
+
+// A body per party, so switching to another ledger starts from that party's own
+// tracking mode rather than the one the previous party was viewed in.
+export default function CustomerLedgerModal(props: CustomerLedgerModalProps) {
+  if (!props.visible || !props.customer) return null;
+  return <CustomerLedgerModalBody key={props.customer._id} {...props} customer={props.customer} />;
+}
+
+const CustomerLedgerModalBody = ({ customer, visible, onClose }: CustomerLedgerModalProps & { customer: Customer }) => {
   const { colors } = useTheme();
   const { showToast } = useToast();
   const { user } = useAuth();
@@ -48,21 +55,18 @@ export default function CustomerLedgerModal({
   const [rows, setRows] = useState<LedgerRowWithBalance[]>([]);
   const [initialBalance, setInitialBalance] = useState(0);
   const [closingBalance, setClosingBalance] = useState(0);
-  const [loading, setLoading] = useState(false);
-  const [activeLedgerMode, setActiveLedgerMode] = useState<'regular' | 'cash'>('regular');
+  const [loading, setLoading] = useState(true);
+  const [activeLedgerMode, setActiveLedgerMode] = useState<'regular' | 'cash'>(customer.recordTracking === 'cash_ledger' ? 'cash' : 'regular');
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
 
-  useEffect(() => {
-    if (visible && customer) {
-      setActiveLedgerMode(customer.recordTracking === 'cash_ledger' ? 'cash' : 'regular');
-    }
-  }, [visible, customer]);
+  const [refreshKey, setRefreshKey] = useState(0);
 
-  const load = useCallback(async () => {
-    if (!customer) return;
-    setLoading(true);
+  // The fetch lives in the effect rather than a callback the effect calls: the rows it
+  // sets arrive after the await, and a refresh is a new key rather than a direct call.
+  useEffect(() => {
+    (async () => {
     try {
       const name = customer.company || customer.name || '';
       const [allInvoices, allPayments, allChallans] = await Promise.all([
@@ -188,11 +192,9 @@ export default function CustomerLedgerModal({
     } finally {
       setLoading(false);
     }
-  }, [customer, activeLedgerMode, startDate, endDate, showToast]);
+    })();
+  }, [customer, activeLedgerMode, startDate, endDate, showToast, refreshKey]);
 
-  useEffect(() => {
-    if (visible && customer) load();
-  }, [visible, customer, load, showToast]);
 
   if (!customer) return null;
 
@@ -515,7 +517,7 @@ export default function CustomerLedgerModal({
         onClose={() => setShowPaymentModal(false)}
         onSaved={() => {
           setShowPaymentModal(false);
-          load();
+          setRefreshKey((key) => key + 1);
         }}
         initialType="receive"
         fixedPartyId={customer._id}
@@ -523,4 +525,4 @@ export default function CustomerLedgerModal({
       />
     </>
   );
-}
+};

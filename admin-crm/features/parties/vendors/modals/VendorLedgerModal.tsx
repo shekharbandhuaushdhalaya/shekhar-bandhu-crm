@@ -4,7 +4,7 @@ import { PressableOpacity as TouchableOpacity } from '../../../../components/Pre
 import { AppTextInput as TextInput } from '../../../../components/AppTextInput';
 import { AppText as Text } from '../../../../components/AppText';
 import { Money } from '../../../../components/Money';
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, ScrollView, Platform, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Typography, Semibold, Bold, Regular } from '../../../../constants/theme';
@@ -35,32 +35,36 @@ type LedgerRow = {
 
 type LedgerRowWithBalance = LedgerRow & { balance: number };
 
-export default function VendorLedgerModal({
-  vendor, visible, onClose
-}: { vendor: Vendor | null; visible: boolean; onClose: () => void }) {
+type VendorLedgerModalProps = { vendor: Vendor | null; visible: boolean; onClose: () => void };
+
+// A body per party, so switching to another ledger starts from that party's own
+// tracking mode rather than the one the previous party was viewed in.
+export default function VendorLedgerModal(props: VendorLedgerModalProps) {
+  if (!props.visible || !props.vendor) return null;
+  return <VendorLedgerModalBody key={props.vendor._id} {...props} vendor={props.vendor} />;
+}
+
+const VendorLedgerModalBody = ({ vendor, visible, onClose }: VendorLedgerModalProps & { vendor: Vendor }) => {
   const { colors } = useTheme();
   const { showToast } = useToast();
   const { user } = useAuth();
   const styles = useStyles(createStyles);
   const canAccessCash = user?.canAccessCash ?? false;
   const [rows, setRows] = useState<LedgerRowWithBalance[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [initialBalance, setInitialBalance] = useState(0);
   const [closingBalance, setClosingBalance] = useState(0);
-  const [activeLedgerMode, setActiveLedgerMode] = useState<'regular' | 'cash'>('regular');
+  const [activeLedgerMode, setActiveLedgerMode] = useState<'regular' | 'cash'>(vendor.recordTracking === 'cash_ledger' ? 'cash' : 'regular');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [showPaymentModal, setShowPaymentModal] = useState(false);
 
-  useEffect(() => {
-    if (visible && vendor) {
-      setActiveLedgerMode(vendor.recordTracking === 'cash_ledger' ? 'cash' : 'regular');
-    }
-  }, [visible, vendor]);
+  const [refreshKey, setRefreshKey] = useState(0);
 
-  const load = useCallback(async () => {
-    if (!vendor) return;
-    setLoading(true);
+  // The fetch lives in the effect rather than a callback the effect calls: the rows it
+  // sets arrive after the await, and a refresh is a new key rather than a direct call.
+  useEffect(() => {
+    (async () => {
     try {
       const name = vendor.displayName || vendor.name || vendor.company || '';
 
@@ -156,11 +160,9 @@ export default function VendorLedgerModal({
     } finally {
       setLoading(false);
     }
-  }, [vendor, activeLedgerMode, startDate, endDate, showToast]);
+    })();
+  }, [vendor, activeLedgerMode, startDate, endDate, showToast, refreshKey]);
 
-  useEffect(() => {
-    if (visible && vendor) load();
-  }, [visible, vendor, load, showToast]);
 
   if (!vendor) return null;
 
@@ -490,7 +492,7 @@ export default function VendorLedgerModal({
         onClose={() => setShowPaymentModal(false)}
         onSaved={() => {
           setShowPaymentModal(false);
-          load();
+          setRefreshKey((key) => key + 1);
         }}
         initialType="make"
         fixedPartyId={vendor._id}
@@ -498,4 +500,4 @@ export default function VendorLedgerModal({
       />
     </>
   );
-}
+};

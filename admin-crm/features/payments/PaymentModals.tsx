@@ -36,7 +36,16 @@ const GATEWAY_CLEARING_ACCOUNTS = [
   { _id: 'clearing_cash_box', name: 'Store Counter Cash Box Clearing Account', code: 'CASH_BOX', type: 'counter_cash' },
 ];
 
-export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedPartyId, fixedPartyName }: { visible: boolean, onClose: () => void, onSaved: () => void, initialType: 'receive' | 'make', fixedPartyId?: string, fixedPartyName?: string }) {
+type AddPaymentProps = { visible: boolean, onClose: () => void, onSaved: () => void, initialType: 'receive' | 'make', fixedPartyId?: string, fixedPartyName?: string };
+
+// The key is what the dialog opens for, so a caller re-render does not reset a
+// half-typed receipt while a different party or direction starts clean.
+export function AddPaymentModal(props: AddPaymentProps) {
+  if (!props.visible) return null;
+  return <AddPaymentBody key={`${props.initialType}:${props.fixedPartyId ?? ''}`} {...props} />;
+}
+
+function AddPaymentBody({ visible, onClose, onSaved, initialType, fixedPartyId, fixedPartyName }: AddPaymentProps) {
   const { colors } = useTheme();
   const { user } = useAuth();
   const { showToast } = useToast();
@@ -51,14 +60,11 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
     return `${year}-${month}-${day}`;
   };
 
-  const [type, setType] = useState<'receive' | 'make'>(initialType);
-  const [partyType, setPartyType] = useState<'Customer' | 'Vendor' | 'Clearing'>(initialType === 'receive' ? 'Customer' : 'Vendor');
+  const [type] = useState<'receive' | 'make'>(initialType);
+  const [partyType] = useState<'Customer' | 'Vendor' | 'Clearing'>(initialType === 'receive' ? 'Customer' : 'Vendor');
   const [parties, setParties] = useState<PaymentParty[]>([]);
-  const [partyId, setPartyId] = useState('');
-  const [partyName, setPartyName] = useState('');
-  // Seeded once when the modal opens; a caller re-render must not reset the form.
-  const fixedPartyIdRef = useLatestRef(fixedPartyId);
-  const fixedPartyNameRef = useLatestRef(fixedPartyName);
+  const [partyId, setPartyId] = useState(fixedPartyId || '');
+  const [partyName, setPartyName] = useState(fixedPartyName || '');
   const partyNameRef = useLatestRef(partyName);
   const [showPartyDropdown, setShowPartyDropdown] = useState(false);
   const [, setDropdownLayout] = useState<{ x: number; y: number; width: number } | null>(null);
@@ -70,22 +76,6 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
   const [notes, setNotes] = useState('');
 
   const methods: PaymentMethod[] = ['Cash', 'Bank Transfer', 'Cheque', 'UPI'];
-
-  useEffect(() => {
-    if (visible) {
-      setType(initialType);
-      setPartyType(initialType === 'receive' ? 'Customer' : 'Vendor');
-      setPartyId(fixedPartyIdRef.current || '');
-      setPartyName(fixedPartyNameRef.current || '');
-      setShowPartyDropdown(false);
-      setAmount('');
-      setDate(getLocalDateString());
-      setMode('regular');
-      setMethod('Cash');
-      setReferenceNo('');
-      setNotes('');
-    }
-  }, [visible, initialType, fixedPartyIdRef, fixedPartyNameRef]);
 
   useEffect(() => {
     if (visible) {

@@ -46,7 +46,16 @@ const GST_RATES: SelectOption[] = [
   { value: '28', label: '28% GST' },
 ];
 
-export function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+type CreateCreditNoteProps = { visible: boolean; onClose: () => void };
+
+// Every open starts a blank credit note, so the body mounts per open and the fields are
+// simply their initial values.
+export function CreateCreditNoteModal(props: CreateCreditNoteProps) {
+  if (!props.visible) return null;
+  return <CreateCreditNoteBody {...props} />;
+}
+
+function CreateCreditNoteBody({ visible, onClose }: CreateCreditNoteProps) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const now = useNow();
@@ -67,24 +76,6 @@ export function CreateCreditNoteModal({ visible, onClose }: { visible: boolean; 
   const [gstRate, setGstRate] = useState('18');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-
-  useEffect(() => {
-    if (visible) {
-      invoiceRequestRef.current += 1;
-      setLoadingInvoices(false);
-      setType('credit_note');
-      setPartyType('Customer');
-      setPartyId('');
-      setPartyName('');
-      setInvoiceNo('');
-      setCustomerInvoices([]);
-      setReason('01 - Sales Return / Goods Rejection');
-      setTotalAmount('');
-      setGstRate('18');
-      setError('');
-      setShowPartyDropdown(false);
-    }
-  }, [visible]);
 
   useEffect(() => {
     const requestId = ++partyRequestRef.current;

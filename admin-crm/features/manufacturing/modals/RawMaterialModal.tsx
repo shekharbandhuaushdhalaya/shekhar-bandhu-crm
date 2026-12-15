@@ -141,10 +141,7 @@ export default function RawMaterialModal({
 
   // Live query to backend database for matching pharmacopoeia monographs
   useEffect(() => {
-    if (!rmName || rmName.length < 2 || isPackaging) {
-      setDbSuggestions([]);
-      return;
-    }
+    if (!rmName || rmName.length < 2 || isPackaging) return;
 
     let active = true;
     const timer = setTimeout(async () => {
@@ -236,7 +233,8 @@ export default function RawMaterialModal({
     }));
 
     // 2. Database Pharmacopoeia Matches
-    const dbMatches = dbSuggestions.map((d): HerbSuggestion => ({
+    // A query shorter than two characters shows nothing, so stale hits never surface.
+    const dbMatches = (rmName.length >= 2 && !isPackaging ? dbSuggestions : []).map((d): HerbSuggestion => ({
       name: d.ayurvedicName,
       botanicalName: d.botanicalName,
       partUsed: d.partUsed,

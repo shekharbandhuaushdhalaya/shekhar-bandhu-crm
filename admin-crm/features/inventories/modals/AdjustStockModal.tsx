@@ -1,7 +1,7 @@
 import { ModalFormDialog } from '../../../components/ModalForm';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { AppText as Text } from '../../../components/AppText';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { View, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, Typography } from '../../../constants/theme';
@@ -16,18 +16,28 @@ import { useToast } from '../../../utils/ToastContext';
 import { InputShell } from '../../../components/InputShell';
 import { messageOf } from '../../../utils/errorMessage';
 
-export default function AdjustStockModal({ visible, entry, onClose, onSaved }: { visible: boolean; entry: StockEntryRef | null; onClose: () => void; onSaved: () => void; products: Product[] }) {
+const today = () => new Date().toISOString().split('T')[0];
+
+type Props = { visible: boolean; entry: StockEntryRef | null; onClose: () => void; onSaved: () => void; products: Product[] };
+
+// The keyed body starts each adjustment from the entry being adjusted.
+export default function AdjustStockModal(props: Props) {
+  if (!props.visible || !props.entry) return null;
+  return <Body key={props.entry._id} {...props} entry={props.entry} />;
+}
+
+const Body = ({ visible, entry, onClose, onSaved }: Props & { entry: StockEntryRef }) => {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const { user } = useAuth();
   const { showToast } = useToast();
 
   const [type, setType] = useState<'IN' | 'OUT' | 'ADJUSTMENT'>('ADJUSTMENT');
-  const [qtyBoxes, setQtyBoxes] = useState('');
-  const [qtyPieces, setQtyPieces] = useState('');
+  const [qtyBoxes, setQtyBoxes] = useState(entry.qtyBoxes.toString());
+  const [qtyPieces, setQtyPieces] = useState((entry.qtyBoxes * (entry.packing || 1)).toString());
   const [reference, setReference] = useState('');
   const [note, setNote] = useState('');
-  const [date, setDate] = useState('');
+  const [date, setDate] = useState(today());
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -45,20 +55,6 @@ export default function AdjustStockModal({ visible, entry, onClose, onSaved }: {
       setQtyBoxes('');
     }
   };
-
-  useEffect(() => {
-    if (visible && entry) {
-      setType('ADJUSTMENT');
-      setQtyBoxes(entry.qtyBoxes.toString());
-      setQtyPieces((entry.qtyBoxes * (entry.packing || 1)).toString());
-      setReference('');
-      setNote('');
-      setDate(new Date().toISOString().split('T')[0]);
-      setError('');
-    }
-  }, [visible, entry]);
-
-  if (!entry) return null;
 
   const handleSave = async () => {
     const qty = parseFloat(qtyBoxes);
@@ -180,4 +176,4 @@ export default function AdjustStockModal({ visible, entry, onClose, onSaved }: {
       ]}
     />
   );
-}
+};

@@ -4,7 +4,7 @@ import { StatusPill } from '../../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { AppText as Text } from '../../../components/AppText';
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, ScrollView, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Typography, Semibold } from '../../../constants/theme';
@@ -25,31 +25,29 @@ export default function StockLedgerModal({ visible, productInfo, warehouseId, on
   const styles = useStyles(createStyles);
   const { showToast } = useToast();
   const [ledger, setLedger] = useState<StockLedger[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [showAllRows, setShowAllRows] = useState(false);
 
-  const loadLedger = useCallback(async () => {
-    if (!productInfo) return;
-    setLoading(true);
-    try {
-      const history = await api.getStockLedger(productInfo.id, warehouseId === 'all' ? undefined : warehouseId, productInfo.packing, productInfo.vendorId, startDate, endDate);
-      setLedger(history);
-      setShowAllRows(false);
-    } catch (err) {
-      console.error('Error fetching ledger:', err);
-      showToast(messageOf(err, 'Unable to load stock ledger. Please retry.'), 'error');
-    } finally {
-      setLoading(false);
-    }
-  }, [productInfo, warehouseId, startDate, endDate, showToast]);
-
   useEffect(() => {
-    if (visible && productInfo) {
-      loadLedger();
-    }
-  }, [visible, productInfo, loadLedger]);
+    if (!visible || !productInfo) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const history = await api.getStockLedger(productInfo.id, warehouseId === 'all' ? undefined : warehouseId, productInfo.packing, productInfo.vendorId, startDate, endDate);
+        if (cancelled) return;
+        setLedger(history);
+        setShowAllRows(false);
+      } catch (err) {
+        console.error('Error fetching ledger:', err);
+        if (!cancelled) showToast(messageOf(err, 'Unable to load stock ledger. Please retry.'), 'error');
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [visible, productInfo, warehouseId, startDate, endDate, showToast]);
 
   if (!productInfo) return null;
 
