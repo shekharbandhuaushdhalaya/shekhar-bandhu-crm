@@ -6,6 +6,7 @@ const request = require('supertest');
 const root = path.join(__dirname, '..', '..');
 const vercel = JSON.parse(fs.readFileSync(path.join(root, 'admin-crm', 'vercel.json'), 'utf8'));
 const nginx = fs.readFileSync(path.join(root, 'admin-crm', 'nginx.conf'), 'utf8');
+const CSP = require('../src/cspPolicy');
 
 const cspFromVercel = vercel.headers
   .flatMap(block => block.headers)
@@ -14,7 +15,7 @@ const cspFromVercel = vercel.headers
 const cspFromNginx = [...nginx.matchAll(/add_header Content-Security-Policy-Report-Only "([^"]+)"/g)]
   .map(match => match[1]);
 
-describe('CSP is identical on both frontend hosts', () => {
+describe('CSP is identical on every host that serves the bundle', () => {
   test('both files declare the header', () => {
     expect(cspFromVercel.length).toBeGreaterThan(0);
     expect(cspFromNginx.length).toBeGreaterThan(0);
@@ -25,6 +26,14 @@ describe('CSP is identical on both frontend hosts', () => {
     // and not the other is a hole that only appears on one deployment target.
     const distinct = new Set([...cspFromVercel, ...cspFromNginx]);
     expect([...distinct]).toHaveLength(1);
+  });
+
+  test('the API serves the same directives as the static hosts', () => {
+    // The API renders its policy through helmet from src/cspPolicy.js. If that
+    // module drifts from the static hosts, one deployment target allows what the
+    // others forbid, and only that target is exposed.
+    expect(CSP.headerValue()).toBe(cspFromVercel[0]);
+    expect(CSP.headerValue()).toBe(cspFromNginx[0]);
   });
 
   test('nginx repeats the header on asset responses, where it is easy to lose', () => {

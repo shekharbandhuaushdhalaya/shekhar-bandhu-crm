@@ -20,7 +20,7 @@ describe('generated OpenAPI specification', () => {
 
   // The spec names every route and field, so in production it is not a public document.
   test('the spec route is authenticated in production and open in development', () => {
-    const server = fs.readFileSync(require.resolve('../server.js'), 'utf8');
+    const server = fs.readFileSync(require.resolve('../src/app.js'), 'utf8');
     const mount = server.split('\n').find(line => line.includes("app.use('/api/docs'"));
     expect(mount).toBeDefined();
     expect(mount).toMatch(/config\.isProduction\s*\?\s*authenticateJWT\s*:/);
