@@ -1,5 +1,4 @@
 {
-  "app/ai-analytics/index.tsx": 6,
   "app/approval-centre/index.tsx": 2,
   "app/factory/batch/[id].tsx": 1,
   "app/inventory-reconciliation/index.tsx": 1,
@@ -8,7 +7,6 @@
   "app/leads/index.tsx": 1,
   "app/login.tsx": 1,
   "app/mr/visits/new.tsx": 1,
-  "app/pack-serialisation/index.tsx": 6,
   "app/parties/vendors.tsx": 1,
   "app/pipeline/index.tsx": 1,
   "app/pricing/index.tsx": 2,

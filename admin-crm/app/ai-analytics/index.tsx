@@ -6,6 +6,7 @@ import { View, ScrollView, StyleSheet, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Typography, withAlpha, Semibold } from '../../constants/theme';
 import { api } from '../../utils/api';
+import type { DemandForecastBacktest, MetricDictionary } from '../../utils/api';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useToast } from '../../utils/ToastContext';
 import { usePermission } from '../../utils/permissions';
@@ -25,14 +26,14 @@ export default function AiAnalyticsPage() {
   
   const [prompt, setPrompt] = useState('');
   const [loading, setLoading] = useState(false);
-  const [metricDictionary, setMetricDictionary] = useState<{ version: string; metrics: any[] } | null>(null);
+  const [metricDictionary, setMetricDictionary] = useState<MetricDictionary | null>(null);
   const [showMetricDictionary, setShowMetricDictionary] = useState(false);
-  const [forecastBacktest, setForecastBacktest] = useState<any>(null);
+  const [forecastBacktest, setForecastBacktest] = useState<DemandForecastBacktest | null>(null);
   const [forecastBacktestLoading, setForecastBacktestLoading] = useState(false);
   const [forecastBacktestError, setForecastBacktestError] = useState('');
   const mountedRef = useRef(false);
   const requestIdRef = useRef(0);
-  const [messages, setMessages] = useState<Array<{ sender: 'user' | 'ai'; text: string; data?: any }>>([
+  const [messages, setMessages] = useState<Array<{ sender: 'user' | 'ai'; text: string; data?: unknown[] }>>([
     {
       sender: 'ai',
       text: 'Namaste!  I am your Shekhar Bandhu Business AI Assistant. Ask me anything about your sales, GST liabilities, stock levels, or customer balances!'
@@ -56,7 +57,7 @@ export default function AiAnalyticsPage() {
     loadSettings();
     const loadMetricDictionary = async () => {
       try {
-        const result = await api.requestJson<{ version: string; metrics: any[] }>('/analytics/metric-definitions');
+        const result = await api.requestJson<MetricDictionary>('/analytics/metric-definitions');
         if (active) setMetricDictionary(result);
       } catch (err) {
         // The assistant remains usable if metric metadata is temporarily unavailable.
@@ -75,9 +76,9 @@ export default function AiAnalyticsPage() {
     if (!canViewForecastBacktest) return;
     let active = true;
     setForecastBacktestLoading(true);
-    api.requestJson<any>('/analytics/demand-forecasting/backtest')
+    api.requestJson<DemandForecastBacktest>('/analytics/demand-forecasting/backtest')
       .then(result => { if (active) { setForecastBacktest(result); setForecastBacktestError(''); } })
-      .catch((err: any) => { if (active) setForecastBacktestError(messageOf(err, 'Forecast backtest is unavailable.')); })
+      .catch((err) => { if (active) setForecastBacktestError(messageOf(err, 'Forecast backtest is unavailable.')); })
       .finally(() => { if (active) setForecastBacktestLoading(false); });
     return () => { active = false; };
   }, [canViewForecastBacktest]);
@@ -163,7 +164,7 @@ export default function AiAnalyticsPage() {
                 <Text style={styles.metricDefinitionTitle}>{metric.label}</Text>
                 <Text style={styles.metricDefinitionText}>{metric.calculation}</Text>
                 <Text style={styles.metricDefinitionText}>Unit: {metric.unit}</Text>
-                {(metric.limitations || []).map((limitation: string, index: number) => (
+                {(metric.limitations || []).map((limitation, index) => (
                   <Text key={rowKey(limitation, index)} style={styles.metricDefinitionNote}>• {limitation}</Text>
                 ))}
               </View>

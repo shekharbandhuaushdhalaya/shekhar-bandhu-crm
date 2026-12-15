@@ -735,19 +735,18 @@ export interface BatchProductionPage {
   skip: number;
 }
 
+/** A pack label as the serialisation route projects it. The id is `id`, not `_id`, and the QR
+ *  is rendered server-side so the signing secret never reaches the client. */
 export interface PackSerial {
-  _id: string;
-  batchId: string;
-  productId: string;
-  packIndex: number;
+  id: string;
   serial: string;
   batchNo: string;
   status: 'active' | 'revoked';
   issuedAt: string;
   scanCount: number;
   lastScannedAt: string | null;
-  revokedAt: string | null;
-  revocationReason: string;
+  verifyUrl: string | null;
+  qrImageDataUrl: string | null;
 }
 
 export interface PackSerialPage {

@@ -575,6 +575,58 @@ export interface AiAnalyticsAnswer {
   data?: unknown[];
 }
 
+/** One entry of `GET /analytics/metric-definitions`; the server freezes these in
+ *  services/metricDictionary.js so the UI can state how each number is calculated. */
+export interface MetricDefinition {
+  id: string;
+  label: string;
+  category: string;
+  source: string[];
+  filters: string[];
+  calculation: string;
+  unit: string;
+  dateField: string;
+  requiredPermission: string;
+  drilldownPath: string;
+  limitations: string[];
+}
+
+export interface MetricDictionary {
+  version: string;
+  metrics: MetricDefinition[];
+}
+
+export interface DemandForecastBacktestMetrics {
+  maeBoxes: number | null;
+  wapePercent: number | null;
+  mapePercent: number | null;
+  evaluatedProductMonths: number;
+  zeroActualProductMonths: number;
+  actualBoxes: number;
+  absoluteErrorBoxes: number;
+}
+
+/** `GET /analytics/demand-forecasting/backtest`; the window dates arrive as ISO strings. */
+export interface DemandForecastBacktest {
+  method: string;
+  unit: string;
+  evaluationWindowStart: string;
+  evaluationWindowEndExclusive: string;
+  historyWindowStart: string;
+  historyWindowEndExclusive: string;
+  evaluationMonths: string[];
+  metrics: DemandForecastBacktestMetrics;
+  results: Array<{
+    productId: string;
+    productName: string;
+    month: string;
+    forecastBoxes: number;
+    actualBoxes: number;
+    absoluteErrorBoxes: number;
+    percentageError: number | null;
+  }>;
+}
+
 export interface DeliveryEvidence {
   poNo: string;
   expectedDeliveryDate: string;

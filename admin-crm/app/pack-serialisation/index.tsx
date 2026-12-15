@@ -6,8 +6,9 @@ import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Print from 'expo-print';
 import { api } from '../../utils/api';
+import type { PackSerial, PackSerialPage } from '../../utils/api';
 import { useTheme, useStyles } from '../../utils/themeContext';
-import { Radius, Spacing } from '../../constants/theme';
+import { Spacing } from '../../constants/theme';
 import { createPackSerialisationStyles } from '../../features/inventories/packSerialisationStyles';
 import { messageOf } from '../../utils/errorMessage';
 
@@ -25,7 +26,7 @@ export default function PackSerialisationScreen() {
   const router = useRouter();
   const { colors } = useTheme();
   const styles = useStyles(createPackSerialisationStyles);
-  const [data, setData] = useState<any>(null);
+  const [data, setData] = useState<PackSerialPage | null>(null);
   const [loading, setLoading] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [printing, setPrinting] = useState(false);
@@ -68,7 +69,7 @@ export default function PackSerialisationScreen() {
     }
   };
 
-  const revokePack = async (item: any) => {
+  const revokePack = async (item: PackSerial) => {
     const reason = revokeReason.trim();
     if (reason.length < 10 || reason.length > 500) {
       setError('Enter a QA revocation reason between 10 and 500 characters before revoking a pack.');
@@ -90,11 +91,11 @@ export default function PackSerialisationScreen() {
   };
 
   const printLabels = async () => {
-    const items = (data?.items || []).filter((item: any) => item.status === 'active' && item.qrImageDataUrl);
+    const items = (data?.items || []).filter(item => item.status === 'active' && item.qrImageDataUrl);
     if (!items.length) { setError('There are no active QR labels on this page to print.'); return; }
     setPrinting(true);
     try {
-      const cards = items.map((item: any) => {
+      const cards = items.map(item => {
         const qrDataUrl = safeQrDataUrl(item.qrImageDataUrl);
         if (!qrDataUrl) return '';
         return '<article class="label"><img src="' + qrDataUrl + '" /><div class="serial">' +
@@ -111,8 +112,6 @@ export default function PackSerialisationScreen() {
     }
   };
 
-  const card: any = { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.lg, marginBottom: Spacing.md, backgroundColor: colors.bg.card };
-
   if (!batchId) return <View style={styles.screenCentered}><Text style={styles.primaryText}>A batch ID is required.</Text></View>;
 
   return (
@@ -124,7 +123,7 @@ export default function PackSerialisationScreen() {
         </View>
         <WorkspaceButton label="Back" variant="ghost" onPress={() => router.back()} />
       </View>
-      <View style={card}>
+      <View style={styles.card}>
         <Text style={styles.cardTitle}>Controlled generation</Text>
         <Text style={styles.cardBody}>
           Serials are created only from QC-approved, market-released inventory linked to this batch. Pack count equals boxes multiplied by units per box. Re-running generation preserves existing serial identities.
@@ -137,7 +136,7 @@ export default function PackSerialisationScreen() {
         <Text style={styles.strongPrimaryText}>{data ? data.total + ' serials · page ' + page + ' of ' + data.totalPages : 'Pack labels'}</Text>
         <WorkspaceButton label="Print visible labels" variant="secondary" onPress={printLabels} loading={printing} disabled={loading || !data?.items?.length} />
       </View>
-      <View style={card}>
+      <View style={styles.card}>
         <Text style={styles.cardTitle}>QA serial revocation</Text>
         <Text style={styles.mutedBody}>Use only for a documented QA decision. Revocation is permanent and the public scan will show the revoked status.</Text>
         <FormField label="QA revocation reason" description="Enter 10–500 characters documenting the QA decision.">
@@ -147,8 +146,8 @@ export default function PackSerialisationScreen() {
       </View>
       {loading ? <ActivityIndicator color={colors.primary} style={styles.loader} /> : null}
       <View style={styles.cardGrid}>
-        {(data?.items || []).map((item: any) => (
-          <View key={item.id} style={[card, styles.cardWidth, styles.cardCentered]}>
+        {(data?.items || []).map(item => (
+          <View key={item.id} style={[styles.card, styles.cardWidth, styles.cardCentered]}>
             {safeQrDataUrl(item.qrImageDataUrl) ? <Image source={{ uri: safeQrDataUrl(item.qrImageDataUrl) }} accessibilityLabel={`QR code for pack serial ${item.serial}, batch ${item.batchNo}`} style={styles.qrImage} resizeMode="contain" /> : <Text style={styles.dangerText}>QR unavailable</Text>}
             <Text style={styles.serialText}>{item.serial}</Text>
             <Text style={styles.smallMutedText}>Batch {item.batchNo}</Text>

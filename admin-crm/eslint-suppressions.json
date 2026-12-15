@@ -5,9 +5,6 @@
     }
   },
   "app/ai-analytics/index.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 6
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 3
     }
@@ -89,11 +86,6 @@
   "app/mr/visits/new.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 1
-    }
-  },
-  "app/pack-serialisation/index.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 6
     }
   },
   "app/parties/vendors.tsx": {
