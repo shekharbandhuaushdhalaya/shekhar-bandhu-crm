@@ -22,6 +22,34 @@ function isClientStatus(value) {
   return Number.isInteger(value) && value >= 400 && value < 500;
 }
 
+// Our own domain codes are SCREAMING_SNAKE strings (INSUFFICIENT_STOCK,
+// BATCH_RECALL_HOLD). Driver and filesystem codes look similar enough to need
+// naming explicitly, and they are the ones whose messages carry paths and
+// internals, so the denylist is the point rather than a detail.
+const SYSTEM_CODE = /^(E[A-Z]{2,}|ERR_[A-Z_]+|MODULE_NOT_FOUND|ENOTFOUND|EAI_AGAIN)$/;
+
+function isDomainCode(code) {
+  return typeof code === 'string' && /^[A-Z][A-Z0-9_]{2,}$/.test(code) && !SYSTEM_CODE.test(code);
+}
+
+/**
+ * A drop-in replacement for `err.message` in a response body.
+ *
+ * The message is kept when the handler can tell it was written for the caller —
+ * a BusinessError, an explicit 4xx status, or one of our domain codes. Anything
+ * else is a bug or an infrastructure failure whose text names collections,
+ * field paths or files, so the caller gets `fallback` and the code field.
+ */
+function safeMessage(err, fallback = 'Request failed') {
+  if (err instanceof BusinessError) return err.message;
+  if (isDomainCode(err?.code)) return err.message;
+  if (isClientStatus(err?.status ?? err?.statusCode)) return err.message;
+  if ((err?.name === 'ValidationError' || err?.name === 'ValidatorError') && typeof err.message === 'string') {
+    return err.message;
+  }
+  return fallback;
+}
+
 /**
  * Ends the response for a caught error: the intended status for input the
  * caller can fix, and a logged 500 with a fixed message for everything else.
@@ -49,6 +77,11 @@ function respondWithError(res, err, req, { message = 'Request failed', code, ext
   if (err?.name === 'ValidationError' || err?.name === 'ValidatorError') {
     return res.status(400).json({ error: err.message, code: 'VALIDATION_FAILED' });
   }
+  if (isDomainCode(err?.code)) {
+    // Coded domain errors predate BusinessError and carry no status; the caller
+    // can act on them, so they keep 400 and their message.
+    return res.status(400).json({ error: err.message, code: err.code });
+  }
   if (err?.name === 'CastError') {
     return res.status(400).json({ error: 'Invalid value', code: 'INVALID_VALUE' });
   }
@@ -58,4 +91,4 @@ function respondWithError(res, err, req, { message = 'Request failed', code, ext
   return sendInternalError(err, req, res, { message });
 }
 
-module.exports = { BusinessError, respondWithError };
+module.exports = { BusinessError, respondWithError, isClientStatus, isDomainCode, safeMessage };

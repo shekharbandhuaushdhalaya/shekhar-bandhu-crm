@@ -56,6 +56,9 @@ function reason(file, method, routePath) {
   if (file === 'routes/marketing/social.js') {
     return 'OAuth callback: the provider redirects the browser here without our token';
   }
+  if (file === 'routes/security/cspReport.js') {
+    return 'browser telemetry: CSP reports carry no credentials, are rate limited, and the handler stores nothing from the request';
+  }
   if (routePath === '/verify-gstin') {
     return 'authenticated utility: mounted behind authenticateJWT, reads no tenant data';
   }

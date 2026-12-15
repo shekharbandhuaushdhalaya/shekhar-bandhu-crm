@@ -14,7 +14,7 @@ const idempotency = require('../../middleware/idempotency');
 const { escapeRegex } = require('../../utils/escapeRegex');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const { parsePagination } = require('../../utils/pagination');
-const { respondWithError } = require('../../utils/httpErrors');
+const { respondWithError, safeMessage } = require('../../utils/httpErrors');
 
 const portalSchemas = {
   orderCreate: z.object({
@@ -191,7 +191,7 @@ router.post('/orders', idempotency, validate(portalSchemas.orderCreate), async (
       const existing = await Order.findOne({ clientOrderRef: { $eq: req.body.clientOrderRef }, customerId: { $eq: req.customer._id } }).lean();
       if (existing) return res.json({ order: existing, idempotent: true });
     }
-    res.status(error.code === 'PRODUCT_NOT_FOUND' ? 404 : 400).json({ error: error.message, code: error.code || 'PORTAL_ORDER_FAILED' });
+    res.status(error.code === 'PRODUCT_NOT_FOUND' ? 404 : 400).json({ error: safeMessage(error, 'Unable to complete the request'), code: error.code || 'PORTAL_ORDER_FAILED' });
   }
 });
 
@@ -207,7 +207,7 @@ router.post('/orders/:id/repeat', idempotency, validate(portalSchemas.repeat), a
     };
     const result = await createSalesOrder({ ...body, customerId: req.customer._id, orderChannel: 'website', sourceType: 'existing_customer' }, { customer: req.customer, orderChannel: 'website', sourceType: 'existing_customer', fallbackEmail: 'portal@customer.invalid', notePrefix: `Website repeat of ${prior.orderNo}. ` });
     res.status(201).json(result);
-  } catch (error) { res.status(error.code === 'PRODUCT_NOT_FOUND' ? 404 : 400).json({ error: error.message, code: error.code || 'PORTAL_REPEAT_FAILED' }); }
+  } catch (error) { res.status(error.code === 'PRODUCT_NOT_FOUND' ? 404 : 400).json({ error: safeMessage(error, 'Unable to complete the request'), code: error.code || 'PORTAL_REPEAT_FAILED' }); }
 });
 
 router.get('/dashboard', async (req, res) => {

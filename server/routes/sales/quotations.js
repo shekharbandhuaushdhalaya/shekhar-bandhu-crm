@@ -13,7 +13,7 @@ const Customer = require('../../models/Customer');
 const Warehouse = require('../../models/Warehouse');
 const { createSalesOrder, createDraftFulfillment } = require('../../services/salesOrderService');
 const { sendInternalError } = require('../../utils/sendInternalError');
-const { respondWithError } = require('../../utils/httpErrors');
+const { respondWithError, safeMessage } = require('../../utils/httpErrors');
 
 const router = express.Router();
 
@@ -283,7 +283,7 @@ router.post('/:id/convert-to-challan', authorize('quotation:edit', 'order:create
     if (req.io) req.io.emit('challan_updated', { type: 'created_from_quotation', id: challan._id });
     await logAction({ action: 'CONVERT_QUOTATION_TO_ORDER_AND_CHALLAN', description: `Converted quotation ${quotation.quotationNo} → Sales Order ${order.orderNo} → Challan ${challan.challanNo}`, details: { quotationId: quotation._id, orderId: order._id, challanId: challan._id }, req });
     res.status(201).json({ message: 'Quotation converted to a Sales Order and draft Sale Challan. Finalize the Challan to move stock.', order, challan, quotation });
-  } catch (err) { res.status(err.status || 500).json({ error: err.message, code: err.code || 'QUOTATION_CONVERSION_FAILED' }); }
+  } catch (err) { res.status(err.status || 500).json({ error: safeMessage(err, 'Unable to convert the quotation'), code: err.code || 'QUOTATION_CONVERSION_FAILED' }); }
 });
 
 // Direct Quotation → Invoice bypass is retired; physical fulfillment must be represented by a posted Sale Challan first.

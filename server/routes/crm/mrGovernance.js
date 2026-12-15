@@ -14,7 +14,7 @@ const DoctorAssignmentAudit = require('../../models/DoctorAssignmentAudit');
 const { validate } = require('../../middleware/validate');
 const { z } = require('zod');
 const { sendInternalError } = require('../../utils/sendInternalError');
-const { BusinessError, respondWithError } = require('../../utils/httpErrors');
+const { BusinessError, respondWithError, safeMessage } = require('../../utils/httpErrors');
 
 // Shape-only schemas. Authority, approval-chain and duplicate rules stay in the
 // handlers so SAMPLE_QUOTA_POLICY_AUTHORITY_REQUIRED and friends still surface.
@@ -312,7 +312,7 @@ router.post('/doctors', authorize('mr:create'), idempotency, validate(govSchemas
     }
     res.status(201).json({ doctor, approvalRequest: request, duplicateCandidates: duplicates });
     await logAction({ action: 'DOCTOR_ONBOARDING_SUBMITTED', description: 'MR submitted a doctor for approval', details: { doctorId: doctor._id, requestId: request._id, mrId: mr._id, duplicateCount: duplicates.length }, req });
-  } catch (err) { res.status(err.status || 400).json({ error: err.message }); }
+  } catch (err) { res.status(err.status || 400).json({ error: safeMessage(err, 'Unable to complete the request') }); }
 });
 
 router.post('/approvals/:requestId/duplicate-review', authorize('mr:approveDoctors'), idempotency, validate(govSchemas.duplicateReview), async (req, res) => {
@@ -394,7 +394,7 @@ router.post('/approvals/:requestId/decision', authorize('mr:approveDoctors'), id
     });
     res.json(request);
     await logAction({ action: 'DOCTOR_ONBOARDING_DECISION', description: 'Superior acted on doctor onboarding request', details: { requestId: request._id, decision, status: request.status, approvalLevel: step.roleTitle }, req });
-  } catch (err) { res.status(err.status || 400).json({ error: err.message }); }
+  } catch (err) { res.status(err.status || 400).json({ error: safeMessage(err, 'Unable to complete the request') }); }
   finally { await session.endSession(); }
 });
 
@@ -422,7 +422,7 @@ router.post('/approvals/:requestId/resubmit', authorize('mr:create'), idempotenc
     request.events.push({ action: 'submitted', actorId: actorId(req), actorName: actorName(req), roleTitle: 'Medical Representative', comments: 'Corrected and resubmitted.' });
     await request.save();
     res.json(request);
-  } catch (err) { res.status(err.status || 400).json({ error: err.message }); }
+  } catch (err) { res.status(err.status || 400).json({ error: safeMessage(err, 'Unable to complete the request') }); }
 });
 
 router.post('/approvals/:requestId/delegate', authorize('mr:approveDoctors'), idempotency, validate(govSchemas.delegate), async (req, res) => {

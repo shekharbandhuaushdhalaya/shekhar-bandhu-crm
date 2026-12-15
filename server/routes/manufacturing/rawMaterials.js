@@ -47,7 +47,7 @@ const { getFirmId } = require('../../utils/tenantContext');
 const { resolveHerbDetails } = require('../../utils/botanicalLookup');
 const { calculateRawMaterialCleaning } = require('../../utils/rawMaterialCleaning');
 const { sendInternalError } = require('../../utils/sendInternalError');
-const { respondWithError } = require('../../utils/httpErrors');
+const { respondWithError, safeMessage } = require('../../utils/httpErrors');
 
 const getRawMaterialReferenceChecks = rawMaterialId => [
   { label: 'stock entry history', model: RawMaterialEntry, filter: { rawMaterialId } },
@@ -587,7 +587,7 @@ router.post('/entries', authorize('manufacturing:create'), validate(schemas.rawM
     res.status(201).json(entry);
   } catch (err) {
     const status = ['WAREHOUSE_NOT_FOUND','WAREHOUSE_REQUIRED','MANUFACTURING_WAREHOUSE_NOT_MAPPED','RAW_MATERIAL_NOT_FOUND'].includes(err.code) ? 400 : 500;
-    res.status(status).json({ error: err.message, code: err.code });
+    res.status(status).json({ error: safeMessage(err, 'Unable to complete the raw material operation'), code: err.code });
   }
 });
 
@@ -656,7 +656,7 @@ router.post('/entries/:id/clean', authorize('manufacturing:edit'), validate(sche
     if (req.io) req.io.emit('raw_material_updated', { type: 'entry_cleaned', id: result.entry._id });
     return res.json(result.entry);
   } catch (err) {
-    return res.status(err.statusCode || 500).json({ error: err.message, ...(err.code ? { code: err.code } : {}) });
+    return res.status(err.statusCode || 500).json({ error: safeMessage(err, 'Unable to complete the raw material operation'), ...(err.code ? { code: err.code } : {}) });
   }
 });
 
@@ -894,7 +894,7 @@ router.post('/:id/adjust-stock', authorize('manufacturing:edit'), idempotency, v
     res.json({ message: 'Stock adjusted successfully', diff: result.diff, currentStock: result.currentStock, newStock: targetStock });
   } catch (err) {
     const status = ['RAW_MATERIAL_NOT_FOUND','ADJUSTMENT_EXCEEDS_STOCK'].includes(err.code) ? 409 : 500;
-    res.status(status).json({ error: err.message, code: err.code });
+    res.status(status).json({ error: safeMessage(err, 'Unable to complete the raw material operation'), code: err.code });
   }
 });
 

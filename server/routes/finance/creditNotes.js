@@ -12,6 +12,7 @@ const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { withTransaction } = require('../../utils/withTransaction');
+const { respondWithError, safeMessage } = require('../../utils/httpErrors');
 
 async function generateNoteNo(type, session = null) {
   const prefix = type === 'credit_note' ? 'CN' : 'DN';
@@ -103,7 +104,6 @@ const router = express.Router();
 
 const { reconcileCreditNotes } = require('../../services/creditNoteReconciliation');
 const { sendInternalError } = require('../../utils/sendInternalError');
-const { respondWithError } = require('../../utils/httpErrors');
 
 
 
@@ -230,7 +230,7 @@ router.patch('/:id/finalize', authorize('invoice:finalize'), idempotency, async 
     });
     if (req.io) req.io.emit('credit_note_updated', { type: 'finalized', id: note._id });
     res.json(note);
-  } catch (err) { res.status(err.status || 500).json({ error: err.message, code: err.code }); }
+  } catch (err) { res.status(err.status || 500).json({ error: safeMessage(err, 'Unable to complete the credit note operation'), code: err.code }); }
 });
 
 router.patch('/:id/cancel', authorize('invoice:delete'), idempotency, validate(creditNoteSchemas.cancel), async (req, res) => {
@@ -261,7 +261,7 @@ router.patch('/:id/cancel', authorize('invoice:delete'), idempotency, validate(c
     });
     if (req.io) req.io.emit('credit_note_updated', { type: 'cancelled', id: note._id });
     res.json(note);
-  } catch (err) { res.status(err.status || 500).json({ error: err.message, code: err.code }); }
+  } catch (err) { res.status(err.status || 500).json({ error: safeMessage(err, 'Unable to complete the credit note operation'), code: err.code }); }
 });
 
 module.exports = router;

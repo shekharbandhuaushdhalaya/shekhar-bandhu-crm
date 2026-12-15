@@ -11,6 +11,7 @@ const idempotency = require('../../middleware/requiredIdempotency');
 const { logAction } = require('../../utils/auditLogger');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const { LIST_CAP } = require('../../utils/queryLimits');
+const { safeMessage } = require('../../utils/httpErrors');
 
 const returnSchemas = {
   create: z.object({
@@ -95,7 +96,7 @@ router.post('/', authorize('salesreturn:create'), idempotency, validate(returnSc
     const result = await createSalesReturn(req.body, actor);
     await logAction({ action: 'CREATE_SALES_RETURN', description: `Created Sales Return draft ${result.returnNo}`, details: { id: result._id, challanId: result.challanId }, req });
     res.status(201).json(result);
-  } catch (error) { res.status(statusFor(error)).json({ error: error.message, code: error.code || 'SALES_RETURN_CREATE_FAILED' }); }
+  } catch (error) { res.status(statusFor(error)).json({ error: safeMessage(error, 'Unable to complete the sales return'), code: error.code || 'SALES_RETURN_CREATE_FAILED' }); }
 });
 
 router.patch('/:id/post', authorize('salesreturn:post'), idempotency, async (req, res) => {
@@ -106,7 +107,7 @@ router.patch('/:id/post', authorize('salesreturn:post'), idempotency, async (req
     const postedReturn = result.return || result;
     await logAction({ action: 'POST_SALES_RETURN', description: `Posted Sales Return ${postedReturn.returnNo}`, details: { id: postedReturn._id, creditNoteId: result.creditNote?._id || postedReturn.creditNoteId }, req });
     res.json(result);
-  } catch (error) { res.status(statusFor(error)).json({ error: error.message, code: error.code || 'SALES_RETURN_POST_FAILED' }); }
+  } catch (error) { res.status(statusFor(error)).json({ error: safeMessage(error, 'Unable to complete the sales return'), code: error.code || 'SALES_RETURN_POST_FAILED' }); }
 });
 
 router.patch('/:id/items/:itemIndex/disposition', authorize('quality:approve'), idempotency, validate(returnSchemas.disposition), async (req, res) => {
@@ -120,7 +121,7 @@ router.patch('/:id/items/:itemIndex/disposition', authorize('quality:approve'), 
       description: `Recorded ${req.body.disposition} QA disposition for Sales Return ${result.returnNo}, line ${req.params.itemIndex}`,
       details: { id: result._id, itemIndex: Number(req.params.itemIndex), disposition: req.body.disposition }, req });
     res.json(result);
-  } catch (error) { res.status(statusFor(error)).json({ error: error.message, code: error.code || 'SALES_RETURN_QC_FAILED' }); }
+  } catch (error) { res.status(statusFor(error)).json({ error: safeMessage(error, 'Unable to complete the sales return'), code: error.code || 'SALES_RETURN_QC_FAILED' }); }
 });
 
 router.patch('/:id/reverse', authorize('salesreturn:reverse'), idempotency, validate(returnSchemas.reverse), async (req, res) => {
@@ -132,7 +133,7 @@ router.patch('/:id/reverse', authorize('salesreturn:reverse'), idempotency, vali
     const result = await reverseSalesReturn(req.params.id, actor, reason);
     await logAction({ action: 'REVERSE_SALES_RETURN', description: `Reversed Sales Return ${result.returnNo}: ${reason}`, details: { id: result._id }, req });
     res.json(result);
-  } catch (error) { res.status(statusFor(error)).json({ error: error.message, code: error.code || 'SALES_RETURN_REVERSAL_FAILED' }); }
+  } catch (error) { res.status(statusFor(error)).json({ error: safeMessage(error, 'Unable to complete the sales return'), code: error.code || 'SALES_RETURN_REVERSAL_FAILED' }); }
 });
 
 module.exports = router;

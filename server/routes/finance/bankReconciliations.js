@@ -8,6 +8,7 @@ const idempotency = require('../../middleware/idempotency');
 const { withTransaction } = require('../../utils/withTransaction');
 const { suggestBankStatementMatches, evaluateBankPaymentMatch } = require('../../services/bankReconciliationService');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { safeMessage } = require('../../utils/httpErrors');
 
 const bankSchemas = {
   match: z.object({ paymentId: z.string().optional(), reviewNotes: z.string().optional() }).passthrough().default({}),
@@ -160,7 +161,7 @@ router.patch('/:id/match', authorize('payment:create'), idempotency, validate(ba
       });
     }
     const status = err.statusCode || 400;
-    return res.status(status).json({ error: err.message, ...(err.code ? { code: err.code } : {}) });
+    return res.status(status).json({ error: safeMessage(err, 'Unable to complete the reconciliation'), ...(err.code ? { code: err.code } : {}) });
   }
 });
 
@@ -204,7 +205,7 @@ router.patch('/:id/review', authorize('payment:create'), idempotency, validate(b
     });
     return res.json(reviewed);
   } catch (err) {
-    return res.status(err.statusCode || 400).json({ error: err.message, ...(err.code ? { code: err.code } : {}) });
+    return res.status(err.statusCode || 400).json({ error: safeMessage(err, 'Unable to complete the reconciliation'), ...(err.code ? { code: err.code } : {}) });
   }
 });
 

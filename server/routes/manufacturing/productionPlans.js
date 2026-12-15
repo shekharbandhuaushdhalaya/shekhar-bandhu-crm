@@ -17,7 +17,7 @@ const { loadProductionPlanApprovalReadData } = require('../../services/productio
 const { authorize } = require('../../middleware/authorize');
 const idempotency = require('../../middleware/idempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
-const { BusinessError, respondWithError } = require('../../utils/httpErrors');
+const { BusinessError, respondWithError, safeMessage } = require('../../utils/httpErrors');
 
 const planSchemas = {
   create: z.object({
@@ -427,7 +427,7 @@ router.patch('/:id/status', authorize('manufacturing:edit'), idempotency, valida
     if (statusCode >= 500) {
       return respondWithError(res, err, req, { message: 'Unable to complete the production plan request', code: err.code });
     }
-    res.status(statusCode).json({ error: err.message, code: err.code });
+    res.status(statusCode).json({ error: safeMessage(err, 'Unable to complete the production plan operation'), code: err.code });
   }
 });
 module.exports = router;

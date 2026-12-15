@@ -17,7 +17,7 @@ const { getFirmId } = require('../../utils/tenantContext');
 const { escapeRegex } = require('../../utils/escapeRegex');
 const { canSeeInventoryValue, stripInventoryValues } = require('../../utils/valueVisibility');
 const { sendInternalError } = require('../../utils/sendInternalError');
-const { respondWithError } = require('../../utils/httpErrors');
+const { respondWithError, safeMessage } = require('../../utils/httpErrors');
 
 const entryUpdateSchemas = {
   // The handler walks an explicit field whitelist; the schema guards the shape.
@@ -252,7 +252,7 @@ router.post('/', authorize('inventory:create'), validate(schemas.inventoryEntryS
     if (req.io) req.io.emit('inventory_updated', { type: 'entry_created', id: result._id, productId: result.productId });
     await logAction({ action: 'INVENTORY_RECEIPT_CREATED', description: `Received ${result.qtyBoxes} boxes into ${result.warehouseName}`, details: { id: result._id, productId: result.productId, warehouseId: result.warehouseId }, req });
     res.status(201).json(result);
-  } catch (err) { res.status(err.statusCode || (['WAREHOUSE_NOT_FOUND','PRODUCT_NOT_FOUND'].includes(err.code) ? 404 : 400)).json({ error: err.message, code: err.code }); }
+  } catch (err) { res.status(err.statusCode || (['WAREHOUSE_NOT_FOUND','PRODUCT_NOT_FOUND'].includes(err.code) ? 404 : 400)).json({ error: safeMessage(err, 'Unable to record the inventory entry'), code: err.code }); }
 });
 
 // PUT /api/inventory-entries/:id — Manual adjustment. Slot, aggregate stock and ledger post atomically.
@@ -291,7 +291,7 @@ router.put('/:id', authorize('inventory:edit'), validate(schemas.inventoryEntryS
     if (req.io) req.io.emit('inventory_updated', { type: 'entry_adjusted', id: result._id });
     await logAction({ action: 'INVENTORY_ENTRY_ADJUSTED', description: `Adjusted inventory entry ${result._id}`, details: { id: result._id, productId: result.productId, warehouseId: result.warehouseId, qtyBoxes: result.qtyBoxes }, req });
     res.json(result);
-  } catch (err) { res.status(err.code === 'INVENTORY_ENTRY_NOT_FOUND' ? 404 : 400).json({ error: err.message, code: err.code }); }
+  } catch (err) { res.status(err.code === 'INVENTORY_ENTRY_NOT_FOUND' ? 404 : 400).json({ error: safeMessage(err, 'Unable to record the inventory entry'), code: err.code }); }
 });
 
 // PATCH /api/inventory-entries/:id — Update metadata fields (e.g. purchaseRate)

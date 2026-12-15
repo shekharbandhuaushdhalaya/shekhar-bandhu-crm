@@ -12,7 +12,7 @@ const { finalizeSaleInvoice, finalizePurchaseInvoice } = require('../../services
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { normalizeInvoicePagination } = require('../../utils/invoicePagination');
 const { applyInvoiceModeFilter } = require('../../utils/invoiceModeFilter');
-const { BusinessError, respondWithError } = require('../../utils/httpErrors');
+const { BusinessError, respondWithError, safeMessage } = require('../../utils/httpErrors');
 
 
 async function validateSaleInvoiceDate(dateToCheck) {
@@ -302,7 +302,7 @@ router.patch('/sales/:id/finalize', authorize('invoice:finalize'), idempotency, 
   } catch (err) {
     const businessCodes = new Set(['INVOICE_NOT_FOUND','INVOICE_ALREADY_FINALIZED','CUSTOMER_REQUIRED','CUSTOMER_NOT_FOUND','SALE_CHALLAN_REQUIRED','CHALLAN_NOT_POSTED','CUSTOMER_MISMATCH']);
     const status = err.code === 'INVOICE_NOT_FOUND' || err.code === 'CUSTOMER_NOT_FOUND' ? 404 : (businessCodes.has(err.code) ? 409 : 500);
-    res.status(status).json({ error: err.message, code: err.code || 'SALE_INVOICE_FINALIZE_FAILED', details: err.details });
+    res.status(status).json({ error: safeMessage(err, 'Unable to finalize the invoice'), code: err.code || 'SALE_INVOICE_FINALIZE_FAILED', details: err.details });
   }
 });
 
@@ -325,7 +325,7 @@ router.patch('/purchases/:id/finalize', authorize('invoice:finalize'), idempoten
   } catch (err) {
     const businessCodes = new Set(['INVOICE_NOT_FOUND','INVOICE_ALREADY_FINALIZED','WAREHOUSE_REQUIRED','WAREHOUSE_NOT_FOUND','VENDOR_REQUIRED','VENDOR_NOT_FOUND','PRODUCT_REQUIRED','PRODUCT_NOT_FOUND','RAW_MATERIAL_NOT_FOUND','INVALID_QUANTITY']);
     const status = ['INVOICE_NOT_FOUND','WAREHOUSE_NOT_FOUND','VENDOR_NOT_FOUND','PRODUCT_NOT_FOUND','RAW_MATERIAL_NOT_FOUND'].includes(err.code) ? 404 : (businessCodes.has(err.code) ? 409 : 500);
-    res.status(status).json({ error: err.message, code: err.code || 'PURCHASE_INVOICE_FINALIZE_FAILED', details: err.details });
+    res.status(status).json({ error: safeMessage(err, 'Unable to finalize the invoice'), code: err.code || 'PURCHASE_INVOICE_FINALIZE_FAILED', details: err.details });
   }
 });
 

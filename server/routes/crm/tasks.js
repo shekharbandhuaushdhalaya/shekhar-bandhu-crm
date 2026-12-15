@@ -12,7 +12,7 @@ const { validate } = require('../../middleware/validate');
 const schemas = require('../../validation/schemas');
 const idempotency = require('../../middleware/idempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
-const { respondWithError } = require('../../utils/httpErrors');
+const { respondWithError, safeMessage } = require('../../utils/httpErrors');
 
 const taskSchemas = {
   reminderPolicy: z.object({ enabled: z.boolean().optional(), escalationAfterHours: z.number().optional() }).passthrough(),
@@ -198,7 +198,7 @@ router.get('/', authorize('task:view'), async (req, res) => {
     }
     res.json(data);
   } catch (err) {
-    res.status(err.status || 500).json({ error: err.message });
+    res.status(err.status || 500).json({ error: safeMessage(err, 'Unable to complete the task operation') });
   }
 });
 
@@ -222,7 +222,7 @@ router.post('/', authorize('task:create'), validate(schemas.taskSchema), idempot
     if (req.io) req.io.emit('task_updated', { type: 'created', id: task._id, leadId: task.leadId || null });
     res.status(201).json({ ...task.toObject(), status: task.status || 'pending', description: task.desc || '' });
   } catch (err) {
-    res.status(err.status || 400).json({ error: err.message });
+    res.status(err.status || 400).json({ error: safeMessage(err, 'Unable to complete the task operation') });
   }
 });
 
@@ -323,7 +323,7 @@ router.put('/:id', authorize('task:edit'), validate(schemas.taskSchema.partial()
     if (req.io) req.io.emit('task_updated', { type: 'updated', id: task._id, leadId: task.leadId || null });
     res.json({ ...task.toObject(), status: task.status || 'pending', description: task.desc || '' });
   } catch (err) {
-    res.status(err.status || 400).json({ error: err.message });
+    res.status(err.status || 400).json({ error: safeMessage(err, 'Unable to complete the task operation') });
   }
 });
 

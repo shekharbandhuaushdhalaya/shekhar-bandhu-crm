@@ -13,6 +13,7 @@ const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const idempotency = require('../../middleware/requiredIdempotency');
 const { normalizeStocktakeInput, assertStocktakeCanComplete } = require('../../utils/stocktakeLifecycle');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { safeMessage } = require('../../utils/httpErrors');
 
 const stocktakeSchemas = {
   create: z.object({}).passthrough(),
@@ -111,7 +112,7 @@ router.post('/', authorize('inventory:create'), idempotency, validate(stocktakeS
 
     res.status(201).json(stocktake);
   } catch (err) {
-    res.status(err.status || 400).json({ error: err.message, code: err.code || 'STOCKTAKE_CREATE_FAILED' });
+    res.status(err.status || 400).json({ error: safeMessage(err, 'Unable to complete the stocktake'), code: err.code || 'STOCKTAKE_CREATE_FAILED' });
   }
 });
 
@@ -199,7 +200,7 @@ router.patch('/:id/complete', authorize('inventory:edit'), idempotency, async (r
     if (req.io) req.io.emit('inventory_updated', { type: 'stocktake_completed', stocktakeId: completed._id });
     res.json({ message: `Stocktake ${completed.stocktakeNo} completed and inventory levels adjusted successfully`, stocktake: completed });
   } catch (err) {
-    res.status(err.status || 500).json({ error: err.message, code: err.code || 'STOCKTAKE_COMPLETE_FAILED' });
+    res.status(err.status || 500).json({ error: safeMessage(err, 'Unable to complete the stocktake'), code: err.code || 'STOCKTAKE_COMPLETE_FAILED' });
   }
 });
 

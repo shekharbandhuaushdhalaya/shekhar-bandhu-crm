@@ -16,6 +16,7 @@ const { reconcilePaymentAllocations } = require('../../services/paymentAllocatio
 const { reconcilePartyBalances } = require('../../services/partyBalanceReconciliation');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const logger = require('../../utils/logger');
+const { safeMessage } = require('../../utils/httpErrors');
 
 const paymentVoidSchemas = {
   void: z.object({
@@ -277,7 +278,7 @@ router.post('/', authorize('payment:create'), validate(schemas.paymentSchema), i
     });
   } catch (err) {
     const status = ['PAYMENT_NOT_FOUND','CUSTOMER_NOT_FOUND','VENDOR_NOT_FOUND','INVOICE_NOT_FOUND'].includes(err.code) ? 404 : 400;
-    res.status(status).json({ error: err.message, code: err.code || 'PAYMENT_CREATE_FAILED' });
+    res.status(status).json({ error: safeMessage(err, 'Unable to complete the payment operation'), code: err.code || 'PAYMENT_CREATE_FAILED' });
   }
 });
 
@@ -304,7 +305,7 @@ router.delete('/:id', authorize('payment:create'), idempotency, validate(payment
     res.json({ message: 'Payment reversed and balances restored' });
   } catch (err) {
     const status = err.code === 'PAYMENT_NOT_FOUND' ? 404 : err.code === 'PAYMENT_REVERSAL_MAKER_CHECKER_REQUIRED' ? 403 : 400;
-    res.status(status).json({ error: err.message, code: err.code || 'PAYMENT_REVERSAL_FAILED' });
+    res.status(status).json({ error: safeMessage(err, 'Unable to complete the payment operation'), code: err.code || 'PAYMENT_REVERSAL_FAILED' });
   }
 });
 
@@ -397,7 +398,7 @@ router.post('/allocate', authorize('payment:create'), validate(schemas.paymentAl
     res.json({ message: 'Payment successfully allocated bill-wise', payment });
   } catch (err) {
     const status = ['PAYMENT_NOT_FOUND','INVOICE_NOT_FOUND'].includes(err.code) ? 404 : 400;
-    res.status(status).json({ error: err.message, code: err.code || 'PAYMENT_ALLOCATION_FAILED' });
+    res.status(status).json({ error: safeMessage(err, 'Unable to complete the payment operation'), code: err.code || 'PAYMENT_ALLOCATION_FAILED' });
   }
 });
 // GET /api/payments/:id — exact, read-only payment drilldown for source-ledger navigation.

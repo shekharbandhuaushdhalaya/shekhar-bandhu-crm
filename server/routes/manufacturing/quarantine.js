@@ -41,6 +41,7 @@ const { escapeRegex } = require('../../utils/escapeRegex');
 const { disposeMrSampleReturn } = require('../../services/mrSampleInventoryService');
 const { withTransaction } = require('../../utils/withTransaction');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const { safeMessage } = require('../../utils/httpErrors');
 
 // GET /api/manufacturing/quarantine — List raw material quarantine lots
 router.get('/', authorize('inventory:view'), async (req, res) => {
@@ -371,7 +372,7 @@ router.patch('/:id/release', authorize('quality:approve'), idempotency, validate
       ['QUARANTINE_ALREADY_DISPOSED','QUARANTINE_STOCK_ALREADY_DISPOSED','QUARANTINE_STOCK_QUANTITY_CONFLICT'].includes(err.code) ? 409 :
       ['QUARANTINE_STOCK_LINK_REQUIRED','QUARANTINE_STOCK_LINK_INVALID'].includes(err.code) ? 422 :
       ['QUARANTINE_GRN_VERIFICATION_REQUIRED','QUARANTINE_INSPECTION_INCOMPLETE','QUARANTINE_INSPECTION_MAKER_CHECKER_REQUIRED','QUARANTINE_SPECIFICATION_REQUIRED','QUARANTINE_SPECIFICATION_TESTS_INCOMPLETE'].includes(err.code) ? 409 : 500;
-    res.status(status).json({ error: err.message });
+    res.status(status).json({ error: safeMessage(err, 'Unable to complete the quarantine operation') });
   }
 });
 
@@ -456,7 +457,7 @@ router.patch('/mr-sample-returns/:id/disposition', authorize('quality:approve'),
       ['SAMPLE_RETURN_MAKER_CHECKER_REQUIRED', 'SAMPLE_RETURN_WITNESS_REQUIRED', 'SAMPLE_RETURN_WITNESS_NOT_FOUND'].includes(err.code) ? 403 :
       ['SAMPLE_RETURN_SOURCE_LINEAGE_REQUIRED', 'SAMPLE_RETURN_REENTRY_CONDITION_BLOCKED', 'SAMPLE_RETURN_SOURCE_LOT_NOT_ELIGIBLE', 'SAMPLE_RETURN_RECALLED_LOT_BLOCKED', 'SAMPLE_RETURN_SOURCE_BATCH_NOT_RELEASED'].includes(err.code) ? 409 :
       err.code === 'INVALID_SAMPLE_RETURN_DISPOSITION' ? 400 : 500;
-    res.status(status).json({ error: err.message, code: err.code || 'SAMPLE_RETURN_DISPOSITION_FAILED' });
+    res.status(status).json({ error: safeMessage(err, 'Unable to complete the quarantine operation'), code: err.code || 'SAMPLE_RETURN_DISPOSITION_FAILED' });
   }
 });
 

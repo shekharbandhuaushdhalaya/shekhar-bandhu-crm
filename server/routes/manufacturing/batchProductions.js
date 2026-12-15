@@ -42,6 +42,7 @@ const Dispatch = require('../../models/Dispatch');
 const Invoice = require('../../models/Invoice');
 const { hasCurrentVerifiedCalibration } = require('../../services/equipmentCalibrationEvidence');
 const { getOpenBatchDeviationReleaseSummary } = require('../../services/batchDeviationReleaseGate');
+const { BusinessError, respondWithError, safeMessage } = require('../../utils/httpErrors');
 
 // Shape-only request schemas. Presence and business rules stay in the handlers so
 // their domain codes (BATCH_QR_NOT_ISSUED, BATCH_COMPLETION_REQUIRED, ...) survive.
@@ -94,7 +95,6 @@ const { loadEquipmentCalibrationById } = require('../../services/batchReleaseRea
 const { loadRawMaterialEntryDocumentsById } = require('../../services/batchCancellationReadService');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const logger = require('../../utils/logger');
-const { BusinessError, respondWithError } = require('../../utils/httpErrors');
 
 function getRetentionSampleIssues(batch, retentionSamples = [], now = new Date()) {
   const productId = batch.productId && batch.productId._id ? batch.productId._id : batch.productId;
@@ -966,7 +966,7 @@ router.post('/', authorize('manufacturing:create'), validate(schemas.batchProduc
     res.status(201).json(newBatch);
   } catch (err) {
     const statusCode = err.statusCode || (err.code === 'PLAN_RESERVATION_HANDOFF_INCOMPLETE' ? 409 : (err.code === 'INVALID_FORMULATION_CONVERSION' ? 400 : 500));
-    res.status(statusCode).json({ error: err.message, code: err.code });
+    res.status(statusCode).json({ error: safeMessage(err, 'Unable to complete the batch operation'), code: err.code });
   }
 });
 
@@ -1828,7 +1828,7 @@ router.patch('/:id/complete', authorize('manufacturing:complete'), validate(sche
   } catch (err) {
     const statusCode = err.statusCode || (err.code === 'BATCH_CHANGED_DURING_COMPLETION' ? 409 : 500);
     res.status(statusCode).json({
-      error: err.message,
+      error: safeMessage(err, 'Unable to complete the batch operation'),
       ...(err.code ? { code: err.code } : {})
     });
   }
@@ -2072,7 +2072,7 @@ router.patch('/:id/qc-tests', authorize('manufacturing:complete'), idempotency, 
           'QC results recorded. Remaining mandatory tests must be completed before QC approval.')
     });
   } catch (err) {
-    res.status(err.statusCode || 400).json({ error: err.message, ...(err.code ? { code: err.code } : {}) });
+    res.status(err.statusCode || 400).json({ error: safeMessage(err, 'Unable to complete the batch operation'), ...(err.code ? { code: err.code } : {}) });
   }
 });
 
@@ -2159,7 +2159,7 @@ router.patch('/:id/qc-approval', authorize('manufacturing:qcApprove'), idempoten
     req.io?.emit('mfg_batch_updated', approvedBatch);
     return res.json({ batch: approvedBatch, message: 'Independent QA disposition approved; separate market release approval is still required' });
   } catch (err) {
-    return res.status(err.statusCode || 400).json({ error: err.message, ...(err.code ? { code: err.code } : {}) });
+    return res.status(err.statusCode || 400).json({ error: safeMessage(err, 'Unable to complete the batch operation'), ...(err.code ? { code: err.code } : {}) });
   }
 });
 
@@ -2400,7 +2400,7 @@ router.patch('/:id/release', authorize('manufacturing:release'), idempotency, as
 
     res.json(batch);
   } catch (err) {
-    res.status(['BATCH_RELEASE_CONFLICT', 'BATCH_DEVIATION_OPEN', 'EQUIPMENT_CALIBRATION_STALE', 'BATCH_RECALL_HOLD', 'BATCH_RELEASE_EVIDENCE_STALE'].includes(err.code) ? 409 : 500).json({ error: err.message, code: err.code });
+    res.status(['BATCH_RELEASE_CONFLICT', 'BATCH_DEVIATION_OPEN', 'EQUIPMENT_CALIBRATION_STALE', 'BATCH_RECALL_HOLD', 'BATCH_RELEASE_EVIDENCE_STALE'].includes(err.code) ? 409 : 500).json({ error: safeMessage(err, 'Unable to complete the batch operation'), code: err.code });
   }
 });
 
@@ -2526,7 +2526,7 @@ router.patch('/:id/cancel', authorize('manufacturing:edit'), validate(schemas.ba
     await logAction({ action: 'BATCH_CANCELLED', description: `Cancelled batch ${batch.batchNo} and restored consumed raw materials`, details: { id: batch._id, batchNo: batch.batchNo }, req });
     res.json(batch);
   } catch (err) {
-    res.status(err.status || 500).json({ error: err.message, code: err.code || 'BATCH_CANCEL_FAILED' });
+    res.status(err.status || 500).json({ error: safeMessage(err, 'Unable to complete the batch operation'), code: err.code || 'BATCH_CANCEL_FAILED' });
   }
 });
 
@@ -3565,7 +3565,7 @@ router.post('/:id/job-work/dispatch', authorize('manufacturing:edit'), idempoten
       batch: dispatched
     });
   } catch (err) {
-    res.status(err.statusCode || 500).json({ error: err.message, code: err.code || 'JOB_WORK_DISPATCH_FAILED' });
+    res.status(err.statusCode || 500).json({ error: safeMessage(err, 'Unable to complete the batch operation'), code: err.code || 'JOB_WORK_DISPATCH_FAILED' });
   }
 });
 
@@ -3629,7 +3629,7 @@ router.post('/:id/job-work/receive', authorize('manufacturing:edit'), idempotenc
       batch: receivedBatch
     });
   } catch (err) {
-    res.status(err.statusCode || 500).json({ error: err.message, code: err.code || 'JOB_WORK_RECEIVE_FAILED' });
+    res.status(err.statusCode || 500).json({ error: safeMessage(err, 'Unable to complete the batch operation'), code: err.code || 'JOB_WORK_RECEIVE_FAILED' });
   }
 });
 

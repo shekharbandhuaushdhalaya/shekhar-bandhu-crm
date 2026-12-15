@@ -33,7 +33,12 @@ async function createTraceableBag({ mrId, product, batchNo, qty, expiryDate }) {
 }
 
 describe('Doctor Sample Management Enhancements (Expiry Warnings, Quotas, Signature & OTP)', () => {
+  const originalMockOtp = process.env.ALLOW_MOCK_OTP;
+
   beforeAll(async () => {
+    // The sample OTP is only mocked when the process opts in; NODE_ENV=test alone
+    // is not consent, which is what keeps a mis-set NODE_ENV from echoing a code.
+    process.env.ALLOW_MOCK_OTP = 'true';
     // Inventory allocation and sample handover use MongoDB transactions.
     mongoServer = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
     await mongoose.connect(mongoServer.getUri());
@@ -48,6 +53,8 @@ describe('Doctor Sample Management Enhancements (Expiry Warnings, Quotas, Signat
   }, 30000);
 
   afterAll(async () => {
+    if (originalMockOtp === undefined) delete process.env.ALLOW_MOCK_OTP;
+    else process.env.ALLOW_MOCK_OTP = originalMockOtp;
     await mongoose.disconnect();
     if (mongoServer) {
       await mongoServer.stop();

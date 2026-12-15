@@ -1238,7 +1238,14 @@ const batchDocumentRemoveSchema = z.object({
 });
 
 // ── Exports ──────────────────────────────────────────────────
+// CSP reports arrive in whatever shape the browser's version of the spec sends:
+// the legacy {"csp-report": {...}} object, or a Reporting API array. The shape is
+// not ours to constrain; only the two envelopes are accepted so the handler can
+// read a field without trusting an arbitrary body.
+const cspReportSchema = z.union([z.record(z.string(), z.unknown()), z.array(z.unknown())]);
+
 module.exports = {
+  cspReportSchema,
   productSchema,
   customerSchema,
   invoiceSchema,

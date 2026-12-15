@@ -1,6 +1,8 @@
 const express = require('express');
 const rateLimit = require('express-rate-limit');
 const logger = require('../../utils/logger');
+const { validate } = require('../../middleware/validate');
+const { cspReportSchema } = require('../../validation/schemas');
 
 const router = express.Router();
 
@@ -46,7 +48,7 @@ const cspReportLimiter = rateLimit({
   message: { error: 'Too many reports' },
 });
 
-router.post('/', cspReportLimiter, (req, res) => {
+router.post('/', cspReportLimiter, validate(cspReportSchema), (req, res) => {
   const violation = firstViolation(req.body);
   if (violation) {
     logger.warn('[csp]', JSON.stringify({

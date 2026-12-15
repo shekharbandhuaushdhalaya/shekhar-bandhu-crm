@@ -31,6 +31,7 @@ const requiredIdempotency = require('../../middleware/requiredIdempotency');
 const idempotency = require('../../middleware/idempotency');
 const MrSampleOtp = require('../../models/MrSampleOtp');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
+const { respondWithError, safeMessage } = require('../../utils/httpErrors');
 
 // Request shapes for the MR endpoints that still validated inline. These describe
 // types and bounds only: the handlers keep the business rules and their domain
@@ -131,7 +132,6 @@ const { verifyMrAccess } = require('../../utils/medicalRepAccess');
 const { requireMrBodyScope, requireMrOrganizationScope, requireMrQueryScope, requireMrRecordScope } = require('../../middleware/requireMrScope');
 const { buildMrSampleStockExceptionReport, REPORT_LIMIT } = require('../../services/mrSampleStockExceptions');
 const logger = require('../../utils/logger');
-const { respondWithError } = require('../../utils/httpErrors');
 
 // ─── MR Master CRUD ───
 
@@ -731,7 +731,7 @@ router.post('/:mrId/visits', authorize('mr:visits'), requireMrScope, validate(sc
     } catch (error) {
       // Non-blocking: the visit is already saved, but a silent failure here
       // means adherence silently drifts away from the recorded visits.
-      logger.warn('[medicalReps] PJP adherence update failed', { mrId: req.params.mrId, error: error.message });
+      logger.warn('[medicalReps] PJP adherence update failed', { mrId: req.params.mrId, error: safeMessage(error, 'Unable to complete the sample operation') });
     }
 
     if (req.io) {
@@ -978,7 +978,7 @@ router.put('/expenses/:expenseId/reverse', authorize('mr:approveExpenses'), requ
       ['EXPENSE_REVERSAL_STATE_CONFLICT', 'EXPENSE_REVERSAL_CONCURRENT_UPDATE', 'EXPENSE_REVERSAL_MAKER_CHECKER_METADATA_REQUIRED'].includes(err.code) ? 409 :
       err.code === 'INVALID_EXPENSE_REVERSAL' ? 400 : 500;
     if (status === 500) return sendInternalError(err, req, res);
-    return res.status(status).json({ error: err.message || 'Unable to reverse expense claim', code: err.code || 'EXPENSE_REVERSAL_FAILED' });
+    return res.status(status).json({ error: safeMessage(err, 'Unable to complete the sample operation') || 'Unable to reverse expense claim', code: err.code || 'EXPENSE_REVERSAL_FAILED' });
   }
 });
 
@@ -1349,7 +1349,7 @@ router.post('/:mrId/sample-bag/issue', authorize('mr:edit'), requireMrScope, val
     if (req.io) req.io.emit('medrep_updated', { type: 'sample_issued', mrId: req.params.mrId, productId });
     res.status(201).json({ warehouseId: result.warehouse._id, items: result.items });
   } catch (err) {
-    res.status(err.code === 'WAREHOUSE_NOT_FOUND' ? 404 : 400).json({ error: err.message, code: err.code || 'SAMPLE_ISSUE_FAILED' });
+    res.status(err.code === 'WAREHOUSE_NOT_FOUND' ? 404 : 400).json({ error: safeMessage(err, 'Unable to complete the sample operation'), code: err.code || 'SAMPLE_ISSUE_FAILED' });
   }
 });
 
@@ -1553,7 +1553,7 @@ router.post('/sample-stock/issue-to-doctor', authorize('mr:visits'), requireMrBo
     res.status(201).json(issuance);
   } catch (err) {
     const status = err.code === 'SAMPLE_QUOTA_POLICY_REQUIRED' ? 409 : 400;
-    res.status(status).json({ error: err.message, code: err.code || 'SAMPLE_CONSUME_FAILED' });
+    res.status(status).json({ error: safeMessage(err, 'Unable to complete the sample operation'), code: err.code || 'SAMPLE_CONSUME_FAILED' });
   }
 });
 
