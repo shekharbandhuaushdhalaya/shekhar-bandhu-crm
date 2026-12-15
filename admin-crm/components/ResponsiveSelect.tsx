@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, Modal, TouchableOpacity, FlatList, Platform, Pressable, TextInput, StyleProp, TextStyle, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../utils/themeContext';
+import { focusRing, suppressFocusRing } from '../utils/focusRing';
 import { Typography, Spacing, Radius, Shadows, ControlHeight, LightColors, withAlpha, Semibold } from '../constants/theme';
 
 export interface SelectOption {
@@ -46,6 +47,7 @@ export const ResponsiveSelect: React.FC<ResponsiveSelectProps> = ({
   const styles = useStyles(createStyles);
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectFocused, setSelectFocused] = useState(false);
 
   const flatOptions = groups ? groups.flatMap(g => g.options) : options;
   const selectedOption = flatOptions.find(o => o.value === value);
@@ -69,6 +71,8 @@ export const ResponsiveSelect: React.FC<ResponsiveSelectProps> = ({
         <select
           value={value || ''}
           onChange={(e) => onChange(e.target.value)}
+          onFocus={() => setSelectFocused(true)}
+          onBlur={() => setSelectFocused(false)}
           disabled={disabled}
           aria-label={accessibilityLabel || label || placeholder}
           style={{
@@ -80,10 +84,11 @@ export const ResponsiveSelect: React.FC<ResponsiveSelectProps> = ({
             color: colors.text.primary,
             paddingLeft: Spacing.sm,
             paddingRight: Spacing.xxxl,
-            outline: 'none',
             appearance: 'none',
             cursor: disabled ? 'not-allowed' : 'pointer',
-          }}
+            ...suppressFocusRing,
+            ...(selectFocused ? focusRing(colors.primary) : null),
+          } as React.CSSProperties}
         >
           <option value="" disabled>{placeholder}</option>
           {groups ? groups.map(g => (
@@ -264,7 +269,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   triggerInner: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flex: 1 },
   searchBlock: { padding: Spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.border },
   searchField: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, paddingHorizontal: Spacing.sm },
-  searchInput: { flex: 1, height: 40, marginLeft: Spacing.sm, ...Typography.body, color: colors.text.primary, borderWidth: 0, outlineStyle: 'none' } as unknown as TextStyle,
+  searchInput: { flex: 1, height: 40, marginLeft: Spacing.sm, ...Typography.body, color: colors.text.primary, borderWidth: 0, ...suppressFocusRing } as unknown as TextStyle,
   groupHeader: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.sm, marginBottom: Spacing.xs },
   optionInner: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
 });

@@ -2,6 +2,7 @@ import { StyleSheet } from 'react-native';
 import { Spacing, Radius, LightColors, Typography, Layout, withAlpha, Semibold } from '../../../constants/theme';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
+  ledgerDateInput: { ...Typography.bodySm, flex: 1, padding: Spacing.sm, color: colors.text.primary },
   innerContainer: { flex: 1, width: '100%', maxWidth: Layout.contentMaxWidth, alignSelf: 'center' },
 
   // Avatar styles

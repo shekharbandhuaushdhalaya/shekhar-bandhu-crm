@@ -19,6 +19,7 @@ import { AppModal } from '../../../../components/AppModal';
 import { createStyles } from '../vendorStyles';
 import { withPrintContentSecurityPolicy } from '../../../../utils/printHtmlSecurity';
 import { messageOf } from '../../../../utils/errorMessage';
+import { WebDateInput } from '../../../../components/WebDateInput';
 
 /** One line of the vendor ledger: a bill or a payment, signed by direction. */
 type LedgerRow = {
@@ -351,12 +352,12 @@ export default function VendorLedgerModal({
               <Text style={styles.eyebrowMutedBottomXs}>From Date</Text>
               <View style={styles.chipControl}>
                 <Ionicons name="calendar-outline" size={14} color={colors.text.muted} />
-                {Platform.OS === 'web' ? React.createElement('input', {
-                  type: 'date',
-                  value: startDate,
-                  onChange: (e: React.ChangeEvent<HTMLInputElement>) => setStartDate(e.target.value),
-                  style: { ...Typography.bodySm, flex: 1, padding: Spacing.sm, border: 'none', outline: 'none', backgroundColor: 'transparent', color: colors.text.primary }
-                }) : (
+                {Platform.OS === 'web' ? <WebDateInput
+                  value={startDate}
+                  onChange={setStartDate}
+                  accessibilityLabel="From date"
+                  style={styles.ledgerDateInput}
+                /> : (
                   <TextInput style={styles.vendorRowLabel} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={startDate} onChangeText={setStartDate} />
                 )}
               </View>
@@ -365,12 +366,12 @@ export default function VendorLedgerModal({
               <Text style={styles.eyebrowMutedBottomXs}>To Date</Text>
               <View style={styles.chipControl}>
                 <Ionicons name="calendar-outline" size={14} color={colors.text.muted} />
-                {Platform.OS === 'web' ? React.createElement('input', {
-                  type: 'date',
-                  value: endDate,
-                  onChange: (e: React.ChangeEvent<HTMLInputElement>) => setEndDate(e.target.value),
-                  style: { ...Typography.bodySm, flex: 1, padding: Spacing.sm, border: 'none', outline: 'none', backgroundColor: 'transparent', color: colors.text.primary }
-                }) : (
+                {Platform.OS === 'web' ? <WebDateInput
+                  value={endDate}
+                  onChange={setEndDate}
+                  accessibilityLabel="To date"
+                  style={styles.ledgerDateInput}
+                /> : (
                   <TextInput style={styles.vendorRowLabel} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={endDate} onChangeText={setEndDate} />
                 )}
               </View>

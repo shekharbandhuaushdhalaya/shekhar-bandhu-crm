@@ -7,7 +7,7 @@ import { InvoiceTotals } from '../../../../components/InvoiceTotals';
 import { Money } from '../../../../components/Money';
 import { Ionicons } from '@expo/vector-icons';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
-import { Spacing, Typography } from '../../../../constants/theme';
+import { Spacing } from '../../../../constants/theme';
 import { View, StyleSheet, Platform, Pressable } from 'react-native';
 import { WorkspaceButton } from '../../../../components/WorkspaceButton';
 import { lineSubtotal, withDiscountPercent, withMrp, withNetRate } from '../../../../utils/invoiceLineModel';
@@ -19,6 +19,7 @@ import { FormField } from '../../../../components/FormField';
 import { FieldLayout } from '../../../../constants/layout';
 import { InvoiceTermsOverride } from './InvoiceTermsOverride';
 import { rowKey } from '../../../../utils/listKey';
+import { WebDateInput } from '../../../../components/WebDateInput';
 
 export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible: boolean; onClose: () => void; onSaved: () => void; invoiceToEdit?: Invoice | null }) {
   const {
@@ -143,12 +144,12 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
 
         <FormField label="Date" style={FieldLayout.grow}>
           <InputShell icon="calendar-outline">
-            {Platform.OS === 'web' ? React.createElement('input', {
-                          type: 'date',
-                          value: date,
-                          onChange: (e: React.ChangeEvent<HTMLInputElement>) => setDate(e.target.value),
-                          style: { ...Typography.body, flex: 1, padding: Spacing.sm, border: 'none', outline: 'none', backgroundColor: 'transparent', color: colors.text.primary }
-                        }) : (
+            {Platform.OS === 'web' ? <WebDateInput
+                          value={date}
+                          onChange={setDate}
+                          accessibilityLabel="Invoice date"
+                          style={styles.formDateInput}
+                        /> : (
                           <TextInput
                             style={styles.formInputText}
                             placeholder="YYYY-MM-DD"

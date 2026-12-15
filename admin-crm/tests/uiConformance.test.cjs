@@ -73,3 +73,11 @@ test('shadow-on-card separates a floating layer from a card', () => {
   assert.equal(count("  sheet: {\n    zIndex: 900,\n    ...Shadows.modal,\n  },"), 0, 'a stacked sheet');
   assert.equal(count("  card: {\n    ...Shadows.card,\n  },"), 0, 'Shadows.card is the flat token');
 });
+
+test('no-outline-none allows the suppression only in focusRing', () => {
+  const rule = RULES['no-outline-none'];
+  assert.equal(rule.count("style: { outline: 'none' }", 'components/SomeInput.tsx'), 1, "outline: 'none' in a component");
+  assert.equal(rule.count("webInput: { outlineStyle: 'none' }", 'components/InputShell.tsx'), 1, 'outlineStyle: none in a component');
+  assert.equal(rule.count('outlineWidth: 0,', 'features/manufacturing/manufacturingStyles.ts'), 1, 'outlineWidth: 0 in a style file');
+  assert.equal(rule.count("const s = { outlineStyle: 'none' }", 'utils/focusRing.ts'), 0, 'the suppression constant itself');
+});

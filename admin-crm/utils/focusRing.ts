@@ -14,3 +14,12 @@ export function focusRing(color: string): ViewStyle {
     ? ({ outlineStyle: 'solid', outlineWidth: 2, outlineColor: color, outlineOffset: 2 } as ViewStyle)
     : { borderWidth: 2, borderColor: color };
 }
+
+/**
+ * Cancels the platform's own focus ring on a control that draws `focusRing`
+ * itself. The literal lives here so `no-outline-none` can allow one file and
+ * fail everywhere else — a control that suppresses the ring without drawing one
+ * is the bug the rule exists for.
+ */
+export const suppressFocusRing: ViewStyle =
+  Platform.OS === 'web' ? ({ outlineStyle: 'none' } as unknown as ViewStyle) : {};

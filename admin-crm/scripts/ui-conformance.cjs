@@ -160,6 +160,16 @@ const RULES = {
     message: 'Render the detail header through <EntityHeader> from components/EntityHeader.tsx.',
     count: t => (t.match(/styles\.profile(?:Header|Avatar|AvatarText|Name|Company|Customer|Supplier)\b/g) || []).length,
   },
+  // A control that suppresses the browser's focus ring has to draw its own, and the
+  // only place that knows how is utils/focusRing.ts. Nine dialog fields had turned
+  // the ring off with nothing in its place, so tabbing through them was invisible.
+  'no-outline-none': {
+    message: 'Draw utils/focusRing.ts instead of suppressing the ring; the suppression constant lives there too.',
+    count: (t, file) => (file.endsWith('utils/focusRing.ts')
+      ? 0
+      : (t.match(/outline:\s*'none'|outlineStyle:\s*'none'|outlineWidth:\s*0/g) || []).length),
+    skip: f => f.endsWith('utils/focusRing.ts'),
+  },
   // A shadow says "this floats above the page". A style block that carries one and is
   // neither positioned nor stacked is a card with a drop shadow, which is what makes a
   // flat warm canvas look dated. Cards separate with the hairline border.

@@ -1,5 +1,6 @@
-import { StyleSheet, type TextStyle } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { Spacing, Radius, LightColors, Typography, withAlpha, Bold, Heavy, Medium, Regular, Semibold } from '../../constants/theme';
+import { suppressFocusRing } from '../../utils/focusRing';
 
 // These controls render as real DOM nodes on web, so CSS-only properties apply even though
 // React Native's style types do not declare them.
@@ -9,10 +10,10 @@ export const webSelectStyle = (colors: typeof LightColors) => ({
   backgroundColor: 'transparent',
   color: colors.text.primary,
   ...Semibold,
-  outlineWidth: 0,
+  ...suppressFocusRing,
   cursor: 'pointer',
 });
-export const webNoOutlineStyle = { outlineStyle: 'none' } as unknown as TextStyle;
+export const webNoOutlineStyle = suppressFocusRing;
 
 export const createStyles = (colors: typeof LightColors) =>
   StyleSheet.create({

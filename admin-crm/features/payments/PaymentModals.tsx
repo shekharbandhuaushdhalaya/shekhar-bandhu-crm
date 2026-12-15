@@ -6,7 +6,7 @@ import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { FormField } from '../../components/FormField';
 import { Ionicons } from '@expo/vector-icons';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
-import { Radius, Spacing, Typography } from '../../constants/theme';
+import { Radius, Spacing } from '../../constants/theme';
 import { View, ScrollView, Platform } from 'react-native';
 import { api, Customer, Payment } from '../../utils/api';
 import { formatDate, formatMoneyAuto } from '../../utils/format';
@@ -17,6 +17,7 @@ import { createStyles } from './paymentStyles';
 import { unwrapList } from '../../utils/api/core';
 import { messageOf } from '../../utils/errorMessage';
 import { useLatestRef } from '../../utils/useLatestRef';
+import { WebDateInput } from '../../components/WebDateInput';
 
 /** The picker draws from customers, vendors and these fixed clearing accounts; it reads only
  *  these fields, so the three sources meet on this shape. */
@@ -257,12 +258,12 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
           <Text style={styles.label}>Date *</Text>
           <View style={[styles.input, { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingHorizontal: Spacing.md }]}>
             <Ionicons name="calendar-outline" size={16} color={colors.text.muted} />
-            {Platform.OS === 'web' ? React.createElement('input', {
-              type: 'date',
-              value: date,
-              onChange: (e: React.ChangeEvent<HTMLInputElement>) => setDate(e.target.value),
-              style: { ...Typography.body, flex: 1, height: '100%', border: 'none', outline: 'none', backgroundColor: 'transparent', color: colors.text.primary }
-            }) : (
+            {Platform.OS === 'web' ? <WebDateInput
+              value={date}
+              onChange={setDate}
+              accessibilityLabel="Payment date"
+              style={styles.dateInput}
+            /> : (
               <TextInput
                 style={styles.amountInput}
                 placeholder="YYYY-MM-DD"

@@ -14,7 +14,7 @@ import { useTheme } from '../utils/themeContext';
 import { ControlHeight, Radius, Spacing, Typography } from '../constants/theme';
 import { fontForStyle } from './AppText';
 import { PressableOpacity } from './PressableOpacity';
-import { focusRing } from '../utils/focusRing';
+import { focusRing, suppressFocusRing } from '../utils/focusRing';
 
 export type InputIcon = keyof typeof Ionicons.glyphMap;
 
@@ -121,5 +121,5 @@ const styles = StyleSheet.create({
   shellMultiline: { alignItems: 'flex-start', paddingVertical: Spacing.md },
   input: { ...Typography.body, flex: 1, paddingVertical: 0 },
   inputMultiline: { textAlignVertical: 'top' },
-  webInput: { outlineStyle: 'none' } as unknown as TextStyle,
+  webInput: suppressFocusRing,
 });
