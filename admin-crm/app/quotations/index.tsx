@@ -26,31 +26,8 @@ import { messageOf } from '../../utils/errorMessage';
 
 // ── End Print ──
 
-const toTitleCase = (str?: string) => {
-  if (!str) return '';
-  return str
-    .split(' ')
-    .filter(Boolean)
-    .map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
-    .join(' ');
-};
 
-const formatSize = (size?: string) => {
-  if (!size) return '';
-  const cleaned = size.replace(/[\s.]+/g, '').toUpperCase();
-  return cleaned ? `${cleaned}.` : '';
-};
 
-const formatWeight = (weight?: string) => {
-  if (!weight) return '';
-  let w = weight.replace(/\s+/g, '').toLowerCase();
-  if (w.endsWith('gms')) {
-    w = w.slice(0, -3) + 'g';
-  } else if (!w.endsWith('g')) {
-    w += 'g';
-  }
-  return w;
-};
 
 export default function QuotationsScreen() {
   const perm = usePermission();

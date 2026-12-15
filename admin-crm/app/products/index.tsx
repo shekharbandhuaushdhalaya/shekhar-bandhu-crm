@@ -9,7 +9,6 @@ import { useFocusEffect } from 'expo-router';
 import { Spacing, Radius, Semibold } from '../../constants/theme';
 import { webFixedOverlay } from '../../utils/webOverlay';
 import { api, Product, getImageUrl } from '../../utils/api';
-import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useToast } from '../../utils/ToastContext';
@@ -33,10 +32,6 @@ const normalizeTitleCase = (str?: string) => {
   return str.trim().split(/\s+/).map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
 };
 
-const normalizeWhitespace = (str?: string) => {
-  if (!str) return '';
-  return str.trim().replace(/\s+/g, ' ');
-};
 
 const toTitleCase = (str?: string | null): string => {
   if (!str) return '—';
@@ -64,14 +59,13 @@ export default function ProductsScreen() {
   const [detailVisible, setDetailVisible] = useState(false);
   const [addVisible, setAddVisible] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
-  const [parentProductId, setParentProductId] = useState<string | null>(null);
+  const [, setParentProductId] = useState<string | null>(null);
 
   const [selectedTypeFilter, setSelectedTypeFilter] = useListState('products_typeFilter', '');
   const [showFilterDropdown, setShowFilterDropdown] = useState(false);
   const [availableTypes, setAvailableTypes] = useState(['Asava & Arishta', 'Syrups', 'Medicated Oils', 'Vati & Guggulu', 'Avaleha', 'Churn']);
 
   const { colors } = useTheme();
-  const { user } = useAuth();
   const perm = usePermission();
   const styles = useStyles(createStyles);
   const detail = useDetailTableStyles();
@@ -363,7 +357,7 @@ export default function ProductsScreen() {
               setIsEditing(true);
               setAddVisible(true);
             }}
-            onAddSizeVariant={(id) => {
+            onAddSizeVariant={()=> {
               setDetailVisible(false);
               const target = selectedProd && selectedProd.parentId
                 ? products.find(p => p._id === selectedProd.parentId) || selectedProd

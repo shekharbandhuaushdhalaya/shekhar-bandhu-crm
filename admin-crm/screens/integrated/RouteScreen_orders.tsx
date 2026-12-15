@@ -10,7 +10,7 @@ import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { View, DeviceEventEmitter, useWindowDimensions } from 'react-native';
+import { View, DeviceEventEmitter } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Spacing, getStatusTone, withAlpha, Semibold } from '../../constants/theme';
@@ -72,7 +72,6 @@ export default function OrdersScreen() {
 
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
-  const { width: winWidth } = useWindowDimensions();
   const { showToast } = useToast();
   const router = useRouter();
 

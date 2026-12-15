@@ -6,7 +6,6 @@ import { View, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { api, PartyLedger, SupplierScorecard, Vendor, VendorActivityEvent } from '../../../../utils/api';
 import { messageOf } from '../../../../utils/errorMessage';
-import { useAuth } from '../../../../utils/auth';
 import { usePermission } from '../../../../utils/permissions';
 import { useTheme, useStyles } from '../../../../utils/themeContext';
 import { useToast } from '../../../../utils/ToastContext';
@@ -21,9 +20,7 @@ export default function VendorDetailModal({ vendor, visible, onClose, onDeleted,
   const { showToast } = useToast();
   const styles = useStyles(createStyles);
   const router = useRouter();
-  const { user } = useAuth();
   const perm = usePermission();
-  const canAccessCash = user?.canAccessCash ?? false;
   const [scorecard, setScorecard] = useState<SupplierScorecard | null>(null);
   const [scorecardLoading, setScorecardLoading] = useState(false);
   const [scorecardError, setScorecardError] = useState('');

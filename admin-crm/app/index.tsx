@@ -46,7 +46,7 @@ export default function DashboardScreen() {
   const [recInvoice, setRecInvoice] = useState(0);
   const [payInvoice, setPayInvoice] = useState(0);
   const [assetValue, setAssetValue] = useState(0);
-  const [salesVolume, setSalesVolume] = useState(0);
+  const [, setSalesVolume] = useState(0);
   const [allPurchases, setAllPurchases] = useState<Invoice[]>([]);
   const [allCreditNotes, setAllCreditNotes] = useState<CreditNote[]>([]);
   const [salesDateRange, setSalesDateRange] = useState<DashboardDateRange>('thisMonth');
@@ -54,7 +54,7 @@ export default function DashboardScreen() {
   const [paymentSummaryError, setPaymentSummaryError] = useState<string | null>(null);
   const [lowStockProds, setLowStockProds] = useState<Product[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
-  const [consolidatedInv, setConsolidatedInv] = useState<ConsolidatedInventory[]>([]);
+  const [, setConsolidatedInv] = useState<ConsolidatedInventory[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   const [hasLoadedInitialData, setHasLoadedInitialData] = useState(false);
   const [dashboardLoadError, setDashboardLoadError] = useState<string | null>(null);

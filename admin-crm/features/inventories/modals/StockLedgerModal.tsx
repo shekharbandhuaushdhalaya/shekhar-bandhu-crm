@@ -7,7 +7,7 @@ import { AppText as Text } from '../../../components/AppText';
 import React, { useEffect, useState, useCallback } from 'react';
 import { View, ScrollView, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Typography, withAlpha, Semibold } from '../../../constants/theme';
+import { Typography, Semibold } from '../../../constants/theme';
 import { useToast } from '../../../utils/ToastContext';
 import { api, StockLedger } from '../../../utils/api';
 import { useTheme, useStyles } from '../../../utils/themeContext';
@@ -131,20 +131,15 @@ export default function StockLedgerModal({ visible, productInfo, warehouseId, on
               {(showAllRows ? ledger : ledger.slice(0, LEDGER_PAGE_SIZE)).map((log) => {
                 const txDate = formatDate(log.createdAt, 'dateTimeShort');
 
-                let badgeBg = colors.bg.secondary;
                 let badgeText = colors.text.muted;
                 if (log.type === 'IN') {
-                  badgeBg = withAlpha(colors.success, 0.082);
                   badgeText = colors.success;
                 } else if (log.type === 'OUT') {
-                  badgeBg = withAlpha(colors.danger, 0.082);
                   badgeText = colors.danger;
                 } else {
-                  badgeBg = withAlpha(colors.primary, 0.082);
                   badgeText = colors.primary;
                 }
 
-                const qtyChangeStr = log.qtyBoxes > 0 ? `+${log.qtyBoxes}` : `${log.qtyBoxes}`;
 
                 return (
                   <View key={log._id} style={styles.ledgerBodyRow}>

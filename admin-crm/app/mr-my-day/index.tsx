@@ -90,7 +90,6 @@ export default function MrMyDay() {
     }
   };
 
-  const selectedMr = mrs.find((m) => m._id === id);
   const summary: Partial<MrMyDay['summary']> = day?.summary ?? {};
   const events: FieldEvent[] = [
     ...(day?.visits || []).map((item) => ({ id: `visit-${item._id}`, date: item.date, title: 'Doctor / account visit', reference: item.doctorName || item.clinicName || 'Visit', detail: item.status || item.outcome || 'Field visit recorded', kind: 'Visit' as const })),

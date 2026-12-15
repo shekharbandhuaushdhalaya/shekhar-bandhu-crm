@@ -5,7 +5,6 @@ import { View, Platform, Linking, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Typography, Semibold } from '../../../../constants/theme';
 import { api, Invoice, RawMaterial } from '../../../../utils/api';
-import { useAuth } from '../../../../utils/auth';
 import { usePermission } from '../../../../utils/permissions';
 import { useTheme, useStyles } from '../../../../utils/themeContext';
 import { useToast } from '../../../../utils/ToastContext';
@@ -21,7 +20,6 @@ import { messageOf } from '../../../../utils/errorMessage';
 export default function InvoiceDetailModal({ invoice, visible, onClose, onDeleted, onEdit, rawMaterials = [] }: { invoice: Invoice | null; visible: boolean; onClose: () => void; onDeleted: () => void; onEdit: (invoice: Invoice) => void; rawMaterials?: RawMaterial[] }) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
-  const { user } = useAuth();
   const perm = usePermission();
   const { confirm } = useConfirm();
   const { showToast } = useToast();
@@ -53,7 +51,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
             }
           };
           reader.readAsDataURL(file);
-        } catch (err) {
+        } catch {
           showToast('Failed to read file', 'error');
         }
       };

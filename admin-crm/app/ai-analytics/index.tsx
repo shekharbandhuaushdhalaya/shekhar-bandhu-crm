@@ -20,9 +20,7 @@ export default function AiAnalyticsPage() {
   const canViewForecastBacktest = permission.can('report:view');
   const styles = useStyles(createStyles);
 
-  const [apiKey, setApiKey] = useState('');
-  const [showKeyInput, setShowKeyInput] = useState(false);
-  const [savingKey, setSavingKey] = useState(false);
+  const [, setApiKey] = useState('');
   
   const [prompt, setPrompt] = useState('');
   const [loading, setLoading] = useState(false);
@@ -59,7 +57,7 @@ export default function AiAnalyticsPage() {
       try {
         const result = await api.requestJson<MetricDictionary>('/analytics/metric-definitions');
         if (active) setMetricDictionary(result);
-      } catch (err) {
+      } catch {
         // The assistant remains usable if metric metadata is temporarily unavailable.
         if (active) setMetricDictionary(null);
       }
@@ -83,20 +81,6 @@ export default function AiAnalyticsPage() {
     return () => { active = false; };
   }, [canViewForecastBacktest]);
 
-  const handleSaveKey = async () => {
-    if (savingKey) return;
-    try {
-      setSavingKey(true);
-      await api.updateSystemSettings({ geminiApiKey: apiKey.trim() });
-      if (!mountedRef.current) return;
-      setShowKeyInput(false);
-      showToast('AI settings saved successfully.', 'success');
-    } catch (err) {
-      if (mountedRef.current) showToast(messageOf(err, 'Unable to save the AI API key. Please retry.'), 'error');
-    } finally {
-      if (mountedRef.current) setSavingKey(false);
-    }
-  };
 
   const handleAsk = async (customText?: string) => {
     if (loading) return;

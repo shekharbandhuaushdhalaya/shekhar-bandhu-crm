@@ -59,7 +59,7 @@ interface Deps {
   warehouses: Warehouse[];
 }
 
-export function useManufacturingData({ batchSearchParam, batches, batchesPage, batchesTotalPages, boms, entries, hasMoreMaterials, loadedRef, loading, loadingBatchesRef, loadingMoreMaterials, loadingMoreMaterialsRef, materialSearch, materials, materialsPage, materialsRequestRef, mfgUnitFilter, products, setBatchPageError, setBatches, setBatchesPage, setBatchesTotalPages, setBoms, setDatasetErrors, setEntries, setExpiryAlerts, setHasMoreMaterials, setLoading, setLoadingMoreMaterials, setManufacturingUnits, setMaterialPageError, setMaterials, setMaterialsPage, setMaterialsTotalPages, setMfgAnalytics, setMrpData, setMrpLoading, setProdManufacturingUnitId, setProducts, setRefreshing, setVendors, setWarehouses, showToast, tabDataRequirements, vendors, warehouses }: Deps) {
+export function useManufacturingData({ batchSearchParam, batchesPage, batchesTotalPages, hasMoreMaterials, loadedRef, loading, loadingBatchesRef, loadingMoreMaterials, loadingMoreMaterialsRef, materialSearch, materialsPage, materialsRequestRef, mfgUnitFilter, setBatchPageError, setBatches, setBatchesPage, setBatchesTotalPages, setBoms, setDatasetErrors, setEntries, setExpiryAlerts, setHasMoreMaterials, setLoading, setLoadingMoreMaterials, setManufacturingUnits, setMaterialPageError, setMaterials, setMaterialsPage, setMaterialsTotalPages, setMfgAnalytics, setMrpData, setMrpLoading, setProdManufacturingUnitId, setProducts, setRefreshing, setVendors, setWarehouses, showToast, tabDataRequirements }: Deps) {
   const fetchDataset = useCallback(async (key: string) => {
     if (loadedRef.current.has(key)) return;
     loadedRef.current.add(key);

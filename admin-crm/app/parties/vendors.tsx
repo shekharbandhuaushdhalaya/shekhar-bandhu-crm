@@ -6,7 +6,6 @@ import { View, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Typography, withAlpha, Semibold } from '../../constants/theme';
 import { api, Vendor } from '../../utils/api';
-import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { getAvatarColor } from '../../utils/avatar';
@@ -39,8 +38,6 @@ export default function VendorsScreen() {
   }, [params.search, search, setSearch]);
 
   const debouncedSearch = useDebouncedValue(search, 300);
-  const [activeTab, setActiveTab] = useListState<'gst' | 'cash'>('vendors_tab', 'gst');
-  const [showFilterDropdown, setShowFilterDropdown] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   // Initial-load flag so DataTable shows its skeleton instead of an empty table.
   const [listLoading, setListLoading] = useState(true);
@@ -53,10 +50,8 @@ export default function VendorsScreen() {
 
   const { colors } = useTheme();
   const { showToast } = useToast();
-  const { user } = useAuth();
   const perm = usePermission();
   const styles = useStyles(createStyles);
-  const canAccessCash = user?.canAccessCash ?? false;
 
   // Lazy loading state
   const [page, setPage] = useState(1);
@@ -201,7 +196,6 @@ export default function VendorsScreen() {
         const amount = isCash ? (v.cashBalance || 0) : (v.regularBalance || 0);
         const label = amount > 0 ? 'CR.' : amount < 0 ? 'DR.' : '';
         const color = amount > 0 ? colors.danger : amount < 0 ? colors.success : colors.text.muted;
-        const bg = amount > 0 ? withAlpha(colors.danger, 0.071) : amount < 0 ? withAlpha(colors.success, 0.071) : colors.bg.secondary;
 
         return (
           <StatusPill label={<>

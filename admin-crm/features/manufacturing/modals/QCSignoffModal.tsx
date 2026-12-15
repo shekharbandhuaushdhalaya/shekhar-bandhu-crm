@@ -47,7 +47,7 @@ interface Props {
 
 export default function QCSignoffModal({
   visible, selectedBatchRun, warehouses, products,
-  qcYieldQty, setQcYieldQty, qcPacking, setQcPacking,
+  qcYieldQty, setQcYieldQty, 
   qcWasteQty, setQcWasteQty, qcWasteReason, setQcWasteReason,
   qcNotes, setQcNotes,
   qcJobWorkerCertificateRef, setQcJobWorkerCertificateRef,

@@ -6,7 +6,6 @@ import { Platform, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Typography, Semibold } from '../../../constants/theme';
 import { api, Quotation } from '../../../utils/api';
-import { useAuth } from '../../../utils/auth';
 import { usePermission } from '../../../utils/permissions';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { useToast } from '../../../utils/ToastContext';
@@ -21,7 +20,6 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
   const { colors } = useTheme();
   const { showToast } = useToast();
   const styles = useStyles(createStyles);
-  const { user } = useAuth();
   const perm = usePermission();
 
   if (!invoice) return null;

@@ -45,7 +45,7 @@ interface Props {
 }
 
 export default function MrHierarchyTab({
-activityErrors, editHierarchyNode, handleOpenNewMrModal, handleSaveHierarchy, hierarchyLevelKey, hierarchyLevelOrder, hierarchyNodes, hierarchyParentUserId, hierarchyRegion, hierarchySaving, hierarchyTerritories, hierarchyTitle, hierarchyUserId, hierarchyZone, loadHierarchy, mrs, onRefresh, orgUsers, refreshing, resetHierarchyForm, setHierarchyLevelKey, setHierarchyLevelOrder, setHierarchyParentUserId, setHierarchyRegion, setHierarchyTerritories, setHierarchyTitle, setHierarchyUserId, setHierarchyZone
+activityErrors, editHierarchyNode, handleSaveHierarchy, hierarchyLevelKey, hierarchyLevelOrder, hierarchyNodes, hierarchyParentUserId, hierarchyRegion, hierarchySaving, hierarchyTerritories, hierarchyTitle, hierarchyUserId, hierarchyZone, loadHierarchy, onRefresh, orgUsers, refreshing, resetHierarchyForm, setHierarchyLevelKey, setHierarchyLevelOrder, setHierarchyParentUserId, setHierarchyRegion, setHierarchyTerritories, setHierarchyTitle, setHierarchyUserId, setHierarchyZone
 }: Props) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);

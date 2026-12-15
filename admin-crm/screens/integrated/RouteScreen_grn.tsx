@@ -215,7 +215,6 @@ export default function GoodsReceivedNotesScreen() {
   };
 
   const isOwnReceipt = Boolean(user?.id && selected?.receivedByUserId && String(user.id) === String(selected.receivedByUserId));
-  const canActOnSelected = Boolean(selected?.status === 'pending_verification' && canVerify && !isOwnReceipt);
 
   if (!canView && permission.permissions !== null) {
     return <View style={styles.container}><PageHeader title="Goods Received Notes" subtitle="You do not have permission to view GRN records." /></View>;

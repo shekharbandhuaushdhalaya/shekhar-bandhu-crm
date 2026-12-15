@@ -56,7 +56,7 @@ export default function BOMModal({
   bomIngredients, bomError, bomIsActive, setBomIsActive, bomIsDefault, setBomIsDefault,
   bomRecipeName, setBomRecipeName, bomNotes, setBomNotes,
   bomOverhead, setBomOverhead, bomDefaultProductionType, setBomDefaultProductionType,
-  bomDefaultJobWorkMode, setBomDefaultJobWorkMode, bomDefaultPackagingMode, setBomDefaultPackagingMode,
+  bomDefaultJobWorkMode, setBomDefaultJobWorkMode, 
   bomDefaultJobWorkerId, setBomDefaultJobWorkerId, bomStages,
   products, materials, vendors,
   onClose, onSave, onAddIngredient, onRemoveIngredient, onIngredientChange,

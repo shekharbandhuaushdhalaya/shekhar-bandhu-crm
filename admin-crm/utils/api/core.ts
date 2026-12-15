@@ -124,7 +124,7 @@ export function createMutationKey(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
 }
 
-export function normalizePaginatedArray<T>(value: any, page: number, limit: number): any {
+export function normalizePaginatedArray(value: any, page: number, limit: number): any {
   if (!Array.isArray(value)) return value;
   const safePage = Math.max(1, Number.parseInt(String(page), 10) || 1);
   const safeLimit = Math.max(1, Number.parseInt(String(limit), 10) || 50);

@@ -46,12 +46,12 @@ interface Props {
 }
 
 export default function LaunchBatchModal({
-  visible, products, vendors, manufacturingUnits, boms, materials,
+  visible, products, vendors, manufacturingUnits, boms, 
   prodProductId, setProdProductId, prodBomId, setProdBomId,
   prodPlannedQty, setProdPlannedQty,
   prodBatchNo, setProdBatchNo, prodExpiryMonths, setProdExpiryMonths, prodProductionType, setProdProductionType,
   prodJobWorkMode, setProdJobWorkMode, prodPackagingMode, setProdPackagingMode,
-  prodJobWorkerId, setProdJobWorkerId, prodJobWorkerName, setProdJobWorkerName,
+  prodJobWorkerId, setProdJobWorkerId, setProdJobWorkerName,
   prodJobWorkerChallanRef, setProdJobWorkerChallanRef,
   prodManufacturingUnitId, setProdManufacturingUnitId,
   prodError, formulaConversionError = '', computedTotalQty, prodPlannedYields, setProdPlannedYields,

@@ -175,7 +175,7 @@ export const ResponsiveSelect: React.FC<ResponsiveSelectProps> = ({
             {filteredGroups ? (
               <FlatList
                 data={filteredGroups.flatMap<GroupRow>(g => [{ _type: 'header', title: g.title }, ...g.options.map(o => ({ _type: 'item' as const, ...o }))])}
-                keyExtractor={(item, index) => item._type === 'header' ? `header-${item.title}` : item.value}
+                keyExtractor={(item) => item._type === 'header' ? `header-${item.title}` : item.value}
                 contentContainerStyle={{ padding: Spacing.lg, gap: Spacing.xs }}
                 renderItem={({ item }) => {
                   if (item._type === 'header') {

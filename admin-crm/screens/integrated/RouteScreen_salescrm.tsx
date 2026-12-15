@@ -4,7 +4,7 @@ import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { View, ScrollView, StyleSheet, RefreshControl, useWindowDimensions, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
+import { View, ScrollView, StyleSheet, RefreshControl, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Typography, Layout, withAlpha, Semibold, NumericText } from '../../constants/theme';
 import { api, Complaint, Sample, SalesTarget, CommissionReport } from '../../utils/api';
@@ -25,7 +25,6 @@ import { messageOf } from '../../utils/errorMessage';
 
 type CRMTab = 'complaints' | 'samples' | 'targets';
 
-const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const MONTHS_FULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 
 export default function SalesCRMScreen() {
@@ -34,8 +33,6 @@ export default function SalesCRMScreen() {
   const styles = useStyles(createStyles);
   const { showToast } = useToast();
   const { confirm } = useConfirm();
-  const { width: winWidth } = useWindowDimensions();
-  const isDesktop = winWidth > 768;
 
   const [activeTab, setActiveTab] = useState<CRMTab>('complaints');
   const [refreshing, setRefreshing] = useState(false);
@@ -51,7 +48,7 @@ export default function SalesCRMScreen() {
   const [sampleLoadingMore, setSampleLoadingMore] = useState(false);
   const listPageSize = 25;
   const [cmpStatusFilter, setCmpStatusFilter] = useState('all');
-  const [cmpTypeFilter, setCmpTypeFilter] = useState('all');
+  const [cmpTypeFilter, ] = useState('all');
   const [showCmpModal, setShowCmpModal] = useState(false);
   const [showSampleModal, setShowSampleModal] = useState(false);
   const [showTargetModal, setShowTargetModal] = useState(false);

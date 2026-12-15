@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback } from 'react';
 
 const stateStore = new Map<string, any>();
 
@@ -7,7 +7,6 @@ const stateStore = new Map<string, any>();
  * Useful for preserving search, filters, and pagination when unmounting/remounting screens.
  */
 export function useListState<T>(key: string, initialState: T): [T, (val: T | ((prev: T) => T)) => void] {
-  const isInitialized = useRef(false);
   
   const [state, setState] = useState<T>(() => {
     if (stateStore.has(key)) {

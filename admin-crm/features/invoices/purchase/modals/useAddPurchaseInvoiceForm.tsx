@@ -2,9 +2,7 @@ import { addCharges, invoiceTotals, isGstActive as isGstMode, lineAmounts, sumLi
 import { api, Invoice, Product, RawMaterial, Vendor, Warehouse, ManufacturingUnit } from '../../../../utils/api';
 import { createStyles } from '../purchaseStyles';
 import { getProductSelectorDisplayName } from '../invoiceFormat';
-import { useAuth } from '../../../../utils/auth';
 import { useEffect, useState } from 'react';
-import { usePermission } from '../../../../utils/permissions';
 import { useTheme, useStyles } from '../../../../utils/themeContext';
 import { useToast } from '../../../../utils/ToastContext';
 import { unwrapList } from '../../../../utils/api/core';
@@ -13,10 +11,7 @@ import { messageOf } from '../../../../utils/errorMessage';
 export function useAddPurchaseInvoiceForm({ visible, onClose, onSaved, invoiceToEdit }: { visible: boolean; onClose: () => void; onSaved: () => void; invoiceToEdit?: Invoice | null }) {
   const { colors } = useTheme();
   const { showToast } = useToast();
-  const { user } = useAuth();
-  const perm = usePermission();
   const styles = useStyles(createStyles);
-  const canAccessCash = user?.canAccessCash ?? false;
 
 
   const [invoiceNo, setInvoiceNo] = useState('');
@@ -32,13 +27,13 @@ export function useAddPurchaseInvoiceForm({ visible, onClose, onSaved, invoiceTo
   const [vehicleNo, setVehicleNo] = useState('');
   const [ewayBillNo, setEwayBillNo] = useState('');
   const [internalFreightExpense, setInternalFreightExpense] = useState('');
-  const [paymentTermsDays, setPaymentTermsDays] = useState('');
+  const [, setPaymentTermsDays] = useState('');
   const [showTermsDropdown, setShowTermsDropdown] = useState(false);
-  const [overridePaymentTerms, setOverridePaymentTerms] = useState(false);
+  const [, setOverridePaymentTerms] = useState(false);
 
   // Search list states
   const [vendors, setVendors] = useState<Vendor[]>([]);
-  const [products, setProducts] = useState<Product[]>([]);
+  const [, setProducts] = useState<Product[]>([]);
   const [rawMaterials, setRawMaterials] = useState<RawMaterial[]>([]);
   const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
 
@@ -46,7 +41,7 @@ export function useAddPurchaseInvoiceForm({ visible, onClose, onSaved, invoiceTo
   const [warehouseId, setWarehouseId] = useState('');
   const [unitSearch, setUnitSearch] = useState('');
   const [showWarehouseDropdown, setShowWarehouseDropdown] = useState(false);
-  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [showDatePicker, ] = useState(false);
 
   // Tabular items state
   const [rows, setRows] = useState<Array<{
@@ -254,17 +249,6 @@ export function useAddPurchaseInvoiceForm({ visible, onClose, onSaved, invoiceTo
     setShowVendorDropdown(false);
   };
 
-  const handlePaymentTermsChange = (val: string) => {
-    setPaymentTermsDays(val);
-    if (!val) {
-      setDueDate('');
-      return;
-    }
-    const days = parseInt(val, 10);
-    const invDate = new Date(date || Date.now());
-    invDate.setDate(invDate.getDate() + days);
-    setDueDate(invDate.toISOString().split('T')[0]);
-  };
 
   const addRow = () => {
     setRows(prev => [
@@ -321,21 +305,6 @@ export function useAddPurchaseInvoiceForm({ visible, onClose, onSaved, invoiceTo
     }));
   };
 
-  const handleSelectRowProduct = (id: string, p: Product) => {
-    setRows(prev => prev.map(r => {
-      if (r.id !== id) return r;
-      const pGst = p.gstRate !== undefined ? p.gstRate : 18;
-      return {
-        ...r,
-        selectedProduct: p,
-        productSearch: getProductSelectorDisplayName(p),
-        rate: p.price ? p.price.toString() : '',
-        packing: '1',
-        gstRate: (mode === 'regular' || (mode as string) === 'pakka') ? pGst : 0,
-        showProductDropdown: false
-      };
-    }));
-  };
 
   // Purchase invoices use the Manufacturing Material Master as their source of truth.
   // This intentionally includes herbs/raw materials AND packaging/consumables/excipients/etc.
@@ -398,7 +367,7 @@ export function useAddPurchaseInvoiceForm({ visible, onClose, onSaved, invoiceTo
   const summed = addCharges(sumLines(lineTotals), { freight: freightVal, cartage: cartageVal }, isGstActive);
   const totalBase = summed.base;
   const totalGstAmount = summed.tax;
-  const { cgst: computedCGST, sgst: computedSGST, igst: computedIGST, rawTotal, total: computedTotal, roundOff } =
+  const { cgst: computedCGST, sgst: computedSGST, igst: computedIGST, total: computedTotal, roundOff } =
     invoiceTotals(totalBase, totalGstAmount, isIntraState);
 
   const handleSave = async () => {
@@ -480,7 +449,6 @@ export function useAddPurchaseInvoiceForm({ visible, onClose, onSaved, invoiceTo
     const targetWh = warehouses.find(w => w._id === warehouseId);
     const warehouseName = targetWh ? targetWh.name : '';
 
-    const finalInvoiceNo = invoiceNo.trim();
 
     try {
       const payload: Partial<Invoice> = {

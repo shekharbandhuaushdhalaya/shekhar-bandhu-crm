@@ -54,7 +54,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
     setInternalFreightExpense,
     overridePaymentTerms,
     setOverridePaymentTerms,
-    customers,
+    
     showCustomerDropdown,
     setShowCustomerDropdown,
     activeItemDropdownIdx,

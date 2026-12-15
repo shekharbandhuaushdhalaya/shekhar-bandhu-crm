@@ -42,7 +42,7 @@ interface Deps {
   stageYields: { productId: string; actualYieldQty: number; packing: number; size: string; productName?: string }[];
 }
 
-export function useBatchStageActions({ batches, boms, entries, loadData, materials, parseSizeMl, products, productsForYield, setCurrentInProgressStage, setProductsForYield, setShowYieldProductPicker, setStageAction, setStageBatchId, setStageDispensings, setStageError, setStageIndex, setStageIngredients, setStageLossReason, setStageModalVisible, setStageNotes, setStageOperator, setStageOutputYield, setStageYields, showToast, stageAction, stageBatchId, stageIndex, stageIngredients, stageLossReason, stageNotes, stageOperator, stageOutputYield, stageYields }: Deps) {
+export function useBatchStageActions({ batches, boms, loadData, materials, parseSizeMl, products, productsForYield, setCurrentInProgressStage, setProductsForYield, setShowYieldProductPicker, setStageAction, setStageBatchId, setStageDispensings, setStageError, setStageIndex, setStageIngredients, setStageLossReason, setStageModalVisible, setStageNotes, setStageOperator, setStageOutputYield, setStageYields, showToast, stageAction, stageBatchId, stageIndex, stageIngredients, stageLossReason, stageNotes, stageOperator, stageOutputYield, stageYields }: Deps) {
   const handleAdvanceStage = (batchId: string, idx: number) => {
     setStageAction('advance');
     setStageBatchId(batchId);

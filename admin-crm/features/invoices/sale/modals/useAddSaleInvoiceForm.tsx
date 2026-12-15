@@ -4,8 +4,6 @@ import { FIRM_DETAILS } from '../../../../constants/firm';
 import { api, Invoice, Product, Customer, Warehouse, InventoryEntry, InvoiceItem } from '../../../../utils/api';
 import { createStyles } from '../saleStyles';
 import { invoiceTotals, isIntraStateSupply, lineAmounts, sumLines } from '../../../../utils/invoiceMath';
-import { useAuth } from '../../../../utils/auth';
-import { usePermission } from '../../../../utils/permissions';
 import { useTheme, useStyles } from '../../../../utils/themeContext';
 import { useToast } from '../../../../utils/ToastContext';
 import { unwrapList } from '../../../../utils/api/core';
@@ -20,10 +18,7 @@ type InventoryPickerEntry = Omit<InventoryEntry, 'updatedAt'> & { updatedAt?: st
 export function useAddSaleInvoiceForm({ visible, onClose, onSaved, invoiceToEdit }: { visible: boolean; onClose: () => void; onSaved: () => void; invoiceToEdit?: Invoice | null }) {
   const { colors } = useTheme();
   const { showToast } = useToast();
-  const { user } = useAuth();
-  const perm = usePermission();
   const styles = useStyles(createStyles);
-  const canAccessCash = user?.canAccessCash ?? false;
 
   const [invoiceNo, setInvoiceNo] = useState('');
   const [customerName, setPartyName] = useState('');
@@ -37,7 +32,7 @@ export function useAddSaleInvoiceForm({ visible, onClose, onSaved, invoiceToEdit
   const [vehicleNo, setVehicleNo] = useState('');
   const [ewayBillNo, setEwayBillNo] = useState('');
   const [irn, setIrn] = useState('');
-  const [partyCity, setPartyCity] = useState('');
+  const [, setPartyCity] = useState('');
   const [warehouseId, setWarehouseId] = useState('');
   const [showWarehouseDropdown, setShowWarehouseDropdown] = useState(false);
   const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
@@ -174,7 +169,6 @@ export function useAddSaleInvoiceForm({ visible, onClose, onSaved, invoiceToEdit
   const handleSelectCustomer = (c: Customer) => {
     const finalName = c.company || c.name;
     setPartyName(finalName);
-    const hasGstin = !!(c.gstin && c.gstin.trim());
 
     setCustomerState(c.state || 'Uttar Pradesh');
     // Auto-fill billing address
@@ -333,7 +327,7 @@ export function useAddSaleInvoiceForm({ visible, onClose, onSaved, invoiceToEdit
     }
 
     // Strip maxQty before saving
-    const finalItems = validItems.map(({ maxQty, ...rest }) => rest);
+    const finalItems = validItems.map(({ maxQty: _maxQty, ...rest }) => rest);
 
     try {
       const selectedWarehouse = warehouses.find(w => w._id === warehouseId);
@@ -401,7 +395,7 @@ export function useAddSaleInvoiceForm({ visible, onClose, onSaved, invoiceToEdit
   const summed = sumLines(lineTotals);
   const totalMrpValue = summed.mrpValue;
   const totalDiscountSaved = summed.discount;
-  const { base: totalBase, cgst, sgst, igst, rawTotal, total: nettTotal, roundOff } = invoiceTotals(summed.base, summed.tax, isIntraState);
+  const { base: totalBase, cgst, sgst, igst, total: nettTotal, roundOff } = invoiceTotals(summed.base, summed.tax, isIntraState);
 
   return {
     invoiceNo,

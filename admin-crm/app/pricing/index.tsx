@@ -8,7 +8,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { api, Product } from '../../utils/api';
 import { LightColors, Spacing, Radius, Shadows, Typography, withAlpha, Semibold } from '../../constants/theme';
-import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
 import { useToast } from '../../utils/ToastContext';
 import { DataTable, Column } from '../../components/DataTable';
@@ -46,7 +45,6 @@ const toPricingRow = (p: Product): PricingRow => ({
 export default function PricingScreen() {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
-  const { user } = useAuth();
   const perm = usePermission();
   const { showToast } = useToast();
 

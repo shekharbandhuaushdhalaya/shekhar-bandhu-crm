@@ -16,7 +16,7 @@ import { useToast } from '../../../utils/ToastContext';
 import { InputShell } from '../../../components/InputShell';
 import { messageOf } from '../../../utils/errorMessage';
 
-export default function AdjustStockModal({ visible, entry, onClose, onSaved, products }: { visible: boolean; entry: StockEntryRef | null; onClose: () => void; onSaved: () => void; products: Product[] }) {
+export default function AdjustStockModal({ visible, entry, onClose, onSaved }: { visible: boolean; entry: StockEntryRef | null; onClose: () => void; onSaved: () => void; products: Product[] }) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const { user } = useAuth();
@@ -34,15 +34,6 @@ export default function AdjustStockModal({ visible, entry, onClose, onSaved, pro
   const packSize = entry?.packing || 1;
 
   // Sync helpers
-  const handleBoxesChange = (val: string) => {
-    setQtyBoxes(val);
-    const b = parseFloat(val);
-    if (!isNaN(b)) {
-      setQtyPieces((b * packSize).toString());
-    } else {
-      setQtyPieces('');
-    }
-  };
 
   const handlePiecesChange = (val: string) => {
     setQtyPieces(val);

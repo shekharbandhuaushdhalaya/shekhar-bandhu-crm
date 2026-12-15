@@ -6,11 +6,10 @@ import { WorkspaceButton } from '../components/WorkspaceButton';
 import { Panel } from '../components/WorkspacePrimitives';
 import { Spacing, Typography } from '../constants/theme';
 import { AppText as Text } from '../components/AppText';
-import { useTheme, useStyles } from '../utils/themeContext';
+import { useStyles } from '../utils/themeContext';
 
 /** Mobile entry point for the complete navigation drawer. */
 export default function MoreScreen() {
-  const { colors } = useTheme();
   const styles = useStyles(createStyles);
 
   useFocusEffect(useCallback(() => {

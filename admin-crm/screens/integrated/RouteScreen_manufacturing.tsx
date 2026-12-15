@@ -52,8 +52,8 @@ export default function ManufacturingScreen() {
   const setActiveTab = useCallback((id: ManufacturingTab) => router.setParams({ tab: id }), [router]);
 
   const state = useManufacturingState({ activeTab, batchSearchParam });
-  const { colors, styles, winWidth, showToast, loading, datasetErrors, materials, setMaterials, entries, boms,
-    batches, setBatches, products, vendors, warehouses, setExpiryAlerts, setMaterialModalVisible,
+  const { colors, styles, winWidth, showToast, loading, datasetErrors, setMaterials, 
+    setBatches, products, setExpiryAlerts, setMaterialModalVisible,
     setDeleteConfirmModalVisible, setMaterialToDelete, setPharmacopoeiaModalVisible, qcModalVisible,
     setTraceModalVisible, traceBatchNo, setTraceBatchNo, setTraceResult, setTraceLoading, mfgUnitFilter,
     materialSearch, prodProductId, prodPlannedQty, setProdPlannedQty, prodPlannedYields, setProdPlannedYields,
@@ -357,7 +357,7 @@ export default function ManufacturingScreen() {
     batchSearchParam,
     tabDataRequirements: TAB_DATA_REQUIREMENTS
   });
-  const { fetchDataset, fetchTabData, loadMoreBatches, handleLoadMoreMaterials, handleLoadMoreBatches, triggerLoadMoreMaterials, fetchTabDataBackground } = data;
+  const { fetchDataset, fetchTabData, fetchTabDataBackground } = data;
 
   // Mount-only: the first tab load must not repeat when the loader's own
   // dependencies (material search, unit filter) change.
@@ -461,9 +461,7 @@ export default function ManufacturingScreen() {
     ...state,
     ...data,
     computedTotalQty,
-    loadData
   });
-  const { previewIngredients, formulaConversionError, getStatusColor, parseSizeMl, filteredMaterials, handleCreateProductionPlansFromMRP } = derived;
 
   const stageActions = useBatchStageActions({
     ...state,
@@ -471,7 +469,6 @@ export default function ManufacturingScreen() {
     ...derived,
     loadData
   });
-  const { handleAdvanceStage, closeStageModal, handleVerifyMaterialDispensing, handleSkipStage, handleFailStage, handleSaveStageAction, handleStageIngredientChange, handleYieldQtyChange, addYieldRow, selectYieldProduct, removeYieldRow } = stageActions;
   const materialEditor = useMaterialEditor({
     ...state,
     ...data,
@@ -479,7 +476,6 @@ export default function ManufacturingScreen() {
     ...stageActions,
     loadData
   });
-  const { handleSaveMaterial, handleEditMaterial, handleCloseMaterialModal, handleAddIngredientRow, handleRemoveIngredientRow, handleIngredientChange, handleStageChange, handleAddStageRow, handleRemoveStageRow } = materialEditor;
   const productionRun = useProductionRunActions({
     ...state,
     ...data,
@@ -488,7 +484,6 @@ export default function ManufacturingScreen() {
     ...materialEditor,
     loadData
   });
-  const { handleSaveBOM, handleStartProduction, handleSaveUnit, handleAddQcYieldRow, handleRemoveQcYieldRow, handleQcYieldChange, handleQcYieldQtyChange, handleCompleteProduction, handleCancelProduction } = productionRun;
   const traceReports = useTraceAndReports({
     ...state,
     ...data,
@@ -498,7 +493,7 @@ export default function ManufacturingScreen() {
     ...productionRun,
     loadData
   });
-  const { handleUploadBatchDoc, handleDeleteBatchDoc, handleTrace, handleOpenBMR, handleOpenBatchCockpit, handleOpenCoA, handlePrintBMR } = traceReports;
+  const { handleTrace } = traceReports;
   const { traceMaterial, traceBatch } = useBatchTrace({
     setTraceBatchNo, setTraceModalVisible, setTraceLoading, setTraceResult, showToast,
   });

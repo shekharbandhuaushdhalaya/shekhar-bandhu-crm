@@ -69,7 +69,7 @@ export default function DoctorsScreen() {
     categoryBadgeColors,
     perm,
     showToast,
-    isDesktop,
+    
     colors,
   } = useDoctorsWorkspace();
 

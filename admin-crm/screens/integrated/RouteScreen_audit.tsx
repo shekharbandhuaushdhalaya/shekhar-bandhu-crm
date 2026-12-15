@@ -11,7 +11,7 @@ import { PressableOpacity as TouchableOpacity } from '../../components/Pressable
 import { AppText as Text } from '../../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useListState } from '../../utils/useListState';
-import { View, StyleSheet, ScrollView, useWindowDimensions, RefreshControl, Platform } from 'react-native';
+import { View, StyleSheet, ScrollView, RefreshControl, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useAuth } from '../../utils/auth';
@@ -32,8 +32,6 @@ export default function AuditLogsScreen() {
   const permRef = useLatestRef(perm);
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
-  const { width: winWidth } = useWindowDimensions();
-  const isDesktop = winWidth > 768;
 
   const [logs, setLogs] = useState<AuditLogEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -133,11 +131,6 @@ export default function AuditLogsScreen() {
     setSearchVal(searchText);
   };
 
-  const handleClearSearch = () => {
-    setSearchText('');
-    setSearchVal('');
-    setPage(1);
-  };
 
   // Render Access Denied for non-admins
   if (!perm.can('audit:view')) {

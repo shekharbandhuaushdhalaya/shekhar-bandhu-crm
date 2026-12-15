@@ -54,7 +54,7 @@ export default function IncomingQcScreen() {
     code: string; name: string; specification: string; methodReference: string; unit: string; mandatory: boolean;
   }>>([{ code: '', name: '', specification: '', methodReference: '', unit: '', mandatory: true }]);
   const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
+  const [, setRefreshing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [lotsPageError, setLotsPageError] = useState('');

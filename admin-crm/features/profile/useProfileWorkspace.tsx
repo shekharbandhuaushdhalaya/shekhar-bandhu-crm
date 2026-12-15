@@ -129,7 +129,7 @@ export function useProfileWorkspace() {
     gmpValidTill,
     setGmpValidTill,
     companyLoading,
-    loadCompanyConfig,
+    
     handleIfscChange,
     handleSaveCompanyConfig,
     handleRevertCompanyConfig,
@@ -158,7 +158,7 @@ export function useProfileWorkspace() {
     setUnitPhone,
     unitError,
     savingUnit,
-    loadManufacturingUnits,
+    
     handleOpenEditUnit,
     handleSaveUnit,
   } = units;

@@ -5,7 +5,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { DetailItem } from '../../../components/DetailItem';
 import { Spacing } from '../../../constants/theme';
 import { api, Product, getImageUrl } from '../../../utils/api';
-import { useAuth } from '../../../utils/auth';
 import { usePermission } from '../../../utils/permissions';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { useToast } from '../../../utils/ToastContext';
@@ -30,7 +29,6 @@ interface Props {
 export default function ProductDetailModal({ product, visible, onClose, onDeleted, onEdit, onAddSizeVariant, products }: Props) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
-  const { user } = useAuth();
   const perm = usePermission();
   const { showToast } = useToast();
 
@@ -49,18 +47,9 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
     }
   };
 
-  const isLowStock = product.stockLevel <= product.minReorder;
   const children = products.filter(p => p.parentId === product._id);
   const allVariants = [product, ...children];
 
-  const getSizeUnit = () => {
-    const s = (product.shape || '').toLowerCase().trim();
-    if (s === 'liquid') return 'ml';
-    if (s === 'tablet') return 'Tablets';
-    if (s === 'capsule') return 'Capsules';
-    if (s === 'powder' || s === 'paste') return 'g';
-    return 'ml';
-  };
 
   return (
     <AppModal

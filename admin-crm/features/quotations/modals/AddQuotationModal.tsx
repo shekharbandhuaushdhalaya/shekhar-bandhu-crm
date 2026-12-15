@@ -27,7 +27,7 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
   const [customerName, setPartyName] = useState('');
   const [partyAddress, setPartyAddress] = useState('');
   const [shippingAddress, setShippingAddress] = useState('');
-  const [partyCity, setPartyCity] = useState('');
+  const [, setPartyCity] = useState('');
   const [warehouseId, setWarehouseId] = useState('');
   const [showWarehouseDropdown, setShowWarehouseDropdown] = useState(false);
   const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
@@ -42,7 +42,7 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [showCustomerDropdown, setShowCustomerDropdown] = useState(false);
   const [activeItemDropdownIdx, setActiveItemDropdownIdx] = useState<number | null>(null);
-  const [itemSearchText, setItemSearchText] = useState('');
+  const [, setItemSearchText] = useState('');
 
   const invoiceToEditRef = useLatestRef(invoiceToEdit);
   const [items, setItems] = useState<ExtendedQuotationItem[]>([{ name: '', qty: 1, boxes: 1, rate: 0, packing: 1, rateText: '', mrp: 0, mrpText: '', discountPercent: 0, discountText: '', gstRate: 0 }]);
@@ -150,7 +150,6 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
   const handleSelectCustomer = (c: Customer) => {
     const finalName = c.company || c.name;
     setPartyName(finalName);
-    const hasGstin = !!(c.gstin && c.gstin.trim());
 
     setCustomerState(c.state || 'Uttar Pradesh');
     // Auto-fill billing address

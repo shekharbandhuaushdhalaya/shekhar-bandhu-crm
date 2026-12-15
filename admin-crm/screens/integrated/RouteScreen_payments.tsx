@@ -9,7 +9,6 @@ import { View, ScrollView, DeviceEventEmitter } from 'react-native';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { api, BankMatchSuggestion, BankStatementReviewRow, Payment } from '../../utils/api';
 import { formatDate, formatMoney } from '../../utils/format';
-import { useAuth } from '../../utils/auth';
 import { useConfirm } from '../../utils/ConfirmContext';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { useEffect, useState, useRef, useCallback } from 'react';
@@ -25,12 +24,10 @@ import { Money } from '../../components/Money';
 import { messageOf } from '../../utils/errorMessage';
 
 export default function PaymentsScreen() {
-  const { user } = useAuth();
   const { showToast } = useToast();
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const { confirm } = useConfirm();
-  const canAccessCash = user?.canAccessCash ?? false;
   
   const [payments, setPayments] = useState<Payment[]>([]);
   const [refreshing, setRefreshing] = useState(false);
@@ -210,22 +207,6 @@ export default function PaymentsScreen() {
     }
   };
 
-  const handleDelete = (id: string) => {
-    confirm({
-      title: 'Delete Payment',
-      description: 'Are you sure you want to delete this payment? The balance will be reverted.',
-      destructive: true,
-      iconName: 'trash',
-      onConfirm: async () => {
-        try {
-          await api.deletePayment(id);
-          load();
-        } catch (err) {
-          showToast(messageOf(err, 'Unable to complete payment action.'), 'error');
-        }
-      }
-    });
-  };
 
   const sortedPayments = [...payments].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 

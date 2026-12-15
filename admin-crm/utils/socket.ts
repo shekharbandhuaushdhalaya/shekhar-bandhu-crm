@@ -58,7 +58,7 @@ export const getSocket = (): Socket | null => {
       try {
         const token = (await authStorage.getItem('vp_crm_token')) || api.getAuthToken() || '';
         cb({ token });
-      } catch (e) {
+      } catch {
         cb({});
       }
     }

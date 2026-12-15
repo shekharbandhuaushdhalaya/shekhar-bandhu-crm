@@ -9,7 +9,7 @@ import { MrTabViews } from '../../features/medicalreps/MrTabViews';
 export default function MedicalRepsScreen() {
   const styles = useStyles(createStyles);
   const ws = useMrWorkspace();
-  const { TABS, activeTab, setActiveTab, isOrgAdmin, selectedMrId, handleOpenNewMrModal, setVisitModal, setExpenseModal, perm } = ws;
+  const { TABS, activeTab, setActiveTab, selectedMrId, handleOpenNewMrModal, setVisitModal, setExpenseModal, perm } = ws;
 
   return (
     <View style={styles.screen}>

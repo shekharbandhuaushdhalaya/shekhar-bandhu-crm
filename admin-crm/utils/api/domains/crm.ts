@@ -276,7 +276,7 @@ export async function uploadProductImage(this: ApiClient, id: string, imageUri: 
 
   const headers: Record<string, string> = {};
   if (!this.authToken) {
-    try { this.authToken = await authStorage.getItem('vp_crm_token'); } catch (e) { }
+    try { this.authToken = await authStorage.getItem('vp_crm_token'); } catch { }
   }
   if (this.authToken) headers['Authorization'] = `Bearer ${this.authToken}`;
 
@@ -339,7 +339,7 @@ export async function appendProductImage(this: ApiClient, id: string, imageUri: 
 
   const headers: Record<string, string> = {};
   if (!this.authToken) {
-    try { this.authToken = await authStorage.getItem('vp_crm_token'); } catch (e) { }
+    try { this.authToken = await authStorage.getItem('vp_crm_token'); } catch { }
   }
   if (this.authToken) headers['Authorization'] = `Bearer ${this.authToken}`;
 
@@ -564,7 +564,7 @@ export async function uploadFile(this: ApiClient, fileUri: string, filename = 'd
 
   const headers: Record<string, string> = {};
   if (!this.authToken) {
-    try { this.authToken = await authStorage.getItem('vp_crm_token'); } catch (e) { }
+    try { this.authToken = await authStorage.getItem('vp_crm_token'); } catch { }
   }
   if (this.authToken) headers['Authorization'] = `Bearer ${this.authToken}`;
 

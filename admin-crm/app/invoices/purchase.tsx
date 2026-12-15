@@ -81,7 +81,6 @@ export default function PurchaseInvoicesScreen() {
   }, [params.search, search, setSearch]);
 
   const debouncedSearch = useDebouncedValue(search, 300);
-  const [fyFilter, setFyFilter] = useListState('purchases_fyFilter', 'All');
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   

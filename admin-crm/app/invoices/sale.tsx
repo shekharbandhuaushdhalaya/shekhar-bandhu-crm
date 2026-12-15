@@ -9,7 +9,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { unwrapList, unwrapPage } from '../../utils/api/core';
 import { api, Invoice, Customer } from '../../utils/api';
-import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { FIRM_DETAILS } from '../../constants/firm';
@@ -84,31 +83,8 @@ const shareInvoiceOnWhatsApp = (invoice: Invoice, customers: Customer[], notify?
 };
 // ── End Share ──────────────────────────────────────────────────────────────────
 
-const toTitleCase = (str?: string) => {
-  if (!str) return '';
-  return str
-    .split(' ')
-    .filter(Boolean)
-    .map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
-    .join(' ');
-};
 
-const formatSize = (size?: string) => {
-  if (!size) return '';
-  const cleaned = size.replace(/[\s.]+/g, '').toUpperCase();
-  return cleaned ? `${cleaned}.` : '';
-};
 
-const formatWeight = (weight?: string) => {
-  if (!weight) return '';
-  let w = weight.replace(/\s+/g, '').toLowerCase();
-  if (w.endsWith('gms')) {
-    w = w.slice(0, -3) + 'g';
-  } else if (!w.endsWith('g')) {
-    w += 'g';
-  }
-  return w;
-};
 
 const getOverdueText = (item: Invoice, customers: Customer[], colors: typeof LightColors) => {
   if (item.status === 'Cancelled') return { text: '-', color: colors.text.muted };
@@ -176,11 +152,9 @@ export default function SaleInvoicesScreen() {
 
   const { colors } = useTheme();
   const { showToast } = useToast();
-  const { user } = useAuth();
   const perm = usePermission();
   const styles = useStyles(createStyles);
   const detail = useDetailTableStyles();
-  const canAccessCash = user?.canAccessCash ?? false;
 
   const modeFilter = 'regular';
 

@@ -3,13 +3,12 @@ import * as Sharing from 'expo-sharing';
 import { FIRM_DETAILS } from '../../constants/firm';
 import { ResponsiveSelect } from '../../components/ResponsiveSelect';
 import { View, useWindowDimensions, Platform } from 'react-native';
-import { api, AiAnalyticsAnswer, Customer, Invoice, ManufacturingAnalytics, RawMaterial, RawMaterialEntry } from '../../utils/api';
+import { api, Customer, Invoice, ManufacturingAnalytics, RawMaterial, RawMaterialEntry } from '../../utils/api';
 import { unwrapList } from '../../utils/api/core';
 import { messageOf } from '../../utils/errorMessage';
 import { createStyles } from '../../features/reports/reportStyles';
 import { formatDate, formatNumber, formatMoney } from '../../utils/format';
 import { isIntegerQty } from '../../features/reports/isIntegerQty';
-import { useAuth } from '../../utils/auth';
 import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
@@ -19,7 +18,6 @@ import { withPrintContentSecurityPolicy } from '../../utils/printHtmlSecurity';
 
 export function useReportsWorkspace() {
   const { showToast } = useToast();
-  const { user } = useAuth();
   const perm = usePermission();
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
@@ -31,28 +29,7 @@ export function useReportsWorkspace() {
   const [refreshing, setRefreshing] = useState(false);
 
   // --- AI Analytics ---
-  const [aiPrompt, setAiPrompt] = useState('');
-  const [aiLoading, setAiLoading] = useState(false);
-  const [aiResponse, setAiResponse] = useState<AiAnalyticsAnswer | null>(null);
-  const aiRequestIdRef = useRef(0);
 
-  const handleAskAi = async () => {
-    const prompt = aiPrompt.trim();
-    if (!prompt) return;
-    const requestId = ++aiRequestIdRef.current;
-    try {
-      setAiLoading(true);
-      const res = await api.askAiAnalytics(prompt);
-      if (requestId === aiRequestIdRef.current) setAiResponse(res);
-    } catch (err: unknown) {
-      console.error('AI Analytics Error:', err);
-      if (requestId === aiRequestIdRef.current) {
-        setAiResponse({ answer: messageOf(err, 'Failed to get response from AI Analytics.') });
-      }
-    } finally {
-      if (requestId === aiRequestIdRef.current) setAiLoading(false);
-    }
-  };
 
   // --- Accounting / GST / Aging data ---
   const [saleInvs, setSaleInvs] = useState<Invoice[]>([]);
@@ -523,13 +500,6 @@ export function useReportsWorkspace() {
   const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const MONTHS_FULL = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
-  const TABS: { id: ReportTab; label: string; icon: string }[] = [
-    { id: 'accounting', label: 'Monthly Accounting', icon: 'document-text-outline' },
-    { id: 'gst', label: 'GST & ITC', icon: 'calculator-outline' },
-    { id: 'aging', label: 'Receivables Aging', icon: 'time-outline' },
-    { id: 'manufacturing', label: 'Manufacturing', icon: 'analytics-outline' },
-    { id: 'rawmaterials', label: 'Raw Materials', icon: 'leaf-outline' },
-  ];
 
   const renderReportSelector = () => (
     <View style={[styles.filterPanel, isDesktop && styles.filterPanelDesktop]}>

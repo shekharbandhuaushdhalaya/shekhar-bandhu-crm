@@ -60,7 +60,7 @@ export function useCampaignsWorkspace() {
 
   // Social Promotions States
   const [socialPosts, setSocialPosts] = useState<SocialPost[]>([]);
-  const [socialAccounts, setSocialAccounts] = useState<SocialAccount[]>([]);
+  const [, setSocialAccounts] = useState<SocialAccount[]>([]);
   const [previewPlatform, setPreviewPlatform] = useState<'facebook' | 'instagram' | 'google' | 'email' | 'sms'>('facebook');
   const [imageLoadError, setImageLoadError] = useState(false);
   const [publishSocialNow, setPublishSocialNow] = useState(false);
