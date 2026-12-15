@@ -54,6 +54,9 @@
       "name": "debit-notes"
     },
     {
+      "name": "decisions"
+    },
+    {
       "name": "dispatches"
     },
     {
@@ -1421,6 +1424,88 @@
           }
         },
         "x-permission": "invoice:edit"
+      }
+    },
+    "/decisions": {
+      "get": {
+        "tags": [
+          "decisions"
+        ],
+        "summary": "The inbox. One call answers \"what needs me\", which is the whole point of the engine.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "decision:view"
+      }
+    },
+    "/decisions/:id": {
+      "get": {
+        "tags": [
+          "decisions"
+        ],
+        "summary": "GET /decisions/:id",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "decision:view"
+      }
+    },
+    "/decisions/:id/decide": {
+      "post": {
+        "tags": [
+          "decisions"
+        ],
+        "summary": "POST /decisions/:id/decide",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "decision:approve"
+      }
+    },
+    "/decisions/policies": {
+      "get": {
+        "tags": [
+          "decisions"
+        ],
+        "summary": "GET /decisions/policies",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "decision:view"
+      },
+      "post": {
+        "tags": [
+          "decisions"
+        ],
+        "summary": "POST /decisions/policies",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "decision:manage"
+      }
+    },
+    "/decisions/policies/:id": {
+      "patch": {
+        "tags": [
+          "decisions"
+        ],
+        "summary": "PATCH /decisions/policies/:id",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "decision:manage"
       }
     },
     "/dispatches": {
