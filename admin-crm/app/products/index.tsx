@@ -3,7 +3,7 @@ import { PressableOpacity as TouchableOpacity } from '../../components/Pressable
 import { AppText as Text } from '../../components/AppText';
 import { Money } from '../../components/Money';
 import React, { useEffect, useState, useCallback, useRef } from 'react';
-import { View, StyleSheet, Image, Pressable, DeviceEventEmitter } from 'react-native';
+import { View, StyleSheet, Image, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
 import { Spacing, Radius, Semibold } from '../../constants/theme';
@@ -26,6 +26,7 @@ import { useDetailTableStyles } from '../../components/DetailTable';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { rowKey } from '../../utils/listKey';
 import { messageOf } from '../../utils/errorMessage';
+import * as appEvents from '../../utils/appEvents';
 
 const normalizeTitleCase = (str?: string) => {
   if (!str) return '';
@@ -127,9 +128,9 @@ export default function ProductsScreen() {
   };
 
   useEffect(() => {
-    const sub1 = DeviceEventEmitter.addListener('inventory_updated_event', () => load());
-    const sub2 = DeviceEventEmitter.addListener('mfg_stage_updated_event', () => load());
-    const sub3 = DeviceEventEmitter.addListener('mfg_batch_created_event', () => load());
+    const sub1 = appEvents.on('inventory_updated_event', () => load());
+    const sub2 = appEvents.on('mfg_stage_updated_event', () => load());
+    const sub3 = appEvents.on('mfg_batch_created_event', () => load());
     return () => {
       sub1.remove();
       sub2.remove();

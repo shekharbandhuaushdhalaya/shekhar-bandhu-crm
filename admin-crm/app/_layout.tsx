@@ -7,7 +7,7 @@ import { Tabs, Redirect, useRouter, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { Typography, Motion } from '../constants/theme';
-import { View, StyleSheet, useWindowDimensions, Modal, Pressable, Image, DeviceEventEmitter, Platform } from 'react-native';
+import { View, StyleSheet, useWindowDimensions, Modal, Pressable, Image, Platform } from 'react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import NetInfo from '@react-native-community/netinfo';
 import { useLatestRef } from '../utils/useLatestRef';
@@ -35,6 +35,8 @@ void SplashScreen.preventAutoHideAsync().catch(() => {});
 import { TopHeader } from '../features/shell/TopHeader';
 import { MobileTabBar } from '../features/shell/MobileTabBar';
 import { createStyles } from '../features/shell/shellStyles';
+import * as appEvents from '../utils/appEvents';
+import { SOCKET_EVENTS, socketEventKey } from '../utils/appEvents';
 
 function MainLayout() {
   const { user, loading, logout } = useAuth();
@@ -72,26 +74,26 @@ function MainLayout() {
       if (online) setIsOfflineBannerDismissed(false);
     });
 
-    const sub = DeviceEventEmitter.addListener('global_loader', (data) => {
+    const sub = appEvents.on('global_loader', (data) => {
       setGlobalLoading(data.isLoading);
     });
 
-    const authSub = DeviceEventEmitter.addListener('auth_error', () => {
+    const authSub = appEvents.on('auth_error', () => {
       logoutRef.current();
     });
 
-    const forbiddenSub = DeviceEventEmitter.addListener('auth_forbidden', () => {
+    const forbiddenSub = appEvents.on('auth_forbidden', () => {
       showToastRef.current('You do not have permission to perform this action.', 'error');
     });
 
-    const searchSub = DeviceEventEmitter.addListener('open_global_search', () => {
+    const searchSub = appEvents.on('open_global_search', () => {
       setIsSearchVisible(true);
     });
 
     const handleGlobalKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
         e.preventDefault();
-        DeviceEventEmitter.emit('open_global_search');
+        appEvents.emit('open_global_search');
       }
     };
     if (Platform.OS === 'web') {
@@ -100,30 +102,7 @@ function MainLayout() {
 
     // Initialize Socket.io only when an absolute API endpoint is available.
 
-    // Define all socket events and their corresponding DeviceEventEmitter events
-    const socketEvents = [
-      // Manufacturing
-      'mfg_stage_updated', 'mfg_batch_created', 'mfg_batch_completed', 'mfg_batch_cancelled',
-      'qc_hold_alert', 'mfg_unit_updated', 'bom_updated', 'raw_material_updated',
-      // Sales & Orders
-      'order_updated', 'quotation_updated', 'customer_updated', 'vendor_updated',
-      'pricing_updated', 'sales_target_updated',
-      // Inventory & Warehouse
-      'inventory_updated', 'product_updated', 'warehouse_updated', 'transfer_updated',
-      'compliance_updated',
-      // Invoices, Challans & Payments
-      'invoice_updated', 'challan_updated', 'challan_created', 'payment_updated', 'credit_note_updated',
-      'gst_return_updated',
-      // CRM
-      'contact_updated', 'medrep_updated', 'task_updated',
-      // Operations
-      'dispatch_updated', 'complaint_updated', 'sample_updated',
-      'new_web_order',
-      // Marketing
-      'campaign_updated',
-      // System
-      'rbac_updated', 'settings_updated', 'notification_updated', 'query_updated',
-    ];
+    const socketEvents = SOCKET_EVENTS;
 
     const socketEventCachePatterns: Record<string, string> = {
       mfg_stage_updated: 'batch-productions',
@@ -180,7 +159,7 @@ function MainLayout() {
             api.clearCache(pattern);
             delete cacheInvalidationTimers[cacheKey];
           }, 500);
-          DeviceEventEmitter.emit(`${eventName}_event`, data);
+          appEvents.emit(socketEventKey(eventName), data);
         };
         socketHandlers[eventName] = handler;
         nextSocket.on(eventName, handler);
@@ -196,7 +175,7 @@ function MainLayout() {
       activeSocket = null;
     };
     attachSocketHandlers();
-    const apiUrlSub = DeviceEventEmitter.addListener('api_base_url_changed', () => {
+    const apiUrlSub = appEvents.on('api_base_url_changed', () => {
       detachSocketHandlers();
       resetSocket();
       attachSocketHandlers();

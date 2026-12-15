@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { View, Image, DeviceEventEmitter, useWindowDimensions } from 'react-native';
+import { View, Image, useWindowDimensions } from 'react-native';
 import { useRouter, usePathname } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
@@ -12,6 +12,7 @@ import { getRouteTitle } from '../../constants/routes';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import WorkspaceSwitcher from '../../components/WorkspaceSwitcher';
 import { createStyles } from './shellStyles';
+import * as appEvents from '../../utils/appEvents';
 
 export const TopHeader = memo(function TopHeader({ user, toggleSidebar }: { user: UserProfile; toggleSidebar?: () => void }) {
   const { colors } = useTheme();
@@ -86,7 +87,7 @@ export const TopHeader = memo(function TopHeader({ user, toggleSidebar }: { user
 
       {/* Right Controls */}
       <View style={styles.headerControls}>
-        <TouchableOpacity style={styles.headerBtn} onPress={() => DeviceEventEmitter.emit('open_global_search')} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Global search">
+        <TouchableOpacity style={styles.headerBtn} onPress={() => appEvents.emit('open_global_search')} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Global search">
           <Ionicons name="search" size={18} color={colors.text.secondary} />
         </TouchableOpacity>
 

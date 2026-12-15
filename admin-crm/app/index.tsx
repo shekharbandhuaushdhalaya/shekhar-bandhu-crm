@@ -2,7 +2,7 @@ import { formatDate, formatMoneyAuto } from '../utils/format';
 import { AppText as Text } from './../components/AppText';
 import { lazy, Suspense, useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { FilterChip } from '../components/FilterChip';
-import { View, ScrollView, RefreshControl, useWindowDimensions, ActivityIndicator, DeviceEventEmitter } from 'react-native';
+import { View, ScrollView, RefreshControl, useWindowDimensions, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
 
 import { unwrapList } from '../utils/api/core';
@@ -26,6 +26,7 @@ const FullMrAnalyticsTab = lazy(() => import('../features/dashboard/FullMrAnalyt
 const FullManufacturingAnalyticsTab = lazy(() => import('../features/dashboard/FullManufacturingAnalyticsTab'));
 const DashboardMarketingAnalyticsTab = lazy(() => import('../features/dashboard/DashboardMarketingAnalyticsTab'));
 import { createStyles } from '../features/dashboard/dashboardStyles';
+import * as appEvents from '../utils/appEvents';
 
 function getItemTotalPieces(item: Pick<InvoiceItem, 'qty' | 'boxes' | 'packing'>): number {
   const qty = item.qty || 0;
@@ -298,10 +299,10 @@ export default function DashboardScreen() {
   useEffect(() => { load(); }, [load]);
 
   useEffect(() => {
-    const sub1 = DeviceEventEmitter.addListener('inventory_updated_event', () => load());
-    const sub2 = DeviceEventEmitter.addListener('mfg_stage_updated_event', () => load());
-    const sub3 = DeviceEventEmitter.addListener('mfg_batch_created_event', () => load());
-    const sub4 = DeviceEventEmitter.addListener('new_web_order_event', () => load());
+    const sub1 = appEvents.on('inventory_updated_event', () => load());
+    const sub2 = appEvents.on('mfg_stage_updated_event', () => load());
+    const sub3 = appEvents.on('mfg_batch_created_event', () => load());
+    const sub4 = appEvents.on('new_web_order_event', () => load());
 
     return () => {
       sub1.remove();

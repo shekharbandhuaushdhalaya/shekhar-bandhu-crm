@@ -1,5 +1,5 @@
 import { useFocusEffect } from 'expo-router';
-import { DeviceEventEmitter, View, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { useCallback } from 'react';
 import { PageHeader as ScreenHeader } from '../components/PageHeader';
 import { WorkspaceButton } from '../components/WorkspaceButton';
@@ -7,13 +7,14 @@ import { Panel } from '../components/WorkspacePrimitives';
 import { Spacing, Typography } from '../constants/theme';
 import { AppText as Text } from '../components/AppText';
 import { useStyles } from '../utils/themeContext';
+import * as appEvents from '../utils/appEvents';
 
 /** Mobile entry point for the complete navigation drawer. */
 export default function MoreScreen() {
   const styles = useStyles(createStyles);
 
   useFocusEffect(useCallback(() => {
-    DeviceEventEmitter.emit('open_sidebar');
+    appEvents.emit('open_sidebar');
   }, []));
 
   return (
@@ -25,7 +26,7 @@ export default function MoreScreen() {
             label="Open navigation"
             icon="menu-outline"
             variant="primary"
-            onPress={() => DeviceEventEmitter.emit('open_sidebar')}
+            onPress={() => appEvents.emit('open_sidebar')}
           />
           <Text style={styles.hint}>Use the menu to reach customers, inventory, finance, reports and administration.</Text>
         </Panel>
