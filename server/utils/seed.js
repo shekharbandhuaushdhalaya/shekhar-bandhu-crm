@@ -1,5 +1,6 @@
 const bcrypt = require('bcryptjs');
 const User = require('../models/User');
+const logger = require('./logger');
 
 // Seed database on first run
 async function seedDatabase() {
@@ -13,7 +14,7 @@ async function seedDatabase() {
     throw new Error('Production seed is only allowed for an empty environment; existing users were detected.');
   }
   if (userCount === 0) {
-    console.log('👤 Seeding database with initial users...');
+    logger.info('👤 Seeding database with initial users...');
     const adminEmail = process.env.SEED_ADMIN_EMAIL || (process.env.NODE_ENV === 'production' ? '' : 'admin@shekharbandhu.com');
     const adminPasswordRaw = process.env.SEED_ADMIN_PASSWORD || (process.env.NODE_ENV === 'production' ? '' : 'admin123');
     if (!adminEmail || !adminPasswordRaw || adminPasswordRaw.length < 12) {
@@ -38,12 +39,10 @@ async function seedDatabase() {
       const firm = await Firm.create({ name: process.env.SEED_FIRM_NAME || 'Shekhar Bandhu Aushadhalaya' });
       await UserFirm.create({ userId: createdUsers[0]._id, firmId: firm._id, role: 'admin', isDefault: true, active: true });
     }
-    console.log('👤 Users seeded successfully');
+    logger.info('👤 Users seeded successfully');
   }
 
-  console.log('✅ Database seeded successfully');
-
-  console.log('✅ Database seeded successfully');
+  logger.info('✅ Database seeded successfully');
 }
 
 module.exports = { seedDatabase };

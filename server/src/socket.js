@@ -8,6 +8,7 @@ const { Server } = require('socket.io');
 const jwt = require('jsonwebtoken');
 const UserFirm = require('../models/UserFirm');
 const config = require('./config');
+const logger = require('../utils/logger');
 
 function createSocket(httpServer, { corsOptions }) {
   const io = new Server(httpServer, { cors: corsOptions });
@@ -36,8 +37,8 @@ function createSocket(httpServer, { corsOptions }) {
     // User rooms allow private notifications without exposing recipient content to the whole firm.
     socket.join(`user:${String(socket.user.id)}`);
     if (config.isDevelopment) {
-      console.log('⚡ Authenticated client connected via WebSocket:', socket.id, `(Firm: ${socket.firmId})`);
-      socket.on('disconnect', () => console.log('🔌 Client disconnected:', socket.id));
+      logger.info('⚡ Authenticated client connected via WebSocket:', socket.id, `(Firm: ${socket.firmId})`);
+      socket.on('disconnect', () => logger.info('🔌 Client disconnected:', socket.id));
     }
   });
 
