@@ -1,4 +1,5 @@
 const logger = require('./logger');
+const { fingerprintOf } = require('./errorFingerprint');
 
 const WINDOW_MS = 60_000;
 const MAX_EVENTS_PER_WINDOW = 20;
@@ -23,6 +24,7 @@ function buildEvent(err, req) {
     level: 'error',
     release: process.env.APP_VERSION || process.env.RENDER_GIT_COMMIT || 'unknown',
     environment: process.env.NODE_ENV || 'development',
+    fingerprint: fingerprintOf(err),
     name: err?.name || 'Error',
     message: err?.message || String(err),
     stack: String(err?.stack || '').split('\n').slice(1, 11).join('\n'),

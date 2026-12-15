@@ -1,5 +1,6 @@
 const config = require('../src/config');
 const { reportError } = require('./errorTracking');
+const { fingerprintOf } = require('./errorFingerprint');
 
 /**
  * Log an unexpected server error without exposing implementation details to clients.
@@ -13,6 +14,7 @@ function logServerError(err, req) {
     requestId: req.requestId,
     path: req.path,
     method: req.method,
+    fingerprint: fingerprintOf(err),
     error: err?.message || String(err),
     stack: config.isProduction ? undefined : err?.stack,
   }));

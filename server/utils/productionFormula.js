@@ -99,6 +99,7 @@ function calculateBatchIngredientRequirement({ qtyRequired, isPackaging, planned
 }
 
 module.exports = {
+  UNIT_DEFINITIONS,
   normalizeUnit,
   parseProductSize,
   calculateFormulationOutput,
