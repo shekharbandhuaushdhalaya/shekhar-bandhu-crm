@@ -85,7 +85,7 @@ function sumKeys(totals, keys, normal) {
   }, 0);
 }
 
-function measure({ label, ledgerMinor, documentMinor, documents, postingGap }) {
+function measure({ label, ledgerMinor, documentMinor, documents }) {
   return {
     label,
     ledgerMinor,
@@ -93,7 +93,6 @@ function measure({ label, ledgerMinor, documentMinor, documents, postingGap }) {
     deltaMinor: documentMinor - ledgerMinor,
     reconciled: documentMinor === ledgerMinor,
     documentCount: documents,
-    postingGap: Boolean(postingGap),
   };
 }
 
@@ -234,7 +233,6 @@ async function reconciliation({ from, to } = {}) {
       ledgerMinor: expenseLedger,
       documentMinor: expenses.generalExpenseMinor + expenses.mrExpenseMinor,
       documents: expenses.generalExpenseCount + expenses.mrExpenseCount,
-      postingGap: true,
     }),
     unposted,
     generatedAt: new Date().toISOString(),
@@ -242,7 +240,7 @@ async function reconciliation({ from, to } = {}) {
       'The ledger side counts posted journal entries only; a reversed entry stops counting.',
       'The document side counts finalised invoices and notes, whether or not they were posted.',
       'A delta on a measure is explained by the unposted list first; anything left is a posting error.',
-      'General expenses post to the ledger; medical-representative expenses do not yet, so their measure shows the gap they leave.',
+      'Expenses count once: a general expense when it is recorded, a field claim when it is approved.',
     ],
   };
 }
@@ -285,7 +283,6 @@ async function recordedExpenses({ from, to } = {}) {
     generalExpenseMinor: general.reduce((sum, row) => sum + toMinor(row.amount), 0),
     mrExpenseCount: mr.length,
     mrExpenseMinor: mr.reduce((sum, row) => sum + toMinor(row.amount), 0),
-    posted: false,
   };
 }
 

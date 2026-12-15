@@ -9,6 +9,8 @@ const { requireMrParamScope } = require('../../../middleware/requireMrScope');
 const { requireMrRecordScope } = require('../../../middleware/requireMrScope');
 const { respondWithError } = require('../../../utils/httpErrors');
 const { reverseApprovedMrExpense } = require('../../../services/mrExpenseService');
+const documentPosting = require('../../../services/documentPostingService');
+const { withTransaction } = require('../../../utils/withTransaction');
 const { safeMessage } = require('../../../utils/httpErrors');
 const schemas = require('../../../validation/schemas');
 const { sendInternalError } = require('../../../utils/sendInternalError');
@@ -85,15 +87,26 @@ router.put('/expenses/:expenseId/approve', authorize('mr:approveExpenses'), requ
     }
     const filter = { _id: existing._id, status: 'pending' };
     if (existing.updatedAt) filter.updatedAt = existing.updatedAt;
-    const expense = await MrExpense.findOneAndUpdate(
-      filter,
-      { $set: { status, approvedBy: approverId, approvedAt: new Date(), rejectionReason: rejectionReason || '' } },
-      { new: true, runValidators: true }
-    ).populate('approvedBy', 'name');
-    if (!expense) return res.status(409).json({ error: 'Expense changed during review; reload and review it again', code: 'EXPENSE_REVIEW_CONCURRENT_UPDATE' });
+    const expense = await withTransaction(async session => {
+      const updated = await MrExpense.findOneAndUpdate(
+        filter,
+        { $set: { status, approvedBy: approverId, approvedAt: new Date(), rejectionReason: rejectionReason || '' } },
+        { new: true, runValidators: true, session }
+      );
+      if (!updated) throw Object.assign(new Error('Expense changed during review'), { status: 409, code: 'EXPENSE_REVIEW_CONCURRENT_UPDATE' });
+      // Approval is the moment the claim becomes a cost, so it reaches the books now.
+      if (status === 'approved') {
+        await documentPosting.postMrExpense({ expense: updated, session, postedBy: approverId });
+      }
+      return updated;
+    });
+    await expense.populate('approvedBy', 'name');
     if (req.io) req.io.emit('medrep_updated', { type: 'expense_reviewed', expenseId: expense._id });
     res.json(expense);
   } catch (err) {
+    if (err.code === 'EXPENSE_REVIEW_CONCURRENT_UPDATE') {
+      return res.status(409).json({ error: 'Expense changed during review; reload and review it again', code: err.code });
+    }
     sendInternalError(err, req, res);
   }
 });

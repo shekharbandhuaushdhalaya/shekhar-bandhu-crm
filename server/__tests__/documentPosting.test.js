@@ -339,3 +339,32 @@ describe('credit and debit notes', () => {
     expect(await asFirm(() => JournalEntry.countDocuments({ sourceType: 'credit_note' }))).toBe(1);
   });
 });
+
+describe('field expense claim', () => {
+  const claim = (overrides = {}) => ({
+    _id: new mongoose.Types.ObjectId(),
+    date: '2026-04-07',
+    category: 'travel',
+    amount: 1200,
+    description: 'Mumbai territory visits',
+    ...overrides,
+  });
+
+  test('debits field expenses and credits the bank', async () => {
+    const { entry } = await asFirm(() => posting.postMrExpense({ expense: claim() }));
+    expect(lines(entry)).toEqual([
+      ['5230', 120000, 0],
+      ['1020', 0, 120000],
+    ]);
+    expect(entry.sourceType).toBe('mr_expense');
+  });
+
+  test('reversing the claim takes it back off the books', async () => {
+    const doc = claim();
+    await asFirm(() => posting.postMrExpense({ expense: doc }));
+    await asFirm(() => posting.reverseDocument({ sourceType: 'mr_expense', sourceId: doc._id, reason: 'claim withdrawn' }));
+
+    const live = await asFirm(() => JournalEntry.find({ sourceType: 'mr_expense', status: 'posted' }).lean());
+    expect(live).toHaveLength(0);
+  });
+});

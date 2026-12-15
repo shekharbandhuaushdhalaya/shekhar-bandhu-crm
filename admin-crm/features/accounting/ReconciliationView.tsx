@@ -100,17 +100,15 @@ export function ReconciliationView({ from, to }: { from?: string; to?: string })
         {MEASURES.map(key => {
           const row = measure(key);
           if (!row) return null;
-          const clean = row.reconciled || row.postingGap;
+          const clean = row.reconciled;
           return (
             <View key={key} style={styles.lineRow}>
               <View style={styles.flexDouble}>
                 <Text style={styles.lineName}>{row.label}</Text>
                 <Text style={styles.lineCode}>
-                  {row.postingGap
-                    ? 'No posting rule yet, so a gap is expected'
-                    : row.reconciled
-                      ? 'Both records agree'
-                      : `${row.documentCount} documents in the period`}
+                  {row.reconciled
+                    ? 'Both records agree'
+                    : `${row.documentCount} documents in the period`}
                 </Text>
               </View>
               <View style={styles.measureCell}>

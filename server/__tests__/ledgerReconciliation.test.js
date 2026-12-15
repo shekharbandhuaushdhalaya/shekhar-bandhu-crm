@@ -5,6 +5,9 @@ const LedgerAccount = require('../models/LedgerAccount');
 const JournalEntry = require('../models/JournalEntry');
 const Invoice = require('../models/Invoice');
 const CreditNote = require('../models/CreditNote');
+const GeneralExpense = require('../models/GeneralExpense');
+const MrExpense = require('../models/MrExpense');
+const posting = require('../services/documentPostingService');
 const ledger = require('../services/ledgerService');
 const reconciliation = require('../services/ledgerReconciliationService');
 const { ACCOUNTS } = require('../migrations/chartOfAccounts');
@@ -33,6 +36,8 @@ beforeEach(async () => {
     JournalEntry.deleteMany({}),
     Invoice.deleteMany({}),
     CreditNote.deleteMany({}),
+    GeneralExpense.deleteMany({}),
+    MrExpense.deleteMany({}),
   ]);
   await asFirm(() => LedgerAccount.insertMany(ACCOUNTS.map(account => ({ ...account }))));
 });
@@ -141,10 +146,38 @@ describe('the ledger against the documents', () => {
     expect(result.unposted.total).toBe(0);
   });
 
-  test('expenses are reported as a posting gap rather than a reconciled measure', async () => {
+  test('an expense recorded and posted on both sides reconciles', async () => {
+    const expense = await asFirm(() => GeneralExpense.create({
+      expenseNo: 'EXP/26-27/00001',
+      title: 'March rent',
+      category: 'rent',
+      amount: 25000,
+      date: new Date('2026-04-05'),
+      paymentMode: 'bank_transfer',
+    }));
+    await asFirm(() => posting.postGeneralExpense({ expense }));
+
     const result = await asFirm(() => reconciliation.reconciliation({ from: '2026-04-01', to: '2026-04-30' }));
-    expect(result.expenses.postingGap).toBe(true);
-    expect(result.expenses.ledgerMinor).toBe(0);
+
+    expect(result.expenses.ledgerMinor).toBe(2500000);
+    expect(result.expenses.documentMinor).toBe(2500000);
+    expect(result.expenses.reconciled).toBe(true);
+  });
+
+  test('an approved field claim is a cost and reconciles against the ledger', async () => {
+    const claim = await asFirm(() => MrExpense.create({
+      mrId: new mongoose.Types.ObjectId(),
+      date: new Date('2026-04-06'),
+      category: 'travel',
+      amount: 1200,
+      status: 'approved',
+    }));
+    await asFirm(() => posting.postMrExpense({ expense: claim }));
+
+    const result = await asFirm(() => reconciliation.reconciliation({ from: '2026-04-01', to: '2026-04-30' }));
+
+    expect(result.expenses.ledgerMinor).toBe(120000);
+    expect(result.expenses.reconciled).toBe(true);
   });
 });
 

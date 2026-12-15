@@ -342,6 +342,33 @@ async function postGeneralExpense({ expense, session = null, postedBy = null }) 
 }
 
 /**
+ * A field claim is approved before it is paid, so it posts on approval against field
+ * expenses. Reimbursement comes out of the bank, not the till.
+ */
+async function postMrExpense({ expense, session = null, postedBy = null }) {
+  if (!expense) throw new PostingError('DOCUMENT_REQUIRED', 'An expense claim is required');
+  const amountMinor = amountOrZero(expense.amount);
+  if (amountMinor <= 0) return null;
+
+  const codes = await codesFor(['field_expense', 'bank', 'rounding'], session);
+  const memo = `${expense.category || 'field'} claim`;
+
+  return post({
+    sourceType: 'mr_expense',
+    sourceId: expense._id,
+    date: expense.date || new Date(),
+    narration: `Field expense ${memo}`,
+    lines: [
+      { accountCode: codes.get('field_expense'), debitMinor: amountMinor, memo: expense.description || memo },
+      { accountCode: codes.get('bank'), creditMinor: amountMinor, memo },
+    ],
+    roundingCode: codes.get('rounding'),
+    postedBy,
+    session,
+  });
+}
+
+/**
  * A credit or debit note is the correction half of an earlier document.
  *
  * Customer notes move the debtor and revenue, vendor notes move the creditor and the
@@ -418,6 +445,7 @@ module.exports = {
   postPayment,
   postSalesReturn,
   postGeneralExpense,
+  postMrExpense,
   postNote,
   reverseDocument,
 };

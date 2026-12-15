@@ -128,8 +128,6 @@ export type ReconciliationMeasure = {
   deltaMinor: number;
   reconciled: boolean;
   documentCount: number;
-  /** True where the document type has no posting rule yet, so a delta is expected, not a fault. */
-  postingGap: boolean;
 };
 
 export type UnpostedDocument = {
