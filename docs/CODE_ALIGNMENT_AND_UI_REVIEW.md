@@ -1714,10 +1714,18 @@ warnings, so the zero above is real and not a suppression artefact.
 | # | Finding | Evidence | Fix |
 |---|---|---|---|
 | 1 | 373 suppressed `no-unused-vars` and 56 suppressed `no-explicit-any` | `eslint-suppressions.json` | Drain per file as it is opened; the count is the ratchet |
-| 2 | 38 files still import a money formatter; every remaining use is a string context | `node scripts/ui-conformance.cjs` | Convert as each file is opened |
+| 2 | 42 raw `<select>` elements in 16 files — web-only, they render nothing on native | `grep -rn "^\s*<select" app features screens components` | `ResponsiveSelect`, which already falls back to a picker |
 | 3 | 171 awaited `Model.find({…})` calls in `routes/**/*.js` carry no `limit()` | `grep "await \w*\.find(" routes \| grep -v .limit(` | Pay down per route as it is touched |
-| 4 | Raw DOM elements (16) and `outline: none` (14) | `grep -rn "outline: none"` | RN primitives, `focus-visible` |
-| 5 | 32 files draw their own `ActivityIndicator`; 9 keep animation refs by hand | `grep -rln ActivityIndicator` | One loading primitive, one motion helper |
+| 4 | `outline: none` in 10 places across 6 files | `grep -rn "outline: none"` | A shared focus ring, so keyboard focus stays visible |
+| 5 | 32 files draw their own `ActivityIndicator`; 3 `Animated.Value` refs and 5 `Animated.timing` calls | `grep -rln ActivityIndicator` | One loading primitive, one motion helper |
+| 6 | 1,263 style keys are concatenated tokens (`cardTopRightRowGapSm`) across 32 `*Styles.ts` modules | script over `*Styles.ts` | Rename to intent as each file is opened |
+
+The `money-format-import` rule was retired in `b15657a1`. It counted a file for
+importing a formatter, and all 38 remaining imports feed string sinks — print
+templates, toast copy, chart axes, props typed `string` — where `<Money>` cannot
+go. `hand-money-node` now also counts a template literal that holds nothing but
+the call, which is the shape a bare-child check misses, and the conformance
+baseline is empty: thirty rules, every one at zero.
 
 ### UI: modern and minimal — what this pass changed, and what is left
 
