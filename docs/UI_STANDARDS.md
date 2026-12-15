@@ -79,6 +79,15 @@ Never invent a fifth style, and never show several toasts for one action.
   dialogs (`grn` four, `incoming-qc` three), the purchase-requisition dialogs, the compliance dialogs (category
   panel, machine registration, calibration certificate, deviation CAPA) and both invoice screens (sale: detail,
   challan notice, edit; purchase: detail, edit).
+- `colors.purple` appears once outside the theme, at
+  `features/dashboard/DashboardMarketingAnalyticsTab.tsx:29`, and it stays: it is the
+  accent for the email channel in a per-platform marketing chart, which is exactly the
+  chart-series job the token is documented for. The `second-accent` rule counts it as
+  **1** and `tests/ui-conformance-baseline.json` records that file. It is not fixed by
+  moving the colour into `PLATFORM_ACCENT`, because that map holds fixed third-party
+  brand hexes that are identical in both themes, and `#6B5A7E` (light) against a dark
+  canvas is the only one of the two values that reads; a static hex would break the
+  dark theme. Any second site fails the rule.
 - Colour with transparency goes through `withAlpha(colour, alpha)`, never `colour + '20'`. The suffix trick
   works only while every token is six-digit hex; one `rgba()` token turns it into an invalid colour that fails
   silently at runtime. `alpha-concat` is at zero.

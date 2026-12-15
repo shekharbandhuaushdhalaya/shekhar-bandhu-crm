@@ -190,16 +190,134 @@ which used to become an OOM.
 
 ## Phase 4 — maintainability
 
-_Not started._
+Branch `fix/prod-ready-server-hardening`. Status: **partial** — the server
+decomposition and the event typing are done; the oversized-file splits are not.
+
+| Item | Status | Commit | Evidence |
+|---|---|---|---|
+| `server.js` split into app, socket and entrypoint | done | `b45ccf0a` | `wc -l`: `src/app.js` 379, `src/socket.js` 47, `server.js` 190 (was one 584-line file) |
+| Mount table and middleware order unchanged by the split | done | `b45ccf0a` | `npm run openapi:check` regenerates `docs/openapi.json` unchanged; `__tests__/appWiring.test.js` |
+| One CSP policy rendered for all three hosts | done | `b45ccf0a` | `src/cspPolicy.js`; `__tests__/cspHeaderParity.test.js` compares the API header against `vercel.json` and `nginx.conf` |
+| Every require in `src/app.js` is referenced later | done | `b45ccf0a` | the split had dropped a route mount; a check now fails on a dead require (`grep`-style assertion in `appWiring.test.js`) |
+| Cross-screen events named once and typed | done | `371af64a` | `utils/appEventNames.ts` + `utils/appEvents.ts`; `tests/appEvents.test.cjs` fails on an unlisted or duplicate event |
+| Split the four oversized server files | **not started** | — | `routes/manufacturing/batchProductions.js` 3,744 lines, `routes/crm/medicalReps.js` 2,768, `validation/schemas.js` 1,324, `routes/procurement/purchaseOrders.js` 1,021 |
+| Split the client screens nearest the ceiling | **not started** | — | largest are `RouteScreen_inventorydispatch` 593, `RouteScreen_inventories` 587, `RouteScreen_salescrm` 576, `RouteScreen_sales-workspace` 575, `RouteScreen_manufacturing` 575, `RouteScreen_doctors` 574; `screen-too-long` is still 0, so nothing is over the ceiling yet |
 
 ## Phase 5 — retire InlineSelect
 
-_Not started._
+Branch `fix/prod-ready-server-hardening`, commit `62bb5aad` (8 files, +112/−201).
+Status: **done**.
+
+`InlineSelect` and `SearchableSelect` were the same component written twice: the
+same `InputShell` trigger, the same absolutely-positioned panel, the same row,
+sublabel and footer styles. `AddQuotationModal` imported both and rendered one of
+each, stacked.
+
+`SearchableSelect` now takes an optional `query` — supplied, it is the search box;
+omitted, it is the plain picker — so the six callers (`AddStockModal`,
+`AddQuotationModal`, `AddEditVendorModal`, `AddEditCustomerModal`,
+`AddInvoiceModal`, `InvoiceDetailModal`) kept their behaviour and lost a component.
+`InlineSelect` is deleted and the `inline-select` conformance rule now points at
+`SearchableSelect`.
 
 ## Phase 6 — one focus treatment
 
-_Not started._
+Branch `fix/prod-ready-server-hardening`, commit `a2636f44` (7 files, +60/−16).
+Status: **partial**.
+
+Three controls drew three different focus indicators, and one drew none. Buttons
+drew a 2px ring; text fields tinted their border; a borderless `AppTextInput`
+drew nothing, so tabbing into it was invisible. The button ring set
+`outlineWidth`/`outlineColor` but never `outlineStyle`, which browsers default to
+`none` — so the web ring may never have painted at all.
+
+`utils/focusRing.ts` is now the only definition (web: 2px outline offset 2; native:
+2px border), applied by `PressableOpacity`, `InputShell` and `AppTextInput`, with
+`danger` in place of the accent when the field is invalid.
+
+**What remains:** nine dialog fields still suppress the ring themselves. Measured
+with `grep -rn "outline: 'none'\|outlineStyle: 'none'\|outlineWidth: 0"
+--include=*.tsx --include=*.ts app features screens components | wc -l` → **14**
+sites, of which nine are bare dialog inputs and five legitimately own their ring:
+
+| File | Lines |
+|---|---|
+| `features/inventories/modals/StockLedgerModal.tsx` | 74, 92 |
+| `features/parties/vendors/modals/VendorLedgerModal.tsx` | 358, 372 |
+| `features/parties/customers/modals/CustomerLedgerModal.tsx` | 388, 402 |
+| `features/invoices/sale/modals/AddInvoiceModal.tsx` | 150 |
+| `features/payments/PaymentModals.tsx` | 264 |
+| `components/ResponsiveSelect.tsx` | 83 (the native `<select>` on web) |
 
 ## Phase 7 — one accent
 
-_Not started._
+Branch `fix/prod-ready-server-hardening`, commit `bcbc7226` (11 files, +23/−11).
+Status: **partial**.
+
+`colors.purple` was doing five unrelated jobs: a Convert-to-Sales-Order button (a
+primary action in the wrong colour), three entity avatars, an invoice icon, an
+`out_for_delivery` status and a "completed" statistic. Actions now use `primary`,
+statuses use `info`/`success`, avatars are neutral, and `purple` is documented as a
+chart series colour with a `second-accent` rule behind it.
+
+**What remains:** tinted *surfaces*. `grep -rn "backgroundColor: withAlpha" app
+features screens components | wc -l` → **228** sites, most of them a card, panel,
+row or tile that carries a state as a background wash instead of as a pill. Each
+one is a place where "this row is overdue" is encoded in a colour the reader has to
+decode, and a white-tinted wash is wrong in the dark theme.
+
+## Phase 8 — one detail header
+
+Commit `08cd0928` (17 files, +123/−91). Status: **done**.
+
+Eight detail views built the same identity block by hand and drifted: the avatar
+was a pill in customers and vendors, a 12-radius square in both invoice modals,
+transparent in quotations, and a 3px ring over a hard-coded
+`rgba(255,255,255,0.04)` in contacts. The subtitle was `profileCompany` in three
+files, `profileCustomer` in two and `profileSupplier` in one.
+
+`components/EntityHeader.tsx` owns it now — neutral 72pt chip, `h1` title, one
+subtitle line, `titleAdornment` for the upload control, `children` for badges. 31
+style keys went with the copies, and a `hand-entity-header` rule fails if a view
+reaches for `styles.profileHeader` again.
+
+## Phase 9 — shadows only where things float
+
+Commit `90978f49` (7 files, +35/−13). Status: **done**.
+
+The theme said cards separate with a hairline and shadows belong to overlays, and
+four places disagreed: the purchase-invoice body card spread `Shadows.floating` on
+top of its own border; the login panel spread `Shadows.hover` plus four legacy
+`shadowColor`/`shadowOpacity` props that web ignores; the date picker cast
+`rgba(0,0,0,0.2)` on web and `Shadows.modal` elsewhere; and `Surface` had a `raised`
+tone that existed only to spread a shadow and had no callers.
+
+A `shadow-on-card` rule reads each style block that spreads a shadow and fails it
+unless the block also positions or stacks the layer.
+
+## Phase 10 — colour means state, not column order
+
+Commit `38ffc1b4` (6 files, +49/−52). Status: **done**.
+
+`DetailItem` defaulted to `tone="primary"` and call sites overrode it to success,
+warning, info, purple and danger. The contacts grid rendered seven fields in six
+colours — the tint followed the field's position in the list, not its data — and
+the products grid did the same with a different assignment.
+
+The icon is now `text.muted` with no chip and `tone` is gone from the API; a new
+call site cannot reintroduce a decorative tint without failing `tsc`. `valueTone`
+survives and is used only where the value is a state: payment status, document
+status, and the purchase invoice's outstanding balance.
+
+## Gate state at the tip
+
+Measured on `38ffc1b4`, in this checkout.
+
+| Gate | Command | Result |
+|---|---|---|
+| Client typecheck | `npx tsc --noEmit` | 0 errors |
+| Client lint | `npx eslint . --max-warnings 0` | 0 errors / 0 warnings |
+| UI conformance | `node scripts/ui-conformance.cjs` | 43 rules; only `second-accent` non-zero (1, allow-listed — see `docs/UI_STANDARDS.md`) |
+| Client tests | `npm test` | 320 pass |
+| Server lint | `npm run lint` | clean |
+| Server tests | `npx jest` | see the run recorded in the PR body |
