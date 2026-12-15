@@ -33,7 +33,7 @@
   "features/parties/customers/modals/CustomerLedgerModal.tsx": 5,
   "features/parties/vendors/modals/AddEditVendorModal.tsx": 1,
   "features/parties/vendors/modals/VendorLedgerModal.tsx": 4,
-  "features/payments/PaymentModals.tsx": 6,
+  "features/payments/PaymentModals.tsx": 1,
   "features/products/modals/ProductDetailModal.tsx": 4,
   "features/products/modals/steps/ProductClassificationStep.tsx": 1,
   "features/products/modals/steps/ProductCoreDetailsStep.tsx": 1,

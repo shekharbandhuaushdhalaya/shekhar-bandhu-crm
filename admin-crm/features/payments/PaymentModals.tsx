@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AppModal } from '../../components/AppModal';
 import { AppText as Text } from '../../components/AppText';
 import { Money } from '../../components/Money';
@@ -8,7 +8,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { Radius, Spacing, Typography } from '../../constants/theme';
 import { View, ScrollView, Platform } from 'react-native';
-import { api, Payment } from '../../utils/api';
+import { api, Customer, Payment } from '../../utils/api';
 import { formatDate, formatMoneyAuto } from '../../utils/format';
 import { useAuth } from '../../utils/auth';
 import { useTheme, useStyles } from '../../utils/themeContext';
@@ -16,6 +16,15 @@ import { useToast } from '../../utils/ToastContext';
 import { createStyles } from './paymentStyles';
 import { unwrapList } from '../../utils/api/core';
 import { messageOf } from '../../utils/errorMessage';
+
+/** The picker draws from customers, vendors and these fixed clearing accounts; it reads only
+ *  these fields, so the three sources meet on this shape. */
+type PaymentParty = Pick<Customer, '_id' | 'name'> & {
+  company?: string;
+  /** Clearing accounts carry no ledger balance, so both are read as `?? 0`. */
+  regularBalance?: number;
+  cashBalance?: number;
+};
 
 export const GATEWAY_CLEARING_ACCOUNTS = [
   { _id: 'clearing_razorpay', name: 'Razorpay Online Gateway Clearing Account', code: 'RAZORPAY', type: 'online_gateway' },
@@ -40,11 +49,10 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
 
   const [type, setType] = useState<'receive' | 'make'>(initialType);
   const [partyType, setPartyType] = useState<'Customer' | 'Vendor' | 'Clearing'>(initialType === 'receive' ? 'Customer' : 'Vendor');
-  const [parties, setParties] = useState<any[]>([]);
+  const [parties, setParties] = useState<PaymentParty[]>([]);
   const [partyId, setPartyId] = useState('');
   const [partyName, setPartyName] = useState('');
   const [showPartyDropdown, setShowPartyDropdown] = useState(false);
-  const partyInputRef = useRef<any>(null);
   const [, setDropdownLayout] = useState<{ x: number; y: number; width: number } | null>(null);
   const [amount, setAmount] = useState('');
   const [date, setDate] = useState(getLocalDateString());
@@ -75,7 +83,7 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
     if (visible) {
       const loadParties = async () => {
         try {
-          let res: any[] = [];
+          let res: PaymentParty[] = [];
           if (partyType === 'Customer') {
             res = unwrapList(await api.getCustomers());
           } else if (partyType === 'Vendor') {
@@ -87,7 +95,7 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
 
           // Auto-populate partyName if fixedPartyId was passed without name
           if (fixedPartyId && !partyName) {
-            const found = res.find((p: any) => p._id === fixedPartyId);
+            const found = res.find(p => p._id === fixedPartyId);
             if (found) setPartyName(found.company || found.name);
           }
         } catch (err) {
@@ -102,7 +110,7 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
     ? parties.filter(p => (p.company || p.name).toLowerCase().includes(partyName.toLowerCase()))
     : parties;
 
-  const handleSelectParty = (p: any) => {
+  const handleSelectParty = (p: PaymentParty) => {
     setPartyId(p._id);
     setPartyName(p.company || p.name);
     setShowPartyDropdown(false);
@@ -246,7 +254,7 @@ export function AddPaymentModal({ visible, onClose, onSaved, initialType, fixedP
             {Platform.OS === 'web' ? React.createElement('input', {
               type: 'date',
               value: date,
-              onChange: (e: any) => setDate(e.target.value),
+              onChange: (e: React.ChangeEvent<HTMLInputElement>) => setDate(e.target.value),
               style: { ...Typography.body, flex: 1, height: '100%', border: 'none', outline: 'none', backgroundColor: 'transparent', color: colors.text.primary }
             }) : (
               <TextInput

@@ -379,9 +379,6 @@
   },
   "features/payments/PaymentModals.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 7
-    },
-    "@typescript-eslint/no-unused-vars": {
       "count": 1
     }
   },
