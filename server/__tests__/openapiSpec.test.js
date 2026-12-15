@@ -18,6 +18,14 @@ describe('generated OpenAPI specification', () => {
     expect(undescribed).toEqual([]);
   });
 
+  // The spec names every route and field, so in production it is not a public document.
+  test('the spec route is authenticated in production and open in development', () => {
+    const server = fs.readFileSync(require.resolve('../server.js'), 'utf8');
+    const mount = server.split('\n').find(line => line.includes("app.use('/api/docs'"));
+    expect(mount).toBeDefined();
+    expect(mount).toMatch(/config\.isProduction\s*\?\s*authenticateJWT\s*:/);
+  });
+
   test('the payments collection documents its create permission', () => {
     const spec = JSON.parse(fs.readFileSync(OUTPUT, 'utf8'));
     expect(spec.paths['/payments'].post['x-permission']).toBe('payment:create');

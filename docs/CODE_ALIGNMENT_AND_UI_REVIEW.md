@@ -58,7 +58,8 @@ reference conversion.
 | Auth and self-service | `POST /auth/login`, `POST /auth/refresh`, `PUT /auth/change-password`, `POST /auth/mfa/verify` | Mounted behind `authenticateJWT`; permissions would be circular before a role is known. |
 | Role-gated by a local guard | `GET /system/idempotency-reconciliation/needs-review` | `authenticateJWT` plus `requireFirmAdmin` (admin/owner only) inside the router. |
 | Signature-verified webhooks | `POST /finance/payment-gateway/webhook`, `POST /operations/courier-tracking/webhook` | HMAC-SHA256 over the raw body, compared in constant time, 503 when the secret is unset. |
-| Public by design | `routes/public/*`, `routes/portal/*`, `GET /system/settings/public`, `GET /system/openapi.json` | Batch/pack QR verification, customer portal (portal session auth), and the public product catalogue. |
+| Public by design | `routes/public/*`, `routes/portal/*`, `GET /system/settings/public` | Batch/pack QR verification, customer portal (portal session auth), and the public product catalogue. |
+| Gated in production | `GET /api/docs/openapi.json` | `authenticateJWT` when `config.isProduction`, open in development. `__tests__/openapiSpec.test.js` fails if the mount loses its guard. |
 
 Tenant isolation does not depend on `authorize`: `utils/tenantPlugin.js` adds
 `{ $and: [query, { firmId }] }` to every query while a tenant context is active,
@@ -1013,7 +1014,7 @@ Screen-level `any` is 931 across 128 files.
 |---|---|---|---|
 | 9 | The order detail panel read `selectedOrder.paymentMethod === 'COD'` to choose between "Courier COD Clearing" and "Razorpay Online Clearing". An order has no `paymentMethod` — the model has `paymentTerms` — so the comparison was always `undefined === 'COD'` and **every** order, COD included, claimed to be routed through Razorpay. | `models/Order.js` has no `paymentMethod`; `screens/integrated/RouteScreen_orders.tsx` | Fixed: the line now shows item count and total. Payment routing belongs to the payment record, which is where it is recorded. |
 | 10 | `PUT /orders/:id` advertised `billingAddress`, `customerPoNo`, `expectedDeliveryDate` and `priority` in its `allowed` list, but `schemas.orderSchema` does not declare them, so zod stripped them before the handler and those four could never be updated. | `server/routes/sales/orders.js` `allowed` array vs `server/validation/schemas.js` `orderSchema` | Fixed by deleting them from `allowed`: no client sends them (`RouteScreen_orders` sends only courier, tracking and notes), so the entries described a capability that did not exist. Adding them to `orderSchema` would be a feature, and the model fields stay at their defaults until someone asks for it. |
-| 11 | `GET /system/openapi.json` is served without auth. It is a schema disclosure rather than a data leak, but it names every route and field for anyone who asks. | `server/routes/system/swaggerDoc.js` | Keep it public in development, gate it behind `authenticateJWT` in production, or publish it as static docs at build time. Recorded, not changed. |
+| 11 | **Correction.** An earlier draft of this document claimed `GET /system/openapi.json` was served without auth. It is not: there is no such path. The spec is mounted at `/api/docs/openapi.json` and `server.js` passes `config.isProduction ? authenticateJWT : next`, so production already requires a token. The claim came from reading the router in isolation instead of its mount. | `server.js` line 387, `routes/system/swaggerDoc.js` | Fixed the claim, and pinned it: `__tests__/openapiSpec.test.js` asserts the mount still carries the guard. |
 
 The first one is the pattern to watch for: a cast around a field the server does
 not send is not a typing problem, it is a UI statement that is always false. Both
@@ -1100,7 +1101,7 @@ existed and hands it the props it was already reading from the closure.
 |---|---|---|---|
 | 1 | 883 screen-level `any` across 128 files, concentrated in the product formulation step (26), the manufacturing derived hook and launch dialog (23 each) and the sales workspace (22) | `node scripts/any-baseline.cjs` | One file per pass, top of the list first. The two wins so far were both one missing server shape, so start by checking whether the field is declared at all |
 | 2 | 229 awaited `Model.find({…})` calls still carry no `limit()` | scan of `routes/**/*.js` | Pay down per route as it is touched; an aggregating report is the case where a limit is wrong |
-| 3 | `GET /system/openapi.json` is served without auth | `server/routes/system/swaggerDoc.js` | Recorded, not changed: gate it in production or publish it as static docs |
+| 3 | ~~`GET /system/openapi.json` is served without auth~~ — it was already gated at `/api/docs`, and a test now pins the mount | `server.js`, `__tests__/openapiSpec.test.js` | Done |
 
 ### UI: modern and minimal — where the structure now stands
 
@@ -1330,7 +1331,7 @@ server does send, and typing it surfaced one field the server silently drops
 | 1 | 387 screen-level `any` across 90 files. The manufacturing concentration is gone; the largest remaining files are 11 each (`useDoctorsWorkspace`, `MrPortfolioTab`, `RawMaterialsReportTab`, `RouteScreen_rbac`) | `node scripts/any-baseline.cjs` | One file per pass, top of the list first |
 | 2 | 38 files still import a money formatter. Every remaining use is a string context — print templates, toast copy, `<option>` text, chart axes, props typed `string` — and `money-format-import` holds them at that count | `node scripts/ui-conformance.cjs` | Convert as each file is opened; the ratchet blocks a new import |
 | 3 | 229 awaited `Model.find({…})` calls still carry no `limit()` | scan of `routes/**/*.js` | Pay down per route as it is touched; an aggregating report is the case where a limit is wrong |
-| 4 | `GET /system/openapi.json` is served without auth | `server/routes/system/swaggerDoc.js` | Recorded, not changed: gate it in production or publish it as static docs |
+| 4 | ~~`GET /system/openapi.json` is served without auth~~ — it was already gated at `/api/docs`, and a test now pins the mount | `server.js`, `__tests__/openapiSpec.test.js` | Done |
 
 ### UI: modern and minimal — what is actually left, measured
 
