@@ -39,7 +39,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   avatarCircleText: { ...Typography.bodySm, ...Semibold },
 
   // GSTIN Pill Badge
-  gstinBadge: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, backgroundColor: withAlpha(colors.primary, 0.039), paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.125), alignSelf: 'flex-start' },
+  gstinBadge: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.125), alignSelf: 'flex-start' },
  gstinText: { ...Typography.caption, color: colors.primary },
 
   // Balance Pill Badge
@@ -50,7 +50,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   vendorListRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, flex: 1 },
  bodySmMedium: { ...Typography.bodySm, color: colors.text.primary },
   flexFillGutter: { flex: 1, marginHorizontal: Spacing.xxl, marginBottom: Spacing.lg },
-  countBadge: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, backgroundColor: withAlpha(colors.primary, 0.082), borderRadius: Radius.sm, marginLeft: Spacing.sm },
+  countBadge: { borderWidth: 1, borderColor: withAlpha(colors.primary, 0.251), paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, marginLeft: Spacing.sm },
   captionPrimary: { ...Typography.caption, color: colors.primary },
   paddingVerticalAiryCenter: { paddingVertical: Spacing.lg, alignItems: 'center' },
   gapSnugMarginTopSm: { gap: Spacing.md, marginTop: Spacing.sm },

@@ -131,7 +131,7 @@ export default function RawMaterialsReportTab({
                         style={[
                           styles.expiryRow,
                           i < expiryAlerts.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.border },
-                          isCritical && { backgroundColor: withAlpha(colors.danger, 0.031) }
+                          isCritical && { borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251), backgroundColor: colors.bg.secondary }
                         ]}
                       >
                         <View style={[styles.expiryDot, { backgroundColor: isCritical ? colors.danger : colors.warning }]} />
@@ -229,7 +229,7 @@ export default function RawMaterialsReportTab({
                             style={[
                               styles.rmSummaryRow,
                               i % 2 === 1 && { backgroundColor: colors.bg.secondary },
-                              isLow && { backgroundColor: withAlpha(colors.danger, 0.031) },
+                              isLow && { borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251), backgroundColor: colors.bg.secondary },
                               i < filteredMaterials.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.border }
                             ]}
                           >
@@ -262,7 +262,7 @@ export default function RawMaterialsReportTab({
 
                     {/* Total row */}
                     {filteredMaterials.length > 0 && (
-                      <View style={[styles.rmSummaryRow, { backgroundColor: withAlpha(colors.primary, 0.031), borderTopWidth: 2, borderTopColor: colors.primary }]}>
+                      <View style={[styles.rmSummaryRow, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.251), borderTopWidth: 2, borderTopColor: colors.primary }]}>
                         <Text style={styles.reportCellEmphasis}>TOTAL</Text>
                         <Text style={styles.flexFill2} />
                         <Text style={styles.flexFill2} />

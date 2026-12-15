@@ -42,7 +42,7 @@ export function LeadPipelineColumn({
           <Text style={styles.columnTitle}>{stage.charAt(0).toUpperCase() + stage.slice(1)}</Text>
           <Text style={styles.columnMeta}>{stageCount} deals · {formatMoneyCompact(stageValue)}</Text>
         </View>
-        <View style={[styles.countBadge, { backgroundColor: withAlpha(stageColor, 0.145) }]}>
+        <View style={[styles.countBadge, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(stageColor, 0.145) }]}>
           <Text style={[styles.countText, { color: stageColor }]}>{stageCount}</Text>
         </View>
       </View>

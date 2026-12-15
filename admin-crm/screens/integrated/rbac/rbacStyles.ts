@@ -118,5 +118,5 @@ export const createRbacStyles = (colors: typeof LightColors) =>
   onlineLabel: { ...Typography.caption, color: colors.text.muted, ...Regular },
   onlineLabelOn: { color: colors.success, ...Semibold },
   permRow: { flexDirection: 'row', alignItems: 'center', borderRadius: Radius.sm, paddingRight: Spacing.xs },
-  permRowEnabled: { backgroundColor: withAlpha(colors.primary, 0.063) },
+  permRowEnabled: { borderWidth: 1, borderColor: withAlpha(colors.primary, 0.251), backgroundColor: colors.bg.secondary },
 });

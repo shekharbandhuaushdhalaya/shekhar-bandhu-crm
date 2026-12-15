@@ -102,7 +102,7 @@ export default function CompanySettingsTab(props: Props) {
                     style={[styles.socialCard, isDesktop ? styles.socialCardWide : styles.socialCardNarrow]}
                   >
                     <View style={styles.socialCardTop}>
-                      <View style={[styles.socialIcon, { backgroundColor: withAlpha(acc.color, 0.082) }]}>
+                      <View style={[styles.socialIcon, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(acc.color, 0.082) }]}>
                         <Ionicons name={acc.icon} size={16} color={acc.color} />
                       </View>
                       <Switch

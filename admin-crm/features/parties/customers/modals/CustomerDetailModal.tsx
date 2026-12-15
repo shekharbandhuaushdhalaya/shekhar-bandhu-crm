@@ -13,7 +13,6 @@ import { useToast } from '../../../../utils/ToastContext';
 import { AppModal } from '../../../../components/AppModal';
 import { useRouter, type Href } from 'expo-router';
 import { createStyles } from '../customerStyles';
-import { withAlpha } from '../../../../constants/theme';
 import { Money } from '../../../../components/Money';
 import { WorkspaceButton } from '../../../../components/WorkspaceButton';
 import { EntityHeader } from '../../../../components/EntityHeader';
@@ -29,7 +28,7 @@ type TimelineEvent = {
   route: Href | null;
 };
 
-const statusPillStyle = (tone: string) => ({ borderColor: tone, backgroundColor: withAlpha(tone, 0.082) });
+const statusPillStyle = (tone: string, surface: string) => ({ borderColor: tone, backgroundColor: surface });
 const statusTextStyle = (tone: string) => ({ color: tone });
 
 function DetailSection({ title, children }: { title: string; children: React.ReactNode }) {
@@ -376,7 +375,7 @@ export default function CustomerDetailModal({
                           Date: {formatDate(o.createdAt)}  |  Amt: {formatMoneyAuto(o.totalAmount)}
                         </Text>
                       </View>
-                      <View style={[styles.cdStatusPill, statusPillStyle(tone)]}>
+                      <View style={[styles.cdStatusPill, statusPillStyle(tone, colors.bg.secondary)]}>
                         <Text style={[styles.cdStatusText, statusTextStyle(tone)]}>{o.status}</Text>
                       </View>
                     </View>

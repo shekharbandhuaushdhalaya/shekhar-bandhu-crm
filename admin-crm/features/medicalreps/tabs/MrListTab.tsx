@@ -139,7 +139,7 @@ editMr, handleDeleteMr, handleLoadMoreMrs, handleOpenNewMrModal, handleSaveMr, h
                     </TouchableOpacity>
                   )}
                   {perm.can('mr:delete') && (
-                    <TouchableOpacity style={[styles.circleActionBtn, { backgroundColor: withAlpha(colors.danger, 0.063) }]} onPress={() => handleDeleteMr(m._id)}>
+                    <TouchableOpacity style={[styles.circleActionBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251) }]} onPress={() => handleDeleteMr(m._id)}>
                       <Ionicons name="trash-outline" size={15} color={colors.danger} />
                     </TouchableOpacity>
                   )}

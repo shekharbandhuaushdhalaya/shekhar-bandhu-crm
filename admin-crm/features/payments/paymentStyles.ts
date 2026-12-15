@@ -8,7 +8,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   statCard: { flex: 1, minWidth: 130, backgroundColor: colors.bg.card, borderRadius: Radius.md, paddingVertical: Spacing.md, paddingHorizontal: Spacing.lg, borderWidth: 1, borderColor: colors.border },
   statLabel: { ...Typography.eyebrow },
   statValue: { ...Typography.h3, ...Semibold, marginTop: Spacing.xs },
-  actionPillBtn: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, minHeight: 44, borderRadius: Radius.md, borderWidth: 1, backgroundColor: withAlpha(colors.primary, 0.082), borderColor: withAlpha(colors.primary, 0.251) },
+  actionPillBtn: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, minHeight: 44, borderRadius: Radius.md, borderWidth: 1, backgroundColor: colors.bg.secondary, borderColor: withAlpha(colors.primary, 0.251) },
   actionPillText: { ...Typography.caption },
 
   modalBody: { padding: Spacing.xxl },

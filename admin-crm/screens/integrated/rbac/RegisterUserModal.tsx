@@ -71,7 +71,7 @@ export function RegisterUserModal({ visible, onClose, busy, error, draft, availa
             return (
               <TouchableOpacity
                 key={role}
-                style={[styles.modalRoleBtn, isSelected && { borderColor: roleColor, backgroundColor: withAlpha(roleColor, 0.063) }]}
+                style={[styles.modalRoleBtn, isSelected && { borderColor: roleColor, backgroundColor: colors.bg.secondary }]}
                 onPress={() => onChange(role === 'admin' ? { role, canAccessCash: true } : { role })}
                 accessibilityRole="radio"
                 accessibilityState={{ selected: isSelected }}

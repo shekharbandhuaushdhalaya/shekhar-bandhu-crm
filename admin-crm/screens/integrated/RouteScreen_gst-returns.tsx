@@ -433,7 +433,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   statusTitle: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   statusMeta: { ...Typography.caption, color: colors.text.muted, marginTop: 1 },
  statusWarning: { ...Typography.caption, color: colors.warning, marginTop: 3 },
-  receiptChip: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, backgroundColor: withAlpha(colors.primary, 0.082), paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.sm },
+  receiptChip: { borderWidth: 1, borderColor: withAlpha(colors.primary, 0.251), flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.sm },
   receiptChipText: { ...Typography.caption, color: colors.primary },
   receiptEmpty: { backgroundColor: colors.border, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.sm },
   receiptEmptyText: { ...Typography.caption, color: colors.text.muted },

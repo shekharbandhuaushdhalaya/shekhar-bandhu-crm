@@ -13,7 +13,7 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import { View, DeviceEventEmitter } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { Spacing, getStatusTone, withAlpha, Semibold } from '../../constants/theme';
+import { Spacing, getStatusTone, Semibold } from '../../constants/theme';
 import { api, Order } from '../../utils/api';
 import { unwrapPage } from '../../utils/api/core';
 import { useTheme, useStyles } from '../../utils/themeContext';
@@ -302,7 +302,7 @@ export default function OrdersScreen() {
       render: (o) => (
         <View style={styles.cellRowStart}>
           <TouchableOpacity
-            style={[styles.actionPillBtn, { backgroundColor: withAlpha(colors.primary, 0.082), borderColor: colors.primary }]}
+            style={[styles.actionPillBtn, { backgroundColor: colors.bg.secondary, borderColor: colors.primary }]}
             onPress={() => setSelectedOrder(o)}
           >
             <Ionicons name="eye-outline" size={13} color={colors.primary} />
@@ -311,7 +311,7 @@ export default function OrdersScreen() {
 
           {o.status === 'pending' && (
             <TouchableOpacity
-              style={[styles.actionPillBtn, { backgroundColor: withAlpha(colors.warning, 0.082), borderColor: colors.warning }]}
+              style={[styles.actionPillBtn, { backgroundColor: colors.bg.secondary, borderColor: colors.warning }]}
               onPress={() => handleUpdateStatus(o._id, 'processing')}
             >
               <Ionicons name="cog-outline" size={13} color={colors.warning} />
@@ -376,7 +376,8 @@ export default function OrdersScreen() {
             const tone = getStatusTone(o.status);
             const color = tone === 'neutral' ? colors.text.secondary : colors[tone];
             return {
-              backgroundColor: withAlpha(color, 0.039),
+              backgroundColor: colors.bg.secondary,
+              borderWidth: 1,
               borderColor: color,
             };
           }}

@@ -128,8 +128,8 @@ export const Typography = {
   h3: { fontFamily: 'Manrope_700', fontSize: 14, lineHeight: 19, fontWeight: '700' },
   body: { fontFamily: 'Inter_500', fontSize: 14, lineHeight: 21, fontWeight: '500' },
   bodySm: { fontFamily: 'Inter_500', fontSize: 13, lineHeight: 19, fontWeight: '500' },
-  caption: { fontFamily: 'Inter_600', fontSize: 11, lineHeight: 15, fontWeight: '600' },
-  eyebrow: { fontFamily: 'Inter_600', fontSize: 11, lineHeight: 15, fontWeight: '600', letterSpacing: 0.1 },
+  caption: { fontFamily: 'Inter_500', fontSize: 11, lineHeight: 15, fontWeight: '500' },
+  eyebrow: { fontFamily: 'Inter_500', fontSize: 11, lineHeight: 15, fontWeight: '500', letterSpacing: 0.1 },
 } satisfies Record<string, TextStyle>;
 
 // The only place a weight may be written. Style sheets spread one of these

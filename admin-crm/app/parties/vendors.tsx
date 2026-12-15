@@ -131,7 +131,7 @@ export default function VendorsScreen() {
       render: (v) => {
         const isUnregistered = !v.gstin || !v.gstin.trim();
         return isUnregistered ? (
-          <View style={[styles.gstinBadge, { backgroundColor: withAlpha(colors.warning, 0.047), borderColor: withAlpha(colors.warning, 0.125) }]}>
+          <View style={[styles.gstinBadge, { backgroundColor: colors.bg.secondary, borderColor: withAlpha(colors.warning, 0.125) }]}>
             <Ionicons name="cash" size={10} color={colors.warning} />
             <Text style={[styles.gstinText, { color: colors.warning }]}>Unregistered</Text>
           </View>

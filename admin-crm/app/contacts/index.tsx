@@ -13,7 +13,7 @@ import { View, ScrollView, StyleSheet, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { DetailItem } from '../../components/DetailItem';
 import { createStyles } from './contactStyles';
-import { Spacing, STAGES, Stage, getStageColors, withAlpha, Semibold } from '../../constants/theme';
+import { Spacing, STAGES, Stage, getStageColors, Semibold } from '../../constants/theme';
 import { api, Contact } from '../../utils/api';
 import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
@@ -221,7 +221,7 @@ export function AddContactModal({ visible, onClose, onSaved }: { visible: boolea
           return (
             <TouchableOpacity
               key={int}
-              style={[styles.stageSelectorBtn, isSelected && { backgroundColor: withAlpha(colors.primary, 0.188), borderColor: colors.primary }]}
+              style={[styles.stageSelectorBtn, isSelected && { backgroundColor: colors.bg.secondary, borderColor: colors.primary }]}
               onPress={() => {
                 if (isSelected) setProductInterests(productInterests.filter(i => i !== int));
                 else setProductInterests([...productInterests, int]);
@@ -236,7 +236,7 @@ export function AddContactModal({ visible, onClose, onSaved }: { visible: boolea
           <Text style={[styles.groupLabel, { marginTop: Spacing.lg }]}>Lead Source</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.noShrink} contentContainerStyle={{ gap: Spacing.sm, paddingBottom: Spacing.lg }}>
         {leadSources.map(s => (
-          <TouchableOpacity key={s} style={[styles.stageSelectorBtn, leadSource === s && { backgroundColor: withAlpha(colors.success, 0.188), borderColor: colors.success }]} onPress={() => setLeadSource(s)}>
+          <TouchableOpacity key={s} style={[styles.stageSelectorBtn, leadSource === s && { backgroundColor: colors.bg.secondary, borderColor: colors.success }]} onPress={() => setLeadSource(s)}>
             <Text style={[styles.stageSelectorText, leadSource === s && { color: colors.success }]}>{s}</Text>
           </TouchableOpacity>
         ))}
@@ -245,7 +245,7 @@ export function AddContactModal({ visible, onClose, onSaved }: { visible: boolea
           <Text style={[styles.groupLabel, { marginTop: Spacing.sm }]}>Stage</Text>
           <View style={styles.stageSelector}>
         {STAGES.filter(s => s !== 'won' && s !== 'lost').map(s => (
-          <TouchableOpacity key={s} style={[styles.stageSelectorBtn, stage === s && { backgroundColor: withAlpha(stageColors[s], 0.188), borderColor: stageColors[s] }]} onPress={() => setStage(s)}>
+          <TouchableOpacity key={s} style={[styles.stageSelectorBtn, stage === s && { backgroundColor: colors.bg.secondary, borderColor: stageColors[s] }]} onPress={() => setStage(s)}>
             <Text style={[styles.stageSelectorText, stage === s && { color: stageColors[s] }]}>{s.charAt(0).toUpperCase() + s.slice(1)}</Text>
           </TouchableOpacity>
         ))}

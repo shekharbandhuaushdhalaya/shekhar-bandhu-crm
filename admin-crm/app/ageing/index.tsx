@@ -365,7 +365,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   customerName: { ...Typography.body, ...Semibold, color: colors.text.primary },
   customerOutstanding: { ...NumericText, ...Typography.body, ...Semibold, color: colors.primary },
   invoiceTable: {
-    backgroundColor: withAlpha(colors.bg.primary, 0.251)
+    backgroundColor: colors.bg.primary
   },
   invoiceRow: {
     flexDirection: 'row',

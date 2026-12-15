@@ -10,7 +10,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   avatarCircleText: { ...Typography.bodySm, ...Semibold },
 
   // GSTIN Pill Badge
-  gstinBadge: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, backgroundColor: withAlpha(colors.primary, 0.039), paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.125), alignSelf: 'flex-start' },
+  gstinBadge: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.125), alignSelf: 'flex-start' },
  gstinText: { ...Typography.caption, color: colors.primary },
 
   // Balance Pill Badge
@@ -57,8 +57,8 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   cdStack: { gap: Spacing.sm, marginTop: Spacing.sm },
 
   cdBadge: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm, borderWidth: 1, marginTop: Spacing.sm, alignSelf: 'center' },
-  cdBadgePrimary: { backgroundColor: withAlpha(colors.primary, 0.082), borderColor: withAlpha(colors.primary, 0.251) },
-  cdBadgeWarning: { backgroundColor: withAlpha(colors.warning, 0.082), borderColor: withAlpha(colors.warning, 0.251) },
+  cdBadgePrimary: { backgroundColor: colors.bg.secondary, borderColor: withAlpha(colors.primary, 0.251) },
+  cdBadgeWarning: { backgroundColor: colors.bg.secondary, borderColor: withAlpha(colors.warning, 0.251) },
   cdBadgeText: { ...Typography.caption },
   cdBadgeTextPrimary: { color: colors.primary },
   cdBadgeTextWarning: { color: colors.warning },
@@ -122,7 +122,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   customerRowSpaced: { flexDirection: 'row', alignItems: 'center', marginVertical: Spacing.md, gap: Spacing.sm },
   bodyStrong: { ...Typography.body, ...Semibold, color: colors.text.primary },
   marginLeftSm: { marginLeft: Spacing.sm },
-  countBadge: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, backgroundColor: withAlpha(colors.primary, 0.082), borderRadius: Radius.sm, marginLeft: Spacing.sm },
+  countBadge: { borderWidth: 1, borderColor: withAlpha(colors.primary, 0.251), paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, marginLeft: Spacing.sm },
   captionPrimary: { ...Typography.caption, color: colors.primary },
   tableHead: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.xxl },
   tableToolbar: { flexDirection: 'row', paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.md, gap: Spacing.md, backgroundColor: colors.bg.primary, borderBottomWidth: 1, borderBottomColor: colors.border },
@@ -134,7 +134,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   ledgerDateColumn: { width: 80, paddingRight: Spacing.sm, justifyContent: 'center' },
 
   typeChip: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card },
-  typeChipActive: { borderColor: colors.primary, backgroundColor: withAlpha(colors.primary, 0.078) },
+  typeChipActive: { borderColor: colors.primary, backgroundColor: colors.bg.secondary },
   typeChipLabel: { ...Typography.caption, color: colors.text.secondary },
   typeChipLabelActive: { color: colors.primary },
 });

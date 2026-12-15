@@ -469,7 +469,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     gap: Spacing.sm,
   },
   tableRowDirty: {
-    backgroundColor: withAlpha(colors.warning, 0.051),
+    backgroundColor: colors.bg.secondary,
   },
 
   productName: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },

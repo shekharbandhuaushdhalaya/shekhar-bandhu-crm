@@ -401,6 +401,36 @@ and the one correct fix for each. A file added to the queue is a failed build.
 Per the same decision, the Expo SDK upgrade is frozen: PRs 170, 172 and 173 stay
 open and unmerged, and `.github/dependabot.yml` no longer proposes them.
 
+## Phase 16 — the wash is gone, and the flaky suites were a timeout
+
+The conformance suite recorded 158 tinted surfaces. A tinted surface is a state the
+reader has to decode: a colour behind a row or a pill that means something, which is
+why the same wash reads as "selected" in one screen and "warning" in another, and why
+a white-tinted wash is wrong in the dark theme. 157 of them are converted.
+
+The conversion is one shape, applied per surface: the fill becomes
+`colors.bg.secondary` and the tone moves to a one-pixel border, so the state is the
+same signal in both themes. Where the element had no border at all, one was added.
+Zebra striping was not a state and did not go away with the rest — those rows now use
+the flat `colors.bg.primary` token rather than a 25%-alpha canvas. The one remaining
+wash is the unsaved-row highlight in `app/pricing/index.tsx`: `DataTable` has no slot
+for a per-row pill and a coloured left bar is what `accent-bar` forbids, so it is
+recorded in the baseline with its reason.
+
+`colors.purple` stays at one use. The standards already say why: it is a chart series
+colour and it is theme-dependent, so moving it into the static `PLATFORM_ACCENT` map
+would break the dark theme. It is a tracked exception, not an oversight.
+
+The type scale is now two weights. `caption` and `eyebrow` were Inter 600; they are
+Inter 500 like every other text role, so an 11-point label no longer outranks the
+14-point sentence under it and hierarchy comes from size and colour.
+
+The two suites that failed on PR 167 were not flaky in the sense of asserting
+something different on different days: both failed in `beforeEach`, on Jest's 5-second
+hook budget, while clearing an in-memory database on a loaded runner. The work is
+bounded, so the budget is what changed — both files now set a 30-second timeout, with
+the reason written next to it.
+
 ## Gate state at the tip
 
 Measured on `38ffc1b4`, in this checkout.

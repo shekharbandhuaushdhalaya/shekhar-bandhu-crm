@@ -93,7 +93,7 @@ export function UserDirectoryCard({
                   return (
                     <TouchableOpacity
                       key={roleOption}
-                      style={[styles.roleOptionBtn, isSelected && { backgroundColor: withAlpha(optionColor, 0.125), borderColor: optionColor }]}
+                      style={[styles.roleOptionBtn, isSelected && { backgroundColor: colors.bg.secondary, borderColor: optionColor }]}
                       onPress={() => onRoleChange(item._id, item.role, roleOption)}
                       disabled={actionLoading === item._id}
                     >

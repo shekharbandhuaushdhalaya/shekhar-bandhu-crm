@@ -396,7 +396,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   filterBarTop: { zIndex: 2000, position: 'relative', marginBottom: Spacing.lg },
   input: { ...Typography.body, height: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, backgroundColor: colors.bg.primary, color: colors.text.primary },
   label: { ...Typography.caption, color: colors.text.secondary, marginBottom: Spacing.sm },
-    modalError: { ...Typography.bodySm, padding: Spacing.md, backgroundColor: withAlpha(colors.danger, 0.082), borderRadius: Radius.sm, color: colors.danger, ...Semibold, marginBottom: Spacing.lg },
+    modalError: { borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251), ...Typography.bodySm, padding: Spacing.md, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, color: colors.danger, ...Semibold, marginBottom: Spacing.lg },
   mutedBody: { ...Typography.bodySm, color: colors.text.muted },
   mutedCaption: { ...NumericText, ...Typography.caption, color: colors.text.muted },
   panel: { backgroundColor: colors.bg.secondary, borderRadius: Radius.md, padding: Spacing.md, marginBottom: Spacing.lg, borderWidth: 1, borderColor: colors.border },

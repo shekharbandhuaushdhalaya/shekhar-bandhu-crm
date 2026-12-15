@@ -202,7 +202,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   queueCard: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, padding: Spacing.lg, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg.card, minHeight: 76 },
   queueIcon: { width: 40, height: 40, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg.secondary },
   queueCopy: { flex: 1, gap: 3 },
-  countBadge: { minWidth: 30, height: 30, borderRadius: Radius.md, paddingHorizontal: Spacing.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: withAlpha(colors.primary, 0.071) },
+  countBadge: { borderWidth: 1, borderColor: withAlpha(colors.primary, 0.251), minWidth: 30, height: 30, borderRadius: Radius.md, paddingHorizontal: Spacing.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg.secondary },
   countText: { ...Typography.bodySm, color: colors.primary, ...Semibold },
   queueTitle: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },
   queueDescription: { ...Typography.caption, color: colors.text.secondary, lineHeight: 18 },

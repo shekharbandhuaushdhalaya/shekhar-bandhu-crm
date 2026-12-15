@@ -7,7 +7,6 @@ import { EmptyState } from '../../components/WorkspacePrimitives';
 import { Money } from '../../components/Money';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
-import { withAlpha } from '../../constants/theme';
 import { formatDate, formatMoney, formatMoneyAuto } from '../../utils/format';
 import { useStyles, useTheme } from '../../utils/themeContext';
 import { useToast } from '../../utils/ToastContext';
@@ -171,7 +170,7 @@ export function BillMatchingModal({
             {receipts.map(receipt => (
               <TouchableOpacity
                 key={receipt._id}
-                style={[styles.paymentSelectCard, selectedReceipt?._id === receipt._id && { borderColor: colors.primary, backgroundColor: withAlpha(colors.primary, 0.031) }]}
+                style={[styles.paymentSelectCard, selectedReceipt?._id === receipt._id && { borderColor: colors.primary, backgroundColor: colors.bg.secondary }]}
                 onPress={() => setSelectedReceipt(receipt)}
               >
                 <View style={styles.paymentRow}>

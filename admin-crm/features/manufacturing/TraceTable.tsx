@@ -128,7 +128,7 @@ export function TraceTable<T>({
   return (
     <View style={styles.frame}>
       {title ? (
-        <View style={[styles.banner, { backgroundColor: withAlpha(tint, 0.063) }]}>
+        <View style={[styles.banner, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(tint, 0.063) }]}>
           <Text style={[styles.bannerTitle, { color: tint }]}>{title}</Text>
         </View>
       ) : null}

@@ -277,18 +277,18 @@ export default function SalesCRMScreen() {
                   </View>
                   <View style={styles.cardActions}>
                     {(cmp.status === 'open' || cmp.status === 'in_progress') && (
-                      <TouchableOpacity style={[styles.iconBtn, { backgroundColor: withAlpha(colors.success, 0.082) }]} onPress={() => setResolvingCmp(cmp)}>
+                      <TouchableOpacity style={[styles.iconBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.success, 0.251) }]} onPress={() => setResolvingCmp(cmp)}>
                         <Ionicons name="checkmark-circle-outline" size={16} color={colors.success} />
                       </TouchableOpacity>
                     )}
-                    <TouchableOpacity style={[styles.iconBtn, { backgroundColor: withAlpha(colors.danger, 0.082) }]} onPress={() => handleDeleteComplaint(cmp._id)}>
+                    <TouchableOpacity style={[styles.iconBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251) }]} onPress={() => handleDeleteComplaint(cmp._id)}>
                       <Ionicons name="trash-outline" size={16} color={colors.danger} />
                     </TouchableOpacity>
                   </View>
                 </View>
                 <Text style={styles.descriptionText}>{cmp.description}</Text>
                 {cmp.resolution ? (
-                  <View style={[styles.resolutionBox, { backgroundColor: withAlpha(colors.success, 0.063), borderColor: colors.success }]}>
+                  <View style={[styles.resolutionBox, { backgroundColor: colors.bg.secondary, borderColor: colors.success }]}>
                     <Text style={styles.resolutionLabel}>Resolution</Text>
                     <Text style={styles.resolutionBody}>{cmp.resolution}</Text>
                     {cmp.resolvedBy ? <Text style={styles.metaSpaced}>By: {cmp.resolvedBy}</Text> : null}
@@ -345,7 +345,7 @@ export default function SalesCRMScreen() {
                   <View style={styles.amountColumn}>
                     <Money value={smp.totalMrpValue} compact style={[styles.cardTitle, { color: colors.success }]} />
                     <TouchableOpacity 
-                      style={[styles.iconBtn, { backgroundColor: withAlpha(colors.danger, 0.082) }]} 
+                      style={[styles.iconBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251) }]} 
                       onPress={() => {
                         confirm({
                           title: 'Delete Sample Record?',
@@ -452,7 +452,7 @@ export default function SalesCRMScreen() {
                     </View>
                   );
                 })}
-                <View style={[styles.tableRow, { backgroundColor: withAlpha(colors.primary, 0.031), borderTopWidth: 2, borderTopColor: colors.primary }]}>
+                <View style={[styles.tableRow, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.251), borderTopWidth: 2, borderTopColor: colors.primary }]}>
                   <Text style={styles.totalLabel}>TOTAL</Text>
                   <Text style={[styles.td, { flex: 1, textAlign: 'right', ...Semibold, color: colors.primary }]}>{commission.agents.reduce((s, a) => s + a.invoiceCount, 0)}</Text>
                   <Money value={commission.agents.reduce((s, a) => s + a.totalSales, 0)} compact style={[styles.td, { flex: 1.2, textAlign: 'right', ...Semibold, color: colors.primary }]} />
@@ -531,7 +531,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     smallInput: { ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, color: colors.text.primary, width: 100 },
   // Modal styles
   modalForm: { padding: Spacing.lg, maxHeight: 420 },
-  modalError: { ...Typography.bodySm, margin: Spacing.md, padding: Spacing.md, backgroundColor: withAlpha(colors.danger, 0.082), borderRadius: Radius.sm, color: colors.danger, ...Semibold },
+  modalError: { borderWidth: 1, borderColor: withAlpha(colors.danger, 0.251), ...Typography.bodySm, margin: Spacing.md, padding: Spacing.md, backgroundColor: colors.bg.secondary, borderRadius: Radius.sm, color: colors.danger, ...Semibold },
   inputLabel: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary, marginBottom: Spacing.sm },
   input: { ...Typography.bodySm, backgroundColor: colors.bg.secondary, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: Spacing.md, paddingVertical: Spacing.md, color: colors.text.primary, marginBottom: Spacing.md },
   fill: { flex: 1 },

@@ -378,7 +378,7 @@ export default function LaunchBatchModal({
               </Text>
             )}
             {isDirectPurchaseJobWork && prodPackagingMode === 'packed_by_vendor' && (
-              <Text style={[styles.warningDisclaimer, { color: colors.primary, borderColor: withAlpha(colors.primary, 0.188), backgroundColor: withAlpha(colors.primary, 0.031) }]}>
+              <Text style={[styles.warningDisclaimer, { color: colors.primary, borderColor: withAlpha(colors.primary, 0.188), backgroundColor: colors.bg.secondary }]}>
                 ℹ Under Direct Purchase Job Work, raw material stock deductions are skipped since ingredients are provided and processed by the third-party vendor.
               </Text>
             )}

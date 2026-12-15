@@ -192,7 +192,7 @@ export const ResponsiveSelect: React.FC<ResponsiveSelectProps> = ({
                     <TouchableOpacity
                       style={[
                         styles.optionItem,
-                        isSelected && { backgroundColor: withAlpha(colors.primary, 0.082) }
+                        isSelected && { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.082) }
                       ]}
                       onPress={() => {
                         onChange(opt.value);
@@ -229,7 +229,7 @@ export const ResponsiveSelect: React.FC<ResponsiveSelectProps> = ({
                     <TouchableOpacity
                       style={[
                         styles.optionItem,
-                        isSelected && { backgroundColor: withAlpha(colors.primary, 0.082) }
+                        isSelected && { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.082) }
                       ]}
                       onPress={() => {
                         onChange(item.value);

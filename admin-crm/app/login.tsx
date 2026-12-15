@@ -540,7 +540,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   bodySmColorSuccessMarginBottomCompactTextAlignCenter: { ...Typography.bodySm, color: colors.success, marginBottom: Spacing.md, textAlign: 'center' },
   marginLeftTight: { marginLeft: Spacing.sm },
   centerMarginBottomComfortable: { alignItems: 'center', marginBottom: Spacing.xl },
-  brandBadge: { width: 60, height: 60, borderRadius: Radius.pill, backgroundColor: withAlpha(colors.primary, 0.094), alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.md },
+  brandBadge: { borderWidth: 1, borderColor: withAlpha(colors.primary, 0.251), width: 60, height: 60, borderRadius: Radius.pill, backgroundColor: colors.bg.secondary, alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.md },
   h3FontWeight600ColorPrimaryMarginBottomXs: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.xs },
   bodySmColorSecondaryTextAlignCenter: { ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center' },
   bodySmColorSecondaryFontWeight600: { ...Typography.bodySm, color: colors.text.secondary, ...Semibold },

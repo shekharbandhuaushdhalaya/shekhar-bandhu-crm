@@ -52,7 +52,7 @@ export default function UnauthorizedScreen({
         </Svg>
 
         {/* Status Badge */}
-        <View style={[styles.badge, { backgroundColor: withAlpha(colors.danger, 0.082), borderColor: withAlpha(colors.danger, 0.251) }]}>
+        <View style={[styles.badge, { backgroundColor: colors.bg.secondary, borderColor: withAlpha(colors.danger, 0.251) }]}>
           <Ionicons name="shield-outline" size={14} color={colors.danger} />
           <Text style={[styles.badgeText, { color: colors.danger }]}>401 — ELEVATED ACCESS REQUIRED</Text>
         </View>

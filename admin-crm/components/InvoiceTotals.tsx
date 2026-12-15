@@ -35,7 +35,7 @@ export function InvoiceTotals({ rows, totalLabel, totalValue }: Props) {
         <View key={row.label} style={styles.row}>
           <Text style={[styles.label, { color: toneColour(row.tone) }]}>{row.label}</Text>
           {row.pill ? (
-            <View style={[styles.pill, { backgroundColor: withAlpha(colors.success, 0.094) }]}>
+            <View style={[styles.pill, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.success, 0.094) }]}>
               <Money value={row.value} signed={row.signed} tone="positive" style={styles.value} />
             </View>
           ) : (

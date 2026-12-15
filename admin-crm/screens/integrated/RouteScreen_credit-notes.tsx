@@ -318,11 +318,11 @@ export default function CreditNotesPage() {
 
         {/* Summary Stats */}
         <View style={styles.summaryRow}>
-          <View style={[styles.statCard, { backgroundColor: withAlpha(colors.success, 0.063), borderColor: withAlpha(colors.success, 0.188) }]}>
+          <View style={[styles.statCard, { backgroundColor: colors.bg.secondary, borderColor: withAlpha(colors.success, 0.188) }]}>
             <Text style={[styles.statLabel, { color: colors.success }]}>Loaded credit notes</Text>
             <Money value={totalCreditAmt} compact style={[styles.statValue, { color: colors.success }]} />
           </View>
-          <View style={[styles.statCard, { backgroundColor: withAlpha(colors.danger, 0.063), borderColor: withAlpha(colors.danger, 0.188) }]}>
+          <View style={[styles.statCard, { backgroundColor: colors.bg.secondary, borderColor: withAlpha(colors.danger, 0.188) }]}>
             <Text style={[styles.statLabel, { color: colors.danger }]}>Loaded debit notes</Text>
             <Money value={totalDebitAmt} compact style={[styles.statValue, { color: colors.danger }]} />
           </View>

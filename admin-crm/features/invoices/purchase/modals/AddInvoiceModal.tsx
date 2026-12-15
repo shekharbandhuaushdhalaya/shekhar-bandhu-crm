@@ -192,7 +192,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                 <TouchableOpacity
                   style={[
                     styles.modeBtn,
-                    mode === 'regular' && { backgroundColor: withAlpha(colors.primary, 0.094), borderColor: colors.primary },
+                    mode === 'regular' && { backgroundColor: colors.bg.secondary, borderColor: colors.primary },
                     isNonGstVendor && { opacity: 0.5, backgroundColor: colors.bg.secondary }
                   ]}
                   onPress={() => {
@@ -414,7 +414,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                   {mode === 'regular' && (
                     <View style={styles.colTax}>
                       <TouchableOpacity
-                        style={[styles.tableInputBtn, { width: '100%', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: Spacing.xs, backgroundColor: withAlpha(colors.primary, 0.039), borderColor: withAlpha(colors.primary, 0.188) }]}
+                        style={[styles.tableInputBtn, { width: '100%', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: Spacing.xs, backgroundColor: colors.bg.secondary, borderColor: withAlpha(colors.primary, 0.188) }]}
                         onPress={() => {
                           setRows(prev => prev.map(r => r.id === row.id ? { ...r, showGstDropdown: !r.showGstDropdown, showProductDropdown: false } : { ...r, showGstDropdown: false }));
                         }}
@@ -428,7 +428,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
                           {[0, 5, 12, 18, 28].map(rateVal => (
                             <TouchableOpacity
                               key={rateVal}
-                              style={[styles.rowGstDropdownItem, row.gstRate === rateVal && { backgroundColor: withAlpha(colors.primary, 0.094) }]}
+                              style={[styles.rowGstDropdownItem, row.gstRate === rateVal && { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.251) }]}
                               onPress={() => {
                                 setRows(prev => prev.map(r => r.id === row.id ? { ...r, gstRate: rateVal, showGstDropdown: false } : r));
                               }}

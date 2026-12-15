@@ -8,7 +8,7 @@ export const createStockTraceStyles = (colors: typeof LightColors) => StyleSheet
 
   frame: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.sm, overflow: 'hidden', backgroundColor: colors.bg.card },
   frameBanner: {
-    backgroundColor: withAlpha(colors.primary, 0.063),
+    backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.063),
     padding: Spacing.md,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
@@ -21,7 +21,7 @@ export const createStockTraceStyles = (colors: typeof LightColors) => StyleSheet
   frameTitleRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   frameTitle: { ...Typography.body, ...Semibold, color: colors.primary },
   skuBadge: {
-    backgroundColor: withAlpha(colors.primary, 0.125),
+    backgroundColor: colors.bg.secondary,
     paddingHorizontal: Spacing.sm,
     paddingVertical: Spacing.xs,
     borderRadius: Radius.sm,

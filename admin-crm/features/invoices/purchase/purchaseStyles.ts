@@ -48,7 +48,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
           tableCardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.md, paddingBottom: Spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },
   tableCardTitleRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   tableCardTitle: { ...Typography.body, ...Semibold, color: colors.text.primary },
-  lineCountChip: { backgroundColor: withAlpha(colors.primary, 0.071), paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, borderRadius: Radius.sm, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.145) },
+  lineCountChip: { backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs, borderRadius: Radius.sm, borderWidth: 1, borderColor: withAlpha(colors.primary, 0.145) },
   printHeaderRow: {
               flexDirection: 'row',
               alignItems: 'center',
@@ -71,10 +71,10 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   suggestionEmptyBox: { padding: Spacing.md },
   suggestionEmptyText: { ...Typography.caption, color: colors.text.muted, textAlign: 'center' },
   suggestionAddText: { ...Typography.caption, color: colors.primary, textAlign: 'center', ...Bold },
-  unitBadge: { position: 'absolute', right: 5, backgroundColor: withAlpha(colors.primary, 0.094), paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm, borderWidth: 0.5, borderColor: withAlpha(colors.primary, 0.188) },
+  unitBadge: { position: 'absolute', right: 5, backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.sm, borderWidth: 0.5, borderColor: withAlpha(colors.primary, 0.188) },
   primaryEyebrow: { ...Typography.eyebrow, color: colors.primary },
   lineTotalCell: { width: 120, justifyContent: 'center', alignItems: 'flex-end', paddingRight: Spacing.xs },
-  removeLineButton: { width: 36, height: 36, borderRadius: Radius.md, backgroundColor: withAlpha(colors.danger, 0.071), alignItems: 'center', justifyContent: 'center' },
+  removeLineButton: { width: 36, height: 36, borderRadius: Radius.md, backgroundColor: colors.bg.secondary, alignItems: 'center', justifyContent: 'center' },
   sectionSpacer: { marginTop: Spacing.lg, marginBottom: Spacing.md },
   freightPanel: { backgroundColor: colors.bg.secondary, padding: Spacing.lg, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, marginTop: Spacing.md, marginBottom: Spacing.md },
   panelTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.md },
@@ -111,7 +111,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
                     ...Shadows.modal
                   },
   successPill: {
-              backgroundColor: withAlpha(colors.success, 0.082),
+              backgroundColor: colors.bg.secondary,
               paddingHorizontal: Spacing.sm,
               paddingVertical: Spacing.xs,
               borderRadius: Radius.sm,
@@ -156,13 +156,13 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderRadius: Radius.sm,
   },
   itemRowEven: { backgroundColor: 'transparent' },
-  itemRowOdd: { backgroundColor: withAlpha(colors.bg.secondary, 0.251) },
+  itemRowOdd: { backgroundColor: colors.bg.primary },
   itemNameCell: { flex: 1, position: 'relative' },
 
   overdueLabel: { ...Typography.bodySm, ...Semibold },
   modeFilterRow: { paddingVertical: Spacing.md, paddingHorizontal: Spacing.md, borderBottomWidth: 1, borderBottomColor: withAlpha(colors.border, 0.376) },
   modeFilterRowLast: { borderBottomWidth: 0 },
-  modeFilterRowActive: { backgroundColor: withAlpha(colors.primary, 0.082) },
+  modeFilterRowActive: { borderWidth: 1, borderColor: withAlpha(colors.primary, 0.251), backgroundColor: colors.bg.secondary },
  modeFilterLabel: { ...Typography.bodySm, color: colors.text.primary },
   modeFilterLabelActive: { ...Bold, color: colors.primary },
 });

@@ -3,7 +3,6 @@ import { ActivityIndicator, ScrollView, View } from 'react-native';
 import { AppText as Text } from './AppText';
 import { useStyles, useTheme } from '../utils/themeContext';
 import { createStyles } from './publicVerificationStyles';
-import { withAlpha } from '../constants/theme';
 
 type Props = {
   brand: string;
@@ -45,8 +44,9 @@ export function PublicVerificationShell({ brand, title, subtitle, loading, error
 
 export function VerificationStatus({ label, message, note, color }: { label: string; message: string; note?: string | null; color: string }) {
   const styles = useStyles(createStyles);
+  const { colors } = useTheme();
   return (
-    <View style={[styles.statusBanner, { borderColor: color, backgroundColor: withAlpha(color, 0.063) }]}>
+    <View style={[styles.statusBanner, { borderColor: color, backgroundColor: colors.bg.secondary }]}>
       <Text style={[styles.statusLabel, { color }]}>{label}</Text>
       <Text style={styles.statusMessage}>{message}</Text>
       {note ? <Text style={styles.statusNote}>{note}</Text> : null}
