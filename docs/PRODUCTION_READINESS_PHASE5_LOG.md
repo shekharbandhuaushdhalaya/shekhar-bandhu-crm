@@ -51,7 +51,29 @@ only available on the run immediately after a build with `--source-maps`.
 
 ## Phase 1 — release safety
 
-_Filled in as items land._
+Branch `fix/prod-ready-phase1-release-safety`, based on the PR #178 tip.
+
+| Item | Status | Commit | Evidence |
+|---|---|---|---|
+| 1.1 Error tracking wired into crash paths | done | `17d2eddf` | `__tests__/processErrorHandlers.test.js` (8 tests, including a throwing-reporter case and a source-level wiring assertion); `render.yaml` declares `ERROR_TRACKING_WEBHOOK`, `ERROR_TRACKING_TOKEN`, `APP_VERSION` |
+| 1.1 Error-rate alert documented | done | `17d2eddf` | `docs/operations-health-monitoring-runbook.md` § Error-rate alert |
+| 1.2 Production promoted by hand | done | `1d1400f4` | `render.yaml` `autoDeployTrigger: "off"`; `__tests__/renderBlueprint.test.js` fails if it flips back |
+| 1.2 Staging service declared | done (provisioning is owner action) | `1d1400f4` | `shekhar-bandhu-crm-api-staging`, own `MONGODB_URI`, `NODE_ENV=production`, `ALLOW_MOCK_OTP=false` |
+| 1.2 Backup before migrate | done | `1d1400f4` | `scripts/pre-deploy-guard.js` + `__tests__/preDeployGuard.test.js` (7 tests); runbook step 7 requires a fresh verified backup |
+| 1.3 `npm run drill:restore` | done | `50fe3ce8` | `utils/restoreDrill.js` + `__tests__/restoreDrill.test.js` (10 tests); remote-host refusal smoke-tested |
+| 1.4 `reset-db` retired | done | this commit | route + `databaseResetSchema` deleted, `docs/openapi.json` regenerated, `__tests__/systemResetDbConfirmation.test.js` asserts 404 |
+| 1.4 `npm run reset:dev` | done | this commit | `scripts/reset-dev-db.js`; production, remote-host and missing-URI refusals smoke-tested |
+
+Gates after Phase 1: server `npm run lint` clean; full Jest **329 suites / 1717 tests**
+pass (baseline was 326 / 1693). `npm run openapi:check` passes.
+
+### Measurements taken for later phases
+
+- `error: err.message` in `server/routes`: **57** sites (the brief said about 66).
+- `console.*` in `server/services` + `server/utils`: **21** sites in 10 files —
+  `services/smsFallbackService.js`, `utils/{taskOverdueChecker,agentTracker,whatsappService,seed,digestScheduler,botanicalLookup,expiryAlertChecker,auditLogger,sendInternalError}.js`.
+- `config.isDevelopment` is **undefined**: `src/config.js` exports `isProduction` only,
+  and `server.js:169` / `server.js:423` read the missing key, so both branches are dead.
 
 ## Phase 2 — browser hardening
 

@@ -16,12 +16,16 @@ jest.mock('cloudinary', () => ({
 }));
 
 const systemRoutes = require('../routes/system/system');
+const schemas = require('../validation/schemas');
 
-describe('database reset requires typed confirmation', () => {
+// The endpoint used to wipe 40 collections from an HTTP request, gated by a
+// typed phrase and an environment variable. Both gates were configuration, and
+// configuration is what an attacker who reaches the settings screen already
+// controls. It is gone; development resets run as a script with local-only
+// targeting, which is a thing an operator does, not a thing a token can do.
+describe('database reset endpoint is retired', () => {
   let app;
   let deleteMany;
-  const originalNodeEnv = process.env.NODE_ENV;
-  const originalAllowReset = process.env.ALLOW_DB_RESET;
 
   beforeAll(() => {
     app = express();
@@ -30,58 +34,31 @@ describe('database reset requires typed confirmation', () => {
   });
 
   beforeEach(() => {
-    process.env.NODE_ENV = 'test';
-    process.env.ALLOW_DB_RESET = 'true';
     deleteMany = jest.spyOn(mongoose.Model, 'deleteMany').mockResolvedValue({ deletedCount: 2 });
   });
 
   afterEach(() => {
     jest.restoreAllMocks();
-    process.env.NODE_ENV = originalNodeEnv;
-    if (originalAllowReset === undefined) delete process.env.ALLOW_DB_RESET;
-    else process.env.ALLOW_DB_RESET = originalAllowReset;
   });
 
-  it('refuses a request that carries no confirmation and deletes nothing', async () => {
-    const res = await request(app).post('/api/system/reset-db').send({});
-
-    expect(res.status).toBe(400);
-    expect(res.body.code).toBe('VALIDATION_ERROR');
-    expect(deleteMany).not.toHaveBeenCalled();
-  });
-
-  it('refuses a near-miss confirmation', async () => {
-    const res = await request(app).post('/api/system/reset-db').send({ confirm: 'reset-database' });
-
-    expect(res.status).toBe(400);
-    expect(deleteMany).not.toHaveBeenCalled();
-  });
-
-  it('wipes every collection and reports the total once confirmed', async () => {
-    const res = await request(app).post('/api/system/reset-db').send({ confirm: 'RESET-DATABASE' });
-
-    expect(res.status).toBe(200);
-    expect(deleteMany).toHaveBeenCalledTimes(40);
-    // 41 collections are wiped; one model overrides deleteMany, so count the
-    // total from the spy rather than restating the list here.
-    expect(res.body.deleted).toBe(deleteMany.mock.calls.length * 2);
-  });
-
-  it('stays disabled in production even with the confirmation', async () => {
-    process.env.NODE_ENV = 'production';
+  it('no longer answers, even with the old confirmation phrase and opt-in', async () => {
+    process.env.NODE_ENV = 'test';
+    process.env.ALLOW_DB_RESET = 'true';
 
     const res = await request(app).post('/api/system/reset-db').send({ confirm: 'RESET-DATABASE' });
 
-    expect(res.status).toBe(403);
+    expect(res.status).toBe(404);
     expect(deleteMany).not.toHaveBeenCalled();
-  });
-
-  it('stays disabled unless the environment opts in', async () => {
     delete process.env.ALLOW_DB_RESET;
+  });
 
-    const res = await request(app).post('/api/system/reset-db').send({ confirm: 'RESET-DATABASE' });
+  it('has no reset schema left to validate against', () => {
+    expect(schemas.databaseResetSchema).toBeUndefined();
+  });
 
-    expect(res.status).toBe(403);
-    expect(deleteMany).not.toHaveBeenCalled();
+  it('keeps the surrounding system routes working', async () => {
+    const res = await request(app).get('/api/system/does-not-exist');
+    // Still a 404, but from the router rather than a mount failure.
+    expect(res.status).toBe(404);
   });
 });

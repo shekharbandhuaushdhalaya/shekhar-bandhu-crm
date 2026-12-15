@@ -7582,20 +7582,6 @@
         }
       }
     },
-    "/system/reset-db": {
-      "post": {
-        "tags": [
-          "system"
-        ],
-        "summary": "Reset entire database (keeps User collection untouched)",
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        },
-        "x-permission": "settings:edit"
-      }
-    },
     "/system/restore": {
       "post": {
         "tags": [

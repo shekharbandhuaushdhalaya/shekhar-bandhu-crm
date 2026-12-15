@@ -7,18 +7,18 @@ const LOCAL_HOSTS = new Set(['127.0.0.1', 'localhost', '::1', '[::1]']);
  * The drill exists to prove a backup can be put back without touching anything
  * that serves traffic, so a non-local host is a refusal rather than a warning.
  */
-function assertLocalTarget(uri) {
+function assertLocalTarget(uri, label = 'drill target') {
   let parsed;
   try {
     parsed = new URL(uri);
   } catch (error) {
-    throw new Error(`drill target is not a valid MongoDB URI: ${uri}`, { cause: error });
+    throw new Error(`${label} is not a valid MongoDB URI: ${uri}`, { cause: error });
   }
   if (!['mongodb:', 'mongodb+srv:'].includes(parsed.protocol)) {
-    throw new Error(`drill target must use mongodb:// or mongodb+srv://, got ${parsed.protocol}`);
+    throw new Error(`${label} must use mongodb:// or mongodb+srv://, got ${parsed.protocol}`);
   }
   if (!LOCAL_HOSTS.has(parsed.hostname)) {
-    throw new Error(`drill target must be a local host (127.0.0.1, localhost, ::1), got ${parsed.hostname}`);
+    throw new Error(`${label} must be a local host (127.0.0.1, localhost, ::1), got ${parsed.hostname}`);
   }
   return parsed;
 }

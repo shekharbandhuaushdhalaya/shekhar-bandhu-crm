@@ -388,7 +388,7 @@ Fixed in this branch:
 
 Verified acceptable (no change):
 - Every `/api` mount without a mount-level JWT guard is intentionally public (public tenant routes, auth, HMAC-verified webhooks, batch/pack verification, customer portal with its own authenticator) or authenticates per route (`/api/system`: every route has `authenticateToken` and a permission). A global rate limiter and a stricter auth limiter are installed.
-- `POST /api/system/reset-db` is disabled in production and needs an explicit environment opt-in. HTTP backup and restore are disabled (HTTP 410).
+- `POST /api/system/reset-db` has been retired: the route and its schema are deleted, so it answers 404 in every environment. Development resets run as `npm run reset:dev`, which refuses production and non-loopback hosts. HTTP backup and restore are disabled (HTTP 410).
 - The tenant plugin scopes find/update/delete/count/aggregate/bulkWrite queries and rejects changes to tenant ownership; it still does nothing when no tenant context exists (earlier finding A11, unchanged: background jobs must set a firm context explicitly).
 - Request bodies reaching `create(req.body)` on MR leave are stripped by the Zod validator first.
 
