@@ -26,7 +26,7 @@ import { useListState } from '../../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
 import { Money } from '../../components/Money';
 import { DetailText, useDetailTableStyles } from '../../components/DetailTable';
-import { Semibold } from '../../constants/theme';
+import { LightColors, Semibold } from '../../constants/theme';
 import { messageOf } from '../../utils/errorMessage';
 
 let invoicePrintModule: Promise<typeof import('../../utils/printInvoiceTemplate')> | null = null;
@@ -110,7 +110,7 @@ const formatWeight = (weight?: string) => {
   return w;
 };
 
-const getOverdueText = (item: Invoice, customers: Customer[], colors: any) => {
+const getOverdueText = (item: Invoice, customers: Customer[], colors: typeof LightColors) => {
   if (item.status === 'Cancelled') return { text: '-', color: colors.text.muted };
   if (!item.isFinalized) return { text: 'Draft', color: colors.text.muted };
   if (item.status?.toLowerCase() === 'paid') return { text: 'Paid', color: colors.success };

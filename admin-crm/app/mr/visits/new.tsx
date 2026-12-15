@@ -113,7 +113,7 @@ export default function NewMrVisit() {
       date: new Date().toISOString(),
     };
     try {
-      await api.createMrVisit(mrId, payload as any);
+      await api.createMrVisit(mrId, payload);
       showToast('Visit logged', 'success');
       router.back();
     } catch (e) {

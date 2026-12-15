@@ -5,7 +5,7 @@ import { AppText as Text } from '../../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { View, ScrollView, StyleSheet, RefreshControl, useWindowDimensions } from 'react-native';
 import { Spacing, Radius, STAGES, LightColors, Typography, Semibold } from '../../constants/theme';
-import { api, Contact } from '../../utils/api';
+import { api, Contact, ContactSummary } from '../../utils/api';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { usePermission } from '../../utils/permissions';
 import { AddContactModal, ContactDetailModal } from '../contacts';
@@ -25,7 +25,7 @@ export default function LeadsScreen() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
-  const [summary, setSummary] = useState<any>({ totalLeads: 0, totalPipeline: 0, wonTotal: 0, byStage: {} });
+  const [summary, setSummary] = useState<ContactSummary>({ totalLeads: 0, totalPipeline: 0, wonTotal: 0, byStage: {} });
   const [loadError, setLoadError] = useState('');
   const [movingLeadId, setMovingLeadId] = useState<string | null>(null);
   const requestSequence = useRef(0);

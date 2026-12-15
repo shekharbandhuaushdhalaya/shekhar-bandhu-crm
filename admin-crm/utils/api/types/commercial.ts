@@ -402,6 +402,11 @@ export type StockLedger = {
   manufacturingUnitName?: string;
 };
 
+/** `GET /inventory-entries/recent-movements` populates productId with the four fields it displays. */
+export type StockMovementFeedItem = Omit<StockLedger, 'productId'> & {
+  productId: string | Pick<Product, 'productType' | 'size' | 'colour' | 'shape'>;
+};
+
 export type InvoiceItem = {
   productId?: string;
   rawMaterialId?: string;

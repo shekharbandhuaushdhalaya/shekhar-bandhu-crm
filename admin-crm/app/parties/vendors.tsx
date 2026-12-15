@@ -197,7 +197,7 @@ export default function VendorsScreen() {
       width: 140,
       align: 'right',
       render: (v) => {
-        const isCash = (v as any).recordTracking === 'cash_ledger';
+        const isCash = v.recordTracking === 'cash_ledger';
         const amount = isCash ? (v.cashBalance || 0) : (v.regularBalance || 0);
         const label = amount > 0 ? 'CR.' : amount < 0 ? 'DR.' : '';
         const color = amount > 0 ? colors.danger : amount < 0 ? colors.success : colors.text.muted;

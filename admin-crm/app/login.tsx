@@ -18,7 +18,7 @@ interface HeritageTheme {
   subtitle: string;
   quote: string;
   description: string;
-  icon: string;
+  icon: keyof typeof Ionicons.glyphMap;
 }
 
 const HERITAGE_THEMES: HeritageTheme[] = [
@@ -188,7 +188,7 @@ export default function LoginScreen() {
                   />
                 </View>
                 <View style={styles.rowCenterGapSnugMarginBottomSm}>
-                  <Ionicons name={theme.icon as any} size={24} color={colors.warning} />
+                  <Ionicons name={theme.icon} size={24} color={colors.warning} />
                   <Text style={styles.artTitle}>{theme.title}</Text>
                 </View>
                 <Text style={styles.artSubtitle}>{theme.subtitle}</Text>

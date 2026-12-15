@@ -10,9 +10,6 @@
     }
   },
   "app/factory/batch/[id].tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    },
     "@typescript-eslint/no-unused-expressions": {
       "count": 1
     }
@@ -22,32 +19,14 @@
       "count": 2
     }
   },
-  "app/inventory-reconciliation/index.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 2
-    }
-  },
   "app/invoices/purchase.tsx": {
     "@typescript-eslint/no-unused-vars": {
       "count": 2
     }
   },
   "app/invoices/sale.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 4
-    }
-  },
-  "app/leads/index.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    }
-  },
-  "app/login.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
     }
   },
   "app/more.tsx": {
@@ -75,22 +54,9 @@
       "count": 1
     }
   },
-  "app/mr/visits/new.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    }
-  },
   "app/parties/vendors.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 6
-    }
-  },
-  "app/pipeline/index.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
     }
   },
   "app/pricing/index.tsx": {
@@ -99,16 +65,8 @@
     }
   },
   "app/products/index.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 4
-    }
-  },
-  "app/purchase-requisitions/index.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 2
     }
   },
   "app/quotations/index.tsx": {

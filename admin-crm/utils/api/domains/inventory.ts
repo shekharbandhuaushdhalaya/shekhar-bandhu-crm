@@ -6,6 +6,7 @@ import type {
   ConsolidatedInventory,
   StockLedger,
   StockMovement,
+  StockMovementFeedItem,
   DeadStockItem,
   ExpiryAlert,
   StockTransfer,
@@ -108,7 +109,7 @@ export async function createInventoryEntry(this: ApiClient, data: Partial<Invent
   return res.json();
 }
 
-export async function getRecentStockMovements(this: ApiClient, filters: { warehouseId?: string; productId?: string; limit?: number } = {}): Promise<{ items: StockLedger[]; total: number; limit: number }> {
+export async function getRecentStockMovements(this: ApiClient, filters: { warehouseId?: string; productId?: string; limit?: number } = {}): Promise<{ items: StockMovementFeedItem[]; total: number; limit: number }> {
   const params = new URLSearchParams();
   if (filters.warehouseId) params.set('warehouseId', filters.warehouseId);
   if (filters.productId) params.set('productId', filters.productId);
@@ -234,7 +235,7 @@ declare module '../client' {
     getInventoryEntries(warehouseId?: string, search?: string, showZero?: boolean, page?: number, limit?: number): Promise<InventoryEntry[] | { items: InventoryEntry[]; total: number; page: number; limit: number; totalPages: number }>;
     getFinishedGoodsExpiryAlerts(days?: number): Promise<{ alerts: ExpiryAlert[]; total: number; expiredCount: number; expiringSoonCount: number }>;
     createInventoryEntry(data: Partial<InventoryEntry>, idempotencyKey?: string): Promise<InventoryEntry>;
-    getRecentStockMovements(filters?: { warehouseId?: string; productId?: string; limit?: number }): Promise<{ items: StockLedger[]; total: number; limit: number }>;
+    getRecentStockMovements(filters?: { warehouseId?: string; productId?: string; limit?: number }): Promise<{ items: StockMovementFeedItem[]; total: number; limit: number }>;
     getStockLedger(productId: string, warehouseId?: string, packing?: number, vendorId?: string, startDate?: string, endDate?: string): Promise<StockLedger[]>;
     getStockMovements(params?: { direction?: string; type?: string; status?: string; search?: string; page?: number; limit?: number; }): Promise<StockMovement[] | { items: StockMovement[]; total: number; page: number; limit: number; totalPages: number }>;
     getStockMovement(id: string): Promise<StockMovement>;

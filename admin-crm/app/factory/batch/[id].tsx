@@ -8,7 +8,7 @@ import { AppTextInput } from '../../../components/AppTextInput';
 import { FormField } from '../../../components/FormField';
 import { PageHeader } from '../../../components/PageHeader';
 import { EmptyState, StatusPill, WorkspaceError, WorkspaceLoading } from '../../../components/WorkspacePrimitives';
-import { api, BatchProduction, ManufacturingStage, createMutationKey } from '../../../utils/api';
+import { api, BatchProduction, ManufacturingStage, createMutationKey, isApiError } from '../../../utils/api';
 import { isRetryableWrite, offlineQueue } from '../../../utils/offlineQueue';
 import { useOfflineWrites } from '../../../utils/useOfflineWrites';
 import { useAuth } from '../../../utils/auth';
@@ -74,11 +74,12 @@ export default function FactoryBatch() {
 
   const canComplete = can('manufacturing:complete') || can('manufacturing:edit');
 
-  const stageErrorMessage = (e: any): string => {
-    if (e?.code === 'PREVIOUS_STAGE_VERIFICATION_REQUIRED') return 'The previous stage needs an independent verification before this one can start.';
-    if (e?.code === 'STAGE_LINE_CLEARANCE_REQUIRED') return 'Complete and verify the line-clearance checklist for this phase first.';
-    if (e?.code === 'MATERIAL_DISPENSING_REQUIRED') return 'Dispense and verify the required material before completing this stage.';
-    if (e?.code === 'STAGE_LOSS_REASON_REQUIRED') return 'Say why material was lost before completing this stage.';
+  const stageErrorMessage = (e: unknown): string => {
+    const code = isApiError(e) ? e.code : undefined;
+    if (code === 'PREVIOUS_STAGE_VERIFICATION_REQUIRED') return 'The previous stage needs an independent verification before this one can start.';
+    if (code === 'STAGE_LINE_CLEARANCE_REQUIRED') return 'Complete and verify the line-clearance checklist for this phase first.';
+    if (code === 'MATERIAL_DISPENSING_REQUIRED') return 'Dispense and verify the required material before completing this stage.';
+    if (code === 'STAGE_LOSS_REASON_REQUIRED') return 'Say why material was lost before completing this stage.';
     return messageOf(e, 'Could not complete the stage.');
   };
 

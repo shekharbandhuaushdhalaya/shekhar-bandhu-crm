@@ -4,7 +4,7 @@ import { AppText as Text } from '../../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { View, ScrollView, StyleSheet, RefreshControl, useWindowDimensions } from 'react-native';
 import { Spacing, Radius, STAGES, LightColors, Typography, Semibold } from '../../constants/theme';
-import { api, Contact } from '../../utils/api';
+import { api, Contact, ContactSummary } from '../../utils/api';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { LeadPipelineColumn } from '../../components/LeadPipelineColumn';
 import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
@@ -18,7 +18,7 @@ export default function PipelineScreen() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
-  const [summary, setSummary] = useState<any>({ totalLeads: 0, totalPipeline: 0, wonTotal: 0, byStage: {} });
+  const [summary, setSummary] = useState<ContactSummary>({ totalLeads: 0, totalPipeline: 0, wonTotal: 0, byStage: {} });
   const [loadError, setLoadError] = useState('');
   const requestSequence = useRef(0);
   const [refreshing, setRefreshing] = useState(false);

@@ -5,7 +5,7 @@ import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, V
 import { AppText as Text } from '../../components/AppText';
 import { Money } from '../../components/Money';
 import { InfiniteScrollList } from '../../components/InfiniteScrollList';
-import { api, PurchaseRequisition, SupplierQuotationList } from '../../utils/api';
+import { api, PurchaseRequisition, PurchaseRequisitionItem, SupplierQuotationList } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
 import { useStyles, useTheme } from '../../utils/themeContext';
@@ -48,7 +48,7 @@ export default function PurchaseRequisitionsScreen() {
   const [itemUnit, setItemUnit] = useState('');
   const [itemQty, setItemQty] = useState('');
   const [itemType, setItemType] = useState<'raw_material' | 'finished_product'>('raw_material');
-  const [draftLines, setDraftLines] = useState<any[]>([]);
+  const [draftLines, setDraftLines] = useState<PurchaseRequisitionItem[]>([]);
   const [createError, setCreateError] = useState('');
 
   const load = useCallback(async (refresh = false) => {
@@ -77,7 +77,7 @@ export default function PurchaseRequisitionsScreen() {
   }, [canView, status, page]);
   useEffect(() => { load(); }, [load]);
 
-  const runAction = async (action: () => Promise<any>) => {
+  const runAction = async (action: () => Promise<PurchaseRequisition>) => {
     if (reviewBusy) return;
     setReviewBusy(true); setError('');
     try { const updated = await action(); if (selected && updated?._id === selected._id) setSelected(updated); await load(true); }
