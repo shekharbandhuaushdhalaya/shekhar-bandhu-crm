@@ -1918,3 +1918,83 @@ render the same shell, with the accent and glyph carrying the outcome.
 187 and fails in both directions: a new unbounded read fails, and paying one down
 without lowering the pin fails too, so the gain is kept. The scanner gained a
 `scanTree()` export so the test measures the same tree the report does.
+
+## 2026-12-15 (later) — measured at `60efdcfc`
+
+Every number below came from a command run in this checkout, not from an earlier
+section of this file. Where an older section disagrees, this one is current.
+
+### The gates are green, and that is the right starting point
+
+| Gate | Result |
+|---|---|
+| Client typecheck / lint | 0 errors, 0 warnings, no suppressions file |
+| Client UI conformance | 38 rules; two non-zero (`tinted-surface` 158, `second-accent` 1) |
+| Client tests | 322 pass |
+| Client `any` | 0 occurrences, baseline `{}` |
+| Server lint | clean |
+| Server tests | 336 suites / 1766 tests, all pass |
+| Server unbounded reads | 87 sites across 24 files (was 88/25) |
+
+Scale, for context: 382 client source files and ~74k lines, 61 app routes behind 20
+route screens; 102 route files and 604 route declarations on the server.
+
+### Missing or misaligned, worst first
+
+1. **The report builder read the whole catalogue.** `POST
+   /api/analytics/custom-reports/query` returned one row per product with no bound.
+   Fixed in this commit with a characterisation test written first. The invoice
+   branch of the same endpoint stays unbounded on purpose and now carries an
+   `unbounded-ok:` marker.
+2. **Eight batch tests assert on a file's contents.** `batchCancellationReadParallelism`,
+   `batchRecallReleaseRace`, `batchReleaseReadParallelism`,
+   `bmrDualSignatureConcurrency`, `bmrTraceabilityReadParallelism` and three more
+   read `routes/manufacturing/batchProductions.js` as text. That file is 3744 lines
+   with 32 routes, and those tests are why it cannot be split cheaply. See
+   `docs/BATCH_PRODUCTIONS_MODULE_BOUNDARY.md`.
+3. **76 exports nothing calls**, 59 of them API client pass-throughs. Inventoried in
+   `docs/CLIENT_DEAD_CODE.md` rather than deleted in bulk, because the same scan
+   also reports eight live things as dead.
+4. **`utils/webStyles.ts` set `outline: 'none'`.** Deleted. It was outside the
+   `no-outline-none` scan roots, which is the general lesson: a rule only protects
+   the files it reads.
+5. **Two flaky suites make real regressions look like noise.** The daily digest
+   scheduler suite and the manufacturing batch-search tenant isolation suite fail
+   intermittently in CI and pass locally. They are why `actions/setup-python` PR 167
+   is red.
+6. **The dependency tree is one Expo SDK behind in three places.** `docs/DEPENDENCY_TRIAGE.md`
+   has the twelve open PRs; the short version is that two merge today, one is green
+   but wrong, and two are the same SDK upgrade wearing two hats.
+
+### UI: what is actually left, in order of visual return
+
+The foundation is already modern and it is worth saying so plainly, because it
+changes what "make it more minimal" should mean. Warm neutral canvas (`#FAF9F7`)
+with white surfaces and a single terracotta accent (`#A33D2E`), Manrope for
+display and Inter for body, three radii (`6 / 12 / 999`), an eight-step spacing
+ladder, two motion durations, and shadows only on overlays. Thirty-six of the thirty-eight
+conformance rules are at zero and would catch a regression.
+
+What still reads as dated is almost entirely one thing:
+
+1. **158 alpha washes behind text and controls** (`withAlpha(...)` backgrounds), in
+   57 files. 34 of them are in `features/manufacturing/manufacturingStyles.ts`, so a
+   single file is a fifth of the problem. The replacement pattern already exists in
+   this branch: a neutral surface plus a one-pixel border in the same colour, or a
+   bordered pill whose text carries the tone. Work the largest file first and the
+   count falls fastest.
+2. **Three type weights where two would do.** `caption` and `eyebrow` use 600 while
+   body uses 500. Fold them to 500 and let size plus colour carry the hierarchy;
+   the app then has one display weight and one text weight.
+3. **One second accent left.** `second-accent` is 1, allow-listed. Removing it is a
+   five-minute change and closes the last decorative colour in the product.
+4. **Density on desktop.** `ControlHeight.input` is 44 everywhere, which is correct
+   for touch and loose for a mouse. A 36–40px row height above the `md` breakpoint,
+   keeping 44 for touch, is the single change that makes the tables read as a data
+   product rather than a form product.
+5. **One table grammar.** Rows separated by a hairline, no zebra striping, no
+   card-per-row, actions on the row rather than in a trailing menu that hides them.
+
+What not to do: do not remove metrics, columns or actions to make a page look
+sparse. The standards file says this and it is the failure mode minimalism
+usually produces in an operations product.
