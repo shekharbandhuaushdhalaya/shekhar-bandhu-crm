@@ -1757,6 +1757,7 @@ Three commits: `2b62e258`, `47b4073c`, `c2dadf2b`.
 | `npx eslint . --prune-suppressions` (client) | 0 errors, 0 warnings |
 | `npm test` (client) | 313 pass, 0 fail |
 | `node scripts/ui-conformance.cjs` | 32 rules, every one at zero, baseline `{}` |
+| `npm test` (server) | 324 suites, 1690 pass, 0 fail |
 | `npx eslint .` (server) | clean |
 
 ### The last forty-two raw `<select>` elements are gone
