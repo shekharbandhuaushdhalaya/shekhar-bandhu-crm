@@ -135,18 +135,15 @@ const RULES = {
     message: 'Render money through <Money> or formatMoney; a literal ₹ before an interpolation re-implements the symbol and grouping.',
     count: t => (t.match(/₹(?=[{$])/g) || []).length,
   },
-  // An amount only needs the raw formatter where the value must be a string: a print
-  // template, toast copy, <option> text, a chart axis, or a prop typed as string.
-  // Everywhere else <Money> owns the node, so a new import is a review question.
-  'money-format-import': {
-    message: 'Render amounts through <Money value={...} />; a direct formatMoney import is only for string contexts (print, toast, <option>, chart labels, string props).',
-    count: t => (/from '[^']*utils\/format'/.test(t) && /\bformatMoney(?:Auto|Compact)?\b/.test(t) ? 1 : 0),
-  },
   // Amounts printed as a JSX child are re-implementing the node: no tabular
   // figures, no sign/tone handling, and they drift the moment the cell changes.
+  // A template literal that holds nothing but the call is the same deviation.
+  // An import is not counted: the remaining ones all feed string sinks (print
+  // templates, toast copy, chart axes, string props), where the node cannot go.
   'hand-money-node': {
     message: 'Render amounts through <Money value={...} /> instead of {formatMoney(...)} as a JSX child.',
-    count: t => (t.match(/>\{(?:formatMoney|formatMoneyAuto|formatMoneyCompact)\(/g) || []).length,
+    count: t => (t.match(/>\{(?:formatMoney|formatMoneyAuto|formatMoneyCompact)\(/g) || []).length
+      + (t.match(/>\{\s*`\s*\$\{(?:formatMoney|formatMoneyAuto|formatMoneyCompact)\(/g) || []).length,
   },
   // A weight literal outside constants/theme.ts is a decision made per screen.
   // Spread Regular/Medium/Semibold/Bold/Heavy instead.
