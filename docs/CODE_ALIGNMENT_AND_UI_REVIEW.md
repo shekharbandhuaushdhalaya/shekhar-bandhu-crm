@@ -1746,3 +1746,92 @@ The five moves are unchanged:
 The fifth is now the visible one. `styles.s1234`-style keys are why the style
 layer reads as thirty separate designs; renaming them per screen is mechanical,
 and it is the change a reviewer notices first.
+
+## 2026-12-10 (after the select pass) — re-measured on `work/pending-pass`
+
+Three commits: `2b62e258`, `47b4073c`, `c2dadf2b`.
+
+| Gate | Result |
+|---|---|
+| `npx tsc --noEmit` (client) | 0 errors |
+| `npx eslint . --prune-suppressions` (client) | 0 errors, 0 warnings |
+| `npm test` (client) | 313 pass, 0 fail |
+| `node scripts/ui-conformance.cjs` | 32 rules, every one at zero, baseline `{}` |
+| `npx eslint .` (server) | clean |
+
+### The last forty-two raw `<select>` elements are gone
+
+The number was 42 across 16 files, not the 12 the backlog listed. Every one was
+the same bug: the web branch listed the records, the native branch asked for an
+id. A phone user was told to type `raw_materials_supplied`, `Product ID`, or a
+Mongo `_id`.
+
+Sixteen files now render through `ResponsiveSelect`. The two that had no native
+branch at all were the interesting ones — `RawMaterialsTab`'s unit and stock
+filters cycled options on tap instead of opening a list, so choosing the third
+unit meant tapping through the first two, on both platforms.
+
+The pattern is now enforced rather than remembered. A new `inline-web-select`
+rule counts raw `<select>` in `app/`, `features/` and `screens/`, which excludes
+the two sanctioned wrappers in `components/`. It reads zero and the baseline is
+empty, so the next one fails the suite.
+
+`ResponsiveSelect` gained `accessibilityLabel`, applied to the web `<select>` as
+`aria-label` and to the native trigger as `accessibilityLabel` with
+`accessibilityState={{ expanded }}`. The trigger had no role, no name and no
+state before, so a screen reader announced a bare tappable box.
+
+### Missing or misaligned code — the list to work from
+
+| # | Finding | Evidence | Fix |
+|---|---|---|---|
+| 1 | 372 suppressed `no-unused-vars`, 56 suppressed `no-explicit-any` | `eslint-suppressions.json`: 442 messages in 64 files | Drain per file as it is opened |
+| 2 | 171 awaited `Model.find({…})` calls in `routes/**/*.js` carry no `limit()`; 385 `.find(` in total ignore pagination | `grep "await \w*\.find(" routes \| grep -v .limit(` | Pay down per route as it is touched |
+| 3 | 25 KPI-card style definitions, one per screen (`statCard`, `kpiCard`, `metricCard`) | `grep -rn "statCard\|kpiCard\|metricCard"` | One `StatCard` primitive with a `tone` prop |
+| 4 | Four components do the same job: `ResponsiveSelect` (22 files), `FilterDropdown` (9), `InlineSelect` (6), `SearchableSelect` (5) | `grep -rl <name> app features screens` | Collapse `SearchableSelect` into `ResponsiveSelect`; it already takes `searchable` |
+| 5 | Three loading vocabularies: `WorkspaceLoading` 36 files, `ActivityIndicator` 26, `Skeleton` 25 | `grep -rln` per name | One rule: skeleton for first paint, inline spinner for a row |
+| 6 | 19 of 43 route files are 12-line `lazy()` wrappers whose screen lives in `screens/integrated/`; the other 24 implement the screen in place | `app/*/index.tsx` | One home for screens, or the wrappers earn their keep |
+| 7 | `components/Surface.tsx` is imported by nothing | `grep -rl "components/Surface'" app features screens` → 0 | Delete, or make it the card primitive |
+| 8 | 249 `borderWidth: 1` declarations across the style layer | `grep -rn 'borderWidth: 1' features app components screens` | See the density note below |
+
+### UI: modern and minimal — four moves that are actually measurable
+
+The design system is not the problem. Tokens exist for spacing, radius,
+typography, motion and elevation, and conformance holds them. What reads as
+dated is the *density of chrome*: the app draws a 1px box around almost
+everything, so the eye sees 249 rectangles and no hierarchy.
+
+**1. Remove borders before adding space.** 249 declarations of `borderWidth: 1`
+against a palette whose `Shadows.card` is deliberately `none`. Pick one
+treatment per surface class and hold it:
+
+- Cards and panels: no border, `colors.bg.card` on `colors.bg.primary`. The two
+  neutral tones are 2–3% apart in light mode, which is enough separation on its
+  own.
+- Inputs and selects: border, because an input needs an edge to read as
+  editable.
+- Tables: horizontal rules only, no verticals, no outer frame.
+
+That alone removes roughly two thirds of the rectangles on a list screen and is
+the single change that moves the UI from "boxed" to "calm".
+
+**2. Let numbers carry the page.** `Typography.display` tops out at 24px. A
+dashboard whose KPI values are the same size as its labels has no focal point.
+Add one `metric` step (32/38, weight 700, `letterSpacing: -0.6`) and use it only
+for the number inside a `StatCard` — the figure gets the size, the label stays
+at `eyebrow`. This is also the fix for finding #3: one primitive, one scale.
+
+**3. One accent, used sparingly.** The palette is warm and restrained, but
+`primaryLight`, `successLight`, `warningLight`, `dangerLight`, `infoLight` and
+`purpleLight` all appear as card backgrounds. A tinted card is a status
+statement; six of them on one screen is noise. Reserve tinted backgrounds for
+genuinely exceptional states (overdue, rejected, low stock) and keep every other
+card neutral.
+
+**4. Fill the empty states with the action.** 54 files render an `EmptyState`.
+The modern pattern is not an illustration and a sentence, it is the sentence
+plus the primary button that resolves it — "No quotations yet" with *New
+Quotation*, not "No quotations yet" alone. If `EmptyState` does not take an
+action, add one; it is a prop, not a redesign.
+
+Ordered by payoff per hour: 1, then 4, then 2, then 3.
