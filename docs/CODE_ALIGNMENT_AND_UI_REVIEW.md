@@ -1481,7 +1481,7 @@ took a string.
 | 1 | 125 screen-level `any` across 62 files, down from 387 across 90 | `node scripts/any-baseline.cjs` | One file per pass, top of the list first. Six of the last eight passes found a field the client read and the server never sent, so read the route before the screen |
 | 2 | 38 files still import a money formatter; every remaining use is a string context | `node scripts/ui-conformance.cjs` | Convert as each file is opened; the ratchet blocks a new import |
 | 3 | 229 awaited `Model.find({…})` calls carry no `limit()` | scan of `routes/**/*.js` | Pay down per route as it is touched |
-| 4 | `useAddSaleInvoiceForm` and `useAddPurchaseInvoiceForm` (6 each) lead the tail; then `RouteScreen_compliance` (5) and the two ledger modals (5/4) | `node scripts/any-baseline.cjs` | Next in the queue; each is the same `Pick` or payload-type job |
+| 4 | The invoice forms, both ledger modals and `RouteScreen_compliance` are done; `purchase-orders`, `queries`, the two product form steps and `useProfileWorkspace` (3 each) now lead the tail | `node scripts/any-baseline.cjs` | Next in the queue; each is the same `Pick` or payload-type job |
 
 ### UI: modern and minimal — what this pass changed, and what is left
 
@@ -1509,3 +1509,50 @@ firm `firmGstin`, and the pack label's `_id`). A minimal UI is not the absence o
 chrome — it is the absence of anything the data cannot back up. Typing the
 payload is the cheapest way to find those, and it is the same pass that removes
 the `any`.
+
+## 2026-12-10 (after the invoice and register pass) — re-measured on `work/pending-pass`
+
+Three commits: `cf6be98e` (both invoice forms, both ledger modals), `22714e6a`
+(compliance registers), `be1c420f` (dispatch handlers, product detail casts).
+
+| Gate | Result |
+|---|---|
+| `npx tsc --noEmit` (client) | 0 errors |
+| `npx eslint . --prune-suppressions` (client) | 0 errors, 48 warnings |
+| `npm test` (client) | 313 pass, 0 fail |
+| `node scripts/ui-conformance.cjs` | `money-format-import` 38 in 38 files, every other rule at zero |
+| `node scripts/any-baseline.cjs` | 92 across 56 files (was 125 across 62) |
+| `npx eslint` (server) | clean |
+
+### Four declarations that were wrong, not missing
+
+The rule this queue keeps re-learning: an `any` is not only a gap, it is a
+place where nobody compared the client's idea of a field to the route's. Four
+comparisons failed this pass.
+
+| # | Declared | Actually | Where |
+|---|---|---|---|
+| 21 | `Invoice` has no `type` | `type: { enum: ['sale','purchase'], required: true }` | `models/Invoice.js:99`; the purchase form was already sending it, unchecked |
+| 22 | `Challan.mode: 'regular'` | `enum: ['regular','pakka','cash']` | `models/Challan.js:55`; both ledgers filter challans by `mode === activeLedgerMode`, so the type claimed cash challans could not exist while the code needed them to |
+| 23 | `ManufacturingEquipment.manufacturingUnitId: string \| null` | populated with `name`, and a `Warehouse` ref | `routes/manufacturing/equipment.js:73`; the row printed `.name`, which only compiled because the row was `any` |
+| 24 | `purchaseType: 'raw_materials'` sent | no such field anywhere on the server | Mongoose drops it in strict mode; removed |
+
+Finding 22 is the one with a user-visible consequence: with `mode: 'regular'`
+declared, the cash ledger's challan filter was a comparison the compiler would
+have rejected as impossible — and the screen it feeds is the cash ledger.
+
+### What made these findable
+
+Typing the payload, then letting tsc name what the payload's type does not have.
+Every one of the four surfaced as a single error on the line that already read
+or wrote the field; none required reading the route first. That is the cheap
+half of the rule in finding 1 — the expensive half is finding a field the
+*server* never sends, which needs the route.
+
+### UI: unchanged this pass, and one note
+
+No visual change: these files were typed, not restyled. The note worth keeping
+is finding 23's shape — a row that renders `undefined` in a money or unit
+column. It looked like a styling bug for three passes and was a payload bug. On
+a minimal screen there is nowhere for that to hide: one label, one value, and
+either the value exists or the row should not render.
