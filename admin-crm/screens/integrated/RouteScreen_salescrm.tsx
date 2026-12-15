@@ -4,7 +4,7 @@ import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { View, ScrollView, StyleSheet, RefreshControl, useWindowDimensions, Platform, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
+import { View, ScrollView, StyleSheet, RefreshControl, useWindowDimensions, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Typography, Layout, withAlpha, Semibold, NumericText } from '../../constants/theme';
 import { api, Complaint, Sample, SalesTarget, CommissionReport } from '../../utils/api';
@@ -14,7 +14,7 @@ import { useToast } from '../../utils/ToastContext';
 import { useConfirm } from '../../utils/ConfirmContext';
 import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
-import { webFieldStyle } from '../../utils/webStyles';
+import { ResponsiveSelect } from '../../components/ResponsiveSelect';
 import { Money } from '../../components/Money';
 import { rowKey } from '../../utils/listKey';
 import { ComplaintModal } from '../../features/sales-crm/ComplaintModal';
@@ -398,18 +398,20 @@ export default function SalesCRMScreen() {
               <View style={styles.periodBar}>
                 <View style={styles.periodControls}>
                   <Text style={styles.periodLabel}>Period:</Text>
-                  {Platform.OS === 'web' ? (
-                    <>
-                      <select value={targetMonth} onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setTargetMonth(parseInt(e.target.value, 10))} style={webFieldStyle(colors, { background: colors.bg.secondary }, { padding: '6px 10px' })}>
-                        {MONTHS_FULL.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
-                      </select>
-                      <select value={targetYear} onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setTargetYear(parseInt(e.target.value, 10))} style={webFieldStyle(colors, { background: colors.bg.secondary }, { padding: '6px 10px' })}>
-                        {[2024, 2025, 2026, 2027].map(y => <option key={y} value={y}>{y}</option>)}
-                      </select>
-                    </>
-                  ) : (
-                    <TextInput style={styles.smallInput} value={`${targetMonth}/${targetYear}`} onChangeText={v => {}} placeholder="MM/YYYY" />
-                  )}
+                  <View style={styles.periodSelect}>
+                    <ResponsiveSelect
+                      value={String(targetMonth)}
+                      onChange={v => setTargetMonth(parseInt(v, 10))}
+                      options={MONTHS_FULL.map((m, i) => ({ value: String(i + 1), label: m }))}
+                    />
+                  </View>
+                  <View style={styles.periodSelect}>
+                    <ResponsiveSelect
+                      value={String(targetYear)}
+                      onChange={v => setTargetYear(parseInt(v, 10))}
+                      options={[2024, 2025, 2026, 2027].map(y => ({ value: String(y), label: String(y) }))}
+                    />
+                  </View>
                   <View style={styles.commissionField}>
                     <Text style={styles.secondaryText}>Commission %:</Text>
                     <TextInput style={[styles.smallInput, { width: 60 }]} value={commissionRate} onChangeText={setCommissionRate} keyboardType="numeric" placeholder="5" />
@@ -554,6 +556,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   sampleStatusChips: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.md, flexWrap: 'wrap' },
   periodBar: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md, alignItems: 'center', justifyContent: 'space-between' },
   periodControls: { flexDirection: 'row', gap: Spacing.sm, alignItems: 'center', flexWrap: 'wrap' },
+  periodSelect: { minWidth: 120 },
   periodLabel: { ...Typography.bodySm, ...Semibold, color: colors.text.secondary },
   commissionField: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   reportCaption: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.md },

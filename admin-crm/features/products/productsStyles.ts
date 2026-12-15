@@ -120,7 +120,6 @@ borderColor: withAlpha(colors.primary, 0.251)
   mrpLabel: { ...Typography.caption, color: colors.text.muted },
   removeVariant: { width: 34, height: 34, borderRadius: Radius.sm, backgroundColor: withAlpha(colors.danger, 0.082), justifyContent: 'center', alignItems: 'center' },
   addVariantButton: { alignSelf: 'flex-start', marginTop: Spacing.sm, marginBottom: Spacing.lg },
-  gstSelect: { ...Typography.body, flex: 1, padding: Spacing.sm, borderWidth: 0, backgroundColor: 'transparent', color: colors.text.primary },
   stepFieldNote: { color: colors.primary, ...Semibold },
   stepSpacingTop: { marginTop: Spacing.xs },
   coreDetailsRow: { flexDirection: 'row', gap: Spacing.md },

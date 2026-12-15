@@ -1,4 +1,4 @@
-import { View, ScrollView, RefreshControl, Platform } from 'react-native';
+import { View, ScrollView, RefreshControl } from 'react-native';
 import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../../components/AppText';
@@ -10,6 +10,7 @@ import { AppModal } from '../../../components/AppModal';
 import { WorkspaceLoading, WorkspaceError, StatusPill, EmptyState } from '../../../components/WorkspacePrimitives';
 import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
+import { ResponsiveSelect } from '../../../components/ResponsiveSelect';
 import { formatCoordinate, formatDate, formatMoneyAuto } from '../../../utils/format';
 import { rowKey } from '../../../utils/listKey';
 import type { useMrWorkspace } from '../useMrWorkspace';
@@ -229,30 +230,15 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
               Add free samples (creates sample challan & deducts inventory)
             </Text>
             <View style={styles.samplePickerRow}>
-              {Platform.OS === 'web' ? (
-                <select
-                  style={styles.sampleSelectField}
+              <View style={styles.notesColumn}>
+                <ResponsiveSelect
                   value={sampleProdId}
-                  onChange={(e) => setSampleProdId(e.target.value)}
-                >
-                  <option value="">-- Select Sample Product --</option>
-                  {products.map(prod => (
-                    <option key={prod._id} value={prod._id}>
-                      {prod.name} (Stock: {prod.stockLevel || 0})
-                    </option>
-                  ))}
-                </select>
-              ) : (
-                <View style={styles.notesColumn}>
-                  <TextInput
-                    style={styles.fieldInput}
-                    value={sampleProdId}
-                    onChangeText={setSampleProdId}
-                    placeholder="Product ID or select..."
-                    placeholderTextColor={colors.text.muted}
-                  />
-                </View>
-              )}
+                  onChange={setSampleProdId}
+                  options={products.map(prod => ({ value: prod._id, label: `${prod.name} (Stock: ${prod.stockLevel || 0})` }))}
+                  placeholder="Select sample product"
+                  searchable
+                />
+              </View>
               <TextInput
                 style={[styles.fieldInput, { width: 75, height: 38, textAlign: 'center' }]}
                 value={sampleQty}

@@ -4,14 +4,23 @@ import { AppText as Text } from '../../../../components/AppText';
 import { FormField } from '../../../../components/FormField';
 import { HelpTooltip } from '../../../../components/HelpTooltip';
 import { Ionicons } from '@expo/vector-icons';
-import { View, Platform } from 'react-native';
+import { View } from 'react-native';
 import { LightColors, Spacing } from '../../../../constants/theme';
 import { AppTextInput as TextInput } from '../../../../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
 import { WorkspaceButton } from '../../../../components/WorkspaceButton';
 import { InputShell } from '../../../../components/InputShell';
+import { ResponsiveSelect, type SelectOption } from '../../../../components/ResponsiveSelect';
 import { rowKey } from '../../../../utils/listKey';
 import type { ProductStyles } from '../../productsStyles';
+
+const GST_SLABS: SelectOption[] = [
+  { value: '0', label: '0% (Exempt)' },
+  { value: '5', label: '5% (Ayurvedic Classical / Herbs)' },
+  { value: '12', label: '12% (Patent Medicines)' },
+  { value: '18', label: '18% (Proprietary / Cosmetics)' },
+  { value: '28', label: '28% (Luxuries)' },
+];
 
 interface Props {
   colors: typeof LightColors;
@@ -118,28 +127,12 @@ Add at least one size with a B2B price before continuing.
 
     <FormField label="Tax Slab (GST Rate)" required error={showErrors && !gstRate ? 'Tax Slab is required' : undefined} helpTooltip={{ title: 'GST Tax Slab', description: 'Goods and Services Tax (GST) rate applicable on this product.\n\n• 0% — Exempt items\n• 5% — Ayurvedic classical formulations & herbs\n• 12% — Ayurvedic proprietary medicines\n• 18% — Cosmetics & general health products\n\nGST is split as: CGST + SGST for intra-state sales, and IGST for inter-state sales.' }}>
       <InputShell icon="cash-outline">
-        {Platform.OS === 'web' ? (
-          <select
-            value={gstRate}
-            onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setGstRate(e.target.value)}
-            style={styles.gstSelect}
-          >
-            <option value="0">0% (Exempt)</option>
-            <option value="5">5% (Ayurvedic Classical / Herbs)</option>
-            <option value="12">12% (Patent Medicines)</option>
-            <option value="18">18% (Proprietary / Cosmetics)</option>
-            <option value="28">28% (Luxuries)</option>
-          </select>
-        ) : (
-          <TextInput
-            style={styles.formInputText}
-            placeholder="e.g. 12"
-            placeholderTextColor={colors.text.muted}
-            value={gstRate}
-            onChangeText={setGstRate}
-            keyboardType="numeric"
-          />
-        )}
+        <ResponsiveSelect
+          value={gstRate}
+          onChange={setGstRate}
+          options={GST_SLABS}
+          placeholder="Select GST slab"
+        />
       </InputShell>
     </FormField>
 

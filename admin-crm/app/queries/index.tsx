@@ -3,7 +3,7 @@ import { StatusPill, EmptyState, WorkspaceButton } from '../../components/Worksp
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { View, FlatList, StyleSheet, RefreshControl, Image, Modal, ActivityIndicator, Platform, Linking } from 'react-native';
+import { View, FlatList, StyleSheet, RefreshControl, Image, Modal, ActivityIndicator, Linking } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Shadows, Typography, Semibold } from '../../constants/theme';
 import { api, ProductQuery, getImageUrl } from '../../utils/api';
@@ -15,7 +15,6 @@ import { ResponsiveSelect } from '../../components/ResponsiveSelect';
 import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
 import { useToast } from '../../utils/ToastContext';
 import { messageOf } from '../../utils/errorMessage';
-import { webFieldStyle } from '../../utils/webStyles';
 
 type QueryTab = 'all' | 'pending' | 'contacted' | 'converted' | 'closed';
 
@@ -168,29 +167,14 @@ export default function QueriesScreen() {
         totalCount={totalQueries}
         searchPlaceholder="Search queries by name, product, text..."
         renderFilters={() => (
-          Platform.OS === 'web' ? (
-            <select
+          <View style={styles.width180}>
+            <ResponsiveSelect
+              options={QUERY_TABS.map(tab => ({ label: queryTabLabel(tab, statusCounts[tab] || 0), value: tab }))}
               value={activeTab}
-              onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
-                const next = e.target.value;
-                if (isQueryTab(next)) setActiveTab(next);
-              }}
-              style={webFieldStyle(colors, { height: 34, cursor: 'pointer' })}
-            >
-              {QUERY_TABS.map(tab => (
-                <option key={tab} value={tab}>{queryTabLabel(tab, statusCounts[tab] || 0)}</option>
-              ))}
-            </select>
-          ) : (
-            <View style={styles.width180}>
-              <ResponsiveSelect
-                options={QUERY_TABS.map(tab => ({ label: queryTabLabel(tab, statusCounts[tab] || 0), value: tab }))}
-                value={activeTab}
-                onChange={(val) => { if (isQueryTab(val)) setActiveTab(val); }}
-                placeholder="Filter Status"
-              />
-            </View>
-          )
+              onChange={(val) => { if (isQueryTab(val)) setActiveTab(val); }}
+              placeholder="Filter Status"
+            />
+          </View>
         )}
       />
 

@@ -1,18 +1,17 @@
 import { formatDate, formatMoneyAuto } from '../../utils/format';
-import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { AppText as Text } from '../../components/AppText';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { View, ScrollView, StyleSheet, Platform } from 'react-native';
+import { View, ScrollView, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { api } from '../../utils/api';
 import type { Customer, Customer360, LostSalesReport, OrderMarginRow, SalesActionCenter, SalesCollectionsReport } from '../../utils/api';
-import { useTheme, useStyles } from '../../utils/themeContext';
+import { useStyles } from '../../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography, Layout, Semibold } from '../../constants/theme';
 import { EmptyState, MetricTile, Panel, StatusPill, WorkspaceTransition, WorkspaceTabs, WorkspaceLoading, WorkspaceError, WorkspaceBreadcrumbs } from '../../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { useToast } from '../../utils/ToastContext';
 import { messageOf } from '../../utils/errorMessage';
-import { webFieldStyle } from '../../utils/webStyles';
+import { ResponsiveSelect } from '../../components/ResponsiveSelect';
 import type { StatusTone } from '../../utils/status';
 
 const req = <T,>(path: string, init: RequestInit = {}) => api.requestJson<T>(path, init);
@@ -22,7 +21,6 @@ const money = (v: unknown) => formatMoneyAuto(Number(v || 0));
 
 export default function SalesIntelligence() {
   const { showToast } = useToast();
-  const { colors } = useTheme();
   const styles = useStyles(makeStyles);
   const [tab, setTab] = useState<Tab>('actions');
   const [actions, setActions] = useState<SalesActionCenter | null>(null);
@@ -100,7 +98,6 @@ export default function SalesIntelligence() {
   ], [actions]);
 
   const counts: Partial<SalesActionCenter['counts']> = actions?.counts ?? {};
-  const customerSelectStyle = webFieldStyle(colors, { minHeight: 42, minWidth: 280, maxWidth: 440, borderRadius: Radius.md }, { padding: '0 12px' });
 
   return (
     <View style={styles.screen}>
@@ -143,14 +140,13 @@ export default function SalesIntelligence() {
               ]} />
             ) : null}
             <Panel title="Customer 360" subtitle="Choose a customer to see sales, credit health and recent activity in one place.">
-              {Platform.OS === 'web' ? (
-                <select value={customerId} onChange={(e) => loadCustomer(e.target.value)} style={customerSelectStyle}>
-                  <option value="">Choose customer</option>
-                  {customers.map((c) => <option key={c._id} value={c._id}>{c.name}{c.company ? ` — ${c.company}` : ''}</option>)}
-                </select>
-              ) : (
-                <TextInput style={styles.input} value={customerId} onChangeText={loadCustomer} placeholder="Customer ID" placeholderTextColor={colors.text.muted} />
-              )}
+              <ResponsiveSelect
+                value={customerId}
+                onChange={loadCustomer}
+                options={customers.map((c) => ({ value: c._id, label: `${c.name}${c.company ? ` — ${c.company}` : ''}` }))}
+                placeholder="Choose customer"
+                searchable
+              />
             </Panel>
             {customerLoading ? <WorkspaceLoading title="Loading Customer 360…" message="Fetching this customer’s current sales and credit context." /> : c360 ? (
               <>

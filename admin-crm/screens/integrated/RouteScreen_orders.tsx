@@ -10,7 +10,7 @@ import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { View, DeviceEventEmitter, Platform, useWindowDimensions } from 'react-native';
+import { View, DeviceEventEmitter, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Spacing, getStatusTone, withAlpha, Semibold } from '../../constants/theme';
@@ -21,7 +21,6 @@ import { useToast } from '../../utils/ToastContext';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { FormField } from '../../components/FormField';
 import { InlineAlert } from '../../components/InlineAlert'
-import { webFieldStyle } from '../../utils/webStyles';
 import { Money } from '../../components/Money';
 import { messageOf } from '../../utils/errorMessage';
 import { OrderDetailDrawer } from '../../features/orders/OrderDetailDrawer';
@@ -352,24 +351,14 @@ export default function OrdersScreen() {
         searchPlaceholder="Search orders by customer, tracking, address..."
         renderFilters={() => (
           <>
-            {Platform.OS === 'web' ? (
-              <select
+            <View style={styles.width160}>
+              <ResponsiveSelect
                 value={activeTab}
-                onChange={e => { if (isOrderFilter(e.target.value)) setActiveTab(e.target.value); }}
-                style={webFieldStyle(colors, { background: colors.bg.secondary, ...Semibold, minHeight: 38, height: 38, cursor: 'pointer' }, { padding: '6px 12px' })}
-              >
-                {filterOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
-              </select>
-            ) : (
-              <View style={styles.width160}>
-                <ResponsiveSelect
-                  value={activeTab}
-                  onChange={val => { if (isOrderFilter(val)) setActiveTab(val); }}
-                  options={filterOptions}
-                  style={styles.inputShell38}
-                />
-              </View>
-            )}
+                onChange={val => { if (isOrderFilter(val)) setActiveTab(val); }}
+                options={filterOptions}
+                style={styles.inputShell38}
+              />
+            </View>
           </>
         )}
       />

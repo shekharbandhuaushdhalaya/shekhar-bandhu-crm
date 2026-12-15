@@ -485,7 +485,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   mrCardTagRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   padLg2: { padding: Spacing.xxl },
   flexFill6: { flex: 1 },
-  sampleSelectField: { ...Typography.bodySm, flex: 1, minWidth: 180, height: 38, borderRadius: Radius.md, borderColor: colors.border, borderWidth: 1, backgroundColor: colors.bg.card, color: colors.text.primary, paddingLeft: Spacing.md, outlineWidth: 0 },
   tabBarRow: { paddingHorizontal: Spacing.xxl, paddingTop: Spacing.sm, flexDirection: 'row', justifyContent: 'flex-end', gap: Spacing.sm, flexWrap: 'wrap' },
 
   gpsBanner: { padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, marginBottom: Spacing.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },

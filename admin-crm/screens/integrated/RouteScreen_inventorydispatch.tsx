@@ -3,7 +3,7 @@ import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { View, ScrollView, StyleSheet, RefreshControl, Platform, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
+import { View, ScrollView, StyleSheet, RefreshControl, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Typography, Layout, withAlpha, Semibold } from '../../constants/theme';
 import { api, createMutationKey, Dispatch, Challan } from '../../utils/api';
@@ -16,12 +16,12 @@ import { PendingWritesBanner } from '../../components/PendingWritesBanner';
 import { ListToolbar } from '../../components/ListToolbar';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { AppModal } from '../../components/AppModal';
+import { ResponsiveSelect } from '../../components/ResponsiveSelect';
 import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
 import { getDashboardDateBounds } from '../../utils/dashboardDateRanges';
 import type { DashboardDateRange } from '../../utils/dashboardDateRanges';
 import { FormField } from '../../components/FormField';
 import { useLocalSearchParams } from 'expo-router';
-import { webFieldStyle } from '../../utils/webStyles';
 import { Money } from '../../components/Money';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { messageOf } from '../../utils/errorMessage';
@@ -522,15 +522,12 @@ export default function InventoryDispatchScreen() {
       >
         <View style={styles.modalForm}>
           <Text style={styles.inputLabel}>Status *</Text>
-          {Platform.OS === 'web' ? (
-            <select value={statusVal} onChange={(e: React.ChangeEvent<HTMLSelectElement>) => { const next = e.target.value; if (isDispatchStatus(next)) setStatusVal(next); }} style={webFieldStyle(colors, { background: colors.bg.secondary })}>
-              {DISPATCH_STATUSES.map(s => (
-                <option key={s} value={s}>{s.replace('_',' ').toUpperCase()}</option>
-              ))}
-            </select>
-          ) : (
-            <TextInput style={styles.input} value={statusVal} onChangeText={(v: string) => { if (isDispatchStatus(v)) setStatusVal(v); }} placeholder="Status" />
-          )}
+          <ResponsiveSelect
+            value={statusVal}
+            onChange={(v) => { if (isDispatchStatus(v)) setStatusVal(v); }}
+            options={DISPATCH_STATUSES.map(s => ({ value: s, label: s.replace('_', ' ').toUpperCase() }))}
+            placeholder="Select status"
+          />
         </View>
       </AppModal>
     </View>

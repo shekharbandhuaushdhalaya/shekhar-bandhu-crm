@@ -1,12 +1,12 @@
-import { ChangeEvent, useState } from 'react';
-import { Platform, View } from 'react-native';
+import { useState } from 'react';
+import { View } from 'react-native';
 import { AppModal } from '../../components/AppModal';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { AppText as Text } from '../../components/AppText';
 import { FormField } from '../../components/FormField';
+import { ResponsiveSelect } from '../../components/ResponsiveSelect';
 import { api } from '../../utils/api';
 import { useStyles, useTheme } from '../../utils/themeContext';
-import { webFieldStyle } from '../../utils/webStyles';
 import { createStyles } from './salesCrmModalStyles';
 
 export interface TargetAgent {
@@ -74,21 +74,16 @@ export function TargetModal({
       {error ? <Text style={styles.modalError}>{error}</Text> : null}
       <View style={styles.modalForm}>
         <Text style={styles.inputLabel}>Select Agent *</Text>
-        {Platform.OS === 'web' ? (
-          <select
-            value={agentId}
-            onChange={(e: ChangeEvent<HTMLSelectElement>) => {
-              setAgentId(e.target.value);
-              setAgentName(agents.find(a => a._id === e.target.value)?.name || '');
-            }}
-            style={webFieldStyle(colors, { background: colors.bg.secondary, marginBottom: 16 })}
-          >
-            <option value="">-- Select Agent --</option>
-            {agents.map(a => <option key={a._id} value={a._id}>{a.name} ({a.role})</option>)}
-          </select>
-        ) : (
-          <TextInput style={styles.input} value={agentName} onChangeText={setAgentName} placeholder="Agent name" placeholderTextColor={colors.text.muted} />
-        )}
+        <ResponsiveSelect
+          value={agentId}
+          onChange={(id) => {
+            setAgentId(id);
+            setAgentName(agents.find(a => a._id === id)?.name || '');
+          }}
+          options={agents.map(a => ({ value: a._id, label: `${a.name} (${a.role})` }))}
+          placeholder="Select agent"
+          searchable
+        />
         <FormField label="Target Amount (₹)" required>
           <TextInput value={amount} onChangeText={setAmount} placeholder="e.g. 100000" keyboardType="numeric" placeholderTextColor={colors.text.muted} />
         </FormField>
