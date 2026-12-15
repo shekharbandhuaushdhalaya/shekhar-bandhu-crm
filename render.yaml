@@ -41,6 +41,15 @@ services:
         value: "2000"
       - key: ALLOW_MOCK_OTP
         value: "false"
+      # Error tracking stays off until both values are set: reportError returns
+      # early on an empty webhook, so an unconfigured environment just logs.
+      - key: ERROR_TRACKING_WEBHOOK
+        sync: false
+      - key: ERROR_TRACKING_TOKEN
+        sync: false
+      # Optional release pin. When empty, events carry Render's RENDER_GIT_COMMIT.
+      - key: APP_VERSION
+        sync: false
       - key: TWILIO_ACCOUNT_SID
         sync: false
       - key: TWILIO_AUTH_TOKEN

@@ -564,7 +564,8 @@ async function gracefulShutdown(signal) {
   }
 }
 const { createProcessErrorHandlers } = require('./utils/processErrorHandlers');
-const processErrorHandlers = createProcessErrorHandlers(process, gracefulShutdown, console);
+const { reportError } = require('./utils/errorTracking');
+const processErrorHandlers = createProcessErrorHandlers(process, gracefulShutdown, console, reportError);
 process.on('unhandledRejection', processErrorHandlers.onUnhandledRejection);
 process.on('uncaughtException', processErrorHandlers.onUncaughtException);
 process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
