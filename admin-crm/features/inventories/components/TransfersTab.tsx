@@ -1,3 +1,4 @@
+import type { StockTransfer } from '../../../utils/api';
 import type { Permission } from '../../../utils/permissionKeys';
 import React from 'react';
 import { View, Platform } from 'react-native';
@@ -14,7 +15,7 @@ import { useDetailTableStyles } from '../../../components/DetailTable';
 import { rowKey } from '../../../utils/listKey';
 
 interface Props {
-  transfers: any[];
+  transfers: StockTransfer[];
   transferError: string;
   transferHasMore: boolean;
   transferLoadingMore: boolean;
@@ -45,7 +46,7 @@ export default function TransfersTab({
               {transferError ? <WorkspaceError message={transferError} onRetry={loadData} /> : null}
               <DataTable 
                 data={transfers} 
-                keyExtractor={(item: any, index: number) => item._id || String(index)} 
+                keyExtractor={(item: StockTransfer, index: number) => item._id || String(index)} 
                 minWidth={900} 
                 isRefreshing={refreshing}
                 isLoading={loading}
@@ -58,7 +59,7 @@ export default function TransfersTab({
                     key: 'transferNo',
                     title: 'Transfer No',
                     flex: 1.2,
-                    render: (item: any) => (
+                    render: (item: StockTransfer) => (
                       <View>
                         <Text style={[detail.cellText, { ...Semibold }]}>{item.transferNo}</Text>
                         <Text style={styles.eyebrowMuted}>
@@ -71,7 +72,7 @@ export default function TransfersTab({
                     key: 'warehouses',
                     title: 'From  To',
                     flex: 1.5,
-                    render: (item: any) => (
+                    render: (item: StockTransfer) => (
                       <View>
                         <Text style={[detail.cellText, { ...Typography.caption }]}>{item.fromWarehouseName}</Text>
                         <Text style={styles.eyebrowMuted}> {item.toWarehouseName}</Text>
@@ -82,9 +83,9 @@ export default function TransfersTab({
                     key: 'items',
                     title: 'Items',
                     flex: 2.0,
-                    render: (item: any) => (
+                    render: (item: StockTransfer) => (
                       <View>
-                        {(item.items || []).map((it: any, i: number) => (
+                        {(item.items || []).map((it: StockTransfer['items'][number], i: number) => (
                           <Text key={rowKey(it, i)} style={styles.eyebrowColorPrimary} numberOfLines={1}>
                             • {it.productName} ({it.qtyBoxes} Box{it.qtyBoxes !== 1 ? 'es' : ''})
                           </Text>
@@ -96,7 +97,7 @@ export default function TransfersTab({
                     key: 'status',
                     title: 'Status',
                     flex: 1.0,
-                    render: (item: any) => (
+                    render: (item: StockTransfer) => (
                       <StatusPill  label={<>
                           {item.status.toUpperCase()}
                         </>} status={item.status} />
@@ -107,7 +108,7 @@ export default function TransfersTab({
                     title: 'Actions',
                     flex: 1.8,
                     align: 'right',
-                    render: (item: any) => (
+                    render: (item: StockTransfer) => (
                       <View style={[styles.actionsCell, { justifyContent: 'flex-end', width: '100%' }]}>
                         {item.status === 'pending' && perm.can('inventory:edit') && (
                           <WorkspaceButton label="Ship" onPress={() => handleShipTransfer(item._id)} variant="primary" size="sm" />
@@ -127,7 +128,7 @@ export default function TransfersTab({
                     )
                   }
                 ]}
-                renderMobileCard={(item: any) => (
+                renderMobileCard={(item: StockTransfer) => (
                   <View style={styles.gapSm}>
                     <View style={styles.rowBetweenStart}>
                       <View style={styles.flexFill2}>
@@ -141,7 +142,7 @@ export default function TransfersTab({
                     <View style={styles.secondaryPanel}>
                       <Text style={[detail.cellText, { ...Typography.caption, paddingLeft: 0 }]}>{item.fromWarehouseName} → {item.toWarehouseName}</Text>
                       <View>
-                        {(item.items || []).map((it: any, i: number) => (
+                        {(item.items || []).map((it: StockTransfer['items'][number], i: number) => (
                           <Text key={rowKey(it, i)} style={styles.eyebrowColorPrimary} numberOfLines={1}>
                             • {it.productName} ({it.qtyBoxes} Box{it.qtyBoxes !== 1 ? 'es' : ''})
                           </Text>

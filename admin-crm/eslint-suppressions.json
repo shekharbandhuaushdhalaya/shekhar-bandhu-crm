@@ -4,11 +4,6 @@
       "count": 1
     }
   },
-  "app/ageing/index.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 7
-    }
-  },
   "app/ai-analytics/index.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 6
@@ -232,16 +227,6 @@
   "features/inventories/components/StockDisplay.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 1
-    }
-  },
-  "features/inventories/components/TransfersTab.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 10
-    }
-  },
-  "features/inventories/components/WarehousesTab.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 7
     }
   },
   "features/inventories/modals/AddStockModal.tsx": {
@@ -618,7 +603,7 @@
   },
   "utils/api/domains/finance.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 3
+      "count": 1
     }
   },
   "utils/api/domains/manufacturing.ts": {

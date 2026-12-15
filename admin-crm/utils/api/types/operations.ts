@@ -493,7 +493,7 @@ export interface CreditNote {
 }
 
 export interface StockTransfer {
-  _id?: string;
+  _id: string;
   transferNo: string;
   fromWarehouseId: string;
   fromWarehouseName: string;

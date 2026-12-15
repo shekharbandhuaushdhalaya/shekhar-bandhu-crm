@@ -9,7 +9,7 @@ import { FilterChip } from '../../components/FilterChip';
 import { View, ScrollView, StyleSheet, RefreshControl, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LightColors, NumericText, Radius, Semibold, Spacing, Typography, withAlpha } from '../../constants/theme';
-import { api, AgeingBucket, Customer } from '../../utils/api';
+import { api, AgeingBucket, Customer, ReceivableAgeingInvoice, ReceivableAgeingParty, ReceivableAgeingResponse } from '../../utils/api';
 import { getDashboardDateBounds } from '../../utils/dashboardDateRanges';
 import type { DashboardDateRange } from '../../utils/dashboardDateRanges';
 import { useTheme, useStyles } from '../../utils/themeContext';
@@ -50,7 +50,7 @@ export default function AgeingScreen() {
   const [totalCustomers, setTotalCustomers] = useState(0);
   const [bucket, setBucket] = useState<AgeingBucket | null>(null);
   const [statementCustomer, setStatementCustomer] = useState<Customer | null>(null);
-  const [data, setData] = useState<{ summary: any; customers: any[] }>({
+  const [data, setData] = useState<Pick<ReceivableAgeingResponse, 'summary' | 'customers'>>({
     summary: { notDue: 0, b0_30: 0, b31_60: 0, b61_90: 0, b90_plus: 0, totalOutstanding: 0 },
     customers: []
   });
@@ -89,7 +89,7 @@ export default function AgeingScreen() {
       if (requestId !== loadRequestRef.current) return;
       setData(previous => {
         const existing = new Set(previous.customers.map(customer => customer.customerName));
-        return { ...previous, customers: [...previous.customers, ...(res.customers || []).filter((customer: any) => !existing.has(customer.customerName))] };
+        return { ...previous, customers: [...previous.customers, ...(res.customers || []).filter((customer: ReceivableAgeingParty) => !existing.has(customer.customerName))] };
       });
       setPage(nextPage);
       setHasMore(nextPage < (res.totalPages || nextPage));
@@ -253,11 +253,11 @@ export default function AgeingScreen() {
           </View>
 
           {/* Invoices List */}
-          <DataTable data={cust.invoices} embedded minWidth={640} containerStyle={{ height: Math.min(360, 58 + cust.invoices.length * 70), borderWidth: 0, borderRadius: 0 }} keyExtractor={(inv: any) => inv._id}
+          <DataTable data={cust.invoices} embedded minWidth={640} containerStyle={{ height: Math.min(360, 58 + cust.invoices.length * 70), borderWidth: 0, borderRadius: 0 }} keyExtractor={(inv: ReceivableAgeingInvoice) => inv._id}
             columns={[
-              { key: 'invoiceNo', title: 'Invoice', flex: 2, render: (inv: any) => <View><Text style={styles.invoiceNo}>{inv.invoiceNo || 'Draft Invoice'}</Text><Text style={styles.mutedCaption}>Date: {formatDate(inv.date)}</Text></View> },
-              { key: 'age', title: 'Age', flex: 1.5, render: (inv: any) => <StatusPill label={`${inv.daysOld} days old`} color={inv.bracket.includes('90+') ? colors.danger : inv.bracket.includes('61-90') ? colors.warning : colors.success} /> },
-              { key: 'outstanding', title: 'Outstanding', flex: 1.5, align: 'right', render: (inv: any) => <View><Money value={Math.round(inv.outstanding)} compact style={styles.invoiceOut} /><Text style={styles.mutedCaption}>of {formatMoneyAuto(Math.round(inv.amount))}</Text></View> }
+              { key: 'invoiceNo', title: 'Invoice', flex: 2, render: (inv: ReceivableAgeingInvoice) => <View><Text style={styles.invoiceNo}>{inv.invoiceNo || 'Draft Invoice'}</Text><Text style={styles.mutedCaption}>Date: {formatDate(inv.date)}</Text></View> },
+              { key: 'age', title: 'Age', flex: 1.5, render: (inv: ReceivableAgeingInvoice) => <StatusPill label={`${inv.daysOld} days old`} color={inv.bracket.includes('90+') ? colors.danger : inv.bracket.includes('61-90') ? colors.warning : colors.success} /> },
+              { key: 'outstanding', title: 'Outstanding', flex: 1.5, align: 'right', render: (inv: ReceivableAgeingInvoice) => <View><Money value={Math.round(inv.balanceDue)} compact style={styles.invoiceOut} /><Text style={styles.mutedCaption}>of {formatMoneyAuto(Math.round(inv.amount))}</Text></View> }
             ]} />
         </View>
       ))}

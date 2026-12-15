@@ -9,6 +9,37 @@ export type Paginated<T> = {
 
 export type AgeingBucket = 'notDue' | 'b0_30' | 'b31_60' | 'b61_90' | 'b90_plus';
 
+/** What `GET /payments/ageing` returns, as `services/invoiceAgingService.js` builds it. */
+export type ReceivableAgeingInvoice = {
+  _id: string;
+  invoiceNo?: string;
+  date: string;
+  dueDate: string;
+  amount: number;
+  amountPaid: number;
+  balanceDue: number;
+  daysOld: number;
+  daysOverdue: number;
+  bracket: 'Not due' | '0-30' | '31-60' | '61-90' | '90+';
+};
+
+export type ReceivableAgeingParty = Record<AgeingBucket, number> & {
+  partyId: string | null;
+  customerName: string;
+  totalOutstanding: number;
+  invoices: ReceivableAgeingInvoice[];
+};
+
+export type ReceivableAgeingResponse = {
+  summary: Record<AgeingBucket | 'totalOutstanding', number>;
+  customers: ReceivableAgeingParty[];
+  total?: number;
+  page?: number;
+  limit?: number;
+  totalPages?: number;
+  bucket?: AgeingBucket;
+};
+
 export type Contact = {
   _id: string;
   name: string;

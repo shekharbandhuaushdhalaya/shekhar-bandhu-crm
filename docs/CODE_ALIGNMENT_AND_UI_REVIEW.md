@@ -1016,6 +1016,7 @@ Screen-level `any` is 931 across 128 files.
 | 10 | `PUT /orders/:id` advertised `billingAddress`, `customerPoNo`, `expectedDeliveryDate` and `priority` in its `allowed` list, but `schemas.orderSchema` does not declare them, so zod stripped them before the handler and those four could never be updated. | `server/routes/sales/orders.js` `allowed` array vs `server/validation/schemas.js` `orderSchema` | Fixed by deleting them from `allowed`: no client sends them (`RouteScreen_orders` sends only courier, tracking and notes), so the entries described a capability that did not exist. Adding them to `orderSchema` would be a feature, and the model fields stay at their defaults until someone asks for it. |
 | 11 | **Correction.** An earlier draft of this document claimed `GET /system/openapi.json` was served without auth. It is not: there is no such path. The spec is mounted at `/api/docs/openapi.json` and `server.js` passes `config.isProduction ? authenticateJWT : next`, so production already requires a token. The claim came from reading the router in isolation instead of its mount. | `server.js` line 387, `routes/system/swaggerDoc.js` | Fixed the claim, and pinned it: `__tests__/openapiSpec.test.js` asserts the mount still carries the guard. |
 
+
 The first one is the pattern to watch for: a cast around a field the server does
 not send is not a typing problem, it is a UI statement that is always false. Both
 screens' `any`s were of that shape, which is why they came out in one pass each
@@ -1357,3 +1358,55 @@ tokens and primitives already cover what a library would provide, and the
 conformance rules would then have two systems to police. And do not tighten
 density further before move 1 lands — tabular figures change how much whitespace
 a table needs, so the two should be judged together.
+
+## 2026-12-10 (after the catch sweep) — re-measured on `work/pending-pass`
+
+Measured at `f72a2cc6`. Two passes: the four largest files from the list the
+previous section ended with, then every `catch (x: any)` in the client.
+
+The catch sweep is the part worth reporting. `catch (err: any)` appeared 133
+times across 56 files, and every one of those blocks did the same thing with the
+error: `err?.message || 'a sentence'`. The annotation bought exactly one property
+read. Dropping it and routing the read through `messageOf(err, fallback)` was
+mechanical for 124 sites; the other nine built the message differently
+(`'Failed: ' + err.message`, `${err.message}`, `e.message` passed straight to a
+setter) and each now names its own fallback rather than printing `undefined` at
+the user. `tsc` found all nine, which is the argument for doing it this way round:
+the compiler lists the sites that were doing something other than the common
+pattern.
+
+### Gates, measured
+
+| Gate | Result |
+|---|---|
+| `npx tsc --noEmit` (client) | clean |
+| `npm test` (client) | 313 pass, 0 fail |
+| `npm run lint` (client) | 0 errors, 48 warnings |
+| `node scripts/ui-conformance.cjs` | `money-format-import` 38 in 38 files, every other rule at zero |
+| `node scripts/any-baseline.cjs` | 187 across 70 files (was 387 across 90) |
+| `npx jest __tests__/openapiSpec.test.js` (server) | 4 pass, 0 fail |
+
+### Closed since the previous section
+
+| Was | Now |
+|---|---|
+| `useDoctorsWorkspace` 11, `MrPortfolioTab` 11, `RawMaterialsReportTab` 11, `RouteScreen_rbac` 11 | 0 each. In all four the `any` was a prop or a narrowing the workspace had already typed; `MrPortfolioTab`'s three `t as any` casts existed only because the option arrays widened to `string[]`, which `as const` prevents |
+| 133 `catch (err: any)` across 56 files | 0. Bindings are `unknown`, messages go through `messageOf` |
+| `TransfersTab` and `WarehousesTab` rows were `(item: any)` inside every column render | `StockTransfer[]` and `Warehouse[]`. `StockTransfer._id` was optional, which no document allows — the transfer actions all take a string id |
+| The receivables ageing screen had no type for its own payload | `ReceivableAgeingResponse`, `ReceivableAgeingParty`, `ReceivableAgeingInvoice` describe what `services/invoiceAgingService.js` builds, and the API overloads use them |
+
+### New misalignments found while typing them
+
+| # | Finding | Evidence | Fix |
+|---|---|---|---|
+| 15 | The receivables ageing screen rendered the per-invoice outstanding column from `inv.outstanding`. `services/invoiceAgingService.js` never sets that field — it builds `{ amount, amountPaid, balanceDue, daysOld, daysOverdue, bracket }` — so the column showed `₹NaN` for every row. The ageing API's declared return type hid it by typing the whole payload as `customers: any[]`. | `app/ageing/index.tsx`, `services/invoiceAgingService.js`, `utils/api/domains/finance.ts` | Fixed: the column reads `balanceDue`, and the three new types describe the payload the service actually builds, so the next field that does not exist fails the build instead of printing NaN. |
+| 16 | **Correction to this document.** The openapi row in the section above claimed the spec was served without auth. It is not: `/api/docs/openapi.json` has passed `config.isProduction ? authenticateJWT : next` since it was mounted. The claim came from reading `routes/system/swaggerDoc.js` without its mount. | `server.js` line 387 | The claim is corrected in place, and `__tests__/openapiSpec.test.js` now fails if the guard is dropped. |
+
+### Missing or misaligned code — what is left
+
+| # | Finding | Evidence | Fix |
+|---|---|---|---|
+| 1 | 187 screen-level `any` across 70 files, down from 387 across 90. No file is above 10 now; the tail is long and flat | `node scripts/any-baseline.cjs` | One file per pass, top of the list first. Each of the last three passes found a payload field the client read and the server never sent, so read the route before the screen |
+| 2 | 38 files still import a money formatter. Every remaining use is a string context — print templates, toast copy, `<option>` text, chart axes, props typed `string` | `node scripts/ui-conformance.cjs` | Convert as each file is opened; the ratchet blocks a new import |
+| 3 | 229 awaited `Model.find({…})` calls still carry no `limit()` | scan of `routes/**/*.js` | Pay down per route as it is touched; an aggregating report is the case where a limit is wrong |
+| 4 | `MrAttendanceTab`, `MrVisitsTab` and `ProfileFormsTab` declare their workspace props as `any` (10 each) | `features/medicalreps/tabs/`, `features/profile/ProfileFormsTab.tsx` | These are `Pick<ReturnType<typeof useMrActivity>, …>` jobs; the hooks are already typed, so the props can be derived instead of re-declared |
