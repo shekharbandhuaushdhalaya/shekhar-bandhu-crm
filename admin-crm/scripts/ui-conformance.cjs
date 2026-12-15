@@ -153,6 +153,14 @@ const RULES = {
     message: 'Render choice fields through SearchableSelect or ResponsiveSelect instead of a raw <select>.',
     count: t => (t.match(/<select\b/g) || []).length,
   },
+  // The interface has one accent. A second brand colour used for a button, an
+  // avatar or a status reads as a second meaning; `purple` is a chart series
+  // colour, and the two files that still use it are a tone map and a channel
+  // palette. Everything else goes through `primary` or the status colours.
+  'second-accent': {
+    message: 'Use colors.primary for actions and the status colours for state; colors.purple is a chart series colour.',
+    count: t => (t.match(/colors\.purple\b/g) || []).length,
+  },
   // A weight literal outside constants/theme.ts is a decision made per screen.
   // Spread Regular/Medium/Semibold/Bold/Heavy instead.
   'font-weight-literal': {

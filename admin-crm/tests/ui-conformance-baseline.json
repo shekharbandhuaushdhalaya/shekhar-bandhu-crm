@@ -24,6 +24,9 @@
   "hard-coded-currency": {},
   "hand-money-node": {},
   "inline-web-select": {},
+  "second-accent": {
+    "features/dashboard/DashboardMarketingAnalyticsTab.tsx": 1
+  },
   "font-weight-literal": {},
   "ad-hoc-metric-size": {},
   "hand-table-chrome": {},

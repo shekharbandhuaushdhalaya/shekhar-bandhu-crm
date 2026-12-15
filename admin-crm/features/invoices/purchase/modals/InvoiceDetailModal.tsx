@@ -131,7 +131,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
     >
       <View style={styles.profileHeader}>
         <View style={styles.profileAvatar}>
-          <Ionicons name="receipt" size={36} color={colors.purple} />
+          <Ionicons name="receipt" size={36} color={colors.text.muted} />
         </View>
         <View style={styles.rowCenteredSpaced}>
           <Text style={styles.profileName}>{invoice.invoiceNo}</Text>

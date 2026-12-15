@@ -402,7 +402,7 @@ export default function ReportsScreen() {
               <View style={[styles.sectionCardHeader, { flexWrap: 'wrap', gap: Spacing.md }]}>
                 <View style={styles.sectionHeaderMain}>
                   <View style={styles.iconBadge}>
-                    <Ionicons name="analytics" size={20} color={colors.purple || colors.primary} />
+                    <Ionicons name="analytics" size={20} color={colors.primary} />
                   </View>
                   <View style={styles.flexFill}>
                     <Text style={styles.sectionCardTitle}>Manufacturing Asset Valuation</Text>

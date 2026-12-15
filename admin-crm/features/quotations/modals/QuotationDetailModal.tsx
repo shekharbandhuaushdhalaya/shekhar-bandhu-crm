@@ -210,11 +210,11 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
           {/* Convert through the authoritative Sales Order → Sale Challan flow */}
           {!invoice.convertedToChallan && (
             <TouchableOpacity
-              style={[styles.printBtn, { marginTop: Spacing.md, backgroundColor: colors.purple }]}
+              style={[styles.printBtn, { marginTop: Spacing.md, backgroundColor: colors.primary }]}
               onPress={async () => {
                 try {
                   const res = await api.convertQuotationToChallan(invoice._id);
-                  showToast(`Sales Order ${res.order?.orderNo || ''} and draft Sale Challan ${res.challan?.challanNo || ''} created successfully!`, 'error');
+                  showToast(`Sales Order ${res.order?.orderNo || ''} and draft Sale Challan ${res.challan?.challanNo || ''} created successfully!`, 'success');
                   onDeleted();
                   onClose();
                 } catch (err) {

@@ -264,7 +264,7 @@ export default function InventoryDispatchScreen() {
     pending: colors.warning,
     dispatched: colors.primary,
     in_transit: colors.info,
-    out_for_delivery: colors.purple,
+    out_for_delivery: colors.info,
     delivered: colors.success,
     returned: colors.danger,
   };

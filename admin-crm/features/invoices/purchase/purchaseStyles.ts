@@ -6,7 +6,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
 
   profileHeader: { alignItems: 'center', marginBottom: Spacing.xl, marginTop: Spacing.md },
-  profileAvatar: { width: 72, height: 72, borderRadius: Radius.md, backgroundColor: withAlpha(colors.purple, 0.082), alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.md },
+  profileAvatar: { width: 72, height: 72, borderRadius: Radius.md, backgroundColor: colors.bg.secondary, alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.md },
   profileName: { ...Typography.h1, ...Semibold, color: colors.text.primary },
   profileSupplier: { ...Typography.body, color: colors.text.secondary },
   infoGrid: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxl, gap: Spacing.lg },

@@ -13,8 +13,8 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
 
   // Modals
   profileHeader: { alignItems: 'center', marginBottom: Spacing.xl, marginTop: Spacing.md },
-  profileAvatar: { width: 72, height: 72, borderRadius: Radius.pill, backgroundColor: withAlpha(colors.purple, 0.082), alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.md },
-  profileAvatarText: { ...Typography.display, ...Semibold, color: colors.purple },
+  profileAvatar: { width: 72, height: 72, borderRadius: Radius.pill, backgroundColor: colors.bg.secondary, alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.md },
+  profileAvatarText: { ...Typography.display, ...Semibold, color: colors.text.secondary },
   profileName: { ...Typography.h1, ...Semibold, color: colors.text.primary },
   profileCompany: { ...Typography.body, color: colors.text.secondary },
   infoGrid: { backgroundColor: colors.bg.card, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, padding: Spacing.xxl, gap: Spacing.lg },

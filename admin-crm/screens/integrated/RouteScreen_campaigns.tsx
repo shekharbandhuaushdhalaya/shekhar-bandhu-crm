@@ -89,7 +89,7 @@ export default function CampaignsScreen() {
           { label: 'Total', value: stats.total, color: colors.text.primary },
           { label: 'Running', value: stats.running, color: colors.success },
           { label: 'Draft', value: stats.draft, color: colors.text.muted },
-          { label: 'Completed', value: stats.completed, color: colors.purple },
+          { label: 'Completed', value: stats.completed, color: colors.success },
         ].map(s => (
           <View key={s.label} style={styles.statBox}>
             <Text style={[styles.statValue, { color: s.color }]}>{s.value}</Text>

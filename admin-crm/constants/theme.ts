@@ -27,6 +27,7 @@ export const LightColors = {
   dangerLight: 'rgba(179, 64, 47, 0.10)',
   info: '#35606B',
   infoLight: 'rgba(53, 96, 107, 0.10)',
+  // Series colour for charts and campaign channels. Not an accent: actions use `primary`.
   purple: '#6B5A7E',
   purpleLight: 'rgba(107, 90, 126, 0.10)',
 };
