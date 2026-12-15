@@ -11,6 +11,11 @@ import { useToast } from '../../../../utils/ToastContext';
 import { unwrapList } from '../../../../utils/api/core';
 import { messageOf } from '../../../../utils/errorMessage';
 
+/** A picker row is either a real stock entry or a zero-stock placeholder for a product that has
+ *  no stock in this warehouse yet, so the picker can still list it. Only a placeholder has never
+ *  been updated, which is why `updatedAt` is the one field it drops. */
+type InventoryPickerEntry = Omit<InventoryEntry, 'updatedAt'> & { updatedAt?: string };
+
 export function useAddSaleInvoiceForm({ visible, onClose, onSaved, invoiceToEdit }: { visible: boolean; onClose: () => void; onSaved: () => void; invoiceToEdit?: Invoice | null }) {
   const { colors } = useTheme();
   const { showToast } = useToast();
@@ -85,9 +90,9 @@ export function useAddSaleInvoiceForm({ visible, onClose, onSaved, invoiceToEdit
           packing: it.packing || 1,
           hsnCode: it.hsnCode || '',
           gstRate: it.gstRate || 0,
-          batchNo: (it as any).batchNo || '',
-          mfgDate: (it as any).mfgDate || '',
-          expiryDate: (it as any).expiryDate || ''
+          batchNo: it.batchNo || '',
+          mfgDate: it.mfgDate || '',
+          expiryDate: it.expiryDate || ''
         })));
         setOverridePaymentTerms(true);
       } else {
@@ -224,7 +229,7 @@ export function useAddSaleInvoiceForm({ visible, onClose, onSaved, invoiceToEdit
     setItemSearchText(items[idx].name);
   };
 
-  const getInventoryEntryDisplayName = (entry: InventoryEntry) => {
+  const getInventoryEntryDisplayName = (entry: InventoryPickerEntry) => {
     const product = products.find(p => p._id === entry.productId);
     const name = product ? product.name : entry.productType || 'Unnamed Product';
     const size = entry.size || '';
@@ -238,7 +243,7 @@ export function useAddSaleInvoiceForm({ visible, onClose, onSaved, invoiceToEdit
     const s = search ? search.toLowerCase() : '';
 
     // Combine actual inventory entries with dummy zero-stock entries for unstocked products
-    const allDropdownItems: any[] = [...warehouseInventory];
+    const allDropdownItems: InventoryPickerEntry[] = [...warehouseInventory];
 
     // Add dummy entries for products that have NO inventory entries at all
     products.forEach(p => {
@@ -273,7 +278,7 @@ export function useAddSaleInvoiceForm({ visible, onClose, onSaved, invoiceToEdit
     });
   };
 
-  const handleSelectInventoryEntry = (idx: number, entry: InventoryEntry) => {
+  const handleSelectInventoryEntry = (idx: number, entry: InventoryPickerEntry) => {
     const next = [...items];
     const product = products.find(p => p._id === entry.productId);
     const productMrp = product ? (product.mrp || product.price || 0) : 0;
@@ -302,8 +307,8 @@ export function useAddSaleInvoiceForm({ visible, onClose, onSaved, invoiceToEdit
       hsnCode: hsn,
       maxQty: entry.qtyBoxes,
       batchNo: entry.batchNo || '',
-      mfgDate: (entry as any).mfgDate || '',
-      expiryDate: (entry as any).expiryDate || ''
+      mfgDate: entry.mfgDate || '',
+      expiryDate: entry.expiryDate || ''
     };
     setItems(next);
     setActiveItemDropdownIdx(null);

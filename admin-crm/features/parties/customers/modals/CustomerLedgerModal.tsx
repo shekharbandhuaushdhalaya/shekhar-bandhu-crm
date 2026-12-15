@@ -20,6 +20,21 @@ import { createStyles } from '../customerStyles';
 import { withPrintContentSecurityPolicy } from '../../../../utils/printHtmlSecurity';
 import { messageOf } from '../../../../utils/errorMessage';
 
+/** One line of the ledger: an invoice, a posted challan or a payment, signed by direction. */
+type LedgerRow = {
+  _id: string;
+  date: string;
+  no: string;
+  mode: string;
+  status: string;
+  amount: number;
+  isInvoice: boolean;
+  isMovement?: boolean;
+  dueDate?: string;
+};
+
+type LedgerRowWithBalance = LedgerRow & { balance: number };
+
 export default function CustomerLedgerModal({
   customer, visible, onClose
 }: { customer: Customer | null; visible: boolean; onClose: () => void }) {
@@ -29,7 +44,7 @@ export default function CustomerLedgerModal({
   const styles = useStyles(createStyles);
   const canAccessCash = user?.canAccessCash ?? false;
 
-  const [rows, setRows] = useState<any[]>([]);
+  const [rows, setRows] = useState<LedgerRowWithBalance[]>([]);
   const [initialBalance, setInitialBalance] = useState(0);
   const [closingBalance, setClosingBalance] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -71,7 +86,7 @@ export default function CustomerLedgerModal({
 
       // Posted Sale Challans are the authoritative physical-sale records. Do not
       // read the retired StockMovement archive for current customer ledgers.
-      const filteredChallans = allChallans.filter((challan: any) => {
+      const filteredChallans = allChallans.filter(challan => {
         return challan.challanType === 'sale'
           && challan.status === 'finalized'
           && challan.inventoryPostingStatus === 'posted'
@@ -79,10 +94,9 @@ export default function CustomerLedgerModal({
           && (activeLedgerMode === 'cash' || !challan.invoiceId);
       });
 
-      type Row = { _id: string; date: string; no: string; mode: string; status: string; amount: number; isInvoice: boolean; isMovement?: boolean; dueDate?: string };
-      const items: Row[] = [];
+      const items: LedgerRow[] = [];
 
-      filteredInvoices.forEach((inv: any) => {
+      filteredInvoices.forEach(inv => {
         items.push({
           _id: inv._id,
           date: inv.date,
@@ -95,7 +109,7 @@ export default function CustomerLedgerModal({
         });
       });
 
-      filteredChallans.forEach((m: any) => {
+      filteredChallans.forEach(m => {
         items.push({
           _id: m._id,
           date: m.date,
@@ -370,7 +384,7 @@ export default function CustomerLedgerModal({
                 {Platform.OS === 'web' ? React.createElement('input', {
                   type: 'date',
                   value: startDate,
-                  onChange: (e: any) => setStartDate(e.target.value),
+                  onChange: (e: React.ChangeEvent<HTMLInputElement>) => setStartDate(e.target.value),
                   style: { ...Typography.bodySm, flex: 1, padding: Spacing.sm, border: 'none', outline: 'none', backgroundColor: 'transparent', color: colors.text.primary }
                 }) : (
                   <TextInput style={styles.customerRowLabel} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={startDate} onChangeText={setStartDate} />
@@ -384,7 +398,7 @@ export default function CustomerLedgerModal({
                 {Platform.OS === 'web' ? React.createElement('input', {
                   type: 'date',
                   value: endDate,
-                  onChange: (e: any) => setEndDate(e.target.value),
+                  onChange: (e: React.ChangeEvent<HTMLInputElement>) => setEndDate(e.target.value),
                   style: { ...Typography.bodySm, flex: 1, padding: Spacing.sm, border: 'none', outline: 'none', backgroundColor: 'transparent', color: colors.text.primary }
                 }) : (
                   <TextInput style={styles.customerRowLabel} placeholder="YYYY-MM-DD" placeholderTextColor={colors.text.muted} value={endDate} onChangeText={setEndDate} />

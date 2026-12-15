@@ -253,9 +253,6 @@
     }
   },
   "features/invoices/purchase/modals/useAddPurchaseInvoiceForm.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 5
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 10
     }
@@ -274,9 +271,6 @@
     }
   },
   "features/invoices/sale/modals/useAddSaleInvoiceForm.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 6
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 6
     }
@@ -357,11 +351,6 @@
       "count": 1
     }
   },
-  "features/parties/customers/modals/CustomerLedgerModal.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 6
-    }
-  },
   "features/parties/vendors/modals/AddEditVendorModal.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 1
@@ -370,11 +359,6 @@
   "features/parties/vendors/modals/VendorDetailModal.tsx": {
     "@typescript-eslint/no-unused-vars": {
       "count": 1
-    }
-  },
-  "features/parties/vendors/modals/VendorLedgerModal.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 5
     }
   },
   "features/payments/PaymentModals.tsx": {

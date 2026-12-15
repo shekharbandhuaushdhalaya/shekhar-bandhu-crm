@@ -223,7 +223,8 @@ export type Challan = {
   inventoryPostingStatus?: 'not_posted' | 'posting' | 'posted' | 'reversed';
   customerId?: string;
   salesOrderId?: string;
-  mode: 'regular';
+  /** The model's enum is `['regular', 'pakka', 'cash']`; the ledger filters on it by mode. */
+  mode: 'regular' | 'pakka' | 'cash';
   baseAmount?: number;
   cgst?: number;
   sgst?: number;
@@ -444,6 +445,8 @@ export interface InvoiceDispatch {
 export type Invoice = {
   _id: string;
   invoiceNo: string;
+  /** Required on the document; `POST /invoices` sets it from the route the client calls. */
+  type: 'sale' | 'purchase';
   customerName?: string;
   supplierName?: string;
   prescribingDoctorId?: string | {

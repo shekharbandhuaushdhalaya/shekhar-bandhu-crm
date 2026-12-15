@@ -224,7 +224,7 @@ export function useAddPurchaseInvoiceForm({ visible, onClose, onSaved, invoiceTo
     }
 
     // Auto-detect non-GST / Cash vendor
-    const isNonGstVendor = !v.gstin || !v.gstin.trim() || (v as any).recordTracking === 'cash_ledger';
+    const isNonGstVendor = !v.gstin || !v.gstin.trim() || v.recordTracking === 'cash_ledger';
     if (isNonGstVendor) {
       setMode('cash');
       setRows(prev => prev.map(r => ({ ...r, gstRate: 0 })));
@@ -369,7 +369,7 @@ export function useAddPurchaseInvoiceForm({ visible, onClose, onSaved, invoiceTo
         ...r,
         selectedProduct: item.product || null,
         rawMaterialId: item.rawMaterial ? item.rawMaterial._id : undefined,
-        itemType: item.materialType as any,
+        itemType: item.materialType,
         productSearch: item.name,
         unit: item.unit || '',
         rate: item.price ? item.price.toString() : (r.rate || ''),
@@ -409,7 +409,7 @@ export function useAddPurchaseInvoiceForm({ visible, onClose, onSaved, invoiceTo
 
     // Check if supplier is a Non-GST vendor
     const targetVend = vendors.find(v => (v.company || v.name).toLowerCase() === supplierName.trim().toLowerCase() || (v.displayName || v.registeredName || '').toLowerCase() === supplierName.trim().toLowerCase());
-    const isNonGstVend = targetVend ? (!targetVend.gstin || !targetVend.gstin.trim() || (targetVend as any).recordTracking === 'cash_ledger') : false;
+    const isNonGstVend = targetVend ? (!targetVend.gstin || !targetVend.gstin.trim() || targetVend.recordTracking === 'cash_ledger') : false;
 
     if (isNonGstVend && mode === 'regular') {
       showToast(`Cannot create a "Regular GST Purchase" for ${targetVend?.company || targetVend?.name}. This vendor is not registered for GST (no GSTIN provided). Please switch Billing Mode to "Non-GST / Cash Purchase".`, 'error');
@@ -458,8 +458,8 @@ export function useAddPurchaseInvoiceForm({ visible, onClose, onSaved, invoiceTo
         productId: r.selectedProduct ? r.selectedProduct._id : undefined,
         rawMaterialId: r.rawMaterialId,
         itemType: r.rawMaterialId
-          ? ((rawMaterials.find(rm => rm._id === r.rawMaterialId)?.materialType || r.itemType || 'raw_material') as any)
-          : 'product',
+          ? (rawMaterials.find(rm => rm._id === r.rawMaterialId)?.materialType || r.itemType || 'raw_material')
+          : 'product' as const,
         name: r.selectedProduct ? getProductSelectorDisplayName(r.selectedProduct) : r.productSearch.trim(),
         qty: qty,
         boxes: qty,
@@ -483,7 +483,7 @@ export function useAddPurchaseInvoiceForm({ visible, onClose, onSaved, invoiceTo
     const finalInvoiceNo = invoiceNo.trim();
 
     try {
-      const payload: any = {
+      const payload: Partial<Invoice> = {
         invoiceNo: invoiceNo.trim() || undefined,
         date: date ? new Date(date).toISOString() : undefined,
         dueDate: dueDate ? new Date(dueDate).toISOString() : undefined,
@@ -504,7 +504,6 @@ export function useAddPurchaseInvoiceForm({ visible, onClose, onSaved, invoiceTo
         igst: computedIGST,
         roundOff: roundOff,
         type: 'purchase',
-        purchaseType: 'raw_materials',
         stateOfSupply: stateOfSupply.trim() || undefined,
         gstin: finalGstin,
         warehouseId,
