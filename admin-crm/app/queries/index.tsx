@@ -1,8 +1,8 @@
 import { formatDate } from '../../utils/format';
-import { StatusPill, EmptyState, WorkspaceButton } from '../../components/WorkspacePrimitives';
+import { StatusPill, EmptyState, WorkspaceButton, WorkspaceError } from '../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
-import { useEffect, useState, useCallback, useRef } from 'react';
+import { useState } from 'react';
 import { View, FlatList, StyleSheet, RefreshControl, Image, Modal, ActivityIndicator, Linking } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Shadows, Typography, Semibold } from '../../constants/theme';
@@ -12,7 +12,7 @@ import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { TableSkeleton } from '../../components/TableSkeleton';
 import { ListToolbar } from '../../components/ListToolbar';
 import { ResponsiveSelect } from '../../components/ResponsiveSelect';
-import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
+import { useRetainedList } from '../../utils/useRetainedList';
 import { useToast } from '../../utils/ToastContext';
 import { messageOf } from '../../utils/errorMessage';
 
@@ -27,86 +27,43 @@ const queryTabLabel = (tab: QueryTab, count: number): string =>
 
 export default function QueriesScreen() {
   const { showToast } = useToast();
-  const [queries, setQueries] = useState<ProductQuery[]>([]);
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebouncedValue(search, 300);
   const [activeTab, setActiveTab] = useState<QueryTab>('all');
-  const [refreshing, setRefreshing] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [page, setPage] = useState(1);
-  const [hasMore, setHasMore] = useState(false);
-  const [totalQueries, setTotalQueries] = useState(0);
-  const [statusCounts, setStatusCounts] = useState<Record<string, number>>({ all: 0, pending: 0, contacted: 0, converted: 0, closed: 0 });
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
-  const loadRequestSequence = useRef(0);
-  const refreshRequestSequence = useRef(0);
 
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
 
-  const load = useCallback(async () => {
-    const requestId = ++loadRequestSequence.current;
-    setLoading(true); setLoadingMore(false); setHasMore(true); setPage(1);
-    try {
-      const result = await api.getQueries(1, 50, debouncedSearch, activeTab);
-      if (requestId === loadRequestSequence.current) {
-        setQueries(result.items || []);
-        setTotalQueries(result.total || 0);
-        setPage(result.page || 1);
-        setHasMore((result.page || 1) < (result.totalPages || 1));
-        setStatusCounts(result.statusCounts || { all: result.total || 0, pending: 0, contacted: 0, converted: 0, closed: 0 });
-      }
-    } catch (err) {
-      if (requestId === loadRequestSequence.current) {
-        console.error(err);
-        showToast(messageOf(err, 'Failed to load queries'), 'error');
-      }
-    } finally {
-      if (requestId === loadRequestSequence.current) setLoading(false);
-    }
-  }, [debouncedSearch, activeTab, showToast]);
-
-  useEffect(() => {
-    load();
-    return () => { loadRequestSequence.current += 1; };
-  }, [load, showToast]);
-  const loadMore = useCallback(async () => {
-    if (!hasMore || loadingMore || loading) return;
-    const requestId = loadRequestSequence.current;
-    const nextPage = page + 1;
-    setLoadingMore(true);
-    try {
-      const result = await api.getQueries(nextPage, 50, debouncedSearch, activeTab);
-      if (requestId !== loadRequestSequence.current) return;
-      setQueries(previous => {
-        const ids = new Set(previous.map(query => query._id));
-        return [...previous, ...(result.items || []).filter((query: ProductQuery) => !ids.has(query._id))];
-      });
-      setPage(nextPage);
-      setHasMore(nextPage < (result.totalPages || nextPage));
-      setTotalQueries(result.total || totalQueries);
-      if (result.statusCounts) setStatusCounts(result.statusCounts);
-    } catch (err) {
-      if (requestId === loadRequestSequence.current) showToast(messageOf(err, 'Failed to load more queries'), 'error');
-    } finally {
-      if (requestId === loadRequestSequence.current) setLoadingMore(false);
-    }
-  }, [hasMore, loadingMore, loading, page, debouncedSearch, activeTab, totalQueries, showToast]);
-
-  const handleLoadMore = useInfiniteScrollTrigger(loadMore, loading || loadingMore, hasMore);
-
-  const onRefresh = useCallback(async () => {
-    const refreshId = ++refreshRequestSequence.current;
-    setRefreshing(true);
-    api.clearCache();
-    try {
-      await load();
-    } finally {
-      if (refreshId === refreshRequestSequence.current) setRefreshing(false);
-    }
-  }, [load]);
+  const {
+    rows: queries,
+    extras,
+    loading,
+    loadingMore,
+    error,
+    refreshing,
+    reload: load,
+    refresh: onRefresh,
+    loadMoreOnScroll: handleLoadMore,
+  } = useRetainedList<ProductQuery, { total: number; statusCounts: Record<string, number> }>(
+    `queries:${debouncedSearch}:${activeTab}`,
+    async page => {
+      const result = await api.getQueries(page, 50, debouncedSearch, activeTab);
+      return {
+        data: result.items || [],
+        page: result.page || page,
+        totalPages: result.totalPages || 1,
+        extras: {
+          total: result.total || 0,
+          statusCounts: result.statusCounts || { all: result.total || 0, pending: 0, contacted: 0, converted: 0, closed: 0 },
+        },
+      };
+    },
+    'Failed to load queries',
+  );
+  const totalQueries = extras.total ?? 0;
+  const statusCounts = extras.statusCounts ?? { all: 0, pending: 0, contacted: 0, converted: 0, closed: 0 };
 
   const handleUpdateStatus = async (id: string, newStatus: string) => {
     setActionLoading(id);
@@ -177,6 +134,8 @@ export default function QueriesScreen() {
           </View>
         )}
       />
+
+      {error && queries.length === 0 ? <WorkspaceError message={error} onRetry={load} /> : null}
 
       {/* Query List */}
       <FlatList

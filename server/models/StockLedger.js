@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const tenantPlugin = require('../utils/tenantPlugin');
+const { baseFromBoxes } = require('../utils/boxQuantity');
 
 // Stock ledger — every IN/OUT movement for a product
 const stockLedgerSchema = new mongoose.Schema({
@@ -23,11 +24,37 @@ const stockLedgerSchema = new mongoose.Schema({
   manufacturingUnitId:   { type: mongoose.Schema.Types.ObjectId, ref: 'ManufacturingUnit' },
   manufacturingUnitName: { type: String, default: '', trim: true },
   // Idempotency key for a single authoritative physical stock movement.
-  movementKey: { type: String, default: undefined, trim: true }
+  movementKey: { type: String, default: undefined, trim: true },
+  // Same dual representation as InventoryEntry: the canonical base-unit quantity, signed
+  // the same way as qtyBoxes, plus the running balance in base units.
+  baseQty: { type: Number, default: undefined },
+  balanceBaseQty: { type: Number, default: undefined },
+  entryUom: { type: String, default: 'box', trim: true },
+  baseUom: { type: String, default: 'pc', trim: true }
 }, { timestamps: true });
 
 stockLedgerSchema.index({ productId: 1, createdAt: -1 });
 stockLedgerSchema.index({ movementKey: 1 }, { unique: true, sparse: true });
+stockLedgerSchema.index({ productId: 1, warehouseId: 1, createdAt: -1 });
+
+function deriveBaseQty(doc) {
+  if (doc.baseQty === undefined || doc.baseQty === null) {
+    const derived = baseFromBoxes(doc.qtyBoxes, doc.packing);
+    if (derived !== null) doc.baseQty = derived;
+  }
+  if (doc.balanceBaseQty === undefined || doc.balanceBaseQty === null) {
+    const derived = baseFromBoxes(doc.balanceBoxes, doc.packing);
+    if (derived !== null) doc.balanceBaseQty = derived;
+  }
+}
+
+stockLedgerSchema.pre('save', function preSaveBaseQty() {
+  deriveBaseQty(this);
+});
+
+stockLedgerSchema.pre('insertMany', function preInsertBaseQty(docs) {
+  for (const doc of docs) deriveBaseQty(doc);
+});
 
 stockLedgerSchema.plugin(tenantPlugin);
 module.exports = mongoose.model('StockLedger', stockLedgerSchema);

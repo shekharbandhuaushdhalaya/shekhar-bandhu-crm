@@ -12,6 +12,9 @@
   ],
   "tags": [
     {
+      "name": "accounting"
+    },
+    {
       "name": "analytics"
     },
     {
@@ -52,6 +55,9 @@
     },
     {
       "name": "debit-notes"
+    },
+    {
+      "name": "decisions"
     },
     {
       "name": "dispatches"
@@ -226,6 +232,226 @@
     }
   ],
   "paths": {
+    "/accounting/accounts": {
+      "get": {
+        "tags": [
+          "accounting"
+        ],
+        "summary": "GET /accounting/accounts",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "accounting:view"
+      }
+    },
+    "/accounting/balance-sheet": {
+      "get": {
+        "tags": [
+          "accounting"
+        ],
+        "summary": "GET /accounting/balance-sheet",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "accounting:view"
+      }
+    },
+    "/accounting/gst-summary": {
+      "get": {
+        "tags": [
+          "accounting"
+        ],
+        "summary": "GET /accounting/gst-summary",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "accounting:view"
+      }
+    },
+    "/accounting/journal-entries": {
+      "get": {
+        "tags": [
+          "accounting"
+        ],
+        "summary": "GET /accounting/journal-entries",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "accounting:view"
+      },
+      "post": {
+        "tags": [
+          "accounting"
+        ],
+        "summary": "POST /accounting/journal-entries",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "accounting:post"
+      }
+    },
+    "/accounting/journal-entries/:id/reverse": {
+      "post": {
+        "tags": [
+          "accounting"
+        ],
+        "summary": "POST /accounting/journal-entries/:id/reverse",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "accounting:post"
+      }
+    },
+    "/accounting/opening-balances": {
+      "get": {
+        "tags": [
+          "accounting"
+        ],
+        "summary": "A firm that adopts the ledger mid-year brings a balance sheet with it.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "accounting:view"
+      },
+      "put": {
+        "tags": [
+          "accounting"
+        ],
+        "summary": "PUT /accounting/opening-balances",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "accounting:manage"
+      }
+    },
+    "/accounting/period": {
+      "get": {
+        "tags": [
+          "accounting"
+        ],
+        "summary": "GET /accounting/period",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "accounting:view"
+      }
+    },
+    "/accounting/period/close": {
+      "post": {
+        "tags": [
+          "accounting"
+        ],
+        "summary": "POST /accounting/period/close",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "accounting:manage"
+      }
+    },
+    "/accounting/period/lock": {
+      "post": {
+        "tags": [
+          "accounting"
+        ],
+        "summary": "POST /accounting/period/lock",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "accounting:manage"
+      }
+    },
+    "/accounting/period/reopen": {
+      "post": {
+        "tags": [
+          "accounting"
+        ],
+        "summary": "POST /accounting/period/reopen",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "accounting:manage"
+      }
+    },
+    "/accounting/profit-and-loss": {
+      "get": {
+        "tags": [
+          "accounting"
+        ],
+        "summary": "GET /accounting/profit-and-loss",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "accounting:view"
+      }
+    },
+    "/accounting/reconciliation": {
+      "get": {
+        "tags": [
+          "accounting"
+        ],
+        "summary": "accountant sees them side by side and learns which documents never reached the books.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "accounting:view"
+      }
+    },
+    "/accounting/trial-balance": {
+      "get": {
+        "tags": [
+          "accounting"
+        ],
+        "summary": "GET /accounting/trial-balance",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "accounting:view"
+      }
+    },
+    "/accounting/unposted": {
+      "get": {
+        "tags": [
+          "accounting"
+        ],
+        "summary": "GET /accounting/unposted",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "accounting:view"
+      }
+    },
     "/analytics/ai-insights": {
       "get": {
         "tags": [
@@ -1423,6 +1649,88 @@
         "x-permission": "invoice:edit"
       }
     },
+    "/decisions": {
+      "get": {
+        "tags": [
+          "decisions"
+        ],
+        "summary": "The inbox. One call answers \"what needs me\", which is the whole point of the engine.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "decision:view"
+      }
+    },
+    "/decisions/:id": {
+      "get": {
+        "tags": [
+          "decisions"
+        ],
+        "summary": "GET /decisions/:id",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "decision:view"
+      }
+    },
+    "/decisions/:id/decide": {
+      "post": {
+        "tags": [
+          "decisions"
+        ],
+        "summary": "POST /decisions/:id/decide",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "decision:approve"
+      }
+    },
+    "/decisions/policies": {
+      "get": {
+        "tags": [
+          "decisions"
+        ],
+        "summary": "GET /decisions/policies",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "decision:view"
+      },
+      "post": {
+        "tags": [
+          "decisions"
+        ],
+        "summary": "POST /decisions/policies",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "decision:manage"
+      }
+    },
+    "/decisions/policies/:id": {
+      "patch": {
+        "tags": [
+          "decisions"
+        ],
+        "summary": "PATCH /decisions/policies/:id",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "decision:manage"
+      }
+    },
     "/dispatches": {
       "get": {
         "tags": [
@@ -1723,20 +2031,6 @@
           "finance"
         ],
         "summary": "currency whose ledger cannot be fully reconciled; see services/netSalesReconciliation.js.",
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        },
-        "x-permission": "report:view"
-      }
-    },
-    "/finance/reports/pnl": {
-      "get": {
-        "tags": [
-          "finance"
-        ],
-        "summary": "Purchases are not COGS without inventory valuation/consumption and opening/closing stock.",
         "responses": {
           "200": {
             "description": "OK"

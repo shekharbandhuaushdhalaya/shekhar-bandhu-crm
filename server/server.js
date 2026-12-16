@@ -53,6 +53,8 @@ function startApplication() {
     }
     const { startOverdueTaskChecker } = require('./utils/taskOverdueChecker');
     startOverdueTaskChecker(io);
+    const { startDecisionEscalation } = require('./utils/decisionEscalation');
+    startDecisionEscalation(io);
     startWorker();
   });
 }

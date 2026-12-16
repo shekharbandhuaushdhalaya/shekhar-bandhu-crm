@@ -13,6 +13,7 @@ const schemas = require('../../validation/schemas');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { withTransaction } = require('../../utils/withTransaction');
 const { respondWithError, safeMessage } = require('../../utils/httpErrors');
+const documentPosting = require('../../services/documentPostingService');
 
 async function generateNoteNo(type, session = null) {
   const prefix = type === 'credit_note' ? 'CN' : 'DN';
@@ -226,6 +227,8 @@ router.patch('/:id/finalize', authorize('invoice:finalize'), idempotency, async 
       locked.finalizedBy = actorId || null;
       locked.finalizedAt = new Date();
       await locked.save({ session });
+      // A note that never reaches the ledger leaves the books disagreeing with the paperwork.
+      await documentPosting.postNote({ note: locked, session, postedBy: actorId || null });
       return locked;
     });
     if (req.io) req.io.emit('credit_note_updated', { type: 'finalized', id: note._id });
@@ -257,6 +260,13 @@ router.patch('/:id/cancel', authorize('invoice:delete'), idempotency, validate(c
       locked.cancelledAt = new Date();
       locked.cancellationReason = reason.slice(0, 1000);
       await locked.save({ session });
+      await documentPosting.reverseDocument({
+        sourceType: locked.type === 'debit_note' ? 'debit_note' : 'credit_note',
+        sourceId: locked._id,
+        reason,
+        postedBy: actorId,
+        session,
+      });
       return locked;
     });
     if (req.io) req.io.emit('credit_note_updated', { type: 'cancelled', id: note._id });

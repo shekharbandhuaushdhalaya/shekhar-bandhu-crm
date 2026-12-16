@@ -2,6 +2,10 @@ jest.mock('../models/MrExpense', () => ({
   findById: jest.fn(),
   findOneAndUpdate: jest.fn()
 }));
+jest.mock('../utils/withTransaction', () => ({ withTransaction: jest.fn(work => work(null)) }));
+jest.mock('../services/documentPostingService', () => ({ reverseDocument: jest.fn().mockResolvedValue(null) }));
+
+const documentPosting = require('../services/documentPostingService');
 
 const mongoose = require('mongoose');
 const MrExpense = require('../models/MrExpense');
@@ -85,7 +89,10 @@ describe('approved MR expense reversal', () => {
         reversalReference: validInput.reference,
         reversedAt: expect.any(Date)
       }) },
-      { new: true, runValidators: true }
+      { new: true, runValidators: true, session: null }
+    );
+    expect(documentPosting.reverseDocument).toHaveBeenCalledWith(
+      expect.objectContaining({ sourceType: 'mr_expense', sourceId: existing._id, postedBy: REVERSER_ID })
     );
   });
 

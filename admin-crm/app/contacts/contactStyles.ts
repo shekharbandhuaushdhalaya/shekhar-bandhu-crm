@@ -1,10 +1,7 @@
 import { StyleSheet } from 'react-native';
-import { Layout, LightColors, Radius, Spacing, Typography, Semibold } from '../../constants/theme';
+import { LightColors, Radius, Spacing, Typography, Semibold } from '../../constants/theme';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg.primary },
-  innerContainer: { flex: 1, width: '100%', maxWidth: Layout.contentMaxWidth, alignSelf: 'center' },
-
   secondaryText: { ...Typography.eyebrow, color: colors.text.muted, marginTop: 1 },
   actionIconButton: { width: 30, height: 30, borderRadius: Radius.md, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
 

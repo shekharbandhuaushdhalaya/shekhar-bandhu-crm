@@ -63,6 +63,8 @@ const complianceRoutes = require('../routes/inventory/compliance');
 const inventoryReconciliationRoutes = require('../routes/inventory/reconciliation');
 const stockTransferRoutes = require('../routes/inventory/transfers');
 const notificationRoutes = require('../routes/system/notifications');
+const decisionRoutes = require('../routes/system/decisions');
+const accountingRoutes = require('../routes/accounting');
 
 const rawMaterialRoutes = require('../routes/manufacturing/rawMaterials');
 const bomRoutes = require('../routes/manufacturing/bom');
@@ -213,6 +215,8 @@ const authLimiter = rateLimit({
 app.use('/api/auth', authLimiter, authRoutes);
 app.use('/api/auth/mfa', authLimiter, mfaRoutes);
 app.use('/api/system', systemRoutes);
+app.use('/api/decisions', authenticateJWT, decisionRoutes);
+app.use('/api/accounting', authenticateJWT, accountingRoutes);
 const workspaceSummaryRoutes = require('../routes/system/workspaceSummary');
 app.use('/api/workspace', authenticateJWT, workspaceSummaryRoutes);
 const reminderDeliveryRoutes = require('../routes/system/reminderDeliveries');

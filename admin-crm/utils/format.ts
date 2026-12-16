@@ -53,6 +53,14 @@ function withSymbol(value: number, digits: string, symbol: string): string {
   return `${sign}${symbol}${digits.replace('-', '')}`;
 }
 
+/**
+ * The ledger keeps money in integer paise so no rounding drift accumulates; every
+ * screen that prints it has to cross back into rupees first.
+ */
+export function fromMinor(minor: number | null | undefined): number {
+  return isFiniteNumber(minor) ? minor / 100 : 0;
+}
+
 /** Money for tables and totals: two decimals by default, Indian digit grouping. */
 export function formatMoney(value: number | null | undefined, options: MoneyOptions = {}): string {
   if (!isFiniteNumber(value)) return EMPTY;

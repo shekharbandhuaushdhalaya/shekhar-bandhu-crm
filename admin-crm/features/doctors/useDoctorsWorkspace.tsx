@@ -1,7 +1,8 @@
-import { api, Doctor, DoctorApprovalRequest, DoctorEvent, DoctorMatrixRow, MedicalRepresentative } from '../../utils/api';
+import { api, Doctor, DoctorApprovalRequest, DoctorEvent, DoctorMatrixRow } from '../../utils/api';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
-import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useRetainedList } from '../../utils/useRetainedList';
+import { useRetainedQuery } from '../../utils/useRetainedQuery';
+import { useState, useCallback, useRef } from 'react';
 import { useWindowDimensions } from 'react-native';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
@@ -25,35 +26,18 @@ export function useDoctorsWorkspace() {
 
   const [activeTab, setActiveTab] = useState<ViewTab>('directory');
   const [refreshing, setRefreshing] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [directoryError, setDirectoryError] = useState('');
-  const [tabErrors, setTabErrors] = useState<Partial<Record<'matrix' | 'events' | 'approvals' | 'my-requests', string>>>({});
 
   // Doctors & Search / Filter
-  const [doctors, setDoctors] = useState<Doctor[]>([]);
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebouncedValue(search, 300);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
-  const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [totalDoctors, setTotalDoctors] = useState(0);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const requestSequence = useRef(0);
   const refreshRequestSequence = useRef(0);
 
-  // Classification Matrix & Events
-  const [matrixReport, setMatrixReport] = useState<DoctorMatrixRow[]>([]);
-  const [eventsList, setEventsList] = useState<DoctorEvent[]>([]);
-  const [approvalInbox, setApprovalInbox] = useState<DoctorApprovalRequest[]>([]);
-  const [myDoctorRequests, setMyDoctorRequests] = useState<DoctorApprovalRequest[]>([]);
   const [approvalComments, setApprovalComments] = useState<Record<string, string>>({});
   const [resubmittingRequestId, setResubmittingRequestId] = useState<string | null>(null);
   const userRole = String(user?.firmRole || user?.role || '').toLowerCase();
   const isOrgAdmin = ['admin', 'owner'].includes(userRole);
   const canNominateDoctor = perm.can('mr:create') && (isOrgAdmin || Boolean(user?.mrId) || ['mr', 'agent'].includes(userRole));
-
-  // MR List for Selector
-  const [mrs, setMrs] = useState<MedicalRepresentative[]>([]);
 
   // Doctor Add/Edit Modal
   const [doctorModal, setDoctorModal] = useState(false);
@@ -81,99 +65,68 @@ export function useDoctorsWorkspace() {
     monthlySampleQuota: '', assignedMrId: '', birthday: '', anniversary: '', notes: ''
   });
 
-  const loadMRs = useCallback(async () => {
-    try {
-      const data = await api.getMRs('', 'true');
-      setMrs(Array.isArray(data) ? data : data.items);
-    } catch (err) {
-      showToast(messageOf(err, 'Unable to load medical representatives. Please retry.'), 'error');
-    }
-  }, [showToast]);
-
-  const loadDoctors = useCallback(async (targetPage = 1, isAppend = false) => {
-    const requestId = ++requestSequence.current;
-    if (targetPage === 1) setLoading(true);
-    else setLoadingMore(true);
-
-    try {
+  const list = useRetainedList<Doctor, { total: number }>(
+    `doctors:${selectedCategory}:${debouncedSearch}`,
+    async (page) => {
       const catParam = selectedCategory !== 'all' ? selectedCategory : undefined;
-      const res = await api.getDoctors(debouncedSearch, catParam, undefined, targetPage, 25);
-      if (requestId !== requestSequence.current) return;
-      setDirectoryError('');
-      
-      if (Array.isArray(res)) {
-        setDoctors(res);
-        setTotalDoctors(res.length);
-        setTotalPages(1);
-      } else {
-        const rawData = Array.isArray(res?.data) ? res.data : [];
-        if (isAppend) {
-          setDoctors(prev => {
-            const existingIds = new Set(prev.map(d => (d && d._id) ? String(d._id) : '').filter(Boolean));
-            const newItems = rawData.filter((d: Doctor) => d && d._id && !existingIds.has(String(d._id)));
-            return [...prev, ...newItems];
-          });
-        } else {
-          setDoctors(rawData);
-        }
-        setTotalDoctors(res?.total ?? rawData.length);
-        setTotalPages(res?.totalPages ?? 1);
-        setPage(res?.page ?? targetPage);
-      }
-    } catch (err) {
-      if (requestId === requestSequence.current) setDirectoryError(messageOf(err, 'Failed to load doctors. Please retry.'));
-    } finally {
-      if (requestId === requestSequence.current) { setLoading(false); setLoadingMore(false); }
-    }
-  }, [debouncedSearch, selectedCategory]);
+      const res = await api.getDoctors(debouncedSearch, catParam, undefined, page, 25);
+      if (Array.isArray(res)) return { data: res, page: 1, totalPages: 1, extras: { total: res.length } };
+      const rawData = Array.isArray(res?.data) ? res.data : [];
+      return { data: rawData, page: res?.page ?? page, totalPages: res?.totalPages ?? 1, extras: { total: res?.total ?? rawData.length } };
+    },
+    'Failed to load doctors. Please retry.',
+  );
+  const doctors = list.rows;
+  const totalDoctors = list.extras.total ?? 0;
+  const directoryError = list.error;
+  const loading = list.loading;
+  const loadingMore = list.loadingMore;
 
-  const loadMatrix = useCallback(async () => {
-    try {
-      const data = await api.getDoctorMatrix();
-      setMatrixReport(Array.isArray(data) ? data : []);
-      setTabErrors(prev => ({ ...prev, matrix: undefined }));
-    } catch (err) {
-      const message = messageOf(err, 'Unable to load doctor classification. Please retry.');
-      setTabErrors(prev => ({ ...prev, matrix: message }));
-      showToast(message, 'error');
-    }
-  }, [showToast]);
+  const refreshList = list.refresh;
+  const loadDoctors = useCallback(async () => { await refreshList(); }, [refreshList]);
 
-  const loadEvents = useCallback(async () => {
-    try {
-      const data = await api.getDoctorEvents();
-      setEventsList(Array.isArray(data) ? data : []);
-      setTabErrors(prev => ({ ...prev, events: undefined }));
-    } catch (err) {
-      const message = messageOf(err, 'Unable to load doctor events. Please retry.');
-      setTabErrors(prev => ({ ...prev, events: message }));
-      showToast(message, 'error');
-    }
-  }, [showToast]);
+  const asArray = <T,>(data: T[] | { items: T[] }): T[] => (Array.isArray(data) ? data : data.items);
 
-  const loadApprovalInbox = useCallback(async () => {
-    try {
-      const data = await api.getDoctorApprovalInbox();
-      setApprovalInbox(Array.isArray(data) ? data : []);
-      setTabErrors(prev => ({ ...prev, approvals: undefined }));
-    } catch (err) {
-      const message = messageOf(err, 'Unable to load doctor approval inbox.');
-      setTabErrors(prev => ({ ...prev, approvals: message }));
-      showToast(message, 'error');
-    }
-  }, [showToast]);
+  // The MR picker is only asked for by administrators, so the key itself carries that.
+  const mrsQuery = useRetainedQuery(
+    isOrgAdmin ? 'doctors:mrs' : 'doctors:mrs:none',
+    useCallback(async () => (isOrgAdmin ? asArray(await api.getMRs('', 'true')) : []), [isOrgAdmin]),
+    'Unable to load medical representatives. Please retry.',
+  );
 
-  const loadMyDoctorRequests = useCallback(async () => {
-    try {
-      const data = await api.getMyDoctorRequests();
-      setMyDoctorRequests(Array.isArray(data) ? data : []);
-      setTabErrors(prev => ({ ...prev, 'my-requests': undefined }));
-    } catch (err) {
-      const message = messageOf(err, 'Unable to load your doctor nominations.');
-      setTabErrors(prev => ({ ...prev, 'my-requests': message }));
-      showToast(message, 'error');
-    }
-  }, [showToast]);
+  // One question for the open tab: switching tabs asks the new question, and the previous
+  // tab's answer is never painted in its place.
+  type TabData = {
+    matrix?: DoctorMatrixRow[];
+    events?: DoctorEvent[];
+    approvals?: DoctorApprovalRequest[];
+    requests?: DoctorApprovalRequest[];
+  };
+  const tabData = useRetainedQuery<TabData>(
+    `doctors:tab:${activeTab}`,
+    useCallback(async () => {
+      if (activeTab === 'matrix') return { matrix: asArray(await api.getDoctorMatrix()) };
+      if (activeTab === 'events') return { events: asArray(await api.getDoctorEvents()) };
+      if (activeTab === 'approvals') return { approvals: asArray(await api.getDoctorApprovalInbox()) };
+      if (activeTab === 'my-requests') return { requests: asArray(await api.getMyDoctorRequests()) };
+      return {};
+    }, [activeTab]),
+    'Unable to load this tab. Please retry.',
+  );
+
+  const mrs = mrsQuery.data ?? [];
+  const matrixReport = tabData.data?.matrix ?? [];
+  const eventsList = tabData.data?.events ?? [];
+  const approvalInbox = tabData.data?.approvals ?? [];
+  const myDoctorRequests = tabData.data?.requests ?? [];
+  const tabErrors: Partial<Record<'matrix' | 'events' | 'approvals' | 'my-requests', string>> =
+    tabData.error && activeTab !== 'directory' ? { [activeTab]: tabData.error } : {};
+
+  const { reload: reloadTab } = tabData;
+  const loadMatrix = reloadTab;
+  const loadEvents = reloadTab;
+  const loadApprovalInbox = reloadTab;
+  const loadMyDoctorRequests = reloadTab;
 
   const handleApprovalDecision = async (requestId: string, decision: 'approve' | 'reject' | 'return') => {
     const comments = (approvalComments[requestId] || '').trim();
@@ -185,7 +138,6 @@ export function useDoctorsWorkspace() {
       await api.decideDoctorApproval(requestId, decision, comments);
       showToast(decision === 'approve' ? 'Doctor nomination approved.' : decision === 'reject' ? 'Doctor nomination rejected.' : 'Doctor nomination returned for correction.', 'success');
       await loadApprovalInbox();
-      if (activeTab === 'directory') await loadDoctors(1, false);
     } catch (err) {
       showToast(messageOf(err, 'Unable to process doctor approval.'), 'error');
     }
@@ -206,44 +158,19 @@ export function useDoctorsWorkspace() {
     }
   };
 
-  useEffect(() => {
-    if (isOrgAdmin) loadMRs();
-  }, [loadMRs, isOrgAdmin]);
-
-  useEffect(() => {
-    if (activeTab === 'directory') {
-      loadDoctors(1, false);
-    } else if (activeTab === 'matrix') {
-      loadMatrix();
-    } else if (activeTab === 'events') {
-      loadEvents();
-    } else if (activeTab === 'approvals') {
-      loadApprovalInbox();
-    } else if (activeTab === 'my-requests') {
-      loadMyDoctorRequests();
-    }
-  }, [activeTab, debouncedSearch, selectedCategory, loadDoctors, loadMatrix, loadEvents, loadApprovalInbox, loadMyDoctorRequests]);
-
   const onRefresh = useCallback(async () => {
     const requestId = ++refreshRequestSequence.current;
     setRefreshing(true);
     try {
       api.clearCache('doctors');
-      if (activeTab === 'directory') await loadDoctors(1, false);
-      else if (activeTab === 'matrix') await loadMatrix();
-      else if (activeTab === 'events') await loadEvents();
-      else if (activeTab === 'approvals') await loadApprovalInbox();
-      else if (activeTab === 'my-requests') await loadMyDoctorRequests();
+      if (activeTab === 'directory') await loadDoctors();
+      else await reloadTab();
     } finally {
       if (requestId === refreshRequestSequence.current) setRefreshing(false);
     }
-  }, [activeTab, loadDoctors, loadMatrix, loadEvents, loadApprovalInbox, loadMyDoctorRequests]);
+  }, [activeTab, loadDoctors, reloadTab]);
 
-  const handleLoadMore = useInfiniteScrollTrigger(
-    () => loadDoctors(page + 1, true),
-    loading || loadingMore,
-    page < totalPages,
-  );
+  const handleLoadMore = list.loadMoreOnScroll;
 
   const handleOpenAddModal = () => {
     setEditingDoctor(null);
@@ -343,7 +270,7 @@ export function useDoctorsWorkspace() {
       setDoctorModal(false);
       setEditingDoctor(null);
       setResubmittingRequestId(null);
-      loadDoctors(1, false);
+      loadDoctors();
       if (activeTab === 'my-requests') loadMyDoctorRequests();
     } catch (err) {
       showToast(messageOf(err, 'Failed to save doctor'), 'error');
@@ -361,7 +288,7 @@ export function useDoctorsWorkspace() {
         api.deleteDoctor(id)
           .then(() => {
             showToast('Doctor deleted successfully', 'success');
-            loadDoctors(1, false);
+            loadDoctors();
           })
           .catch(err => showToast(messageOf(err, 'Unable to load doctors.'), 'error'));
       }

@@ -41,6 +41,13 @@ export function DeadStockTable({ items, error, loading, refreshing, hasMore, loa
         onLoadMore={onLoadMore}
         hasMore={hasMore}
         isLoadingMore={loadingMore}
+        ListEmptyComponent={error ? null : (
+          <EmptyState
+            icon="checkmark-circle-outline"
+            title="No dead stock"
+            message="All products have active stock movement."
+          />
+        )}
         columns={[
           {
             key: 'product',
@@ -91,13 +98,7 @@ export function DeadStockTable({ items, error, loading, refreshing, hasMore, loa
         ]}
       />
 
-          {!error && items.length === 0 ? (
-            <EmptyState
-              icon="checkmark-circle-outline"
-              title="No dead stock"
-              message="All products have active stock movement."
-            />
-          ) : (
+          {items.length > 0 ? (
             <DetailRow style={styles.deadStockSummaryRow}>
               <DetailCell style={styles.cellProduct}>
                 <Text style={styles.deadStockSummaryText}>Total dead stock</Text>
@@ -115,7 +116,7 @@ export function DeadStockTable({ items, error, loading, refreshing, hasMore, loa
               </DetailCell>
               <DetailCell style={styles.deadStockTailCell} last />
             </DetailRow>
-          )}
+          ) : null}
     </View>
   );
 }

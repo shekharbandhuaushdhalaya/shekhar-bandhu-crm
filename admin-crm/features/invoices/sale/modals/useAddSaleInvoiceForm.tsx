@@ -1,163 +1,108 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { ExtendedInvoiceItem } from '../invoiceFormTypes';
 import { FIRM_DETAILS } from '../../../../constants/firm';
-import { api, Invoice, Product, Customer, Warehouse, InventoryEntry, InvoiceItem } from '../../../../utils/api';
+import { api, Invoice, Customer, InventoryEntry, InvoiceItem } from '../../../../utils/api';
 import { createStyles } from '../saleStyles';
 import { invoiceTotals, isIntraStateSupply, lineAmounts, sumLines } from '../../../../utils/invoiceMath';
 import { useTheme, useStyles } from '../../../../utils/themeContext';
 import { useToast } from '../../../../utils/ToastContext';
 import { unwrapList } from '../../../../utils/api/core';
 import { messageOf } from '../../../../utils/errorMessage';
-import { useLatestRef } from '../../../../utils/useLatestRef';
+import { useRetainedQuery } from '../../../../utils/useRetainedQuery';
 
 /** A picker row is either a real stock entry or a zero-stock placeholder for a product that has
  *  no stock in this warehouse yet, so the picker can still list it. Only a placeholder has never
  *  been updated, which is why `updatedAt` is the one field it drops. */
 type InventoryPickerEntry = Omit<InventoryEntry, 'updatedAt'> & { updatedAt?: string };
 
-export function useAddSaleInvoiceForm({ visible, onClose, onSaved, invoiceToEdit }: { visible: boolean; onClose: () => void; onSaved: () => void; invoiceToEdit?: Invoice | null }) {
+export function useAddSaleInvoiceForm({ onClose, onSaved, invoiceToEdit }: { onClose: () => void; onSaved: () => void; invoiceToEdit?: Invoice | null }) {
   const { colors } = useTheme();
   const { showToast } = useToast();
   const styles = useStyles(createStyles);
 
-  const [invoiceNo, setInvoiceNo] = useState('');
-  const [customerName, setPartyName] = useState('');
-  const [partyAddress, setPartyAddress] = useState('');
-  const [date, setDate] = useState('');
-  const [dueDate, setDueDate] = useState('');
+  const [invoiceNo] = useState(invoiceToEdit?.invoiceNo || '');
+  const [customerName, setPartyName] = useState(invoiceToEdit?.customerName || '');
+  const [partyAddress, setPartyAddress] = useState(invoiceToEdit?.partyAddress || '');
+  const [date, setDate] = useState(
+    invoiceToEdit?.date ? new Date(invoiceToEdit.date).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
+  );
+  const [dueDate, setDueDate] = useState(
+    invoiceToEdit?.dueDate ? new Date(invoiceToEdit.dueDate).toISOString().split('T')[0] : '',
+  );
   const [paymentTermsDays, setPaymentTermsDays] = useState('');
   const [showTermsDropdown, setShowTermsDropdown] = useState(false);
-  const [shippingAddress, setShippingAddress] = useState('');
-  const [transport, setTransport] = useState('');
-  const [vehicleNo, setVehicleNo] = useState('');
-  const [ewayBillNo, setEwayBillNo] = useState('');
-  const [irn, setIrn] = useState('');
+  const [shippingAddress, setShippingAddress] = useState(invoiceToEdit?.shippingAddress || '');
+  const [transport, setTransport] = useState(invoiceToEdit?.transport || '');
+  const [vehicleNo, setVehicleNo] = useState(invoiceToEdit?.vehicleNo || '');
+  const [ewayBillNo, setEwayBillNo] = useState(invoiceToEdit?.ewayBillNo || '');
+  const [irn, setIrn] = useState(invoiceToEdit?.irn || '');
   const [, setPartyCity] = useState('');
-  const [warehouseId, setWarehouseId] = useState('');
+  const [warehouseChoice, setWarehouseChoice] = useState(invoiceToEdit?.warehouseId || '');
   const [showWarehouseDropdown, setShowWarehouseDropdown] = useState(false);
-  const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
-  const [warehouseInventory, setWarehouseInventory] = useState<InventoryEntry[]>([]);
-  const [status, setStatus] = useState('draft');
+  const [status] = useState(invoiceToEdit?.status || 'draft');
   const mode = 'regular';
-  const [internalFreightExpense, setInternalFreightExpense] = useState('');
-  const [customerState, setCustomerState] = useState('Uttar Pradesh');
-  const [overridePaymentTerms, setOverridePaymentTerms] = useState(false);
+  const [internalFreightExpense, setInternalFreightExpense] = useState(
+    invoiceToEdit?.internalFreightExpense ? String(invoiceToEdit.internalFreightExpense) : '',
+  );
+  const [customerState, setCustomerState] = useState(invoiceToEdit?.stateOfSupply || 'Uttar Pradesh');
+  const [overridePaymentTerms, setOverridePaymentTerms] = useState(!!invoiceToEdit);
 
   // Customer & Product lists for selection
-  const [products, setProducts] = useState<Product[]>([]);
-  const [customers, setCustomers] = useState<Customer[]>([]);
   const [showCustomerDropdown, setShowCustomerDropdown] = useState(false);
   const [activeItemDropdownIdx, setActiveItemDropdownIdx] = useState<number | null>(null);
   const [itemSearchText, setItemSearchText] = useState('');
 
-  const [items, setItems] = useState<ExtendedInvoiceItem[]>([{ name: '', qty: 1, boxes: 1, rate: 0, packing: 1, rateText: '', gstRate: 0, hsnCode: '', batchNo: '', mfgDate: '', expiryDate: '' }]);
+  const [items, setItems] = useState<ExtendedInvoiceItem[]>(() => (invoiceToEdit?.items || []).length
+    ? (invoiceToEdit!.items || []).map(it => ({
+        productId: it.productId,
+        name: it.name,
+        qty: it.boxes !== undefined ? it.boxes : it.qty,
+        boxes: it.boxes !== undefined ? it.boxes : it.qty,
+        mrp: it.mrp || it.rate || 0,
+        mrpText: (it.mrp || it.rate || 0).toString(),
+        discountPercent: it.discountPercent || 0,
+        discountText: (it.discountPercent || 0).toString(),
+        rate: it.rate,
+        rateText: it.rate.toString(),
+        packing: it.packing || 1,
+        hsnCode: it.hsnCode || '',
+        gstRate: it.gstRate || 0,
+        batchNo: it.batchNo || '',
+        mfgDate: it.mfgDate || '',
+        expiryDate: it.expiryDate || '',
+      }))
+    : [{ name: '', qty: 1, boxes: 1, rate: 0, packing: 1, rateText: '', gstRate: 0, hsnCode: '', batchNo: '', mfgDate: '', expiryDate: '' }]);
 
-  useEffect(() => {
-    if (visible) {
-      if (invoiceToEdit) {
-        setDate(invoiceToEdit.date ? new Date(invoiceToEdit.date).toISOString().split('T')[0] : new Date().toISOString().split('T')[0]);
-        setDueDate(invoiceToEdit.dueDate ? new Date(invoiceToEdit.dueDate).toISOString().split('T')[0] : '');
-        setPaymentTermsDays('');
-        setShowTermsDropdown(false);
-        setInvoiceNo(invoiceToEdit.invoiceNo || '');
-        setPartyName(invoiceToEdit.customerName || '');
-        setPartyAddress(invoiceToEdit.partyAddress || '');
-        setShippingAddress(invoiceToEdit.shippingAddress || '');
-        setTransport(invoiceToEdit.transport || '');
-        setVehicleNo(invoiceToEdit.vehicleNo || '');
-        setEwayBillNo(invoiceToEdit.ewayBillNo || '');
-        setIrn(invoiceToEdit.irn || '');
-        setWarehouseId(invoiceToEdit.warehouseId || '');
-        setStatus(invoiceToEdit.status || 'draft');
-        setInternalFreightExpense(invoiceToEdit.internalFreightExpense ? invoiceToEdit.internalFreightExpense.toString() : '');
-        setCustomerState(invoiceToEdit.stateOfSupply || 'Uttar Pradesh');
-        setItems((invoiceToEdit.items || []).map(it => ({
-          productId: it.productId,
-          name: it.name,
-          qty: it.boxes !== undefined ? it.boxes : it.qty,
-          boxes: it.boxes !== undefined ? it.boxes : it.qty,
-          mrp: it.mrp || it.rate || 0,
-          mrpText: (it.mrp || it.rate || 0).toString(),
-          discountPercent: it.discountPercent || 0,
-          discountText: (it.discountPercent || 0).toString(),
-          rate: it.rate,
-          rateText: it.rate.toString(),
-          packing: it.packing || 1,
-          hsnCode: it.hsnCode || '',
-          gstRate: it.gstRate || 0,
-          batchNo: it.batchNo || '',
-          mfgDate: it.mfgDate || '',
-          expiryDate: it.expiryDate || ''
-        })));
-        setOverridePaymentTerms(true);
-      } else {
-        setDate(new Date().toISOString().split('T')[0]);
-        setDueDate('');
-        setPaymentTermsDays('');
-        setShowTermsDropdown(false);
-        setInvoiceNo('');
-        setPartyName('');
-        setPartyAddress('');
-        setShippingAddress('');
-        setPartyCity('');
-        setWarehouseId('');
-        setShowWarehouseDropdown(false);
-        setWarehouses([]);
-        setWarehouseInventory([]);
-        setStatus('draft');
-        setItems([{ name: '', qty: 1, boxes: 1, rate: 0, packing: 1, rateText: '', gstRate: 0 }]);
-        setShowCustomerDropdown(false);
-        setActiveItemDropdownIdx(null);
-        setItemSearchText('');
-        setCustomerState('Uttar Pradesh');
-        setOverridePaymentTerms(false);
+  const pickers = useRetainedQuery(
+    'sale-invoice:pickers',
+    useCallback(async () => {
+      const [p, c, w] = await Promise.all([api.getProducts(), api.getCustomers(), api.getWarehouses()]);
+      return { products: unwrapList(p), customers: unwrapList(c), warehouses: w };
+    }, []),
+    'Could not load customers, products, and warehouses. Close and retry.',
+  );
+  const products = pickers.data?.products ?? [];
+  const customers = pickers.data?.customers ?? [];
+  const warehouses = pickers.data?.warehouses ?? [];
+  // The first warehouse is the default source; picking another only overwrites the choice.
+  const warehouseId = warehouseChoice || warehouses[0]?._id || '';
 
-      }
+  const inventory = useRetainedQuery(
+    `sale-invoice:stock:${warehouseId}`,
+    useCallback(
+      () => (warehouseId ? api.getInventoryEntries(warehouseId, '', true) : Promise.resolve([] as InventoryEntry[])),
+      [warehouseId],
+    ),
+    'Could not load warehouse inventory. Please select the warehouse again.',
+  );
+  const warehouseInventory = inventory.data ?? [];
 
-      const loadData = async () => {
-        try {
-          const [p, c, w] = await Promise.all([
-            api.getProducts(),
-            api.getCustomers(),
-            api.getWarehouses()
-          ]);
-          setProducts(unwrapList(p));
-          setCustomers(unwrapList(c));
-          setWarehouses(w);
-          if (w.length > 0 && !invoiceToEdit) {
-            setWarehouseId(w[0]._id);
-          }
-        } catch (err) {
-          console.error('Failed to fetch initial data in Challan modal:', err);
-          showToast(messageOf(err, 'Could not load customers, products, and warehouses. Close and retry.'), 'error');
-        }
-      };
-      loadData();
-    }
-  }, [visible, invoiceToEdit, showToast]);
-
-  const invoiceToEditRef = useLatestRef(invoiceToEdit);
-
-  // When warehouseId changes, load warehouse inventory and reset items
-  useEffect(() => {
-    if (warehouseId) {
-      const loadWarehouseInventory = async () => {
-        try {
-          const entries = await api.getInventoryEntries(warehouseId, "", true);
-          setWarehouseInventory(entries);
-        } catch (err) {
-          console.error('Failed to fetch warehouse inventory:', err);
-          showToast(messageOf(err, 'Could not load warehouse inventory. Please select the warehouse again.'), 'error');
-        }
-      };
-      loadWarehouseInventory();
-      if (!invoiceToEditRef.current || invoiceToEditRef.current.warehouseId !== warehouseId) {
-        setItems([{ name: '', qty: 1, boxes: 1, rate: 0, packing: 1, rateText: '', gstRate: 0 }]);
-      }
-    } else {
-      setWarehouseInventory([]);
-    }
-  }, [warehouseId, invoiceToEditRef, showToast]);
+  // Stock belongs to one warehouse: items picked from the old one are dropped with it.
+  const handleWarehouseChange = useCallback((next: string) => {
+    if (next === warehouseId) return;
+    setWarehouseChoice(next);
+    setItems([{ name: '', qty: 1, boxes: 1, rate: 0, packing: 1, rateText: '', gstRate: 0 }]);
+  }, [warehouseId]);
 
   const filteredCustomers = (customerName
     ? customers.filter(c =>
@@ -420,7 +365,9 @@ export function useAddSaleInvoiceForm({ visible, onClose, onSaved, invoiceToEdit
     irn,
     setIrn,
     warehouseId,
-    setWarehouseId,
+    handleWarehouseChange,
+    pickersError: pickers.error,
+    inventoryError: inventory.error,
     showWarehouseDropdown,
     setShowWarehouseDropdown,
     warehouses,

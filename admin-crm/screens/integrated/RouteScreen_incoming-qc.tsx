@@ -1,18 +1,19 @@
 import { formatDate } from '../../utils/format';
 import { AppModal } from '../../components/AppModal';
 import { FormField } from '../../components/FormField';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { AppText as Text } from '../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { WorkspaceLoading, WorkspaceError, StatusPill } from '../../components/WorkspacePrimitives';
-import { api, RawMaterial, RawMaterialEntry, RawMaterialQualitySpecification, RawMaterialQuarantineLot as QuarantineLot } from '../../utils/api';
+import { api, RawMaterialEntry, RawMaterialQualitySpecification, RawMaterialQuarantineLot as QuarantineLot } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useToast } from '../../utils/ToastContext';
-import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
+import { useRetainedList } from '../../utils/useRetainedList';
+import { useRetainedQuery } from '../../utils/useRetainedQuery';
 import { LightColors, Spacing, Typography, Radius, Semibold } from '../../constants/theme';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { rowKey } from '../../utils/listKey';
@@ -32,18 +33,6 @@ export default function IncomingQcScreen() {
   const canCreateSpec = permission.can('quality:create');
   const canRegister = permission.can('inventory:create');
   const canInspect = permission.can('quality:approve');
-  const [lots, setLots] = useState<QuarantineLot[]>([]);
-  const [lotsPage, setLotsPage] = useState(1);
-  const [lotsHasMore, setLotsHasMore] = useState(false);
-  const [lotsLoadingMore, setLotsLoadingMore] = useState(false);
-  const [lotsTotal, setLotsTotal] = useState(0);
-  const [entries, setEntries] = useState<RawMaterialEntry[]>([]);
-  const [entriesPage, setEntriesPage] = useState(1);
-  const [entriesHasMore, setEntriesHasMore] = useState(false);
-  const [entriesLoadingMore, setEntriesLoadingMore] = useState(false);
-  const [entriesTotal, setEntriesTotal] = useState(0);
-  const [materials, setMaterials] = useState<RawMaterial[]>([]);
-  const [specifications, setSpecifications] = useState<RawMaterialQualitySpecification[]>([]);
   const [specModal, setSpecModal] = useState(false);
   const [specMaterialId, setSpecMaterialId] = useState('');
   const [specForm, setSpecForm] = useState({
@@ -53,90 +42,78 @@ export default function IncomingQcScreen() {
   const [specTests, setSpecTests] = useState<Array<{
     code: string; name: string; specification: string; methodReference: string; unit: string; mandatory: boolean;
   }>>([{ code: '', name: '', specification: '', methodReference: '', unit: '', mandatory: true }]);
-  const [loading, setLoading] = useState(true);
-  const [, setRefreshing] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const [lotsPageError, setLotsPageError] = useState('');
-  const [entriesPageError, setEntriesPageError] = useState('');
   const [inspectionLot, setInspectionLot] = useState<QuarantineLot | null>(null);
   const [inspection, setInspection] = useState<Record<string, InspectionValue>>({});
   const [dispositionLot, setDispositionLot] = useState<QuarantineLot | null>(null);
   const dispositionTitle = (dispositionLot?.inspectionResults || []).some(result => result.outcome === 'fail')
     ? 'Reject incoming lot'
     : 'Approve incoming lot';
-  const loadRequestRef = useRef(0);
   const [reportNo, setReportNo] = useState('');
   const [remarks, setRemarks] = useState('');
 
-  const load = useCallback(async (refresh = false) => {
-    if (!canView) { setLoading(false); return; }
-    const requestId = ++loadRequestRef.current;
-    if (refresh) setRefreshing(true); else setLoading(true);
-    setLotsLoadingMore(false); setEntriesLoadingMore(false);
-    setLotsHasMore(true); setEntriesHasMore(true); setLotsPage(1); setEntriesPage(1);
-    setError('');
-    try {
-      const [nextLots, nextEntries, nextSpecs, nextMaterials] = await Promise.all([
-        api.getQuarantineLots(undefined, 1, 50),
-        api.getRawMaterialEntries(1, 50, true),
+  const lotsList = useRetainedList<QuarantineLot, { total: number }>(
+    'incoming-qc:lots',
+    async (page) => {
+      const result = await api.getQuarantineLots(undefined, page, 50);
+      return {
+        data: result.items || [],
+        page: result.page || page,
+        totalPages: result.totalPages || 1,
+        extras: { total: result.total || 0 },
+      };
+    },
+    'Unable to load incoming QC records',
+  );
+  const entriesList = useRetainedList<RawMaterialEntry, { total: number }>(
+    'incoming-qc:entries',
+    async (page) => {
+      const result = await api.getRawMaterialEntries(page, 50, true);
+      return {
+        data: result.items || [],
+        page: result.page || page,
+        totalPages: result.totalPages || 1,
+        extras: { total: result.total || 0 },
+      };
+    },
+    'Unable to load incoming QC records',
+  );
+  const setup = useRetainedQuery(
+    'incoming-qc:setup',
+    useCallback(async () => {
+      const [nextSpecs, nextMaterials] = await Promise.all([
         canViewSpecs ? api.getRawMaterialQualitySpecifications() : Promise.resolve([]),
-        api.getRawMaterials(undefined, true)
+        api.getRawMaterials(undefined, true),
       ]);
-      if (requestId !== loadRequestRef.current) return;
-      setLots(nextLots.items || []);
-      setLotsPage(nextLots.page || 1);
-      setLotsTotal(nextLots.total || 0);
-      setLotsHasMore((nextLots.page || 1) < (nextLots.totalPages || 1));
-      setEntries(nextEntries.items || []);
-      setEntriesPage(nextEntries.page || 1);
-      setEntriesTotal(nextEntries.total || 0);
-      setEntriesHasMore((nextEntries.page || 1) < (nextEntries.totalPages || 1));
-      setSpecifications(Array.isArray(nextSpecs) ? nextSpecs : []);
-      setMaterials(Array.isArray(nextMaterials) ? nextMaterials : []);
-    } catch (err: unknown) {
-      if (requestId === loadRequestRef.current) setError(messageOf(err, 'Unable to load incoming QC records'));
-    } finally {
-      if (requestId === loadRequestRef.current) { setLoading(false); setRefreshing(false); }
-    }
-  }, [canView, canViewSpecs]);
+      return {
+        specifications: Array.isArray(nextSpecs) ? nextSpecs : [],
+        materials: Array.isArray(nextMaterials) ? nextMaterials : [],
+      };
+    }, [canViewSpecs]),
+    'Unable to load incoming QC records',
+  );
 
-  useEffect(() => {
-    load();
-    return () => { loadRequestRef.current += 1; };
-  }, [load]);
-  const loadMoreLots = useCallback(async () => {
-    if (!lotsHasMore || lotsLoadingMore || loading) return;
-    const requestId = loadRequestRef.current;
-    const nextPage = lotsPage + 1;
-    setLotsLoadingMore(true);
-    try {
-      const result = await api.getQuarantineLots(undefined, nextPage, 50);
-      if (requestId !== loadRequestRef.current) return;
-      setLots(previous => { const ids = new Set(previous.map(item => item._id)); return [...previous, ...(result.items || []).filter((item: QuarantineLot) => !ids.has(item._id))]; });
-      setLotsPageError('');
-      setLotsPage(nextPage); setLotsTotal(result.total || lotsTotal); setLotsHasMore(nextPage < (result.totalPages || nextPage));
-    } catch (err: unknown) { if (requestId === loadRequestRef.current) setLotsPageError(messageOf(err, 'Unable to load more quarantine lots. Please retry.')); }
-    finally { if (requestId === loadRequestRef.current) setLotsLoadingMore(false); }
-  }, [lotsHasMore, lotsLoadingMore, loading, lotsPage, lotsTotal]);
+  const lots = lotsList.rows;
+  const entries = entriesList.rows;
+  const specifications = setup.data?.specifications ?? [];
+  const materials = setup.data?.materials ?? [];
+  const lotsTotal = lotsList.extras.total ?? lots.length;
+  const entriesTotal = entriesList.extras.total ?? entries.length;
+  const lotsLoadingMore = lotsList.loadingMore;
+  const entriesLoadingMore = entriesList.loadingMore;
+  const loading = lotsList.loading || entriesList.loading;
+  const error = lotsList.error || entriesList.error || setup.error;
 
-  const loadMoreEntries = useCallback(async () => {
-    if (!entriesHasMore || entriesLoadingMore || loading) return;
-    const requestId = loadRequestRef.current;
-    const nextPage = entriesPage + 1;
-    setEntriesLoadingMore(true);
-    try {
-      const result = await api.getRawMaterialEntries(nextPage, 50, true);
-      if (requestId !== loadRequestRef.current) return;
-      setEntries(previous => { const ids = new Set(previous.map(item => item._id)); return [...previous, ...(result.items || []).filter((item) => !ids.has(item._id))]; });
-      setEntriesPageError('');
-      setEntriesPage(nextPage); setEntriesTotal(result.total || entriesTotal); setEntriesHasMore(nextPage < (result.totalPages || nextPage));
-    } catch (err: unknown) { if (requestId === loadRequestRef.current) setEntriesPageError(messageOf(err, 'Unable to load more eligible entries. Please retry.')); }
-    finally { if (requestId === loadRequestRef.current) setEntriesLoadingMore(false); }
-  }, [entriesHasMore, entriesLoadingMore, loading, entriesPage, entriesTotal]);
+  const { reload: reloadLots } = lotsList;
+  const { reload: reloadEntries } = entriesList;
+  const { reload: reloadSetup } = setup;
+  const load = useCallback(async () => {
+    if (!canView) return;
+    await Promise.all([reloadLots(), reloadEntries(), reloadSetup()]);
+  }, [canView, reloadLots, reloadEntries, reloadSetup]);
 
-  const handleLoadMoreLots = useInfiniteScrollTrigger(loadMoreLots, loading || lotsLoadingMore, lotsHasMore);
-  const handleLoadMoreEntries = useInfiniteScrollTrigger(loadMoreEntries, loading || entriesLoadingMore, entriesHasMore);
+  const handleLoadMoreLots = lotsList.loadMoreOnScroll;
+  const handleLoadMoreEntries = entriesList.loadMoreOnScroll;
 
   const eligibleEntries = useMemo(() => entries.filter(entry =>
     entry.qcStatus === 'under_test' && Number(entry.qty) > 0 && Number(entry.reservedQty || 0) === 0 &&
@@ -178,7 +155,7 @@ export default function IncomingQcScreen() {
       });
       showToast('Draft incoming QC specification created. A different QA approver must approve it.', 'success');
       setSpecModal(false);
-      await load(true);
+      await load();
     } catch (err: unknown) {
       showToast(messageOf(err, 'Unable to create incoming QC specification'), 'error');
     } finally { setBusy(false); }
@@ -193,7 +170,7 @@ export default function IncomingQcScreen() {
     try {
       await api.approveRawMaterialQualitySpecification(spec._id);
       showToast('Incoming QC specification independently approved.', 'success');
-      await load(true);
+      await load();
     } catch (err: unknown) {
       showToast(messageOf(err, 'Unable to approve incoming QC specification'), 'error');
     } finally { setBusy(false); }
@@ -220,7 +197,7 @@ export default function IncomingQcScreen() {
         rawMaterialEntryId: entry._id
       });
       showToast('Stock lot registered in incoming QC quarantine.', 'success');
-      await load(true);
+      await load();
     } catch (err: unknown) {
       showToast(messageOf(err, 'Unable to register quarantine lot'), 'error');
     } finally { setBusy(false); }
@@ -255,7 +232,7 @@ export default function IncomingQcScreen() {
       await api.recordIncomingInspection(inspectionLot._id, results);
       showToast('Incoming QC results recorded. Independent QA disposition is now required.', 'success');
       setInspectionLot(null);
-      await load(true);
+      await load();
     } catch (err: unknown) {
       showToast(messageOf(err, 'Unable to record incoming QC results'), 'error');
     } finally { setBusy(false); }
@@ -286,7 +263,7 @@ export default function IncomingQcScreen() {
       });
       showToast(failed ? 'Lot rejected and remains unavailable for production.' : 'Lot released to approved raw-material stock.', 'success');
       setDispositionLot(null);
-      await load(true);
+      await load();
     } catch (err: unknown) {
       showToast(messageOf(err, 'Unable to submit QC disposition'), 'error');
     } finally { setBusy(false); }
@@ -299,7 +276,7 @@ export default function IncomingQcScreen() {
   return (
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content} scrollEventThrottle={300} onScroll={({ nativeEvent }) => { const { layoutMeasurement, contentOffset, contentSize } = nativeEvent; if (layoutMeasurement.height + contentOffset.y >= contentSize.height - 220) { handleLoadMoreEntries(); handleLoadMoreLots(); } }}>
-        {error ? <WorkspaceError message={error} onRetry={() => load(true)} /> : null}
+        {error ? <WorkspaceError message={error} onRetry={load} /> : null}
         <View style={styles.sectionHeader}>
           <View style={styles.row}>
             <View style={styles.flexFill}>
@@ -333,7 +310,6 @@ export default function IncomingQcScreen() {
           <Text style={styles.sectionTitle}>Stock awaiting quarantine registration ({entriesTotal})</Text>
           <Text style={styles.muted}>Only unreserved stock under test with supplier and expiry evidence is eligible.</Text>
         </View>
-        {entriesPageError ? <WorkspaceError message={entriesPageError} onRetry={loadMoreEntries} /> : null}
         {loading ? <WorkspaceLoading /> : eligibleEntries.length ? eligibleEntries.map(entry => {
           const material = populated(entry.rawMaterialId);
           return (
@@ -354,7 +330,6 @@ export default function IncomingQcScreen() {
           <Text style={styles.sectionTitle}>Quarantine lots ({lotsTotal})</Text>
           <Text style={styles.muted}>Each lot is tied to its approved incoming specification version.</Text>
         </View>
-        {lotsPageError ? <WorkspaceError message={lotsPageError} onRetry={loadMoreLots} /> : null}
         {loading ? null : lots.length ? lots.map(lot => {
           const hasResults = Boolean(lot.inspectionRecordedAt || lot.inspectionResults?.length);
           const failed = (lot.inspectionResults || []).some(result => result.outcome === 'fail');

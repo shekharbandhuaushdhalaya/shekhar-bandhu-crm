@@ -81,7 +81,7 @@ test('manufacturing and GST workspace load errors are announced to assistive tec
   const qc = fs.readFileSync(path.join(__dirname, '../features/manufacturing/modals/FinishedProductQcModal.tsx'), 'utf8');
   const gst = fs.readFileSync(path.join(__dirname, '../screens/integrated/RouteScreen_gst-returns.tsx'), 'utf8');
   assert.match(qc, /<Text accessibilityRole="alert" style=\{styles\.error\}>\{loadError\}<\/Text>/);
-  assert.match(gst, /<InlineAlert message=\{loadError\}/);
+  assert.match(gst, /<InlineAlert message=\{returnError\}/);
   assert.match(
     fs.readFileSync(path.join(__dirname, '../components/InlineAlert.tsx'), 'utf8'),
     /accessibilityRole="alert"/,
@@ -112,7 +112,9 @@ test('remaining route-level dialogs handle native back dismissal', () => {
 test('sales, pipeline and quotation load errors are announced', () => {
   for (const relativePath of ['../screens/integrated/RouteScreen_orders.tsx', '../screens/integrated/RouteScreen_payments.tsx', '../app/quotations/index.tsx', '../app/pipeline/index.tsx']) {
     const route = fs.readFileSync(path.join(__dirname, relativePath), 'utf8');
-    assert.match(route, /<InlineAlert message=\{loadError\}/, relativePath);
+    // The identifier is whatever the screen calls its query error; the contract is that the
+    // load failure reaches InlineAlert, which carries accessibilityRole="alert" and a retry.
+    assert.match(route, /<InlineAlert message=\{(?:loadError|error|list\.error)\}/, relativePath);
   }
 
   const inlineAlert = fs.readFileSync(path.join(__dirname, '../components/InlineAlert.tsx'), 'utf8');

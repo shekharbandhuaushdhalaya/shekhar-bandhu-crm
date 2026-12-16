@@ -1,5 +1,7 @@
 const mongoose = require('mongoose');
 const MrExpense = require('../models/MrExpense');
+const { withTransaction } = require('../utils/withTransaction');
+const documentPosting = require('./documentPostingService');
 
 function expenseError(code, message) {
   const error = new Error(message);
@@ -35,21 +37,31 @@ async function reverseApprovedMrExpense({ expenseId, actorId, reason, reference 
     approvedBy: { $ne: actorId }
   };
   if (existing.updatedAt) filter.updatedAt = existing.updatedAt;
-  const reversed = await MrExpense.findOneAndUpdate(
-    filter,
-    { $set: {
-      status: 'reversed',
-      reversedBy: actorId,
-      reversedAt: new Date(),
-      reversalReason: reason.trim(),
-      reversalReference: reference.trim()
-    } },
-    { new: true, runValidators: true }
-  );
-  if (!reversed) {
-    throw expenseError('EXPENSE_REVERSAL_CONCURRENT_UPDATE', 'Expense changed during reversal; reload and verify the finance adjustment reference before retrying');
-  }
-  return reversed;
+  return withTransaction(async (session) => {
+    const reversed = await MrExpense.findOneAndUpdate(
+      filter,
+      { $set: {
+        status: 'reversed',
+        reversedBy: actorId,
+        reversedAt: new Date(),
+        reversalReason: reason.trim(),
+        reversalReference: reference.trim()
+      } },
+      { new: true, runValidators: true, session }
+    );
+    if (!reversed) {
+      throw expenseError('EXPENSE_REVERSAL_CONCURRENT_UPDATE', 'Expense changed during reversal; reload and verify the finance adjustment reference before retrying');
+    }
+    // The claim leaves the books in the same transaction that marks it reversed.
+    await documentPosting.reverseDocument({
+      sourceType: 'mr_expense',
+      sourceId: reversed._id,
+      reason: reason.trim(),
+      postedBy: actorId,
+      session,
+    });
+    return reversed;
+  });
 }
 
 module.exports = { reverseApprovedMrExpense };

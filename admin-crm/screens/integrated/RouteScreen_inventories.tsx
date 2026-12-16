@@ -1,18 +1,19 @@
 import { DataTable } from '../../components/DataTable';
 import { useListState } from '../../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
-import { WorkspaceTabs, WorkspaceError } from '../../components/WorkspacePrimitives';
-import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
+import { WorkspaceTabs, WorkspaceError, EmptyState } from '../../components/WorkspacePrimitives';
+import { useEffect, useState, useCallback, useMemo } from 'react';
 import { View, DeviceEventEmitter } from 'react-native';
 import { useToast } from '../../utils/ToastContext';
 import { useConfirm } from '../../utils/ConfirmContext';
-import { api, Warehouse, InventoryEntry, ConsolidatedInventory, Product, DeadStockItem, StockTransfer, Vendor } from '../../utils/api';
+import { api, Warehouse, InventoryEntry, ConsolidatedInventory, DeadStockItem, StockTransfer } from '../../utils/api';
 import type { GroupedInventoryItem, GroupedVendorDetail, StockEntryRef } from '../../features/inventories/groupInventoryItems';
 import { messageOf } from '../../utils/errorMessage';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
-import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
+import { useRetainedList } from '../../utils/useRetainedList';
+import { useRetainedQuery } from '../../utils/useRetainedQuery';
 import { createStyles } from '../../features/inventories/inventoryStyles';
 import { formatVendorDisplay, getDisplayName as formatInventoryName } from '../../features/inventories/inventoryFormat';
 import { groupInventoryItems } from '../../features/inventories/groupInventoryItems';
@@ -27,6 +28,7 @@ import { InventoryControlsBar } from '../../features/inventories/components/Inve
 import { InventorySummaryBar } from '../../features/inventories/components/InventorySummaryBar';
 import { unwrapList } from '../../utils/api/core';
 import { DetailHeaderCell, DetailRow } from '../../components/DetailTable';
+import { Screen } from '../../components/Screen';
 
 // MAIN INVENTORIES SCREEN COMPONENT
 export default function InventoriesScreen() {
@@ -36,34 +38,14 @@ export default function InventoriesScreen() {
   const perm = usePermission();
   const styles = useStyles(createStyles);
 
-  const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
-  const [products, setProducts] = useState<Product[]>([]);
-
-  const getDisplayName = (item: Parameters<typeof formatInventoryName>[0]) => formatInventoryName(item, products);
-  const [vendors, setVendors] = useState<Vendor[]>([]);
   const [selectedWarehouseId, setSelectedWarehouseId] = useState('all');
-  const [consolidatedItems, setConsolidatedItems] = useState<ConsolidatedInventory[]>([]);
-  const [warehouseEntries, setWarehouseEntries] = useState<InventoryEntry[]>([]);
   const [search, setSearch] = useListState('inventory_search', '');
   
   const params = useLocalSearchParams<{ search?: string }>();
-  useEffect(() => {
-    if (params.search && params.search !== search) {
-      setSearch(params.search);
-    }
-  }, [params.search, search, setSearch]);
 
   const debouncedSearch = useDebouncedValue(search, 300);
   const [activeTab, setActiveTab] = useListState<'stock' | 'transfers' | 'warehouses' | 'ledger' | 'raw_material_ledger' | 'packing_material_ledger' | 'stock_movements'>('inventory_tab', 'stock');
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState('');
-  const [deadStockError, setDeadStockError] = useState('');
-  const [transferError, setTransferError] = useState('');
   
-  const [page, setPage] = useListState('inventory_page', 1);
-  const [inventoryHasMore, setInventoryHasMore] = useState(false);
-  const [inventoryLoadingMore, setInventoryLoadingMore] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
 
   // Modals Visibility
   const [addWarehouseVisible, setAddWarehouseVisible] = useState(false);
@@ -105,175 +87,87 @@ export default function InventoriesScreen() {
   const [expandedProducts, setExpandedProducts] = useState<Record<string, boolean>>({});
   const [showZero, setShowZero] = useState(false);
   const [showDeadStock, setShowDeadStock] = useState(false);
-  const [deadStockItems, setDeadStockItems] = useState<DeadStockItem[]>([]);
-  const [deadStockPage, setDeadStockPage] = useState(1);
-  const [deadStockHasMore, setDeadStockHasMore] = useState(false);
-  const [deadStockLoadingMore, setDeadStockLoadingMore] = useState(false);
-  const [transfers, setTransfers] = useState<StockTransfer[]>([]);
-  const [transferPage, setTransferPage] = useState(1);
-  const [transferHasMore, setTransferHasMore] = useState(false);
-  const [transferLoadingMore, setTransferLoadingMore] = useState(false);
   const [addTransferVisible, setAddTransferVisible] = useState(false);
 
-  const loadRequestRef = useRef(0);
-  const loadData = useCallback(async () => {
-    setPage(1);
-    setInventoryHasMore(true);
-    setInventoryLoadingMore(false);
-    setTransferPage(1);
-    setTransferHasMore(true);
-    setTransferLoadingMore(false);
-    setDeadStockPage(1);
-    setDeadStockHasMore(true);
-    setDeadStockLoadingMore(false);
-    const requestId = ++loadRequestRef.current;
-    setLoading(true);
-    setLoadError('');
-    setDeadStockError('');
-    setTransferError('');
-    try {
-      // 1. Fetch Warehouses, Products, Vendors, Dead Stock, and Transfers
-      const [ws, prods, vends, dead, trs] = await Promise.all([
-        api.getWarehouses(),
-        api.getProducts(),
-        api.getVendors(),
-        api.getDeadStock(1, 50).catch((err: unknown) => {
-          if (requestId === loadRequestRef.current) setDeadStockError(messageOf(err, 'Unable to load dead-stock report.'));
-          return null;
-        }),
-        api.getStockTransfers(1, 50).catch((err: unknown) => {
-          if (requestId === loadRequestRef.current) setTransferError(messageOf(err, 'Unable to load stock transfers.'));
-          return null;
-        })
-      ]);
-      if (requestId !== loadRequestRef.current) return;
-      setWarehouses(ws);
-      setProducts(unwrapList(prods));
-      setVendors(unwrapList(vends));
-      if (dead) {
-        setDeadStockItems(dead.items || []);
-        setDeadStockPage(dead.page || 1);
-        setDeadStockHasMore((dead.page || 1) < (dead.totalPages || 1));
-      }
-      if (trs) {
-        setTransfers(trs.items || []);
-        setTransferPage(trs.page || 1);
-        setTransferHasMore((trs.page || 1) < (trs.totalPages || 1));
-      }
-
-      // 2. Fetch inventory based on selected godown and current search.
+  const pickers = useRetainedQuery(
+    'inventories:pickers',
+    useCallback(async () => {
+      const [ws, prods, vends] = await Promise.all([api.getWarehouses(), api.getProducts(), api.getVendors()]);
+      return { warehouses: ws, products: unwrapList(prods), vendors: unwrapList(vends) };
+    }, []),
+    'Unable to load inventory. Please retry.',
+  );
+  const stockList = useRetainedList<ConsolidatedInventory | InventoryEntry>(
+    `inventories:stock:${selectedWarehouseId}:${debouncedSearch}`,
+    async (page) => {
       if (selectedWarehouseId === 'all') {
-        const cons = await api.getConsolidatedInventory(debouncedSearch, 1, 50) as { items: ConsolidatedInventory[]; page: number; totalPages: number };
-        if (requestId === loadRequestRef.current) {
-          setConsolidatedItems(cons.items || []);
-          setPage(1);
-          setInventoryHasMore((cons.page || 1) < (cons.totalPages || 1));
-        }
-      } else {
-        const result = await api.getInventoryEntries(selectedWarehouseId, debouncedSearch, false, 1, 50) as { items: InventoryEntry[]; page: number; totalPages: number };
-        if (requestId === loadRequestRef.current) {
-          setWarehouseEntries(result.items || []);
-          setPage(1);
-          setInventoryHasMore((result.page || 1) < (result.totalPages || 1));
-        }
+        const cons = await api.getConsolidatedInventory(debouncedSearch, page, 50) as { items: ConsolidatedInventory[]; page: number; totalPages: number };
+        return { data: cons.items || [], page: cons.page || page, totalPages: cons.totalPages || 1 };
       }
-    } catch (err: unknown) {
-      if (requestId === loadRequestRef.current) {
-        console.error('Error fetching inventories details:', err);
-        setLoadError(messageOf(err, 'Unable to load inventory. Please retry.'));
-      }
-    } finally {
-      if (requestId === loadRequestRef.current) setLoading(false);
-    }
-  }, [selectedWarehouseId, debouncedSearch, setPage]);
+      const result = await api.getInventoryEntries(selectedWarehouseId, debouncedSearch, false, page, 50) as { items: InventoryEntry[]; page: number; totalPages: number };
+      return { data: result.items || [], page: result.page || page, totalPages: result.totalPages || 1 };
+    },
+    'Unable to load inventory. Please retry.',
+    row => (selectedWarehouseId === 'all'
+      ? [row.productId, row.vendorId, row.packing, row.batchNo || ''].join(':')
+      : row._id),
+  );
+  const transfersList = useRetainedList<StockTransfer>(
+    'inventories:transfers',
+    async (page) => {
+      const result = await api.getStockTransfers(page, 50) as { items: StockTransfer[]; page: number; totalPages: number };
+      return { data: result.items || [], page: result.page || page, totalPages: result.totalPages || 1 };
+    },
+    'Unable to load stock transfers.',
+  );
+  const deadStockList = useRetainedList<DeadStockItem>(
+    'inventories:dead-stock',
+    async (page) => {
+      const result = await api.getDeadStock(page, 50) as { items: DeadStockItem[]; page: number; totalPages: number };
+      return { data: result.items || [], page: result.page || page, totalPages: result.totalPages || 1 };
+    },
+    'Unable to load dead-stock report.',
+    item => `${item.productId}:${item.warehouseId}`,
+  );
 
-  const loadMoreInventory = useCallback(async () => {
-    if (loading || inventoryLoadingMore || !inventoryHasMore) return;
-    const requestId = loadRequestRef.current;
-    const nextPage = page + 1;
-    setInventoryLoadingMore(true);
-    try {
-      if (selectedWarehouseId === 'all') {
-        const result = await api.getConsolidatedInventory(debouncedSearch, nextPage, 50) as { items: ConsolidatedInventory[]; totalPages: number };
-        if (requestId !== loadRequestRef.current) return;
-        setLoadError('');
-        setConsolidatedItems(previous => {
-          const keyOf = (item: ConsolidatedInventory) => [item.productId, item.vendorId, item.packing, item.batchNo || ''].join(':');
-          const ids = new Set(previous.map(keyOf));
-          return [...previous, ...(result.items || []).filter(item => !ids.has(keyOf(item)))];
-        });
-        setInventoryHasMore(nextPage < (result.totalPages || nextPage));
-      } else {
-        const result = await api.getInventoryEntries(selectedWarehouseId, debouncedSearch, false, nextPage, 50) as { items: InventoryEntry[]; totalPages: number };
-        if (requestId !== loadRequestRef.current) return;
-        setLoadError('');
-        setWarehouseEntries(previous => {
-          const ids = new Set(previous.map(item => item._id));
-          return [...previous, ...(result.items || []).filter(item => !ids.has(item._id))];
-        });
-        setInventoryHasMore(nextPage < (result.totalPages || nextPage));
-      }
-      setPage(nextPage);
-    } catch (err: unknown) {
-      if (requestId === loadRequestRef.current) setLoadError(messageOf(err, 'Unable to load more inventory records.'));
-    } finally {
-      if (requestId === loadRequestRef.current) setInventoryLoadingMore(false);
-    }
-  }, [loading, inventoryLoadingMore, inventoryHasMore, page, selectedWarehouseId, debouncedSearch, setPage]);
+  const warehouses = pickers.data?.warehouses ?? [];
+  const products = useMemo(() => pickers.data?.products ?? [], [pickers.data]);
+  const vendors = pickers.data?.vendors ?? [];
+  const getDisplayName = (item: Parameters<typeof formatInventoryName>[0]) => formatInventoryName(item, products);
+  const consolidatedItems = useMemo(
+    () => (selectedWarehouseId === 'all' ? stockList.rows as ConsolidatedInventory[] : []),
+    [selectedWarehouseId, stockList.rows],
+  );
+  const warehouseEntries = useMemo(
+    () => (selectedWarehouseId === 'all' ? [] : stockList.rows as InventoryEntry[]),
+    [selectedWarehouseId, stockList.rows],
+  );
+  const transfers = transfersList.rows;
+  const deadStockItems = deadStockList.rows;
+  const loading = pickers.loading || stockList.loading;
+  const refreshing = stockList.loading && stockList.rows.length > 0;
+  const loadError = pickers.error || stockList.error;
+  const transferError = transfersList.error;
+  const deadStockError = deadStockList.error;
+  const inventoryLoadingMore = stockList.loadingMore;
+  const inventoryHasMore = stockList.hasMore;
+  const transferLoadingMore = transfersList.loadingMore;
+  const transferHasMore = transfersList.hasMore;
+  const deadStockLoadingMore = deadStockList.loadingMore;
+  const deadStockHasMore = deadStockList.hasMore;
+  const handleLoadMoreInventory = stockList.loadMoreOnScroll;
+  const handleLoadMoreTransfers = transfersList.loadMoreOnScroll;
+  const handleLoadMoreDeadStock = deadStockList.loadMoreOnScroll;
 
-  const handleLoadMoreInventory = useInfiniteScrollTrigger(loadMoreInventory, loading || inventoryLoadingMore, inventoryHasMore);
-  const loadMoreTransfers = useCallback(async () => {
-    if (loading || transferLoadingMore || !transferHasMore) return;
-    const requestId = loadRequestRef.current;
-    const nextPage = transferPage + 1;
-    setTransferLoadingMore(true);
-    try {
-      const result = await api.getStockTransfers(nextPage, 50);
-      if (requestId !== loadRequestRef.current) return;
-      setTransferError('');
-      setTransfers(previous => {
-        const ids = new Set(previous.map(item => item._id));
-        return [...previous, ...(result.items || []).filter(item => !ids.has(item._id))];
-      });
-      setTransferPage(nextPage);
-      setTransferHasMore(nextPage < (result.totalPages || nextPage));
-    } catch (err: unknown) {
-      if (requestId === loadRequestRef.current) setTransferError(messageOf(err, 'Unable to load more stock transfers.'));
-    } finally {
-      if (requestId === loadRequestRef.current) setTransferLoadingMore(false);
-    }
-  }, [loading, transferLoadingMore, transferHasMore, transferPage]);
+  const { reload: reloadPickers } = pickers;
+  const { reload: reloadStock } = stockList;
+  const { reload: reloadTransfers } = transfersList;
+  const { reload: reloadDeadStock } = deadStockList;
+  const loadData = useCallback(
+    () => Promise.all([reloadPickers(), reloadStock(), reloadTransfers(), reloadDeadStock()]),
+    [reloadPickers, reloadStock, reloadTransfers, reloadDeadStock],
+  );
 
-  const handleLoadMoreTransfers = useInfiniteScrollTrigger(loadMoreTransfers, loading || transferLoadingMore, transferHasMore);
-  const loadMoreDeadStock = useCallback(async () => {
-    if (loading || deadStockLoadingMore || !deadStockHasMore) return;
-    const requestId = loadRequestRef.current;
-    const nextPage = deadStockPage + 1;
-    setDeadStockLoadingMore(true);
-    try {
-      const result = await api.getDeadStock(nextPage, 50);
-      if (requestId !== loadRequestRef.current) return;
-      setDeadStockError('');
-      setDeadStockItems(previous => {
-        const ids = new Set(previous.map(item => `${item.productId}:${item.warehouseId}`));
-        return [...previous, ...(result.items || []).filter(item => !ids.has(`${item.productId}:${item.warehouseId}`))];
-      });
-      setDeadStockPage(nextPage);
-      setDeadStockHasMore(nextPage < (result.totalPages || nextPage));
-    } catch (err: unknown) {
-      if (requestId === loadRequestRef.current) setDeadStockError(messageOf(err, 'Unable to load more dead-stock records.'));
-    } finally {
-      if (requestId === loadRequestRef.current) setDeadStockLoadingMore(false);
-    }
-  }, [loading, deadStockLoadingMore, deadStockHasMore, deadStockPage]);
-
-  const handleLoadMoreDeadStock = useInfiniteScrollTrigger(loadMoreDeadStock, loading || deadStockLoadingMore, deadStockHasMore);
-  useEffect(() => {
-    loadData();
-    return () => {
-      loadRequestRef.current += 1;
-    };
-  }, [loadData]);
   useEffect(() => {
     const sub1 = DeviceEventEmitter.addListener('inventory_updated_event', () => loadData());
     const sub2 = DeviceEventEmitter.addListener('mfg_stage_updated_event', () => loadData());
@@ -285,14 +179,16 @@ export default function InventoriesScreen() {
     };
   }, [loadData]);
 
+  // A deep link seeds the search box once; typing afterwards is not overwritten.
+  const [appliedSearchParam, setAppliedSearchParam] = useState(params.search);
+  if (params.search && params.search !== appliedSearchParam) {
+    setAppliedSearchParam(params.search);
+    if (params.search && params.search !== search) setSearch(params.search);
+  }
+
   const onRefresh = useCallback(async () => {
-    setRefreshing(true);
-    try {
-      api.clearCache();
-      await loadData();
-    } finally {
-      setRefreshing(false);
-    }
+    api.clearCache();
+    await loadData();
   }, [loadData]);
 
   const handleShipTransfer = (id: string) => {
@@ -390,8 +286,7 @@ export default function InventoriesScreen() {
     : vendors.find(v => v._id === selectedVendorId)?.displayName || vendors.find(v => v._id === selectedVendorId)?.name || 'Selected Vendor';
 
   return (
-    <View style={styles.screen}>
-      <View style={styles.innerContainer}>
+    <Screen>
         {/* Inventory section navigation stays above the page metrics and content. */}
         <View style={styles.sectionNavigation}>
           <WorkspaceTabs
@@ -464,7 +359,6 @@ export default function InventoriesScreen() {
               handleShipTransfer={handleShipTransfer}
               handleReceiveTransfer={handleReceiveTransfer}
               handleCancelTransfer={handleCancelTransfer}
-              setAddTransferVisible={setAddTransferVisible}
               perm={perm}
             />
           ) : activeTab === 'stock' && showDeadStock ? (
@@ -495,6 +389,7 @@ export default function InventoriesScreen() {
                 onLoadMore={handleLoadMoreInventory}
                 hasMore={inventoryHasMore}
                 isLoadingMore={inventoryLoadingMore}
+                ListEmptyComponent={<EmptyState title="No stock found" message="No inventory matches the current search and filters." />}
                 renderTableHeader={() => (
                   <DetailRow header>
                     <DetailHeaderCell style={styles.cellIcon} title=" " />
@@ -552,7 +447,6 @@ export default function InventoriesScreen() {
           )}
           {activeTab === 'ledger' && <LedgerTab onGoToStock={() => setActiveTab('stock')} />}
 </View>
-      </View>
 
       <InventoryModals
         warehouses={warehouses}
@@ -582,6 +476,6 @@ export default function InventoriesScreen() {
         setSelectedLedgerProduct={setSelectedLedgerProduct}
         loadData={loadData}
       />
-    </View>
+    </Screen>
   );
 }

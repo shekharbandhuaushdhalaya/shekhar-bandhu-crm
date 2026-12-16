@@ -27,14 +27,13 @@ interface Props {
   handleShipTransfer: (id: string) => void;
   handleReceiveTransfer: (id: string) => void;
   handleCancelTransfer: (id: string) => void;
-  setAddTransferVisible: (visible: boolean) => void;
   perm: { can: (permission: Permission) => boolean };
 }
 
 export default function TransfersTab({
   transfers, transferError, transferHasMore, transferLoadingMore, refreshing, loading,
   onRefresh, loadData, handleLoadMoreTransfers, handleShipTransfer, handleReceiveTransfer,
-  handleCancelTransfer, setAddTransferVisible, perm,
+  handleCancelTransfer, perm,
 }: Props) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
@@ -54,6 +53,7 @@ export default function TransfersTab({
                 onLoadMore={handleLoadMoreTransfers}
                 hasMore={transferHasMore}
                 isLoadingMore={transferLoadingMore}
+                ListEmptyComponent={<EmptyState icon="swap-horizontal-outline" title="No stock transfers yet" message="Transfers appear here once a warehouse sends or receives stock." />}
                 columns={[
                   {
                     key: 'transferNo',
@@ -163,14 +163,6 @@ export default function TransfersTab({
                   </View>
                 )}
               />
-
-                  {!transferError && transfers.length === 0 && (
-                    <EmptyState icon="swap-horizontal-outline" title="No stock transfers yet" message="Transfers appear here once a warehouse sends or receives stock." />
-                  )}
-
-                  {perm.can('inventory:edit') && (
-                    <WorkspaceButton label="Request Stock Transfer" icon="add-circle" onPress={() => setAddTransferVisible(true)} style={styles.centeredWidth200} />
-                  )}
             </View>
   );
 }

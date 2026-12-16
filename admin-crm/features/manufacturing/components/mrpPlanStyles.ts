@@ -32,7 +32,7 @@ export const createMrpPlanStyles = (colors: typeof LightColors) =>
     paddingHorizontal: Spacing.lg,
     borderBottomWidth: 1,
   },
-  th: { ...Typography.caption, color: LightColors.text.muted },
+  th: { ...Typography.caption, color: colors.text.muted },
   tableRow: {
     flexDirection: 'row',
     alignItems: 'center',

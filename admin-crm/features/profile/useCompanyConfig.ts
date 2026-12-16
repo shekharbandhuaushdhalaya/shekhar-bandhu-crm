@@ -17,48 +17,48 @@ export type CompanyConfig = Partial<{
   manufacturingLicenseNo: string; gmpCertificateNo: string; licenseValidTill: string | null; gmpValidTill: string | null;
 }>;
 
-type Params = { showToast: ShowToast };
+type Params = { showToast: ShowToast; initial: CompanyConfig | null };
 
-export function useCompanyConfig({ showToast }: Params) {
-  const [firmName, setFirmName] = useState('');
-  const [firmAddress, setFirmAddress] = useState('');
-  const [firmEmail, setFirmEmail] = useState('');
-  const [firmPhone, setFirmPhone] = useState('');
-  const [firmGstin, setFirmGstin] = useState('');
+export function useCompanyConfig({ showToast, initial }: Params) {
+  const [firmName, setFirmName] = useState(initial?.firmName || '');
+  const [firmAddress, setFirmAddress] = useState(initial?.firmAddress || '');
+  const [firmEmail, setFirmEmail] = useState(initial?.firmEmail || '');
+  const [firmPhone, setFirmPhone] = useState(initial?.firmPhone || '');
+  const [firmGstin, setFirmGstin] = useState(initial?.firmGstin || '');
 
-  const [bankName, setBankName] = useState('');
-  const [bankAccountNo, setBankAccountNo] = useState('');
-  const [bankIfsc, setBankIfsc] = useState('');
-  const [bankBranch, setBankBranch] = useState('');
-  const [bankUpi, setBankUpi] = useState('');
+  const [bankName, setBankName] = useState(initial?.bankName || '');
+  const [bankAccountNo, setBankAccountNo] = useState(initial?.bankAccountNo || '');
+  const [bankIfsc, setBankIfsc] = useState(initial?.bankIfsc || '');
+  const [bankBranch, setBankBranch] = useState(initial?.bankBranch || '');
+  const [bankUpi, setBankUpi] = useState(initial?.bankUpi || '');
   const [loadingIfsc, setLoadingIfsc] = useState(false);
 
-  const [invoicePrefix, setInvoicePrefix] = useState('');
-  const [quotationPrefix, setQuotationPrefix] = useState('');
-  const [challanPrefix, setChallanPrefix] = useState('');
-  const [dispatchPrefix, setDispatchPrefix] = useState('');
-  const [defaultTerms, setDefaultTerms] = useState('');
-  const [defaultGstRate, setDefaultGstRate] = useState('18');
+  const [invoicePrefix, setInvoicePrefix] = useState(initial?.invoicePrefix || '');
+  const [quotationPrefix, setQuotationPrefix] = useState(initial?.quotationPrefix || '');
+  const [challanPrefix, setChallanPrefix] = useState(initial?.challanPrefix || '');
+  const [dispatchPrefix, setDispatchPrefix] = useState(initial?.dispatchPrefix || '');
+  const [defaultTerms, setDefaultTerms] = useState(initial?.defaultTerms || '');
+  const [defaultGstRate, setDefaultGstRate] = useState(initial?.defaultGstRate ? String(initial.defaultGstRate) : '18');
 
-  const [signatureBase64, setSignatureBase64] = useState('');
-  const [signatureUrl, setSignatureUrl] = useState('');
+  const [signatureBase64, setSignatureBase64] = useState(initial?.signatureBase64 || '');
+  const [signatureUrl, setSignatureUrl] = useState(initial?.signatureUrl || '');
   const [signatureUploading, setSignatureUploading] = useState(false);
-  const [qrImageBase64, setQrImageBase64] = useState('');
-  const [qrImageUrl, setQrImageUrl] = useState('');
+  const [qrImageBase64, setQrImageBase64] = useState(initial?.qrImageBase64 || '');
+  const [qrImageUrl, setQrImageUrl] = useState(initial?.qrImageUrl || '');
   const [qrUploading, setQrUploading] = useState(false);
-  const [dscSignatoryName, setDscSignatoryName] = useState('Authorised Representative');
-  const [dscCertificateName, setDscCertificateName] = useState('eMudhra / Class 3 DSC');
+  const [dscSignatoryName, setDscSignatoryName] = useState(initial?.dscSignatoryName || 'Authorised Representative');
+  const [dscCertificateName, setDscCertificateName] = useState(initial?.dscCertificateName || 'eMudhra / Class 3 DSC');
 
-  const [paymentGatewayEnabled, setPaymentGatewayEnabled] = useState(false);
-  const [razorpayKeyId, setRazorpayKeyId] = useState('');
-  const [razorpayKeySecret, setRazorpayKeySecret] = useState('');
-  const [razorpayWebhookSecret, setRazorpayWebhookSecret] = useState('');
-  const [geminiApiKey, setGeminiApiKey] = useState('');
+  const [paymentGatewayEnabled, setPaymentGatewayEnabled] = useState(initial?.paymentGatewayEnabled || false);
+  const [razorpayKeyId, setRazorpayKeyId] = useState(initial?.razorpayKeyId || '');
+  const [razorpayKeySecret, setRazorpayKeySecret] = useState(initial?.razorpayKeySecret || '');
+  const [razorpayWebhookSecret, setRazorpayWebhookSecret] = useState(initial?.razorpayWebhookSecret || '');
+  const [geminiApiKey, setGeminiApiKey] = useState(initial?.geminiApiKey || '');
 
-  const [manufacturingLicenseNo, setManufacturingLicenseNo] = useState('');
-  const [gmpCertificateNo, setGmpCertificateNo] = useState('');
-  const [licenseValidTill, setLicenseValidTill] = useState('');
-  const [gmpValidTill, setGmpValidTill] = useState('');
+  const [manufacturingLicenseNo, setManufacturingLicenseNo] = useState(initial?.manufacturingLicenseNo || '');
+  const [gmpCertificateNo, setGmpCertificateNo] = useState(initial?.gmpCertificateNo || '');
+  const [licenseValidTill, setLicenseValidTill] = useState(initial?.licenseValidTill ? initial.licenseValidTill.split('T')[0] : '');
+  const [gmpValidTill, setGmpValidTill] = useState(initial?.gmpValidTill ? initial.gmpValidTill.split('T')[0] : '');
   const [companyLoading, setCompanyLoading] = useState(false);
 
   const loadCompanyConfig = async () => {

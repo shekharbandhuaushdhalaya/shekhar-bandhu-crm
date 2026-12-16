@@ -71,13 +71,19 @@ export function GlobalSearchModal({ visible, onClose }: Props) {
   const canViewSalesReturns = perm.can(SEARCH_SOURCE_PERMISSIONS.salesReturns);
   const canViewAudit = perm.can(SEARCH_SOURCE_PERMISSIONS.auditLogs);
 
-  useEffect(() => {
+  // Opening the sheet clears the last search. Adjusting during render rather than in an
+  // effect paints the empty sheet straight away instead of the previous query first.
+  const [wasVisible, setWasVisible] = useState(visible);
+  if (visible !== wasVisible) {
+    setWasVisible(visible);
     if (visible) {
       setQuery('');
       setSections([]);
       setSearchError('');
     }
-    
+  }
+
+  useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         onClose();

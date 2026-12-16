@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { AppText as Text } from '../../../components/AppText';
@@ -18,6 +18,7 @@ import { useTheme, useStyles } from '../../../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography, Semibold } from '../../../constants/theme';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import { messageOf } from '../../../utils/errorMessage';
+import { useRetainedQuery } from '../../../utils/useRetainedQuery';
 
 const TOUCH_TARGET = 56;
 
@@ -38,10 +39,7 @@ export default function FactoryBatch() {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
 
-  const [batch, setBatch] = useState<BatchProduction | null>(null);
-  const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState('');
   const [savingIndex, setSavingIndex] = useState<number | null>(null);
   const [completingIndex, setCompletingIndex] = useState<number | null>(null);
   const [inputQty, setInputQty] = useState('');
@@ -49,22 +47,26 @@ export default function FactoryBatch() {
   const [lossReason, setLossReason] = useState('');
   const [sheetError, setSheetError] = useState('');
 
-  const load = useCallback(async (isRefresh = false) => {
-    if (isRefresh) setRefreshing(true); else setLoading(true);
-    setError('');
-    try {
+  const { data: batch, error, loading, reload } = useRetainedQuery<BatchProduction | null>(
+    `factory-batch:${id}`,
+    useCallback(async () => {
       const res = await api.getBatchProductions(1, 500);
       const rows: BatchProduction[] = Array.isArray(res) ? res : res?.data || [];
-      setBatch(rows.find(row => String(row._id) === String(id)) || null);
-    } catch (e) {
-      setError(messageOf(e, 'Could not load the batch.'));
+      return rows.find(row => String(row._id) === String(id)) || null;
+    }, [id]),
+    'Could not load the batch.',
+  );
+
+  // A stage write changes the batch, so the refresh goes past the GET cache.
+  const load = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      api.clearCache();
+      await reload();
     } finally {
-      setLoading(false);
       setRefreshing(false);
     }
-  }, [id]);
-
-  useEffect(() => { void load(); }, [load]);
+  }, [reload]);
 
   const stages: ManufacturingStage[] = useMemo(() => batch?.stages || [], [batch]);
   const activeIndex = useMemo(
@@ -140,7 +142,7 @@ export default function FactoryBatch() {
         'success',
       );
       setCompletingIndex(null);
-      await load(true);
+      await load();
     } catch (e) {
       if (isRetryableWrite(e)) {
         try {
@@ -153,7 +155,7 @@ export default function FactoryBatch() {
           });
           showToast('No signal — stage completion queued on this device.', 'warning');
           setCompletingIndex(null);
-          await load(true);
+          await load();
         } catch (queueError) {
           setSheetError(messageOf(queueError, 'Could not queue the stage completion.'));
         }
@@ -171,7 +173,7 @@ export default function FactoryBatch() {
     return (
       <View style={styles.screen}>
         <PageHeader title="Batch" showTitle backButton />
-        <WorkspaceError message={error} onRetry={() => load()} />
+        <WorkspaceError message={error} onRetry={() => void load()} />
       </View>
     );
   }
@@ -200,7 +202,7 @@ export default function FactoryBatch() {
       <PageHeader title={batch.batchNo || 'Batch'} showTitle backButton subtitle={`${done} of ${stages.length} stages complete`} />
       <ScrollView
         contentContainerStyle={styles.content}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={colors.primary} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void load()} tintColor={colors.primary} />}
       >
         {pending.length ? (
           <View style={styles.queueBanner}>

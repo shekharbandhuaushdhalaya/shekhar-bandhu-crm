@@ -6,6 +6,7 @@ const {
   formatCompact,
   formatCoordinate,
   formatMoney,
+  fromMinor,
   formatMoneyAuto,
   formatMoneyCompact,
   formatNumber,
@@ -114,4 +115,14 @@ test('screens do not format money by hand', () => {
   };
   roots.forEach(walk);
   assert.deepEqual(offenders, [], `format money with formatMoney/formatMoneyCompact: ${offenders.join(', ')}`);
+});
+
+test('ledger paise cross back into rupees without losing the sign', () => {
+  assert.equal(fromMinor(125000), 1250);
+  assert.equal(fromMinor(-25050), -250.5);
+  assert.equal(fromMinor(1), 0.01);
+  assert.equal(fromMinor(null), 0);
+  assert.equal(fromMinor(undefined), 0);
+  assert.equal(formatMoney(fromMinor(125050)), '₹1,250.50');
+  assert.equal(formatMoney(fromMinor(-25050)), '-₹250.50');
 });

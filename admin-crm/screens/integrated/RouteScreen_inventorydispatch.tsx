@@ -2,7 +2,7 @@ import { formatDate } from '../../utils/format';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
-import { useEffect, useState, useCallback, useRef } from 'react';
+import { useState, useCallback } from 'react';
 import { View, ScrollView, StyleSheet, RefreshControl, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Typography, Layout, withAlpha, Semibold } from '../../constants/theme';
@@ -17,7 +17,7 @@ import { ListToolbar } from '../../components/ListToolbar';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { AppModal } from '../../components/AppModal';
 import { ResponsiveSelect } from '../../components/ResponsiveSelect';
-import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
+import { useRetainedList } from '../../utils/useRetainedList';
 import { getDashboardDateBounds } from '../../utils/dashboardDateRanges';
 import type { DashboardDateRange } from '../../utils/dashboardDateRanges';
 import { FormField } from '../../components/FormField';
@@ -38,33 +38,23 @@ export default function InventoryDispatchScreen() {
   const { showToast } = useToast();
   const params = useLocalSearchParams<{ search?: string; viewDispatchId?: string; allDates?: string }>();
 
-  const [refreshing, setRefreshing] = useState(false);
-  const refreshRequestRef = useRef(0);
 
   // ── Dispatches ──
-  const [dispatches, setDispatches] = useState<Dispatch[]>([]);
-  const [challans, setChallans] = useState<Challan[]>([]);
   const [challanSearch, setChallanSearch] = useState('');
   const debouncedChallanSearch = useDebouncedValue(challanSearch, 300);
-  const [challanHasMore, setChallanHasMore] = useState(false);
-  const [challanLoading, setChallanLoading] = useState(false);
-  const challanRequestRef = useRef(0);
-  const challanPageRef = useRef(1);
-  const challanLoadingRef = useRef(false);
-  const dispatchedChallanIdsRef = useRef<Set<string>>(new Set());
-  const [dispatchPage, setDispatchPage] = useState(1);
-  const [dispatchHasMore, setDispatchHasMore] = useState(true);
-  const [dispatchLoadingMore, setDispatchLoadingMore] = useState(false);
-  const [dispatchStatusCounts, setDispatchStatusCounts] = useState<Record<string, number>>({});
   const dispatchPageSize = 25;
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [dispStatusFilter, setDispStatusFilter] = useState('all');
   const [dispatchDateRange, setDispatchDateRange] = useState<DashboardDateRange>('thisMonth');
   const [dispatchDateEvent, setDispatchDateEvent] = useState<'dispatch' | 'delivery' | 'recorded'>('dispatch');
   const [dispSearch, setDispSearch] = useState('');
   const debouncedDispSearch = useDebouncedValue(dispSearch, 300);
+  // A deep link seeds the search box once; typing afterwards is not overwritten.
+  const [appliedSearchParam, setAppliedSearchParam] = useState(params.search);
+  if (params.search && params.search !== appliedSearchParam) {
+    setAppliedSearchParam(params.search);
+    if (params.search && params.search !== dispSearch) setDispSearch(params.search);
+  }
   const [showDispModal, setShowDispModal] = useState(false);
   const [selectedChallan, setSelectedChallan] = useState<Challan | null>(null);
   const [transporter, setTransporter] = useState('');
@@ -85,117 +75,58 @@ export default function InventoryDispatchScreen() {
   const [savingStatus, setSavingStatus] = useState(false);
   const [statusVal, setStatusVal] = useState<Dispatch['status']>('dispatched');
 
-  const loadRequestRef = useRef(0);
-
-  useEffect(() => {
-    if (params.search && params.search !== dispSearch) setDispSearch(params.search);
-  }, [params.search, dispSearch, setDispSearch]);
-  const load = useCallback(async () => {
-    const requestId = ++loadRequestRef.current;
-    setLoadError('');
-    try {
-      setDispatchPage(1);
-      setDispatchHasMore(true);
+  type DispatchExtras = { statusCounts: Record<string, number>; dispatchedChallanIds: string[] };
+  const dispatchesList = useRetainedList<Dispatch, DispatchExtras>(
+    `inventory-dispatch:${dispStatusFilter}:${debouncedDispSearch}:${dispatchDateRange}:${dispatchDateEvent}:${params.allDates ?? ''}`,
+    async (page) => {
       const { from, to } = params.allDates === '1' ? {} : getDashboardDateBounds(dispatchDateRange);
-      const dispatchResult = await api.getDispatches(dispStatusFilter, debouncedDispSearch, 1, dispatchPageSize, from, to, dispatchDateEvent);
-      if (requestId !== loadRequestRef.current) return;
-      const paginated = dispatchResult as { items: Dispatch[]; total: number; page: number; limit: number; totalPages: number; dispatchedChallanIds: string[]; statusCounts: Record<string, number> };
-      setLoadError('');
-      setDispatches(paginated.items || []);
-      setDispatchPage(1);
-      setDispatchHasMore((paginated.page || 1) < (paginated.totalPages || 1));
-      setDispatchStatusCounts(paginated.statusCounts || {});
-      dispatchedChallanIdsRef.current = new Set(paginated.dispatchedChallanIds || []);
-    } catch (e) {
-      if (requestId === loadRequestRef.current) setLoadError(messageOf(e, 'Unable to load dispatch workspace'));
-    } finally {
-      if (requestId === loadRequestRef.current) setLoading(false);
-    }
-  }, [dispStatusFilter, debouncedDispSearch, dispatchDateRange, dispatchDateEvent, params.allDates]);
-
-  const loadMoreDispatches = useCallback(async () => {
-    if (!dispatchHasMore || loading || dispatchLoadingMore) return;
-    const requestId = loadRequestRef.current;
-    const nextPage = dispatchPage + 1;
-    setDispatchLoadingMore(true);
-    try {
-      const { from, to } = params.allDates === '1' ? {} : getDashboardDateBounds(dispatchDateRange);
-      const result = await api.getDispatches(dispStatusFilter, debouncedDispSearch, nextPage, dispatchPageSize, from, to, dispatchDateEvent) as {
-        items: Dispatch[]; total: number; page: number; limit: number; totalPages: number;
+      const result = await api.getDispatches(dispStatusFilter, debouncedDispSearch, page, dispatchPageSize, from, to, dispatchDateEvent);
+      const paginated = result as { items: Dispatch[]; total: number; page: number; limit: number; totalPages: number; dispatchedChallanIds: string[]; statusCounts: Record<string, number> };
+      return {
+        data: paginated.items || [],
+        page: paginated.page || page,
+        totalPages: paginated.totalPages || 1,
+        extras: {
+          statusCounts: paginated.statusCounts || {},
+          dispatchedChallanIds: paginated.dispatchedChallanIds || [],
+        },
       };
-      if (requestId !== loadRequestRef.current) return;
-      setLoadError('');
-      setDispatches(prev => {
-        const ids = new Set(prev.map(item => item._id));
-        return [...prev, ...(result.items || []).filter(item => !ids.has(item._id))];
-      });
-      setDispatchPage(nextPage);
-      setDispatchHasMore(nextPage < (result.totalPages || nextPage));
-    } catch (e) {
-      if (requestId === loadRequestRef.current) setLoadError(messageOf(e, 'Unable to load more dispatches'));
-    } finally {
-      if (requestId === loadRequestRef.current) {
-        setDispatchLoadingMore(false);
-      }
-    }
-  }, [dispatchHasMore, loading, dispatchLoadingMore, dispatchPage, dispStatusFilter, debouncedDispSearch, dispatchDateRange, dispatchDateEvent, params.allDates]);
-
-  useEffect(() => { load(); }, [load]);
-
-  const handleLoadMoreDispatches = useInfiniteScrollTrigger(
-    loadMoreDispatches,
-    loading || dispatchLoadingMore,
-    dispatchHasMore,
+    },
+    'Unable to load dispatch workspace',
   );
-  const onRefresh = useCallback(async () => {
-    const requestId = ++refreshRequestRef.current;
-    api.clearCache();
-    setRefreshing(true);
-    try { await load(); } finally {
-      if (requestId === refreshRequestRef.current) setRefreshing(false);
-    }
-  }, [load]);
-
-  const loadEligibleChallans = useCallback(async (reset = false) => {
-    if (challanLoadingRef.current && !reset) return;
-    const requestId = ++challanRequestRef.current;
-    const page = reset ? 1 : challanPageRef.current + 1;
-    challanLoadingRef.current = true;
-    setChallanLoading(true);
-    try {
+  const challansList = useRetainedList<Challan>(
+    `inventory-dispatch:challans:${debouncedChallanSearch}`,
+    async (page) => {
       const result = await api.getChallansPage(debouncedChallanSearch, 'all', page, 30, {
         challanType: 'sale',
         status: 'finalized',
         inventoryPostingStatus: 'posted',
       });
-      if (requestId !== challanRequestRef.current) return;
-      const available = (result.data || []).filter(challan => !dispatchedChallanIdsRef.current.has(challan._id));
-      setChallans(previous => {
-        if (reset) return available;
-        const ids = new Set(previous.map(challan => challan._id));
-        return [...previous, ...available.filter(challan => !ids.has(challan._id))];
-      });
-      challanPageRef.current = page;
-      setChallanHasMore(page < (result.pagination?.pages || 1));
-    } catch (error) {
-      if (requestId === challanRequestRef.current) setDispError(messageOf(error, 'Unable to load posted Sale Challans.'));
-    } finally {
-      if (requestId === challanRequestRef.current) {
-        challanLoadingRef.current = false;
-        setChallanLoading(false);
-      }
-    }
-  }, [debouncedChallanSearch]);
+      return { data: result.data || [], page: result.pagination?.page || page, totalPages: result.pagination?.pages || 1 };
+    },
+    'Unable to load posted Sale Challans.',
+  );
 
-  useEffect(() => {
-    if (showDispModal) {
-      loadEligibleChallans(true);
-    } else {
-      challanRequestRef.current += 1;
-      challanLoadingRef.current = false;
-      setChallanLoading(false);
-    }
-  }, [showDispModal, debouncedChallanSearch, loadEligibleChallans]);
+  const dispatches = dispatchesList.rows;
+  const dispatchStatusCounts = dispatchesList.extras.statusCounts ?? {};
+  const dispatchedChallanIds = new Set(dispatchesList.extras.dispatchedChallanIds);
+  const dispatchLoadingMore = dispatchesList.loadingMore;
+  const loading = dispatchesList.loading;
+  const loadError = dispatchesList.error;
+  const load = dispatchesList.reload;
+  const handleLoadMoreDispatches = dispatchesList.loadMoreOnScroll;
+
+  const challans = challansList.rows.filter(challan => !dispatchedChallanIds.has(challan._id));
+  const challanLoading = challansList.loading || challansList.loadingMore;
+  const challanHasMore = challansList.hasMore;
+
+  const { reload: reloadDispatches } = dispatchesList;
+  const { reload: reloadChallans } = challansList;
+  const onRefresh = useCallback(async () => {
+    api.clearCache();
+    await Promise.all([reloadDispatches(), reloadChallans()]);
+  }, [reloadDispatches, reloadChallans]);
+  const refreshing = dispatchesList.loading && dispatches.length > 0;
 
   // Dispatch creation
   const handleCreateDispatch = async () => {
@@ -435,7 +366,7 @@ export default function InventoryDispatchScreen() {
               onScroll={(event: NativeSyntheticEvent<NativeScrollEvent>) => {
                 const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
                 if (contentOffset.y + layoutMeasurement.height >= contentSize.height - 48) {
-                  loadEligibleChallans(false);
+                  challansList.loadMore();
                 }
               }}
             >
@@ -458,7 +389,7 @@ export default function InventoryDispatchScreen() {
           </View>
           {challanLoading ? <Text style={styles.challanFooterNote}>Loading Challans…</Text> : null}
           {challanHasMore ? (
-            <WorkspaceButton label="Load more Challans" onPress={() => loadEligibleChallans(false)} variant="secondary" disabled={challanLoading} />
+            <WorkspaceButton label="Load more Challans" onPress={challansList.loadMore} variant="secondary" disabled={challanLoading} />
           ) : null}
 
           <FormField label="Transporter Name">

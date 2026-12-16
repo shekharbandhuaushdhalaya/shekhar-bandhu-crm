@@ -1,18 +1,15 @@
 import React, { useCallback, useState } from 'react';
 import { api, AuthUser, SalesHierarchyNode } from '../../utils/api';
 import { messageOf } from '../../utils/errorMessage';
+import { useRetainedQuery } from '../../utils/useRetainedQuery';
 
 type Params = {
   isOrgAdmin: boolean;
   showToast: (message: string, type?: 'success' | 'error' | 'info') => void;
-  setActivityErrors: React.Dispatch<React.SetStateAction<Partial<Record<
-    'portfolio' | 'attendance' | 'visits' | 'expenses' | 'dashboard' | 'hierarchy', string>>>>;
 };
 
 /** The sales reporting hierarchy: the org chart seats the admin edits, plus the user directory they pick from. */
-export function useMrHierarchy({ isOrgAdmin, showToast, setActivityErrors }: Params) {
-  const [hierarchyNodes, setHierarchyNodes] = useState<SalesHierarchyNode[]>([]);
-  const [orgUsers, setOrgUsers] = useState<AuthUser[]>([]);
+export function useMrHierarchy({ isOrgAdmin, showToast }: Params) {
   const [hierarchyUserId, setHierarchyUserId] = useState('');
   const [hierarchyParentUserId, setHierarchyParentUserId] = useState('');
   const [hierarchyTitle, setHierarchyTitle] = useState('');
@@ -23,19 +20,26 @@ export function useMrHierarchy({ isOrgAdmin, showToast, setActivityErrors }: Par
   const [hierarchyTerritories, setHierarchyTerritories] = useState('');
   const [hierarchySaving, setHierarchySaving] = useState(false);
 
-  const loadHierarchy = useCallback(async () => {
-    if (!isOrgAdmin) return;
-    try {
+  const hierarchy = useRetainedQuery(
+    isOrgAdmin ? 'mr:hierarchy' : 'mr:hierarchy:none',
+    useCallback(async () => {
+      if (!isOrgAdmin) return { nodes: [] as SalesHierarchyNode[], users: [] as AuthUser[] };
       const [nodes, users] = await Promise.all([api.getSalesHierarchy(), api.getUsers()]);
-      setHierarchyNodes(Array.isArray(nodes) ? nodes : []);
-      setOrgUsers(Array.isArray(users) ? users.filter(item => item && item._id) : []);
-      setActivityErrors(prev => ({ ...prev, hierarchy: undefined }));
-    } catch (err) {
-      const message = messageOf(err, 'Unable to load sales reporting hierarchy.');
-      setActivityErrors(prev => ({ ...prev, hierarchy: message }));
-      showToast(message, 'error');
-    }
-  }, [isOrgAdmin, showToast, setActivityErrors]);
+      return {
+        nodes: Array.isArray(nodes) ? nodes : [],
+        users: Array.isArray(users) ? users.filter(item => item && item._id) : [],
+      };
+    }, [isOrgAdmin]),
+    'Unable to load sales reporting hierarchy.',
+  );
+  const hierarchyNodes = hierarchy.data?.nodes ?? [];
+  const orgUsers = hierarchy.data?.users ?? [];
+  const { reload: loadHierarchy } = hierarchy;
+  const setHierarchyNodes = (update: React.SetStateAction<SalesHierarchyNode[]>) => {
+    if (!hierarchy.data) return;
+    const nodes = typeof update === 'function' ? update(hierarchy.data.nodes) : update;
+    hierarchy.patch({ ...hierarchy.data, nodes });
+  };
 
   const resetHierarchyForm = () => {
     setHierarchyUserId(''); setHierarchyParentUserId(''); setHierarchyTitle('');
@@ -83,5 +87,6 @@ export function useMrHierarchy({ isOrgAdmin, showToast, setActivityErrors }: Par
     setHierarchyUserId, setHierarchyParentUserId, setHierarchyTitle, setHierarchyLevelKey,
     setHierarchyLevelOrder, setHierarchyRegion, setHierarchyZone, setHierarchyTerritories,
     setHierarchyNodes, loadHierarchy, resetHierarchyForm, editHierarchyNode, handleSaveHierarchy,
+    hierarchyError: hierarchy.error,
   };
 }

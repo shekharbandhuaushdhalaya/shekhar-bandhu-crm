@@ -102,3 +102,23 @@ test('a domain mutation reports failures through the shared ApiError', async () 
     error => error.name === 'ApiError' && error.status === 400 && /Warehouse name is required/.test(error.message),
   );
 });
+
+test('every method declared on ApiClient is merged into its domain methods map', () => {
+  // A method can be typed on the interface and still never reach the prototype if the
+  // domain's methods map forgets it, which fails only when the screen calls it.
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const dir = path.join(__dirname, '..', 'utils', 'api', 'domains');
+  const missing = [];
+  for (const file of fs.readdirSync(dir).filter(name => name.endsWith('.ts'))) {
+    const source = fs.readFileSync(path.join(dir, file), 'utf8');
+    const map = source.match(/export const \w+Methods = \{([\s\S]*?)\n\};/);
+    if (!map) continue;
+    const merged = new Set([...map[1].matchAll(/^\s*(\w+),\s*$/gm)].map(m => m[1]));
+    const declared = [...source.matchAll(/^\s{4}(\w+)\([^)]*\):\s/gm)].map(m => m[1]);
+    for (const name of declared) {
+      if (!merged.has(name)) missing.push(`${file}:${name}`);
+    }
+  }
+  assert.deepEqual(missing, [], 'these declared methods never reach the client prototype');
+});

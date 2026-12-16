@@ -29,7 +29,17 @@ export function useOfflineWrites() {
     }
   }, []);
 
-  useEffect(() => { void refresh(); }, [refresh]);
+  // Reading the queue on mount is a subscription to local storage, not a fetch the hook
+  // owns; the promise writes the rows when it lands.
+  useEffect(() => {
+    let active = true;
+    void offlineQueue.list().then(rows => {
+      if (active) setPending(rows);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return { pending, syncing, sync, refresh };
 }

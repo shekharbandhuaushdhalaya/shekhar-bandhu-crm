@@ -113,21 +113,7 @@ export function WorkspaceTabs<T extends string>({ tabs, value, onChange, accessi
   );
 }
 
-export function FilterChip({ label, selected, onPress, accessibilityLabel }: { label: string; selected: boolean; onPress: () => void; accessibilityLabel?: string }) {
-  const styles = useStyles(createStyles);
-  return (
-    <TouchableOpacity
-      onPress={onPress}
-      activeOpacity={0.75}
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel ?? label}
-      accessibilityState={{ selected }}
-      style={[styles.chip, selected && styles.chipSelected]}
-    >
-      <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{label}</Text>
-    </TouchableOpacity>
-  );
-}
+export { FilterChip } from './FilterChip';
 
 export function MetricTile({ label, value, icon, tone = 'primary', helper, loading = false, onPress }: { loading?: boolean; label: string; value: string; icon?: keyof typeof Ionicons.glyphMap; tone?: 'primary'|'success'|'warning'|'info'|'purple'|'danger'; helper?: string; onPress?: () => void }) {
   const { colors } = useTheme();
@@ -291,10 +277,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   metricIcon: { width: 26, height: 26, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center' },
   metricValue: { ...Typography.metric, color: colors.text.primary, fontVariant: ['tabular-nums'] },
   metricHelper: { ...Typography.caption, color: colors.text.muted, marginTop: 6, ...Medium },
-  chip: { minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.md, borderRadius: Radius.sm, backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border },
-  chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
- chipText: { ...Typography.caption, color: colors.text.secondary },
-  chipTextSelected: { color: colors.onPrimary },
   panel: { padding: 20 },
   panelHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginBottom: Spacing.lg },
   panelTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary },

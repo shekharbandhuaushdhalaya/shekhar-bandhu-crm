@@ -14,6 +14,7 @@ import { messageOf } from '../../../utils/errorMessage';
 import { useDebouncedValue } from '../../../utils/useDebouncedValue';
 import { WorkspaceButton } from '../../../components/WorkspaceButton';
 import { useLatestRef } from '../../../utils/useLatestRef';
+import { useRetainedList } from '../../../utils/useRetainedList';
 
 interface Props {
   visible: boolean;
@@ -35,106 +36,58 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
   const [search, setSearch] = useState<string>('');
   const debouncedSearch = useDebouncedValue(search, 300);
   const [selectedStandard, setSelectedStandard] = useState<string>('all');
-  const [monographs, setMonographs] = useState<PharmacopoeiaEntry[]>([]);
-  const [loading, setLoading] = useState<boolean>(false);
-  const [isSearching, setIsSearching] = useState<boolean>(false);
-  const [page, setPage] = useState<number>(1);
-  const [hasMore, setHasMore] = useState<boolean>(false);
-  const [loadingMore, setLoadingMore] = useState<boolean>(false);
   const [importingId, setImportingId] = useState<string | null>(null);
   const [importingAll, setImportingAll] = useState<boolean>(false);
 
+  const list = useRetainedList<PharmacopoeiaEntry>(
+    `pharmacopoeia:${visible ? 'open' : 'closed'}:${viewTab}:${selectedStandard}:${debouncedSearch}`,
+    async (page) => {
+      if (!visible) return { data: [], page: 1, totalPages: 1 };
+      if (viewTab === 'unverified') {
+        const all = await api.getUnverifiedPharmacopoeia();
+        const rows = Array.isArray(all) ? all : [];
+        const q = debouncedSearch.toLowerCase();
+        const filtered = q
+          ? rows.filter(m =>
+              (m.ayurvedicName || '').toLowerCase().includes(q) ||
+              (m.botanicalName || '').toLowerCase().includes(q) ||
+              (m.monographRef || '').toLowerCase().includes(q))
+          : rows;
+        return { data: filtered, page: 1, totalPages: 1 };
+      }
+      const data = await api.getPharmacopoeia(debouncedSearch, selectedStandard, { page, limit: 50 });
+      const rows = Array.isArray(data) ? data : [];
+      return { data: rows, page, totalPages: rows.length === 50 ? page + 1 : page };
+    },
+    'Failed to load Ayurvedic pharmacopoeia monographs',
+  );
+  const monographs = list.rows;
+  const loading = list.loading;
+  const isSearching = list.loading && list.rows.length > 0;
+  const hasMore = list.hasMore;
+  const loadingMore = list.loadingMore;
+  const replaceRows = list.replaceRows;
+  const setMonographs = (update: (previous: PharmacopoeiaEntry[]) => PharmacopoeiaEntry[]) => {
+    replaceRows(update(list.rows));
+  };
+
   const fetchUnverifiedCount = async () => {
     try {
-      const list = await api.getUnverifiedPharmacopoeia();
-      if (Array.isArray(list)) {
-        setUnverifiedCount(list.length);
-        if (viewTab === 'unverified') {
-          setMonographs(list);
-        }
-      }
+      const unverified = await api.getUnverifiedPharmacopoeia();
+      if (Array.isArray(unverified)) setUnverifiedCount(unverified.length);
     } catch (error: unknown) {
       showToast(messageOf(error, 'Unable to load the unverified monograph count.'), 'error');
     }
   };
 
-  // Both are read, not triggers: listing them would refetch on every page of results.
   const fetchUnverifiedCountRef = useLatestRef(fetchUnverifiedCount);
-  const monographsCountRef = useLatestRef(monographs.length);
 
   useEffect(() => {
     if (!visible) return;
-
-    let active = true;
     fetchUnverifiedCountRef.current();
+  }, [visible, fetchUnverifiedCountRef]);
 
-    const fetchMonographs = async () => {
-      try {
-        if (monographsCountRef.current === 0) {
-          setLoading(true);
-        } else {
-          setIsSearching(true);
-        }
-
-        if (viewTab === 'unverified') {
-          const list = await api.getUnverifiedPharmacopoeia();
-          if (active) {
-            let filtered = Array.isArray(list) ? list : [];
-            if (debouncedSearch) {
-              const q = debouncedSearch.toLowerCase();
-              filtered = filtered.filter(m =>
-                (m.ayurvedicName || '').toLowerCase().includes(q) ||
-                (m.botanicalName || '').toLowerCase().includes(q) ||
-                (m.monographRef || '').toLowerCase().includes(q)
-              );
-            }
-            setMonographs(filtered);
-            setHasMore(false);
-          }
-        } else {
-          const data = await api.getPharmacopoeia(debouncedSearch, selectedStandard, { page: 1, limit: 50 });
-          if (active) {
-            const list = Array.isArray(data) ? data : [];
-            setMonographs(list);
-            setPage(1);
-            setHasMore(list.length === 50);
-          }
-        }
-      } catch (err: unknown) {
-        if (active) {
-          showToast(messageOf(err, 'Failed to load Ayurvedic pharmacopoeia monographs'), 'error');
-        }
-      } finally {
-        if (active) {
-          setLoading(false);
-          setIsSearching(false);
-        }
-      }
-    };
-
-    fetchMonographs();
-
-    return () => {
-      active = false;
-    };
-  }, [visible, debouncedSearch, selectedStandard, viewTab, fetchUnverifiedCountRef, monographsCountRef, showToast]);
-
-  const handleLoadMore = async () => {
-    if (loadingMore || !hasMore || viewTab === 'unverified') return;
-    setLoadingMore(true);
-    try {
-      const nextPage = page + 1;
-      const data = await api.getPharmacopoeia(debouncedSearch, selectedStandard, { page: nextPage, limit: 50 });
-      const list = Array.isArray(data) ? data : [];
-      setMonographs(prev => [...prev, ...list]);
-      setPage(nextPage);
-      setHasMore(list.length === 50);
-    } catch (err: unknown) {
-      showToast(messageOf(err, 'Failed to load more monographs'), 'error');
-    } finally {
-      setLoadingMore(false);
-    }
-  };
+  const handleLoadMore = list.loadMore;
 
   const handleImportSingle = async (monograph: PharmacopoeiaEntry) => {
     try {
@@ -412,7 +365,7 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
               {loadingMore ? (
                 <ActivityIndicator size="small" color={colors.primary} />
               ) : (
-                <Text style={styles.phLoadMoreText}>Load More Monographs (Page {page + 1})</Text>
+                <Text style={styles.phLoadMoreText}>Load more monographs</Text>
               )}
             </TouchableOpacity>
           )}

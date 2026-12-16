@@ -15,10 +15,10 @@ describe('Receivable ageing date filters', () => {
     expect(screenSource).toContain('minHeight: 44, minWidth: 44');
   });
 
-  it('passes the selected invoice period to both initial and paginated requests', () => {
+  it('passes the selected invoice period to every ageing page request', () => {
     expect(screenSource).toContain('getDashboardDateBounds(dateRange)');
-    expect(screenSource).toContain('api.getReceivableAgeing(1, 50, from, to)');
-    expect(screenSource).toContain('api.getReceivableAgeing(nextPage, 50, from, to)');
+    // One retained-query page loader serves the first page and every scroll after it.
+    expect(screenSource).toContain('api.getReceivableAgeing(page, 50, from, to, bucket || undefined)');
     expect(apiSource).toContain('async getReceivableAgeing(page?: number, limit?: number, from?: string, to?: string)');
     expect(apiSource).toContain("params.set('from', from)");
     expect(apiSource).toContain("params.set('to', to)");

@@ -1,4 +1,5 @@
 const SalesReturn = require('../models/SalesReturn');
+const documentPosting = require('./documentPostingService');
 const Challan = require('../models/Challan');
 const Invoice = require('../models/Invoice');
 const Customer = require('../models/Customer');
@@ -349,6 +350,10 @@ async function postSalesReturn(returnId, actor = {}) {
     ret.postedAt = new Date();
     ret.postedBy = actor.id || null;
     await ret.save({ session });
+
+    if (creditNote) {
+      await documentPosting.postSalesReturn({ salesReturn: ret, totals, session, postedBy: actor.id || null });
+    }
     return { return: ret, creditNote };
   });
 }
@@ -405,6 +410,14 @@ async function reverseSalesReturn(returnId, actor = {}, reason = '') {
     ret.reversedBy = actor.id || null;
     ret.reversalReason = String(reason || '').slice(0, 500);
     await ret.save({ session });
+
+    await documentPosting.reverseDocument({
+      sourceType: 'sales_return',
+      sourceId: ret._id,
+      reason,
+      postedBy: actor.id || null,
+      session,
+    });
     return ret;
   });
 }

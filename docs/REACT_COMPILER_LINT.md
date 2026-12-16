@@ -37,15 +37,15 @@ The last three are fixed and enforced with no exceptions: 42 findings, seven fil
 
 ## The queued rule
 
-`set-state-in-effect` is enforced everywhere except 46 files listed in
-`eslint.config.mjs`. That list is a migration queue, not an allow-list:
-`scripts/check-hooks-queue.cjs` runs before `eslint` in `npm run lint` and fails if
-the queue grows, if an entry is stale, if an entry points at a file that no longer
-exists, or if a file is removed from the queue without lowering the pin.
+`set-state-in-effect` is now enforced everywhere: the migration queue in
+`eslint.config.mjs` is empty. `scripts/check-hooks-queue.cjs` still runs before
+`eslint` in `npm run lint` and fails if the queue grows, if an entry is stale, if an
+entry points at a file that no longer exists, or if a file is removed from the queue
+without lowering the pin (the pin is 0).
 
-Why queue rather than fix in one pass: every remaining site needs a small behaviour
-change, not a lint fix, and the change differs per screen. There are four families,
-and each has one correct shape.
+The migration was queued rather than fixed in one pass because every site needed a
+small behaviour change, not a lint fix. The four families below are still the shapes
+to recognise, and each has one correct fix.
 
 ### Family 1 — a form that resets when it opens (about 25 sites)
 

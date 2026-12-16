@@ -48,8 +48,10 @@ try {
     'utils/workspaceProfile.ts',
     'utils/appEventNames.ts',
     'utils/offlineQueue.ts',
+    'utils/retainedQuery.ts',
     'features/products/productFormPayload.ts',
     'features/manufacturing/coaResults.ts',
+    'features/accounting/accountingRange.ts',
     'constants/manufacturingTabs.ts',
     'constants/routes.ts',
     'components/ErrorBoundary.tsx'
@@ -101,6 +103,7 @@ try {
       'tests/workspaceProfile.test.cjs',
       'tests/appEvents.test.cjs',
       'tests/offlineQueue.test.cjs',
+      'tests/retainedQuery.test.cjs',
       'tests/apiRegistry.test.cjs',
       'tests/invoiceMath.test.cjs',
       'tests/invoiceLineModel.test.cjs',
@@ -113,7 +116,8 @@ try {
       'tests/relativeImportResolution.test.cjs',
       'tests/permissionKeys.test.cjs',
       'tests/anyRatchet.test.cjs',
-      'tests/tableDensity.test.cjs'
+      'tests/tableDensity.test.cjs',
+      'tests/accountingRange.test.cjs'
     ]);
   }
 } finally {

@@ -3,7 +3,6 @@ import { StyleSheet } from 'react-native';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   dateInput: { ...Typography.body, flex: 1, height: '100%', color: colors.text.primary },
-  innerContainer: { flex: 1, width: '100%' },
   
   statCard: { flex: 1, minWidth: 130, backgroundColor: colors.bg.card, borderRadius: Radius.md, paddingVertical: Spacing.md, paddingHorizontal: Spacing.lg, borderWidth: 1, borderColor: colors.border },
   statLabel: { ...Typography.eyebrow },

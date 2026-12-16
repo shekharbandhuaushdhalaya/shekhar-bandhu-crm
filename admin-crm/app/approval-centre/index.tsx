@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -16,6 +16,7 @@ import { useTheme, useStyles } from '../../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography, withAlpha, Semibold } from '../../constants/theme';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { messageOf } from '../../utils/errorMessage';
+import { useRetainedQuery } from '../../utils/useRetainedQuery';
 
 type Queue = {
   title: string;
@@ -37,6 +38,7 @@ const QUEUES: Queue[] = [
   { title: 'Manufacturing and BMR sign-offs', description: 'Open production plans, batch records, QC checkpoints and release controls.', route: '/manufacturing', permission: 'manufacturing:approveBmr', icon: 'hammer-outline', group: 'Quality & Manufacturing' },
   { title: 'Sales returns and disposition', description: 'Review return drafts, physical receipt, quality disposition and posting status.', route: '/sales-returns', permission: 'quality:approve', countKey: 'salesReturns', icon: 'return-up-back-outline', group: 'Sales & Finance' },
   { title: 'Bank statement verification', description: 'Verify each statement line against an existing posted ledger payment or record a reasoned exception.', route: '/payments', permission: 'payment:create', countKey: 'bankVerification', icon: 'wallet-outline', group: 'Sales & Finance' },
+  { title: 'Approval policies', description: 'Who approves what by value, when a request approves itself, and when it escalates.', route: '/approval-centre/policies', permission: 'decision:view', icon: 'options-outline', group: 'Governance' },
   { title: 'Quality, CAPA and compliance', description: 'Review controlled quality records, deviations, CAPA and compliance evidence.', route: '/compliance', permission: 'quality:approve', icon: 'shield-checkmark-outline', group: 'Quality & Manufacturing' },
 ];
 
@@ -44,39 +46,31 @@ export default function ApprovalCentreScreen() {
   const router = useRouter();
   const { can } = usePermission();
   const { colors } = useTheme();
-  const [queueCounts, setQueueCounts] = useState<Record<string, number>>({});
-  const [summaryUnavailable, setSummaryUnavailable] = useState(false);
-  useEffect(() => {
-    let active = true;
-    api.getWorkspaceApprovalSummary()
-      .then(summary => {
-        if (!active) return;
-        setQueueCounts(summary.counts || {});
-        setSummaryUnavailable(false);
-      })
-      .catch(() => {
-        if (active) setSummaryUnavailable(true);
-      });
-    return () => { active = false; };
-  }, []);
+  const {
+    data: queueCounts,
+    error: summaryError,
+  } = useRetainedQuery<Record<string, number>>(
+    'approval-centre:summary',
+    async () => (await api.getWorkspaceApprovalSummary()).counts || {},
+    'Live queue counts could not be loaded.',
+  );
+  const summaryUnavailable = Boolean(summaryError);
   const styles = useStyles(createStyles);
-  const [queue, setQueue] = useState<ApprovalQueue | null>(null);
-  const [queueError, setQueueError] = useState('');
+  const {
+    data: queue,
+    error: queueError,
+    reload: loadQueue,
+  } = useRetainedQuery<ApprovalQueue | null>(
+    'approval-centre:queue',
+    () => api.getWorkspaceApprovals({ limit: 10 }),
+    'Pending records could not be loaded.',
+  );
   const [pending, setPending] = useState<{ item: ApprovalQueueItem; action: ApprovalAction } | null>(null);
   const [reason, setReason] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [decisionError, setDecisionError] = useState('');
   const [notice, setNotice] = useState('');
 
-  const loadQueue = useCallback(async () => {
-    try {
-      setQueue(await api.getWorkspaceApprovals({ limit: 10 }));
-      setQueueError('');
-    } catch (error) {
-      setQueueError(messageOf(error, 'Pending records could not be loaded.'));
-    }
-  }, []);
-  useEffect(() => { loadQueue(); }, [loadQueue]);
 
   const startDecision = (item: ApprovalQueueItem, action: ApprovalAction) => {
     setPending({ item, action });
@@ -101,6 +95,7 @@ export default function ApprovalCentreScreen() {
       loadQueue();
     }
   };
+  const canApproveDecisions = can('decision:approve');
   const visibleQueues = QUEUES.filter(queue => can(queue.permission));
   const groups = Array.from(new Set(visibleQueues.map(queue => queue.group)));
 
@@ -122,11 +117,17 @@ export default function ApprovalCentreScreen() {
                   <Text style={styles.queueDescription}>
                     {[item.sourceLabel, item.subtitle, item.requestedBy ? `Requested by ${item.requestedBy}` : '', item.amount != null ? `Amount ${item.amount}` : ''].filter(Boolean).join(' · ')}
                   </Text>
-                  {!item.canDecide ? <Text style={styles.blocked}>You requested this record, so another approver must decide it.</Text> : null}
+                  {!item.canDecide ? (
+                    <Text style={styles.blocked}>
+                      {item.blockedReason === 'MAKER_CHECKER_SELF'
+                        ? 'You raised this record, so another approver must decide it.'
+                        : 'Another approver is next in line for this record.'}
+                    </Text>
+                  ) : null}
                 </View>
                 <View style={styles.recordActions}>
                   <WorkspaceButton label="Open" onPress={() => router.push(item.route)} variant="secondary" />
-                  {item.actions.map(action => (
+                  {item.actions.filter(_action => item.sourceType !== 'decision' || canApproveDecisions).map(action => (
                     <TouchableOpacity key={action.key} style={[styles.actionButton, action.key === 'reject' && styles.rejectButton]} onPress={() => startDecision(item, action)} accessibilityRole="button" accessibilityLabel={`${action.label} ${item.title}`}>
                       <Text style={[styles.actionText, action.key === 'reject' && styles.rejectText]}>{action.label}</Text>
                     </TouchableOpacity>
@@ -158,8 +159,8 @@ export default function ApprovalCentreScreen() {
                   <Text style={styles.queueTitle}>{queue.title}</Text>
                   <Text style={styles.queueDescription}>{queue.description}</Text>
                 </View>
-                {queue.countKey && queueCounts[queue.countKey] !== undefined ? (
-                  <View style={styles.countBadge}><Text style={styles.countText}>{queueCounts[queue.countKey]}</Text></View>
+                {queue.countKey && queueCounts?.[queue.countKey] !== undefined ? (
+                  <View style={styles.countBadge}><Text style={styles.countText}>{queueCounts?.[queue.countKey]}</Text></View>
                 ) : null}
                 <Ionicons name="chevron-forward" size={18} color={colors.text.muted} />
               </TouchableOpacity>

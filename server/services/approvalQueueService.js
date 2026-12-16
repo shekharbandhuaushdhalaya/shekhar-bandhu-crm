@@ -4,6 +4,7 @@ const Order = require('../models/Order');
 const ProductQualitySpecification = require('../models/ProductQualitySpecification');
 const RawMaterialQualitySpecification = require('../models/RawMaterialQualitySpecification');
 const SupplierReturn = require('../models/SupplierReturn');
+const Decision = require('../models/Decision');
 
 /**
  * Record-level approval queue.
@@ -20,6 +21,10 @@ const DEFAULT_LIMIT = 10;
 const MAX_LIMIT = 25;
 
 const text = value => (value === undefined || value === null ? '' : String(value));
+
+function decisionStep(doc) {
+  return Array.isArray(doc.steps) ? doc.steps[doc.currentStep] : null;
+}
 
 const SOURCES = [
   {
@@ -159,6 +164,43 @@ const SOURCES = [
   }
 ];
 
+SOURCES.push({
+  type: 'decision',
+  label: 'Policy decisions',
+  permission: 'decision:view',
+  model: Decision,
+  filter: { status: 'pending' },
+  select: 'type subjectModel subjectId subjectLabel amount currency steps currentStep dueAt requestedBy createdAt updatedAt',
+  makerField: 'requestedBy',
+  sortField: 'dueAt',
+  route: '/approval-centre',
+  // Only the approver for the current step, an admin, or the named approver sees it.
+  scope: (doc, { userId, role }) => {
+    const step = decisionStep(doc);
+    if (!step) return false;
+    if (String(role).toLowerCase() === 'admin') return true;
+    if (step.userId && String(step.userId) === String(userId)) return true;
+    return step.role === role;
+  },
+  describe: doc => {
+    const step = decisionStep(doc);
+    const total = Array.isArray(doc.steps) ? doc.steps.length : 0;
+    return {
+      reference: text(doc.subjectLabel) || String(doc.subjectId || ''),
+      title: `${text(doc.subjectLabel) || 'Decision'} — ${text(doc.type).replace(/_/g, ' ')}`,
+      subtitle: step ? `Step ${doc.currentStep + 1} of ${total}: ${text(step.role)}` : '',
+      amount: Number.isFinite(Number(doc.amount)) ? Number(doc.amount) : null,
+      requestedBy: '',
+      requestedAt: doc.createdAt
+    };
+  },
+  actions: id => [
+    { key: 'approve', label: 'Approve', method: 'POST', path: `/decisions/${id}/decide`, fixedBody: { outcome: 'approve' }, reasonField: 'comment' },
+    { key: 'reject', label: 'Reject', method: 'POST', path: `/decisions/${id}/decide`, fixedBody: { outcome: 'reject' }, reasonField: 'comment', minReasonLength: 1 },
+    { key: 'return', label: 'Send back', method: 'POST', path: `/decisions/${id}/decide`, fixedBody: { outcome: 'return' }, reasonField: 'comment', minReasonLength: 1 }
+  ]
+});
+
 function clampLimit(value) {
   const parsed = Number.parseInt(value, 10);
   if (!Number.isFinite(parsed) || parsed < 1) return DEFAULT_LIMIT;
@@ -173,7 +215,7 @@ function sourceTypes() {
  * Builds the pending-approval queue for one user.
  * @param {{ canSee: (permission: string) => boolean, userId: string, type?: string, limit?: number|string }} options
  */
-async function buildApprovalQueue({ canSee, userId, type, limit }) {
+async function buildApprovalQueue({ canSee, userId, role, type, limit }) {
   const perSourceLimit = clampLimit(limit);
   const selected = SOURCES.filter(source => (!type || source.type === type) && canSee(source.permission));
 
@@ -195,7 +237,9 @@ async function buildApprovalQueue({ canSee, userId, type, limit }) {
       return;
     }
     const { docs, total } = result.value;
-    docs.forEach(doc => {
+    const context = { userId: String(userId), role };
+    const visible = typeof source.scope === 'function' ? docs.filter(doc => source.scope(doc, context)) : docs;
+    visible.forEach(doc => {
       const id = String(doc._id);
       const makerId = doc[source.makerField] ? String(doc[source.makerField]) : '';
       const independent = !makerId || makerId !== String(userId);
@@ -217,9 +261,9 @@ async function buildApprovalQueue({ canSee, userId, type, limit }) {
     sources.push({
       type: source.type,
       label: source.label,
-      total,
-      returned: docs.length,
-      truncated: total > docs.length,
+      total: typeof source.scope === 'function' ? visible.length : total,
+      returned: visible.length,
+      truncated: typeof source.scope === 'function' ? false : total > visible.length,
       unavailable: false
     });
   });

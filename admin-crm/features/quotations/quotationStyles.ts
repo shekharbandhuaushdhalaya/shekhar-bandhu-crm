@@ -2,7 +2,6 @@ import { StyleSheet } from 'react-native';
 import { Spacing, Radius, LightColors, Typography, withAlpha, Semibold } from '../../constants/theme';
 
 export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  innerContainer: { flex: 1, width: '100%' },
   actionIconButton: { width: 30, height: 30, borderRadius: Radius.md, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
 
 

@@ -4,7 +4,7 @@ import { PressableOpacity as TouchableOpacity } from '../../components/Pressable
 import { AppText as Text } from '../../components/AppText';
 import { Spacing, withAlpha } from '../../constants/theme';
 import type { ManufacturingEquipmentInput, Warehouse } from '../../utils/api';
-import React, { useEffect, useState, useCallback, useRef } from 'react';
+import React, { useState, useCallback } from 'react';
 import { ScrollView, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { api, ManufacturingDeviation, ManufacturingEquipment, ProductQualitySpecification, ProductRecall, StabilityStudy, VendorQualification } from '../../utils/api';
@@ -16,6 +16,7 @@ import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { RegisterEquipmentModal, CalibrationModal, DeviationActionModal } from '../../features/compliance/ComplianceModals';
 import { createStyles } from '../../features/compliance/complianceStyles';
 import { messageOf } from '../../utils/errorMessage';
+import { useRetainedQuery } from '../../utils/useRetainedQuery';
 
 type ModuleKey = 'equipment' | 'deviations' | 'stability' | 'recalls' | 'vendors' | 'specifications';
 
@@ -32,6 +33,8 @@ type ComplianceData = {
 /** The detail modal switches on `activeCategory`, so one row type carries all six registers and
  *  each branch narrows on a field only its own register has. */
 type ComplianceItem = ComplianceData[keyof ComplianceData][number];
+
+const EMPTY_COMPLIANCE: ComplianceData = { eq: [], dev: [], st: [], rec: [], vq: [], spec: [] };
 
 /** `manufacturingUnitId` is a populated Warehouse on the list route and a bare id elsewhere. */
 const unitNameOf = (unit: ManufacturingEquipment['manufacturingUnitId']): string =>
@@ -50,8 +53,6 @@ export default function ComplianceScreen() {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const { showToast } = useToast();
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState('');
   const [savingEquipment, setSavingEquipment] = useState(false);
   const [savingCalibration, setSavingCalibration] = useState(false);
   const [deviationAction, setDeviationAction] = useState<{ id: string; mode: 'resolve' | 'close' } | null>(null);
@@ -60,11 +61,41 @@ export default function ComplianceScreen() {
     rootCause: '', correctiveAction: '', preventiveAction: '',
     effectivenessCheck: '', effectivenessEvidenceRef: ''
   });
-  const [data, setData] = useState<ComplianceData>({ eq: [], dev: [], st: [], rec: [], vq: [], spec: [] });
-  const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
-  const mountedRef = useRef(true);
-  const loadRequestRef = useRef(0);
-  const warehouseRequestRef = useRef(0);
+  const { data: complianceData, error: complianceError, loading, reload: reloadCompliance } = useRetainedQuery(
+    'compliance:records',
+    useCallback(async () => {
+      const results = await Promise.allSettled([
+        api.getManufacturingEquipment(),
+        api.getManufacturingDeviations(),
+        api.getStabilityStudies(),
+        api.getRecalls(),
+        api.getVendorQualifications(),
+        api.getQualitySpecifications(),
+      ]);
+      const rowsOf = <T,>(result: PromiseSettledResult<T[]>): T[] =>
+        result.status === 'fulfilled' && Array.isArray(result.value) ? result.value : [];
+      const [eq, dev, st, rec, vq, spec] = results;
+      return {
+        rows: { eq: rowsOf(eq), dev: rowsOf(dev), st: rowsOf(st), rec: rowsOf(rec), vq: rowsOf(vq), spec: rowsOf(spec) },
+        partial: results.some(result => result.status === 'rejected'),
+      };
+    }, []),
+    'Unable to load compliance records.',
+  );
+  const { data: unitsData, error: unitsError, reload: reloadUnits } = useRetainedQuery(
+    'compliance:manufacturing-units',
+    useCallback(() => api.getWarehouses(), []),
+    'Failed to load manufacturing units',
+  );
+  const data: ComplianceData = complianceData?.rows ?? EMPTY_COMPLIANCE;
+  const warehouses: Warehouse[] = unitsData ?? [];
+  const loadError = complianceData?.partial
+    ? 'Some compliance records could not be loaded. Select Retry to fetch the missing categories.'
+    : complianceError || unitsError;
+  const load = useCallback(
+    async () => { await Promise.all([reloadCompliance(), reloadUnits()]); },
+    [reloadCompliance, reloadUnits],
+  );
 
   // Selected Category Detail Modal
   const [activeCategory, setActiveCategory] = useState<ModuleKey | null>(null);
@@ -96,50 +127,6 @@ export default function ComplianceScreen() {
     nextCalibrationDue: '',
     notes: ''
   });
-
-  const loadWarehouses = useCallback(async () => {
-    const requestId = ++warehouseRequestRef.current;
-    try {
-      const list = await api.getWarehouses();
-      if (!mountedRef.current || requestId !== warehouseRequestRef.current) return;
-      setWarehouses(list || []);
-      if (list && list.length > 0) {
-        setEqForm(prev => ({ ...prev, manufacturingUnitId: prev.manufacturingUnitId || list[0]._id }));
-      }
-    } catch (err) {
-      if (mountedRef.current && requestId === warehouseRequestRef.current) {
-        showToast(messageOf(err, 'Failed to load manufacturing units'), 'error');
-      }
-    }
-  }, [showToast]);
-
-  const load = useCallback(async () => {
-    const requestId = ++loadRequestRef.current;
-    if (mountedRef.current) {
-      setLoading(true);
-      setLoadError('');
-    }
-    const requests = [api.getManufacturingEquipment(), api.getManufacturingDeviations(), api.getStabilityStudies(), api.getRecalls(), api.getVendorQualifications(), api.getQualitySpecifications()] as const;
-    const results = await Promise.allSettled(requests);
-    if (!mountedRef.current || requestId !== loadRequestRef.current) return;
-    const rowsOf = <T,>(result: PromiseSettledResult<T[]>): T[] =>
-      result.status === 'fulfilled' && Array.isArray(result.value) ? result.value : [];
-    const [eq, dev, st, rec, vq, spec] = results;
-    setData({ eq: rowsOf(eq), dev: rowsOf(dev), st: rowsOf(st), rec: rowsOf(rec), vq: rowsOf(vq), spec: rowsOf(spec) });
-    if (results.some(result => result.status === 'rejected')) setLoadError('Some compliance records could not be loaded. Select Retry to fetch the missing categories.');
-    setLoading(false);
-  }, []);
-
-  useEffect(() => {
-    mountedRef.current = true;
-    load();
-    loadWarehouses();
-    return () => {
-      mountedRef.current = false;
-      loadRequestRef.current += 1;
-      warehouseRequestRef.current += 1;
-    };
-  }, [load, loadWarehouses]);
 
   const handleCreateEquipment = async () => {
     if (!eqForm.code.trim() || !eqForm.name.trim()) {
@@ -421,7 +408,7 @@ export default function ComplianceScreen() {
       {loadError ? (
         <View style={styles.errorBlock}>
           <Text accessibilityRole="alert" style={styles.dangerText}>{loadError}</Text>
-          <WorkspaceButton label="Retry compliance records" icon="refresh" variant="secondary" onPress={load} style={styles.alignStart} />
+          <WorkspaceButton label="Retry compliance records" icon="refresh" variant="secondary" onPress={() => void load()} style={styles.alignStart} />
         </View>
       ) : null}
       {loading ? (

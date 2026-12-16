@@ -6,11 +6,12 @@ import WorkspaceProfilePanel from '../../components/WorkspaceProfilePanel';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
-import { useEffect, useState, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 import { View, ScrollView, useWindowDimensions, RefreshControl } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { api, RolePermissionConfig } from '../../utils/api';
+import { useRetainedQuery } from '../../utils/useRetainedQuery';
 import { useConfirm } from '../../utils/ConfirmContext';
 import { Semibold } from '../../constants/theme';
 import { WorkspaceTabs } from '../../components/WorkspacePrimitives';
@@ -35,9 +36,6 @@ export default function RbacScreen() {
   const [activeTab, setActiveTab] = useState<TabType>('users');
 
   // --- User Management State ---
-  const [users, setUsers] = useState<UserItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [isUserModalOpen, setIsUserModalOpen] = useState(false);
   const [newName, setNewName] = useState('');
@@ -49,11 +47,7 @@ export default function RbacScreen() {
   const [modalSubmitting, setModalSubmitting] = useState(false);
 
   // --- Permission Management State ---
-  const [permLoading, setPermLoading] = useState(false);
   const [permSaving, setPermSaving] = useState(false);
-  const [allPermissions, setAllPermissions] = useState<string[]>([]);
-  const [groupedPermissions, setGroupedPermissions] = useState<Record<string, string[]>>({});
-  const [roleConfigs, setRoleConfigs] = useState<RolePermissionConfig[]>([]);
   const [selectedRole, setSelectedRole] = useState<string>('manager');
   const [editPermissions, setEditPermissions] = useState<Set<string>>(new Set());
   const [editMfaPermissions, setEditMfaPermissions] = useState<Set<string>>(new Set());
@@ -70,59 +64,39 @@ export default function RbacScreen() {
   // --- Delete Role Confirm ---
   const [deletingRole, setDeletingRole] = useState(false);
 
-  // --- Fetch Users ---
-  const fetchUsers = useCallback(async () => {
-    try {
-      const data = await api.getUsers();
-      setUsers(data);
-    } catch (err) {
-      console.error('Failed to fetch users:', err);
-      showToast(messageOf(err, 'Failed to load users. Please retry.'), 'error');
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  }, [showToast]);
+  const usersQuery = useRetainedQuery<UserItem[]>('rbac:users', () => api.getUsers(), 'Failed to load users. Please retry.');
+  const permsQuery = useRetainedQuery('rbac:permissions', () => api.getRBACPermissions(), 'Failed to load role permissions. Please retry.');
+  const users = usersQuery.data ?? [];
+  const allPermissions = permsQuery.data?.allPermissions ?? [];
+  const groupedPermissions = permsQuery.data?.grouped ?? {};
+  const roleConfigs = permsQuery.data?.roles ?? [];
+  const loading = usersQuery.loading;
+  const permLoading = permsQuery.loading;
+  const refreshing = usersQuery.loading && Boolean(usersQuery.data);
 
-  // --- Fetch Permissions ---
-  const fetchPermissions = useCallback(async () => {
-    try {
-      setPermLoading(true);
-      const data = await api.getRBACPermissions();
-      setAllPermissions(data.allPermissions);
-      setGroupedPermissions(data.grouped);
-      setRoleConfigs(data.roles);
-      const config = data.roles.find(r => r.role === selectedRole);
-      if (config) {
-        setEditPermissions(new Set(config.permissions));
-        setEditMfaPermissions(new Set(config.mfaPermissions || []));
-      }
-    } catch (err) {
-      console.error('Failed to fetch permissions:', err);
-      showToast(messageOf(err, 'Failed to load role permissions. Please retry.'), 'error');
-    } finally {
-      setPermLoading(false);
-    }
-  }, [selectedRole, showToast]);
+  // Switching role starts that role's draft from its saved permissions. The draft is
+  // seeded during render rather than after it, so the grid never paints the old role's set.
+  const selectedConfig = roleConfigs.find(r => r.role === selectedRole);
+  const [seededRole, setSeededRole] = useState<string | null>(null);
+  if (selectedConfig && seededRole !== selectedRole) {
+    setSeededRole(selectedRole);
+    setEditPermissions(new Set(selectedConfig.permissions));
+    setEditMfaPermissions(new Set(selectedConfig.mfaPermissions || []));
+  }
 
-  useEffect(() => {
-    fetchUsers();
-  }, [fetchUsers, showToast]);
-
-  useEffect(() => {
-    if (activeTab === 'permissions') {
-      fetchPermissions();
-    }
-  }, [activeTab, fetchPermissions]);
+  const setUsers = (update: (previous: UserItem[]) => UserItem[]) => {
+    usersQuery.patch(update(users));
+  };
+  const setRoleConfigs = (update: (previous: RolePermissionConfig[]) => RolePermissionConfig[]) => {
+    if (!permsQuery.data) return;
+    permsQuery.patch({ ...permsQuery.data, roles: update(permsQuery.data.roles) });
+  };
+  const fetchUsers = usersQuery.reload;
+  const fetchPermissions = permsQuery.reload;
 
   const onRefresh = useCallback(async () => {
-    setRefreshing(true);
     api.clearCache();
-    if (activeTab === 'users') {
-      await fetchUsers();
-    } else {
-      await fetchPermissions();
-    }
+    await (activeTab === 'users' ? fetchUsers() : fetchPermissions());
   }, [activeTab, fetchUsers, fetchPermissions]);
 
   // --- User Handlers ---

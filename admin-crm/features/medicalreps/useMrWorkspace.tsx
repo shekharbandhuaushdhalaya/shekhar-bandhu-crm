@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams } from 'expo-router';
-import { api, MrDashboardSummary, Product } from '../../utils/api';
+import { api } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
 import { useToast } from '../../utils/ToastContext';
@@ -9,10 +9,10 @@ import { useConfirm } from '../../utils/ConfirmContext';
 import { useMrHierarchy } from './useMrHierarchy';
 import { useMrTransfer } from './useMrTransfer';
 import { useListState } from '../../utils/useListState';
+import { useRetainedQuery } from '../../utils/useRetainedQuery';
 import { unwrapList } from '../../utils/api/core';
 import { useMrMaster } from './useMrMaster';
 import { useMrActivity } from './useMrActivity';
-import { messageOf } from './mrRequests';
 import type { MrActivityKey, MrTab } from './mrRequests';
 
 export function useMrWorkspace() {
@@ -24,57 +24,30 @@ export function useMrWorkspace() {
 
   const [activeTab, setActiveTab] = useListState<MrTab>('mr_tab', 'mrs');
   const [refreshing, setRefreshing] = useState(false);
-  const [activityErrors, setActivityErrors] = useState<Partial<Record<MrActivityKey, string>>>({});
   const [selectedMrId, setSelectedMrId] = useState('');
-  const [products, setProducts] = useState<Product[]>([]);
-  const [dashboard, setDashboard] = useState<MrDashboardSummary | null>(null);
   const [dateRange, setDateRange] = useState('thisMonth');
 
   const mountedRef = useRef(true);
   const refreshRequestRef = useRef(0);
-  const productsRequestRef = useRef(0);
-  const dashboardRequestRef = useRef(0);
 
   useEffect(() => {
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
       refreshRequestRef.current += 1;
-      productsRequestRef.current += 1;
-      dashboardRequestRef.current += 1;
     };
   }, []);
 
-  const master = useMrMaster({ showToast, confirm, userEmail: user?.email, setSelectedMrId });
-  const activity = useMrActivity({ selectedMrId, activeTab, products, showToast, setActivityErrors });
+  const productsQuery = useRetainedQuery(
+    'mr:products',
+    useCallback(async () => unwrapList(await api.getProducts()), []),
+    'Unable to load products',
+  );
+  const products = productsQuery.data ?? [];
 
-  const { mrSearch, setMrSearch, loadMrs } = master;
-  const { loadAssignments, loadAttendance, loadVisits, loadExpenses } = activity;
-
-  const params = useLocalSearchParams<{ search?: string }>();
-  useEffect(() => {
-    if (params.search && params.search !== mrSearch) setMrSearch(params.search);
-  }, [params.search, mrSearch, setMrSearch]);
-
-  const loadProducts = useCallback(async () => {
-    const requestId = ++productsRequestRef.current;
-    try {
-      const result = unwrapList(await api.getProducts());
-      if (mountedRef.current && requestId === productsRequestRef.current) setProducts(result);
-    } catch (error: unknown) {
-      if (mountedRef.current && requestId === productsRequestRef.current) {
-        showToast(messageOf(error, 'Unable to load products'), 'error');
-      }
-    }
-  }, [showToast]);
-
-  const hierarchy = useMrHierarchy({ isOrgAdmin, showToast, setActivityErrors });
-  const { loadHierarchy } = hierarchy;
-  const transfer = useMrTransfer({ mrs: master.mrs, loadMrs, setHierarchyNodes: hierarchy.setHierarchyNodes, showToast });
-
-  const loadDashboard = useCallback(async () => {
-    const requestId = ++dashboardRequestRef.current;
-    try {
+  const dashboardQuery = useRetainedQuery(
+    `mr:dashboard:${dateRange}`,
+    useCallback(async () => {
       const now = new Date();
       let from: string | undefined;
       let to: string | undefined;
@@ -89,34 +62,43 @@ export function useMrWorkspace() {
         from = new Date(now.getFullYear(), q * 3, 1).toISOString();
         to = now.toISOString();
       }
-      const result = await api.getMrDashboard(from, to);
-      if (mountedRef.current && requestId === dashboardRequestRef.current) {
-        setDashboard(result);
-        setActivityErrors(prev => ({ ...prev, dashboard: undefined }));
-      }
-    } catch (error: unknown) {
-      if (mountedRef.current && requestId === dashboardRequestRef.current) {
-        const message = messageOf(error, 'Unable to load medical representative dashboard');
-        setActivityErrors(prev => ({ ...prev, dashboard: message }));
-        showToast(message, 'error');
-      }
-    }
-  }, [dateRange, showToast]);
+      return api.getMrDashboard(from, to);
+    }, [dateRange]),
+    'Unable to load medical representative dashboard',
+  );
+  const dashboard = dashboardQuery.data;
 
-  useEffect(() => {
-    loadMrs();
-    loadProducts();
-  }, [loadMrs, loadProducts]);
+  const master = useMrMaster({ showToast, confirm, userEmail: user?.email, selectedMrId, setSelectedMrId });
+  const activity = useMrActivity({ selectedMrId, activeTab, products, showToast });
 
-  useEffect(() => {
-    if (activeTab === 'mrs') loadMrs();
-    else if (activeTab === 'portfolio' && selectedMrId) loadAssignments(selectedMrId);
-    else if (activeTab === 'attendance' && selectedMrId) loadAttendance(selectedMrId);
-    else if (activeTab === 'visits' && selectedMrId) loadVisits(selectedMrId);
-    else if (activeTab === 'expenses' && selectedMrId) loadExpenses(selectedMrId);
-    else if (activeTab === 'dashboard') loadDashboard();
-    else if (activeTab === 'hierarchy') loadHierarchy();
-  }, [activeTab, selectedMrId, loadMrs, loadAssignments, loadAttendance, loadVisits, loadExpenses, loadDashboard, loadHierarchy]);
+  const hierarchy = useMrHierarchy({ isOrgAdmin, showToast });
+  const { loadHierarchy } = hierarchy;
+
+  const { mrSearch, setMrSearch, loadMrs } = master;
+  const { loadAssignments, loadAttendance, loadVisits, loadExpenses } = activity;
+  const transfer = useMrTransfer({ mrs: master.mrs, loadMrs, setHierarchyNodes: hierarchy.setHierarchyNodes, showToast });
+
+  const params = useLocalSearchParams<{ search?: string }>();
+
+  const loadProducts = productsQuery.reload;
+  const loadDashboard = dashboardQuery.reload;
+
+  // Every tab's banner is the failure of the question that tab asked.
+  const activityErrors: Partial<Record<MrActivityKey, string>> = {
+    portfolio: activity.assignmentsError,
+    attendance: activity.attendanceError,
+    visits: activity.visitsError,
+    expenses: activity.expensesError,
+    dashboard: dashboardQuery.error,
+    hierarchy: hierarchy.hierarchyError,
+  };
+
+  // A deep link seeds the MR search box once; typing afterwards is not overwritten.
+  const [appliedSearchParam, setAppliedSearchParam] = useState(params.search);
+  if (params.search && params.search !== appliedSearchParam) {
+    setAppliedSearchParam(params.search);
+    if (params.search && params.search !== mrSearch) setMrSearch(params.search);
+  }
 
   const onRefresh = useCallback(async () => {
     const refreshId = ++refreshRequestRef.current;
@@ -161,6 +143,7 @@ export function useMrWorkspace() {
     dashboard,
     dateRange,
     loadDashboard,
+    loadProducts,
     onRefresh,
     refreshing,
     setDateRange,

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -8,6 +8,7 @@ import { EmptyState, StatusPill, WorkspaceError, WorkspaceLoading } from '../../
 import { api, BatchProduction } from '../../utils/api';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography, Semibold } from '../../constants/theme';
+import { useRetainedQuery } from '../../utils/useRetainedQuery';
 
 const STATUS_LABELS: Record<string, string> = {
   draft: 'Draft',
@@ -23,26 +24,22 @@ export default function FactoryTasks() {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const { search } = useLocalSearchParams<{ search?: string }>();
-  const [batches, setBatches] = useState<BatchProduction[]>([]);
-  const [loading, setLoading] = useState(true);
+  const searchTerm = typeof search === 'string' ? search : '';
   const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState('');
+  const { data, error, loading, reload } = useRetainedQuery<BatchProduction[]>(
+    `factory-tasks:${searchTerm}`,
+    async () => {
+      const res = await api.getBatchProductions(1, 50, searchTerm || undefined);
+      return Array.isArray(res) ? res : res?.data || [];
+    },
+    'Could not load tasks',
+  );
+  const batches = data ?? [];
 
-  const load = useCallback(async (isRefresh = false) => {
-    if (isRefresh) setRefreshing(true); else setLoading(true);
-    setError('');
-    try {
-      const res = await api.getBatchProductions(1, 50, typeof search === 'string' ? search : undefined);
-      setBatches(Array.isArray(res) ? res : res?.data || []);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not load tasks');
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  }, [search]);
-
-  useEffect(() => { void load(); }, [load]);
+  const refresh = useCallback(async () => {
+    setRefreshing(true);
+    try { await reload(); } finally { setRefreshing(false); }
+  }, [reload]);
 
   if (loading && batches.length === 0) return <WorkspaceLoading title="Loading tasks" />;
 
@@ -50,7 +47,7 @@ export default function FactoryTasks() {
     <ScrollView
       style={styles.screen}
       contentContainerStyle={styles.content}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={colors.primary} />}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.primary} />}
     >
       <View style={styles.header}>
         <View>
@@ -62,13 +59,13 @@ export default function FactoryTasks() {
         </TouchableOpacity>
       </View>
 
-      {error ? <WorkspaceError message={error} onRetry={() => load()} /> : null}
+      {error ? <WorkspaceError message={error} onRetry={reload} /> : null}
 
       {!error && batches.length === 0 ? (
         <EmptyState
           icon="clipboard-outline"
           title="No tasks right now"
-          message={search ? `Nothing matches "${search}".` : 'Batches assigned to production will appear here.'}
+          message={searchTerm ? `Nothing matches "${searchTerm}".` : 'Batches assigned to production will appear here.'}
           actionLabel="Scan a batch"
           onAction={() => router.push('/factory/scan')}
         />

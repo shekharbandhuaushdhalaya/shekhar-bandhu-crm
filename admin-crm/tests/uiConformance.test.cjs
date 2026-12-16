@@ -28,6 +28,21 @@ test('the baseline only ever shrinks: remove fixed entries with `node scripts/ui
   assert.deepEqual(stale, [], `Fixed violations still in the baseline, run: node scripts/ui-conformance.cjs --update\n${stale.join('\n')}`);
 });
 
+test('table-without-empty-state flags a list that can render nothing', () => {
+  const count = RULES['table-without-empty-state'].count;
+  assert.equal(count('const rows = <DataTable data={items} columns={columns} />;'), 1);
+  assert.equal(count('const rows = <DataTable data={items} ListEmptyComponent={<EmptyState />} />;'), 0);
+  assert.equal(count('const rows = <DataTable data={items} />;\nconst empty = <EmptyState title="None" />;'), 0);
+  assert.equal(count('const card = <View />;'), 0);
+});
+
+test('floating-action-button sees a fab style key, not the word fab', () => {
+  const count = RULES['floating-action-button'].count;
+  assert.equal(count('  fab: { position: \'absolute\' },'), 1);
+  assert.equal(count('  fabLabel: { color: colors.primary },'), 1);
+  assert.equal(count('// the fab is gone\n  row: {}'), 0);
+});
+
 test('hard-coded-colour sees an eight-digit hex with alpha, not just six', () => {
   const count = RULES['hard-coded-colour'].count;
   assert.equal(count("const tone = active ? colors.purple : '#8a2be215';"), 1);

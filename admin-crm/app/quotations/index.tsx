@@ -2,12 +2,14 @@ import { formatDate } from '../../utils/format';
 import { StatusPill, EmptyState } from '../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
-import { useEffect, useState, useCallback, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
+import { Screen } from '../../components/Screen';
 import { Ionicons } from '@expo/vector-icons';
 import { api, Quotation } from '../../utils/api';
 import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
+import { useRetainedList } from '../../utils/useRetainedList';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { ListToolbar } from '../../components/ListToolbar';
 import { DataTable, Column } from '../../components/DataTable';
@@ -20,7 +22,6 @@ import AddQuotationModal from '../../features/quotations/modals/AddQuotationModa
 import { Money } from '../../components/Money';
 import { DetailText, useDetailTableStyles } from '../../components/DetailTable';
 import { Semibold } from '../../constants/theme';
-import { messageOf } from '../../utils/errorMessage';
 
 // ── End Print ──
 
@@ -31,9 +32,8 @@ import { messageOf } from '../../utils/errorMessage';
 
 export default function QuotationsScreen() {
   const perm = usePermission();
-  const [invoices, setQuotations] = useState<Quotation[]>([]);
   const [search, setSearch] = useListState('quotations_search', '');
-  
+
   const params = useLocalSearchParams<{ search?: string }>();
   useEffect(() => {
     if (params.search && params.search !== search) {
@@ -42,11 +42,6 @@ export default function QuotationsScreen() {
   }, [params.search, search, setSearch]);
 
   const debouncedSearch = useDebouncedValue(search, 300);
-  const [refreshing, setRefreshing] = useState(false);
-  // Initial-load flag so DataTable shows its skeleton instead of an empty table.
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState('');
-  const loadRequestRef = useRef(0);
   const [selectedInv, setSelectedInv] = useState<Quotation | null>(null);
   const [invoiceToEdit, setQuotationToEdit] = useState<Quotation | null>(null);
   const [detailVisible, setDetailVisible] = useState(false);
@@ -57,74 +52,28 @@ export default function QuotationsScreen() {
   const styles = useStyles(createStyles);
   const detail = useDetailTableStyles();
 
-  const [page, setPage] = useState(1);
-  const [hasMore, setHasMore] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const pageLockRef = useRef(false);
   const pageSize = 25;
 
-  const load = useCallback(async () => {
-    const requestId = ++loadRequestRef.current;
-    pageLockRef.current = false;
-    setPage(1);
-    setHasMore(true);
-    setLoading(true);
-    try {
-      const res = await api.getQuotations(debouncedSearch, modeFilter, 1, pageSize) as {
+  const {
+    rows: invoices,
+    error: loadError,
+    loading,
+    refreshing,
+    hasMore,
+    loadingMore,
+    loadMore,
+    reload,
+    refresh,
+  } = useRetainedList<Quotation>(
+    `quotations:${debouncedSearch}:${modeFilter}`,
+    async (page) => {
+      const res = await api.getQuotations(debouncedSearch, modeFilter, page, pageSize) as {
         items: Quotation[]; total: number; page: number; limit: number; totalPages: number;
       };
-      if (requestId === loadRequestRef.current) {
-        setQuotations(res.items || []);
-        setHasMore((res.page || 1) < (res.totalPages || 1));
-        setLoadError('');
-      }
-    } catch (err) {
-      if (requestId === loadRequestRef.current) {
-        setLoadError(messageOf(err, 'Unable to load quotations. Please retry.'));
-        console.error('Failed to load quotations:', err);
-      }
-    } finally {
-      if (requestId === loadRequestRef.current) setLoading(false);
-    }
-  }, [debouncedSearch, modeFilter]);
-
-  const loadMore = useCallback(async () => {
-    if (pageLockRef.current || loading || loadingMore || !hasMore) return;
-    pageLockRef.current = true;
-    const requestId = loadRequestRef.current;
-    const nextPage = page + 1;
-    setLoadingMore(true);
-    try {
-      const res = await api.getQuotations(debouncedSearch, modeFilter, nextPage, pageSize) as {
-        items: Quotation[]; total: number; page: number; limit: number; totalPages: number;
-      };
-      if (requestId !== loadRequestRef.current) return;
-      setQuotations(prev => {
-        const ids = new Set(prev.map(item => item._id));
-        return [...prev, ...(res.items || []).filter(item => !ids.has(item._id))];
-      });
-      setPage(nextPage);
-      setHasMore(nextPage < (res.totalPages || nextPage));
-    } catch (err) {
-      setLoadError(messageOf(err, 'Unable to load more quotations.'));
-    } finally {
-      if (requestId === loadRequestRef.current) {
-        pageLockRef.current = false;
-        setLoadingMore(false);
-      }
-    }
-  }, [debouncedSearch, modeFilter, page, hasMore, loading, loadingMore]);
-
-  useEffect(() => {
-    load();
-    return () => { loadRequestRef.current += 1; };
-  }, [load]);
-
-  const onRefresh = useCallback(async () => {
-    setRefreshing(true);
-    api.clearCache();
-    try { await load(); } finally { setRefreshing(false); }
-  }, [load]);
+      return { data: res.items || [], page: res.page || page, totalPages: res.totalPages || page };
+    },
+    'Unable to load quotations. Please retry.',
+  );
 
   const columns: Column<Quotation>[] = [
     {
@@ -193,9 +142,7 @@ export default function QuotationsScreen() {
   ];
 
   return (
-    <View style={styles.screen}>
-
-      <View style={styles.innerContainer}>
+    <Screen>
         <ListToolbar
           searchPlaceholder="Search quotations by number, customer..."
           searchValue={search}
@@ -209,14 +156,14 @@ export default function QuotationsScreen() {
         />
 
         <View style={styles.flexFillGutter}>
-          {loadError ? <InlineAlert message={loadError} onRetry={load} /> : null}
+          {loadError ? <InlineAlert message={loadError} onRetry={() => { void reload(); }} /> : null}
           <DataTable
             data={invoices}
             columns={columns}
             keyExtractor={item => item._id}
             isLoading={loading}
             isRefreshing={refreshing}
-            onRefresh={onRefresh}
+            onRefresh={() => { void refresh(); }}
             onLoadMore={loadMore}
             hasMore={hasMore}
             isLoadingMore={loadingMore}
@@ -232,13 +179,12 @@ export default function QuotationsScreen() {
             }
           />
         </View>
-      </View>
 
       <QuotationDetailModal
         invoice={selectedInv}
         visible={detailVisible}
-        onClose={() => { setDetailVisible(false); load(); }}
-        onDeleted={load}
+        onClose={() => { setDetailVisible(false); void reload(); }}
+        onDeleted={() => { void reload(); }}
         onEdit={(inv) => {
           setQuotationToEdit(inv);
           setAddVisible(true);
@@ -251,11 +197,11 @@ export default function QuotationsScreen() {
           setQuotationToEdit(null);
         }}
         onSaved={() => {
-          load();
+          void reload();
           setDetailVisible(false);
         }}
         invoiceToEdit={invoiceToEdit}
       />
-    </View>
+    </Screen>
   );
 }

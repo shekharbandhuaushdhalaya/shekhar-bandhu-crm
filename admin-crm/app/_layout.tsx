@@ -29,8 +29,14 @@ import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from '
 import { GlobalSearchModal } from '../components/GlobalSearchModal';
 import PublicBatchVerificationScreen from '../components/PublicBatchVerificationScreen';
 import PublicPackVerificationScreen from '../components/PublicPackVerificationScreen';
+import { enableScreens } from 'react-native-screens';
 
 void SplashScreen.preventAutoHideAsync().catch(() => {});
+
+// On web `screensEnabled()` starts false, so the tabs' MaybeScreen falls back to a
+// plain View and parks every blurred scene at zIndex -1 instead of hiding it. A
+// centred scene (maxWidth) then leaves the previous page painted at its edges.
+enableScreens(true);
 
 import { TopHeader } from '../features/shell/TopHeader';
 import { MobileTabBar } from '../features/shell/MobileTabBar';
@@ -392,6 +398,7 @@ function MainLayout() {
             <Tabs.Screen name="ageing" options={{ href: null }} />
             <Tabs.Screen name="credit-notes" options={{ href: null }} />
             <Tabs.Screen name="gst-returns" options={{ href: null }} />
+            <Tabs.Screen name="accounting" options={{ href: null }} />
             <Tabs.Screen name="inventories" options={{ href: null }} />
             <Tabs.Screen name="inventory-reconciliation" options={{ href: null }} />
             <Tabs.Screen name="inventorydispatch" options={{ href: null }} />

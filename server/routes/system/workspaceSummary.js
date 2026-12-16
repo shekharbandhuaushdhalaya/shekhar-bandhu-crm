@@ -87,7 +87,7 @@ router.get('/approvals', async (req, res) => {
     const permissions = await getRolePermissions(role, req.user?.firmId);
     const canSee = permission => permissions.includes('*') || hasPermission(permissions, permission);
     const userId = req.user?.id || req.user?._id;
-    const queue = await buildApprovalQueue({ canSee, userId, type, limit: req.query.limit });
+    const queue = await buildApprovalQueue({ canSee, userId, role, type, limit: req.query.limit });
     return res.json(queue);
   } catch (error) {
     return sendInternalError(error, req, res, { message: 'Unable to load approval queue' });

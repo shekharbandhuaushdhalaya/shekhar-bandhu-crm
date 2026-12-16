@@ -38,7 +38,7 @@ export const NAVIGATION_GROUPS: NavigationGroupMetadata[] = [
   { key: 'field', label: 'Field', icon: 'briefcase-outline', defaultPath: '/medicalreps', routePaths: ['/medicalreps', '/mr-my-day', '/doctors', '/campaigns', '/queries'] },
   { key: 'inventory', label: 'Inventory', icon: 'cube-outline', defaultPath: '/inventories', routePaths: ['/inventories', '/products', '/inventory-reconciliation', '/inventorydispatch', '/incoming-qc', '/stockmovements', '/manufacturing', '/compliance'] },
   { key: 'purchasing', label: 'Purchasing', icon: 'bag-handle-outline', defaultPath: '/parties/vendors', routePaths: ['/parties/vendors', '/purchase-requisitions', '/purchase-orders', '/grn', '/invoices/purchase'] },
-  { key: 'finance', label: 'Finance', icon: 'cash-outline', defaultPath: '/payments', routePaths: ['/payments', '/credit-notes', '/gst-returns', '/ageing'] },
+  { key: 'finance', label: 'Finance', icon: 'cash-outline', defaultPath: '/payments', routePaths: ['/payments', '/credit-notes', '/gst-returns', '/ageing', '/accounting'] },
   { key: 'insights', label: 'Insights', icon: 'bar-chart-outline', defaultPath: '/reports', routePaths: ['/reports', '/ai-analytics'] },
   { key: 'settings', label: 'Settings', icon: 'settings-outline', defaultPath: '/profile', routePaths: ['/profile', '/rbac', '/audit', '/pricing'] },
 ];
@@ -95,6 +95,7 @@ export const APP_ROUTES: RouteMetadata[] = [
 
   // Finance
   { path: '/credit-notes', title: 'Credit / Debit Notes', icon: 'swap-horizontal-outline', activeIcon: 'swap-horizontal', permission: 'invoice:view', navigationGroup: 'finance', profiles: ['accounts'] },
+  { path: '/accounting', title: 'Books', icon: 'book-outline', activeIcon: 'book', permission: 'accounting:view', navigationGroup: 'finance', profiles: ['accounts'] },
   { path: '/gst-returns', title: 'GST Returns', icon: 'document-attach-outline', activeIcon: 'document-attach', permission: 'report:view', navigationGroup: 'finance', profiles: ['accounts'] },
   { path: '/accounts', title: 'Finance Cockpit', icon: 'speedometer-outline', activeIcon: 'speedometer', permission: 'payment:view', navigationGroup: 'finance', profiles: ['accounts'] },
   { path: '/ageing', title: 'Receivable Ageing', icon: 'hourglass-outline', activeIcon: 'hourglass', permission: 'payment:view', navigationGroup: 'finance', profiles: ['accounts'] },

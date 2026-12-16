@@ -2,16 +2,14 @@ import { EmptyState } from '../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
 import { Money } from '../../components/Money';
-import React, { useEffect, useState, useCallback, useRef } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { View, StyleSheet, Image, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useFocusEffect } from 'expo-router';
 import { Spacing, Radius, Semibold } from '../../constants/theme';
 import { webFixedOverlay } from '../../utils/webOverlay';
 import { api, Product, getImageUrl } from '../../utils/api';
 import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
-import { useToast } from '../../utils/ToastContext';
 import { useListState } from '../../utils/useListState';
 import { DataTable, Column } from '../../components/DataTable';
 import { useLocalSearchParams } from 'expo-router';
@@ -25,14 +23,17 @@ import {  } from '../../utils/format';
 import { useDetailTableStyles } from '../../components/DetailTable';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { rowKey } from '../../utils/listKey';
-import { messageOf } from '../../utils/errorMessage';
 import * as appEvents from '../../utils/appEvents';
+import { useRetainedList } from '../../utils/useRetainedList';
+import { Screen } from '../../components/Screen';
 
 const normalizeTitleCase = (str?: string) => {
   if (!str) return '';
   return str.trim().split(/\s+/).map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
 };
 
+
+const BASE_PRODUCT_TYPES = ['Asava & Arishta', 'Syrups', 'Medicated Oils', 'Vati & Guggulu', 'Avaleha', 'Churn'];
 
 const toTitleCase = (str?: string | null): string => {
   if (!str) return '—';
@@ -44,18 +45,15 @@ const toTitleCase = (str?: string | null): string => {
 
 export default function ProductsScreen() {
   const [topTab, setTopTab] = useListState<'products' | 'pricing'>('products_topTab', 'products');
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useListState('products_search', '');
   const params = useLocalSearchParams<{ search?: string }>();
-  
+
   useEffect(() => {
     if (params.search && params.search !== search) {
       setSearch(params.search);
       setTopTab('products');
     }
   }, [params.search, search, setSearch, setTopTab]);
-  const [refreshing, setRefreshing] = useState(false);
   const [selectedProd, setSelectedProd] = useState<Product | null>(null);
   const [detailVisible, setDetailVisible] = useState(false);
   const [addVisible, setAddVisible] = useState(false);
@@ -64,94 +62,51 @@ export default function ProductsScreen() {
 
   const [selectedTypeFilter, setSelectedTypeFilter] = useListState('products_typeFilter', '');
   const [showFilterDropdown, setShowFilterDropdown] = useState(false);
-  const [availableTypes, setAvailableTypes] = useState(['Asava & Arishta', 'Syrups', 'Medicated Oils', 'Vati & Guggulu', 'Avaleha', 'Churn']);
 
   const { colors } = useTheme();
   const perm = usePermission();
   const styles = useStyles(createStyles);
   const detail = useDetailTableStyles();
-  const { showToast } = useToast();
 
-  const [page, setPage] = useListState('products_page', 1);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [hasMore, setHasMore] = useState(false);
-  const loadRequestId = useRef(0);
-
-  const load = useCallback(async () => {
-    const requestId = ++loadRequestId.current;
-    setLoadingMore(false);
-    try {
-      const res = await api.getProducts(search, '', 1, 50);
-      if (requestId !== loadRequestId.current) return;
+  const {
+    rows: products,
+    loading,
+    refreshing,
+    hasMore,
+    loadingMore,
+    loadMore: handleLoadMore,
+    reload,
+    refresh,
+  } = useRetainedList<Product>(
+    `products:${search}`,
+    async (page) => {
+      const res = await api.getProducts(search, '', page, 50);
       const list = Array.isArray(res) ? res : (res?.data || []);
-      const totalP = res && !Array.isArray(res) && res.totalPages ? res.totalPages : 1;
-      setProducts(list);
-      setPage(1);
-      setHasMore(totalP > 1 || list.length === 50);
-    } catch (e) {
-      if (requestId === loadRequestId.current) {
-        console.error('Failed to load products:', e);
-        showToast(messageOf(e, 'Unable to load products. Please retry.'), 'error');
-      }
-    } finally {
-      if (requestId === loadRequestId.current) setLoading(false);
-    }
-  }, [search, setPage, showToast]);
-
-  useFocusEffect(useCallback(() => { load(); }, [load]));
-
-  const handleLoadMore = async () => {
-    if (loadingMore || !hasMore) return;
-    const requestId = loadRequestId.current;
-    setLoadingMore(true);
-    try {
-      const nextPage = page + 1;
-      const res = await api.getProducts(search, '', nextPage, 50);
-      const list = Array.isArray(res) ? res : (res?.data || []);
-      if (requestId !== loadRequestId.current) return;
-      const totalP = res && !Array.isArray(res) && res.totalPages ? res.totalPages : 1;
-      setProducts(prev => {
-        const existingIds = new Set(prev.map(p => String(p._id)));
-        const nextItems = list.filter(p => p && p._id && !existingIds.has(String(p._id)));
-        return [...prev, ...nextItems];
-      });
-      setPage(nextPage);
-      setHasMore(nextPage < totalP || list.length === 50);
-    } catch (e) {
-      if (requestId === loadRequestId.current) {
-        console.error('Failed to load more products:', e);
-        showToast(messageOf(e, 'Unable to load more products. Please retry.'), 'error');
-      }
-    } finally {
-      if (requestId === loadRequestId.current) setLoadingMore(false);
-    }
-  };
+      const totalPages = res && !Array.isArray(res) && res.totalPages ? res.totalPages : 1;
+      return { data: list, page, totalPages };
+    },
+    'Unable to load products. Please retry.',
+  );
 
   useEffect(() => {
-    const sub1 = appEvents.on('inventory_updated_event', () => load());
-    const sub2 = appEvents.on('mfg_stage_updated_event', () => load());
-    const sub3 = appEvents.on('mfg_batch_created_event', () => load());
+    const sub1 = appEvents.on('inventory_updated_event', () => { void reload(); });
+    const sub2 = appEvents.on('mfg_stage_updated_event', () => { void reload(); });
+    const sub3 = appEvents.on('mfg_batch_created_event', () => { void reload(); });
     return () => {
       sub1.remove();
       sub2.remove();
       sub3.remove();
     };
-  }, [load]);
+  }, [reload]);
 
-  useEffect(() => {
-    if (products.length > 0) {
-      const foundTypes = products.map(p => p.productType).filter(Boolean) as string[];
-      setAvailableTypes(prev => {
-        const next = [...prev];
-        foundTypes.forEach(t => {
-          const norm = normalizeTitleCase(t);
-          if (norm && !next.map(x => normalizeTitleCase(x)).includes(norm)) {
-            next.push(norm);
-          }
-        });
-        return Array.from(new Set(next.map(t => normalizeTitleCase(t))));
-      });
-    }
+  const availableTypes = useMemo(() => {
+    const seen = new Map<string, string>();
+    BASE_PRODUCT_TYPES.forEach(t => seen.set(normalizeTitleCase(t), normalizeTitleCase(t)));
+    products.forEach(p => {
+      const norm = normalizeTitleCase(p.productType);
+      if (norm) seen.set(norm, norm);
+    });
+    return Array.from(seen.values());
   }, [products]);
 
   const filteredProducts = products.filter(item => {
@@ -166,16 +121,6 @@ export default function ProductsScreen() {
     const sizeB = parseFloat(b.size || '0') || 0;
     return sizeA - sizeB;
   });
-
-  const onRefresh = useCallback(async () => {
-    setRefreshing(true);
-    try {
-      api.clearCache();
-      await load();
-    } finally {
-      setRefreshing(false);
-    }
-  }, [load]);
 
   const columns: Column<Product>[] = [
     {
@@ -247,8 +192,7 @@ export default function ProductsScreen() {
   ];
 
   return (
-    <View style={styles.screen}>
-
+    <Screen>
       {/* Top Sub-tab pills */}
       <View style={styles.listCard}>
         <TouchableOpacity
@@ -275,8 +219,7 @@ export default function ProductsScreen() {
         <PricingScreen />
       ) : (
         <>
-          <View style={styles.innerContainer}>
-            <View style={styles.aboveOverlay}>
+          <View style={styles.aboveOverlay}>
               {showFilterDropdown && (
                 <Pressable
                   style={[
@@ -326,7 +269,7 @@ export default function ProductsScreen() {
                 keyExtractor={item => item._id}
                 isLoading={loading}
                 isRefreshing={refreshing}
-                onRefresh={onRefresh}
+                onRefresh={() => { void refresh(); }}
                 onLoadMore={hasMore ? handleLoadMore : undefined}
                 hasMore={hasMore}
                 isLoadingMore={loadingMore}
@@ -341,13 +284,12 @@ export default function ProductsScreen() {
                 }
               />
             </View>
-          </View>
 
           <ProductDetailModal
             product={selectedProd}
             visible={detailVisible}
-            onClose={() => { setDetailVisible(false); load(); }}
-            onDeleted={load}
+            onClose={() => { setDetailVisible(false); void reload(); }}
+            onDeleted={() => { void reload(); }}
             products={products}
             onEdit={() => {
               setDetailVisible(false);
@@ -377,12 +319,12 @@ export default function ProductsScreen() {
               setIsEditing(false);
               setParentProductId(null);
             }}
-            onSaved={load}
+            onSaved={() => { void reload(); }}
             product={isEditing ? selectedProd : null}
             products={products}
           />
         </>
       )}
-    </View>
+    </Screen>
   );
 }

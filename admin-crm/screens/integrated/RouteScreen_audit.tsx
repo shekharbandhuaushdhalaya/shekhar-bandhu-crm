@@ -6,6 +6,7 @@ import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
 import { ListToolbar } from '../../components/ListToolbar';
 import { StatusPill, EmptyState } from '../../components/WorkspacePrimitives';
 import { TableSkeleton } from '../../components/TableSkeleton';
+import { Screen } from '../../components/Screen';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
@@ -220,9 +221,7 @@ export default function AuditLogsScreen() {
   ];
 
   return (
-    <View style={styles.screen}>
-
-      {/* Filter and Search Bar */}
+    <Screen>
       <ListToolbar
         searchValue={searchText}
         onSearchChange={setSearchText}
@@ -271,10 +270,7 @@ export default function AuditLogsScreen() {
             if (layoutMeasurement.height + contentOffset.y >= contentSize.height - 160) handleLoadMore();
           }}
         >
-          {logs.length === 0 ? (
-            <EmptyState title={<>No audit log entries found</>} actionLabel={searchText.trim() ? 'Clear search' : undefined} onAction={searchText.trim() ? () => { setSearchText(''); setSearchVal(''); } : undefined} />
-          ) : (
-            <View style={styles.logsContainer}>
+          <View style={styles.logsContainer}>
               <DataTable 
                 data={sortedLogs || []} 
                 columns={columns} 
@@ -282,6 +278,7 @@ export default function AuditLogsScreen() {
                 minWidth={900} 
                 embedded 
                 onRowPress={(item) => setSelectedLog(item)}
+                ListEmptyComponent={<EmptyState title="No audit log entries found" message="No activity matches the current filters." actionLabel={searchText.trim() ? 'Clear search' : undefined} onAction={searchText.trim() ? () => { setSearchText(''); setSearchVal(''); } : undefined} />}
                 renderTableHeader={() => (
                   <View style={styles.tableHeader}>
                     <TouchableOpacity style={styles.flex15RowCenterPaddingHorizontalCompact} onPress={() => { setSortField('timestamp'); setSortDir(d => d === 'asc' ? 'desc' : 'asc'); }}>
@@ -301,8 +298,7 @@ export default function AuditLogsScreen() {
                   </View>
                 )} 
               />
-            </View>
-          )}
+          </View>
 
           {loadingMore ? <View style={styles.padCompactCenter}><Text style={styles.captionMuted}>Loading more audit records…</Text></View> : null}
         </ScrollView>
@@ -356,15 +352,11 @@ export default function AuditLogsScreen() {
               </View>
         )}
       </AppModal>
-    </View>
+    </Screen>
   );
 }
 
 const createStyles = (colors: typeof LightColors) => StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: colors.bg.primary,
-  },
   header: {
     padding: Spacing.lg,
     backgroundColor: colors.bg.card,

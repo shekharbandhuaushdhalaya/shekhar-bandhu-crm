@@ -11,6 +11,11 @@ jest.mock('../middleware/validate', () => ({ validate: () => (_req, _res, next) 
 jest.mock('../validation/schemas', () => ({ creditNoteSchema: {} }));
 jest.mock('../utils/documentCounter', () => ({ generateAtomicDocumentNumber: jest.fn() }));
 jest.mock('../utils/withTransaction', () => ({ withTransaction: jest.fn(fn => fn(null)) }));
+// The ledger is exercised by the posting tests; here the note's own accounting is under test.
+jest.mock('../services/documentPostingService', () => ({
+  postNote: jest.fn().mockResolvedValue({ entry: {}, replayed: false }),
+  reverseDocument: jest.fn().mockResolvedValue(null),
+}));
 
 const CreditNote = require('../models/CreditNote');
 const Customer = require('../models/Customer');

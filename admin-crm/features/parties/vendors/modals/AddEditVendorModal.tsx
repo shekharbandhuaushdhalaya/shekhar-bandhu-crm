@@ -1,6 +1,6 @@
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
 import { AppText as Text } from '../../../../components/AppText';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { View, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { api, Vendor } from '../../../../utils/api';
@@ -17,25 +17,42 @@ import { messageOf } from '../../../../utils/errorMessage';
 
 const STANDARD_TERMS = ['Due on Receipt', 'Net 15', 'Net 30', 'Net 45', 'Net 60', 'Net 90'];
 
-export default function AddEditVendorModal({ visible, onClose, onSaved, vendor }: { visible: boolean; onClose: () => void; onSaved: () => void; vendor?: Vendor | null }) {
+type AddEditVendorModalProps = {
+  visible: boolean; onClose: () => void; onSaved: () => void; vendor?: Vendor | null;
+};
+
+export default function AddEditVendorModal(props: AddEditVendorModalProps) {
+  // A fresh open, or a different record, mounts a fresh form: the fields below are seeded
+  // from the record, so no effect has to overwrite them after the first paint.
+  if (!props.visible) return null;
+  return <VendorForm key={props.vendor?._id ?? 'new'} {...props} />;
+}
+
+function VendorForm({ onClose, onSaved, vendor }: AddEditVendorModalProps) {
   const { colors } = useTheme();
   const { showToast } = useToast();
   const { user } = useAuth();
   const styles = useStyles(createStyles);
   const canAccessCash = user?.canAccessCash ?? false;
 
-  const [registeredName, setRegisteredName] = useState('');
-  const [displayName, setDisplayName] = useState('');
-  const [contactPerson, setContactPerson] = useState('');
-  const [phone, setPhone] = useState('');
-  const [email, setEmail] = useState('');
-  const [category, setCategory] = useState('');
-  const [regularBalance, setRegularBalance] = useState('');
-  const [cashBalance, setCashBalance] = useState('');
-  const [recordTracking, setRecordTracking] = useState<'invoice_ledger' | 'cash_ledger'>('invoice_ledger');
+  const initialTerms = vendor?.paymentTerms || 'Net 30';
 
-  const [terms, setTerms] = useState('Net 30');
-  const [selectedDropdownTerm, setSelectedDropdownTerm] = useState('Net 30');
+  const [registeredName, setRegisteredName] = useState(vendor?.company || vendor?.registeredName || '');
+  const [displayName, setDisplayName] = useState(vendor?.name || vendor?.displayName || '');
+  const [contactPerson, setContactPerson] = useState(vendor?.contactPerson || '');
+  const [phone, setPhone] = useState(vendor?.phone || '');
+  const [email, setEmail] = useState(vendor?.email || '');
+  const [category, setCategory] = useState(vendor?.productCategory || '');
+  const [regularBalance, setRegularBalance] = useState(vendor ? String(vendor.regularBalance ?? '') : '');
+  const [cashBalance, setCashBalance] = useState(vendor?.cashBalance ? String(vendor.cashBalance) : '0');
+  const [recordTracking, setRecordTracking] = useState<'invoice_ledger' | 'cash_ledger'>(
+    vendor?.recordTracking || 'invoice_ledger',
+  );
+
+  const [terms, setTerms] = useState(initialTerms);
+  const [selectedDropdownTerm, setSelectedDropdownTerm] = useState(
+    STANDARD_TERMS.includes(initialTerms) ? initialTerms : 'Custom',
+  );
   const [showTermsDropdown, setShowTermsDropdown] = useState(false);
 
   const handleDropdownTermChange = (value: string) => {
@@ -49,81 +66,27 @@ export default function AddEditVendorModal({ visible, onClose, onSaved, vendor }
     }
   };
 
-  const [gstin, setGstin] = useState('');
-  const [pan, setPan] = useState('');
-  const [addressPin, setAddressPin] = useState('');
-  const [addressCity, setAddressCity] = useState('');
-  const [state, setState] = useState('Maharashtra');
+  const [gstin, setGstin] = useState(vendor?.gstin || '');
+  const [pan, setPan] = useState(vendor?.pan || '');
+  const [addressPin, setAddressPin] = useState(vendor?.addressPin || '');
+  const [addressCity, setAddressCity] = useState(vendor?.addressCity || '');
+  const [state, setState] = useState(vendor?.state || 'Maharashtra');
 
-  const [bankAccountNumber, setBankAccountNumber] = useState('');
-  const [bankIfsc, setBankIfsc] = useState('');
-  const [bankName, setBankName] = useState('');
-  const [bankBranch, setBankBranch] = useState('');
-  const [manufacturingLicenseNo, setManufacturingLicenseNo] = useState('');
-  const [manufacturingLicenseExpiry, setManufacturingLicenseExpiry] = useState('');
+  const [bankAccountNumber, setBankAccountNumber] = useState(vendor?.bankAccountNumber || '');
+  const [bankIfsc, setBankIfsc] = useState(vendor?.bankIfsc || '');
+  const [bankName, setBankName] = useState(vendor?.bankName || '');
+  const [bankBranch, setBankBranch] = useState(vendor?.bankBranch || '');
+  const [manufacturingLicenseNo, setManufacturingLicenseNo] = useState(vendor?.manufacturingLicenseNo || '');
+  const [manufacturingLicenseExpiry, setManufacturingLicenseExpiry] = useState(
+    vendor?.manufacturingLicenseExpiry
+      ? new Date(vendor.manufacturingLicenseExpiry).toISOString().slice(0, 10)
+      : '',
+  );
 
   const [loadingPin, setLoadingPin] = useState(false);
   const [loadingIfsc, setLoadingIfsc] = useState(false);
   const [loadingGst, setLoadingGst] = useState(false);
 
-  useEffect(() => {
-    if (vendor) {
-      setRegisteredName(vendor.company || vendor.registeredName || '');
-      setDisplayName(vendor.name || vendor.displayName || '');
-      setContactPerson(vendor.contactPerson || '');
-      setPhone(vendor.phone || '');
-      setEmail(vendor.email || '');
-      setCategory(vendor.productCategory || '');
-      setRegularBalance(vendor.regularBalance.toString());
-      setCashBalance(vendor.cashBalance ? vendor.cashBalance.toString() : '0');
-      setRecordTracking(vendor.recordTracking || 'invoice_ledger');
-
-      const currentTerms = vendor.paymentTerms || 'Net 30';
-      setTerms(currentTerms);
-      if (STANDARD_TERMS.includes(currentTerms)) {
-        setSelectedDropdownTerm(currentTerms);
-      } else {
-        setSelectedDropdownTerm('Custom');
-      }
-
-      setGstin(vendor.gstin || '');
-      setPan(vendor.pan || '');
-      setAddressPin(vendor.addressPin || '');
-      setAddressCity(vendor.addressCity || '');
-      setState(vendor.state || 'Maharashtra');
-      setBankAccountNumber(vendor.bankAccountNumber || '');
-      setBankIfsc(vendor.bankIfsc || '');
-      setBankName(vendor.bankName || '');
-      setBankBranch(vendor.bankBranch || '');
-      setManufacturingLicenseNo(vendor.manufacturingLicenseNo || '');
-      setManufacturingLicenseExpiry(vendor.manufacturingLicenseExpiry ? new Date(vendor.manufacturingLicenseExpiry).toISOString().slice(0, 10) : '');
-    } else {
-      setRegisteredName('');
-      setDisplayName('');
-      setContactPerson('');
-      setPhone('');
-      setEmail('');
-      setCategory('');
-      setRegularBalance('');
-      setCashBalance('');
-      setRecordTracking('invoice_ledger');
-
-      setTerms('Net 30');
-      setSelectedDropdownTerm('Net 30');
-      setShowTermsDropdown(false);
-      setGstin('');
-      setPan('');
-      setAddressPin('');
-      setAddressCity('');
-      setState('Maharashtra');
-      setBankAccountNumber('');
-      setBankIfsc('');
-      setBankName('');
-      setBankBranch('');
-      setManufacturingLicenseNo('');
-      setManufacturingLicenseExpiry('');
-    }
-  }, [vendor, visible]);
 
   // GSTIN changes -> Auto extract PAN
   const handleGstinChange = (val: string) => {
@@ -444,7 +407,7 @@ export default function AddEditVendorModal({ visible, onClose, onSaved, vendor }
 
   return (
     <ModalFormDialog
-      visible={visible}
+      visible
       onClose={onClose}
       title={vendor ? 'Edit Vendor' : 'New Vendor'}
       subtitle={vendor ? vendor.displayName || vendor.name || undefined : undefined}

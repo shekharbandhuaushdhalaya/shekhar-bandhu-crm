@@ -1,11 +1,11 @@
 import { formatNumber } from '../../utils/format';
 import { StatusPill, EmptyState, WorkspaceError, WorkspaceButton } from './../../components/WorkspacePrimitives';
 import { AppText as Text } from './../../components/AppText';
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState } from 'react';
 import { FilterChip } from '../../components/FilterChip';
 import { View, Pressable, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Typography, withAlpha, Semibold } from '../../constants/theme';
+import { Typography, withAlpha, Semibold, NumericText } from '../../constants/theme';
 import { api, Customer } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
@@ -18,17 +18,17 @@ import CustomerLedgerModal from '../../features/parties/customers/modals/Custome
 
 import { formatPhoneWithCountryCode, toTitleCase } from '../../utils/gst';
 import { useListState } from '../../utils/useListState';
+import { useRetainedList } from '../../utils/useRetainedList';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { DataTable, Column } from '../../components/DataTable';
 import { ListToolbar } from '../../components/ListToolbar';
 import { FilterDropdown } from '../../components/FilterDropdown';
 import { useLocalSearchParams } from 'expo-router';
 import { unwrapPage } from '../../utils/api/core';
-import { messageOf } from '../../utils/errorMessage';
+import { Screen } from '../../components/Screen';
 
 export default function CustomersScreen() {
   const perm = usePermission();
-  const [customers, setCustomers] = useState<Customer[]>([]);
   const [search, setSearch] = useListState('customers_search', '');
   const params = useLocalSearchParams<{ search?: string }>();
   
@@ -41,11 +41,6 @@ export default function CustomersScreen() {
   const [activeTab, setActiveTab] = useListState<'gst' | 'cash'>('customers_tab', 'gst');
   const [customerSegmentFilter, setCustomerSegmentFilter] = useListState<'b2c' | 'b2b' | 'doctor'>('customers_segment', 'b2b');
   const [showFilterDropdown, setShowFilterDropdown] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
-  // Initial-load flag so DataTable shows its skeleton instead of an empty table.
-  const [listLoading, setListLoading] = useState(true);
-  const [loadError, setLoadError] = useState('');
-  const [loadingMore, setLoadingMore] = useState(false);
   const [selectedCust, setSelectedCust] = useState<Customer | null>(null);
   const [detailVisible, setDetailVisible] = useState(false);
   const [ledgerVisible, setLedgerVisible] = useState(false);
@@ -59,35 +54,31 @@ export default function CustomersScreen() {
   const { width: winWidth } = useWindowDimensions();
   const isDesktop = winWidth > 768;
 
-  // Lazy loading state
-  const [page, setPage] = useListState('customers_page', 1);
-  const [totalPages, setTotalPages] = useState(1);
   const limit = 50;
+  const segmentParam = customerSegmentFilter === 'doctor' ? 'all' : customerSegmentFilter === 'b2c' ? 'cash' : activeTab;
 
-  const load = useCallback(async () => {
-    if (page === 1) setListLoading(true);
-    else setLoadingMore(true);
-    setLoadError('');
-    try {
-      const res = unwrapPage(await api.getCustomers(debouncedSearch, customerSegmentFilter === 'doctor' ? 'all' : customerSegmentFilter === 'b2c' ? 'cash' : activeTab, page, limit, customerSegmentFilter), page, limit);
-      if (page === 1) setCustomers(res.data);
-      else setCustomers(prev => {
-        const existingIds = new Set(prev.map(c => c._id));
-        return [...prev, ...res.data.filter(c => !existingIds.has(c._id))];
-      });
-      setTotalPages(res.totalPages || 1);
-    } catch (err) {
-      setLoadError(messageOf(err, 'Failed to load customers. Please retry.'));
-    } finally {
-      setListLoading(false);
-      setLoadingMore(false);
-      setRefreshing(false);
-    }
-  }, [debouncedSearch, activeTab, page, customerSegmentFilter]);
-
-  useEffect(() => { setPage(1); }, [debouncedSearch, activeTab, customerSegmentFilter, setPage]);
-
-  useEffect(() => { load(); }, [load, setPage]);
+  const {
+    rows: customers,
+    loading: listLoading,
+    loadingMore,
+    refreshing,
+    error: loadError,
+    hasMore,
+    reload: load,
+    refresh: onRefresh,
+    loadMore,
+  } = useRetainedList<Customer>(
+    `customers:${debouncedSearch}:${segmentParam}:${customerSegmentFilter}`,
+    async page => {
+      const res = unwrapPage(
+        await api.getCustomers(debouncedSearch, segmentParam, page, limit, customerSegmentFilter),
+        page,
+        limit,
+      );
+      return { data: res.data, page: res.page, totalPages: res.totalPages };
+    },
+    'Failed to load customers. Please retry.',
+  );
 
   useEffect(() => {
     if (!canAccessCash && activeTab !== 'gst') {
@@ -95,11 +86,6 @@ export default function CustomersScreen() {
     }
   }, [canAccessCash, activeTab, setActiveTab]);
 
-  const onRefresh = useCallback(async () => {
-    setRefreshing(true);
-    api.clearCache();
-    await load();
-  }, [load]);
   const columns: Column<Customer>[] = [
     {
       key: 'name',
@@ -209,10 +195,11 @@ export default function CustomersScreen() {
         const isCash = c.recordTracking === 'cash_ledger';
         const amount = isCash ? (c.cashBalance || 0) : (c.regularBalance || 0);
         const label = amount > 0 ? 'DR.' : amount < 0 ? 'CR.' : '';
+        const color = amount > 0 ? (isCash ? colors.warning : colors.success) : amount < 0 ? colors.danger : colors.text.muted;
         return (
-          <StatusPill label={<>
-            {label} {formatNumber(Math.abs(amount))}
-          </>} tone={amount > 0 ? (isCash ? 'warning' : 'success') : amount < 0 ? 'danger' : 'neutral'} textStyle={[styles.balanceText, { ...Typography.bodySm, ...Semibold }]} />
+          <Text style={[styles.balanceText, Typography.bodySm, NumericText, Semibold, { color }]}>
+            {label ? `${label} ${formatNumber(Math.abs(amount))}` : formatNumber(0)}
+          </Text>
         );
       }
     },
@@ -228,8 +215,7 @@ export default function CustomersScreen() {
   ];
 
   return (
-    <View style={styles.screen}>
-      <View style={styles.innerContainer}>
+    <Screen>
 
         <View style={styles.customerTabRow}>
           {([{ value: 'b2c', label: 'B2C' }, { value: 'b2b', label: 'B2B' }, { value: 'doctor', label: 'Doctors / HCPs' }] as const).map(item => (
@@ -237,7 +223,7 @@ export default function CustomersScreen() {
               key={item.value}
               label={item.label}
               selected={customerSegmentFilter === item.value}
-              onPress={() => { setCustomerSegmentFilter(item.value); setPage(1); }}
+              onPress={() => { setCustomerSegmentFilter(item.value); }}
               accessibilityLabel={`Filter customers by ${item.label}`}
               tone="tint"
             />
@@ -296,10 +282,8 @@ export default function CustomersScreen() {
                 isLoading={listLoading}
                 isRefreshing={refreshing}
                 onRefresh={onRefresh}
-                onLoadMore={page < totalPages ? () => {
-                  if (!loadingMore) setPage(p => p + 1);
-                } : undefined}
-                hasMore={page < totalPages}
+                onLoadMore={hasMore ? loadMore : undefined}
+                hasMore={hasMore}
                 isLoadingMore={loadingMore}
                 onRowPress={(c) => { setSelectedCust(c); if (c.customerSegment === 'doctor') setDetailVisible(true); else setLedgerVisible(true); }}
                 ListEmptyComponent={
@@ -317,12 +301,11 @@ export default function CustomersScreen() {
             </>
           )}
         </View>
-      </View>
 
       <CustomerDetailModal
         customer={selectedCust}
         visible={detailVisible}
-        onClose={() => { setDetailVisible(false); load(); }}
+        onClose={() => { setDetailVisible(false); void load(); }}
         onDeleted={load}
         onEdit={() => {
           setDetailVisible(false);
@@ -343,6 +326,6 @@ export default function CustomersScreen() {
         onSaved={load}
         customer={isEditing ? selectedCust : null}
       />
-    </View>
+    </Screen>
   );
 }

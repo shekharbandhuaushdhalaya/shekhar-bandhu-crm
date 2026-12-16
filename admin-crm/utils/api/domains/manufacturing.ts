@@ -727,4 +727,7 @@ export const manufacturingMethods = {
   receiveJobWork,
   submitBmrDualEsign,
   getBatchComplaintClusters,
+  getPackSerialisation,
+  generatePackSerialisation,
+  revokePackSerial,
 };

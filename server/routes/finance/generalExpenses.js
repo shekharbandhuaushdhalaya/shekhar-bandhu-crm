@@ -7,6 +7,8 @@ const idempotency = require('../../middleware/idempotency');
 const { generateAtomicDocumentNumber } = require('../../utils/documentCounter');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const { respondWithError } = require('../../utils/httpErrors');
+const { withTransaction } = require('../../utils/withTransaction');
+const documentPosting = require('../../services/documentPostingService');
 
 const numeric = z.union([z.number(), z.string()]);
 const EXPENSE_CATEGORIES = ['rent', 'utilities', 'office_supplies', 'logistics', 'salaries', 'maintenance', 'marketing', 'other'];
@@ -75,17 +77,22 @@ router.post('/', authorize('payment:create'), idempotency, validate(expenseSchem
     const fy = new Date().getFullYear() % 100 + '-' + (new Date().getFullYear() + 1) % 100;
     const expenseNo = await generateAtomicDocumentNumber(`expenseNo_${fy}`, `EXP/${fy}/`, 5);
 
-    const exp = await GeneralExpense.create({
-      expenseNo,
-      title,
-      category,
-      amount: Number(amount),
-      date: date ? new Date(date) : new Date(),
-      vendorName: vendorName || '',
-      paymentMode,
-      receiptUrl: receiptUrl || '',
-      notes: notes || '',
-      createdBy: req.user ? req.user.name : 'System'
+    const exp = await withTransaction(async session => {
+      const [created] = await GeneralExpense.create([{
+        expenseNo,
+        title,
+        category,
+        amount: Number(amount),
+        date: date ? new Date(date) : new Date(),
+        vendorName: vendorName || '',
+        paymentMode,
+        receiptUrl: receiptUrl || '',
+        notes: notes || '',
+        createdBy: req.user ? req.user.name : 'System'
+      }], { session });
+      // The expense and its posting land together or not at all.
+      await documentPosting.postGeneralExpense({ expense: created, session, postedBy: req.user?.id || null });
+      return created;
     });
 
     res.status(201).json(exp);

@@ -1,9 +1,10 @@
 import { EmptyState, StatusPill, WorkspaceError, WorkspaceLoading } from '../../components/WorkspacePrimitives';
+import { FilterChip } from '../../components/FilterChip';
 import { formatDate as formatDateShared } from '../../utils/format';
 import { AppModal } from '../../components/AppModal';
 import { FormField } from '../../components/FormField';
 import { useLocalSearchParams } from 'expo-router';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { AppText as Text } from '../../components/AppText';
@@ -16,6 +17,9 @@ import { usePermission } from '../../utils/permissions';
 import { useStyles, useTheme } from '../../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography, Semibold } from '../../constants/theme';
 import { messageOf } from '../../utils/errorMessage';
+import { useListState } from '../../utils/useListState';
+import { useDebouncedValue } from '../../utils/useDebouncedValue';
+import { useRetainedList } from '../../utils/useRetainedList';
 
 type SupplierReturnAction = 'approve' | 'reject' | 'dispatch' | 'resolve';
 type SupplierReturnRecord = {
@@ -64,16 +68,13 @@ export default function GoodsReceivedNotesScreen() {
   const [returnQty, setReturnQty] = useState('');
   const [returnReason, setReturnReason] = useState('');
   const [returnResolution, setReturnResolution] = useState<'return_to_supplier' | 'replacement_requested' | 'debit_note_requested'>('replacement_requested');
-  const [items, setItems] = useState<Grn[]>([]);
   const [selected, setSelected] = useState<Grn | null>(null);
-  const [status, setStatus] = useState(() => STATUS_OPTIONS.some(option => option.value === params.status) ? (params.status as string) : 'pending_verification');
-  const [search, setSearch] = useState(typeof params.search === 'string' ? params.search : '');
-  const [page, setPage] = useState(1);
-  const [total, setTotal] = useState(0);
-  const [totalPages, setTotalPages] = useState(1);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [loadingMore, setLoadingMore] = useState(false);
+  const [status, setStatus] = useListState(
+    'grn_status',
+    STATUS_OPTIONS.some(option => option.value === params.status) ? (params.status as string) : 'pending_verification',
+  );
+  const [search, setSearch] = useListState('grn_search', typeof params.search === 'string' ? params.search : '');
+  const debouncedSearch = useDebouncedValue(search, 300);
   const supplierReturnStepTitle = supplierReturnStepTitles[String(supplierReturnAction)] || 'Supplier return';
   const [busy, setBusy] = useState(false);
   const [decision, setDecision] = useState<'verified' | 'rejected'>('verified');
@@ -81,52 +82,27 @@ export default function GoodsReceivedNotesScreen() {
   const [rejectionReason, setRejectionReason] = useState('');
   const [reviewOpen, setReviewOpen] = useState(false);
   const [error, setError] = useState('');
-  const [listLoadError, setListLoadError] = useState('');
-  const loadRequestSequence = useRef(0);
+  const list = useRetainedList<Grn, { total: number }>(
+    `grn:${debouncedSearch}:${status}`,
+    async (page) => {
+      if (!canView) return { data: [], page: 1, totalPages: 1, extras: { total: 0 } };
+      const result = await api.getGoodsReceivedNotes({ search: debouncedSearch.trim(), status, page, limit: 20 });
+      return {
+        data: result.items || [],
+        page,
+        totalPages: Math.max(1, result.totalPages || 1),
+        extras: { total: result.total || 0 },
+      };
+    },
+    'Unable to load goods received notes',
+  );
+
+  useEffect(() => {
+    if (typeof params.search === 'string' && params.search !== search) setSearch(params.search);
+    if (typeof params.status === 'string' && STATUS_OPTIONS.some(option => option.value === params.status) && params.status !== status) setStatus(params.status);
+  }, [params.search, params.status, search, status, setSearch, setStatus]);
+
   const detailRequestSequence = useRef(0);
-
-  const load = useCallback(async (showRefresh = false) => {
-    const requestId = ++loadRequestSequence.current;
-    if (!canView) { setLoading(false); setRefreshing(false); return; }
-    if (showRefresh) { setRefreshing(true); if (page !== 1) setPage(1); }
-    if (page === 1 && !showRefresh) setLoading(true);
-    if (page > 1) setLoadingMore(true);
-    setListLoadError('');
-    try {
-      const result = await api.getGoodsReceivedNotes({ search: search.trim(), status, page: showRefresh ? 1 : page, limit: 20 });
-      if (requestId !== loadRequestSequence.current) return;
-      setItems(previous => {
-        if (showRefresh || page === 1) return result.items || [];
-        const merged = new Map(previous.map(item => [item._id, item]));
-        (result.items || []).forEach(item => merged.set(item._id, item));
-        return Array.from(merged.values());
-      });
-      setTotal(result.total || 0);
-      setTotalPages(Math.max(1, result.totalPages || 1));
-    } catch (err) {
-      if (requestId === loadRequestSequence.current) setListLoadError(messageOf(err, 'Unable to load goods received notes'));
-    } finally {
-      if (requestId === loadRequestSequence.current) {
-        setLoading(false);
-        setRefreshing(false);
-        setLoadingMore(false);
-      }
-    }
-  }, [canView, search, status, page]);
-
-  useEffect(() => {
-    if (typeof params.search === 'string' && params.search !== search) { setSearch(params.search); setPage(1); }
-    if (typeof params.status === 'string' && STATUS_OPTIONS.some(option => option.value === params.status) && params.status !== status) { setStatus(params.status); setPage(1); }
-  }, [params.search, params.status, search, status, setSearch, setStatus, setPage]);
-
-  useEffect(() => {
-    const timer = setTimeout(() => { load(); }, 250);
-    return () => {
-      clearTimeout(timer);
-      loadRequestSequence.current += 1;
-    };
-  }, [load]);
-
   useEffect(() => () => {
     detailRequestSequence.current += 1;
   }, []);
@@ -206,7 +182,7 @@ export default function GoodsReceivedNotesScreen() {
       });
       setSelected(updated);
       setReviewOpen(false);
-      await load(true);
+      await list.refresh();
     } catch (err) {
       setError(messageOf(err, 'Unable to submit GRN review'));
     } finally {
@@ -224,33 +200,31 @@ export default function GoodsReceivedNotesScreen() {
     <View style={styles.container}>
       <ListToolbar
         searchValue={search}
-        onSearchChange={value => { setSearch(value); setPage(1); }}
+        onSearchChange={setSearch}
         searchPlaceholder="Search GRN, PO or supplier"
-        itemCount={total}
+        itemCount={list.extras.total ?? 0}
         renderFilters={() => (
           <View style={styles.filters}>
             {STATUS_OPTIONS.map(option => (
-              <Pressable key={option.value} onPress={() => { setStatus(option.value); setPage(1); }} style={[styles.filterChip, status === option.value && styles.filterChipActive]}>
-                <Text style={[styles.filterText, status === option.value && styles.filterTextActive]}>{option.label}</Text>
-              </Pressable>
+              <FilterChip key={option.value} label={option.label} selected={status === option.value} onPress={() => setStatus(option.value)} />
             ))}
           </View>
         )}
         containerStyle={styles.toolbar}
       />
-      {listLoadError ? <WorkspaceError message={listLoadError} onRetry={() => load(true)} /> : null}
+      {list.error ? <WorkspaceError message={list.error} onRetry={list.refresh} /> : null}
       {error ? <Text style={styles.errorText}>{error}</Text> : null}
-      {loading ? <WorkspaceLoading /> : (
+      {list.loading ? <WorkspaceLoading /> : (
         <InfiniteScrollList
-          data={items}
+          data={list.rows}
           keyExtractor={item => item._id}
           contentContainerStyle={styles.listContent}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setPage(1); setRefreshing(true); }} />}
-          onLoadMore={() => { if (!loading && !loadingMore && page < totalPages) setPage(value => value + 1); }}
-            hasMore={page < totalPages}
+          refreshControl={<RefreshControl refreshing={list.refreshing} onRefresh={list.refresh} />}
+          onLoadMore={list.loadMore}
+          hasMore={list.hasMore}
           loadMoreThreshold={0.45}
-          ListEmptyComponent={!listLoadError ? <EmptyState title="No GRNs found" message="No goods received notes match the selected filter." /> : null}
-          isLoadingMore={loadingMore}
+          ListEmptyComponent={!list.error ? <EmptyState title="No GRNs found" message="No goods received notes match the selected filter." /> : null}
+          isLoadingMore={list.loadingMore}
           loadingMessage="Loading more GRNs…"
           renderItem={({ item }) => (
           
@@ -438,10 +412,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg.primary },
   toolbar: { paddingHorizontal: Spacing.xxl, paddingBottom: Spacing.sm, gap: Spacing.sm },
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
-  filterChip: { borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm },
-  filterChipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  filterText: { color: colors.text.secondary, ...Typography.caption },
-  filterTextActive: { color: colors.onPrimary },
   listContent: { paddingHorizontal: Spacing.lg, paddingBottom: Spacing.xxl, gap: Spacing.md },
   card: { backgroundColor: colors.bg.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, padding: Spacing.lg, gap: Spacing.sm },
   cardTop: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },

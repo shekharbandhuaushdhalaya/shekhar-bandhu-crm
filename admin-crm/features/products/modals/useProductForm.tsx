@@ -1,5 +1,5 @@
 import * as ImagePicker from 'expo-image-picker';
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { ScrollView, Platform, useWindowDimensions } from 'react-native';
 import { api, Product, RawMaterial, Vendor } from '../../../utils/api';
 import { createStyles } from '../productsStyles';
@@ -24,20 +24,19 @@ import {
   removeVariantPackagingRow,
 } from '../productFormRows';
 import { saveProductForm } from '../productFormSave';
-import { loadProductFormPrefill } from '../productFormPrefill';
+import type { ProductFormPrefill } from '../productFormPrefill';
 import { useConfirm } from '../../../utils/ConfirmContext';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { useToast } from '../../../utils/ToastContext';
 import { formatPercent } from '../../../utils/format';
 import { messageOf } from '../../../utils/errorMessage';
-import { useLatestRef } from '../../../utils/useLatestRef';
 
-export function useProductForm({ visible, onClose, onSaved, product, products }: {
-  visible: boolean;
+export function useProductForm({ onClose, onSaved, product, products, prefill }: {
   onClose: () => void;
   onSaved: () => void;
   product?: Product | null;
   products: Product[];
+  prefill: ProductFormPrefill;
 }) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
@@ -46,8 +45,8 @@ export function useProductForm({ visible, onClose, onSaved, product, products }:
   const { width: viewportWidth } = useWindowDimensions();
   const isCompactStepper = viewportWidth < 640;
 
-  const [name, setName] = useState('');
-  const [sku, setSku] = useState('');
+  const [name, setName] = useState(prefill.name);
+  const [sku] = useState(prefill.sku);
 
   const [variantsList, setVariantsList] = useState<{
     _id?: string;
@@ -55,13 +54,11 @@ export function useProductForm({ visible, onClose, onSaved, product, products }:
     price: string;
     mrp: string;
     packaging: { rawMaterialId: string; qtyRequired: string; stageName?: string }[];
-  }[]>([
-    { size: '', price: '', mrp: '', packaging: [{ rawMaterialId: '', qtyRequired: '1', stageName: '' }] }
-  ]);
+  }[]>(prefill.variants);
 
-  const [minReorder, setMinReorder] = useState('5');
-  const [hsnCode, setHsnCode] = useState('');
-  const [gstRate, setGstRate] = useState('18');
+  const [minReorder, setMinReorder] = useState(prefill.minReorder);
+  const [hsnCode, setHsnCode] = useState(prefill.hsnCode);
+  const [gstRate, setGstRate] = useState(prefill.gstRate);
   const [isSaving, setIsSaving] = useState(false);
 
   const fileInputRef = React.useRef<HTMLInputElement>(null);
@@ -97,42 +94,47 @@ export function useProductForm({ visible, onClose, onSaved, product, products }:
     }
   };
 
-  const [types, setTypes] = useState(['Asava & Arishta', 'Syrups', 'Medicated Oils', 'Vati & Guggulu', 'Avaleha', 'Churn']);
-  const [productType, setProductType] = useState('');
+  const [types, setTypes] = useState(() => [
+    'Asava & Arishta', 'Syrups', 'Medicated Oils', 'Vati & Guggulu', 'Avaleha', 'Churn',
+    ...(prefill.discoveredType ? [prefill.discoveredType] : []),
+  ]);
+  const [productType, setProductType] = useState(prefill.productType);
   const [showTypeInput, setShowTypeInput] = useState(false);
   const [newTypeName, setNewTypeName] = useState('');
 
-  const [colour, setColour] = useState('');
-  const [shape, setShape] = useState('');
-  const [weight, setWeight] = useState('');
-  const [description, setDescription] = useState('');
-  const [disease, setDisease] = useState('');
-  const [ingredients, setIngredients] = useState('');
-  const [suggestedDosage, setSuggestedDosage] = useState('');
-  const [benefits, setBenefits] = useState('');
-  const [imagesList, setImagesList] = useState<string[]>([]);
+  const [colour, setColour] = useState(prefill.colour);
+  const [shape, setShape] = useState(prefill.shape);
+  const [weight, setWeight] = useState(prefill.weight);
+  const [description, setDescription] = useState(prefill.description);
+  const [disease, setDisease] = useState(prefill.disease);
+  const [suggestedDosage, setSuggestedDosage] = useState(prefill.suggestedDosage);
+  const [benefits, setBenefits] = useState(prefill.benefits);
+  const [imagesList, setImagesList] = useState<string[]>(prefill.images);
   const [localNewImages, setLocalNewImages] = useState<string[]>([]);
 
-  const [shapes, setShapes] = useState(['liquid', 'tablet', 'capsule', 'powder', 'paste']);
+  const [shapes, setShapes] = useState(() => [
+    'liquid', 'tablet', 'capsule', 'powder', 'paste',
+    ...(prefill.discoveredShape ? [prefill.discoveredShape] : []),
+  ]);
   const [showShapeInput, setShowShapeInput] = useState(false);
   const [newShapeName, setNewShapeName] = useState('');
 
   const [activeStep, setActiveStep] = useState<'step1' | 'step2' | 'step3' | 'step4'>('step1');
-  const [materials, setMaterials] = useState<RawMaterial[]>([]);
-  const [bomYield, setBomYield] = useState('100');
-  const [bomOverhead, setBomOverhead] = useState('0');
-  const [bomNotes, setBomNotes] = useState('');
-  const [bomIsActive, setBomIsActive] = useState(true);
-  const [bomDefaultProductionType, setBomDefaultProductionType] = useState<'in_house' | 'job_work'>('in_house');
-  const [bomDefaultJobWorkMode, setBomDefaultJobWorkMode] = useState<'raw_materials_supplied' | 'direct_purchase' | 'none'>('none');
-  const [bomDefaultPackagingMode, setBomDefaultPackagingMode] = useState<'packed_by_vendor' | 'self_packed'>('self_packed');
-  const [bomDefaultJobWorkerId, setBomDefaultJobWorkerId] = useState('');
-  const [vendors, setVendors] = useState<Vendor[]>([]);
-  const [bomIngredients, setBomIngredients] = useState<{ rawMaterialId: string; qtyRequired: string; itemType: 'formulation' | 'packaging'; stageName?: string }[]>([{ rawMaterialId: '', qtyRequired: '', itemType: 'formulation' }]);
+  const [materials] = useState<RawMaterial[]>(prefill.materials);
+  const [bomYield] = useState(prefill.bom.yieldSize);
+  const [bomOverhead, setBomOverhead] = useState(prefill.bom.overhead);
+  const [bomNotes, setBomNotes] = useState(prefill.bom.notes);
+  const [bomIsActive, setBomIsActive] = useState(prefill.bom.isActive);
+  const [bomDefaultProductionType, setBomDefaultProductionType] = useState<'in_house' | 'job_work'>(prefill.bom.productionType);
+  const [bomDefaultJobWorkMode, setBomDefaultJobWorkMode] = useState<'raw_materials_supplied' | 'direct_purchase' | 'none'>(prefill.bom.jobWorkMode);
+  const [bomDefaultPackagingMode, setBomDefaultPackagingMode] = useState<'packed_by_vendor' | 'self_packed'>(prefill.bom.packagingMode);
+  const [bomDefaultJobWorkerId, setBomDefaultJobWorkerId] = useState(prefill.bom.jobWorkerId);
+  const [vendors] = useState<Vendor[]>(prefill.vendors);
+  const [bomIngredients, setBomIngredients] = useState<{ rawMaterialId: string; qtyRequired: string; itemType: 'formulation' | 'packaging'; stageName?: string }[]>(prefill.bom.formulation);
   const [ingredientSearch, setIngredientSearch] = useState<Record<number, string>>({});
   const [openIngredientRow, setOpenIngredientRow] = useState<number | null>(null);
-  const [bomStages, setBomStages] = useState<{ name: string; targetDurationDays: string }[]>([{ name: '', targetDurationDays: '1' }]);
-  const [formulationBasis, setFormulationBasis] = useState('100');
+  const [bomStages, setBomStages] = useState<{ name: string; targetDurationDays: string }[]>(prefill.bom.stages);
+  const [formulationBasis, setFormulationBasis] = useState(prefill.bom.formulationBasis);
 
   const formulaStd = getFormulaStandard(productType);
   const formulationMaterials = useMemo(() => materials.filter(rm => {
@@ -160,20 +162,11 @@ export function useProductForm({ visible, onClose, onSaved, product, products }:
     bomYield, bomOverhead, bomNotes, bomIsActive, bomIngredients, bomStages, formulationBasis,
     bomDefaultProductionType, bomDefaultJobWorkMode, bomDefaultPackagingMode, bomDefaultJobWorkerId,
   });
-  const [initialFormState, setInitialFormState] = useState<string | null>(null);
-  const [isDataLoaded, setIsDataLoaded] = useState(false);
+  // The form mounts already hydrated, so the state it mounts with is the clean baseline.
+  const [initialFormState] = useState(currentFormState);
   const [showErrors, setShowErrors] = useState(false);
 
-  useEffect(() => {
-    if (!visible) {
-      setInitialFormState(null);
-      setIsDataLoaded(false);
-    } else if (isDataLoaded && initialFormState === null) {
-      setInitialFormState(currentFormState);
-    }
-  }, [visible, isDataLoaded, currentFormState, initialFormState]);
-
-  const isDirty = initialFormState !== null && currentFormState !== initialFormState;
+  const isDirty = currentFormState !== initialFormState;
 
   const handleCloseAttempt = () => {
     if (isDirty) {
@@ -183,98 +176,35 @@ export function useProductForm({ visible, onClose, onSaved, product, products }:
         destructive: true,
         iconName: 'trash',
         onConfirm: async () => {
-          setInitialFormState(null);
           onClose();
         }
       });
     } else {
-      setInitialFormState(null);
       onClose();
     }
   };
 
-  // Sync Key Ingredients summary text from BOM formulation ingredients ratio
-  useEffect(() => {
+  // The key-ingredients field is read-only: it is a summary of the BOM, not its own input.
+  const ingredients = useMemo(() => {
     const activeIngs = bomIngredients.filter(ing => {
       const mat = materials.find(m => m._id === ing.rawMaterialId);
       const isPackaging = mat?.category === 'Packaging' || ing.itemType === 'packaging';
       return !isPackaging && ing.rawMaterialId && ing.qtyRequired;
     });
     const totalQty = activeIngs.reduce((sum, ing) => sum + (parseFloat(ing.qtyRequired) || 0), 0);
+    if (activeIngs.length === 0 || totalQty <= 0) return '';
     const basisNum = Number(formulationBasis) || 100;
     const std = getFormulaStandard(productType);
-
-    if (activeIngs.length > 0 && totalQty > 0) {
-      const summary = activeIngs.map(ing => {
-        const mat = materials.find(m => m._id === ing.rawMaterialId);
-        const name = mat ? mat.name : 'Ingredient';
-        const qty = parseFloat(ing.qtyRequired) || 0;
-        const pct = formatPercent((qty / basisNum) * 100);
-        const unit = mat?.unit || std.unit;
-        return `${name} ${qty}${unit} (${pct} of ${basisNum}${std.unit})`;
-      }).join(', ');
-      setIngredients(summary);
-    } else {
-      setIngredients('');
-    }
+    return activeIngs.map(ing => {
+      const mat = materials.find(m => m._id === ing.rawMaterialId);
+      const name = mat ? mat.name : 'Ingredient';
+      const qty = parseFloat(ing.qtyRequired) || 0;
+      const pct = formatPercent((qty / basisNum) * 100);
+      const unit = mat?.unit || std.unit;
+      return `${name} ${qty}${unit} (${pct} of ${basisNum}${std.unit})`;
+    }).join(', ');
   }, [bomIngredients, materials, formulationBasis, productType]);
 
-  // Read, not trigger: a refreshed product list must not wipe the open form.
-  const productsRef = useLatestRef(products);
-
-  // Load raw materials & existing BOM when product is set
-  useEffect(() => {
-    if (!visible) return;
-    let cancelled = false;
-    setIngredientSearch({});
-    setOpenIngredientRow(null);
-
-    loadProductFormPrefill(product, productsRef.current)
-      .then(prefill => {
-        if (cancelled) return;
-        setMaterials(prefill.materials);
-        setVendors(prefill.vendors);
-        setName(prefill.name);
-        setSku(prefill.sku);
-        setMinReorder(prefill.minReorder);
-        setHsnCode(prefill.hsnCode);
-        setGstRate(prefill.gstRate);
-        setProductType(prefill.productType);
-        setColour(prefill.colour);
-        setShape(prefill.shape);
-        setWeight(prefill.weight);
-        setDescription(prefill.description);
-        setDisease(prefill.disease);
-        setIngredients(prefill.ingredients);
-        setSuggestedDosage(prefill.suggestedDosage);
-        setBenefits(prefill.benefits);
-        setImagesList(prefill.images);
-        setLocalNewImages([]);
-        setVariantsList(prefill.variants);
-        setBomYield(prefill.bom.yieldSize);
-        setBomOverhead(prefill.bom.overhead);
-        setBomNotes(prefill.bom.notes);
-        setBomIsActive(prefill.bom.isActive);
-        setBomDefaultProductionType(prefill.bom.productionType);
-        setBomDefaultJobWorkMode(prefill.bom.jobWorkMode);
-        setBomDefaultPackagingMode(prefill.bom.packagingMode);
-        setBomDefaultJobWorkerId(prefill.bom.jobWorkerId);
-        setBomStages(prefill.bom.stages);
-        setFormulationBasis(prefill.bom.formulationBasis);
-        setBomIngredients(prefill.bom.formulation);
-        if (prefill.discoveredType) setTypes(prev => [...prev, prefill.discoveredType as string]);
-        if (prefill.discoveredShape) setShapes(prev => [...prev, prefill.discoveredShape as string]);
-        setShowTypeInput(false);
-        setNewTypeName('');
-        setShowShapeInput(false);
-        setNewShapeName('');
-        setActiveStep('step1');
-        setIsDataLoaded(true);
-      })
-      .catch(err => console.error('Failed to load raw materials, BOM, or product data in AddEditProductModal:', err));
-
-    return () => { cancelled = true; };
-  }, [visible, product, productsRef]);
 
   const handleAddCustomType = () => {
     const val = normalizeTitleCase(newTypeName);
@@ -422,7 +352,6 @@ export function useProductForm({ visible, onClose, onSaved, product, products }:
           },
         },
       });
-      setInitialFormState(null);
       setIsSaving(false);
       onSaved();
       onClose();

@@ -6,13 +6,14 @@ import { Ionicons } from '@expo/vector-icons';
 import { api } from '../../utils/api';
 import type { Customer, Customer360, LostSalesReport, OrderMarginRow, SalesActionCenter, SalesCollectionsReport } from '../../utils/api';
 import { useStyles } from '../../utils/themeContext';
-import { LightColors, Radius, Spacing, Typography, Layout, Semibold } from '../../constants/theme';
+import { LightColors, Radius, Spacing, Typography, Semibold } from '../../constants/theme';
 import { EmptyState, MetricTile, Panel, StatusPill, WorkspaceTransition, WorkspaceTabs, WorkspaceLoading, WorkspaceError, WorkspaceBreadcrumbs } from '../../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { useToast } from '../../utils/ToastContext';
 import { messageOf } from '../../utils/errorMessage';
 import { ResponsiveSelect } from '../../components/ResponsiveSelect';
 import type { StatusTone } from '../../utils/status';
+import { Screen } from '../../components/Screen';
 
 const req = <T,>(path: string, init: RequestInit = {}) => api.requestJson<T>(path, init);
 
@@ -45,14 +46,14 @@ export default function SalesIntelligence() {
         req<SalesCollectionsReport>('/sales-intelligence/collections'),
         req<LostSalesReport>('/sales-intelligence/lost-sales'),
         req<OrderMarginRow[]>('/sales-intelligence/margin-report'),
-        req<Customer[] | { data: Customer[] }>('/customers?page=1&limit=300'),
+        api.fetchAllRows<Customer>('/customers', 'customers'),
       ]);
       if (requestId !== loadRequestSequence.current) return;
       setActions(a);
       setCollections(c);
       setLost(l);
       setMargin(m);
-      setCustomers(Array.isArray(cu) ? cu : cu.data);
+      setCustomers(cu);
     } catch (e: unknown) {
       if (requestId === loadRequestSequence.current) {
         setError(messageOf(e, 'Unable to load sales intelligence. Check your connection and retry.'));
@@ -99,17 +100,20 @@ export default function SalesIntelligence() {
 
   const counts: Partial<SalesActionCenter['counts']> = actions?.counts ?? {};
 
-  return (
-    <View style={styles.screen}>
-      <View style={styles.toolbar}>
-        <WorkspaceButton
-          label={loading ? 'Refreshing…' : 'Refresh'}
-          icon="refresh"
-          onPress={load}
-          variant="secondary"
-        />
-      </View>
+  const toolbar = (
+    <View style={styles.toolbarRow}>
       <WorkspaceTabs tabs={tabs} value={tab} onChange={setTab} />
+      <WorkspaceButton
+        label={loading ? 'Refreshing…' : 'Refresh'}
+        icon="refresh"
+        onPress={load}
+        variant="secondary"
+      />
+    </View>
+  );
+
+  return (
+    <Screen toolbar={toolbar}>
 
       {loading ? <WorkspaceLoading title="Loading Sales Intelligence…" message="Fetching action items, collections, customer health and profitability." /> : null}
       {!loading && error ? <WorkspaceError message={error} onRetry={load} /> : null}
@@ -187,7 +191,7 @@ export default function SalesIntelligence() {
           <ListPanel title="Estimated order margins" icon="analytics-outline" empty="No margin data" rows={margin.map((x) => ({ a: `${x.orderNo} • ${x.customer}`, b: `Revenue ${money(x.revenue)} • Margin ${x.marginPercent}%`, tone: Number(x.marginPercent) < 10 ? 'danger' : Number(x.marginPercent) < 20 ? 'warning' : 'success' }))} />
         ) : null}
       </WorkspaceTransition></ScrollView> : null}
-    </View>
+    </Screen>
   );
 
   function ListPanel({ title, icon, rows, empty }: { title: string; icon: keyof typeof Ionicons.glyphMap; rows: { a: string; b: string; tone?: StatusTone }[]; empty: string }) {
@@ -208,15 +212,14 @@ export default function SalesIntelligence() {
 }
 
 const makeStyles = (c: typeof LightColors) => StyleSheet.create({
-  screen: { flex: 1, backgroundColor: c.bg.primary },
-  content: { padding: Spacing.lg, paddingTop: Spacing.lg, gap: Spacing.lg, paddingBottom: Spacing.huge, maxWidth: Layout.contentMaxWidth, width: '100%', alignSelf: 'center' },
+  content: { padding: Spacing.lg, paddingTop: Spacing.lg, gap: Spacing.lg, paddingBottom: Spacing.huge },
   metrics: { flexDirection: 'row', gap: Spacing.md, flexWrap: 'wrap' },
   twoColumn: { flexDirection: 'row', gap: Spacing.lg, flexWrap: 'wrap', alignItems: 'flex-start' },
   listPanel: { flexGrow: 1, flexShrink: 1, flexBasis: 430, minWidth: 290 },
   row: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: Spacing.md, paddingVertical: Spacing.md, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border },
   rowA: { ...Typography.bodySm, ...Semibold, color: c.text.primary },
   rowB: { ...Typography.caption, color: c.text.secondary, marginTop: 3 },
-  toolbar: { paddingHorizontal: Spacing.xxl, paddingTop: Spacing.sm, alignItems: 'flex-end' },
+  toolbarRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.md, flexWrap: 'wrap' },
   rowFill: { flex: 1 },
   input: { minHeight: 44, paddingHorizontal: Spacing.md, borderWidth: 1, borderColor: c.border, borderRadius: Radius.md, color: c.text.primary, backgroundColor: c.bg.card, maxWidth: 440 },
 });

@@ -25,6 +25,40 @@ Two apps: `admin-crm/` (Expo / React Native, shipped as web) and `server/` (Expr
 - Pagination is consistently bounded (`limit` 1..100, or 1..500 for batch productions); `?limit=` is not an unbounded lever anywhere I checked.
 - Zod 4 `.partial()` still materialises `.default()` values, so a `PUT` that re-parses `req.body` with `schema.partial()` overwrites every omitted field with its default. `validate()` already strips unsupplied keys; handlers must then apply only those keys (`Object.fromEntries(Object.entries(parsed.data).filter(([k]) => supplied.has(k)))`, as `routes/inventory/products.js` does). Fixed in customers, vendors, warehouses, complaints and medicalReps; `__tests__/partialUpdateFieldPreservation.test.js` guards it.
 
+## Web tab shell
+
+`app/_layout.tsx` calls `enableScreens(true)` at module scope. Off native,
+`react-native-screens` reports `screensEnabled()` as false, so the tabs'
+`MaybeScreen` falls back to a plain `View` and parks every blurred scene at
+`zIndex: -1` **without** hiding it. Scenes are centred 1440px canvases, so the
+previous page stays painted at both edges and its header text bleeds into the
+active one. Do not remove the call; with it the web shim sets `display: none`
+on blurred scenes while keeping them mounted, which is what `freezeOnBlur`
+assumes.
+
+## UI consistency
+
+`components/FilterChip.tsx` is the only chip. Its default tone is `tint`, so
+filled red stays reserved for the one primary action of a screen; pass
+`tone="solid"` only where a chip really is the action. `WorkspacePrimitives`
+re-exports it — it used to carry a second implementation that drifted.
+
+`utils/focusRing.ts` exposes `focusRingVisible()`: buttons draw the ring only
+when the last input was the keyboard, so a mouse click no longer leaves a 2px
+red outline on the thing you pressed. Text fields keep theirs on click.
+
+A list screen owns exactly one empty state, and it belongs to `DataTable` via
+`ListEmptyComponent` — not to a sibling block with its own CTA.
+
+One primary action per screen: if the toolbar carries the action (`primaryAction`),
+no floating button repeats it. Two red buttons for the same job read as two different jobs.
+
+`components/ResponsiveSelect.tsx` renders a native `<select>` on web for non-searchable
+choices. The browser paints that control's text with form-control styling, which came out
+blank on the light theme — the visible value is therefore drawn as an absolutely
+positioned `Text` over the transparent select. Keep the overlay when touching that branch;
+the select itself only handles clicks and keyboard.
+
 ## Role workspaces
 - One Expo app, four shells. `RolePermission.workspaceProfile` (`office|mr|factory|accounts`) picks the shell; `Firm.settings.workspaces.enabled` gates the whole thing and defaults off, in which case every caller resolves to `office`.
 - Resolve the profile only through `server/utils/workspaceProfiles.js#resolveWorkspaceProfile` and `admin-crm/utils/workspaceProfile.ts`. Do not read the stored value directly: the flag-off fallback and the unknown-value fallback live there.
@@ -99,3 +133,47 @@ Two apps: `admin-crm/` (Expo / React Native, shipped as web) and `server/` (Expr
 - `scripts/dead-exports.cjs` fails the lint task when a module exports a value nothing reads. The fix is to drop the `export` keyword when the module still uses it, and delete only when nothing does.
 - `runWithTenant(ctx, () => Model.find({}))` returns the query and awaits it outside the context, where `tenantPlugin` sees no firm and filters nothing. The callback must be `async` so the await stays inside. `__tests__/tenantPluginCoverage.test.js` pins this, plus the invariant that 103 of 110 models register the plugin and the other seven (`Firm`, `User`, `UserFirm`, `Otp`, `RefreshSession`, `Job`, `SchedulerLock`) are global by design.
 - Splitting an Express router: extract a group into `routes/<area>/<router>/<group>.js`, export a `Router` whose routes keep their full paths, and mount it with `router.use(...)` at the position it occupied so registration order is preserved (count `router.stack` before and after). `node --check` is not enough — it stays quiet on undefined identifiers; run `npx eslint --rule '{"no-undef":"error"}' <new dir>` before trusting the extraction, and repoint any test that slices the old file's source text. Two things `no-undef` will not catch: a `require('../../models/X')` written inside a handler body resolves against the new depth and only fails when that route is called (grep the extracted files for `require('..` and add a level), and the audit baselines (`massAssignmentBaseline.json`, `unboundedReadBaseline.json`) key on file path, so the old file's counts have to be split across the new modules with the total unchanged.
+- The ledger is idempotent by `(sourceType, sourceId)`: `ledgerService.postJournal` *replays* the existing entry instead of throwing when that pair repeats. A document that is replaced (opening balances, a re-finalised note) therefore needs a fresh `sourceId`, or the new values silently disappear into a replay of the old ones. Reversals are `sourceType: 'reversal'` with `sourceId` = the original entry id, so they never collide with the document's own key.
+- Every document that moves money posts through `services/documentPostingService.js` inside the same transaction that writes the document, and `services/ledgerReconciliationService.js` reads each measure twice (journals vs documents) to prove it. A new document type that skips posting shows up there as a permanent delta, which is the intended alarm — not a bug in the reconciliation.
+- Route tests that mock models must also mock `services/documentPostingService` (it reaches for a real Mongo and hangs the test), and `utils/withTransaction` must be mocked to `fn => fn(null)` because a standalone `mongodb-memory-server` cannot run transactions. Real transaction behaviour belongs in `__tests__/documentPosting.test.js`, which runs under `runWithTenant`.
+- A Books view loads through `useRetainedQuery(key, load, fallback)` (`utils/useRetainedQuery.ts`): it repaints the last answer on remount, refreshes on focus, and treats `loading` as "nothing to show yet" so a refetch never blanks the table. The retained value is keyed by the question (`trial-balance:<from>:<to>`), not the URL, and it is discarded when `api.cacheEpoch()` moves — any `clearCache`, which includes every mutation, socket invalidation and sign-out. Do not add a second cache with its own lifetime; the epoch is the one invalidation story. `OpeningBalancesView` is the deliberate exception: it hydrates an editable grid from the server, so it keeps its own load.
+- `react-hooks/set-state-in-effect` does not distinguish "synchronously" from "after an await": `useEffect(() => { void load(); }, [load])` is flagged whenever `load` calls any setter, even one reached only after `await`. A `fetch().then(setState)` written inline in the effect is not flagged. That is why the migration queue in `eslint.config.mjs` (now empty) was never a pile of one-line mistakes — most are ordinary fetch-on-mount screens, and the honest fix is to move them onto a shared query hook (the `useRetainedQuery` family) in batches, not to wrap the call in a timer to silence the rule. What is left sorts into three families: a screen that asks one question per key (`gst-returns`, `payments`, `compliance`, the factory batch detail) moves straight onto `useRetainedQuery`; a screen with several paged sources (sales workspace, incoming QC, sales CRM, the doctors and MR workspaces) gets one `useRetainedList` per source and picks the active one; a form that hydrates editable state from the server (`useAddSaleInvoiceForm`, the customer/vendor/product modals, `useProfileWorkspace`, RBAC's permission grid) is the one case the hook cannot take as-is — the keyed body moves into a child component keyed by the record id, so a different record mounts a different form instead of overwriting one. The queue emptied by moving each screen onto the retained sources, and by deriving cross-tab errors and flags (`activityErrors`, `hasLoaded*`, `expiryAlertsLoading`) from the query that owns the data instead of mirroring them in state. The three that were fixed early are the shapes that really were wrong: `usePermission` reset its own state on sign-out and kept the previous firm's rights across `switchFirm`; `GlobalSearchModal` cleared the last search in an effect (adjust during render instead); `WorkspaceProfilePanel` fetched through a helper it did not need.
+
+## List screens: `useRetainedList`
+
+Paginated lists (leads board, deals board, customers, vendors, and the doctors and MR
+workspaces) follow `useRetainedQuery`: the key names the question
+(`customers:<search>:<tab>:<segment>`), focus refetches page one, and the pages read so far
+survive a remount. `utils/useRetainedList.ts` adds appending and de-duplication on top; a
+screen keeps only its filters, its modals and its local edit handlers. Do not rebuild page
+state with `useEffect(() => setPage(1), [...])` — a new key already means a new question.
+
+`useRetainedQuery` reads its loader through `useLatestRef`, so an inline loader no longer
+re-arms the focus effect on every render; `key` is the only thing that changes the question.
+
+A screen with several paged sources (the sales workspace's orders, challans and returns) holds
+one `useRetainedList` per source and picks the active one for the scroll trigger. Rows edited
+locally — a record verified, launched or deleted in place — go through `replaceRows`, so the
+list keeps its position instead of refetching page one. An endpoint that answers with a bare
+array reports `totalPages: 1`; one that pages by "a short page means the end" reports
+`totalPages: page` for the last page, which is what `hasMore` reads.
+
+`ListPage.extras` is `Partial<E>`: the first page carries what later pages may omit (the
+pickers behind a modal, the server `total`), and `loadMore` merges each page over the last, so
+a page-two answer without those fields does not erase them. `ListToolbar` takes `itemCount`
+(rows on screen) and `totalCount` (the server's `total`); pass `totalCount` only while
+`hasMore`, otherwise the chip reads "25 of 25 results" once everything is loaded. Never pass
+`totalCount={rows.length}` — that is the same number twice.
+
+## Local QA environment
+
+`/tmp` is reaped during long sessions. Keep the Mongo binary, data dir, web export and
+server logs under `/workspace/.qa` and point `server/.env` at them (`NODE_ENV=development`,
+`MONGODB_URI=mongodb://127.0.0.1:27017/...`, `PORT=12000`). The dev server only accepts the
+browser origins listed in `ALLOWED_ORIGINS`, so add the `*.prod-runtime.all-hands.dev`
+origins there or the app shows "Failed to fetch" at sign-in.
+
+The refresh cookie is set on the API origin with `path=/api/auth`, so a browser on a
+different origin (the static export on `127.0.0.1:12001`, say) never sends it back. Every
+hard page load therefore lands on the sign-in form and the session lives only in memory —
+sign in once and move between screens with in-app links, not the address bar.

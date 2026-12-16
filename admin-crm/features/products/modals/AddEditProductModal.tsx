@@ -12,6 +12,10 @@ import { Product, getImageUrl } from '../../../utils/api';
 import { Spacing } from '../../../constants/theme';
 import { View, ScrollView, Platform, Image } from 'react-native';
 import { useProductForm } from './useProductForm';
+import { loadProductFormPrefill, type ProductFormPrefill } from '../productFormPrefill';
+import { useRetainedQuery } from '../../../utils/useRetainedQuery';
+import { InlineAlert } from '../../../components/InlineAlert';
+import { useCallback } from 'react';
 
 interface Props {
   visible: boolean;
@@ -21,7 +25,33 @@ interface Props {
   products: Product[];
 }
 
-export default function AddEditProductModal({ visible, onClose, onSaved, product, products }: Props) {
+export default function AddEditProductModal(props: Props) {
+  // A fresh open, or a different product, mounts a fresh form: the fields are seeded from
+  // the loaded prefill instead of being overwritten by an effect after the first paint.
+  if (!props.visible) return null;
+  return <ProductFormLoader key={props.product?._id ?? 'new'} {...props} />;
+}
+
+function ProductFormLoader({ onClose, onSaved, product, products }: Omit<Props, 'visible'>) {
+  const prefill = useRetainedQuery(
+    `product-prefill:${product?._id ?? 'new'}`,
+    useCallback(() => loadProductFormPrefill(product, products), [product, products]),
+    'Could not load raw materials, BOM, or product data. Close and retry.',
+  );
+  const title = product ? 'Edit Product' : 'New Product';
+  if (!prefill.data) {
+    return (
+      <AppModal visible onClose={onClose} title={title} size="lg" loading={prefill.loading}>
+        {prefill.error ? <InlineAlert message={prefill.error} /> : null}
+      </AppModal>
+    );
+  }
+  return <ProductFormBody onClose={onClose} onSaved={onSaved} product={product} products={products} prefill={prefill.data} />;
+}
+
+function ProductFormBody({ onClose, onSaved, product, products, prefill }: Omit<Props, 'visible'> & {
+  prefill: ProductFormPrefill;
+}) {
   const {
     name,
     setName,
@@ -117,7 +147,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
     getSizeUnit,
     handleDeleteImage,
     handleSave,
-  } = useProductForm({ visible, onClose, onSaved, product, products });
+  } = useProductForm({ onClose, onSaved, product, products, prefill });
 
   const handleBack = () => {
     if (activeStep === 'step4') setActiveStep('step3');
@@ -143,7 +173,7 @@ export default function AddEditProductModal({ visible, onClose, onSaved, product
 
   return (
     <AppModal
-      visible={visible}
+      visible
       onClose={handleCloseAttempt}
       title={product ? 'Edit Product Specification' : 'New Product Specification'}
       subtitle={product ? product.name : undefined}

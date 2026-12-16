@@ -3,16 +3,17 @@ import { StatusPill, EmptyState, WorkspaceTabs, WorkspaceError } from '../../com
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
-import { useEffect, useState, useCallback, useRef } from 'react';
+import { useState, useCallback } from 'react';
 import { View, ScrollView, StyleSheet, RefreshControl, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Typography, Layout, withAlpha, Semibold, NumericText } from '../../constants/theme';
-import { api, Complaint, Sample, SalesTarget, CommissionReport } from '../../utils/api';
+import { api, Complaint, Sample } from '../../utils/api';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useAuth } from '../../utils/auth';
 import { useToast } from '../../utils/ToastContext';
 import { useConfirm } from '../../utils/ConfirmContext';
-import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
+import { useRetainedList } from '../../utils/useRetainedList';
+import { useRetainedQuery } from '../../utils/useRetainedQuery';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { ResponsiveSelect } from '../../components/ResponsiveSelect';
 import { Money } from '../../components/Money';
@@ -35,17 +36,6 @@ export default function SalesCRMScreen() {
   const { confirm } = useConfirm();
 
   const [activeTab, setActiveTab] = useState<CRMTab>('complaints');
-  const [refreshing, setRefreshing] = useState(false);
-  const [loadErrors, setLoadErrors] = useState<Record<string, string>>({});
-
-  // ── Complaints ──
-  const [complaints, setComplaints] = useState<Complaint[]>([]);
-  const [complaintPage, setComplaintPage] = useState(1);
-  const [complaintHasMore, setComplaintHasMore] = useState(true);
-  const [complaintLoadingMore, setComplaintLoadingMore] = useState(false);
-  const [samplePage, setSamplePage] = useState(1);
-  const [sampleHasMore, setSampleHasMore] = useState(true);
-  const [sampleLoadingMore, setSampleLoadingMore] = useState(false);
   const listPageSize = 25;
   const [cmpStatusFilter, setCmpStatusFilter] = useState('all');
   const [cmpTypeFilter, ] = useState('all');
@@ -54,115 +44,66 @@ export default function SalesCRMScreen() {
   const [showTargetModal, setShowTargetModal] = useState(false);
   const [resolvingCmp, setResolvingCmp] = useState<Complaint | null>(null);
 
-  // ── Samples ──
-  const [samples, setSamples] = useState<Sample[]>([]);
-
   // ── Targets / Commission ──
-  const [targets, setTargets] = useState<SalesTarget[]>([]);
-  const [commission, setCommission] = useState<CommissionReport | null>(null);
-  const [users, setUsers] = useState<TargetAgent[]>([]);
   const [targetMonth, setTargetMonth] = useState(new Date().getMonth() + 1);
   const [targetYear, setTargetYear] = useState(new Date().getFullYear());
   const [commissionRate, setCommissionRate] = useState('5');
 
-  const loadRequestRef = useRef(0);
-  const refreshRequestRef = useRef(0);
-  const load = useCallback(async () => {
-    const requestId = ++loadRequestRef.current;
-    setComplaintPage(1);
-    setSamplePage(1);
-    setComplaintLoadingMore(false);
-    setSampleLoadingMore(false);
-    const results = await Promise.allSettled([
-      api.getComplaints(cmpStatusFilter, cmpTypeFilter, '', 1, listPageSize),
-      api.getSamples('all', '', 1, listPageSize),
-      api.getSalesTargets(targetMonth, targetYear),
-      api.getUsers(),
-      api.getCommissionReport(targetMonth, targetYear, parseFloat(commissionRate) || 5),
-    ]);
-    if (requestId !== loadRequestRef.current) return;
+  const complaintsList = useRetainedList<Complaint>(
+    `salescrm:complaints:${cmpStatusFilter}:${cmpTypeFilter}`,
+    async (page) => {
+      const result = await api.getComplaints(cmpStatusFilter, cmpTypeFilter, '', page, listPageSize) as { items: Complaint[]; totalPages: number; page?: number };
+      return { data: result.items || [], page: result.page || page, totalPages: result.totalPages || 1 };
+    },
+    'Unable to load complaints',
+  );
+  const samplesList = useRetainedList<Sample>(
+    'salescrm:samples',
+    async (page) => {
+      const result = await api.getSamples('all', '', page, listPageSize) as { items: Sample[]; totalPages: number; page?: number };
+      return { data: result.items || [], page: result.page || page, totalPages: result.totalPages || 1 };
+    },
+    'Unable to load samples',
+  );
+  const targetsQuery = useRetainedQuery(
+    `salescrm:targets:${targetMonth}:${targetYear}:${commissionRate}`,
+    useCallback(async () => {
+      const [t, u, c] = await Promise.all([
+        api.getSalesTargets(targetMonth, targetYear),
+        api.getUsers(),
+        api.getCommissionReport(targetMonth, targetYear, parseFloat(commissionRate) || 5),
+      ]);
+      return { targets: t, users: (u as TargetAgent[]).filter(u2 => u2.role === 'agent' || u2.role === 'manager'), commission: c };
+    }, [targetMonth, targetYear, commissionRate]),
+    'Unable to load targets',
+  );
 
-    const keys = ['complaints', 'samples', 'targets', 'users', 'commission'];
-    setLoadErrors(previous => {
-      const next = { ...previous };
-      results.forEach((result, index) => {
-        if (result.status === 'rejected') next[keys[index]] = result.reason?.message || `Unable to load ${keys[index]}.`;
-        else delete next[keys[index]];
-      });
-      return next;
-    });
+  const complaints = complaintsList.rows;
+  const samples = samplesList.rows;
+  const targets = targetsQuery.data?.targets ?? [];
+  const users = targetsQuery.data?.users ?? [];
+  const commission = targetsQuery.data?.commission ?? null;
+  const loadErrors: Record<string, string> = {};
+  if (complaintsList.error) loadErrors.complaints = complaintsList.error;
+  if (samplesList.error) loadErrors.samples = samplesList.error;
+  if (targetsQuery.error) loadErrors.targets = targetsQuery.error;
 
-    if (results[0].status === 'fulfilled') {
-      const pageResult = results[0].value as { items: Complaint[]; totalPages: number; page: number };
-      setComplaints(pageResult.items || []);
-      setComplaintPage(1);
-      setComplaintHasMore((pageResult.page || 1) < (pageResult.totalPages || 1));
-    }
-    if (results[1].status === 'fulfilled') {
-      const pageResult = results[1].value as { items: Sample[]; totalPages: number; page: number };
-      setSamples(pageResult.items || []);
-      setSamplePage(1);
-      setSampleHasMore((pageResult.page || 1) < (pageResult.totalPages || 1));
-    }
-    if (results[2].status === 'fulfilled') setTargets(results[2].value);
-    if (results[3].status === 'fulfilled') {
-      setUsers(results[3].value.filter((u: TargetAgent) => u.role === 'agent' || u.role === 'manager'));
-    }
-    if (results[4].status === 'fulfilled') setCommission(results[4].value);
-  }, [cmpStatusFilter, cmpTypeFilter, targetMonth, targetYear, commissionRate]);
+  const { reload: reloadComplaints } = complaintsList;
+  const { reload: reloadSamples } = samplesList;
+  const { reload: reloadTargets } = targetsQuery;
+  const load = useCallback(
+    () => Promise.all([reloadComplaints(), reloadSamples(), reloadTargets()]),
+    [reloadComplaints, reloadSamples, reloadTargets],
+  );
 
-  const loadMoreActiveList = useCallback(async () => {
-    const isComplaints = activeTab === 'complaints';
-    const hasMore = isComplaints ? complaintHasMore : sampleHasMore;
-    const isLoadingMore = isComplaints ? complaintLoadingMore : sampleLoadingMore;
-    if (!hasMore || isLoadingMore) return;
-    const requestId = loadRequestRef.current;
-    const nextPage = (isComplaints ? complaintPage : samplePage) + 1;
-    if (isComplaints) setComplaintLoadingMore(true);
-    else setSampleLoadingMore(true);
-    try {
-      if (isComplaints) {
-        const result = await api.getComplaints(cmpStatusFilter, cmpTypeFilter, '', nextPage, listPageSize) as { items: Complaint[]; totalPages: number };
-        if (requestId !== loadRequestRef.current) return;
-        setComplaints(prev => {
-          const ids = new Set(prev.map(item => item._id));
-          return [...prev, ...(result.items || []).filter(item => !ids.has(item._id))];
-        });
-        setComplaintPage(nextPage);
-        setComplaintHasMore(nextPage < (result.totalPages || nextPage));
-      } else {
-        const result = await api.getSamples('all', '', nextPage, listPageSize) as { items: Sample[]; totalPages: number };
-        if (requestId !== loadRequestRef.current) return;
-        setSamples(prev => {
-          const ids = new Set(prev.map(item => item._id));
-          return [...prev, ...(result.items || []).filter(item => !ids.has(item._id))];
-        });
-        setSamplePage(nextPage);
-        setSampleHasMore(nextPage < (result.totalPages || nextPage));
-      }
-    } catch (error) {
-      showToast(messageOf(error, 'Unable to load more records'), 'error');
-    } finally {
-      if (isComplaints) setComplaintLoadingMore(false);
-      else setSampleLoadingMore(false);
-    }
-  }, [activeTab, complaintHasMore, sampleHasMore, complaintLoadingMore, sampleLoadingMore, complaintPage, samplePage, cmpStatusFilter, cmpTypeFilter, showToast]);
+  const activeListLoadingMore = activeTab === 'complaints' ? complaintsList.loadingMore : samplesList.loadingMore;
+  const handleLoadMoreActiveList = activeTab === 'complaints' ? complaintsList.loadMoreOnScroll : samplesList.loadMoreOnScroll;
 
-  const activeListHasMore = activeTab === 'complaints' ? complaintHasMore : activeTab === 'samples' ? sampleHasMore : false;
-  const activeListLoadingMore = activeTab === 'complaints' ? complaintLoadingMore : sampleLoadingMore;
-  const handleLoadMoreActiveList = useInfiniteScrollTrigger(loadMoreActiveList, activeListLoadingMore, activeListHasMore);
-
-  useEffect(() => { load(); }, [load]);
   const onRefresh = useCallback(async () => {
-    const refreshId = ++refreshRequestRef.current;
     api.clearCache();
-    setRefreshing(true);
-    try {
-      await load();
-    } finally {
-      if (refreshId === refreshRequestRef.current) setRefreshing(false);
-    }
+    await load();
   }, [load]);
+  const refreshing = complaintsList.refreshing || samplesList.refreshing;
 
   // ── Complaint handlers ──
 
@@ -485,7 +426,7 @@ export default function SalesCRMScreen() {
         )}
 
         <View style={styles.inputHeight} />
-        {(activeTab === 'complaints' && complaintLoadingMore) || (activeTab === 'samples' && sampleLoadingMore) ? <Text style={styles.loadingMoreText}>Loading more…</Text> : null}
+        {activeListLoadingMore ? <Text style={styles.loadingMoreText}>Loading more…</Text> : null}
       </ScrollView>
 
       <ComplaintModal visible={showCmpModal} onClose={() => setShowCmpModal(false)} onSaved={load} />

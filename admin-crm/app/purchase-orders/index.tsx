@@ -1,10 +1,11 @@
 import { EmptyState, StatusPill, WorkspaceError, WorkspaceLoading } from '../../components/WorkspacePrimitives';
 import { formatDate } from '../../utils/format';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { PageHeader } from '../../components/PageHeader';
+import { Screen } from '../../components/Screen';
 import { AppModal } from '../../components/AppModal';
 import { ListToolbar } from '../../components/ListToolbar';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
@@ -15,8 +16,10 @@ import { api, PurchaseOrder } from '../../utils/api';
 import { usePermission } from '../../utils/permissions';
 import { useStyles, useTheme } from '../../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography, Semibold } from '../../constants/theme';
+import { useListState } from '../../utils/useListState';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { rowKey } from '../../utils/listKey';
+import { useRetainedQuery } from '../../utils/useRetainedQuery';
 import { messageOf } from '../../utils/errorMessage';
 
 const dateLabel = (value?: string | null) => value ? formatDate(value) : '—';
@@ -26,12 +29,8 @@ export default function PurchaseOrdersScreen() {
   const canView = usePermission().can('vendor:view');
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
-  const [search, setSearch] = useState(typeof params.search === 'string' ? params.search : '');
+  const [search, setSearch] = useListState('purchase-orders_search', typeof params.search === 'string' ? params.search : '');
   const debouncedSearch = useDebouncedValue(search, 300);
-  const [items, setItems] = useState<PurchaseOrder[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState('');
   const [detailError, setDetailError] = useState('');
   const [selected, setSelected] = useState<PurchaseOrder | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
@@ -40,35 +39,41 @@ export default function PurchaseOrdersScreen() {
     if (typeof params.search === 'string' && params.search !== search) setSearch(params.search);
   }, [params.search, search, setSearch]);
 
-  useEffect(() => {
-    if (!canView) { setLoading(false); return; }
-    let active = true;
-    setLoading(true); setError('');
-    api.getPurchaseOrders(debouncedSearch)
-      .then(result => { if (active) setItems(Array.isArray(result) ? result : []); })
-      .catch((err) => { if (active) setError(messageOf(err, 'Unable to load purchase orders.')); })
-      .finally(() => { if (active) { setLoading(false); setRefreshing(false); } });
-    return () => { active = false; };
-  }, [canView, debouncedSearch]);
+  const {
+    data,
+    error,
+    loading,
+    reload,
+  } = useRetainedQuery<PurchaseOrder[]>(
+    `purchase-orders:${debouncedSearch}`,
+    async () => {
+      if (!canView) return [];
+      const result = await api.getPurchaseOrders(debouncedSearch);
+      return Array.isArray(result) ? result : [];
+    },
+    'Unable to load purchase orders.',
+  );
+  const items = data ?? [];
+  const [refreshing, setRefreshing] = useState(false);
+  const refresh = useCallback(async () => {
+    setRefreshing(true);
+    api.clearCache();
+    try { await reload(); } finally { setRefreshing(false); }
+  }, [reload]);
 
   useEffect(() => {
     if (!canView || typeof params.poId !== 'string' || !params.poId) return;
     let active = true;
-    setDetailLoading(true);
-    api.getPurchaseOrder(params.poId)
-      .then((record: PurchaseOrder) => { if (active) setSelected(record); })
-      .catch((err) => { if (active) setDetailError(messageOf(err, 'Unable to load the selected purchase order.')); })
-      .finally(() => { if (active) setDetailLoading(false); });
+    void (async () => {
+      try {
+        const record = await api.getPurchaseOrder(params.poId as string);
+        if (active) setSelected(record);
+      } catch (err) {
+        if (active) setDetailError(messageOf(err, 'Unable to load the selected purchase order.'));
+      }
+    })();
     return () => { active = false; };
   }, [canView, params.poId]);
-
-  const refresh = () => {
-    setRefreshing(true); api.clearCache();
-    api.getPurchaseOrders(debouncedSearch)
-      .then(result => { setItems(Array.isArray(result) ? result : []); setError(''); })
-      .catch((err) => setError(messageOf(err, 'Unable to refresh purchase orders.')))
-      .finally(() => setRefreshing(false));
-  };
   const openDetail = async (item: PurchaseOrder) => {
     setSelected(item); setDetailError(''); setDetailLoading(true);
     try { setSelected(await api.getPurchaseOrder(item._id)); }
@@ -79,9 +84,10 @@ export default function PurchaseOrdersScreen() {
   if (!canView) return <UnauthorizedScreen title="Purchase orders restricted" description="You need vendor:view permission to inspect purchase orders." requiredPermission="vendor:view" />;
 
   return (
-    <View style={styles.screen}>
-      <PageHeader title="Purchase Orders" showTitle subtitle="Read-only procurement search and record details." />
-      <ListToolbar searchValue={search} onSearchChange={setSearch} itemCount={items.length} searchPlaceholder="Search PO number or supplier..." />
+    <Screen
+      header={<PageHeader title="Purchase Orders" showTitle subtitle="Read-only procurement search and record details." />}
+      toolbar={<ListToolbar searchValue={search} onSearchChange={setSearch} itemCount={items.length} searchPlaceholder="Search PO number or supplier..." />}
+    >
       {items.length === 100 ? <Text style={styles.meta}>Showing the first 100 matching records. Refine the search to narrow the result set.</Text> : null}
       {error ? <WorkspaceError message={error} onRetry={refresh} /> : null}
       {loading && items.length === 0 ? <WorkspaceLoading /> : (
@@ -131,7 +137,7 @@ export default function PurchaseOrdersScreen() {
               </ScrollView>
             ) : null}
       </AppModal>
-    </View>
+    </Screen>
   );
 }
 

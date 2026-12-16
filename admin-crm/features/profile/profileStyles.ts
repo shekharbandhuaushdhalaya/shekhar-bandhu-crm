@@ -6,6 +6,13 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     flex: 1,
     backgroundColor: colors.bg.primary,
   },
+  loadingScreen: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.bg.primary,
+  },
+  loadingText: { ...Typography.caption, color: colors.text.muted },
   scrollContent: {
     padding: Spacing.lg,
   },

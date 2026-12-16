@@ -10,6 +10,7 @@ const InventoryEntry = require('../models/InventoryEntry');
 const StockLedger = require('../models/StockLedger');
 const { withTransaction } = require('../utils/withTransaction');
 const { calculateTCS } = require('../utils/tdsTcsCalculator');
+const documentPosting = require('./documentPostingService');
 
 function businessError(code, message, details) {
   const err = new Error(message);
@@ -26,7 +27,7 @@ function normalizedStatus(invoice) {
   return 'partially_paid';
 }
 
-async function finalizeSaleInvoice(invoiceId, _actor = {}) {
+async function finalizeSaleInvoice(invoiceId, actor = {}) {
   const draft = await Invoice.findOne({ _id: invoiceId, type: 'sale' }).lean();
   if (!draft) throw businessError('INVOICE_NOT_FOUND', 'Sale invoice not found');
   if (draft.isFinalized) throw businessError('INVOICE_ALREADY_FINALIZED', 'Invoice is already finalized');
@@ -81,6 +82,7 @@ async function finalizeSaleInvoice(invoiceId, _actor = {}) {
     customer[balanceField] = Number(customer[balanceField] || 0) + Number(invoice.amount || 0);
     await customer.save({ session });
 
+    await documentPosting.postSaleInvoice({ invoice, session, postedBy: actor?.id || null });
     return invoice;
   });
 }
@@ -245,6 +247,8 @@ async function finalizePurchaseInvoice(invoiceId, actor = {}) {
     invoice.status = normalizedStatus(invoice);
     invoice.amountPaid = Number(invoice.amountPaid || 0);
     await invoice.save({ session });
+
+    await documentPosting.postPurchaseInvoice({ invoice, session, postedBy: actor?.id || null });
     return invoice;
   });
 }

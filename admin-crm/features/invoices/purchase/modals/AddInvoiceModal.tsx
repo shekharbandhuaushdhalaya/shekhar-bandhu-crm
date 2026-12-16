@@ -2,7 +2,7 @@ import { AppModal } from '../../../../components/AppModal';
 import { AppText as Text } from '../../../../components/AppText';
 import { AppTextInput as TextInput } from '../../../../components/AppTextInput';
 import { CustomDatePicker } from '../../../../components/CustomDatePicker';
-import { Invoice } from '../../../../utils/api';
+import { api, Invoice, RawMaterial } from '../../../../utils/api';
 import { InvoiceTotals } from '../../../../components/InvoiceTotals';
 import { Money } from '../../../../components/Money';
 import { Ionicons } from '@expo/vector-icons';
@@ -11,13 +11,62 @@ import { Spacing, Typography, withAlpha, Bold, Semibold } from '../../../../cons
 import { View, ScrollView, StyleSheet, Pressable } from 'react-native';
 import { WorkspaceButton } from '../../../../components/WorkspaceButton';
 import { rowTotal } from '../../../../utils/invoiceLineModel';
-import { useAddPurchaseInvoiceForm } from './useAddPurchaseInvoiceForm';
+import { useAddPurchaseInvoiceForm, type PurchaseInvoicePickers } from './useAddPurchaseInvoiceForm';
 import { InputShell } from '../../../../components/InputShell';
 import { SearchableSelect } from '../../../../components/SearchableSelect';
 import { FormField } from '../../../../components/FormField';
 import { FieldLayout } from '../../../../constants/layout';
+import { useCallback } from 'react';
+import { unwrapList } from '../../../../utils/api/core';
+import { useRetainedQuery } from '../../../../utils/useRetainedQuery';
+import { InlineAlert } from '../../../../components/InlineAlert';
 
-export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible: boolean; onClose: () => void; onSaved: () => void; invoiceToEdit?: Invoice | null }) {
+type AddInvoiceModalProps = {
+  visible: boolean; onClose: () => void; onSaved: () => void; invoiceToEdit?: Invoice | null;
+};
+
+export default function AddInvoiceModal(props: AddInvoiceModalProps) {
+  // A fresh open, or a different invoice, mounts a fresh form: the fields are seeded from
+  // the invoice instead of being overwritten by an effect after the first paint.
+  if (!props.visible) return null;
+  return <PurchaseInvoiceLoader key={props.invoiceToEdit?._id ?? 'new'} {...props} />;
+}
+
+function PurchaseInvoiceLoader({ onClose, onSaved, invoiceToEdit }: AddInvoiceModalProps) {
+  const pickers = useRetainedQuery(
+    'purchase-invoice:pickers',
+    useCallback(async () => {
+      const [v, p, w, rm, mfg] = await Promise.all([
+        api.getVendors(),
+        api.getProducts(),
+        api.getWarehouses(),
+        api.getRawMaterials().catch(() => []),
+        api.getManufacturingUnits().catch(() => []),
+      ]);
+      return {
+        vendors: unwrapList(v),
+        products: unwrapList(p),
+        warehouses: w,
+        rawMaterials: unwrapList<RawMaterial>(rm),
+        manufacturingUnits: mfg,
+      };
+    }, []),
+    'Could not load purchase invoice setup data. Close and retry.',
+  );
+  const title = invoiceToEdit ? 'Edit Purchase Invoice' : 'New Purchase Invoice';
+  if (!pickers.data) {
+    return (
+      <AppModal visible onClose={onClose} title={title} size="full" loading={pickers.loading}>
+        {pickers.error ? <InlineAlert message={pickers.error} /> : null}
+      </AppModal>
+    );
+  }
+  return <PurchaseInvoiceForm onClose={onClose} onSaved={onSaved} invoiceToEdit={invoiceToEdit} pickers={pickers.data} />;
+}
+
+function PurchaseInvoiceForm({ onClose, onSaved, invoiceToEdit, pickers }: Omit<AddInvoiceModalProps, 'visible'> & {
+  pickers: PurchaseInvoicePickers;
+}) {
   const {
     invoiceNo,
     setInvoiceNo,
@@ -77,11 +126,11 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
     totalBase,
     totalGstAmount,
     handleSave,
-  } = useAddPurchaseInvoiceForm({ visible, onClose, onSaved, invoiceToEdit });
+  } = useAddPurchaseInvoiceForm({ onClose, onSaved, invoiceToEdit, pickers });
 
   return (
     <AppModal
-      visible={visible}
+      visible
       onClose={onClose}
       title={invoiceToEdit ? 'Edit Purchase Invoice' : 'New Purchase Invoice'}
       subtitle={invoiceToEdit ? invoiceNo : undefined}

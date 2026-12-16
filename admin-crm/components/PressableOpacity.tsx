@@ -2,7 +2,7 @@ import React, { forwardRef, useState } from 'react';
 import { TouchableOpacity, TouchableOpacityProps, StyleSheet, ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming, useReducedMotion } from 'react-native-reanimated';
 import { ControlHeight } from '../constants/theme';
-import { focusRing } from '../utils/focusRing';
+import { focusRing, focusRingVisible } from '../utils/focusRing';
 import { Motion } from '../constants/theme';
 import { useTheme } from '../utils/themeContext';
 
@@ -20,7 +20,7 @@ export const PressableOpacity = forwardRef<React.ElementRef<typeof TouchableOpac
     const animatedStyle = useAnimatedStyle(() => ({
       transform: [...(Array.isArray(originalTransform) ? originalTransform : []), { scale: 1 - 0.03 * pressed.value }],
     }), [originalTransform]);
-    const ring = focused ? focusRing(colors.primary) : null;
+    const ring = focused && focusRingVisible() ? focusRing(colors.primary) : null;
     return <AnimatedTouchable ref={ref} {...props} disabled={disabled} accessibilityRole={accessibilityRole}
       activeOpacity={activeOpacity} style={[{ minHeight: ControlHeight.buttonMd, justifyContent: 'center' }, style, { minHeight: Math.max(ControlHeight.buttonMd, Number(flat?.minHeight) || 0), minWidth: Math.max(ControlHeight.buttonMd, Number(flat?.minWidth) || 0) }, ring, animatedStyle]}
       onFocus={event => { setFocused(true); onFocus?.(event); }}
