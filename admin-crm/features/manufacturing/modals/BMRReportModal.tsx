@@ -314,8 +314,8 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                   <Text style={bmrStyles.colHeaderWide}>Ingredient & Botanical Name</Text>
                   <Text style={bmrStyles.colHeaderNarrow}>Part Used</Text>
                   <Text style={bmrStyles.colHeaderNarrow}>Inward Batch</Text>
-                  <Text style={bmrStyles.colHeaderNarrowRight}>Qty Consumed</Text>
-                  <Text style={bmrStyles.colHeaderNarrowRight}>Pharmacopoeia</Text>
+                  <Text style={bmrStyles.narrowHeader}>Qty Consumed</Text>
+                  <Text style={bmrStyles.narrowHeader}>Pharmacopoeia</Text>
                 </View>
                 {bmrReport.ingredients.map((ing, idx) => (
                   <View key={rowKey(ing, idx)} style={bmrStyles.tableRow}>
@@ -336,7 +336,7 @@ export default function BMRReportModal({ visible, loadingBmr, bmrReport, onClose
                     </View>
                     <Text style={bmrStyles.cellNarrow}>{ing.partUsed || '—'}</Text>
                     <Text style={bmrStyles.cellNarrowStrong}>{ing.batchNo}</Text>
-                    <Text style={bmrStyles.cellNarrowStrongRight}>
+                    <Text style={bmrStyles.narrowCell}>
                       {ing.qtyConsumed} {ing.unit}
                     </Text>
                     <View style={bmrStyles.amountColumn}>

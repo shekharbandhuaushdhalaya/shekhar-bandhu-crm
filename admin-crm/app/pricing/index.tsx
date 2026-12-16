@@ -173,7 +173,7 @@ export default function PricingScreen() {
       render: (row) => (
         <View>
           <Text style={styles.productName} numberOfLines={1}>{row.name}</Text>
-          <View style={styles.rowGapTightMarginTopXxs}>
+          <View style={styles.planPriceRow}>
             <StatusPill  label={<>{row.category}</>} textStyle={[styles.catBadgeText, { color: colors.primary }]} />
             {row.size ? (
               <StatusPill  label={<>{row.size}</>} textStyle={[styles.catBadgeText, { color: colors.info }]} />
@@ -476,6 +476,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderTopColor: withAlpha(colors.warning, 0.251),
   },
   readOnlyText: { ...Typography.bodySm, color: colors.warning, ...Semibold },
-  rowGapTightMarginTopXxs: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, marginTop: Spacing.xs },
+  planPriceRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, marginTop: Spacing.xs },
   stickyHeader: { zIndex: 1100, position: 'relative', marginBottom: Spacing.xs, marginHorizontal: Spacing.xxl },
   });

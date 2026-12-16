@@ -276,6 +276,19 @@ const RULES = {
       return found;
     },
   },
+  'concatenated-style-name': {
+    message: 'Name a style key after what it is (`logoBadge`), not after the properties it sets (`width140Height140BorderRadius70...`). A key whose name lists padding, gap and margin cannot be read, and two screens that concatenate the same tokens still disagree.',
+    extensions: ['.ts', '.tsx'],
+    count: t => {
+      const layoutToken = /^(Top|Bottom|Left|Right|Row|Col|Gap|Margin|Padding|Xs|Sm|Md|Lg|Xl|Xxl|Xxxl|Huge|Wide|Narrow|Spaced|Loose|Tight|Plain|Soft)$/;
+      let n = 0;
+      for (const m of t.matchAll(/^[ \t]*([a-z][A-Za-z0-9]*)[ \t]*:[ \t]*\{/gm)) {
+        const tokens = m[1].match(/[A-Z][a-z0-9]*/g) || [];
+        if (tokens.length >= 3 && tokens.filter(token => layoutToken.test(token)).length >= 2) n += 1;
+      }
+      return n;
+    },
+  },
   'bespoke-stat-card': {
     message: 'Build the figure with <MetricTile> from components/WorkspacePrimitives.tsx; a local stat/metric/kpi card drifts from the shared tile on size, tone and padding.',
     extensions: ['.ts', '.tsx'],

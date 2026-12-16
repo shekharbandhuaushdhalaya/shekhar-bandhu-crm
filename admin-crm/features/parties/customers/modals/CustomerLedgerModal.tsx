@@ -381,7 +381,7 @@ const CustomerLedgerModalBody = ({ customer, visible, onClose }: CustomerLedgerM
           {/* Date Filter */}
           <View style={styles.tableToolbar}>
             <View style={styles.flexFill2}>
-              <Text style={styles.eyebrowMutedBottomXs}>From Date</Text>
+              <Text style={styles.fieldLabel}>From Date</Text>
               <View style={styles.chipControl}>
                 <Ionicons name="calendar-outline" size={14} color={colors.text.muted} />
                 {Platform.OS === 'web' ? <WebDateInput
@@ -395,7 +395,7 @@ const CustomerLedgerModalBody = ({ customer, visible, onClose }: CustomerLedgerM
               </View>
             </View>
             <View style={styles.flexFill2}>
-              <Text style={styles.eyebrowMutedBottomXs}>To Date</Text>
+              <Text style={styles.fieldLabel}>To Date</Text>
               <View style={styles.chipControl}>
                 <Ionicons name="calendar-outline" size={14} color={colors.text.muted} />
                 {Platform.OS === 'web' ? <WebDateInput

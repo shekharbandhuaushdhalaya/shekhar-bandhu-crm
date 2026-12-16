@@ -20,7 +20,7 @@ export const HelpTooltip: React.FC<HelpTooltipProps> = ({ title, description, ic
     <View>
       <TouchableOpacity
         onPress={() => setVisible(true)}
-        style={styles.marginLeftXsPadding2}
+        style={styles.triggerIcon}
         accessibilityRole="button"
         accessibilityLabel={`Help: ${title}`}
         hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
@@ -89,5 +89,5 @@ const createStyles = () => StyleSheet.create({
     ...Typography.body,
     lineHeight: 22,
   },
-  marginLeftXsPadding2: { marginLeft: Spacing.xs, padding: 2 }
+  triggerIcon: { marginLeft: Spacing.xs, padding: 2 }
 });

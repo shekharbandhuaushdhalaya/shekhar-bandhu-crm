@@ -40,7 +40,7 @@ const ProductionSchedulerTab = React.memo(function ProductionSchedulerTab({
             return (
               <View key={run.id} style={[styles.card, { padding: Spacing.lg }]}>
                 <View style={styles.schedulerHeaderRow}>
-                  <View style={styles.fillMarginRightSm}>
+                  <View style={styles.schedulerColumn}>
                     <Text style={styles.h3Strong2}>Batch: {run.batchNo}</Text>
                     <Text style={styles.runName}>{run.productName}</Text>
                   </View>
@@ -75,7 +75,7 @@ const ProductionSchedulerTab = React.memo(function ProductionSchedulerTab({
                   }
                   return (
                     <View style={[styles.stageBanner, isOverdue ? styles.stageBannerOverdue : styles.stageBannerNormal]}>
-                      <View style={styles.fillMarginRightSm}>
+                      <View style={styles.schedulerColumn}>
                         <Text style={styles.captionSecondary}>
                           Active Stage: <Text style={styles.colorPrimary}>{activeStage.name}</Text>
                         </Text>

@@ -411,7 +411,7 @@ export default function RbacScreen() {
                       accessibilityRole="radio"
                       accessibilityState={{ selected: isSelected }}
                     >
-                      <View style={styles.rowCenterGapXs}>
+                      <View style={styles.roleActions}>
                         <Text style={[styles.roleSelectorText, { color: isSelected ? roleColor : colors.text.secondary }, isSelected && { ...Semibold }]}>
                           {config.label || role.toUpperCase()}
                         </Text>

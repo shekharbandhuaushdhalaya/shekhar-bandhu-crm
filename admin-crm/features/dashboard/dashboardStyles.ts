@@ -92,13 +92,13 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   cellNum: { flex: 1 },
   channelName: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   channelDot: { width: 8, height: 8, borderRadius: Radius.sm },
-  gapComfortablePaddingBottomWide: { gap: Spacing.xl, paddingBottom: Spacing.xxl },
-  paddingLooseCenterGapSnug: { padding: Spacing.xl, alignItems: 'center', gap: Spacing.md },
+  dashboardBody: { gap: Spacing.xl, paddingBottom: Spacing.xxl },
+  dashboardBodyInner: { padding: Spacing.xl, alignItems: 'center', gap: Spacing.md },
   bodySmColorMuted: { ...Typography.bodySm, color: colors.text.muted },
   alignSelfFlexstart: { alignSelf: 'flex-start' },
   wrapRowCentered: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.sm },
  captionColorSecondaryFontWeight600: { ...Typography.caption, color: colors.text.secondary },
-  wrapRowWideGap: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.lg },
+  tileGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.lg },
   padding0: { padding: 0 },
   toolbar: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.sm, paddingHorizontal: Spacing.lg, paddingBottom: Spacing.sm }
 });

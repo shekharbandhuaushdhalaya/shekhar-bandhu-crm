@@ -248,7 +248,7 @@ const VendorDetailBody = ({ vendor, visible, onClose, onDeleted, onEdit }: Vendo
           ) : scorecardError ? (
             <Text style={styles.infoValue}>{scorecardError}</Text>
           ) : scorecard ? (
-            <View style={styles.gapSnugMarginTopSm}>
+            <View style={styles.vendorSummary}>
               <View style={styles.infoItem}>
                 <Ionicons name="cart-outline" size={16} color={colors.primary} style={styles.infoIcon} />
                 <View>
@@ -312,7 +312,7 @@ const VendorDetailBody = ({ vendor, visible, onClose, onDeleted, onEdit }: Vendo
               ) : supplierActivity.length === 0 ? (
                 <Text style={styles.infoLabel}>No purchase orders, goods receipts or supplier returns are recorded for this vendor.</Text>
               ) : (
-                <View style={styles.gapSmMarginTopSm}>
+                <View style={styles.vendorContacts}>
                   {supplierActivity.slice(0, 15).map((event) => (
                     <TouchableOpacity
                       key={`${event.type}-${event.id}`}
@@ -349,7 +349,7 @@ const VendorDetailBody = ({ vendor, visible, onClose, onDeleted, onEdit }: Vendo
               ) : (supplierLedger?.entries || []).length === 0 ? (
                 <Text style={styles.infoLabel}>No posted supplier ledger activity is available.</Text>
               ) : (
-                <View style={styles.gapSmMarginTopSm}>
+                <View style={styles.vendorContacts}>
                   {(supplierLedger?.entries || []).slice(0, 10).map((entry) => (
                     <TouchableOpacity key={entry.id} onPress={() => {
                       if (entry.sourceType === 'payment') router.push(`/payments?paymentId=${encodeURIComponent(entry.id)}`);

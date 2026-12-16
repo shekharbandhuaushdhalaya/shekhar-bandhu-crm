@@ -243,7 +243,7 @@ export default function QueriesScreen() {
         ListFooterComponent={loadingMore ? (
           <View style={styles.paddingAiryCenter}>
             <ActivityIndicator size="small" color={colors.primary} />
-            <Text style={styles.captionColorMutedMarginTopTight}>Loading more queries…</Text>
+            <Text style={styles.loadingMoreText}>Loading more queries…</Text>
           </View>
         ) : null}
         ListEmptyComponent={
@@ -322,6 +322,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   width180: { width: 180 },
     marginVerticalSm: { marginVertical: Spacing.sm },
   paddingAiryCenter: { padding: Spacing.lg, alignItems: 'center' },
-  captionColorMutedMarginTopTight: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.sm },
+  loadingMoreText: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.sm },
 
 });

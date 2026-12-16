@@ -106,7 +106,7 @@ export default function StockLedgerModal({ visible, productInfo, warehouseId, on
           )}
         </View>
 
-        <ScrollView style={styles.fillMarginVerticalMd} showsVerticalScrollIndicator={true}>
+        <ScrollView style={styles.ledgerScroll} showsVerticalScrollIndicator={true}>
           {loading ? (
             <View style={styles.padXlCenter}>
               <Text style={styles.colorMuted}>खाता बही लोड हो रहा है...</Text>

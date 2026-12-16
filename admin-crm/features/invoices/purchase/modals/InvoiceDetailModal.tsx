@@ -245,7 +245,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
         <Text style={styles.bodySmStrong2}> Supporting Documents & Scanned Receipts:</Text>
 
         {invoice.supportingDocuments && invoice.supportingDocuments.length > 0 ? (
-          <View style={styles.gapTightMarginTopXs}>
+          <View style={styles.detailActions}>
             {invoice.supportingDocuments.map((doc, docIdx) => (
               <View key={docIdx} style={styles.metaBar}>
                 <TouchableOpacity onPress={() => Platform.OS === 'web' ? window.open(doc.url, '_blank') : Linking.openURL(doc.url).catch(() => showToast('Unable to open the supporting document.', 'error'))} style={styles.rowGrowSpaced}>

@@ -30,7 +30,7 @@ export default function WarehousesTab({
   const detail = useDetailTableStyles();
 
   return (
-            <View style={styles.fillMarginTopMd2}>
+            <View style={styles.tabBody}>
               <DataTable 
                 data={warehouses} 
                 keyExtractor={(item) => item._id} 

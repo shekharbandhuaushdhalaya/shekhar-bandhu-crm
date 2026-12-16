@@ -276,9 +276,9 @@ export default function DashboardScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
       ><WorkspaceTransition value={activeTab}>
         {activeTab === 'overview' ? (
-          <View style={styles.gapComfortablePaddingBottomWide}>
+          <View style={styles.dashboardBody}>
             {!hasLoadedInitialData && !dashboardLoadError ? (
-              <View style={styles.paddingLooseCenterGapSnug}>
+              <View style={styles.dashboardBodyInner}>
                 <ActivityIndicator size="small" color={colors.primary} />
                 <Text style={styles.bodySmColorMuted}>Loading dashboard data...</Text>
               </View>
@@ -327,7 +327,7 @@ export default function DashboardScreen() {
                 ))}
               </View>
             ) : null}
-            <View style={styles.wrapRowWideGap}>
+            <View style={styles.tileGrid}>
               {canViewReports && canViewInvoices ? <MetricTile label="Sales revenue" value={formatMoneyAuto(financialSummary.revenue)} helper={`Finalized sales invoices · ${salesPeriodLabel}`} icon="trending-up-outline" tone="success" onPress={() => router.push('/invoices/sale')} /> : null}
               {canViewReports && canViewPayments ? <MetricTile label="Collections" value={paymentSummary ? formatMoneyAuto(paymentSummary.received) : '—'} helper={paymentSummaryError || `Active customer receipts · ${salesPeriodLabel}`} icon="wallet-outline" tone="success" onPress={() => router.push('/payments')} /> : null}
               {canViewReports && canViewPayments ? <MetricTile label="Vendor payments" value={paymentSummary ? formatMoneyAuto(paymentSummary.made) : '—'} helper={paymentSummaryError || `Active vendor payments · ${salesPeriodLabel}`} icon="cash-outline" tone="info" onPress={() => router.push('/payments')} /> : null}

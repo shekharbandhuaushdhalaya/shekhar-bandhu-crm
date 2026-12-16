@@ -132,9 +132,17 @@ Never invent a fifth style, and never show several toasts for one action.
   The check counts a base key only. `statCardPrimary` is the same family as `statCard`, `statusCard` is a
   different thing entirely, and `metricDictionaryCard` is a dictionary — all three are asserted to zero in
   `tests/uiConformance.test.cjs` so the matcher cannot quietly widen.
-- No screen may grow past 1000 lines; `screen-too-long` records the screens already over it so the number cannot
-  grow. Split one screen per change, starting with the largest (`medicalreps`, `inventories`, `doctors`), rather
-  than editing the monolith in place.
+- A style key is named after what it is, not after the properties it sets. `logoBadge` reads at the call site;
+  `cardWidth140Height140BorderRadius70BackgroundColorCardCenterCenterMarginBottomLgBorderWidth3BorderColorRgba255`
+  does not, and two screens that concatenate the same tokens still disagree about the margin. `concatenated-style-name`
+  counts a key with three or more capitalised tokens, two of them layout words (`Top`, `Row`, `Gap`, `Padding`,
+  `Xs`, `Lg`, `Wide`…), and it is at **0**: the 43 that were left were renamed to intent in one pass
+  (`paddingHorizontalLgPaddingTopMd` → `definitionsSection`, `rowGapTightMarginTopXxs` → `planPriceRow`) and
+  seven more were unused and deleted. A single qualifier — `sectionTitleSpaced` — is still a name, so one layout
+  token is allowed.
+- No screen may grow past 600 lines; `screen-too-long` is at **0** and the largest file is 599. Split one screen per
+  change rather than editing a monolith in place; the compiler and `npm test` are the only safety net, so do not
+  batch them.
 
 Converting a dialog is mechanical: keep the body, move the title to `title`, the header subtitle to `subtitle`,
 the footer buttons to `footer`, and delete the local `modalOverlay`/`modalContent`/`modalHeader` markup

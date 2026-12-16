@@ -59,7 +59,7 @@ export default function LeadsScreen() {
   return (
     <View style={styles.screen}>
 
-      {shownError && contacts.length > 0 ? <View style={styles.paddingHorizontalLgPaddingVerticalSmGapXs}><Text accessibilityRole="alert" style={styles.colorDanger}>{shownError}</Text><WorkspaceButton label="Retry" onPress={reload} variant="ghost" style={styles.alignSelfFlexstartPaddingHorizontal0} /></View> : null}
+      {shownError && contacts.length > 0 ? <View style={styles.contactsErrorRow}><Text accessibilityRole="alert" style={styles.colorDanger}>{shownError}</Text><WorkspaceButton label="Retry" onPress={reload} variant="ghost" style={styles.alignSelfFlexstartPaddingHorizontal0} /></View> : null}
       {/* Summary Bar */}
       <View style={styles.summaryBar}>
         <View style={styles.summaryItem}>
@@ -132,6 +132,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   searchInput: { borderWidth: 0, backgroundColor: 'transparent', ...Typography.body, flex: 1, height: 40, color: colors.text.primary, marginLeft: Spacing.sm },
   addBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.primary, paddingHorizontal: Spacing.lg, height: 40, borderRadius: Radius.md },
   addBtnText: { ...Typography.body, color: colors.onPrimary, ...Semibold, marginLeft: Spacing.sm },
-  paddingHorizontalLgPaddingVerticalSmGapXs: { paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.sm, gap: Spacing.xs },
+  contactsErrorRow: { paddingHorizontal: Spacing.xxl, paddingVertical: Spacing.sm, gap: Spacing.xs },
     alignSelfFlexstartPaddingHorizontal0: { alignSelf: 'flex-start', paddingHorizontal: 0 },
 });

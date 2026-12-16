@@ -403,7 +403,7 @@ export default function RawMaterialModal({
               <Text style={styles.inputLabel}>Material Category / AYUSH Type</Text>
               <View style={styles.chipRowLoose}>{CATEGORIES.map(c => { const selected = rmCategory === c.key; return <TouchableOpacity key={c.key} onPress={() => setRmCategory(c.key)} style={[styles.chip, selected && styles.chipSelected]}><Text style={[styles.chipText, selected && styles.chipTextSelected]}>{c.label}</Text></TouchableOpacity>; })}</View>
               <Text style={styles.inputLabel}>Pharmacopoeial Standard</Text>
-              <View style={styles.chipRowTightGap}>{STANDARDS.map(s => { const selected = rmPharmacopoeialStandard === s.key; return <TouchableOpacity key={s.key} onPress={() => setRmPharmacopoeialStandard(s.key)} style={[styles.chip, selected && styles.chipSelectedSoft]}><Text style={[styles.chipText, selected && styles.chipTextSelectedSoft]}>{s.label}</Text></TouchableOpacity>; })}</View>
+              <View style={styles.standardsRow}>{STANDARDS.map(s => { const selected = rmPharmacopoeialStandard === s.key; return <TouchableOpacity key={s.key} onPress={() => setRmPharmacopoeialStandard(s.key)} style={[styles.chip, selected && styles.chipSelectedSoft]}><Text style={[styles.chipText, selected && styles.chipTextSelectedSoft]}>{s.label}</Text></TouchableOpacity>; })}</View>
               <FormField label="Monograph Reference / Page">
                 <TextInput style={styles.input} placeholder="e.g. API Part I, Vol II, Page 45" placeholderTextColor={colors.text.muted} value={rmMonographRef} onChangeText={setRmMonographRef} />
               </FormField>

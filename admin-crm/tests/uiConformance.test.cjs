@@ -116,3 +116,13 @@ test('bespoke-stat-card counts a bordered figure card and not a flat strip', () 
   assert.equal(rule.count('  metricDictionaryCard: { borderWidth: 1 },'), 0, 'a dictionary is not a figure');
   assert.equal(rule.count('  statCardPrimary: { borderWidth: 1 },'), 0, 'a variant of a counted family is the same family');
 });
+
+test('concatenated-style-name counts a name that lists properties, not one that names a thing', () => {
+  const count = RULES['concatenated-style-name'].count;
+  assert.equal(count('  logoBadge: { width: 140, height: 140 },'), 0, 'a name that says what it is');
+  assert.equal(count('  paddingHorizontalLgPaddingTopMd: { paddingTop: 12 },'), 1, 'a name that lists its properties');
+  assert.equal(count('  cardWidth140Height140BorderRadius70BackgroundColorCardCenterMarginBottomLg: { width: 140 },'), 1, 'a generated name, caught by the margin and size tokens');
+  assert.equal(count("  rowGapSmCenter: { flexDirection: 'row' },"), 1, 'two layout tokens are enough to lose the intent');
+  assert.equal(count('  sectionTitleSpaced: { marginBottom: 4 },'), 0, 'one layout token is a qualifier, not a dump');
+  assert.equal(count('const heading = styles.logoBadge;'), 0, 'a usage is not a definition');
+});

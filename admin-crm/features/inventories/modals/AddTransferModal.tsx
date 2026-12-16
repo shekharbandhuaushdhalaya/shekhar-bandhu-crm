@@ -121,7 +121,7 @@ const Body = ({ visible, onClose, onSaved, warehouses, products }: Props) => {
     >
       <Text style={styles.groupLabel}>Transfer Items *</Text>
       {items.map((item, idx) => (
-        <View key={rowKey(item, idx)} style={styles.rowGapSmCenterMarginBottomSm}>
+        <View key={rowKey(item, idx)} style={styles.transferRow}>
           <View style={styles.flex2}>
             <ResponsiveSelect
               value={item.productId}
