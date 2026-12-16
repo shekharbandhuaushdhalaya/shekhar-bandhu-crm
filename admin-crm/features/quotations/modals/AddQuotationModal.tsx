@@ -1,9 +1,9 @@
 import { AppModal } from '../../../components/AppModal';
 import { AppText as Text } from '../../../components/AppText';
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { View, StyleSheet, Pressable } from 'react-native';
 import { Spacing, Typography } from '../../../constants/theme';
-import { api, Quotation, Product, Customer, Warehouse, InventoryEntry, QuotationItem } from '../../../utils/api';
+import { api, Quotation, Customer, InventoryEntry, QuotationItem } from '../../../utils/api';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { useToast } from '../../../utils/ToastContext';
 import { createStyles } from '../quotationStyles';
@@ -15,129 +15,86 @@ import { FormField } from '../../../components/FormField';
 import { FieldLayout } from '../../../constants/layout';
 import { QuotationItemsEditor, ExtendedQuotationItem } from './QuotationItemsEditor';
 import { messageOf } from '../../../utils/errorMessage';
-import { useLatestRef } from '../../../utils/useLatestRef';
+import { useRetainedQuery } from '../../../utils/useRetainedQuery';
 
-export default function AddQuotationModal({ visible, onClose, onSaved, invoiceToEdit }: { visible: boolean; onClose: () => void; onSaved: () => void; invoiceToEdit?: Quotation | null }) {
+type AddQuotationModalProps = {
+  visible: boolean; onClose: () => void; onSaved: () => void; invoiceToEdit?: Quotation | null;
+};
+
+export default function AddQuotationModal(props: AddQuotationModalProps) {
+  // A fresh open, or a different quotation, mounts a fresh form: the fields below are
+  // seeded from the quotation instead of being overwritten by an effect after first paint.
+  if (!props.visible) return null;
+  return <QuotationForm key={props.invoiceToEdit?._id ?? 'new'} {...props} />;
+}
+
+function QuotationForm({ onClose, onSaved, invoiceToEdit }: AddQuotationModalProps) {
   const { showToast } = useToast();
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
 
-  const [quotationNo, setQuotationNo] = useState('');
-  const [customerName, setPartyName] = useState('');
-  const [partyAddress, setPartyAddress] = useState('');
-  const [shippingAddress, setShippingAddress] = useState('');
+  const [quotationNo] = useState(invoiceToEdit?.quotationNo || '');
+  const [customerName, setPartyName] = useState(invoiceToEdit?.customerName || '');
+  const [partyAddress, setPartyAddress] = useState(invoiceToEdit?.partyAddress || '');
+  const [shippingAddress, setShippingAddress] = useState(invoiceToEdit?.shippingAddress || '');
   const [, setPartyCity] = useState('');
-  const [warehouseId, setWarehouseId] = useState('');
+  const [warehouseChoice, setWarehouseChoice] = useState(invoiceToEdit?.warehouseId || '');
   const [showWarehouseDropdown, setShowWarehouseDropdown] = useState(false);
-  const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
-  const [warehouseInventory, setWarehouseInventory] = useState<InventoryEntry[]>([]);
-  const [status, setStatus] = useState('draft');
+  const [status] = useState(invoiceToEdit?.status || 'draft');
   const mode = 'pakka';
-  const [freightAmount, setFreightAmount] = useState('');
-  const [customerState, setCustomerState] = useState('Uttar Pradesh');
+  const [freightAmount, setFreightAmount] = useState(
+    invoiceToEdit?.freightAmount ? String(invoiceToEdit.freightAmount) : '',
+  );
+  const [customerState, setCustomerState] = useState(invoiceToEdit?.stateOfSupply || 'Uttar Pradesh');
 
   // Customer & Product lists for selection
-  const [products, setProducts] = useState<Product[]>([]);
-  const [customers, setCustomers] = useState<Customer[]>([]);
   const [showCustomerDropdown, setShowCustomerDropdown] = useState(false);
   const [activeItemDropdownIdx, setActiveItemDropdownIdx] = useState<number | null>(null);
-  const [, setItemSearchText] = useState('');
 
-  const invoiceToEditRef = useLatestRef(invoiceToEdit);
-  const [items, setItems] = useState<ExtendedQuotationItem[]>([{ name: '', qty: 1, boxes: 1, rate: 0, packing: 1, rateText: '', mrp: 0, mrpText: '', discountPercent: 0, discountText: '', gstRate: 0 }]);
+  const [items, setItems] = useState<ExtendedQuotationItem[]>(() => (invoiceToEdit?.items || []).length
+    ? (invoiceToEdit!.items || []).map(it => ({
+        productId: it.productId,
+        name: it.name,
+        qty: it.boxes !== undefined ? it.boxes : it.qty,
+        boxes: it.boxes !== undefined ? it.boxes : it.qty,
+        rate: it.rate,
+        rateText: it.rate.toString(),
+        mrp: it.mrp || 0,
+        mrpText: it.mrp ? it.mrp.toString() : '',
+        discountPercent: it.discountPercent || 0,
+        discountText: it.discountPercent ? it.discountPercent.toString() : '',
+        batchNo: it.batchNo || '',
+        packing: it.packing || 1,
+        hsnCode: it.hsnCode || '',
+        gstRate: it.gstRate || 0,
+      }))
+    : [{ name: '', qty: 1, boxes: 1, rate: 0, packing: 1, rateText: '', mrp: 0, mrpText: '', discountPercent: 0, discountText: '', gstRate: 0 }]);
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    if (visible) {
-      if (invoiceToEdit) {
+  // Pickers are one question per modal open; the retained answer repaints instantly.
+  const pickers = useRetainedQuery(
+    'quotation:pickers',
+    useCallback(async () => {
+      const [p, c, w] = await Promise.all([api.getProducts(), api.getCustomers(), api.getWarehouses()]);
+      return { products: unwrapList(p), customers: unwrapList(c), warehouses: w };
+    }, []),
+    'Products, customers, and warehouses could not be loaded. Please close and retry.',
+  );
+  const products = pickers.data?.products ?? [];
+  const customers = pickers.data?.customers ?? [];
+  const warehouses = pickers.data?.warehouses ?? [];
+  // The first warehouse is the default source; picking another only overwrites the choice.
+  const warehouseId = warehouseChoice || warehouses[0]?._id || '';
 
-        setQuotationNo(invoiceToEdit.quotationNo || '');
-        setPartyName(invoiceToEdit.customerName || '');
-        setPartyAddress(invoiceToEdit.partyAddress || '');
-        setShippingAddress(invoiceToEdit.shippingAddress || '');
-        setWarehouseId(invoiceToEdit.warehouseId || '');
-        setStatus(invoiceToEdit.status || 'draft');
-
-        setFreightAmount(invoiceToEdit.freightAmount ? invoiceToEdit.freightAmount.toString() : '');
-        setCustomerState(invoiceToEdit.stateOfSupply || 'Uttar Pradesh');
-        setItems((invoiceToEdit.items || []).map(it => ({
-          productId: it.productId,
-          name: it.name,
-          qty: it.boxes !== undefined ? it.boxes : it.qty,
-          boxes: it.boxes !== undefined ? it.boxes : it.qty,
-          rate: it.rate,
-          rateText: it.rate.toString(),
-          mrp: it.mrp || 0,
-          mrpText: it.mrp ? it.mrp.toString() : '',
-          discountPercent: it.discountPercent || 0,
-          discountText: it.discountPercent ? it.discountPercent.toString() : '',
-          batchNo: it.batchNo || '',
-          packing: it.packing || 1,
-          hsnCode: it.hsnCode || '',
-          gstRate: it.gstRate || 0
-        })));
-      } else {
-
-        setQuotationNo('');
-        setPartyName('');
-        setPartyAddress('');
-        setShippingAddress('');
-        setPartyCity('');
-        setWarehouseId('');
-        setShowWarehouseDropdown(false);
-        setWarehouses([]);
-        setWarehouseInventory([]);
-        setStatus('draft');
-        setItems([{ name: '', qty: 1, boxes: 1, rate: 0, packing: 1, rateText: '', gstRate: 0 }]);
-        setShowCustomerDropdown(false);
-        setActiveItemDropdownIdx(null);
-        setItemSearchText('');
-        setCustomerState('Uttar Pradesh');
-      }
-
-      const loadData = async () => {
-        try {
-          const [p, c, w] = await Promise.all([
-            api.getProducts(),
-            api.getCustomers(),
-            api.getWarehouses()
-          ]);
-          setProducts(unwrapList(p));
-          setCustomers(unwrapList(c));
-          setWarehouses(w);
-          if (w.length > 0 && !invoiceToEdit) {
-            setWarehouseId(w[0]._id);
-          }
-        } catch (err) {
-          console.error('Failed to fetch initial data in Challan modal:', err);
-          showToast(`Unable to open Challan: ${messageOf(err, 'Products, customers, and warehouses could not be loaded. Please close and retry.')}`, 'error');
-        }
-      };
-      loadData();
-    }
-  }, [visible, invoiceToEdit, showToast]);
-
-  // When warehouseId changes, load warehouse inventory and reset items
-  useEffect(() => {
-    if (warehouseId) {
-      const loadWarehouseInventory = async () => {
-        try {
-          const entries = await api.getInventoryEntries(warehouseId, "", true);
-          setWarehouseInventory(entries);
-        } catch (err) {
-          console.error('Failed to fetch warehouse inventory:', err);
-          setWarehouseInventory([]);
-          showToast(`Inventory unavailable: ${messageOf(err, 'Could not load stock for this warehouse. Please retry before adding items.')}`, 'error');
-        }
-      };
-      loadWarehouseInventory();
-      if (!invoiceToEditRef.current || invoiceToEditRef.current.warehouseId !== warehouseId) {
-        setItems([{ name: '', qty: 1, boxes: 1, rate: 0, packing: 1, rateText: '', gstRate: 0 }]);
-      }
-    } else {
-      setWarehouseInventory([]);
-    }
-  }, [warehouseId, invoiceToEditRef, showToast]);
+  const inventory = useRetainedQuery(
+    `quotation:stock:${warehouseId}`,
+    useCallback(
+      () => (warehouseId ? api.getInventoryEntries(warehouseId, '', true) : Promise.resolve([] as InventoryEntry[])),
+      [warehouseId],
+    ),
+    'Could not load stock for this warehouse. Please retry before adding items.',
+  );
+  const warehouseInventory = inventory.data ?? [];
 
   const filteredCustomers = (customerName
     ? customers.filter(c =>
@@ -266,7 +223,7 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
 
   return (
     <AppModal
-      visible={visible}
+      visible
       onClose={onClose}
       title={invoiceToEdit ? 'Edit Sale Quotation' : 'New Sale Quotation'}
       size="full"
@@ -309,7 +266,11 @@ export default function AddQuotationModal({ visible, onClose, onSaved, invoiceTo
             <SearchableSelect
               icon="business-outline"
               value={warehouseId}
-              onSelect={option => setWarehouseId(option.value)}
+              onSelect={option => {
+                if (option.value === warehouseId) return;
+                setWarehouseChoice(option.value);
+                setItems([{ name: '', qty: 1, boxes: 1, rate: 0, packing: 1, rateText: '', gstRate: 0 }]);
+              }}
               open={showWarehouseDropdown}
               onToggleOpen={setShowWarehouseDropdown}
               placeholder="Select Source Warehouse..."

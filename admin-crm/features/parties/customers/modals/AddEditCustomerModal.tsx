@@ -1,6 +1,6 @@
 import { PressableOpacity as TouchableOpacity } from '../../../../components/PressableOpacity';
 import { AppText as Text } from '../../../../components/AppText';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { View, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { withAlpha } from '../../../../constants/theme';
@@ -21,28 +21,51 @@ import { messageOf } from '../../../../utils/errorMessage';
 
 const STANDARD_TERMS = ['Due on Receipt', 'Net 15', 'Net 30', 'Net 45', 'Net 60', 'Net 90'];
 
-export default function AddEditCustomerModal({
-  visible, onClose, onSaved, customer
-}: { visible: boolean; onClose: () => void; onSaved: () => void; customer?: Customer | null }) {
+type AddEditCustomerModalProps = {
+  visible: boolean; onClose: () => void; onSaved: () => void; customer?: Customer | null;
+};
+
+export default function AddEditCustomerModal(props: AddEditCustomerModalProps) {
+  // A fresh open, or a different record, mounts a fresh form: the fields below are seeded
+  // from the record, so no effect has to overwrite them after the first paint.
+  if (!props.visible) return null;
+  return <CustomerForm key={props.customer?._id ?? 'new'} {...props} />;
+}
+
+function CustomerForm({ onClose, onSaved, customer }: AddEditCustomerModalProps) {
   const { colors } = useTheme();
   const { showToast } = useToast();
   const { user } = useAuth();
   const styles = useStyles(createStyles);
   const canAccessCash = user?.canAccessCash ?? false;
 
-  const [customerType, setCustomerType] = useState<'gst' | 'cash'>('gst');
-  const [customerSegment, setCustomerSegment] = useState<'b2c' | 'b2b' | 'doctor'>('b2b');
-  const [partySubType, setPartySubType] = useState<'individual' | 'retailer' | 'pharmacy' | 'distributor' | 'super_stockist' | 'wholesaler' | 'stockist' | 'hospital' | 'clinic' | 'institution' | 'doctor' | 'other'>('distributor');
-  const [recordTracking, setRecordTracking] = useState<'invoice_ledger' | 'cash_ledger'>('invoice_ledger');
-  const [company, setCompany] = useState('');
-  const [contactPerson, setContactPerson] = useState('');
-  const [phone, setPhone] = useState('');
-  const [email, setEmail] = useState('');
-  const [gstin, setGstin] = useState('');
-  const [pan, setPan] = useState('');
-  const [placeOfSupply, setPlaceOfSupply] = useState('');
-  const [paymentTerms, setPaymentTerms] = useState('Net 30');
-  const [selectedDropdownTerm, setSelectedDropdownTerm] = useState('Net 30');
+  const billing = customer?.billingAddress;
+  const shipping = customer?.shippingAddress;
+  const initialTerms = customer?.paymentTerms || 'Net 30';
+
+  const [customerSegment, setCustomerSegment] = useState<'b2c' | 'b2b' | 'doctor'>(
+    customer?.customerSegment || 'b2b',
+  );
+  const [customerType, setCustomerType] = useState<'gst' | 'cash'>(
+    customer?.customerSegment === 'b2c' ? 'cash' : customer?.customerType || 'gst',
+  );
+  const [partySubType, setPartySubType] = useState<'individual' | 'retailer' | 'pharmacy' | 'distributor' | 'super_stockist' | 'wholesaler' | 'stockist' | 'hospital' | 'clinic' | 'institution' | 'doctor' | 'other'>(
+    customer?.partySubType || (customer?.customerSegment === 'b2c' ? 'individual' : 'distributor'),
+  );
+  const [recordTracking, setRecordTracking] = useState<'invoice_ledger' | 'cash_ledger'>(
+    customer?.recordTracking || 'invoice_ledger',
+  );
+  const [company, setCompany] = useState(customer?.company || '');
+  const [contactPerson, setContactPerson] = useState(customer?.contactPerson || customer?.name || '');
+  const [phone, setPhone] = useState(customer?.phone || '');
+  const [email, setEmail] = useState(customer?.email || '');
+  const [gstin, setGstin] = useState(customer?.gstin || '');
+  const [pan, setPan] = useState(customer?.pan || '');
+  const [placeOfSupply, setPlaceOfSupply] = useState(customer?.placeOfSupply || customer?.state || '');
+  const [paymentTerms, setPaymentTerms] = useState(initialTerms);
+  const [selectedDropdownTerm, setSelectedDropdownTerm] = useState(
+    STANDARD_TERMS.includes(initialTerms) ? initialTerms : 'Custom',
+  );
   const [showTermsDropdown, setShowTermsDropdown] = useState(false);
 
   const handleDropdownTermChange = (value: string) => {
@@ -57,25 +80,27 @@ export default function AddEditCustomerModal({
   };
 
   // Billing Address
-  const [billingStreet, setBillingStreet] = useState('');
-  const [billingPin, setBillingPin] = useState('');
-  const [billingCity, setBillingCity] = useState('');
-  const [billingState, setBillingState] = useState('Maharashtra');
+  const [billingStreet, setBillingStreet] = useState(billing?.street || '');
+  const [billingPin, setBillingPin] = useState(billing?.pin || '');
+  const [billingCity, setBillingCity] = useState(billing?.city || '');
+  const [billingState, setBillingState] = useState(billing?.state || 'Maharashtra');
 
   // Shipping Address Same Checkbox
-  const [shippingSameAsBilling, setShippingSameAsBilling] = useState(false);
+  const [shippingSameAsBilling, setShippingSameAsBilling] = useState(!!customer?.shippingSameAsBilling);
 
   // Shipping Address
-  const [shippingStreet, setShippingStreet] = useState('');
-  const [shippingPin, setShippingPin] = useState('');
-  const [shippingCity, setShippingCity] = useState('');
-  const [shippingState, setShippingState] = useState('Maharashtra');
+  const [shippingStreet, setShippingStreet] = useState(shipping?.street || '');
+  const [shippingPin, setShippingPin] = useState(shipping?.pin || '');
+  const [shippingCity, setShippingCity] = useState(shipping?.city || '');
+  const [shippingState, setShippingState] = useState(shipping?.state || 'Maharashtra');
 
   // Balances
-  const [regularBalance, setRegularBalance] = useState('');
-  const [cashBalance, setCashBalance] = useState('');
+  const [regularBalance, setRegularBalance] = useState(
+    customer ? String(customer.regularBalance ?? '') : '',
+  );
+  const [cashBalance, setCashBalance] = useState(customer?.cashBalance ? String(customer.cashBalance) : '0');
 
-  const [salesVolume, setSalesVolume] = useState('');
+  const [salesVolume, setSalesVolume] = useState(customer ? String(customer.salesVolume ?? '') : '');
   const [saving, setSaving] = useState(false);
 
   const [loadingBillingPin, setLoadingBillingPin] = useState(false);
@@ -83,76 +108,6 @@ export default function AddEditCustomerModal({
   const [loadingGst, setLoadingGst] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
 
-  useEffect(() => {
-    if (customer) {
-      setCustomerSegment(customer.customerSegment || 'b2b');
-      setCustomerType(customer.customerSegment === 'b2c' ? 'cash' : customer.customerType || 'gst');
-      setPartySubType(customer.partySubType || (customer.customerSegment === 'b2c' ? 'individual' : 'distributor'));
-      setCompany(customer.company || '');
-      setContactPerson(customer.contactPerson || customer.name || '');
-      setPhone(customer.phone || '');
-      setEmail(customer.email || '');
-      setGstin(customer.gstin || '');
-      setPan(customer.pan || '');
-      setPlaceOfSupply(customer.placeOfSupply || customer.state || '');
-
-      const currentTerms = customer.paymentTerms || 'Net 30';
-      setPaymentTerms(currentTerms);
-      if (STANDARD_TERMS.includes(currentTerms)) {
-        setSelectedDropdownTerm(currentTerms);
-      } else {
-        setSelectedDropdownTerm('Custom');
-      }
-
-      const billing = customer.billingAddress || { street: '', pin: '', city: '', state: '' };
-      setBillingStreet(billing.street || '');
-      setBillingPin(billing.pin || '');
-      setBillingCity(billing.city || '');
-      setBillingState(billing.state || 'Maharashtra');
-
-      setShippingSameAsBilling(!!customer.shippingSameAsBilling);
-
-      const shipping = customer.shippingAddress || { street: '', pin: '', city: '', state: '' };
-      setShippingStreet(shipping.street || '');
-      setShippingPin(shipping.pin || '');
-      setShippingCity(shipping.city || '');
-      setShippingState(shipping.state || 'Maharashtra');
-
-      setRegularBalance(customer.regularBalance.toString());
-      setCashBalance(customer.cashBalance ? customer.cashBalance.toString() : '0');
-      setRecordTracking(customer.recordTracking || 'invoice_ledger');
-
-      setSalesVolume(customer.salesVolume.toString());
-    } else {
-      setCustomerType('gst');
-      setCustomerSegment('b2b');
-      setPartySubType('distributor');
-      setRecordTracking('invoice_ledger');
-      setCompany('');
-      setContactPerson('');
-      setPhone('');
-      setEmail('');
-      setGstin('');
-      setPan('');
-      setPlaceOfSupply('');
-      setPaymentTerms('Net 30');
-      setSelectedDropdownTerm('Net 30');
-      setShowTermsDropdown(false);
-      setBillingStreet('');
-      setBillingPin('');
-      setBillingCity('');
-      setBillingState('Maharashtra');
-      setShippingSameAsBilling(false);
-      setShippingStreet('');
-      setShippingPin('');
-      setShippingCity('');
-      setShippingState('Maharashtra');
-      setRegularBalance('');
-      setCashBalance('');
-
-      setSalesVolume('');
-    }
-  }, [customer, visible]);
 
   // GSTIN Changes -> Extract PAN and Place of Supply State
   const handleGstinChange = (val: string) => {
@@ -327,7 +282,7 @@ export default function AddEditCustomerModal({
 
   return (
     <AppModal
-      visible={visible}
+      visible
       onClose={onClose}
       title={customer ? 'Edit Customer' : 'Add Customer'}
       subtitle={customer ? customer.company || customer.name || undefined : undefined}

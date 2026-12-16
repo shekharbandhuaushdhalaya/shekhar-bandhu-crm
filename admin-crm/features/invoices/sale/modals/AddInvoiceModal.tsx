@@ -20,8 +20,20 @@ import { FieldLayout } from '../../../../constants/layout';
 import { InvoiceTermsOverride } from './InvoiceTermsOverride';
 import { rowKey } from '../../../../utils/listKey';
 import { WebDateInput } from '../../../../components/WebDateInput';
+import { InlineAlert } from '../../../../components/InlineAlert';
 
-export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEdit }: { visible: boolean; onClose: () => void; onSaved: () => void; invoiceToEdit?: Invoice | null }) {
+type AddInvoiceModalProps = {
+  visible: boolean; onClose: () => void; onSaved: () => void; invoiceToEdit?: Invoice | null;
+};
+
+export default function AddInvoiceModal(props: AddInvoiceModalProps) {
+  // A fresh open, or a different invoice, mounts a fresh form: the fields are seeded from
+  // the invoice instead of being overwritten by an effect after the first paint.
+  if (!props.visible) return null;
+  return <SaleInvoiceForm key={props.invoiceToEdit?._id ?? 'new'} {...props} />;
+}
+
+function SaleInvoiceForm({ onClose, onSaved, invoiceToEdit }: AddInvoiceModalProps) {
   const {
     invoiceNo,
     customerName,
@@ -45,7 +57,9 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
     irn,
     setIrn,
     warehouseId,
-    setWarehouseId,
+    handleWarehouseChange,
+    pickersError,
+    inventoryError,
     showWarehouseDropdown,
     setShowWarehouseDropdown,
     warehouses,
@@ -85,15 +99,15 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
     isIntraState,
     totalMrpValue,
     totalDiscountSaved,
-  } = useAddSaleInvoiceForm({ visible, onClose, onSaved, invoiceToEdit });
+  } = useAddSaleInvoiceForm({ onClose, onSaved, invoiceToEdit });
 
   // Sale invoices are intentionally derived from posted Sale Challans. Keep
   // the edit modal for legacy corrections, but remove the unsafe standalone
   // create form from the production workflow.
-  if (visible && !invoiceToEdit) {
+  if (!invoiceToEdit) {
     return (
       <AppModal
-        visible={visible}
+        visible
         onClose={onClose}
         title="Create Sale Invoice"
         size="sm"
@@ -112,7 +126,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
 
   return (
     <AppModal
-      visible={visible}
+      visible
       onClose={onClose}
       title={invoiceToEdit ? 'Edit Sale Invoice' : 'New Sale Invoice'}
       subtitle={invoiceToEdit ? invoiceNo : undefined}
@@ -137,6 +151,8 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
           }}
         />
       )}
+      {pickersError ? <InlineAlert message={pickersError} /> : null}
+      {inventoryError ? <InlineAlert message={inventoryError} /> : null}
       <View style={styles.formRow}>
         <FormField label="Invoice Number" style={FieldLayout.grow}>
           <InputShell icon="barcode-outline" readOnly value={invoiceToEdit ? invoiceNo : "Auto-generated on Save"} editable={false} />
@@ -177,7 +193,7 @@ export default function AddInvoiceModal({ visible, onClose, onSaved, invoiceToEd
         <SearchableSelect
           icon="business-outline"
           value={warehouseId}
-          onSelect={option => setWarehouseId(option.value)}
+          onSelect={option => handleWarehouseChange(option.value)}
           open={showWarehouseDropdown}
           onToggleOpen={setShowWarehouseDropdown}
           placeholder="Select Source Warehouse..."

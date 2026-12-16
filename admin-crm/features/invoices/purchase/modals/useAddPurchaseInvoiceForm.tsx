@@ -2,44 +2,61 @@ import { addCharges, invoiceTotals, isGstActive as isGstMode, lineAmounts, sumLi
 import { api, Invoice, Product, RawMaterial, Vendor, Warehouse, ManufacturingUnit } from '../../../../utils/api';
 import { createStyles } from '../purchaseStyles';
 import { getProductSelectorDisplayName } from '../invoiceFormat';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTheme, useStyles } from '../../../../utils/themeContext';
 import { useToast } from '../../../../utils/ToastContext';
-import { unwrapList } from '../../../../utils/api/core';
 import { messageOf } from '../../../../utils/errorMessage';
 
-export function useAddPurchaseInvoiceForm({ visible, onClose, onSaved, invoiceToEdit }: { visible: boolean; onClose: () => void; onSaved: () => void; invoiceToEdit?: Invoice | null }) {
+export type PurchaseInvoicePickers = {
+  vendors: Vendor[];
+  products: Product[];
+  rawMaterials: RawMaterial[];
+  warehouses: Warehouse[];
+  manufacturingUnits: ManufacturingUnit[];
+};
+
+export function useAddPurchaseInvoiceForm({ onClose, onSaved, invoiceToEdit, pickers }: {
+  onClose: () => void; onSaved: () => void; invoiceToEdit?: Invoice | null; pickers: PurchaseInvoicePickers;
+}) {
   const { colors } = useTheme();
   const { showToast } = useToast();
   const styles = useStyles(createStyles);
 
 
-  const [invoiceNo, setInvoiceNo] = useState('');
-  const [date, setDate] = useState('');
-  const [dueDate, setDueDate] = useState('');
-  const [supplierName, setSupplierName] = useState('');
-  const [stateOfSupply, setStateOfSupply] = useState('Uttar Pradesh');
-  const [status, setStatus] = useState('pending');
-  const [mode, setMode] = useState<Invoice['mode']>('regular');
-  const [freightAmount, setFreightAmount] = useState('');
-  const [cartageAmount, setCartageAmount] = useState('');
-  const [transport, setTransport] = useState('');
-  const [vehicleNo, setVehicleNo] = useState('');
-  const [ewayBillNo, setEwayBillNo] = useState('');
-  const [internalFreightExpense, setInternalFreightExpense] = useState('');
+  const [invoiceNo, setInvoiceNo] = useState(invoiceToEdit?.invoiceNo || '');
+  const [date, setDate] = useState(
+    invoiceToEdit?.date ? new Date(invoiceToEdit.date).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
+  );
+  const [dueDate, setDueDate] = useState(
+    invoiceToEdit?.dueDate ? new Date(invoiceToEdit.dueDate).toISOString().split('T')[0] : '',
+  );
+  const [supplierName, setSupplierName] = useState(invoiceToEdit?.supplierName || '');
+  const [stateOfSupply, setStateOfSupply] = useState(invoiceToEdit?.stateOfSupply || 'Uttar Pradesh');
+  const [status, setStatus] = useState(invoiceToEdit?.status || 'pending');
+  const [mode, setMode] = useState<Invoice['mode']>(invoiceToEdit?.mode || 'regular');
+  const [freightAmount, setFreightAmount] = useState(
+    invoiceToEdit?.freightAmount ? String(invoiceToEdit.freightAmount) : '',
+  );
+  const [cartageAmount, setCartageAmount] = useState(
+    invoiceToEdit?.cartageAmount ? String(invoiceToEdit.cartageAmount) : '',
+  );
+  const [transport, setTransport] = useState(invoiceToEdit?.transport || '');
+  const [vehicleNo, setVehicleNo] = useState(invoiceToEdit?.vehicleNo || '');
+  const [ewayBillNo, setEwayBillNo] = useState(invoiceToEdit?.ewayBillNo || '');
+  const [internalFreightExpense, setInternalFreightExpense] = useState(
+    invoiceToEdit?.internalFreightExpense ? String(invoiceToEdit.internalFreightExpense) : '',
+  );
   const [, setPaymentTermsDays] = useState('');
   const [showTermsDropdown, setShowTermsDropdown] = useState(false);
-  const [, setOverridePaymentTerms] = useState(false);
 
-  // Search list states
-  const [vendors, setVendors] = useState<Vendor[]>([]);
-  const [, setProducts] = useState<Product[]>([]);
-  const [rawMaterials, setRawMaterials] = useState<RawMaterial[]>([]);
-  const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
+  const { vendors, products, rawMaterials, warehouses, manufacturingUnits } = pickers;
+  const defaultUnit = invoiceToEdit ? null : (manufacturingUnits[0] || warehouses[0] || null);
 
   const [showVendorDropdown, setShowVendorDropdown] = useState(false);
-  const [warehouseId, setWarehouseId] = useState('');
-  const [unitSearch, setUnitSearch] = useState('');
+  const [warehouseChoice, setWarehouseChoice] = useState(invoiceToEdit?.warehouseId || '');
+  // A new invoice starts on the default unit; the field only overwrites that choice.
+  const warehouseId = warehouseChoice || defaultUnit?._id || '';
+  const [unitSearch, setUnitSearch] = useState(invoiceToEdit ? '' : (defaultUnit?.name || ''));
   const [showWarehouseDropdown, setShowWarehouseDropdown] = useState(false);
   const [showDatePicker, ] = useState(false);
 
@@ -60,142 +77,45 @@ export function useAddPurchaseInvoiceForm({ visible, onClose, onSaved, invoiceTo
     batchNo: string;
     mfgDate: string;
     expiryDate: string;
-  }>>([]);
-
-  const [manufacturingUnits, setManufacturingUnits] = useState<ManufacturingUnit[]>([]);
-
-  useEffect(() => {
-    if (visible) {
-      if (invoiceToEdit) {
-        setDate(invoiceToEdit.date ? new Date(invoiceToEdit.date).toISOString().split('T')[0] : new Date().toISOString().split('T')[0]);
-        setDueDate(invoiceToEdit.dueDate ? new Date(invoiceToEdit.dueDate).toISOString().split('T')[0] : '');
-        setInvoiceNo(invoiceToEdit.invoiceNo || '');
-        setSupplierName(invoiceToEdit.supplierName || '');
-        setStateOfSupply(invoiceToEdit.stateOfSupply || 'Uttar Pradesh');
-        setStatus(invoiceToEdit.status || 'pending');
-        setMode(invoiceToEdit.mode || 'regular');
-
-        setFreightAmount(invoiceToEdit.freightAmount ? invoiceToEdit.freightAmount.toString() : '');
-        setCartageAmount(invoiceToEdit.cartageAmount ? invoiceToEdit.cartageAmount.toString() : '');
-        setTransport(invoiceToEdit.transport || '');
-        setVehicleNo(invoiceToEdit.vehicleNo || '');
-        setEwayBillNo(invoiceToEdit.ewayBillNo || '');
-        setInternalFreightExpense(invoiceToEdit.internalFreightExpense ? invoiceToEdit.internalFreightExpense.toString() : '');
-        setShowVendorDropdown(false);
-        setWarehouseId(invoiceToEdit.warehouseId || '');
-        setShowWarehouseDropdown(false);
-        setRows((invoiceToEdit.items || []).map((it, idx) => ({
+  }>>(() => (invoiceToEdit?.items?.length
+    ? invoiceToEdit.items.map((it, idx) => {
+        const matchedProd = products.find(prod => prod._id === it.productId) || null;
+        const matchedRawMat = rawMaterials.find(r =>
+          r.name.toLowerCase() === (it.name || '').toLowerCase() || r._id === it.rawMaterialId);
+        return {
           id: idx.toString(),
           productSearch: it.name || '',
           showProductDropdown: false,
           showGstDropdown: false,
-          selectedProduct: null,
-          unit: it.unit || '',
+          selectedProduct: matchedProd,
+          rawMaterialId: it.rawMaterialId,
+          itemType: it.itemType || matchedRawMat?.materialType || (it.productId ? 'product' : 'raw_material'),
+          unit: it.unit || matchedRawMat?.unit || '',
           boxes: it.boxes !== undefined ? it.boxes.toString() : (it.qty || 0).toString(),
           packing: (it.packing || 1).toString(),
           rate: (it.rate || 0).toString(),
           gstRate: it.gstRate || 0,
           batchNo: it.batchNo || '',
           mfgDate: it.mfgDate ? new Date(it.mfgDate).toISOString().split('T')[0] : '',
-          expiryDate: it.expiryDate ? new Date(it.expiryDate).toISOString().split('T')[0] : ''
-        })));
-        setPaymentTermsDays('');
-        setShowTermsDropdown(false);
-        setOverridePaymentTerms(true);
-      } else {
-        setDate(new Date().toISOString().split('T')[0]);
-        setDueDate('');
-        setPaymentTermsDays('');
-        setShowTermsDropdown(false);
-        setInvoiceNo('');
-        setSupplierName('');
-        setStateOfSupply('Uttar Pradesh');
-        setStatus('pending');
-        setMode('regular');
+          expiryDate: it.expiryDate ? new Date(it.expiryDate).toISOString().split('T')[0] : '',
+        };
+      })
+    : [{
+        id: '1',
+        productSearch: '',
+        showProductDropdown: false,
+        showGstDropdown: false,
+        selectedProduct: null,
+        boxes: '',
+        packing: '1',
+        rate: '',
+        gstRate: 18,
+        batchNo: '',
+        mfgDate: '',
+        expiryDate: '',
+      }]));
 
-        setShowVendorDropdown(false);
-        setWarehouseId('');
-        setShowWarehouseDropdown(false);
-        setFreightAmount('');
-        setCartageAmount('');
-        setTransport('');
-        setVehicleNo('');
-        setEwayBillNo('');
-        setInternalFreightExpense('');
-        setRows([{
-          id: '1',
-          productSearch: '',
-          showProductDropdown: false,
-          showGstDropdown: false,
-          selectedProduct: null,
-          boxes: '',
-          packing: '1',
-          rate: '',
-          gstRate: 18,
-          batchNo: '',
-          mfgDate: '',
-          expiryDate: ''
-        }]);
-        setOverridePaymentTerms(false);
-      }
 
-      const loadData = async () => {
-        try {
-          const [v, p, w, rm, mfg] = await Promise.all([
-            api.getVendors(),
-            api.getProducts(),
-            api.getWarehouses(),
-            api.getRawMaterials().catch(() => []),
-            api.getManufacturingUnits().catch(() => [])
-          ]);
-          const vendorList = unwrapList(v);
-          const productList = unwrapList(p);
-          const rawMaterialList = unwrapList<RawMaterial>(rm);
-          setVendors(vendorList);
-          setProducts(productList);
-          setWarehouses(w);
-          setRawMaterials(rawMaterialList);
-          setManufacturingUnits(mfg);
-          if (!invoiceToEdit) {
-            if (mfg.length > 0) {
-              setWarehouseId(mfg[0]._id);
-              setUnitSearch(mfg[0].name);
-            } else if (w.length > 0) {
-              setWarehouseId(w[0]._id);
-              setUnitSearch(w[0].name);
-            }
-          }
-          if (invoiceToEdit) {
-            setRows((invoiceToEdit.items || []).map((it, idx) => {
-              const matchedProd = productList.find((prod: Product) => prod._id === it.productId) || null;
-              const matchedRawMat = rawMaterialList.find((r: RawMaterial) => r.name.toLowerCase() === (it.name || '').toLowerCase() || r._id === it.rawMaterialId);
-              return {
-                id: idx.toString(),
-                productSearch: it.name || '',
-                showProductDropdown: false,
-                showGstDropdown: false,
-                selectedProduct: matchedProd,
-                rawMaterialId: it.rawMaterialId,
-                itemType: it.itemType || matchedRawMat?.materialType || (it.productId ? 'product' : 'raw_material'),
-                unit: it.unit || matchedRawMat?.unit || '',
-                boxes: it.boxes !== undefined ? it.boxes.toString() : (it.qty || 0).toString(),
-                packing: (it.packing || 1).toString(),
-                rate: (it.rate || 0).toString(),
-                gstRate: it.gstRate || 0,
-                batchNo: it.batchNo || '',
-                mfgDate: it.mfgDate ? new Date(it.mfgDate).toISOString().split('T')[0] : '',
-                expiryDate: it.expiryDate ? new Date(it.expiryDate).toISOString().split('T')[0] : ''
-              };
-            }));
-          }
-        } catch (err) {
-          console.error('Failed to load vendors/products/warehouses for purchase invoice:', err);
-          showToast(messageOf(err, 'Could not load purchase invoice setup data. Close and retry.'), 'error');
-        }
-      };
-      loadData();
-    }
-  }, [visible, invoiceToEdit, showToast]);
 
   const filteredVendors = supplierName
     ? vendors.filter(v =>
@@ -520,7 +440,7 @@ export function useAddPurchaseInvoiceForm({ visible, onClose, onSaved, invoiceTo
     vendors,
     showVendorDropdown,
     setShowVendorDropdown,
-    setWarehouseId,
+    setWarehouseId: (next: string) => setWarehouseChoice(next),
     unitSearch,
     setUnitSearch,
     showWarehouseDropdown,
