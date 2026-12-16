@@ -11,27 +11,11 @@ const globals = {
   process: 'readonly', __DEV__: 'readonly',
 };
 
-// The react-hooks/set-state-in-effect migration queue.
-//
-// eslint-plugin-react-hooks 7 turns on the React Compiler rules. The other fourteen
-// are enforced everywhere, with no exceptions. This one is different: every entry
-// below is an effect that synchronously calls a setter, and each one needs a small
-// behaviour change rather than a lint fix - a form that resets on open becomes a
-// keyed body with lazy initial state, a loader that sets `loading` on mount starts
-// with `loading: true`. Those are per-screen changes and each needs a look at the
-// screen, so they are queued rather than swept.
-//
-// The list is enforced as a ratchet by scripts/check-hooks-queue.cjs: it may shrink
-// but never grow, and an entry that no longer needs the exemption fails the build.
-// See docs/REACT_COMPILER_LINT.md for the recipe for each family.
-const setStateInEffectQueue = [
-  'app/index.tsx',
-  'features/doctors/useDoctorsWorkspace.tsx',
-  'features/medicalreps/useMrWorkspace.tsx',
-  'screens/integrated/RouteScreen_inventories.tsx',
-  'screens/integrated/RouteScreen_inventorydispatch.tsx',
-  'screens/integrated/RouteScreen_rbac.tsx',
-];
+// The react-hooks/set-state-in-effect migration queue is empty: every screen now
+// reads server answers through a retained source instead of seeding state in an
+// effect. scripts/check-hooks-queue.cjs keeps it that way, and an entry added back
+// has to be justified by lowering nothing and fixing the screen.
+const setStateInEffectQueue = [];
 
 export default tseslint.config(
   { ignores: ['dist/**', 'node_modules/**', '.expo/**', 'web-build/**', 'scripts/**', '**/*.js', '**/*.cjs', '**/*.mjs', 'tests/**', 'public/**'] },
@@ -53,9 +37,5 @@ export default tseslint.config(
       'no-console': ['error', { allow: ['warn', 'error'] }],
       'react-hooks/exhaustive-deps': 'warn',
     },
-  },
-  {
-    files: setStateInEffectQueue,
-    rules: { 'react-hooks/set-state-in-effect': 'off' },
   },
 );

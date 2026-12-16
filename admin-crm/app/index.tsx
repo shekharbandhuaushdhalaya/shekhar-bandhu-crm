@@ -6,12 +6,13 @@ import { View, ScrollView, RefreshControl, useWindowDimensions, ActivityIndicato
 import { useRouter } from 'expo-router';
 
 import { unwrapList } from '../utils/api/core';
-import { api, DashboardStats, Contact, Product, Invoice, InvoiceItem, Challan, ConsolidatedInventory, ExpiryAlert, Campaign, CreditNote, Customer, Vendor } from '../utils/api';
+import { api, DashboardStats, Invoice, InvoiceItem, Challan, ConsolidatedInventory, ExpiryAlert, CreditNote, Customer, Vendor } from '../utils/api';
 import type { ManufacturingAnalytics } from '../utils/api';
 import { useTheme, useStyles } from '../utils/themeContext';
 import { useAuth } from '../utils/auth';
 import { usePermission } from '../utils/permissions';
 import { getDashboardDateBounds } from '../utils/dashboardDateRanges';
+import { useRetainedQuery } from '../utils/useRetainedQuery';
 import type { DashboardDateRange } from '../utils/dashboardDateRanges';
 import { getFinalizedSalesCostEstimate } from '../utils/dashboardCostEstimate';
 import { getDashboardFinancialSummary } from '../utils/dashboardFinancialSummary';
@@ -40,39 +41,11 @@ export default function DashboardScreen() {
   const isDesktop = winWidth > 768;
   const chartWidth = isDesktop ? (Math.min(winWidth, 1440) - 240 - 64) * 0.5 - 20 : winWidth - 64;
   const [activeTab, setActiveTab] = useState<'overview' | 'mr_analytics' | 'manufacturing_analytics' | 'marketing_analytics'>('overview');
-  const [mfgAnalytics, setMfgAnalytics] = useState<ManufacturingAnalytics | null>(null);
-  const [campaigns, setCampaigns] = useState<Campaign[]>([]);
-  const [stats, setStats] = useState<DashboardStats>({ totalPipeline: 0, closedWon: 0, activeLeadsCount: 0, pendingTasksCount: 0 });
-  const [contacts, setContacts] = useState<Contact[]>([]);
-  const [recInvoice, setRecInvoice] = useState(0);
-  const [payInvoice, setPayInvoice] = useState(0);
-  const [assetValue, setAssetValue] = useState(0);
-  const [, setSalesVolume] = useState(0);
-  const [allPurchases, setAllPurchases] = useState<Invoice[]>([]);
-  const [allCreditNotes, setAllCreditNotes] = useState<CreditNote[]>([]);
   const [salesDateRange, setSalesDateRange] = useState<DashboardDateRange>('thisMonth');
-  const [paymentSummary, setPaymentSummary] = useState<{ received: number; made: number } | null>(null);
-  const [paymentSummaryError, setPaymentSummaryError] = useState<string | null>(null);
-  const [lowStockProds, setLowStockProds] = useState<Product[]>([]);
-  const [products, setProducts] = useState<Product[]>([]);
-  const [, setConsolidatedInv] = useState<ConsolidatedInventory[]>([]);
   const [refreshing, setRefreshing] = useState(false);
-  const [hasLoadedInitialData, setHasLoadedInitialData] = useState(false);
-  const [dashboardLoadError, setDashboardLoadError] = useState<string | null>(null);
-  const [workspaceSetupError, setWorkspaceSetupError] = useState<string | null>(null);
-  const [hasLoadedWorkspaceSetupData, setHasLoadedWorkspaceSetupData] = useState(false);
-  const [allSales, setAllSales] = useState<Invoice[]>([]);
-  const [allChallans, setAllChallans] = useState<Challan[]>([]);
-  const [expiryAlerts, setExpiryAlerts] = useState<ExpiryAlert[]>([]);
   const [expiryAlertDays, setExpiryAlertDays] = useState<30 | 60 | 90>(60);
   const [mfgDateRange, setMfgDateRange] = useState<DashboardDateRange>('thisMonth');
   const [mfgStockSnapshotDate, setMfgStockSnapshotDate] = useState<string | null>(null);
-  const [expiryAlertsLoading, setExpiryAlertsLoading] = useState(true);
-  const [deferredLoaded, setDeferredLoaded] = useState({ mfg: false, marketing: false, expiry: false });
-  const [deferredErrors, setDeferredErrors] = useState<{ mfg: string | null; marketing: string | null; expiry: string | null }>({ mfg: null, marketing: null, expiry: null });
-  const deferredLoadTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const dashboardLoadSequence = useRef(0);
-  const isMountedRef = useRef(true);
   const refreshInFlightRef = useRef(false);
   
   const { user } = useAuth();
@@ -95,214 +68,154 @@ export default function DashboardScreen() {
   const styles = useStyles(createStyles);
   const router = useRouter();
 
-  const load = useCallback(async () => {
-    const requestId = ++dashboardLoadSequence.current;
-    // 1. Phase 1: Fast Loading (Critical Path)
-    try {
+  const overviewQuery = useRetainedQuery(
+    'dashboard:overview',
+    useCallback(async () => {
       const [s, c, prods] = await Promise.all([
         canQueryAnalytics ? api.getStats() : Promise.resolve({ totalPipeline: 0, closedWon: 0, activeLeadsCount: 0, pendingTasksCount: 0 }),
         canViewContacts ? api.getContacts() : Promise.resolve([]),
         canViewProducts ? api.getProducts() : Promise.resolve([]),
       ]);
-
-      if (requestId !== dashboardLoadSequence.current) return;
       const productList = unwrapList(prods);
-      setStats(s);
-      setContacts(unwrapList(c));
-      setProducts(productList);
-      setHasLoadedInitialData(true);
-      setDashboardLoadError(null);
-      setLowStockProds(canViewProducts ? productList.filter(p => typeof p.minReorder === 'number' && (p.stockLevel ?? 0) <= p.minReorder) : []);
-    } catch (error) {
-      if (requestId === dashboardLoadSequence.current) {
-        console.error('Error loading dashboard overview:', error);
-        setDashboardLoadError('Dashboard data could not be loaded. Check your connection and try again.');
-      }
-      return;
-    }
+      return {
+        stats: s,
+        contacts: unwrapList(c),
+        products: productList,
+        lowStockProds: canViewProducts ? productList.filter(p => typeof p.minReorder === 'number' && (p.stockLevel ?? 0) <= p.minReorder) : [],
+      };
+    }, [canQueryAnalytics, canViewContacts, canViewProducts]),
+    'Dashboard data could not be loaded. Check your connection and try again.',
+  );
 
-    // 2. Phase 2: Deferred Heavy Background Loading
-    // Coalesce rapid refresh/event-triggered loads and avoid scheduling work after unmount.
-    if (deferredLoadTimer.current) clearTimeout(deferredLoadTimer.current);
-    deferredLoadTimer.current = setTimeout(async () => {
-      deferredLoadTimer.current = null;
-      try {
-        const [custsRaw, vendsRaw, invs, purchsRaw, salesRaw, challans, creditNotes] = await Promise.all([
-          canViewCustomers ? api.getCustomers() : Promise.resolve([] as Customer[]),
-          canViewVendors ? api.getVendors() : Promise.resolve([] as Vendor[]),
-          canViewInventory ? api.getConsolidatedInventory() : Promise.resolve([] as ConsolidatedInventory[]),
-          canViewInvoices ? api.getPurchaseInvoices('', 'all') : Promise.resolve([] as Invoice[]),
-          canViewInvoices ? api.getSaleInvoices('', 'all') : Promise.resolve([] as Invoice[]),
-          canViewChallans ? api.getChallans('', 'all') : Promise.resolve([] as Challan[]),
-          canViewInvoices && api.getCreditNotes ? api.getCreditNotes() : Promise.resolve([] as CreditNote[]),
-        ]);
+  // Summaries need the invoice book, so they are asked for separately from the fast tiles.
+  const setupQuery = useRetainedQuery(
+    'dashboard:setup',
+    useCallback(async () => {
+      const [custsRaw, vendsRaw, invs, purchsRaw, salesRaw, challans, creditNotes] = await Promise.all([
+        canViewCustomers ? api.getCustomers() : Promise.resolve([] as Customer[]),
+        canViewVendors ? api.getVendors() : Promise.resolve([] as Vendor[]),
+        canViewInventory ? api.getConsolidatedInventory() : Promise.resolve([] as ConsolidatedInventory[]),
+        canViewInvoices ? api.getPurchaseInvoices('', 'all') : Promise.resolve([] as Invoice[]),
+        canViewInvoices ? api.getSaleInvoices('', 'all') : Promise.resolve([] as Invoice[]),
+        canViewChallans ? api.getChallans('', 'all') : Promise.resolve([] as Challan[]),
+        canViewInvoices && api.getCreditNotes ? api.getCreditNotes() : Promise.resolve([] as CreditNote[]),
+      ]);
 
-        if (requestId !== dashboardLoadSequence.current) return;
-        // These endpoints answer with a bare array when no page is requested.
-        const custs = unwrapList<Customer>(custsRaw);
-        const vends = unwrapList<Vendor>(vendsRaw);
-        const purchs = unwrapList<Invoice>(purchsRaw);
-        const sales = unwrapList<Invoice>(salesRaw);
-        const recInvoiceSum = sumPartyBalances(custs);
-        const payInvoiceSum = sumPartyBalances(vends);
-        
-        // Calculate the asset value: purchases minus sales at purchase price
-        let purchaseInvoiceSum = 0;
+      // These endpoints answer with a bare array when no page is requested.
+      const custs = unwrapList<Customer>(custsRaw);
+      const vends = unwrapList<Vendor>(vendsRaw);
+      const purchs = unwrapList<Invoice>(purchsRaw);
+      const sales = unwrapList<Invoice>(salesRaw);
 
-        
-        purchs.forEach((p) => {
-          if (p.isFinalized) {
-            (p.items || []).forEach((item) => {
-              const pcs = getItemTotalPieces(item);
-              const rate = item.rate || 0;
-              const val = pcs * rate;
-              purchaseInvoiceSum += val;
-              
-            });
-          }
-        });
-
-        const saleInvoiceSub = getFinalizedSalesCostEstimate(sales, purchs);
-
-        const assetInvoiceSum = Math.max(0, purchaseInvoiceSum - saleInvoiceSub);
-        const volSum = custs.reduce((sum, cust) => sum + (cust.salesVolume || 0), 0);
-        
-        setRecInvoice(recInvoiceSum);
-        setPayInvoice(payInvoiceSum);
-        setAssetValue(assetInvoiceSum);
-        setSalesVolume(volSum);
-        setConsolidatedInv(invs);
-        setAllSales(sales);
-        setAllPurchases(purchs);
-        setAllCreditNotes(creditNotes);
-        setAllChallans(challans);
-        setHasLoadedWorkspaceSetupData(true);
-        setWorkspaceSetupError(null);
-      } catch (err) {
-        if (requestId === dashboardLoadSequence.current) {
-          console.error('Error in deferred dashboard load:', err);
-          setWorkspaceSetupError('Some dashboard summaries could not be loaded. Check your connection and retry.');
+      let purchaseInvoiceSum = 0;
+      purchs.forEach((p) => {
+        if (p.isFinalized) {
+          (p.items || []).forEach((item) => {
+            const pcs = getItemTotalPieces(item);
+            const rate = item.rate || 0;
+            purchaseInvoiceSum += pcs * rate;
+          });
         }
-      }
-    }, 150);
-  }, [canQueryAnalytics, canViewContacts, canViewProducts, canViewCustomers, canViewVendors, canViewInvoices, canViewChallans, canViewInventory]);
-
-  useEffect(() => {
-    isMountedRef.current = true;
-    return () => {
-      isMountedRef.current = false;
-      dashboardLoadSequence.current += 1;
-      if (deferredLoadTimer.current) {
-        clearTimeout(deferredLoadTimer.current);
-        deferredLoadTimer.current = null;
-      }
-    };
-  }, []);
-
-  // Load expensive dashboard sections only when their tab is opened. This
-  // keeps the first paint focused on the operational overview.
-  const retryDeferredLoad = useCallback((section: 'mfg' | 'marketing' | 'expiry') => {
-    setDeferredErrors((value) => ({ ...value, [section]: null }));
-    if (section === 'expiry') setExpiryAlertsLoading(true);
-    setDeferredLoaded((value) => ({ ...value, [section]: false }));
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    const loadDeferred = async () => {
-      if (activeTab === 'manufacturing_analytics' && !deferredLoaded.mfg) {
-        try {
-          const { from, to } = getDashboardDateBounds(mfgDateRange);
-          setMfgAnalytics(null);
-          const [data, reconciliation] = await Promise.all([
-            api.getManufacturingAnalytics(from, to, mfgStockSnapshotDate || undefined),
-            api.getProductionMaterialConsumptionReconciliation(from, to).catch((error: unknown) => ({
-              error: messageOf(error, 'Production material reconciliation could not be loaded.')
-            }))
-          ]);
-          if (!cancelled) {
-            setMfgAnalytics({ ...data, materialConsumptionReconciliation: reconciliation });
-            setDeferredErrors((value) => ({ ...value, mfg: null }));
-          }
-        } catch (error) {
-          console.error('Error loading manufacturing analytics:', error);
-          if (!cancelled) setDeferredErrors((value) => ({ ...value, mfg: 'Manufacturing analytics could not be loaded. Check your connection and try again.' }));
-        } finally {
-          if (!cancelled) setDeferredLoaded((value) => ({ ...value, mfg: true }));
-        }
-      } else if (activeTab === 'marketing_analytics' && !deferredLoaded.marketing) {
-        try {
-          const data = await api.getCampaigns();
-          if (!cancelled) {
-            setCampaigns(data);
-            setDeferredErrors((value) => ({ ...value, marketing: null }));
-          }
-        } catch (error) {
-          console.error('Error loading marketing analytics:', error);
-          if (!cancelled) setDeferredErrors((value) => ({ ...value, marketing: 'Marketing analytics could not be loaded. Check your connection and try again.' }));
-        } finally {
-          if (!cancelled) setDeferredLoaded((value) => ({ ...value, marketing: true }));
-        }
-      }
-      if (!canViewInventory && !cancelled && !deferredLoaded.expiry && activeTab === 'overview') {
-        setExpiryAlertsLoading(false);
-        setDeferredLoaded((value) => ({ ...value, expiry: true }));
-      }
-      if (canViewInventory && !cancelled && !deferredLoaded.expiry && activeTab === 'overview') {
-        try {
-          const result = await api.getFinishedGoodsExpiryAlerts(expiryAlertDays);
-          if (!cancelled) {
-            setExpiryAlerts(result.alerts || []);
-            setDeferredErrors((value) => ({ ...value, expiry: null }));
-          }
-        } catch (error) {
-          console.error('Error loading finished goods expiry alerts:', error);
-          if (!cancelled) setDeferredErrors((value) => ({ ...value, expiry: 'Expiry alerts could not be loaded. Check your connection and try again.' }));
-        } finally {
-          if (!cancelled) {
-            setExpiryAlertsLoading(false);
-            setDeferredLoaded((value) => ({ ...value, expiry: true }));
-          }
-        }
-      }
-    };
-    loadDeferred();
-    return () => { cancelled = true; };
-  }, [activeTab, deferredLoaded, canViewInventory, expiryAlertDays, mfgDateRange, mfgStockSnapshotDate]);
-
-  useEffect(() => {
-    if (!canViewReports || !canViewPayments) {
-      setPaymentSummary(null);
-      setPaymentSummaryError(null);
-      return;
-    }
-
-    let cancelled = false;
-    setPaymentSummary(null);
-    setPaymentSummaryError(null);
-    const { from, to } = getDashboardDateBounds(salesDateRange);
-    api.getPaymentSummary(from!, to!)
-      .then((summary) => {
-        if (!cancelled) {
-          setPaymentSummary(summary);
-          setPaymentSummaryError(null);
-        }
-      })
-      .catch((error) => {
-        console.error('Error loading dashboard payment summary:', error);
-        if (!cancelled) setPaymentSummaryError('Payment totals could not be loaded for this period.');
       });
 
-    return () => { cancelled = true; };
-  }, [salesDateRange, canViewReports, canViewPayments]);
+      return {
+        recInvoice: sumPartyBalances(custs),
+        payInvoice: sumPartyBalances(vends),
+        assetValue: Math.max(0, purchaseInvoiceSum - getFinalizedSalesCostEstimate(sales, purchs)),
+        consolidatedInv: invs,
+        sales,
+        purchases: purchs,
+        creditNotes,
+        challans,
+      };
+    }, [canViewCustomers, canViewVendors, canViewInventory, canViewInvoices, canViewChallans]),
+    'Some dashboard summaries could not be loaded. Check your connection and retry.',
+  );
 
-  useEffect(() => { load(); }, [load]);
+  const stats: DashboardStats = overviewQuery.data?.stats
+    ?? { totalPipeline: 0, closedWon: 0, activeLeadsCount: 0, pendingTasksCount: 0 };
+  const contacts = useMemo(() => overviewQuery.data?.contacts ?? [], [overviewQuery.data]);
+  const products = useMemo(() => overviewQuery.data?.products ?? [], [overviewQuery.data]);
+  const lowStockProds = useMemo(() => overviewQuery.data?.lowStockProds ?? [], [overviewQuery.data]);
+  const recInvoice = setupQuery.data?.recInvoice ?? 0;
+  const payInvoice = setupQuery.data?.payInvoice ?? 0;
+  const assetValue = setupQuery.data?.assetValue ?? 0;
+  const allSales = useMemo(() => setupQuery.data?.sales ?? [], [setupQuery.data]);
+  const allPurchases = useMemo(() => setupQuery.data?.purchases ?? [], [setupQuery.data]);
+  const allCreditNotes = useMemo(() => setupQuery.data?.creditNotes ?? [], [setupQuery.data]);
+  const allChallans = useMemo(() => setupQuery.data?.challans ?? [], [setupQuery.data]);
+  const hasLoadedInitialData = overviewQuery.data !== null;
+  const dashboardLoadError = overviewQuery.error || null;
+  const workspaceSetupError = setupQuery.error || null;
+  const hasLoadedWorkspaceSetupData = setupQuery.data !== null;
+
+  const mfgQuery = useRetainedQuery(
+    canViewManufacturingAnalytics && activeTab === 'manufacturing_analytics'
+      ? `dashboard:mfg:${mfgDateRange}:${mfgStockSnapshotDate ?? ''}`
+      : 'dashboard:mfg:none',
+    useCallback(async () => {
+      if (!canViewManufacturingAnalytics || activeTab !== 'manufacturing_analytics') return null;
+      const { from, to } = getDashboardDateBounds(mfgDateRange);
+      const [data, reconciliation] = await Promise.all([
+        api.getManufacturingAnalytics(from, to, mfgStockSnapshotDate || undefined),
+        api.getProductionMaterialConsumptionReconciliation(from, to).catch((error: unknown) => ({
+          error: messageOf(error, 'Production material reconciliation could not be loaded.')
+        }))
+      ]);
+      return { ...data, materialConsumptionReconciliation: reconciliation } as ManufacturingAnalytics;
+    }, [activeTab, canViewManufacturingAnalytics, mfgDateRange, mfgStockSnapshotDate]),
+    'Manufacturing analytics could not be loaded. Check your connection and try again.',
+  );
+  const mfgAnalytics = mfgQuery.data ?? null;
+
+  const campaignsQuery = useRetainedQuery(
+    canViewMarketingAnalytics && activeTab === 'marketing_analytics' ? 'dashboard:campaigns' : 'dashboard:campaigns:none',
+    useCallback(async () => (
+      canViewMarketingAnalytics && activeTab === 'marketing_analytics' ? api.getCampaigns() : []
+    ), [activeTab, canViewMarketingAnalytics]),
+    'Marketing analytics could not be loaded. Check your connection and try again.',
+  );
+  const campaigns = useMemo(() => campaignsQuery.data ?? [], [campaignsQuery.data]);
+
+  const expiryQuery = useRetainedQuery<ExpiryAlert[]>(
+    canViewInventory && activeTab === 'overview' ? `dashboard:expiry:${expiryAlertDays}` : 'dashboard:expiry:none',
+    useCallback(async () => {
+      if (!canViewInventory || activeTab !== 'overview') return [];
+      const result = await api.getFinishedGoodsExpiryAlerts(expiryAlertDays);
+      return result.alerts || [];
+    }, [activeTab, canViewInventory, expiryAlertDays]),
+    'Expiry alerts could not be loaded. Check your connection and try again.',
+  );
+  const expiryAlerts = useMemo(() => expiryQuery.data ?? [], [expiryQuery.data]);
+  const expiryAlertsLoading = expiryQuery.loading;
+
+  const paymentQuery = useRetainedQuery<{ received: number; made: number } | null>(
+    canViewReports && canViewPayments ? `dashboard:payments:${salesDateRange}` : 'dashboard:payments:none',
+    useCallback(async () => {
+      if (!canViewReports || !canViewPayments) return null;
+      const { from, to } = getDashboardDateBounds(salesDateRange);
+      return api.getPaymentSummary(from!, to!);
+    }, [salesDateRange, canViewReports, canViewPayments]),
+    'Payment totals could not be loaded for this period.',
+  );
+  const paymentSummary = paymentQuery.data;
+  const paymentSummaryError = paymentQuery.error || null;
+
+  const { reload: reloadExpiryAlerts } = expiryQuery;
+  const { reload: reloadOverview } = overviewQuery;
+  const { reload: reloadSetup } = setupQuery;
+  const { reload: reloadMfg } = mfgQuery;
+  const { reload: reloadCampaigns } = campaignsQuery;
+  const reloadAll = useCallback(
+    () => Promise.all([reloadOverview(), reloadSetup()]),
+    [reloadOverview, reloadSetup],
+  );
 
   useEffect(() => {
-    const sub1 = appEvents.on('inventory_updated_event', () => load());
-    const sub2 = appEvents.on('mfg_stage_updated_event', () => load());
-    const sub3 = appEvents.on('mfg_batch_created_event', () => load());
-    const sub4 = appEvents.on('new_web_order_event', () => load());
+    const sub1 = appEvents.on('inventory_updated_event', () => { void reloadAll(); });
+    const sub2 = appEvents.on('mfg_stage_updated_event', () => { void reloadAll(); });
+    const sub3 = appEvents.on('mfg_batch_created_event', () => { void reloadAll(); });
+    const sub4 = appEvents.on('new_web_order_event', () => { void reloadAll(); });
 
     return () => {
       sub1.remove();
@@ -310,7 +223,7 @@ export default function DashboardScreen() {
       sub3.remove();
       sub4.remove();
     };
-  }, [load]);
+  }, [reloadAll]);
 
   const onRefresh = useCallback(async () => {
     if (refreshInFlightRef.current) return;
@@ -319,18 +232,14 @@ export default function DashboardScreen() {
     try {
       api.clearCache();
       await api.checkConnection();
-      if (!isMountedRef.current) return;
-      await load();
+      await reloadAll();
     } catch (error) {
       console.error('Error refreshing dashboard:', error);
-      if (isMountedRef.current) {
-        setDashboardLoadError('Dashboard refresh failed. Check your connection and try again.');
-      }
     } finally {
       refreshInFlightRef.current = false;
-      if (isMountedRef.current) setRefreshing(false);
+      setRefreshing(false);
     }
-  }, [load]);
+  }, [reloadAll]);
 
   const overviewTabs = [
     { id: 'overview' as const, label: 'Overview', icon: 'grid-outline' as const },
@@ -376,12 +285,12 @@ export default function DashboardScreen() {
             ) : null}
             {dashboardLoadError ? (
               <Panel title="Dashboard data unavailable" subtitle={dashboardLoadError}>
-                <WorkspaceButton label="Retry loading dashboard" variant="secondary" onPress={() => { void load(); }} style={styles.alignSelfFlexstart} />
+                <WorkspaceButton label="Retry loading dashboard" variant="secondary" onPress={() => { void reloadAll(); }} style={styles.alignSelfFlexstart} />
               </Panel>
             ) : null}
             {workspaceSetupError ? (
               <Panel title="Some dashboard summaries are unavailable" subtitle={workspaceSetupError}>
-                <WorkspaceButton label="Retry summaries" variant="secondary" onPress={() => { void load(); }} style={styles.alignSelfFlexstart} />
+                <WorkspaceButton label="Retry summaries" variant="secondary" onPress={() => { void reloadAll(); }} style={styles.alignSelfFlexstart} />
               </Panel>
             ) : null}
             {hasLoadedInitialData && hasLoadedWorkspaceSetupData && products.length === 0 && contacts.length === 0 && allSales.length === 0 && allChallans.length === 0 ? (
@@ -482,13 +391,12 @@ export default function DashboardScreen() {
                               onPress={() => {
                                 if (days === expiryAlertDays) return;
                                 setExpiryAlertDays(days);
-                                retryDeferredLoad('expiry');
                               }}
                               accessibilityLabel={`Show expiry alerts for the next ${days} days`}
                             />
                           ))}
                         </View>
-                        <ExpiryAlerts alerts={expiryAlerts} loading={expiryAlertsLoading} error={deferredErrors.expiry} onRetry={() => retryDeferredLoad('expiry')} />
+                        <ExpiryAlerts alerts={expiryAlerts} loading={expiryAlertsLoading} error={expiryQuery.error || undefined} onRetry={reloadExpiryAlerts} />
                       </>
                     ) : null}
                   </Panel>
@@ -503,27 +411,21 @@ export default function DashboardScreen() {
             ) : activeTab === 'manufacturing_analytics' ? (
               <FullManufacturingAnalyticsTab
                 mfgAnalytics={mfgAnalytics}
-                error={deferredErrors.mfg}
-                onRetry={() => retryDeferredLoad('mfg')}
+                error={mfgQuery.error || null}
+                onRetry={reloadMfg}
                 dateRange={mfgDateRange}
                 snapshotDate={mfgStockSnapshotDate}
                 onSnapshotDateChange={(date) => {
                   if (date === mfgStockSnapshotDate) return;
                   setMfgStockSnapshotDate(date);
-                  setMfgAnalytics(null);
-                  setDeferredErrors((value) => ({ ...value, mfg: null }));
-                  setDeferredLoaded((value) => ({ ...value, mfg: false }));
                 }}
                 onDateRangeChange={(range) => {
                   if (range === mfgDateRange) return;
                   setMfgDateRange(range);
-                  setMfgAnalytics(null);
-                  setDeferredErrors((value) => ({ ...value, mfg: null }));
-                  setDeferredLoaded((value) => ({ ...value, mfg: false }));
                 }}
               />
             ) : (
-              <DashboardMarketingAnalyticsTab campaigns={campaigns} error={deferredErrors.marketing} onRetry={() => retryDeferredLoad('marketing')} />
+              <DashboardMarketingAnalyticsTab campaigns={campaigns} error={campaignsQuery.error || null} onRetry={reloadCampaigns} />
             )}
           </Suspense>
         )}

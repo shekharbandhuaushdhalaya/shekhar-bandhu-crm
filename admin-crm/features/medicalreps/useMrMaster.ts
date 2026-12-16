@@ -1,9 +1,9 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { api, MedicalRepresentative } from '../../utils/api';
 import type { ConfirmFn } from '../../utils/ConfirmContext';
 import type { ShowToast } from '../../utils/ToastContext';
 import { useListState } from '../../utils/useListState';
-import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
+import { useRetainedList } from '../../utils/useRetainedList';
 import { EMPTY_MR_FORM, messageOf, toPage } from './mrRequests';
 import type { MrMasterForm } from './mrRequests';
 
@@ -13,81 +13,47 @@ type Params = {
   showToast: ShowToast;
   confirm: ConfirmFn;
   userEmail?: string;
+  selectedMrId: string;
   setSelectedMrId: React.Dispatch<React.SetStateAction<string>>;
 };
 
-export function useMrMaster({ showToast, confirm, userEmail, setSelectedMrId }: Params) {
-  const [mrs, setMrs] = useState<MedicalRepresentative[]>([]);
+export function useMrMaster({ showToast, confirm, userEmail, selectedMrId, setSelectedMrId }: Params) {
   const [mrSearch, setMrSearch] = useListState('mr_search', '');
-  const [loading, setLoading] = useState(true);
-  const [mrLoadError, setMrLoadError] = useState('');
-  const [mrPage, setMrPage] = useState(1);
-  const [mrHasMore, setMrHasMore] = useState(true);
-  const [mrLoadingMore, setMrLoadingMore] = useState(false);
   const [mrModal, setMrModal] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
   const [mrSaving, setMrSaving] = useState(false);
   const [editMr, setEditMr] = useState<MedicalRepresentative | null>(null);
   const [mrForm, setMrForm] = useState<MrMasterForm>(EMPTY_MR_FORM);
 
-  const mountedRef = useRef(true);
-  const requestRef = useRef(0);
+  const list = useRetainedList<MedicalRepresentative>(
+    `mr:master:${mrSearch}`,
+    async (page) => {
+      const response = toPage<MedicalRepresentative>(await api.getMRs(mrSearch, undefined, page, PAGE_SIZE));
+      return { data: response.items, page: response.page, totalPages: response.totalPages };
+    },
+    'Unable to load medical representatives',
+  );
+  const mrs = list.rows;
+  const loading = list.loading;
+  const mrLoadError = list.error;
+  const mrHasMore = list.hasMore;
+  const mrLoadingMore = list.loadingMore;
+  const handleLoadMoreMrs = list.loadMoreOnScroll;
+  const { reload: reloadMrs } = list;
+  const loadMrs = useCallback(async () => { await reloadMrs(); }, [reloadMrs]);
 
-  useEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-      requestRef.current += 1;
-    };
-  }, []);
-
-  const loadMrs = useCallback(async () => {
-    const requestId = ++requestRef.current;
-    setMrPage(1);
-    setMrHasMore(true);
-    setMrLoadError('');
-    try {
-      const response = toPage<MedicalRepresentative>(await api.getMRs(mrSearch, undefined, 1, PAGE_SIZE));
-      if (requestId !== requestRef.current) return;
-      setMrs(response.items);
-      setMrHasMore(response.page < response.totalPages);
-      const active = response.items.filter(m => m.isActive);
-      if (active.length > 0) {
-        const loggedInMr = userEmail ? active.find(m => m.email?.toLowerCase() === userEmail.toLowerCase()) : null;
-        const defaultMrId = loggedInMr ? loggedInMr._id : active[0]._id;
-        setSelectedMrId(prev => prev || defaultMrId);
-      }
-    } catch (error: unknown) {
-      if (mountedRef.current && requestId === requestRef.current) {
-        setMrLoadError(messageOf(error, 'Unable to load medical representatives'));
-      }
-    } finally {
-      if (mountedRef.current && requestId === requestRef.current) setLoading(false);
-    }
-  }, [mrSearch, userEmail, setSelectedMrId]);
-
-  const loadMoreMrs = useCallback(async () => {
-    if (!mrHasMore || loading || mrLoadingMore) return;
-    const requestId = requestRef.current;
-    const nextPage = mrPage + 1;
-    setMrLoadingMore(true);
-    try {
-      const response = toPage<MedicalRepresentative>(await api.getMRs(mrSearch, undefined, nextPage, PAGE_SIZE));
-      if (requestId !== requestRef.current) return;
-      setMrs(previous => {
-        const ids = new Set(previous.map(item => item._id));
-        return [...previous, ...response.items.filter(item => !ids.has(item._id))];
-      });
-      setMrPage(nextPage);
-      setMrHasMore(nextPage < (response.totalPages || nextPage));
-    } catch (error: unknown) {
-      showToast(messageOf(error, 'Unable to load more medical representatives'), 'error');
-    } finally {
-      if (requestId === requestRef.current) setMrLoadingMore(false);
-    }
-  }, [mrHasMore, loading, mrLoadingMore, mrPage, mrSearch, showToast]);
-
-  const handleLoadMoreMrs = useInfiniteScrollTrigger(loadMoreMrs, loading || mrLoadingMore, mrHasMore);
+  // The first active representative becomes the working selection, until the operator picks one.
+  const defaultMrId = (() => {
+    const active = mrs.filter(m => m.isActive);
+    if (active.length === 0) return '';
+    const loggedIn = userEmail ? active.find(m => m.email?.toLowerCase() === userEmail.toLowerCase()) : undefined;
+    return (loggedIn ?? active[0])._id;
+  })();
+  const [appliedDefaultMrId, setAppliedDefaultMrId] = useState('');
+  if (!selectedMrId && defaultMrId && appliedDefaultMrId !== defaultMrId) {
+    setAppliedDefaultMrId(defaultMrId);
+    setSelectedMrId(defaultMrId);
+  }
 
   const handleOpenNewMrModal = () => {
     setEditMr(null);

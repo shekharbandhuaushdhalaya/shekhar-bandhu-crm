@@ -58,9 +58,4 @@ export function toPage<T>(value: unknown): Page<T> {
   return { items: Array.isArray(value) ? (value as T[]) : [], page: 1, totalPages: 1 };
 }
 
-export function appendPage<T extends { _id: string }>(previous: T[], incoming: T[]): T[] {
-  const seen = new Set(previous.map((item) => item._id));
-  return [...previous, ...incoming.filter((item) => !seen.has(item._id))];
-}
-
 export { messageOf } from '../../utils/errorMessage';

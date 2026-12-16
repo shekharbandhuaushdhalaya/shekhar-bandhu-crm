@@ -9,12 +9,12 @@
 const fs = require('fs');
 const path = require('path');
 
-const PINNED = 6;
+const PINNED = 0;
 const root = path.join(__dirname, '..');
 const configPath = path.join(root, 'eslint.config.mjs');
 const source = fs.readFileSync(configPath, 'utf8');
 
-const match = source.match(/const setStateInEffectQueue = \[([\s\S]*?)\n\];/);
+const match = source.match(/const setStateInEffectQueue = \[([\s\S]*?)\];/);
 if (!match) {
   console.error('check-hooks-queue: setStateInEffectQueue not found in eslint.config.mjs');
   process.exit(1);

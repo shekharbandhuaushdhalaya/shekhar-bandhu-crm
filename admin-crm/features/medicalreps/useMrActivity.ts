@@ -2,12 +2,12 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { api, Doctor, MrAssignment, MrDailyLog, MrExpense, MrVisit, Product } from '../../utils/api';
 import { formatCoordinate } from '../../utils/format';
 import type { ShowToast } from '../../utils/ToastContext';
-import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
+import { useRetainedList } from '../../utils/useRetainedList';
 import {
-  appendPage, EMPTY_EXPENSE_FORM, EMPTY_VISIT_FORM, messageOf, toPage,
+  EMPTY_EXPENSE_FORM, EMPTY_VISIT_FORM, messageOf, toPage,
 } from './mrRequests';
 import type {
-  GpsCoordinates, MrActivityKey, MrCheckInForm, MrCheckOutForm, MrExpenseForm, MrSampleDetail, MrTab, MrVisitForm,
+  GpsCoordinates, MrActivityTab, MrCheckInForm, MrCheckOutForm, MrExpenseForm, MrSampleDetail, MrTab, MrVisitForm,
 } from './mrRequests';
 
 const PAGE_SIZE = 25;
@@ -17,14 +17,10 @@ type Params = {
   activeTab: MrTab;
   products: Product[];
   showToast: ShowToast;
-  setActivityErrors: React.Dispatch<React.SetStateAction<Partial<Record<MrActivityKey, string>>>>;
 };
 
-export function useMrActivity({ selectedMrId, activeTab, products, showToast, setActivityErrors }: Params) {
+export function useMrActivity({ selectedMrId, activeTab, products, showToast }: Params) {
   // Portfolio
-  const [assignments, setAssignments] = useState<MrAssignment[]>([]);
-  const [assignmentPage, setAssignmentPage] = useState(1);
-  const [assignmentHasMore, setAssignmentHasMore] = useState(false);
   const [assignmentModal, setAssignmentModal] = useState(false);
   const [assignmentForm, setAssignmentForm] = useState<Partial<MrAssignment>>({
     entityType: 'doctor', entityName: '', area: '', territory: '', role: 'primary',
@@ -32,18 +28,12 @@ export function useMrActivity({ selectedMrId, activeTab, products, showToast, se
   });
 
   // Attendance
-  const [attendanceLogs, setAttendanceLogs] = useState<MrDailyLog[]>([]);
-  const [attendancePage, setAttendancePage] = useState(1);
-  const [attendanceHasMore, setAttendanceHasMore] = useState(false);
   const [checkInModal, setCheckInModal] = useState(false);
   const [checkInForm, setCheckInForm] = useState<MrCheckInForm>({ location: '', startKmReading: 0 });
   const [checkOutModal, setCheckOutModal] = useState(false);
   const [checkOutForm, setCheckOutForm] = useState<MrCheckOutForm>({ location: '', endKmReading: 0 });
 
   // Visits
-  const [visits, setVisits] = useState<MrVisit[]>([]);
-  const [visitsPage, setVisitsPage] = useState(1);
-  const [visitsHasMore, setVisitsHasMore] = useState(false);
   const [visitModal, setVisitModal] = useState(false);
   const [visitForm, setVisitForm] = useState<MrVisitForm>(EMPTY_VISIT_FORM);
   const [doctorSuggestions, setDoctorSuggestions] = useState<Doctor[]>([]);
@@ -52,9 +42,6 @@ export function useMrActivity({ selectedMrId, activeTab, products, showToast, se
   const [sampleQty, setSampleQty] = useState<string>('1');
 
   // Expenses
-  const [expenses, setExpenses] = useState<MrExpense[]>([]);
-  const [expensesPage, setExpensesPage] = useState(1);
-  const [expensesHasMore, setExpensesHasMore] = useState(false);
   const [expenseFilter, setExpenseFilter] = useState('all');
   const [expenseModal, setExpenseModal] = useState(false);
   const [expenseForm, setExpenseForm] = useState<MrExpenseForm>(EMPTY_EXPENSE_FORM);
@@ -63,8 +50,6 @@ export function useMrActivity({ selectedMrId, activeTab, products, showToast, se
   const [expenseReversalId, setExpenseReversalId] = useState<string | null>(null);
   const [expenseReversalReason, setExpenseReversalReason] = useState('');
   const [expenseReversalReference, setExpenseReversalReference] = useState('');
-
-  const [activityLoadingMore, setActivityLoadingMore] = useState(false);
 
   const mountedRef = useRef(true);
   // One counter for all four slices: switching MR or tab aborts whatever was in flight.
@@ -78,152 +63,70 @@ export function useMrActivity({ selectedMrId, activeTab, products, showToast, se
     };
   }, []);
 
-  const loadAssignments = useCallback(async (mrId: string) => {
-    if (!mrId) return;
-    const requestId = ++activityRequestRef.current;
-    setAssignmentPage(1);
-    setAssignmentHasMore(false);
-    try {
-      const result = toPage<MrAssignment>(await api.getMrAssignments(mrId, undefined, 'true', 1, PAGE_SIZE));
-      if (requestId !== activityRequestRef.current) return;
-      setAssignments(result.items);
-      setAssignmentHasMore(result.page < result.totalPages);
-      setActivityErrors(prev => ({ ...prev, portfolio: undefined }));
-    } catch (error: unknown) {
-      if (mountedRef.current && requestId === activityRequestRef.current) {
-        const message = messageOf(error, 'Unable to load portfolio assignments');
-        setActivityErrors(prev => ({ ...prev, portfolio: message }));
-        showToast(message, 'error');
-      }
-    }
-  }, [showToast, setActivityErrors]);
+  // Each slice is only asked for while its tab is open for a chosen representative, so the
+  // key carries both. The pages read so far survive a tab switch.
+  const sliceKey = (slice: MrActivityTab) => (
+    activeTab === slice && selectedMrId ? `mr:${selectedMrId}:${slice}` : `mr:idle:${slice}`
+  );
+  const assignmentsList = useRetainedList<MrAssignment>(
+    sliceKey('portfolio'),
+    async (page) => {
+      const result = toPage<MrAssignment>(await api.getMrAssignments(selectedMrId, undefined, 'true', page, PAGE_SIZE));
+      return { data: result.items, page: result.page, totalPages: result.totalPages };
+    },
+    'Unable to load portfolio assignments',
+  );
+  const attendanceList = useRetainedList<MrDailyLog>(
+    sliceKey('attendance'),
+    async (page) => {
+      const result = toPage<MrDailyLog>(await api.getMrAttendance(selectedMrId, undefined, undefined, page, PAGE_SIZE));
+      return { data: result.items, page: result.page, totalPages: result.totalPages };
+    },
+    'Unable to load attendance records',
+  );
+  const visitsList = useRetainedList<MrVisit>(
+    sliceKey('visits'),
+    async (page) => {
+      const result = toPage<MrVisit>(await api.getMrVisits(selectedMrId, undefined, undefined, page, PAGE_SIZE));
+      return { data: result.items, page: result.page, totalPages: result.totalPages };
+    },
+    'Unable to load visit records',
+  );
+  const expensesList = useRetainedList<MrExpense>(
+    sliceKey('expenses'),
+    async (page) => {
+      const result = toPage<MrExpense>(await api.getMrExpenses(selectedMrId, undefined, undefined, undefined, page, PAGE_SIZE));
+      return { data: result.items, page: result.page, totalPages: result.totalPages };
+    },
+    'Unable to load expense claims',
+  );
 
-  const loadAttendance = useCallback(async (mrId: string) => {
-    if (!mrId) return;
-    const requestId = ++activityRequestRef.current;
-    setAttendancePage(1);
-    setAttendanceHasMore(false);
-    try {
-      const result = toPage<MrDailyLog>(await api.getMrAttendance(mrId, undefined, undefined, 1, PAGE_SIZE));
-      if (requestId !== activityRequestRef.current) return;
-      setAttendanceLogs(result.items);
-      setAttendanceHasMore(result.page < result.totalPages);
-      setActivityErrors(prev => ({ ...prev, attendance: undefined }));
-    } catch (error: unknown) {
-      if (mountedRef.current && requestId === activityRequestRef.current) {
-        const message = messageOf(error, 'Unable to load attendance records');
-        setActivityErrors(prev => ({ ...prev, attendance: message }));
-        showToast(message, 'error');
-      }
-    }
-  }, [showToast, setActivityErrors]);
+  const assignments = assignmentsList.rows;
+  const attendanceLogs = attendanceList.rows;
+  const visits = visitsList.rows;
+  const expenses = expensesList.rows;
 
-  const loadVisits = useCallback(async (mrId: string) => {
-    if (!mrId) return;
-    const requestId = ++activityRequestRef.current;
-    setVisitsPage(1);
-    setVisitsHasMore(false);
-    try {
-      const result = toPage<MrVisit>(await api.getMrVisits(mrId, undefined, undefined, 1, PAGE_SIZE));
-      if (requestId !== activityRequestRef.current) return;
-      setVisits(result.items);
-      setVisitsHasMore(result.page < result.totalPages);
-      setActivityErrors(prev => ({ ...prev, visits: undefined }));
-    } catch (error: unknown) {
-      if (mountedRef.current && requestId === activityRequestRef.current) {
-        const message = messageOf(error, 'Unable to load visit records');
-        setActivityErrors(prev => ({ ...prev, visits: message }));
-        showToast(message, 'error');
-      }
-    }
-  }, [showToast, setActivityErrors]);
+  const sliceOf = {
+    portfolio: assignmentsList,
+    attendance: attendanceList,
+    visits: visitsList,
+    expenses: expensesList,
+  };
+  const activeSlice = activeTab === 'portfolio' || activeTab === 'attendance' || activeTab === 'visits' || activeTab === 'expenses'
+    ? sliceOf[activeTab]
+    : null;
+  const activityLoadingMore = activeSlice?.loadingMore ?? false;
+  const handleLoadMoreMrActivity = activeSlice?.loadMoreOnScroll ?? (() => {});
+  const loadMoreMrActivity = activeSlice?.loadMore ?? (async () => {});
 
-  const loadExpenses = useCallback(async (mrId: string) => {
-    if (!mrId) return;
-    const requestId = ++activityRequestRef.current;
-    setExpensesPage(1);
-    setExpensesHasMore(false);
-    try {
-      const result = toPage<MrExpense>(await api.getMrExpenses(mrId, undefined, undefined, undefined, 1, PAGE_SIZE));
-      if (requestId !== activityRequestRef.current) return;
-      setExpenses(result.items);
-      setExpensesHasMore(result.page < result.totalPages);
-      setActivityErrors(prev => ({ ...prev, expenses: undefined }));
-    } catch (error: unknown) {
-      if (mountedRef.current && requestId === activityRequestRef.current) {
-        const message = messageOf(error, 'Unable to load expense claims');
-        setActivityErrors(prev => ({ ...prev, expenses: message }));
-        showToast(message, 'error');
-      }
-    }
-  }, [showToast, setActivityErrors]);
-
-  const activeActivityHasMore =
-    activeTab === 'attendance' ? attendanceHasMore
-      : activeTab === 'visits' ? visitsHasMore
-        : activeTab === 'expenses' ? expensesHasMore
-          : activeTab === 'portfolio' ? assignmentHasMore
-            : false;
-
-  const loadMoreMrActivity = useCallback(async () => {
-    if (!selectedMrId || activityLoadingMore) return;
-    const activity = activeTab;
-    const hasMore =
-      activity === 'attendance' ? attendanceHasMore
-        : activity === 'visits' ? visitsHasMore
-          : activity === 'expenses' ? expensesHasMore
-            : activity === 'portfolio' ? assignmentHasMore
-              : false;
-    if (!hasMore || !['attendance', 'visits', 'expenses', 'portfolio'].includes(activity)) return;
-    const requestId = activityRequestRef.current;
-    const mrId = selectedMrId;
-    const nextPage =
-      (activity === 'attendance' ? attendancePage
-        : activity === 'visits' ? visitsPage
-          : activity === 'expenses' ? expensesPage
-            : assignmentPage) + 1;
-    setActivityLoadingMore(true);
-    try {
-      if (activity === 'attendance') {
-        const result = toPage<MrDailyLog>(await api.getMrAttendance(mrId, undefined, undefined, nextPage, PAGE_SIZE));
-        if (requestId !== activityRequestRef.current || mrId !== selectedMrId) return;
-        setAttendanceLogs(prev => appendPage(prev, result.items));
-        setAttendancePage(nextPage);
-        setAttendanceHasMore(nextPage < (result.totalPages || nextPage));
-      } else if (activity === 'visits') {
-        const result = toPage<MrVisit>(await api.getMrVisits(mrId, undefined, undefined, nextPage, PAGE_SIZE));
-        if (requestId !== activityRequestRef.current || mrId !== selectedMrId) return;
-        setVisits(prev => appendPage(prev, result.items));
-        setVisitsPage(nextPage);
-        setVisitsHasMore(nextPage < (result.totalPages || nextPage));
-      } else if (activity === 'expenses') {
-        const result = toPage<MrExpense>(await api.getMrExpenses(mrId, undefined, undefined, undefined, nextPage, PAGE_SIZE));
-        if (requestId !== activityRequestRef.current || mrId !== selectedMrId) return;
-        setExpenses(prev => appendPage(prev, result.items));
-        setExpensesPage(nextPage);
-        setExpensesHasMore(nextPage < (result.totalPages || nextPage));
-      } else {
-        const result = toPage<MrAssignment>(await api.getMrAssignments(mrId, undefined, 'true', nextPage, PAGE_SIZE));
-        if (requestId !== activityRequestRef.current || mrId !== selectedMrId) return;
-        setAssignments(prev => appendPage(prev, result.items));
-        setAssignmentPage(nextPage);
-        setAssignmentHasMore(nextPage < (result.totalPages || nextPage));
-      }
-    } catch (error: unknown) {
-      if (mountedRef.current && requestId === activityRequestRef.current) {
-        showToast(messageOf(error, 'Unable to load more activity'), 'error');
-      }
-    } finally {
-      if (mountedRef.current && requestId === activityRequestRef.current) {
-        setActivityLoadingMore(false);
-      }
-    }
-  }, [
-    selectedMrId, activeTab, activityLoadingMore, attendanceHasMore, visitsHasMore, expensesHasMore,
-    assignmentHasMore, attendancePage, visitsPage, expensesPage, assignmentPage, showToast,
-  ]);
-
-  const handleLoadMoreMrActivity = useInfiniteScrollTrigger(loadMoreMrActivity, activityLoadingMore, activeActivityHasMore);
+  const reloadAssignments = assignmentsList.reload;
+  const loadAssignments = useCallback(async (_mrId?: string) => { await reloadAssignments(); }, [reloadAssignments]);
+  const reloadAttendance = attendanceList.reload;
+  const loadAttendance = useCallback(async (_mrId?: string) => { await reloadAttendance(); }, [reloadAttendance]);
+  const reloadVisits = visitsList.reload;
+  const loadVisits = useCallback(async (_mrId?: string) => { await reloadVisits(); }, [reloadVisits]);
+  const reloadExpenses = expensesList.reload;
+  const loadExpenses = useCallback(async (_mrId?: string) => { await reloadExpenses(); }, [reloadExpenses]);
 
   const saveAssignment = async () => {
     if (!selectedMrId || !assignmentForm.entityName?.trim()) {
@@ -504,6 +407,10 @@ export function useMrActivity({ selectedMrId, activeTab, products, showToast, se
 
   return {
     assignments,
+    assignmentsError: assignmentsList.error,
+    attendanceError: attendanceList.error,
+    visitsError: visitsList.error,
+    expensesError: expensesList.error,
     assignmentForm,
     assignmentModal,
     setAssignmentForm,

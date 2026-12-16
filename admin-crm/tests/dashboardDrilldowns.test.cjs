@@ -65,10 +65,11 @@ test('dashboard labels gross profit as an estimate when COGS uses invoice-derive
 });
 
 test('overlapping dashboard refreshes cannot overwrite newer results', () => {
-  assert.match(source, /const dashboardLoadSequence = useRef\(0\)/);
-  assert.match(source, /const requestId = \+\+dashboardLoadSequence\.current/);
-  assert.match(source, /if \(requestId !== dashboardLoadSequence\.current\) return/);
-  assert.match(source, /dashboardLoadSequence\.current \+= 1/);
+  const retained = fs.readFileSync(path.join(__dirname, '../utils/useRetainedQuery.ts'), 'utf8');
+  assert.match(source, /useRetainedQuery\(/);
+  assert.match(retained, /const requestRef = useRef\(0\)/);
+  assert.match(retained, /const requestId = \+\+requestRef\.current/);
+  assert.match(retained, /if \(requestId !== requestRef\.current\) return/);
 });
 
 test('dashboard revenue and COGS use the period-scoped financial summary while stock value remains disclosed as an estimate', () => {
@@ -79,8 +80,8 @@ test('dashboard revenue and COGS use the period-scoped financial summary while s
 });
 
 test('dashboard receivables and payables use maintained regular and cash ledger fields', () => {
-  assert.match(source, /const recInvoiceSum = sumPartyBalances\(custs\)/);
-  assert.match(source, /const payInvoiceSum = sumPartyBalances\(vends\)/);
+  assert.match(source, /sumPartyBalances\(custs\)/);
+  assert.match(source, /sumPartyBalances\(vends\)/);
   assert.doesNotMatch(source, /\.pakkaBalance/);
 });
 
@@ -102,7 +103,8 @@ test('period summary applies finalized taxable-base credit/debit note adjustment
 });
 
 test('dashboard collections and vendor payments use the selected period and payment permission', () => {
-  assert.match(source, /setPaymentSummary\(null\);\s*setPaymentSummaryError\(null\);\s*const \{ from, to \} = getDashboardDateBounds\(salesDateRange\)/);
+  assert.match(source, /`dashboard:payments:\$\{salesDateRange\}`/);
+  assert.match(source, /const \{ from, to \} = getDashboardDateBounds\(salesDateRange\)/);
   assert.match(source, /api\.getPaymentSummary\(from!, to!\)/);
   assert.match(source, /canViewReports && canViewPayments \? <MetricTile label="Collections"/);
   assert.match(source, /canViewReports && canViewPayments \? <MetricTile label="Vendor payments"/);
@@ -125,7 +127,7 @@ test('finished-goods expiry alerts support 30, 60 and 90 day windows with access
   assert.match(source, /accessibilityLabel=\{\`Show expiry alerts for the next \$\{days\} days\`\}/);
   assert.match(source, /selected=\{expiryAlertDays === days\}/);
   assert.match(filterChipSource, /accessibilityState=\{\{ selected \}\}/);
-  assert.match(source, /retryDeferredLoad\('expiry'\)/);
+  assert.match(source, /onRetry=\{reloadExpiryAlerts\}/);
 });
 
 
