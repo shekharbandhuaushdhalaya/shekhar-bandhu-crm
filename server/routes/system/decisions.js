@@ -48,7 +48,12 @@ const decideSchema = z.object({
 // The inbox. One call answers "what needs me", which is the whole point of the engine.
 router.get('/', authorize('decision:view'), async (req, res) => {
   try {
-    const status = req.query.status || 'pending';
+    // A repeated param arrives as an array, which a Mongo filter would read as
+    // "match any of these"; one status per request is the only supported shape.
+    const status = req.query.status === undefined ? 'pending' : req.query.status;
+    if (typeof status !== 'string') {
+      return res.status(400).json({ error: 'status must be a single value', code: 'INVALID_DECISION_STATUS' });
+    }
     const decisions = await decisionService.listForUser({
       user: { id: req.user.id, role: req.user.role },
       status,
@@ -62,8 +67,11 @@ router.get('/', authorize('decision:view'), async (req, res) => {
 
 router.get('/policies', authorize('decision:view'), async (req, res) => {
   try {
-    const filter = {};
-    if (req.query.subjectType) filter.subjectType = req.query.subjectType;
+    const subjectType = req.query.subjectType;
+    if (subjectType !== undefined && typeof subjectType !== 'string') {
+      return res.status(400).json({ error: 'subjectType must be a single value', code: 'INVALID_POLICY_FILTER' });
+    }
+    const filter = subjectType ? { subjectType } : {};
     res.json(await DecisionPolicy.find(filter).sort({ subjectType: 1, name: 1 }).limit(200).lean());
   } catch (err) {
     sendInternalError(err, req, res);

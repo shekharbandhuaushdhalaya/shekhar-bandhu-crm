@@ -83,6 +83,43 @@ describe('decision inbox routes', () => {
     expect(response.status).toBe(400);
   });
 
+  test('a repeated status param is refused rather than read as a list', async () => {
+    await asFirm(() => Decision.create([
+      {
+        type: 'purchase_order',
+        subjectModel: 'PurchaseOrder',
+        subjectId: new mongoose.Types.ObjectId(),
+        status: 'pending',
+        steps: [{ order: 1, role: 'manager', status: 'pending' }],
+      },
+      {
+        type: 'purchase_order',
+        subjectModel: 'PurchaseOrder',
+        subjectId: new mongoose.Types.ObjectId(),
+        status: 'approved',
+        steps: [{ order: 1, role: 'manager', status: 'approved' }],
+      },
+    ]));
+    const response = await request(app).get('/api/decisions?status=pending&status=approved');
+    // An array would have reached the filter as "status is any of these".
+    expect(response.status).toBe(400);
+    expect(response.body.code).toBe('INVALID_DECISION_STATUS');
+  });
+
+  test('a repeated subjectType param is refused rather than read as a list', async () => {
+    await DecisionPolicy.create([
+      { name: 'Expense', subjectType: 'mr_expense', bands: [{ minAmount: 0, maxAmount: 5000, approverRoles: ['manager'], mode: 'any' }] },
+      { name: 'Order', subjectType: 'purchase_order', bands: [{ minAmount: 0, maxAmount: 5000, approverRoles: ['manager'], mode: 'any' }] },
+    ]);
+    const single = await request(app).get('/api/decisions/policies?subjectType=mr_expense');
+    expect(single.status).toBe(200);
+    expect(single.body.map((policy) => policy.subjectType)).toEqual(['mr_expense']);
+
+    const repeated = await request(app).get('/api/decisions/policies?subjectType=mr_expense&subjectType=purchase_order');
+    expect(repeated.status).toBe(400);
+    expect(repeated.body.code).toBe('INVALID_POLICY_FILTER');
+  });
+
   test('a decision already closed cannot be decided again', async () => {
     const decision = await asFirm(() => Decision.create({
       type: 'purchase_order',

@@ -39,7 +39,7 @@ function fingerprintOf(err) {
   const name = (err && err.name) || 'Error';
   const code = (err && err.code) || '';
   const material = `${name}|${code}|${normalizeMessage(err && err.message)}|${firstFrame(err && err.stack)}`;
-  return crypto.createHash('sha1').update(material).digest('hex').slice(0, 12);
+  return crypto.createHash('sha256').update(material).digest('hex').slice(0, 12);
 }
 
 module.exports = { fingerprintOf, normalizeMessage, firstFrame };

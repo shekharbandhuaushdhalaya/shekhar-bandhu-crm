@@ -175,7 +175,7 @@ async function escalateOverdue({ now = new Date() } = {}) {
 }
 
 async function listForUser({ user, status = 'pending', limit = 100 }) {
-  const query = { status };
+  const query = { status: status == null ? 'pending' : String(status) };
   if (!user || user.role !== 'admin') {
     query.$or = [
       { 'steps.role': user ? user.role : 'none' },
