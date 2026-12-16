@@ -41,7 +41,7 @@ export default function TransfersTab({
 
   return (
             // --- STOCK TRANSFERS VIEW ---
-            <View style={styles.fillMarginTopMd}>
+            <View style={styles.tabBody}>
               {transferError ? <WorkspaceError message={transferError} onRetry={loadData} /> : null}
               <DataTable 
                 data={transfers} 

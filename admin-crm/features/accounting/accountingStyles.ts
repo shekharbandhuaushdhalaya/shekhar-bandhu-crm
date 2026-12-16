@@ -7,20 +7,6 @@ export const createAccountingStyles = (colors: typeof LightColors) => StyleSheet
   rangeCaption: { ...Typography.caption, color: colors.text.muted, marginLeft: Spacing.xs },
 
   statRow: { flexDirection: 'row', gap: Spacing.md, flexWrap: 'wrap' },
-  statCard: {
-    flex: 1,
-    minWidth: 200,
-    backgroundColor: colors.bg.card,
-    borderRadius: Radius.md,
-    paddingVertical: Spacing.md,
-    paddingHorizontal: Spacing.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  statLabel: { ...Typography.eyebrow, color: colors.text.muted },
-  statValue: { ...Typography.h2, ...Semibold, marginTop: Spacing.xs, color: colors.text.primary },
-  statValuePositive: { color: colors.success },
-  statValueNegative: { color: colors.danger },
 
   card: {
     backgroundColor: colors.bg.card,

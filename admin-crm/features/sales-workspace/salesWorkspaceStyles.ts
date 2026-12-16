@@ -49,5 +49,5 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   gapSm: { gap: Spacing.sm },
   fullWidth: { width: '100%' },
   noShrink: { flexGrow: 0, flexShrink: 0 },
-  width100MarginBottomSm: { width: '100%', marginBottom: Spacing.sm }
+  panelBody: { width: '100%', marginBottom: Spacing.sm }
 });

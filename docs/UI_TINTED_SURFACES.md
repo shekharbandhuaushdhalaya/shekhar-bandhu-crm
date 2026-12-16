@@ -84,7 +84,6 @@ a rewrite, which is why they are listed rather than converted.
 | File | Style key | Colour |
 |---|---|---|
 | `app/ageing/index.tsx` | `invoiceTable` | `colors.bg.primary` @ 0.251 |
-| `app/pricing/index.tsx` | `tableRowDirty` | `colors.warning` @ 0.051 |
 | `features/invoices/purchase/purchaseStyles.ts` | `removeLineButton` | `colors.danger` @ 0.071 |
 | `features/manufacturing/manufacturingStyles.ts` | `toggleRowDanger` | `colors.danger` @ 0.071 |
 | `features/manufacturing/modals/bmrReportStyles.ts` | `tableRowTinted` | `colors.bg.secondary` @ 0.376 |

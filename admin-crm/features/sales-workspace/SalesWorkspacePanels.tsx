@@ -215,7 +215,7 @@ export function SchemesPanel({
           placeholder="Select scheme product"
           searchPlaceholder="Search products..."
           searchable
-          style={styles.width100MarginBottomSm}
+          style={styles.panelBody}
         />
         <View style={styles.formRow}>
           <TextInput style={styles.input} placeholder="Buy qty" placeholderTextColor={colors.text.muted} keyboardType="numeric" value={minQty} onChangeText={setMinQty} />

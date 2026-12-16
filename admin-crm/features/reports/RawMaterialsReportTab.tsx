@@ -210,7 +210,7 @@ export default function RawMaterialsReportTab({
                     {filteredMaterials.length === 0 ? (
                       <View style={styles.centerPaddingLoose}>
                         <Ionicons name="leaf-outline" size={32} color={colors.text.secondary} />
-                        <Text style={styles.colorMutedMarginTopSm}>No raw materials found.</Text>
+                        <Text style={styles.emptyNote}>No raw materials found.</Text>
                       </View>
                     ) : (
                       filteredMaterials.map((rm, i) => {
@@ -301,7 +301,7 @@ export default function RawMaterialsReportTab({
                       {activeBatches.length === 0 ? (
                         <View style={styles.centerPaddingLoose}>
                           <Ionicons name="layers-outline" size={32} color={colors.text.secondary} />
-                          <Text style={styles.colorMutedMarginTopSm}>No active stock batches.</Text>
+                          <Text style={styles.emptyNote}>No active stock batches.</Text>
                         </View>
                       ) : (
                         activeBatches.map((entry, i) => {

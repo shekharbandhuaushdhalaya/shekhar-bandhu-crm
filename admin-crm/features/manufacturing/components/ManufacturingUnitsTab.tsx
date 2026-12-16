@@ -21,7 +21,7 @@ const ManufacturingUnitsTab = React.memo(function ManufacturingUnitsTab({
 
   return (
     <View style={styles.tabContent}>
-      <View style={styles.sectionHeaderRowSpaced}>
+      <View style={styles.unitsHeaderRow}>
         <View>
           <Text style={styles.h3Strong}>Manufacturing Facilities & Units</Text>
           <Text style={styles.captionSpaced}>

@@ -96,7 +96,7 @@ export const createRbacStyles = (colors: typeof LightColors) =>
   directoryCardHeader: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginBottom: Spacing.xs },
   rowGapSm: { flexDirection: 'row', gap: Spacing.sm },
   permHint: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.md },
-  rowCenterGapXs: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
+  roleActions: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
   paddingXxs: { padding: Spacing.xs },
   permSearchBar: {
               flexDirection: 'row', alignItems: 'center', gap: Spacing.md, backgroundColor: colors.bg.card, 
@@ -111,7 +111,7 @@ export const createRbacStyles = (colors: typeof LightColors) =>
   width60CenterCenter: { width: 60, alignItems: 'center', justifyContent: 'center' },
   permActions: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.xl, marginBottom: Spacing.xxxl },
   savePermButton: { flex: 1 },
-  fillPaddingRightSnug: { flex: 1, paddingRight: Spacing.md },
+  cashAccessCopy: { flex: 1, paddingRight: Spacing.md },
 
   onlineDot: { width: 6, height: 6, borderRadius: Radius.sm, backgroundColor: colors.text.muted },
   onlineDotOn: { backgroundColor: colors.success },

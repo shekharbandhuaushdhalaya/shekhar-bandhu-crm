@@ -5,7 +5,7 @@ import React from 'react';
 import { View, Platform } from 'react-native';
 import { AppTextInput as TextInput } from '../../../components/AppTextInput';
 import { Ionicons } from '@expo/vector-icons';
-import { EmptyState } from '../../../components/WorkspacePrimitives';
+import { EmptyState, MetricTile } from '../../../components/WorkspacePrimitives';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles, webNoOutlineStyle } from '../manufacturingStyles';
 import { ResponsiveSelect } from '../../../components/ResponsiveSelect';
@@ -75,21 +75,12 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
       {/* Values follow the active unit, search and status filters. */}
       <View style={styles.rmStatsRow}>
         {([
-          { label: 'Materials', value: filteredMaterials.length, icon: 'layers-outline', color: colors.primary },
-          { label: 'Low stock', value: filteredMaterials.filter(rm => (rm.stockLevel || 0) < (rm.minReorder || 0)).length, icon: 'alert-circle-outline', color: colors.warning },
-          { label: 'In stock', value: filteredMaterials.filter(rm => (rm.stockLevel || 0) > 0).length, icon: 'checkmark-circle-outline', color: colors.success },
-          { label: 'Near expiry', value: expiryAlerts.length, icon: 'time-outline', color: expiryAlerts.length ? colors.danger : colors.text.muted },
-        ] satisfies { label: string; value: number; icon: keyof typeof Ionicons.glyphMap; color: string }[]).map(item => (
-          <View
-            key={item.label}
-            style={[styles.rmStatTile, isDesktop ? styles.rmStatTileWide : styles.rmStatTileNarrow]}
-          >
-            <View style={styles.rmStatTop}>
-              <Ionicons name={item.icon} size={15} color={item.color} />
-              <Text style={styles.rmStatLabel}>{item.label}</Text>
-            </View>
-            <Text style={[styles.rmStatValue, { color: item.color }]}>{item.value}</Text>
-          </View>
+          { label: 'Materials', value: filteredMaterials.length, icon: 'layers-outline', tone: 'primary' },
+          { label: 'Low stock', value: filteredMaterials.filter(rm => (rm.stockLevel || 0) < (rm.minReorder || 0)).length, icon: 'alert-circle-outline', tone: 'warning' },
+          { label: 'In stock', value: filteredMaterials.filter(rm => (rm.stockLevel || 0) > 0).length, icon: 'checkmark-circle-outline', tone: 'success' },
+          { label: 'Near expiry', value: expiryAlerts.length, icon: 'time-outline', tone: expiryAlerts.length ? 'danger' : 'primary' },
+        ] satisfies { label: string; value: number; icon: keyof typeof Ionicons.glyphMap; tone: 'primary' | 'success' | 'warning' | 'danger' }[]).map(item => (
+          <MetricTile key={item.label} label={item.label} value={String(item.value)} icon={item.icon} tone={item.tone} />
         ))}
       </View>
 

@@ -126,7 +126,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   eyebrowSpaced: { ...Typography.eyebrow, color: colors.text.secondary, marginTop: Spacing.xs },
   sectionDivider: { gap: Spacing.sm, marginVertical: Spacing.lg, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: Spacing.lg },
   bodySmStrong2: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
-  gapTightMarginTopXs: { gap: Spacing.sm, marginTop: Spacing.xs },
+  detailActions: { gap: Spacing.sm, marginTop: Spacing.xs },
   metaBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.bg.secondary, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, borderRadius: Radius.sm, borderWidth: 1, borderColor: colors.border },
   rowGrowSpaced: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flex: 1, marginRight: Spacing.sm },
   bodySmPrimaryStrong: { ...Typography.bodySm, color: colors.text.primary, ...Semibold },

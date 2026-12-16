@@ -173,14 +173,14 @@ export default function LoginScreen() {
               <View style={styles.decoCircle2} />
               <View style={styles.artContent}>
                 {/* Logo Image with Golden/White circular container */}
-                <View style={styles.cardWidth140Height140BorderRadius70BackgroundColorCardCenterCenterMarginBottomLgBorderWidth3BorderColorRgba255}>
+                <View style={styles.logoBadge}>
                   <Image 
                     source={require('../assets/logo.png')} 
                     style={styles.width100Height75}
                     resizeMode="contain"
                   />
                 </View>
-                <View style={styles.rowCenterGapSnugMarginBottomSm}>
+                <View style={styles.logoRow}>
                   <Ionicons name={theme.icon} size={24} color={colors.warning} />
                   <Text style={styles.artTitle}>{theme.title}</Text>
                 </View>
@@ -226,7 +226,7 @@ export default function LoginScreen() {
                 </View>
               )}
               {recoveryNotice && recoveryStep === 'login' ? (
-                <Text style={styles.bodySmColorSuccessMarginBottomCompactTextAlignCenter}>{recoveryNotice}</Text>
+                <Text style={styles.recoveryNoticeText}>{recoveryNotice}</Text>
               ) : null}
 
               {!mfaStep && recoveryStep === 'login' ? (
@@ -289,11 +289,11 @@ export default function LoginScreen() {
               ) : mfaStep ? (
                 <>
                   {/* MFA Step 2 — TOTP entry */}
-                  <View style={styles.centerMarginBottomComfortable}>
+                  <View style={styles.mfaPanel}>
                     <View style={styles.brandBadge}>
                       <Ionicons name="shield-checkmark-outline" size={30} color={colors.primary} />
                     </View>
-                    <Text style={styles.h3FontWeight600ColorPrimaryMarginBottomXs}>Two-Factor Authentication</Text>
+                    <Text style={styles.mfaTitle}>Two-Factor Authentication</Text>
                     <Text style={styles.bodySmColorSecondaryTextAlignCenter}>
                       Open Google Authenticator and enter the 6-digit code for your account.
                     </Text>
@@ -339,7 +339,7 @@ export default function LoginScreen() {
                   <FormField label="Email Address" style={styles.formGroup}>
                     <TextInput accessibilityLabel="Email Address" style={styles.input} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} placeholder="Enter your email address" />
                   </FormField>
-                  {recoveryNotice ? <Text style={styles.bodySmColorSuccessMarginBottomCompactTextAlignCenter}>{recoveryNotice}</Text> : null}
+                  {recoveryNotice ? <Text style={styles.recoveryNoticeText}>{recoveryNotice}</Text> : null}
                   {recoveryStep === 'request' ? (
                     <WorkspaceButton label="Send reset code" onPress={handleRequestPasswordReset} variant="primary" disabled={loading} />
                   ) : (
@@ -353,14 +353,14 @@ export default function LoginScreen() {
                       <WorkspaceButton label="Reset password" onPress={handleResetPassword} variant="primary" disabled={loading || resetCode.length !== 6 || newPassword.length < 12} />
                     </>
                   )}
-                  <TouchableOpacity onPress={() => { setRecoveryStep('login'); setRecoveryNotice(null); setError(null); }} style={styles.marginTopMdCenter}>
+                  <TouchableOpacity onPress={() => { setRecoveryStep('login'); setRecoveryNotice(null); setError(null); }} style={styles.recoveryBackButton}>
                     <Text style={styles.bodySmColorSecondaryFontWeight600}>← Back to Login</Text>
                   </TouchableOpacity>
                 </View>
               )}
 
               {!mfaStep ? (
-                <Text style={styles.captionColorMutedTextAlignCenterMarginTopMd}>
+                <Text style={styles.loginFootnote}>
                   Need access to a workspace? Contact your workspace administrator.
                 </Text>
               ) : null}
@@ -521,7 +521,7 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   },
   errorText: { ...Typography.bodySm, color: colors.danger, ...Semibold, flex: 1 },
   footerText: { ...Typography.caption, color: colors.text.muted, textAlign: 'center', marginTop: Spacing.xl, ...Medium },
-  cardWidth140Height140BorderRadius70BackgroundColorCardCenterCenterMarginBottomLgBorderWidth3BorderColorRgba255: {
+  logoBadge: {
                   width: 140,
                   height: 140,
                   borderRadius: Radius.pill,
@@ -534,16 +534,16 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
                   borderColor: 'rgba(255, 255, 255, 0.4)'
                 },
   width100Height75: { width: 100, height: 75 },
-  rowCenterGapSnugMarginBottomSm: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, marginBottom: Spacing.sm },
+  logoRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, marginBottom: Spacing.sm },
   warningTagline: { ...Typography.h3, fontFamily: 'NotoSansDevanagari_400', ...Semibold, color: colors.warning, fontStyle: 'italic', marginBottom: Spacing.md },
   mrSm: { marginRight: Spacing.sm },
-  bodySmColorSuccessMarginBottomCompactTextAlignCenter: { ...Typography.bodySm, color: colors.success, marginBottom: Spacing.md, textAlign: 'center' },
+  recoveryNoticeText: { ...Typography.bodySm, color: colors.success, marginBottom: Spacing.md, textAlign: 'center' },
   marginLeftTight: { marginLeft: Spacing.sm },
-  centerMarginBottomComfortable: { alignItems: 'center', marginBottom: Spacing.xl },
+  mfaPanel: { alignItems: 'center', marginBottom: Spacing.xl },
   brandBadge: { borderWidth: 1, borderColor: withAlpha(colors.primary, 0.251), width: 60, height: 60, borderRadius: Radius.pill, backgroundColor: colors.bg.secondary, alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.md },
-  h3FontWeight600ColorPrimaryMarginBottomXs: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.xs },
+  mfaTitle: { ...Typography.h3, ...Semibold, color: colors.text.primary, marginBottom: Spacing.xs },
   bodySmColorSecondaryTextAlignCenter: { ...Typography.bodySm, color: colors.text.secondary, textAlign: 'center' },
   bodySmColorSecondaryFontWeight600: { ...Typography.bodySm, color: colors.text.secondary, ...Semibold },
-  marginTopMdCenter: { marginTop: Spacing.lg, alignItems: 'center' },
-  captionColorMutedTextAlignCenterMarginTopMd: { ...Typography.caption, color: colors.text.muted, textAlign: 'center', marginTop: Spacing.lg }
+  recoveryBackButton: { marginTop: Spacing.lg, alignItems: 'center' },
+  loginFootnote: { ...Typography.caption, color: colors.text.muted, textAlign: 'center', marginTop: Spacing.lg }
 });

@@ -63,6 +63,16 @@ Never invent a fifth style, and never show several toasts for one action.
 - Buttons: `WorkspaceButton` (variants: primary, secondary, ghost). Never hand-build a button from `TouchableOpacity` + icon + text;
   toggle/segmented controls that show a selected state are the only exception. A danger style exists only for `AppModal` footer actions.
 - Tabs: `WorkspaceTabs`. Selects: `ResponsiveSelect`. Dates: `CustomDatePicker`.
+- Figures: `MetricTile` is the only stat card. It fixes the tile's minimum width, height, label case, value
+  size, tone and helper line, so a row of numbers lines up across screens. A local `statCard` / `metricCard` /
+  `kpiCard` style drifts from it on every one of those, and the `bespoke-stat-card` check counts a bordered
+  card by those names. A flat strip of label-and-value with no card (`borderWidth: 0`) is not a stat card and
+  does not count: that is a deliberate lighter treatment, not a copy of the tile.
+- Tables: `DetailRow` / `DetailHeaderCell` / `DetailCell` / `DetailText` for a fixed set of columns, and
+  `DataTable` when the list scrolls, pages or needs a mobile card. A summary table of six rows inside a
+  `Panel` uses the detail primitives directly; the panel supplies the card, the row supplies the rule.
+- Empty lists: every list says what is missing. `EmptyState` inside the screen's own card, with the reason
+  rather than "No data".
 
 ## Colour and type
 - Use tokens from `useTheme()` and `constants/theme`; no hex colours in screens. `direct-palette` fails the
@@ -95,12 +105,13 @@ Never invent a fifth style, and never show several toasts for one action.
   brand hexes that are identical in both themes, and `#6B5A7E` (light) against a dark
   canvas is the only one of the two values that reads; a static hex would break the
   dark theme. Any second site fails the rule.
-- A tinted surface is down from 158 to **1**. A state is a pill, an icon or a border: the fill became
+- A tinted surface is down from 158 to **0**. A state is a pill, an icon or a border: the fill became
   `colors.bg.secondary` and the tone moved onto a one-pixel border, which is the same signal in both themes
-  and no longer asks the reader to decode a wash. The one that stays is `app/pricing/index.tsx`, the
-  highlight on a row with unsaved edits: `DataTable` has no slot for a per-row pill, and the obvious
-  alternative, a coloured left bar, is what `accent-bar` exists to forbid. Zebra striping was not a state
-  wash and did not disappear with the rest — those rows now use the flat `colors.bg.primary` token.
+  and no longer asks the reader to decode a wash. The last one, the highlight on a row with unsaved edits in
+  `app/pricing/index.tsx`, turned out to have a slot after all: the page renders its own column cells, so an
+  `Unsaved` pill sits next to the category and size pills in the product cell, and the row wash is gone. A
+  coloured left bar would still be forbidden by `accent-bar`. Zebra striping was not a state wash and did not
+  disappear with the rest — those rows now use the flat `colors.bg.primary` token.
 - The type scale is two weights. Manrope 700 carries the display roles; Inter 500 carries every text role,
   including `caption` and `eyebrow`, which used to be 600. Hierarchy comes from size, colour and
   letter-spacing, so an 11-point label no longer outranks the 14-point sentence beneath it.
@@ -113,9 +124,25 @@ Never invent a fifth style, and never show several toasts for one action.
   `off-scale-spacing` counts literals above 6px that fall outside the scale, and it is at zero: pick a step, or
   change the scale, but do not type a number. Print CSS lengths (`gap: 12px`, `margin: 10mm` in a template) are
   not spacing and are not counted.
-- No screen may grow past 1000 lines; `screen-too-long` records the screens already over it so the number cannot
-  grow. Split one screen per change, starting with the largest (`medicalreps`, `inventories`, `doctors`), rather
-  than editing the monolith in place.
+- `bespoke-stat-card` is at **0**: no module keeps a bordered figure card of its own. The last five families
+  went in one pass — the trial balance, the balance sheet and the GST books shared `statCard` in
+  `accountingStyles`, the payments screen and the credit-notes screen each had their own, and the raw-materials
+  tab had `rmStatTile` with two width variants. The count reached zero rather than a baseline, so the rule has
+  nothing to allow: a new local card fails on the first commit.
+  The check counts a base key only. `statCardPrimary` is the same family as `statCard`, `statusCard` is a
+  different thing entirely, and `metricDictionaryCard` is a dictionary — all three are asserted to zero in
+  `tests/uiConformance.test.cjs` so the matcher cannot quietly widen.
+- A style key is named after what it is, not after the properties it sets. `logoBadge` reads at the call site;
+  `cardWidth140Height140BorderRadius70BackgroundColorCardCenterCenterMarginBottomLgBorderWidth3BorderColorRgba255`
+  does not, and two screens that concatenate the same tokens still disagree about the margin. `concatenated-style-name`
+  counts a key with three or more capitalised tokens, two of them layout words (`Top`, `Row`, `Gap`, `Padding`,
+  `Xs`, `Lg`, `Wide`…), and it is at **0**: the 43 that were left were renamed to intent in one pass
+  (`paddingHorizontalLgPaddingTopMd` → `definitionsSection`, `rowGapTightMarginTopXxs` → `planPriceRow`) and
+  seven more were unused and deleted. A single qualifier — `sectionTitleSpaced` — is still a name, so one layout
+  token is allowed.
+- No screen may grow past 600 lines; `screen-too-long` is at **0** and the largest file is 599. Split one screen per
+  change rather than editing a monolith in place; the compiler and `npm test` are the only safety net, so do not
+  batch them.
 
 Converting a dialog is mechanical: keep the body, move the title to `title`, the header subtitle to `subtitle`,
 the footer buttons to `footer`, and delete the local `modalOverlay`/`modalContent`/`modalHeader` markup
@@ -129,6 +156,10 @@ behind it.
 
 - Light mode uses a neutral, low-contrast slate canvas with white content surfaces; dark mode uses layered charcoal/slate surfaces. Brand colour is reserved for primary actions, active navigation and selected states.
 - Use semantic tokens for success, warning, danger and information; do not use status colours as decorative card borders.
+- One primary action per view: the `primary` variant marks what the screen exists to do. A second action that
+  also matters is `secondary`, so a reader scanning the page finds one obvious next step. This is guidance, not
+  a check — a screen that renders its buttons per row or per tab branch cannot be counted by a regex without
+  inventing violations.
 - Prefer restrained one-pixel separators and consistent shared radii over heavy shadows, nested borders or decorative card chrome.
 - One surface is one border. Do not stack a shadow and a border, do not nest a card in a card, and do not add an
   accent bar to a row that already carries a tint — pick the signal, not both. Alpha borders (`colors.border + '30'`)

@@ -185,7 +185,7 @@ export default function AuditLogsScreen() {
         else if (a.includes('LOGIN')) actionColor = colors.primary;
 
         return (
-          <View style={styles.fillPaddingVerticalTightCenterStart}>
+          <View style={styles.auditToolbarRow}>
             <StatusPill label={<>{item.action}</>} textStyle={[styles.actionBadgeText, { color: actionColor }]} />
           </View>
         );
@@ -208,10 +208,10 @@ export default function AuditLogsScreen() {
       flex: 1.5,
       align: 'right',
       render: (item) => (
-        <View style={styles.fillPaddingVerticalTightCenterEnd}>
+        <View style={styles.ipCell}>
           <Text style={styles.logIp}>{item.ipAddress || '—'}</Text>
           {item.details != null && (
-            <Text style={styles.eyebrowColorPrimaryFontWeight600MarginTopXxs}>
+            <Text style={styles.detailLink}>
               View detail
             </Text>
           )}
@@ -281,15 +281,15 @@ export default function AuditLogsScreen() {
                 ListEmptyComponent={<EmptyState title="No audit log entries found" message="No activity matches the current filters." actionLabel={searchText.trim() ? 'Clear search' : undefined} onAction={searchText.trim() ? () => { setSearchText(''); setSearchVal(''); } : undefined} />}
                 renderTableHeader={() => (
                   <View style={styles.tableHeader}>
-                    <TouchableOpacity style={styles.flex15RowCenterPaddingHorizontalCompact} onPress={() => { setSortField('timestamp'); setSortDir(d => d === 'asc' ? 'desc' : 'asc'); }}>
+                    <TouchableOpacity style={styles.timestampSortHeader} onPress={() => { setSortField('timestamp'); setSortDir(d => d === 'asc' ? 'desc' : 'asc'); }}>
                       <Text style={styles.captionSecondary}>Timestamp</Text>
                       {sortField === 'timestamp' && <Ionicons name={sortDir === 'asc' ? 'arrow-up' : 'arrow-down'} size={10} color={colors.primary} style={styles.marginLeftXs} />}
                     </TouchableOpacity>
-                    <TouchableOpacity style={styles.flex2RowCenterPaddingHorizontalCompact} onPress={() => { setSortField('user'); setSortDir(d => d === 'asc' ? 'desc' : 'asc'); }}>
+                    <TouchableOpacity style={styles.columnSortHeader} onPress={() => { setSortField('user'); setSortDir(d => d === 'asc' ? 'desc' : 'asc'); }}>
                       <Text style={styles.captionSecondary}>User</Text>
                       {sortField === 'user' && <Ionicons name={sortDir === 'asc' ? 'arrow-up' : 'arrow-down'} size={10} color={colors.primary} style={styles.marginLeftXs} />}
                     </TouchableOpacity>
-                    <TouchableOpacity style={styles.flex2RowCenterPaddingHorizontalCompact} onPress={() => { setSortField('action'); setSortDir(d => d === 'asc' ? 'desc' : 'asc'); }}>
+                    <TouchableOpacity style={styles.columnSortHeader} onPress={() => { setSortField('action'); setSortDir(d => d === 'asc' ? 'desc' : 'asc'); }}>
                       <Text style={styles.captionSecondary}>Action</Text>
                       {sortField === 'action' && <Ionicons name={sortDir === 'asc' ? 'arrow-up' : 'arrow-down'} size={10} color={colors.primary} style={styles.marginLeftXs} />}
                     </TouchableOpacity>
@@ -535,10 +535,10 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     padding: Spacing.lg,
   },
   jsonText: { ...Typography.bodySm, color: colors.text.primary },
-          fillPaddingVerticalTightCenterEnd: { flex: 1, paddingVertical: Spacing.sm, justifyContent: 'center', alignItems: 'flex-end' },
- eyebrowColorPrimaryFontWeight600MarginTopXxs: { ...Typography.eyebrow, color: colors.primary, marginTop: Spacing.xs },
+          ipCell: { flex: 1, paddingVertical: Spacing.sm, justifyContent: 'center', alignItems: 'flex-end' },
+ detailLink: { ...Typography.eyebrow, color: colors.primary, marginTop: Spacing.xs },
     paddingMd: { padding: Spacing.lg },
-    flex15RowCenterPaddingHorizontalCompact: { flex: 1.5, flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.md },
+    timestampSortHeader: { flex: 1.5, flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.md },
     marginLeftXs: { marginLeft: Spacing.xs },
-  flex2RowCenterPaddingHorizontalCompact: { flex: 2, flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.md },
+  columnSortHeader: { flex: 2, flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.md },
     });

@@ -307,7 +307,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   reportToolbar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.lg, flexWrap: 'wrap', gap: Spacing.md },
   reportCellText: { ...Typography.bodySm, color: colors.text.primary, flex: 1, paddingVertical: Spacing.xs },
   centerPaddingLoose: { alignItems: 'center', padding: Spacing.xl },
-  colorMutedMarginTopSm: { color: colors.text.muted, marginTop: Spacing.sm },
+  emptyNote: { color: colors.text.muted, marginTop: Spacing.sm },
   flex25: { flex: 2.5 },
   width56Center: { width: 56, alignItems: 'center' },
   reportCellEmphasis: { ...Typography.bodySm, flex: 2.5, ...Semibold, color: colors.primary },

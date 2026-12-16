@@ -26,7 +26,7 @@ export function WorkspaceBreadcrumbs({ items }: { items: { label: string; onPres
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   return (
-    <View style={styles.rowCenterFlexWrapWrapMarginBottomMd}>
+    <View style={styles.breadcrumbTrail}>
       {items.map((item, index) => (
         <React.Fragment key={rowKey(item, index)}>
           {index > 0 && <Ionicons name="chevron-forward" size={14} color={colors.text.muted} style={styles.marginHorizontal6} />}
@@ -182,7 +182,7 @@ export function EmptyState({ icon = 'file-tray-outline', title, message, actionL
 export function WorkspaceLoading({ title = 'Loading workspace…', message = 'Fetching the latest business data.' }: { title?: string; message?: string }) {
   const styles = useStyles(createStyles);
   return <View style={styles.stateCard} accessibilityRole="progressbar" accessibilityLabel={title} accessibilityState={{ busy: true }}>
-    <View style={styles.width100MaxWidth680GapMd}>
+    <View style={styles.loadingPanel}>
       <View style={styles.rowGapMd}>
         {[0, 1, 2].map(i => <View key={rowKey(i, i)} style={styles.fillGapSm}><Skeleton width="65%" height={12} /><Skeleton width="85%" height={28} /></View>)}
       </View>
@@ -218,7 +218,7 @@ export function QuickActionGrid({ items, accessibilityLabel = 'Quick actions' }:
 }) {
   const styles = useStyles(createStyles);
   return (
-    <View accessibilityLabel={accessibilityLabel} style={styles.rowFlexWrapWrapGapSm}>
+    <View accessibilityLabel={accessibilityLabel} style={styles.chipRow}>
       {items.map((item) => (
         <WorkspaceButton
           key={item.label}
@@ -294,14 +294,14 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   retryText: { ...Typography.bodySm, color: colors.onPrimary, ...Semibold },
   statusPill: { paddingHorizontal: 9, paddingVertical: 5, borderRadius: Radius.md, alignSelf: 'flex-start' },
   statusText: { ...Typography.caption },
-  rowCenterFlexWrapWrapMarginBottomMd: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', marginBottom: Spacing.lg },
+  breadcrumbTrail: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', marginBottom: Spacing.lg },
   marginHorizontal6: { marginHorizontal: 6 },
     rowCenterWidth100: { flexDirection: 'row', alignItems: 'center', width: '100%' },
   scrollButtonRight: { width: 36, minWidth: 36, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRightWidth: 1, borderRightColor: colors.border, backgroundColor: colors.bg.secondary },
   scrollButtonLeft: { width: 36, minWidth: 36, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderLeftWidth: 1, borderLeftColor: colors.border, backgroundColor: colors.bg.secondary },
   mtSm: { marginTop: Spacing.sm },
     emptyStateAction: { marginTop: Spacing.lg, minHeight: 44 },
-  width100MaxWidth680GapMd: { width: '100%', maxWidth: 680, gap: Spacing.lg },
+  loadingPanel: { width: '100%', maxWidth: 680, gap: Spacing.lg },
   rowGapMd: { flexDirection: 'row', gap: Spacing.lg },
   fillGapSm: { flex: 1, gap: Spacing.sm },
     });

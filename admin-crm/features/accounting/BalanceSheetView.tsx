@@ -3,9 +3,9 @@ import { View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../components/AppText';
 import { Money } from '../../components/Money';
-import { EmptyState, WorkspaceError } from '../../components/WorkspacePrimitives';
+import { EmptyState, MetricTile, WorkspaceError } from '../../components/WorkspacePrimitives';
 import { api, StatementLine } from '../../utils/api';
-import { fromMinor } from '../../utils/format';
+import { formatMoneyAuto, fromMinor } from '../../utils/format';
 import { useStyles, useTheme } from '../../utils/themeContext';
 import { createAccountingStyles } from './accountingStyles';
 import { useRetainedQuery } from '../../utils/useRetainedQuery';
@@ -61,18 +61,9 @@ export function BalanceSheetView({ asOf }: { asOf: string }) {
   return (
     <View style={styles.stack}>
       <View style={styles.statRow}>
-        <View style={styles.statCard}>
-          <Text style={styles.statLabel}>Assets</Text>
-          <Money value={fromMinor(data?.assetsMinor)} style={styles.statValue} />
-        </View>
-        <View style={styles.statCard}>
-          <Text style={styles.statLabel}>Liabilities</Text>
-          <Money value={fromMinor(data?.liabilitiesMinor)} style={styles.statValue} />
-        </View>
-        <View style={styles.statCard}>
-          <Text style={styles.statLabel}>Equity</Text>
-          <Money value={fromMinor(data?.equityMinor)} style={styles.statValue} />
-        </View>
+        <MetricTile label="Assets" value={formatMoneyAuto(fromMinor(data?.assetsMinor || 0))} icon="business-outline" tone="primary" />
+        <MetricTile label="Liabilities" value={formatMoneyAuto(fromMinor(data?.liabilitiesMinor || 0))} icon="arrow-down-circle-outline" tone="warning" />
+        <MetricTile label="Equity" value={formatMoneyAuto(fromMinor(data?.equityMinor || 0))} icon="pie-chart-outline" tone="info" />
       </View>
 
       {error ? <WorkspaceError message={error} onRetry={reload} /> : null}

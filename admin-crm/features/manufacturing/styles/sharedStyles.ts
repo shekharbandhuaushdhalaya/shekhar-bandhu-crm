@@ -25,12 +25,6 @@ export const createSharedStyles = (colors: typeof LightColors) => StyleSheet.cre
    rmExpiryMetaDanger: { color: colors.danger, ...Semibold },
 
    rmStatsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md, marginBottom: Spacing.md },
-   rmStatTile: { flexGrow: 1, minWidth: 125, padding: Spacing.md, borderRadius: Radius.md, backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border },
-   rmStatTileWide: { flexBasis: 145 },
-   rmStatTileNarrow: { flexBasis: '42%' },
-   rmStatTop: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-  rmStatLabel: { ...Typography.eyebrow, color: colors.text.secondary },
-   rmStatValue: { ...Typography.h2, color: colors.text.primary, ...Semibold, marginTop: 5 },
 
    rmCard: { padding: Spacing.md },
    rmToolbar: { justifyContent: 'flex-end', gap: Spacing.sm, marginBottom: Spacing.md },

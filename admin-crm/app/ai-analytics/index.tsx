@@ -127,7 +127,7 @@ export default function AiAnalyticsPage() {
   return (
     <View style={styles.container}>
       {/* Governed definitions keep business terms and assumptions visible beside AI answers. */}
-      <View style={styles.paddingHorizontalLgPaddingTopMd}>
+      <View style={styles.definitionsSection}>
         <TouchableOpacity
           style={styles.metricDictionaryToggle}
           onPress={() => setShowMetricDictionary(value => !value)}
@@ -162,25 +162,25 @@ export default function AiAnalyticsPage() {
           <Text style={styles.bodySmPrimaryStrong}>Demand forecast backtest</Text>
           <Text style={styles.captionColorMutedMarginTop3}>Three rolling, held-out completed months; historical forecasts are compared with actual sales in boxes.</Text>
           {forecastBacktestLoading ? (
-            <ActivityIndicator style={styles.marginTopSmAlignSelfFlexstart} color={colors.primary} />
+            <ActivityIndicator style={styles.inlineSpinner} color={colors.primary} />
           ) : forecastBacktestError ? (
-            <Text style={styles.captionColorWarningMarginTopSm}>{forecastBacktestError}</Text>
+            <Text style={styles.backtestErrorText}>{forecastBacktestError}</Text>
           ) : forecastBacktest?.metrics ? (
-            <View style={styles.rowFlexWrapWrapGapMdMarginTopSm}>
+            <View style={styles.backtestMetricsRow}>
               <View><Text style={styles.eyebrowMuted}>MAE</Text><Text style={styles.bodySmPrimaryStrong}>{forecastBacktest.metrics.maeBoxes ?? '—'} boxes</Text></View>
               <View><Text style={styles.eyebrowMuted}>WAPE</Text><Text style={styles.bodySmPrimaryStrong}>{forecastBacktest.metrics.wapePercent == null ? '—' : `${forecastBacktest.metrics.wapePercent}%`}</Text></View>
               <View><Text style={styles.eyebrowMuted}>MAPE</Text><Text style={styles.bodySmPrimaryStrong}>{forecastBacktest.metrics.mapePercent == null ? '—' : `${forecastBacktest.metrics.mapePercent}%`}</Text></View>
               <View><Text style={styles.eyebrowMuted}>Samples</Text><Text style={styles.bodySmPrimaryStrong}>{forecastBacktest.metrics.evaluatedProductMonths}</Text></View>
             </View>
           ) : (
-            <Text style={styles.captionColorMutedMarginTopSm}>No eligible historical product-months are available yet.</Text>
+            <Text style={styles.backtestEmptyText}>No eligible historical product-months are available yet.</Text>
           )}
-          {forecastBacktest?.evaluationMonths?.length ? <Text style={styles.captionMutedTopXs}>Evaluation months: {forecastBacktest.evaluationMonths.join(', ')}. Zero-actual months are excluded from MAPE.</Text> : null}
+          {forecastBacktest?.evaluationMonths?.length ? <Text style={styles.evaluationMonthsText}>Evaluation months: {forecastBacktest.evaluationMonths.join(', ')}. Zero-actual months are excluded from MAPE.</Text> : null}
         </View>
       ) : null}
 
       {/* Suggested Quick Prompt Chips */}
-      <View style={styles.paddingHorizontalLgPaddingTopMdMarginBottomXs}>
+      <View style={styles.quickPromptsSection}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.noShrink} contentContainerStyle={{ gap: Spacing.sm }}>
           {SUGGESTED_PROMPTS.map((sp, idx) => (
             <TouchableOpacity key={rowKey(sp, idx)} style={styles.promptChip} onPress={() => handleAsk(sp)} disabled={loading}>
@@ -200,7 +200,7 @@ export default function AiAnalyticsPage() {
               msg.sender === 'user' ? styles.userBubble : styles.aiBubble
             ]}
           >
-            <View style={styles.rowCenterGapTightMarginBottomXs}>
+            <View style={styles.quickPromptRow}>
               <Ionicons
                 name={msg.sender === 'user' ? 'person-circle-outline' : 'sparkles'}
                 size={16}
@@ -315,14 +315,14 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   bottomBar: { padding: Spacing.lg, backgroundColor: colors.bg.card, borderTopWidth: 1, borderTopColor: colors.border, flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
   bottomInput: { ...Typography.body, flex: 1, height: 44, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.lg, backgroundColor: colors.bg.primary, color: colors.text.primary },
   sendBtn: { width: 44, height: 44, borderRadius: Radius.md, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
-  paddingHorizontalLgPaddingTopMd: { paddingHorizontal: Spacing.xxl, paddingTop: Spacing.lg },
+  definitionsSection: { paddingHorizontal: Spacing.xxl, paddingTop: Spacing.lg },
   summaryCard: { marginHorizontal: Spacing.xxl, marginTop: Spacing.lg, padding: Spacing.lg, borderWidth: 1, borderColor: colors.border, borderRadius: Radius.md, backgroundColor: colors.bg.card },
     captionColorMutedMarginTop3: { ...Typography.caption, color: colors.text.muted, marginTop: 3 },
-    captionColorWarningMarginTopSm: { ...Typography.caption, color: colors.warning, marginTop: Spacing.sm },
-  rowFlexWrapWrapGapMdMarginTopSm: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.lg, marginTop: Spacing.sm },
-    captionColorMutedMarginTopSm: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.sm },
-  captionMutedTopXs: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
-  paddingHorizontalLgPaddingTopMdMarginBottomXs: { paddingHorizontal: Spacing.xxl, paddingTop: Spacing.lg, marginBottom: Spacing.xs },
-    rowCenterGapTightMarginBottomXs: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginBottom: Spacing.xs },
+    backtestErrorText: { ...Typography.caption, color: colors.warning, marginTop: Spacing.sm },
+  backtestMetricsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.lg, marginTop: Spacing.sm },
+    backtestEmptyText: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.sm },
+  evaluationMonthsText: { ...Typography.caption, color: colors.text.muted, marginTop: Spacing.xs },
+  quickPromptsSection: { paddingHorizontal: Spacing.xxl, paddingTop: Spacing.lg, marginBottom: Spacing.xs },
+    quickPromptRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginBottom: Spacing.xs },
   bodySmColorMutedFontStyleItalic: { ...Typography.bodySm, color: colors.text.muted, fontStyle: 'italic' }
 });

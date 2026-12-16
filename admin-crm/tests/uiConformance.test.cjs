@@ -103,3 +103,26 @@ test('tinted-surface counts a wash and nothing else', () => {
   assert.equal(rule.count('borderColor: withAlpha(colors.danger, 0.1),'), 0, 'a border tint is not a surface');
   assert.equal(rule.count('backgroundColor: colors.bg.card,'), 0);
 });
+
+test('bespoke-stat-card counts a bordered figure card and not a flat strip', () => {
+  const rule = RULES['bespoke-stat-card'];
+  assert.equal(rule.count('  statCard: { flex: 1, borderWidth: 1 },'), 1, 'a bordered stat card');
+  assert.equal(rule.count('  kpiCard: { backgroundColor: colors.bg.card },'), 1, 'a card fill without a border');
+  assert.equal(rule.count('  metricCard: {\n    flex: 1,\n    borderWidth: 1,\n  },'), 1, 'a multi-line block');
+  assert.equal(rule.count('  statCard: { flex: 1, backgroundColor: \'transparent\', borderWidth: 0 },'), 0, 'a flat strip is not a card');
+  assert.equal(rule.count('  metricTile: { flex: 1 },'), 0, 'a key without card chrome');
+  assert.equal(rule.count('<MetricTile label="Income" value="1" />'), 0, 'the shared tile itself');
+  assert.equal(rule.count('  statusCard: { borderWidth: 1 },'), 0, 'status is not stat');
+  assert.equal(rule.count('  metricDictionaryCard: { borderWidth: 1 },'), 0, 'a dictionary is not a figure');
+  assert.equal(rule.count('  statCardPrimary: { borderWidth: 1 },'), 0, 'a variant of a counted family is the same family');
+});
+
+test('concatenated-style-name counts a name that lists properties, not one that names a thing', () => {
+  const count = RULES['concatenated-style-name'].count;
+  assert.equal(count('  logoBadge: { width: 140, height: 140 },'), 0, 'a name that says what it is');
+  assert.equal(count('  paddingHorizontalLgPaddingTopMd: { paddingTop: 12 },'), 1, 'a name that lists its properties');
+  assert.equal(count('  cardWidth140Height140BorderRadius70BackgroundColorCardCenterMarginBottomLg: { width: 140 },'), 1, 'a generated name, caught by the margin and size tokens');
+  assert.equal(count("  rowGapSmCenter: { flexDirection: 'row' },"), 1, 'two layout tokens are enough to lose the intent');
+  assert.equal(count('  sectionTitleSpaced: { marginBottom: 4 },'), 0, 'one layout token is a qualifier, not a dump');
+  assert.equal(count('const heading = styles.logoBadge;'), 0, 'a usage is not a definition');
+});

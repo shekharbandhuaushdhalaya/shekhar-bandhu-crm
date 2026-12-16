@@ -18,14 +18,6 @@ export const createMrpPlanStyles = (colors: typeof LightColors) =>
   },
   title: { ...Typography.h2, ...Semibold },
   subtitle: { ...Typography.bodySm, marginTop: Spacing.xs },
-  metricCard: {
-    padding: Spacing.lg,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-  },
-  metricLabel: { ...Typography.bodySm, ...Semibold },
-  metricValue: { ...Typography.h1, ...Semibold, marginVertical: Spacing.xs },
-  metricSub: { ...Typography.caption },
   tableHeader: {
     flexDirection: 'row',
     paddingVertical: Spacing.md,

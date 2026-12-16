@@ -94,7 +94,7 @@ export default function QCSignoffModal({
                     const prodId = plannedYieldProductId(py);
                     const prod = products.find(p => p._id === prodId);
                     return (
-                      <View key={rowKey(py, idx)} style={styles.rowBetweenPaddingHorizontalXs}>
+                      <View key={rowKey(py, idx)} style={styles.checkRow}>
                         <Text style={styles.captionSecondary2}>{prod ? `${prod.name} (${prod.size || 'Std'})` : prodId}</Text>
                         <Text style={styles.captionColorPrimary}>{py.plannedQty} units</Text>
                       </View>

@@ -3,12 +3,11 @@ import { DataTable, Column } from '../../components/DataTable';
 import { ListToolbar } from '../../components/ListToolbar';
 import { FilterDropdown } from '../../components/FilterDropdown';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
-import { withAlpha } from '../../constants/theme';
-import { StatusPill, EmptyState } from '../../components/WorkspacePrimitives';
+import { StatusPill, EmptyState, MetricTile } from '../../components/WorkspacePrimitives';
 import { View, ScrollView, DeviceEventEmitter } from 'react-native';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { api, BankStatementReviewRow, Payment } from '../../utils/api';
-import { formatDate, formatMoney } from '../../utils/format';
+import { formatDate, formatMoney, formatMoneyAuto } from '../../utils/format';
 import { useConfirm } from '../../utils/ConfirmContext';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { useEffect, useState, useCallback } from 'react';
@@ -21,7 +20,6 @@ import { useToast } from '../../utils/ToastContext';
 import { createStyles } from '../../features/payments/paymentStyles';
 import { InlineAlert } from '../../components/InlineAlert';
 import { AddPaymentModal, PaymentDetailModal, SettleGatewayModal } from '../../features/payments/PaymentModals';
-import { Money } from '../../components/Money';
 import { messageOf } from '../../utils/errorMessage';
 import { Screen } from '../../components/Screen';
 
@@ -335,18 +333,9 @@ export default function PaymentsScreen() {
           const netFlow = totalReceived - totalPaid;
           return (
             <View style={styles.statsRow}>
-              <View style={[styles.statCard, { backgroundColor: colors.bg.secondary, borderColor: withAlpha(colors.success, 0.188) }]}>
-                <Text style={[styles.statLabel, { color: colors.success }]}>Total received</Text>
-                <Money value={totalReceived} compact style={[styles.statValue, { color: colors.success }]} />
-              </View>
-              <View style={[styles.statCard, { backgroundColor: colors.bg.secondary, borderColor: withAlpha(colors.danger, 0.188) }]}>
-                <Text style={[styles.statLabel, { color: colors.danger }]}>Total paid out</Text>
-                <Money value={totalPaid} compact style={[styles.statValue, { color: colors.danger }]} />
-              </View>
-              <View style={[styles.statCard, { backgroundColor: colors.bg.secondary, borderColor: withAlpha(colors.primary, 0.188) }]}>
-                <Text style={[styles.statLabel, { color: colors.primary }]}>Net inflow</Text>
-                <Money value={netFlow} compact style={[styles.statValue, { color: colors.primary }]} />
-              </View>
+              <MetricTile label="Total received" value={formatMoneyAuto(totalReceived)} icon="arrow-down-circle-outline" tone="success" />
+              <MetricTile label="Total paid out" value={formatMoneyAuto(totalPaid)} icon="arrow-up-circle-outline" tone="danger" />
+              <MetricTile label="Net inflow" value={formatMoneyAuto(netFlow)} icon="swap-horizontal-outline" tone="primary" />
             </View>
           );
         })()}

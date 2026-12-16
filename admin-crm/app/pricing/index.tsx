@@ -173,11 +173,12 @@ export default function PricingScreen() {
       render: (row) => (
         <View>
           <Text style={styles.productName} numberOfLines={1}>{row.name}</Text>
-          <View style={styles.rowGapTightMarginTopXxs}>
+          <View style={styles.planPriceRow}>
             <StatusPill  label={<>{row.category}</>} textStyle={[styles.catBadgeText, { color: colors.primary }]} />
             {row.size ? (
               <StatusPill  label={<>{row.size}</>} textStyle={[styles.catBadgeText, { color: colors.info }]} />
             ) : null}
+            {row.dirty ? <StatusPill label={<>Unsaved</>} tone="warning" /> : null}
           </View>
         </View>
       )
@@ -332,7 +333,6 @@ export default function PricingScreen() {
           onLoadMore={handleLoadMoreProducts}
           hasMore={hasMore}
           isLoadingMore={loadingMore}
-          rowStyle={(item) => item.dirty ? { backgroundColor: withAlpha(colors.warning, 0.051) } : {}}
           ListEmptyComponent={
             <EmptyState title={<>No products match your search.</>} actionLabel="Clear search" onAction={() => setSearch('')} />
           }
@@ -437,10 +437,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     minHeight: 64,
     gap: Spacing.sm,
   },
-  tableRowDirty: {
-    backgroundColor: colors.bg.secondary,
-  },
-
   productName: { ...Typography.bodySm, ...Semibold, color: colors.text.primary },
   skuText: { ...Typography.eyebrow, color: colors.text.muted },
   catBadge: {
@@ -480,6 +476,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
     borderTopColor: withAlpha(colors.warning, 0.251),
   },
   readOnlyText: { ...Typography.bodySm, color: colors.warning, ...Semibold },
-  rowGapTightMarginTopXxs: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.xs },
+  planPriceRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, marginTop: Spacing.xs },
   stickyHeader: { zIndex: 1100, position: 'relative', marginBottom: Spacing.xs, marginHorizontal: Spacing.xxl },
   });

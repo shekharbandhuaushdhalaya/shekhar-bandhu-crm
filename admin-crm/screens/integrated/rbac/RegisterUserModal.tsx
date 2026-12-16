@@ -101,7 +101,7 @@ export function RegisterUserModal({ visible, onClose, busy, error, draft, availa
       ]}
     >
       <View style={styles.modalCashAccessRow}>
-        <View style={styles.fillPaddingRightSnug}>
+        <View style={styles.cashAccessCopy}>
           <Text style={styles.modalCashLabel}>Grant Cash Access</Text>
           <Text style={styles.modalCashDesc}>Allows view/edit actions for cash transactions and ledger tabs.</Text>
         </View>
