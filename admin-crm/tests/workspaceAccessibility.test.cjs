@@ -81,7 +81,7 @@ test('manufacturing and GST workspace load errors are announced to assistive tec
   const qc = fs.readFileSync(path.join(__dirname, '../features/manufacturing/modals/FinishedProductQcModal.tsx'), 'utf8');
   const gst = fs.readFileSync(path.join(__dirname, '../screens/integrated/RouteScreen_gst-returns.tsx'), 'utf8');
   assert.match(qc, /<Text accessibilityRole="alert" style=\{styles\.error\}>\{loadError\}<\/Text>/);
-  assert.match(gst, /<InlineAlert message=\{loadError\}/);
+  assert.match(gst, /<InlineAlert message=\{returnError\}/);
   assert.match(
     fs.readFileSync(path.join(__dirname, '../components/InlineAlert.tsx'), 'utf8'),
     /accessibilityRole="alert"/,

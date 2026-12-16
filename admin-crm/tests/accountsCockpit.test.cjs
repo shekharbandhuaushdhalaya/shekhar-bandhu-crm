@@ -26,7 +26,7 @@ test('the GST screen shows the filing queue and opens the period the operator pi
   assert.match(source, /setView\(row\.returnType\)/);
   assert.match(source, /Past due/);
   assert.match(source, /Extensions and quarterly QRMP schedules are not tracked/);
-  assert.match(source, /void loadQueue\(\);/);
+  assert.match(source, /void reloadAll\(\);/);
 });
 
 test('the ageing bucket reaches the server so the summary stays complete', () => {

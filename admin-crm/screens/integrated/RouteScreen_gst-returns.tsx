@@ -5,17 +5,18 @@ import { TableSkeleton } from '../../components/TableSkeleton';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
-import React, { useEffect, useState, useCallback, useRef } from 'react';
+import React, { useState, useCallback } from 'react';
 import { View, ScrollView, StyleSheet, RefreshControl, Linking, Platform, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radius, LightColors, Typography, withAlpha, Semibold } from '../../constants/theme';
-import { api, getApiBaseUrl, GstFilingQueueRow, GstFilingStatus, Gstr1Summary, Gstr3bSummary } from '../../utils/api';
+import { api, getApiBaseUrl } from '../../utils/api';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useToast } from '../../utils/ToastContext';
 import { InlineAlert } from '../../components/InlineAlert'
 import { FormField } from '../../components/FormField'
 import { Gstr1View, Gstr3bView } from '../../features/gst/returns/GstrViews';
 import { messageOf } from '../../utils/errorMessage';
+import { useRetainedQuery } from '../../utils/useRetainedQuery';
 
 function GstReturnsPage() {
   const { colors } = useTheme();
@@ -24,65 +25,53 @@ function GstReturnsPage() {
   const [view, setView] = useState<'gstr1' | 'gstr3b'>('gstr1');
   const [month, setMonth] = useState(new Date().getMonth() + 1);
   const [year, setYear] = useState(new Date().getFullYear());
-  const [data, setData] = useState<Gstr1Summary | Gstr3bSummary | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [loadError, setLoadError] = useState('');
   const [filingSaving, setFilingSaving] = useState(false);
-  const fetchRequestRef = useRef(0);
-  const [filingStatus, setFilingStatus] = useState<GstFilingStatus | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
   const [arnModalVisible, setArnModalVisible] = useState(false);
   const [arnInput, setArnInput] = useState('');
   const [acknowledgementUrl, setAcknowledgementUrl] = useState('');
-  const [queue, setQueue] = useState<GstFilingQueueRow[]>([]);
-  const [queueError, setQueueError] = useState('');
+  const period = `${year}-${month.toString().padStart(2, '0')}`;
+  // The return and its filing evidence are one question: both answer for the same
+  // period and return type, so a month change must not pair new numbers with old evidence.
+  const { data: returnBundle, error: returnError, loading: returnsLoading, reload: reloadReturns } = useRetainedQuery(
+    `gst-returns:${view}:${period}`,
+    useCallback(async () => {
+      const summary = view === 'gstr1'
+        ? await api.getGstReturn('gstr1', month, year)
+        : await api.getGstReturn('gstr3b', month, year);
+      return { summary, filingStatus: await api.getGstFilingStatus(period, view) };
+    }, [view, month, year, period]),
+    'Unable to load GST return data. Please retry.',
+  );
+  const { data: queueData, error: queueError, reload: reloadQueue } = useRetainedQuery(
+    'gst-filing-queue:6',
+    useCallback(async () => (await api.getGstFilingQueue(6)).rows || [], []),
+    'Unable to load the filing queue.',
+  );
+  const data = returnBundle?.summary ?? null;
+  const filingStatus = returnBundle?.filingStatus ?? null;
+  const queueRows = queueData ?? [];
 
   const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
   const filing = filingStatus?.filing;
   const filingRecorded = Boolean(filingStatus?.evidenceRecorded || filingStatus?.filed);
 
-  const fetchData = useCallback(async () => {
-    const requestId = ++fetchRequestRef.current;
+  // Both reloads go past the 45-second GET cache: the evidence was just written and the
+  // queue is what the operator is about to read.
+  const reloadAll = useCallback(async () => {
+    api.clearCache();
+    await Promise.all([reloadReturns(), reloadQueue()]);
+  }, [reloadReturns, reloadQueue]);
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
     try {
-      setLoading(true);
-      setLoadError('');
-      api.clearCache();
-      const res = view === 'gstr1'
-        ? await api.getGstReturn('gstr1', month, year)
-        : await api.getGstReturn('gstr3b', month, year);
-      if (requestId !== fetchRequestRef.current) return;
-      setData(res);
-      const periodStr = `${year}-${month.toString().padStart(2, '0')}`;
-      const statusRes = await api.getGstFilingStatus(periodStr, view);
-      if (requestId === fetchRequestRef.current) setFilingStatus(statusRes);
-    } catch (err) {
-      if (requestId === fetchRequestRef.current) {
-        console.error(err);
-        setLoadError(messageOf(err, 'Unable to load GST return data. Please retry.'));
-        setData(null);
-        setFilingStatus(null);
-      }
+      await reloadAll();
     } finally {
-      if (requestId === fetchRequestRef.current) setLoading(false);
+      setRefreshing(false);
     }
-  }, [view, month, year]);
-
-  const loadQueue = useCallback(async () => {
-    try {
-      const res = await api.getGstFilingQueue(6);
-      setQueue(res.rows || []);
-      setQueueError('');
-    } catch (err) {
-      setQueueError(messageOf(err, 'Unable to load the filing queue.'));
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchData();
-    return () => { fetchRequestRef.current += 1; };
-  }, [fetchData]);
-
-  useEffect(() => { void loadQueue(); }, [loadQueue]);
+  }, [reloadAll]);
 
   const handlePrevMonth = () => {
     if (month === 1) {
@@ -105,7 +94,7 @@ function GstReturnsPage() {
   return (
     <View style={styles.screen}>
 
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} refreshControl={<RefreshControl refreshing={loading} onRefresh={fetchData} tintColor={colors.primary} />}>
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
         {/* Top Controls: Return Type Tabs & Month Navigation */}
         <View style={styles.toolbarRow}>
           {/* Shared return-type navigation */}
@@ -167,17 +156,17 @@ function GstReturnsPage() {
           </TouchableOpacity>
         </View>
 
-        {loadError ? <InlineAlert message={loadError} onRetry={fetchData} /> : null}
+        {returnError ? <InlineAlert message={returnError} onRetry={() => void reloadAll()} /> : null}
 
-        {queue.length > 0 ? (
+        {queueRows.length > 0 ? (
           <View style={styles.queueCard}>
             <View style={styles.queueHeader}>
               <Text style={styles.queueTitle}>Filing queue</Text>
               <Text style={styles.queueMeta}>
-                {queue.filter(row => row.overdue).length} past due · {queue.filter(row => !row.filed && !row.overdue).length} due soon
+                {queueRows.filter(row => row.overdue).length} past due · {queueRows.filter(row => !row.filed && !row.overdue).length} due soon
               </Text>
             </View>
-            {queue.map(row => {
+            {queueRows.map(row => {
               const label = `${months[Number(row.period.slice(5, 7)) - 1]} ${row.period.slice(0, 4)}`;
               const tone = row.filed ? colors.success : row.overdue ? colors.danger : colors.warning;
               const status = row.filed ? 'Evidence recorded' : row.overdue ? 'Past due' : `Due ${formatDate(row.dueDate)}`;
@@ -206,7 +195,7 @@ function GstReturnsPage() {
             </Text>
           </View>
         ) : null}
-        {queueError ? <InlineAlert message={queueError} onRetry={loadQueue} /> : null}
+        {queueError ? <InlineAlert message={queueError} onRetry={() => void reloadQueue()} /> : null}
 
         {/* Filing status card */}
         <View style={styles.statusCard}>
@@ -262,7 +251,7 @@ function GstReturnsPage() {
           )}
         </View>
 
-        {loading ? (
+        {returnsLoading ? (
           <TableSkeleton rows={7} columns={7} />
         ) : data && 'b2b' in data ? (
           <Gstr1View data={data} />
@@ -307,8 +296,7 @@ function GstReturnsPage() {
                   name: 'GST Filing Receipt'
                 });
                 setArnModalVisible(false);
-                fetchData();
-                void loadQueue();
+                void reloadAll();
               } catch (err) {
                 showToast(messageOf(err, 'Failed to save filing details'), 'error');
               } finally {

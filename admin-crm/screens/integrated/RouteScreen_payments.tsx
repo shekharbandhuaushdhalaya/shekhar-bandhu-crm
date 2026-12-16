@@ -7,13 +7,14 @@ import { withAlpha } from '../../constants/theme';
 import { StatusPill, EmptyState } from '../../components/WorkspacePrimitives';
 import { View, ScrollView, DeviceEventEmitter } from 'react-native';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
-import { api, BankMatchSuggestion, BankStatementReviewRow, Payment } from '../../utils/api';
+import { api, BankStatementReviewRow, Payment } from '../../utils/api';
 import { formatDate, formatMoney } from '../../utils/format';
 import { useConfirm } from '../../utils/ConfirmContext';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { useEffect, useState, useCallback } from 'react';
 import { useListState } from '../../utils/useListState';
 import { useRetainedList } from '../../utils/useRetainedList';
+import { useRetainedQuery } from '../../utils/useRetainedQuery';
 import { useLocalSearchParams } from 'expo-router';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useToast } from '../../utils/ToastContext';
@@ -65,31 +66,32 @@ export default function PaymentsScreen() {
   const [showFilterDropdown, setShowFilterDropdown] = useState(false);
   
   const [filterType, setFilterType] = useState<'all' | 'receive' | 'make'>('all');
-  const [bankReviewEntries, setBankReviewEntries] = useState<BankStatementReviewRow[]>([]);
-  const [bankReviewMatches, setBankReviewMatches] = useState<BankMatchSuggestion[]>([]);
-  const [bankReviewStats, setBankReviewStats] = useState({ pending: 0, exceptions: 0, verified: 0, complete: true });
-  const [bankReviewLoading, setBankReviewLoading] = useState(false);
   const [bankReviewVisibleCount, setBankReviewVisibleCount] = useState(30);
 
-  const loadBankReview = useCallback(async () => {
-    setBankReviewLoading(true);
-    try {
+  const { data: bankReviewData, error: bankReviewError, loading: bankReviewLoading, reload: reloadBankReview } = useRetainedQuery(
+    'bank-reconciliation-review',
+    useCallback(async () => {
       const result = await api.getBankReconciliationReview();
-      setBankReviewEntries(result.reviewQueue || []);
-      setBankReviewVisibleCount(30);
-      setBankReviewMatches(result.matches || []);
-      setBankReviewStats({
-        pending: Number(result.pendingReviewCount || 0),
-        exceptions: Number(result.exceptionCount || 0),
-        verified: Number(result.verifiedPostedCount || 0),
-        complete: result.complete !== false,
-      });
-    } catch (error) {
-      showToast(messageOf(error, 'Unable to load bank statement review queue.'), 'error');
-    } finally {
-      setBankReviewLoading(false);
-    }
-  }, [showToast]);
+      return {
+        entries: result.reviewQueue || [],
+        matches: result.matches || [],
+        stats: {
+          pending: Number(result.pendingReviewCount || 0),
+          exceptions: Number(result.exceptionCount || 0),
+          verified: Number(result.verifiedPostedCount || 0),
+          complete: result.complete !== false,
+        },
+      };
+    }, []),
+    'Unable to load bank statement review queue.',
+  );
+  const bankReviewEntries = bankReviewData?.entries ?? [];
+  const bankReviewMatches = bankReviewData?.matches ?? [];
+  const bankReviewStats = bankReviewData?.stats ?? { pending: 0, exceptions: 0, verified: 0, complete: true };
+  const loadBankReview = useCallback(async () => {
+    setBankReviewVisibleCount(30);
+    await reloadBankReview();
+  }, [reloadBankReview]);
 
   const reviewBankLine = (entry: BankStatementReviewRow) => {
     const suggestion = bankReviewMatches.find(match => String(match.bankStatementId) === String(entry.bankStatementId));
@@ -151,7 +153,6 @@ export default function PaymentsScreen() {
   const paymentSummary = list.extras.summary ?? { receive: 0, make: 0 };
   const { reload } = list;
 
-  useEffect(() => { loadBankReview(); }, [loadBankReview]);
   useEffect(() => {
     const sub = DeviceEventEmitter.addListener('payment_updated_event', () => { void reload(); });
     return () => sub.remove();
@@ -282,7 +283,7 @@ export default function PaymentsScreen() {
               <Text style={styles.cardTitle}>Bank Statement Verification</Text>
               <Text style={styles.mutedCaption}>Every statement line requires finance-authority review before it is considered reconciled.</Text>
             </View>
-            <TouchableOpacity onPress={loadBankReview} disabled={bankReviewLoading}>
+            <TouchableOpacity onPress={() => void loadBankReview()} disabled={bankReviewLoading}>
               <Text style={styles.primaryStrong}>{bankReviewLoading ? 'Refreshing…' : 'Refresh'}</Text>
             </TouchableOpacity>
           </View>
@@ -292,6 +293,7 @@ export default function PaymentsScreen() {
             <Text style={styles.successCaption}>Verified posted: {bankReviewStats.verified}</Text>
             {!bankReviewStats.complete && <Text style={styles.dangerCaption}>Partial scan — more entries remain</Text>}
           </View>
+          {bankReviewError ? <InlineAlert message={bankReviewError} onRetry={() => void loadBankReview()} /> : null}
           {bankReviewLoading && bankReviewEntries.length === 0 ? (
             <Text style={styles.mutedText}>Loading statement review queue…</Text>
           ) : bankReviewEntries.length === 0 ? (
