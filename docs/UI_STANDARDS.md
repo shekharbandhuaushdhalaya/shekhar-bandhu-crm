@@ -95,12 +95,13 @@ Never invent a fifth style, and never show several toasts for one action.
   brand hexes that are identical in both themes, and `#6B5A7E` (light) against a dark
   canvas is the only one of the two values that reads; a static hex would break the
   dark theme. Any second site fails the rule.
-- A tinted surface is down from 158 to **1**. A state is a pill, an icon or a border: the fill became
+- A tinted surface is down from 158 to **0**. A state is a pill, an icon or a border: the fill became
   `colors.bg.secondary` and the tone moved onto a one-pixel border, which is the same signal in both themes
-  and no longer asks the reader to decode a wash. The one that stays is `app/pricing/index.tsx`, the
-  highlight on a row with unsaved edits: `DataTable` has no slot for a per-row pill, and the obvious
-  alternative, a coloured left bar, is what `accent-bar` exists to forbid. Zebra striping was not a state
-  wash and did not disappear with the rest — those rows now use the flat `colors.bg.primary` token.
+  and no longer asks the reader to decode a wash. The last one, the highlight on a row with unsaved edits in
+  `app/pricing/index.tsx`, turned out to have a slot after all: the page renders its own column cells, so an
+  `Unsaved` pill sits next to the category and size pills in the product cell, and the row wash is gone. A
+  coloured left bar would still be forbidden by `accent-bar`. Zebra striping was not a state wash and did not
+  disappear with the rest — those rows now use the flat `colors.bg.primary` token.
 - The type scale is two weights. Manrope 700 carries the display roles; Inter 500 carries every text role,
   including `caption` and `eyebrow`, which used to be 600. Hierarchy comes from size, colour and
   letter-spacing, so an 11-point label no longer outranks the 14-point sentence beneath it.

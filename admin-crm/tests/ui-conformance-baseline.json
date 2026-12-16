@@ -3,6 +3,8 @@
   "raw-textinput": {},
   "hand-label": {},
   "bare-alert": {},
+  "table-without-empty-state": {},
+  "floating-action-button": {},
   "inline-locale-format": {},
   "alert-alert": {},
   "screen-too-long": {},
@@ -25,9 +27,7 @@
   "hand-money-node": {},
   "inline-web-select": {},
   "hand-entity-header": {},
-  "tinted-surface": {
-    "app/pricing/index.tsx": 1
-  },
+  "tinted-surface": {},
   "no-outline-none": {},
   "shadow-on-card": {},
   "second-accent": {
@@ -40,5 +40,8 @@
   "hand-form-label": {},
   "hand-action-button": {},
   "dead-style-key": {},
+  "raw-font-size": {},
+  "direct-palette": {},
+  "hand-screen-frame": {},
   "hard-coded-colour": {}
 }
