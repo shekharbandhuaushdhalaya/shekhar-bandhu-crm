@@ -5,7 +5,7 @@ import React, { useEffect, useState } from 'react';
 import { FilterChip } from '../../components/FilterChip';
 import { View, Pressable, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Typography, withAlpha, Semibold } from '../../constants/theme';
+import { Typography, withAlpha, Semibold, NumericText } from '../../constants/theme';
 import { api, Customer } from '../../utils/api';
 import { useAuth } from '../../utils/auth';
 import { usePermission } from '../../utils/permissions';
@@ -195,10 +195,11 @@ export default function CustomersScreen() {
         const isCash = c.recordTracking === 'cash_ledger';
         const amount = isCash ? (c.cashBalance || 0) : (c.regularBalance || 0);
         const label = amount > 0 ? 'DR.' : amount < 0 ? 'CR.' : '';
+        const color = amount > 0 ? (isCash ? colors.warning : colors.success) : amount < 0 ? colors.danger : colors.text.muted;
         return (
-          <StatusPill label={<>
-            {label} {formatNumber(Math.abs(amount))}
-          </>} tone={amount > 0 ? (isCash ? 'warning' : 'success') : amount < 0 ? 'danger' : 'neutral'} textStyle={[styles.balanceText, { ...Typography.bodySm, ...Semibold }]} />
+          <Text style={[styles.balanceText, Typography.bodySm, NumericText, Semibold, { color }]}>
+            {label ? `${label} ${formatNumber(Math.abs(amount))}` : formatNumber(0)}
+          </Text>
         );
       }
     },

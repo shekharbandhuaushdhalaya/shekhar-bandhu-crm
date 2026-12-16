@@ -3,10 +3,10 @@ import { formatDate, formatMoney } from '../../utils/format';
 import { StatusPill, EmptyState } from './../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../../components/PressableOpacity';
 import { AppText as Text } from './../../components/AppText';
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, StyleSheet, Platform, Linking, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { router, useFocusEffect } from 'expo-router';
+import { router } from 'expo-router';
 import { unwrapList, unwrapPage } from '../../utils/api/core';
 import { api, Invoice, Customer } from '../../utils/api';
 import { usePermission } from '../../utils/permissions';
@@ -22,11 +22,11 @@ import InvoiceDetailModal from '../../features/invoices/sale/modals/InvoiceDetai
 import AddInvoiceModal from '../../features/invoices/sale/modals/AddInvoiceModal';
 
 import { useListState } from '../../utils/useListState';
+import { useRetainedList } from '../../utils/useRetainedList';
 import { useLocalSearchParams } from 'expo-router';
 import { Money } from '../../components/Money';
 import { DetailText, useDetailTableStyles } from '../../components/DetailTable';
 import { LightColors, Semibold } from '../../constants/theme';
-import { messageOf } from '../../utils/errorMessage';
 import * as appEvents from '../../utils/appEvents';
 import { Screen } from '../../components/Screen';
 
@@ -124,8 +124,6 @@ const getOverdueText = (item: Invoice, customers: Customer[], colors: typeof Lig
 };
 
 export default function SaleInvoicesScreen() {
-  const [invoices, setInvoices] = useState<Invoice[]>([]);
-  const [customers, setCustomers] = useState<Customer[]>([]);
   const [search, setSearch] = useListState('sales_search', '');
   
   const params = useLocalSearchParams<{ search?: string }>();
@@ -137,19 +135,12 @@ export default function SaleInvoicesScreen() {
 
   const debouncedSearch = useDebouncedValue(search, 300);
   const [fyFilter, setFyFilter] = useListState('sales_fyFilter', 'All');
-  const [refreshing, setRefreshing] = useState(false);
-  // Initial-load flag so DataTable shows its skeleton instead of an empty table.
-  const [loading, setLoading] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
   const [selectedInv, setSelectedInv] = useState<Invoice | null>(null);
   const [invoiceToEdit, setInvoiceToEdit] = useState<Invoice | null>(null);
   const [detailVisible, setDetailVisible] = useState(false);
   const [addVisible, setAddVisible] = useState(false);
   const [showFilterDropdown, setShowFilterDropdown] = useState(false);
 
-  // Pagination states
-  const [page, setPage] = useListState('sales_page', 1);
-  const [totalPages, setTotalPages] = useState(1);
   const limit = 50;
 
   const { colors } = useTheme();
@@ -160,44 +151,36 @@ export default function SaleInvoicesScreen() {
 
   const modeFilter = 'regular';
 
-  const load = useCallback(async () => {
-    if (page === 1) setLoading(true);
-    else setLoadingMore(true);
-    try {
+  const list = useRetainedList<Invoice, { customers: Customer[] }>(
+    `sale-invoices:${modeFilter}:${debouncedSearch}`,
+    async (page) => {
       const [resInvoices, resCustomers] = await Promise.all([
         api.getSaleInvoices(debouncedSearch, modeFilter, page, limit),
-        api.getCustomers()
+        page === 1 ? api.getCustomers() : Promise.resolve(null),
       ]);
       const invoicePage = unwrapPage(resInvoices, page, limit);
-      if (page === 1) setInvoices(invoicePage.data);
-      else setInvoices(prev => {
-        const existingIds = new Set(prev.map(inv => inv._id));
-        return [...prev, ...invoicePage.data.filter((inv) => !existingIds.has(inv._id))];
-      });
-      setTotalPages(invoicePage.totalPages || 1);
-      if (page === 1) setCustomers(unwrapList(resCustomers));
-    } catch (err) {
-      showToast(messageOf(err, 'Failed to load sale invoices. Please retry.'), 'error');
-    } finally {
-      setLoading(false);
-      setLoadingMore(false);
-      setRefreshing(false);
-    }
-  }, [debouncedSearch, modeFilter, page, showToast]);
+      const customerRows = resCustomers ? unwrapList(resCustomers) : undefined;
+      return {
+        data: invoicePage.data,
+        page: invoicePage.page ?? page,
+        totalPages: invoicePage.totalPages || 1,
+        extras: customerRows ? { customers: customerRows } : undefined,
+      };
+    },
+    'Failed to load sale invoices. Please retry.',
+  );
+  const invoices = list.rows;
+  const customers = list.extras.customers ?? [];
 
-  useEffect(() => { setPage(1); }, [debouncedSearch, setPage]);
-
-  useFocusEffect(useCallback(() => { load(); }, [load]));
   useEffect(() => {
-    const sub = appEvents.on('invoice_updated_event', () => { load(); });
-    return () => sub.remove();
-  }, [load]);
+    if (list.error) showToast(list.error, 'error');
+  }, [list.error, showToast]);
 
-  const onRefresh = useCallback(async () => {
-    setRefreshing(true);
-    api.clearCache();
-    await load();
-  }, [load]);
+  const refreshList = list.refresh;
+  useEffect(() => {
+    const sub = appEvents.on('invoice_updated_event', () => { void refreshList(); });
+    return () => sub.remove();
+  }, [refreshList]);
 
   const availableFYs = ['All', ...Array.from(new Set(invoices.map(inv => getFinancialYearString(new Date(inv.date))))).sort().reverse()];
 
@@ -350,14 +333,12 @@ export default function SaleInvoicesScreen() {
             data={filteredInvoices}
             columns={columns}
             keyExtractor={item => item._id}
-            isLoading={loading}
-            isRefreshing={refreshing}
-            onRefresh={onRefresh}
-            onLoadMore={() => {
-              if (page < totalPages && !loadingMore) setPage(p => p + 1);
-            }}
-            hasMore={page < totalPages}
-            isLoadingMore={loadingMore}
+            isLoading={list.loading}
+            isRefreshing={list.refreshing}
+            onRefresh={list.refresh}
+            onLoadMore={list.loadMore}
+            hasMore={list.hasMore}
+            isLoadingMore={list.loadingMore}
             onRowPress={(item) => { setSelectedInv(item); setDetailVisible(true); }}
             ListEmptyComponent={
               <EmptyState 
@@ -373,8 +354,8 @@ export default function SaleInvoicesScreen() {
       <InvoiceDetailModal
         invoice={selectedInv}
         visible={detailVisible}
-        onClose={() => { setDetailVisible(false); load(); }}
-        onDeleted={load}
+        onClose={() => { setDetailVisible(false); void list.refresh(); }}
+        onDeleted={() => { void list.refresh(); }}
         onEdit={(inv) => {
           setInvoiceToEdit(inv);
           setAddVisible(true);
@@ -387,7 +368,7 @@ export default function SaleInvoicesScreen() {
           setInvoiceToEdit(null);
         }}
         onSaved={() => {
-          load();
+          void list.refresh();
           setDetailVisible(false);
         }}
         invoiceToEdit={invoiceToEdit}

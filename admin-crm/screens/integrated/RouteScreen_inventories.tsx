@@ -1,7 +1,7 @@
 import { DataTable } from '../../components/DataTable';
 import { useListState } from '../../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
-import { WorkspaceTabs, WorkspaceError } from '../../components/WorkspacePrimitives';
+import { WorkspaceTabs, WorkspaceError, EmptyState } from '../../components/WorkspacePrimitives';
 import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { View, DeviceEventEmitter } from 'react-native';
 import { useToast } from '../../utils/ToastContext';
@@ -494,6 +494,7 @@ export default function InventoriesScreen() {
                 onLoadMore={handleLoadMoreInventory}
                 hasMore={inventoryHasMore}
                 isLoadingMore={inventoryLoadingMore}
+                ListEmptyComponent={<EmptyState title="No stock found" message="No inventory matches the current search and filters." />}
                 renderTableHeader={() => (
                   <DetailRow header>
                     <DetailHeaderCell style={styles.cellIcon} title=" " />

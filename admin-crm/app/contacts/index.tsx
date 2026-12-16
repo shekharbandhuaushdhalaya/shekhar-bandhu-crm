@@ -346,17 +346,19 @@ export default function ContactsScreen() {
           />
         </View>
 
-        {!loading && !loadError && contacts.length === 0 ? (
-          <EmptyState
-            icon="people-outline"
-            title={search.trim() ? 'No contacts match your search' : 'No contacts yet'}
-            message={search.trim() ? 'Clear your search to see all contacts.' : 'Add a contact to start tracking relationships and activity.'}
-            actionLabel={search.trim() ? 'Clear search' : perm.can('contact:create') ? 'Add contact' : undefined}
-            onAction={search.trim() ? () => setSearch('') : perm.can('contact:create') ? () => setAddVisible(true) : undefined}
-          />
-        ) : null}
         <DataTable
             data={contacts || []}
+            ListEmptyComponent={
+              loadError ? null : (
+                <EmptyState
+                  icon="people-outline"
+                  title={search.trim() ? 'No contacts match your search' : 'No contacts yet'}
+                  message={search.trim() ? 'Clear your search to see all contacts.' : 'Add a contact to start tracking relationships and activity.'}
+                  actionLabel={search.trim() ? 'Clear search' : perm.can('contact:create') ? 'Add contact' : undefined}
+                  onAction={search.trim() ? () => setSearch('') : perm.can('contact:create') ? () => setAddVisible(true) : undefined}
+                />
+              )
+            }
             columns={[
               {
                 key: 'name',

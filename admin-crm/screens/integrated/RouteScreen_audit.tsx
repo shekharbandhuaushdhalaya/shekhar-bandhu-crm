@@ -270,10 +270,7 @@ export default function AuditLogsScreen() {
             if (layoutMeasurement.height + contentOffset.y >= contentSize.height - 160) handleLoadMore();
           }}
         >
-          {logs.length === 0 ? (
-            <EmptyState title={<>No audit log entries found</>} actionLabel={searchText.trim() ? 'Clear search' : undefined} onAction={searchText.trim() ? () => { setSearchText(''); setSearchVal(''); } : undefined} />
-          ) : (
-            <View style={styles.logsContainer}>
+          <View style={styles.logsContainer}>
               <DataTable 
                 data={sortedLogs || []} 
                 columns={columns} 
@@ -281,6 +278,7 @@ export default function AuditLogsScreen() {
                 minWidth={900} 
                 embedded 
                 onRowPress={(item) => setSelectedLog(item)}
+                ListEmptyComponent={<EmptyState title="No audit log entries found" message="No activity matches the current filters." actionLabel={searchText.trim() ? 'Clear search' : undefined} onAction={searchText.trim() ? () => { setSearchText(''); setSearchVal(''); } : undefined} />}
                 renderTableHeader={() => (
                   <View style={styles.tableHeader}>
                     <TouchableOpacity style={styles.flex15RowCenterPaddingHorizontalCompact} onPress={() => { setSortField('timestamp'); setSortDir(d => d === 'asc' ? 'desc' : 'asc'); }}>
@@ -300,8 +298,7 @@ export default function AuditLogsScreen() {
                   </View>
                 )} 
               />
-            </View>
-          )}
+          </View>
 
           {loadingMore ? <View style={styles.padCompactCenter}><Text style={styles.captionMuted}>Loading more audit records…</Text></View> : null}
         </ScrollView>

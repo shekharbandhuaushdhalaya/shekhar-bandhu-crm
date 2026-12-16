@@ -2,9 +2,9 @@ import { toSocialPosts, type SocialPost } from '../../features/campaigns/campaig
 import { api, Campaign, SocialAccount } from '../../utils/api';
 import { formatDate as formatDateShared, formatMoneyAuto } from '../../utils/format';
 import { useConfirm } from '../../utils/ConfirmContext';
-import { useEffect, useState, useCallback, useRef } from 'react';
-import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
+import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { useListState } from '../../utils/useListState';
+import { useRetainedList } from '../../utils/useRetainedList';
 import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useToast } from '../../utils/ToastContext';
@@ -30,15 +30,7 @@ export function useCampaignsWorkspace() {
   const { confirm } = useConfirm();
 
 
-  const [campaigns, setCampaigns] = useState<Campaign[]>([]);
-  const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [page, setPage] = useState(1);
-  const [hasMore, setHasMore] = useState(false);
-  const [totalCampaigns, setTotalCampaigns] = useState(0);
-  const [loadError, setLoadError] = useState('');
-  const requestSequence = useRef(0);
   const socialAccountsRequestRef = useRef(0);
   const [search, setSearch] = useListState('campSearch', '');
   const [statusFilter, setStatusFilter] = useState('');
@@ -59,7 +51,7 @@ export function useCampaignsWorkspace() {
   const [detailCampaign, setDetailCampaign] = useState<Campaign | null>(null);
 
   // Social Promotions States
-  const [socialPosts, setSocialPosts] = useState<SocialPost[]>([]);
+  const [extraPosts, setExtraPosts] = useState<SocialPost[]>([]);
   const [, setSocialAccounts] = useState<SocialAccount[]>([]);
   const [previewPlatform, setPreviewPlatform] = useState<'facebook' | 'instagram' | 'google' | 'email' | 'sms'>('facebook');
   const [imageLoadError, setImageLoadError] = useState(false);
@@ -85,64 +77,44 @@ export function useCampaignsWorkspace() {
     return () => { socialAccountsRequestRef.current += 1; };
   }, []);
 
-  const fetchCampaigns = useCallback(async () => {
-    const requestId = ++requestSequence.current;
-    setLoading(true); setLoadingMore(false); setHasMore(true); setPage(1);
-    try {
-      setLoadError('');
-      const result = await api.getCampaigns(search || undefined, statusFilter || undefined, undefined, 1, 50);
-      if (requestId !== requestSequence.current) return;
-      setCampaigns(result.items || []);
-      setTotalCampaigns(result.total || 0);
-      setPage(result.page || 1);
-      setHasMore((result.page || 1) < (result.totalPages || 1));
-      setSocialPosts(toSocialPosts(result.items || []));
-    } catch (err) {
-      if (requestId === requestSequence.current) {
-        console.error('Failed to fetch campaigns:', err);
-        setLoadError(err instanceof Error ? err.message : 'Failed to load campaigns. Please retry.');
-      }
-    } finally {
-      if (requestId === requestSequence.current) { setLoading(false); setRefreshing(false); }
-    }
-  }, [search, statusFilter]);
+  const list = useRetainedList<Campaign, { total: number }>(
+    `campaigns:${statusFilter}:${search}`,
+    async (page) => {
+      const result = await api.getCampaigns(search || undefined, statusFilter || undefined, undefined, page, 50);
+      return {
+        data: result.items || [],
+        page: result.page || page,
+        totalPages: result.totalPages || 1,
+        extras: { total: result.total || 0 },
+      };
+    },
+    'Failed to load campaigns. Please retry.',
+  );
+  const campaigns = list.rows;
+  const loading = list.loading;
+  const loadingMore = list.loadingMore;
+  const totalCampaigns = list.extras.total ?? 0;
+  const loadError = list.error;
+  const handleLoadMore = list.loadMoreOnScroll;
 
-  useEffect(() => {
-    fetchCampaigns();
-    return () => { requestSequence.current += 1; };
-  }, [fetchCampaigns]);
-  const loadMoreCampaigns = useCallback(async () => {
-    if (!hasMore || loadingMore || loading) return;
-    const requestId = requestSequence.current;
-    const nextPage = page + 1;
-    setLoadingMore(true);
-    try {
-      const result = await api.getCampaigns(search || undefined, statusFilter || undefined, undefined, nextPage, 50);
-      if (requestId !== requestSequence.current) return;
-      setCampaigns(previous => {
-        const ids = new Set(previous.map(campaign => campaign._id));
-        return [...previous, ...(result.items || []).filter((campaign: Campaign) => !ids.has(campaign._id))];
-      });
-      setSocialPosts(previous => {
-        const ids = new Set(previous.map(post => post.id));
-        return [...previous, ...toSocialPosts(result.items || []).filter(post => !ids.has(post.id))];
-      });
-      setPage(nextPage);
-      setHasMore(nextPage < (result.totalPages || nextPage));
-      setTotalCampaigns(result.total || totalCampaigns);
-    } catch (err) {
-      if (requestId === requestSequence.current) setLoadError(err instanceof Error ? err.message : 'Failed to load more campaigns.');
-    } finally {
-      if (requestId === requestSequence.current) setLoadingMore(false);
-    }
-  }, [hasMore, loadingMore, loading, page, search, statusFilter, totalCampaigns]);
+  const socialPosts = useMemo(() => {
+    const fromRows = toSocialPosts(list.rows);
+    const seen = new Set(fromRows.map(post => post.id));
+    return [...extraPosts.filter(post => !seen.has(post.id)), ...fromRows];
+  }, [extraPosts, list.rows]);
 
-  const handleLoadMore = useInfiniteScrollTrigger(loadMoreCampaigns, loading || loadingMore, hasMore);
+  const refreshCampaigns = list.refresh;
+  const fetchCampaigns = useCallback(async () => { await refreshCampaigns(); }, [refreshCampaigns]);
+
+  const replaceRows = list.replaceRows;
+  const currentRows = list.rows;
+  const setCampaigns = useCallback((update: (previous: Campaign[]) => Campaign[]) => {
+    replaceRows(update(currentRows));
+  }, [currentRows, replaceRows]);
 
   const onRefresh = useCallback(() => {
-    api.clearCache();
     setRefreshing(true);
-    fetchCampaigns();
+    void fetchCampaigns().finally(() => setRefreshing(false));
   }, [fetchCampaigns]);
 
   const openCreateModal = () => {
@@ -219,7 +191,7 @@ export function useCampaignsWorkspace() {
               comments: 0 
             }
           };
-          setSocialPosts(prev => [newPost, ...prev]);
+          setExtraPosts(prev => [newPost, ...prev]);
 
           if (response.errors && response.errors.length > 0) {
             const errDetails = response.errors.map(e => `${e.platform}: ${e.error}`).join('\n');

@@ -1,3 +1,4 @@
+import { EmptyState } from '../../../components/WorkspacePrimitives';
 import React from 'react';
 import { View } from 'react-native';
 import { DataTable, Column } from '../../../components/DataTable';
@@ -85,6 +86,7 @@ export function Gstr1View({ data }: { data: Gstr1Summary }) {
           keyExtractor={(item, index) => item.invoiceNo || String(index)}
           minWidth={1000}
           embedded
+          ListEmptyComponent={<EmptyState title="No B2B invoices" message="No registered-invoice supplies were filed for this period." />}
         />
       </View>
 

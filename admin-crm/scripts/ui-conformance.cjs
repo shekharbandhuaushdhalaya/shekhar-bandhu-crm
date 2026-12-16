@@ -43,6 +43,14 @@ const RULES = {
     count: t => (t.match(/<Text style=\{styles\.(?:inputLabel|label|fieldLabel)\}>[^<\n]+<\/Text>\s*\n\s*<(?:App)?TextInput\b/g) || []).length,
   },
   'bare-alert': { message: 'Use useToast for messages and useConfirm for decisions instead of window alert().', count: t => (t.match(/(?<![.\w])alert\(/g) || []).length },
+  'table-without-empty-state': {
+    message: 'A list renders its empty state: pass ListEmptyComponent to DataTable/InfiniteScrollList, or an EmptyState for the same rows.',
+    count: t => (/<DataTable\b|<InfiniteScrollList\b/.test(t) && !/ListEmptyComponent|<EmptyState\b/.test(t) ? 1 : 0),
+  },
+  'floating-action-button': {
+    message: 'Keep the primary action in the screen toolbar; a floating button duplicates it.',
+    count: t => (t.match(/^\s*fab[A-Za-z]*:\s*\{/gm) || []).length,
+  },
   'inline-locale-format': {
     message: 'Use utils/format helpers (formatMoney/formatNumber/formatDate) instead of ad-hoc toLocale* calls.',
     count: t => (t.match(/\.toLocale(?:Date|Time)?String\(/g) || []).length,

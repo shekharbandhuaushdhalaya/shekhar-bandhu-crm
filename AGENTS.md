@@ -151,6 +151,13 @@ state with `useEffect(() => setPage(1), [...])` — a new key already means a ne
 `useRetainedQuery` reads its loader through `useLatestRef`, so an inline loader no longer
 re-arms the focus effect on every render; `key` is the only thing that changes the question.
 
+A screen with several paged sources (the sales workspace's orders, challans and returns) holds
+one `useRetainedList` per source and picks the active one for the scroll trigger. Rows edited
+locally — a record verified, launched or deleted in place — go through `replaceRows`, so the
+list keeps its position instead of refetching page one. An endpoint that answers with a bare
+array reports `totalPages: 1`; one that pages by "a short page means the end" reports
+`totalPages: page` for the last page, which is what `hasMore` reads.
+
 ## Local QA environment
 
 `/tmp` is reaped during long sessions. Keep the Mongo binary, data dir, web export and

@@ -1,6 +1,6 @@
 import { api, Doctor, DoctorApprovalRequest, DoctorEvent, DoctorMatrixRow, MedicalRepresentative } from '../../utils/api';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
-import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
+import { useRetainedList } from '../../utils/useRetainedList';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useWindowDimensions } from 'react-native';
 import { useAuth } from '../../utils/auth';
@@ -25,20 +25,12 @@ export function useDoctorsWorkspace() {
 
   const [activeTab, setActiveTab] = useState<ViewTab>('directory');
   const [refreshing, setRefreshing] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [directoryError, setDirectoryError] = useState('');
   const [tabErrors, setTabErrors] = useState<Partial<Record<'matrix' | 'events' | 'approvals' | 'my-requests', string>>>({});
 
   // Doctors & Search / Filter
-  const [doctors, setDoctors] = useState<Doctor[]>([]);
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebouncedValue(search, 300);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
-  const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [totalDoctors, setTotalDoctors] = useState(0);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const requestSequence = useRef(0);
   const refreshRequestSequence = useRef(0);
 
   // Classification Matrix & Events
@@ -90,42 +82,25 @@ export function useDoctorsWorkspace() {
     }
   }, [showToast]);
 
-  const loadDoctors = useCallback(async (targetPage = 1, isAppend = false) => {
-    const requestId = ++requestSequence.current;
-    if (targetPage === 1) setLoading(true);
-    else setLoadingMore(true);
-
-    try {
+  const list = useRetainedList<Doctor, { total: number }>(
+    `doctors:${selectedCategory}:${debouncedSearch}`,
+    async (page) => {
       const catParam = selectedCategory !== 'all' ? selectedCategory : undefined;
-      const res = await api.getDoctors(debouncedSearch, catParam, undefined, targetPage, 25);
-      if (requestId !== requestSequence.current) return;
-      setDirectoryError('');
-      
-      if (Array.isArray(res)) {
-        setDoctors(res);
-        setTotalDoctors(res.length);
-        setTotalPages(1);
-      } else {
-        const rawData = Array.isArray(res?.data) ? res.data : [];
-        if (isAppend) {
-          setDoctors(prev => {
-            const existingIds = new Set(prev.map(d => (d && d._id) ? String(d._id) : '').filter(Boolean));
-            const newItems = rawData.filter((d: Doctor) => d && d._id && !existingIds.has(String(d._id)));
-            return [...prev, ...newItems];
-          });
-        } else {
-          setDoctors(rawData);
-        }
-        setTotalDoctors(res?.total ?? rawData.length);
-        setTotalPages(res?.totalPages ?? 1);
-        setPage(res?.page ?? targetPage);
-      }
-    } catch (err) {
-      if (requestId === requestSequence.current) setDirectoryError(messageOf(err, 'Failed to load doctors. Please retry.'));
-    } finally {
-      if (requestId === requestSequence.current) { setLoading(false); setLoadingMore(false); }
-    }
-  }, [debouncedSearch, selectedCategory]);
+      const res = await api.getDoctors(debouncedSearch, catParam, undefined, page, 25);
+      if (Array.isArray(res)) return { data: res, page: 1, totalPages: 1, extras: { total: res.length } };
+      const rawData = Array.isArray(res?.data) ? res.data : [];
+      return { data: rawData, page: res?.page ?? page, totalPages: res?.totalPages ?? 1, extras: { total: res?.total ?? rawData.length } };
+    },
+    'Failed to load doctors. Please retry.',
+  );
+  const doctors = list.rows;
+  const totalDoctors = list.extras.total ?? 0;
+  const directoryError = list.error;
+  const loading = list.loading;
+  const loadingMore = list.loadingMore;
+
+  const refreshList = list.refresh;
+  const loadDoctors = useCallback(async () => { await refreshList(); }, [refreshList]);
 
   const loadMatrix = useCallback(async () => {
     try {
@@ -185,7 +160,7 @@ export function useDoctorsWorkspace() {
       await api.decideDoctorApproval(requestId, decision, comments);
       showToast(decision === 'approve' ? 'Doctor nomination approved.' : decision === 'reject' ? 'Doctor nomination rejected.' : 'Doctor nomination returned for correction.', 'success');
       await loadApprovalInbox();
-      if (activeTab === 'directory') await loadDoctors(1, false);
+      if (activeTab === 'directory') await loadDoctors();
     } catch (err) {
       showToast(messageOf(err, 'Unable to process doctor approval.'), 'error');
     }
@@ -212,7 +187,7 @@ export function useDoctorsWorkspace() {
 
   useEffect(() => {
     if (activeTab === 'directory') {
-      loadDoctors(1, false);
+      loadDoctors();
     } else if (activeTab === 'matrix') {
       loadMatrix();
     } else if (activeTab === 'events') {
@@ -229,7 +204,7 @@ export function useDoctorsWorkspace() {
     setRefreshing(true);
     try {
       api.clearCache('doctors');
-      if (activeTab === 'directory') await loadDoctors(1, false);
+      if (activeTab === 'directory') await loadDoctors();
       else if (activeTab === 'matrix') await loadMatrix();
       else if (activeTab === 'events') await loadEvents();
       else if (activeTab === 'approvals') await loadApprovalInbox();
@@ -239,11 +214,7 @@ export function useDoctorsWorkspace() {
     }
   }, [activeTab, loadDoctors, loadMatrix, loadEvents, loadApprovalInbox, loadMyDoctorRequests]);
 
-  const handleLoadMore = useInfiniteScrollTrigger(
-    () => loadDoctors(page + 1, true),
-    loading || loadingMore,
-    page < totalPages,
-  );
+  const handleLoadMore = list.loadMoreOnScroll;
 
   const handleOpenAddModal = () => {
     setEditingDoctor(null);
@@ -343,7 +314,7 @@ export function useDoctorsWorkspace() {
       setDoctorModal(false);
       setEditingDoctor(null);
       setResubmittingRequestId(null);
-      loadDoctors(1, false);
+      loadDoctors();
       if (activeTab === 'my-requests') loadMyDoctorRequests();
     } catch (err) {
       showToast(messageOf(err, 'Failed to save doctor'), 'error');
@@ -361,7 +332,7 @@ export function useDoctorsWorkspace() {
         api.deleteDoctor(id)
           .then(() => {
             showToast('Doctor deleted successfully', 'success');
-            loadDoctors(1, false);
+            loadDoctors();
           })
           .catch(err => showToast(messageOf(err, 'Unable to load doctors.'), 'error'));
       }

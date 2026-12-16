@@ -2,6 +2,7 @@ import { formatDate } from '../../utils/format';
 import { AppModal } from '../../components/AppModal';
 import { ListToolbar } from '../../components/ListToolbar';
 import { useListState } from '../../utils/useListState';
+import { useRetainedList } from '../../utils/useRetainedList';
 import { useLocalSearchParams } from 'expo-router';
 import { DataTable, Column } from '../../components/DataTable';
 import { ResponsiveSelect } from '../../components/ResponsiveSelect';
@@ -9,7 +10,7 @@ import { StatusPill, EmptyState } from '../../components/WorkspacePrimitives';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
-import { useEffect, useState, useCallback, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { View, DeviceEventEmitter } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -34,7 +35,6 @@ const FILTER_LABELS: Record<OrderFilter, string> = {
 const isOrderFilter = (value: string): value is OrderFilter => (ORDER_FILTERS as readonly string[]).includes(value);
 
 export default function OrdersScreen() {
-  const [orders, setOrders] = useState<Order[]>([]);
   const [search, setSearch] = useListState('orders_search', '');
 
   const params = useLocalSearchParams<{ search?: string }>();
@@ -46,13 +46,8 @@ export default function OrdersScreen() {
 
   const debouncedSearch = useDebouncedValue(search, 300);
   const [activeTab, setActiveTab] = useListState<OrderFilter>('orders_statusFilter', 'all');
-  const [refreshing, setRefreshing] = useState(false);
 
-  const [page, setPage] = useListState('orders_page', 1);
-  const [loading, setLoading] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [loadError, setLoadError] = useState('');
-  const loadRequestRef = useRef(0);
+
   const [, setActionLoading] = useState<string | null>(null);
 
   // Detail Modal State
@@ -84,75 +79,40 @@ export default function OrdersScreen() {
 
   // Lazy loading state
 
-  const [totalPages, setTotalPages] = useState(1);
   const limit = 50;
 
-  const load = useCallback(async () => {
-    const requestId = ++loadRequestRef.current;
-    if (page === 1) setLoading(true);
-    else setLoadingMore(true);
-    try {
+  const list = useRetainedList<Order>(
+    'orders',
+    async (page) => {
       const res = unwrapPage(await api.getOrders(page, limit), page, limit);
-      if (requestId !== loadRequestRef.current) return;
-      {
-        if (page === 1) {
-          setOrders(res.data);
-        } else {
-          setOrders(prev => {
-            const existingIds = new Set(prev.map(o => o._id));
-            const newOrders = res.data.filter((o: Order) => !existingIds.has(o._id));
-            return [...prev, ...newOrders];
-          });
-        }
-        setTotalPages(res.totalPages || 1);
-      }
-      {
-        setOrders(Array.isArray(res) ? res : []);
-        setTotalPages(1);
-      }
-      setLoadError('');
-    } catch (err) {
-      if (requestId === loadRequestRef.current) {
-        setLoadError(messageOf(err, 'Unable to load orders. Please retry.'));
-        console.error(err);
-        showToast('Failed to load orders: ' + messageOf(err, 'unknown error'), 'error');
-      }
-    } finally {
-      if (requestId === loadRequestRef.current) {
-        setLoading(false);
-        setLoadingMore(false);
-      }
-    }
-  }, [page, showToast]);
+      return { data: res.data, page: res.page ?? page, totalPages: res.totalPages || 1 };
+    },
+    'Unable to load orders. Please retry.',
+  );
+  const orders = list.rows;
+  const loadError = list.error;
 
   useEffect(() => {
-    load();
-    const sub1 = DeviceEventEmitter.addListener('new_web_order_event', () => load());
-    const sub2 = DeviceEventEmitter.addListener('inventory_updated_event', () => load());
-    const sub3 = DeviceEventEmitter.addListener('order_updated_event', () => load());
+    if (list.error) showToast(`Failed to load orders: ${list.error}`, 'error');
+  }, [list.error, showToast]);
+
+  const refreshOrders = list.refresh;
+  useEffect(() => {
+    const sub1 = DeviceEventEmitter.addListener('new_web_order_event', () => { void refreshOrders(); });
+    const sub2 = DeviceEventEmitter.addListener('inventory_updated_event', () => { void refreshOrders(); });
+    const sub3 = DeviceEventEmitter.addListener('order_updated_event', () => { void refreshOrders(); });
     return () => {
-      loadRequestRef.current += 1;
       sub1.remove();
       sub2.remove();
       sub3.remove();
     };
-  }, [load]);
-
-  const onRefresh = useCallback(async () => {
-    setRefreshing(true);
-    api.clearCache();
-    try {
-      await load();
-    } finally {
-      setRefreshing(false);
-    }
-  }, [load]);
+  }, [refreshOrders]);
 
   const handleUpdateStatus = async (id: string, newStatus: 'pending' | 'processing') => {
     setActionLoading(id);
     try {
       await api.updateOrderStatus(id, newStatus);
-      await load();
+      await list.refresh();
       if (selectedOrder && selectedOrder._id === id) {
         setSelectedOrder(prev => prev ? { ...prev, status: newStatus } : null);
       }
@@ -196,7 +156,7 @@ export default function OrdersScreen() {
         adminNotes: editAdminNotes
       });
       setEditingOrder(null);
-      await load();
+      await list.refresh();
       if (selectedOrder && selectedOrder._id === editingOrder._id) {
         setSelectedOrder(prev => prev ? {
           ...prev,
@@ -363,7 +323,7 @@ export default function OrdersScreen() {
       />
 
       <View style={styles.screenBody}>
-        {loadError ? <InlineAlert message={loadError} onRetry={load} /> : null}
+        {loadError ? <InlineAlert message={loadError} onRetry={list.refresh} /> : null}
         <DataTable
           data={filteredOrders || []}
           columns={columns}
@@ -381,14 +341,12 @@ export default function OrdersScreen() {
               borderColor: color,
             };
           }}
-          isRefreshing={refreshing}
-          isLoading={loading}
-          onRefresh={onRefresh}
-          onLoadMore={page < totalPages ? () => {
-            if (!loading && !loadingMore) setPage(p => p + 1);
-          } : undefined}
-          hasMore={page < totalPages}
-          isLoadingMore={loadingMore}
+          isRefreshing={list.refreshing}
+          isLoading={list.loading}
+          onRefresh={list.refresh}
+          onLoadMore={list.loadMore}
+          hasMore={list.hasMore}
+          isLoadingMore={list.loadingMore}
           ListEmptyComponent={
             <EmptyState 
               title={search ? <>No orders found for "{search}"</> : <>No orders found</>} 

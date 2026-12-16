@@ -6,6 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../../components/AppText';
 import { PressableOpacity as TouchableOpacity } from '../../../components/PressableOpacity';
 import { DataTable } from '../../../components/DataTable';
+import { EmptyState } from '../../../components/WorkspacePrimitives';
 import { useTheme, useStyles } from '../../../utils/themeContext';
 import { createStyles } from '../inventoryStyles';
 import { DetailText, useDetailTableStyles } from '../../../components/DetailTable';
@@ -37,6 +38,7 @@ export default function WarehousesTab({
                 isRefreshing={refreshing}
                 isLoading={loading}
                 onRefresh={onRefresh}
+                ListEmptyComponent={<EmptyState title="No warehouses yet" message="Add a warehouse to start tracking stock locations." />}
                 columns={[
                   {
                     key: 'name',

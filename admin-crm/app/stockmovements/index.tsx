@@ -1,9 +1,8 @@
 import { formatDate } from '../../utils/format';
 import { AppText as Text } from '../../components/AppText';
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useFocusEffect } from 'expo-router';
 import { api, StockMovement } from '../../utils/api';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { LightColors, Spacing, Radius, Typography, Semibold } from '../../constants/theme';
@@ -11,7 +10,7 @@ import { DataTable, Column } from '../../components/DataTable';
 import { EmptyState, WorkspaceError, StatusPill, WorkspaceTabs, WorkspaceTransition } from '../../components/WorkspacePrimitives';
 import { ListToolbar } from '../../components/ListToolbar';
 import InventoryDispatchScreen from '../inventorydispatch';
-import { messageOf } from '../../utils/errorMessage';
+import { useRetainedList } from '../../utils/useRetainedList';
 
 const typeLabel = (value?: string) => ({
   sale: 'Legacy sale', sample: 'Legacy sample', order: 'Legacy online order', return: 'Legacy return',
@@ -23,59 +22,18 @@ export default function StockMovementsArchive() {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
   const [tab, setTab] = useState<'archive' | 'dispatches'>('archive');
-  const [rows, setRows] = useState<StockMovement[]>([]);
   const [search, setSearch] = useState('');
-  const [loading, setLoading] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [page, setPage] = useState(1);
-  const [hasMore, setHasMore] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState('');
-  const loadRequestRef = useRef(0);
 
-  const load = useCallback(async (refresh = false, requestedPage = 1) => {
-    const requestId = ++loadRequestRef.current;
-    if (requestedPage === 1) {
-      if (refresh) setRefreshing(true); else setLoading(true);
-    } else {
-      setLoadingMore(true);
-    }
-    setError('');
-    try {
-      const response = await api.getStockMovements({
-        search: search.trim() || undefined,
-        page: requestedPage,
-        limit: 30,
-      });
-      if (requestId !== loadRequestRef.current) return;
-      const result = Array.isArray(response)
-        ? { items: response, totalPages: 1 }
-        : response;
-      setRows(current => requestedPage === 1 ? result.items : [
-        ...current,
-        ...result.items.filter(item => !current.some(existing => existing._id === item._id)),
-      ]);
-      setPage(requestedPage);
-      setHasMore(requestedPage < result.totalPages);
-    } catch (e) {
-      if (requestId === loadRequestRef.current) setError(messageOf(e, 'Unable to load historical stock movements'));
-    } finally {
-      if (requestId === loadRequestRef.current) {
-        setLoading(false);
-        setLoadingMore(false);
-        setRefreshing(false);
-      }
-    }
-  }, [search]);
-
-  const loadMore = useCallback(() => {
-    if (!loading && !loadingMore && hasMore) load(false, page + 1);
-  }, [hasMore, load, loading, loadingMore, page]);
-
-  useFocusEffect(useCallback(() => {
-    load(false);
-    return () => { loadRequestRef.current += 1; };
-  }, [load]));
+  const list = useRetainedList<StockMovement>(
+    `stock-movements:${search.trim()}`,
+    async (page) => {
+      const response = await api.getStockMovements({ search: search.trim() || undefined, page, limit: 30 });
+      const result = Array.isArray(response) ? { items: response, totalPages: 1 } : response;
+      return { data: result.items, page, totalPages: result.totalPages ?? 1 };
+    },
+    'Unable to load historical stock movements',
+  );
+  const rows = list.rows;
 
   const columns = useMemo<Column<StockMovement>[]>(() => [
     { key: 'docNo', title: 'Document', width: 150, render: (r) => <Text style={styles.strong}>{r.docNo}</Text> },
@@ -111,20 +69,20 @@ export default function StockMovementsArchive() {
           <Text style={styles.noticeText}>Archive is read-only</Text>
         </View>
       </WorkspaceTransition>
-      {error ? <View style={styles.errorWrap}><WorkspaceError message={error} onRetry={() => load(false)} /></View> : null}
-      {(!error || rows.length > 0) ? (
+      {list.error ? <View style={styles.errorWrap}><WorkspaceError message={list.error} onRetry={list.refresh} /></View> : null}
+      {(!list.error || rows.length > 0) ? (
         <View style={styles.tableWrap}>
           <DataTable
             data={rows}
             columns={columns}
             keyExtractor={(item) => item._id}
-            isLoading={loading}
-            isLoadingMore={loadingMore}
-            onLoadMore={loadMore}
-            hasMore={hasMore}
-            isRefreshing={refreshing}
-            onRefresh={() => load(true, 1)}
-            ListEmptyComponent={!error ? <EmptyState icon="archive-outline" title="No historical stock movements" message="New physical transactions are recorded in their authoritative modules instead." /> : null}
+            isLoading={list.loading}
+            isLoadingMore={list.loadingMore}
+            onLoadMore={list.loadMore}
+            hasMore={list.hasMore}
+            isRefreshing={list.refreshing}
+            onRefresh={list.refresh}
+            ListEmptyComponent={!list.error ? <EmptyState icon="archive-outline" title="No historical stock movements" message="New physical transactions are recorded in their authoritative modules instead." /> : null}
           />
         </View>
       ) : null}

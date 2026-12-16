@@ -14,7 +14,7 @@ import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { ListToolbar } from '../../components/ListToolbar';
 import { HelpTooltip } from '../../components/HelpTooltip';
 import { useConfirm } from '../../utils/ConfirmContext';
-import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
+import { useRetainedList } from '../../utils/useRetainedList';
 import { useToast } from '../../utils/ToastContext';
 import { Money } from '../../components/Money';
 import { QuickSalePanel, SchemesPanel, ReturnsPanel, CommissionsPanel, SchemeDraft } from '../../features/sales-workspace/SalesWorkspacePanels';
@@ -55,10 +55,7 @@ export default function SalesWorkspace() {
   const [tab, setTab] = useState<Tab>('dashboard');
   const [refreshing, setRefreshing] = useState(false);
   const [dashboard, setDashboard] = useState<SalesDashboard | null>(null);
-  const [orders, setOrders] = useState<Order[]>([]);
-  const [challans, setChallans] = useState<Challan[]>([]);
   const [schemes, setSchemes] = useState<SalesScheme[]>([]);
-  const [returns, setReturns] = useState<SalesReturn[]>([]);
   const [commissions, setCommissions] = useState<SalesCommissionReport | null>(null);
   const [search, setSearch] = useState('');
   const [searchResults, setSearchResults] = useState<SalesWorkspaceSearch | null>(null);
@@ -70,14 +67,56 @@ export default function SalesWorkspace() {
   const viewChallanRequestRef = useRef<string | null>(null);
   const loadRequestRef = useRef(0);
   const searchRequestRef = useRef(0);
-  const [orderPage, setOrderPage] = useState(1);
-  const [orderHasMore, setOrderHasMore] = useState(true);
-  const [challanPage, setChallanPage] = useState(1);
-  const [challanHasMore, setChallanHasMore] = useState(true);
-  const [returnPage, setReturnPage] = useState(1);
-  const [returnHasMore, setReturnHasMore] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
   const pageSize = 25;
+
+  const ordersList = useRetainedList<Order>(
+    'sales-workspace:orders',
+    async (page) => {
+      const result = await request<Order[] | Paginated<Order>>(`/orders?page=${page}&limit=${pageSize}`);
+      const items = Array.isArray(result) ? result : result.data || [];
+      return {
+        data: items,
+        page: Array.isArray(result) ? 1 : result.page || page,
+        totalPages: Array.isArray(result) ? 1 : result.totalPages || 1,
+      };
+    },
+    'Unable to load sales orders',
+  );
+  const challansList = useRetainedList<Challan>(
+    'sales-workspace:challans',
+    async (page) => {
+      const result = await request<Challan[] | ChallanPage>(`/challans?page=${page}&limit=${pageSize}`);
+      const items = Array.isArray(result) ? result : result.data || [];
+      return {
+        data: items,
+        page: Array.isArray(result) ? 1 : result.pagination?.page || page,
+        totalPages: Array.isArray(result) ? 1 : result.pagination?.pages || 1,
+      };
+    },
+    'Unable to load challans',
+  );
+  const returnsList = useRetainedList<SalesReturn>(
+    'sales-workspace:returns',
+    async (page) => {
+      const result = await request<SalesReturn[] | SalesReturnPage>(`/sales-workflow/returns?page=${page}&limit=${pageSize}`);
+      const items = Array.isArray(result) ? result : result.items || [];
+      return {
+        data: items,
+        page: Array.isArray(result) ? 1 : result.page || page,
+        totalPages: Array.isArray(result) ? 1 : result.totalPages || 1,
+      };
+    },
+    'Unable to load sales returns',
+  );
+  const orders = ordersList.rows;
+  const challans = challansList.rows;
+  const returns = returnsList.rows;
+  const loadingMore = tab === 'orders' ? ordersList.loadingMore : tab === 'challans' ? challansList.loadingMore : tab === 'returns' ? returnsList.loadingMore : false;
+  const challanRows = challansList.rows;
+  const replaceChallanRows = challansList.replaceRows;
+  const setChallans = useCallback((update: (previous: Challan[]) => Challan[]) => {
+    replaceChallanRows(update(challanRows));
+  }, [challanRows, replaceChallanRows]);
 
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
@@ -92,12 +131,9 @@ export default function SalesWorkspace() {
     const requestId = ++loadRequestRef.current;
     setLoadError('');
     try {
-      const [d, o, ch, s, r, c, cu, pr, wh] = await Promise.all([
+      const [d, s, c, cu, pr, wh] = await Promise.all([
         request<SalesDashboard>('/sales-workflow/dashboard'),
-        request<Order[] | Paginated<Order>>('/orders?page=1&limit=25'),
-        request<Challan[] | ChallanPage>('/challans?page=1&limit=25'),
         request<SalesScheme[]>('/sales-workflow/schemes'),
-        request<SalesReturn[] | SalesReturnPage>('/sales-workflow/returns?page=1&limit=25'),
         request<SalesCommissionReport>('/sales-workflow/commissions'),
         request<Customer[] | Paginated<Customer> | { customers: Customer[] }>('/customers?page=1&limit=300'),
         request<Product[] | Paginated<Product> | { products: Product[] }>('/products?page=1&limit=500'),
@@ -105,19 +141,7 @@ export default function SalesWorkspace() {
       ]);
       if (requestId !== loadRequestRef.current) return;
       setDashboard(d);
-      const orderItems = Array.isArray(o) ? o : o.data || [];
-      const challanItems = Array.isArray(ch) ? ch : ch.data || [];
-      setOrders(orderItems);
-      setChallans(challanItems);
-      setOrderPage(1);
-      setOrderHasMore(Array.isArray(o) ? false : (o.page || 1) < (o.totalPages || 1));
-      setChallanPage(1);
-      setChallanHasMore(Array.isArray(ch) ? false : (ch.pagination?.page || 1) < (ch.pagination?.pages || 1));
       setSchemes(Array.isArray(s) ? s : []);
-      const returnItems = Array.isArray(r) ? r : r.items || [];
-      setReturns(returnItems);
-      setReturnPage(1);
-      setReturnHasMore(Array.isArray(r) ? false : (r.page || 1) < (r.totalPages || 1));
       setCommissions(c);
       setCustomers(rowsFrom(cu, 'customers'));
       setProducts(rowsFrom(pr, 'products'));
@@ -131,60 +155,11 @@ export default function SalesWorkspace() {
     }
   }, []);
 
-  const loadMoreSalesRecords = useCallback(async () => {
-    if (loadingMore) return;
-    if (tab === 'orders' && !orderHasMore) return;
-    if (tab === 'challans' && !challanHasMore) return;
-    if (tab === 'returns' && !returnHasMore) return;
-    if (tab !== 'orders' && tab !== 'challans' && tab !== 'returns') return;
-    const requestId = loadRequestRef.current;
-    const isOrders = tab === 'orders';
-    const isChallans = tab === 'challans';
-    const nextPage = (isOrders ? orderPage : isChallans ? challanPage : returnPage) + 1;
-    setLoadingMore(true);
-    try {
-      if (isOrders) {
-        const result = await request<Paginated<Order>>(`/orders?page=${nextPage}&limit=${pageSize}`);
-        if (requestId !== loadRequestRef.current) return;
-        const items = result.data || [];
-        setOrders(previous => {
-          const ids = new Set(previous.map(item => item._id));
-          return [...previous, ...items.filter((item) => !ids.has(item._id))];
-        });
-        setOrderPage(nextPage);
-        setOrderHasMore(nextPage < (result.totalPages || nextPage));
-      } else if (isChallans) {
-        const result = await request<ChallanPage>(`/challans?page=${nextPage}&limit=${pageSize}`);
-        if (requestId !== loadRequestRef.current) return;
-        const items = result.data || [];
-        setChallans(previous => {
-          const ids = new Set(previous.map(item => item._id));
-          return [...previous, ...items.filter((item) => !ids.has(item._id))];
-        });
-        setChallanPage(nextPage);
-        setChallanHasMore(nextPage < (result.pagination?.pages || nextPage));
-      } else {
-        const result = await request<SalesReturnPage>(`/sales-workflow/returns?page=${nextPage}&limit=${pageSize}`);
-        if (requestId !== loadRequestRef.current) return;
-        const items = result.items || [];
-        setReturns(previous => {
-          const ids = new Set(previous.map(item => item._id));
-          return [...previous, ...items.filter((item) => !ids.has(item._id))];
-        });
-        setReturnPage(nextPage);
-        setReturnHasMore(nextPage < (result.totalPages || nextPage));
-      }
-    } catch (error: unknown) {
-      if (requestId === loadRequestRef.current) setLoadError(messageOf(error, 'Unable to load more sales records'));
-    } finally {
-      if (requestId === loadRequestRef.current) {
-        setLoadingMore(false);
-      }
-    }
-  }, [tab, loadingMore, orderHasMore, challanHasMore, returnHasMore, orderPage, challanPage, returnPage]);
-
-  const activeListHasMore = tab === 'orders' ? orderHasMore : tab === 'challans' ? challanHasMore : tab === 'returns' ? returnHasMore : false;
-  const handleLoadMoreSalesRecords = useInfiniteScrollTrigger(loadMoreSalesRecords, loadingMore, activeListHasMore);
+  const handleLoadMoreSalesRecords = tab === 'orders'
+    ? ordersList.loadMoreOnScroll
+    : tab === 'challans'
+      ? challansList.loadMoreOnScroll
+      : returnsList.loadMoreOnScroll;
 
   useEffect(() => { load(); }, [load]);
   useEffect(() => {
@@ -307,7 +282,7 @@ export default function SalesWorkspace() {
       if (active) showToast('The linked challan could not be loaded. Check your access or refresh the workspace.', 'warning');
     });
     return () => { active = false; };
-  }, [params.viewChallanId, showToast]);
+  }, [params.viewChallanId, setChallans, showToast]);
   // Deep links from Website Orders land here instead of the retired
   // StockMovement archive. Prepare the draft Challan once the order list is
   // available, then leave finalization as an explicit user action.

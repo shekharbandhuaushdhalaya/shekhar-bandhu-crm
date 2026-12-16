@@ -1,10 +1,10 @@
 import { formatNumber } from '../../utils/format';
-import { StatusPill, EmptyState } from './../../components/WorkspacePrimitives';
+import { EmptyState } from './../../components/WorkspacePrimitives';
 import { AppText as Text } from './../../components/AppText';
 import React, { useEffect, useState } from 'react';
 import { View, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Typography, withAlpha, Semibold } from '../../constants/theme';
+import { Typography, withAlpha, Semibold, NumericText } from '../../constants/theme';
 import { api, Vendor } from '../../utils/api';
 import { usePermission } from '../../utils/permissions';
 import { useTheme, useStyles } from '../../utils/themeContext';
@@ -179,9 +179,9 @@ export default function VendorsScreen() {
         const color = amount > 0 ? colors.danger : amount < 0 ? colors.success : colors.text.muted;
 
         return (
-          <StatusPill label={<>
-            {label} {formatNumber(Math.abs(amount))}
-          </>} textStyle={[styles.balanceText, { ...Typography.bodySm, color, ...Semibold }]} />
+          <Text style={[styles.balanceText, Typography.bodySm, NumericText, Semibold, { color }]}>
+            {label ? `${label} ${formatNumber(Math.abs(amount))}` : formatNumber(0)}
+          </Text>
         );
       }
     },
