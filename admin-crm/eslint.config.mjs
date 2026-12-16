@@ -27,10 +27,6 @@ const globals = {
 const setStateInEffectQueue = [
   'app/factory/batch/\\[id\\].tsx',  // brackets are a glob character class; escaped
   'app/index.tsx',
-  'app/pack-serialisation/index.tsx',
-  'app/products/index.tsx',
-  'app/purchase-orders/index.tsx',
-  'app/quotations/index.tsx',
   'components/dashboard/DashboardFinancialWidgets.tsx',
     'features/campaigns/useCampaignsWorkspace.tsx',
   'features/dashboard/FullMrAnalyticsTab.tsx',

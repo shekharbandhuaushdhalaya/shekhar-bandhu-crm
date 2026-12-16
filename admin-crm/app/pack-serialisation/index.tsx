@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, Image, ScrollView, Text, View } from 'react-native';
 import { AppTextInput } from '../../components/AppTextInput';
 import { FormField } from '../../components/FormField';
@@ -11,6 +11,7 @@ import { useTheme, useStyles } from '../../utils/themeContext';
 import { Spacing } from '../../constants/theme';
 import { createPackSerialisationStyles } from '../../features/inventories/packSerialisationStyles';
 import { messageOf } from '../../utils/errorMessage';
+import { useRetainedQuery } from '../../utils/useRetainedQuery';
 
 const escapeHtml = (value: unknown): string => String(value ?? '').replace(/[&<>"']/g, character => {
   const entities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -26,44 +27,40 @@ export default function PackSerialisationScreen() {
   const router = useRouter();
   const { colors } = useTheme();
   const styles = useStyles(createPackSerialisationStyles);
-  const [data, setData] = useState<PackSerialPage | null>(null);
-  const [loading, setLoading] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [printing, setPrinting] = useState(false);
   const [page, setPage] = useState(1);
-  const [error, setError] = useState('');
+  const [actionError, setActionError] = useState('');
   const [notice, setNotice] = useState('');
   const [revokeReason, setRevokeReason] = useState('');
   const [revokingId, setRevokingId] = useState('');
 
-  const load = useCallback(async (nextPage = 1) => {
-    if (!batchId) return;
-    setLoading(true);
-    setError('');
-    try {
-      const result = await api.getPackSerialisation(String(batchId), nextPage, 50);
-      setData(result);
-      setPage(nextPage);
-    } catch (err) {
-      setError(messageOf(err, 'Unable to load pack serial labels'));
-    } finally {
-      setLoading(false);
-    }
-  }, [batchId]);
+  const { data, loading, error: loadError, reload } = useRetainedQuery<PackSerialPage | null>(
+    `pack-serials:${batchId ?? ''}:${page}`,
+    async () => {
+      if (!batchId) return null;
+      return api.getPackSerialisation(String(batchId), page, 50);
+    },
+    'Unable to load pack serial labels',
+  );
+  const error = actionError || loadError;
 
-  useEffect(() => { load(1); }, [load]);
+  const load = useCallback((nextPage: number) => {
+    if (nextPage === page) { void reload(); return; }
+    setPage(nextPage);
+  }, [page, reload]);
 
   const generate = async () => {
     if (!batchId) return;
     setGenerating(true);
-    setError('');
+    setActionError('');
     setNotice('');
     try {
       const result = await api.generatePackSerialisation(String(batchId));
       setNotice('Serialisation complete: ' + result.inserted + ' new serials; ' + result.total + ' total registered.');
-      await load(1);
+      load(1);
     } catch (err) {
-      setError(messageOf(err, 'Unable to generate pack serials'));
+      setActionError(messageOf(err, 'Unable to generate pack serials'));
     } finally {
       setGenerating(false);
     }
@@ -72,19 +69,19 @@ export default function PackSerialisationScreen() {
   const revokePack = async (item: PackSerial) => {
     const reason = revokeReason.trim();
     if (reason.length < 10 || reason.length > 500) {
-      setError('Enter a QA revocation reason between 10 and 500 characters before revoking a pack.');
+      setActionError('Enter a QA revocation reason between 10 and 500 characters before revoking a pack.');
       return;
     }
     setRevokingId(item.id);
-    setError('');
+    setActionError('');
     setNotice('');
     try {
       await api.revokePackSerial(String(batchId), String(item.id), reason);
       setNotice('Pack serial ' + item.serial + ' was revoked.');
       setRevokeReason('');
-      await load(page);
+      load(page);
     } catch (err) {
-      setError(messageOf(err, 'Unable to revoke pack serial'));
+      setActionError(messageOf(err, 'Unable to revoke pack serial'));
     } finally {
       setRevokingId('');
     }
@@ -92,7 +89,7 @@ export default function PackSerialisationScreen() {
 
   const printLabels = async () => {
     const items = (data?.items || []).filter(item => item.status === 'active' && item.qrImageDataUrl);
-    if (!items.length) { setError('There are no active QR labels on this page to print.'); return; }
+    if (!items.length) { setActionError('There are no active QR labels on this page to print.'); return; }
     setPrinting(true);
     try {
       const cards = items.map(item => {
@@ -106,7 +103,7 @@ export default function PackSerialisationScreen() {
         'body{font-family:Arial,sans-serif;margin:12px}.sheet{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.label{border:1px solid #777;padding:8px;text-align:center;break-inside:avoid}.label img{width:100px;height:100px}.serial{font-weight:700;font-size:12px;margin-top:4px}.hint{font-size:9px;margin-top:4px}@media print{.label{border:1px dashed #777}}</style></head><body><div class="sheet">' + cards + '</div></body></html>';
       await Print.printAsync({ html });
     } catch (err) {
-      setError(messageOf(err, 'Unable to print labels on this device'));
+      setActionError(messageOf(err, 'Unable to print labels on this device'));
     } finally {
       setPrinting(false);
     }
