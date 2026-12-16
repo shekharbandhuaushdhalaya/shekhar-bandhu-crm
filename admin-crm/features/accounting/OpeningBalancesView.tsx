@@ -228,7 +228,7 @@ export function OpeningBalancesView() {
           })}
 
           <View style={styles.totalRow}>
-            <Text style={styles.totalLabel}>{filled} account{filled === 1 ? '' : 's'}</Text>
+            <Text style={styles.totalLabel}>{filled} of {accounts.length} entered</Text>
             <Money value={fromMinor(debitMinor)} style={styles.totalValue} />
             <Money value={fromMinor(creditMinor)} style={styles.totalValue} />
           </View>
