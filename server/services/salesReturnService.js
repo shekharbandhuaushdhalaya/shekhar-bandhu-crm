@@ -11,6 +11,7 @@ const BatchProduction = require('../models/BatchProduction');
 const CreditNote = require('../models/CreditNote');
 const { generateAtomicDocumentNumber } = require('../utils/documentCounter');
 const { withTransaction } = require('../utils/withTransaction');
+const cogsService = require('./cogsService');
 
 const money = n => Number(Number(n || 0).toFixed(2));
 function err(code, message) { const e = new Error(message); e.code = code; return e; }
@@ -350,6 +351,8 @@ async function postSalesReturn(returnId, actor = {}) {
     ret.postedAt = new Date();
     ret.postedBy = actor.id || null;
     await ret.save({ session });
+
+    await cogsService.postSalesReturnCogs({ salesReturn: ret, session, postedBy: actor.id || null });
 
     if (creditNote) {
       await documentPosting.postSalesReturn({ salesReturn: ret, totals, session, postedBy: actor.id || null });

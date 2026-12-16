@@ -46,6 +46,8 @@ const ACCOUNTS = [
   { code: '5010', name: 'Raw material consumed', type: 'expense', systemKey: 'cost_raw_material' },
   { code: '5020', name: 'Packing material consumed', type: 'expense', systemKey: 'cost_packing_material' },
   { code: '5030', name: 'Purchase returns', type: 'expense', systemKey: 'purchase_returns' },
+  { code: '5040', name: 'Cost of goods sold', type: 'expense', systemKey: 'cost_of_goods_sold', parentCode: '5000' },
+  { code: '5050', name: 'Stock written off', type: 'expense', systemKey: 'stock_written_off', parentCode: '5000' },
   { code: '5100', name: 'Manufacturing overheads', type: 'expense', isGroup: true },
   { code: '5110', name: 'Direct labour', type: 'expense', systemKey: 'cost_labour' },
   { code: '5120', name: 'Factory overheads', type: 'expense', systemKey: 'cost_overhead' },

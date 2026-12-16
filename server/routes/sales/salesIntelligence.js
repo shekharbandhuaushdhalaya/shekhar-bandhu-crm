@@ -10,6 +10,7 @@ const Challan = require('../../models/Challan');
 const MrVisit = require('../../models/MrVisit');
 const Product = require('../../models/Product');
 const InventoryEntry = require('../../models/InventoryEntry');
+const cogsService = require('../../services/cogsService');
 const PaymentPromise = require('../../models/PaymentPromise');
 const LostSale = require('../../models/LostSale');
 const { authorize } = require('../../middleware/authorize');
@@ -306,8 +307,11 @@ router.get('/margin-report', authorize('customer:view'), async(req,res)=>{
     }
     const limit = Number(rawLimit);
     const orders=await Order.find({status:{$nin:['draft','cancelled']}}).sort({createdAt:-1}).limit(limit).lean(); const productIds=[...new Set(orders.flatMap(o=>(o.items||[]).map(i=>String(i.productId))))];
-    const entries=await InventoryEntry.find({productId:{$in:productIds}}).lean(); const cost={}; for(const e of entries){const id=String(e.productId); const c=Number(e.purchaseRate||e.rate||e.costPrice||0); if(c>0){cost[id]=cost[id]??{sum:0,n:0};cost[id].sum+=c;cost[id].n++;}}
-    const rows=[]; for(const o of orders){let revenue=0,cogs=0;for(const i of o.items||[]){const q=Number(i.qty||0),r=Number(i.price||0),c=cost[String(i.productId)]?cost[String(i.productId)].sum/cost[String(i.productId)].n:0;revenue+=q*r;cogs+=q*c;}const margin=money(revenue-cogs);rows.push({orderId:o._id,orderNo:o.orderNo,customer:o.name,revenue:money(revenue),estimatedCogs:money(cogs),margin,marginPercent:revenue?money(margin/revenue*100):0});} res.json(rows);
+    const entries=await InventoryEntry.find({productId:{$in:productIds}}).limit(2000).lean();
+    // One costing definition: the lot cost the ledger uses, and no invented cost for a
+    // lot whose rate basis is missing. An uncosted line is counted, not priced at zero.
+    const unitCostMinor=cogsService.productCostIndex(entries);
+    const rows=[]; for(const o of orders){let revenue=0,cogs=0,uncostedLines=0;for(const i of o.items||[]){const q=Number(i.qty||0),r=Number(i.price||0),c=unitCostMinor.get(String(i.productId));revenue+=q*r;if(c==null){uncostedLines+=1;continue;}cogs+=q*(c/100);}const margin=money(revenue-cogs);rows.push({orderId:o._id,orderNo:o.orderNo,customer:o.name,revenue:money(revenue),estimatedCogs:money(cogs),margin,marginPercent:revenue?money(margin/revenue*100):0,costBasis:'lot',uncostedLines});} res.json(rows);
   }catch(e){sendInternalError(e, req, res);}
 });
 
