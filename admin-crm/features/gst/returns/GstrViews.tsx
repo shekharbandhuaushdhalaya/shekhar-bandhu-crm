@@ -1,4 +1,4 @@
-import { EmptyState } from '../../../components/WorkspacePrimitives';
+import { EmptyState, MetricTile } from '../../../components/WorkspacePrimitives';
 import React from 'react';
 import { View } from 'react-native';
 import { DataTable, Column } from '../../../components/DataTable';
@@ -34,18 +34,9 @@ export function Gstr1View({ data }: { data: Gstr1Summary }) {
     <View>
       {/* Top Stat Summary Cards */}
       <View style={styles.statRow}>
-        <View style={[styles.statCard, styles.statCardPrimary]}>
-          <Text style={[styles.statLabel, styles.statLabelPrimary]}>Total finalized invoices</Text>
-          <Text style={styles.statValue}>{totalInvoices}</Text>
-        </View>
-        <View style={[styles.statCard, styles.statCardInfo]}>
-          <Text style={[styles.statLabel, styles.statLabelInfo]}>Net taxable value (after notes)</Text>
-          <Money value={totalTaxable} style={styles.statValue} />
-        </View>
-        <View style={[styles.statCard, styles.statCardSuccess]}>
-          <Text style={[styles.statLabel, styles.statLabelSuccess]}>Net outward GST</Text>
-          <Money value={totalGst} style={[styles.statValue, styles.valueSuccess]} />
-        </View>
+        <MetricTile label="Total finalized invoices" value={String(totalInvoices)} icon="receipt-outline" tone="primary" helper="Filed in this period" />
+        <MetricTile label="Net taxable value (after notes)" value={formatMoneyAuto(totalTaxable)} icon="cash-outline" tone="info" helper="Taxable turnover" />
+        <MetricTile label="Net outward GST" value={formatMoneyAuto(totalGst)} icon="shield-checkmark-outline" tone="success" helper="Tax payable" />
       </View>
 
       {/* Table 9B: Credit / Debit Notes Summary Card */}

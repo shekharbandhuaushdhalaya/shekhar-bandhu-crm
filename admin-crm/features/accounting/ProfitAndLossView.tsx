@@ -2,9 +2,9 @@ import React, { useCallback } from 'react';
 import { View } from 'react-native';
 import { AppText as Text } from '../../components/AppText';
 import { Money } from '../../components/Money';
-import { EmptyState, WorkspaceError } from '../../components/WorkspacePrimitives';
+import { EmptyState, MetricTile, WorkspaceError } from '../../components/WorkspacePrimitives';
 import { api, StatementLine } from '../../utils/api';
-import { fromMinor } from '../../utils/format';
+import { formatMoneyAuto, fromMinor } from '../../utils/format';
 import { useStyles } from '../../utils/themeContext';
 import { createAccountingStyles } from './accountingStyles';
 import { useRetainedQuery } from '../../utils/useRetainedQuery';
@@ -49,24 +49,15 @@ export function ProfitAndLossView({ from, to }: { from?: string; to?: string }) 
   return (
     <View style={styles.stack}>
       <View style={styles.statRow}>
-        <View style={styles.statCard}>
-          <Text style={styles.statLabel}>Income</Text>
-          <Money value={fromMinor(income)} style={styles.statValue} />
-        </View>
-        <View style={styles.statCard}>
-          <Text style={styles.statLabel}>Expenditure</Text>
-          <Money value={fromMinor(data?.expenseMinor)} style={styles.statValue} />
-        </View>
-        <View style={styles.statCard}>
-          <Text style={styles.statLabel}>{net >= 0 ? 'Net profit' : 'Net loss'}</Text>
-          <Money
-            value={fromMinor(Math.abs(net))}
-            style={[styles.statValue, net >= 0 ? styles.statValuePositive : styles.statValueNegative]}
-          />
-          <Text style={styles.cardCaption}>
-            {margin === null ? 'No income booked in this window' : `${margin.toFixed(1)}% of income`}
-          </Text>
-        </View>
+        <MetricTile label="Income" value={formatMoneyAuto(fromMinor(income))} icon="trending-up" tone="primary" helper="Booked in this window" />
+        <MetricTile label="Expenditure" value={formatMoneyAuto(fromMinor(data?.expenseMinor || 0))} icon="trending-down" tone="warning" helper="Booked in this window" />
+        <MetricTile
+          label={net >= 0 ? 'Net profit' : 'Net loss'}
+          value={formatMoneyAuto(fromMinor(Math.abs(net)))}
+          icon="cash-outline"
+          tone={net >= 0 ? 'success' : 'danger'}
+          helper={margin === null ? 'No income booked in this window' : `${margin.toFixed(1)}% of income`}
+        />
       </View>
 
       {error ? <WorkspaceError message={error} onRetry={reload} /> : null}

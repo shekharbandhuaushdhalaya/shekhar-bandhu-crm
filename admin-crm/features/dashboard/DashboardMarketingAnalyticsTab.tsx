@@ -1,11 +1,10 @@
 import { formatMoneyAuto, formatPercent } from '../../utils/format';
 import { PLATFORM_ACCENT } from '../../constants/socialBrand';
-import { AppText as Text } from '../../components/AppText';
 import { View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { Campaign } from '../../utils/api';
 import { useTheme, useStyles } from '../../utils/themeContext';
-import { Panel } from '../../components/WorkspacePrimitives';
+import { EmptyState, MetricTile, Panel } from '../../components/WorkspacePrimitives';
+import { DetailCell, DetailHeaderCell, DetailRow, DetailText } from '../../components/DetailTable';
 import { createStyles } from './dashboardStyles';
 import { PLATFORM_LABELS } from './dashboardConstants';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
@@ -25,129 +24,116 @@ export default function DashboardMarketingAnalyticsTab({ campaigns, error, onRet
   const overallRoi = totalSpent > 0 ? (netProfit / totalSpent) * 100 : 0;
   const totalLeads = campaigns.reduce((acc, c) => acc + c.analytics.leads, 0);
   const averageCac = totalLeads > 0 ? totalSpent / totalLeads : 0;
-  const profitTone = netProfit >= 0 ? styles.mkTextSuccess : styles.mkTextDanger;
+
   const platformTone = (platform: string) => (platform === 'email' ? colors.purple : (PLATFORM_ACCENT[platform] || colors.primary));
 
+  const channels = PLATFORMS.map(platform => {
+    const platformCampaigns = campaigns.filter(c => c.platform === platform);
+    const spent = platformCampaigns.reduce((acc, c) => acc + c.spent, 0);
+    const revenue = platformCampaigns.reduce((acc, c) => acc + c.analytics.revenue, 0);
+    const profit = revenue - spent;
+    return {
+      platform,
+      label: PLATFORM_LABELS[platform] || platform,
+      count: platformCampaigns.length,
+      spent,
+      revenue,
+      profit,
+      roi: spent > 0 ? (profit / spent) * 100 : 0,
+    };
+  }).filter(channel => channel.count > 0);
+
+  const retryPanel = error ? (
+    <Panel title="Marketing analytics may be out of date" subtitle={error}>
+      <WorkspaceButton label="Retry" onPress={onRetry} variant="secondary" />
+    </Panel>
+  ) : null;
+
+  if (campaigns.length === 0) {
+    return (
+      <View style={styles.tabStack}>
+        {retryPanel}
+        <EmptyState
+          icon="megaphone-outline"
+          title="No campaigns recorded"
+          message="Once a campaign logs spend and revenue, its return on spend appears here."
+        />
+      </View>
+    );
+  }
+
   return (
-    <View style={styles.mkStack}>
-      {error ? (
-        <Panel title="Marketing analytics may be out of date" subtitle={error}>
-          <WorkspaceButton label="Retry" onPress={onRetry} variant="secondary" />
-        </Panel>
-      ) : null}
+    <View style={styles.tabStack}>
+      {retryPanel}
 
-      <View style={styles.mkHero}>
-        <View style={styles.mkHeroMain}>
-          <View style={styles.mkHeroIcon}>
-            <Ionicons name="pie-chart" size={20} color={colors.onPrimary} />
-          </View>
-          <View style={styles.mkHeroBody}>
-            <Text style={styles.mkHeroTitle}>Marketing Financial ROI Analysis</Text>
-            <Text style={styles.mkHeroSubtitle}>Compare campaign spends, yields, and net profits across channels</Text>
-          </View>
-        </View>
+      <View style={styles.kpiRow}>
+        <MetricTile label="Total budget" value={formatCurrency(totalBudget)} icon="wallet-outline" tone="primary" helper="Planned campaign spend" />
+        <MetricTile label="Total spent" value={formatCurrency(totalSpent)} icon="card-outline" tone="warning" helper="Spend recorded to date" />
+        <MetricTile label="Revenue yield" value={formatCurrency(totalRevenue)} icon="trending-up" tone="success" helper="Revenue attributed to campaigns" />
+        <MetricTile label="Net yield profit" value={formatCurrency(netProfit)} icon="cash-outline" tone={netProfit >= 0 ? 'success' : 'danger'} helper="Revenue less spend" />
+        <MetricTile label="Return on spend" value={formatPercent(overallRoi, 0)} icon="speedometer-outline" tone="info" helper="Profit per rupee spent" />
+        <MetricTile label="Cost per lead" value={formatCurrency(averageCac)} icon="people-outline" tone="info" helper={totalLeads > 0 ? `${totalLeads} leads captured` : 'No leads captured yet'} />
       </View>
 
-      <View style={styles.mkCardRow}>
-        <View style={styles.mkStatCard}>
-          <Text style={styles.mkStatLabel}>Total Budget</Text>
-          <Text style={styles.mkStatValue}>{formatCurrency(totalBudget)}</Text>
-        </View>
-        <View style={styles.mkStatCard}>
-          <Text style={styles.mkStatLabel}>Total Spent</Text>
-          <Text style={[styles.mkStatValue, styles.mkStatValueWarning]}>{formatCurrency(totalSpent)}</Text>
-        </View>
-        <View style={styles.mkStatCard}>
-          <Text style={styles.mkStatLabel}>Revenue Yield</Text>
-          <Text style={[styles.mkStatValue, styles.mkStatValueSuccess]}>{formatCurrency(totalRevenue)}</Text>
-        </View>
-      </View>
-
-      <View style={styles.mkCardRow}>
-        <View style={styles.mkMetricCard}>
-          <Ionicons name="trending-up" size={24} color={netProfit >= 0 ? colors.success : colors.danger} />
-          <View style={styles.mkMetricBody}>
-            <Text style={styles.mkMetricLabel}>Net Yield Profit</Text>
-            <Text style={[styles.mkMetricValue, profitTone]}>{formatCurrency(netProfit)}</Text>
-          </View>
-        </View>
-
-        <View style={styles.mkMetricCard}>
-          <Ionicons name="speedometer-outline" size={24} color={colors.primary} />
-          <View style={styles.mkMetricBody}>
-            <Text style={styles.mkMetricLabel}>Return on Spend (ROI)</Text>
-            <Text style={[styles.mkMetricValue, styles.mkTextPrimary]}>{formatPercent(overallRoi)}</Text>
-          </View>
-        </View>
-
-        <View style={styles.mkMetricCard}>
-          <Ionicons name="people" size={24} color={colors.info} />
-          <View style={styles.mkMetricBody}>
-            <Text style={styles.mkMetricLabel}>Cost Per Lead (CAC)</Text>
-            <Text style={[styles.mkMetricValue, styles.mkTextInfo]}>{formatCurrency(averageCac)}</Text>
-          </View>
-        </View>
-      </View>
-
-      <View style={styles.mkSection}>
-        <Text style={styles.mkSectionTitle}>Yield Analysis by Channel</Text>
-        <View style={styles.mkHeadRow}>
-          <Text style={[styles.mkHeadCell, styles.mkHeadCellWide]}>Channel</Text>
-          <Text style={[styles.mkHeadCell, styles.mkHeadCellNum]}>Spent</Text>
-          <Text style={[styles.mkHeadCell, styles.mkHeadCellNum]}>Revenue</Text>
-          <Text style={[styles.mkHeadCell, styles.mkHeadCellNum]}>ROI %</Text>
-        </View>
-
-        {PLATFORMS.map(platform => {
-          const platformCampaigns = campaigns.filter(c => c.platform === platform);
-          if (platformCampaigns.length === 0) return null;
-
-          const spent = platformCampaigns.reduce((acc, c) => acc + c.spent, 0);
-          const revenue = platformCampaigns.reduce((acc, c) => acc + c.analytics.revenue, 0);
-          const profit = revenue - spent;
-          const roi = spent > 0 ? (profit / spent) * 100 : 0;
-
-          return (
-            <View key={platform} style={styles.mkChannelRow}>
-              <View style={styles.mkChannelName}>
-                <View style={[styles.mkChannelDot, { backgroundColor: platformTone(platform) }]} />
-                <Text style={styles.mkChannelLabel}>
-                  {PLATFORM_LABELS[platform] || platform}
-                </Text>
+      <Panel title="Yield by channel" subtitle="Spend, revenue and return for every channel with recorded activity">
+        <DetailRow header>
+          <DetailHeaderCell style={styles.cellChannel} title="Channel" />
+          <DetailHeaderCell style={styles.cellNum} align="right" title="Spent" />
+          <DetailHeaderCell style={styles.cellNum} align="right" title="Revenue" />
+          <DetailHeaderCell style={styles.cellNum} align="right" title="ROI" last />
+        </DetailRow>
+        {channels.map((channel, index) => (
+          <DetailRow key={channel.platform} last={index === channels.length - 1}>
+            <DetailCell style={styles.cellChannel}>
+              <View style={styles.channelName}>
+                <View style={[styles.channelDot, { backgroundColor: platformTone(channel.platform) }]} />
+                <DetailText strong>{channel.label}</DetailText>
               </View>
-              <Text style={styles.mkCellMuted}>{formatCurrency(spent)}</Text>
-              <Text style={styles.mkCellSuccess}>{formatCurrency(revenue)}</Text>
-              <Text style={[styles.mkCellRoi, profit >= 0 ? styles.mkTextSuccess : styles.mkTextDanger]}>
-                {formatPercent(roi, 0)}
-              </Text>
-            </View>
+            </DetailCell>
+            <DetailCell style={styles.cellNum} align="right">
+              <DetailText tone="muted">{formatCurrency(channel.spent)}</DetailText>
+            </DetailCell>
+            <DetailCell style={styles.cellNum} align="right">
+              <DetailText tone="success">{formatCurrency(channel.revenue)}</DetailText>
+            </DetailCell>
+            <DetailCell style={styles.cellNum} align="right" last>
+              <DetailText tone={channel.profit >= 0 ? 'success' : 'danger'}>{formatPercent(channel.roi, 0)}</DetailText>
+            </DetailCell>
+          </DetailRow>
+        ))}
+      </Panel>
+
+      <Panel title="Campaign efficiency" subtitle="What each campaign spent against what it returned">
+        <DetailRow header>
+          <DetailHeaderCell style={styles.cellChannel} title="Campaign" />
+          <DetailHeaderCell style={styles.cellNum} align="right" title="Spent" />
+          <DetailHeaderCell style={styles.cellNum} align="right" title="Revenue" />
+          <DetailHeaderCell style={styles.cellNum} align="right" title="ROI" last />
+        </DetailRow>
+        {campaigns.map((campaign, index) => {
+          const profit = campaign.analytics.revenue - campaign.spent;
+          const roi = campaign.spent > 0 ? (profit / campaign.spent) * 100 : 0;
+          return (
+            <DetailRow key={campaign._id} last={index === campaigns.length - 1}>
+              <DetailCell style={styles.cellChannel}>
+                <View style={styles.channelName}>
+                  <View style={[styles.channelDot, { backgroundColor: platformTone(campaign.platform) }]} />
+                  <DetailText>{campaign.name}</DetailText>
+                </View>
+              </DetailCell>
+              <DetailCell style={styles.cellNum} align="right">
+                <DetailText tone="muted">{formatCurrency(campaign.spent)}</DetailText>
+              </DetailCell>
+              <DetailCell style={styles.cellNum} align="right">
+                <DetailText tone="success">{formatCurrency(campaign.analytics.revenue)}</DetailText>
+              </DetailCell>
+              <DetailCell style={styles.cellNum} align="right" last>
+                <DetailText tone={profit >= 0 ? 'success' : 'danger'}>{formatPercent(roi, 0)}</DetailText>
+              </DetailCell>
+            </DetailRow>
           );
         })}
-      </View>
-
-      <View style={styles.mkTableStack}>
-        <Text style={styles.mkTableTitle}>Campaign Financial Efficiency</Text>
-        {campaigns.map(c => {
-          const profit = c.analytics.revenue - c.spent;
-          const roi = c.spent > 0 ? (profit / c.spent) * 100 : 0;
-
-          return (
-            <View key={c._id} style={styles.mkCampaignRow}>
-              <View style={[styles.mkChannelDot, { backgroundColor: platformTone(c.platform) }]} />
-              <View style={styles.mkCampaignBody}>
-                <Text style={styles.mkCampaignName} numberOfLines={1}>{c.name}</Text>
-                <Text style={styles.mkCampaignMeta}>Spent: {formatCurrency(c.spent)}</Text>
-              </View>
-              <View style={styles.mkCampaignValue}>
-                <Text style={styles.mkCampaignRevenue}>+{formatCurrency(c.analytics.revenue)}</Text>
-                <Text style={[styles.mkCampaignRoi, profit >= 0 ? styles.mkTextSuccess : styles.mkTextDanger]}>
-                  ROI: {formatPercent(roi, 0)}
-                </Text>
-              </View>
-            </View>
-          );
-        })}
-      </View>
+      </Panel>
     </View>
   );
 }

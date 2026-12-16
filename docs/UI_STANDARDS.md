@@ -63,6 +63,16 @@ Never invent a fifth style, and never show several toasts for one action.
 - Buttons: `WorkspaceButton` (variants: primary, secondary, ghost). Never hand-build a button from `TouchableOpacity` + icon + text;
   toggle/segmented controls that show a selected state are the only exception. A danger style exists only for `AppModal` footer actions.
 - Tabs: `WorkspaceTabs`. Selects: `ResponsiveSelect`. Dates: `CustomDatePicker`.
+- Figures: `MetricTile` is the only stat card. It fixes the tile's minimum width, height, label case, value
+  size, tone and helper line, so a row of numbers lines up across screens. A local `statCard` / `metricCard` /
+  `kpiCard` style drifts from it on every one of those, and the `bespoke-stat-card` check counts a bordered
+  card by those names. A flat strip of label-and-value with no card (`borderWidth: 0`) is not a stat card and
+  does not count: that is a deliberate lighter treatment, not a copy of the tile.
+- Tables: `DetailRow` / `DetailHeaderCell` / `DetailCell` / `DetailText` for a fixed set of columns, and
+  `DataTable` when the list scrolls, pages or needs a mobile card. A summary table of six rows inside a
+  `Panel` uses the detail primitives directly; the panel supplies the card, the row supplies the rule.
+- Empty lists: every list says what is missing. `EmptyState` inside the screen's own card, with the reason
+  rather than "No data".
 
 ## Colour and type
 - Use tokens from `useTheme()` and `constants/theme`; no hex colours in screens. `direct-palette` fails the
@@ -114,6 +124,13 @@ Never invent a fifth style, and never show several toasts for one action.
   `off-scale-spacing` counts literals above 6px that fall outside the scale, and it is at zero: pick a step, or
   change the scale, but do not type a number. Print CSS lengths (`gap: 12px`, `margin: 10mm` in a template) are
   not spacing and are not counted.
+- Six bordered stat cards are left over from before `MetricTile`, recorded in the baseline by the new
+  `bespoke-stat-card` check: `app/ai-analytics/index.tsx`, `features/accounting/accountingStyles.ts`,
+  `features/manufacturing/styles/sharedStyles.ts`, `features/payments/paymentStyles.ts`,
+  `screens/integrated/RouteScreen_credit-notes.tsx` and `screens/integrated/RouteScreen_gst-returns.tsx`.
+  Each is a row of two or three figures that `MetricTile` already renders, and the count may only fall.
+  The marketing tab, the profit-and-loss view, the GSTR-1 summary and the MRP plan were converted in the
+  same change that added the check, which is why the baseline starts at six and not ten.
 - No screen may grow past 1000 lines; `screen-too-long` records the screens already over it so the number cannot
   grow. Split one screen per change, starting with the largest (`medicalreps`, `inventories`, `doctors`), rather
   than editing the monolith in place.
@@ -130,6 +147,10 @@ behind it.
 
 - Light mode uses a neutral, low-contrast slate canvas with white content surfaces; dark mode uses layered charcoal/slate surfaces. Brand colour is reserved for primary actions, active navigation and selected states.
 - Use semantic tokens for success, warning, danger and information; do not use status colours as decorative card borders.
+- One primary action per view: the `primary` variant marks what the screen exists to do. A second action that
+  also matters is `secondary`, so a reader scanning the page finds one obvious next step. This is guidance, not
+  a check — a screen that renders its buttons per row or per tab branch cannot be counted by a regex without
+  inventing violations.
 - Prefer restrained one-pixel separators and consistent shared radii over heavy shadows, nested borders or decorative card chrome.
 - One surface is one border. Do not stack a shadow and a border, do not nest a card in a card, and do not add an
   accent bar to a row that already carries a tint — pick the signal, not both. Alpha borders (`colors.border + '30'`)

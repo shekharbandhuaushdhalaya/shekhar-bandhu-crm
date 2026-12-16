@@ -103,3 +103,13 @@ test('tinted-surface counts a wash and nothing else', () => {
   assert.equal(rule.count('borderColor: withAlpha(colors.danger, 0.1),'), 0, 'a border tint is not a surface');
   assert.equal(rule.count('backgroundColor: colors.bg.card,'), 0);
 });
+
+test('bespoke-stat-card counts a bordered figure card and not a flat strip', () => {
+  const rule = RULES['bespoke-stat-card'];
+  assert.equal(rule.count('  statCard: { flex: 1, borderWidth: 1 },'), 1, 'a bordered stat card');
+  assert.equal(rule.count('  kpiCard: { backgroundColor: colors.bg.card },'), 1, 'a card fill without a border');
+  assert.equal(rule.count('  metricCard: {\n    flex: 1,\n    borderWidth: 1,\n  },'), 1, 'a multi-line block');
+  assert.equal(rule.count('  statCard: { flex: 1, backgroundColor: \'transparent\', borderWidth: 0 },'), 0, 'a flat strip is not a card');
+  assert.equal(rule.count('  metricTile: { flex: 1 },'), 0, 'a key without card chrome');
+  assert.equal(rule.count('<MetricTile label="Income" value="1" />'), 0, 'the shared tile itself');
+});

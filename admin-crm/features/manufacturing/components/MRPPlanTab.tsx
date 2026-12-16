@@ -1,5 +1,5 @@
 import { formatDate, formatNumber } from '../../../utils/format';
-import { WorkspaceLoading, StatusPill } from './../../../components/WorkspacePrimitives';
+import { WorkspaceLoading, StatusPill, MetricTile } from './../../../components/WorkspacePrimitives';
 import { PressableOpacity as TouchableOpacity } from './../../../components/PressableOpacity';
 import { AppText as Text } from './../../../components/AppText';
 import React, { useState } from 'react';
@@ -70,23 +70,9 @@ export default function MRPPlanTab({
 
       {/* Metric Cards */}
       <View style={[styles.cards, isDesktop && styles.cardsDesktop]}>
-        <View style={[styles.metricCard, { flex: 1, backgroundColor: colors.bg.card, borderColor: colors.border }]}>
-          <Text style={[styles.metricLabel, { color: colors.text.muted }]}>Items Needing Reorder</Text>
-          <Text style={[styles.metricValue, { color: colors.primary }]}>{totalItemsNeedingPurchase}</Text>
-          <Text style={[styles.metricSub, { color: colors.text.secondary }]}>Suggested purchase quantity &gt; 0</Text>
-        </View>
-
-        <View style={[styles.metricCard, { flex: 1, backgroundColor: colors.bg.card, borderColor: colors.border }]}>
-          <Text style={[styles.metricLabel, { color: colors.text.muted }]}>Production-Driven Demand</Text>
-          <Text style={[styles.metricValue, { color: colors.warning }]}>{totalProductionDrivenItems}</Text>
-          <Text style={[styles.metricSub, { color: colors.text.secondary }]}>Driven by sales forecast shortfalls</Text>
-        </View>
-
-        <View style={[styles.metricCard, { flex: 1, backgroundColor: colors.bg.card, borderColor: colors.border }]}>
-          <Text style={[styles.metricLabel, { color: colors.text.muted }]}>Safety Stock Shortfalls</Text>
-          <Text style={[styles.metricValue, { color: colors.danger }]}>{totalSafetyStockItems}</Text>
-          <Text style={[styles.metricSub, { color: colors.text.secondary }]}>Current stock &lt; Standing min reorder</Text>
-        </View>
+        <MetricTile label="Items needing reorder" value={String(totalItemsNeedingPurchase)} icon="cart-outline" tone="primary" helper="Suggested purchase quantity above zero" />
+        <MetricTile label="Production-driven demand" value={String(totalProductionDrivenItems)} icon="construct-outline" tone="warning" helper="Driven by sales forecast shortfalls" />
+        <MetricTile label="Safety stock shortfalls" value={String(totalSafetyStockItems)} icon="alert-circle-outline" tone="danger" helper="Stock below the standing minimum" />
       </View>
 
       {/* Main Content Table */}

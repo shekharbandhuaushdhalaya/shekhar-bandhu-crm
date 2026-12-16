@@ -39,6 +39,14 @@
   "hand-modal-body-padding": {},
   "hand-form-label": {},
   "hand-action-button": {},
+  "bespoke-stat-card": {
+    "app/ai-analytics/index.tsx": 1,
+    "features/accounting/accountingStyles.ts": 1,
+    "features/manufacturing/styles/sharedStyles.ts": 1,
+    "features/payments/paymentStyles.ts": 1,
+    "screens/integrated/RouteScreen_credit-notes.tsx": 1,
+    "screens/integrated/RouteScreen_gst-returns.tsx": 1
+  },
   "dead-style-key": {},
   "raw-font-size": {},
   "direct-palette": {},
