@@ -1,16 +1,16 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback } from 'react';
 import { View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { AppText as Text } from '../../components/AppText';
 import { Money } from '../../components/Money';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { WorkspaceError } from '../../components/WorkspacePrimitives';
-import { api, GstLedgerSide, GstLedgerSummary } from '../../utils/api';
+import { api, GstLedgerSide } from '../../utils/api';
 import { fromMinor } from '../../utils/format';
 import { useStyles, useTheme } from '../../utils/themeContext';
 import { createAccountingStyles } from './accountingStyles';
-import { messageOf } from '../../utils/errorMessage';
+import { useRetainedQuery } from '../../utils/useRetainedQuery';
 
 function SideTable({ title, caption, side }: { title: string; caption: string; side: GstLedgerSide }) {
   const styles = useStyles(createAccountingStyles);
@@ -43,28 +43,11 @@ export function GstBooksView({ from, to }: { from?: string; to?: string }) {
   const styles = useStyles(createAccountingStyles);
   const { colors } = useTheme();
   const router = useRouter();
-  const [data, setData] = useState<GstLedgerSummary | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const requestRef = useRef(0);
-
-  const load = useCallback(async () => {
-    const requestId = ++requestRef.current;
-    setLoading(true);
-    setError('');
-    try {
-      const result = await api.getLedgerGstSummary(from, to);
-      if (requestId === requestRef.current) setData(result);
-    } catch (err) {
-      if (requestId === requestRef.current) setError(messageOf(err, 'Unable to summarise GST from the ledger'));
-    } finally {
-      if (requestId === requestRef.current) setLoading(false);
-    }
-  }, [from, to]);
-
-  // Refreshing on focus keeps the books current when the user returns from
-  // posting a document in another tab.
-  useFocusEffect(useCallback(() => { void load(); }, [load]));
+  const { data, error, loading, reload } = useRetainedQuery(
+    `gst-books:${from || ''}:${to || ''}`,
+    useCallback(() => api.getLedgerGstSummary(from, to), [from, to]),
+    'Unable to summarise GST from the ledger',
+  );
 
   const net = data?.netPayableMinor || 0;
 
@@ -79,7 +62,7 @@ export function GstBooksView({ from, to }: { from?: string; to?: string }) {
         <Text style={styles.cardCaption}>Output tax posted, less input credit taken, straight from the journals.</Text>
       </View>
 
-      {error ? <WorkspaceError message={error} onRetry={load} /> : null}
+      {error ? <WorkspaceError message={error} onRetry={reload} /> : null}
       {loading && !data ? null : (
         <>
           <SideTable

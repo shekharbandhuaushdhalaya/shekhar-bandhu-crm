@@ -110,6 +110,11 @@ export class ApiClient {
   private readonly maxCacheEntries = 80;
   private inFlightRequests: Map<string, Promise<unknown>> = new Map();
 
+  /** Bumped whenever cached business data is dropped; retention is keyed on it. */
+  cacheEpoch() {
+    return this.cacheGeneration;
+  }
+
   clearCache(pattern?: string) {
     this.cacheGeneration += 1;
     if (!pattern) {

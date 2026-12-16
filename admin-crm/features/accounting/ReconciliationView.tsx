@@ -1,6 +1,5 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback } from 'react';
 import { View } from 'react-native';
-import { useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../components/AppText';
 import { Money } from '../../components/Money';
@@ -11,7 +10,7 @@ import { api, Reconciliation, ReconciliationMeasure, UnpostedDocument } from '..
 import { formatDate, fromMinor } from '../../utils/format';
 import { useStyles, useTheme } from '../../utils/themeContext';
 import { createAccountingStyles } from './accountingStyles';
-import { messageOf } from '../../utils/errorMessage';
+import { useRetainedQuery } from '../../utils/useRetainedQuery';
 
 const MEASURES: (keyof Pick<Reconciliation, 'sales' | 'purchases' | 'outputTax' | 'inputTax' | 'expenses'>)[] = [
   'sales', 'purchases', 'outputTax', 'inputTax', 'expenses',
@@ -21,26 +20,11 @@ export function ReconciliationView({ from, to }: { from?: string; to?: string })
   const styles = useStyles(createAccountingStyles);
   const detail = useDetailTableStyles();
   const { colors } = useTheme();
-  const [data, setData] = useState<Reconciliation | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const requestRef = useRef(0);
-
-  const load = useCallback(async () => {
-    const requestId = ++requestRef.current;
-    setLoading(true);
-    setError('');
-    try {
-      const result = await api.getReconciliation(from, to);
-      if (requestId === requestRef.current) setData(result);
-    } catch (err) {
-      if (requestId === requestRef.current) setError(messageOf(err, 'Unable to compare the books with the documents'));
-    } finally {
-      if (requestId === requestRef.current) setLoading(false);
-    }
-  }, [from, to]);
-
-  useFocusEffect(useCallback(() => { void load(); }, [load]));
+  const { data, error, loading, reload } = useRetainedQuery(
+    `reconciliation:${from || ''}:${to || ''}`,
+    useCallback(() => api.getReconciliation(from, to), [from, to]),
+    'Unable to compare the books with the documents',
+  );
 
   const columns: Column<UnpostedDocument>[] = [
     {
@@ -75,7 +59,7 @@ export function ReconciliationView({ from, to }: { from?: string; to?: string })
     },
   ];
 
-  if (error) return <WorkspaceError message={error} onRetry={load} />;
+  if (error) return <WorkspaceError message={error} onRetry={reload} />;
 
   const measure = (key: typeof MEASURES[number]): ReconciliationMeasure | null => data?.[key] || null;
 
@@ -133,7 +117,7 @@ export function ReconciliationView({ from, to }: { from?: string; to?: string })
           );
         })}
 
-        {loading && !data ? <Text style={styles.cardCaption}>Reading both records…</Text> : null}
+        {loading ? <Text style={styles.cardCaption}>Reading both records…</Text> : null}
       </View>
 
       <View style={styles.card}>
@@ -149,7 +133,7 @@ export function ReconciliationView({ from, to }: { from?: string; to?: string })
           data={data?.unposted.documents || []}
           columns={columns}
           keyExtractor={row => row.id}
-          isLoading={loading && !data}
+          isLoading={loading}
           ListEmptyComponent={
             <EmptyState
               icon="checkmark-done-outline"

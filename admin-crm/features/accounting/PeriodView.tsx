@@ -1,6 +1,5 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { View } from 'react-native';
-import { useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../components/AppText';
 import { Money } from '../../components/Money';
@@ -12,11 +11,12 @@ import { EmptyState, WorkspaceError } from '../../components/WorkspacePrimitives
 import { useConfirm } from '../../utils/ConfirmContext';
 import { usePermission } from '../../utils/permissions';
 import { useToast } from '../../utils/ToastContext';
-import { api, LedgerClose, LedgerPeriod } from '../../utils/api';
+import { api, LedgerClose } from '../../utils/api';
 import { formatDate, fromMinor } from '../../utils/format';
 import { useStyles, useTheme } from '../../utils/themeContext';
 import { createAccountingStyles } from './accountingStyles';
 import { messageOf } from '../../utils/errorMessage';
+import { useRetainedQuery } from '../../utils/useRetainedQuery';
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -26,40 +26,26 @@ export function PeriodView() {
   const { confirm } = useConfirm();
   const { showToast } = useToast();
   const canManage = usePermission().can('accounting:manage');
-  const [period, setPeriod] = useState<LedgerPeriod | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
   const [lockDate, setLockDate] = useState(today);
   const [lockNote, setLockNote] = useState('');
   const [closeThrough, setCloseThrough] = useState(() => `${new Date().getFullYear()}-03-31`);
   const [closeLabel, setCloseLabel] = useState('');
   const [closeNote, setCloseNote] = useState('');
   const [busy, setBusy] = useState<'lock' | 'close' | null>(null);
-  const requestRef = useRef(0);
-
-  const load = useCallback(async () => {
-    const requestId = ++requestRef.current;
-    setLoading(true);
-    setError('');
-    try {
-      const result = await api.getLedgerPeriod();
-      if (requestId === requestRef.current) setPeriod(result);
-    } catch (err) {
-      if (requestId === requestRef.current) setError(messageOf(err, 'Unable to read the ledger period'));
-    } finally {
-      if (requestId === requestRef.current) setLoading(false);
-    }
-  }, []);
 
   // Refreshing on focus keeps the books current when the user returns from
   // posting a document in another tab.
-  useFocusEffect(useCallback(() => { void load(); }, [load]));
+  const { data: period, error, loading, reload, patch } = useRetainedQuery(
+    'ledger-period',
+    useCallback(() => api.getLedgerPeriod(), []),
+    'Unable to read the ledger period',
+  );
 
   const lock = async () => {
     setBusy('lock');
     try {
       const result = await api.lockLedgerPeriod(lockDate, lockNote.trim() || undefined);
-      setPeriod(previous => ({ ...(previous || { closes: [] }), ...result }));
+      patch({ ...(period || { lockedThrough: null, lockedAt: null, note: '', closes: [] }), ...result });
       setLockNote('');
       showToast(`Books locked through ${formatDate(lockDate)}`, 'success');
     } catch (err) {
@@ -77,7 +63,7 @@ export function PeriodView() {
       showToast(`Closed ${result.label}. Profit carried to retained earnings.`, 'success');
       setCloseLabel('');
       setCloseNote('');
-      await load();
+      reload();
     } catch (err) {
       showToast(messageOf(err, 'The year could not be closed'), 'error');
     } finally {
@@ -95,7 +81,7 @@ export function PeriodView() {
         try {
           await api.reopenFiscalYear({ label: close.label, reason: 'Reopened from the books screen' });
           showToast(`${close.label} reopened`, 'success');
-          await load();
+          reload();
         } catch (err) {
           showToast(messageOf(err, 'The year could not be reopened'), 'error');
         }
@@ -166,14 +152,14 @@ export function PeriodView() {
       </View>
       ) : null}
 
-      {error ? <WorkspaceError message={error} onRetry={load} /> : null}
+      {error ? <WorkspaceError message={error} onRetry={reload} /> : null}
 
       <View style={styles.card}>
         <View style={styles.cardHeader}>
           <Text style={styles.cardTitle}>Closed years</Text>
           <Text style={styles.cardCaption}>Each close can be reopened once, with a reason, while the books stay auditable.</Text>
         </View>
-        {loading && !period ? null : (period?.closes || []).length === 0 ? (
+        {loading ? null : (period?.closes || []).length === 0 ? (
           <EmptyState icon="calendar-outline" title="No year closed yet" compact />
         ) : (
           (period?.closes || []).map(close => (

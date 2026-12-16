@@ -1,15 +1,14 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback } from 'react';
 import { View } from 'react-native';
-import { useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../components/AppText';
 import { Money } from '../../components/Money';
 import { EmptyState, WorkspaceError } from '../../components/WorkspacePrimitives';
-import { api, BalanceSheet, StatementLine } from '../../utils/api';
+import { api, StatementLine } from '../../utils/api';
 import { fromMinor } from '../../utils/format';
 import { useStyles, useTheme } from '../../utils/themeContext';
 import { createAccountingStyles } from './accountingStyles';
-import { messageOf } from '../../utils/errorMessage';
+import { useRetainedQuery } from '../../utils/useRetainedQuery';
 
 function SheetSection({ title, caption, lines, totalLabel, totalMinor }: {
   title: string;
@@ -49,28 +48,11 @@ function SheetSection({ title, caption, lines, totalLabel, totalMinor }: {
 export function BalanceSheetView({ asOf }: { asOf: string }) {
   const styles = useStyles(createAccountingStyles);
   const { colors } = useTheme();
-  const [data, setData] = useState<BalanceSheet | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const requestRef = useRef(0);
-
-  const load = useCallback(async () => {
-    const requestId = ++requestRef.current;
-    setLoading(true);
-    setError('');
-    try {
-      const result = await api.getBalanceSheet(asOf);
-      if (requestId === requestRef.current) setData(result);
-    } catch (err) {
-      if (requestId === requestRef.current) setError(messageOf(err, 'Unable to build the balance sheet'));
-    } finally {
-      if (requestId === requestRef.current) setLoading(false);
-    }
-  }, [asOf]);
-
-  // Refreshing on focus keeps the books current when the user returns from
-  // posting a document in another tab.
-  useFocusEffect(useCallback(() => { void load(); }, [load]));
+  const { data, error, loading, reload } = useRetainedQuery(
+    `balance-sheet:${asOf}`,
+    useCallback(() => api.getBalanceSheet(asOf), [asOf]),
+    'Unable to build the balance sheet',
+  );
 
   const equityLines: StatementLine[] = data
     ? [...data.equity, { code: '—', name: 'Retained earnings', amountMinor: data.retainedEarningsMinor }]
@@ -93,7 +75,7 @@ export function BalanceSheetView({ asOf }: { asOf: string }) {
         </View>
       </View>
 
-      {error ? <WorkspaceError message={error} onRetry={load} /> : null}
+      {error ? <WorkspaceError message={error} onRetry={reload} /> : null}
       {loading && !data ? null : (
         <>
           <SheetSection

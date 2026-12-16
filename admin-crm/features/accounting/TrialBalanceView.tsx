@@ -1,44 +1,28 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback } from 'react';
 import { View } from 'react-native';
-import { useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { DataTable, Column } from '../../components/DataTable';
 import { AppText as Text } from '../../components/AppText';
 import { Money } from '../../components/Money';
 import { EmptyState, WorkspaceError } from '../../components/WorkspacePrimitives';
 import { useDetailTableStyles } from '../../components/DetailTable';
-import { api, LedgerBalanceRow, TrialBalance } from '../../utils/api';
+import { api, LedgerBalanceRow } from '../../utils/api';
 import { fromMinor } from '../../utils/format';
 import { useStyles, useTheme } from '../../utils/themeContext';
 import { createAccountingStyles } from './accountingStyles';
-import { messageOf } from '../../utils/errorMessage';
+import { useRetainedQuery } from '../../utils/useRetainedQuery';
 
 export function TrialBalanceView({ from, to }: { from?: string; to?: string }) {
   const styles = useStyles(createAccountingStyles);
   const detail = useDetailTableStyles();
   const { colors } = useTheme();
-  const [data, setData] = useState<TrialBalance | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const requestRef = useRef(0);
-
-  const load = useCallback(async () => {
-    const requestId = ++requestRef.current;
-    setLoading(true);
-    setError('');
-    try {
-      const result = await api.getTrialBalance(from, to);
-      if (requestId === requestRef.current) setData(result);
-    } catch (err) {
-      if (requestId === requestRef.current) setError(messageOf(err, 'Unable to build the trial balance'));
-    } finally {
-      if (requestId === requestRef.current) setLoading(false);
-    }
-  }, [from, to]);
-
-  // Refreshing on focus keeps the books current when the user returns from
-  // posting a document in another tab.
-  useFocusEffect(useCallback(() => { void load(); }, [load]));
+  // Focus refreshes the books after a document is posted elsewhere; the retained
+  // value keeps the table on screen while that happens.
+  const { data, error, loading, reload } = useRetainedQuery(
+    `trial-balance:${from || ''}:${to || ''}`,
+    useCallback(() => api.getTrialBalance(from, to), [from, to]),
+    'Unable to build the trial balance',
+  );
 
   const columns: Column<LedgerBalanceRow>[] = [
     {
@@ -98,7 +82,7 @@ export function TrialBalanceView({ from, to }: { from?: string; to?: string }) {
         </View>
       </View>
 
-      {error ? <WorkspaceError message={error} onRetry={load} /> : null}
+      {error ? <WorkspaceError message={error} onRetry={reload} /> : null}
 
       <View style={styles.card}>
         <View style={styles.cardHeader}>

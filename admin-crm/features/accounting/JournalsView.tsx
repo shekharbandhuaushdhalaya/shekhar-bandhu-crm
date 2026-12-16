@@ -1,6 +1,5 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { View, ScrollView } from 'react-native';
-import { useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from '../../components/AppText';
 import { Money } from '../../components/Money';
@@ -22,6 +21,7 @@ import { formatDate, fromMinor, formatMoney } from '../../utils/format';
 import { useStyles, useTheme } from '../../utils/themeContext';
 import { createAccountingStyles } from './accountingStyles';
 import { messageOf } from '../../utils/errorMessage';
+import { useRetainedQuery } from '../../utils/useRetainedQuery';
 
 const SOURCE_FILTERS = [
   { id: 'all', label: 'All' },
@@ -44,9 +44,6 @@ export function JournalsView({ from, to }: { from?: string; to?: string }) {
   const { confirm } = useConfirm();
   const { showToast } = useToast();
   const canPost = usePermission().can('accounting:post');
-  const [entries, setEntries] = useState<JournalEntry[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
   const [sourceType, setSourceType] = useState('all');
   const [selected, setSelected] = useState<JournalEntry | null>(null);
   const [composerOpen, setComposerOpen] = useState(false);
@@ -56,30 +53,19 @@ export function JournalsView({ from, to }: { from?: string; to?: string }) {
   const [draftReference, setDraftReference] = useState('');
   const [draftLines, setDraftLines] = useState<DraftLine[]>([emptyDraftLine(), emptyDraftLine()]);
   const [saving, setSaving] = useState(false);
-  const requestRef = useRef(0);
-
-  const load = useCallback(async () => {
-    const requestId = ++requestRef.current;
-    setLoading(true);
-    setError('');
-    try {
-      const result = await api.getJournalEntries({
-        from,
-        to,
-        sourceType: sourceType === 'all' ? undefined : sourceType,
-        limit: 200,
-      });
-      if (requestId === requestRef.current) setEntries(result);
-    } catch (err) {
-      if (requestId === requestRef.current) setError(messageOf(err, 'Unable to load journal entries'));
-    } finally {
-      if (requestId === requestRef.current) setLoading(false);
-    }
-  }, [from, to, sourceType]);
 
   // Refreshing on focus keeps the books current when the user returns from
   // posting a document in another tab.
-  useFocusEffect(useCallback(() => { void load(); }, [load]));
+  const { data: entries, error, loading, reload } = useRetainedQuery(
+    `journals:${from || ''}:${to || ''}:${sourceType}`,
+    useCallback(() => api.getJournalEntries({
+      from,
+      to,
+      sourceType: sourceType === 'all' ? undefined : sourceType,
+      limit: 200,
+    }), [from, to, sourceType]),
+    'Unable to load journal entries',
+  );
 
   const openComposer = async () => {
     setComposerOpen(true);
@@ -131,7 +117,7 @@ export function JournalsView({ from, to }: { from?: string; to?: string }) {
       setDraftNarration('');
       setDraftReference('');
       setDraftLines([emptyDraftLine(), emptyDraftLine()]);
-      await load();
+      reload();
     } catch (err) {
       showToast(messageOf(err, 'The entry could not be posted'), 'error');
     } finally {
@@ -150,7 +136,7 @@ export function JournalsView({ from, to }: { from?: string; to?: string }) {
           await api.reverseJournalEntry(entry._id, 'Reversed from the books screen');
           showToast(`${entry.entryNo} reversed`, 'success');
           setSelected(null);
-          await load();
+          reload();
         } catch (err) {
           showToast(messageOf(err, 'The entry could not be reversed'), 'error');
         }
@@ -223,7 +209,7 @@ export function JournalsView({ from, to }: { from?: string; to?: string }) {
         {canPost ? <WorkspaceButton label="New entry" icon="add" onPress={openComposer} /> : null}
       </View>
 
-      {error ? <WorkspaceError message={error} onRetry={load} /> : null}
+      {error ? <WorkspaceError message={error} onRetry={reload} /> : null}
 
       <View style={styles.card}>
         <View style={styles.cardHeader}>
@@ -231,7 +217,7 @@ export function JournalsView({ from, to }: { from?: string; to?: string }) {
           <Text style={styles.cardCaption}>Every posting the system has made, newest first. Open one to read its lines.</Text>
         </View>
         <DataTable
-          data={error ? [] : entries}
+          data={error ? [] : entries || []}
           columns={columns}
           keyExtractor={entry => entry._id}
           isLoading={loading}
