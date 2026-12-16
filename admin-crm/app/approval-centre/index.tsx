@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -16,6 +16,7 @@ import { useTheme, useStyles } from '../../utils/themeContext';
 import { LightColors, Radius, Spacing, Typography, withAlpha, Semibold } from '../../constants/theme';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { messageOf } from '../../utils/errorMessage';
+import { useRetainedQuery } from '../../utils/useRetainedQuery';
 
 type Queue = {
   title: string;
@@ -45,39 +46,31 @@ export default function ApprovalCentreScreen() {
   const router = useRouter();
   const { can } = usePermission();
   const { colors } = useTheme();
-  const [queueCounts, setQueueCounts] = useState<Record<string, number>>({});
-  const [summaryUnavailable, setSummaryUnavailable] = useState(false);
-  useEffect(() => {
-    let active = true;
-    api.getWorkspaceApprovalSummary()
-      .then(summary => {
-        if (!active) return;
-        setQueueCounts(summary.counts || {});
-        setSummaryUnavailable(false);
-      })
-      .catch(() => {
-        if (active) setSummaryUnavailable(true);
-      });
-    return () => { active = false; };
-  }, []);
+  const {
+    data: queueCounts,
+    error: summaryError,
+  } = useRetainedQuery<Record<string, number>>(
+    'approval-centre:summary',
+    async () => (await api.getWorkspaceApprovalSummary()).counts || {},
+    'Live queue counts could not be loaded.',
+  );
+  const summaryUnavailable = Boolean(summaryError);
   const styles = useStyles(createStyles);
-  const [queue, setQueue] = useState<ApprovalQueue | null>(null);
-  const [queueError, setQueueError] = useState('');
+  const {
+    data: queue,
+    error: queueError,
+    reload: loadQueue,
+  } = useRetainedQuery<ApprovalQueue | null>(
+    'approval-centre:queue',
+    () => api.getWorkspaceApprovals({ limit: 10 }),
+    'Pending records could not be loaded.',
+  );
   const [pending, setPending] = useState<{ item: ApprovalQueueItem; action: ApprovalAction } | null>(null);
   const [reason, setReason] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [decisionError, setDecisionError] = useState('');
   const [notice, setNotice] = useState('');
 
-  const loadQueue = useCallback(async () => {
-    try {
-      setQueue(await api.getWorkspaceApprovals({ limit: 10 }));
-      setQueueError('');
-    } catch (error) {
-      setQueueError(messageOf(error, 'Pending records could not be loaded.'));
-    }
-  }, []);
-  useEffect(() => { loadQueue(); }, [loadQueue]);
 
   const startDecision = (item: ApprovalQueueItem, action: ApprovalAction) => {
     setPending({ item, action });
@@ -166,8 +159,8 @@ export default function ApprovalCentreScreen() {
                   <Text style={styles.queueTitle}>{queue.title}</Text>
                   <Text style={styles.queueDescription}>{queue.description}</Text>
                 </View>
-                {queue.countKey && queueCounts[queue.countKey] !== undefined ? (
-                  <View style={styles.countBadge}><Text style={styles.countText}>{queueCounts[queue.countKey]}</Text></View>
+                {queue.countKey && queueCounts?.[queue.countKey] !== undefined ? (
+                  <View style={styles.countBadge}><Text style={styles.countText}>{queueCounts?.[queue.countKey]}</Text></View>
                 ) : null}
                 <Ionicons name="chevron-forward" size={18} color={colors.text.muted} />
               </TouchableOpacity>

@@ -26,7 +26,6 @@ const globals = {
 // See docs/REACT_COMPILER_LINT.md for the recipe for each family.
 const setStateInEffectQueue = [
   'app/ageing/index.tsx',
-  'app/approval-centre/index.tsx',
   'app/contacts/index.tsx',
   'app/factory/batch/\\[id\\].tsx',  // brackets are a glob character class; escaped
   'app/index.tsx',
@@ -34,10 +33,8 @@ const setStateInEffectQueue = [
   'app/pricing/index.tsx',
   'app/products/index.tsx',
   'app/purchase-orders/index.tsx',
-  'app/purchase-requisitions/index.tsx',
   'app/queries/index.tsx',
   'app/quotations/index.tsx',
-  'app/sales-returns/index.tsx',
   'components/dashboard/DashboardFinancialWidgets.tsx',
     'features/campaigns/useCampaignsWorkspace.tsx',
   'features/dashboard/FullMrAnalyticsTab.tsx',

@@ -1,6 +1,7 @@
 import { EmptyState, StatusPill, WorkspaceError, WorkspaceLoading } from '../../components/WorkspacePrimitives';
+import { useRetainedList } from '../../utils/useRetainedList';
 import { formatDate } from '../../utils/format';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { AppText as Text } from '../../components/AppText';
 import { Money } from '../../components/Money';
@@ -27,12 +28,8 @@ export default function PurchaseRequisitionsScreen() {
   const { colors } = useTheme(); const styles = useStyles(createStyles);
   const { user } = useAuth(); const permission = usePermission();
   const canView = permission.can('vendor:view'); const canReview = permission.can('vendor:edit');
-  const [items, setItems] = useState<PurchaseRequisition[]>([]); const [status, setStatus] = useState('pending_approval');
-  const [loading, setLoading] = useState(true); const [refreshing, setRefreshing] = useState(false);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [page, setPage] = useState(1); const [totalPages, setTotalPages] = useState(1);
+  const [status, setStatus] = useState('pending_approval');
   const [error, setError] = useState(''); const [selected, setSelected] = useState<PurchaseRequisition | null>(null);
-  const loadRequestSequence = useRef(0);
   const quoteRequestSequence = useRef(0);
   const [rejectReason, setRejectReason] = useState(''); const [rejectOpen, setRejectOpen] = useState(false);
   const [reviewBusy, setReviewBusy] = useState(false); const [quotes, setQuotes] = useState<SupplierQuotationList['quotations']>([]);
@@ -51,36 +48,31 @@ export default function PurchaseRequisitionsScreen() {
   const [draftLines, setDraftLines] = useState<PurchaseRequisitionItem[]>([]);
   const [createError, setCreateError] = useState('');
 
-  const load = useCallback(async (refresh = false) => {
-    const requestId = ++loadRequestSequence.current;
-    if (!canView) { setLoading(false); setRefreshing(false); return; }
-    if (refresh) { setRefreshing(true); if (page !== 1) setPage(1); }
-    if (page === 1 && !refresh) setLoading(true);
-    if (page > 1 && !refresh) setLoadingMore(true);
-    setError('');
-    try {
-      const result = await api.getPurchaseRequisitions({ status, page: refresh ? 1 : page, limit: 50 });
-      if (requestId === loadRequestSequence.current) {
-        setItems(previous => {
-          if (refresh || page === 1) return result.items || [];
-          const merged = new Map(previous.map(item => [item._id, item]));
-          (result.items || []).forEach((item: PurchaseRequisition) => merged.set(item._id, item));
-          return Array.from(merged.values());
-        });
-        setTotalPages(Math.max(1, result.totalPages || 1));
-      }
-    } catch (e) {
-      if (requestId === loadRequestSequence.current) setError(messageOf(e, 'Unable to load purchase requisitions'));
-    } finally {
-      if (requestId === loadRequestSequence.current) { setLoading(false); setRefreshing(false); setLoadingMore(false); }
-    }
-  }, [canView, status, page]);
-  useEffect(() => { load(); }, [load]);
+  const {
+    rows: items,
+    loading,
+    loadingMore,
+    refreshing,
+    error: loadError,
+    hasMore,
+    reload: load,
+    refresh: refreshList,
+    loadMore,
+  } = useRetainedList<PurchaseRequisition>(
+    `purchase-requisitions:${canView ? 'view' : 'blocked'}:${status}`,
+    async page => {
+      if (!canView) return { data: [], page: 1, totalPages: 1 };
+      const result = await api.getPurchaseRequisitions({ status, page, limit: 50 });
+      return { data: result.items || [], page: result.page ?? page, totalPages: Math.max(1, result.totalPages || 1) };
+    },
+    'Unable to load purchase requisitions',
+  );
+  const shownError = error || loadError;
 
   const runAction = async (action: () => Promise<PurchaseRequisition>) => {
     if (reviewBusy) return;
     setReviewBusy(true); setError('');
-    try { const updated = await action(); if (selected && updated?._id === selected._id) setSelected(updated); await load(true); }
+    try { const updated = await action(); if (selected && updated?._id === selected._id) setSelected(updated); await load(); }
     catch (e) { setError(messageOf(e, 'The requisition action failed')); }
     finally { setReviewBusy(false); }
   };
@@ -109,7 +101,7 @@ export default function PurchaseRequisitionsScreen() {
     if (createBusy) return;
     if (!department.trim() || !justification.trim() || draftLines.length === 0) { setCreateError('Department, justification and at least one item are required.'); return; }
     setCreateBusy(true); setCreateError('');
-    try { await api.createPurchaseRequisition({ department: department.trim(), justification: justification.trim(), items: draftLines }); setCreateOpen(false); await load(true); }
+    try { await api.createPurchaseRequisition({ department: department.trim(), justification: justification.trim(), items: draftLines }); setCreateOpen(false); await load(); }
     catch (e) { setCreateError(messageOf(e, 'Unable to save requisition draft')); }
     finally { setCreateBusy(false); }
   };
@@ -120,20 +112,20 @@ export default function PurchaseRequisitionsScreen() {
 
     {canCreate ? <Pressable onPress={openCreate} style={styles.primary}><Text style={styles.primaryText}>+ Create requisition</Text></Pressable> : null}
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
-      {STATUSES.map(option => <Pressable key={option.value} onPress={() => { setStatus(option.value); setPage(1); }} style={[styles.chip, status === option.value && styles.chipActive]}><Text style={[styles.chipText, status === option.value && styles.chipTextActive]}>{option.label}</Text></Pressable>)}
+      {STATUSES.map(option => <Pressable key={option.value} onPress={() => setStatus(option.value)} style={[styles.chip, status === option.value && styles.chipActive]}><Text style={[styles.chipText, status === option.value && styles.chipTextActive]}>{option.label}</Text></Pressable>)}
     </ScrollView>
     <Text style={styles.count}>{items.length} requisition{items.length === 1 ? '' : 's'} shown</Text>
-    {error && items.length === 0 && !loading ? <WorkspaceError message={error} onRetry={() => load(true)} /> : error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
+    {shownError && items.length === 0 && !loading ? <WorkspaceError message={shownError} onRetry={load} /> : shownError ? <Text accessibilityRole="alert" style={styles.error}>{shownError}</Text> : null}
     {loading && items.length === 0 ? <WorkspaceLoading /> :
       <InfiniteScrollList
         data={items}
         keyExtractor={item => item._id}
         contentContainerStyle={styles.list}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} />}
-        onLoadMore={() => { if (!loading && !loadingMore && page < totalPages) setPage(value => value + 1); }}
-            hasMore={page < totalPages}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refreshList} />}
+        onLoadMore={loadMore}
+        hasMore={hasMore}
         loadMoreThreshold={0.45}
-        ListEmptyComponent={error ? null : <EmptyState title="No requisitions found" message="There are no requisitions in this status." actionLabel={canCreate ? 'Create requisition' : undefined} onAction={canCreate ? openCreate : undefined} />}
+        ListEmptyComponent={shownError ? null : <EmptyState title="No requisitions found" message="There are no requisitions in this status." actionLabel={canCreate ? 'Create requisition' : undefined} onAction={canCreate ? openCreate : undefined} />}
         isLoadingMore={loadingMore}
         loadingMessage="Loading more requisitions…"
         renderItem={({ item }) => (
@@ -219,7 +211,7 @@ export default function PurchaseRequisitionsScreen() {
       size="lg"
       bodyStyle={{ gap: Spacing.sm }}
     >
-      <Text style={styles.meta}>Landed cost includes quoted line value, GST, freight and other charges. The lowest value is a comparison aid, not an automatic award.</Text>{quotesBusy ? <ActivityIndicator color={colors.primary} /> : quotes.length === 0 ? <EmptyState title="No quotations recorded" message="Supplier quotations have not yet been entered for this requisition." /> : quotes.map(q => <View key={q._id} style={styles.card}><View style={styles.cardTop}><Text style={styles.number}>{q.quotationNo}</Text><StatusPill label={q.status.replaceAll('_', ' ')} tone={q.status === 'selected' ? 'success' : 'neutral'} /></View><Text style={styles.department}>{q.vendorName}</Text><Text style={styles.body}>Landed cost: <Money value={Number(q.landedCost || q.totalAmount || 0)} decimals={{ min: 0, max: 2 }} /></Text><Text style={styles.meta}>Delivery: {q.deliveryLeadTimeDays} days · Valid until {dateLabel(q.validUntil)}</Text><Text style={styles.meta}>Evidence reference: {q.evidenceRef || '—'}</Text>{q.status === 'pending_review' && selected?.status === 'approved' && canReview && q.submittedByUserId !== user?.id ? <><TextInput value={quoteNotes} onChangeText={setQuoteNotes} placeholder="Independent review notes (optional)" placeholderTextColor={colors.text.muted} style={styles.input} /><Pressable disabled={reviewBusy} onPress={async () => { if (reviewBusy || !selected) return; const requisitionId = selected._id; const requestId = ++quoteRequestSequence.current; try { setReviewBusy(true); await api.selectSupplierQuotation(requisitionId, q._id, quoteNotes.trim()); const result = await api.getSupplierQuotations(requisitionId); if (requestId !== quoteRequestSequence.current) return; setQuotes(result.quotations || []); await load(true); } catch (e) { if (requestId === quoteRequestSequence.current) setError(messageOf(e, 'Unable to select quotation')); } finally { setReviewBusy(false); } }} style={styles.primary}><Text style={styles.primaryText}>Select quotation</Text></Pressable></> : null}</View>)}
+      <Text style={styles.meta}>Landed cost includes quoted line value, GST, freight and other charges. The lowest value is a comparison aid, not an automatic award.</Text>{quotesBusy ? <ActivityIndicator color={colors.primary} /> : quotes.length === 0 ? <EmptyState title="No quotations recorded" message="Supplier quotations have not yet been entered for this requisition." /> : quotes.map(q => <View key={q._id} style={styles.card}><View style={styles.cardTop}><Text style={styles.number}>{q.quotationNo}</Text><StatusPill label={q.status.replaceAll('_', ' ')} tone={q.status === 'selected' ? 'success' : 'neutral'} /></View><Text style={styles.department}>{q.vendorName}</Text><Text style={styles.body}>Landed cost: <Money value={Number(q.landedCost || q.totalAmount || 0)} decimals={{ min: 0, max: 2 }} /></Text><Text style={styles.meta}>Delivery: {q.deliveryLeadTimeDays} days · Valid until {dateLabel(q.validUntil)}</Text><Text style={styles.meta}>Evidence reference: {q.evidenceRef || '—'}</Text>{q.status === 'pending_review' && selected?.status === 'approved' && canReview && q.submittedByUserId !== user?.id ? <><TextInput value={quoteNotes} onChangeText={setQuoteNotes} placeholder="Independent review notes (optional)" placeholderTextColor={colors.text.muted} style={styles.input} /><Pressable disabled={reviewBusy} onPress={async () => { if (reviewBusy || !selected) return; const requisitionId = selected._id; const requestId = ++quoteRequestSequence.current; try { setReviewBusy(true); await api.selectSupplierQuotation(requisitionId, q._id, quoteNotes.trim()); const result = await api.getSupplierQuotations(requisitionId); if (requestId !== quoteRequestSequence.current) return; setQuotes(result.quotations || []); await load(); } catch (e) { if (requestId === quoteRequestSequence.current) setError(messageOf(e, 'Unable to select quotation')); } finally { setReviewBusy(false); } }} style={styles.primary}><Text style={styles.primaryText}>Select quotation</Text></Pressable></> : null}</View>)}
     </AppModal>
   </View>;
 }

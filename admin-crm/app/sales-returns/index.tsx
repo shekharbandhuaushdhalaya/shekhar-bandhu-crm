@@ -1,5 +1,5 @@
 import { formatDate, formatMoneyAuto } from '../../utils/format';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { AppModal } from '../../components/AppModal';
 import { PendingWritesBanner } from '../../components/PendingWritesBanner';
@@ -13,8 +13,8 @@ import { api, createMutationKey } from '../../utils/api';
 import type { Challan, ChallanItem, SalesReturn, SalesReturnCreateInput, SalesReturnPage } from '../../utils/api';
 import { messageOf } from '../../utils/errorMessage';
 import { submitOrQueue } from '../../utils/offlineQueue';
-import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
 import { useStyles, useTheme } from '../../utils/themeContext';
+import { useRetainedList } from '../../utils/useRetainedList';
 import { FormField } from '../../components/FormField';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { useToast } from '../../utils/ToastContext';
@@ -30,15 +30,8 @@ export default function SalesReturnsPage() {
   const params = useLocalSearchParams<{ returnId?: string }>();
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
-  const [returns, setReturns] = useState<SalesReturn[]>([]);
   const [search, setSearch] = useState('');
-  const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [challans, setChallans] = useState<Challan[]>([]);
-  const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
   const [modal, setModal] = useState<ModalMode>(null);
   const [selectedChallan, setSelectedChallan] = useState<Challan | null>(null);
   const [selectedItem, setSelectedItem] = useState<ChallanItem | null>(null);
@@ -49,41 +42,38 @@ export default function SalesReturnsPage() {
   const [reviewIndex, setReviewIndex] = useState(0);
   const [disposition, setDisposition] = useState<'approved' | 'rejected'>('approved');
   const [reviewNotes, setReviewNotes] = useState('');
-  const loadRequestSequence = useRef(0);
 
-  const load = useCallback(async () => {
-    const requestId = ++loadRequestSequence.current;
-    try {
-      if (page === 1) setLoading(true); else setLoadingMore(true);
-      setError('');
-      const [result, challanRows] = await Promise.all([
-        params.returnId
-          ? api.requestJson<SalesReturnPage | SalesReturn[]>(`/sales-returns?returnId=${encodeURIComponent(params.returnId)}&page=${page}&limit=25`)
-          : api.getSalesReturns('all', page, 25),
-        api.getChallans(),
-      ]);
-      if (requestId !== loadRequestSequence.current) return;
+  const {
+    rows: returns,
+    extras,
+    loading,
+    loadingMore,
+    refreshing,
+    error: loadError,
+    reload: load,
+    refresh: refreshList,
+    loadMore,
+  } = useRetainedList<SalesReturn, { challans: Challan[] }>(
+    `sales-returns:${params.returnId || 'all'}`,
+    async page => {
       // The returnId deep link can still answer with a bare array on older deployments.
+      const result = params.returnId
+        ? await api.requestJson<SalesReturnPage | SalesReturn[]>(`/sales-returns?returnId=${encodeURIComponent(params.returnId)}&page=${page}&limit=25`)
+        : await api.getSalesReturns('all', page, 25);
       const rows = Array.isArray(result) ? result : result.items;
-      setReturns(previous => page === 1 ? rows : [...previous, ...rows.filter((row) => !previous.some(existing => existing._id === row._id))]);
-      setTotalPages(Math.max(1, (Array.isArray(result) ? 1 : result.totalPages) || 1));
-      setChallans(challanRows.filter((c) =>
-        c.challanType === 'sale' && c.status === 'finalized' && c.inventoryPostingStatus === 'posted'
-      ));
-    } catch (e: unknown) {
-      if (requestId === loadRequestSequence.current) setError(messageOf(e, 'Unable to load sales returns'));
-    } finally {
-      if (requestId === loadRequestSequence.current) { setLoading(false); setLoadingMore(false); }
-    }
-  }, [page, params.returnId]);
-
-  useEffect(() => { load(); }, [load]);
-
-  const handleLoadMore = useInfiniteScrollTrigger(
-    () => setPage(value => value + 1),
-    loading || loadingMore,
-    page < totalPages,
+      const pageData = { data: rows, page, totalPages: Math.max(1, (Array.isArray(result) ? 1 : result.totalPages) || 1) };
+      if (page > 1) return pageData;
+      // Only a challan that was finalised and posted can carry a return.
+      const challanRows = await api.getChallans();
+      return {
+        ...pageData,
+        extras: { challans: challanRows.filter(c => c.challanType === 'sale' && c.status === 'finalized' && c.inventoryPostingStatus === 'posted') },
+      };
+    },
+    'Unable to load sales returns',
   );
+  const challans = useMemo(() => extras.challans ?? [], [extras.challans]);
+  const error = loadError;
 
   const startCreate = () => {
     setSelectedChallan(null);
@@ -214,7 +204,7 @@ export default function SalesReturnsPage() {
             label="Refresh"
             icon="refresh"
             variant="secondary"
-            onPress={() => { if (page === 1) load(); else setPage(1); }}
+            onPress={load}
           />
         )}
       />
@@ -223,8 +213,8 @@ export default function SalesReturnsPage() {
         contentContainerStyle={styles.content}
         data={visibleReturns}
         keyExtractor={(item) => item._id}
-        refreshControl={<RefreshControl refreshing={loading} onRefresh={() => { if (page === 1) load(); else setPage(1); }} tintColor={colors.primary} />}
-        onEndReached={handleLoadMore}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refreshList} tintColor={colors.primary} />}
+        onEndReached={loadMore}
         onEndReachedThreshold={0.4}
         ListHeaderComponent={error ? <Text style={styles.error}>{error}</Text> : null}
         renderItem={({ item: row }) => (
