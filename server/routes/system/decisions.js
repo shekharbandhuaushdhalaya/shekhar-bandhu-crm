@@ -67,10 +67,11 @@ router.get('/', authorize('decision:view'), async (req, res) => {
 
 router.get('/policies', authorize('decision:view'), async (req, res) => {
   try {
-    const subjectType = req.query.subjectType;
-    if (subjectType !== undefined && typeof subjectType !== 'string') {
+    const requested = req.query.subjectType;
+    if (requested !== undefined && typeof requested !== 'string') {
       return res.status(400).json({ error: 'subjectType must be a single value', code: 'INVALID_POLICY_FILTER' });
     }
+    const subjectType = requested === undefined ? '' : String(requested).trim().slice(0, 80);
     const filter = subjectType ? { subjectType } : {};
     res.json(await DecisionPolicy.find(filter).sort({ subjectType: 1, name: 1 }).limit(200).lean());
   } catch (err) {
