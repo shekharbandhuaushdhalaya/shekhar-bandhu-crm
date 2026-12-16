@@ -29,13 +29,8 @@ const setStateInEffectQueue = [
   'app/approval-centre/index.tsx',
   'app/contacts/index.tsx',
   'app/factory/batch/\\[id\\].tsx',  // brackets are a glob character class; escaped
-  'app/factory/index.tsx',
   'app/index.tsx',
-  'app/leads/index.tsx',
   'app/pack-serialisation/index.tsx',
-  'app/parties/customers.tsx',
-  'app/parties/vendors.tsx',
-  'app/pipeline/index.tsx',
   'app/pricing/index.tsx',
   'app/products/index.tsx',
   'app/purchase-orders/index.tsx',

@@ -1,7 +1,7 @@
 import { formatNumber } from '../../utils/format';
 import { StatusPill, EmptyState } from './../../components/WorkspacePrimitives';
 import { AppText as Text } from './../../components/AppText';
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Typography, withAlpha, Semibold } from '../../constants/theme';
@@ -15,20 +15,19 @@ import AddEditVendorModal from '../../features/parties/vendors/modals/AddEditVen
 import VendorLedgerModal from '../../features/parties/vendors/modals/VendorLedgerModal';
 
 import { formatPhoneWithCountryCode, toTitleCase } from '../../utils/gst';
-import { useToast } from '../../utils/ToastContext';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
+import { useRetainedList } from '../../utils/useRetainedList';
 import { DataTable, Column } from '../../components/DataTable';
 import { ListToolbar } from '../../components/ListToolbar';
 import { useListState } from '../../utils/useListState';
 import { useLocalSearchParams } from 'expo-router';
 import { unwrapPage } from '../../utils/api/core';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
-import { messageOf } from '../../utils/errorMessage';
 import { Screen } from '../../components/Screen';
+import { InlineAlert } from '../../components/InlineAlert';
 
 export default function VendorsScreen() {
 
-  const [vendors, setVendors] = useState<Vendor[]>([]);
   const [search, setSearch] = useListState('vendors_search', '');
 
   const params = useLocalSearchParams<{ search?: string }>();
@@ -39,10 +38,6 @@ export default function VendorsScreen() {
   }, [params.search, search, setSearch]);
 
   const debouncedSearch = useDebouncedValue(search, 300);
-  const [refreshing, setRefreshing] = useState(false);
-  // Initial-load flag so DataTable shows its skeleton instead of an empty table.
-  const [listLoading, setListLoading] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
   const [selectedVend, setSelectedVend] = useState<Vendor | null>(null);
   const [detailVisible, setDetailVisible] = useState(false);
   const [ledgerVisible, setLedgerVisible] = useState(false);
@@ -50,44 +45,29 @@ export default function VendorsScreen() {
   const [isEditing, setIsEditing] = useState(false);
 
   const { colors } = useTheme();
-  const { showToast } = useToast();
   const perm = usePermission();
   const styles = useStyles(createStyles);
 
-  // Lazy loading state
-  const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
   const limit = 50;
 
-  const load = useCallback(async () => {
-    if (page === 1) setListLoading(true);
-    else setLoadingMore(true);
-    try {
+  const {
+    rows: vendors,
+    loading: listLoading,
+    loadingMore,
+    refreshing,
+    error: loadError,
+    hasMore,
+    reload: load,
+    refresh: onRefresh,
+    loadMore,
+  } = useRetainedList<Vendor>(
+    `vendors:${debouncedSearch}`,
+    async page => {
       const res = unwrapPage(await api.getVendors(debouncedSearch, page, limit), page, limit);
-      if (page === 1) setVendors(res.data);
-      else setVendors(prev => {
-        const existingIds = new Set(prev.map(v => v._id));
-        return [...prev, ...res.data.filter(v => !existingIds.has(v._id))];
-      });
-      setTotalPages(res.totalPages || 1);
-    } catch (err) {
-      showToast(messageOf(err, 'Failed to load vendors. Please retry.'), 'error');
-    } finally {
-      setListLoading(false);
-      setLoadingMore(false);
-      setRefreshing(false);
-    }
-  }, [debouncedSearch, page, showToast]);
-
-  useEffect(() => { setPage(1); }, [debouncedSearch, showToast]);
-
-  useEffect(() => { load(); }, [load]);
-
-  const onRefresh = useCallback(async () => {
-    setRefreshing(true);
-    api.clearCache();
-    await load();
-  }, [load]);
+      return { data: res.data, page: res.page, totalPages: res.totalPages };
+    },
+    'Failed to load vendors. Please retry.',
+  );
 
   if (perm.permissions && !perm.can('vendor:view')) {
     return (
@@ -232,6 +212,7 @@ export default function VendorsScreen() {
         />
 
         <View style={styles.flexFillGutter}>
+          {loadError ? <InlineAlert message={loadError} onRetry={load} /> : null}
           <DataTable
             data={vendors}
             columns={columns}
@@ -239,10 +220,8 @@ export default function VendorsScreen() {
             isLoading={listLoading}
             isRefreshing={refreshing}
             onRefresh={onRefresh}
-            onLoadMore={page < totalPages ? () => {
-              if (!loadingMore) setPage(p => p + 1);
-            } : undefined}
-            hasMore={page < totalPages}
+            onLoadMore={hasMore ? loadMore : undefined}
+            hasMore={hasMore}
             isLoadingMore={loadingMore}
             onRowPress={(v) => { setSelectedVend(v); setLedgerVisible(true); }}
             ListEmptyComponent={

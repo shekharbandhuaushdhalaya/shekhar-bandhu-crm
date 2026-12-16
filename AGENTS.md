@@ -104,3 +104,23 @@ Two apps: `admin-crm/` (Expo / React Native, shipped as web) and `server/` (Expr
 - Route tests that mock models must also mock `services/documentPostingService` (it reaches for a real Mongo and hangs the test), and `utils/withTransaction` must be mocked to `fn => fn(null)` because a standalone `mongodb-memory-server` cannot run transactions. Real transaction behaviour belongs in `__tests__/documentPosting.test.js`, which runs under `runWithTenant`.
 - A Books view loads through `useRetainedQuery(key, load, fallback)` (`utils/useRetainedQuery.ts`): it repaints the last answer on remount, refreshes on focus, and treats `loading` as "nothing to show yet" so a refetch never blanks the table. The retained value is keyed by the question (`trial-balance:<from>:<to>`), not the URL, and it is discarded when `api.cacheEpoch()` moves — any `clearCache`, which includes every mutation, socket invalidation and sign-out. Do not add a second cache with its own lifetime; the epoch is the one invalidation story. `OpeningBalancesView` is the deliberate exception: it hydrates an editable grid from the server, so it keeps its own load.
 - `react-hooks/set-state-in-effect` does not distinguish "synchronously" from "after an await": `useEffect(() => { void load(); }, [load])` is flagged whenever `load` calls any setter, even one reached only after `await`. A `fetch().then(setState)` written inline in the effect is not flagged. That is why the 43 remaining queue entries in `eslint.config.mjs` are not a pile of one-line mistakes — most are ordinary fetch-on-mount screens, and the honest fix is to move them onto a shared query hook (the `useRetainedQuery` family) in batches, not to wrap the call in a timer to silence the rule. The three that were fixed are the shapes that really were wrong: `usePermission` reset its own state on sign-out and kept the previous firm's rights across `switchFirm`; `GlobalSearchModal` cleared the last search in an effect (adjust during render instead); `WorkspaceProfilePanel` fetched through a helper it did not need.
+
+## List screens: `useRetainedList`
+
+Paginated lists (leads board, deals board, customers, vendors, and the rest of the
+`setStateInEffectQueue`) follow `useRetainedQuery`: the key names the question
+(`customers:<search>:<tab>:<segment>`), focus refetches page one, and the pages read so far
+survive a remount. `utils/useRetainedList.ts` adds appending and de-duplication on top; a
+screen keeps only its filters, its modals and its local edit handlers. Do not rebuild page
+state with `useEffect(() => setPage(1), [...])` — a new key already means a new question.
+
+`useRetainedQuery` reads its loader through `useLatestRef`, so an inline loader no longer
+re-arms the focus effect on every render; `key` is the only thing that changes the question.
+
+## Local QA environment
+
+`/tmp` is reaped during long sessions. Keep the Mongo binary, data dir, web export and
+server logs under `/workspace/.qa` and point `server/.env` at them (`NODE_ENV=development`,
+`MONGODB_URI=mongodb://127.0.0.1:27017/...`, `PORT=12000`). The dev server only accepts the
+browser origins listed in `ALLOWED_ORIGINS`, so add the `*.prod-runtime.all-hands.dev`
+origins there or the app shows "Failed to fetch" at sign-in.

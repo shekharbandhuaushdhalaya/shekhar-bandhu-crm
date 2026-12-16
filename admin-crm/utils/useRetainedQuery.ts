@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
+import { useLatestRef } from './useLatestRef';
 import { api } from './api';
 import { messageOf } from './errorMessage';
 import { readRetained, writeRetained } from './retainedQuery';
@@ -11,7 +12,7 @@ export type RetainedQuery<T> = {
   error: string;
   /** Nothing to show yet; render a skeleton. A refetch with data on screen is not loading. */
   loading: boolean;
-  reload: () => void;
+  reload: () => Promise<void>;
   /** Replace the painted value without a request, for optimistic edits. */
   patch: (value: T) => void;
 };
@@ -24,6 +25,9 @@ export function useRetainedQuery<T>(key: string, load: () => Promise<T>, fallbac
   const seed = readRetained<T>(key, api.cacheEpoch());
   const [snapshot, setSnapshot] = useState<Snapshot<T>>({ key, data: seed, error: '', loading: seed === null });
   const requestRef = useRef(0);
+  // The request is read through a ref so an inline loader cannot re-arm the focus effect
+  // on every render; `key` is what makes a different question.
+  const loadRef = useLatestRef(load);
 
   // A new key is a different question, so the old answer must not stand in for it.
   // This is the adjust-state-during-render pattern React documents; not an effect.
@@ -35,7 +39,7 @@ export function useRetainedQuery<T>(key: string, load: () => Promise<T>, fallbac
   const run = useCallback(async () => {
     const requestId = ++requestRef.current;
     try {
-      const value = await load();
+      const value = await loadRef.current();
       if (requestId !== requestRef.current) return;
       writeRetained(key, value, api.cacheEpoch());
       // A response that arrives after the key moved on belongs to a question nobody
@@ -46,7 +50,7 @@ export function useRetainedQuery<T>(key: string, load: () => Promise<T>, fallbac
       const message = messageOf(err, fallbackMessage);
       setSnapshot(current => (current.key === key ? { ...current, error: message, loading: false } : current));
     }
-  }, [key, load, fallbackMessage]);
+  }, [key, loadRef, fallbackMessage]);
 
   useFocusEffect(useCallback(() => { void run(); }, [run]));
 
@@ -55,7 +59,7 @@ export function useRetainedQuery<T>(key: string, load: () => Promise<T>, fallbac
     setSnapshot(current => ({ ...current, data: value }));
   }, [key]);
 
-  const reload = useCallback(() => { void run(); }, [run]);
+  const reload = useCallback(() => run(), [run]);
 
   return { data: snapshot.data, error: snapshot.error, loading: snapshot.loading, reload, patch };
 }

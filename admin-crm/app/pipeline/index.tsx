@@ -1,93 +1,27 @@
 import { WorkspaceLoading } from '../../components/WorkspacePrimitives';
-import { unwrapPage } from '../../utils/api/core';
 import { AppText as Text } from '../../components/AppText';
-import { useEffect, useState, useCallback, useRef } from 'react';
 import { View, ScrollView, StyleSheet, RefreshControl, useWindowDimensions } from 'react-native';
 import { Spacing, Radius, STAGES, LightColors, Typography, Semibold } from '../../constants/theme';
-import { api, Contact, ContactSummary } from '../../utils/api';
+import { api } from '../../utils/api';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { LeadPipelineColumn } from '../../components/LeadPipelineColumn';
-import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
 import { InlineAlert } from '../../components/InlineAlert';
 import { Money } from '../../components/Money';
-import { messageOf } from '../../utils/errorMessage';
+import { useContactPipeline } from '../../features/leads/useContactPipeline';
 
 export default function PipelineScreen() {
-  const [contacts, setContacts] = useState<Contact[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [page, setPage] = useState(1);
-  const [hasMore, setHasMore] = useState(false);
-  const [summary, setSummary] = useState<ContactSummary>({ totalLeads: 0, totalPipeline: 0, wonTotal: 0, byStage: {} });
-  const [loadError, setLoadError] = useState('');
-  const requestSequence = useRef(0);
-  const [refreshing, setRefreshing] = useState(false);
-  const refreshRequestRef = useRef(0);
   const { width: winWidth } = useWindowDimensions();
-  
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
+  const { contacts, summary, loading, loadingMore, hasMore, error, refreshing, reload, refresh, loadMoreOnScroll } =
+    useContactPipeline('', 'Unable to load pipeline deals.');
 
   // If winWidth is large (desktop), fit all columns side by side. Otherwise horizontal scroll.
   const columnWidth = winWidth > 1100 ? (winWidth - 32 - (Spacing.lg * 5)) / 6 : 280;
 
-  const load = useCallback(async () => {
-    const requestId = ++requestSequence.current;
-    setLoading(true); setLoadingMore(false); setHasMore(true); setPage(1); setLoadError('');
-    try {
-      const firstPage = unwrapPage(await api.getContacts('', 'all', 1, 50), 1, 50);
-      if (requestId === requestSequence.current) {
-        setContacts(firstPage.data);
-        setSummary(firstPage.summary || { totalLeads: firstPage.total, totalPipeline: 0, wonTotal: 0, byStage: {} });
-        setPage(firstPage.page);
-        setHasMore(firstPage.page < firstPage.totalPages);
-      }
-    } catch (err) {
-      if (requestId === requestSequence.current) setLoadError(messageOf(err, 'Unable to load pipeline deals.'));
-    } finally {
-      if (requestId === requestSequence.current) setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => { load(); }, [load]);
-  const loadMore = useCallback(async () => {
-    if (!hasMore || loadingMore || loading) return;
-    const requestId = requestSequence.current;
-    const nextPage = page + 1;
-    setLoadingMore(true);
-    try {
-      const nextPageData = unwrapPage(await api.getContacts('', 'all', nextPage, 50), nextPage, 50);
-      if (requestId !== requestSequence.current) return;
-      setContacts(previous => {
-        const ids = new Set(previous.map(contact => contact._id));
-        return [...previous, ...nextPageData.data.filter((contact: Contact) => !ids.has(contact._id))];
-      });
-      setPage(nextPage);
-      setHasMore(nextPage < nextPageData.totalPages);
-      if (nextPageData.summary) setSummary(nextPageData.summary);
-    } catch (err) {
-      if (requestId === requestSequence.current) setLoadError(messageOf(err, 'Unable to load more deals.'));
-    } finally {
-      if (requestId === requestSequence.current) setLoadingMore(false);
-    }
-  }, [hasMore, loadingMore, loading, page]);
-
-  const handleLoadMore = useInfiniteScrollTrigger(loadMore, loading || loadingMore, hasMore);
-
-  const onRefresh = useCallback(async () => {
-    const refreshId = ++refreshRequestRef.current;
-    setRefreshing(true);
-    api.clearCache();
-    try {
-      await load();
-    } finally {
-      if (refreshId === refreshRequestRef.current) setRefreshing(false);
-    }
-  }, [load]);
-
   const handleMove = async (id: string, newStage: string) => {
     await api.updateContactStage(id, newStage);
-    await load();
+    await reload();
   };
 
   // Pipeline summary bar
@@ -115,12 +49,12 @@ export default function PipelineScreen() {
         </View>
       </View>
 
-      {loadError ? <InlineAlert message={loadError} style={styles.marginHorizontalLg} /> : null}
+      {error ? <InlineAlert message={error} style={styles.marginHorizontalLg} /> : null}
       {/* Horizontal scrollable columns */}
       {loading && contacts.length === 0 ? <WorkspaceLoading /> : null}
-      <ScrollView horizontal pagingEnabled={false} showsHorizontalScrollIndicator={winWidth <= 1100} style={styles.flexFill} contentContainerStyle={{ paddingHorizontal: Spacing.lg, gap: Spacing.lg, paddingBottom: Spacing.xxl }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
+      <ScrollView horizontal pagingEnabled={false} showsHorizontalScrollIndicator={winWidth <= 1100} style={styles.flexFill} contentContainerStyle={{ paddingHorizontal: Spacing.lg, gap: Spacing.lg, paddingBottom: Spacing.xxl }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.primary} />}>
         {STAGES.map(stage => (
-          <LeadPipelineColumn key={stage} stage={stage} contacts={contacts.filter(c => c.stage === stage)} onMoveContact={handleMove} width={columnWidth} totalCount={summary.byStage?.[stage]?.count} totalValue={summary.byStage?.[stage]?.dealValue} hasMore={hasMore} loadingMore={loadingMore} onLoadMore={handleLoadMore} />
+          <LeadPipelineColumn key={stage} stage={stage} contacts={contacts.filter(c => c.stage === stage)} onMoveContact={handleMove} width={columnWidth} totalCount={summary.byStage?.[stage]?.count} totalValue={summary.byStage?.[stage]?.dealValue} hasMore={hasMore} loadingMore={loadingMore} onLoadMore={loadMoreOnScroll} />
         ))}
       </ScrollView>
     </View>
