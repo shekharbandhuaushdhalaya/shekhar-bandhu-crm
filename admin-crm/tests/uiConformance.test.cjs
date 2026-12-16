@@ -112,4 +112,7 @@ test('bespoke-stat-card counts a bordered figure card and not a flat strip', () 
   assert.equal(rule.count('  statCard: { flex: 1, backgroundColor: \'transparent\', borderWidth: 0 },'), 0, 'a flat strip is not a card');
   assert.equal(rule.count('  metricTile: { flex: 1 },'), 0, 'a key without card chrome');
   assert.equal(rule.count('<MetricTile label="Income" value="1" />'), 0, 'the shared tile itself');
+  assert.equal(rule.count('  statusCard: { borderWidth: 1 },'), 0, 'status is not stat');
+  assert.equal(rule.count('  metricDictionaryCard: { borderWidth: 1 },'), 0, 'a dictionary is not a figure');
+  assert.equal(rule.count('  statCardPrimary: { borderWidth: 1 },'), 0, 'a variant of a counted family is the same family');
 });

@@ -982,11 +982,14 @@ with its own label case, value size and padding. `MetricTile` already existed;
 the marketing analytics tab now renders six of them instead of two rows of local
 cards and two hand-built tables, and the profit-and-loss view, the GSTR-1
 summary and the MRP plan followed. 60 style keys went with them, and the
-marketing tab gained the empty state it never had. A `bespoke-stat-card` check
-counts a bordered card under a `stat` / `metric` / `kpi` name; six sites remain
-in the baseline and the count may only fall. A flat strip of label and value
-with no card — the pricing page — is a lighter treatment, not a copy of the
-tile, and is not counted.
+marketing tab gained the empty state it never had. The remaining five families
+followed — trial balance, balance sheet, GST books, payments, credit notes and
+the raw-materials tab — so a `bespoke-stat-card` check now sits at **0** with an
+empty baseline. It counts a base key only, which is why `statCardPrimary` is
+covered as part of its family while `statusCard` and `metricDictionaryCard` are
+not figures at all; the self-test pins all three. A flat strip of label and
+value with no card — the pricing page — is a lighter treatment, not a copy of
+the tile, and is not counted.
 
 ## Current state — 2026-12-10, branch `feat/api-types`
 

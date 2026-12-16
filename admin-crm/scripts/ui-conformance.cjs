@@ -279,7 +279,7 @@ const RULES = {
   'bespoke-stat-card': {
     message: 'Build the figure with <MetricTile> from components/WorkspacePrimitives.tsx; a local stat/metric/kpi card drifts from the shared tile on size, tone and padding.',
     extensions: ['.ts', '.tsx'],
-    count: t => (t.match(/(?:^|\n)[ \t]*[A-Za-z]*(?:stat|metric|kpi)[A-Za-z]*(?:Card|Tile)[A-Za-z]*[ \t]*:[ \t]*\{[^}]*?(?:backgroundColor:[ \t]*colors\.bg\.card|borderWidth:[ \t]*1)/gi) || []).length,
+    count: t => (t.match(/(?:^|\n)[ \t]*[A-Za-z]*(?:[Ss]tat|[Mm]etric|[Kk]pi)(?:Card|Tile)[ \t]*:[ \t]*\{[^}]*?(?:backgroundColor:[ \t]*colors\.bg\.card|borderWidth:[ \t]*1)/g) || []).length,
   },
   'dead-style-key': {
     message: 'Delete the style key: no importer of this sheet reads it. Attribution follows imports, so a key another module uses by the same name still counts as dead here.',

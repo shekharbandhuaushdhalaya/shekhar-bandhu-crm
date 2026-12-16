@@ -5,9 +5,9 @@ import { useRouter } from 'expo-router';
 import { AppText as Text } from '../../components/AppText';
 import { Money } from '../../components/Money';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
-import { WorkspaceError } from '../../components/WorkspacePrimitives';
+import { MetricTile, WorkspaceError } from '../../components/WorkspacePrimitives';
 import { api, GstLedgerSide } from '../../utils/api';
-import { fromMinor } from '../../utils/format';
+import { formatMoneyAuto, fromMinor } from '../../utils/format';
 import { useStyles, useTheme } from '../../utils/themeContext';
 import { createAccountingStyles } from './accountingStyles';
 import { useRetainedQuery } from '../../utils/useRetainedQuery';
@@ -53,13 +53,14 @@ export function GstBooksView({ from, to }: { from?: string; to?: string }) {
 
   return (
     <View style={styles.stack}>
-      <View style={styles.statCard}>
-        <Text style={styles.statLabel}>{net >= 0 ? 'Net GST payable' : 'Net GST credit carried forward'}</Text>
-        <Money
-          value={fromMinor(Math.abs(net))}
-          style={[styles.statValue, net >= 0 ? styles.statValueNegative : styles.statValuePositive]}
+      <View style={styles.statRow}>
+        <MetricTile
+          label={net >= 0 ? 'Net GST payable' : 'Net GST credit carried forward'}
+          value={formatMoneyAuto(fromMinor(Math.abs(net)))}
+          icon={net >= 0 ? 'arrow-up-circle-outline' : 'arrow-down-circle-outline'}
+          tone={net >= 0 ? 'danger' : 'success'}
+          helper="Output tax posted, less input credit taken, straight from the journals"
         />
-        <Text style={styles.cardCaption}>Output tax posted, less input credit taken, straight from the journals.</Text>
       </View>
 
       {error ? <WorkspaceError message={error} onRetry={reload} /> : null}

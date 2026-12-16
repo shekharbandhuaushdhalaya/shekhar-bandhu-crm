@@ -1,12 +1,12 @@
 import { useToast } from '../../utils/ToastContext';
-import { formatDate, formatMoney } from '../../utils/format';
+import { formatDate, formatMoney, formatMoneyAuto } from '../../utils/format';
 import { TableSkeleton } from '../../components/TableSkeleton';
-import { StatusPill, EmptyState } from '../../components/WorkspacePrimitives';
+import { StatusPill, EmptyState, MetricTile } from '../../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { AppText as Text } from '../../components/AppText';
 import React, { useEffect, useMemo, useState } from 'react';
 import { View, StyleSheet, RefreshControl, Platform } from 'react-native';
-import { Spacing, Radius, LightColors, Typography, withAlpha, Semibold } from '../../constants/theme';
+import { Spacing, Radius, LightColors, Typography, Semibold } from '../../constants/theme';
 import { api, CreditNote } from '../../utils/api';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { ResponsiveSelect } from '../../components/ResponsiveSelect';
@@ -22,7 +22,6 @@ import { useLocalSearchParams } from 'expo-router';
 import { InlineAlert } from '../../components/InlineAlert'
 import { CreateCreditNoteModal } from '../../features/finance/creditNotes/CreateCreditNoteModal';
 import { escapePrintHtml, getSafePrintImageUrl, withPrintContentSecurityPolicy } from '../../utils/printHtmlSecurity';
-import { Money } from '../../components/Money';
 import { messageOf } from '../../utils/errorMessage';
 import { Screen } from '../../components/Screen';
 
@@ -284,14 +283,8 @@ export default function CreditNotesPage() {
 
         {/* Summary Stats */}
         <View style={styles.summaryRow}>
-          <View style={[styles.statCard, { backgroundColor: colors.bg.secondary, borderColor: withAlpha(colors.success, 0.188) }]}>
-            <Text style={[styles.statLabel, { color: colors.success }]}>Loaded credit notes</Text>
-            <Money value={totalCreditAmt} compact style={[styles.statValue, { color: colors.success }]} />
-          </View>
-          <View style={[styles.statCard, { backgroundColor: colors.bg.secondary, borderColor: withAlpha(colors.danger, 0.188) }]}>
-            <Text style={[styles.statLabel, { color: colors.danger }]}>Loaded debit notes</Text>
-            <Money value={totalDebitAmt} compact style={[styles.statValue, { color: colors.danger }]} />
-          </View>
+          <MetricTile label="Loaded credit notes" value={formatMoneyAuto(totalCreditAmt)} icon="arrow-down-circle-outline" tone="success" />
+          <MetricTile label="Loaded debit notes" value={formatMoneyAuto(totalDebitAmt)} icon="arrow-up-circle-outline" tone="danger" />
         </View>
 
         {list.error ? (
@@ -373,8 +366,5 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   inlineRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   metaText: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.xs },
   pageInset: { marginHorizontal: Spacing.xxl },
-    statCard: { flex: 1, backgroundColor: colors.bg.card, borderRadius: Radius.md, paddingVertical: Spacing.md, paddingHorizontal: Spacing.lg, borderWidth: 1, borderColor: colors.border },
-  statLabel: { ...Typography.eyebrow },
-  statValue: { ...Typography.h2, ...Semibold, marginTop: Spacing.xs },
     summaryRow: { flexDirection: 'row', gap: Spacing.lg, paddingHorizontal: Spacing.xxl, marginTop: Spacing.xs, marginBottom: Spacing.lg },
 });

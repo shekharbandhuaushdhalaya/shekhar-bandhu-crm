@@ -4,10 +4,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { DataTable, Column } from '../../components/DataTable';
 import { AppText as Text } from '../../components/AppText';
 import { Money } from '../../components/Money';
-import { EmptyState, WorkspaceError } from '../../components/WorkspacePrimitives';
+import { EmptyState, MetricTile, WorkspaceError } from '../../components/WorkspacePrimitives';
 import { useDetailTableStyles } from '../../components/DetailTable';
 import { api, LedgerBalanceRow } from '../../utils/api';
-import { fromMinor } from '../../utils/format';
+import { formatMoneyAuto, fromMinor } from '../../utils/format';
 import { useStyles, useTheme } from '../../utils/themeContext';
 import { createAccountingStyles } from './accountingStyles';
 import { useRetainedQuery } from '../../utils/useRetainedQuery';
@@ -65,21 +65,15 @@ export function TrialBalanceView({ from, to }: { from?: string; to?: string }) {
   return (
     <View style={styles.stack}>
       <View style={styles.statRow}>
-        <View style={styles.statCard}>
-          <Text style={styles.statLabel}>Total debit</Text>
-          <Money value={fromMinor(data?.totalDebitMinor)} style={styles.statValue} />
-        </View>
-        <View style={styles.statCard}>
-          <Text style={styles.statLabel}>Total credit</Text>
-          <Money value={fromMinor(data?.totalCreditMinor)} style={styles.statValue} />
-        </View>
-        <View style={styles.statCard}>
-          <Text style={styles.statLabel}>Out of balance by</Text>
-          <Money
-            value={fromMinor(difference)}
-            style={[styles.statValue, difference === 0 ? styles.statValuePositive : styles.statValueNegative]}
-          />
-        </View>
+        <MetricTile label="Total debit" value={formatMoneyAuto(fromMinor(data?.totalDebitMinor || 0))} icon="arrow-up-circle-outline" tone="primary" />
+        <MetricTile label="Total credit" value={formatMoneyAuto(fromMinor(data?.totalCreditMinor || 0))} icon="arrow-down-circle-outline" tone="primary" />
+        <MetricTile
+          label="Out of balance by"
+          value={formatMoneyAuto(fromMinor(difference))}
+          icon={difference === 0 ? 'checkmark-circle-outline' : 'alert-circle-outline'}
+          tone={difference === 0 ? 'success' : 'danger'}
+          helper={difference === 0 ? 'Debits equal credits' : 'Debits and credits disagree'}
+        />
       </View>
 
       {error ? <WorkspaceError message={error} onRetry={reload} /> : null}

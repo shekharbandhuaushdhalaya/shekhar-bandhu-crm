@@ -124,13 +124,14 @@ Never invent a fifth style, and never show several toasts for one action.
   `off-scale-spacing` counts literals above 6px that fall outside the scale, and it is at zero: pick a step, or
   change the scale, but do not type a number. Print CSS lengths (`gap: 12px`, `margin: 10mm` in a template) are
   not spacing and are not counted.
-- Six bordered stat cards are left over from before `MetricTile`, recorded in the baseline by the new
-  `bespoke-stat-card` check: `app/ai-analytics/index.tsx`, `features/accounting/accountingStyles.ts`,
-  `features/manufacturing/styles/sharedStyles.ts`, `features/payments/paymentStyles.ts`,
-  `screens/integrated/RouteScreen_credit-notes.tsx` and `screens/integrated/RouteScreen_gst-returns.tsx`.
-  Each is a row of two or three figures that `MetricTile` already renders, and the count may only fall.
-  The marketing tab, the profit-and-loss view, the GSTR-1 summary and the MRP plan were converted in the
-  same change that added the check, which is why the baseline starts at six and not ten.
+- `bespoke-stat-card` is at **0**: no module keeps a bordered figure card of its own. The last five families
+  went in one pass — the trial balance, the balance sheet and the GST books shared `statCard` in
+  `accountingStyles`, the payments screen and the credit-notes screen each had their own, and the raw-materials
+  tab had `rmStatTile` with two width variants. The count reached zero rather than a baseline, so the rule has
+  nothing to allow: a new local card fails on the first commit.
+  The check counts a base key only. `statCardPrimary` is the same family as `statCard`, `statusCard` is a
+  different thing entirely, and `metricDictionaryCard` is a dictionary — all three are asserted to zero in
+  `tests/uiConformance.test.cjs` so the matcher cannot quietly widen.
 - No screen may grow past 1000 lines; `screen-too-long` records the screens already over it so the number cannot
   grow. Split one screen per change, starting with the largest (`medicalreps`, `inventories`, `doctors`), rather
   than editing the monolith in place.
