@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText as Text } from './AppText';
@@ -29,16 +29,15 @@ export default function WorkspaceProfilePanel({ roles, onChanged }: Props) {
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    try {
-      const rollout = await api.getWorkspaceRollout();
-      setEnabled(rollout.enabled === true);
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Could not load workspace rollout', 'error');
-    }
+  useEffect(() => {
+    let active = true;
+    api.getWorkspaceRollout()
+      .then(rollout => { if (active) setEnabled(rollout.enabled === true); })
+      .catch((err: unknown) => {
+        if (active) showToast(err instanceof Error ? err.message : 'Could not load workspace rollout', 'error');
+      });
+    return () => { active = false; };
   }, [showToast]);
-
-  useEffect(() => { void load(); }, [load]);
 
   const reasonReady = reason.trim().length >= 3;
 

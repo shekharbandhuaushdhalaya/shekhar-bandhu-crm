@@ -43,8 +43,6 @@ const setStateInEffectQueue = [
   'app/queries/index.tsx',
   'app/quotations/index.tsx',
   'app/sales-returns/index.tsx',
-  'components/GlobalSearchModal.tsx',
-  'components/WorkspaceProfilePanel.tsx',
   'components/dashboard/DashboardFinancialWidgets.tsx',
     'features/campaigns/useCampaignsWorkspace.tsx',
   'features/dashboard/FullMrAnalyticsTab.tsx',
@@ -69,7 +67,6 @@ const setStateInEffectQueue = [
   'screens/integrated/RouteScreen_rbac.tsx',
   'screens/integrated/RouteScreen_sales-workspace.tsx',
   'screens/integrated/RouteScreen_salescrm.tsx',
-  'utils/permissions.ts',
   'utils/useOfflineWrites.ts',
 ];
 
