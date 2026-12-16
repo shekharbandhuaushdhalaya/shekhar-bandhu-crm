@@ -2039,20 +2039,6 @@
         "x-permission": "report:view"
       }
     },
-    "/finance/reports/pnl": {
-      "get": {
-        "tags": [
-          "finance"
-        ],
-        "summary": "Purchases are not COGS without inventory valuation/consumption and opening/closing stock.",
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        },
-        "x-permission": "report:view"
-      }
-    },
     "/finance/reports/sales-fulfillment-reconciliation": {
       "get": {
         "tags": [
