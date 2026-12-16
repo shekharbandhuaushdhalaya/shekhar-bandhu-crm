@@ -37,15 +37,6 @@ type SearchRow = {
 
 const request = <T,>(path: string, init: RequestInit = {}) => api.requestJson<T>(path, init);
 
-/** /customers, /products and /warehouses answer with a bare array, a `data` page, or a
- *  named key depending on the route's age; the pickers only need the rows. */
-function rowsFrom<T>(payload: T[] | { data?: T[] } | Record<string, unknown>, key?: string): T[] {
-  if (Array.isArray(payload)) return payload;
-  const named = key ? (payload as Record<string, unknown>)[key] : undefined;
-  if (Array.isArray(named)) return named as T[];
-  return Array.isArray(payload.data) ? payload.data : [];
-}
-
 export default function SalesWorkspace() {
   const { showToast } = useToast();
   const { colors } = useTheme();
@@ -135,17 +126,17 @@ export default function SalesWorkspace() {
         request<SalesDashboard>('/sales-workflow/dashboard'),
         request<SalesScheme[]>('/sales-workflow/schemes'),
         request<SalesCommissionReport>('/sales-workflow/commissions'),
-        request<Customer[] | Paginated<Customer> | { customers: Customer[] }>('/customers?page=1&limit=300'),
-        request<Product[] | Paginated<Product> | { products: Product[] }>('/products?page=1&limit=500'),
-        request<Warehouse[] | Paginated<Warehouse> | { warehouses: Warehouse[] }>('/warehouses'),
+        api.fetchAllRows<Customer>('/customers', 'customers'),
+        api.fetchAllRows<Product>('/products', 'products'),
+        api.fetchAllRows<Warehouse>('/warehouses', 'warehouses'),
       ]);
       if (requestId !== loadRequestRef.current) return;
       setDashboard(d);
       setSchemes(Array.isArray(s) ? s : []);
       setCommissions(c);
-      setCustomers(rowsFrom(cu, 'customers'));
-      setProducts(rowsFrom(pr, 'products'));
-      setWarehouses(rowsFrom(wh, 'warehouses'));
+      setCustomers(cu);
+      setProducts(pr);
+      setWarehouses(wh);
     } catch (error: unknown) {
       if (requestId === loadRequestRef.current) {
         setLoadError(messageOf(error, 'Unable to load Sales Workspace'));

@@ -81,11 +81,11 @@ export default function OrdersScreen() {
 
   const limit = 50;
 
-  const list = useRetainedList<Order>(
+  const list = useRetainedList<Order, { total: number }>(
     'orders',
     async (page) => {
       const res = unwrapPage(await api.getOrders(page, limit), page, limit);
-      return { data: res.data, page: res.page ?? page, totalPages: res.totalPages || 1 };
+      return { data: res.data, page: res.page ?? page, totalPages: res.totalPages || 1, extras: { total: res.total } };
     },
     'Unable to load orders. Please retry.',
   );
@@ -306,7 +306,7 @@ export default function OrdersScreen() {
         searchValue={search}
         onSearchChange={setSearch}
         itemCount={filteredOrders ? filteredOrders.length : 0}
-        totalCount={orders ? orders.length : 0}
+        totalCount={list.hasMore ? list.extras.total : undefined}
         searchPlaceholder="Search orders by customer, tracking, address..."
         renderFilters={() => (
           <>

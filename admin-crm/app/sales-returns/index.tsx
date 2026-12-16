@@ -48,12 +48,13 @@ export default function SalesReturnsPage() {
     extras,
     loading,
     loadingMore,
+    hasMore,
     refreshing,
     error: loadError,
     reload: load,
     refresh: refreshList,
     loadMore,
-  } = useRetainedList<SalesReturn, { challans: Challan[] }>(
+  } = useRetainedList<SalesReturn, { challans: Challan[]; total: number }>(
     `sales-returns:${params.returnId || 'all'}`,
     async page => {
       // The returnId deep link can still answer with a bare array on older deployments.
@@ -61,13 +62,21 @@ export default function SalesReturnsPage() {
         ? await api.requestJson<SalesReturnPage | SalesReturn[]>(`/sales-returns?returnId=${encodeURIComponent(params.returnId)}&page=${page}&limit=25`)
         : await api.getSalesReturns('all', page, 25);
       const rows = Array.isArray(result) ? result : result.items;
-      const pageData = { data: rows, page, totalPages: Math.max(1, (Array.isArray(result) ? 1 : result.totalPages) || 1) };
+      const pageData = {
+        data: rows,
+        page,
+        totalPages: Math.max(1, (Array.isArray(result) ? 1 : result.totalPages) || 1),
+        extras: { total: Array.isArray(result) ? rows.length : result.total ?? rows.length },
+      };
       if (page > 1) return pageData;
       // Only a challan that was finalised and posted can carry a return.
       const challanRows = await api.getChallans();
       return {
         ...pageData,
-        extras: { challans: challanRows.filter(c => c.challanType === 'sale' && c.status === 'finalized' && c.inventoryPostingStatus === 'posted') },
+        extras: {
+          ...pageData.extras,
+          challans: challanRows.filter(c => c.challanType === 'sale' && c.status === 'finalized' && c.inventoryPostingStatus === 'posted'),
+        },
       };
     },
     'Unable to load sales returns',
@@ -197,7 +206,7 @@ export default function SalesReturnsPage() {
         onSearchChange={setSearch}
         searchPlaceholder="Search by return, customer or challan"
         itemCount={visibleReturns.length}
-        totalCount={returns.length}
+        totalCount={hasMore ? extras.total : undefined}
         primaryAction={{ label: 'New return', icon: 'add', onPress: startCreate }}
         renderActions={() => (
           <WorkspaceButton

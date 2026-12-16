@@ -9,8 +9,9 @@ export type ListPage<T, E extends object = Record<string, never>> = {
   data: T[];
   page: number;
   totalPages: number;
-  /** Whatever else the page carried — a summary bar, a totals row. */
-  extras?: E;
+  /** Whatever else the page carried — a summary bar, a totals row, the pickers behind it.
+   *  Later pages may carry only some of it, so the fields stay optional. */
+  extras?: Partial<E>;
 };
 
 type ListSnapshot<T, E extends object> = {

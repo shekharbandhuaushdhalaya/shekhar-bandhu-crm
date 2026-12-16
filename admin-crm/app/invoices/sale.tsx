@@ -151,7 +151,7 @@ export default function SaleInvoicesScreen() {
 
   const modeFilter = 'regular';
 
-  const list = useRetainedList<Invoice, { customers: Customer[] }>(
+  const list = useRetainedList<Invoice, { customers: Customer[]; total: number }>(
     `sale-invoices:${modeFilter}:${debouncedSearch}`,
     async (page) => {
       const [resInvoices, resCustomers] = await Promise.all([
@@ -164,7 +164,7 @@ export default function SaleInvoicesScreen() {
         data: invoicePage.data,
         page: invoicePage.page ?? page,
         totalPages: invoicePage.totalPages || 1,
-        extras: customerRows ? { customers: customerRows } : undefined,
+        extras: { total: invoicePage.total, ...(customerRows ? { customers: customerRows } : {}) },
       };
     },
     'Failed to load sale invoices. Please retry.',
@@ -191,6 +191,10 @@ export default function SaleInvoicesScreen() {
     }
     return true;
   });
+
+  // The server total counts the search, not the local FY filter, so the two only pair up
+  // while that filter is off and pages remain.
+  const listTotal = list.hasMore && filteredInvoices.length === invoices.length ? list.extras.total : undefined;
 
   const columns: Column<Invoice>[] = [
     {
@@ -298,7 +302,7 @@ export default function SaleInvoicesScreen() {
             searchValue={search}
             onSearchChange={setSearch}
             itemCount={filteredInvoices ? filteredInvoices.length : 0}
-            totalCount={invoices ? invoices.length : 0}
+            totalCount={listTotal}
             searchPlaceholder="Search sale invoices..."
             primaryAction={perm.can('invoice:create') ? {
               label: 'From Challan',

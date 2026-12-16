@@ -279,6 +279,7 @@ export default function ContactsScreen() {
   const debouncedSearch = useDebouncedValue(search, 300);
   const {
     rows: contacts,
+    extras,
     loading,
     loadingMore,
     hasMore,
@@ -287,11 +288,11 @@ export default function ContactsScreen() {
     reload: load,
     refresh: onRefresh,
     loadMore: handleLoadMore,
-  } = useRetainedList<Contact>(
+  } = useRetainedList<Contact, { total: number }>(
     `contacts:${debouncedSearch}:${filterStage}`,
     async page => {
       const res = unwrapPage(await api.getContacts(debouncedSearch, filterStage, page, 25), page, 25);
-      return { data: res.data, page: res.page, totalPages: res.totalPages };
+      return { data: res.data, page: res.page, totalPages: res.totalPages, extras: { total: res.total } };
     },
     'Unable to load contacts. Please try again.',
   );
@@ -321,6 +322,7 @@ export default function ContactsScreen() {
             onSearchChange={setSearch}
             searchPlaceholder="Search contacts..."
             itemCount={contacts ? contacts.length : 0}
+            totalCount={hasMore ? extras.total : undefined}
             primaryAction={perm.can('contact:create') ? {
               label: 'Add Contact',
               icon: 'add',

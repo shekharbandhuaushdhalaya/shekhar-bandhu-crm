@@ -158,6 +158,13 @@ list keeps its position instead of refetching page one. An endpoint that answers
 array reports `totalPages: 1`; one that pages by "a short page means the end" reports
 `totalPages: page` for the last page, which is what `hasMore` reads.
 
+`ListPage.extras` is `Partial<E>`: the first page carries what later pages may omit (the
+pickers behind a modal, the server `total`), and `loadMore` merges each page over the last, so
+a page-two answer without those fields does not erase them. `ListToolbar` takes `itemCount`
+(rows on screen) and `totalCount` (the server's `total`); pass `totalCount` only while
+`hasMore`, otherwise the chip reads "25 of 25 results" once everything is loaded. Never pass
+`totalCount={rows.length}` — that is the same number twice.
+
 ## Local QA environment
 
 `/tmp` is reaped during long sessions. Keep the Mongo binary, data dir, web export and

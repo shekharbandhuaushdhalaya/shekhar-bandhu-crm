@@ -46,14 +46,14 @@ export default function SalesIntelligence() {
         req<SalesCollectionsReport>('/sales-intelligence/collections'),
         req<LostSalesReport>('/sales-intelligence/lost-sales'),
         req<OrderMarginRow[]>('/sales-intelligence/margin-report'),
-        req<Customer[] | { data: Customer[] }>('/customers?page=1&limit=300'),
+        api.fetchAllRows<Customer>('/customers', 'customers'),
       ]);
       if (requestId !== loadRequestSequence.current) return;
       setActions(a);
       setCollections(c);
       setLost(l);
       setMargin(m);
-      setCustomers(Array.isArray(cu) ? cu : cu.data);
+      setCustomers(cu);
     } catch (e: unknown) {
       if (requestId === loadRequestSequence.current) {
         setError(messageOf(e, 'Unable to load sales intelligence. Check your connection and retry.'));

@@ -11,6 +11,7 @@ export {
   setApiBaseUrl,
 } from './api/core';
 export { ApiClient } from './api/client';
+export { LIST_PAGE_LIMIT, rowsFrom, type PagedPayload } from './api/rows';
 
 import './api/registry';
 import { ApiClient } from './api/client';

@@ -2,6 +2,7 @@ import { Platform } from 'react-native';
 import { authStorage } from '../storage';
 import { API_BASE, ApiError } from './core';
 import * as appEvents from '../../utils/appEvents';
+import { LIST_PAGE_LIMIT, rowsFrom, type PagedPayload } from './rows';
 
 const REQUEST_TIMEOUT_MS = 30000;
 
@@ -299,5 +300,21 @@ export class ApiClient {
     const url = path.startsWith('http') ? path : `${API_BASE}${path.startsWith('/') ? path : `/${path}`}`;
     const res = await this.request(url, options);
     return res.json();
+  }
+
+  /** Every row behind a list route. Those routes cap `limit` at 100, so a picker that needs
+   *  the whole table walks the pages instead of asking for `limit=500` and taking a 400. */
+  async fetchAllRows<T>(path: string, key?: string, maxPages = 20): Promise<T[]> {
+    const separator = path.includes('?') ? '&' : '?';
+    const rows: T[] = [];
+    for (let page = 1; page <= maxPages; page += 1) {
+      const payload = await this.requestJson<PagedPayload<T>>(`${path}${separator}page=${page}&limit=${LIST_PAGE_LIMIT}`);
+      if (Array.isArray(payload)) return rows.concat(payload);
+      const batch = rowsFrom<T>(payload, key);
+      rows.push(...batch);
+      const totalPages = payload.totalPages ?? payload.pagination?.pages ?? 1;
+      if (batch.length < LIST_PAGE_LIMIT || page >= totalPages) break;
+    }
+    return rows;
   }
 }
