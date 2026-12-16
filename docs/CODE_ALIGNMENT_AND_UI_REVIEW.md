@@ -953,7 +953,7 @@ count on this HEAD.
 
 Every substitution-level move is done: one action button, one surface
 vocabulary, one dialog shell, one weight source, one table chrome, one money
-node, one filter panel. What is left changes structure, and the three passes in
+node, one filter panel, one figure tile. What is left changes structure, and the three passes in
 this section show the method that works: take the block that has a name, give it
 that name, and re-baseline.
 
@@ -974,6 +974,19 @@ that name, and re-baseline.
 What to delete rather than restyle: the second table implementation, the
 per-dialog bodies, the local `card`/`emptyText` variants, and the generated
 style key names. Each is a place where two screens can disagree.
+
+**The figure tile was the seventh vocabulary, and it is now closed.** Five
+names did one job — `statCard` in three modules, `metricCard` in two,
+`kpiCard`, and the marketing tab's own `mkStatCard` / `mkMetricCard` pair — each
+with its own label case, value size and padding. `MetricTile` already existed;
+the marketing analytics tab now renders six of them instead of two rows of local
+cards and two hand-built tables, and the profit-and-loss view, the GSTR-1
+summary and the MRP plan followed. 60 style keys went with them, and the
+marketing tab gained the empty state it never had. A `bespoke-stat-card` check
+counts a bordered card under a `stat` / `metric` / `kpi` name; six sites remain
+in the baseline and the count may only fall. A flat strip of label and value
+with no card — the pricing page — is a lighter treatment, not a copy of the
+tile, and is not counted.
 
 ## Current state — 2026-12-10, branch `feat/api-types`
 
