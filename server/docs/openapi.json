@@ -260,6 +260,48 @@
         "x-permission": "accounting:view"
       }
     },
+    "/accounting/cogs/shadow-report": {
+      "get": {
+        "tags": [
+          "accounting"
+        ],
+        "summary": "GET /accounting/cogs/shadow-report",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "accounting:view"
+      }
+    },
+    "/accounting/cogs/status": {
+      "get": {
+        "tags": [
+          "accounting"
+        ],
+        "summary": "GET /accounting/cogs/status",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "accounting:view"
+      }
+    },
+    "/accounting/cogs/summary": {
+      "get": {
+        "tags": [
+          "accounting"
+        ],
+        "summary": "the projection when it is off. Callers do not have to know which.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "accounting:view"
+      }
+    },
     "/accounting/gst-summary": {
       "get": {
         "tags": [

@@ -440,6 +440,7 @@ async function reverseDocument({ sourceType, sourceId, reason = '', postedBy = n
 module.exports = {
   PostingError,
   ensureChart,
+  codesFor,
   postSaleInvoice,
   postPurchaseInvoice,
   postPayment,

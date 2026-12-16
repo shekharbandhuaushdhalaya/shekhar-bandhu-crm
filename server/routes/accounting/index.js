@@ -7,6 +7,9 @@ const LedgerPeriod = require('../../models/LedgerPeriod');
 const ledgerService = require('../../services/ledgerService');
 const reconciliationService = require('../../services/ledgerReconciliationService');
 const openingBalanceService = require('../../services/openingBalanceService');
+const cogsService = require('../../services/cogsService');
+const Challan = require('../../models/Challan');
+const SalesReturn = require('../../models/SalesReturn');
 const { authorize } = require('../../middleware/authorize');
 const { sendInternalError } = require('../../utils/sendInternalError');
 
@@ -280,6 +283,104 @@ router.put('/opening-balances', authorize('accounting:manage'), validate(opening
       return res.status(error.status).json({ error: error.message, code: error.code, ...(error.details || {}) });
     }
     return handleLedgerError(error, req, res, 'The opening balances could not be recorded');
+  }
+});
+
+// What cost of goods sold would have posted for a window, read from the documents
+// themselves. Nothing is written, so the accountant can review before the flag is on.
+const SHADOW_DEFAULT_DAYS = 30;
+const SHADOW_MAX_DOCUMENTS = 500;
+
+router.get('/cogs/status', authorize('accounting:view'), (req, res) => {
+  res.json({ enabled: cogsService.isEnabled(), flag: 'LEDGER_COGS_ENABLED' });
+});
+
+// The one place to read the cost of sales for a window: the ledger when the flag is on,
+// the projection when it is off. Callers do not have to know which.
+router.get('/cogs/summary', authorize('accounting:view'), async (req, res) => {
+  try {
+    const to = req.query.to ? new Date(String(req.query.to)) : new Date();
+    const from = req.query.from
+      ? new Date(String(req.query.from))
+      : new Date(to.getTime() - SHADOW_DEFAULT_DAYS * 86400000);
+    if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime())) {
+      return res.status(400).json({ error: 'from and to must be dates', code: 'DATE_INVALID' });
+    }
+    if (from > to) return res.status(400).json({ error: 'from must not be after to', code: 'DATE_INVALID' });
+
+    const enabled = cogsService.isEnabled();
+    if (enabled) {
+      const rows = await ledgerService.balances({ from, to });
+      // balances() rolls a child account up into its parent, so the cost of sales row is
+      // either the account itself or the parent that names it as a child.
+      const cogsCode = await cogsService.codeFor(cogsService.COGS_KEY);
+      const account = rows.find(row => row.code === cogsCode || (row.children || []).includes(cogsCode));
+      return res.json({
+        enabled,
+        basis: 'ledger',
+        from,
+        to,
+        costOfSalesMinor: account ? account.signedMinor : 0,
+        account: account ? { code: account.code, name: account.name } : null,
+      });
+    }
+    const [challans, salesReturns] = await Promise.all([
+      Challan.find({ challanType: 'sale', inventoryPostingStatus: 'posted', date: { $gte: from, $lte: to } })
+        .select('challanNo date challanType items')
+        .limit(SHADOW_MAX_DOCUMENTS)
+        .lean(),
+      SalesReturn.find({ status: 'posted', postedAt: { $gte: from, $lte: to } })
+        .select('returnNo postedAt items')
+        .limit(SHADOW_MAX_DOCUMENTS)
+        .lean(),
+    ]);
+    const report = cogsService.shadowReport({ challans, salesReturns });
+    return res.json({
+      enabled,
+      basis: 'projection',
+      from,
+      to,
+      costOfSalesMinor: report.totals.wouldPostMinor,
+      uncostedLines: report.totals.uncostedLines,
+      truncated: challans.length >= SHADOW_MAX_DOCUMENTS || salesReturns.length >= SHADOW_MAX_DOCUMENTS,
+    });
+  } catch (error) {
+    return sendInternalError(error, req, res, { message: 'The cost of sales summary could not be built' });
+  }
+});
+
+router.get('/cogs/shadow-report', authorize('accounting:view'), async (req, res) => {
+  try {
+    const to = req.query.to ? new Date(String(req.query.to)) : new Date();
+    const from = req.query.from
+      ? new Date(String(req.query.from))
+      : new Date(to.getTime() - SHADOW_DEFAULT_DAYS * 86400000);
+    if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime())) {
+      return res.status(400).json({ error: 'from and to must be dates', code: 'DATE_INVALID' });
+    }
+    if (from > to) return res.status(400).json({ error: 'from must not be after to', code: 'DATE_INVALID' });
+
+    const [challans, salesReturns] = await Promise.all([
+      Challan.find({ challanType: 'sale', inventoryPostingStatus: 'posted', date: { $gte: from, $lte: to } })
+        .select('challanNo date challanType items')
+        .limit(SHADOW_MAX_DOCUMENTS)
+        .lean(),
+      SalesReturn.find({ status: 'posted', postedAt: { $gte: from, $lte: to } })
+        .select('returnNo postedAt items')
+        .limit(SHADOW_MAX_DOCUMENTS)
+        .lean(),
+    ]);
+    const report = await cogsService.shadowReport({ challans, salesReturns });
+    res.json({
+      ...report,
+      enabled: cogsService.isEnabled(),
+      from,
+      to,
+      truncated: challans.length >= SHADOW_MAX_DOCUMENTS || salesReturns.length >= SHADOW_MAX_DOCUMENTS,
+      maxDocuments: SHADOW_MAX_DOCUMENTS,
+    });
+  } catch (error) {
+    return sendInternalError(error, req, res, { message: 'The shadow report could not be built' });
   }
 });
 

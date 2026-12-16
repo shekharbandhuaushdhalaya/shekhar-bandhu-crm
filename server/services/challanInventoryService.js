@@ -4,6 +4,7 @@ const InventoryEntry = require('../models/InventoryEntry');
 const Warehouse = require('../models/Warehouse');
 const StockLedger = require('../models/StockLedger');
 const { withTransaction } = require('../utils/withTransaction');
+const cogsService = require('./cogsService');
 
 function inventoryError(code, message, details = {}) {
   const err = new Error(message);
@@ -322,6 +323,10 @@ async function postChallanInventory(challan, options = {}) {
     fresh.inventoryPostedBy = options.userId || null;
     fresh.inventoryTransactionId = new mongoose.Types.ObjectId().toString();
     await fresh.save({ session });
+
+    // The dispatch is where the cost leaves stock. Writes nothing unless
+    // LEDGER_COGS_ENABLED is on; see docs/LEDGER_COSTING_DESIGN.md.
+    await cogsService.postChallanCogs({ challan: fresh, session, postedBy: options.userId || null });
 
     if (linkedOrder) {
       const posted = [...priorPostedChallans, fresh.toObject()];

@@ -23,6 +23,7 @@ const Customer = require('../../models/Customer');
 const Vendor = require('../../models/Vendor');
 const { authorize } = require('../../middleware/authorize');
 const { withTransaction } = require('../../utils/withTransaction');
+const cogsService = require('../../services/cogsService');
 const idempotency = require('../../middleware/requiredIdempotency');
 const { sendInternalError } = require('../../utils/sendInternalError');
 const { safeMessage } = require('../../utils/httpErrors');
@@ -111,6 +112,22 @@ router.post('/write-off', authorize('inventory:edit'), idempotency, validate(wri
         reference: 'WRITE-OFF', movementKey: `writeoff:${entry._id}:${Date.now()}`, note: `Damaged Goods Write-off: ${reason || 'Expired/Damaged stock discard'}`,
         createdBy: req.user?.name || 'System', packing: entry.packing, batchNo: entry.batchNo || '',
       }], { session });
+      // A write-off moves the lot's cost out of stock and into the P&L, with the reason
+      // on the journal. Flag-gated: nothing is written while LEDGER_COGS_ENABLED is off.
+      await cogsService.postWriteOff({
+        entry: {
+          productName: product.name,
+          batchNo: entry.batchNo,
+          packing: entry.packing,
+          purchaseRate: entry.purchaseRate,
+          purchaseRateBasis: entry.purchaseRateBasis,
+        },
+        qty,
+        reason,
+        sourceId: ledger._id,
+        session,
+        postedBy: req.user?.id || null,
+      });
       return { entry, ledger };
     });
     if (req.io) { req.io.emit('inventory_updated', { type: 'write_off', productId, warehouseId }); req.io.emit('compliance_updated', { type: 'write_off', productId }); }

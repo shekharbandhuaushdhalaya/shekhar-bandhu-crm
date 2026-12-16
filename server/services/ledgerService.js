@@ -22,7 +22,11 @@ class LedgerError extends Error {
 function toMinor(rupees) {
   const value = Number(rupees);
   if (!Number.isFinite(value)) throw new LedgerError('AMOUNT_INVALID', 'Amount is not a number');
-  return Math.round(value * 100);
+  // 1.005 * 100 is 100.49999999999999 in binary and would round down to 100 paise. Shift
+  // the decimal on the number's shortest round-trip text instead, so the paise match the
+  // rupees that were written. Exponential text (1e-7) keeps the multiply.
+  const text = String(value);
+  return Math.round(text.includes('e') ? value * 100 : Number(`${text}e2`));
 }
 
 function fromMinor(minor) {
