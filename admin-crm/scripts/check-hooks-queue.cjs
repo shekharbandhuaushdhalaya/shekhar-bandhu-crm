@@ -9,7 +9,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const PINNED = 10;
+const PINNED = 6;
 const root = path.join(__dirname, '..');
 const configPath = path.join(root, 'eslint.config.mjs');
 const source = fs.readFileSync(configPath, 'utf8');

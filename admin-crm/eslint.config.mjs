@@ -28,13 +28,9 @@ const setStateInEffectQueue = [
   'app/index.tsx',
   'features/doctors/useDoctorsWorkspace.tsx',
   'features/medicalreps/useMrWorkspace.tsx',
-  'features/profile/useProfileWorkspace.tsx',
-  'screens/integrated/RouteScreen_incoming-qc.tsx',
   'screens/integrated/RouteScreen_inventories.tsx',
   'screens/integrated/RouteScreen_inventorydispatch.tsx',
   'screens/integrated/RouteScreen_rbac.tsx',
-  'screens/integrated/RouteScreen_sales-workspace.tsx',
-  'screens/integrated/RouteScreen_salescrm.tsx',
 ];
 
 export default tseslint.config(

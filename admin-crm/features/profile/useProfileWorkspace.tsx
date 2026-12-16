@@ -9,12 +9,13 @@ import { Spacing } from '../../constants/theme';
 import { View, useWindowDimensions, Platform, Linking } from 'react-native';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { api } from '../../utils/api';
-import type { FirmSummary } from '../../utils/api';
+import type { CompanyConfig } from './useCompanyConfig';
+import type { FirmSummary, ManufacturingUnit } from '../../utils/api';
 import { createStyles } from '../../features/profile/profileStyles';
 import { useAuth } from '../../utils/auth';
 import { useConfirm } from '../../utils/ConfirmContext';
 import { usePermission } from '../../utils/permissions';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useToast } from '../../utils/ToastContext';
 import { useCompanyConfig } from './useCompanyConfig';
@@ -22,7 +23,49 @@ import { useManufacturingUnits } from './useManufacturingUnits';
 import { useProfileAccount } from './useProfileAccount';
 import { messageOf } from '../../utils/errorMessage';
 
-export function useProfileWorkspace() {
+type SocialAccount = {
+  id: string;
+  name: string;
+  page: string;
+  followers: string;
+  icon: React.ComponentProps<typeof Ionicons>['name'];
+  connected: boolean;
+  color: string;
+  dbId?: string;
+};
+
+const SOCIAL_DEFAULTS: SocialAccount[] = [
+  { id: 'facebook', name: 'Facebook Page', page: 'Shekhar Bandhu Aushadhalaya', followers: '15.4k followers', icon: 'logo-facebook', connected: true, color: SOCIAL_PLATFORMS.facebook.color },
+  { id: 'instagram', name: 'Instagram Business', page: '@shekhar_bandhu_official', followers: '8.9k followers', icon: 'logo-instagram', connected: true, color: SOCIAL_PLATFORMS.instagram.color },
+  { id: 'google', name: 'Google Ads & Analytics', page: 'GA4 - Shekhar Bandhu CRM', followers: 'API Connected', icon: 'logo-google', connected: false, color: SOCIAL_PLATFORMS.google.color },
+  { id: 'linkedin', name: 'LinkedIn Company', page: 'Shekhar Bandhu Pharmaceuticals', followers: '2.1k followers', icon: 'logo-linkedin', connected: false, color: SOCIAL_PLATFORMS.linkedin.color },
+  { id: 'whatsapp', name: 'WhatsApp Business', page: '+91 98765 43210', followers: '3.2k reach', icon: 'logo-whatsapp', connected: true, color: SOCIAL_PLATFORMS.whatsapp.color },
+];
+
+function mergeSocialAccounts(
+  connected: { platform: string; _id: string; accountName?: string; followersCount?: string }[],
+): SocialAccount[] {
+  return SOCIAL_DEFAULTS.map(acc => {
+    const match = connected.find(c => c.platform === acc.id);
+    if (!match) return { ...acc, connected: false, dbId: undefined };
+    return {
+      ...acc,
+      connected: true,
+      dbId: match._id,
+      page: match.accountName || acc.page,
+      followers: match.followersCount === 'Connected' ? acc.followers : match.followersCount || acc.followers,
+    };
+  });
+}
+
+export type ProfileWorkspacePrefill = {
+  config: CompanyConfig | null;
+  units: ManufacturingUnit[];
+  firms: FirmSummary[];
+  socialAccounts: Parameters<typeof mergeSocialAccounts>[0];
+};
+
+export function useProfileWorkspace({ prefill }: { prefill: ProfileWorkspacePrefill }) {
   const { user, updateUser, switchFirm } = useAuth();
   const perm = usePermission();
   const { colors } = useTheme();
@@ -32,7 +75,7 @@ export function useProfileWorkspace() {
   const { width: winWidth } = useWindowDimensions();
   const isDesktop = winWidth > 768;
 
-  const [firmsList, setFirmsList] = useState<FirmSummary[]>([]);
+  const [firmsList, setFirmsList] = useState<FirmSummary[]>(prefill.firms);
   const [switchingFirmId, setSwitchingFirmId] = useState<string | null>(null);
 
   const loadFirmsList = async () => {
@@ -63,8 +106,8 @@ export function useProfileWorkspace() {
 
   const [refreshing, setRefreshing] = useState(false);
 
-  const company = useCompanyConfig({ showToast });
-  const units = useManufacturingUnits({ showToast });
+  const company = useCompanyConfig({ showToast, initial: prefill.config });
+  const units = useManufacturingUnits({ showToast, initial: prefill.units });
   const account = useProfileAccount({ showToast, user, updateUser, colors });
 
 
@@ -204,39 +247,11 @@ export function useProfileWorkspace() {
     handleSaveServerUrl,
   } = account;
 
-  const [socialAccounts, setSocialAccounts] = useState<{
-    id: string;
-    name: string;
-    page: string;
-    followers: string;
-    icon: React.ComponentProps<typeof Ionicons>['name'];
-    connected: boolean;
-    color: string;
-    dbId?: string;
-  }[]>([
-    { id: 'facebook', name: 'Facebook Page', page: 'Shekhar Bandhu Aushadhalaya', followers: '15.4k followers', icon: 'logo-facebook' as const, connected: true, color: SOCIAL_PLATFORMS.facebook.color },
-    { id: 'instagram', name: 'Instagram Business', page: '@shekhar_bandhu_official', followers: '8.9k followers', icon: 'logo-instagram' as const, connected: true, color: SOCIAL_PLATFORMS.instagram.color },
-    { id: 'google', name: 'Google Ads & Analytics', page: 'GA4 - Shekhar Bandhu CRM', followers: 'API Connected', icon: 'logo-google' as const, connected: false, color: SOCIAL_PLATFORMS.google.color },
-    { id: 'linkedin', name: 'LinkedIn Company', page: 'Shekhar Bandhu Pharmaceuticals', followers: '2.1k followers', icon: 'logo-linkedin' as const, connected: false, color: SOCIAL_PLATFORMS.linkedin.color },
-    { id: 'whatsapp', name: 'WhatsApp Business', page: '+91 98765 43210', followers: '3.2k reach', icon: 'logo-whatsapp' as const, connected: true, color: SOCIAL_PLATFORMS.whatsapp.color },
-  ]);
+  const [socialAccounts, setSocialAccounts] = useState<SocialAccount[]>(() => mergeSocialAccounts(prefill.socialAccounts));
 
   const fetchSocialAccounts = useCallback(async () => {
     try {
-      const connectedList = await api.getSocialAccounts();
-      setSocialAccounts(prev => prev.map(acc => {
-        const match = connectedList.find(c => c.platform === acc.id);
-        if (match) {
-          return {
-            ...acc,
-            connected: true,
-            dbId: match._id,
-            page: match.accountName || acc.page,
-            followers: match.followersCount === 'Connected' ? acc.followers : match.followersCount || acc.followers
-          };
-        }
-        return { ...acc, connected: false, dbId: undefined };
-      }));
+      setSocialAccounts(mergeSocialAccounts(await api.getSocialAccounts()));
     } catch (err) {
       console.error('Failed to fetch social integrations:', err);
     }
@@ -288,10 +303,6 @@ export function useProfileWorkspace() {
     ]);
     // Loaders are plain closures recreated per render; listing them would refetch on every render.
   }, [fetchSocialAccounts]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => {
-    loadAll();
-  }, [user, loadAll]);
 
   const handleRefresh = async () => {
     setRefreshing(true);

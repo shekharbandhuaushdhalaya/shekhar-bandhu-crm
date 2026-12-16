@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { api, ManufacturingUnit } from '../../utils/api';
 import type { ShowToast } from '../../utils/ToastContext';
 
-type Params = { showToast: ShowToast };
+type Params = { showToast: ShowToast; initial: ManufacturingUnit[] };
 
-export function useManufacturingUnits({ showToast }: Params) {
-  const [manufacturingUnits, setManufacturingUnits] = useState<ManufacturingUnit[]>([]);
+export function useManufacturingUnits({ showToast, initial }: Params) {
+  const [manufacturingUnits, setManufacturingUnits] = useState<ManufacturingUnit[]>(initial);
   const [unitModalVisible, setUnitModalVisible] = useState(false);
   const [editingUnitId, setEditingUnitId] = useState<string | null>(null);
   const [unitName, setUnitName] = useState('');

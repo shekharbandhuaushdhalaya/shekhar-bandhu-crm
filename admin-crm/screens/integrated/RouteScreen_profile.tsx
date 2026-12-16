@@ -6,9 +6,45 @@ import { PageHeader } from '../../components/PageHeader';
 import { View, ScrollView, ActivityIndicator, RefreshControl } from 'react-native';
 import { WorkspaceTabs } from '../../components/WorkspacePrimitives';
 import { Ionicons } from '@expo/vector-icons';
-import { useProfileWorkspace } from '../../features/profile/useProfileWorkspace';
+import { useProfileWorkspace, type ProfileWorkspacePrefill } from '../../features/profile/useProfileWorkspace';
+import type { CompanyConfig } from '../../features/profile/useCompanyConfig';
+import { api } from '../../utils/api';
+import { useAuth } from '../../utils/auth';
+import { useStyles, useTheme } from '../../utils/themeContext';
+import { createStyles } from '../../features/profile/profileStyles';
+import { useRetainedQuery } from '../../utils/useRetainedQuery';
+import { useCallback } from 'react';
 
 export default function ProfileScreen() {
+  const { user } = useAuth();
+  const { colors } = useTheme();
+  const styles = useStyles(createStyles);
+  const prefill = useRetainedQuery(
+    `profile:workspace:${user?.firmId ?? ''}`,
+    useCallback(async () => {
+      const [config, units, firms, socialAccounts] = await Promise.all([
+        api.getSystemSettings() as Promise<CompanyConfig | null>,
+        api.getManufacturingUnits(),
+        api.getFirms(),
+        api.getSocialAccounts(),
+      ]);
+      return { config: config ?? null, units, firms: firms || [], socialAccounts };
+    }, []),
+    'Could not load your settings. Pull to refresh to try again.',
+  );
+  if (!prefill.data) {
+    return (
+      <View style={styles.loadingScreen}>
+        {prefill.error
+          ? <Text style={styles.loadingText}>{prefill.error}</Text>
+          : <ActivityIndicator color={colors.primary} />}
+      </View>
+    );
+  }
+  return <ProfileBody key={user?.firmId ?? 'default'} prefill={prefill.data} />;
+}
+
+function ProfileBody({ prefill }: { prefill: ProfileWorkspacePrefill }) {
   const {
     colors,
     styles,
@@ -54,7 +90,7 @@ export default function ProfileScreen() {
     handleDisableMfa,
     canEdit,
     renderActiveTabContent,
-  } = useProfileWorkspace();
+  } = useProfileWorkspace({ prefill });
 
   return (
     <ScrollView

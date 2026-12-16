@@ -15,6 +15,7 @@ import { ListToolbar } from '../../components/ListToolbar';
 import { HelpTooltip } from '../../components/HelpTooltip';
 import { useConfirm } from '../../utils/ConfirmContext';
 import { useRetainedList } from '../../utils/useRetainedList';
+import { useRetainedQuery } from '../../utils/useRetainedQuery';
 import { useToast } from '../../utils/ToastContext';
 import { Money } from '../../components/Money';
 import { QuickSalePanel, SchemesPanel, ReturnsPanel, CommissionsPanel, SchemeDraft } from '../../features/sales-workspace/SalesWorkspacePanels';
@@ -45,18 +46,12 @@ export default function SalesWorkspace() {
   const styles = useStyles(createStyles);
   const [tab, setTab] = useState<Tab>('dashboard');
   const [refreshing, setRefreshing] = useState(false);
-  const [dashboard, setDashboard] = useState<SalesDashboard | null>(null);
-  const [schemes, setSchemes] = useState<SalesScheme[]>([]);
-  const [commissions, setCommissions] = useState<SalesCommissionReport | null>(null);
   const [search, setSearch] = useState('');
   const [searchResults, setSearchResults] = useState<SalesWorkspaceSearch | null>(null);
   const [showQuickSale, setShowQuickSale] = useState(false);
-  const [initialLoading, setInitialLoading] = useState(true);
-  const [loadError, setLoadError] = useState('');
   const [busyAction, setBusyAction] = useState('');
   const autoFulfillOrderRef = useRef<string | null>(null);
   const viewChallanRequestRef = useRef<string | null>(null);
-  const loadRequestRef = useRef(0);
   const searchRequestRef = useRef(0);
   const pageSize = 25;
 
@@ -109,19 +104,15 @@ export default function SalesWorkspace() {
     replaceChallanRows(update(challanRows));
   }, [challanRows, replaceChallanRows]);
 
-  const [customers, setCustomers] = useState<Customer[]>([]);
-  const [products, setProducts] = useState<Product[]>([]);
-  const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
   const [qsCustomer, setQsCustomer] = useState('');
   const [qsProduct, setQsProduct] = useState('');
   const [qsWarehouse, setQsWarehouse] = useState('');
   const [qsQty, setQsQty] = useState('1');
   const [qsBatch, setQsBatch] = useState('');
 
-  const load = useCallback(async () => {
-    const requestId = ++loadRequestRef.current;
-    setLoadError('');
-    try {
+  const overview = useRetainedQuery(
+    'sales-workspace:overview',
+    useCallback(async () => {
       const [d, s, c, cu, pr, wh] = await Promise.all([
         request<SalesDashboard>('/sales-workflow/dashboard'),
         request<SalesScheme[]>('/sales-workflow/schemes'),
@@ -130,21 +121,23 @@ export default function SalesWorkspace() {
         api.fetchAllRows<Product>('/products', 'products'),
         api.fetchAllRows<Warehouse>('/warehouses', 'warehouses'),
       ]);
-      if (requestId !== loadRequestRef.current) return;
-      setDashboard(d);
-      setSchemes(Array.isArray(s) ? s : []);
-      setCommissions(c);
-      setCustomers(cu);
-      setProducts(pr);
-      setWarehouses(wh);
-    } catch (error: unknown) {
-      if (requestId === loadRequestRef.current) {
-        setLoadError(messageOf(error, 'Unable to load Sales Workspace'));
-      }
-    } finally {
-      if (requestId === loadRequestRef.current) setInitialLoading(false);
-    }
-  }, []);
+      return {
+        dashboard: d,
+        schemes: Array.isArray(s) ? s : [],
+        commissions: c,
+        customers: cu,
+        products: pr,
+        warehouses: wh,
+      };
+    }, []),
+    'Unable to load Sales Workspace',
+  );
+  const { dashboard, schemes, commissions, customers, products, warehouses } = overview.data ?? {
+    dashboard: null, schemes: [], commissions: null, customers: [], products: [], warehouses: [],
+  };
+  const load = overview.reload;
+  const initialLoading = overview.loading;
+  const loadError = overview.error;
 
   const handleLoadMoreSalesRecords = tab === 'orders'
     ? ordersList.loadMoreOnScroll
@@ -152,12 +145,18 @@ export default function SalesWorkspace() {
       ? challansList.loadMoreOnScroll
       : returnsList.loadMoreOnScroll;
 
-  useEffect(() => { load(); }, [load]);
-  useEffect(() => {
-    const requested = String(params.tab || '');
-    if (['dashboard','orders','challans','schemes','returns','commissions'].includes(requested)) setTab(requested as Tab);
+  // A deep link chooses the tab once; after that the operator's clicks win, because the
+  // applied link is remembered instead of being re-imposed on every render.
+  const requestedTab = String(params.tab || '');
+  const linkTab: Tab | null = params.viewOrderId
+    ? 'orders'
+    : (['dashboard', 'orders', 'challans', 'schemes', 'returns', 'commissions'].includes(requestedTab) ? requestedTab as Tab : null);
+  const [appliedLinkTab, setAppliedLinkTab] = useState<Tab | null>(linkTab);
+  if (linkTab !== appliedLinkTab) {
+    setAppliedLinkTab(linkTab);
     if (params.viewOrderId) setTab('orders');
-  }, [params.tab, params.viewOrderId]);
+    else if (linkTab) setTab(linkTab);
+  }
 
   const refresh = async () => {
     setRefreshing(true);
@@ -472,7 +471,7 @@ export default function SalesWorkspace() {
                       <View style={styles.dot} />
                       <Text style={styles.rowMain}>{name}</Text>
                     </View>
-                    <Money value={val} compact style={styles.money} />
+                    <Money value={Number(val)} compact style={styles.money} />
                   </View>
                 )) : <EmptyState icon="git-branch-outline" title="No attribution data yet" message="Attributed sales will appear here as orders are created." />}
               </Panel>
