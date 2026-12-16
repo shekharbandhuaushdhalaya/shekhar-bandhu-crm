@@ -40,8 +40,6 @@ const setStateInEffectQueue = [
   'features/profile/useProfileWorkspace.tsx',
   'features/quotations/modals/AddQuotationModal.tsx',
   'screens/integrated/RouteScreen_compliance.tsx',
-  'screens/integrated/RouteScreen_credit-notes.tsx',
-  'screens/integrated/RouteScreen_grn.tsx',
   'screens/integrated/RouteScreen_gst-returns.tsx',
   'screens/integrated/RouteScreen_incoming-qc.tsx',
   'screens/integrated/RouteScreen_inventories.tsx',

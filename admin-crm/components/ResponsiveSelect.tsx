@@ -81,7 +81,7 @@ export const ResponsiveSelect: React.FC<ResponsiveSelectProps> = ({
             height: ControlHeight.input,
             border: 'none',
             background: 'transparent',
-            color: colors.text.primary,
+            color: 'transparent',
             paddingLeft: Spacing.sm,
             paddingRight: Spacing.xxxl,
             appearance: 'none',
@@ -104,6 +104,16 @@ export const ResponsiveSelect: React.FC<ResponsiveSelectProps> = ({
           ))}
         </select>
         <Ionicons name="chevron-down" size={16} color={colors.text.muted} style={styles.webIcon} pointerEvents="none" />
+        {/* The native control's own text is unreadable on web (inherits form-control styling),
+            so the visible value is painted here while the transparent select handles input. */}
+        <View style={styles.webValueOverlay} pointerEvents="none">
+          <Text
+            numberOfLines={1}
+            style={[styles.webValue, { color: selectedOption ? colors.text.primary : colors.text.muted }]}
+          >
+            {selectedOption?.label ?? placeholder}
+          </Text>
+        </View>
       </View>
     );
   }
@@ -281,6 +291,15 @@ const baseStyles = StyleSheet.create({
     height: ControlHeight.input,
     position: 'relative',
     overflow: 'hidden',
+  },
+  webValueOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    justifyContent: 'center',
+    paddingLeft: Spacing.sm,
+    paddingRight: Spacing.xxxl,
+  },
+  webValue: {
+    ...Typography.bodySm,
   },
   webIcon: {
     position: 'absolute',

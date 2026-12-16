@@ -11,9 +11,9 @@ import { api, BankMatchSuggestion, BankStatementReviewRow, Payment } from '../..
 import { formatDate, formatMoney } from '../../utils/format';
 import { useConfirm } from '../../utils/ConfirmContext';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
-import { useEffect, useState, useRef, useCallback } from 'react';
-import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
+import { useEffect, useState, useCallback } from 'react';
 import { useListState } from '../../utils/useListState';
+import { useRetainedList } from '../../utils/useRetainedList';
 import { useLocalSearchParams } from 'expo-router';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { useToast } from '../../utils/ToastContext';
@@ -30,16 +30,6 @@ export default function PaymentsScreen() {
   const styles = useStyles(createStyles);
   const { confirm } = useConfirm();
   
-  const [payments, setPayments] = useState<Payment[]>([]);
-  const [refreshing, setRefreshing] = useState(false);
-  // Initial-load flag so DataTable can show its skeleton instead of an empty table.
-  const [loading, setLoading] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [page, setPage] = useState(1);
-  const [hasMore, setHasMore] = useState(false);
-  const [paymentSummary, setPaymentSummary] = useState({ receive: 0, make: 0 });
-  const [loadError, setLoadError] = useState('');
-  const loadRequestRef = useRef(0);
   const [addVisible, setAddVisible] = useState(false);
   const [addType, setAddType] = useState<'receive' | 'make'>('receive');
   const [settleVisible, setSettleVisible] = useState(false);
@@ -144,70 +134,28 @@ export default function PaymentsScreen() {
     });
   };
 
-  const load = useCallback(async () => {
-    const requestId = ++loadRequestRef.current;
-    setLoading(true); setLoadingMore(false); setHasMore(true); setPage(1);
-    try {
-      const result = await api.getPayments(undefined, undefined, undefined, filterType, debouncedSearch, 1, 50);
-      if (requestId !== loadRequestRef.current) return;
-      setPayments(result.items || []);
-      setPaymentSummary(result.summary || { receive: 0, make: 0 });
-      setPage(result.page || 1);
-      setHasMore((result.page || 1) < (result.totalPages || 1));
-      setLoadError('');
-    } catch (err) {
-      if (requestId === loadRequestRef.current) {
-        setLoadError(messageOf(err, 'Unable to load payments. Please retry.'));
-        console.error(err);
-      }
-    } finally {
-      if (requestId === loadRequestRef.current) setLoading(false);
-    }
-  }, [debouncedSearch, filterType]);
+  const list = useRetainedList<Payment, { summary: { receive: number; make: number } }>(
+    `payments:${filterType}:${debouncedSearch}`,
+    async (page) => {
+      const result = await api.getPayments(undefined, undefined, undefined, filterType, debouncedSearch, page, 50);
+      return {
+        data: result.items || [],
+        page: result.page || page,
+        totalPages: Math.max(1, result.totalPages || 1),
+        extras: { summary: result.summary || { receive: 0, make: 0 } },
+      };
+    },
+    'Unable to load payments. Please retry.',
+  );
+  const payments = list.rows;
+  const paymentSummary = list.extras.summary ?? { receive: 0, make: 0 };
+  const { reload } = list;
 
-  const loadMorePayments = useCallback(async () => {
-    if (!hasMore || loadingMore || loading) return;
-    const requestId = loadRequestRef.current;
-    const nextPage = page + 1;
-    setLoadingMore(true);
-    try {
-      const result = await api.getPayments(undefined, undefined, undefined, filterType, debouncedSearch, nextPage, 50);
-      if (requestId !== loadRequestRef.current) return;
-      setPayments(previous => {
-        const ids = new Set(previous.map(payment => payment._id));
-        return [...previous, ...(result.items || []).filter((payment: Payment) => !ids.has(payment._id))];
-      });
-      setPage(nextPage);
-      setHasMore(nextPage < (result.totalPages || nextPage));
-      if (result.summary) setPaymentSummary(result.summary);
-    } catch (err) {
-      if (requestId === loadRequestRef.current) setLoadError(messageOf(err, 'Unable to load more payments.'));
-    } finally {
-      if (requestId === loadRequestRef.current) setLoadingMore(false);
-    }
-  }, [hasMore, loadingMore, loading, page, filterType, debouncedSearch]);
-
-  const handleLoadMorePayments = useInfiniteScrollTrigger(loadMorePayments, loading || loadingMore, hasMore);
   useEffect(() => { loadBankReview(); }, [loadBankReview]);
   useEffect(() => {
-    load();
-    const sub = DeviceEventEmitter.addListener('payment_updated_event', () => load());
-    return () => {
-      loadRequestRef.current += 1;
-      sub.remove();
-    };
-  }, [load]);
-
-  const onRefresh = async () => {
-    setRefreshing(true);
-    api.clearCache();
-    try {
-      await load();
-    } finally {
-      setRefreshing(false);
-    }
-  };
-
+    const sub = DeviceEventEmitter.addListener('payment_updated_event', () => { void reload(); });
+    return () => sub.remove();
+  }, [reload]);
 
   const sortedPayments = [...payments].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
@@ -403,17 +351,17 @@ export default function PaymentsScreen() {
 
         {/* DataTable */}
         <View style={styles.tableSection}>
-          {loadError ? <InlineAlert message={loadError} onRetry={load} /> : null}
+          {list.error ? <InlineAlert message={list.error} onRetry={list.refresh} /> : null}
           <DataTable
             data={sortedPayments}
             columns={columns}
             keyExtractor={item => item._id}
-            isLoading={loading}
-            isRefreshing={refreshing}
-            onRefresh={onRefresh}
-            onLoadMore={handleLoadMorePayments}
-            hasMore={hasMore}
-            isLoadingMore={loadingMore}
+            isLoading={list.loading}
+            isRefreshing={list.refreshing}
+            onRefresh={list.refresh}
+            onLoadMore={list.loadMoreOnScroll}
+            hasMore={list.hasMore}
+            isLoadingMore={list.loadingMore}
             onRowPress={(p) => { setSelectedPayment(p); setDetailVisible(true); }}
             ListEmptyComponent={
               <EmptyState 
@@ -425,8 +373,8 @@ export default function PaymentsScreen() {
             }
           />
         </View>
-      <AddPaymentModal visible={addVisible} onClose={() => setAddVisible(false)} onSaved={load} initialType={addType} />
-      <SettleGatewayModal visible={settleVisible} onClose={() => setSettleVisible(false)} onSaved={load} />
+      <AddPaymentModal visible={addVisible} onClose={() => setAddVisible(false)} onSaved={() => { void list.refresh(); }} initialType={addType} />
+      <SettleGatewayModal visible={settleVisible} onClose={() => setSettleVisible(false)} onSaved={() => { void list.refresh(); }} />
       <PaymentDetailModal visible={detailVisible} payment={selectedPayment} onClose={() => setDetailVisible(false)} />
     </Screen>
   );

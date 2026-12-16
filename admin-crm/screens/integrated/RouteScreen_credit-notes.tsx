@@ -4,14 +4,16 @@ import { TableSkeleton } from '../../components/TableSkeleton';
 import { StatusPill, EmptyState } from '../../components/WorkspacePrimitives';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { AppText as Text } from '../../components/AppText';
-import React, { useEffect, useState, useCallback, useRef } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { View, StyleSheet, RefreshControl, Platform } from 'react-native';
-import { Spacing, Radius, LightColors, Typography, Shadows, withAlpha, Semibold } from '../../constants/theme';
+import { Spacing, Radius, LightColors, Typography, withAlpha, Semibold } from '../../constants/theme';
 import { api, CreditNote } from '../../utils/api';
 import { useTheme, useStyles } from '../../utils/themeContext';
 import { ResponsiveSelect } from '../../components/ResponsiveSelect';
 import { FIRM_DETAILS } from '../../constants/firm';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
+import { useListState } from '../../utils/useListState';
+import { useRetainedList } from '../../utils/useRetainedList';
 import { ListToolbar } from '../../components/ListToolbar';
 import { useConfirm } from '../../utils/ConfirmContext';
 import { usePermission } from '../../utils/permissions';
@@ -172,53 +174,27 @@ export default function CreditNotesPage() {
   const perm = usePermission();
   const params = useLocalSearchParams<{ noteId?: string }>();
 
-  const [notes, setNotes] = useState<CreditNote[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState('');
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [page, setPage] = useState(1);
-  const [hasMore, setHasMore] = useState(true);
-  const fetchRequestRef = useRef(0);
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useListState('credit-notes_search', '');
   const debouncedSearch = useDebouncedValue(search, 300);
-  const [filterType, setFilterType] = useState('all');
+  const [filterType, setFilterType] = useListState('credit-notes_type', 'all');
   const [showModal, setShowModal] = useState(false);
   const [focusedNoteId, setFocusedNoteId] = useState('');
-  const focusedNoteRef = useRef<CreditNote | null>(null);
+  const [focusedNote, setFocusedNote] = useState<CreditNote | null>(null);
 
-  const fetchNotes = useCallback(async (requestedPage = 1) => {
-    const requestId = ++fetchRequestRef.current;
-    if (requestedPage === 1) setLoading(true);
-    else setLoadingMore(true);
-    try {
-      const response = await api.getCreditNotes(debouncedSearch, filterType, { page: requestedPage, limit: 30 });
-      if (requestId !== fetchRequestRef.current) return;
-      const result = Array.isArray(response)
-        ? { items: response, total: response.length, totalPages: 1 }
-        : response;
-      setNotes(current => {
-        const rows = requestedPage === 1 ? result.items : [
-          ...current,
-          ...result.items.filter(item => !current.some(existing => existing._id === item._id)),
-        ];
-        const focused = focusedNoteRef.current;
-        return focused && !rows.some(item => String(item._id) === String(focused._id)) ? [focused, ...rows] : rows;
-      });
-      setPage(requestedPage);
-      setHasMore(requestedPage < result.totalPages);
-      setLoadError('');
-    } catch (err) {
-      if (requestId === fetchRequestRef.current) {
-        setLoadError(messageOf(err, 'Unable to load credit/debit notes. Please retry.'));
-        console.error('Error fetching credit notes:', err);
-      }
-    } finally {
-      if (requestId === fetchRequestRef.current) {
-        setLoading(false);
-        setLoadingMore(false);
-      }
-    }
-  }, [debouncedSearch, filterType]);
+  const list = useRetainedList<CreditNote>(
+    `credit-notes:${debouncedSearch}:${filterType}`,
+    async (page) => {
+      const response = await api.getCreditNotes(debouncedSearch, filterType, { page, limit: 30 });
+      const result = Array.isArray(response) ? { items: response, totalPages: 1 } : response;
+      return { data: result.items ?? [], page, totalPages: Math.max(1, result.totalPages || 1) };
+    },
+    'Unable to load credit/debit notes. Please retry.',
+  );
+
+  const notes = useMemo(() => {
+    if (!focusedNote) return list.rows;
+    return list.rows.some(note => String(note._id) === String(focusedNote._id)) ? list.rows : [focusedNote, ...list.rows];
+  }, [focusedNote, list.rows]);
 
   useEffect(() => {
     const noteId = typeof params.noteId === 'string' ? params.noteId : '';
@@ -227,26 +203,16 @@ export default function CreditNotesPage() {
     api.requestJson<CreditNote>(`/credit-notes/${encodeURIComponent(noteId)}`)
       .then((note: CreditNote) => {
         if (!active) return;
-        focusedNoteRef.current = note;
+        setFocusedNote(note);
         setFocusedNoteId(String(note._id));
-        setNotes(current => current.some(item => String(item._id) === String(note._id)) ? current : [note, ...current]);
         setSearch('');
         setFilterType('all');
       })
       .catch((error: unknown) => {
-        if (active) setLoadError(messageOf(error, 'Unable to open the selected credit/debit note.'));
+        if (active) showToast(messageOf(error, 'Unable to open the selected credit/debit note.'), 'error');
       });
     return () => { active = false; };
-  }, [params.noteId]);
-
-  const loadMoreNotes = useCallback(() => {
-    if (!loadingMore && hasMore && !loading) fetchNotes(page + 1);
-  }, [fetchNotes, hasMore, loading, loadingMore, page]);
-
-  useEffect(() => {
-    fetchNotes();
-    return () => { fetchRequestRef.current += 1; };
-  }, [fetchNotes]);
+  }, [params.noteId, setSearch, setFilterType, showToast]);
 
   const handleFinalize = (id: string) => {
     confirm({
@@ -257,7 +223,7 @@ export default function CreditNotesPage() {
       onConfirm: async () => {
         try {
           await api.finalizeCreditNote(id);
-          fetchNotes();
+          await list.refresh();
         } catch (err) {
           showToast(messageOf(err, 'Failed to finalize note'), 'error');
         }
@@ -274,7 +240,7 @@ export default function CreditNotesPage() {
       onConfirm: async () => {
         try {
           await api.cancelCreditNote(id);
-          fetchNotes();
+          await list.refresh();
         } catch (err) {
           showToast(messageOf(err, 'Failed to cancel note'), 'error');
         }
@@ -328,8 +294,8 @@ export default function CreditNotesPage() {
           </View>
         </View>
 
-        {loadError ? (
-          <InlineAlert message={loadError} onRetry={() => fetchNotes(1)} style={styles.pageInset} />
+        {list.error ? (
+          <InlineAlert message={list.error} onRetry={list.refresh} style={styles.pageInset} />
         ) : null}
 
         {/* Notes List */}
@@ -368,12 +334,12 @@ export default function CreditNotesPage() {
             );
           }}
           contentContainerStyle={{ paddingHorizontal: Spacing.xxl, paddingBottom: Spacing.huge, flexGrow: 1 }}
-          refreshControl={<RefreshControl refreshing={loading && !loadingMore} onRefresh={() => fetchNotes(1)} tintColor={colors.primary} />}
-          onLoadMore={loadMoreNotes}
-            hasMore={hasMore}
-          isLoading={loading}
-          isLoadingMore={loadingMore}
-          ListEmptyComponent={loading ? (
+          refreshControl={<RefreshControl refreshing={list.refreshing} onRefresh={list.refresh} tintColor={colors.primary} />}
+          onLoadMore={list.loadMore}
+          hasMore={list.hasMore}
+          isLoading={list.loading}
+          isLoadingMore={list.loadingMore}
+          ListEmptyComponent={list.loading ? (
             <View style={styles.skeletonPad}>
               <TableSkeleton rows={6} columns={5} />
             </View>
@@ -382,15 +348,7 @@ export default function CreditNotesPage() {
           )}
         />
 
-        {/* Pinned FAB */}
-        <WorkspaceButton
-          label="Add credit or debit note"
-          icon="add"
-          onPress={() => setShowModal(true)}
-          style={[styles.fab, { width: 'auto', height: 48, borderRadius: Radius.md, paddingHorizontal: Spacing.lg }]}
-        />
-
-      <CreateCreditNoteModal visible={showModal} onClose={() => { setShowModal(false); fetchNotes(); }} />
+      <CreateCreditNoteModal visible={showModal} onClose={() => { setShowModal(false); void list.refresh(); }} />
     </Screen>
   );
 }
@@ -411,7 +369,6 @@ const createStyles = (colors: typeof LightColors) => StyleSheet.create({
                     height: 34,
                     paddingHorizontal: Spacing.md,
                   },
-  fab: { position: 'absolute', bottom: 24, right: 24, width: 56, height: 56, borderRadius: Radius.pill, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', ...Shadows.floating },
   filterBar: { zIndex: 1100, position: 'relative', marginBottom: Spacing.xs },
   inlineRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   metaText: { ...Typography.caption, color: colors.text.muted, marginBottom: Spacing.xs },

@@ -50,6 +50,15 @@ red outline on the thing you pressed. Text fields keep theirs on click.
 A list screen owns exactly one empty state, and it belongs to `DataTable` via
 `ListEmptyComponent` — not to a sibling block with its own CTA.
 
+One primary action per screen: if the toolbar carries the action (`primaryAction`),
+no floating button repeats it. Two red buttons for the same job read as two different jobs.
+
+`components/ResponsiveSelect.tsx` renders a native `<select>` on web for non-searchable
+choices. The browser paints that control's text with form-control styling, which came out
+blank on the light theme — the visible value is therefore drawn as an absolutely
+positioned `Text` over the transparent select. Keep the overlay when touching that branch;
+the select itself only handles clicks and keyboard.
+
 ## Role workspaces
 - One Expo app, four shells. `RolePermission.workspaceProfile` (`office|mr|factory|accounts`) picks the shell; `Firm.settings.workspaces.enabled` gates the whole thing and defaults off, in which case every caller resolves to `office`.
 - Resolve the profile only through `server/utils/workspaceProfiles.js#resolveWorkspaceProfile` and `admin-crm/utils/workspaceProfile.ts`. Do not read the stored value directly: the flag-off fallback and the unknown-value fallback live there.
