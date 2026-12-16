@@ -25,10 +25,7 @@ const globals = {
 // but never grow, and an entry that no longer needs the exemption fails the build.
 // See docs/REACT_COMPILER_LINT.md for the recipe for each family.
 const setStateInEffectQueue = [
-  'app/factory/batch/\\[id\\].tsx',  // brackets are a glob character class; escaped
   'app/index.tsx',
-  'components/dashboard/DashboardFinancialWidgets.tsx',
-  'features/dashboard/FullMrAnalyticsTab.tsx',
   'features/doctors/useDoctorsWorkspace.tsx',
   'features/invoices/purchase/modals/useAddPurchaseInvoiceForm.tsx',
   'features/invoices/sale/modals/useAddSaleInvoiceForm.tsx',
@@ -44,7 +41,6 @@ const setStateInEffectQueue = [
   'screens/integrated/RouteScreen_rbac.tsx',
   'screens/integrated/RouteScreen_sales-workspace.tsx',
   'screens/integrated/RouteScreen_salescrm.tsx',
-  'utils/useOfflineWrites.ts',
 ];
 
 export default tseslint.config(

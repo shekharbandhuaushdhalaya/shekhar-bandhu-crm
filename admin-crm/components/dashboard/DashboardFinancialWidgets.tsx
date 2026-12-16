@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { View, ScrollView, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Svg, { Text as SvgText, Line, Rect, G } from 'react-native-svg';
@@ -60,13 +60,8 @@ export function MonthlySalesWidget({ width, sales }: { width: number; sales: Inv
     return arr;
   })();
 
-  useEffect(() => {
-    if (!selectedFY && availableYears.length > 0) {
-      setSelectedFY(availableYears[0]);
-    }
-  }, [availableYears, selectedFY]);
-
-  const activeFY = selectedFY || currentFY;
+  // The newest year in the list is the default; picking another only overwrites the choice.
+  const activeFY = selectedFY || availableYears[0] || currentFY;
 
   const FY_MONTHS = [
     { name: 'Apr', index: 3 },

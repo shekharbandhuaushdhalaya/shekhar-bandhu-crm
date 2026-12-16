@@ -1,7 +1,7 @@
 import { formatNumber, formatMoneyAuto } from '../../utils/format';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
-import { useEffect, useState, useCallback, useRef } from 'react';
+import { useState, useCallback } from 'react';
 import { View, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -12,37 +12,21 @@ import { MetricTile, Panel, FilterChip } from '../../components/WorkspacePrimiti
 import { createStyles } from './dashboardStyles';
 import { Money } from '../../components/Money';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
+import { useRetainedQuery } from '../../utils/useRetainedQuery';
 
 export default function FullMrAnalyticsTab() {
   const router = useRouter();
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
-  const [mrDashboard, setMrDashboard] = useState<MrDashboardSummary | null>(null);
   const [dateRange, setDateRange] = useState<'thisMonth' | 'lastMonth' | 'thisQuarter'>('thisMonth');
-  const [loadError, setLoadError] = useState<string | null>(null);
-  const loadRequestSequence = useRef(0);
-
-  const loadData = useCallback(async () => {
-    const requestId = ++loadRequestSequence.current;
-    try {
+  const { data: mrDashboard, error: loadError, reload: loadData } = useRetainedQuery<MrDashboardSummary>(
+    `mr-analytics:${dateRange}`,
+    useCallback(() => {
       const { from, to } = getDashboardDateBounds(dateRange);
-      const data = await api.getMrDashboard(from, to);
-      if (requestId !== loadRequestSequence.current) return;
-      setMrDashboard(data);
-      setLoadError(null);
-    } catch (error) {
-      if (requestId !== loadRequestSequence.current) return;
-      console.error('Error loading MR field analytics:', error);
-      setLoadError('MR field analytics could not be loaded. Check your connection and try again.');
-    }
-  }, [dateRange]);
-
-  useEffect(() => {
-    void loadData();
-    return () => {
-      loadRequestSequence.current += 1;
-    };
-  }, [loadData]);
+      return api.getMrDashboard(from, to);
+    }, [dateRange]),
+    'MR field analytics could not be loaded. Check your connection and try again.',
+  );
 
   if (!mrDashboard) {
     return (
