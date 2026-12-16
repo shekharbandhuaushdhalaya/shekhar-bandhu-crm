@@ -124,3 +124,8 @@ server logs under `/workspace/.qa` and point `server/.env` at them (`NODE_ENV=de
 `MONGODB_URI=mongodb://127.0.0.1:27017/...`, `PORT=12000`). The dev server only accepts the
 browser origins listed in `ALLOWED_ORIGINS`, so add the `*.prod-runtime.all-hands.dev`
 origins there or the app shows "Failed to fetch" at sign-in.
+
+The refresh cookie is set on the API origin with `path=/api/auth`, so a browser on a
+different origin (the static export on `127.0.0.1:12001`, say) never sends it back. Every
+hard page load therefore lands on the sign-in form and the session lives only in memory —
+sign in once and move between screens with in-app links, not the address bar.
