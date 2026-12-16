@@ -464,7 +464,6 @@ export default function InventoriesScreen() {
               handleShipTransfer={handleShipTransfer}
               handleReceiveTransfer={handleReceiveTransfer}
               handleCancelTransfer={handleCancelTransfer}
-              setAddTransferVisible={setAddTransferVisible}
               perm={perm}
             />
           ) : activeTab === 'stock' && showDeadStock ? (

@@ -23,3 +23,15 @@ export function focusRing(color: string): ViewStyle {
  */
 export const suppressFocusRing: ViewStyle =
   Platform.OS === 'web' ? ({ outlineStyle: 'none' } as unknown as ViewStyle) : {};
+
+// A mouse click focuses a button, but the ring is meant to answer "where did the
+// keyboard go". Text fields keep theirs on click; buttons ask this instead.
+let keyboardModality = true;
+if (Platform.OS === 'web' && typeof document !== 'undefined') {
+  document.addEventListener('pointerdown', () => { keyboardModality = false; }, true);
+  document.addEventListener('keydown', () => { keyboardModality = true; }, true);
+}
+
+export function focusRingVisible(): boolean {
+  return Platform.OS !== 'web' || keyboardModality;
+}

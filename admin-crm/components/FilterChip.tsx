@@ -8,18 +8,18 @@ interface FilterChipProps {
   label: string;
   selected: boolean;
   onPress: () => void;
-  accessibilityLabel: string;
+  accessibilityLabel?: string;
   tone?: 'solid' | 'tint';
 }
 
-export function FilterChip({ label, selected, onPress, accessibilityLabel, tone = 'solid' }: FilterChipProps) {
+export function FilterChip({ label, selected, onPress, accessibilityLabel, tone = 'tint' }: FilterChipProps) {
   const styles = useStyles(createStyles);
   const tinted = tone === 'tint';
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ selected }}
       style={[
         styles.chip,

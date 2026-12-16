@@ -12,6 +12,7 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   summaryValue: { ...Typography.h2, ...Semibold, color: colors.text.primary },
   summaryDivider: { width: 1, height: 26, backgroundColor: colors.border },
   
+  tabActionRow: { flexDirection: 'row', justifyContent: 'flex-end', marginHorizontal: Spacing.xxl, marginBottom: Spacing.md },
   controlsBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', backgroundColor: colors.bg.card, marginHorizontal: Spacing.xxl, marginVertical: Spacing.lg, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: colors.border, gap: Spacing.md, zIndex: 1100 },
 
 
@@ -66,7 +67,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   chipGroup: { flexDirection: 'row', gap: Spacing.sm },
   dropdownAnchor: { position: 'relative' },
   flexSpacer: { flex: 1 },
-  tabActionBtn: { alignSelf: 'center', marginVertical: Spacing.lg, marginTop: 0, width: 200 },
   hintText: { ...Typography.bodySm, color: colors.text.muted },
   toolbarInset: { paddingHorizontal: 0 },
   listContainer: { flex: 1, paddingHorizontal: Spacing.xxl, paddingBottom: Spacing.xxl },
@@ -96,7 +96,6 @@ export const createStyles = (colors: typeof LightColors) => StyleSheet.create({
   rowBetweenStart: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   secondaryPanel: { backgroundColor: colors.bg.secondary, padding: Spacing.sm, borderRadius: Radius.sm, gap: Spacing.xs },
   transferActions: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.xs, justifyContent: 'flex-end' },
-  centeredWidth200: { alignSelf: 'center', marginVertical: Spacing.lg, width: 200, marginTop: Spacing.lg },
   fillMarginTopMd2: { flex: 1, marginTop: Spacing.lg },
   eyebrowMuted2: { ...Typography.eyebrow, color: colors.text.muted },
   paddingSm: { padding: Spacing.sm },

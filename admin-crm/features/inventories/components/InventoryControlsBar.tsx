@@ -155,21 +155,15 @@ export function InventoryControlsBar({
         </>
       )}
 
-      {activeTab === 'transfers' && (
-        <View style={[styles.controlsBar, { justifyContent: 'space-between', paddingHorizontal: 0 }]}>
-          <View style={styles.flexSpacer} />
-          {canEdit && (
-            <WorkspaceButton label="Request Transfer" icon="add-circle" onPress={onAddTransfer} style={styles.tabActionBtn} />
-          )}
+      {activeTab === 'transfers' && canEdit && (
+        <View style={styles.tabActionRow}>
+          <WorkspaceButton label="Request Transfer" icon="add-circle" onPress={onAddTransfer} />
         </View>
       )}
 
-      {activeTab === 'warehouses' && (
-        <View style={[styles.controlsBar, { justifyContent: 'space-between', paddingHorizontal: 0 }]}>
-          <View style={styles.flexSpacer} />
-          {canEdit && (
-            <WorkspaceButton label="Add Warehouse" icon="add-circle" onPress={onAddWarehouse} style={styles.tabActionBtn} />
-          )}
+      {activeTab === 'warehouses' && canEdit && (
+        <View style={styles.tabActionRow}>
+          <WorkspaceButton label="Add Warehouse" icon="add-circle" onPress={onAddWarehouse} />
         </View>
       )}
 

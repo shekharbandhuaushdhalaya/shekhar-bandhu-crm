@@ -31,10 +31,10 @@ test('dashboard pulse metrics expose accessible drilldowns for permitted destina
 });
 
 test('MR analytics date-window controls announce their selected state', () => {
-  const primitives = fs.readFileSync(path.join(__dirname, '../components/WorkspacePrimitives.tsx'), 'utf8');
+  const chip = fs.readFileSync(path.join(__dirname, '../components/FilterChip.tsx'), 'utf8');
   assert.match(source, /accessibilityLabel=\{\`\$\{d\.label\} performance window\`\}/);
   assert.match(source, /<FilterChip[\s\S]{0,200}selected=\{dateRange === d\.id\}/);
-  assert.match(primitives, /accessibilityState=\{\{ selected \}\}/);
+  assert.match(chip, /accessibilityState=\{\{ selected \}\}/);
 });
 
 test('monthly sales financial-year selector exposes expanded and selected accessibility state', () => {
