@@ -2,7 +2,7 @@ import { StatusPill, EmptyState } from '../../components/WorkspacePrimitives';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useMemo, useState } from 'react';
 import { View, StyleSheet, Switch, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useStyles } from '../../utils/themeContext';
@@ -12,7 +12,7 @@ import { usePermission } from '../../utils/permissions';
 import { useToast } from '../../utils/ToastContext';
 import { DataTable, Column } from '../../components/DataTable';
 import { ListToolbar } from '../../components/ListToolbar';
-import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
+import { useRetainedList } from '../../utils/useRetainedList';
 import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { unwrapPage } from '../../utils/api/core';
 import { messageOf } from '../../utils/errorMessage';
@@ -48,75 +48,44 @@ export default function PricingScreen() {
   const perm = usePermission();
   const { showToast } = useToast();
 
-  const [rows, setRows] = useState<PricingRow[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebouncedValue(search, 300);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [page, setPage] = useState(1);
-  const [hasMore, setHasMore] = useState(false);
-  const [totalProducts, setTotalProducts] = useState(0);
   const [saveAllLoading, setSaveAllLoading] = useState(false);
-  const loadRequestSequence = useRef(0);
 
   const canEdit = perm.can('product:editPricing');
 
-  const fetchProducts = useCallback(async () => {
-    const requestId = ++loadRequestSequence.current;
-    setLoading(true); setLoadingMore(false); setHasMore(true); setPage(1);
-    try {
-      const result = unwrapPage(await api.getProducts(debouncedSearch, '', 1, 50), 1, 50);
-      if (requestId !== loadRequestSequence.current) return;
-      const firstPage = result.data.map(toPricingRow);
-      setRows(previous => {
-        const merged = new Map<string, PricingRow>(firstPage.map((row: PricingRow) => [row._id, row] as [string, PricingRow]));
-        previous.filter(row => row.dirty).forEach(row => merged.set(row._id, row));
-        return Array.from(merged.values());
-      });
-      setTotalProducts(result.total || 0);
-      setPage(result.page || 1);
-      setHasMore((result.page || 1) < (result.totalPages || 1));
-    } catch (e) {
-      if (requestId === loadRequestSequence.current) showToast(messageOf(e, 'Failed to load products'), 'error');
-    } finally {
-      if (requestId === loadRequestSequence.current) {
-        setLoading(false);
-        setRefreshing(false);
-      }
-    }
-  }, [debouncedSearch, showToast]);
+  const {
+    rows: baseRows,
+    extras,
+    loading,
+    loadingMore,
+    hasMore,
+    refreshing,
+    refresh: onRefresh,
+    loadMoreOnScroll: handleLoadMoreProducts,
+    replaceRows,
+  } = useRetainedList<PricingRow, { total: number }>(
+    `pricing:${debouncedSearch}`,
+    async page => {
+      const res = unwrapPage(await api.getProducts(debouncedSearch, '', page, 50), page, 50);
+      return { data: res.data.map(toPricingRow), page: res.page, totalPages: res.totalPages, extras: { total: res.total || 0 } };
+    },
+    'Failed to load products',
+  );
+  const totalProducts = extras.total ?? baseRows.length;
 
-  useEffect(() => {
-    fetchProducts();
-    return () => { loadRequestSequence.current += 1; };
-  }, [fetchProducts]);
-  const loadMoreProducts = useCallback(async () => {
-    if (!hasMore || loadingMore || loading) return;
-    const requestId = loadRequestSequence.current;
-    const nextPage = page + 1;
-    setLoadingMore(true);
-    try {
-      const result = unwrapPage(await api.getProducts(debouncedSearch, '', nextPage, 50), nextPage, 50);
-      if (requestId !== loadRequestSequence.current) return;
-      setRows(previous => {
-        const merged = new Map<string, PricingRow>(previous.map(row => [row._id, row] as [string, PricingRow]));
-        result.data.map(toPricingRow).forEach((row: PricingRow) => { if (!merged.get(row._id)?.dirty) merged.set(row._id, row); });
-        return Array.from(merged.values());
-      });
-      setPage(nextPage);
-      setHasMore(nextPage < (result.totalPages || nextPage));
-      setTotalProducts(result.total || totalProducts);
-    } catch (e) {
-      if (requestId === loadRequestSequence.current) showToast(messageOf(e, 'Failed to load more products'), 'error');
-    } finally {
-      if (requestId === loadRequestSequence.current) setLoadingMore(false);
-    }
-  }, [hasMore, loadingMore, loading, page, debouncedSearch, totalProducts, showToast]);
-
-  const handleLoadMoreProducts = useInfiniteScrollTrigger(loadMoreProducts, loading || loadingMore, hasMore);
-
-  const onRefresh = () => { api.clearCache(); setRefreshing(true); fetchProducts(); };
+  // Unsaved edits live beside the fetched rows so a focus refetch cannot discard them.
+  const [edits, setEdits] = useState<Record<string, PricingRow>>({});
+  const rows = useMemo(() => baseRows.map(row => edits[row._id] ?? row), [baseRows, edits]);
+  const setRows = (updater: (previous: PricingRow[]) => PricingRow[]) => {
+    const next = updater(rows);
+    setEdits(previous => {
+      const merged = { ...previous };
+      next.forEach(row => { if (row.dirty) merged[row._id] = row; else delete merged[row._id]; });
+      return merged;
+    });
+    replaceRows(next);
+  };
 
   const updateRow = (id: string, fields: Partial<PricingRow>) => {
     setRows(prev => prev.map(r => r._id === id ? { ...r, ...fields, dirty: true } : r));

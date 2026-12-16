@@ -1,5 +1,6 @@
 import { useToast } from '../../utils/ToastContext';
-import { useLatestRef } from '../../utils/useLatestRef';
+import { useRetainedList } from '../../utils/useRetainedList';
+import { useDebouncedValue } from '../../utils/useDebouncedValue';
 import { useNow } from '../../utils/useNow';
 import { unwrapPage } from '../../utils/api/core';
 import { DataTable } from '../../components/DataTable';
@@ -9,7 +10,7 @@ import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppTextInput as TextInput } from '../../components/AppTextInput';
 import { AppText as Text } from '../../components/AppText';
-import { useEffect, useState, useCallback, useRef } from 'react';
+import { useState } from 'react';
 import { View, ScrollView, StyleSheet, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { DetailItem } from '../../components/DetailItem';
@@ -30,7 +31,14 @@ import { DetailText, useDetailTableStyles } from '../../components/DetailTable';
 import { rowKey } from '../../utils/listKey';
 import { EntityHeader } from '../../components/EntityHeader';
 
-export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { contact: Contact | null; visible: boolean; onClose: () => void; onDeleted: () => void }) {
+type ContactDetailProps = { contact: Contact | null; visible: boolean; onClose: () => void; onDeleted: () => void };
+
+export function ContactDetailModal(props: ContactDetailProps) {
+  // A different contact is a different record, so the log draft and the patched copy start over.
+  return <ContactDetailBody key={props.contact?._id ?? 'none'} {...props} />;
+}
+
+function ContactDetailBody({ contact, visible, onClose, onDeleted }: ContactDetailProps) {
   const { colors } = useTheme();
   const { showToast } = useToast();
   const styles = useStyles(createStyles);
@@ -43,7 +51,6 @@ export function ContactDetailModal({ contact, visible, onClose, onDeleted }: { c
   const [currentContact, setCurrentContact] = useState<Contact | null>(contact);
   const perm = usePermission();
 
-  useEffect(() => { setCurrentContact(contact); }, [contact]);
   if (!currentContact) return null;
 
   const stageColor = stageColors[currentContact.stage as Stage] || colors.text.muted;
@@ -257,11 +264,9 @@ export function AddContactModal({ visible, onClose, onSaved }: { visible: boolea
 
 export default function ContactsScreen() {
   const perm = usePermission();
-  const [contacts, setContacts] = useState<Contact[]>([]);
   const [search, setSearch] = useState('');
   const [filterStage, setFilterStage] = useState('all');
   const [showFilterDropdown, setShowFilterDropdown] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
   const [selectedContact, setSelectedContact] = useState<Contact | null>(null);
   const [detailVisible, setDetailVisible] = useState(false);
   const [addVisible, setAddVisible] = useState(false);
@@ -271,88 +276,34 @@ export default function ContactsScreen() {
   const detail = useDetailTableStyles();
   const stageColors = getStageColors(colors);
 
-  const [page, setPage] = useState(1);
-  const [loading, setLoading] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [hasMore, setHasMore] = useState(false);
-  const [loadError, setLoadError] = useState('');
-  const loadRequestRef = useRef(0);
-  const refreshRequestRef = useRef(0);
-
-  const load = useCallback(async (resetPage = true) => {
-    const requestId = ++loadRequestRef.current;
-    const targetPage = resetPage ? 1 : page;
-    setLoadError('');
-    setLoading(true);
-    if (resetPage) setLoadingMore(false);
-    try {
-      const contactsPage = unwrapPage(await api.getContacts(search, filterStage, targetPage, 25), targetPage, 25);
-      if (requestId !== loadRequestRef.current) return;
-      const list = contactsPage.data;
-      const totalP = contactsPage.totalPages || 1;
-
-      if (resetPage) {
-        setContacts(list);
-        setPage(1);
-      } else {
-        setContacts(prev => [...prev, ...list]);
-      }
-      setHasMore(targetPage < totalP || list.length === 25);
-    } catch (err: unknown) {
-      if (requestId === loadRequestRef.current) setLoadError(messageOf(err, 'Unable to load contacts. Please try again.'));
-    } finally {
-      if (requestId === loadRequestRef.current) setLoading(false);
-    }
-  }, [search, filterStage, page]);
-
-  // Through a ref: `load` also depends on `page`, and listing it here would
-  // refetch page 1 every time the user pages.
-  const loadRef = useLatestRef(load);
-  useEffect(() => { loadRef.current(true); }, [search, filterStage, loadRef]);
-
-  const handleLoadMore = async () => {
-    if (loading || loadingMore || !hasMore) return;
-    const requestId = loadRequestRef.current;
-    setLoadingMore(true);
-    try {
-      const nextPage = page + 1;
-      const res = unwrapPage(await api.getContacts(search, filterStage, nextPage, 25), nextPage, 25);
-      if (requestId !== loadRequestRef.current) return;
-      const list = Array.isArray(res) ? res : (res?.data || []);
-      const totalP = res && !Array.isArray(res) && res.totalPages ? res.totalPages : 1;
-      setContacts(prev => {
-        const existingIds = new Set(prev.map(contact => contact._id));
-        return [...prev, ...list.filter((contact: Contact) => !existingIds.has(contact._id))];
-      });
-      setPage(nextPage);
-      setHasMore(nextPage < totalP || list.length === 25);
-      setLoadError('');
-    } catch (err: unknown) {
-      if (requestId === loadRequestRef.current) setLoadError(messageOf(err, 'Unable to load more contacts. Please try again.'));
-    } finally {
-      if (requestId === loadRequestRef.current) setLoadingMore(false);
-    }
-  };
-
-  const onRefresh = useCallback(async () => {
-    const refreshId = ++refreshRequestRef.current;
-    setRefreshing(true);
-    api.clearCache();
-    try {
-      await load(true);
-    } finally {
-      if (refreshId === refreshRequestRef.current) setRefreshing(false);
-    }
-  }, [load]);
+  const debouncedSearch = useDebouncedValue(search, 300);
+  const {
+    rows: contacts,
+    loading,
+    loadingMore,
+    hasMore,
+    error: loadError,
+    refreshing,
+    reload: load,
+    refresh: onRefresh,
+    loadMore: handleLoadMore,
+  } = useRetainedList<Contact>(
+    `contacts:${debouncedSearch}:${filterStage}`,
+    async page => {
+      const res = unwrapPage(await api.getContacts(debouncedSearch, filterStage, page, 25), page, 25);
+      return { data: res.data, page: res.page, totalPages: res.totalPages };
+    },
+    'Unable to load contacts. Please try again.',
+  );
 
   return (
     <Screen>
         {loadError && contacts.length === 0 ? (
-          <WorkspaceError message={loadError} onRetry={() => load(true)} />
+          <WorkspaceError message={loadError} onRetry={load} />
         ) : loadError ? (
           <View style={styles.alertRow}>
             <Text style={styles.colorDangerFill}>{loadError}</Text>
-            <WorkspaceButton label="Retry" variant="secondary" onPress={() => load(true)} />
+            <WorkspaceButton label="Retry" variant="secondary" onPress={load} />
           </View>
         ) : null}
         <View style={styles.aboveOverlay}>

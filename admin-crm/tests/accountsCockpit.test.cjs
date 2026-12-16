@@ -8,7 +8,7 @@ const read = (relativePath) => fs.readFileSync(path.join(__dirname, '..', relati
 test('each ageing bracket drills the list down and can be cleared again', () => {
   const source = read('app/ageing/index.tsx');
   assert.match(source, /setBucket\(selected \? null : option\.key\)/);
-  assert.match(source, /getReceivableAgeing\(1, 50, from, to, bucket \|\| undefined\)/);
+  assert.match(source, /getReceivableAgeing\(page, 50, from, to, bucket \|\| undefined\)/);
   assert.match(source, /Clear the ageing bracket filter/);
 });
 

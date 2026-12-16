@@ -25,15 +25,11 @@ const globals = {
 // but never grow, and an entry that no longer needs the exemption fails the build.
 // See docs/REACT_COMPILER_LINT.md for the recipe for each family.
 const setStateInEffectQueue = [
-  'app/ageing/index.tsx',
-  'app/contacts/index.tsx',
   'app/factory/batch/\\[id\\].tsx',  // brackets are a glob character class; escaped
   'app/index.tsx',
   'app/pack-serialisation/index.tsx',
-  'app/pricing/index.tsx',
   'app/products/index.tsx',
   'app/purchase-orders/index.tsx',
-  'app/queries/index.tsx',
   'app/quotations/index.tsx',
   'components/dashboard/DashboardFinancialWidgets.tsx',
     'features/campaigns/useCampaignsWorkspace.tsx',

@@ -4,7 +4,7 @@ import { EmptyState, WorkspaceError, StatusPill } from '../../components/Workspa
 import { TableSkeleton } from '../../components/TableSkeleton';
 import { PressableOpacity as TouchableOpacity } from '../../components/PressableOpacity';
 import { AppText as Text } from '../../components/AppText';
-import React, { useEffect, useState, useCallback, useRef } from 'react';
+import React, { useState } from 'react';
 import { FilterChip } from '../../components/FilterChip';
 import { View, ScrollView, StyleSheet, RefreshControl, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -13,15 +13,13 @@ import { api, AgeingBucket, Customer, ReceivableAgeingInvoice, ReceivableAgeingP
 import { getDashboardDateBounds } from '../../utils/dashboardDateRanges';
 import type { DashboardDateRange } from '../../utils/dashboardDateRanges';
 import { useTheme, useStyles } from '../../utils/themeContext';
-import { useToast } from '../../utils/ToastContext';
-import { useInfiniteScrollTrigger } from '../../utils/useInfiniteScrollTrigger';
+import { useRetainedList } from '../../utils/useRetainedList';
 import { InlineAlert } from '../../components/InlineAlert';
 import CustomerLedgerModal from '../../features/parties/customers/modals/CustomerLedgerModal';
 import { BillMatchingModal, AgeingCustomerRow } from '../../features/ageing/BillMatchingModal';
 import { Money } from '../../components/Money';
 import { WorkspaceButton } from '../../components/WorkspaceButton';
 import { rowKey } from '../../utils/listKey';
-import { messageOf } from '../../utils/errorMessage';
 
 const BUCKET_LABEL: Record<AgeingBucket, string> = {
   notDue: 'not due',
@@ -35,88 +33,44 @@ const bucketLabel = (bucket: AgeingBucket) => BUCKET_LABEL[bucket] || 'selected'
 
 export default function AgeingScreen() {
   const { colors } = useTheme();
-  const { showToast } = useToast();
   const styles = useStyles(createStyles);
   const { width: winWidth } = useWindowDimensions();
   const isDesktop = winWidth > 768;
 
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState('');
   const [dateRange, setDateRange] = useState<DashboardDateRange>('thisMonth');
-  const [refreshing, setRefreshing] = useState(false);
-  const [page, setPage] = useState(1);
-  const [hasMore, setHasMore] = useState(false);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [totalCustomers, setTotalCustomers] = useState(0);
   const [bucket, setBucket] = useState<AgeingBucket | null>(null);
   const [statementCustomer, setStatementCustomer] = useState<Customer | null>(null);
-  const [data, setData] = useState<Pick<ReceivableAgeingResponse, 'summary' | 'customers'>>({
-    summary: { notDue: 0, b0_30: 0, b31_60: 0, b61_90: 0, b90_plus: 0, totalOutstanding: 0 },
-    customers: []
-  });
 
   const [selectedCustomer, setSelectedCustomer] = useState<AgeingCustomerRow | null>(null);
   const [allocationModalVisible, setAllocationModalVisible] = useState(false);
-  const loadRequestRef = useRef(0);
 
-  const loadData = useCallback(async () => {
-    const requestId = ++loadRequestRef.current;
-    setLoading(true); setLoadError(''); setLoadingMore(false); setHasMore(true); setPage(1);
-    try {
+  const {
+    rows: customers,
+    extras,
+    loading,
+    loadingMore,
+    error: loadError,
+    refreshing,
+    reload: loadData,
+    refresh: onRefresh,
+    loadMoreOnScroll: handleLoadMore,
+  } = useRetainedList<ReceivableAgeingParty, { summary: ReceivableAgeingResponse['summary']; total: number }>(
+    `ageing:${dateRange}:${bucket ?? 'all'}`,
+    async page => {
       const { from, to } = getDashboardDateBounds(dateRange);
-      const res = await api.getReceivableAgeing(1, 50, from, to, bucket || undefined);
-      if (requestId === loadRequestRef.current) {
-        setData({ summary: res.summary, customers: res.customers || [] });
-        setTotalCustomers(res.total ?? (res.customers || []).length);
-        setPage(res.page || 1);
-        setHasMore((res.page || 1) < (res.totalPages || 1));
-      }
-    } catch (err) {
-      if (requestId === loadRequestRef.current) setLoadError(messageOf(err, 'Unable to load receivables ageing. Check your connection and retry.'));
-    } finally {
-      if (requestId === loadRequestRef.current) setLoading(false);
-    }
-  }, [dateRange, bucket]);
-
-  const loadMoreCustomers = useCallback(async () => {
-    if (!hasMore || loadingMore || loading) return;
-    const requestId = loadRequestRef.current;
-    const nextPage = page + 1;
-    setLoadingMore(true);
-    try {
-      const { from, to } = getDashboardDateBounds(dateRange);
-      const res = await api.getReceivableAgeing(nextPage, 50, from, to, bucket || undefined);
-      if (requestId !== loadRequestRef.current) return;
-      setData(previous => {
-        const existing = new Set(previous.customers.map(customer => customer.customerName));
-        return { ...previous, customers: [...previous.customers, ...(res.customers || []).filter((customer: ReceivableAgeingParty) => !existing.has(customer.customerName))] };
-      });
-      setPage(nextPage);
-      setHasMore(nextPage < (res.totalPages || nextPage));
-      setTotalCustomers(res.total ?? totalCustomers);
-    } catch (err) {
-      if (requestId === loadRequestRef.current) showToast(messageOf(err, 'Unable to load more customers. Please retry.'), 'error');
-    } finally {
-      if (requestId === loadRequestRef.current) setLoadingMore(false);
-    }
-  }, [hasMore, loadingMore, loading, page, totalCustomers, dateRange, bucket, showToast]);
-
-  const handleLoadMore = useInfiniteScrollTrigger(loadMoreCustomers, loading || loadingMore, hasMore);
-  useEffect(() => {
-    loadData();
-    return () => {
-      loadRequestRef.current += 1;
-    };
-  }, [loadData]);
-
-  const onRefresh = useCallback(async () => {
-    setRefreshing(true);
-    try {
-      await loadData();
-    } finally {
-      setRefreshing(false);
-    }
-  }, [loadData]);
+      const res = await api.getReceivableAgeing(page, 50, from, to, bucket || undefined);
+      return {
+        data: res.customers || [],
+        page: res.page || page,
+        totalPages: res.totalPages || 1,
+        extras: { summary: res.summary, total: res.total ?? (res.customers || []).length },
+      };
+    },
+    'Unable to load receivables ageing. Check your connection and retry.',
+    row => row.customerName,
+  );
+  const summary = extras.summary ?? { notDue: 0, b0_30: 0, b31_60: 0, b61_90: 0, b90_plus: 0, totalOutstanding: 0 };
+  const totalCustomers = extras.total ?? customers.length;
 
   const openAllocationModal = (cust: AgeingCustomerRow) => {
     setSelectedCustomer(cust);
@@ -127,7 +81,7 @@ export default function AgeingScreen() {
     return formatMoneyAuto(Math.round(val));
   };
 
-  if (loading && data.customers.length === 0) {
+  if (loading && customers.length === 0) {
     return (
       <View style={styles.loadingBox}>
         <TableSkeleton rows={6} columns={7} />
@@ -136,9 +90,8 @@ export default function AgeingScreen() {
     );
   }
 
-  if (loadError && data.customers.length === 0) return <WorkspaceError message={loadError} onRetry={loadData} />;
+  if (loadError && customers.length === 0) return <WorkspaceError message={loadError} onRetry={loadData} />;
 
-  const { summary } = data;
   const totalReceivables = summary.b0_30 + summary.b31_60 + summary.b61_90 + summary.b90_plus;
 
   return (
@@ -229,7 +182,7 @@ export default function AgeingScreen() {
       {/* Customer Wise breakdown */}
       <Text style={styles.sectionTitle}>Breakdown By Customer ({totalCustomers})</Text>
       
-      {data.customers.map((cust, idx) => (
+      {customers.map((cust, idx) => (
         <View key={rowKey(cust, idx)} style={styles.customerBlock}>
           <View style={styles.customerHeader}>
             <View>
@@ -262,7 +215,7 @@ export default function AgeingScreen() {
         </View>
       ))}
 
-      {data.customers.length === 0 && (
+      {customers.length === 0 && (
         <EmptyState icon="checkmark-done-circle" title="All receivables settled" message="No outstanding invoices for this filter." />
       )}
 
