@@ -25,6 +25,31 @@ Two apps: `admin-crm/` (Expo / React Native, shipped as web) and `server/` (Expr
 - Pagination is consistently bounded (`limit` 1..100, or 1..500 for batch productions); `?limit=` is not an unbounded lever anywhere I checked.
 - Zod 4 `.partial()` still materialises `.default()` values, so a `PUT` that re-parses `req.body` with `schema.partial()` overwrites every omitted field with its default. `validate()` already strips unsupplied keys; handlers must then apply only those keys (`Object.fromEntries(Object.entries(parsed.data).filter(([k]) => supplied.has(k)))`, as `routes/inventory/products.js` does). Fixed in customers, vendors, warehouses, complaints and medicalReps; `__tests__/partialUpdateFieldPreservation.test.js` guards it.
 
+## Web tab shell
+
+`app/_layout.tsx` calls `enableScreens(true)` at module scope. Off native,
+`react-native-screens` reports `screensEnabled()` as false, so the tabs'
+`MaybeScreen` falls back to a plain `View` and parks every blurred scene at
+`zIndex: -1` **without** hiding it. Scenes are centred 1440px canvases, so the
+previous page stays painted at both edges and its header text bleeds into the
+active one. Do not remove the call; with it the web shim sets `display: none`
+on blurred scenes while keeping them mounted, which is what `freezeOnBlur`
+assumes.
+
+## UI consistency
+
+`components/FilterChip.tsx` is the only chip. Its default tone is `tint`, so
+filled red stays reserved for the one primary action of a screen; pass
+`tone="solid"` only where a chip really is the action. `WorkspacePrimitives`
+re-exports it — it used to carry a second implementation that drifted.
+
+`utils/focusRing.ts` exposes `focusRingVisible()`: buttons draw the ring only
+when the last input was the keyboard, so a mouse click no longer leaves a 2px
+red outline on the thing you pressed. Text fields keep theirs on click.
+
+A list screen owns exactly one empty state, and it belongs to `DataTable` via
+`ListEmptyComponent` — not to a sibling block with its own CTA.
+
 ## Role workspaces
 - One Expo app, four shells. `RolePermission.workspaceProfile` (`office|mr|factory|accounts`) picks the shell; `Firm.settings.workspaces.enabled` gates the whole thing and defaults off, in which case every caller resolves to `office`.
 - Resolve the profile only through `server/utils/workspaceProfiles.js#resolveWorkspaceProfile` and `admin-crm/utils/workspaceProfile.ts`. Do not read the stored value directly: the flag-off fallback and the unknown-value fallback live there.
