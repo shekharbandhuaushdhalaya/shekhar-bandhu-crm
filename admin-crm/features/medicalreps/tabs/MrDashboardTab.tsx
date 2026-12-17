@@ -42,9 +42,9 @@ activityErrors, dashboard, dateRange, loadDashboard, onRefresh, refreshing, setD
           </View>
           <View style={styles.segmentedControl}>
             {[
-              { id: 'thisMonth', label: 'This Month' },
-              { id: 'lastMonth', label: 'Last Month' },
-              { id: 'thisQuarter', label: 'This Quarter' }
+              { id: 'thisMonth', label: 'This month' },
+              { id: 'lastMonth', label: 'Last month' },
+              { id: 'thisQuarter', label: 'This quarter' }
             ].map(d => (
               <TouchableOpacity
                 key={d.id}

@@ -50,9 +50,9 @@ export default function FullManufacturingAnalyticsTab({ mfgAnalytics, error, onR
         <Text style={styles.periodTitle}>Facility valuation & batch activity</Text>
         <View style={styles.chipRow}>
           {([
-            { id: 'thisMonth', label: 'This Month' },
-            { id: 'lastMonth', label: 'Last Month' },
-            { id: 'thisQuarter', label: 'This Quarter' },
+            { id: 'thisMonth', label: 'This month' },
+            { id: 'lastMonth', label: 'Last month' },
+            { id: 'thisQuarter', label: 'This quarter' },
           ] as { id: DashboardDateRange; label: string }[]).map((option) => (
             <FilterChip
               key={option.id}

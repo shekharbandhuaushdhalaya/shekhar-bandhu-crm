@@ -59,7 +59,7 @@ const Body = ({ visible, entry, onClose, onSaved }: Props & { entry: StockEntryR
     <ModalFormDialog
       visible={visible}
       onClose={onClose}
-      title="Purchase Cost Basis"
+      title="Purchase cost basis"
       subtitle={`${entry.warehouseName} · ${entry.batchNo || 'Batch not recorded'} · Packing ${entry.packing || 1} pcs/box`}
       size="md"
       busy={saving}

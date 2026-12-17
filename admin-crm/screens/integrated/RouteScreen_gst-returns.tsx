@@ -270,7 +270,7 @@ function GstReturnsPage() {
       <AppModal
         visible={arnModalVisible}
         onClose={() => setArnModalVisible(false)}
-        title="Record GST Portal ARN Evidence"
+        title="Record GST portal ARN evidence"
         subtitle={months[month - 1] + ' ' + year + ' · ' + view.toUpperCase()}
         size="md"
         scrollable

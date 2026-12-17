@@ -118,12 +118,12 @@ export default function LaunchBatchModal({
     <AppModal
       visible={visible}
       onClose={onClose}
-      title="Launch Production Batch"
+      title="Launch production batch"
       size="md"
       bodyPadding="compact"
       footer={[
         { label: 'Cancel', onPress: onClose },
-        { label: 'Launch Batch', onPress: onLaunch, primary: true, disabled: Boolean(formulaConversionError) },
+        { label: 'Launch batch', onPress: onLaunch, primary: true, disabled: Boolean(formulaConversionError) },
       ]}
     >
           {prodError ? <Text style={styles.modalError}>{prodError}</Text> : null}
@@ -177,7 +177,7 @@ export default function LaunchBatchModal({
                   style={styles.pickerWrapper}
                   options={productRecipes.map(b => ({
                     value: b._id,
-                    label: `${b.recipeName || 'Standard Recipe'}${b.isDefault ? ' · Default' : ''}${b.isActive === false ? ' · Inactive' : ''}`
+                    label: `${b.recipeName || 'Standard recipe'}${b.isDefault ? ' · Default' : ''}${b.isActive === false ? ' · Inactive' : ''}`
                   }))}
                   onChange={setProdBomId}
                 />
@@ -263,7 +263,7 @@ export default function LaunchBatchModal({
                   setProdJobWorkMode(next === 'in_house' ? 'none' : 'raw_materials_supplied');
                 }}
                 options={[
-                  { value: 'in_house', label: 'In-House Manufacturing' },
+                  { value: 'in_house', label: 'In-House manufacturing' },
                   { value: 'job_work', label: 'Third-Party Job Work (Outsourced)' },
                 ]}
               />
@@ -344,7 +344,7 @@ export default function LaunchBatchModal({
               </>
             )}
 
-            <FormField label="Finished Goods Production Batch No." required>
+            <FormField label="Finished goods production batch no." required>
               <TextInput style={styles.input} placeholder="e.g. ABH-JUL26-01" placeholderTextColor={colors.text.muted} value={prodBatchNo} onChangeText={setProdBatchNo} />
             </FormField>
 

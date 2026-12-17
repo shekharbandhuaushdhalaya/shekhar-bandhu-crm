@@ -84,7 +84,7 @@ export default function InventoryReconciliationScreen() {
         <View style={styles.metrics}>
           <MetricTile label="Product variances" value={String(report?.discrepancies?.length || 0)} icon="cube-outline" tone={report?.discrepancies?.length ? 'warning' : 'success'} helper="Finished-goods stock" />
           <MetricTile label="Raw-material variances" value={String(report?.rawMaterialDiscrepancies?.length || 0)} icon="flask-outline" tone={report?.rawMaterialDiscrepancies?.length ? 'warning' : 'success'} helper="Raw-material stock" />
-          <MetricTile label="Unlinked Challans" value={String(report?.orphanPostedChallans?.length || 0)} icon="document-text-outline" tone={report?.orphanPostedChallans?.length ? 'danger' : 'success'} helper="Posted without ledger link" />
+          <MetricTile label="Unlinked challans" value={String(report?.orphanPostedChallans?.length || 0)} icon="document-text-outline" tone={report?.orphanPostedChallans?.length ? 'danger' : 'success'} helper="Posted without ledger link" />
           <MetricTile label="Ledger rows checked" value={String(report?.checkedLedgerRows || 0)} icon="list-outline" tone="info" helper={`${report?.checkedInventorySlots || 0} inventory slots checked`} />
         </View>
         <Panel title="Integrity status" subtitle="No records are repaired automatically by this report.">

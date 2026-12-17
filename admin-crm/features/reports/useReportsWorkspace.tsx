@@ -505,11 +505,11 @@ export function useReportsWorkspace() {
     <View style={[styles.filterPanel, isDesktop && styles.filterPanelDesktop]}>
       <ResponsiveSelect
         options={[
-          { label: 'Monthly Accounting Register', value: 'accounting' },
+          { label: 'Monthly accounting register', value: 'accounting' },
           { label: 'GST Returns (GSTR-1 & GSTR-3B)', value: 'gst' },
-          { label: 'Receivables Aging', value: 'aging' },
-          { label: 'Manufacturing Analytics', value: 'manufacturing' },
-          { label: 'Raw Materials Stock Register', value: 'rawmaterials' }
+          { label: 'Receivables aging', value: 'aging' },
+          { label: 'Manufacturing analytics', value: 'manufacturing' },
+          { label: 'Raw materials stock register', value: 'rawmaterials' }
         ]}
         value={activeTab}
         onChange={(val) => setActiveTab(val as ReportTab)}

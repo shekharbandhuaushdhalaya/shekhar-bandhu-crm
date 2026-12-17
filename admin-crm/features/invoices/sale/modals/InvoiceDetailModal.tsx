@@ -88,7 +88,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
 
   const handleDelete = () => {
     confirm({
-      title: 'Delete Invoice',
+      title: 'Delete invoice',
       description: 'Are you sure you want to delete this invoice?',
       destructive: true,
       iconName: 'trash',
@@ -113,7 +113,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
     <AppModal
       visible={visible}
       onClose={onClose}
-      title="Sale Invoice"
+      title="Sale invoice"
       subtitle={invoice.invoiceNo}
       size="full"
       bodyPadding="normal"
@@ -131,14 +131,14 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
       />
 
       <View style={styles.infoGrid}>
-        <DetailItem icon="pricetag" label="Billing Mode">INVOICE</DetailItem>
-        <DetailItem icon="cash" label="Total Amount"><Money value={invoice.amount} /></DetailItem>
+        <DetailItem icon="pricetag" label="Billing mode">INVOICE</DetailItem>
+        <DetailItem icon="cash" label="Total amount"><Money value={invoice.amount} /></DetailItem>
 
         {invoice.mode === 'regular' && (
           <>
             <DetailItem
               icon="calculator-outline"
-              label="GST Breakdown"
+              label="GST breakdown"
               caption={invoice.igst && invoice.igst > 0
                 ? `IGST: ${formatMoney(invoice.igst)} (Inter-state)`
                 : `CGST: ${formatMoney((invoice.cgst || 0))} | SGST: ${formatMoney((invoice.sgst || 0))} (Intra-state)`}
@@ -148,12 +148,12 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
             <DetailItem icon="map-outline" label="State of Supply & Party GSTIN">State: {getStateStrWithCode(invoice.stateOfSupply)} | GSTIN: {invoice.gstin || 'None'}</DetailItem>
           </>
         )}
-        <DetailItem icon="calendar" label="Invoice Date">{formatDate(invoice.date)} {formatDate(invoice.date, 'time')}</DetailItem>
-        <DetailItem icon="shield-checkmark" valueTone={isOutstanding ? 'warning' : 'success'} label="Payment Status">{invoice.status.toUpperCase()}</DetailItem>
+        <DetailItem icon="calendar" label="Invoice date">{formatDate(invoice.date)} {formatDate(invoice.date, 'time')}</DetailItem>
+        <DetailItem icon="shield-checkmark" valueTone={isOutstanding ? 'warning' : 'success'} label="Payment status">{invoice.status.toUpperCase()}</DetailItem>
         {invoice.internalFreightExpense && invoice.internalFreightExpense > 0 ? (
-          <DetailItem icon="cube-outline" label="Internal Freight Exp."><Money value={invoice.internalFreightExpense} /></DetailItem>
+          <DetailItem icon="cube-outline" label="Internal freight exp."><Money value={invoice.internalFreightExpense} /></DetailItem>
         ) : null}
-        <DetailItem icon={invoice.isFinalized ? "lock-closed" : "document-text"} valueTone={invoice.isFinalized ? 'success' : 'warning'} label="Document Status">{invoice.isFinalized ? 'FINALIZED' : 'DRAFT'}</DetailItem>
+        <DetailItem icon={invoice.isFinalized ? "lock-closed" : "document-text"} valueTone={invoice.isFinalized ? 'success' : 'warning'} label="Document status">{invoice.isFinalized ? 'FINALIZED' : 'DRAFT'}</DetailItem>
 
         {/* Dispatch Record Reference Info */}
         {dispatch && (
@@ -330,7 +330,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
 
         {/* Edit Button */}
         {!invoice.isFinalized && (
-          <WorkspaceButton label="Edit Draft" onPress={() => {
+          <WorkspaceButton label="Edit draft" onPress={() => {
               onClose();
               onEdit(invoice);
             }} variant="primary" color={colors.info} icon="create-outline" />
@@ -339,7 +339,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
         {/* Payments must be recorded through the Payments workflow so invoice and customer ledgers remain consistent. */}
         {invoice.isFinalized && invoice.status?.toLowerCase() !== 'paid' && (
           <>
-            <WorkspaceButton label="Record Payment" onPress={() => { onClose(); router.push('/payments'); }} variant="primary" color={colors.success} icon="cash-outline" />
+            <WorkspaceButton label="Record payment" onPress={() => { onClose(); router.push('/payments'); }} variant="primary" color={colors.success} icon="cash-outline" />
             <TouchableOpacity
               style={[styles.printBtn, { flex: 1, minWidth: 140, marginTop: 0, backgroundColor: colors.primary }]}
               onPress={async () => {
@@ -367,7 +367,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
                     };
                     document.body.appendChild(script);
                   } else {
-                    showToast('Online payment is available on web. Use Record Payment for manual receipts.', 'info');
+                    showToast('Online payment is available on web. Use Record payment for manual receipts.', 'info');
                   }
                 } catch (err) { showToast(messageOf(err, 'Failed to initiate payment'), 'error'); }
               }}
@@ -378,7 +378,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
           </>
         )}
 
-        <WorkspaceButton label="Print Invoice" onPress={() => printInvoice(invoice)} variant="primary" icon="print-outline" />
+        <WorkspaceButton label="Print invoice" onPress={() => printInvoice(invoice)} variant="primary" icon="print-outline" />
 
         {perm.can('invoice:delete') && invoice.status !== 'Cancelled' && (
           <WorkspaceButton label="Delete" onPress={handleDelete} variant="danger" color={colors.danger} icon="trash-outline" />

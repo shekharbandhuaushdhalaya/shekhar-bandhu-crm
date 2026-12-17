@@ -63,7 +63,7 @@ export default function MRPPlanTab({
           <View style={[styles.actionsRow, isDesktop && styles.actionsRowDesktop]}>
             <WorkspaceButton label="Refresh" onPress={onRefresh} variant="secondary" icon="refresh-outline" disabled={loading} />
 
-            <WorkspaceButton label="Create All Draft Plans" onPress={() => onCreateProductionPlans()} variant="secondary" icon="hammer-outline" disabled={creatingPlan || loading} />
+            <WorkspaceButton label="Create all draft plans" onPress={() => onCreateProductionPlans()} variant="secondary" icon="hammer-outline" disabled={creatingPlan || loading} />
           </View>
         </View>
       </View>
@@ -170,7 +170,7 @@ export default function MRPPlanTab({
                         )}
 
                         {productIds.length > 0 && (
-                          <WorkspaceButton label="Plan Production" onPress={() => onCreateProductionPlans(productIds)} variant="secondary" disabled={creatingPlan} />
+                          <WorkspaceButton label="Plan production" onPress={() => onCreateProductionPlans(productIds)} variant="secondary" disabled={creatingPlan} />
                         )}
                       </View>
                     </View>

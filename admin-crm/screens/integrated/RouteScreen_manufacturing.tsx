@@ -526,7 +526,7 @@ export default function ManufacturingScreen() {
         />
         <WorkspaceButton label="Trace" onPress={handleTrace} variant="secondary" icon="search-outline" disabled={!traceBatchNo.trim()} />
 
-        <WorkspaceButton label="Define Material" icon="add-circle-outline" onPress={() => setMaterialModalVisible(true)} />
+        <WorkspaceButton label="Define material" icon="add-circle-outline" onPress={() => setMaterialModalVisible(true)} />
 
         <TouchableOpacity
           style={styles.libraryButton}

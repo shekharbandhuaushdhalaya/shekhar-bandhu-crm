@@ -195,7 +195,7 @@ function CreateCreditNoteBody({ visible, onClose }: CreateCreditNoteProps) {
       loading={saving}
       footer={[
         { label: 'Cancel', variant: 'secondary', onPress: onClose },
-        { label: 'Save Note', variant: 'primary', onPress: handleSave, loading: saving, disabled: !partyName || !totalAmount },
+        { label: 'Save note', variant: 'primary', onPress: handleSave, loading: saving, disabled: !partyName || !totalAmount },
       ]}
     >
       <View style={styles.modalBody}>

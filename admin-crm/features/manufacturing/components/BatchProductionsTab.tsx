@@ -64,7 +64,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
     <View style={styles.tabContent}>
       <View style={styles.sectionHeaderRow}>
         <Text style={styles.sectionTitle}>Active & Finished Production Runs</Text>
-        <WorkspaceButton label="Start Production Batch" onPress={onStartProductionBatch} variant="primary" icon="play-outline" />
+        <WorkspaceButton label="Start production batch" onPress={onStartProductionBatch} variant="primary" icon="play-outline" />
       </View>
 
       {batches.map(batch => {
@@ -282,12 +282,12 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                     <View style={styles.qcParamGrid}>
                       {batch.qcParameters.organoleptic ? <QcParam label="Organoleptic" value={batch.qcParameters.organoleptic} /> : null}
                       {batch.qcParameters.moistureContent != null ? <QcParam label="Moisture" value={`${batch.qcParameters.moistureContent}% w/w`} /> : null}
-                      {batch.qcParameters.ashValue != null ? <QcParam label="Ash Value" value={`${batch.qcParameters.ashValue}% w/w`} /> : null}
+                      {batch.qcParameters.ashValue != null ? <QcParam label="Ash value" value={`${batch.qcParameters.ashValue}% w/w`} /> : null}
                       {batch.qcParameters.pHValue != null ? <QcParam label="pH" value={String(batch.qcParameters.pHValue)} /> : null}
                       {batch.qcParameters.disintegrationTime != null ? <QcParam label="Disintegration" value={`${batch.qcParameters.disintegrationTime} mins`} /> : null}
-                      {batch.qcParameters.heavyMetals ? <QcParam label="Heavy Metals" value={batch.qcParameters.heavyMetals} tone={batch.qcParameters.heavyMetals === 'Pass' ? 'ok' : 'bad'} /> : null}
+                      {batch.qcParameters.heavyMetals ? <QcParam label="Heavy metals" value={batch.qcParameters.heavyMetals} tone={batch.qcParameters.heavyMetals === 'Pass' ? 'ok' : 'bad'} /> : null}
                       {batch.qcParameters.microbialLimit ? <QcParam label="Microbial" value={batch.qcParameters.microbialLimit} tone={batch.qcParameters.microbialLimit === 'Pass' ? 'ok' : 'bad'} /> : null}
-                      {batch.qcParameters.labReportRef ? <QcParam label="Lab Ref" value={batch.qcParameters.labReportRef} tone="accent" /> : null}
+                      {batch.qcParameters.labReportRef ? <QcParam label="Lab ref" value={batch.qcParameters.labReportRef} tone="accent" /> : null}
                     </View>
                   </View>
                 )}
@@ -337,10 +337,10 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
             <View style={styles.actionRow}>
               {/* Left Side: Report & Genealogy Actions */}
               <View style={styles.actionRowLeft}>
-                <WorkspaceButton label="Lifecycle Cockpit" onPress={() => onOpenCockpit(batch._id)} variant="secondary" icon="git-branch-outline" />
+                <WorkspaceButton label="Lifecycle cockpit" onPress={() => onOpenCockpit(batch._id)} variant="secondary" icon="git-branch-outline" />
                 {(isFinished || isQcHold) && (
                   <>
-                    <WorkspaceButton label="BMR Report" onPress={() => onOpenBMR(batch._id)} variant="secondary" icon="document-text-outline" />
+                    <WorkspaceButton label="BMR report" onPress={() => onOpenBMR(batch._id)} variant="secondary" icon="document-text-outline" />
                     <HelpTooltip
                       title="Batch Manufacturing Record (BMR)"
                       description="A BMR is the official regulatory document that records every step of a production batch — raw materials used, quantities, in-process checks, and personnel sign-offs. It is required by Schedule M of the Drugs & Cosmetics Act for licensed pharma manufacturers."
@@ -359,7 +359,7 @@ const BatchProductionsTab = React.memo(function BatchProductionsTab({
                 {!isCancelled && (
                   <>
                     <WorkspaceButton label="Stock Trace & Genealogy" onPress={() => onTraceBatch(batch.batchNo)} variant="secondary" icon="list-outline" />
-                    <WorkspaceButton label="Upload Doc" onPress={() => onUploadBatchDoc(batch._id)} variant="secondary" icon="cloud-upload-outline" />
+                    <WorkspaceButton label="Upload doc" onPress={() => onUploadBatchDoc(batch._id)} variant="secondary" icon="cloud-upload-outline" />
                   </>
                 )}
               </View>

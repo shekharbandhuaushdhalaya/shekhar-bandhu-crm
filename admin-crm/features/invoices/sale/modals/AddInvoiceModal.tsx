@@ -109,9 +109,9 @@ function SaleInvoiceForm({ onClose, onSaved, invoiceToEdit }: AddInvoiceModalPro
       <AppModal
         visible
         onClose={onClose}
-        title="Create Sale Invoice"
+        title="Create sale invoice"
         size="sm"
-        footer={[{ label: 'Open Sales Workspace', primary: true, onPress: () => { onClose(); router.push('/sales-workspace?tab=challans'); } }]}
+        footer={[{ label: 'Open sales workspace', primary: true, onPress: () => { onClose(); router.push('/sales-workspace?tab=challans'); } }]}
       >
         <View style={styles.emptyState}>
           <Ionicons name="document-text-outline" size={48} color={colors.primary} />
@@ -128,7 +128,7 @@ function SaleInvoiceForm({ onClose, onSaved, invoiceToEdit }: AddInvoiceModalPro
     <AppModal
       visible
       onClose={onClose}
-      title={invoiceToEdit ? 'Edit Sale Invoice' : 'New Sale Invoice'}
+      title={invoiceToEdit ? 'Edit sale invoice' : 'New sale invoice'}
       subtitle={invoiceToEdit ? invoiceNo : undefined}
       size="full"
       keyboardAvoiding
@@ -154,7 +154,7 @@ function SaleInvoiceForm({ onClose, onSaved, invoiceToEdit }: AddInvoiceModalPro
       {pickersError ? <InlineAlert message={pickersError} /> : null}
       {inventoryError ? <InlineAlert message={inventoryError} /> : null}
       <View style={styles.formRow}>
-        <FormField label="Invoice Number" style={FieldLayout.grow}>
+        <FormField label="Invoice number" style={FieldLayout.grow}>
           <InputShell icon="barcode-outline" readOnly value={invoiceToEdit ? invoiceNo : "Auto-generated on Save"} editable={false} />
         </FormField>
 
@@ -189,7 +189,7 @@ function SaleInvoiceForm({ onClose, onSaved, invoiceToEdit }: AddInvoiceModalPro
       />
 
       {/* Source Warehouse Selection */}
-      <FormField label="Source Warehouse" required layer={1020}>
+      <FormField label="Source warehouse" required layer={1020}>
         <SearchableSelect
           icon="business-outline"
           value={warehouseId}
@@ -238,7 +238,7 @@ function SaleInvoiceForm({ onClose, onSaved, invoiceToEdit }: AddInvoiceModalPro
       </FormField>
 
       {/* Shipping Address Input */}
-      <FormField label="Shipping Address">
+      <FormField label="Shipping address">
         <InputShell icon="bus-outline" placeholder="Enter shipping address..." placeholderTextColor={colors.text.muted} accessibilityLabel="Shipping address" value={shippingAddress} onChangeText={setShippingAddress} multiline />
       </FormField>
 
@@ -247,12 +247,12 @@ function SaleInvoiceForm({ onClose, onSaved, invoiceToEdit }: AddInvoiceModalPro
         <FormField label="Transport" style={FieldLayout.grow}>
           <InputShell icon="bus-outline" placeholder="Transport name..." placeholderTextColor={colors.text.muted} accessibilityLabel="Transport name" value={transport} onChangeText={setTransport} />
         </FormField>
-        <FormField label="Vehicle No." style={FieldLayout.grow}>
+        <FormField label="Vehicle no." style={FieldLayout.grow}>
           <InputShell icon="car-outline" placeholder="UP65..." placeholderTextColor={colors.text.muted} accessibilityLabel="Vehicle number" value={vehicleNo} onChangeText={setVehicleNo} />
         </FormField>
       </View>
       <View style={styles.transportRow}>
-        <FormField label="E-Way Bill No." style={FieldLayout.grow}>
+        <FormField label="E-Way bill no." style={FieldLayout.grow}>
           <InputShell icon="document-text-outline" placeholder="E-Way Bill..." placeholderTextColor={colors.text.muted} accessibilityLabel="E-Way Bill number" value={ewayBillNo} onChangeText={setEwayBillNo} keyboardType="numeric" />
         </FormField>
         <FormField label="IRN" style={FieldLayout.grow}>
@@ -260,7 +260,7 @@ function SaleInvoiceForm({ onClose, onSaved, invoiceToEdit }: AddInvoiceModalPro
         </FormField>
       </View>
       <View style={styles.transportRow}>
-        <FormField label="Internal Freight Exp." style={FieldLayout.grow}>
+        <FormField label="Internal freight exp." style={FieldLayout.grow}>
           <InputShell icon="cube" placeholder="Paid by Us..." placeholderTextColor={colors.text.muted} accessibilityLabel="Internal freight expense" value={internalFreightExpense} onChangeText={setInternalFreightExpense} keyboardType="numeric" />
         </FormField>
         <View style={[styles.formGroup, { flex: 1 }]} />
@@ -268,7 +268,7 @@ function SaleInvoiceForm({ onClose, onSaved, invoiceToEdit }: AddInvoiceModalPro
 
       <View style={styles.sectionHeaderRow}>
         <Text style={styles.sectionTitle}>Invoice Items</Text>
-        <WorkspaceButton label="Add Item" icon="add" onPress={addItemRow} variant="secondary" />
+        <WorkspaceButton label="Add item" icon="add" onPress={addItemRow} variant="secondary" />
       </View>
 
       {items.map((it, idx) => {
@@ -484,17 +484,17 @@ function SaleInvoiceForm({ onClose, onSaved, invoiceToEdit }: AddInvoiceModalPro
         <InvoiceTotals
           rows={[
             ...(totalMrpValue > 0
-              ? [{ label: 'Total Item MRP', value: totalMrpValue }]
+              ? [{ label: 'Total item MRP', value: totalMrpValue }]
               : []),
             ...(totalDiscountSaved > 0
               ? [{
-                  label: 'Total Discount Saved',
+                  label: 'Total discount saved',
                   value: -totalDiscountSaved,
                   tone: 'success' as const,
                   pill: true,
                 }]
               : []),
-            { label: 'Taxable Base Amount', value: totalBase },
+            { label: 'Taxable base amount', value: totalBase },
             ...(isIntraState
               ? [
                   { label: 'CGST', value: cgst, tone: 'muted' as const },

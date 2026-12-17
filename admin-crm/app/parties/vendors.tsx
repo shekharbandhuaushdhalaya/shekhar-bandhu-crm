@@ -82,7 +82,7 @@ export default function VendorsScreen() {
   const columns: Column<Vendor>[] = [
     {
       key: 'name',
-      title: 'Registered Name',
+      title: 'Registered name',
       width: 240,
       render: (v) => {
         const compName = toTitleCase(v.company || v.registeredName || v.name) || 'N/A';
@@ -127,7 +127,7 @@ export default function VendorsScreen() {
     {
       key: 'contactPerson',
       priority: 'secondary',
-      title: 'Contact Person',
+      title: 'Contact person',
       width: 150,
       hideOnMobile: true,
       render: (v) => (
@@ -142,7 +142,7 @@ export default function VendorsScreen() {
     {
       key: 'phone',
       priority: 'secondary',
-      title: 'Contact No.',
+      title: 'Contact no.',
       width: 150,
       render: (v) => (
         <View style={styles.rowCenterTight}>
@@ -205,7 +205,7 @@ export default function VendorsScreen() {
           onSearchChange={setSearch}
           searchPlaceholder="Search vendors..."
           primaryAction={perm.can('vendor:create') ? {
-            label: 'New Vendor',
+            label: 'New vendor',
             icon: 'add',
             onPress: () => { setSelectedVend(null); setIsEditing(false); setAddVisible(true); }
           } : undefined}
@@ -228,7 +228,7 @@ export default function VendorsScreen() {
               <EmptyState 
                 title={search ? <>No vendors found for "{search}"</> : <>No vendors registered</>} 
                 message={!search ? <>Add your first vendor to manage purchases and accounts.</> : undefined}
-                actionLabel={search ? 'Clear Search' : perm.can('vendor:create') ? 'Create Vendor' : undefined}
+                actionLabel={search ? 'Clear search' : perm.can('vendor:create') ? 'Create vendor' : undefined}
                 onAction={search ? () => setSearch('') : perm.can('vendor:create') ? () => { setSelectedVend(null); setIsEditing(false); setAddVisible(true); } : undefined}
               />
             }

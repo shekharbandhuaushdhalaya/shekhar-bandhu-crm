@@ -91,7 +91,7 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
               <ResponsiveSelect
                 value={mfgUnitFilter}
                 onChange={setMfgUnitFilter}
-                options={[{ value: 'all', label: 'All Units' }, ...manufacturingUnits.map(unit => ({ value: unit._id, label: unit.name }))]}
+                options={[{ value: 'all', label: 'All units' }, ...manufacturingUnits.map(unit => ({ value: unit._id, label: unit.name }))]}
                 accessibilityLabel="Filter by manufacturing unit"
               />
             </View>
@@ -117,9 +117,9 @@ const RawMaterialsTab = React.memo(function RawMaterialsTab({
                 value={stockFilter}
                 onChange={(v) => setStockFilter(v === 'low' ? 'low' : v === 'in_stock' ? 'in_stock' : 'all')}
                 options={[
-                  { value: 'all', label: 'All Stocks' },
-                  { value: 'low', label: 'Low Stock' },
-                  { value: 'in_stock', label: 'In Stock' },
+                  { value: 'all', label: 'All stocks' },
+                  { value: 'low', label: 'Low stock' },
+                  { value: 'in_stock', label: 'In stock' },
                 ]}
                 accessibilityLabel="Filter by stock level"
               />

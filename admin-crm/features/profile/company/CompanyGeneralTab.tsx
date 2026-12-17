@@ -94,7 +94,7 @@ export function CompanyGeneralTab({
             autoCapitalize="characters"
           />
         </Field>
-        <Field label="Phone Number">
+        <Field label="Phone number">
           <TextInput
             value={firmPhone}
             onChangeText={setFirmPhone}
@@ -117,7 +117,7 @@ export function CompanyGeneralTab({
             multiline
           />
         </Field>
-        <Field label="Firm Email Address">
+        <Field label="Firm email address">
           <TextInput
             value={firmEmail}
             onChangeText={setFirmEmail}
@@ -144,7 +144,7 @@ export function CompanyGeneralTab({
       {/* Row 3: All 4 License & GMP Fields in One Row */}
       <View style={isDesktop ? styles.rowDesktop : styles.rowStacked}>
         <Field
-          label="Manufacturing License No."
+          label="Manufacturing license no."
           required
           grow="wide"
           hint={manufacturingLicenseNo.trim() && !/^[A-Z0-9/\-.\s]+$/i.test(manufacturingLicenseNo.trim()) ? (
@@ -176,7 +176,7 @@ export function CompanyGeneralTab({
           ) : null}
         </View>
 
-        <Field label="GMP Certificate No." grow="wide">
+        <Field label="GMP certificate no." grow="wide">
           <TextInput
             value={gmpCertificateNo}
             onChangeText={setGmpCertificateNo}
@@ -237,7 +237,7 @@ export function CompanyGeneralTab({
               ) : null}
             </View>
 
-            <Field label="Account Number" required grow="wider">
+            <Field label="Account number" required grow="wider">
               <TextInput
                 value={bankAccountNo}
                 onChangeText={setBankAccountNo}
@@ -374,7 +374,7 @@ export function CompanyGeneralTab({
                     style={styles.qrDeleteBtn}
                     onPress={() => {
                       confirm({
-                        title: 'Clear QR Image',
+                        title: 'Clear QR image',
                         description: 'Are you sure you want to clear the QR code image?',
                         destructive: true,
                         iconName: 'trash',
@@ -420,7 +420,7 @@ export function CompanyGeneralTab({
         </Text>
 
         <View style={isDesktop ? styles.rowDesktop : styles.rowStacked}>
-          <Field label="Razorpay Key ID">
+          <Field label="Razorpay key ID">
             <TextInput
               value={razorpayKeyId}
               onChangeText={setRazorpayKeyId}
@@ -430,7 +430,7 @@ export function CompanyGeneralTab({
             />
           </Field>
 
-          <Field label="Razorpay Key Secret">
+          <Field label="Razorpay key secret">
             <TextInput
               value={razorpayKeySecret}
               onChangeText={setRazorpayKeySecret}

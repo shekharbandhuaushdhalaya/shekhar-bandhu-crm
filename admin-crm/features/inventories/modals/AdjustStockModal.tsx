@@ -102,7 +102,7 @@ const Body = ({ visible, entry, onClose, onSaved }: Props & { entry: StockEntryR
     <ModalFormDialog
       visible={visible}
       onClose={onClose}
-      title="Adjust Stock Level"
+      title="Adjust stock level"
       subtitle={entry ? `${entry.productType}${entry.size ? ` · ${entry.size}` : ''} · ${entry.warehouseName}${entry.batchNo ? ` · Batch ${entry.batchNo}` : ''}` : undefined}
       size="md"
       busy={loading}
@@ -110,7 +110,7 @@ const Body = ({ visible, entry, onClose, onSaved }: Props & { entry: StockEntryR
       fields={[
         {
           key: 'type',
-          label: 'Adjustment Type',
+          label: 'Adjustment type',
           wide: true,
           control: (
             <View style={styles.adjustmentTypeContainer}>

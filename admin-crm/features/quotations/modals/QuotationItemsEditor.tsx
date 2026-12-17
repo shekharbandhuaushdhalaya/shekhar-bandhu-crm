@@ -150,7 +150,7 @@ export function QuotationItemsEditor({
     <View>
             <View style={styles.sectionHeaderRow}>
               <Text style={styles.sectionTitle}>Quotation Items</Text>
-              <WorkspaceButton label="Add Item" icon="add" onPress={addItemRow} variant="secondary" />
+              <WorkspaceButton label="Add item" icon="add" onPress={addItemRow} variant="secondary" />
             </View>
 
             {items.map((it, idx) => {

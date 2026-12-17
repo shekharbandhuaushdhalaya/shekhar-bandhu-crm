@@ -55,7 +55,7 @@ export default function StockLedgerModal({ visible, productInfo, warehouseId, on
       <AppModal
         visible={visible}
         onClose={onClose}
-        title="Stock Ledger"
+        title="Stock ledger"
         size="xl"
         scrollable={false}
         footer={[

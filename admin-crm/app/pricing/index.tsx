@@ -217,7 +217,7 @@ export default function PricingScreen() {
     },
     {
       key: 'promoLabel',
-      title: 'Promo Label',
+      title: 'Promo label',
       flex: 1.8,
       hideOnMobile: true,
       priority: 'secondary',

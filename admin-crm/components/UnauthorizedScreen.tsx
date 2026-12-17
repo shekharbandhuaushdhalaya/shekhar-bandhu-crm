@@ -15,7 +15,7 @@ interface Props {
 }
 
 export default function UnauthorizedScreen({
-  title = "Sacred Chamber Restricted",
+  title = "Sacred chamber restricted",
   description = "Your account role does not hold the required permissions to enter this section.",
   requiredPermission,
 }: Props) {
@@ -72,7 +72,7 @@ export default function UnauthorizedScreen({
         <View style={[styles.btnRow, { flexDirection: isDesktop ? 'row' : 'column' }]}>
           <WorkspaceButton label="Return to Safe Sanctuary" onPress={() => router.replace('/')} variant="secondary" icon="arrow-back" />
 
-          <WorkspaceButton label="View My Profile" onPress={() => router.push('/profile')} variant="secondary" icon="person-outline" />
+          <WorkspaceButton label="View my profile" onPress={() => router.push('/profile')} variant="secondary" icon="person-outline" />
         </View>
 
       </View>

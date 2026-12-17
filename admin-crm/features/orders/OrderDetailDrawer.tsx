@@ -100,7 +100,7 @@ export function OrderDetailDrawer({
               <Text style={[styles.primaryActionBtnText, { color: colors.text.muted }]}>Challan Created ({order.challanNo})</Text>
             </View>
           ) : (
-            <WorkspaceButton label="Create Challan" onPress={() => onCreateChallan(order)} variant="primary" color={colors.info} icon="document-attach-outline" />
+            <WorkspaceButton label="Create challan" onPress={() => onCreateChallan(order)} variant="primary" color={colors.info} icon="document-attach-outline" />
           )}
 
           {order.hasInvoice ? (
@@ -127,7 +127,7 @@ export function OrderDetailDrawer({
             />
           )}
           {order.status === 'pending' && (
-            <WorkspaceButton label="Start Processing" onPress={() => onUpdateStatus(order._id, 'processing')} variant="primary" color={colors.warning} icon="cog-outline" />
+            <WorkspaceButton label="Start processing" onPress={() => onUpdateStatus(order._id, 'processing')} variant="primary" color={colors.warning} icon="cog-outline" />
           )}
           {order.status === 'processing' && (
             <View style={[styles.primaryActionBtn, { backgroundColor: colors.bg.secondary, borderWidth: 1, borderColor: colors.border, flex: 1 }]}>

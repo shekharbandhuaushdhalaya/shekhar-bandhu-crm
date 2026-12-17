@@ -85,7 +85,7 @@ export default function PurchaseOrdersScreen() {
 
   return (
     <Screen
-      header={<PageHeader title="Purchase Orders" showTitle subtitle="Read-only procurement search and record details." />}
+      header={<PageHeader title="Purchase orders" showTitle subtitle="Read-only procurement search and record details." />}
       toolbar={<ListToolbar searchValue={search} onSearchChange={setSearch} itemCount={items.length} searchPlaceholder="Search PO number or supplier..." />}
     >
       {items.length === 100 ? <Text style={styles.meta}>Showing the first 100 matching records. Refine the search to narrow the result set.</Text> : null}

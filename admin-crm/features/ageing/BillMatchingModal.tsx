@@ -158,12 +158,12 @@ function BillMatchingBody({
     <AppModal
       visible={visible}
       onClose={onClose}
-      title="Bill-Wise Matching"
+      title="Bill-Wise matching"
       size="md"
       loading={saving}
       footer={[
         { label: 'Cancel', variant: 'secondary', onPress: onClose },
-        { label: 'Save Allocation', variant: 'primary', onPress: handleSave, loading: saving },
+        { label: 'Save allocation', variant: 'primary', onPress: handleSave, loading: saving },
       ]}
     >
       <View style={styles.allocationBody}>
@@ -211,7 +211,7 @@ function BillMatchingBody({
                   </View>
                   <View style={styles.flexFill}>
                     <WorkspaceButton
-                      label="Match Full"
+                      label="Match full"
                       onPress={() => setAmounts(prev => ({ ...prev, [invoice._id]: String(invoice.outstanding ?? 0) }))}
                       variant="secondary"
                       size="sm"

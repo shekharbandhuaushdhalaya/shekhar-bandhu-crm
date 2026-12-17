@@ -107,7 +107,7 @@ export default function CampaignsScreen() {
           totalCount={totalCampaigns}
           searchPlaceholder="Search campaigns..."
           primaryAction={perm.can('campaign:create') ? {
-            label: 'New Campaign',
+            label: 'New campaign',
             icon: 'add',
             onPress: openCreateModal
           } : undefined}
@@ -126,7 +126,7 @@ export default function CampaignsScreen() {
               {isStatusDropdownOpen && (
                 <View style={styles.statusDropdownPanel}>
                   {[
-                    { label: 'All Statuses', val: '' },
+                    { label: 'All statuses', val: '' },
                     { label: 'Draft', val: 'draft' },
                     { label: 'Running', val: 'running' },
                     { label: 'Paused', val: 'paused' },
@@ -295,7 +295,7 @@ export default function CampaignsScreen() {
       <AppModal
         visible={isModalOpen}
         onClose={handleCloseModal}
-        title={editingId ? 'Edit Campaign' : 'New Campaign'}
+        title={editingId ? 'Edit campaign' : 'New campaign'}
         size="xl"
         scrollable={false}
         bodyStyle={{ flex: 1 }}
@@ -314,7 +314,7 @@ export default function CampaignsScreen() {
       
         <View style={styles.modalSplit}>
           <ScrollView style={[styles.modalForm, { flex: 1, borderRightWidth: Platform.OS === 'web' ? 1 : 0, borderRightColor: colors.border }]}>
-            <FormField label="Campaign Name" required>
+            <FormField label="Campaign name" required>
               <TextInput placeholder="e.g. Monsoon Offer 2026" placeholderTextColor={colors.text.muted} value={form.name} onChangeText={v => setForm(p => ({ ...p, name: v }))} />
             </FormField>
             <Text style={styles.inputLabel}>Platform</Text>
@@ -338,7 +338,7 @@ export default function CampaignsScreen() {
             <FormField label="Budget (₹)">
               <TextInput placeholder="0" placeholderTextColor={colors.text.muted} keyboardType="numeric" value={form.budget} onChangeText={v => setForm(p => ({ ...p, budget: v }))} />
             </FormField>
-            <FormField label="Target Audience">
+            <FormField label="Target audience">
               <TextInput placeholder="e.g. Doctors in Patna, age 30-50" placeholderTextColor={colors.text.muted} value={form.targetAudience} onChangeText={v => setForm(p => ({ ...p, targetAudience: v }))} />
             </FormField>
             <FormField label="Content / Message">
@@ -426,11 +426,11 @@ export default function CampaignsScreen() {
               <DetailRow label="Period" value={`${formatDate(detailCampaign.startDate)} — ${formatDate(detailCampaign.endDate)}`} />
               <DetailRow label="Budget" value={formatCurrency(detailCampaign.budget)} />
               <DetailRow label="Spent" value={formatCurrency(detailCampaign.spent)} />
-              {detailCampaign.targetAudience ? <DetailRow label="Target Audience" value={detailCampaign.targetAudience} /> : null}
+              {detailCampaign.targetAudience ? <DetailRow label="Target audience" value={detailCampaign.targetAudience} /> : null}
               {detailCampaign.content ? <DetailRow label="Content" value={detailCampaign.content} /> : null}
               {detailCampaign.notes ? <DetailRow label="Notes" value={detailCampaign.notes} /> : null}
-              {detailCampaign.createdBy ? <DetailRow label="Created By" value={detailCampaign.createdBy.name} /> : null}
-              {detailCampaign.launchedAt ? <DetailRow label="Launched At" value={formatDate(detailCampaign.launchedAt)} /> : null}
+              {detailCampaign.createdBy ? <DetailRow label="Created by" value={detailCampaign.createdBy.name} /> : null}
+              {detailCampaign.launchedAt ? <DetailRow label="Launched at" value={formatDate(detailCampaign.launchedAt)} /> : null}
 
               <Text style={styles.detailSectionTitle}>Analytics</Text>
               <View style={styles.analyticsGrid}>

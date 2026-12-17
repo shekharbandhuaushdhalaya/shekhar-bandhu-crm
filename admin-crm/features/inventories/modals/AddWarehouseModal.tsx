@@ -117,14 +117,14 @@ const Body = ({ visible, onClose, onSaved, warehouse }: Props) => {
     <ModalFormDialog
       visible={visible}
       onClose={onClose}
-      title={warehouse ? 'Edit Warehouse' : 'Add New Warehouse'}
+      title={warehouse ? 'Edit warehouse' : 'Add new warehouse'}
       size="md"
       busy={loading}
       error={error}
       fields={[
         {
           key: 'name',
-          label: 'Warehouse Name',
+          label: 'Warehouse name',
           required: true,
           control: <InputShell placeholder="e.g. Gotham Depot A" placeholderTextColor={colors.text.muted} value={name} onChangeText={setName} />,
         },
@@ -160,12 +160,12 @@ const Body = ({ visible, onClose, onSaved, warehouse }: Props) => {
         },
         {
           key: 'contactPerson',
-          label: 'Contact Person',
+          label: 'Contact person',
           control: <InputShell placeholder="Name" placeholderTextColor={colors.text.muted} value={contactPerson} onChangeText={setContactPerson} />,
         },
         {
           key: 'phone',
-          label: 'Phone Number',
+          label: 'Phone number',
           control: <InputShell placeholder="Phone" placeholderTextColor={colors.text.muted} keyboardType="phone-pad" value={phone} onChangeText={setPhone} />,
         },
       ]}

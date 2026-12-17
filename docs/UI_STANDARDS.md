@@ -30,6 +30,21 @@ cannot drift. Roadmap reference: Phase 2, "Remove duplicated UI patterns".
 | Success / error message | toast | `useToast` (never `alert()`) |
 | Money, counts, dates | `utils/format` | `formatMoney`, `formatNumber`, `formatDate` |
 
+## Wording
+
+Sentence case for every label, button, column header, metric and page title: "New customer", "Phone
+number", "Sales invoices". Capitals go only to the first word, to proper nouns and to acronyms the
+trade already uses in capitals (GST, MR, HSN, BMR, CoA, UPI, AYUSH). The `action-label-case` rule
+holds this for `primaryAction`, `actionLabel` and `emptyStateActionLabel`; the rest is convention.
+
+An action label names the thing it creates, in the same words the destination uses: the Sales list
+says "New sale" because the page is Sales, and the sidebar says Sales too. One vocabulary per
+destination, and the sidebar word is the short one.
+
+An action label never changes into its opposite in the same slot. `primaryAction` is the create
+action; a panel that opens gets its own close control (the `action` slot on `Panel`), so the create
+button stays a create button.
+
 ### Message severity
 `window.alert` is gone from the app; every message is a toast with a severity.
 - `error`: the action failed (network, validation server-side, permission).

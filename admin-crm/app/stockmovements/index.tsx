@@ -48,7 +48,7 @@ export default function StockMovementsArchive() {
   if (tab === 'dispatches') return (
     <View style={styles.screen}>
 
-      <WorkspaceTabs tabs={[{ id: 'archive', label: 'Movement Archive', icon: 'archive-outline' }, { id: 'dispatches', label: 'Dispatches', icon: 'car-outline' }]} value={tab} onChange={(v: string) => setTab(v as 'archive' | 'dispatches')} />
+      <WorkspaceTabs tabs={[{ id: 'archive', label: 'Movement archive', icon: 'archive-outline' }, { id: 'dispatches', label: 'Dispatches', icon: 'car-outline' }]} value={tab} onChange={(v: string) => setTab(v as 'archive' | 'dispatches')} />
       <WorkspaceTransition value={tab} style={styles.flexFill}><InventoryDispatchScreen /></WorkspaceTransition>
     </View>
   );
@@ -56,7 +56,7 @@ export default function StockMovementsArchive() {
   return (
     <View style={styles.screen}>
 
-      <WorkspaceTabs tabs={[{ id: 'archive', label: 'Movement Archive', icon: 'archive-outline' }, { id: 'dispatches', label: 'Dispatches', icon: 'car-outline' }]} value={tab} onChange={(v: string) => setTab(v as 'archive' | 'dispatches')} />
+      <WorkspaceTabs tabs={[{ id: 'archive', label: 'Movement archive', icon: 'archive-outline' }, { id: 'dispatches', label: 'Dispatches', icon: 'car-outline' }]} value={tab} onChange={(v: string) => setTab(v as 'archive' | 'dispatches')} />
       <WorkspaceTransition value={tab} style={styles.toolbar}>
         <ListToolbar
           searchValue={search}

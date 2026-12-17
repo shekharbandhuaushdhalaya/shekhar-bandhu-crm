@@ -114,7 +114,7 @@ const Body = ({ visible, initialProductId, onClose, onSaved, warehouses, product
       fields={[
         {
           key: 'warehouse',
-          label: 'Destination Warehouse',
+          label: 'Destination warehouse',
           required: true,
           layer: 1010,
           control: (
@@ -143,7 +143,7 @@ const Body = ({ visible, initialProductId, onClose, onSaved, warehouses, product
         },
         {
           key: 'product',
-          label: 'Select Product',
+          label: 'Select product',
           required: true,
           layer: 1000,
           control: (
@@ -184,7 +184,7 @@ const Body = ({ visible, initialProductId, onClose, onSaved, warehouses, product
         },
         {
           key: 'vendor',
-          label: 'Select Vendor',
+          label: 'Select vendor',
           layer: 990,
           control: (
             <>

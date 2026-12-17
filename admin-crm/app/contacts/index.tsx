@@ -86,7 +86,7 @@ function ContactDetailBody({ contact, visible, onClose, onDeleted }: ContactDeta
     <AppModal
       visible={visible}
       onClose={onClose}
-      title="Contact Profile"
+      title="Contact profile"
       size="full"
       bodyPadding="normal"
       toolbar={(
@@ -128,10 +128,10 @@ function ContactDetailBody({ contact, visible, onClose, onDeleted }: ContactDeta
             <DetailItem icon="mail" label="Email">{currentContact.email || 'N/A'}</DetailItem>
             <DetailItem icon="call" label="Phone">{currentContact.phone || 'N/A'}</DetailItem>
             <DetailItem icon="location" label="City / Location">{currentContact.city || 'N/A'}</DetailItem>
-            <DetailItem icon="cube" label="Product Interest">{(currentContact.productInterest && currentContact.productInterest.length > 0) ? currentContact.productInterest.join(', ') : 'N/A'}</DetailItem>
-            <DetailItem icon="podium" label="Estimated Volume">{currentContact.estimatedVolume || 'N/A'}</DetailItem>
-            <DetailItem icon="cash" label="Est. Deal Value"><Money value={currentContact.dealValue} compact /></DetailItem>
-            <DetailItem icon="megaphone" label="Lead Source">{currentContact.leadSource}</DetailItem>
+            <DetailItem icon="cube" label="Product interest">{(currentContact.productInterest && currentContact.productInterest.length > 0) ? currentContact.productInterest.join(', ') : 'N/A'}</DetailItem>
+            <DetailItem icon="podium" label="Estimated volume">{currentContact.estimatedVolume || 'N/A'}</DetailItem>
+            <DetailItem icon="cash" label="Est. deal value"><Money value={currentContact.dealValue} compact /></DetailItem>
+            <DetailItem icon="megaphone" label="Lead source">{currentContact.leadSource}</DetailItem>
           </View>
 
           {/* Timeline */}
@@ -150,7 +150,7 @@ function ContactDetailBody({ contact, visible, onClose, onDeleted }: ContactDeta
           ))}
 
           {perm.can('contact:delete') && (
-            <WorkspaceButton label="Delete Contact" onPress={handleDelete} variant="danger" color={colors.danger} icon="trash-outline" />
+            <WorkspaceButton label="Delete contact" onPress={handleDelete} variant="danger" color={colors.danger} icon="trash-outline" />
           )}
     </AppModal>
   );
@@ -178,12 +178,12 @@ export function AddContactModal({ visible, onClose, onSaved }: { visible: boolea
   const contactFields: {
     label: string; value: string; set: (v: string) => void; icon: InputIcon; ph: string;
   }[] = [
-    { label: 'Full Name', value: name, set: setName, icon: 'person', ph: 'e.g. Bruce Wayne' },
+    { label: 'Full name', value: name, set: setName, icon: 'person', ph: 'e.g. Bruce Wayne' },
     { label: 'Company', value: company, set: setCompany, icon: 'business', ph: 'e.g. Wayne Enterprises' },
     { label: 'Email', value: email, set: setEmail, icon: 'mail', ph: 'bruce@example.com' },
     { label: 'Phone', value: phone, set: setPhone, icon: 'call', ph: '+1 555 123 456' },
     { label: 'City / Location', value: city, set: setCity, icon: 'location', ph: 'e.g. Mumbai' },
-    { label: 'Estimated Volume', value: estimatedVolume, set: setEstimatedVolume, icon: 'cube', ph: 'e.g. 50k pcs' },
+    { label: 'Estimated volume', value: estimatedVolume, set: setEstimatedVolume, icon: 'cube', ph: 'e.g. 50k pcs' },
     { label: 'Est. Deal Value (₹)', value: dealValue, set: setDealValue, icon: 'cash', ph: '50000' },
   ];
 
@@ -207,13 +207,13 @@ export function AddContactModal({ visible, onClose, onSaved }: { visible: boolea
     <AppModal
       visible={visible}
       onClose={onClose}
-      title="New Contact"
+      title="New contact"
       size="lg"
       keyboardAvoiding
       bodyPadding="normal"
       footer={[
         { label: 'Cancel', variant: 'secondary', onPress: onClose },
-        { label: 'Save Contact', variant: 'primary', onPress: handleSave },
+        { label: 'Save contact', variant: 'primary', onPress: handleSave },
       ]}
     >
       {contactFields.map((f, i) => (
@@ -324,13 +324,13 @@ export default function ContactsScreen() {
             itemCount={contacts ? contacts.length : 0}
             totalCount={hasMore ? extras.total : undefined}
             primaryAction={perm.can('contact:create') ? {
-              label: 'Add Contact',
+              label: 'Add contact',
               icon: 'add',
               onPress: () => setAddVisible(true)
             } : undefined}
             renderFilters={() => (
               <FilterDropdown
-                label={filterStage === 'all' ? 'All Stages' : filterStage.charAt(0).toUpperCase() + filterStage.slice(1)}
+                label={filterStage === 'all' ? 'All stages' : filterStage.charAt(0).toUpperCase() + filterStage.slice(1)}
                 accessibilityLabel="Filter contacts by stage"
                 open={showFilterDropdown}
                 onToggle={() => setShowFilterDropdown(!showFilterDropdown)}
@@ -341,7 +341,7 @@ export default function ContactsScreen() {
                 }}
                 options={['all', ...STAGES].map(stage => ({
                   id: stage,
-                  label: stage === 'all' ? 'All Stages' : stage.charAt(0).toUpperCase() + stage.slice(1),
+                  label: stage === 'all' ? 'All stages' : stage.charAt(0).toUpperCase() + stage.slice(1),
                 }))}
               />
             )}
@@ -392,7 +392,7 @@ export default function ContactsScreen() {
               },
               {
                 key: 'dealValue',
-                title: 'Deal Value',
+                title: 'Deal value',
                 flex: 1,
                 render: (item) => (
                   <Money value={item.dealValue} compact style={[detail.cellText, { ...Semibold }]} />
@@ -400,7 +400,7 @@ export default function ContactsScreen() {
               },
               {
                 key: 'leadSource',
-                title: 'Lead Source',
+                title: 'Lead source',
                 flex: 1,
                 render: (item) => (
                   <DetailText numberOfLines={1}>{item.leadSource}</DetailText>

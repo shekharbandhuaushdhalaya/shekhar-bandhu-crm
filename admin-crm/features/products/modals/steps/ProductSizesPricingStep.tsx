@@ -119,13 +119,13 @@ Add at least one size with a B2B price before continuing.
       </View>
     ))}
 
-    <WorkspaceButton label="Add Size Variant" icon="add-circle-outline" onPress={() => setVariantsList([...variantsList, { size: '', price: '', mrp: '', packaging: [{ rawMaterialId: '', qtyRequired: '1', stageName: '' }] }])} style={styles.addVariantButton} />
+    <WorkspaceButton label="Add size variant" icon="add-circle-outline" onPress={() => setVariantsList([...variantsList, { size: '', price: '', mrp: '', packaging: [{ rawMaterialId: '', qtyRequired: '1', stageName: '' }] }])} style={styles.addVariantButton} />
 
-    <FormField label="HSN Code" required error={showErrors && !hsnCode.trim() ? 'HSN Code is required' : undefined} helpTooltip={{ title: 'HSN Code', description: 'Harmonized System of Nomenclature (HSN) is a 6-8 digit code that classifies goods for GST tax purposes. For pharma/ayurvedic products, this is typically 3004XXXX. It is mandatory on all GST invoices.' }}>
+    <FormField label="HSN code" required error={showErrors && !hsnCode.trim() ? 'HSN Code is required' : undefined} helpTooltip={{ title: 'HSN code', description: 'Harmonized System of Nomenclature (HSN) is a 6-8 digit code that classifies goods for GST tax purposes. For pharma/ayurvedic products, this is typically 3004XXXX. It is mandatory on all GST invoices.' }}>
       <InputShell icon="finger-print" placeholder="e.g. 30049011" placeholderTextColor={colors.text.muted} value={hsnCode} onChangeText={setHsnCode} />
     </FormField>
 
-    <FormField label="Tax Slab (GST Rate)" required error={showErrors && !gstRate ? 'Tax Slab is required' : undefined} helpTooltip={{ title: 'GST Tax Slab', description: 'Goods and Services Tax (GST) rate applicable on this product.\n\n• 0% — Exempt items\n• 5% — Ayurvedic classical formulations & herbs\n• 12% — Ayurvedic proprietary medicines\n• 18% — Cosmetics & general health products\n\nGST is split as: CGST + SGST for intra-state sales, and IGST for inter-state sales.' }}>
+    <FormField label="Tax Slab (GST Rate)" required error={showErrors && !gstRate ? 'Tax Slab is required' : undefined} helpTooltip={{ title: 'GST tax slab', description: 'Goods and Services Tax (GST) rate applicable on this product.\n\n• 0% — Exempt items\n• 5% — Ayurvedic classical formulations & herbs\n• 12% — Ayurvedic proprietary medicines\n• 18% — Cosmetics & general health products\n\nGST is split as: CGST + SGST for intra-state sales, and IGST for inter-state sales.' }}>
       <InputShell icon="cash-outline">
         <ResponsiveSelect
           value={gstRate}

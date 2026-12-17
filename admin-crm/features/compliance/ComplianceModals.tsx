@@ -70,13 +70,13 @@ export function RegisterEquipmentModal({
     <AppModal
       visible={open}
       onClose={onClose}
-      title="Register Manufacturing Machine"
+      title="Register manufacturing machine"
       size="md"
       keyboardAvoiding
       bodyPadding="tight"
       footer={[
         { label: 'Cancel', onPress: onClose },
-        { label: 'Register Machine', primary: true, onPress: onSubmit, loading: saving, disabled: saving },
+        { label: 'Register machine', primary: true, onPress: onSubmit, loading: saving, disabled: saving },
       ]}
     >
       <Field label="Machine Code / Tag ID *">
@@ -161,16 +161,16 @@ export function CalibrationModal({
     <AppModal
       visible={open}
       onClose={onClose}
-      title="Record Calibration Certificate"
+      title="Record calibration certificate"
       size="md"
       keyboardAvoiding
       bodyPadding="tight"
       footer={[
         { label: 'Cancel', onPress: onClose },
-        { label: 'Save Calibration Log', primary: true, onPress: onSubmit, loading: saving, disabled: saving },
+        { label: 'Save calibration log', primary: true, onPress: onSubmit, loading: saving, disabled: saving },
       ]}
     >
-      <Field label="Certificate Number">
+      <Field label="Certificate number">
         <TextInput style={inputStyle} value={draft.certificateNo} onChangeText={certificateNo => onChange({ ...draft, certificateNo })} />
       </Field>
 
@@ -225,7 +225,7 @@ export function DeviationActionModal({
     <AppModal
       visible
       onClose={onClose}
-      title={mode === 'close' ? 'Verify CAPA Effectiveness' : 'Resolve Deviation CAPA'}
+      title={mode === 'close' ? 'Verify CAPA effectiveness' : 'Resolve deviation CAPA'}
       size="md"
       keyboardAvoiding
       bodyPadding="tight"

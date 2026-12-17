@@ -21,7 +21,7 @@ const BatchLifecycleCockpitModal = ({ visible, loading, data, onClose }: Props) 
     <AppModal
       visible={visible}
       onClose={onClose}
-      title="Batch Lifecycle Cockpit"
+      title="Batch lifecycle cockpit"
       subtitle={data?.batch.batchNo || 'Connected manufacturing evidence'}
       size="lg"
       loading={loading}

@@ -263,7 +263,7 @@ export function useProfileWorkspace({ prefill }: { prefill: ProfileWorkspacePref
 
     if (acc.connected) {
       confirm({
-        title: 'Disconnect Integration',
+        title: 'Disconnect integration',
         description: `Disconnect your ${acc.name} Integration?`,
         destructive: true,
         iconName: 'trash',
@@ -427,7 +427,7 @@ export function useProfileWorkspace({ prefill }: { prefill: ProfileWorkspacePref
             <Text style={styles.h3Strong}>Manufacturing Facilities & Units</Text>
           </View>
           {canEdit && (
-            <WorkspaceButton label="Define Unit" icon="add-circle-outline" onPress={() => setUnitModalVisible(true)} style={styles.marginTop0WidthAuto} />
+            <WorkspaceButton label="Define unit" icon="add-circle-outline" onPress={() => setUnitModalVisible(true)} style={styles.marginTop0WidthAuto} />
           )}
         </View>
 

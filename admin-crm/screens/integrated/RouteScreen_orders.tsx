@@ -377,7 +377,7 @@ export default function OrdersScreen() {
             <EmptyState 
               title={search ? <>No orders found for "{search}"</> : <>No orders found</>} 
               message={!search ? <>{activeTab === 'all' ? 'No B2B orders have been placed yet.' : `No orders with status "${activeTab}" found.`}</> : undefined}
-              actionLabel={search ? 'Clear Search' : undefined}
+              actionLabel={search ? 'Clear search' : undefined}
               onAction={search ? () => setSearch('') : undefined}
             />
           }
@@ -404,14 +404,14 @@ export default function OrdersScreen() {
         size="md"
         footer={[
           { label: 'Cancel', onPress: () => setEditingOrder(null), variant: 'secondary' },
-          { label: 'Save Changes', onPress: handleSaveEdit, variant: 'primary', loading: savingEdit },
+          { label: 'Save changes', onPress: handleSaveEdit, variant: 'primary', loading: savingEdit },
         ]}
       >
         <View>
             <Text style={styles.sectionHeaderTitle}>Customer Contact Info</Text>
 
             <View style={styles.formGroup}>
-              <FormField label="Customer Name">
+              <FormField label="Customer name">
                 <TextInput
                   value={editName}
                   onChangeText={setEditName}
@@ -422,7 +422,7 @@ export default function OrdersScreen() {
             </View>
 
             <View style={styles.formGroup}>
-              <FormField label="Phone Number">
+              <FormField label="Phone number">
                 <TextInput
                   value={editPhone}
                   onChangeText={setEditPhone}
@@ -434,7 +434,7 @@ export default function OrdersScreen() {
             </View>
 
             <View style={styles.formGroup}>
-              <FormField label="Email Address">
+              <FormField label="Email address">
                 <TextInput
                   value={editEmail}
                   onChangeText={setEditEmail}
@@ -447,7 +447,7 @@ export default function OrdersScreen() {
             </View>
 
             <View style={styles.formGroup}>
-              <FormField label="Shipping Address">
+              <FormField label="Shipping address">
                 <TextInput
                   style={styles.notesArea}                  value={editAddress}
                   onChangeText={setEditAddress}
@@ -461,7 +461,7 @@ export default function OrdersScreen() {
             <Text style={[styles.sectionHeaderTitle, { marginTop: Spacing.md }]}>Courier &amp; Delivery Tracking</Text>
 
             <View style={styles.formGroup}>
-              <FormField label="Courier Service Name">
+              <FormField label="Courier service name">
                 <TextInput
                   value={editCourierName}
                   onChangeText={setEditCourierName}
@@ -483,7 +483,7 @@ export default function OrdersScreen() {
             </View>
 
             <View style={styles.formGroup}>
-              <FormField label="Courier Tracking URL Link">
+              <FormField label="Courier tracking URL link">
                 <TextInput
                   value={editCourierLink}
                   onChangeText={setEditCourierLink}
@@ -496,7 +496,7 @@ export default function OrdersScreen() {
             </View>
 
             <View style={styles.formGroup}>
-              <FormField label="Internal Admin Notes">
+              <FormField label="Internal admin notes">
                 <TextInput
                   style={styles.notesArea}                  value={editAdminNotes}
                   onChangeText={setEditAdminNotes}

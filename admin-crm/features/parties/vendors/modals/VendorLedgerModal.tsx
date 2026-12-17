@@ -314,7 +314,7 @@ const VendorLedgerModalBody = ({ vendor, visible, onClose }: VendorLedgerModalPr
       <AppModal
         visible={visible}
         onClose={onClose}
-        title="Party Ledger"
+        title="Party ledger"
         subtitle={vendor.company || vendor.displayName || vendor.name}
         size="xl"
         footer={[

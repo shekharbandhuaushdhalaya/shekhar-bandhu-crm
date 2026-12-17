@@ -10,7 +10,7 @@ const source = fs.readFileSync(
 
 test('inventory reconciliation uses shared metric tiles for its integrity summary', () => {
   assert.match(source, /import \{[^}]*MetricTile[^}]*\} from ['"](?:\.\.\/)+components\/WorkspacePrimitives['"]/);
-  for (const label of ['Product variances', 'Raw-material variances', 'Unlinked Challans', 'Ledger rows checked']) {
+  for (const label of ['Product variances', 'Raw-material variances', 'Unlinked challans', 'Ledger rows checked']) {
     assert.ok(source.includes(label), `missing summary metric: ${label}`);
   }
 });

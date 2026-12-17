@@ -143,7 +143,7 @@ export default function SalesCRMScreen() {
 
   const TABS = [
     { id: 'complaints', label: 'Complaints & Returns', icon: 'chatbubble-ellipses-outline' },
-    { id: 'samples',    label: 'Sample Management',    icon: 'gift-outline' },
+    { id: 'samples',    label: 'Sample management',    icon: 'gift-outline' },
     { id: 'targets',    label: 'Targets & Commission', icon: 'trophy-outline' },
   ] as const;
 
@@ -175,7 +175,7 @@ export default function SalesCRMScreen() {
             <View style={styles.statsRow}>
               {[
                 { label: 'Open', val: complaints.filter(c => c.status === 'open').length, color: colors.danger },
-                { label: 'In Progress', val: complaints.filter(c => c.status === 'in_progress').length, color: colors.warning },
+                { label: 'In progress', val: complaints.filter(c => c.status === 'in_progress').length, color: colors.warning },
                 { label: 'Resolved', val: complaints.filter(c => c.status === 'resolved').length, color: colors.success },
                 { label: 'Total', val: complaints.length, color: colors.primary },
               ].map(s => (
@@ -196,7 +196,7 @@ export default function SalesCRMScreen() {
                     </TouchableOpacity>
                   ))}
                 </View>
-                <WorkspaceButton label="Log Complaint" icon="add" onPress={() => setShowCmpModal(true)} variant="secondary" />
+                <WorkspaceButton label="Log complaint" icon="add" onPress={() => setShowCmpModal(true)} variant="secondary" />
               </View>
             </View>
 
@@ -248,9 +248,9 @@ export default function SalesCRMScreen() {
             {/* KPI */}
             <View style={styles.statsRow}>
               {[
-                { label: 'Total Samples', val: samples.length, color: colors.primary },
+                { label: 'Total samples', val: samples.length, color: colors.primary },
                 { label: 'Converted', val: samples.filter(s => s.status === 'converted').length, color: colors.success },
-                { label: 'Follow-up Due', val: samples.filter(s => s.status === 'given' && s.followUpDate && new Date(s.followUpDate) < new Date()).length, color: colors.warning },
+                { label: 'Follow-up due', val: samples.filter(s => s.status === 'given' && s.followUpDate && new Date(s.followUpDate) < new Date()).length, color: colors.warning },
                 { label: 'Total MRP', val: `${formatMoneyAuto(samples.reduce((s, x) => s + x.totalMrpValue, 0))}`, color: colors.danger, isText: true },
               ].map(s => (
                 <View key={s.label} style={styles.statCard}>
@@ -262,7 +262,7 @@ export default function SalesCRMScreen() {
 
             <View style={styles.card}>
               <View style={styles.rowEnd}>
-                <WorkspaceButton label="Log Sample" icon="add" onPress={() => setShowSampleModal(true)} variant="secondary" />
+                <WorkspaceButton label="Log sample" icon="add" onPress={() => setShowSampleModal(true)} variant="secondary" />
               </View>
             </View>
 
@@ -355,7 +355,7 @@ export default function SalesCRMScreen() {
                     <TextInput style={[styles.smallInput, { width: 60 }]} value={commissionRate} onChangeText={setCommissionRate} keyboardType="numeric" placeholder="5" />
                   </View>
                 </View>
-                <WorkspaceButton label="Set Target" icon="add" onPress={() => setShowTargetModal(true)} variant="secondary" />
+                <WorkspaceButton label="Set target" icon="add" onPress={() => setShowTargetModal(true)} variant="secondary" />
               </View>
             </View>
 

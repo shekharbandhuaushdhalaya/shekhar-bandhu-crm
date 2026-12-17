@@ -120,24 +120,24 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
             ))}
 
             {visits.length === 0 && !activityErrors.visits && (
-              <EmptyState title={<>No Doctor Visits Recorded</>} message={<>No doctor calls or clinic visits logged for this Medical Representative.</>} />
+              <EmptyState title={<>No Doctor Visits Recorded</>} message={<>No doctor calls or clinic visits logged for this Medical representative.</>} />
             )}
           </View>
           {activityLoadingMore ? <WorkspaceLoading title="Loading more visits…" /> : null}
         </ScrollView>
       ) : (
-        <EmptyState title={<>Select a Medical Representative</>} message={<>Choose an MR from above to view their recorded clinic visits.</>} />
+        <EmptyState title={<>Select a Medical representative</>} message={<>Choose an MR from above to view their recorded clinic visits.</>} />
       )}
 
       {/* Modal: Add Visit */}
       <AppModal
         visible={visitModal}
         onClose={() => setVisitModal(false)}
-        title="Record Doctor Visit"
+        title="Record doctor visit"
         size="md"
         footer={[
           { label: 'Cancel', variant: 'secondary', onPress: () => setVisitModal(false) },
-          { label: 'Save Visit', variant: 'primary', onPress: handleSaveVisit },
+          { label: 'Save visit', variant: 'primary', onPress: handleSaveVisit },
         ]}
       >
         <View style={styles.formBody}>
@@ -246,7 +246,7 @@ activityErrors, activityLoadingMore, doctorSuggestions, handleAddSampleProduct, 
                 keyboardType="numeric"
                 placeholder="Qty"
               />
-              <WorkspaceButton label="Add Sample" icon="add-circle-outline" onPress={handleAddSampleProduct} />
+              <WorkspaceButton label="Add sample" icon="add-circle-outline" onPress={handleAddSampleProduct} />
             </View>
 
             {visitForm.sampleDetails.length > 0 && (

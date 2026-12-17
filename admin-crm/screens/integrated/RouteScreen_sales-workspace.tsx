@@ -308,7 +308,7 @@ export default function SalesWorkspace() {
           <Text style={styles.fulfillmentText}>Fulfilled {fulfilled} of {ordered}</Text>
           <View style={styles.rowActions}>
             {pendingApproval ? <WorkspaceButton label="Approve" onPress={() => approve(order._id)} variant="secondary" /> : null}
-            {!pendingApproval && !['fulfilled', 'cancelled', 'delivered'].includes(order.status) ? <WorkspaceButton label="Prepare Challan" onPress={() => prepareRemainingChallan(order)} variant="primary" size="sm" icon="document-text-outline" /> : null}
+            {!pendingApproval && !['fulfilled', 'cancelled', 'delivered'].includes(order.status) ? <WorkspaceButton label="Prepare challan" onPress={() => prepareRemainingChallan(order)} variant="primary" size="sm" icon="document-text-outline" /> : null}
           </View>
         </View>
       </View>
@@ -328,7 +328,7 @@ export default function SalesWorkspace() {
       if (action === 'reverse') {
         setBusyAction('');
         confirm({
-          title: 'Reverse Challan',
+          title: 'Reverse challan',
           description: `Reverse ${challan.challanNo}? This creates compensating inventory entries.`,
           destructive: true,
           iconName: 'refresh',
@@ -389,6 +389,7 @@ export default function SalesWorkspace() {
           batch={qsBatch}
           onBatchChange={setQsBatch}
           onPrepare={createQuickSale}
+          onClose={() => setShowQuickSale(false)}
           busy={busyAction === 'quick-sale'}
         />
       ) : null}
@@ -400,9 +401,9 @@ export default function SalesWorkspace() {
         searchPlaceholder="Search customer, order, challan, invoice or product"
         itemCount={orders ? orders.length : 0}
         primaryAction={{
-          label: showQuickSale ? 'Close quick sale' : 'New sale',
-          icon: showQuickSale ? 'close' : 'add',
-          onPress: () => setShowQuickSale((v) => !v)
+          label: 'New sale',
+          icon: 'add',
+          onPress: () => setShowQuickSale(true)
         }}
         containerStyle={{ paddingHorizontal: Spacing.xxl, paddingBottom: Spacing.sm }}
       />
@@ -484,11 +485,11 @@ export default function SalesWorkspace() {
 
         {tab === 'challans' ? (
           <Panel
-            title="Authoritative Sale Challans"
+            title="Authoritative sale challans"
             subtitle="Finalize physical movement here, then create the financial invoice. Posted Challans remain immutable except through controlled reversal."
             action={<HelpTooltip title="What is a Challan?" description="A Sale Challan (Delivery Challan) is the document that authorizes the physical movement of goods from your warehouse to the customer. Stock is deducted from inventory only when the Challan is finalized/posted. The financial invoice is generated from the posted Challan." iconSize={15} />}
           >
-            {!challans.length ? <EmptyState icon="document-text-outline" title="No Challans" message="Draft Challans prepared from Sales Orders will appear here." /> : challans.map((ch) => {
+            {!challans.length ? <EmptyState icon="document-text-outline" title="No challans" message="Draft Challans prepared from Sales Orders will appear here." /> : challans.map((ch) => {
               const posted = ch.status === 'finalized' && ch.inventoryPostingStatus === 'posted';
               const sale = (ch.challanType || 'sale') === 'sale';
               return (

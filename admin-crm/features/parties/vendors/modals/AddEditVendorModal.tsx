@@ -228,30 +228,30 @@ function VendorForm({ onClose, onSaved, vendor }: AddEditVendorModalProps) {
   const fields: ModalFormField[] = [
     {
       key: 'registeredName',
-      label: 'Registered Business Name',
+      label: 'Registered business name',
       required: true,
       section: 'General Profiles',
       control: <InputShell icon="business" placeholder="e.g. Queen Industries Pvt Ltd" placeholderTextColor={colors.text.muted} value={registeredName} onChangeText={setRegisteredName} />,
     },
     {
       key: 'displayName',
-      label: 'Display Name',
+      label: 'Display name',
       required: true,
       control: <InputShell icon="person" placeholder="e.g. Queen Industries" placeholderTextColor={colors.text.muted} value={displayName} onChangeText={setDisplayName} />,
     },
     {
       key: 'contactPerson',
-      label: 'Contact Person',
+      label: 'Contact person',
       control: <InputShell icon="people" placeholder="e.g. Oliver Queen" placeholderTextColor={colors.text.muted} value={contactPerson} onChangeText={setContactPerson} />,
     },
     {
       key: 'phone',
-      label: 'Phone Number',
+      label: 'Phone number',
       control: <InputShell icon="call" placeholder="e.g. +91 9999999999" placeholderTextColor={colors.text.muted} value={phone} onChangeText={setPhone} keyboardType="phone-pad" />,
     },
     {
       key: 'email',
-      label: 'Email Address',
+      label: 'Email address',
       control: <InputShell icon="mail" placeholder="e.g. billing@queen.com" placeholderTextColor={colors.text.muted} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />,
     },
     {
@@ -309,13 +309,13 @@ function VendorForm({ onClose, onSaved, vendor }: AddEditVendorModalProps) {
     },
     {
       key: 'bankAccount',
-      label: 'Bank Account Number',
+      label: 'Bank account number',
       section: 'Bank Settlement Details',
       control: <InputShell icon="business" placeholder="e.g. 9199920192019" placeholderTextColor={colors.text.muted} value={bankAccountNumber} onChangeText={setBankAccountNumber} keyboardType="numeric" />,
     },
     {
       key: 'ifsc',
-      label: 'IFSC Code',
+      label: 'IFSC code',
       control: <InputShell icon="barcode" placeholder="e.g. SBIN0000300" placeholderTextColor={colors.text.muted} value={bankIfsc} onChangeText={handleIfscChange} autoCapitalize="characters" right={loadingIfsc ? <ActivityIndicator size="small" color={colors.primary} /> : null} />,
     },
     {
@@ -330,7 +330,7 @@ function VendorForm({ onClose, onSaved, vendor }: AddEditVendorModalProps) {
     },
     ...(canAccessCash ? [{
       key: 'tracking',
-      label: 'Ledger Tracking Style',
+      label: 'Ledger tracking style',
       section: 'Balances & Terms',
       wide: true,
       control: (
@@ -364,17 +364,17 @@ function VendorForm({ onClose, onSaved, vendor }: AddEditVendorModalProps) {
     },
     ...(canAccessCash ? [{
       key: 'cashBalance',
-      label: 'Opening Cash/Challan Balance',
+      label: 'Opening cash/Challan balance',
       control: <InputShell icon="wallet-outline" placeholder="0" placeholderTextColor={colors.text.muted} value={cashBalance} onChangeText={setCashBalance} keyboardType="numeric" />,
     }] : []),
     {
       key: 'category',
-      label: 'Product Category',
+      label: 'Product category',
       control: <InputShell icon="cube" placeholder="e.g. Raw Materials" placeholderTextColor={colors.text.muted} value={category} onChangeText={setCategory} />,
     },
     {
       key: 'terms',
-      label: 'Payment Terms',
+      label: 'Payment terms',
       layer: 1010,
       control: (
         <SearchableSelect
@@ -400,7 +400,7 @@ function VendorForm({ onClose, onSaved, vendor }: AddEditVendorModalProps) {
     },
     ...(selectedDropdownTerm === 'Custom' ? [{
       key: 'customTerms',
-      label: 'Custom Payment Terms',
+      label: 'Custom payment terms',
       control: <InputShell icon="create-outline" placeholder="e.g. Net 7 or 10 Days" placeholderTextColor={colors.text.muted} value={terms} onChangeText={setTerms} />,
     }] : []),
   ];
@@ -409,7 +409,7 @@ function VendorForm({ onClose, onSaved, vendor }: AddEditVendorModalProps) {
     <ModalFormDialog
       visible
       onClose={onClose}
-      title={vendor ? 'Edit Vendor' : 'New Vendor'}
+      title={vendor ? 'Edit vendor' : 'New vendor'}
       subtitle={vendor ? vendor.displayName || vendor.name || undefined : undefined}
       size="lg"
       busy={saving}

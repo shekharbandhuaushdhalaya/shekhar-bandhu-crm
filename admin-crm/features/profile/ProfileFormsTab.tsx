@@ -103,7 +103,7 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
             <View style={[styles.cardContent, { justifyContent: 'space-between', flex: 1 }]}>
               <View style={styles.fieldStack}>
                 <View>
-                  <FormField label="Full Name">
+                  <FormField label="Full name">
                     <TextInput
                       value={name}
                       onChangeText={setName}
@@ -126,7 +126,7 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
                 </View>
               </View>
 
-              <WorkspaceButton label="Save Profile Details" onPress={handleSaveProfile} variant="primary" icon="checkmark-circle-outline" disabled={profileLoading || !isProfileChanged} />
+              <WorkspaceButton label="Save profile details" onPress={handleSaveProfile} variant="primary" icon="checkmark-circle-outline" disabled={profileLoading || !isProfileChanged} />
             </View>
           </View>
 
@@ -225,7 +225,7 @@ confirmPassword, currentPassword, email, firmsList, handleChangePassword, handle
                 </View>
               </View>
 
-              <WorkspaceButton label="Update Password" onPress={handleChangePassword} variant="primary" color={colors.warning} icon="lock-closed-outline" disabled={passwordLoading || !isPasswordValid} />
+              <WorkspaceButton label="Update password" onPress={handleChangePassword} variant="primary" color={colors.warning} icon="lock-closed-outline" disabled={passwordLoading || !isPasswordValid} />
             </View>
           </View>
         </View>

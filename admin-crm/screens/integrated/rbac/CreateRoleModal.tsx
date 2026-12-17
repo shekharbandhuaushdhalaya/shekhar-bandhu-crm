@@ -26,7 +26,7 @@ export function CreateRoleModal({ visible, onClose, busy, error, draft, onChange
   const fields: ModalFormField[] = [
     {
       key: 'name',
-      label: 'Role Name',
+      label: 'Role name',
       required: true,
       description: 'Will be normalized to lowercase with underscores (e.g. "Sales Manager" → "sales_manager")',
       control: (
@@ -36,7 +36,7 @@ export function CreateRoleModal({ visible, onClose, busy, error, draft, onChange
     },
     {
       key: 'label',
-      label: 'Display Label',
+      label: 'Display label',
       description: 'Optional display name',
       control: (
         <TextInput style={styles.input} placeholder="e.g. Sales Manager" placeholderTextColor={colors.text.muted}
@@ -59,14 +59,14 @@ export function CreateRoleModal({ visible, onClose, busy, error, draft, onChange
     <ModalFormDialog
       visible={visible}
       onClose={onClose}
-      title="Create Custom Role"
+      title="Create custom role"
       size="md"
       error={error || null}
       busy={busy}
       fields={fields}
       footer={[
         { label: 'Cancel', variant: 'secondary', onPress: onClose },
-        { label: 'Create Role', variant: 'primary', onPress: onSubmit, loading: busy },
+        { label: 'Create role', variant: 'primary', onPress: onSubmit, loading: busy },
       ]}
     />
   );

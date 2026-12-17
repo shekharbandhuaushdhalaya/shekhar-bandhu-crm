@@ -21,9 +21,9 @@ import { Money } from '../../../components/Money';
 type MrTextField = Extract<keyof MrMasterForm, 'name' | 'phone' | 'email' | 'code' | 'territory'>;
 
 const MR_TEXT_FIELDS: Array<{ key: MrTextField; label: string; placeholder: string; required: boolean }> = [
-  { key: 'name', label: 'Full Name', placeholder: 'Enter name...', required: true },
-  { key: 'phone', label: 'Phone Number', placeholder: 'Enter phone...', required: true },
-  { key: 'email', label: 'Email Address', placeholder: 'Enter email...', required: false },
+  { key: 'name', label: 'Full name', placeholder: 'Enter name...', required: true },
+  { key: 'phone', label: 'Phone number', placeholder: 'Enter phone...', required: true },
+  { key: 'email', label: 'Email address', placeholder: 'Enter email...', required: false },
   { key: 'code', label: 'MR Code / Badge ID', placeholder: 'e.g. MR-001', required: false },
   { key: 'territory', label: 'Territory / Area Headquarters', placeholder: 'e.g. Varanasi North', required: false },
 ];
@@ -90,7 +90,7 @@ editMr, handleDeleteMr, handleLoadMoreMrs, handleOpenNewMrModal, handleSaveMr, h
           searchValue={mrSearch}
           onSearchChange={setMrSearch}
           primaryAction={perm.can('mr:create') ? {
-            label: 'Add Representative',
+            label: 'Add representative',
             icon: 'add',
             onPress: handleOpenNewMrModal,
           } : undefined}
@@ -180,7 +180,7 @@ editMr, handleDeleteMr, handleLoadMoreMrs, handleOpenNewMrModal, handleSaveMr, h
             <WorkspaceButton label="Retry" variant="secondary" onPress={loadMrs} />
           </View>
         ) : null}
-        ListEmptyComponent={loading ? <WorkspaceLoading /> : <EmptyState title={mrSearch.trim() ? "No matching representatives" : "No Medical Representatives Found"} message={mrSearch.trim() ? "Try another search or clear the current query." : "Add your first representative to start tracking visits, targets and field activity."} actionLabel={mrSearch.trim() ? "Clear Search" : perm.can('mr:create') ? "Add Representative" : undefined} onAction={mrSearch.trim() ? () => setMrSearch('') : perm.can('mr:create') ? handleOpenNewMrModal : undefined} />}
+        ListEmptyComponent={loading ? <WorkspaceLoading /> : <EmptyState title={mrSearch.trim() ? "No matching representatives" : "No medical representatives found"} message={mrSearch.trim() ? "Try another search or clear the current query." : "Add your first representative to start tracking visits, targets and field activity."} actionLabel={mrSearch.trim() ? "Clear search" : perm.can('mr:create') ? "Add representative" : undefined} onAction={mrSearch.trim() ? () => setMrSearch('') : perm.can('mr:create') ? handleOpenNewMrModal : undefined} />}
       />
       )}
 

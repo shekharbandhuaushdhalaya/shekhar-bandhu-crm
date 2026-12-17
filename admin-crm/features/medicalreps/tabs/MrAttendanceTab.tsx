@@ -175,14 +175,14 @@ activityErrors, activityLoadingMore, attendanceLogs, checkInForm, checkInModal, 
           {activityLoadingMore ? <WorkspaceLoading title="Loading more attendance…" /> : null}
         </ScrollView>
       ) : (
-        <EmptyState title={<>Select a Medical Representative</>} message={<>Choose an MR from the chips above to inspect field attendance.</>} />
+        <EmptyState title={<>Select a Medical representative</>} message={<>Choose an MR from the chips above to inspect field attendance.</>} />
       )}
 
       {/* Modal: Field Check-In */}
       <AppModal
         visible={checkInModal}
         onClose={() => setCheckInModal(false)}
-        title="Record Field Check-In"
+        title="Record field check-In"
         size="md"
         bodyPadding="normal"
         footer={[
@@ -225,7 +225,7 @@ activityErrors, activityLoadingMore, attendanceLogs, checkInForm, checkInModal, 
       <AppModal
         visible={checkOutModal}
         onClose={() => setCheckOutModal(false)}
-        title="Record Field Check-Out"
+        title="Record field check-Out"
         size="md"
         bodyPadding="normal"
         footer={[

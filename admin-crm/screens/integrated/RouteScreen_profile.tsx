@@ -105,9 +105,9 @@ function ProfileBody({ prefill }: { prefill: ProfileWorkspacePrefill }) {
       {/* Tabs */}
       <WorkspaceTabs
         tabs={[
-          { id: 'profile', label: 'My Credentials', icon: 'key-outline' },
-          { id: 'company', label: 'Company Configuration', icon: 'business-outline' },
-          { id: 'units', label: 'Manufacturing Facilities', icon: 'hammer-outline', badge: manufacturingUnits.length },
+          { id: 'profile', label: 'My credentials', icon: 'key-outline' },
+          { id: 'company', label: 'Company configuration', icon: 'business-outline' },
+          { id: 'units', label: 'Manufacturing facilities', icon: 'hammer-outline', badge: manufacturingUnits.length },
         ] as { id: 'profile' | 'company' | 'units'; label: string; icon: keyof typeof Ionicons.glyphMap; badge?: number }[]}
         value={activeTab}
         onChange={setActiveTab}
@@ -124,7 +124,7 @@ function ProfileBody({ prefill }: { prefill: ProfileWorkspacePrefill }) {
         <AppModal
           visible={unitModalVisible}
           onClose={() => setUnitModalVisible(false)}
-          title={editingUnitId ? 'Edit Manufacturing Unit' : 'Define New Manufacturing Unit'}
+          title={editingUnitId ? 'Edit manufacturing unit' : 'Define new manufacturing unit'}
           size="md"
           keyboardAvoiding
           bodyPadding="normal"
@@ -139,7 +139,7 @@ function ProfileBody({ prefill }: { prefill: ProfileWorkspacePrefill }) {
           </View>
         ) : null}
 
-        <FormField label="Unit Name" required>
+        <FormField label="Unit name" required>
           <TextInput placeholder="e.g. Varanasi Main Factory" placeholderTextColor={colors.text.muted} value={unitName} onChangeText={setUnitName} />
         </FormField>
 
@@ -177,7 +177,7 @@ function ProfileBody({ prefill }: { prefill: ProfileWorkspacePrefill }) {
           </View>
         </View>
 
-        <FormField label="Contact Person">
+        <FormField label="Contact person">
           <TextInput placeholder="Contact Person Name" placeholderTextColor={colors.text.muted} value={unitContact} onChangeText={setUnitContact} />
         </FormField>
         </AppModal>
@@ -187,7 +187,7 @@ function ProfileBody({ prefill }: { prefill: ProfileWorkspacePrefill }) {
       <AppModal
         visible={mfaSetupModalVisible}
         onClose={() => setMfaSetupModalVisible(false)}
-        title="Set Up Two-Factor Authentication"
+        title="Set up two-Factor authentication"
         size="sm"
         bodyPadding="normal"
         footer={[
@@ -238,7 +238,7 @@ function ProfileBody({ prefill }: { prefill: ProfileWorkspacePrefill }) {
       <AppModal
         visible={mfaDisableModalVisible}
         onClose={() => setMfaDisableModalVisible(false)}
-        title="Disable Two-Factor Auth"
+        title="Disable two-Factor auth"
         size="sm"
         bodyPadding="normal"
         footer={[
@@ -254,7 +254,7 @@ function ProfileBody({ prefill }: { prefill: ProfileWorkspacePrefill }) {
 
           <View style={styles.gapMd}>
             <View>
-              <FormField label="Current Password">
+              <FormField label="Current password">
                 <TextInput
                   placeholder="Enter password"
                   secureTextEntry
@@ -265,7 +265,7 @@ function ProfileBody({ prefill }: { prefill: ProfileWorkspacePrefill }) {
             </View>
 
             <View>
-              <FormField label="Authenticator Code">
+              <FormField label="Authenticator code">
                 <TextInput
                   style={styles.codeInputMedium}
                   placeholder="000000"

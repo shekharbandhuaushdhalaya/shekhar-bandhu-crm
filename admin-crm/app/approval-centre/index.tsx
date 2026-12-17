@@ -103,7 +103,7 @@ export default function ApprovalCentreScreen() {
 
   return (
     <View style={styles.screen}>
-      <PageHeader title="Approval Centre" showTitle subtitle="One starting point for controlled reviews across business workspaces." />
+      <PageHeader title="Approval centre" showTitle subtitle="One starting point for controlled reviews across business workspaces." />
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.notice}>
           <Ionicons name="information-circle-outline" size={19} color={colors.primary} />

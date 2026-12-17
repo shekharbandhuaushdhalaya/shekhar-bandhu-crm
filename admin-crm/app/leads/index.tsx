@@ -85,7 +85,7 @@ export default function LeadsScreen() {
         totalCount={summary.totalLeads || contacts.length}
         searchPlaceholder="Search leads..."
         primaryAction={perm.can('contact:create') ? {
-          label: 'Add Lead',
+          label: 'Add lead',
           icon: 'add',
           onPress: () => setAddVisible(true)
         } : undefined}

@@ -91,10 +91,10 @@ export default function SalesIntelligence() {
   };
 
   const tabs = useMemo(() => [
-    { id: 'actions' as Tab, label: 'Action Center', icon: 'flash-outline' as const, badge: Number(actions?.counts?.overdueInvoices || 0) + Number(actions?.counts?.partialOrders || 0) },
+    { id: 'actions' as Tab, label: 'Action center', icon: 'flash-outline' as const, badge: Number(actions?.counts?.overdueInvoices || 0) + Number(actions?.counts?.partialOrders || 0) },
     { id: 'customer' as Tab, label: 'Customer 360', icon: 'person-circle-outline' as const },
     { id: 'collections' as Tab, label: 'Collections', icon: 'wallet-outline' as const },
-    { id: 'lost' as Tab, label: 'Lost Sales', icon: 'trending-down-outline' as const },
+    { id: 'lost' as Tab, label: 'Lost sales', icon: 'trending-down-outline' as const },
     { id: 'margin' as Tab, label: 'Margins', icon: 'analytics-outline' as const },
   ], [actions]);
 
@@ -138,9 +138,9 @@ export default function SalesIntelligence() {
           <>
             {customerId && c360 ? (
               <WorkspaceBreadcrumbs items={[
-                { label: 'Sales Intelligence', onPress: () => loadCustomer('') },
+                { label: 'Sales intelligence', onPress: () => loadCustomer('') },
                 { label: 'Customer 360', onPress: () => loadCustomer('') },
-                { label: c360?.customer?.name || 'Customer Details' }
+                { label: c360?.customer?.name || 'Customer details' }
               ]} />
             ) : null}
             <Panel title="Customer 360" subtitle="Choose a customer to see sales, credit health and recent activity in one place.">

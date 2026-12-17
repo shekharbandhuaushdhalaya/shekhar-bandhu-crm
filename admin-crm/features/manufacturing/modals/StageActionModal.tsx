@@ -194,7 +194,7 @@ export default function StageActionModal(props: Props) {
               </View>
             );
           })}
-          <WorkspaceButton label="Add Product / Size" icon="add-circle-outline" onPress={addYieldRow} variant="secondary" style={styles.saAddRowBtn} />
+          <WorkspaceButton label="Add product / Size" icon="add-circle-outline" onPress={addYieldRow} variant="secondary" style={styles.saAddRowBtn} />
           {stageYields.length > 0 && (
             <View style={styles.saTotals}>
               <View style={styles.saTotalsLine}>

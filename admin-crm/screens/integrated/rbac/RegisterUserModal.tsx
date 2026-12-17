@@ -33,7 +33,7 @@ export function RegisterUserModal({ visible, onClose, busy, error, draft, availa
   const fields: ModalFormField[] = [
     {
       key: 'name',
-      label: 'Full Name',
+      label: 'Full name',
       required: true,
       control: (
         <TextInput style={styles.input} placeholder="Enter user name" placeholderTextColor={colors.text.muted}
@@ -42,7 +42,7 @@ export function RegisterUserModal({ visible, onClose, busy, error, draft, availa
     },
     {
       key: 'email',
-      label: 'Email Address',
+      label: 'Email address',
       required: true,
       control: (
         <TextInput style={styles.input} placeholder="Enter email address" placeholderTextColor={colors.text.muted}
@@ -51,7 +51,7 @@ export function RegisterUserModal({ visible, onClose, busy, error, draft, availa
     },
     {
       key: 'password',
-      label: 'Initial Password',
+      label: 'Initial password',
       required: true,
       control: (
         <TextInput style={styles.input} placeholder="Enter account password" placeholderTextColor={colors.text.muted}
@@ -60,7 +60,7 @@ export function RegisterUserModal({ visible, onClose, busy, error, draft, availa
     },
     {
       key: 'role',
-      label: 'Assign System Role',
+      label: 'Assign system role',
       required: true,
       wide: true,
       control: (
@@ -90,14 +90,14 @@ export function RegisterUserModal({ visible, onClose, busy, error, draft, availa
     <ModalFormDialog
       visible={visible}
       onClose={onClose}
-      title="Register New User"
+      title="Register new user"
       size="md"
       error={error || null}
       busy={busy}
       fields={fields}
       footer={[
         { label: 'Cancel', variant: 'secondary', onPress: onClose },
-        { label: 'Create Account', variant: 'primary', onPress: onSubmit, loading: busy },
+        { label: 'Create account', variant: 'primary', onPress: onSubmit, loading: busy },
       ]}
     >
       <View style={styles.modalCashAccessRow}>

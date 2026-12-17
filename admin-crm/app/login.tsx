@@ -232,7 +232,7 @@ export default function LoginScreen() {
               {!mfaStep && recoveryStep === 'login' ? (
                 <>
                   {/* Email Field */}
-                  <FormField label="Email Address" style={styles.formGroup}>
+                  <FormField label="Email address" style={styles.formGroup}>
                     <View style={[styles.inputContainer, error ? styles.inputError : null]}>
                       <Ionicons name="mail-outline" size={18} color={colors.primary} style={styles.inputIcon} />
                       <TextInput accessibilityLabel="Email Address"
@@ -299,7 +299,7 @@ export default function LoginScreen() {
                     </Text>
                   </View>
 
-                  <FormField label="Authenticator Code" style={styles.formGroup}>
+                  <FormField label="Authenticator code" style={styles.formGroup}>
                     <View style={[styles.inputContainer, error ? styles.inputError : null]}>
                       <Ionicons name="keypad-outline" size={18} color={colors.primary} style={styles.inputIcon} />
                       <TextInput accessibilityLabel="Authenticator Code"
@@ -336,7 +336,7 @@ export default function LoginScreen() {
                 <View>
                   <Text style={styles.greetingText}>{recoveryStep === 'request' ? 'Reset your password' : 'Enter reset code'}</Text>
                   <Text style={styles.welcomeSub}>{recoveryStep === 'request' ? 'We will email a one-time code if this account exists.' : 'Enter the 6-digit code sent to your email and choose a new password.'}</Text>
-                  <FormField label="Email Address" style={styles.formGroup}>
+                  <FormField label="Email address" style={styles.formGroup}>
                     <TextInput accessibilityLabel="Email Address" style={styles.input} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} placeholder="Enter your email address" />
                   </FormField>
                   {recoveryNotice ? <Text style={styles.recoveryNoticeText}>{recoveryNotice}</Text> : null}

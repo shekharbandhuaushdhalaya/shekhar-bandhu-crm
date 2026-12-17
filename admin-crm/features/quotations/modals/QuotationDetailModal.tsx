@@ -64,7 +64,7 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
     <AppModal
       visible={visible}
       onClose={onClose}
-      title="Sale Quotation"
+      title="Sale quotation"
       size="full"
       bodyPadding="normal"
       footer={[
@@ -75,14 +75,14 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
           <EntityHeader icon="receipt" title={invoice.quotationNo} subtitle={invoice.customerName} />
 
           <View style={styles.infoGrid}>
-            <DetailItem icon="pricetag" label="Billing Mode">INVOICE</DetailItem>
-            <DetailItem icon="cash" label="Total Amount"><Money value={invoice.amount} compact /></DetailItem>
+            <DetailItem icon="pricetag" label="Billing mode">INVOICE</DetailItem>
+            <DetailItem icon="cash" label="Total amount"><Money value={invoice.amount} compact /></DetailItem>
 
             {invoice.mode === 'pakka' && (
               <>
                 <DetailItem
                   icon="calculator-outline"
-                  label="GST Breakdown"
+                  label="GST breakdown"
                   caption={invoice.igst && invoice.igst > 0
                     ? `IGST: ${formatMoney(invoice.igst)} (Inter-state)`
                     : `CGST: ${formatMoney((invoice.cgst || 0))} | SGST: ${formatMoney((invoice.sgst || 0))} (Intra-state)`}
@@ -92,9 +92,9 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
                 <DetailItem icon="map-outline" label="State of Supply & Party GSTIN">State: {invoice.stateOfSupply || 'Uttar Pradesh'} | GSTIN: {invoice.gstin || 'None'}</DetailItem>
               </>
             )}
-            <DetailItem icon="calendar" label="Quotation Date">{formatDate(invoice.date)} {formatDate(invoice.date, 'time')}</DetailItem>
-            <DetailItem icon="shield-checkmark" valueTone={isOutstanding ? 'warning' : 'success'} label="Payment Status">{invoice.status.charAt(0).toUpperCase() + invoice.status.slice(1)}</DetailItem>
-            <DetailItem icon={invoice.isFinalized ? "lock-closed" : "document-text"} valueTone={invoice.isFinalized ? 'success' : 'warning'} label="Document Status">{invoice.isFinalized ? 'FINALIZED' : 'DRAFT'}</DetailItem>
+            <DetailItem icon="calendar" label="Quotation date">{formatDate(invoice.date)} {formatDate(invoice.date, 'time')}</DetailItem>
+            <DetailItem icon="shield-checkmark" valueTone={isOutstanding ? 'warning' : 'success'} label="Payment status">{invoice.status.charAt(0).toUpperCase() + invoice.status.slice(1)}</DetailItem>
+            <DetailItem icon={invoice.isFinalized ? "lock-closed" : "document-text"} valueTone={invoice.isFinalized ? 'success' : 'warning'} label="Document status">{invoice.isFinalized ? 'FINALIZED' : 'DRAFT'}</DetailItem>
           </View>
 
           <Text style={styles.sectionTitle}>Items Details</Text>
@@ -195,7 +195,7 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
 
           {/* Edit Button */}
           {!invoice.isFinalized && (
-            <WorkspaceButton label="Edit Draft Details" onPress={() => {
+            <WorkspaceButton label="Edit draft details" onPress={() => {
                 onClose();
                 onEdit(invoice);
               }} variant="primary" color={colors.info} icon="create-outline" />
@@ -222,7 +222,7 @@ export default function QuotationDetailModal({ invoice, visible, onClose, onDele
           )}
 
           {perm.can('quotation:delete') && (
-            <WorkspaceButton label="Delete Quotation" onPress={handleDelete} variant="danger" color={colors.danger} icon="trash-outline" />
+            <WorkspaceButton label="Delete quotation" onPress={handleDelete} variant="danger" color={colors.danger} icon="trash-outline" />
           )}
     </AppModal>
   );

@@ -393,10 +393,10 @@ export default function InventoriesScreen() {
                 renderTableHeader={() => (
                   <DetailRow header>
                     <DetailHeaderCell style={styles.cellIcon} title=" " />
-                    <DetailHeaderCell style={styles.cellProduct} title="Item Name" />
+                    <DetailHeaderCell style={styles.cellProduct} title="Item name" />
                     <DetailHeaderCell style={styles.cellVendors} title="Vendors" />
                     <DetailHeaderCell style={styles.cellWarehouses} title="Godowns" />
-                    <DetailHeaderCell style={styles.cellTotal} title="Total Stock" last />
+                    <DetailHeaderCell style={styles.cellTotal} title="Total stock" last />
                   </DetailRow>
                 )}
                 renderMobileCard={(item: GroupedInventoryItem) => (

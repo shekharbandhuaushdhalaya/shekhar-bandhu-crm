@@ -119,12 +119,12 @@ export function useMrWorkspace() {
 
   const TABS: { id: MrTab; label: string; icon: keyof typeof Ionicons.glyphMap; desc: string }[] = [
     { id: 'dashboard', label: 'Overview', icon: 'stats-chart', desc: 'Performance & ROI' },
-    { id: 'mrs', label: 'Team', icon: 'people', desc: 'Field Team Directory' },
+    { id: 'mrs', label: 'Team', icon: 'people', desc: 'Field team directory' },
     { id: 'portfolio', label: 'Portfolio', icon: 'briefcase-outline', desc: 'Doctors, Chemists & Territories' },
     { id: 'attendance', label: 'Attendance', icon: 'location', desc: 'Check-ins & Distance' },
     { id: 'visits', label: 'Visits', icon: 'medkit', desc: 'Clinic Calls & Orders' },
     { id: 'expenses', label: 'Expenses', icon: 'wallet', desc: 'T&E & Approvals' },
-    ...(isOrgAdmin ? [{ id: 'hierarchy' as MrTab, label: 'Organisation Hierarchy', icon: 'git-network-outline' as keyof typeof Ionicons.glyphMap, desc: 'Reporting levels & territories' }] : []),
+    ...(isOrgAdmin ? [{ id: 'hierarchy' as MrTab, label: 'Organisation hierarchy', icon: 'git-network-outline' as keyof typeof Ionicons.glyphMap, desc: 'Reporting levels & territories' }] : []),
   ];
 
   return {

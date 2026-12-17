@@ -107,9 +107,9 @@ export default function AgeingScreen() {
         <Text style={styles.periodLabel}>Invoice date window (ageing is calculated as of today)</Text>
         <View style={styles.periodChips}>
           {([
-            { id: 'thisMonth', label: 'This Month' },
-            { id: 'lastMonth', label: 'Last Month' },
-            { id: 'thisQuarter', label: 'This Quarter' },
+            { id: 'thisMonth', label: 'This month' },
+            { id: 'lastMonth', label: 'Last month' },
+            { id: 'thisQuarter', label: 'This quarter' },
           ] as { id: DashboardDateRange; label: string }[]).map((option) => (
             <FilterChip
               key={option.id}
@@ -201,14 +201,14 @@ export default function AgeingScreen() {
                   labelStyle={{ color: colors.text.primary }}
                 />
               ) : null}
-              <WorkspaceButton label="Match Bill" onPress={() => openAllocationModal(cust)} variant="primary" icon="link-outline" />
+              <WorkspaceButton label="Match bill" onPress={() => openAllocationModal(cust)} variant="primary" icon="link-outline" />
             </View>
           </View>
 
           {/* Invoices List */}
           {cust.invoices.length > 0 ? <DataTable data={cust.invoices} embedded minWidth={640} containerStyle={{ height: Math.min(360, 58 + cust.invoices.length * 70), borderWidth: 0, borderRadius: 0 }} keyExtractor={(inv: ReceivableAgeingInvoice) => inv._id}
             columns={[
-              { key: 'invoiceNo', title: 'Invoice', flex: 2, render: (inv: ReceivableAgeingInvoice) => <View><Text style={styles.invoiceNo}>{inv.invoiceNo || 'Draft Invoice'}</Text><Text style={styles.mutedCaption}>Date: {formatDate(inv.date)}</Text></View> },
+              { key: 'invoiceNo', title: 'Invoice', flex: 2, render: (inv: ReceivableAgeingInvoice) => <View><Text style={styles.invoiceNo}>{inv.invoiceNo || 'Draft invoice'}</Text><Text style={styles.mutedCaption}>Date: {formatDate(inv.date)}</Text></View> },
               { key: 'age', title: 'Age', flex: 1.5, render: (inv: ReceivableAgeingInvoice) => <StatusPill label={`${inv.daysOld} days old`} color={inv.bracket.includes('90+') ? colors.danger : inv.bracket.includes('61-90') ? colors.warning : colors.success} /> },
               { key: 'outstanding', title: 'Outstanding', flex: 1.5, align: 'right', render: (inv: ReceivableAgeingInvoice) => <View><Money value={Math.round(inv.balanceDue)} compact style={styles.invoiceOut} /><Text style={styles.mutedCaption}>of {formatMoneyAuto(Math.round(inv.amount))}</Text></View> }
             ]} /> : null}

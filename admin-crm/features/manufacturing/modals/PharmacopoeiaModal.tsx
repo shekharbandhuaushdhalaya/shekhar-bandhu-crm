@@ -143,13 +143,13 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
       size="lg"
       bodyPadding="tight"
       bodyStyle={styles.phStack}
-      footer={[{ label: 'Close Library', onPress: onClose }]}
+      footer={[{ label: 'Close library', onPress: onClose }]}
       toolbar={(
         <>
           <WorkspaceTabs
             tabs={[
-              { id: 'all', label: 'All Monograph Database' },
-              { id: 'unverified', label: 'Pending Review', badge: unverifiedCount },
+              { id: 'all', label: 'All monograph database' },
+              { id: 'unverified', label: 'Pending review', badge: unverifiedCount },
             ]}
             value={viewTab}
             onChange={setViewTab}
@@ -213,7 +213,7 @@ export default function PharmacopoeiaModal({ visible, onClose, onRefreshMaterial
                 {['all', 'API', 'AFI'].map(std => (
                   <FilterChip
                     key={std}
-                    label={std === 'all' ? 'All Standards' : std}
+                    label={std === 'all' ? 'All standards' : std}
                     selected={selectedStandard === std}
                     onPress={() => setSelectedStandard(std)}
                   />

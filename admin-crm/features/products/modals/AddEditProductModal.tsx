@@ -38,7 +38,7 @@ function ProductFormLoader({ onClose, onSaved, product, products }: Omit<Props, 
     useCallback(() => loadProductFormPrefill(product, products), [product, products]),
     'Could not load raw materials, BOM, or product data. Close and retry.',
   );
-  const title = product ? 'Edit Product' : 'New Product';
+  const title = product ? 'Edit product' : 'New product';
   if (!prefill.data) {
     return (
       <AppModal visible onClose={onClose} title={title} size="lg" loading={prefill.loading}>
@@ -175,7 +175,7 @@ function ProductFormBody({ onClose, onSaved, product, products, prefill }: Omit<
     <AppModal
       visible
       onClose={handleCloseAttempt}
-      title={product ? 'Edit Product Specification' : 'New Product Specification'}
+      title={product ? 'Edit product specification' : 'New product specification'}
       subtitle={product ? product.name : undefined}
       size="lg"
       keyboardAvoiding
@@ -189,7 +189,7 @@ function ProductFormBody({ onClose, onSaved, product, products, prefill }: Omit<
           disabled: isSaving,
         }]),
         {
-          label: activeStep === 'step4' ? 'Save Product' : 'Next Step',
+          label: activeStep === 'step4' ? 'Save product' : 'Next step',
           onPress: handleAdvance,
           variant: 'primary' as const,
           loading: isSaving,

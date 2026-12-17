@@ -32,32 +32,32 @@ interface Props {
 
 const IN_COLUMNS: TraceColumn[] = [
   { key: 'date', label: 'Date', width: 95 },
-  { key: 'batchNo', label: 'Batch No', width: 125 },
-  { key: 'material', label: 'Raw Material', flex: 1.2, minWidth: 120 },
-  { key: 'purchaseRef', label: 'Purchase Ref', width: 100 },
+  { key: 'batchNo', label: 'Batch no', width: 125 },
+  { key: 'material', label: 'Raw material', flex: 1.2, minWidth: 120 },
+  { key: 'purchaseRef', label: 'Purchase ref', width: 100 },
   { key: 'vendor', label: 'Vendor / Source', flex: 1.2, minWidth: 110 },
-  { key: 'qty', label: 'IN Qty', width: 130 },
+  { key: 'qty', label: 'IN qty', width: 130 },
   { key: 'warehouse', label: 'Warehouse', width: 130 },
 ];
 
 const OUT_COLUMNS: TraceColumn[] = [
   { key: 'date', label: 'Date', width: 90 },
-  { key: 'batchNo', label: 'Production Batch No', width: 140 },
-  { key: 'product', label: 'Product Name', flex: 1.5 },
-  { key: 'qty', label: 'Consumed Qty', width: 100, align: 'right' },
-  { key: 'unit', label: 'Manufacturing Unit', width: 140, align: 'right' },
+  { key: 'batchNo', label: 'Production batch no', width: 140 },
+  { key: 'product', label: 'Product name', flex: 1.5 },
+  { key: 'qty', label: 'Consumed qty', width: 100, align: 'right' },
+  { key: 'unit', label: 'Manufacturing unit', width: 140, align: 'right' },
 ];
 
 const FINISHED_COLUMNS: TraceColumn[] = [
-  { key: 'product', label: 'Product Name', flex: 1.5, minWidth: 150 },
-  { key: 'qty', label: 'In-Stock Qty', width: 100 },
+  { key: 'product', label: 'Product name', flex: 1.5, minWidth: 150 },
+  { key: 'qty', label: 'In-Stock qty', width: 100 },
   { key: 'warehouse', label: 'Warehouse', width: 140 },
-  { key: 'mfg', label: 'Mfg Date', width: 100 },
-  { key: 'exp', label: 'Exp Date', width: 100 },
+  { key: 'mfg', label: 'Mfg date', width: 100 },
+  { key: 'exp', label: 'Exp date', width: 100 },
 ];
 
 const CHALLAN_COLUMNS: TraceColumn[] = [
-  { key: 'docNo', label: 'Doc No', width: 120 },
+  { key: 'docNo', label: 'Doc no', width: 120 },
   { key: 'date', label: 'Date', width: 90 },
   { key: 'party', label: 'Party', flex: 1, minWidth: 220 },
   { key: 'warehouse', label: 'Warehouse', width: 130 },
@@ -65,7 +65,7 @@ const CHALLAN_COLUMNS: TraceColumn[] = [
 ];
 
 const INVOICE_COLUMNS: TraceColumn[] = [
-  { key: 'docNo', label: 'Doc No', width: 120 },
+  { key: 'docNo', label: 'Doc no', width: 120 },
   { key: 'date', label: 'Date', width: 90 },
   { key: 'party', label: 'Party', flex: 1, minWidth: 220 },
   { key: 'warehouse', label: 'Warehouse', width: 130 },
@@ -75,8 +75,8 @@ const INVOICE_COLUMNS: TraceColumn[] = [
 
 const DISPATCH_COLUMNS: TraceColumn[] = [
   { key: 'date', label: 'Date', width: 95 },
-  { key: 'docNo', label: 'Doc No', width: 110 },
-  { key: 'consignee', label: 'Consignee Name', flex: 1.2, minWidth: 140 },
+  { key: 'docNo', label: 'Doc no', width: 110 },
+  { key: 'consignee', label: 'Consignee name', flex: 1.2, minWidth: 140 },
   { key: 'transporter', label: 'Transporter / LR No', flex: 1, minWidth: 110 },
   { key: 'trackingId', label: 'Tracking ID', width: 100 },
 ];
@@ -125,7 +125,7 @@ export default function StockTraceModal({
     <AppModal
       visible={visible}
       onClose={onClose}
-      title="End-to-End Batch Trace"
+      title="End-to-End batch trace"
       subtitle={traceResult ? `Batch: ${traceResult.batchNo}` : 'Enter a batch number to trace'}
       size="xl"
       bodyPadding="tight"

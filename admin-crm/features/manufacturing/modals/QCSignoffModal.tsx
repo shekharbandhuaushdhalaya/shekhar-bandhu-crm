@@ -70,7 +70,7 @@ export default function QCSignoffModal({
     <AppModal
       visible={visible}
       onClose={onClose}
-      title="Manufacturing Completion"
+      title="Manufacturing completion"
       bodyPadding="compact"
       footer={[
         { label: 'Cancel', onPress: onClose },
@@ -142,7 +142,7 @@ export default function QCSignoffModal({
                         </TouchableOpacity>
                       </View>
                     ))}
-                    <WorkspaceButton label="Add Split Package" icon="add" variant="secondary" onPress={onAddQcYieldRow} style={styles.loadingSpinner} />
+                    <WorkspaceButton label="Add split package" icon="add" variant="secondary" onPress={onAddQcYieldRow} style={styles.loadingSpinner} />
                   </View>
                 )}
               </>

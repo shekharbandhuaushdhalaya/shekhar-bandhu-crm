@@ -220,7 +220,7 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
       bodyStyle={styles.coaStack}
       footer={[
         { label: 'Close', onPress: onClose },
-        { label: 'Print Official CoA PDF', onPress: handlePrintPdf, primary: true, disabled: !coaData },
+        { label: 'Print official CoA PDF', onPress: handlePrintPdf, primary: true, disabled: !coaData },
       ]}
     >
       {loadingCoa ? (
@@ -297,7 +297,7 @@ export default function CoAModal({ visible, loadingCoa = false, coaData, onClose
             </Text>
           </View>
 
-          <CoaSection title="Statutory Signatures" roomy>
+          <CoaSection title="Statutory signatures" roomy>
             <View style={styles.coaMetaRow}>
               <Text style={styles.coaSigLabel}>Analytical Chemist (QC Analyst):</Text>
               <Text style={styles.coaSigValue}>

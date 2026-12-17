@@ -76,16 +76,16 @@ export function SampleModal({
     <AppModal
       visible={visible}
       onClose={close}
-      title="Log Sample Distribution"
+      title="Log sample distribution"
       size="md"
       footer={[
         { label: 'Cancel', variant: 'secondary', onPress: close },
-        { label: 'Save Sample', variant: 'primary', onPress: save },
+        { label: 'Save sample', variant: 'primary', onPress: save },
       ]}
     >
       {error ? <Text style={styles.modalError}>{error}</Text> : null}
       <View style={styles.modalForm}>
-        <FormField label="Given To" required>
+        <FormField label="Given to" required>
           <TextInput value={givenTo} onChangeText={setGivenTo} placeholder="Doctor/Distributor name" placeholderTextColor={colors.text.muted} />
         </FormField>
         <FormField label="Designation">
@@ -100,7 +100,7 @@ export function SampleModal({
         <FormField label="Purpose">
           <TextInput value={purpose} onChangeText={setPurpose} placeholder="e.g. Demo, Trial, New Launch" placeholderTextColor={colors.text.muted} />
         </FormField>
-        <FormField label="Given By">
+        <FormField label="Given by">
           <TextInput value={givenBy} onChangeText={setGivenBy} placeholder="Your name" placeholderTextColor={colors.text.muted} />
         </FormField>
         <FormField label="Date">
@@ -183,7 +183,7 @@ export function SampleModal({
           </View>
         ))}
         <WorkspaceButton
-          label="Add Product"
+          label="Add product"
           icon="add-circle-outline"
           onPress={() => setItems(prev => [...prev, { productName: '', qty: 1, mrp: 0 }])}
           variant="secondary"

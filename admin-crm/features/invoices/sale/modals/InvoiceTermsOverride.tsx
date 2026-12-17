@@ -45,7 +45,7 @@ export function InvoiceTermsOverride({
 
       {enabled && (
         <View style={styles.overrideTermsFields}>
-          <FormField label="Payment Terms" layer={1015} style={FieldLayout.grow}>
+          <FormField label="Payment terms" layer={1015} style={FieldLayout.grow}>
             <SearchableSelect
               icon="time-outline"
               value={paymentTermsDays}
@@ -58,7 +58,7 @@ export function InvoiceTermsOverride({
             />
           </FormField>
 
-          <FormField label="Calculated Due Date" style={FieldLayout.grow}>
+          <FormField label="Calculated due date" style={FieldLayout.grow}>
             <InputShell icon="calendar" readOnly value={dueDate} editable={false} placeholder="Select terms..." />
           </FormField>
         </View>

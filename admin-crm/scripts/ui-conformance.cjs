@@ -323,6 +323,17 @@ const RULES = {
     message: 'Render the page through <Screen header={…}> instead of a local screen + innerContainer pair.',
     count: t => (t.match(/styles\.innerContainer\b/g) || []).length,
   },
+  'action-label-case': {
+    message: 'Action labels are sentence case: "New customer", not "New Customer". Acronyms keep their capitals.',
+    count: t => {
+      const titleCase = /['"][A-Z][a-z]+(?: [A-Z][a-z]+)+['"]/g;
+      let n = 0;
+      for (const m of t.matchAll(/(?:primaryAction=\{\{|emptyStateActionLabel[=:]|actionLabel[=:])/g)) {
+        n += (t.slice(m.index, m.index + 280).match(titleCase) || []).length;
+      }
+      return n;
+    },
+  },
   'hard-coded-colour': {
     message: 'Use theme tokens from useTheme() instead of hard-coded colours (white/black text, print templates and third-party preview chrome are exempt).',
     count: t => t.split('\n').filter(l => !/<td|<tr|<div style=|font-family:|^\s*(\/\/|\*)|:\s*#[0-9A-Fa-f]{3,6}\s*;|\d+px\s+solid\s+#[0-9A-Fa-f]{3,6}/.test(l)) // CSS declarations end in ';' (print templates)

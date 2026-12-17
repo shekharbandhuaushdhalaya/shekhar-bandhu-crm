@@ -168,7 +168,7 @@ export default function PaymentsScreen() {
     },
     {
       key: 'partyName',
-      title: 'Party Name',
+      title: 'Party name',
       flex: 2,
       width: 200,
       render: (p) => (
@@ -233,7 +233,7 @@ export default function PaymentsScreen() {
             searchPlaceholder="Search by party or reference..."
             renderFilters={() => (
               <FilterDropdown
-                label={filterType === 'all' ? 'All Types' : filterType === 'receive' ? 'Received' : 'Made'}
+                label={filterType === 'all' ? 'All types' : filterType === 'receive' ? 'Received' : 'Made'}
                 accessibilityLabel="Filter payments by type"
                 open={showFilterDropdown}
                 onToggle={() => setShowFilterDropdown(!showFilterDropdown)}
@@ -243,7 +243,7 @@ export default function PaymentsScreen() {
                   setShowFilterDropdown(false);
                 }}
                 options={[
-                  { id: 'all', label: 'All Types' },
+                  { id: 'all', label: 'All types' },
                   { id: 'receive', label: 'Received' },
                   { id: 'make', label: 'Made' },
                 ]}
@@ -358,7 +358,7 @@ export default function PaymentsScreen() {
               <EmptyState 
                 title={search ? <>No payments found for "{search}"</> : <>No payments recorded</>} 
                 message={!search ? <>Record your first payment to track cash flow.</> : undefined}
-                actionLabel={!search ? 'Record Payment' : 'Clear Search'}
+                actionLabel={!search ? 'Record payment' : 'Clear search'}
                 onAction={!search ? () => setAddVisible(true) : () => setSearch('')}
               />
             }

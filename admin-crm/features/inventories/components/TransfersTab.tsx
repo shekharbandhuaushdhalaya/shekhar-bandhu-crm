@@ -57,7 +57,7 @@ export default function TransfersTab({
                 columns={[
                   {
                     key: 'transferNo',
-                    title: 'Transfer No',
+                    title: 'Transfer no',
                     flex: 1.2,
                     render: (item: StockTransfer) => (
                       <View>
@@ -117,7 +117,7 @@ export default function TransfersTab({
                           <WorkspaceButton label="Receive" onPress={() => handleReceiveTransfer(item._id)} variant="primary" color={colors.success} size="sm" />
                         )}
                         {(item.status === 'in_transit' || item.status === 'completed') && Platform.OS === 'web' && (
-                          <WorkspaceButton label="Print Challan" onPress={() => {
+                          <WorkspaceButton label="Print challan" onPress={() => {
                               printTransferChallan(item);
                             }} variant="primary" color={colors.text.muted} size="sm" />
                         )}

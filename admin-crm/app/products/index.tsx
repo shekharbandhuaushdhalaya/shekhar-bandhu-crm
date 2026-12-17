@@ -153,7 +153,7 @@ export default function ProductsScreen() {
     },
     {
       key: 'size',
-      title: 'Size Variants',
+      title: 'Size variants',
       flex: 2,
       hideOnMobile: true,
       priority: 'secondary',
@@ -236,13 +236,13 @@ export default function ProductsScreen() {
                 itemCount={filteredProducts.filter(p => !p.parentId).length}
                 totalCount={products.filter(p => !p.parentId).length}
                 primaryAction={perm.can('product:create') ? {
-                  label: 'New Product',
+                  label: 'New product',
                   icon: 'add',
                   onPress: () => { setSelectedProd(null); setIsEditing(false); setAddVisible(true); }
                 } : undefined}
                 renderFilters={() => (
                   <FilterDropdown
-                    label={selectedTypeFilter || 'All Types'}
+                    label={selectedTypeFilter || 'All types'}
                     accessibilityLabel="Filter products by type"
                     open={showFilterDropdown}
                     onToggle={() => setShowFilterDropdown(!showFilterDropdown)}
@@ -254,7 +254,7 @@ export default function ProductsScreen() {
                     width={220}
                     maxHeight={200}
                     options={[
-                      { id: '', label: 'All Types' },
+                      { id: '', label: 'All types' },
                       ...availableTypes.map(t => ({ id: t, label: t })),
                     ]}
                   />
@@ -278,7 +278,7 @@ export default function ProductsScreen() {
                      icon="pricetag-outline"
                      title={search ? 'No products match your search' : 'No products found'}
                      message={search ? 'Try another product name or clear the search.' : 'Products available to your role will appear here.'}
-                     actionLabel={search ? 'Clear Search' : perm.can('product:create') ? 'Add Product' : undefined}
+                     actionLabel={search ? 'Clear search' : perm.can('product:create') ? 'Add product' : undefined}
                      onAction={search ? () => setSearch('') : perm.can('product:create') ? () => { setSelectedProd(null); setIsEditing(false); setAddVisible(true); } : undefined}
                    />
                 }

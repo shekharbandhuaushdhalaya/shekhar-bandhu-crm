@@ -137,7 +137,7 @@ export default function AuditLogsScreen() {
   if (!perm.can('audit:view')) {
     return (
       <UnauthorizedScreen
-        title="Audit Logs Chamber Restricted"
+        title="Audit logs chamber restricted"
         description="Administrative credentials are required for inspecting security logs, system events & audit trails."
         requiredPermission="audit:view"
       />
@@ -301,7 +301,7 @@ export default function AuditLogsScreen() {
       )}
 
       {/* Audit Detail Modal */}
-      <AppModal visible={!!selectedLog} onClose={() => setSelectedLog(null)} title="Log Details" size="md">
+      <AppModal visible={!!selectedLog} onClose={() => setSelectedLog(null)} title="Log details" size="md">
         {selectedLog && (
           <View style={styles.modalScroll}>
                 <View style={styles.detailRow}>

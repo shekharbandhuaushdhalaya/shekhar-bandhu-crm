@@ -221,10 +221,10 @@ export default function QueriesScreen() {
               ) : (
                 <>
                   {q.status === 'pending' && (
-                    <WorkspaceButton label="Mark Contacted" icon="chatbubble-ellipses-outline" variant="secondary" color={colors.warning} onPress={() => handleUpdateStatus(q._id, 'contacted')} />
+                    <WorkspaceButton label="Mark contacted" icon="chatbubble-ellipses-outline" variant="secondary" color={colors.warning} onPress={() => handleUpdateStatus(q._id, 'contacted')} />
                   )}
                   {q.status !== 'converted' && q.status !== 'closed' && (
-                    <WorkspaceButton label="Close Query" icon="close-circle-outline" variant="secondary" color={colors.text.muted} onPress={() => handleUpdateStatus(q._id, 'closed')} />
+                    <WorkspaceButton label="Close query" icon="close-circle-outline" variant="secondary" color={colors.text.muted} onPress={() => handleUpdateStatus(q._id, 'closed')} />
                   )}
                   {q.status !== 'converted' && (
                     <WorkspaceButton label="Convert to Lead" icon="person-add-outline" onPress={() => handleConvertToLead(q._id)} />

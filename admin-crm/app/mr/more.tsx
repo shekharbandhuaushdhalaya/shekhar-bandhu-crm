@@ -15,7 +15,7 @@ export default function MrMore() {
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <View style={styles.card}>
-        <Text style={styles.name}>{user?.name || 'Medical Representative'}</Text>
+        <Text style={styles.name}>{user?.name || 'Medical representative'}</Text>
         <Text style={styles.meta}>{user?.email || ''}</Text>
       </View>
 

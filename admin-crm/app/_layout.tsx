@@ -425,7 +425,7 @@ function MainLayout() {
             <Tabs.Screen name="manufacturing" options={{ href: null }} />
             <Tabs.Screen name="stockmovements" options={{ href: null }} />
             <Tabs.Screen name="medicalreps" options={{ href: null }} />
-            <Tabs.Screen name="mr-my-day" options={{ title: 'My Day', tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'today' : 'today-outline'} size={size} color={color} /> }} />
+            <Tabs.Screen name="mr-my-day" options={{ title: 'My day', tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'today' : 'today-outline'} size={size} color={color} /> }} />
             <Tabs.Screen name="doctors" options={{ href: null }} />
             <Tabs.Screen name="profile" options={{ href: null }} />
             <Tabs.Screen name="verify/batch/[token]" options={{ href: null }} />

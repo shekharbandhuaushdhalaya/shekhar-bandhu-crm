@@ -89,6 +89,7 @@ export function QuickSalePanel({
   batch,
   onBatchChange,
   onPrepare,
+  onClose,
   busy,
 }: {
   customers: CustomerOption[];
@@ -105,6 +106,7 @@ export function QuickSalePanel({
   batch: string;
   onBatchChange: (value: string) => void;
   onPrepare: () => void;
+  onClose: () => void;
   busy: boolean;
 }) {
   const styles = useStyles(createStyles);
@@ -113,8 +115,9 @@ export function QuickSalePanel({
   return (
     <View style={styles.inlinePanelWrap}>
       <Panel
-        title="Quick Sale"
+        title="Quick sale"
         subtitle="Prepare a Sales Order and draft Sale Challan together. Stock moves only after Challan finalization."
+        action={<WorkspaceButton size="icon" variant="ghost" icon="close" accessibilityLabel="Close quick sale" onPress={onClose} />}
       >
         <View style={styles.gapSm}>
             <ResponsiveSelect

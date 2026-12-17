@@ -50,7 +50,7 @@ export default function ConfirmDeleteModal({
     <AppModal
       visible={visible}
       onClose={onClose}
-      title={isBlocked ? 'Cannot Delete Ingredient' : 'Double Check Deletion'}
+      title={isBlocked ? 'Cannot delete ingredient' : 'Double check deletion'}
       size="sm"
       scrollable={false}
       dismissOnBackdrop={false}

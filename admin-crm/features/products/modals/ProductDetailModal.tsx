@@ -56,7 +56,7 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
     <AppModal
       visible={visible}
       onClose={onClose}
-      title="Product Specifications"
+      title="Product specifications"
       size="lg"
       scrollable={false}
       dismissOnBackdrop={false}
@@ -82,7 +82,7 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
           <EntityHeader title={product.name} />
 
           <View style={styles.infoGrid}>
-            <DetailItem icon="finger-print" label="HSN Code">{product.hsnCode || 'N/A'}</DetailItem>
+            <DetailItem icon="finger-print" label="HSN code">{product.hsnCode || 'N/A'}</DetailItem>
 
             <DetailItem icon="cash" label="GST Rate (Tax Slab)">{product.gstRate !== undefined ? `${product.gstRate}%` : '18%'}</DetailItem>
 
@@ -101,7 +101,7 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
             ) : null}
 
             {product.productType ? (
-              <DetailItem icon="options" label="Product Type">{product.productType}</DetailItem>
+              <DetailItem icon="options" label="Product type">{product.productType}</DetailItem>
             ) : null}
 
             {product.colour ? (
@@ -163,7 +163,7 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
             ) : null}
 
             {product.vendorName ? (
-              <DetailItem icon="business" label="Preferred Vendor">{product.vendorName}</DetailItem>
+              <DetailItem icon="business" label="Preferred vendor">{product.vendorName}</DetailItem>
             ) : null}
           </View>
 
@@ -191,10 +191,10 @@ export default function ProductDetailModal({ product, visible, onClose, onDelete
 
           <View style={styles.footerActions}>
             {!product.parentId && perm.can('product:editPricing') && (
-              <WorkspaceButton label="Add Size" onPress={() => onAddSizeVariant(product._id)} variant="primary" color={colors.info} icon="git-branch-outline" />
+              <WorkspaceButton label="Add size" onPress={() => onAddSizeVariant(product._id)} variant="primary" color={colors.info} icon="git-branch-outline" />
             )}
             {perm.can('product:editPricing') && (
-              <WorkspaceButton label="Edit Details" onPress={onEdit} variant="primary" icon="create-outline" />
+              <WorkspaceButton label="Edit details" onPress={onEdit} variant="primary" icon="create-outline" />
             )}
             {perm.can('product:delete') && (
               <WorkspaceButton label="Delete" onPress={handleDelete} variant="danger" color={colors.danger} icon="trash-outline" />

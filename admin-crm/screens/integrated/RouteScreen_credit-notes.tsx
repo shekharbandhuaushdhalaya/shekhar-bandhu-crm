@@ -215,7 +215,7 @@ export default function CreditNotesPage() {
 
   const handleFinalize = (id: string) => {
     confirm({
-      title: 'Finalize Note',
+      title: 'Finalize note',
       description: 'Finalize this note? This will update the party balance.',
       destructive: false,
       iconName: 'checkmark-circle',
@@ -232,7 +232,7 @@ export default function CreditNotesPage() {
 
   const handleCancel = (id: string) => {
     confirm({
-      title: 'Cancel Note',
+      title: 'Cancel note',
       description: 'Cancel this note? Party balance adjustment will be reverted.',
       destructive: true,
       iconName: 'close-circle',
@@ -260,7 +260,7 @@ export default function CreditNotesPage() {
             itemCount={notes.length}
             searchPlaceholder="Search by Note #, Party, Invoice..."
             primaryAction={perm.can('invoice:create') ? {
-              label: 'New Note',
+              label: 'New note',
               icon: 'add',
               onPress: () => setShowModal(true)
             } : undefined}
@@ -270,9 +270,9 @@ export default function CreditNotesPage() {
                   value={filterType}
                   onChange={(val) => setFilterType(val)}
                   options={[
-                    { label: 'All Notes', value: 'all' },
-                    { label: 'Credit Notes', value: 'credit_note' },
-                    { label: 'Debit Notes', value: 'debit_note' }
+                    { label: 'All notes', value: 'all' },
+                    { label: 'Credit notes', value: 'credit_note' },
+                    { label: 'Debit notes', value: 'debit_note' }
                   ]}
                   style={styles.dateInput}
                 />
@@ -315,12 +315,12 @@ export default function CreditNotesPage() {
                 </Text>
                 {note.reason ? <Text style={styles.cardReason}>Reason: {note.reason}</Text> : null}
                 <View style={styles.cardActions}>
-                  <WorkspaceButton label="Print Document" onPress={() => printCreditNote(note, message => showToast(message, 'info'))} variant="primary" icon="print-outline" />
+                  <WorkspaceButton label="Print document" onPress={() => printCreditNote(note, message => showToast(message, 'info'))} variant="primary" icon="print-outline" />
                   {note.status === 'draft' && (
                     <WorkspaceButton label="Finalize & Post Balance" onPress={() => handleFinalize(note._id)} variant="primary" color={colors.success} icon="checkmark-done" />
                   )}
                   {note.status === 'finalized' && (
-                    <WorkspaceButton label="Cancel Note" onPress={() => handleCancel(note._id)} variant="primary" color={colors.danger} icon="close-circle-outline" />
+                    <WorkspaceButton label="Cancel note" onPress={() => handleCancel(note._id)} variant="primary" color={colors.danger} icon="close-circle-outline" />
                   )}
                 </View>
               </View>

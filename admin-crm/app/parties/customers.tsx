@@ -106,7 +106,7 @@ export default function CustomersScreen() {
               {c.name && c.company ? <Text style={styles.secondaryText} numberOfLines={1}>{toTitleCase(c.name)}</Text> : null}
               <StatusPill
                 tone={c.customerSegment === 'doctor' ? 'primary' : c.customerSegment === 'b2c' ? 'warning' : 'success'}
-                label={c.customerSegment === 'doctor' ? 'Doctor / HCP' : c.customerSegment === 'b2c' ? 'B2C Individual' : 'B2B Account'}
+                label={c.customerSegment === 'doctor' ? 'Doctor / HCP' : c.customerSegment === 'b2c' ? 'B2C individual' : 'B2B account'}
               />
             </View>
           </Pressable>
@@ -143,7 +143,7 @@ export default function CustomersScreen() {
     {
       key: 'contactPerson',
       priority: 'secondary',
-      title: 'Contact Person',
+      title: 'Contact person',
       width: 160,
       hideOnMobile: true,
       render: (c) => (
@@ -236,7 +236,7 @@ export default function CustomersScreen() {
             itemCount={customers ? customers.length : 0}
             searchPlaceholder={isDesktop ? "Search customers..." : "Search..."}
             primaryAction={perm.can('customer:create') && customerSegmentFilter !== 'doctor' ? {
-              label: 'New Customer',
+              label: 'New customer',
               icon: 'add',
               onPress: () => { setSelectedCust(null); setIsEditing(false); setAddVisible(true); }
             } : undefined}
@@ -244,7 +244,7 @@ export default function CustomersScreen() {
               <FilterDropdown
                 icon={activeTab === 'gst' ? 'business' : 'cash'}
                 iconColor={activeTab === 'gst' ? colors.primary : colors.warning}
-                label={activeTab === 'gst' ? (isDesktop ? 'GST Customers' : 'GST') : (isDesktop ? 'Cash / Unreg' : 'Cash')}
+                label={activeTab === 'gst' ? (isDesktop ? 'GST customers' : 'GST') : (isDesktop ? 'Cash / Unreg' : 'Cash')}
                 accessibilityLabel="Filter customers by registration type"
                 open={showFilterDropdown}
                 onToggle={() => setShowFilterDropdown(!showFilterDropdown)}
@@ -256,7 +256,7 @@ export default function CustomersScreen() {
                 width={isDesktop ? 220 : 160}
                 maxHeight={200}
                 options={[
-                  { id: 'gst', label: 'GST Customers' },
+                  { id: 'gst', label: 'GST customers' },
                   ...(canAccessCash ? [{ id: 'cash' as const, label: 'Cash / Unregistered' }] : []),
                 ]}
               />
@@ -295,7 +295,7 @@ export default function CustomersScreen() {
                       : customerSegmentFilter === 'doctor'
                         ? 'HCP profiles are created by medical representatives and appear here once onboarding is approved.'
                         : undefined
-                  } actionLabel={search.trim() ? 'Clear Search' : undefined} onAction={search.trim() ? () => setSearch('') : undefined} />
+                  } actionLabel={search.trim() ? 'Clear search' : undefined} onAction={search.trim() ? () => setSearch('') : undefined} />
                 }
               />
             </>

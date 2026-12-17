@@ -34,11 +34,11 @@ export function CustomerAddressFields({
     <>
       <View style={styles.formSectionHeader}><Text style={styles.formSectionTitle}>Billing Address (Lookup)</Text></View>
 
-      <FormField label="Street Address">
+      <FormField label="Street address">
         <InputShell icon="home-outline" placeholder="Shop/Office Number, Building, Area" placeholderTextColor={colors.text.muted} value={billing.street} onChangeText={street => onChangeBilling({ street })} />
       </FormField>
 
-      <FormField label="PIN Code">
+      <FormField label="PIN code">
         <InputShell icon="location" placeholder="6-digit PIN code" placeholderTextColor={colors.text.muted} value={billing.pin} onChangeText={onBillingPinChange} keyboardType="numeric" maxLength={6} right={loadingBillingPin && <ActivityIndicator size="small" color={colors.primary} />} />
       </FormField>
 
@@ -64,11 +64,11 @@ export function CustomerAddressFields({
 
       {!sameAsBilling && (
         <View>
-          <FormField label="Street Address">
+          <FormField label="Street address">
             <InputShell icon="home-outline" placeholder="Delivery address street details" placeholderTextColor={colors.text.muted} value={shipping.street} onChangeText={street => onChangeShipping({ street })} />
           </FormField>
 
-          <FormField label="PIN Code">
+          <FormField label="PIN code">
             <InputShell icon="location" placeholder="Shipping PIN Code" placeholderTextColor={colors.text.muted} value={shipping.pin} onChangeText={onShippingPinChange} keyboardType="numeric" maxLength={6} right={loadingShippingPin && <ActivityIndicator size="small" color={colors.primary} />} />
           </FormField>
 

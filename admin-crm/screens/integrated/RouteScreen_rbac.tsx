@@ -131,7 +131,7 @@ export default function RbacScreen() {
 
   const handleDeleteUser = (userId: string, userName: string) => {
     confirm({
-      title: 'Delete User',
+      title: 'Delete user',
       description: `Are you sure you want to delete user "${userName}"? This cannot be undone.`,
       destructive: true,
       iconName: 'trash',
@@ -250,7 +250,7 @@ export default function RbacScreen() {
 
   const handleResetPermissions = () => {
     confirm({
-      title: 'Reset Permissions',
+      title: 'Reset permissions',
       description: `Reset "${selectedRole}" permissions to defaults?`,
       destructive: true,
       iconName: 'refresh',
@@ -300,7 +300,7 @@ export default function RbacScreen() {
 
   const handleDeleteRole = (role: string) => {
     confirm({
-      title: 'Delete Role',
+      title: 'Delete role',
       description: `Delete role "${role}"? Users with this role will be reassigned to "agent". This cannot be undone.`,
       destructive: true,
       iconName: 'trash',
@@ -346,13 +346,13 @@ export default function RbacScreen() {
   return (
     <View style={styles.screen}>
       <PageHeader
-        title="Role-Based Access Control"
+        title="Role-Based access control"
         subtitle="Manage users, roles, and fine-grained permissions."
       />
       <WorkspaceTabs
         tabs={[
           { id: 'users', label: 'Users', icon: 'people-outline' },
-          { id: 'permissions', label: 'Role Permissions', icon: 'shield-checkmark-outline' },
+          { id: 'permissions', label: 'Role permissions', icon: 'shield-checkmark-outline' },
           { id: 'workspaces', label: 'Workspaces', icon: 'grid-outline' },
         ]}
         value={activeTab}
@@ -387,7 +387,7 @@ export default function RbacScreen() {
                 <Text style={styles.cardTitleText}>Granular Role Permissions</Text>
                 <View style={styles.rowGapSm}>
                   <WorkspaceButton
-                    label={isDesktop ? 'New Role' : undefined}
+                    label={isDesktop ? 'New role' : undefined}
                     accessibilityLabel="New role"
                     icon="add-outline"
                     size={isDesktop ? 'sm' : 'icon'}

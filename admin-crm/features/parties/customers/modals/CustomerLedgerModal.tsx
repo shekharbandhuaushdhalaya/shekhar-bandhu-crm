@@ -343,7 +343,7 @@ const CustomerLedgerModalBody = ({ customer, visible, onClose }: CustomerLedgerM
       <AppModal
         visible={visible}
         onClose={onClose}
-        title="Customer Ledger"
+        title="Customer ledger"
         subtitle={customer.company || customer.name}
         size="xl"
         footer={[

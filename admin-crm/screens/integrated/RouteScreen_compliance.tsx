@@ -249,7 +249,7 @@ export default function ComplianceScreen() {
         items = data.dev;
         break;
       case 'stability':
-        title = 'Stability Testing Protocols';
+        title = 'Stability testing protocols';
         items = data.st;
         break;
       case 'recalls':
@@ -257,11 +257,11 @@ export default function ComplianceScreen() {
         items = data.rec;
         break;
       case 'vendors':
-        title = 'Vendor Audit Qualifications';
+        title = 'Vendor audit qualifications';
         items = data.vq;
         break;
       case 'specifications':
-        title = 'AYUSH Quality Specifications';
+        title = 'AYUSH quality specifications';
         items = data.spec;
         break;
     }
@@ -286,7 +286,7 @@ export default function ComplianceScreen() {
                   <Ionicons name="documents-outline" size={36} color={colors.text.secondary} />
                   <Text style={[styles.emptyText, { color: colors.text.secondary }]}>No records found in this category.</Text>
                   {activeCategory === 'equipment' && (
-                    <WorkspaceButton label="Register First Machine" onPress={() => setAddEquipmentModal(true)} variant="primary" />
+                    <WorkspaceButton label="Register first machine" onPress={() => setAddEquipmentModal(true)} variant="primary" />
                   )}
                 </View>
               ) : (
@@ -447,7 +447,7 @@ export default function ComplianceScreen() {
       )}
 
       <View style={styles.footerActions}>
-        <WorkspaceButton label="Register Machine" icon="add-circle-outline" onPress={() => setAddEquipmentModal(true)} variant="secondary" style={styles.flexFill} />
+        <WorkspaceButton label="Register machine" icon="add-circle-outline" onPress={() => setAddEquipmentModal(true)} variant="secondary" style={styles.flexFill} />
 
         <TouchableOpacity
           onPress={load}

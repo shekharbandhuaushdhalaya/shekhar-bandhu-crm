@@ -167,24 +167,24 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
             })}
 
             {expenses.length === 0 && (
-              <EmptyState title={<>No Expense Claims</>} message={<>No travel or field expenses logged for this Medical Representative.</>} />
+              <EmptyState title={<>No Expense Claims</>} message={<>No travel or field expenses logged for this Medical representative.</>} />
             )}
           </View>
           {activityLoadingMore ? <WorkspaceLoading title="Loading more expenses…" /> : null}
         </ScrollView>
       ) : (
-        <EmptyState title={<>Select a Medical Representative</>} message={<>Choose an MR from above to inspect their submitted expense claims.</>} />
+        <EmptyState title={<>Select a Medical representative</>} message={<>Choose an MR from above to inspect their submitted expense claims.</>} />
       )}
 
       {/* Modal: Add Expense */}
       <AppModal
         visible={expenseModal}
         onClose={() => setExpenseModal(false)}
-        title="Submit Expense Claim"
+        title="Submit expense claim"
         size="md"
         footer={[
           { label: 'Cancel', variant: 'secondary', onPress: () => setExpenseModal(false) },
-          { label: 'Submit Claim', variant: 'primary', onPress: handleSaveExpense },
+          { label: 'Submit claim', variant: 'primary', onPress: handleSaveExpense },
         ]}
       >
         <View style={styles.padLg}>
@@ -214,11 +214,11 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
       <AppModal
         visible={!!expenseRejectionId}
         onClose={() => { setExpenseRejectionId(null); setExpenseRejectionReason(''); }}
-        title="Reject Expense Claim"
+        title="Reject expense claim"
         size="md"
         footer={[
           { label: 'Cancel', variant: 'secondary', onPress: () => { setExpenseRejectionId(null); setExpenseRejectionReason(''); } },
-          { label: 'Reject Claim', variant: 'danger', onPress: handleConfirmExpenseRejection },
+          { label: 'Reject claim', variant: 'danger', onPress: handleConfirmExpenseRejection },
         ]}
       >
         <View style={styles.padLg}>
@@ -244,7 +244,7 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
           setExpenseReversalReason('');
           setExpenseReversalReference('');
         }}
-        title="Reverse Approved Expense Claim"
+        title="Reverse approved expense claim"
         size="md"
         footer={[
           { label: 'Cancel', variant: 'secondary', onPress: () => {
@@ -252,7 +252,7 @@ activityErrors, activityLoadingMore, categoryIcons, expenseFilter, expenseForm, 
             setExpenseReversalReason('');
             setExpenseReversalReference('');
           } },
-          { label: 'Record Reversal', variant: 'danger', onPress: handleConfirmExpenseReversal },
+          { label: 'Record reversal', variant: 'danger', onPress: handleConfirmExpenseReversal },
         ]}
       >
         <View style={styles.padLg}>

@@ -1080,3 +1080,29 @@ An empty embedded `DataTable` reserved a fixed 420px and, on the audit log, coll
 empty state was in the DOM but clipped to a sliver, so a fresh install showed a blank page where the
 "No audit log entries found" panel belonged. Empty embedded tables size to their content now; tables
 with rows keep the fixed height that gives them their own scroll.
+
+---
+
+## W26 — one vocabulary, one create action
+
+The app wrote its labels two ways. Twelve toolbars said `New Customer`, `New Bill`, `Add Contact`
+and two said `New return`, `New sale`; field labels, column headers and dialog titles were Title Case
+throughout, while every sentence of prose was sentence case. Half the interface was shouting the first
+letter of every word and the other half was not, and the split ran through the same screens: the
+Customers toolbar said `New Customer` while the empty state under it said `Clear Search`.
+
+Every label, column header, metric, dialog title and page title is sentence case now — 523 strings
+across 126 files. Capitals survive where the trade uses them: GST, MR, HSN, BMR, CoA, UPI, AYUSH, QR,
+ID, MRP, FY. `action-label-case` in `scripts/ui-conformance.cjs` holds the rule for the three places
+an action label is declared (`primaryAction`, `actionLabel`, `emptyStateActionLabel`), and
+`docs/UI_STANDARDS.md` states it for the rest.
+
+Two destinations also carried a second name. The sidebar said `Sell` and the page said `Sales
+Workspace`; the sidebar said `Inventory` and the page said `Inventories & Warehouses`. The page is
+`Sales` and `Inventory` now, the words the sidebar uses, and the title of a list is the name of the
+thing it lists.
+
+The last misalignment was structural. `primaryAction` is the create action in every caller, but Sales
+Workspace turned it into a toggle: `New sale` became `Close quick sale` while the panel was open. The
+create button is now always `New sale`, and the Quick sale panel carries its own close control in the
+`Panel` header `action` slot, where a panel's dismiss belongs.

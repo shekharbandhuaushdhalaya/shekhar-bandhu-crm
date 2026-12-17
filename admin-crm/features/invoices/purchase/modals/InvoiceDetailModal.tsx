@@ -83,7 +83,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
 
   const handleDeleteInvoiceDoc = (url: string) => {
     confirm({
-      title: 'Delete Document',
+      title: 'Delete document',
       description: 'Are you sure you want to delete this document?',
       destructive: true,
       iconName: 'trash',
@@ -101,7 +101,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
 
   const handleDelete = () => {
     confirm({
-      title: 'Delete Invoice',
+      title: 'Delete invoice',
       description: 'Are you sure you want to delete this purchase invoice?',
       destructive: true,
       iconName: 'trash',
@@ -125,7 +125,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
     <AppModal
       visible={visible}
       onClose={onClose}
-      title="Purchase Invoice"
+      title="Purchase invoice"
       subtitle={invoice.invoiceNo}
       size="full"
       bodyPadding="normal"
@@ -143,14 +143,14 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
       />
 
       <View style={styles.infoGrid}>
-        <DetailItem icon="pricetag" label="Billing Mode">INVOICE</DetailItem>
-        <DetailItem icon="cash" valueTone="warning" label="Outstanding Balance"><Money value={invoice.amount} /></DetailItem>
+        <DetailItem icon="pricetag" label="Billing mode">INVOICE</DetailItem>
+        <DetailItem icon="cash" valueTone="warning" label="Outstanding balance"><Money value={invoice.amount} /></DetailItem>
 
         {((invoice.gstRate || 0) > 0 || invoice.mode === 'regular' || (invoice.mode as string) === 'pakka') && (
           <>
             <DetailItem
               icon="calculator-outline"
-              label="GST Breakdown"
+              label="GST breakdown"
               caption={invoice.igst && invoice.igst > 0
                 ? `IGST: ${formatMoney(invoice.igst)} (Inter-state)`
                 : `CGST: ${formatMoney((invoice.cgst || 0))} | SGST: ${formatMoney((invoice.sgst || 0))} (Intra-state)`}
@@ -162,7 +162,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
         )}
 
         {invoice.warehouseName ? (
-          <DetailItem icon="business" label="Destination Warehouse">{invoice.warehouseName}</DetailItem>
+          <DetailItem icon="business" label="Destination warehouse">{invoice.warehouseName}</DetailItem>
         ) : null}
 
         {((invoice.freightAmount || 0) > 0 || (invoice.cartageAmount || 0) > 0) && (
@@ -187,9 +187,9 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
           </DetailItem>
         )}
 
-        <DetailItem icon="calendar" label="Invoice Date">{formatDate(invoice.date)} {formatDate(invoice.date, 'time')}</DetailItem>
-        <DetailItem icon="shield-checkmark" valueTone={isPending ? 'warning' : 'success'} label="Payment Status">{invoice.status.toUpperCase()}</DetailItem>
-        <DetailItem icon={invoice.isFinalized ? "lock-closed" : "document-text"} valueTone={invoice.isFinalized ? 'success' : 'warning'} label="Document Status">{invoice.isFinalized ? 'FINALIZED' : 'DRAFT'}</DetailItem>
+        <DetailItem icon="calendar" label="Invoice date">{formatDate(invoice.date)} {formatDate(invoice.date, 'time')}</DetailItem>
+        <DetailItem icon="shield-checkmark" valueTone={isPending ? 'warning' : 'success'} label="Payment status">{invoice.status.toUpperCase()}</DetailItem>
+        <DetailItem icon={invoice.isFinalized ? "lock-closed" : "document-text"} valueTone={invoice.isFinalized ? 'success' : 'warning'} label="Document status">{invoice.isFinalized ? 'FINALIZED' : 'DRAFT'}</DetailItem>
       </View>
 
       {invoice.items && invoice.items.length > 0 && (
@@ -286,7 +286,7 @@ export default function InvoiceDetailModal({ invoice, visible, onClose, onDelete
 
         {/* Edit Button */}
         {!invoice.isFinalized && (
-          <WorkspaceButton label="Edit Draft" onPress={() => {
+          <WorkspaceButton label="Edit draft" onPress={() => {
               onClose();
               onEdit(invoice);
             }} variant="primary" color={colors.info} icon="create-outline" />

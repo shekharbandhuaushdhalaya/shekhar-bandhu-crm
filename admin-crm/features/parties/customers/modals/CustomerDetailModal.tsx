@@ -198,7 +198,7 @@ const CustomerDetailBody = ({
     <AppModal
       visible={visible}
       onClose={onClose}
-      title="Customer Details"
+      title="Customer details"
       subtitle={customer.company || customer.name || undefined}
       size="lg"
       bodyPadding="normal"
@@ -353,7 +353,7 @@ const CustomerDetailBody = ({
           </View>
 
           {/* Storefront E-Commerce Order History */}
-          <DetailSection title="Sales Order History">
+          <DetailSection title="Sales order history">
             {loadingCustomer360 ? (
               <ActivityIndicator size="small" color={colors.primary} style={styles.cdSpinner} />
             ) : customerOrders.length === 0 ? (
@@ -392,7 +392,7 @@ const CustomerDetailBody = ({
           ) : null}
 
           {canViewCustomerLedger ? (
-            <DetailSection title="Financial Position">
+            <DetailSection title="Financial position">
               {loadingCustomer360 ? (
                 <ActivityIndicator size="small" color={colors.primary} style={styles.cdSpinner} />
               ) : customerLedger ? (
@@ -418,7 +418,7 @@ const CustomerDetailBody = ({
             </DetailSection>
           ) : null}
 
-          <DetailSection title="Recent Activity Timeline">
+          <DetailSection title="Recent activity timeline">
             {loadingCustomer360 ? (
               <ActivityIndicator size="small" color={colors.primary} style={styles.cdSpinner} />
             ) : customerTimeline.length === 0 ? (
@@ -450,7 +450,7 @@ const CustomerDetailBody = ({
           </DetailSection>
 
           {canViewCustomerReturns ? (
-            <DetailSection title="Sales Return History">
+            <DetailSection title="Sales return history">
               {loadingCustomer360 ? (
                 <ActivityIndicator size="small" color={colors.primary} style={styles.cdSpinner} />
               ) : customerReturns.length === 0 ? (
@@ -472,7 +472,7 @@ const CustomerDetailBody = ({
           ) : null}
 
           <View style={styles.cdFooterRow}>
-            <WorkspaceButton label="Edit Details" onPress={onEdit} variant="primary" icon="create-outline" />
+            <WorkspaceButton label="Edit details" onPress={onEdit} variant="primary" icon="create-outline" />
             {perm.can('customer:delete') && (
               <WorkspaceButton label="Delete" onPress={handleDelete} variant="danger" color={colors.danger} icon="trash-outline" />
             )}

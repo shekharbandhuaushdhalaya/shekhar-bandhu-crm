@@ -64,11 +64,11 @@ export function TargetModal({
     <AppModal
       visible={visible}
       onClose={close}
-      title="Set Sales Target"
+      title="Set sales target"
       size="md"
       footer={[
         { label: 'Cancel', variant: 'secondary', onPress: close },
-        { label: 'Save Target', variant: 'primary', onPress: save },
+        { label: 'Save target', variant: 'primary', onPress: save },
       ]}
     >
       {error ? <Text style={styles.modalError}>{error}</Text> : null}

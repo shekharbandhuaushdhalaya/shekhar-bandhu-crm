@@ -147,7 +147,7 @@ export default function PurchaseInvoicesScreen() {
   const columns: Column<Invoice>[] = [
     {
       key: 'invoiceNo',
-      title: 'Invoice No',
+      title: 'Invoice no',
       width: 160,
       render: (item) => (
         <Text style={[detail.cellText, { ...Semibold }]} numberOfLines={1}>{item.invoiceNo}</Text>
@@ -155,7 +155,7 @@ export default function PurchaseInvoicesScreen() {
     },
     {
       key: 'supplierName',
-      title: 'Supplier Name',
+      title: 'Supplier name',
       flex: 2,
       width: 200,
       render: (item) => (
@@ -181,7 +181,7 @@ export default function PurchaseInvoicesScreen() {
     },
     {
       key: 'status',
-      title: 'Doc Status',
+      title: 'Doc status',
       width: 120,
       hideOnMobile: true,
       render: (item) => (
@@ -194,7 +194,7 @@ export default function PurchaseInvoicesScreen() {
     {
       key: 'overdue',
       priority: 'secondary',
-      title: 'Overdue Status',
+      title: 'Overdue status',
       width: 130,
       hideOnMobile: true,
       render: (item) => {
@@ -226,7 +226,7 @@ export default function PurchaseInvoicesScreen() {
             itemCount={invoices ? invoices.length : 0}
             searchPlaceholder="Search purchase bills..."
             primaryAction={perm.can('invoice:create') ? {
-              label: 'New Bill',
+              label: 'New bill',
               icon: 'add',
               onPress: () => { setInvoiceToEdit(null); setAddVisible(true); }
             } : undefined}
@@ -286,7 +286,7 @@ export default function PurchaseInvoicesScreen() {
               <EmptyState 
                 title={search ? <>No invoices found for "{search}"</> : <>No purchase invoices found</>} 
                 message={!search ? <>Record your first purchase invoice to manage vendor bills.</> : undefined}
-                actionLabel={!search ? 'New Purchase Invoice' : 'Clear Search'}
+                actionLabel={!search ? 'New purchase invoice' : 'Clear search'}
                 onAction={!search ? () => setAddVisible(true) : () => setSearch('')}
               />
             }

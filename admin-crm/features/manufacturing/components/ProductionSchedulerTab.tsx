@@ -125,7 +125,7 @@ const ProductionSchedulerTab = React.memo(function ProductionSchedulerTab({
                 )}
 
                 {run.status === 'completed' && (
-                  <WorkspaceButton label="Generate BMR Report" onPress={() => onOpenBMR(run.id)} variant="secondary" icon="document-text-outline" />
+                  <WorkspaceButton label="Generate BMR report" onPress={() => onOpenBMR(run.id)} variant="secondary" icon="document-text-outline" />
                 )}
               </View>
             );

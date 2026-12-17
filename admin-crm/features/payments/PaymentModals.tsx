@@ -151,7 +151,7 @@ function AddPaymentBody({ visible, onClose, onSaved, initialType, fixedPartyId, 
     <AppModal
       visible={visible}
       onClose={onClose}
-      title={type === 'receive' ? 'Receive Payment' : 'Make Payment'}
+      title={type === 'receive' ? 'Receive payment' : 'Make payment'}
       size="md"
       keyboardAvoiding
       scrollable={false}
@@ -346,7 +346,7 @@ export function PaymentDetailModal({ visible, payment, onClose }: { visible: boo
     <AppModal
       visible={visible}
       onClose={onClose}
-      title="Payment Details"
+      title="Payment details"
       size="sm"
       bodyPadding="normal"
       footer={[{ label: 'Close', onPress: onClose }]}
@@ -454,7 +454,7 @@ export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boo
     <AppModal
       visible={visible}
       onClose={onClose}
-      title="Lump-Sum Gateway Settlement"
+      title="Lump-Sum gateway settlement"
       subtitle="Reconcile bulk payouts from Razorpay or courier COD remittance"
       size="md"
       keyboardAvoiding
@@ -487,7 +487,7 @@ export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boo
 
         <View style={styles.amountPair}>
           <View style={styles.flexFill}>
-            <FormField label="Gross Payout Amount" required>
+            <FormField label="Gross payout amount" required>
               <TextInput
                 placeholder="e.g. 50000"
                 placeholderTextColor={colors.text.muted}
@@ -531,7 +531,7 @@ export function SettleGatewayModal({ visible, onClose, onSaved }: { visible: boo
         </View>
 
         <View style={styles.fieldBlockTight}>
-          <FormField label="Settlement Date">
+          <FormField label="Settlement date">
             <TextInput
               placeholder="YYYY-MM-DD"
               placeholderTextColor={colors.text.muted}

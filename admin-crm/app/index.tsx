@@ -313,9 +313,9 @@ export default function DashboardScreen() {
                 <Text style={styles.periodTitle}>Sales & payments this period</Text>
                 <View style={styles.chipRow}>
                   {([
-                    { id: 'thisMonth', label: 'This Month' },
-                    { id: 'lastMonth', label: 'Last Month' },
-                    { id: 'thisQuarter', label: 'This Quarter' },
+                    { id: 'thisMonth', label: 'This month' },
+                    { id: 'lastMonth', label: 'Last month' },
+                    { id: 'thisQuarter', label: 'This quarter' },
                   ] as { id: DashboardDateRange; label: string }[]).map((option) => (
                     <FilterChip
                       key={option.id}
@@ -357,7 +357,7 @@ export default function DashboardScreen() {
               ) : null}
               {(canViewProducts || canViewInventory) ? (
                 <View style={styles.feedWrapper}>
-                  <Panel title="Needs Attention" subtitle="Critical operational alerts requiring action." style={styles.padding0}>
+                  <Panel title="Needs attention" subtitle="Critical operational alerts requiring action." style={styles.padding0}>
                     {canViewProducts ? <LowStockAlerts products={lowStockProds} /> : null}
                     {canViewInventory ? (
                       <>

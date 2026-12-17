@@ -34,7 +34,7 @@ export default function FactoryLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'My Tasks',
+          title: 'My tasks',
           tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'clipboard' : 'clipboard-outline'} size={size + 2} color={color} />,
         }}
       />

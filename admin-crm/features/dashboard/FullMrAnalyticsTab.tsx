@@ -81,9 +81,9 @@ export default function FullMrAnalyticsTab() {
         <Text style={styles.periodTitle}>Field performance this period</Text>
         <View style={styles.chipRow}>
           {[
-            { id: 'thisMonth', label: 'This Month' },
-            { id: 'lastMonth', label: 'Last Month' },
-            { id: 'thisQuarter', label: 'This Quarter' }
+            { id: 'thisMonth', label: 'This month' },
+            { id: 'lastMonth', label: 'Last month' },
+            { id: 'thisQuarter', label: 'This quarter' }
           ].map(d => (
             <FilterChip
               key={d.id}

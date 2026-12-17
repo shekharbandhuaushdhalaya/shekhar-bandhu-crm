@@ -88,7 +88,7 @@ export function DeadStockTable({ items, error, loading, refreshing, hasMore, loa
           },
           {
             key: 'inactiveDays',
-            title: 'Inactive Days',
+            title: 'Inactive days',
             flex: 1.2,
             align: 'right',
             render: (item: DeadStockItem) => (

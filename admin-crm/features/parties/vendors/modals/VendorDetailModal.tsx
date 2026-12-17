@@ -93,7 +93,7 @@ const VendorDetailBody = ({ vendor, visible, onClose, onDeleted, onEdit }: Vendo
     <AppModal
       visible={visible}
       onClose={onClose}
-      title="Vendor Details"
+      title="Vendor details"
       subtitle={vendor.displayName || vendor.name || undefined}
       size="lg"
       bodyPadding="normal"
@@ -371,7 +371,7 @@ const VendorDetailBody = ({ vendor, visible, onClose, onDeleted, onEdit }: Vendo
           ) : null}
 
           <View style={styles.vendorActionRow}>
-            <WorkspaceButton label="Edit Details" onPress={onEdit} variant="primary" icon="create-outline" />
+            <WorkspaceButton label="Edit details" onPress={onEdit} variant="primary" icon="create-outline" />
             {perm.can('vendor:delete') && (
               <WorkspaceButton label="Delete" onPress={handleDelete} variant="danger" color={colors.danger} icon="trash-outline" />
             )}

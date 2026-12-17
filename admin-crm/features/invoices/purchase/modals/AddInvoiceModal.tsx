@@ -53,7 +53,7 @@ function PurchaseInvoiceLoader({ onClose, onSaved, invoiceToEdit }: AddInvoiceMo
     }, []),
     'Could not load purchase invoice setup data. Close and retry.',
   );
-  const title = invoiceToEdit ? 'Edit Purchase Invoice' : 'New Purchase Invoice';
+  const title = invoiceToEdit ? 'Edit purchase invoice' : 'New purchase invoice';
   if (!pickers.data) {
     return (
       <AppModal visible onClose={onClose} title={title} size="full" loading={pickers.loading}>
@@ -132,7 +132,7 @@ function PurchaseInvoiceForm({ onClose, onSaved, invoiceToEdit, pickers }: Omit<
     <AppModal
       visible
       onClose={onClose}
-      title={invoiceToEdit ? 'Edit Purchase Invoice' : 'New Purchase Invoice'}
+      title={invoiceToEdit ? 'Edit purchase invoice' : 'New purchase invoice'}
       subtitle={invoiceToEdit ? invoiceNo : undefined}
       size="full"
       keyboardAvoiding
@@ -160,7 +160,7 @@ function PurchaseInvoiceForm({ onClose, onSaved, invoiceToEdit, pickers }: Omit<
       {/* 1. Supplier Name & Destination Unit in 1 Row */}
       <View style={[styles.supplierRow, { zIndex: (showVendorDropdown || showWarehouseDropdown) ? 3000 : 100 }]}>
         {/* Supplier Name */}
-        <FormField label="Supplier Name" required tight layer={showVendorDropdown ? 3005 : 100} style={FieldLayout.grow}>
+        <FormField label="Supplier name" required tight layer={showVendorDropdown ? 3005 : 100} style={FieldLayout.grow}>
           <SearchableSelect
             icon="person"
             options={filteredVendors.map(v => {
@@ -169,7 +169,7 @@ function PurchaseInvoiceForm({ onClose, onSaved, invoiceToEdit, pickers }: Omit<
                 value: v._id,
                 label: v.company || v.name,
                 sublabel: `${v.gstin ? `GSTIN: ${v.gstin}` : 'Non-GST Supplier'}${v.state ? ` | State: ${v.state}` : ''}`,
-                badge: isNonGst ? { label: 'Non-GST', tone: 'warning' as const } : { label: 'GST Vendor', tone: 'success' as const },
+                badge: isNonGst ? { label: 'Non-GST', tone: 'warning' as const } : { label: 'GST vendor', tone: 'success' as const },
               };
             })}
             query={supplierName}
@@ -190,7 +190,7 @@ function PurchaseInvoiceForm({ onClose, onSaved, invoiceToEdit, pickers }: Omit<
         </FormField>
 
         {/* Destination Manufacturing Unit */}
-        <FormField label="Destination Manufacturing Unit" required tight layer={showWarehouseDropdown ? 3005 : 100} style={FieldLayout.grow}>
+        <FormField label="Destination manufacturing unit" required tight layer={showWarehouseDropdown ? 3005 : 100} style={FieldLayout.grow}>
           <SearchableSelect
             icon="business"
             options={filteredUnits.map(m => ({
@@ -236,7 +236,7 @@ function PurchaseInvoiceForm({ onClose, onSaved, invoiceToEdit, pickers }: Omit<
           const isNonGstVendor = selectedVend ? (!selectedVend.gstin || !selectedVend.gstin.trim() || selectedVend.recordTracking === 'cash_ledger') : false;
 
           return (
-            <FormField label="Ledger Purchase Mode" required tight style={FieldLayout.growWide}>
+            <FormField label="Ledger purchase mode" required tight style={FieldLayout.growWide}>
               <View style={[styles.modeSelector, { marginTop: 0, marginBottom: 0 }]}>
                 <TouchableOpacity
                   style={[
@@ -265,7 +265,7 @@ function PurchaseInvoiceForm({ onClose, onSaved, invoiceToEdit, pickers }: Omit<
 
         {/* Invoice / Bill Ref No */}
         <FormField
-          label={mode === 'regular' ? 'Invoice Number' : 'Ref / Bill Number'}
+          label={mode === 'regular' ? 'Invoice number' : 'Ref / Bill Number'}
           required={mode === 'regular'}
           tight
           style={styles.fill}
@@ -274,7 +274,7 @@ function PurchaseInvoiceForm({ onClose, onSaved, invoiceToEdit, pickers }: Omit<
         </FormField>
 
         {/* Purchase Date */}
-        <FormField label="Purchase Date" required tight style={FieldLayout.grow}>
+        <FormField label="Purchase date" required tight style={FieldLayout.grow}>
           <CustomDatePicker
             value={date}
             onChange={setDate}
@@ -514,7 +514,7 @@ function PurchaseInvoiceForm({ onClose, onSaved, invoiceToEdit, pickers }: Omit<
           </View>
         </ScrollView>
 
-        <WorkspaceButton label="Add Raw Material Line" icon="add-circle" onPress={addRow} variant="secondary" style={styles.sectionSpacer} />
+        <WorkspaceButton label="Add raw material line" icon="add-circle" onPress={addRow} variant="secondary" style={styles.sectionSpacer} />
       </View>
 
       {/* Freight & Logistics Details */}
@@ -539,10 +539,10 @@ function PurchaseInvoiceForm({ onClose, onSaved, invoiceToEdit, pickers }: Omit<
           External Transport Details
         </Text>
         <View style={styles.fieldRow}>
-          <FormField label="Transporter Name" tight style={styles.cellWide}>
+          <FormField label="Transporter name" tight style={styles.cellWide}>
             <InputShell placeholder="Transport Name" value={transport} onChangeText={setTransport} />
           </FormField>
-          <FormField label="Vehicle No." tight style={styles.fill}>
+          <FormField label="Vehicle no." tight style={styles.fill}>
             <InputShell placeholder="UP65..." value={vehicleNo} onChangeText={setVehicleNo} />
           </FormField>
         </View>
@@ -563,12 +563,12 @@ function PurchaseInvoiceForm({ onClose, onSaved, invoiceToEdit, pickers }: Omit<
           <Text style={styles.previewTitle}>Invoice Summary:</Text>
           <InvoiceTotals
             rows={[
-              { label: 'Items Base Total', value: itemsBaseTotal },
+              { label: 'Items base total', value: itemsBaseTotal },
               ...(freightVal > 0
-                ? [{ label: 'Vendor Freight Added', value: freightVal }]
+                ? [{ label: 'Vendor freight added', value: freightVal }]
                 : []),
               ...(cartageVal > 0
-                ? [{ label: 'Vendor Cartage Added', value: cartageVal }]
+                ? [{ label: 'Vendor cartage added', value: cartageVal }]
                 : []),
               ...(totalGstAmount > 0
                 ? isIntraState

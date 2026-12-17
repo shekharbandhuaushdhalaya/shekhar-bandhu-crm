@@ -92,12 +92,12 @@ bomDefaultJobWorkMode, bomDefaultJobWorkerId, bomDefaultPackagingMode, bomDefaul
       </View>
     </View>
 
-    <FormField label="Default Production Execution Route" required error={showErrors && !bomDefaultProductionType ? 'Production Route is required' : undefined}>
+    <FormField label="Default production execution route" required error={showErrors && !bomDefaultProductionType ? 'Production Route is required' : undefined}>
       <ResponsiveSelect
         value={bomDefaultProductionType}
         onChange={(val) => setBomDefaultProductionType(val as 'in_house' | 'job_work')}
         options={[
-          { value: 'in_house', label: 'In-House Manufacturing' },
+          { value: 'in_house', label: 'In-House manufacturing' },
           { value: 'job_work', label: 'Third-Party Job Work (Outsourced)' },
         ]}
       />
@@ -105,7 +105,7 @@ bomDefaultJobWorkMode, bomDefaultJobWorkerId, bomDefaultPackagingMode, bomDefaul
 
     {bomDefaultProductionType === 'job_work' && (
       <>
-<FormField label="Default Job Worker Vendor" required error={showErrors && !bomDefaultJobWorkerId ? 'Job Worker Vendor is required' : undefined}>
+<FormField label="Default job worker vendor" required error={showErrors && !bomDefaultJobWorkerId ? 'Job Worker Vendor is required' : undefined}>
   <ResponsiveSelect
     value={bomDefaultJobWorkerId}
     onChange={setBomDefaultJobWorkerId}
@@ -118,7 +118,7 @@ bomDefaultJobWorkMode, bomDefaultJobWorkerId, bomDefaultPackagingMode, bomDefaul
   />
 </FormField>
 
-<FormField label="Default Job Work Mode" required error={showErrors && !bomDefaultJobWorkMode ? 'Job Work Mode is required' : undefined}>
+<FormField label="Default job work mode" required error={showErrors && !bomDefaultJobWorkMode ? 'Job Work Mode is required' : undefined}>
   <ResponsiveSelect
     value={bomDefaultJobWorkMode}
     onChange={(val) => setBomDefaultJobWorkMode(val as 'raw_materials_supplied' | 'direct_purchase' | 'none')}
@@ -155,7 +155,7 @@ bomDefaultJobWorkMode, bomDefaultJobWorkerId, bomDefaultPackagingMode, bomDefaul
 </TouchableOpacity>
       </View>
     ))}
-    <WorkspaceButton label="Add Stage" icon="add-circle-outline" onPress={handleAddStageRow} variant="secondary" style={styles.addStageButton} />
+    <WorkspaceButton label="Add stage" icon="add-circle-outline" onPress={handleAddStageRow} variant="secondary" style={styles.addStageButton} />
 
     <View style={styles.formulaBasisPanel}>
       <Text style={styles.panelTitle}>
@@ -289,7 +289,7 @@ return [rm.name, rm.sku, rm.category, rm.botanicalName]
       );
     })}
 
-    <WorkspaceButton label="Add Formulation Raw Material" icon="add-circle-outline" onPress={() => handleAddIngredientRow('formulation')} variant="secondary" style={styles.addIngredientButton} />
+    <WorkspaceButton label="Add formulation raw material" icon="add-circle-outline" onPress={() => handleAddIngredientRow('formulation')} variant="secondary" style={styles.addIngredientButton} />
 
     <Text style={styles.subHeading}> Packaging Materials per Size Variant (Per-Unit Pcs):</Text>
     <Text style={styles.subHint}>
@@ -334,7 +334,7 @@ return [rm.name, rm.sku, rm.category, rm.botanicalName]
     </View>
   ))}
 
-  <WorkspaceButton label="Add Packaging Material" icon="add-circle-outline" onPress={() => handleAddVariantPackagingRow(vIdx)} variant="secondary" style={styles.alignStart} />
+  <WorkspaceButton label="Add packaging material" icon="add-circle-outline" onPress={() => handleAddVariantPackagingRow(vIdx)} variant="secondary" style={styles.alignStart} />
 </View>
       );
     })}

@@ -42,7 +42,7 @@ export default function WarehousesTab({
                 columns={[
                   {
                     key: 'name',
-                    title: 'Warehouse Name',
+                    title: 'Warehouse name',
                     flex: 2,
                     render: (item: Warehouse) => (
                       <View>
@@ -63,7 +63,7 @@ export default function WarehousesTab({
                   },
                   {
                     key: 'contact',
-                    title: 'Contact Person',
+                    title: 'Contact person',
                     flex: 2,
                     render: (item: Warehouse) => (
                       <View>

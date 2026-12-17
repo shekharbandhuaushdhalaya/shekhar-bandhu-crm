@@ -37,7 +37,7 @@ colors, colour, handleAddCustomShape, handleAddCustomType, newShapeName, newType
 }: Props) {
   return (
     <>
-      <FormField label="Formulation Type">
+      <FormField label="Formulation type">
         <View style={styles.typeSelector}>
           {types.map(t => (
             <TouchableOpacity
@@ -71,7 +71,7 @@ colors, colour, handleAddCustomShape, handleAddCustomType, newShapeName, newType
 
       {productType ? (
         <>
-          <FormField label="Physical Form">
+          <FormField label="Physical form">
             <View style={styles.typeSelector}>
               {shapes.map(s => (
                 <TouchableOpacity
@@ -99,7 +99,7 @@ colors, colour, handleAddCustomShape, handleAddCustomType, newShapeName, newType
             )}
           </FormField>
 
-          <FormField label="Formulation Color">
+          <FormField label="Formulation color">
             <InputShell icon="color-palette" placeholder="e.g. Amber, Reddish Brown, Blackish" placeholderTextColor={colors.text.muted} value={colour} onChangeText={setColour} />
           </FormField>
 

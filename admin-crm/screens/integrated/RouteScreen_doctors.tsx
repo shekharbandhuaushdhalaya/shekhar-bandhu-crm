@@ -77,18 +77,18 @@ export default function DoctorsScreen() {
     <View style={styles.container}>
       {canNominateDoctor ? (
         <View style={styles.headerActions}>
-          <WorkspaceButton label="New Doctor" icon="add-circle" onPress={handleOpenAddModal} />
+          <WorkspaceButton label="New doctor" icon="add-circle" onPress={handleOpenAddModal} />
         </View>
       ) : null}
 
       {/* Tabs */}
       <WorkspaceTabs
         tabs={[
-          { id: 'directory', label: 'Doctor Directory List', icon: 'list-outline' },
+          { id: 'directory', label: 'Doctor directory list', icon: 'list-outline' },
           { id: 'matrix', label: 'Classification & Call Compliance', icon: 'grid-outline' },
           { id: 'events', label: 'Birthdays & Reminders', icon: 'gift-outline' },
-          ...(perm.can('mr:approveDoctors') ? [{ id: 'approvals' as ViewTab, label: 'Approval Inbox', icon: 'shield-checkmark-outline' }] : []),
-          ...(perm.can('mr:create') && !isOrgAdmin && !perm.can('mr:approveDoctors') ? [{ id: 'my-requests' as ViewTab, label: 'My Nominations', icon: 'time-outline' }] : [])
+          ...(perm.can('mr:approveDoctors') ? [{ id: 'approvals' as ViewTab, label: 'Approval inbox', icon: 'shield-checkmark-outline' }] : []),
+          ...(perm.can('mr:create') && !isOrgAdmin && !perm.can('mr:approveDoctors') ? [{ id: 'my-requests' as ViewTab, label: 'My nominations', icon: 'time-outline' }] : [])
         ] as { id: ViewTab; label: string; icon: keyof typeof Ionicons.glyphMap }[]}
         value={activeTab}
         onChange={setActiveTab}
@@ -376,16 +376,16 @@ export default function DoctorsScreen() {
       <AppModal
         visible={doctorModal}
         onClose={() => { setDoctorModal(false); setResubmittingRequestId(null); }}
-        title={editingDoctor ? 'Edit Doctor Record' : resubmittingRequestId ? 'Correct Doctor Nomination' : 'Add New Doctor'}
+        title={editingDoctor ? 'Edit doctor record' : resubmittingRequestId ? 'Correct doctor nomination' : 'Add new doctor'}
         size="md"
         footer={[
           { label: 'Cancel', variant: 'secondary', onPress: () => { setDoctorModal(false); setResubmittingRequestId(null); } },
-          { label: editingDoctor ? 'Save Changes' : resubmittingRequestId ? 'Resubmit for Approval' : 'Create Doctor', variant: 'primary', onPress: handleSaveDoctor },
+          { label: editingDoctor ? 'Save changes' : resubmittingRequestId ? 'Resubmit for Approval' : 'Create doctor', variant: 'primary', onPress: handleSaveDoctor },
         ]}
       >
         <View style={styles.listBody}>
               <View style={styles.formGroup}>
-                <FormField label="Doctor Full Name" required>
+                <FormField label="Doctor full name" required>
                   <TextInput
                     placeholder="e.g. Dr. Rajesh Kumar"
                     placeholderTextColor={colors.text.muted}
@@ -452,7 +452,7 @@ export default function DoctorsScreen() {
 
               <View style={styles.rowForm}>
                 <View style={[styles.formGroup, { flex: 1 }]}>
-                  <FormField label="Phone Number">
+                  <FormField label="Phone number">
                     <TextInput
                       placeholder="Phone number"
                       placeholderTextColor={colors.text.muted}
@@ -463,7 +463,7 @@ export default function DoctorsScreen() {
                   </FormField>
                 </View>
                 <View style={[styles.formGroup, { flex: 1 }]}>
-                  <FormField label="Email Address">
+                  <FormField label="Email address">
                     <TextInput
                       placeholder="Email"
                       placeholderTextColor={colors.text.muted}
@@ -512,7 +512,7 @@ export default function DoctorsScreen() {
 
               <View style={styles.rowForm}>
                 <View style={[styles.formGroup, { flex: 1 }]}>
-                  <FormField label="Preferred Visit Day">
+                  <FormField label="Preferred visit day">
                     <TextInput
                       placeholder="e.g. Monday"
                       placeholderTextColor={colors.text.muted}
@@ -522,7 +522,7 @@ export default function DoctorsScreen() {
                   </FormField>
                 </View>
                 <View style={[styles.formGroup, { flex: 1 }]}>
-                  <FormField label="Preferred Visit Time">
+                  <FormField label="Preferred visit time">
                     <TextInput
                       placeholder="e.g. 05:00 PM - 07:00 PM"
                       placeholderTextColor={colors.text.muted}

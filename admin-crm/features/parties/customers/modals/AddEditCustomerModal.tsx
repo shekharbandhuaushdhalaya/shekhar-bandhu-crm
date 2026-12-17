@@ -212,7 +212,7 @@ function CustomerForm({ onClose, onSaved, customer }: AddEditCustomerModalProps)
 
   const handleSave = async () => {
     if (saving) return;
-    if (customerSegment === 'doctor') { showToast('Doctor profiles are created and approved through the Medical Representative lifecycle.', 'success'); return; }
+    if (customerSegment === 'doctor') { showToast('Doctor profiles are created and approved through the Medical representative lifecycle.', 'success'); return; }
     const isCash = customerSegment === 'b2c' || customerType === 'cash';
     const primaryName = isCash ? contactPerson.trim() : company.trim();
 
@@ -284,7 +284,7 @@ function CustomerForm({ onClose, onSaved, customer }: AddEditCustomerModalProps)
     <AppModal
       visible
       onClose={onClose}
-      title={customer ? 'Edit Customer' : 'Add Customer'}
+      title={customer ? 'Edit customer' : 'Add customer'}
       subtitle={customer ? customer.company || customer.name || undefined : undefined}
       size="lg"
       keyboardAvoiding
@@ -406,11 +406,11 @@ function CustomerForm({ onClose, onSaved, customer }: AddEditCustomerModalProps)
             </FormField>
           ) : null}
 
-          <FormField label={customerSegment === 'b2c' || customerType === 'cash' ? 'Customer Name' : 'Contact Person'} required={customerSegment === 'b2c' || customerType === 'cash'} error={showErrors && (customerSegment === 'b2c' || customerType === 'cash') && !contactPerson.trim() ? 'Customer Name is required' : undefined}>
+          <FormField label={customerSegment === 'b2c' || customerType === 'cash' ? 'Customer name' : 'Contact person'} required={customerSegment === 'b2c' || customerType === 'cash'} error={showErrors && (customerSegment === 'b2c' || customerType === 'cash') && !contactPerson.trim() ? 'Customer Name is required' : undefined}>
             <InputShell icon="person" placeholder="e.g. Clark Kent" placeholderTextColor={colors.text.muted} value={contactPerson} onChangeText={setContactPerson} />
           </FormField>
 
-          <FormField label="Phone Number">
+          <FormField label="Phone number">
             <InputShell icon="call" placeholder="e.g. +91 9876543210" placeholderTextColor={colors.text.muted} value={phone} onChangeText={setPhone} keyboardType="phone-pad" />
           </FormField>
 
@@ -418,7 +418,7 @@ function CustomerForm({ onClose, onSaved, customer }: AddEditCustomerModalProps)
             <InputShell icon="mail" placeholder="e.g. billing@acme.com" placeholderTextColor={colors.text.muted} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
           </FormField>
 
-          <FormField label="Payment Terms" layer={1010}>
+          <FormField label="Payment terms" layer={1010}>
             <SearchableSelect
               icon="time"
               value={selectedDropdownTerm}
@@ -441,7 +441,7 @@ function CustomerForm({ onClose, onSaved, customer }: AddEditCustomerModalProps)
           </FormField>
 
           {selectedDropdownTerm === 'Custom' && (
-            <FormField label="Custom Payment Terms">
+            <FormField label="Custom payment terms">
               <InputShell icon="create-outline" placeholder="e.g. Net 7 or 10 Days" placeholderTextColor={colors.text.muted} value={paymentTerms} onChangeText={setPaymentTerms} />
             </FormField>
           )}

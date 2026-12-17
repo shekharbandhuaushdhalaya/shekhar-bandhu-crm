@@ -42,7 +42,7 @@ activityErrors, activityLoadingMore, assignmentForm, assignmentModal, assignment
 
 
     const selectedMr = mrs.find(m => m._id === selectedMrId);
-    if (!selectedMrId || !selectedMr) return <EmptyState title="No MR Selected" />;
+    if (!selectedMrId || !selectedMr) return <EmptyState title="No MR selected" />;
     const grouped = assignments.reduce<Record<string, MrAssignment[]>>((acc, a) => { (acc[a.entityType] ||= []).push(a); return acc; }, {});
     return (
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: Spacing.xxl }}
@@ -56,7 +56,7 @@ activityErrors, activityLoadingMore, assignmentForm, assignmentModal, assignment
             <Text style={styles.pageSectionTitle}>MR Portfolio & Assignments</Text>
             <Text style={styles.pageSectionSubtitle}>Assign people, accounts and territories with primary, backup or temporary ownership.</Text>
           </View>
-          {perm.can('mr:edit') && selectedMrId ? <WorkspaceButton label="Add Assignment" icon="add" onPress={() => { setAssignmentForm({ entityType: 'doctor', entityName: '', area: '', territory: selectedMr?.territory || '', role: 'primary', priority: 'normal', preferredVisitDays: [], notes: '' }); setAssignmentModal(true); }} /> : null}
+          {perm.can('mr:edit') && selectedMrId ? <WorkspaceButton label="Add assignment" icon="add" onPress={() => { setAssignmentForm({ entityType: 'doctor', entityName: '', area: '', territory: selectedMr?.territory || '', role: 'primary', priority: 'normal', preferredVisitDays: [], notes: '' }); setAssignmentModal(true); }} /> : null}
         </View>
         {mrSelector(setSelectedMrId, selectedMrId)}
         {selectedMrId ? <>

@@ -113,12 +113,12 @@ export default function RawMaterialModal({
   ];
 
   const CATEGORIES = [
-    { key: 'Dry Herb', label: ' Dry Herb' },
-    { key: 'Fresh Herb', label: ' Fresh Herb' },
+    { key: 'Dry herb', label: ' Dry Herb' },
+    { key: 'Fresh herb', label: ' Fresh Herb' },
     { key: 'Metallic/Mineral', label: ' Mineral / Bhasma' },
-    { key: 'Animal Source', label: ' Milk / Honey / Ghee' },
-    { key: 'Plant Concentrate', label: ' Plant Extract' },
-    { key: 'Volatile Oil', label: ' Essential Oil' },
+    { key: 'Animal source', label: ' Milk / Honey / Ghee' },
+    { key: 'Plant concentrate', label: ' Plant Extract' },
+    { key: 'Volatile oil', label: ' Essential Oil' },
     { key: 'Excipient', label: ' Excipient / Base' },
     { key: 'Packaging', label: ' Bottle / Label / Box' },
     { key: 'General', label: ' General Material' }
@@ -130,7 +130,7 @@ export default function RawMaterialModal({
     { key: 'IP', label: 'IP (Indian Pharmacopoeia)' },
     { key: 'BP', label: 'BP' },
     { key: 'USP', label: 'USP' },
-    { key: 'House Standard', label: 'House Specification' }
+    { key: 'House standard', label: 'House specification' }
   ];
 
   const UNITS = ['kg', 'g', 'L', 'ml', 'pcs', 'units', 'boxes', 'rolls'];
@@ -265,7 +265,7 @@ export default function RawMaterialModal({
       bodyPadding="compact"
       footer={[
         { label: 'Cancel', onPress: onClose },
-        { label: editingMaterialId ? 'Save Material Changes' : 'Define Material', onPress: onSave, primary: true },
+        { label: editingMaterialId ? 'Save material changes' : 'Define material', onPress: onSave, primary: true },
       ]}
     >
 

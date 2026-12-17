@@ -19,7 +19,7 @@ const COMPANY_SUB_TABS: ReadonlyArray<{
   label: string;
   icon: keyof typeof Ionicons.glyphMap;
 }> = [
-  { id: 'general', label: 'General Info', icon: 'business-outline' },
+  { id: 'general', label: 'General info', icon: 'business-outline' },
   { id: 'integrations', label: 'Integrations & AI', icon: 'logo-instagram' },
   { id: 'billing', label: 'Billing & Server', icon: 'options-outline' },
 ];
@@ -174,7 +174,7 @@ export default function CompanySettingsTab(props: Props) {
                   autoCapitalize="none"
                   autoCorrect={false}
                 />
-                <WorkspaceButton label="Save Link" onPress={handleSaveServerUrl} variant="primary" icon="save-outline" />
+                <WorkspaceButton label="Save link" onPress={handleSaveServerUrl} variant="primary" icon="save-outline" />
               </View>
             </View>
           </View>
@@ -191,7 +191,7 @@ export default function CompanySettingsTab(props: Props) {
             </View>
             <View style={[styles.cardContent, canEdit ? styles.editable : styles.locked]}>
               <View style={styles.rowInputs}>
-                <Field label="Invoice Prefix">
+                <Field label="Invoice prefix">
                   <TextInput
                     value={invoicePrefix}
                     onChangeText={setInvoicePrefix}
@@ -199,7 +199,7 @@ export default function CompanySettingsTab(props: Props) {
                     placeholderTextColor={colors.text.muted}
                   />
                 </Field>
-                <Field label="Quotation Prefix" grow="indented">
+                <Field label="Quotation prefix" grow="indented">
                   <TextInput
                     value={quotationPrefix}
                     onChangeText={setQuotationPrefix}
@@ -210,7 +210,7 @@ export default function CompanySettingsTab(props: Props) {
               </View>
 
               <View style={styles.rowInputs}>
-                <Field label="Challan Prefix">
+                <Field label="Challan prefix">
                   <TextInput
                     value={challanPrefix}
                     onChangeText={setChallanPrefix}
@@ -248,9 +248,9 @@ export default function CompanySettingsTab(props: Props) {
       {/* Save & Revert Action Buttons */}
       {canEdit && (
         <View style={styles.footerActions}>
-          <WorkspaceButton label="Update Global Settings" onPress={handleSaveCompanyConfig} variant="primary" color={colors.success} icon="cloud-upload-outline" disabled={companyLoading} />
+          <WorkspaceButton label="Update global settings" onPress={handleSaveCompanyConfig} variant="primary" color={colors.success} icon="cloud-upload-outline" disabled={companyLoading} />
 
-          <WorkspaceButton label="Revert Changes" onPress={handleRevertCompanyConfig} variant="secondary" icon="refresh-outline" disabled={companyLoading} />
+          <WorkspaceButton label="Revert changes" onPress={handleRevertCompanyConfig} variant="secondary" icon="refresh-outline" disabled={companyLoading} />
         </View>
       )}
     </View>
