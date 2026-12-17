@@ -21,6 +21,9 @@
       "name": "auth"
     },
     {
+      "name": "automation"
+    },
+    {
       "name": "bank-reconciliations"
     },
     {
@@ -725,6 +728,48 @@
             "description": "OK"
           }
         }
+      }
+    },
+    "/automation/rules": {
+      "get": {
+        "tags": [
+          "automation"
+        ],
+        "summary": "GET /automation/rules",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "decision:view"
+      }
+    },
+    "/automation/rules/:type": {
+      "patch": {
+        "tags": [
+          "automation"
+        ],
+        "summary": "PATCH /automation/rules/:type",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "decision:manage"
+      }
+    },
+    "/automation/rules/:type/run": {
+      "post": {
+        "tags": [
+          "automation"
+        ],
+        "summary": "Manual run, so an owner can see what a rule would raise before turning it on.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-permission": "decision:manage"
       }
     },
     "/bank-reconciliations": {

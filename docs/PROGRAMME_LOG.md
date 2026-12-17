@@ -380,3 +380,59 @@ and `eslint` clean.
 **Next.** Rules automation (phase 3): FEFO, dunning, payment run, reorder, auto-approve bands.
 The engine now has three real subjects and a policy contract that can be trusted, which is what
 those rules need before they can be scheduled.
+
+---
+
+## W8 — rules automation, starting with the expiry watch
+
+**What was already there.** `utils/expiryAlertChecker.js` runs every six hours and writes
+`Notification` rows for expiring raw materials, low-stock products and MR sample bags. It has
+worked for a long time and it is not wrong. What it cannot do is give anyone a job: a
+notification is read once and dismissed, and a batch that expires next month looks exactly like
+a batch that expired last month.
+
+**The rule.** `expiry_watch` scans finished-goods lots (`InventoryEntry`) that fall inside a
+configurable warning window, and raises one `stock_disposal` request per lot, carrying the
+batch, the expiry, the days left, the quantity and the three ways out — discount and sell
+first, return to supplier, destroy with a witness. The request lands in the inbox under
+whatever policy the firm has set for `stock_disposal`, so it has an owner, an escalation path
+and a record of what was decided.
+
+**Value is only claimed when it is known.** `InventoryEntry.purchaseRate` carries a
+`purchaseRateBasis`, and when the basis is `unknown` the rate is not a price. Those lots raise
+a decision worth ₹0 rather than a number nobody can defend. A decision that says ₹40,000 when
+nobody knows is worse than one that says nothing.
+
+**Idempotence is per lot, not per run.** A lot with a pending decision is skipped, so the daily
+pass does not pile up duplicates. A lot whose decision was rejected or approved is not skipped
+— the lot is still expiring, and a fresh decision is the honest thing to ask for.
+
+**Runs.** `AutomationRule` holds one row per rule per firm, created on first read so a new rule
+reaches existing firms without a migration. A daily cron at 02:30 enqueues `automation.run` per
+enabled rule per firm; the queue retries failures and keeps a slow rule off the scheduler.
+`POST /api/automation/rules/:type/run` runs one by hand — which is how an owner checks the
+effect before turning it on.
+
+**The screen.** `/automation` lists each rule with a switch, the warning window, the last run
+and what it did, and a Run now button. `decision:view` reads, `decision:manage` writes.
+
+**What this does not do.** Approving a disposal decision does not dispose of anything: there is
+no disposal workflow, and inventing one inside a rules PR would be worse than saying so. The
+decision records the call; the stock leaves through a supplier return or a stock adjustment
+that already exist. FEFO itself is untouched — ordering lots by expiry at issue already exists
+(`sortStockLotsFEFO`); what was missing was somebody owning the consequence of a lot not being
+sold in time.
+
+**Tests.** `__tests__/automationExpiryWatch.test.js`, 14 on real Mongo: a lot inside the window
+raises and one beyond it does not; value claimed only for a known rate basis; a second run
+raises nothing; a settled decision does not block a new one; zero stock and rejected stock are
+outside the default window; the configured window decides; the active disposal policy supplies
+the step role; the run is recorded; and on the routes, rules appear disabled with defaults, can
+be turned on and reconfigured, reject a 4,000-day window, 404 an unknown rule, and a manual run
+reports what it did.
+
+**Tests.** Server suite **2134 pass in 365 suites** (W7: 2120 in 364). Client 350 pass,
+`tsc --noEmit` and `eslint` clean.
+
+**Next.** Dunning and the payment run are the same shape — a scheduled rule raising decisions
+under a policy — and the registry is now the place to add them.
