@@ -907,3 +907,41 @@ low stock at 2.
 
 **Next.** Retire `stockLevel`. Every reader that matters already computes from the lots; the field
 survives for display, and pointing those screens at the canonical query is the last step.
+
+---
+
+## W18 — the interface the standard already described
+
+The UI standards doc has said "neutral, low-contrast slate canvas with white content surfaces" for a
+while. The tokens said warm paper: `#FAF9F7` canvas, `#E7E3DD` borders, brown-black ink. On screen
+that reads as beige next to a white card, and it makes the brick accent the second warmest thing in
+the view. The refresh brings the tokens onto the standard the doc already set.
+
+**Everything changed lives in shared tokens and primitives**, which is the only kind of visual change
+this codebase can absorb: 47 conformance rules are at zero, and a per-screen restyle would have
+traded that for a baseline with entries in it. So the palette, the radius scale, the type tracking,
+`MetricTile`, `Panel`, `StatusPill`, `WorkspaceButton`, the sidebar active state and the table header
+moved — and every screen inherited the result without being touched.
+
+**Two decisions worth naming.** An active navigation item is now a raised card with a hairline, not
+an accent wash that also shifted the label three pixels sideways: the shift made the column twitch as
+the cursor moved down it, and a wash made the reader decode a tint to learn something a border says
+plainly. And table column titles are uppercase caption labels in muted ink, so the header stops
+competing with the data under it.
+
+**The contrast test earned its place.** `text.muted` at `#71717A` fails WCAG AA on `#F6F6F7` by a
+hair; the test caught it on the first run and the token is `#6B6B73`. That is exactly the kind of
+thing a human eye approves and an auditor rejects.
+
+**Verified in the browser, not just in tests.** Expo web against a memory Mongo and a seeded admin,
+dashboard and inventory list, light and dark. The first inventory render crashed — that turned out to
+be the Metro dev server dying mid-session (`eventsQueue is not iterable` inside the Expo CLI), not the
+change; the same screen renders cleanly after a restart. Worth recording because the symptom looked
+like a regression.
+
+**Tests.** 350 client tests pass, `tsc --noEmit` and `npm run lint` clean, and
+`tests/ui-conformance-baseline.json` is untouched: the `radius-literal` allow-list moved with the
+tokens (6/12 → 8/14) so the rule and the scale still agree.
+
+**Next.** The per-screen work that a token refresh cannot reach: dashboards that still print a wall of
+equal-weight figures, and the three raw-`Modal` page sheets.

@@ -120,10 +120,10 @@ const RULES = {
     count: t => (t.match(/fontWeight:\s*'(?:700|800|900)'/g) || []).length,
   },
   'radius-literal': {
-    message: 'Use Radius tokens (sm 6, md 12, pill). A small literal radius drifts from the scale; 0 is a square edge and values above 20 are circles, so both are exempt.',
+    message: 'Use Radius tokens (sm 8, md 14, pill). A small literal radius drifts from the scale; 0 is a square edge and values above 20 are circles, so both are exempt.',
     count: t => (t.match(/borderRadius:\s*(\d+)/g) || [])
       .map(m => Number(m.replace(/[^0-9]/g, '')))
-      .filter(n => n > 0 && n <= 20 && ![6, 12].includes(n)).length,
+      .filter(n => n > 0 && n <= 20 && ![8, 14].includes(n)).length,
   },
   'inline-style-object': {
     message: 'Move the object into createStyles(colors) and reference it by name; a style literal in JSX cannot be themed, reviewed or reused.',

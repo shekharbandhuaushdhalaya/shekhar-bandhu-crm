@@ -4,60 +4,62 @@ export { getStatusTone } from '../utils/status';
 
 // Official Brand Design System for Shekhar Bandhu Aushdhalaya
 export const LightColors = {
+  // A neutral canvas, not a warm one: the paper tone read as beige next to white cards and
+  // fought the brand accent for attention. The accent is the only warm thing on the page.
   bg: {
-    primary: '#FAF9F7',
+    primary: '#F6F6F7',
     secondary: '#FFFFFF',
     card: '#FFFFFF',
-    cardHover: '#F4F1EC',
+    cardHover: '#F0F0F2',
   },
-  border: '#E7E3DD',
+  border: '#E3E3E7',
   text: {
-    primary: '#1C1A18',
-    secondary: '#5A544D',
-    muted: '#6E675F',
+    primary: '#18181B',
+    secondary: '#52525B',
+    muted: '#6B6B73',
   },
-  primary: '#A33D2E',
+  primary: '#9E3B2C',
   onPrimary: '#FFFFFF',
-  primaryLight: 'rgba(163, 61, 46, 0.08)',
-  success: '#2F6B4F',
-  successLight: 'rgba(47, 107, 79, 0.10)',
-  warning: '#8A6420',
-  warningLight: 'rgba(138, 100, 32, 0.10)',
-  danger: '#B3402F',
-  dangerLight: 'rgba(179, 64, 47, 0.10)',
-  info: '#35606B',
-  infoLight: 'rgba(53, 96, 107, 0.10)',
+  primaryLight: 'rgba(158, 59, 44, 0.08)',
+  success: '#1F7A4D',
+  successLight: 'rgba(31, 122, 77, 0.10)',
+  warning: '#96650F',
+  warningLight: 'rgba(150, 101, 15, 0.10)',
+  danger: '#B42318',
+  dangerLight: 'rgba(180, 35, 24, 0.10)',
+  info: '#2F5D8A',
+  infoLight: 'rgba(47, 93, 138, 0.10)',
   // Series colour for charts and campaign channels. Not an accent: actions use `primary`.
-  purple: '#6B5A7E',
-  purpleLight: 'rgba(107, 90, 126, 0.10)',
+  purple: '#63588F',
+  purpleLight: 'rgba(99, 88, 143, 0.10)',
 };
 
 export const DarkColors = {
   bg: {
-    primary: '#141210',
-    secondary: '#1C1916',
-    card: '#221E1A',
-    cardHover: '#2B2621',
+    primary: '#0F1113',
+    secondary: '#16191C',
+    card: '#1B1F23',
+    cardHover: '#242930',
   },
-  border: 'rgba(231, 227, 221, 0.12)',
+  border: 'rgba(255, 255, 255, 0.10)',
   text: {
-    primary: '#F3EFE9',
-    secondary: '#C4BCB2',
-    muted: '#948C82',
+    primary: '#F4F4F5',
+    secondary: '#C3C8CE',
+    muted: '#8F959D',
   },
-  primary: '#E27A68',
-  onPrimary: '#1B1613',
-  primaryLight: 'rgba(226, 122, 104, 0.16)',
-  success: '#5FB37B',
-  successLight: 'rgba(95, 179, 123, 0.12)',
-  warning: '#B58A4A',
-  warningLight: 'rgba(181, 138, 74, 0.15)',
-  danger: '#F65B50',
-  dangerLight: 'rgba(244, 67, 54, 0.15)',
-  info: '#64A6B5',
-  infoLight: 'rgba(100, 166, 181, 0.12)',
-  purple: '#9886B8',
-  purpleLight: 'rgba(152, 134, 184, 0.15)',
+  primary: '#E87C6B',
+  onPrimary: '#1A1110',
+  primaryLight: 'rgba(232, 124, 107, 0.16)',
+  success: '#5FBF8B',
+  successLight: 'rgba(95, 191, 139, 0.12)',
+  warning: '#D2A455',
+  warningLight: 'rgba(210, 164, 85, 0.15)',
+  danger: '#F87171',
+  dangerLight: 'rgba(248, 113, 113, 0.15)',
+  info: '#7FB0E0',
+  infoLight: 'rgba(127, 176, 224, 0.12)',
+  purple: '#A79BD0',
+  purpleLight: 'rgba(167, 155, 208, 0.15)',
 };
 
 // The ladder steps by 2 below md because dense tables need 6, 10 and 12 far more often
@@ -80,7 +82,9 @@ export const ControlHeight = { input: 44, buttonSm: 40, buttonMd: 44 };
 export const Layout = { contentMaxWidth: 1440 };
 
 // Three steps: a control, a surface, a capsule. Anything else was drift.
-export const Radius = { sm: 6, md: 12, pill: 999 };
+// 8 and 14 rather than 6 and 12: at the sizes this app uses, a 12-point corner on a
+// 124-point tile reads as a rectangle with rounded ends rather than a soft surface.
+export const Radius = { sm: 8, md: 14, pill: 999 };
 
 // One motion vocabulary: 160ms for state changes, 240ms for surfaces entering.
 export const Motion = {
@@ -118,14 +122,14 @@ export const getStageColors = (colors: typeof LightColors): Record<Stage, string
 // Named font weights are bundled locally, so offline and native rendering match web.
 // One compact type scale shared by every page, table, form and navigation surface.
 export const Typography = {
-  display: { fontFamily: 'Manrope_700', fontSize: 24, lineHeight: 30, fontWeight: '700', letterSpacing: -0.3 },
+  display: { fontFamily: 'Manrope_700', fontSize: 24, lineHeight: 30, fontWeight: '700', letterSpacing: -0.4 },
   // The one role a figure may use when it is the point of the surface. It is
   // larger than `display` so a KPI tile has a focal point, and it is the only
   // place that size is written, so a dashboard cannot invent its own.
-  metric: { fontFamily: 'Manrope_700', fontSize: 32, lineHeight: 38, fontWeight: '700', letterSpacing: -0.6 },
-  h1: { fontFamily: 'Manrope_700', fontSize: 20, lineHeight: 26, fontWeight: '700', letterSpacing: -0.2 },
-  h2: { fontFamily: 'Manrope_700', fontSize: 16, lineHeight: 21, fontWeight: '700' },
-  h3: { fontFamily: 'Manrope_700', fontSize: 14, lineHeight: 19, fontWeight: '700' },
+  metric: { fontFamily: 'Manrope_700', fontSize: 34, lineHeight: 40, fontWeight: '700', letterSpacing: -0.8 },
+  h1: { fontFamily: 'Manrope_700', fontSize: 20, lineHeight: 26, fontWeight: '700', letterSpacing: -0.4 },
+  h2: { fontFamily: 'Manrope_700', fontSize: 16, lineHeight: 22, fontWeight: '700', letterSpacing: -0.2 },
+  h3: { fontFamily: 'Manrope_700', fontSize: 14, lineHeight: 20, fontWeight: '700' },
   body: { fontFamily: 'Inter_500', fontSize: 14, lineHeight: 21, fontWeight: '500' },
   bodySm: { fontFamily: 'Inter_500', fontSize: 13, lineHeight: 19, fontWeight: '500' },
   caption: { fontFamily: 'Inter_500', fontSize: 11, lineHeight: 15, fontWeight: '500' },

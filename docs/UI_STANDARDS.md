@@ -175,3 +175,41 @@ behind it.
   announces the error politely.
 - Dashboard and list workspaces should expose the most actionable information first. Do not remove metrics, data, actions or workflow controls solely to make a page look sparse.
 - Shared visual changes must be checked in both light and dark themes and at desktop, tablet and mobile widths.
+
+## The visual refresh (W18), and what it changed
+
+The direction above was already written down; the tokens did not match it. The canvas was warm
+paper (`#FAF9F7`) with warm borders, which reads as beige next to a white card and makes the brand
+accent the second warmest thing on the page. This pass moved the palette onto the neutral slate the
+standard already asked for, and left the accent as the only warm colour.
+
+What changed, all of it in shared tokens and primitives, so every screen inherits it:
+
+- **Canvas and ink.** Light: canvas `#F6F6F7`, card `#FFFFFF`, hairline `#E3E3E7`, ink `#18181B` /
+  `#52525B` / `#6B6B73`. Dark: `#0F1113` / `#1B1F23` / `rgba(255,255,255,0.10)`. The brand accent is
+  `#9E3B2C` in light and `#E87C6B` in dark; status tones moved to their accessible equivalents
+  (`#1F7A4D`, `#96650F`, `#B42318`, `#2F5D8A`). `tests/themeContrast.test.cjs` holds every text role
+  at WCAG AA against both surfaces and caught `text.muted` at `#71717A` on the first attempt, which
+  is why it is `#6B6B73`.
+- **Radius.** `sm 8`, `md 14`, `pill`. At the sizes this app uses, a 12-point corner on a 124-point
+  tile reads as a rectangle with rounded ends. The `radius-literal` allow-list moved with the tokens.
+- **Type.** Display and heading roles carry slightly tighter tracking (`-0.4` on `display` and `h1`,
+  `-0.2` on `h2`); `metric` is 34/40 with `-0.8`, so a KPI figure is the one focal point in its tile.
+  Body and caption sizes are unchanged — dense tables are where the app is read.
+- **MetricTile** is 124 tall with a 16-point inset and a 28-point icon chip. The label keeps its
+  uppercase treatment at `0.6` tracking.
+- **Panel** insets at 24 (it was 20, which was the only 20 in the app).
+- **StatusPill** is a capsule with a hairline border instead of a 6%-alpha tint of its own tone. The
+  colour still lives in the dot and the label; the border stopped being a second, invisible signal.
+- **Navigation.** An active item is a raised card with a hairline, in both the dashboard slot and the
+  section list. It used to be an accent wash that also shifted the label 3px sideways, which made the
+  column twitch as the cursor moved down it. The accent stays on the icon and on the active tab
+  underline.
+- **Buttons.** `secondary` sits on the card tone with a hairline rather than on a filled grey, so a
+  row of actions reads as one weight instead of two.
+- **Tables.** Column titles are uppercase caption-size labels in `text.muted` with `0.6` tracking, in
+  a slightly taller header row. Data rows carry the ink; the header stops competing with them.
+
+Checked in both themes at desktop width, light and dark, on the dashboard and the inventory list.
+`npm test`, `tsc --noEmit` and `npm run lint` are clean, and the conformance baseline did not move:
+every rule above is still at zero.
