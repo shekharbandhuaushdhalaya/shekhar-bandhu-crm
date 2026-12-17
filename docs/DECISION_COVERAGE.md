@@ -252,6 +252,11 @@ from the vendor, and without the owner becoming a systems administrator.
    approval). Migrate the twelve existing approval fields onto it. Nothing else on this
    page is possible without it.
 
+   *Step 1c, done:* supplier returns go through the engine too. The return and its decision
+   are created in one transaction, reviewing from either screen settles both, and the queue
+   lists a migrated return once. Their bands are role-based only: a return carries a quantity
+   but no price, because the credit note is raised afterwards.
+
    *Step 1b, done:* purchase requisitions now go through the engine. Submitting raises a
    `purchase_requisition` decision carrying the estimate; approving in the requisition
    screen and approving in the inbox both write the decision, and the outcome is mirrored

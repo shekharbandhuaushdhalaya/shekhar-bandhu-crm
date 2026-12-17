@@ -21,6 +21,15 @@ jest.mock('../models/RolePermission');
 jest.mock('../utils/auditLogger', () => ({ logAction: jest.fn().mockResolvedValue(true) }));
 jest.mock('../utils/documentCounter', () => ({ generateAtomicDocumentNumber: jest.fn().mockResolvedValue('SR-000001') }));
 jest.mock('../utils/withTransaction', () => ({ withTransaction: jest.fn(async work => work({})) }));
+// The engine is exercised in supplierReturnDecisionMigration.test.js; these suites are
+// about the route's own guards, and every other model here is mocked too.
+jest.mock('../services/supplierReturnApproval', () => ({
+  openDecision: jest.fn().mockResolvedValue(null),
+  mirrorOutcome: jest.fn(),
+  valueOf: jest.fn(() => 0),
+  activePolicy: jest.fn().mockResolvedValue(null),
+  SUBJECT_TYPE: 'supplier_return',
+}));
 
 const SupplierReturn = require('../models/SupplierReturn');
 const GoodsReceivedNote = require('../models/GoodsReceivedNote');

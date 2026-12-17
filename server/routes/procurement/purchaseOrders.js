@@ -32,6 +32,8 @@ const { withTransaction } = require('../../utils/withTransaction');
 const idempotency = require('../../middleware/requiredIdempotency');
 const { logAction } = require('../../utils/auditLogger');
 const { sendInternalError } = require('../../utils/sendInternalError');
+const supplierReturnApproval = require('../../services/supplierReturnApproval');
+const decisionService = require('../../services/decisionService');
 const { respondWithError, safeMessage } = require('../../utils/httpErrors');
 
 const numeric = z.union([z.number(), z.string()]);
@@ -642,6 +644,11 @@ router.post('/grn/:id/supplier-returns', authorize('vendor:edit'), idempotency, 
       if (!reservation) throw Object.assign(new Error('Verified GRN changed while reserving rejected quantity; reload and retry'), { statusCode: 409, code: 'SUPPLIER_RETURN_RESERVATION_CONFLICT' });
       const returnNo = await generateAtomicDocumentNumber('supplierReturnNo', 'SR', 6, session);
       const docs = await SupplierReturn.create([{ returnNo, grnId: grn._id, grnNo: grn.grnNo, poId: grn.poId, poNo: grn.poNo, vendorId: grn.vendorId, vendorName: grn.vendorName, itemIndex: b.itemIndex, returnType, sourceInventoryEntryId, sourceRawMaterialEntryId, sourceWarehouseId: grn.warehouseId, rawMaterialId: item.rawMaterialId || null, productId: item.productId || null, itemName: item.name, batchNo: item.batchNo, qty: Number(b.qty), unit: item.unit || '', reason: String(b.reason).trim(), resolutionType: b.resolutionType, status: 'pending_approval', requestedByUserId: makerId, requestedByName: makerName }], { session });
+      await supplierReturnApproval.openDecision({
+        supplierReturn: docs[0],
+        user: { id: makerId, name: makerName },
+        session,
+      });
       return docs[0];
     });
     await logAction({ action: 'SUPPLIER_RETURN_REQUESTED', description: 'Supplier return ' + record.returnNo + ' requested', details: { supplierReturnId: record._id, returnNo: record.returnNo, grnId: record.grnId, qty: record.qty, resolutionType: record.resolutionType }, req });
@@ -656,13 +663,40 @@ router.patch('/supplier-returns/:id/approve', authorize('vendor:approve'), idemp
     const record = await SupplierReturn.findById(req.params.id);
     if (!record) return res.status(404).json({ error: 'Supplier return not found' });
     if (record.status !== 'pending_approval') return res.status(409).json({ error: 'Only pending supplier returns can be reviewed' });
-    if (String(record.requestedByUserId) === String(reviewerId)) return res.status(403).json({ error: 'Requester cannot approve own supplier return', code: 'SUPPLIER_RETURN_MAKER_CHECKER_REQUIRED' });
+    // Records raised before the engine existed have no decision; they keep the original
+    // maker check, answered before the body is judged.
+    if (!record.decisionId && String(record.requestedByUserId) === String(reviewerId)) {
+      return res.status(403).json({ error: 'Requester cannot approve own supplier return', code: 'SUPPLIER_RETURN_MAKER_CHECKER_REQUIRED' });
+    }
     const decision = req.body?.decision || 'approved';
     if (!['approved', 'rejected'].includes(decision)) return res.status(400).json({ error: 'Invalid decision' });
     const reviewNotes = String(req.body?.reviewNotes || '').trim();
     const rejectionReason = String(req.body?.rejectionReason || '').trim();
     if (reviewNotes.length < 10 || (decision === 'rejected' && rejectionReason.length < 10)) {
       return res.status(400).json({ error: 'Substantive review notes and, when rejecting, a substantive rejection reason are required' });
+    }
+    if (record.decisionId) {
+      const outcome = decision === 'rejected' ? 'reject' : 'approve';
+      const made = await decisionService.decide({
+        decisionId: record.decisionId,
+        actor: { id: reviewerId, role: req.user?.role },
+        outcome,
+        comment: decision === 'rejected' ? rejectionReason : reviewNotes,
+      });
+      if (made.status !== (outcome === 'reject' ? 'rejected' : 'approved')) {
+        // A multi-step policy: this review moved the return on but did not settle it.
+        return res.json({ ...record.toObject(), decisionStatus: made.status, decisionStep: made.currentStep });
+      }
+      const mirrored = await supplierReturnApproval.mirrorOutcome({
+        decision: made,
+        actor: { id: reviewerId, name: reviewerName },
+        outcome,
+        reason: decision === 'rejected' ? rejectionReason : reviewNotes,
+      });
+      if (!mirrored) return res.status(409).json({ error: 'Supplier return was changed by another reviewer', code: 'SUPPLIER_RETURN_REVIEW_CONFLICT' });
+      await logAction({ action: 'SUPPLIER_RETURN_REVIEWED', description: 'Supplier return ' + mirrored.returnNo + ' ' + decision, details: { supplierReturnId: mirrored._id, decision }, req });
+      req.io?.emit('supplier_return_updated', { type: decision, id: mirrored._id });
+      return res.json(mirrored);
     }
     const reviewed = await SupplierReturn.findOneAndUpdate(
       { _id: record._id, status: 'pending_approval', requestedByUserId: { $ne: reviewerId } },

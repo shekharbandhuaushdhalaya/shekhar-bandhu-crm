@@ -33,8 +33,8 @@ function signatureHash(decision, meaning) {
     .slice(0, 32);
 }
 
-async function log(decision, action, actor = {}, note = '', snapshot = {}) {
-  return DecisionLog.create({
+async function log(decision, action, actor = {}, note = '', snapshot = {}, session = null) {
+  const entry = {
     decisionId: decision._id,
     action,
     actorId: actor.id || actor._id || null,
@@ -42,7 +42,8 @@ async function log(decision, action, actor = {}, note = '', snapshot = {}) {
     note,
     snapshot,
     at: new Date(),
-  });
+  };
+  return session ? DecisionLog.create([entry], { session }) : DecisionLog.create(entry);
 }
 
 /**
@@ -59,13 +60,14 @@ async function createRequest({
   evidence = {},
   requestedBy = null,
   policy = null,
+  session = null,
 }) {
   const band = pickBand(policy, amount);
   const autoApprove = shouldAutoApprove(policy, amount);
   const now = new Date();
   const hours = (policy && policy.escalation && policy.escalation.afterHours) || 24;
 
-  const decision = await Decision.create({
+  const body = {
     type,
     subjectModel,
     subjectId,
@@ -83,9 +85,13 @@ async function createRequest({
     signature: autoApprove
       ? { userId: null, meaning: 'auto-approved by policy', at: now, hash: signatureHash({ _id: 'auto', subjectModel, subjectId, amount }, 'auto') }
       : {},
-  });
+  };
+  // A caller inside a transaction passes its session so the request and the record it is
+  // about commit or roll back together.
+  const created = await (session ? Decision.create([body], { session }) : Decision.create(body));
+  const decision = Array.isArray(created) ? created[0] : created;
 
-  await log(decision, autoApprove ? 'auto_approved' : 'created', requestedBy ? { id: requestedBy, role: 'requester' } : {}, '', { band: band.approverRoles, amount });
+  await log(decision, autoApprove ? 'auto_approved' : 'created', requestedBy ? { id: requestedBy, role: 'requester' } : {}, '', { band: band.approverRoles, amount }, session);
   return decision;
 }
 

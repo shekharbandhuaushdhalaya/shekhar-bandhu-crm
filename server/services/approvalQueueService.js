@@ -145,7 +145,7 @@ const SOURCES = [
     label: 'Supplier returns',
     permission: 'vendor:approve',
     model: SupplierReturn,
-    filter: { status: 'pending_approval' },
+    filter: { status: 'pending_approval', decisionId: null },
     select: 'returnNo vendorName itemName qty unit requestedByUserId requestedByName createdAt updatedAt',
     makerField: 'requestedByUserId',
     sortField: 'createdAt',

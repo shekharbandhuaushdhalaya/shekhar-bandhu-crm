@@ -1,4 +1,5 @@
 const requisitionApproval = require('./requisitionApproval');
+const supplierReturnApproval = require('./supplierReturnApproval');
 
 /**
  * Which record carries the outcome of which decision.
@@ -10,6 +11,7 @@ const requisitionApproval = require('./requisitionApproval');
  */
 const HANDLERS = {
   PurchaseRequisition: requisitionApproval.mirrorOutcome,
+  SupplierReturn: supplierReturnApproval.mirrorOutcome,
 };
 
 async function applyOutcome({ decision, actor, outcome, reason = '' }) {

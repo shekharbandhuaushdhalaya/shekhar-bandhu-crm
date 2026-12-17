@@ -203,3 +203,59 @@ rather than trusted.
 **Left for the next flow.** Eleven more approval fields. The next cheapest are supplier
 returns and purchase orders: both already answer `PATCH .../approve` with a decision body, so
 they need the same four-line treatment plus their own `describe`/`mirror` entry.
+
+---
+
+## W5 — supplier returns move onto the engine
+
+**Why this flow next.** A return is created already waiting (`pending_approval`), so it has
+the state the engine needs and nothing had to be invented. It also carries the strongest
+existing review rule in the procurement area — a substantive note of at least ten characters,
+and a separate substantive reason when rejecting — which is exactly the kind of rule that
+should be written once.
+
+**What changed.**
+
+| File | Change |
+|---|---|
+| `services/decisionService.js` | `createRequest` and `log` accept a `session`, so a request can join the caller's transaction |
+| `services/supplierReturnApproval.js` | New: raise, mirror, policy lookup. `valueOf` returns 0 by design — see below |
+| `services/decisionSubjectSync.js` | `SupplierReturn` registered, so an inbox decision reaches the return |
+| `models/SupplierReturn.js` | `decisionId` |
+| `routes/procurement/purchaseOrders.js` | creation raises the decision inside the same transaction; review decides through the engine; legacy maker check kept for records without a decision |
+| `services/approvalQueueService.js` | return source excludes rows that carry a decision |
+
+**Two judgement calls, both recorded rather than assumed.**
+
+1. **A return has no value.** It carries `qty` and `unit` but no price, because the debit note
+   is raised later. `valueOf()` therefore returns 0 and the bands for `supplier_return` are
+   role-based only. Inventing a price from the PO would put a number in the audit trail that
+   nobody quoted.
+2. **The decision joins the return's transaction.** If the engine cannot record the request,
+   the return is not created at all and the operator retries. That is the opposite of the
+   choice made for requisitions (where the draft survives and the failure is the approval
+   path), and it is right here because a return is created from a GRN rejection that has
+   already reserved quantity — a half-created return is harder to clean up than a retry.
+
+**A behaviour kept on purpose.** Records created before this change have no `decisionId`, so
+they keep the original maker check, answered *before* the body is judged. That ordering is why
+`supplierReturnWorkflow.test.js` still passes untouched on that assertion: a maker who sends
+too-short notes gets 403, not 400. The engine answers first only when a decision exists.
+
+**What the tests prove** (`__tests__/supplierReturnDecisionMigration.test.js`, real Mongo):
+the decision carries the return, the vendor and the requester; approving records the reviewer
+and the notes on both records; rejecting keeps the reason in both places; the requester cannot
+review their own (`DECISION_NOT_YOURS`); a band naming only `owner` refuses the purchase head
+and admits the owner; two simultaneous reviews give one 200 and one 409; an inbox approval
+reaches the return; the queue lists it once.
+
+**Tests.** Server suite **2095 pass in 362 suites** (W4: 2087 in 361). Two unit suites that
+mock every model (`supplierReturnWorkflow`, `grnVerification`) now mock the engine service as
+well — they test the route's guards, not the engine.
+
+**Purchase orders are deliberately not in this PR.** Their approval is a single step from
+`draft` to `approved` with no waiting state, so there is nowhere to hang a decision without
+first giving a draft PO a submitted state — which means a status, a screen action, and a queue
+entry of its own. Doing it halfway (a band check bolted onto the existing route while the
+maker check stays in the route) would leave two authorities for one rule, which is the defect
+W3 was written to remove. It gets its own PR.
