@@ -93,7 +93,9 @@ function canAct(decision, policy, actor) {
   if (!actor || !actor.id) return 'an actor is required';
   const step = decision.steps[decision.currentStep];
   if (!step) return 'no step is waiting';
-  if (policy && policy.fourEyes !== false && decision.requestedBy && String(decision.requestedBy) === String(actor.id)) {
+  // Fail closed: a policy that could not be resolved must not be read as "four eyes off".
+  const fourEyes = !policy || policy.fourEyes !== false;
+  if (fourEyes && decision.requestedBy && String(decision.requestedBy) === String(actor.id)) {
     return 'the person who raised this cannot approve it';
   }
   if (actor.role === 'admin') return null;
@@ -102,6 +104,11 @@ function canAct(decision, policy, actor) {
   return `waiting on ${step.role}`;
 }
 
+/**
+ * Records one actor's decision. The write is a single conditional update guarded on the
+ * state the decision was read at, so two people pressing Approve at the same moment
+ * produce one signature and one conflict rather than two signatures on the same step.
+ */
 async function decide({ decisionId, actor, outcome, comment = '' }) {
   if (!['approve', 'reject', 'return'].includes(outcome)) throw new Error('outcome must be approve, reject or return');
   const decision = await Decision.findById(decisionId);
@@ -112,42 +119,54 @@ async function decide({ decisionId, actor, outcome, comment = '' }) {
   const blocked = canAct(decision, policy, actor);
   if (blocked) throw forbidden(blocked);
 
-  const step = decision.steps[decision.currentStep];
+  const index = decision.currentStep;
+  const step = decision.steps[index];
+  if (!step || step.status !== 'pending') throw conflict('no step is waiting on a decision');
+
   const now = new Date();
-  step.comment = comment;
-  step.decidedAt = now;
+  const guard = {
+    _id: decision._id,
+    status: 'pending',
+    currentStep: index,
+    [`steps.${index}.status`]: 'pending',
+  };
+  const set = {
+    [`steps.${index}.comment`]: comment,
+    [`steps.${index}.decidedAt`]: now,
+  };
 
   if (outcome === 'reject' || outcome === 'return') {
-    step.status = outcome === 'reject' ? 'rejected' : 'skipped';
-    decision.status = outcome === 'reject' ? 'rejected' : 'returned';
-    decision.decidedAt = now;
-    decision.signature = { userId: actor.id, meaning: `${outcome} as ${step.role}`, at: now, hash: signatureHash(decision, outcome) };
-    await decision.save();
-    await log(decision, outcome === 'reject' ? 'step_rejected' : 'returned', actor, comment, { step: step.order });
-    return decision;
-  }
-
-  step.status = 'approved';
-  const band = pickBand(policy, decision.amount);
-  const mode = band.mode || 'any';
-  const remaining = decision.steps.slice(decision.currentStep + 1);
-
-  if (mode === 'all' && remaining.length) {
-    decision.currentStep += 1;
-    const hours = (policy && policy.escalation && policy.escalation.afterHours) || 24;
-    decision.dueAt = new Date(now.getTime() + hours * 3600 * 1000);
+    set[`steps.${index}.status`] = outcome === 'reject' ? 'rejected' : 'skipped';
+    set.status = outcome === 'reject' ? 'rejected' : 'returned';
+    set.decidedAt = now;
+    set.signature = { userId: actor.id, meaning: `${outcome} as ${step.role}`, at: now, hash: signatureHash(decision, outcome) };
   } else {
-    decision.steps.forEach((entry) => {
-      if (entry.status === 'pending') entry.status = 'skipped';
-    });
-    decision.status = 'approved';
-    decision.decidedAt = now;
-    decision.signature = { userId: actor.id, meaning: `approved as ${step.role}`, at: now, hash: signatureHash(decision, 'approve') };
+    const band = pickBand(policy, decision.amount);
+    const mode = band.mode || 'any';
+    const remaining = decision.steps.slice(index + 1);
+
+    if (mode === 'all' && remaining.length) {
+      set[`steps.${index}.status`] = 'approved';
+      set.currentStep = index + 1;
+      const hours = (policy && policy.escalation && policy.escalation.afterHours) || 24;
+      set.dueAt = new Date(now.getTime() + hours * 3600 * 1000);
+    } else {
+      decision.steps.forEach((entry, at) => {
+        if (at !== index && entry.status === 'pending') set[`steps.${at}.status`] = 'skipped';
+      });
+      set[`steps.${index}.status`] = 'approved';
+      set.status = 'approved';
+      set.decidedAt = now;
+      set.signature = { userId: actor.id, meaning: `approved as ${step.role}`, at: now, hash: signatureHash(decision, 'approve') };
+    }
   }
 
-  await decision.save();
-  await log(decision, 'step_approved', actor, comment, { step: step.order, status: decision.status });
-  return decision;
+  const updated = await Decision.findOneAndUpdate(guard, { $set: set }, { new: true, runValidators: true });
+  if (!updated) throw conflict('someone else decided this while you were reading it; reload and check the outcome');
+
+  const action = outcome === 'reject' ? 'step_rejected' : outcome === 'return' ? 'returned' : 'step_approved';
+  await log(updated, action, actor, comment, { step: step.order, status: updated.status });
+  return updated;
 }
 
 /**

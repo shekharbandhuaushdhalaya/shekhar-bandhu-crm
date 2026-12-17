@@ -102,3 +102,46 @@ Client: `admin-crm/tests/licences.test.cjs` — 6 tests on the vocabulary and or
 **Known limits.** No document upload in the screen (the model has a `documents` array and the
 route does not accept it), and no reminder is sent before a licence expires — the list shows
 it, nobody is told.
+
+---
+
+## W3 — the decision engine can be trusted with the approvals
+
+**Why this came before the migration.** `docs/DECISION_COVERAGE.md` step 1 is "migrate the
+twelve existing approval fields onto the engine". Doing that first would have moved
+correct, race-safe approval paths (purchase requisitions use a conditional update) onto an
+engine that had three defects:
+
+1. **`decide()` was read-then-save.** Two approvers pressing Approve at the same moment both
+   passed the `status !== 'pending'` check, both saved, and both wrote a `step_approved` log
+   line — two signatures for one step. Four eyes became one pair of eyes with two names on
+   it.
+2. **A policy that could not be resolved turned four eyes off.** `canAct` read
+   `policy && policy.fourEyes !== false`, so a decision whose `policyId` pointed at a
+   deleted policy, or at another firm's policy under the tenant filter, fell through to
+   "any admin, no self-approval check".
+3. **The inbox API reported every outcome as 500.** `sendInternalError` ignores
+   `err.status`, so "someone else already decided this" reached the approver as
+   `500 INTERNAL_ERROR` — the one case where the UI most needs to say "reload, it moved".
+
+**What changed.**
+
+| File | Change |
+|---|---|
+| `server/services/decisionService.js` | `decide()` is one `findOneAndUpdate` guarded on `{status, currentStep, steps.<n>.status}`; a null result is a 409. Four eyes fails closed when the policy is missing |
+| `server/routes/system/decisions.js` | `sendInternalError` → `respondWithError`, so 403/404/409 arrive as themselves |
+| `server/__tests__/decisionConcurrency.test.js` | New. Real Mongo (memory server), so the race is real rather than mocked |
+
+**What the tests prove.** Two simultaneous approvals: one fulfilled, one rejected with 409,
+one `step_approved` log entry, decision approved once. A second decision after the fact:
+refused. Self-approval with no policy: 403. Two-step `mode: 'all'` policy: first approval
+leaves it pending at step 2, second approves both. Over HTTP: 409 with
+`DECISION_NOT_PENDING`, 404 with `DECISION_NOT_FOUND`, 403 with `DECISION_NOT_YOURS`.
+
+**Left alone deliberately.** An actor whose role is `admin` still bypasses every band. For
+an owner-operated firm that is the right default, but it means "the owner can approve
+anything" is a policy statement, not a bug — if the owner should be bound by their own
+bands, that is a policy field (`adminsBoundByBands`), not a code change.
+
+**Tests.** Server suite **2076 pass in 360 suites** (W2: 2068 in 359; the extra suite is
+this one).

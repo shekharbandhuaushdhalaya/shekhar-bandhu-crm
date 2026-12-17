@@ -251,6 +251,12 @@ from the vendor, and without the owner becoming a systems administrator.
 1. **Decision engine** (Decision, DecisionPolicy, DecisionLog, inbox API, inbox UI, mobile
    approval). Migrate the twelve existing approval fields onto it. Nothing else on this
    page is possible without it.
+
+   *Step 1a, done:* the engine's own write path is now safe to migrate onto. `decide()`
+   was read-then-save, so two approvers pressing Approve together both succeeded and both
+   wrote a signature; it is one conditional update guarded on the state it read, and the
+   loser gets a 409. A policy that cannot be resolved no longer switches the four-eyes
+   rule off, and the inbox API returns the service's 403/404/409 instead of a 500.
 2. **Policy console** — the owner edits bands, approvers, escalation and delegation.
 3. **Rules automation** — FEFO, dunning, payment run, reorder, auto-approve bands.
 4. **Exception dashboard** — the owner's home screen, driven by the same engine.

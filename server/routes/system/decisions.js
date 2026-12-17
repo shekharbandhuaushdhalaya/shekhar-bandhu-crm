@@ -6,7 +6,7 @@ const Decision = require('../../models/Decision');
 const DecisionPolicy = require('../../models/DecisionPolicy');
 const DecisionLog = require('../../models/DecisionLog');
 const decisionService = require('../../services/decisionService');
-const { sendInternalError } = require('../../utils/sendInternalError');
+const { respondWithError } = require('../../utils/httpErrors');
 
 const router = express.Router();
 
@@ -61,7 +61,7 @@ router.get('/', authorize('decision:view'), async (req, res) => {
     });
     res.json(decisions);
   } catch (err) {
-    sendInternalError(err, req, res);
+    respondWithError(res, err, req, { message: 'Unable to complete the decision request' });
   }
 });
 
@@ -75,7 +75,7 @@ router.get('/policies', authorize('decision:view'), async (req, res) => {
     const filter = subjectType ? { subjectType } : {};
     res.json(await DecisionPolicy.find(filter).sort({ subjectType: 1, name: 1 }).limit(200).lean());
   } catch (err) {
-    sendInternalError(err, req, res);
+    respondWithError(res, err, req, { message: 'Unable to complete the decision request' });
   }
 });
 
@@ -84,7 +84,7 @@ router.post('/policies', authorize('decision:manage'), validate(policySchema), a
     const policy = await DecisionPolicy.create(policyPayload(req.body));
     res.status(201).json(policy);
   } catch (err) {
-    sendInternalError(err, req, res);
+    respondWithError(res, err, req, { message: 'Unable to complete the decision request' });
   }
 });
 
@@ -94,7 +94,7 @@ router.patch('/policies/:id', authorize('decision:manage'), validate(policySchem
     if (!policy) return res.status(404).json({ error: 'Policy not found', code: 'POLICY_NOT_FOUND' });
     return res.json(policy);
   } catch (err) {
-    return sendInternalError(err, req, res);
+    return respondWithError(res, err, req, { message: 'Unable to complete the decision request' });
   }
 });
 
@@ -105,7 +105,7 @@ router.get('/:id', authorize('decision:view'), async (req, res) => {
     const history = await DecisionLog.find({ decisionId: decision._id }).sort({ at: 1 }).limit(500).lean();
     return res.json({ ...decision, history });
   } catch (err) {
-    return sendInternalError(err, req, res);
+    return respondWithError(res, err, req, { message: 'Unable to complete the decision request' });
   }
 });
 
@@ -122,7 +122,7 @@ router.post('/:id/decide', authorize('decision:approve'), validate(decideSchema)
     if (err.status && err.code) {
       return res.status(err.status).json({ error: err.message, code: err.code });
     }
-    return sendInternalError(err, req, res);
+    return respondWithError(res, err, req, { message: 'Unable to complete the decision request' });
   }
 });
 
