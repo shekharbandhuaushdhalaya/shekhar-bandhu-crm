@@ -865,3 +865,45 @@ The route-validation gate caught the repair route shipping without a body schema
 **Next.** Run the audit against real data and read the verdict summary. If the `neither` count is
 large, there is a writer this audit has not found, and that is worth knowing before anything is
 rewritten.
+
+---
+
+## W17 — pieces, and one answer instead of two
+
+`minReorder` is in pieces. That settled the question the audit had left open, and it settled it
+against the cache: the reorder rule was right, and the compliance dashboard, analytics, the nightly
+notification and the digest were all wrong by a factor of `packing`.
+
+**The readers went first, and they stopped reading the cache.** All four now go through
+`lowStockProducts()`, which sums approved and market-released lots in pieces — the same definition
+the reorder rule uses. That makes the two answers one answer, and it makes the fix independent of
+the cache's state: even a cache that is still wrong cannot produce a wrong low-stock list.
+
+**Then the writers.** All eight now move the cache through one function,
+`applyProductStockDelta({ boxes, packing })`, which converts to pieces and refuses to write when it
+cannot: a GRN slot carries `packing: 0`, and a product may carry no packing, so those writes are
+skipped rather than guessed at. A cache that cannot be computed must not be written — that is how
+this field got its reputation. The negative guard now compares pieces with pieces.
+
+**The order matters and it is in the doc.** Repair the cache to pieces as a migration step, then
+deploy: the old writers only `$inc` and guard on `>= -qty`, so a pieces cache does not upset them
+for the few minutes before the new code takes traffic. Repairing after the deploy instead would
+leave a window where box deltas land on a pieces cache.
+
+**Two guards in the repo caught this work.** The query-bounds ratchet noticed that an unbounded
+`Product.find` had become bounded and demanded the number be lowered — the gain is now kept. And
+the analytics parallelism test caught that the inventory read still has to start inside the same
+`Promise.all`; it now asserts on `lowStockProducts()` rather than on `Product.find`.
+
+**Tests.** `__tests__/productStockUnits.test.js`, 8: two boxes of ten add twenty; a dispatch of one
+box removes ten; a dispatch larger than the cache holds is a conflict and leaves the figure alone;
+a lot with no packing size writes nothing; a zero delta writes nothing; one box of ten against a
+minimum of five is not low stock, though one box is; a stale cache does not decide the list, the
+lots do; and stock not yet released to market does not count. The compliance tests were rewritten
+to assert the same thing from the route: a cache claiming 999 with one box of two in the lots is
+low stock at 2.
+
+**Tests.** Server suite **2226 pass in 374 suites** (W16: 2218 in 373). `openapi.json` regenerated.
+
+**Next.** Retire `stockLevel`. Every reader that matters already computes from the lots; the field
+survives for display, and pointing those screens at the canonical query is the last step.

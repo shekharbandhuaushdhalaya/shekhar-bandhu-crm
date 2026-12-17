@@ -135,11 +135,20 @@ describe('Compliance and Operations Features', () => {
       expect(response.body.vendors).toHaveLength(1);
     });
 
-    test('GET /low-stock returns items below threshold', async () => {
-      const mockLowStock = [{ name: 'Paracetamol', stockLevel: 2, minReorder: 10 }];
+    test('GET /low-stock counts the lots in pieces, not the cached box figure', async () => {
+      // The cache says 999; the lots hold one box of two. Low stock is decided by the lots.
       Product.find.mockReturnValue({
         select: jest.fn().mockReturnValue({
-          lean: jest.fn().mockResolvedValue(mockLowStock)
+          limit: jest.fn().mockReturnValue({
+            lean: jest.fn().mockResolvedValue([{ _id: 'p1', name: 'Paracetamol', stockLevel: 999, minReorder: 10 }])
+          })
+        })
+      });
+      InventoryEntry.find.mockReturnValue({
+        limit: jest.fn().mockReturnValue({
+          lean: jest.fn().mockResolvedValue([{
+            productId: 'p1', qtyBoxes: 1, packing: 2, baseQty: 2, qcStatus: 'approved', marketReleased: true
+          }])
         })
       });
 
@@ -147,15 +156,23 @@ describe('Compliance and Operations Features', () => {
       expect(response.status).toBe(200);
       expect(response.body).toHaveLength(1);
       expect(response.body[0].name).toBe('Paracetamol');
+      expect(response.body[0].stockLevel).toBe(2);
     });
   });
 
   describe('Centralized Notification Center Check', () => {
     test('GET /alerts/check scans compliance lists and inserts notifications', async () => {
-      Product.find.mockReturnValue({ lean: jest.fn().mockResolvedValue([{ name: 'Aspirin', minReorder: 10, stockLevel: 1 }]) });
+      Product.find.mockReturnValue({
+        select: jest.fn().mockReturnValue({
+          limit: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([{ _id: 'p1', name: 'Aspirin', minReorder: 10, stockLevel: 1 }]) })
+        })
+      });
       Customer.find.mockReturnValue({ lean: jest.fn().mockResolvedValue([]) });
       Vendor.find.mockReturnValue({ lean: jest.fn().mockResolvedValue([]) });
-      InventoryEntry.find.mockReturnValue({ populate: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([]) }) });
+      InventoryEntry.find.mockReturnValue({
+        populate: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([]) }),
+        limit: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([]) })
+      });
 
       // Mock finding no existing notifications
       Notification.find.mockReturnValue({

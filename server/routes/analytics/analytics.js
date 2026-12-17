@@ -1,4 +1,5 @@
 const express = require('express');
+const { lowStockProducts } = require('../../services/productStockService');
 const { validate } = require('../../middleware/validate');
 const { z } = require('zod');
 const analyticsSchemas = {
@@ -676,7 +677,6 @@ router.get('/receivables-ageing', authorize('report:view'), async (req, res) => 
 router.get('/ai-insights', authorize('analytics:query'), async (req, res) => {
   try {
     const Invoice = require('../../models/Invoice');
-    const Product = require('../../models/Product');
     const BatchProduction = require('../../models/BatchProduction');
     const Order = require('../../models/Order');
     const SystemSettings = require('../../models/SystemSettings');
@@ -741,10 +741,8 @@ router.get('/ai-insights', authorize('analytics:query'), async (req, res) => {
     // the three reads together rather than serialising their database latency.
     const ninetyDaysAgo = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000);
     const threeMonthsAgo = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 3, 1));
-    const [lowStockProducts, recentBatches, pastOrders] = await Promise.all([
-      canViewInventory ? Product.find({
-        $expr: { $lte: ['$stockLevel', { $ifNull: ['$minReorder', 5] }] }
-      }).select('name sku stockLevel minReorder').lean() : Promise.resolve([]),
+    const [lowStockRows, recentBatches, pastOrders] = await Promise.all([
+      canViewInventory ? lowStockProducts() : Promise.resolve([]),
       canViewManufacturing ? BatchProduction.find({
         status: 'completed',
         createdAt: { $gte: ninetyDaysAgo }
@@ -754,7 +752,7 @@ router.get('/ai-insights', authorize('analytics:query'), async (req, res) => {
         status: { $nin: ['cancelled', 'Cancelled'] }
       }).lean() : Promise.resolve([])
     ]);
-    const lowStockCount = canViewInventory ? lowStockProducts.length : null;
+    const lowStockCount = canViewInventory ? lowStockRows.length : null;
     const productYields = new Map();
     recentBatches.forEach(batch => {
       if (!batch.productId) return;
@@ -859,7 +857,7 @@ router.get('/ai-insights', authorize('analytics:query'), async (req, res) => {
         },
         lowStockProductsCount: lowStockCount,
         lowStockMetricsAvailable: canViewInventory,
-        lowStockProducts: lowStockProducts.map(product => ({
+        lowStockProducts: lowStockRows.map(product => ({
           name: product.name,
           stock: product.stockLevel,
           minReorder: product.minReorder ?? 5

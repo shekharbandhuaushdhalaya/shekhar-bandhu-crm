@@ -1,5 +1,5 @@
 const InventoryEntry = require('../models/InventoryEntry');
-const Product = require('../models/Product');
+const { applyProductStockDelta } = require('./productStockService');
 const StockLedger = require('../models/StockLedger');
 const Decision = require('../models/Decision');
 const DecisionLog = require('../models/DecisionLog');
@@ -49,9 +49,7 @@ async function executeDisposal({ decisionId, qtyBoxes, reason = '', witnessName 
     lot.qtyBoxes = available - qty;
     await lot.save({ session });
 
-    // Mirrors the manual adjustment path, which has always moved the legacy aggregate in
-    // boxes. Changing that unit is a migration of its own, not something to sneak in here.
-    await Product.updateOne({ _id: lot.productId, stockLevel: { $gte: qty } }, { $inc: { stockLevel: -qty } }, { session });
+    await applyProductStockDelta({ productId: lot.productId, boxes: -qty, packing: lot.packing, session });
 
     const movement = await StockLedger.create([{
       productId: lot.productId,

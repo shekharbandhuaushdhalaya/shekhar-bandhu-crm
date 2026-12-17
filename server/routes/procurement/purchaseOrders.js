@@ -1,4 +1,5 @@
 const express = require('express');
+const { applyProductStockDelta } = require('../../services/productStockService');
 const mongoose = require('mongoose');
 const { escapeRegex } = require('../../utils/escapeRegex');
 const PurchaseOrder = require('../../models/PurchaseOrder');
@@ -487,7 +488,9 @@ router.post('/:id/grn', authorize('vendor:edit'), validate(schemas.grnSchema), i
             $setOnInsert: { packing: 0, batchNo: item.batchNo, qcStatus: 'under_test' }
           }, { new: true, upsert: true, session, setDefaultsOnInsert: true });
           grnItems[idx].inventoryEntryId = entry._id;
-          await Product.updateOne({ _id: product._id }, { $inc: { stockLevel: accepted } }, { session });
+          // The GRN slot carries packing 0 (unset), so the product's own packing is the only
+          // conversion available; without it the cache is left alone rather than guessed at.
+          await applyProductStockDelta({ productId: product._id, boxes: accepted, packing: product.packing, session });
           await StockLedger.create([{
             productId: product._id, warehouseId: wh._id, warehouseName: wh.name,
             type: 'IN', qtyBoxes: accepted, balanceBoxes: Number(entry.qtyBoxes || 0),

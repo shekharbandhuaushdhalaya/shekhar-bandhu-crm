@@ -1,5 +1,5 @@
 const Invoice = require('../models/Invoice');
-const Product = require('../models/Product');
+const { lowStockProducts } = require('./productStockService');
 const Order = require('../models/Order');
 
 /**
@@ -26,7 +26,7 @@ async function generateDailyDigestData() {
     totals[currency] = (totals[currency] || 0) + (invoice.nettTotal || invoice.amount || 0);
     return totals;
   }, {});
-  const lowStockCount = await Product.countDocuments({ stockLevel: { $lte: 10 } });
+  const lowStockCount = (await lowStockProducts()).length;
   const currencyLines = Object.entries(invoiceValueByCurrency)
     .sort(([currencyA], [currencyB]) => currencyA.localeCompare(currencyB))
     .map(([currency, amount]) => {

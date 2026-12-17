@@ -57,25 +57,37 @@ sums; that is why `baseQtyOf` exists and why the reorder rule already works in p
   `POST /api/inventory/stock-level-audit/repair` (`inventory:edit`, `apply` required).
 - **CLI** `npm run audit:stock-level [-- --apply]`.
 
-## What this does not do
+## The migration, and the order it has to happen in
 
-It does not change a single writer. Flipping the eight writers to pieces in the same commit as
-the audit would make the audit's own findings unverifiable: after the flip there is no way to
-tell drift caused by the flip from drift that was already there.
+`minReorder` is in pieces — confirmed by the firm — so pieces is the answer, and the reorder rule
+was right all along.
 
-The order that stays honest:
+**Done in this change:**
 
-1. Run the audit against production data and read the verdict summary. If most products come back
-   `boxes`, the field is what the code says and the repair is a unit conversion. If a large
-   `neither` group appears, something wrote it that this audit has not found, and that is worth
-   knowing before anything is rewritten.
-2. Repair (`--apply`), which sets the cache to the lots in pieces. After this the cache agrees with
-   the reorder rule and the alerts.
-3. Only then flip the eight writers to pieces, one at a time, with the reconciliation report
-   (`utils/inventoryReconciliation.js`) run after each — it compares slots against the ledger and
-   will show a unit mistake immediately.
-4. Retire the cache, or keep it as a cache with a single writer. Eight call sites each maintaining
-   a denormalised total is how the field drifted in the first place.
+- **Readers.** The four low-stock readers no longer read the cache. The compliance dashboard,
+  analytics, the nightly notification and the digest all go through `lowStockProducts()`, which
+  counts approved and market-released lots in pieces — the same definition the reorder rule uses.
+  There is now one low-stock answer in the system, and it does not depend on the cache at all.
+- **Writers.** All eight now move the cache through `applyProductStockDelta({ boxes, packing })`,
+  which converts to pieces. A delta that cannot be converted — a lot with no packing size, such as
+  a GRN slot with `packing: 0` and a product with no packing — is **not applied**, because a cache
+  that cannot be computed must not be written. The negative guard now compares pieces with pieces.
+
+**The deploy order, because the cache and the code must agree at the same moment:**
+
+1. `npm run audit:stock-level` — read the verdict summary. Most products should say `boxes`; a
+   large `neither` group means a writer that has not been found.
+2. `npm run audit:stock-level -- --apply` — sets every convertible product's cache to pieces. Run
+   this as a migration step *before* the new code takes traffic: the old writers only `$inc` and
+   guard on `>= -qty`, so a pieces cache does not upset them for the few minutes it takes.
+3. Deploy. New writes are pieces from the first request.
+4. `npm run audit:stock-level` again — the drift list should be empty apart from products that were
+   skipped for unknown packing.
+
+**What is left.** `stockLevel` is now a cache with one writer, which is the best a denormalised
+total can be. The next step is to retire it: every reader that matters already computes from the
+lots, so the field survives only for display. Deleting a field that screens read is a small change
+once those screens are pointed at `lowStockProducts()`/`stockLevelAudit()`.
 
 ## Numbers
 

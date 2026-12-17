@@ -1,7 +1,7 @@
 const express = require('express');
+const { lowStockProducts } = require('../../services/productStockService');
 const router = express.Router();
 const Notification = require('../../models/Notification');
-const Product = require('../../models/Product');
 const Customer = require('../../models/Customer');
 const Vendor = require('../../models/Vendor');
 const InventoryEntry = require('../../models/InventoryEntry');
@@ -63,8 +63,8 @@ router.post('/read-all', async (req, res) => {
 // GET /api/notifications/alerts/check — Check and trigger alerts for low stock, expiring licenses, and expiring batches
 router.get('/alerts/check', authorize('report:view'), async (req, res) => {
   try {
-    const [lowStockProducts, expiringCustomers, expiringVendors, expiringBatches] = await Promise.all([
-      Product.find({ $expr: { $lte: ['$stockLevel', '$minReorder'] } }).lean(),
+    const [lowStockRows, expiringCustomers, expiringVendors, expiringBatches] = await Promise.all([
+      lowStockProducts(),
       Customer.find({ drugLicenseExpiry: { $ne: null, $lte: licenseThreshold() } }).lean(),
       Vendor.find({ manufacturingLicenseExpiry: { $ne: null, $lte: licenseThreshold() } }).lean(),
       InventoryEntry.find({
@@ -74,7 +74,7 @@ router.get('/alerts/check', authorize('report:view'), async (req, res) => {
     ]);
 
     const candidates = [
-      ...lowStockProducts.map(p => ({
+      ...lowStockRows.map(p => ({
         title: 'Low Stock Warning',
         message: `Product "${p.name}" (${p.sku || 'N/A'}) is running below minimum reorder point. Current: ${p.stockLevel}, Min: ${p.minReorder}`,
         type: 'alert',

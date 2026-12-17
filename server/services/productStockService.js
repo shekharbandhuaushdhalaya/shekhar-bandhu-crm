@@ -1,6 +1,7 @@
 const Product = require('../models/Product');
 const InventoryEntry = require('../models/InventoryEntry');
 const { baseQtyOf } = require('./stockQuantityService');
+const { baseFromBoxes } = require('../utils/boxQuantity');
 
 /**
  * `Product.stockLevel` is a legacy cache. Every writer moves it in boxes — receipts,
@@ -87,6 +88,46 @@ async function stockLevelAudit({ limit = MAX_PRODUCTS } = {}) {
 }
 
 /**
+ * Products at or below their reorder point, in pieces, by the same definition the reorder rule
+ * uses: approved and market-released lots. The cache is deliberately not consulted — it lags,
+ * it drifts, and until W16 it held boxes.
+ */
+async function lowStockProducts({ limit = 500 } = {}) {
+  const { productStock } = require('./rules/reorder');
+  const products = await Product.find({ minReorder: { $gt: 0 } })
+    .select('name sku stockLevel minReorder category')
+    .limit(Math.min(limit, 2000))
+    .lean();
+  const stock = await productStock(products.map((row) => row._id));
+  return products
+    .map((row) => ({ ...row, stockLevel: stock.get(String(row._id)) || 0 }))
+    .filter((row) => row.stockLevel <= Number(row.minReorder || 0));
+}
+
+/**
+ * The only way a writer moves the cache. `stockLevel` is pieces, and it is a cache: the lots
+ * are the record. A delta that cannot be converted — a lot with no packing size — is not
+ * applied at all, because a cache that cannot be computed must not be written.
+ */
+async function applyProductStockDelta({ productId, boxes, packing, session = null }) {
+  const baseDelta = baseFromBoxes(boxes, packing);
+  if (!baseDelta) {
+    return { applied: false, baseDelta, conflict: false, reason: baseDelta === null ? 'unknown packing' : 'no change' };
+  }
+  const options = session ? { session } : {};
+  if (baseDelta < 0) {
+    const updated = await Product.findOneAndUpdate(
+      { _id: productId, stockLevel: { $gte: -baseDelta } },
+      { $inc: { stockLevel: baseDelta } },
+      { new: true, ...options },
+    );
+    return { applied: Boolean(updated), baseDelta, conflict: !updated };
+  }
+  await Product.updateOne({ _id: productId }, { $inc: { stockLevel: baseDelta } }, options);
+  return { applied: true, baseDelta, conflict: false };
+}
+
+/**
  * Sets `stockLevel` to the canonical figure — the sum of the lots in pieces — for every product
  * whose lots can all be converted. `apply` false reports what would change and writes nothing.
  */
@@ -124,4 +165,4 @@ async function repairStockLevels({ apply = false, productIds = null } = {}) {
   return { applied: Boolean(apply), changed: changes.length, changes, skipped };
 }
 
-module.exports = { stockLevelAudit, repairStockLevels, MAX_PRODUCTS };
+module.exports = { stockLevelAudit, repairStockLevels, applyProductStockDelta, lowStockProducts, MAX_PRODUCTS };
