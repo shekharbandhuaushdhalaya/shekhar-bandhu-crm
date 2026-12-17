@@ -24,6 +24,24 @@ Two apps: `admin-crm/` (Expo / React Native, shipped as web) and `server/` (Expr
 - Page content uses `Layout.contentMaxWidth` (1440) from `constants/theme`; the dashboard is the only full-bleed screen.
 - Pagination is consistently bounded (`limit` 1..100, or 1..500 for batch productions); `?limit=` is not an unbounded lever anywhere I checked.
 - Zod 4 `.partial()` still materialises `.default()` values, so a `PUT` that re-parses `req.body` with `schema.partial()` overwrites every omitted field with its default. `validate()` already strips unsupplied keys; handlers must then apply only those keys (`Object.fromEntries(Object.entries(parsed.data).filter(([k]) => supplied.has(k)))`, as `routes/inventory/products.js` does). Fixed in customers, vendors, warehouses, complaints and medicalReps; `__tests__/partialUpdateFieldPreservation.test.js` guards it.
+- Read ceilings have one home: `utils/queryLimits.js` (`LIST_CAP` 500, `MASTER_LIMIT` 5000). The
+  `queryBounds` mongoose plugin (default 25000) and `utils/pagination.js` are the other two
+  layers. `parsePagination` has 7 adopters; 37 route sites parse `limit` by hand — all clamp,
+  but to different ceilings (100, 500, 1000), so a new list endpoint should use
+  `parsePagination` rather than copying a neighbour.
+- `__tests__/unboundedReadBaseline.json` is a ratchet over reads on hot collections that carry no
+  filter of their own: 80 sites across 30 files as of Phase B. `node
+  scripts/measure-unbounded-reads.js` prints the same number. It may only go down.
+- `node scripts/route-coverage-audit.js` lists 15 route modules with no test reference
+  (`tallySync`, `ewayBills`, `tdsTcs`, `drugLicenses`, `loyaltySchemes`, `salesFlex`,
+  `recurringInvoices`, `dripCampaigns`, `whatsappCampaigns`, `samples`, `sampleConversions`,
+  `mrGovernance`, `reportDigests`, `swaggerDoc`, `trace`).
+- One approval path is still aspirational: `models/Decision.js` is required by only
+  `services/decisionService.js`, `services/approvalQueueService.js` and `routes/system/decisions.js`,
+  while 15 models keep their own `approvalStatus`/`approvedBy` fields.
+- The client test runner discovers `admin-crm/tests/*.test.cjs`. A hand-maintained list is what let
+  three files sit unexecuted; do not reintroduce one, and `tests/docConsistency.test.cjs` fails if
+  the README counts and the tree disagree.
 
 ## Web tab shell
 
