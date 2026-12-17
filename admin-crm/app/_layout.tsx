@@ -250,6 +250,12 @@ function MainLayout() {
     return <LoginScreen />;
   }
 
+  // The sign-in form is rendered by this layout when the session is missing, so a signed-in
+  // user who lands on /login would otherwise get the form inside the workspace shell.
+  if (pathname === '/login') {
+    return <Redirect href={resolveHomePath(profile)} />;
+  }
+
   // MR and factory users live in their own workspace; any other path sends them home.
   if (shouldRedirectToHome(profile, pathname)) {
     return <Redirect href={resolveHomePath(profile)} />;

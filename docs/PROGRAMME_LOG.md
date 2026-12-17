@@ -1013,3 +1013,14 @@ activity").
 
 Verified in the browser in dark mode: dashboard, MR and manufacturing. Marketing shows its empty state
 on the seeded database, and its tiered row is the same code path as MR's.
+
+---
+
+## W22 — the sign-in form stops appearing inside the workspace
+
+The layout renders the sign-in form itself when the session is missing, and `/login` is also a route.
+A signed-in user who reached `/login` got the form inside the sidebar shell — a login card with a
+navigation bar around it. The layout now sends a signed-in user to their workspace home from that
+route, before the shell is built.
+
+Found by accident, while verifying W19: the shell was visible around the form in every screenshot.
